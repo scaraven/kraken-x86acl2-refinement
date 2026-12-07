@@ -1,0 +1,3228 @@
+[
+ {
+  "file": "da-faithful.relaxed",
+  "functions": 14,
+  "reachable": 5,
+  "n": 1568,
+  "K_up": 1568,
+  "K_fork": 1568,
+  "X": 1568,
+  "S_up": 1568,
+  "S_fork": 1568,
+  "blockers": {
+   "kraken .align pseudo-instruction (nopalign)": 7,
+   "red zone (negative offset from %rsp)": 115,
+   "RIP-relative data reference into rodata": 2,
+   "RIP-relative data reference into bss": 1
+  },
+  "max_stack_sub": 440,
+  "full_fork": 5,
+  "full_up": 5,
+  "clean_fork": 5,
+  "entries": {
+   "da_verify_cell": {
+    "fns": 5,
+    "n": 1568,
+    "S_fork": 1568,
+    "S_up": 1568,
+    "full_fork": 5,
+    "blockers": {
+     "kraken .align pseudo-instruction (nopalign)": 7,
+     "red zone (negative offset from %rsp)": 115,
+     "RIP-relative data reference into rodata": 2,
+     "RIP-relative data reference into bss": 1
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "da-faithful",
+  "functions": 14,
+  "reachable": 5,
+  "n": 1568,
+  "K_up": 1565,
+  "K_fork": 1568,
+  "X": 1568,
+  "S_up": 1565,
+  "S_fork": 1568,
+  "blockers": {
+   "indirect call/jmp through GOT": 3,
+   "kraken .align pseudo-instruction (nopalign)": 7,
+   "red zone (negative offset from %rsp)": 115,
+   "RIP-relative data reference into rodata": 2,
+   "RIP-relative data reference into bss": 1
+  },
+  "max_stack_sub": 440,
+  "full_fork": 5,
+  "full_up": 4,
+  "clean_fork": 5,
+  "entries": {
+   "da_verify_cell": {
+    "fns": 5,
+    "n": 1568,
+    "S_fork": 1568,
+    "S_up": 1565,
+    "full_fork": 5,
+    "blockers": {
+     "indirect call/jmp through GOT": 3,
+     "kraken .align pseudo-instruction (nopalign)": 7,
+     "red zone (negative offset from %rsp)": 115,
+     "RIP-relative data reference into rodata": 2,
+     "RIP-relative data reference into bss": 1
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "oldvm-none.relaxed",
+  "functions": 137,
+  "reachable": 137,
+  "n": 15769,
+  "K_up": 15695,
+  "K_fork": 15769,
+  "X": 15769,
+  "S_up": 15695,
+  "S_fork": 15769,
+  "blockers": {
+   "kraken .align pseudo-instruction (nopalign)": 192,
+   "function address taken (lea fn(%rip))": 20,
+   "indirect call/jmp (register/memory)": 45,
+   "RIP-relative data reference into rodata": 24
+  },
+  "max_stack_sub": 4096,
+  "full_fork": 137,
+  "full_up": 128,
+  "clean_fork": 137,
+  "entries": {
+   "leanvm_verify": {
+    "fns": 137,
+    "n": 15769,
+    "S_fork": 15769,
+    "S_up": 15695,
+    "full_fork": 137,
+    "blockers": {
+     "kraken .align pseudo-instruction (nopalign)": 192,
+     "function address taken (lea fn(%rip))": 20,
+     "indirect call/jmp (register/memory)": 45,
+     "RIP-relative data reference into rodata": 24
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "oldvm-none",
+  "functions": 137,
+  "reachable": 137,
+  "n": 15769,
+  "K_up": 15645,
+  "K_fork": 15769,
+  "X": 15769,
+  "S_up": 15645,
+  "S_fork": 15769,
+  "blockers": {
+   "kraken .align pseudo-instruction (nopalign)": 192,
+   "indirect call/jmp through GOT": 30,
+   "GOT slot load (sym@GOTPCREL)": 20,
+   "indirect call/jmp (register/memory)": 45,
+   "RIP-relative data reference into rodata": 24
+  },
+  "max_stack_sub": 4096,
+  "full_fork": 137,
+  "full_up": 110,
+  "clean_fork": 137,
+  "entries": {
+   "leanvm_verify": {
+    "fns": 137,
+    "n": 15769,
+    "S_fork": 15769,
+    "S_up": 15645,
+    "full_fork": 137,
+    "blockers": {
+     "kraken .align pseudo-instruction (nopalign)": 192,
+     "indirect call/jmp through GOT": 30,
+     "GOT slot load (sym@GOTPCREL)": 20,
+     "indirect call/jmp (register/memory)": 45,
+     "RIP-relative data reference into rodata": 24
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "signatures-faithful.relaxed",
+  "functions": 14,
+  "reachable": 9,
+  "n": 4003,
+  "K_up": 3930,
+  "K_fork": 4003,
+  "X": 4003,
+  "S_up": 3930,
+  "S_fork": 4003,
+  "blockers": {
+   "red zone (negative offset from %rsp)": 115,
+   "kraken .align pseudo-instruction (nopalign)": 32,
+   "RIP-relative data reference into rodata": 4,
+   "function address taken (lea fn(%rip))": 29,
+   "indirect call/jmp (register/memory)": 66
+  },
+  "max_stack_sub": 4096,
+  "full_fork": 9,
+  "full_up": 5,
+  "clean_fork": 9,
+  "entries": {
+   "xmss_verify": {
+    "fns": 8,
+    "n": 1803,
+    "S_fork": 1803,
+    "S_up": 1791,
+    "full_fork": 8,
+    "blockers": {
+     "red zone (negative offset from %rsp)": 115,
+     "kraken .align pseudo-instruction (nopalign)": 16,
+     "RIP-relative data reference into rodata": 2,
+     "function address taken (lea fn(%rip))": 8,
+     "indirect call/jmp (register/memory)": 12
+    }
+   },
+   "sphincs_verify": {
+    "fns": 6,
+    "n": 3047,
+    "S_fork": 3047,
+    "S_up": 2985,
+    "full_fork": 6,
+    "blockers": {
+     "red zone (negative offset from %rsp)": 115,
+     "kraken .align pseudo-instruction (nopalign)": 22,
+     "RIP-relative data reference into rodata": 4,
+     "function address taken (lea fn(%rip))": 23,
+     "indirect call/jmp (register/memory)": 55
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "signatures-faithful",
+  "functions": 14,
+  "reachable": 9,
+  "n": 4003,
+  "K_up": 3884,
+  "K_fork": 4003,
+  "X": 4003,
+  "S_up": 3884,
+  "S_fork": 4003,
+  "blockers": {
+   "red zone (negative offset from %rsp)": 115,
+   "kraken .align pseudo-instruction (nopalign)": 32,
+   "RIP-relative data reference into rodata": 4,
+   "GOT slot load (sym@GOTPCREL)": 29,
+   "indirect call/jmp (register/memory)": 66,
+   "indirect call/jmp through GOT": 17
+  },
+  "max_stack_sub": 4096,
+  "full_fork": 9,
+  "full_up": 3,
+  "clean_fork": 9,
+  "entries": {
+   "xmss_verify": {
+    "fns": 8,
+    "n": 1803,
+    "S_fork": 1803,
+    "S_up": 1772,
+    "full_fork": 8,
+    "blockers": {
+     "red zone (negative offset from %rsp)": 115,
+     "kraken .align pseudo-instruction (nopalign)": 16,
+     "RIP-relative data reference into rodata": 2,
+     "GOT slot load (sym@GOTPCREL)": 8,
+     "indirect call/jmp (register/memory)": 12,
+     "indirect call/jmp through GOT": 11
+    }
+   },
+   "sphincs_verify": {
+    "fns": 6,
+    "n": 3047,
+    "S_fork": 3047,
+    "S_up": 2953,
+    "full_fork": 6,
+    "blockers": {
+     "red zone (negative offset from %rsp)": 115,
+     "kraken .align pseudo-instruction (nopalign)": 22,
+     "RIP-relative data reference into rodata": 4,
+     "GOT slot load (sym@GOTPCREL)": 23,
+     "indirect call/jmp (register/memory)": 55,
+     "indirect call/jmp through GOT": 9
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "signatures-sse",
+  "functions": 14,
+  "reachable": 9,
+  "n": 3908,
+  "K_up": 3222,
+  "K_fork": 3321,
+  "X": 3696,
+  "S_up": 3222,
+  "S_fork": 3321,
+  "blockers": {
+   "red zone (negative offset from %rsp)": 115,
+   "kraken .align pseudo-instruction (nopalign)": 30,
+   "RIP-relative data reference into rodata": 19,
+   "GOT slot load (sym@GOTPCREL)": 16,
+   "indirect call/jmp (register/memory)": 51,
+   "indirect call/jmp through GOT": 25,
+   "alignment-checked SSE/AVX memory access": 358
+  },
+  "max_stack_sub": 4096,
+  "full_fork": 5,
+  "full_up": 3,
+  "clean_fork": 5,
+  "entries": {
+   "xmss_verify": {
+    "fns": 8,
+    "n": 1901,
+    "S_fork": 1696,
+    "S_up": 1674,
+    "full_fork": 5,
+    "blockers": {
+     "red zone (negative offset from %rsp)": 115,
+     "kraken .align pseudo-instruction (nopalign)": 15,
+     "RIP-relative data reference into rodata": 6,
+     "GOT slot load (sym@GOTPCREL)": 3,
+     "indirect call/jmp (register/memory)": 8,
+     "indirect call/jmp through GOT": 11,
+     "alignment-checked SSE/AVX memory access": 114
+    }
+   },
+   "sphincs_verify": {
+    "fns": 6,
+    "n": 2827,
+    "S_fork": 2428,
+    "S_up": 2347,
+    "full_fork": 3,
+    "blockers": {
+     "red zone (negative offset from %rsp)": 115,
+     "kraken .align pseudo-instruction (nopalign)": 21,
+     "RIP-relative data reference into rodata": 15,
+     "GOT slot load (sym@GOTPCREL)": 14,
+     "indirect call/jmp (register/memory)": 44,
+     "indirect call/jmp through GOT": 16,
+     "alignment-checked SSE/AVX memory access": 270
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "signatures-static",
+  "functions": 14,
+  "reachable": 9,
+  "n": 3995,
+  "K_up": 3876,
+  "K_fork": 3995,
+  "X": 3995,
+  "S_up": 3876,
+  "S_fork": 3995,
+  "blockers": {
+   "red zone (negative offset from %rsp)": 122,
+   "kraken .align pseudo-instruction (nopalign)": 32,
+   "absolute address (sym as disp/imm)": 3,
+   "GOT slot load (sym@GOTPCREL)": 29,
+   "indirect call/jmp (register/memory)": 66,
+   "indirect call/jmp through GOT": 17
+  },
+  "max_stack_sub": 4096,
+  "full_fork": 9,
+  "full_up": 3,
+  "clean_fork": 9,
+  "entries": {
+   "xmss_verify": {
+    "fns": 8,
+    "n": 1797,
+    "S_fork": 1797,
+    "S_up": 1766,
+    "full_fork": 8,
+    "blockers": {
+     "red zone (negative offset from %rsp)": 122,
+     "kraken .align pseudo-instruction (nopalign)": 16,
+     "absolute address (sym as disp/imm)": 2,
+     "GOT slot load (sym@GOTPCREL)": 8,
+     "indirect call/jmp (register/memory)": 12,
+     "indirect call/jmp through GOT": 11
+    }
+   },
+   "sphincs_verify": {
+    "fns": 6,
+    "n": 3039,
+    "S_fork": 3039,
+    "S_up": 2945,
+    "full_fork": 6,
+    "blockers": {
+     "red zone (negative offset from %rsp)": 122,
+     "kraken .align pseudo-instruction (nopalign)": 22,
+     "absolute address (sym as disp/imm)": 3,
+     "GOT slot load (sym@GOTPCREL)": 23,
+     "indirect call/jmp (register/memory)": 55,
+     "indirect call/jmp through GOT": 9
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "signatures-v3",
+  "functions": 14,
+  "reachable": 8,
+  "n": 3565,
+  "K_up": 2748,
+  "K_fork": 2807,
+  "X": 3094,
+  "S_up": 2640,
+  "S_fork": 2699,
+  "blockers": {
+   "red zone (negative offset from %rsp)": 100,
+   "kraken .align pseudo-instruction (nopalign)": 28,
+   "RIP-relative data reference into rodata": 38,
+   "GOT slot load (sym@GOTPCREL)": 6,
+   "indirect call/jmp (register/memory)": 31,
+   "indirect call/jmp through GOT": 21,
+   "alignment-checked SSE/AVX memory access": 100
+  },
+  "max_stack_sub": 4096,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "xmss_verify": {
+    "fns": 7,
+    "n": 1626,
+    "S_fork": 1312,
+    "S_up": 1299,
+    "full_fork": 1,
+    "blockers": {
+     "red zone (negative offset from %rsp)": 100,
+     "kraken .align pseudo-instruction (nopalign)": 13,
+     "RIP-relative data reference into rodata": 6,
+     "GOT slot load (sym@GOTPCREL)": 2,
+     "indirect call/jmp (register/memory)": 5,
+     "indirect call/jmp through GOT": 6,
+     "alignment-checked SSE/AVX memory access": 27
+    }
+   },
+   "sphincs_verify": {
+    "fns": 5,
+    "n": 2581,
+    "S_fork": 1912,
+    "S_up": 1863,
+    "full_fork": 1,
+    "blockers": {
+     "red zone (negative offset from %rsp)": 100,
+     "kraken .align pseudo-instruction (nopalign)": 19,
+     "RIP-relative data reference into rodata": 34,
+     "GOT slot load (sym@GOTPCREL)": 5,
+     "indirect call/jmp (register/memory)": 27,
+     "indirect call/jmp through GOT": 16,
+     "alignment-checked SSE/AVX memory access": 73
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "signatures-v4",
+  "functions": 14,
+  "reachable": 8,
+  "n": 3977,
+  "K_up": 2390,
+  "K_fork": 2449,
+  "X": 2548,
+  "S_up": 2244,
+  "S_fork": 2303,
+  "blockers": {
+   "GOT slot load (sym@GOTPCREL)": 6,
+   "kraken .align pseudo-instruction (nopalign)": 27,
+   "indirect call/jmp (register/memory)": 31,
+   "indirect call/jmp through GOT": 21,
+   "alignment-checked SSE/AVX memory access": 105,
+   "RIP-relative data reference into rodata": 62,
+   "RIP-relative data reference into rodata,\"a\",@progbits": 128
+  },
+  "max_stack_sub": 4096,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "xmss_verify": {
+    "fns": 7,
+    "n": 2047,
+    "S_fork": 945,
+    "S_up": 932,
+    "full_fork": 1,
+    "blockers": {
+     "GOT slot load (sym@GOTPCREL)": 2,
+     "kraken .align pseudo-instruction (nopalign)": 12,
+     "indirect call/jmp (register/memory)": 5,
+     "indirect call/jmp through GOT": 6,
+     "alignment-checked SSE/AVX memory access": 33,
+     "RIP-relative data reference into rodata": 28,
+     "RIP-relative data reference into rodata,\"a\",@progbits": 128
+    }
+   },
+   "sphincs_verify": {
+    "fns": 5,
+    "n": 2985,
+    "S_fork": 1511,
+    "S_up": 1462,
+    "full_fork": 1,
+    "blockers": {
+     "GOT slot load (sym@GOTPCREL)": 5,
+     "kraken .align pseudo-instruction (nopalign)": 18,
+     "indirect call/jmp (register/memory)": 27,
+     "indirect call/jmp through GOT": 16,
+     "RIP-relative data reference into rodata,\"a\",@progbits": 124,
+     "alignment-checked SSE/AVX memory access": 76,
+     "RIP-relative data reference into rodata": 56
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "verifier-musl.relaxed",
+  "functions": 174,
+  "reachable": 159,
+  "n": 58951,
+  "K_up": 58701,
+  "K_fork": 58887,
+  "X": 58946,
+  "S_up": 58701,
+  "S_fork": 58887,
+  "blockers": {
+   "kraken .align pseudo-instruction (nopalign)": 1060,
+   "RIP-relative data reference into data": 15,
+   "indirect call/jmp (register/memory)": 142,
+   "RIP-relative data reference into rodata": 66,
+   "ud2 trap (panic/abort path)": 5,
+   "function address taken (lea fn(%rip))": 32,
+   "RIP-relative data reference into bss": 63,
+   "rep string instruction (x86isa: one iteration per step)": 10,
+   "red zone (negative offset from %rsp)": 12
+  },
+  "max_stack_sub": 4096,
+  "full_fork": 138,
+  "full_up": 117,
+  "clean_fork": 138,
+  "entries": {
+   "leanvm_verify": {
+    "fns": 159,
+    "n": 58951,
+    "S_fork": 58887,
+    "S_up": 58701,
+    "full_fork": 138,
+    "blockers": {
+     "kraken .align pseudo-instruction (nopalign)": 1060,
+     "RIP-relative data reference into data": 15,
+     "indirect call/jmp (register/memory)": 142,
+     "RIP-relative data reference into rodata": 66,
+     "ud2 trap (panic/abort path)": 5,
+     "function address taken (lea fn(%rip))": 32,
+     "RIP-relative data reference into bss": 63,
+     "rep string instruction (x86isa: one iteration per step)": 10,
+     "red zone (negative offset from %rsp)": 12
+    }
+   }
+  },
+  "jump_tables": 2,
+  "vtable_fns": 16
+ },
+ {
+  "file": "verifier-musl",
+  "functions": 174,
+  "reachable": 159,
+  "n": 58951,
+  "K_up": 58508,
+  "K_fork": 58887,
+  "X": 58946,
+  "S_up": 58508,
+  "S_fork": 58887,
+  "blockers": {
+   "kraken .align pseudo-instruction (nopalign)": 1060,
+   "RIP-relative data reference into data": 15,
+   "indirect call/jmp through GOT": 165,
+   "indirect call/jmp (register/memory)": 142,
+   "RIP-relative data reference into rodata": 66,
+   "ud2 trap (panic/abort path)": 5,
+   "GOT slot load (sym@GOTPCREL)": 28,
+   "RIP-relative data reference into bss": 63,
+   "rep string instruction (x86isa: one iteration per step)": 10,
+   "red zone (negative offset from %rsp)": 12,
+   "function address taken (lea fn(%rip))": 4
+  },
+  "max_stack_sub": 4096,
+  "full_fork": 138,
+  "full_up": 94,
+  "clean_fork": 138,
+  "entries": {
+   "leanvm_verify": {
+    "fns": 159,
+    "n": 58951,
+    "S_fork": 58887,
+    "S_up": 58508,
+    "full_fork": 138,
+    "blockers": {
+     "kraken .align pseudo-instruction (nopalign)": 1060,
+     "RIP-relative data reference into data": 15,
+     "indirect call/jmp through GOT": 165,
+     "indirect call/jmp (register/memory)": 142,
+     "RIP-relative data reference into rodata": 66,
+     "ud2 trap (panic/abort path)": 5,
+     "GOT slot load (sym@GOTPCREL)": 28,
+     "RIP-relative data reference into bss": 63,
+     "rep string instruction (x86isa: one iteration per step)": 10,
+     "red zone (negative offset from %rsp)": 12,
+     "function address taken (lea fn(%rip))": 4
+    }
+   }
+  },
+  "jump_tables": 2,
+  "vtable_fns": 16
+ },
+ {
+  "file": "verifier-none.relaxed",
+  "functions": 176,
+  "reachable": 161,
+  "n": 59096,
+  "K_up": 58856,
+  "K_fork": 59030,
+  "X": 59091,
+  "S_up": 58856,
+  "S_fork": 59030,
+  "blockers": {
+   "kraken .align pseudo-instruction (nopalign)": 1058,
+   "function address taken (lea fn(%rip))": 31,
+   "indirect call/jmp (register/memory)": 142,
+   "RIP-relative data reference into data": 15,
+   "RIP-relative data reference into rodata": 65,
+   "ud2 trap (panic/abort path)": 5,
+   "RIP-relative data reference into bss": 113,
+   "rep string instruction (x86isa: one iteration per step)": 10
+  },
+  "max_stack_sub": 4096,
+  "full_fork": 139,
+  "full_up": 117,
+  "clean_fork": 139,
+  "entries": {
+   "leanvm_verify": {
+    "fns": 161,
+    "n": 59096,
+    "S_fork": 59030,
+    "S_up": 58856,
+    "full_fork": 139,
+    "blockers": {
+     "kraken .align pseudo-instruction (nopalign)": 1058,
+     "function address taken (lea fn(%rip))": 31,
+     "indirect call/jmp (register/memory)": 142,
+     "RIP-relative data reference into data": 15,
+     "RIP-relative data reference into rodata": 65,
+     "ud2 trap (panic/abort path)": 5,
+     "RIP-relative data reference into bss": 113,
+     "rep string instruction (x86isa: one iteration per step)": 10
+    }
+   }
+  },
+  "jump_tables": 2,
+  "vtable_fns": 16
+ },
+ {
+  "file": "verifier-none",
+  "functions": 176,
+  "reachable": 161,
+  "n": 59096,
+  "K_up": 58657,
+  "K_fork": 59030,
+  "X": 59091,
+  "S_up": 58657,
+  "S_fork": 59030,
+  "blockers": {
+   "kraken .align pseudo-instruction (nopalign)": 1058,
+   "GOT slot load (sym@GOTPCREL)": 27,
+   "indirect call/jmp (register/memory)": 142,
+   "indirect call/jmp through GOT": 172,
+   "RIP-relative data reference into data": 15,
+   "RIP-relative data reference into rodata": 65,
+   "ud2 trap (panic/abort path)": 5,
+   "RIP-relative data reference into bss": 113,
+   "rep string instruction (x86isa: one iteration per step)": 10,
+   "function address taken (lea fn(%rip))": 4
+  },
+  "max_stack_sub": 4096,
+  "full_fork": 139,
+  "full_up": 94,
+  "clean_fork": 139,
+  "entries": {
+   "leanvm_verify": {
+    "fns": 161,
+    "n": 59096,
+    "S_fork": 59030,
+    "S_up": 58657,
+    "full_fork": 139,
+    "blockers": {
+     "kraken .align pseudo-instruction (nopalign)": 1058,
+     "GOT slot load (sym@GOTPCREL)": 27,
+     "indirect call/jmp (register/memory)": 142,
+     "indirect call/jmp through GOT": 172,
+     "RIP-relative data reference into data": 15,
+     "RIP-relative data reference into rodata": 65,
+     "ud2 trap (panic/abort path)": 5,
+     "RIP-relative data reference into bss": 113,
+     "rep string instruction (x86isa: one iteration per step)": 10,
+     "function address taken (lea fn(%rip))": 4
+    }
+   }
+  },
+  "jump_tables": 2,
+  "vtable_fns": 16
+ },
+ {
+  "file": "Examples_CallConv_SysVInc__prog",
+  "functions": 1,
+  "reachable": 1,
+  "n": 7,
+  "K_up": 7,
+  "K_fork": 7,
+  "X": 7,
+  "S_up": 7,
+  "S_fork": 7,
+  "blockers": {},
+  "max_stack_sub": 8,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "Examples_CallConv_SysVInc__prog.s": {
+    "fns": 1,
+    "n": 7,
+    "S_fork": 7,
+    "S_up": 7,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "Examples_CallConv_Win64Inc__prog",
+  "functions": 1,
+  "reachable": 1,
+  "n": 8,
+  "K_up": 8,
+  "K_fork": 8,
+  "X": 8,
+  "S_up": 8,
+  "S_fork": 8,
+  "blockers": {},
+  "max_stack_sub": 40,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "Examples_CallConv_Win64Inc__prog.s": {
+    "fns": 1,
+    "n": 8,
+    "S_fork": 8,
+    "S_up": 8,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "Examples_CallConv_Win64Spill__prog",
+  "functions": 1,
+  "reachable": 1,
+  "n": 5,
+  "K_up": 5,
+  "K_fork": 5,
+  "X": 5,
+  "S_up": 5,
+  "S_fork": 5,
+  "blockers": {
+   "alignment-checked SSE/AVX memory access": 2
+  },
+  "max_stack_sub": 24,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "Examples_CallConv_Win64Spill__prog.s": {
+    "fns": 1,
+    "n": 5,
+    "S_fork": 5,
+    "S_up": 5,
+    "full_fork": 1,
+    "blockers": {
+     "alignment-checked SSE/AVX memory access": 2
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "Examples_Examples__alu_mem_example",
+  "functions": 1,
+  "reachable": 1,
+  "n": 4,
+  "K_up": 4,
+  "K_fork": 4,
+  "X": 4,
+  "S_up": 4,
+  "S_fork": 4,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "Examples_Examples__alu_mem_example.s": {
+    "fns": 1,
+    "n": 4,
+    "S_fork": 4,
+    "S_up": 4,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "Examples_Examples__dynamic_stack_example",
+  "functions": 1,
+  "reachable": 1,
+  "n": 9,
+  "K_up": 9,
+  "K_fork": 9,
+  "X": 9,
+  "S_up": 9,
+  "S_fork": 9,
+  "blockers": {
+   "red zone (negative offset from %rsp)": 2
+  },
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "Examples_Examples__dynamic_stack_example.s": {
+    "fns": 1,
+    "n": 9,
+    "S_fork": 9,
+    "S_up": 9,
+    "full_fork": 1,
+    "blockers": {
+     "red zone (negative offset from %rsp)": 2
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "Examples_Examples__move_2_regs_to_heap",
+  "functions": 1,
+  "reachable": 1,
+  "n": 4,
+  "K_up": 4,
+  "K_fork": 4,
+  "X": 4,
+  "S_up": 4,
+  "S_fork": 4,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "Examples_Examples__move_2_regs_to_heap.s": {
+    "fns": 1,
+    "n": 4,
+    "S_fork": 4,
+    "S_up": 4,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "Examples_Examples__p1",
+  "functions": 1,
+  "reachable": 1,
+  "n": 1,
+  "K_up": 1,
+  "K_fork": 1,
+  "X": 1,
+  "S_up": 1,
+  "S_fork": 1,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "Examples_Examples__p1.s": {
+    "fns": 1,
+    "n": 1,
+    "S_fork": 1,
+    "S_up": 1,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "Examples_Examples__p2",
+  "functions": 1,
+  "reachable": 1,
+  "n": 4,
+  "K_up": 4,
+  "K_fork": 4,
+  "X": 4,
+  "S_up": 4,
+  "S_fork": 4,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "Examples_Examples__p2.s": {
+    "fns": 1,
+    "n": 4,
+    "S_fork": 4,
+    "S_up": 4,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "Examples_Examples__p2_jump",
+  "functions": 1,
+  "reachable": 1,
+  "n": 4,
+  "K_up": 4,
+  "K_fork": 4,
+  "X": 4,
+  "S_up": 4,
+  "S_fork": 4,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "Examples_Examples__p2_jump.s": {
+    "fns": 1,
+    "n": 4,
+    "S_fork": 4,
+    "S_up": 4,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "Examples_Examples__p3",
+  "functions": 1,
+  "reachable": 1,
+  "n": 7,
+  "K_up": 7,
+  "K_fork": 7,
+  "X": 7,
+  "S_up": 7,
+  "S_fork": 7,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "Examples_Examples__p3.s": {
+    "fns": 1,
+    "n": 7,
+    "S_fork": 7,
+    "S_up": 7,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "Examples_Examples__p4",
+  "functions": 1,
+  "reachable": 1,
+  "n": 2,
+  "K_up": 2,
+  "K_fork": 2,
+  "X": 2,
+  "S_up": 2,
+  "S_fork": 2,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "Examples_Examples__p4.s": {
+    "fns": 1,
+    "n": 2,
+    "S_fork": 2,
+    "S_up": 2,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "Examples_Examples__p5",
+  "functions": 1,
+  "reachable": 1,
+  "n": 3,
+  "K_up": 3,
+  "K_fork": 3,
+  "X": 3,
+  "S_up": 3,
+  "S_fork": 3,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "Examples_Examples__p5.s": {
+    "fns": 1,
+    "n": 3,
+    "S_fork": 3,
+    "S_up": 3,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "Examples_Examples__p6",
+  "functions": 1,
+  "reachable": 1,
+  "n": 3,
+  "K_up": 3,
+  "K_fork": 3,
+  "X": 3,
+  "S_up": 3,
+  "S_fork": 3,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "Examples_Examples__p6.s": {
+    "fns": 1,
+    "n": 3,
+    "S_fork": 3,
+    "S_up": 3,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "Examples_Examples__p7",
+  "functions": 1,
+  "reachable": 1,
+  "n": 4,
+  "K_up": 4,
+  "K_fork": 4,
+  "X": 4,
+  "S_up": 4,
+  "S_fork": 4,
+  "blockers": {
+   "RIP-relative read of a label in .text (data directive in code)": 1
+  },
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "Examples_Examples__p7.s": {
+    "fns": 1,
+    "n": 4,
+    "S_fork": 4,
+    "S_up": 4,
+    "full_fork": 1,
+    "blockers": {
+     "RIP-relative read of a label in .text (data directive in code)": 1
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "Examples_Examples__sib_example",
+  "functions": 1,
+  "reachable": 1,
+  "n": 4,
+  "K_up": 4,
+  "K_fork": 4,
+  "X": 4,
+  "S_up": 4,
+  "S_fork": 4,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "Examples_Examples__sib_example.s": {
+    "fns": 1,
+    "n": 4,
+    "S_fork": 4,
+    "S_up": 4,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "Examples_Examples__swap",
+  "functions": 1,
+  "reachable": 1,
+  "n": 3,
+  "K_up": 3,
+  "K_fork": 3,
+  "X": 3,
+  "S_up": 3,
+  "S_fork": 3,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "Examples_Examples__swap.s": {
+    "fns": 1,
+    "n": 3,
+    "S_fork": 3,
+    "S_up": 3,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "Examples_Memcpy__memcpy",
+  "functions": 1,
+  "reachable": 1,
+  "n": 10,
+  "K_up": 10,
+  "K_fork": 10,
+  "X": 10,
+  "S_up": 10,
+  "S_fork": 10,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "Examples_Memcpy__memcpy.s": {
+    "fns": 1,
+    "n": 10,
+    "S_fork": 10,
+    "S_up": 10,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "TacticsTests__kprologueTestProgram",
+  "functions": 1,
+  "reachable": 1,
+  "n": 1,
+  "K_up": 1,
+  "K_fork": 1,
+  "X": 1,
+  "S_up": 1,
+  "S_fork": 1,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "TacticsTests__kprologueTestProgram.s": {
+    "fns": 1,
+    "n": 1,
+    "S_fork": 1,
+    "S_up": 1,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "TacticsTests__kstepJumpProgram",
+  "functions": 1,
+  "reachable": 1,
+  "n": 4,
+  "K_up": 4,
+  "K_fork": 4,
+  "X": 4,
+  "S_up": 4,
+  "S_fork": 4,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "TacticsTests__kstepJumpProgram.s": {
+    "fns": 1,
+    "n": 4,
+    "S_fork": 4,
+    "S_up": 4,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "TacticsTests__kstepLabelProgram",
+  "functions": 1,
+  "reachable": 1,
+  "n": 2,
+  "K_up": 2,
+  "K_fork": 2,
+  "X": 2,
+  "S_up": 2,
+  "S_fork": 2,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "TacticsTests__kstepLabelProgram.s": {
+    "fns": 1,
+    "n": 2,
+    "S_fork": 2,
+    "S_up": 2,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "cmp_flags",
+  "functions": 1,
+  "reachable": 1,
+  "n": 2,
+  "K_up": 2,
+  "K_fork": 2,
+  "X": 2,
+  "S_up": 2,
+  "S_fork": 2,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "cmp_flags.S": {
+    "fns": 1,
+    "n": 2,
+    "S_fork": 2,
+    "S_up": 2,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_32bit_ops",
+  "functions": 1,
+  "reachable": 1,
+  "n": 27,
+  "K_up": 27,
+  "K_fork": 27,
+  "X": 27,
+  "S_up": 27,
+  "S_fork": 27,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_32bit_ops.S": {
+    "fns": 1,
+    "n": 27,
+    "S_fork": 27,
+    "S_up": 27,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_8bit_16bit",
+  "functions": 1,
+  "reachable": 1,
+  "n": 13,
+  "K_up": 13,
+  "K_fork": 13,
+  "X": 13,
+  "S_up": 13,
+  "S_fork": 13,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_8bit_16bit.S": {
+    "fns": 1,
+    "n": 13,
+    "S_fork": 13,
+    "S_up": 13,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_adc_carry",
+  "functions": 1,
+  "reachable": 1,
+  "n": 3,
+  "K_up": 3,
+  "K_fork": 3,
+  "X": 3,
+  "S_up": 3,
+  "S_fork": 3,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_adc_carry.S": {
+    "fns": 1,
+    "n": 3,
+    "S_fork": 3,
+    "S_up": 3,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_arithmetic",
+  "functions": 1,
+  "reachable": 1,
+  "n": 29,
+  "K_up": 29,
+  "K_fork": 29,
+  "X": 27,
+  "S_up": 27,
+  "S_fork": 27,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 0,
+  "full_up": 0,
+  "clean_fork": 0,
+  "entries": {
+   "test_arithmetic.S": {
+    "fns": 1,
+    "n": 29,
+    "S_fork": 27,
+    "S_up": 27,
+    "full_fork": 0,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_avx512_mov",
+  "functions": 1,
+  "reachable": 1,
+  "n": 14,
+  "K_up": 14,
+  "K_fork": 14,
+  "X": 11,
+  "S_up": 11,
+  "S_fork": 11,
+  "blockers": {},
+  "max_stack_sub": 128,
+  "full_fork": 0,
+  "full_up": 0,
+  "clean_fork": 0,
+  "entries": {
+   "test_avx512_mov.S": {
+    "fns": 1,
+    "n": 14,
+    "S_fork": 11,
+    "S_up": 11,
+    "full_fork": 0,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_avx_mov",
+  "functions": 1,
+  "reachable": 1,
+  "n": 34,
+  "K_up": 34,
+  "K_fork": 34,
+  "X": 34,
+  "S_up": 34,
+  "S_fork": 34,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_avx_mov.S": {
+    "fns": 1,
+    "n": 34,
+    "S_fork": 34,
+    "S_up": 34,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_bswap",
+  "functions": 1,
+  "reachable": 1,
+  "n": 9,
+  "K_up": 9,
+  "K_fork": 9,
+  "X": 9,
+  "S_up": 9,
+  "S_fork": 9,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_bswap.S": {
+    "fns": 1,
+    "n": 9,
+    "S_fork": 9,
+    "S_up": 9,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_condcodes",
+  "functions": 1,
+  "reachable": 1,
+  "n": 62,
+  "K_up": 62,
+  "K_fork": 62,
+  "X": 62,
+  "S_up": 62,
+  "S_fork": 62,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_condcodes.S": {
+    "fns": 1,
+    "n": 62,
+    "S_fork": 62,
+    "S_up": 62,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_condition_codes",
+  "functions": 1,
+  "reachable": 1,
+  "n": 19,
+  "K_up": 19,
+  "K_fork": 19,
+  "X": 19,
+  "S_up": 19,
+  "S_fork": 19,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_condition_codes.S": {
+    "fns": 1,
+    "n": 19,
+    "S_fork": 19,
+    "S_up": 19,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_conditionals",
+  "functions": 1,
+  "reachable": 1,
+  "n": 17,
+  "K_up": 17,
+  "K_fork": 17,
+  "X": 17,
+  "S_up": 17,
+  "S_fork": 17,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_conditionals.S": {
+    "fns": 1,
+    "n": 17,
+    "S_fork": 17,
+    "S_up": 17,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_df_cld_std",
+  "functions": 1,
+  "reachable": 1,
+  "n": 5,
+  "K_up": 5,
+  "K_fork": 5,
+  "X": 5,
+  "S_up": 5,
+  "S_fork": 5,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_df_cld_std.S": {
+    "fns": 1,
+    "n": 5,
+    "S_fork": 5,
+    "S_up": 5,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_displacement_whitespace",
+  "functions": 1,
+  "reachable": 1,
+  "n": 10,
+  "K_up": 10,
+  "K_fork": 10,
+  "X": 10,
+  "S_up": 10,
+  "S_fork": 10,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_displacement_whitespace.S": {
+    "fns": 1,
+    "n": 10,
+    "S_fork": 10,
+    "S_up": 10,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_double_label",
+  "functions": 1,
+  "reachable": 1,
+  "n": 1,
+  "K_up": 1,
+  "K_fork": 1,
+  "X": 1,
+  "S_up": 1,
+  "S_fork": 1,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_double_label.S": {
+    "fns": 1,
+    "n": 1,
+    "S_fork": 1,
+    "S_up": 1,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_flags",
+  "functions": 1,
+  "reachable": 1,
+  "n": 9,
+  "K_up": 9,
+  "K_fork": 9,
+  "X": 9,
+  "S_up": 9,
+  "S_fork": 9,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_flags.S": {
+    "fns": 1,
+    "n": 9,
+    "S_fork": 9,
+    "S_up": 9,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_imul_variants",
+  "functions": 1,
+  "reachable": 1,
+  "n": 40,
+  "K_up": 40,
+  "K_fork": 40,
+  "X": 40,
+  "S_up": 40,
+  "S_fork": 40,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_imul_variants.S": {
+    "fns": 1,
+    "n": 40,
+    "S_fork": 40,
+    "S_up": 40,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_jmp",
+  "functions": 1,
+  "reachable": 1,
+  "n": 2,
+  "K_up": 2,
+  "K_fork": 2,
+  "X": 2,
+  "S_up": 2,
+  "S_fork": 2,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_jmp.S": {
+    "fns": 1,
+    "n": 2,
+    "S_fork": 2,
+    "S_up": 2,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_jmp2",
+  "functions": 1,
+  "reachable": 1,
+  "n": 2,
+  "K_up": 2,
+  "K_fork": 2,
+  "X": 2,
+  "S_up": 2,
+  "S_fork": 2,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_jmp2.S": {
+    "fns": 1,
+    "n": 2,
+    "S_fork": 2,
+    "S_up": 2,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_lea_addr32",
+  "functions": 1,
+  "reachable": 1,
+  "n": 13,
+  "K_up": 13,
+  "K_fork": 13,
+  "X": 13,
+  "S_up": 13,
+  "S_fork": 13,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_lea_addr32.S": {
+    "fns": 1,
+    "n": 13,
+    "S_fork": 13,
+    "S_up": 13,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_logic",
+  "functions": 1,
+  "reachable": 1,
+  "n": 8,
+  "K_up": 8,
+  "K_fork": 8,
+  "X": 8,
+  "S_up": 8,
+  "S_fork": 8,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_logic.S": {
+    "fns": 1,
+    "n": 8,
+    "S_fork": 8,
+    "S_up": 8,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_memory",
+  "functions": 1,
+  "reachable": 1,
+  "n": 8,
+  "K_up": 8,
+  "K_fork": 8,
+  "X": 8,
+  "S_up": 8,
+  "S_fork": 8,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_memory.S": {
+    "fns": 1,
+    "n": 8,
+    "S_fork": 8,
+    "S_up": 8,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_memory_whitespace",
+  "functions": 1,
+  "reachable": 1,
+  "n": 7,
+  "K_up": 7,
+  "K_fork": 7,
+  "X": 7,
+  "S_up": 7,
+  "S_fork": 7,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_memory_whitespace.S": {
+    "fns": 1,
+    "n": 7,
+    "S_fork": 7,
+    "S_up": 7,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_move",
+  "functions": 1,
+  "reachable": 1,
+  "n": 5,
+  "K_up": 5,
+  "K_fork": 5,
+  "X": 5,
+  "S_up": 5,
+  "S_fork": 5,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_move.S": {
+    "fns": 1,
+    "n": 5,
+    "S_fork": 5,
+    "S_up": 5,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_movsx_bug",
+  "functions": 1,
+  "reachable": 1,
+  "n": 3,
+  "K_up": 3,
+  "K_fork": 3,
+  "X": 3,
+  "S_up": 3,
+  "S_fork": 3,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_movsx_bug.S": {
+    "fns": 1,
+    "n": 3,
+    "S_fork": 3,
+    "S_up": 3,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_movsxd",
+  "functions": 1,
+  "reachable": 1,
+  "n": 5,
+  "K_up": 5,
+  "K_fork": 5,
+  "X": 5,
+  "S_up": 5,
+  "S_fork": 5,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_movsxd.S": {
+    "fns": 1,
+    "n": 5,
+    "S_fork": 5,
+    "S_up": 5,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_mul_suffixed",
+  "functions": 1,
+  "reachable": 1,
+  "n": 24,
+  "K_up": 24,
+  "K_fork": 24,
+  "X": 24,
+  "S_up": 24,
+  "S_fork": 24,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_mul_suffixed.S": {
+    "fns": 1,
+    "n": 24,
+    "S_fork": 24,
+    "S_up": 24,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_multiply",
+  "functions": 1,
+  "reachable": 1,
+  "n": 9,
+  "K_up": 9,
+  "K_fork": 9,
+  "X": 9,
+  "S_up": 9,
+  "S_fork": 9,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_multiply.S": {
+    "fns": 1,
+    "n": 9,
+    "S_fork": 9,
+    "S_up": 9,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_nop",
+  "functions": 1,
+  "reachable": 1,
+  "n": 1,
+  "K_up": 1,
+  "K_fork": 1,
+  "X": 1,
+  "S_up": 1,
+  "S_fork": 1,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_nop.S": {
+    "fns": 1,
+    "n": 1,
+    "S_fork": 1,
+    "S_up": 1,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_paddd",
+  "functions": 1,
+  "reachable": 1,
+  "n": 15,
+  "K_up": 15,
+  "K_fork": 15,
+  "X": 15,
+  "S_up": 15,
+  "S_fork": 15,
+  "blockers": {
+   "alignment-checked SSE/AVX memory access": 3
+  },
+  "max_stack_sub": 32,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_paddd.S": {
+    "fns": 1,
+    "n": 15,
+    "S_fork": 15,
+    "S_up": 15,
+    "full_fork": 1,
+    "blockers": {
+     "alignment-checked SSE/AVX memory access": 3
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_palignr",
+  "functions": 1,
+  "reachable": 1,
+  "n": 19,
+  "K_up": 19,
+  "K_fork": 19,
+  "X": 15,
+  "S_up": 15,
+  "S_fork": 15,
+  "blockers": {
+   "alignment-checked SSE/AVX memory access": 5
+  },
+  "max_stack_sub": 32,
+  "full_fork": 0,
+  "full_up": 0,
+  "clean_fork": 0,
+  "entries": {
+   "test_palignr.S": {
+    "fns": 1,
+    "n": 19,
+    "S_fork": 15,
+    "S_up": 15,
+    "full_fork": 0,
+    "blockers": {
+     "alignment-checked SSE/AVX memory access": 5
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_pblendw",
+  "functions": 1,
+  "reachable": 1,
+  "n": 15,
+  "K_up": 15,
+  "K_fork": 15,
+  "X": 12,
+  "S_up": 12,
+  "S_fork": 12,
+  "blockers": {
+   "alignment-checked SSE/AVX memory access": 4
+  },
+  "max_stack_sub": 32,
+  "full_fork": 0,
+  "full_up": 0,
+  "clean_fork": 0,
+  "entries": {
+   "test_pblendw.S": {
+    "fns": 1,
+    "n": 15,
+    "S_fork": 12,
+    "S_up": 12,
+    "full_fork": 0,
+    "blockers": {
+     "alignment-checked SSE/AVX memory access": 4
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_pop_add_bug",
+  "functions": 1,
+  "reachable": 1,
+  "n": 2,
+  "K_up": 2,
+  "K_fork": 2,
+  "X": 2,
+  "S_up": 2,
+  "S_fork": 2,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_pop_add_bug.S": {
+    "fns": 1,
+    "n": 2,
+    "S_fork": 2,
+    "S_up": 2,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_pop_mem_rsp",
+  "functions": 1,
+  "reachable": 1,
+  "n": 12,
+  "K_up": 12,
+  "K_fork": 12,
+  "X": 12,
+  "S_up": 12,
+  "S_fork": 12,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_pop_mem_rsp.S": {
+    "fns": 1,
+    "n": 12,
+    "S_fork": 12,
+    "S_up": 12,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_pop_rsp",
+  "functions": 1,
+  "reachable": 1,
+  "n": 7,
+  "K_up": 7,
+  "K_fork": 7,
+  "X": 7,
+  "S_up": 7,
+  "S_fork": 7,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_pop_rsp.S": {
+    "fns": 1,
+    "n": 7,
+    "S_fork": 7,
+    "S_up": 7,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_pshufb",
+  "functions": 1,
+  "reachable": 1,
+  "n": 15,
+  "K_up": 15,
+  "K_fork": 15,
+  "X": 13,
+  "S_up": 13,
+  "S_fork": 13,
+  "blockers": {
+   "alignment-checked SSE/AVX memory access": 3
+  },
+  "max_stack_sub": 32,
+  "full_fork": 0,
+  "full_up": 0,
+  "clean_fork": 0,
+  "entries": {
+   "test_pshufb.S": {
+    "fns": 1,
+    "n": 15,
+    "S_fork": 13,
+    "S_up": 13,
+    "full_fork": 0,
+    "blockers": {
+     "alignment-checked SSE/AVX memory access": 3
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_pshufd",
+  "functions": 1,
+  "reachable": 1,
+  "n": 12,
+  "K_up": 12,
+  "K_fork": 12,
+  "X": 12,
+  "S_up": 12,
+  "S_fork": 12,
+  "blockers": {
+   "alignment-checked SSE/AVX memory access": 1
+  },
+  "max_stack_sub": 16,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_pshufd.S": {
+    "fns": 1,
+    "n": 12,
+    "S_fork": 12,
+    "S_up": 12,
+    "full_fork": 1,
+    "blockers": {
+     "alignment-checked SSE/AVX memory access": 1
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_rep_movsb",
+  "functions": 1,
+  "reachable": 1,
+  "n": 33,
+  "K_up": 33,
+  "K_fork": 33,
+  "X": 33,
+  "S_up": 33,
+  "S_fork": 33,
+  "blockers": {
+   "rep string instruction (x86isa: one iteration per step)": 3
+  },
+  "max_stack_sub": 64,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_rep_movsb.S": {
+    "fns": 1,
+    "n": 33,
+    "S_fork": 33,
+    "S_up": 33,
+    "full_fork": 1,
+    "blockers": {
+     "rep string instruction (x86isa: one iteration per step)": 3
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_rep_movsb_std",
+  "functions": 1,
+  "reachable": 1,
+  "n": 27,
+  "K_up": 27,
+  "K_fork": 27,
+  "X": 27,
+  "S_up": 27,
+  "S_fork": 27,
+  "blockers": {
+   "rep string instruction (x86isa: one iteration per step)": 2
+  },
+  "max_stack_sub": 64,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_rep_movsb_std.S": {
+    "fns": 1,
+    "n": 27,
+    "S_fork": 27,
+    "S_up": 27,
+    "full_fork": 1,
+    "blockers": {
+     "rep string instruction (x86isa: one iteration per step)": 2
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_rep_stosb",
+  "functions": 1,
+  "reachable": 1,
+  "n": 25,
+  "K_up": 25,
+  "K_fork": 25,
+  "X": 25,
+  "S_up": 25,
+  "S_fork": 25,
+  "blockers": {
+   "rep string instruction (x86isa: one iteration per step)": 3
+  },
+  "max_stack_sub": 64,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_rep_stosb.S": {
+    "fns": 1,
+    "n": 25,
+    "S_fork": 25,
+    "S_up": 25,
+    "full_fork": 1,
+    "blockers": {
+     "rep string instruction (x86isa: one iteration per step)": 3
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_rep_stosb_std",
+  "functions": 1,
+  "reachable": 1,
+  "n": 21,
+  "K_up": 21,
+  "K_fork": 21,
+  "X": 21,
+  "S_up": 21,
+  "S_fork": 21,
+  "blockers": {
+   "rep string instruction (x86isa: one iteration per step)": 2
+  },
+  "max_stack_sub": 64,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_rep_stosb_std.S": {
+    "fns": 1,
+    "n": 21,
+    "S_fork": 21,
+    "S_up": 21,
+    "full_fork": 1,
+    "blockers": {
+     "rep string instruction (x86isa: one iteration per step)": 2
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_rip_offset",
+  "functions": 1,
+  "reachable": 1,
+  "n": 4,
+  "K_up": 4,
+  "K_fork": 4,
+  "X": 4,
+  "S_up": 4,
+  "S_fork": 4,
+  "blockers": {
+   "function address taken (lea fn(%rip))": 1
+  },
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_rip_offset.S": {
+    "fns": 1,
+    "n": 4,
+    "S_fork": 4,
+    "S_up": 4,
+    "full_fork": 1,
+    "blockers": {
+     "function address taken (lea fn(%rip))": 1
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_rsp_absolute",
+  "functions": 1,
+  "reachable": 1,
+  "n": 6,
+  "K_up": 6,
+  "K_fork": 6,
+  "X": 6,
+  "S_up": 6,
+  "S_fork": 6,
+  "blockers": {
+   "red zone (negative offset from %rsp)": 1
+  },
+  "max_stack_sub": 24,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_rsp_absolute.S": {
+    "fns": 1,
+    "n": 6,
+    "S_fork": 6,
+    "S_up": 6,
+    "full_fork": 1,
+    "blockers": {
+     "red zone (negative offset from %rsp)": 1
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_sar_large_count",
+  "functions": 1,
+  "reachable": 1,
+  "n": 86,
+  "K_up": 86,
+  "K_fork": 86,
+  "X": 86,
+  "S_up": 86,
+  "S_fork": 86,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_sar_large_count.S": {
+    "fns": 1,
+    "n": 86,
+    "S_fork": 86,
+    "S_up": 86,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_sbb_wrap",
+  "functions": 1,
+  "reachable": 1,
+  "n": 3,
+  "K_up": 3,
+  "K_fork": 3,
+  "X": 3,
+  "S_up": 3,
+  "S_fork": 3,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_sbb_wrap.S": {
+    "fns": 1,
+    "n": 3,
+    "S_fork": 3,
+    "S_up": 3,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_sha256msg1",
+  "functions": 1,
+  "reachable": 1,
+  "n": 15,
+  "K_up": 15,
+  "K_fork": 15,
+  "X": 13,
+  "S_up": 13,
+  "S_fork": 13,
+  "blockers": {
+   "alignment-checked SSE/AVX memory access": 3
+  },
+  "max_stack_sub": 32,
+  "full_fork": 0,
+  "full_up": 0,
+  "clean_fork": 0,
+  "entries": {
+   "test_sha256msg1.S": {
+    "fns": 1,
+    "n": 15,
+    "S_fork": 13,
+    "S_up": 13,
+    "full_fork": 0,
+    "blockers": {
+     "alignment-checked SSE/AVX memory access": 3
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_sha256msg2",
+  "functions": 1,
+  "reachable": 1,
+  "n": 15,
+  "K_up": 15,
+  "K_fork": 15,
+  "X": 13,
+  "S_up": 13,
+  "S_fork": 13,
+  "blockers": {
+   "alignment-checked SSE/AVX memory access": 3
+  },
+  "max_stack_sub": 32,
+  "full_fork": 0,
+  "full_up": 0,
+  "clean_fork": 0,
+  "entries": {
+   "test_sha256msg2.S": {
+    "fns": 1,
+    "n": 15,
+    "S_fork": 13,
+    "S_up": 13,
+    "full_fork": 0,
+    "blockers": {
+     "alignment-checked SSE/AVX memory access": 3
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_sha256rnds2",
+  "functions": 1,
+  "reachable": 1,
+  "n": 20,
+  "K_up": 20,
+  "K_fork": 20,
+  "X": 18,
+  "S_up": 18,
+  "S_fork": 18,
+  "blockers": {
+   "alignment-checked SSE/AVX memory access": 4
+  },
+  "max_stack_sub": 48,
+  "full_fork": 0,
+  "full_up": 0,
+  "clean_fork": 0,
+  "entries": {
+   "test_sha256rnds2.S": {
+    "fns": 1,
+    "n": 20,
+    "S_fork": 18,
+    "S_up": 18,
+    "full_fork": 0,
+    "blockers": {
+     "alignment-checked SSE/AVX memory access": 4
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_shift_zero_count",
+  "functions": 1,
+  "reachable": 1,
+  "n": 15,
+  "K_up": 15,
+  "K_fork": 15,
+  "X": 15,
+  "S_up": 15,
+  "S_fork": 15,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_shift_zero_count.S": {
+    "fns": 1,
+    "n": 15,
+    "S_fork": 15,
+    "S_up": 15,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_shifts",
+  "functions": 1,
+  "reachable": 1,
+  "n": 22,
+  "K_up": 22,
+  "K_fork": 22,
+  "X": 22,
+  "S_up": 22,
+  "S_fork": 22,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_shifts.S": {
+    "fns": 1,
+    "n": 22,
+    "S_fork": 22,
+    "S_up": 22,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_shld_shrd_full_count",
+  "functions": 1,
+  "reachable": 1,
+  "n": 22,
+  "K_up": 22,
+  "K_fork": 22,
+  "X": 22,
+  "S_up": 22,
+  "S_fork": 22,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_shld_shrd_full_count.S": {
+    "fns": 1,
+    "n": 22,
+    "S_fork": 22,
+    "S_up": 22,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_shr_mask_imm",
+  "functions": 1,
+  "reachable": 1,
+  "n": 2,
+  "K_up": 2,
+  "K_fork": 2,
+  "X": 2,
+  "S_up": 2,
+  "S_fork": 2,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_shr_mask_imm.S": {
+    "fns": 1,
+    "n": 2,
+    "S_fork": 2,
+    "S_up": 2,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_single_arg_shift",
+  "functions": 1,
+  "reachable": 1,
+  "n": 21,
+  "K_up": 21,
+  "K_fork": 21,
+  "X": 21,
+  "S_up": 21,
+  "S_fork": 21,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_single_arg_shift.S": {
+    "fns": 1,
+    "n": 21,
+    "S_fork": 21,
+    "S_up": 21,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_sse_int_mov",
+  "functions": 1,
+  "reachable": 1,
+  "n": 15,
+  "K_up": 15,
+  "K_fork": 15,
+  "X": 15,
+  "S_up": 15,
+  "S_fork": 15,
+  "blockers": {
+   "alignment-checked SSE/AVX memory access": 2
+  },
+  "max_stack_sub": 64,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_sse_int_mov.S": {
+    "fns": 1,
+    "n": 15,
+    "S_fork": 15,
+    "S_up": 15,
+    "full_fork": 1,
+    "blockers": {
+     "alignment-checked SSE/AVX memory access": 2
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_sse_math",
+  "functions": 1,
+  "reachable": 1,
+  "n": 18,
+  "K_up": 18,
+  "K_fork": 18,
+  "X": 16,
+  "S_up": 16,
+  "S_fork": 16,
+  "blockers": {
+   "alignment-checked SSE/AVX memory access": 6
+  },
+  "max_stack_sub": 32,
+  "full_fork": 0,
+  "full_up": 0,
+  "clean_fork": 0,
+  "entries": {
+   "test_sse_math.S": {
+    "fns": 1,
+    "n": 18,
+    "S_fork": 16,
+    "S_up": 16,
+    "full_fork": 0,
+    "blockers": {
+     "alignment-checked SSE/AVX memory access": 6
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_sse_nan",
+  "functions": 1,
+  "reachable": 1,
+  "n": 17,
+  "K_up": 17,
+  "K_fork": 17,
+  "X": 14,
+  "S_up": 14,
+  "S_fork": 14,
+  "blockers": {
+   "alignment-checked SSE/AVX memory access": 4
+  },
+  "max_stack_sub": 32,
+  "full_fork": 0,
+  "full_up": 0,
+  "clean_fork": 0,
+  "entries": {
+   "test_sse_nan.S": {
+    "fns": 1,
+    "n": 17,
+    "S_fork": 14,
+    "S_up": 14,
+    "full_fork": 0,
+    "blockers": {
+     "alignment-checked SSE/AVX memory access": 4
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_symbol_operands",
+  "functions": 1,
+  "reachable": 1,
+  "n": 18,
+  "K_up": 18,
+  "K_fork": 18,
+  "X": 18,
+  "S_up": 18,
+  "S_fork": 18,
+  "blockers": {
+   "function address taken (lea fn(%rip))": 2,
+   "absolute address (sym as disp/imm)": 5
+  },
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_symbol_operands.S": {
+    "fns": 1,
+    "n": 18,
+    "S_fork": 18,
+    "S_up": 18,
+    "full_fork": 1,
+    "blockers": {
+     "function address taken (lea fn(%rip))": 2,
+     "absolute address (sym as disp/imm)": 5
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_vmovd",
+  "functions": 1,
+  "reachable": 1,
+  "n": 12,
+  "K_up": 12,
+  "K_fork": 12,
+  "X": 8,
+  "S_up": 8,
+  "S_fork": 8,
+  "blockers": {},
+  "max_stack_sub": 64,
+  "full_fork": 0,
+  "full_up": 0,
+  "clean_fork": 0,
+  "entries": {
+   "test_vmovd.S": {
+    "fns": 1,
+    "n": 12,
+    "S_fork": 8,
+    "S_up": 8,
+    "full_fork": 0,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_vmovdqa32",
+  "functions": 1,
+  "reachable": 1,
+  "n": 33,
+  "K_up": 33,
+  "K_fork": 33,
+  "X": 28,
+  "S_up": 28,
+  "S_fork": 28,
+  "blockers": {
+   "alignment-checked SSE/AVX memory access": 4
+  },
+  "max_stack_sub": 256,
+  "full_fork": 0,
+  "full_up": 0,
+  "clean_fork": 0,
+  "entries": {
+   "test_vmovdqa32.S": {
+    "fns": 1,
+    "n": 33,
+    "S_fork": 28,
+    "S_up": 28,
+    "full_fork": 0,
+    "blockers": {
+     "alignment-checked SSE/AVX memory access": 4
+    }
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_vmovdqu",
+  "functions": 1,
+  "reachable": 1,
+  "n": 16,
+  "K_up": 16,
+  "K_fork": 16,
+  "X": 16,
+  "S_up": 16,
+  "S_fork": 16,
+  "blockers": {},
+  "max_stack_sub": 96,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_vmovdqu.S": {
+    "fns": 1,
+    "n": 16,
+    "S_fork": 16,
+    "S_up": 16,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_vmovdqu32",
+  "functions": 1,
+  "reachable": 1,
+  "n": 35,
+  "K_up": 35,
+  "K_fork": 35,
+  "X": 28,
+  "S_up": 28,
+  "S_fork": 28,
+  "blockers": {},
+  "max_stack_sub": 256,
+  "full_fork": 0,
+  "full_up": 0,
+  "clean_fork": 0,
+  "entries": {
+   "test_vmovdqu32.S": {
+    "fns": 1,
+    "n": 35,
+    "S_fork": 28,
+    "S_up": 28,
+    "full_fork": 0,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_vmovq",
+  "functions": 1,
+  "reachable": 1,
+  "n": 16,
+  "K_up": 16,
+  "K_fork": 16,
+  "X": 11,
+  "S_up": 11,
+  "S_fork": 11,
+  "blockers": {},
+  "max_stack_sub": 64,
+  "full_fork": 0,
+  "full_up": 0,
+  "clean_fork": 0,
+  "entries": {
+   "test_vmovq.S": {
+    "fns": 1,
+    "n": 16,
+    "S_fork": 11,
+    "S_up": 11,
+    "full_fork": 0,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_vpaddd",
+  "functions": 1,
+  "reachable": 1,
+  "n": 35,
+  "K_up": 35,
+  "K_fork": 35,
+  "X": 30,
+  "S_up": 30,
+  "S_fork": 30,
+  "blockers": {},
+  "max_stack_sub": 256,
+  "full_fork": 0,
+  "full_up": 0,
+  "clean_fork": 0,
+  "entries": {
+   "test_vpaddd.S": {
+    "fns": 1,
+    "n": 35,
+    "S_fork": 30,
+    "S_up": 30,
+    "full_fork": 0,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_vprord",
+  "functions": 1,
+  "reachable": 1,
+  "n": 35,
+  "K_up": 35,
+  "K_fork": 35,
+  "X": 27,
+  "S_up": 27,
+  "S_fork": 27,
+  "blockers": {},
+  "max_stack_sub": 256,
+  "full_fork": 0,
+  "full_up": 0,
+  "clean_fork": 0,
+  "entries": {
+   "test_vprord.S": {
+    "fns": 1,
+    "n": 35,
+    "S_fork": 27,
+    "S_up": 27,
+    "full_fork": 0,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_vpsrld",
+  "functions": 1,
+  "reachable": 1,
+  "n": 36,
+  "K_up": 36,
+  "K_fork": 36,
+  "X": 27,
+  "S_up": 27,
+  "S_fork": 27,
+  "blockers": {},
+  "max_stack_sub": 256,
+  "full_fork": 0,
+  "full_up": 0,
+  "clean_fork": 0,
+  "entries": {
+   "test_vpsrld.S": {
+    "fns": 1,
+    "n": 36,
+    "S_fork": 27,
+    "S_up": 27,
+    "full_fork": 0,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_vpternlogd",
+  "functions": 1,
+  "reachable": 1,
+  "n": 44,
+  "K_up": 44,
+  "K_fork": 44,
+  "X": 27,
+  "S_up": 27,
+  "S_fork": 27,
+  "blockers": {},
+  "max_stack_sub": 256,
+  "full_fork": 0,
+  "full_up": 0,
+  "clean_fork": 0,
+  "entries": {
+   "test_vpternlogd.S": {
+    "fns": 1,
+    "n": 44,
+    "S_fork": 27,
+    "S_up": 27,
+    "full_fork": 0,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_vzeroupper",
+  "functions": 1,
+  "reachable": 1,
+  "n": 9,
+  "K_up": 9,
+  "K_fork": 9,
+  "X": 9,
+  "S_up": 9,
+  "S_fork": 9,
+  "blockers": {},
+  "max_stack_sub": 64,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_vzeroupper.S": {
+    "fns": 1,
+    "n": 9,
+    "S_fork": 9,
+    "S_up": 9,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ },
+ {
+  "file": "test_zero_extend",
+  "functions": 1,
+  "reachable": 1,
+  "n": 12,
+  "K_up": 12,
+  "K_fork": 12,
+  "X": 12,
+  "S_up": 12,
+  "S_fork": 12,
+  "blockers": {},
+  "max_stack_sub": 0,
+  "full_fork": 1,
+  "full_up": 1,
+  "clean_fork": 1,
+  "entries": {
+   "test_zero_extend.S": {
+    "fns": 1,
+    "n": 12,
+    "S_fork": 12,
+    "S_up": 12,
+    "full_fork": 1,
+    "blockers": {}
+   }
+  },
+  "jump_tables": 0,
+  "vtable_fns": 0
+ }
+]
