@@ -427,7 +427,7 @@ def RTotalStatement (E : Encoder) : Prop :=
 | `popRsp_step1C`, `popRsp_intermediate_not_canonical` | the `pop %rsp` residual (§2.5) | `Witness.lean:227, 244` |
 | `userMode64_userState c` | the literal `userInit` state satisfies `UserMode64`, for every `[SailChoice]` | `UserInit.lean:54` |
 | `memKey_inj`, `getElem?_toDMem`, `getElem?_toXMem`, `memAgree` | region-built memories (§5.2) | `MemSpec.lean` |
-| `refinementSig_of_stepSim W E S : StepSimFor E S → RefinementSigFor W E S` | the red-zone/signal variant follows from `step_sim` for every window `W` (§3.9) | `RedZone.lean:307` |
+| `refinementSig_of_stepSim W E S : StepSimFor E S → RefinementSigFor W E S` | the red-zone/signal variant follows from `step_sim` for every window `W` (§3.9) | `RedZone.lean:347` |
 | `refinement_of_refinementSig`, `refinementFor_of_refinementSig_zero E S : RefinementSigFor 0 E S → RefinementFor E S` | for every `W` the variant gives `RefinementFor`'s conclusion from `Eventually (step1H W) (PostH W post)`; at `W = 0` it implies the original statement (§3.9) | `RedZone.lean` |
 | `sigRun_final`, `envOK_id`, `envFF_ok`, `envFF_at` | a run's final states are `R`-related; the identity and a 0xFF-writing environment are admissible for every `W`, and the latter writes 0xFF at every mapped clobberable key (§3.9) | `RedZone.lean` |
 | `eventually_step1H_mono` | `Eventually (step1H W') (PostH W' post)` implies it for every `W ≤ W'` (§3.9) | `RedZone.lean` |
