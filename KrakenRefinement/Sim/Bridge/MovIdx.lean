@@ -38,7 +38,6 @@ def MemShapeIdx (L : Labels) (a : Int64) (pre : List UInt8) (r b x : Reg64) (s :
   (bs = pre ++ Enc.modrm 1 (Enc.regNum r) 4 :: sibIdx s x b :: Enc.leBytes v 1 ∧ Enc.inS 8 v) ∨
   (bs = pre ++ Enc.modrm 2 (Enc.regNum r) 4 :: sibIdx s x b :: Enc.leBytes v 4 ∧ Enc.inS 32 v)
 
-set_option linter.unusedSimpArgs false in
 theorem enc_mov_load_idx {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {d b x : Reg64}
     {s : Width} {e : ConstExpr} {bs : List UInt8}
     (he : Enc.encode L a n h (.regular .W64 .W64
@@ -74,7 +73,6 @@ theorem enc_mov_load_idx {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {d b 
     first | exact Or.inl ⟨rfl, rfl⟩ | exact Or.inr (Or.inl rfl) | exact Or.inr (Or.inr rfl) |
       exact Or.inl rfl | exact Or.inr rfl
 
-set_option linter.unusedSimpArgs false in
 theorem enc_mov_store_idx {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {r b x : Reg64}
     {s : Width} {e : ConstExpr} {bs : List UInt8}
     (he : Enc.encode L a n h (.regular .W64 .W64

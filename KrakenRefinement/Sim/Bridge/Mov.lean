@@ -48,7 +48,6 @@ def MemShape (L : Labels) (a : Int64) (pre : List UInt8) (r b : Reg64) (e : Cons
   (bs = pre ++ Enc.modrm 2 (Enc.regNum r) (rmOf b) :: (sibOf b ++ Enc.leBytes v 4) ∧
     Enc.inS 32 v)
 
-set_option linter.unusedSimpArgs false in
 theorem enc_mov_load {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {d b : Reg64}
     {e : ConstExpr} {bs : List UInt8}
     (he : Enc.encode L a n h (.regular .W64 .W64
@@ -74,10 +73,10 @@ theorem enc_mov_load {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {d b : Re
     · by_cases c8 : Enc.inS 8 (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt <;>
       by_cases c32 : Enc.inS 32 (@ConstExpr.interp L e ⟨a, a + 7⟩).toInt <;>
       cases hd : h.disp <;>
-      simp [hd, h4, h5, c8, c32, Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.dispVal,
+      simp [hd, h5, c8, c32, Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.dispVal,
         Enc.dispFits] at he <;>
       obtain ⟨rfl, rfl⟩ := he <;>
-      simp [h4, h5, c8, c32, rexRB] <;>
+      simp [h5, c8, c32, rexRB] <;>
       first | exact Or.inl ⟨rfl, rfl⟩ | exact Or.inr (Or.inl rfl) | exact Or.inr (Or.inr rfl) |
         exact Or.inl rfl | exact Or.inr rfl
     · by_cases c0 : (@ConstExpr.interp L e ⟨a, a + 3⟩).toInt = 0 <;>
@@ -91,7 +90,6 @@ theorem enc_mov_load {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {d b : Re
       first | exact Or.inl ⟨rfl, rfl⟩ | exact Or.inr (Or.inl rfl) | exact Or.inr (Or.inr rfl) |
         exact Or.inl rfl | exact Or.inr rfl
 
-set_option linter.unusedSimpArgs false in
 theorem enc_mov_store {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {r b : Reg64}
     {e : ConstExpr} {bs : List UInt8}
     (he : Enc.encode L a n h (.regular .W64 .W64
@@ -117,10 +115,10 @@ theorem enc_mov_store {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {r b : R
     · by_cases c8 : Enc.inS 8 (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt <;>
       by_cases c32 : Enc.inS 32 (@ConstExpr.interp L e ⟨a, a + 7⟩).toInt <;>
       cases hd : h.disp <;>
-      simp [hd, h4, h5, c8, c32, Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.dispVal,
+      simp [hd, h5, c8, c32, Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.dispVal,
         Enc.dispFits] at he <;>
       obtain ⟨rfl, rfl⟩ := he <;>
-      simp [h4, h5, c8, c32, rexRB] <;>
+      simp [h5, c8, c32, rexRB] <;>
       first | exact Or.inl ⟨rfl, rfl⟩ | exact Or.inr (Or.inl rfl) | exact Or.inr (Or.inr rfl) |
         exact Or.inl rfl | exact Or.inr rfl
     · by_cases c0 : (@ConstExpr.interp L e ⟨a, a + 3⟩).toInt = 0 <;>
@@ -140,20 +138,17 @@ theorem rex_bounds (r b : Reg64) :
     0x48 ≤ (rexRB r b).toBitVec.toNat ∧ (rexRB r b).toBitVec.toNat ≤ 0x4F := by
   cases r <;> cases b <;> decide
 
-set_option maxRecDepth 4000 in
 theorem modrm_mod (md : Nat) (hmd : md < 3) (r b : Reg64) :
     _get_modr_m_mod (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec = BitVec.ofNat 2 md := by
   match md, hmd with
   | 0, _ | 1, _ | 2, _ => cases r <;> cases b <;> decide
 
-set_option maxRecDepth 4000 in
 theorem modrm_reg (md : Nat) (hmd : md < 3) (r b : Reg64) :
     regOfIdx (reg_index (_get_modr_m_reg (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec)
       (rexRB r b).toBitVec 2#2) = r := by
   match md, hmd with
   | 0, _ | 1, _ | 2, _ => cases r <;> cases b <;> decide
 
-set_option maxRecDepth 4000 in
 theorem modrm_rm (md : Nat) (hmd : md < 3) (r b : Reg64) (h4 : Enc.regNum b % 8 ≠ 4) :
     _get_modr_m_r_m (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec ≠ 4#3 ∧
     (Enc.regNum b % 8 ≠ 5 →
@@ -163,7 +158,6 @@ theorem modrm_rm (md : Nat) (hmd : md < 3) (r b : Reg64) (h4 : Enc.regNum b % 8 
   match md, hmd with
   | 0, _ | 1, _ | 2, _ => cases r <;> cases b <;> simp (config := {decide := true}) at h4 ⊢
 
-set_option maxRecDepth 4000 in
 theorem modrm_sib (md : Nat) (hmd : md < 3) (r b : Reg64) (h4 : Enc.regNum b % 8 = 4) :
     _get_modr_m_r_m (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec = 4#3 ∧
     _get_sib_base (32 + UInt8.ofNat (Enc.regNum b % 8)).toBitVec ≠ 5#3 ∧

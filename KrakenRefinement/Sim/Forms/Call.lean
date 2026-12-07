@@ -26,11 +26,12 @@ theorem call_instrEffect [Host] (k : Nat) (aw w : Width) (e : ConstExpr) (dat : 
     ({ dat with regs := dat.regs.set64 .rsp (dat.regs.get64 .rsp - Width.W64.bytesv) }.store
       (dat.regs.get64 .rsp - Width.W64.bytesv) (w := .W64)
       (Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)).toBitVec
-      (fun d' => Effects.done ⟨d', Int64.ofBitVec (Host.addrOf k + Int64.ofNat (Host.layout.instrSize k) +
-        e.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)⟩).toBitVec⟩)).All
+      (fun d' => Effects.done ⟨d',
+        Int64.ofBitVec (Host.addrOf k + Int64.ofNat (Host.layout.instrSize k) +
+          e.interp ⟨Host.addrOf k,
+            Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)⟩).toBitVec⟩)).All
       P := Iff.rfl
 
-set_option linter.unusedSimpArgs false in
 theorem enc_call {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw w : Width}
     {e : ConstExpr} {bs : List UInt8}
     (he : Enc.encode L a n h (.regular aw w (.call (.rel e))) = some bs) :

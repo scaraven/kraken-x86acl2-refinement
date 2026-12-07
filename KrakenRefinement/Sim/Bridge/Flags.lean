@@ -135,8 +135,8 @@ theorem ccHolds_ccNum (cc : CondCode) {d : MachineData} {σ : XState} (h : Flags
     ccHolds (BitVec.ofNat 4 (Enc.ccNum cc)) f = cc.interp d.status := by
   obtain ⟨g, hg, h0, h2, -, h6, h7, h11, -⟩ := h
   rw [hf] at hg; cases hg
-  simp only [BitVec.getLsbD_eq_getElem (by decide : 0 < 32), BitVec.getLsbD_eq_getElem (by decide : 2 < 32),
-    BitVec.getLsbD_eq_getElem (by decide : 6 < 32), BitVec.getLsbD_eq_getElem (by decide : 7 < 32),
+  simp only [BitVec.getLsbD_eq_getElem (by decide : 0 < 32),
+    BitVec.getLsbD_eq_getElem (by decide : 2 < 32), BitVec.getLsbD_eq_getElem (by decide : 6 < 32), BitVec.getLsbD_eq_getElem (by decide : 7 < 32),
     BitVec.getLsbD_eq_getElem (by decide : 11 < 32), ccHolds, h0, h2, h6, h7, h11]
   cases cc <;> first | rfl | exact Bool.or_comm _ _
 

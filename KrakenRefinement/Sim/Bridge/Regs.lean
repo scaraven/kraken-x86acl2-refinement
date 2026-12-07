@@ -26,9 +26,6 @@ theorem get64_set64_ne (m : Reg64s) {r q : Reg64} (v : BitVec 64) (h : r ≠ q) 
 theorem get_low64 (m : Reg64s) (r : Reg64) : m.get (.low r .W64) = m.get64 r := by
   simp [Reg64s.get, Reg.base, Reg.offset, BitVec.take, BitVec.drop]
 
-theorem set_low64 (m : Reg64s) (r : Reg64) (v : BitVec 64) : m.set (.low r .W64) v = m.set64 r v :=
-  rfl
-
 /-! ## Model register files: GPR reads through non-GPR writes -/
 
 theorem gpr_ne_rip (q : Reg64) : gpr q ≠ .rip := by cases q <;> decide

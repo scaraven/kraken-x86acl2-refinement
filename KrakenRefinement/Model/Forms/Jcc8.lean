@@ -73,12 +73,13 @@ theorem jcc8_step {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     jcc8_cond_run op ho1 ho2 hf]
   rw [show Sail.BitVec.signExtend ((pc + 1#64).setWidth 48) 64 = pc + 1#64 from hc1]
   cases hcc : ccHolds (op.setWidth 4) fl
-  · simp only [Bool.false_eq_true, ↓reduceIte, run_bind, add_to_iptr_off σ pc 1 1 hc1 (by decide) hc2, Nat.reduceAdd]
+  · simp only [Bool.false_eq_true, ↓reduceIte, run_bind,
+      add_to_iptr_off σ pc 1 1 hc1 (by decide) hc2, Nat.reduceAdd]
     exact write_iptr_run hc2 hlog
   · have ht := htgt hcc
     have e : pc + 1#64 + BitVec.ofInt 64 (1 + d.toInt) = pc + 2#64 + d.signExtend 64 := by
-      rw [BitVec.ofInt_add, show BitVec.ofInt 64 d.toInt = d.signExtend 64 from rfl, BitVec.add_assoc,
-        ← BitVec.add_assoc 1#64, BitVec.add_assoc pc]
+      rw [BitVec.ofInt_add, show BitVec.ofInt 64 d.toInt = d.signExtend 64 from rfl,
+        BitVec.add_assoc, ← BitVec.add_assoc 1#64, BitVec.add_assoc pc]
       rfl
     have hr : -(2 ^ 47 : Int) ≤ 1 + d.toInt ∧ 1 + d.toInt < 2 ^ 47 := by
       have := BitVec.toInt_lt (x := d); have := BitVec.le_toInt (x := d)

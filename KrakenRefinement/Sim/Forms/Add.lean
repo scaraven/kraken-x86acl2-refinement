@@ -65,7 +65,6 @@ theorem enc_add {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Width} {
   cases hs : h.swap <;> simp [hs, Enc.firstFit, Enc.resolve] at he ⊢ <;>
     exact ⟨he.1.symm, he.2.symm⟩
 
-set_option maxRecDepth 2000 in
 theorem add_decode (r d : Reg64) :
     0x48 ≤ (rexRB r d).toBitVec.toNat ∧ (rexRB r d).toBitVec.toNat ≤ 0x4F ∧
     _get_modr_m_mod (Enc.modrm 3 (Enc.regNum r) (Enc.regNum d)).toBitVec = 3#2 ∧

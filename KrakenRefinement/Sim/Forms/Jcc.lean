@@ -32,7 +32,6 @@ theorem jcc_instrEffect [Host] (k : Nat) (aw w : Width) (cc : CondCode) (l : Str
 
 /-! ## Encoder side -/
 
-set_option linter.unusedSimpArgs false in
 theorem enc_jcc {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw w : Width}
     {cc : CondCode} {l : String} {bs : List UInt8}
     (he : Enc.encode L a n h (.regular aw w (.jcc cc l)) = some bs) :

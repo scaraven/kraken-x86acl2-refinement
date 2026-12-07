@@ -1,7 +1,7 @@
 # Pilot, layer (b): the Kraken bridge for the six pilot forms (Stage B2)
 
-Base `b17cf89`, branch `stage-b2`. Check: `timeout 3600 lake build KrakenRefinement` -> `Build
-completed successfully (307 jobs)`.
+Base `b17cf89`, branch `stage-b2`. Check at the round-1 amendment commit (on top of `4b05675`):
+`timeout 3600 lake build KrakenRefinement` -> `Build completed successfully (313 jobs).`
 
 ## What is proved
 
@@ -39,7 +39,9 @@ pass 2 in `Sim/Forms/MovIdx.lean`) are:
 encoder can emit for these instructions is therefore covered. That is why the three Model files
 were added:
 - `Model/Forms/AddGE.lean`: `03 /r` (swap) for add;
-- `Model/Forms/MovDisp0.lean`: mod = 00 (zero displacement under `disp := .auto`), with and without SIB;
+- `Model/Forms/MovDisp0.lean`: mod = 00 (zero displacement under `disp := .auto`), with and without
+  SIB: the effective-address lemmas `effaddr_disp0_run`, `effaddr_sib_disp0_run`, which the bridge
+  passes to the existing `mov_*_core` lemmas with `n = 0`;
 - `Model/Forms/Jcc8.lean`: `70+cc rel8`. The existing `jcc_step_cc` covered only rel32.
 
 ### Non-vacuity (`Sim/Witness.lean`)
@@ -64,9 +66,21 @@ The following are proved:
 - `refinement_pilot_witness`: `refinement_pilot` instantiated at these states, with every hypothesis except the Kraken proof discharged;
 - `pilot_witness_run`: the model run that results for `krStart_step1C`.
 
-So every hypothesis of `refinement_pilot` holds together on one concrete program that uses all
-six forms. Two hypotheses are satisfied by explicit states: `R`, and Kraken's `Eventually
-step1C`. The witness runs only one Kraken step, not the whole program.
+So every hypothesis of `refinement_pilot` holds together on one concrete program that contains
+the six non-indexed forms (`ProgIn`, `Encodable`). Two hypotheses are satisfied by explicit
+states: `R`, and Kraken's `Eventually step1C`.
+
+Limits of the witness, stated plainly:
+- The witness runs only one Kraken step, not the whole program. The Kraken premise of a form's
+  `InstrSimFor` (`instrEffect … |>.All` with `CanonSucc`) is shown satisfiable by a proved Kraken
+  step for the base+disp load only. For add, store, jcc, call, ret and the two indexed forms it
+  is argued from the `F_instrEffect` unfolding (each is a short effect tree whose loads and stores
+  succeed on mapped bytes), not proved on a concrete state.
+- `call` and `ret` are not reachable from `krStart`: the load reads 0, rbx is 0, so `add` sets ZF
+  and `jz l` jumps to 0x401015, past the call and the ret. Running the program to the end would
+  need a start state that falls through (e.g. rbx = 1) and five more Kraken step lemmas.
+- The indexed forms are not in the program; they are witnessed only by membership in their
+  predicate and `Enc.encode … = some bs` (two `example`s in `Forms/MovIdx.lean`).
 
 ## Restriction table
 
@@ -82,16 +96,20 @@ leanXMSS functions (mostly `sphincs_verify`, plus Rust panic stubs). Over the ei
 wots_leaf) there are 1,803 instructions, matching the corpus description. The pass-1 counts below
 are whole-file counts. The eight-function counts follow the table.
 
-| Restriction in `S_pilot` | Why: the lemma that needs it | leanXMSS instructions it excludes |
-|---|---|---|
-| mov: address size W64 | Encoder emits `67` for aw = W32 (`Encoder/Core.lean:465`); `mov_load_core` / `mov_store_core` decode no `67` prefix | 0 (no 32-bit addressing in the file) |
-| ~~mov: no index register~~ (lifted in pass 2) | `MovLoadIdx`/`MovStoreIdx` cover `[b + x*s + e]` through `memOperandIdx` (Bridge/MovIdx) and the existing `mov_*_sib_core`. Index `rsp` is not a restriction of `S`: the encoder rejects it (x86 has no such encoding), so the `Encodable` premise excludes it (`enc_mov_load_idx` returns `x ≠ .rsp`) | 0 (was 65) |
-| mov: base is a register (no `rip`, no absolute) | Kraken's `AddrExpr` base must be `.reg b` in `MovLoad`/`MovStore`, and `memOperand` handles only that case. Rip-relative (mod 00, rm 101) and absolute (SIB base 101) also go through the same `hea` hypothesis, so they too need only a `memOperand` case | 29 (rip-relative loads) |
-| mov and add: operand width 64 | Kraken side: `load64_all` / `store64_all` (8-byte `Mem.loadInt`/`storeInt`), `RegsAgree.set` writes a full GPR; model side: lemmas assume REX.W | 233 non-64-bit moves with memory (`movl` 65, `movb` 82, `movw` 6, `movzbl` 80); `addl`/`addb` are in the other-mnemonic row |
-| add: register-register only | `add_rr_step_flags` / `add_ge_rr_step` are mod = 11 | 44 (`addq $imm` 42, memory 2) |
-| call: `.rel` only | `call_step` is `E8 rel32`; indirect `call *` is `FF /2` with no model lemma | 83 (`callq *…`) |
-| mov: register↔memory only | not a restriction of the pilot list (reg-reg and imm moves are other forms) | 385 (`movq reg,reg` 352, imm 33) |
-| `PopToRsp` (statement-wide, not this stage) | `ProgIn` excludes it | n/a |
+The column "excluded (8 functions)" counts over the eight-function corpus (1,803 instructions,
+`count2.py`); "whole file" is the pass-1 count over all 4,017 instructions of the `.s` file,
+kept for reference.
+
+| Restriction in `S_pilot` | Why: the lemma that needs it | excluded (8 functions) | whole file |
+|---|---|---|---|
+| mov: address size W64 | Encoder emits `67` for aw = W32 (`memMod`, `Encoder/Core.lean:186-189`); `mov_load_core` / `mov_store_core` decode no `67` prefix | 0 | 0 (no 32-bit addressing in the file) |
+| ~~mov: no index register~~ (lifted in pass 2) | `MovLoadIdx`/`MovStoreIdx` cover `[b + x*s + e]` through `memOperandIdx` (Bridge/MovIdx) and the existing `mov_*_sib_core`. Index `rsp` is not a restriction of `S`: the encoder rejects it (x86 has no such encoding), so the `Encodable` premise excludes it (`enc_mov_load_idx` returns `x ≠ .rsp`) | 0 (was 11) | 0 (was 65) |
+| mov: base is a register (no `rip`, no absolute) | Kraken's `AddrExpr` base must be `.reg b` in `MovLoad`/`MovStore`, and `memOperand` handles only that case. Rip-relative (mod 00, rm 101) and absolute (SIB base 101) also go through the same `hea` hypothesis, so they too need only a `memOperand` case | 8 (rip-relative loads) | 29 |
+| mov and add: operand width 64 | Kraken side: `load64_all` / `store64_all` (8-byte `Mem.loadInt`/`storeInt`), `RegsAgree.set` writes a full GPR; model side: lemmas assume REX.W | 37 non-64-bit moves with memory (`movb` 16, `movl` 13, `movw` 6, `movzbl` 2) | 233 (`movl` 65, `movb` 82, `movw` 6, `movzbl` 80); `addl`/`addb` are in the other-mnemonic row |
+| add: register-register only | `add_rr_step_flags` / `add_ge_rr_step` are mod = 11 | 26 (`addq $imm`) | 44 (`addq $imm` 42, memory 2) |
+| call: `.rel` only | `call_step` is `E8 rel32`; indirect `call *` is `FF /2` with no model lemma | 23 (`callq *…`) | 83 |
+| mov: register↔memory only | not a restriction of the pilot list (reg-reg and imm moves are other forms) | 182 (`movq reg,reg` 171, `movq $imm, mem` 11) | 385 (`movq reg,reg` 352, imm 33) |
+| `PopToRsp` (statement-wide, not this stage) | `ProgIn` excludes it | n/a | n/a |
 
 Whole file, pass 1: in S_pilot 1,565 of 4,017 (39%). Of these, 786 are `movq` loads and 491 are
 `movq` stores with base+disp, 104 are jcc, 94 are `addq r,r`, 81 are `callq` rel and 9 are `retq`.
@@ -120,23 +138,23 @@ docstrings. Total lines (`wc -l`) are in brackets.
 | File | Layer | CPU s | peak RSS MB | lines [total] |
 |---|---|---|---|---|
 | Model/Forms/AddGE.lean | (a) addition | 1.1 | 1701 | 85 [94] |
-| Model/Forms/MovDisp0.lean | (a) addition | 0.9 | 1692 | 121 [133] |
+| Model/Forms/MovDisp0.lean (round 1: unused step lemmas removed) | (a) addition | 0.8 | 1689 | 48 [56] |
 | Model/Forms/Jcc8.lean | (a) addition | 3.2 | 1790 | 82 [91] |
 | Sim/Bridge/Basic.lean | library | 0.8 | 1701 | 71 [90] |
-| Sim/Bridge/Regs.lean | library | 13.0 | 1732 | 56 [77] |
+| Sim/Bridge/Regs.lean (round 1) | library | 13.1 | 1728 | 54 [74] |
 | Sim/Bridge/Flags.lean | library | 2.7 | 1854 | 121 [143] |
 | Sim/Bridge/Mem.lean | library | 4.9 | 1823 | 225 [259] |
-| Sim/Bridge/Mov.lean | library (mem operand) | 10.6 | 2136 | 327 [358] |
+| Sim/Bridge/Mov.lean (round 1) | library (mem operand) | 10.9 | 2173 | 322 [353] |
 | Sim/Forms/Add.lean | form | 2.3 | 1864 | 121 [138] |
 | Sim/Forms/MovLoad.lean | form | 0.9 | 1712 | 83 [95] |
 | Sim/Forms/MovStore.lean | form | 1.8 | 1787 | 81 [90] |
 | Sim/Forms/Jcc.lean | form | 1.5 | 1728 | 138 [153] |
 | Sim/Forms/Call.lean | form | 1.0 | 1709 | 96 [106] |
 | Sim/Forms/Ret.lean | form | 0.8 | 1708 | 67 [76] |
-| Sim/Bridge/MovIdx.lean (pass 2) | library (indexed mem operand) | 5.4 | 1823 | 229 [253] |
+| Sim/Bridge/MovIdx.lean (round 1) | library (indexed mem operand) | 5.2 | 1827 | 227 [251] |
 | Sim/Forms/MovIdx.lean (pass 2) | form (2 forms) | 1.2 | 1724 | 148 [166] |
 | Sim/Pilot.lean | assembly | 0.7 | 1697 | 29 [37] |
-| Sim/Bridge/Post.lean (golf) | library (shared proof steps) | — | — | [101] |
+| Sim/Bridge/Post.lean (golf) | library (shared proof steps) | 1.8 | 1794 | 86 [101] |
 | Sim/Witness.lean | non-vacuity | 2.2 | 1779 | 276 [322] |
 
 The golf pass moved the repeated prefix-byte and `R`/`Frame`/`SameDom` steps of the load, store
@@ -149,7 +167,7 @@ Per form (marginal layer (b) file, plus any Model addition the form needed):
 | Form | CPU s | lines |
 |---|---|---|
 | add r64,r64 | 2.3 + 1.1 | 121 + 85 |
-| mov load | 0.9 (+0.9 shared MovDisp0) | 83 (+121 shared) |
+| mov load | 0.9 (+0.8 shared MovDisp0) | 83 (+48 shared) |
 | mov store | 1.8 (shares MovDisp0) | 81 |
 | jcc | 1.5 + 3.2 | 138 + 82 |
 | call rel32 | 1.0 | 96 |
@@ -160,7 +178,9 @@ Against D-G's proposed thresholds (≤ 2 CPU-min, ≤ 8 GB, ≤ 300 lines per fo
 last two forms): the last two forms (call, ret) cost 1.0 s / 0.8 s, 1.7 GB, and 96 / 67 lines.
 The worst form is add, at 3.4 s and 206 lines including its Model addition. These numbers cover
 layer (b) and the Model additions only. The existing Model lemmas (layer (a), Stage B1) are not
-re-measured here. The once-proved library costs 32 CPU-s and 800 lines.
+re-measured here. The once-proved library (Bridge/Basic, Regs, Flags, Mem, Mov, MovIdx, Post)
+costs about 39 CPU-s and 1,106 lines (71 + 54 + 121 + 225 + 322 + 227 + 86; Regs, Mov, MovIdx,
+Post and MovDisp0 re-measured in round 1, the rest are the pass-1 figures).
 
 ## Extrapolation to ~73 forms
 
@@ -199,7 +219,7 @@ elaboration is not the bottleneck. The bottleneck is the line count of the encod
 | `bytes_getD`, `prefix_bytes` | Bridge/Post | the fetched bytes in `getD` form; the first two bytes (REX, opcode) from `bs[0]?`, `bs[1]?` |
 | `toBitVec_add_ofNat`, `add_ofNat_add_ofNat` | Bridge/Basic | Int64/BitVec pc arithmetic |
 | `RegsAgree.set`, `RegsAgree.keep` | Bridge/Regs | GPR agreement after `gprSet`/`insert .rip`, or with registers unchanged |
-| `get_low64`, `set_low64`, `get64_set64_self/ne`, `gprGet?_insert_rip/rflags`, `get?_zmms_gprSet`, `regOfIdx_ofNat_regNum` | Bridge/Regs | register-file rewriting |
+| `get_low64`, `get64_set64_self/ne`, `gprGet?_insert_rip/rflags`, `get?_zmms_gprSet`, `regOfIdx_ofNat_regNum` | Bridge/Regs | register-file rewriting |
 | `FlagsAgree.keep`, `FlagsAgree.add`, `addFlags_bits`, `pf_eq` | Bridge/Flags | flag agreement when unchanged, or after `add` |
 | `ccHolds_ccNum` | Bridge/Flags | the model's condition test on the encoded nibble equals Kraken's `cc.interp status`, for all 16 conditions |
 | `load64_all`, `store64_all` | Bridge/Mem | from Kraken's `Effects.All` through `require_access`: the 8 bytes are mapped, and the continuation |

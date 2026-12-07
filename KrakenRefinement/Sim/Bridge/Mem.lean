@@ -133,8 +133,8 @@ theorem getElem?_storeInt (m : DataMem) (a : BitVec 64) (n : Nat) (hn : n ≤ 2 
     get?_At _ _ _ (by rw [Int.toBytes_length]; exact hn)]
 
 /-- The window of an 8-byte access, as `Nat` offsets. -/
-theorem sub_toNat_lt_of_eq {a p : BitVec 64} {j : Nat} (hj : j < 8) (h : p = a + BitVec.ofNat 64 j) :
-    (p - a).toNat = j := by
+theorem sub_toNat_lt_of_eq {a p : BitVec 64} {j : Nat} (hj : j < 8)
+    (h : p = a + BitVec.ofNat 64 j) : (p - a).toNat = j := by
   subst h
   rw [BitVec.add_comm a, BitVec.add_sub_cancel, BitVec.toNat_ofNat]; omega
 

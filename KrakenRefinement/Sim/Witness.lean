@@ -105,7 +105,8 @@ theorem pilot_progIn : ProgIn S_pilot Host.prog := by
   | n + 7 => cases hk
 
 /-- The labels of the pilot program: `l` is at 0x401015 (after the 21 code bytes). -/
-@[instance_reducible] def pilotLabels : Labels := ⟨fun l => if l = "l" then 0x401015 else -1, fun _ => 0⟩
+@[instance_reducible] def pilotLabels : Labels :=
+  ⟨fun l => if l = "l" then 0x401015 else -1, fun _ => 0⟩
 
 theorem pilot_labels : (inferInstance : Labels) = pilotLabels := by
   show Executable.labels (pilotLayout.apply pilotProg) (fun _ => 0) = _
@@ -199,7 +200,8 @@ def memList : List (Nat × BitVec 8) :=
     (List.range 24).map (fun i => (memKey (rsp0 - 8 + BitVec.ofNat 64 i), 0))
 
 /-- The model memory. -/
-def pilotMem : Std.ExtHashMap Nat (BitVec 8) := (∅ : Std.ExtHashMap Nat (BitVec 8)).insertMany memList
+def pilotMem : Std.ExtHashMap Nat (BitVec 8) :=
+  (∅ : Std.ExtHashMap Nat (BitVec 8)).insertMany memList
 
 theorem getElem?_pilotMem (a : Nat) :
     pilotMem[a]? = memList.findSomeRev? (fun p => if p.1 == a then some p.2 else none) := by
@@ -236,8 +238,9 @@ theorem pilotBytes_length (k : Nat) (hk : 0 < (pilotBytes k).length) :
     k < 6 ∧ (pilotBytes k).length < 6 := by
   unfold pilotBytes at hk ⊢; split at hk <;> simp_all
 
-theorem load_stack8 : Mem.loadInt krStart.data.dmem (krStart.data.regs.get64 .rsp + (8 : Int64).toBitVec)
-    Width.W64.bytes = some 0 := by
+theorem load_stack8 :
+    Mem.loadInt krStart.data.dmem (krStart.data.regs.get64 .rsp + (8 : Int64).toBitVec)
+      Width.W64.bytes = some 0 := by
   simp only [krStart, krData, Width.bytes, Reg64s.get64, Mem.loadInt, Mem.loadBytes]
   simp (disch := decide) only [Std.ExtHashMap.get?_eq_getElem?, get?_At, List.range_succ,
     List.range_zero]
@@ -299,7 +302,8 @@ theorem pilot_R (c : SailChoice.src.α) : R Enc.enc (fun _ => {}) krStart (xStar
     have h' : j < (pilotBytes k).length := pilot_codeBytes k ▸ h
     obtain ⟨hk, hl⟩ := pilotBytes_length k (by omega)
     rw [byteAddr, pilot_addrOf, Nat.min_eq_left (by omega), Std.ExtHashMap.mem_iff_isSome_getElem?,
-      getElem?_krStart, List.getElem?_eq_none (by simpa [stack] using pilot_code_far k hk j (by omega))]
+      getElem?_krStart,
+      List.getElem?_eq_none (by simpa [stack] using pilot_code_far k hk j (by omega))]
     simp
   mode := userMode64_gpr_rip (userMode64_userState c) .rsp rsp0 0x401000 rfl
 

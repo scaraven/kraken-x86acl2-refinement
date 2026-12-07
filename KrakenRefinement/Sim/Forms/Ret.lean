@@ -38,7 +38,8 @@ theorem instrSim_ret : InstrSimFor Enc.enc Ret := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨aw, w, rfl⟩ := hS
   obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
-  obtain ⟨-, rfl⟩ := enc_ret (L := inferInstance) (a := Host.addrOf k) (h := hints k) (aw := aw) (w := w) hbs
+  obtain ⟨-, rfl⟩ :=
+    enc_ret (L := inferInstance) (a := Host.addrOf k) (h := hints k) (aw := aw) (w := w) hbs
   rw [ret_instrEffect] at hstep
   obtain ⟨bs8, hl8, hQ, hC⟩ := load64_all hstep
   have hm := hR.mode
