@@ -27,3 +27,12 @@ name = "KrakenRefinement"
 [[lean_lib]]
 name = "ModelSmoke"
 srcDir = "test"
+
+# Kraken's fuzz runner (`KrakenRunnerX64.lean`, the root of Kraken's `krakenrunner_x64` exe) built
+# as a library from the read-only Kraken checkout, so that test/exec-diff can call its partial
+# `evalEffects`, `fuzzConfig` and `runKraken` (`import all`). Not a default target; nothing in
+# KrakenRefinement imports it. Build: lake build KrakenRunnerX64Lib
+[[lean_lib]]
+name = "KrakenRunnerX64Lib"
+srcDir = ".lake/packages/Kraken"
+roots = ["KrakenRunnerX64"]
