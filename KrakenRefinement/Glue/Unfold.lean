@@ -25,6 +25,8 @@ private theorem findSome?_eq_of_getElem? {α β : Type _} {f : α → Option β}
 
 variable [Host]
 
+/-- `instrEffect` of a regular instruction under `Effects.All` is its `Operation.interp` with the
+`next`/`jmp` continuations of `Executable.step` (definitional). -/
 theorem instrEffect_regular_all (k : Nat) (a w : Width) (op : Operation w) (d : MachineData)
     (P : MachineState → Prop) :
     (instrEffect k (.regular a w op) d).All P =
@@ -33,6 +35,8 @@ theorem instrEffect_regular_all (k : Nat) (a w : Width) (op : Operation w) (d : 
         (fun d' => .done ⟨d', Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩)
         (fun pc d' => .done ⟨d', pc⟩)).All P := rfl
 
+/-- `instrEffect` of an AVX instruction under `Effects.All` is its `AvxOperation.interp` with the
+`next` continuation of `Executable.step` (definitional; AVX operations have no `jmp`). -/
 theorem instrEffect_avx_all (k : Nat) (a : Width) (w : AvxWidth) (op : AvxOperation w)
     (d : MachineData) (P : MachineState → Prop) :
     (instrEffect k (.avx a w op) d).All P =

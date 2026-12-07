@@ -89,6 +89,7 @@ def InstrSimProgFor (E : Encoder) (S : Instr → Prop) : Prop :=
 
 /-! ## The reduction -/
 
+/-- The local obligation implies the `ProgIn` variant (`ProgIn` gives `S i ∧ ¬ PopToRsp i`). -/
 theorem instrSimProg_of_instrSim {E : Encoder} {S : Instr → Prop} (h : InstrSimFor E S) :
     InstrSimProgFor E S := fun hints k i s σ Q hk hp hpc he hR hstep =>
   h hints k i s σ Q hk (hp k i hk).1 (hp k i hk).2 hpc he hR hstep
@@ -115,11 +116,11 @@ theorem stepSim_of_instrSimProg {E : Encoder} {S : Instr → Prop} (h : InstrSim
       rw [step1_eq_directive hck (Nat.pos_of_ne_zero hpos) hpc.symm] at hstep
       have hne : bs.isEmpty = false := by
         simpa [ByteArray.isEmpty, Kraken.Layout.size] using hpos
-      simp [Directive.interp, hne, Effects.All] at hstep
+      simp only [Directive.interp, hne, Bool.false_eq_true, ↓reduceIte, Effects.All] at hstep
     | word n e =>
       obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hpos
       rw [step1_eq_directive hck (Nat.succ_pos m) hpc.symm] at hstep
-      simp [Directive.interp, Effects.All] at hstep
+      simp only [Directive.interp, Nat.succ_eq_add_one, Effects.All] at hstep
 
 /-- **The reduction**: the per-instruction obligation gives `StepSimFor`. -/
 theorem stepSim_of_instrSim {E : Encoder} {S : Instr → Prop} (h : InstrSimFor E S) :
@@ -141,11 +142,13 @@ theorem stepSim_iff_instrSimProg (E : Encoder) (S : Instr → Prop) :
 
 /-! ## Combining per-form results -/
 
+/-- The obligation is antitone in the instruction set: proving it for `S` proves it for `T ⊆ S`. -/
 theorem instrSim_mono {E : Encoder} {S T : Instr → Prop} (hTS : ∀ i, T i → S i)
     (h : InstrSimFor E S) : InstrSimFor E T :=
   fun hints k i s σ Q hk hT hpop hpc he hR hstep =>
     h hints k i s σ Q hk (hTS i hT) hpop hpc he hR hstep
 
+/-- Per-form results combine: obligations for `S` and `T` give the obligation for `S ∪ T`. -/
 theorem instrSim_or {E : Encoder} {S T : Instr → Prop} (hS : InstrSimFor E S)
     (hT : InstrSimFor E T) : InstrSimFor E (fun i => S i ∨ T i) :=
   fun hints k i s σ Q hk hST hpop hpc he hR hstep => hST.elim
@@ -154,6 +157,7 @@ theorem instrSim_or {E : Encoder} {S T : Instr → Prop} (hS : InstrSimFor E S)
 
 /-! ## Non-vacuity anchor: programs without instructions -/
 
+/-- The obligation holds trivially for the empty instruction set. -/
 theorem instrSim_empty (E : Encoder) : InstrSimFor E (fun _ => False) :=
   fun _ _ _ _ _ _ _ hS => hS.elim
 

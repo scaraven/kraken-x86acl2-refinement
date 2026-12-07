@@ -9,8 +9,8 @@ Modules: `KrakenRefinement/Glue/{Fetch,Reduction,Unfold,Witness}.lean` (imported
 | Theorem | Statement |
 |---|---|
 | `stepSim_of_instrSim` | `InstrSimFor E S → StepSimFor E S` (the reduction; `StepSimFor` is the unchanged one from `Statement/Main.lean`) |
-| `stepSim_iff_instrSimProg` | `StepSimFor E S ↔ InstrSimProgFor E S` (nothing is lost) |
-| `instrSimProg_of_instrSim` | `InstrSimFor E S → InstrSimProgFor E S` |
+| `stepSim_iff_instrSimProg` | `StepSimFor E S ↔ InstrSimProgFor E S` (nothing is lost: `InstrSimProgFor` is the exact form) |
+| `instrSimProg_of_instrSim` | `InstrSimFor E S → InstrSimProgFor E S` (`InstrSimFor` is sufficient but NOT shown necessary; it is proved for no non-empty `S` yet, and `InstrSimProgFor` is the fallback if a form needs whole-program facts) |
 | `instrSim_mono`, `instrSim_or` | the obligation is monotone in `S` and closed under unions |
 | `instrSim_empty`, `stepSim_empty` | both hold for `S = fun _ => False` (programs with labels and data only) |
 
@@ -34,7 +34,10 @@ def InstrSimFor (E : Encoder) (S : Instr → Prop) : Prop :=
 So: one instruction `i ∈ S` at one directive index `k`, Kraken's pc at its address, `R`-related
 states, and Kraken's demonic effect for `i` satisfying `Q ∧ CanonSucc` in every outcome. The
 conclusion is the same five facts as `StepSimFor`. `n` is free: `.nopalign` padding (one model
-step per NOP instruction the encoder emits; `instrSize_pos` makes the padding at least one byte) and `rep` (`count + 1`) need `n ≠ 1`.
+step per NOP instruction the encoder emits; `instrSize_pos` makes the padding at least one byte)
+needs `n ≠ 1`, and so may other forms whose model step count is not fixed (for example `rep`
+string instructions, whose model step count is expected to depend on the count register; this is
+not established here).
 `CanonSucc` reaches the obligation inside the postcondition, as `step1C` puts it there.
 
 The obligation does not mention the rest of the program beyond what `R` and `Encodable` already
