@@ -1,6 +1,6 @@
 # Kraken's executable interpreters and `step1`
 
-Modules: `KrakenRefinement/Exec/{Mirror,Tree,Param,Handle,Straightline,Eval,Witness}.lean`
+Modules: `KrakenRefinement/Exec/{Mirror,Tree,Param,Handle,Straightline,Eval,Determinism,FakeLayout,Witness}.lean`
 (imported by `KrakenRefinement.Exec`). Test: `test/exec-diff/`. Kraken: kevaundray fork 6930e39c
 (the `.lake/packages/Kraken` checkout; line numbers below are for it).
 
@@ -50,11 +50,14 @@ list. A state inside a straight-line block is never tested.
 results (same final `MachineData` and pc, or the same error string). Command and corpus:
 `test/exec-diff/README.md`. Result (2026-12-07):
 
-* `eval` vs `evalT`: 2366 cases (69 of them the runner's `runKraken` vs `evalT`), 1809 compared and
-  equal, 557 skipped because `evalT` ran out of fuel (`eval` would not return), **0 mismatches**.
-  The equal runs include 600 `.ok` results, 406 unimplemented, 160 #GP, 503 unmapped loads,
-  54 unmapped stores, 17 GOT refusals; 159 runs resolved an `undefined`, 173 crossed at least one
-  block boundary, 420 were stopped by `until_` after at least one block, 843 ran without labels.
+* `eval` vs `evalT`: 2390 cases (69 of them the runner's `runKraken` vs `evalT`), 1833 compared and
+  equal, 557 skipped because `evalT` ran out of fuel, **0 mismatches**. Of the skipped runs, 550 are
+  shown to diverge (a block-start state repeats, so `eval` cannot return either); 7 are not known
+  to diverge and are not compared. The equal runs include 624 `.ok` results, 406 unimplemented,
+  160 #GP, 503 unmapped loads, 54 unmapped stores, 17 GOT refusals; 183 runs resolved an
+  `undefined`, 185 crossed at least one block boundary, 444 were stopped by `until_` after at least
+  one block, 843 ran without labels. 24 hand-written cases make the block-start hashing observable
+  (a mutant hashing the run-start state fails 7 of them, a constant resolver 17).
 * `evalEffects` vs `evalEffectsT`: 37449 cases (the runner's real `parseSteps` closures on the 69
   hardware-test files, and every instruction of the 2000 random programs, three hashes each),
   **0 mismatches**; 4590 of them resolved an `undefined`, 17568 returned `none`.
@@ -73,7 +76,8 @@ Vocabulary (`Exec/Tree.lean`, `Exec/Straightline.lean`):
   `step1` evaluates. `Steps R`: finite chains of `R`.
 * `AddrDeterminesOffset e`: directives at equal addresses have equal offsets. For `Host.exe` it is
   `Host.addr_determines_offset` (`host_addrDeterminesOffset`); `addrDeterminesOffset_of_lt` proves it
-  for any executable whose bytes end below `2^64`.
+  for any executable whose bytes end below `2^64`, and `fakeLayout_addrDeterminesOffset` for the
+  runner's layout (`Exec/FakeLayout.lean`, below).
 
 Theorems, in words:
 
@@ -83,13 +87,16 @@ Theorems, in words:
 | `leaf_of_handleEffectsT`, `fails_of_handleEffectsT` | An `.ok x` of the resolved path is a `Leaf`; an `.error` is a `Fails`. The handler always resolves `undefined`, so its errors come only from the four failure constructors, where `All` is `False`. |
 | `evalEffectsT_of_all`, `leaf_of_evalEffectsT`, `fails_of_evalEffectsT` | The same for the fuzz runner's handler, for every hash `h`. |
 | `evalEffectsT_hash_indep` | A run that met no `undefined` (`sawUndef = false` at the end) gives the same result for every hash (the property the fuzzer's determinism check relies on). |
-| `directive_interp_rel` | Parametricity of `Directive.interp` (all 45 `Operation` and 26 `AvxOperation` forms, data, labels) in its `next`/`jmp` continuations: pointwise-related continuations give trees related by `TreeRel L` (same shape, leaves replaced by `L`-related trees). Needed because `straightline` and `step` call each instruction with different `next` continuations, and Lean has no free theorems. |
+| `directive_interp_rel` | Parametricity of `Directive.interp` (all 49 `Operation` and 26 `AvxOperation` forms, data, labels) in its `next`/`jmp` continuations: pointwise-related continuations give trees related by `TreeRel L` (same shape, leaves replaced by `L`-related trees). Needed because `straightline` and `step` call each instruction with different `next` continuations, and Lean has no free theorems. |
 | `straightline_leaf` | (b) Under `AddrDeterminesOffset e`: every `Leaf` of `e.straightline s .done labels` is reached from `s` by `Steps (Step1Leaf e labels)`. |
 | `straightline_fails` | Under the same hypothesis: a `Fails` of the straightline tree is a `Fails` of `e.step t .done labels` for some `t` reached from `s` by `Step1Leaf` steps. |
 | `evalT_ok` | Under `AddrDeterminesOffset e`, for every `labels`: `evalT fuel e s until_ (some labels) = .ok s'` implies `Steps (Step1Leaf e labels) s s'` and `until_ s' = true`. |
 | `evalT_error` | Same hypotheses: `evalT … = .error msg` with `msg ≠ outOfFuel` implies some `t` with `Steps (Step1Leaf e labels) s t` and `Fails (e.step t .done labels)`. |
 | `evalT_none` | Without labels, `evalT` either refuses GOT references or is the run with `e.labels panicSlots`. |
 | `evalT_ok_host`, `evalT_error_host` | The two for `Host.exe` and the `Labels` instance `step1` uses under `Host`; the error form gives `∀ Q, ¬ step1 Host.exe t Q`. |
+| `evalT_none_ok_host`, `evalT_none_error_host` | The same for `eval` called without labels (`labels = none`), when `Host.gotSlot = panicSlots` (`host_labels_eq`: then the labels `step1` uses are the ones `eval` computes); the error form excludes the GOT-slot refusal. |
+| `fakeLayout_addrDeterminesOffset` (`Exec/FakeLayout.lean`) | For every program whose hash-independent size bound `(prog.map fakeSizeBound).sum` is below `2^16` (`fakeSizeBound`: 15 per instruction, the `nop` size for `nop`, 0 per label, the byte count for data): `AddrDeterminesOffset prog.fakeLayout`. The start `(hash prog).toInt64 <<< 16` has its low 16 bits clear, so it is at most `2^64 - 2^16` whatever the hash; every size is at most its bound whatever the hash. |
+| `fakeHost`, `fakeHost_exe`, `fakeHost_labels` | Under the same bound, a `Host` with `Host.exe = prog.fakeLayout` (by `rfl`), `gotSlot = panicSlots`, and labels equal (by `rfl`) to `prog.fakeLayout.labels panicSlots`, the labels the runner passes to `eval` and installs in `parseSteps`. So every `Host` theorem applies to the runner's programs. |
 | `Step1Leaf.post` | `step1 e s Q → Step1Leaf e labels s t → Q t`. |
 | `Steps.inv`, `evalT_inv` | A `step1` invariant (`∀ t, Inv t → step1 Host.exe t Inv`) holds at every `.ok` result of `evalT` from an `Inv` state. |
 | `Steps.eventually`, `Steps.split_post`, `evalT_eventually` | If `Eventually (step1 Host.exe) post s` and `evalT` returns `.ok s'`, then either some state on a `Step1Leaf` chain from `s` to `s'` satisfies `post`, or `Eventually (step1 Host.exe) post s'` still holds. |
@@ -100,10 +107,11 @@ Theorems, in words:
 
 Labels: `step1` under `Host` uses `Executable.labels Host.exe Host.gotSlot`; `eval` uses whatever is
 passed, or `e.labels panicSlots` without labels. `Executable.labels` is the same function in both,
-so for `e = Host.exe` they agree on `label`. They agree on `gotSlot` exactly when
-`Host.gotSlot = panicSlots` (the witnesses use such a `Host`), or when the caller passes the `Host`
-instance to `eval`. The runner's programs have no GOT references (it rejects them), so its
-`gotSlot` is never called.
+so for `e = Host.exe` they agree on `label`. They agree on `gotSlot` when `Host.gotSlot = panicSlots`
+(`host_labels_eq`, proved; `fakeHost` and the witnesses are such hosts), or when the caller passes
+the `Host` instance to `eval`. Not proved, code reading only: the runner rejects programs with GOT
+references before running them (`runKraken`, `KrakenRunnerX64.lean:82-85`, and `parseSteps`), so in
+its runs `gotSlot` is never called.
 
 The `until_` check, precisely: `evalT_ok` says the final state satisfies `until_` and is reachable.
 It says nothing about the states `eval` passed: a state inside a straight-line block that satisfies
@@ -122,9 +130,16 @@ Non-vacuity (`Exec/Witness.lean`, by `simp`/`rfl`/`decide`, no `native_decide`):
 * `u_eval`, `u_step`: the runner's step on `leaq 41, %rax` (index 1 of the same program) returns
   rax = 41 with `sawUndef = false` for every hash, and `fuzzStep_unique` gives
   `step1 Host.exe s0 Q ↔ Q ⟨rax = 41, 0x401004⟩`.
+* On programs laid out by the runner's own `Program.fakeLayout` (start address and sizes stay
+  symbolic: the hash is opaque), under `fakeHost`: `f_eval`/`f_steps` run `main: leaq 41, %rax` with
+  labels and instantiate `evalT_ok_host`; `f_eval_none`/`f_none_steps` do the same without labels
+  through `evalT_none_ok_host`; `f_step` instantiates `fuzzStep_unique` on the runner's step of
+  `leaq`; `t_leaf` instantiates `fuzzStep_leaf` on `testq %rax, %rax`, whose AF is `undefined`
+  (`test_effects`: `evalEffectsT` reports the `undefined` and resolves AF from the hash), for every
+  hash.
 
 Axioms: `lake env lean test/exec-diff/Axioms.lean` audits every constant declared in a
-`KrakenRefinement.Exec.*` module: 273 theorems and 147 other constants, none outside `propext`,
+`KrakenRefinement.Exec.*` module: 320 theorems and 175 other constants, none outside `propext`,
 `Classical.choice`, `Quot.sound`.
 
 ## What is NOT proved
@@ -137,28 +152,46 @@ Axioms: `lake env lean test/exec-diff/Axioms.lean` audits every constant declare
 * That eval's resolution of `undefined` (hash of the block-start registers) matches hardware; the
   theorems hold for every resolution, and hardware may choose differently. (The per-instruction
   fuzzer only keeps sequences whose result does not depend on the resolution, `stepDeterministic`.)
-* Anything about `fakeLayout` executables without `AddrDeterminesOffset`: `fakeLayout` starts at
-  `hash prog <<< 16` (low 16 bits zero), so a program shorter than 2^16 bytes does not wrap and
-  `addrDeterminesOffset_of_lt` applies, but this was not proved for `fakeLayout` itself (its start
-  is an opaque hash).
+* Anything about `fakeLayout` programs whose size bound reaches `2^16` (about 4000 instructions at
+  15 bytes each). Measured with `#eval` (scratch script, not part of the build): the largest bound
+  over the 69 hardware-test files is 1290, and the concatenated leanXMSS program of corpus 4 (1885
+  directives) has bound 27225. A `Host` for a given program needs the bound as a proof (`decide`
+  for a literal program, as in the witnesses).
 * `fuzzStep_leaf` covers one directive of positive size; the fuzzer also runs size-0 directives
   (labels), which are inert, and rejects jumps (`jmp` continuation fails), as the lemma reflects.
 * The x86isa side: nothing here concerns the model or `StepSimFor`.
 
 ## TCB consequence
 
-**Fuzzing `eval` against hardware is evidence for `step1`, modulo mirror fidelity.** If `eval`
-returns `s'` on a program (and `AddrDeterminesOffset` holds, as for any non-wrapping layout), then,
-assuming `eval` computes what `evalT` computes, `s'` is reached by a chain of `step1` outcomes, so
-a test that compares `s'` with hardware is a test of states `step1` allows. Conversely, an `eval`
-error (other than fuel) is a reachable state where `step1` is `False` for every postcondition.
+**Fuzzing `eval` against hardware is evidence for `step1`, modulo mirror fidelity.** The moduli, in
+one place:
 
-For the per-instruction fuzzer (modulo the fidelity of `evalEffectsT`) the converse direction is
+1. **Mirror fidelity** (tested, not proved): `eval` computes what `evalT` computes and `evalEffects`
+   what `evalEffectsT` computes.
+2. **The layout condition**: proved for the runner's `fakeLayout` programs below the `2^16` size
+   bound (`fakeLayout_addrDeterminesOffset`, `fakeHost`); the bound holds for every program the
+   test corpus runs (measured: at most 27225), but is a per-program fact, not a theorem about the
+   runner.
+3. **Code addresses**: the hardware binary is laid out by the assembler, not by `fakeLayout`
+   (the runner's comment, `KrakenRunnerX64.lean:122-123`). The theorems relate Kraken's states at
+   `fakeLayout` addresses; the hardware run is a different, relocated run. The runner bridges this
+   only by testing (it generates no labels, `before/after_current_instruction` or rip-relative
+   operands, and `stepDeterministic` keeps only steps whose result is the same at `pc` and at
+   `pc + 0x1000`), not by a theorem.
+
+With these: if `eval` returns `s'` on a program, `s'` is reached by a chain of `step1` outcomes
+(`evalT_ok_host`, or `evalT_none_ok_host` for the runner's `labels = none` calls), so a test that
+compares `s'` with hardware is a test of states `step1` allows. Conversely, an `eval` error with
+labels, other than fuel (`evalT_error_host`), or without labels, other than fuel and the GOT-slot
+refusal "No GOT slot address mapping supplied" (`evalT_none_error_host`), is a reachable state where
+`step1` is `False` for every postcondition. The GOT refusal is not a `step1` failure.
+
+For the per-instruction fuzzer (moduli 1-3, with `evalEffectsT` for 1) the converse direction is
 proved too. When a step reports `sawUndef = false`, `fuzzStep_unique` shows that its result is the
 only outcome `step1` allows from that state, and that `step1` cannot fail there. A hardware run of
-the same directive from the same state that ends in different data is then a counterexample to
-`step1` itself: a bug in the semantics the refinement theorem is about, not only in the test
-interpreter. Steps that resolve an `undefined` give only the one-sided `fuzzStep_leaf`; the runner
+the same directive from the corresponding state (modulo 3) that ends in different data is then a
+counterexample to `step1` itself: a bug in the semantics the refinement theorem is about, not only
+in the test interpreter. Steps that resolve an `undefined` give only the one-sided `fuzzStep_leaf`; the runner
 compares those only when the result does not depend on the hash.
 
 For whole `eval` runs this uniqueness is not proved. The argument would chain `evalEffectsT_unique`

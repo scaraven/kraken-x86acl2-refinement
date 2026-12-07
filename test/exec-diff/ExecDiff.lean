@@ -9,7 +9,9 @@ Differential test: Kraken's partial interpreters against the total mirrors of
   and through per-instruction effect trees.
 
 Results must be equal: same final `MachineData` and pc, or the same error string. Runs whose
-`evalT` result is `outOfFuel` are counted and skipped (the partial `eval` would not return).
+`evalT` result is `outOfFuel` are counted and skipped, split into those shown to diverge (the
+block-start states repeat, so the partial `eval` cannot return) and the rest (possibly long runs).
+The case name is written to `progress.log` before `eval` is called, so a crash names its case.
 Coverage counters record what the agreeing runs exercised. The file throws if any case disagrees.
 
 Run: see `test/exec-diff/README.md`.
@@ -35,6 +37,7 @@ structure Stats where
   agree : Nat := 0
   mismatches : Array String := #[]
   skippedFuel : Nat := 0
+  skippedCycle : Nat := 0
   ok : Nat := 0
   errUnimpl : Nat := 0
   errGP : Nat := 0
@@ -94,21 +97,39 @@ def classify (st : Stats) : Except String MachineState → Stats
     else if m.startsWith "No GOT slot" then { st with errGot := st.errGot + 1 }
     else { st with errUnimpl := st.errUnimpl + 1 }
 
+/-- Divergence evidence for a run `evalT` did not finish: follows the blocks with `eval`'s resolver
+and reports whether a block-start state repeats (within a window of 16) before `until_` holds or an
+error occurs. `eval` is a function of the block-start state, so a repeat means it never returns. -/
+def cycleWalk (e : Executable) (until_ : MachineState → Bool) (labels : Labels) :
+    Nat → MachineState → List MachineState → Bool
+  | 0, _, _ => false
+  | fuel + 1, s, win =>
+    if until_ s then false else
+    if win.any (fun t => t.pc == s.pc && t.data == s.data) then true else
+    match handleEffectsT (hashResolver s) .ok (e.straightline s .done labels) with
+    | .ok s' => cycleWalk e until_ labels fuel s' ((s :: win).take 16)
+    | .error _ => false
+
 /-- One `eval` vs `evalT` case. -/
 def compareEval (FUEL : Nat) (name : String) (e : Executable) (s : MachineState)
-    (until_ : MachineState → Bool) (labels : Option Labels) (st : Stats) : Stats :=
+    (until_ : MachineState → Bool) (labels : Option Labels) (st : Stats) : IO Stats := do
   let rT := evalT FUEL e s until_ labels
   match rT with
   | .error m =>
-    if m == outOfFuel then { st with cases := st.cases + 1, skippedFuel := st.skippedFuel + 1 }
+    if m == outOfFuel then
+      let lab := labels.getD (e.labels panicSlots)
+      let st := { st with cases := st.cases + 1, skippedFuel := st.skippedFuel + 1 }
+      return if cycleWalk e until_ lab FUEL s [] then { st with skippedCycle := st.skippedCycle + 1 }
+        else st
     else finish rT
   | _ => finish rT
 where
-  finish (rT : Except String MachineState) : Stats :=
+  finish (rT : Except String MachineState) : IO Stats := do
+    logp s!"eval {name}"
     let rE := e.eval s until_ labels
     let st := { st with cases := st.cases + 1 }
     if !sameRes rE rT then
-      st.mis s!"{name}: eval {showRes rE} / evalT {showRes rT}"
+      return st.mis s!"{name}: eval {showRes rE} / evalT {showRes rT}"
     else
       let st := classify { st with agree := st.agree + 1 } rT
       let st := if labels.isNone then { st with labelsNone := st.labelsNone + 1 } else st
@@ -116,7 +137,7 @@ where
         | some l => some l
         | none => if hasSlot e then none else some (e.labels panicSlots)
       match lab? with
-      | none => st
+      | none => return st
       | some l =>
         let (n, u, untilLate) := walk e until_ l FUEL s 0 false
         let st := { st with blocks := st.blocks + n }
@@ -124,7 +145,7 @@ where
         let st := if n ≥ 2 then { st with multiBlock := st.multiBlock + 1 } else st
         let st := if untilLate then { st with untilAfterBoundary := st.untilAfterBoundary + 1 }
           else st
-        if until_ s then { st with untilAtStart := st.untilAtStart + 1 } else st
+        return if until_ s then { st with untilAtStart := st.untilAtStart + 1 } else st
 
 /-- One `evalEffects` vs `evalEffectsT` comparison. -/
 def compareEff (name : String) (h : UInt64) (es : Effects) (st : Stats) : Stats :=
@@ -214,10 +235,10 @@ def corpusAsm (st : Stats) : IO (Stats × Nat) := do
     st := { st with cases := st.cases + 1 }
     if sameRes rRun rT then st := { st with agree := st.agree + 1 }
     else st := st.mis s!"{name}: runKraken {showRes rRun} / evalT {showRes rT}"
-    st := compareEval 20000 (name ++ " (some labels)") exe s0 (finishCriterion labels) (some labels) st
-    st := compareEval 20000 (name ++ " (no labels)") exe s0 (finishCriterion labels) none st
+    st ← compareEval 20000 (name ++ " (some labels)") exe s0 (finishCriterion labels) (some labels) st
+    st ← compareEval 20000 (name ++ " (no labels)") exe s0 (finishCriterion labels) none st
     -- a stop condition that can fire at an intermediate block boundary
-    st := compareEval 20000 (name ++ " (rax%3)") exe s0
+    st ← compareEval 20000 (name ++ " (rax%3)") exe s0
       (fun s => finishCriterion labels s || s.data.regs.rax % 3 == 1) (some labels) st
     st ← compareSteps name asm st
   return (st, n)
@@ -248,9 +269,9 @@ def corpusHand (st : Stats) : IO Stats := do
       .jmp (.mem { base := some (.reg .rsp), idx := none }), .call (.mem (gotAddress)),
       .call (.reg .rax), .call (.reg .rsp)] do
     let e := one op
-    st := compareEval 20000 "got" e ⟨gotState, e.addrOf 0⟩ (fun s => s.pc != e.addrOf 0) (some gotLabels) st
+    st ← compareEval 20000 "got" e ⟨gotState, e.addrOf 0⟩ (fun s => s.pc != e.addrOf 0) (some gotLabels) st
     -- without labels: `eval` must refuse GOT references
-    st := compareEval 20000 "got/none" e ⟨gotState, e.addrOf 0⟩ (fun s => s.pc != e.addrOf 0) none st
+    st ← compareEval 20000 "got/none" e ⟨gotState, e.addrOf 0⟩ (fun s => s.pc != e.addrOf 0) none st
   -- data directives reached (unimplemented), a misaligned SSE store (#GP), unmapped load/store
   let mut progs : List Program := [[.byteArray ⟨#[0x90]⟩], [.word 8 (.label "x")]]
   for txt in ["movaps %xmm0, 1(%rsp)", "movq 0x10, %rax", "movq %rax, 0x10",
@@ -261,8 +282,23 @@ def corpusHand (st : Stats) : IO Stats := do
     | none => st := st.mis s!"hand: does not parse: {txt}"
   for p in progs do
     let e := p.fakeLayout
-    st := compareEval 20000 "hand" e ⟨initData, e.addrOf 0⟩ (fun s => s.data.regs.rax == 5) (some (e.labels panicSlots)) st
-    st := compareEval 20000 "hand/none" e ⟨initData, e.addrOf 0⟩ (fun s => s.data.regs.rax == 5) none st
+    st ← compareEval 20000 "hand" e ⟨initData, e.addrOf 0⟩ (fun s => s.data.regs.rax == 5) (some (e.labels panicSlots)) st
+    st ← compareEval 20000 "hand/none" e ⟨initData, e.addrOf 0⟩ (fun s => s.data.regs.rax == 5) none st
+  -- `eval` resolves `undefined` from the registers at the START of the current block. These cases
+  -- make that observable: AF of `andq`/`testq` is `undefined` and the final flags are compared.
+  -- (a) a second block (entered by a jump) after a register change; (b) a register change before
+  -- the `undefined` inside one block. Several constants, since each resolver bit is a coin flip.
+  for k in List.range 12 do
+    let c := 1000 + 7919 * k
+    for txt in [s!"movq ${c}, %rbx\njmp L\nL:\nandq %rbx, %rcx\njmp E\nE:",
+        s!"movq ${c}, %rbx\ntestq %rax, %rax\njmp E\nE:"] do
+      match ← parseLine txt with
+      | none => st := st.mis s!"hand: does not parse: {txt}"
+      | some p =>
+        let e := p.fakeLayout
+        let labels := e.labels panicSlots
+        let fin : MachineState → Bool := fun s => s.pc == labels.label "E"
+        st ← compareEval 20000 s!"hand/undef {k}" e ⟨initData, e.addrOf 0⟩ fin (some labels) st
   return st
 
 /-! ## Corpus 3: random programs with labels, branches, data and random instructions -/
@@ -334,7 +370,7 @@ def corpusRandom (n : Nat) (st : Stats) : StateT StdGen IO Stats := do
     let fin : MachineState → Bool := fun s => s.pc == labels.label _end
     let un : MachineState → Bool := if i % 3 == 0 then fun s => fin s || s.data.regs.rax % 4 == 1
       else fin
-    st := compareEval 2000 s!"random {i}" e s0 un (if i % 2 == 0 then some labels else none) st
+    st ← compareEval 2000 s!"random {i}" e s0 un (if i % 2 == 0 then some labels else none) st
     -- the effect trees of each instruction, with `evalEffects` as the runner calls it
     for c in e.withAddresses do
       if let .instr _ := c.directive then
@@ -346,13 +382,16 @@ def corpusRandom (n : Nat) (st : Stats) : StateT StdGen IO Stats := do
 
 /-! ## Corpus 4: leanXMSS x86-64 functions (leanVM PR #990, `signatures-x86_64.s`) -/
 
-def xmssPath : System.FilePath :=
-  "/tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/i2-branches/src990/formal/lean_sig_asm/rustc/asm/signatures-x86_64.s"
+/-- The leanXMSS assembly: `$XMSS_ASM`, else the copy used for the recorded results (this
+session's scratch area; it is not in the repository). -/
+def xmssPath : IO System.FilePath := do
+  return (← IO.getEnv "XMSS_ASM").getD
+    "/tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/i2-branches/src990/formal/lean_sig_asm/rustc/asm/signatures-x86_64.s"
 
 /-- Splits the file into functions (a global label up to its `.Lfunc_end`) and parses the ones
 Kraken's parser accepts, concatenated into one program. -/
 def xmssProgram : IO (Program × Array String × Array String) := do
-  let src ← IO.FS.readFile xmssPath
+  let src ← IO.FS.readFile (← xmssPath)
   let mut fns : Array (String × Array String) := #[]
   let mut cur : Option (String × Array String) := none
   for l in src.splitOn "\n" do
@@ -400,31 +439,44 @@ def corpusXmss (st : Stats) : IO (Stats × Array String × Array String) := do
       let regs : Reg64s := { rdi := 0x100000, rsi := 0x200000, rdx := .ofNat rdx, rcx := 0x300000 }
       let regs := { regs with r8 := 0x400000, r9 := 3, rsp := stackTop - 8 }
       let s0 : MachineState := ⟨{ regs, dmem := mem }, base.label f⟩
-      st := compareEval 5000 s!"xmss {f} seed {seed}" e s0 (fun s => s.pc == .ofNat sentinel.toNat) (some labels) st
-    st := compareEval 5000 s!"xmss {f} none" e ⟨initData, base.label f⟩ (fun _ => false) none st
+      st ← compareEval 5000 s!"xmss {f} seed {seed}" e s0 (fun s => s.pc == .ofNat sentinel.toNat) (some labels) st
+    st ← compareEval 5000 s!"xmss {f} none" e ⟨initData, base.label f⟩ (fun _ => false) none st
   return (st, okFns, badFns)
 
 def report (st : Stats) : String :=
-  s!"eval-vs-evalT cases: {st.cases}, agree: {st.agree}, skipped (outOfFuel, eval would diverge): {st.skippedFuel}\n" ++
+  s!"eval-vs-evalT cases: {st.cases}, agree: {st.agree}, skipped (outOfFuel): {st.skippedFuel}, of which shown divergent (block-start state repeats): {st.skippedCycle}\n" ++
   s!"  results: ok {st.ok}, unimplemented {st.errUnimpl}, #GP {st.errGP}, unmapped load {st.errLoad}, unmapped store {st.errStore}, GOT refusal {st.errGot}\n" ++
   s!"  coverage: runs resolving >= 1 undefined {st.withUndef}, runs with >= 2 blocks {st.multiBlock}, blocks in total {st.blocks}\n" ++
   s!"            until_ true at start {st.untilAtStart}, until_ stopped the run after >= 1 block {st.untilAfterBoundary}, labels = none {st.labelsNone}\n" ++
   s!"evalEffects-vs-evalEffectsT cases: {st.effCases}, agree: {st.effAgree}; some {st.effSome} (undefined seen {st.effUndef}), none {st.effNone}\n" ++
   s!"mismatches: {st.mismatches.size}"
 
+/-- `$EXECDIFF_CORPORA` selects corpora by digit (default `1234`, all of them). -/
 def runDiff : IO Unit := do
   IO.FS.writeFile progressPath ""
+  let sel := (← IO.getEnv "EXECDIFF_CORPORA").getD "1234"
   let t0 ← IO.monoMsNow
-  let (st, nFiles) ← corpusAsm {}
-  IO.println s!"[corpus 1] {nFiles} asm files\n{report st}"
-  logp s!"[corpus 1] {(← IO.monoMsNow) - t0} ms\n{report st}"
-  let st ← corpusHand st
-  IO.println s!"[corpus 1+2]\n{report st}"
-  let (st, _) ← (corpusRandom 2000 st).run (mkStdGen 20261207)
-  IO.println s!"[corpus 1+2+3]\n{report st}"
-  logp s!"[corpus 1+2+3] {(← IO.monoMsNow) - t0} ms\n{report st}"
-  let (st, okFns, badFns) ← corpusXmss st
-  IO.println s!"[corpus 4] parsed functions {okFns.size}: {okFns}; not parsed: {badFns}"
+  let mut st : Stats := {}
+  if sel.contains '1' then
+    let (st', nFiles) ← corpusAsm st
+    st := st'
+    IO.println s!"[corpus 1] {nFiles} asm files\n{report st}"
+    logp s!"[corpus 1] {(← IO.monoMsNow) - t0} ms\n{report st}"
+  if sel.contains '2' then
+    st ← corpusHand st
+    IO.println s!"[+ corpus 2]\n{report st}"
+  if sel.contains '3' then
+    let (st', _) ← (corpusRandom 2000 st).run (mkStdGen 20261207)
+    st := st'
+    IO.println s!"[+ corpus 3]\n{report st}"
+    logp s!"[+ corpus 3] {(← IO.monoMsNow) - t0} ms\n{report st}"
+  if sel.contains '4' then
+    if ← (← xmssPath).pathExists then
+      let (st', okFns, badFns) ← corpusXmss st
+      st := st'
+      IO.println s!"[+ corpus 4] parsed functions {okFns.size}: {okFns}; not parsed: {badFns}"
+    else
+      IO.println s!"[corpus 4] SKIPPED: {← xmssPath} not found (set XMSS_ASM)"
   IO.println s!"[all]\n{report st}"
   IO.println s!"time {(← IO.monoMsNow) - t0} ms"
   for m in st.mismatches.toList.take 20 do IO.println s!"MISMATCH {m}"

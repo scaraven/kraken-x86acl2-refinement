@@ -16,10 +16,20 @@ timeout 1800 lake build KrakenRunnerX64Lib KrakenRefinement
 timeout 3000 lake env lean test/exec-diff/ExecDiff.lean
 ```
 
+Prerequisite for corpus 4: the leanXMSS assembly `signatures-x86_64.s` (leanVM PR #990 head
+ae850bda, `formal/lean_sig_asm/rustc/asm/`). It is not in this repository; set `XMSS_ASM` to its
+path. Without it (the default path is this session's scratch copy) corpus 4 is skipped with a
+printed `[corpus 4] SKIPPED` line and the other corpora still run. `EXECDIFF_CORPORA` selects
+corpora by digit (default `1234`), e.g. `EXECDIFF_CORPORA=2` runs only the hand-written cases
+(a few seconds).
+
 `ExecDiff.lean` is a `module` that does `import all KrakenRunnerX64` (to reach the runner's private
 `evalEffects`, `fuzzConfig`, `runKraken`) and runs everything with `#eval`. It throws (non-zero exit,
 an error message) if any case disagrees. Progress goes to `test/exec-diff/progress.log`
-(git-ignored). `Axioms.lean` in this directory is the axiom audit of the proved part:
+(git-ignored); the name of every case is written there before the partial `eval` is called. If a
+mirror differed from `eval` on a run where `eval` diverges, `eval` would be called and Lean would
+abort with "deep recursion" (exit 134) before printing a report: the last `eval …` line of the log
+then names the case. `Axioms.lean` in this directory is the axiom audit of the proved part:
 `timeout 600 lake env lean test/exec-diff/Axioms.lean`.
 
 ## What is compared
@@ -39,7 +49,12 @@ direction flag and data memory) and pc, or the same error string.
    `jmp`/`call` through `gotSlot`, explicit labels), the same without labels (`eval` must refuse:
    "No GOT slot address mapping supplied"), a data byte and a data word reached (unimplemented), a
    misaligned `movaps` store (#GP), unmapped load and store, and a program where `until_` holds in
-   the middle of a straight-line block (eval runs past it; the mirror must too).
+   the middle of a straight-line block (eval runs past it; the mirror must too). And 24 cases that
+   pin down which state `eval` hashes to resolve `undefined` (the block start): AF of `andq`/`testq`
+   is `undefined` and the final flags are compared, (a) in a second block entered by a jump after a
+   `movq $c, %rbx` in the first, (b) after a `movq $c, %rbx` earlier in the same block, for 12
+   constants `c`. Mutation check (scratch copies, not committed): with `evalT` hashing the run-start
+   state instead, corpus 2 alone reports 7 mismatches; with a constant resolver (`from_hash 0`), 17.
 3. **2000 random programs** (seed 20261207): random instructions from the runner's own generator
    (`fuzzConfig.genInstr`, parsed), labels, `jcc`/`jmp`/`call` to labels (some absent: target -1),
    `ret`, data bytes/words, empty data, flag-`undefined` producers (`mul`, `imul`, shifts, `bt`,
@@ -54,8 +69,11 @@ direction flag and data memory) and pc, or the same error string.
    once without labels (GOT refusal).
 
 Fuel: `evalT` gets 20000 blocks (corpora 1, 2), 2000 (corpus 3), 5000 (corpus 4). A run whose
-`evalT` result is `outOfFuel` is counted as skipped and `eval` is not called (it would not return:
-typically a jump to an address where no directive starts, which `eval` re-enters forever).
+`evalT` result is `outOfFuel` is counted as skipped and `eval` is not called. Skipped runs are
+split: "shown divergent" means a block-start state repeated (within the last 16 blocks) before
+`until_` held or an error occurred; `eval` is a function of the block-start state, so it cannot
+return (typically a jump to an address where no directive starts, which `eval` re-enters with the
+same state). The remaining skipped runs are not known to diverge: they may be long runs.
 
 Coverage counters come from a separate walk over the blocks `evalT` visits, with `eval`'s resolver
 (test instrumentation, not compared): runs that resolved an `undefined`, runs with two or more blocks
@@ -65,17 +83,20 @@ and `until_` true at the start.
 ## Results (2026-12-07, Lean v4.36.0, Kraken fork 6930e39c; full output in `RESULTS.txt`)
 
 ```
-eval-vs-evalT cases: 2366, agree: 1809, skipped (outOfFuel, eval would diverge): 557
-  results: ok 600, unimplemented 406, #GP 160, unmapped load 503, unmapped store 54, GOT refusal 17
-  coverage: runs resolving >= 1 undefined 159, runs with >= 2 blocks 173, blocks in total 4118
-            until_ true at start 180, until_ stopped the run after >= 1 block 420, labels = none 843
+eval-vs-evalT cases: 2390, agree: 1833, skipped (outOfFuel): 557, of which shown divergent (block-start state repeats): 550
+  results: ok 624, unimplemented 406, #GP 160, unmapped load 503, unmapped store 54, GOT refusal 17
+  coverage: runs resolving >= 1 undefined 183, runs with >= 2 blocks 185, blocks in total 4154
+            until_ true at start 180, until_ stopped the run after >= 1 block 444, labels = none 843
 evalEffects-vs-evalEffectsT cases: 37449, agree: 37449; some 19881 (undefined seen 4590), none 17568
 mismatches: 0
-time 155083 ms
+time 165028 ms
 ```
 
 `cases` includes the 69 `runKraken`-vs-`evalT` comparisons (counted in `agree`, not in the result
-breakdown). Every non-skipped case agreed. Limits: the leanXMSS runs are shallow (60 cases: 8 reach the
-sentinel, 16 stop at an unmapped load, 12 are GOT refusals, 24 exceed the fuel; why each load is
-unmapped was not investigated); the random programs rarely run long; the `panic!` message of an unresolved GOT
-slot is not compared (it goes to stderr and differs in its source position; both return `0`).
+breakdown). Every non-skipped case agreed. Of the 557 skipped runs, 550 are shown to diverge, so
+`eval` does not return on them either; 7 (all in the random corpus) are not known to diverge and
+are not compared. Limits: the leanXMSS runs are shallow (60 cases: 8 reach the sentinel, 16 stop at
+an unmapped load, 12 are GOT refusals, 24 diverge, all of them shown divergent; why each load is
+unmapped was not investigated); the random programs rarely run long; the `panic!` message of an
+unresolved GOT slot is not compared (it goes to stderr and differs in its source position; both
+return `0`).

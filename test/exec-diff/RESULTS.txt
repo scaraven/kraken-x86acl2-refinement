@@ -1,31 +1,35 @@
 [corpus 1] 69 asm files
-eval-vs-evalT cases: 276, agree: 276, skipped (outOfFuel, eval would diverge): 0
+eval-vs-evalT cases: 276, agree: 276, skipped (outOfFuel): 0, of which shown divergent (block-start state repeats): 0
   results: ok 207, unimplemented 0, #GP 0, unmapped load 0, unmapped store 0, GOT refusal 0
   coverage: runs resolving >= 1 undefined 48, runs with >= 2 blocks 5, blocks in total 216
             until_ true at start 0, until_ stopped the run after >= 1 block 207, labels = none 69
 evalEffects-vs-evalEffectsT cases: 3639, agree: 3639; some 3615 (undefined seen 300), none 24
 mismatches: 0
-[corpus 1+2]
-eval-vs-evalT cases: 306, agree: 306, skipped (outOfFuel, eval would diverge): 0
-  results: ok 222, unimplemented 4, #GP 2, unmapped load 2, unmapped store 2, GOT refusal 5
-  coverage: runs resolving >= 1 undefined 48, runs with >= 2 blocks 7, blocks in total 243
-            until_ true at start 0, until_ stopped the run after >= 1 block 222, labels = none 84
+[+ corpus 2]
+eval-vs-evalT cases: 330, agree: 330, skipped (outOfFuel): 0, of which shown divergent (block-start state repeats): 0
+  results: ok 246, unimplemented 4, #GP 2, unmapped load 2, unmapped store 2, GOT refusal 5
+  coverage: runs resolving >= 1 undefined 72, runs with >= 2 blocks 19, blocks in total 279
+            until_ true at start 0, until_ stopped the run after >= 1 block 246, labels = none 84
 evalEffects-vs-evalEffectsT cases: 3639, agree: 3639; some 3615 (undefined seen 300), none 24
 mismatches: 0
-[corpus 1+2+3]
-eval-vs-evalT cases: 2306, agree: 1773, skipped (outOfFuel, eval would diverge): 533
-  results: ok 592, unimplemented 406, #GP 160, unmapped load 487, unmapped store 54, GOT refusal 5
-  coverage: runs resolving >= 1 undefined 151, runs with >= 2 blocks 165, blocks in total 4026
-            until_ true at start 180, until_ stopped the run after >= 1 block 412, labels = none 831
+[+ corpus 3]
+eval-vs-evalT cases: 2330, agree: 1797, skipped (outOfFuel): 533, of which shown divergent (block-start state repeats): 526
+  results: ok 616, unimplemented 406, #GP 160, unmapped load 487, unmapped store 54, GOT refusal 5
+  coverage: runs resolving >= 1 undefined 175, runs with >= 2 blocks 177, blocks in total 4062
+            until_ true at start 180, until_ stopped the run after >= 1 block 436, labels = none 831
 evalEffects-vs-evalEffectsT cases: 37449, agree: 37449; some 19881 (undefined seen 4590), none 17568
 mismatches: 0
-[corpus 4] parsed functions 12: #[memcpy, memset, xmss_verify, _RNvNtCs1gUZZmupoa8_4core9panicking9panic_fmt, _RNvNtNtCs1gUZZmupoa8_4core5slice5index16slice_index_fail, _RNvNtCs1gUZZmupoa8_4core9panicking5panic, _RNvNtCs1gUZZmupoa8_4core6option13unwrap_failed, _RNvCsndc0WgnAaH_9keccak2568keccak_f, _RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher6update, _RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher8finalize, _RNvMs_NtCs7Pyp4CbMBld_9lean_xmss6schemeNtB4_14LayerSignature4read, _RNvNtCs7Pyp4CbMBld_9lean_xmss4wots9wots_leaf]; not parsed: #[_RNvCs5fGHjzWXRav_7___rustc17rust_begin_unwind, sphincs_verify]
+[+ corpus 4] parsed functions 12: #[memcpy, memset, xmss_verify, _RNvNtCs1gUZZmupoa8_4core9panicking9panic_fmt, _RNvNtNtCs1gUZZmupoa8_4core5slice5index16slice_index_fail, _RNvNtCs1gUZZmupoa8_4core9panicking5panic, _RNvNtCs1gUZZmupoa8_4core6option13unwrap_failed, _RNvCsndc0WgnAaH_9keccak2568keccak_f, _RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher6update, _RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher8finalize, _RNvMs_NtCs7Pyp4CbMBld_9lean_xmss6schemeNtB4_14LayerSignature4read, _RNvNtCs7Pyp4CbMBld_9lean_xmss4wots9wots_leaf]; not parsed: #[_RNvCs5fGHjzWXRav_7___rustc17rust_begin_unwind, sphincs_verify]
 [all]
-eval-vs-evalT cases: 2366, agree: 1809, skipped (outOfFuel, eval would diverge): 557
-  results: ok 600, unimplemented 406, #GP 160, unmapped load 503, unmapped store 54, GOT refusal 17
-  coverage: runs resolving >= 1 undefined 159, runs with >= 2 blocks 173, blocks in total 4118
-            until_ true at start 180, until_ stopped the run after >= 1 block 420, labels = none 843
+eval-vs-evalT cases: 2390, agree: 1833, skipped (outOfFuel): 557, of which shown divergent (block-start state repeats): 550
+  results: ok 624, unimplemented 406, #GP 160, unmapped load 503, unmapped store 54, GOT refusal 17
+  coverage: runs resolving >= 1 undefined 183, runs with >= 2 blocks 185, blocks in total 4154
+            until_ true at start 180, until_ stopped the run after >= 1 block 444, labels = none 843
 evalEffects-vs-evalEffectsT cases: 37449, agree: 37449; some 19881 (undefined seen 4590), none 17568
 mismatches: 0
-time 155083 ms
+time 165028 ms
+
+real	2m46.780s
+user	2m45.578s
+sys	0m1.879s
 EXIT 0
