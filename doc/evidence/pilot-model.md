@@ -73,7 +73,9 @@ Round 1 added the rflags frame and `UserMode64` preservation:
   `UserMode64.with_mem`: memory is irrelevant.
 - `userMode64_gpr_flags_rip`, `userMode64_gpr_rip`, `userMode64_rip_gpr`, `userMode64_rip`: one
   per register-file shape the step lemmas produce. So step lemmas chain; `Model/Witness.lean`
-  shows it for `add` followed by a `UserMode64` post-state.
+  derives `UserMode64` of an `add` post-state, and its last example runs two `add rax, rax`
+  steps in a row on a symbolic user state (round 2). The second step reads the first post-state's
+  GPRs through `gprGet?_insert_of_not_gpr` (`Regs.lean`, symbolic `Reg64`).
 
 Non-vacuity (round 1): `Model/Witness.lean` instantiates `add_rr_step_flags`,
 `mov_load_disp8_step`, `mov_store_disp8_step`, `mov_load_sib_disp8_step`,
@@ -84,8 +86,8 @@ default build, so it is a regression guard.
 
 `#print axioms` reports exactly `[propext, Classical.choice, Quot.sound]` for all 14 step lemmas
 (12 `*_step`, `add_rr_step_flags`, `jcc_step_cc`), `jcc_cond_run`, `jcc_cond_total`, the
-little-endian and `wr64` lemmas, `rflagsMerge_mask`, `addFlags_mask` and the five `UserMode64`
-preservation lemmas (`getLsbD_wbByte` uses only `propext, Quot.sound`). `not_written_ms_fault`
+little-endian and `wr64` lemmas, `rflagsMerge_mask`, `addFlags_mask`, `gprGet?_insert_of_not_gpr` and the six `UserMode64`
+preservation lemmas (`UserMode64.of_regs`, `UserMode64.with_mem` and the four shape lemmas) (`getLsbD_wbByte` uses only `propext, Quot.sound`). `not_written_ms_fault`
 uses no axioms. The committed
 Lean contains no `sorry`, `admit`, `axiom`, `native_decide`, `bv_decide` or `implemented_by`
 (checked with `grep -rnw`). `vendor/x86isa` and `scripts/postprocess_model.py` are not touched.
@@ -100,19 +102,19 @@ Lean contains no `sorry`, `admit`, `axiom`, `native_decide`, `bv_decide` or `imp
 | `Arith.lean` | canonical ⇔ toInt range, `bits_of_int`, `byteKey` = `memKey`, `add_to_iptr` | 84 |
 | `Fetch.lean` | code-byte fetch, REX/opcode steps of the prefix scan | 97 |
 | `Decode.lean` | `fde_rex_modrm_run` (REX+op+ModRM) and `fde_plain_run` (one opcode byte) | 114 |
-| `Regs.lean` | `regOfIdx` (`BitVec 4` → `Reg64`), `gprSet`, `rgfi`/`write_rgfi` by a 16-way split | 72 |
+| `Regs.lean` | `regOfIdx` (`BitVec 4` → `Reg64`), `gprSet`, `rgfi`/`write_rgfi` by a 16-way split, GPR read-through of non-GPR inserts | 78 |
 | `Dispatch.lean` | opcode dispatch by `rfl` (0x01, 8B, 89, C3, E8, 0F, two-byte 80..8F) | 57 |
 | `Common.lean` | operand size, rflags merge, `check_instruction_length`, `write_iptr`, segment choice | 129 |
 | `Mem64.lean` | 1/4/8-byte `rme_size`/`rime_size`/`wme_size`/`wime_size`, stack pointer, signed `add_to_iptr` | 233 |
 | `EffAddr.lean` | `[base+disp8]`, `[base+disp32]` effective address | 55 |
 | `Frame.lean` | frame lemmas | 36 |
 | **pass-1 total** | | **1142** |
-| `Parity.lean` (pass 2) | `logcount_int n = bitCount n` by unfolding the `while` loop | 66 |
+| `Parity.lean` (pass 2) | `logcount_int n = bitCount n` by unfolding the `while` loop | 65 |
 | `Flags.lean` (pass 2, round 1) | rflags single-bit read-after-write, `rflagsMerge_upd`; round 1: `getLsbD_updateSubrange'`, `StatusBit`, `rflagsMerge_mask` | 102 |
 | `Sib.lean` (pass 2) | `fde_rex_modrm_sib_run` (REX+op+ModRM+SIB), `SibIndex`, SIB effective addresses with disp8/disp32 | 130 |
 | `LittleEndian.lean` (round 1) | little-endian meaning of `rbAcc`/`wbByte`, `wr64` lookups | 127 |
 | `Preserve.lean` (round 1) | `UserMode64` preservation by register-file shape | 70 |
-| `Witness.lean` (round 1) | non-vacuity instances (test, not library) | 101 |
+| `Witness.lean` (round 1) | non-vacuity instances (test, not library), one two-step chain | 138 |
 
 The pass-1 counts differ from the earlier version of this table (1072) because golf and the
 round-1 line wrapping (100 columns) changed them; the figures above are current.
@@ -141,8 +143,8 @@ the whole file, including about 0.34 s user and 1.62 GB to import the model
 Library and other files (user CPU s, one run each at round 1): Monad 0.50, Mode 0.92,
 Memory 0.86, Arith 1.08, Fetch 1.04, Decode 2.28, Regs 3.42, Dispatch 2.12, Common 1.17,
 Mem64 1.82, EffAddr 0.53, Frame 0.40, Parity 0.61, Flags 0.70, Sib 1.03, LittleEndian 4.79,
-Preserve 0.45, Witness 2.79. Every file in `Model/` peaks at most at 1.76 GB RSS. The whole
-`Model/` tree (27 files, 2594 counted lines) takes 34.7 user CPU-s, about 9 s of which is the
+Preserve 0.45, Witness 2.87 (round 2, with the two-step chain; peak 1.73 GB). Every file in `Model/` peaks at most at 1.76 GB RSS. The whole
+`Model/` tree (27 files, 2636 counted lines after round 2) takes 34.7 user CPU-s, about 9 s of which is the
 repeated import. Raw figures: `/usr/bin/time` output per file, recorded in the round-1 defence.
 
 ## Go / no-go against the thresholds
@@ -174,8 +176,8 @@ meaning of loaded/stored values (`LittleEndian.lean`, a once-proved library file
   - `push` and `pop`.
   - Other `*_spec` flag functions.
 - **Most likely to cost more than the pilot:** pass 1 named PF and SIB here. Pass 2 measured
-  both. PF costs one library file (0.63 s, 66 lines) plus about 30 lines per flag spec. SIB costs
-  one library file (1.05 s, 127 lines) plus a core of about 60 lines per opcode family.
+  both. PF costs one library file (0.61 s, 65 lines) plus about 30 lines per flag spec. SIB costs
+  one library file (1.03 s, 130 lines) plus a core of about 60 lines per opcode family.
   Neither changes the per-form figures materially. Measured, not extrapolated.
 
 ## Findings and tactics
@@ -183,9 +185,9 @@ meaning of loaded/stored values (`LittleEndian.lean`, a once-proved library file
 1. **Superseded in pass 2: PF is NOT opaque on Lean v4.36.** The paragraphs below record the
    pass-1 belief. It was wrong for the toolchain in use. Since v4.36, `Lean.Loop.forIn` is
    defined through `repeatM` and has the unfolding lemma `Lean.Loop.forIn_eq_of_monadTail`
-   (`Init.Internal.Order.While`) for every monad with `Lean.Order.MonadTail`, and `Id` has that
+   (declared in `Init.Internal.Order.While`, re-exported by `Init`, so no import is needed) for every monad with `Lean.Order.MonadTail`, and `Id` has that
    instance. `Model/Parity.lean` uses it to prove `logcount_int_ofNat : logcount_int n = bitCount n`
-   by strong induction on the loop variable (0.63 CPU-s). `Forms/AddFlags.lean` then proves all
+   by strong induction on the loop variable (0.61 CPU-s). `Forms/AddFlags.lean` then proves all
    six `add` flags semantically (`addOut_flags`). There was no vendor edit and no axiom. The
    `decide` failure on `logcount_int 3 = 2` is still expected: `decide` does not use the
    unfolding lemma.

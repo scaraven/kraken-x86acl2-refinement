@@ -1,5 +1,4 @@
 import Out.Prelude
-import Init.Internal.Order.While
 
 /-!
 # The model's `logcount_int` is a bit count

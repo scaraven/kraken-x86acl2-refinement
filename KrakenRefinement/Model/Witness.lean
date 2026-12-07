@@ -14,7 +14,9 @@ import KrakenRefinement.Model.Preserve
 One instance per form family, on the literal user state `userState c` (all GPRs 0, rip 0,
 rflags 0x202) with a small memory holding the instruction bytes at address 0 and, for loads,
 eight data bytes at 8..15. Every hypothesis of the step lemma is discharged, so none of them is
-contradictory. The last example chains two steps through `UserMode64` preservation.
+contradictory. The second-to-last example derives `UserMode64` of a post-state; the last one
+chains two `add rax, rax` steps on a symbolic user state, reading the first post-state's
+registers through `gprGet?_insert_of_not_gpr`.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
@@ -117,5 +119,41 @@ example (c : SailChoice.src.α) : ∃ σ', (x86_fetch_decode_execute ()).run
        0xC0)]) (regOfIdx (reg_index (_get_modr_m_r_m 0xC0#8) 0x48#8 0#2))
     (userInitVal .rax + userInitVal .rax) (get?_userInitRegs .rflags)
     (addFlags_mask (userInitVal .rax) (userInitVal .rax) _).symm (0 + 3#64) rfl⟩
+
+/-- Chaining on a symbolic state: two `add rax, rax` (48 01 C0) in a row. The second step's
+hypotheses are read off the first step's explicit post-state. -/
+example {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
+    (hrip : σ.regs.get? .rip = some pc) (hc : ∀ k ≤ 6, Canonical (pc + BitVec.ofNat 64 k))
+    (hb0 : σ.mem[memKey pc]? = some 0x48#8)
+    (hb1 : σ.mem[memKey (pc + BitVec.ofNat 64 1)]? = some 0x01#8)
+    (hb2 : σ.mem[memKey (pc + BitVec.ofNat 64 2)]? = some 0xC0#8)
+    (hb3 : σ.mem[memKey (pc + BitVec.ofNat 64 3)]? = some 0x48#8)
+    (hb4 : σ.mem[memKey (pc + BitVec.ofNat 64 3 + BitVec.ofNat 64 1)]? = some 0x01#8)
+    (hb5 : σ.mem[memKey (pc + BitVec.ofNat 64 3 + BitVec.ofNat 64 2)]? = some 0xC0#8)
+    {a : BitVec 64} {f : BitVec 32} (hf : σ.regs.get? .rflags = some f)
+    (ha : gprGet? σ.regs .rax = some a) :
+    ∃ σ1 σ2, (x86_fetch_decode_execute ()).run σ = .ok () σ1 ∧
+      (x86_fetch_decode_execute ()).run σ1 = .ok () σ2 ∧ UserMode64 σ2 := by
+  have s1 := add_rr_step_flags h hrip (fun k hk => hc k (by omega)) hb0 hb1 hb2 (by decide)
+    (by decide) (by decide) hf (a := a) (b := a) ha ha
+  generalize hσ1 : ({ σ with regs := ((gprSet σ.regs (regOfIdx (reg_index (_get_modr_m_r_m 0xC0#8)
+    0x48#8 0#2)) (a + a)).insert .rflags (addFlags a a f)).insert .rip (pc + BitVec.ofNat 64 3) }
+    : XState) = σ1 at s1
+  have hr1 : σ1.regs = ((gprSet σ.regs .rax (a + a)).insert .rflags (addFlags a a f)).insert .rip
+      (pc + BitVec.ofNat 64 3) := by subst hσ1; rfl
+  have hm1 : σ1.mem = σ.mem := by subst hσ1; rfl
+  have h1 : UserMode64 σ1 :=
+    userMode64_gpr_flags_rip h .rax (a + a) hf (addFlags_mask a a f).symm _ hr1
+  have hax : gprGet? σ1.regs .rax = some (a + a) := by
+    rw [hr1, gprGet?_insert_of_not_gpr _ _ (fun q => by cases q <;> decide),
+      gprGet?_insert_of_not_gpr _ _ (fun q => by cases q <;> decide), gprGet?_gprSet_self]
+  have hrip1 : σ1.regs.get? .rip = some (pc + BitVec.ofNat 64 3) := by
+    rw [hr1]; exact Std.ExtDHashMap.get?_insert_self
+  have hf1 : σ1.regs.get? .rflags = some (addFlags a a f) := by
+    rw [hr1, get?_insert_ne (by decide)]; exact Std.ExtDHashMap.get?_insert_self
+  have s2 := add_rr_step_flags h1 hrip1 (canonical_offsets_shift hc (by omega)) (rex := 0x48#8)
+    (modrm := 0xC0#8) (hm1 ▸ hb3) (hm1 ▸ hb4) (hm1 ▸ hb5) (by decide) (by decide) (by decide)
+    hf1 (a := a + a) (b := a + a) hax hax
+  exact ⟨σ1, _, s1, s2, userMode64_gpr_flags_rip h1 _ _ hf1 (addFlags_mask _ _ _).symm _ rfl⟩
 
 end KrakenRefinement.Model.Witness

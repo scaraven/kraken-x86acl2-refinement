@@ -48,6 +48,13 @@ theorem get?_gprSet_of_not_gpr (m : Std.ExtDHashMap Register RegisterType) (r : 
     (v : BitVec 64) {k : Register} (hk : ∀ q, gpr q ≠ k) : (gprSet m r v).get? k = m.get? k :=
   get?_gprSet_ne_gpr m r v (Ne.symm (hk r))
 
+/-- Reading a GPR through a write to a non-GPR key (`rflags`, `rip`, ...), for a symbolic `q`. -/
+theorem gprGet?_insert_of_not_gpr (m : Std.ExtDHashMap Register RegisterType) {k : Register}
+    (v : RegisterType k) (hk : ∀ q, gpr q ≠ k) (q : Reg64) :
+    gprGet? (m.insert k v) q = gprGet? m q := by
+  have := hk q
+  cases q <;> exact get?_insert_ne (Ne.symm this)
+
 theorem gpr_ne_of_not_tracked {k : Register} (hk : ¬ Tracked k) (q : Reg64) : gpr q ≠ k := by
   rintro rfl; cases q <;> simp [gpr, tracked] at hk
 
