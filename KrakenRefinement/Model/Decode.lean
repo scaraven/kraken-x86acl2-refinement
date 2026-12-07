@@ -44,6 +44,7 @@ theorem add_to_iptr_off (σ : XState) (pc : BitVec 64) (k d : Nat)
   rw [e] at hkd ⊢
   exact add_to_iptr_run σ d hk hd hkd
 
+omit [SailChoice] in
 theorem bits_of_int_natCast (n w : Nat) : bits_of_int (n : Int) w = BitVec.ofNat w n := by
   rw [bits_of_int_eq]; simp
 

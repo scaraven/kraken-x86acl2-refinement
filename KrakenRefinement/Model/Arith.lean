@@ -11,6 +11,11 @@ open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 
 namespace KrakenRefinement.Model
 
+theorem eq_bits_nat_eq_false {n k : Nat} {v : BitVec n} (hk : k < 2 ^ n)
+    (h : v ≠ BitVec.ofNat n k) : eq_bits_nat v k = false := by
+  have : v.toNat ≠ k := fun e => h (BitVec.eq_of_toNat_eq (by simp [e, Nat.mod_eq_of_lt hk]))
+  simp [eq_bits_nat, BitVec.toNatInt]; omega
+
 theorem canonical_iff (a : BitVec 64) :
     Canonical a ↔ -(2 ^ 47 : Int) ≤ a.toInt ∧ a.toInt < 2 ^ 47 := by
   rw [Canonical, ← BitVec.toInt_inj, BitVec.toInt_signExtend_of_le (by omega),

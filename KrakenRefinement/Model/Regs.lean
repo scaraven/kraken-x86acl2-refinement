@@ -65,7 +65,7 @@ theorem rgfi_run (i : BitVec 4) (σ : XState) :
       | none => .error .Unreachable σ := by
   rcases bv4_cases i with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl <;>
-  · simp +decide only [rgfi, read_gpr, run_bind, readReg_run', BitVec.toNatInt,
+  · simp +decide only [rgfi, read_gpr, run_bind, BitVec.toNatInt,
       BitVec.toNat_ofNat, Nat.reduceMod, Nat.reducePow, Int.ofNat_eq_natCast, Int.toNat_natCast,
       decide_true, Bool.and_self, assert_true_run, regOfIdx, gprGet?]
     erw [readReg_run']

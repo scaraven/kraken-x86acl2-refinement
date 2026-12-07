@@ -35,7 +35,6 @@ theorem jcc_step {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     rcases hop with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
       rfl | rfl | rfl <;> decide
   simp only [two_byte_opcode_decode_and_execute, run_bind, rme08_fetch_run h hrip (pc + 1#64) hb1,
-    show (1#48 : BitVec 48) = BitVec.ofNat 48 1 from rfl,
     add_to_iptr_off σ pc 1 1 hc1 (by decide) hc2, hmp, Bool.false_eq_true, ↓reduceIte, run_pure,
     Bool.false_and, Nat.reduceAdd, dispatch_jcc _ _ _ _ _ _ _ _ _ ho1 ho2]
   have hc6 : Canonical (pc + 6#64) := hc 6 (by omega)
@@ -90,7 +89,6 @@ theorem jcc_cond_total (op : BitVec 8) (ho1 : 0x80 ≤ op.toNat) (ho2 : op.toNat
       op = 0x8C#8 ∨ op = 0x8D#8 ∨ op = 0x8E#8 ∨ op = 0x8F#8 := by bv_omega
   rcases hop with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl <;>
-  simp +decide [jcc_cmovcc_setcc_spec, run_bind, run_map, readReg_run hf,
-    Bool.eq_false_or_eq_true, Classical.em]
+  simp +decide [jcc_cmovcc_setcc_spec, run_map, readReg_run hf, Classical.em]
 
 end KrakenRefinement.Model

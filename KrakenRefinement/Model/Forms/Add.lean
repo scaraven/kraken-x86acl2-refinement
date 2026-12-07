@@ -30,6 +30,7 @@ theorem gpr_add_spec_8_run (a b : BitVec 64) (f : BitVec 32) (σ : XState) :
     signed_byte_p_int, logbitp_int, run_bind, run_pure]
   rfl
 
+omit [SailChoice] in
 theorem addOut_fst (a b : BitVec 64) (f : BitVec 32) : (addOut a b f).1 = a + b := by
   simp only [addOut, bits_of_int_eq, Sail.BitVec.truncate]
   apply BitVec.eq_of_toNat_eq
@@ -55,26 +56,26 @@ theorem add_rr_step {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   rw [fde_rex_modrm_run h hrip hc hb0 hb1 hb2 (by omega) hr2 (by decide) (by decide) (by decide)
     (by decide) (by decide) hns, dispatch_01]
   simp only [run_bind, hmod, pfOf_lck, BitVec.reduceBEq, Bool.and_false, Bool.false_eq_true,
-    ↓reduceIte, run_pure, x86_add_xadd_adc_sub_sbb_or_and_xor_cmp_test_e_g]
+    ↓reduceIte, x86_add_xadd_adc_sub_sbb_or_and_xor_cmp_test_e_g]
   have hw := rexw_facts rex hr1 hr2
   have e1 : (0#1 == Sail.BitVec.truncate (1#8 &&& 1#8) 1) = false := by decide
   rw [e1, select_operand_size_rexw hw]
-  simp only [rgfi_size8_run, hsrc, run_bind, select_segment_register_pfOf]
-  simp +decide only [↓reduceIte, operand_rm_reg8_run (Int.toNat 8) rfl _ _ _ _ _ _ _ _ _ hdst, BitVec.reduceBEq, Bool.false_eq_true]
+  simp only [rgfi_size8_run, hsrc, select_segment_register_pfOf]
+  simp +decide only [↓reduceIte, operand_rm_reg8_run (Int.toNat 8) rfl _ _ _ _ _ _ _ _ _ hdst, BitVec.reduceBEq]
   have e2 : Sail.BitVec.zeroExtend (bits_of_int 0 3) 48 = BitVec.ofNat 48 0 := by decide
   have e3 : Sail.BitVec.truncate (Sail.BitVec.zeroExtend a 512) 64 = a := by
     simp [Sail.BitVec.truncate, Sail.BitVec.zeroExtend]
   rw [e2, add_to_iptr_off σ pc 3 0 (hc 3 (by omega)) (by decide) (hc 3 (by omega))]
   simp only [Nat.add_zero, check_instruction_length_ok 3 (by omega) (by simpa using hc 0 (by omega))
     (hc 3 (by omega)), is_some, Bool.false_eq_true, ↓reduceIte, run_bind, readReg_run hf, e3,
-    gpr_arith_logic_spec, gpr_arith_logic_spec_8, gpr_add_spec_8_run]
+    gpr_arith_logic_spec, gpr_arith_logic_spec_8]
   have e4 : Int.toNat 8 = 8 := rfl
   have hfl : (gprSet σ.regs (regOfIdx (reg_index (_get_modr_m_r_m modrm) rex 0#2)) (a + b)).get?
       .rflags = some f := by
     rw [get?_gprSet_of_not_gpr _ _ _ (by intro q; cases q <;> decide)]; exact hf
   have hlog := h.log_register_writes
-  simp only [e4, run_bind, gpr_add_spec_8_run, x86_operand_to_reg_mem, BitVec.reduceBEq, ↓reduceIte,
-    show ((8 : Nat) : Int) = 8 from rfl, e3, addOut_fst, write_rgfi_size8_run _ _ _ hlog]
+  simp only [e4, gpr_add_spec_8_run, x86_operand_to_reg_mem, BitVec.reduceBEq, ↓reduceIte,
+    show ((8 : Nat) : Int) = 8 from rfl, addOut_fst, write_rgfi_size8_run _ _ _ hlog]
   have e5 : Sail.BitVec.truncate (Sail.BitVec.zeroExtend (a + b) 128) 64 = a + b := by
     simp [Sail.BitVec.truncate, Sail.BitVec.zeroExtend]
   have e6 : (addOut a b f).2.2 = 0#32 := rfl

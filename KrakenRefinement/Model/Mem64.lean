@@ -26,7 +26,7 @@ theorem toInt_add_ofInt_of_canonical {x : BitVec 64} (hx : Canonical x) {d : Int
 theorem truncate_signExtend_49 (y : BitVec 48) :
     Sail.BitVec.truncate (Sail.BitVec.signExtend y 49) 48 = y := by
   apply BitVec.eq_of_getLsbD_eq; intro i hi
-  simp [Sail.BitVec.truncate, Sail.BitVec.signExtend, BitVec.getLsbD_setWidth, BitVec.getLsbD_signExtend, hi]
+  simp [Sail.BitVec.truncate, Sail.BitVec.signExtend, BitVec.getLsbD_signExtend, hi]
   omega
 theorem setWidth_signExtend_128 (y : BitVec 48) :
     (Sail.BitVec.signExtend (Sail.BitVec.signExtend y 49) 128).setWidth 64 = y.signExtend 64 := by
@@ -40,7 +40,7 @@ theorem setWidth_signExtend_128 (y : BitVec 48) :
 theorem truncate_signExtend_32 (y : BitVec 32) :
     Sail.BitVec.truncate (Sail.BitVec.signExtend y 64) 32 = y := by
   apply BitVec.eq_of_getLsbD_eq; intro i hi
-  simp [Sail.BitVec.truncate, Sail.BitVec.signExtend, BitVec.getLsbD_setWidth, BitVec.getLsbD_signExtend, hi]
+  simp [Sail.BitVec.truncate, Sail.BitVec.signExtend, BitVec.getLsbD_signExtend, hi]
   omega
 theorem signExtend_48_eq_ofInt (y : BitVec 32) :
     Sail.BitVec.signExtend y 48 = BitVec.ofInt 48 y.toInt := rfl
@@ -221,7 +221,7 @@ theorem rml32_run {σ : XState} (h : UserMode64 σ) {r : BitVec 64} (hrip : σ.r
 
 theorem address_aligned_p4_run (a : BitVec 48) (σ : XState) :
     (address_aligned_p a 4 false).run σ = .ok ((a &&& bits_of_int 3 48) == 0#48) σ := by
-  simp only [address_aligned_p, Nat.reduceBEq, Bool.and_false, Bool.false_and, Bool.false_eq_true, ↓reduceIte,
+  simp only [address_aligned_p, Nat.reduceBEq, Bool.false_and, Bool.false_eq_true, ↓reduceIte,
     run_bind, show ((4 : Nat) : Int) - 1 = 3 from rfl, check_range_run 0 65 3 (by decide) (by decide),
     run_pure]
 

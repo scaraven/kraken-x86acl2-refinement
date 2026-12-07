@@ -30,10 +30,12 @@ theorem canonical_address_p_run (x : Int) (σ : XState) :
   simp only [canonical_address_p, signed_byte_p_int, run_bind]
   rfl
 
+omit [SailChoice] in
 theorem toNat_zeroExtend_52_64 (p : BitVec 52) : (Sail.BitVec.zeroExtend p 64).toNat = p.toNat := by
   simp only [Sail.BitVec.zeroExtend, BitVec.toNat_setWidth]
   exact Nat.mod_eq_of_lt (Nat.lt_trans p.isLt (by decide))
 
+omit [SailChoice] in
 theorem toNat_zeroExtend_48_52 (p : BitVec 48) : (Sail.BitVec.zeroExtend p 52).toNat = p.toNat := by
   simp only [Sail.BitVec.zeroExtend, BitVec.toNat_setWidth]
   exact Nat.mod_eq_of_lt (Nat.lt_trans p.isLt (by decide))
@@ -50,8 +52,7 @@ theorem bang_memi_run {σ : XState} {r : BitVec 64} (phys : BitVec 52) (b : BitV
     (bang_memi phys b).run σ = .ok () { σ with mem := σ.mem.insert phys.toNat b } := by
   simp only [bang_memi, log_memory_write, PreSail.write_ram, PreSail.writeBytes, run_bind,
     run_pure]
-  simp only [sail_mask, Sail.BitVec.length, toNat_zeroExtend_52_64, List.ofFn_succ, List.ofFn_zero,
-    List.forM_cons, List.forM_nil, PreSail.writeByte, run_bind, run_modify, run_pure]
+  simp only [sail_mask, Sail.BitVec.length, List.ofFn_succ, List.ofFn_zero, PreSail.writeByte]
   simp [toNat_zeroExtend_52_64]
   rw [read_rip_run (σ := { σ with mem := σ.mem.insert phys.toNat b }) hrip]
 
@@ -78,14 +79,14 @@ theorem forIn_range_run {β} (n : Nat) (hstep : (1 : Int) ≠ 0)
     have hm : ¬ (k : Int) ∈
         ({ start := 0, stop := (n : Int) - 1, step := 1, step_pos := hstep } : IntRange) := by
       simp [Membership.mem]; omega
-    rw [IntRange.forIn'.loop.eq_1, dif_neg hm]
+    rw [IntRange.forIn'.loop.eq_1, dite_eq_right hm]
     subst hk; simp only [Nat.zero_add]; rfl
   | succ j ih =>
     intro k hk hs
     have hm : (k : Int) ∈
         ({ start := 0, stop := (n : Int) - 1, step := 1, step_pos := hstep } : IntRange) := by
       simp [Membership.mem]; omega
-    rw [IntRange.forIn'.loop.eq_1, dif_pos hm, run_bind, hf k (by omega)]
+    rw [IntRange.forIn'.loop.eq_1, dite_eq_left hm, run_bind, hf k (by omega)]
     simpa using ih (k + 1) (by omega) (by simp)
 
 /-- `rb`'s accumulator after the bytes at offsets `0 .. k-1`: byte `j` at bits `8j+7 .. 8j`. -/

@@ -98,16 +98,14 @@ theorem rgfi_size8_run (i : BitVec 4) (rex : BitVec 8) (σ : XState) :
       match gprGet? σ.regs (regOfIdx i) with
       | some v => .ok v σ
       | none => .error .Unreachable σ := by
-  simp +decide only [rgfi_size, show bits_of_int 8 4 = 8#4 by decide, eq_bits_nat, rr64,
-    Bool.false_eq_true, ↓reduceIte]
+  simp +decide only [rgfi_size, rr64, ↓reduceIte]
   exact rgfi_run i σ
 
 theorem write_rgfi_size8_run (i : BitVec 4) (v : BitVec 64) (rex : BitVec 8) {σ : XState}
     (hlog : σ.regs.get? .log_register_writes = some false) :
     (write_rgfi_size (bits_of_int 8 4) i v rex).run σ =
       .ok () { σ with regs := gprSet σ.regs (regOfIdx i) v } := by
-  simp +decide only [write_rgfi_size, show bits_of_int 8 4 = 8#4 by decide, eq_bits_nat, wr64,
-    Bool.false_eq_true, ↓reduceIte]
+  simp +decide only [write_rgfi_size, wr64, ↓reduceIte]
   exact write_rgfi_run i v hlog
 
 theorem write_user_rflags_run (u : BitVec 32) {σ : XState} {f : BitVec 32}
@@ -115,7 +113,7 @@ theorem write_user_rflags_run (u : BitVec 32) {σ : XState} {f : BitVec 32}
     (write_user_rflags u 0#32).run σ =
       .ok () { σ with regs := σ.regs.insert .rflags (rflagsMerge f u) } := by
   simp +decide only [write_user_rflags, run_bind, readReg_run' .rflags, writeReg_run, hf,
-    Std.ExtDHashMap.get?_insert_self, Bool.false_eq_true, ↓reduceIte, insert_insert_same]
+    Std.ExtDHashMap.get?_insert_self, ↓reduceIte, insert_insert_same]
   rfl
 
 theorem select_segment_register_pfOf (op : BitVec 8) (n : BitVec 4) (md : BitVec 2) (rm : BitVec 3)

@@ -93,9 +93,7 @@ theorem sib_index_run {σ : XState} {rex sib : BitVec 8} {idx : BitVec 64}
   generalize reg_index (_get_sib_index sib) rex 1#2 = ix at hidx ⊢
   rcases hidx with ⟨rfl, rfl⟩ | ⟨hne, hg⟩
   · rfl
-  · have : eq_bits_nat ix 4 = false := by
-      have : ix.toNat ≠ 4 := fun e => hne (BitVec.eq_of_toNat_eq e)
-      simp [eq_bits_nat, BitVec.toNatInt]; omega
+  · have : eq_bits_nat ix 4 = false := eq_bits_nat_eq_false (by decide) hne
     have hrg := rgfi_run ix σ
     rw [hg] at hrg
     simp only [this, Bool.false_eq_true, ↓reduceIte, hrg]
