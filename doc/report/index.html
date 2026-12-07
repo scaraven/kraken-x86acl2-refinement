@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kraken refinement report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&amp;display=swap">
+<style>
+/* VOICE: work voice; plain sentences; every number traceable to DESIGN.md, DEFENCE.md or doc/evidence.
+   IDEA: the theorem is only as good as the chain that produced the x86 model; show that chain first.
+   PICTURE: one large pipeline figure (two input chains meeting at the theorem), one relation figure.
+   COLOUR: white ground, ink #101418, slate secondary, one warm-yellow slab behind the key figure; trust tints in figures.
+   TYPE: Manrope 700 for headings and figures, Manrope 400/500 for body, tabular numbers in tables.
+   LAYOUT: figure-first; headings state the point; 70ch text; wide tables and SVG scroll inside their own box. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#101418);
+  --ink:light-dark(#101418,#e9ecf0);
+  --slate:light-dark(#4f5b6a,#a3adba);
+  --rule:light-dark(#d9dee5,#2c343e);
+  --panel:light-dark(#f4f6f8,#171d24);
+  --code:light-dark(#f2f4f7,#1a2129);
+  --yellow:#ffd84a;
+  --up-f:light-dark(#e6e9ee,#262d36);--up-s:light-dark(#5b6675,#8f9bab);
+  --tcb-f:light-dark(#fbe0da,#4a2622);--tcb-s:light-dark(#b0402e,#e5876f);
+  --chk-f:light-dark(#dcf0e3,#1b3a2a);--chk-s:light-dark(#2d7a4c,#6fc897);
+  --ce-f:light-dark(#dde7f7,#1e2c43);--ce-s:light-dark(#3a63a6,#8aabe2);
+  --in-f:light-dark(#ffffff,#101418);--in-s:light-dark(#7a8592,#7f8a97);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;font-size:16.5px;line-height:1.55}
+main{max-width:1080px;margin:0 auto;padding:24px 20px 64px}
+h1,h2,h3{font-weight:700;line-height:1.2;letter-spacing:-0.01em}
+h1{font-size:2.3rem;margin:8px 0 12px}
+h2{font-size:1.45rem;margin:56px 0 12px;padding-top:12px;border-top:1px solid var(--rule)}
+h3{font-size:1.1rem;margin:28px 0 8px}
+p,li{max-width:70ch}
+a{color:inherit;text-decoration-color:var(--slate)}
+code,pre{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:0.86em}
+code{background:var(--code);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+pre{background:var(--code);padding:12px 14px;border-radius:4px;overflow-x:auto;line-height:1.45;max-width:100%}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.lede{font-size:1.12rem;max-width:70ch}
+.muted{color:var(--slate)}
+nav{background:var(--bg);border-bottom:1px solid var(--rule);padding:8px 0;margin:0 0 8px;z-index:5}
+nav ul{list-style:none;display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:0}
+nav li{max-width:none}
+nav a{font-size:0.9rem;font-weight:500;text-decoration:none;color:var(--slate)}
+nav a:hover{color:var(--ink);text-decoration:underline}
+@media (min-width:900px){nav{position:sticky;top:0}}
+.figs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:20px 0}
+.fig{border:1px solid var(--rule);border-radius:4px;padding:12px}
+.fig b{display:block;font-size:1.55rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.fig span{display:block;font-size:0.84rem;color:var(--slate);margin-top:4px}
+.fig.key{background:var(--yellow);border-color:var(--yellow);color:#101418}
+.fig.key span{color:#3b3f45}
+@media (max-width:860px){.figs{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.figs{grid-template-columns:1fr}}
+.scroll{overflow-x:auto;max-width:100%;margin:12px 0}
+figure{margin:18px 0}
+figure svg{display:block;width:100%;height:auto}
+.wide svg{min-width:760px}
+.mid svg{min-width:640px}
+figcaption{font-size:0.92rem;color:var(--slate);max-width:80ch;margin-top:8px}
+svg text{font-family:Manrope,"Segoe UI",system-ui,sans-serif;fill:var(--ink)}
+svg .t{font-size:12.5px;font-weight:700}
+svg .s{font-size:11px;fill:var(--slate)}
+svg .lab{font-size:11px;fill:var(--slate)}
+svg .ar{stroke:var(--slate);stroke-width:1.4;fill:none}
+.b-up{fill:var(--up-f);stroke:var(--up-s);stroke-width:1.4}
+.b-tcb{fill:var(--tcb-f);stroke:var(--tcb-s);stroke-width:1.6}
+.b-chk{fill:var(--chk-f);stroke:var(--chk-s);stroke-width:1.4}
+.b-ce{fill:var(--ce-f);stroke:var(--ce-s);stroke-width:1.4}
+.b-in{fill:var(--in-f);stroke:var(--in-s);stroke-width:1.2}
+.plan{stroke-dasharray:5 3}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;padding:0;margin:8px 0;font-size:0.88rem}
+.legend li{display:flex;align-items:center;gap:6px;max-width:none}
+.sw{display:inline-block;width:18px;height:12px;border-radius:2px;border:1.5px solid}
+.sw.up{background:var(--up-f);border-color:var(--up-s)}
+.sw.tcb{background:var(--tcb-f);border-color:var(--tcb-s)}
+.sw.chk{background:var(--chk-f);border-color:var(--chk-s)}
+.sw.ce{background:var(--ce-f);border-color:var(--ce-s)}
+.sw.pl{background:transparent;border-color:var(--slate);border-style:dashed}
+table{border-collapse:collapse;font-size:0.9rem;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--rule)}
+th{font-weight:700;border-bottom:1.5px solid var(--ink)}
+td.n,th.n{text-align:right;white-space:nowrap}
+.scroll table{min-width:640px}
+details{margin:12px 0}
+summary{cursor:pointer;font-weight:700}
+.status{font-weight:700;white-space:nowrap}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:600px){.cols{grid-template-columns:1fr}h1{font-size:1.8rem}}
+.note{border-left:1px solid var(--rule);padding-left:14px}
+footer{margin-top:56px;font-size:0.85rem;color:var(--slate)}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Kraken refinement report</h1>
+<p class="lede">The theorem says that whatever Kraken proves about a program with <code>Eventually step1C</code> also holds when the machine-translated ACL2 x86isa model runs that program's bytes: in finitely many steps, without faulting, ending in an R-related state, and touching nothing outside Kraken's frame. The statements compile with no <code>sorry</code> and refinement is proved from <code>step_sim</code>, but <code>step_sim</code> itself is not proved yet; along the way the work confirmed two issues (Kraken accepts non-canonical control transfers; leanVM's ELF witness drifts after an empty alignment) and ran lockstep tests showing that the relation is satisfiable on 25 real programs.</p>
+<p class="muted">Sources: <code>doc/DESIGN.md</code> (round 3, commit <code>93204f3</code>), <code>doc/DEFENCE.md</code> and <code>doc/evidence/</code>. Date of the sources: 2026-12-07.</p>
+</header>
+
+<nav aria-label="Sections"><ul>
+<li><a href="#chain">Chain of trust</a></li>
+<li><a href="#theorem">Theorem</a></li>
+<li><a href="#translation">Translation</a></li>
+<li><a href="#issues">Issues found</a></li>
+<li><a href="#sat">Satisfiability</a></li>
+<li><a href="#problems">Problems fixed</a></li>
+<li><a href="#decisions">Decisions</a></li>
+<li><a href="#review">Review</a></li>
+<li><a href="#where">Where things are</a></li>
+</ul></nav>
+
+<div class="figs" role="list">
+<div class="fig key" role="listitem"><b>2</b><span>issues confirmed (I-1 by Lean proof and model run; I-2 by running LLVM and GNU)</span></div>
+<div class="fig" role="listitem"><b>138,033</b><span>Kraken steps in lockstep, 524 runs on 25 programs, 0 violations of R, Frame, SameDom, CanonSucc</span></div>
+<div class="fig" role="listitem"><b>1803/1803</b><span>XMSS verifier instructions in the shared slice (SPHINCS 3047/3047, DA 1568/1568), mnemonic level</span></div>
+<div class="fig" role="listitem"><b>209</b><span>constants in <code>Statement/</code> (50 declared theorems) on the standard three axioms only</span></div>
+<div class="fig" role="listitem"><b>76</b><span>review findings over 3 rounds and 8 reviews; no important defect open in round 3</span></div>
+</div>
+
+<section id="chain">
+<h2>Two chains of trust meet at one theorem</h2>
+<figure class="wide">
+<div class="scroll">
+<svg viewBox="0 0 960 652" role="img" aria-label="Pipeline figure. Left chain: ACL2 x86isa, ACL2 server and Python translator, Sail type-check with a hand-written Sail layer, Sail Lean backend, lean-sail, post-processing T1 to T4, generated Lean model. Right chain: Rust source, rustc with leanVM flags, assembly text, Kraken parser, Kraken Program, encoder; the same text goes through assembler and linker to ELF bytes. A per-binary byte check compares ELF bytes with the encoder's bytes. Model, encoder bytes and Kraken program meet at the relation R, step_sim and refinement, checked by the Lean kernel." style="color:var(--slate)">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<!-- left chain -->
+<text x="20" y="14" class="s">x86 model chain (Claim G trusted base)</text>
+<rect class="b-up" x="20" y="24" width="250" height="44" rx="3"/><text x="32" y="42" class="t">ACL2 x86isa @ 78cd95e</text><text x="32" y="58" class="s">the reference; upstream</text>
+<line class="ar" x1="145" y1="68" x2="145" y2="86" marker-end="url(#ah)"/><text x="153" y="81" class="lab">ACL2 forms, macro-expanded</text>
+<rect class="b-tcb" x="20" y="88" width="250" height="44" rx="3"/><text x="32" y="106" class="t">ACL2 server + Python translator</text><text x="32" y="122" class="s">≈10k lines; not committed (I-3)</text>
+<line class="ar" x1="145" y1="132" x2="145" y2="150" marker-end="url(#ah)"/><text x="153" y="145" class="lab">Sail text (output/ git-ignored)</text>
+<rect class="b-up" x="20" y="152" width="250" height="44" rx="3"/><text x="32" y="170" class="t">Sail 0.20.3 type-check</text><text x="32" y="186" class="s">generated Sail + hand-written layer</text>
+<line class="ar" x1="145" y1="196" x2="145" y2="214" marker-end="url(#ah)"/><text x="153" y="209" class="lab">typed Sail</text>
+<rect class="b-up" x="20" y="216" width="250" height="44" rx="3"/><text x="32" y="234" class="t">Sail Lean backend</text><text x="32" y="250" class="s">emits SailM over trivialChoiceSource</text>
+<line class="ar" x1="145" y1="260" x2="145" y2="278" marker-end="url(#ah)"/><text x="153" y="273" class="lab">Lean source on lean-sail</text>
+<rect class="b-up" x="20" y="280" width="250" height="44" rx="3"/><text x="32" y="298" class="t">lean-sail v6 c816ea7a</text><text x="32" y="314" class="s">monad, memory, choose; + v4.36 patch</text>
+<line class="ar" x1="145" y1="324" x2="145" y2="342" marker-end="url(#ah)"/><text x="153" y="337" class="lab">Out/*.lean, 76 modules + root</text>
+<rect class="b-tcb" x="20" y="344" width="250" height="44" rx="3"/><text x="32" y="362" class="t">Post-processing T1–T4</text><text x="32" y="378" class="s">scripted; 189 changed lines</text>
+<line class="ar" x1="145" y1="388" x2="145" y2="406" marker-end="url(#ah)"/><text x="153" y="401" class="lab">vendored, committed fc9cfe4</text>
+<rect class="b-up" x="20" y="408" width="250" height="44" rx="3"/><text x="32" y="426" class="t">Generated Lean model</text><text x="32" y="442" class="s">generic over [SailChoice]; trusted</text>
+<!-- hand-written Sail layer -->
+<rect class="b-tcb" x="300" y="152" width="178" height="44" rx="3"/><text x="310" y="170" class="t">Hand-written Sail layer</text><text x="310" y="186" class="s">mostly not re-checked</text>
+<line class="ar" x1="300" y1="174" x2="273" y2="174" marker-end="url(#ah)"/>
+<!-- right chain -->
+<text x="690" y="14" class="s">program chain (leanVM)</text>
+<rect class="b-in" x="690" y="24" width="250" height="44" rx="3"/><text x="702" y="42" class="t">Rust source</text><text x="702" y="58" class="s">XMSS / SPHINCS / DA verifiers</text>
+<line class="ar" x1="815" y1="68" x2="815" y2="86" marker-end="url(#ah)"/><text x="823" y="81" class="lab">leanVM flags, SSE off</text>
+<rect class="b-ce" x="690" y="88" width="250" height="44" rx="3"/><text x="702" y="106" class="t">rustc 1.99.1 (LLVM 23.1.1)</text><text x="702" y="122" class="s">-C target-cpu=x86-64, opt-level=3</text>
+<line class="ar" x1="815" y1="132" x2="815" y2="150" marker-end="url(#ah)"/><text x="823" y="145" class="lab">AT&amp;T assembly</text>
+<rect class="b-ce" x="690" y="152" width="250" height="44" rx="3"/><text x="702" y="170" class="t">asm text</text><text x="702" y="186" class="s">pinned sha256 4cd020e3…</text>
+<line class="ar" x1="815" y1="196" x2="815" y2="214" marker-end="url(#ah)"/><text x="823" y="209" class="lab">parse</text>
+<rect class="b-ce" x="690" y="216" width="250" height="44" rx="3"/><text x="702" y="234" class="t">Kraken parser (fork 6930e39c)</text><text x="702" y="250" class="s">leanVM RustcIngest</text>
+<line class="ar" x1="815" y1="260" x2="815" y2="278" marker-end="url(#ah)"/><text x="823" y="273" class="lab">List Directive</text>
+<rect class="b-chk" x="690" y="280" width="250" height="44" rx="3"/><text x="702" y="298" class="t">Kraken Program p</text><text x="702" y="314" class="s">subject of the claim; leanVM proofs</text>
+<line class="ar" x1="815" y1="324" x2="815" y2="342" marker-end="url(#ah)"/><text x="823" y="337" class="lab">at Host layout, ∀ hints</text>
+<rect class="b-chk plan" x="690" y="344" width="250" height="44" rx="3"/><text x="702" y="362" class="t">Encoder E (planned, M2)</text><text x="702" y="378" class="s">not in TCB: step_sim checks its bytes</text>
+<!-- assembler branch -->
+<path class="ar" d="M690,174 H575 V214" marker-end="url(#ah)"/><text x="600" y="168" class="lab">same text</text>
+<rect class="b-ce" x="480" y="216" width="180" height="44" rx="3"/><text x="492" y="234" class="t">Assembler + linker</text><text x="492" y="250" class="s">LLVM MC, rust-lld</text>
+<line class="ar" x1="575" y1="260" x2="575" y2="278" marker-end="url(#ah)"/>
+<rect class="b-in" x="480" y="280" width="180" height="44" rx="3"/><text x="492" y="298" class="t">ELF bytes F</text><text x="492" y="314" class="s">linked image, load bias b</text>
+<line class="ar" x1="575" y1="324" x2="575" y2="418" marker-end="url(#ah)"/><text x="567" y="372" class="lab" text-anchor="end">image(F, b)</text>
+<path class="ar" d="M690,380 H640 V418" marker-end="url(#ah)"/><text x="665" y="374" class="lab" text-anchor="middle">encode(p)</text>
+<rect class="b-chk plan" x="300" y="420" width="360" height="50" rx="3"/><text x="312" y="440" class="t">Per-binary byte check (Claim E, M7)</text><text x="312" y="458" class="s">image(F, b) = encode(p) at ELF layout; Bool checker</text>
+<!-- into theorem -->
+<line class="ar" x1="145" y1="452" x2="145" y2="498" marker-end="url(#ah)"/><text x="153" y="480" class="lab">xstep, runN</text>
+<line class="ar" x1="480" y1="470" x2="480" y2="498" marker-end="url(#ah)"/><text x="488" y="489" class="lab">Claim E glue (with verify_correct)</text>
+<line class="ar" x1="760" y1="388" x2="760" y2="498" marker-end="url(#ah)"/><text x="768" y="470" class="lab">R.code names encode(p)</text>
+<path class="ar" d="M940,302 H952 V530 H943" marker-end="url(#ah)"/><text x="944" y="432" class="lab" text-anchor="end">Eventually step1C post s</text>
+<rect class="b-tcb" x="20" y="500" width="920" height="66" rx="3"/>
+<text x="480" y="524" class="t" text-anchor="middle">R E hints s σ  ·  StepSimFor E S (open)  ⟹  RefinementFor E S (proved from it)</text>
+<text x="480" y="544" class="s" text-anchor="middle">Claim G: for every p in S, x86isa running encode(p) refines Kraken on p — finitely many steps, no fault, R ∧ Frame ∧ SameDom</text>
+<text x="480" y="558" class="s" text-anchor="middle">statement definitions (R, UserMode64, Frame, Encodable, …) are hand-written and in the trusted base</text>
+<line class="ar" x1="480" y1="566" x2="480" y2="598" marker-end="url(#ah)"/><text x="488" y="586" class="lab">checks every proof</text>
+<rect class="b-up" x="320" y="600" width="320" height="44" rx="3"/><text x="480" y="618" class="t" text-anchor="middle">Lean kernel</text><text x="480" y="634" class="s" text-anchor="middle">propext, Classical.choice, Quot.sound only</text>
+</svg>
+</div>
+<ul class="legend" aria-label="Legend">
+<li><span class="sw up"></span>trusted, upstream or external</li>
+<li><span class="sw tcb"></span>hand-written, in the trusted base</li>
+<li><span class="sw chk"></span>checked by the theorem or by the per-binary check</li>
+<li><span class="sw ce"></span>trusted today; drops out once Claim E's check exists (M7)</li>
+<li><span class="sw pl"></span>dashed: not built yet</li>
+</ul>
+<figcaption>The claim: if Kraken proves a postcondition for program <code>p</code>, the generated x86isa model, running the bytes <code>encode(p)</code> from an R-related state, reaches an R-related state satisfying it. The left chain is what we must trust (DESIGN §4.1). The encoder cannot make the theorem false, because the theorem checks its bytes against x86isa (§4.3). rustc, the assembler, the linker and Kraken's parser leave the trusted base only once the per-binary byte check exists (§4.2, milestone M7); until then they are as trusted as they are today.</figcaption>
+</figure>
+</section>
+
+<section id="theorem">
+<h2>The theorem: Kraken's proofs carry over to x86isa, given R</h2>
+<p>In words: start from a Kraken state <code>s</code> and an x86isa state <code>σ</code> that agree in the sense of <strong>R</strong>. If Kraken proves that every step from <code>s</code> lands in <code>Q</code> (with canonical successor pc and rsp, the provisional <code>step1C</code>), then x86isa takes some finite number <code>n</code> of successful steps to a state <code>σ'</code> that agrees with a Kraken state <code>s'</code> in <code>Q</code>, changes nothing Kraken does not model (<code>Frame</code>), and keeps the data-memory domain (<code>SameDom</code>). <code>n</code> is 0 for Kraken no-op steps, <code>c + 1</code> for <code>rep</code> with count <code>c</code>, and the NOP count for <code>.nopalign</code> padding (DESIGN §2.4).</p>
+
+<figure class="mid">
+<div class="scroll">
+<svg viewBox="0 0 760 340" role="img" aria-label="The relation R. Kraken state on the left: registers, flags and pc; data memory dmem; Program p with code outside memory. The x86isa state on the right is split into mirrored registers, memory holding data bytes, memory holding code bytes, free memory, the pinned user-mode environment, and free state." style="color:var(--slate)">
+<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<text x="20" y="14" class="s">Kraken state s</text><text x="420" y="14" class="s">x86isa state σ</text>
+<rect class="b-chk" x="20" y="22" width="200" height="60" rx="3"/><text x="30" y="42" class="t">regs, zmms, flags, df, pc</text><text x="30" y="58" class="s">16 GPRs, 32 zmm, 6 flags, df</text><text x="30" y="72" class="s">pc : Int64</text>
+<rect class="b-chk" x="20" y="98" width="200" height="36" rx="3"/><text x="30" y="120" class="t">dmem (data only)</text>
+<rect class="b-chk" x="20" y="142" width="200" height="36" rx="3"/><text x="30" y="158" class="t">Program p</text><text x="30" y="172" class="s">code is not in memory</text>
+<rect class="b-chk" x="420" y="22" width="320" height="60" rx="3"/><text x="430" y="42" class="t">Mirrored registers</text><text x="430" y="58" class="s">16 GPRs, zmms, rip (canonical)</text><text x="430" y="72" class="s">rflags bits 0, 2, 4, 6, 7, 10, 11 (flagMask 0xCD5)</text>
+<rect class="b-ce" x="420" y="98" width="320" height="36" rx="3"/><text x="430" y="114" class="t">Memory: data</text><text x="430" y="128" class="s">byte at memKey a = a mod 2^48, a canonical</text>
+<rect class="b-ce" x="420" y="142" width="320" height="36" rx="3"/><text x="430" y="158" class="t">Memory: code</text><text x="430" y="172" class="s">bytes of encode(p), disjoint from dmem</text>
+<rect class="b-in plan" x="420" y="186" width="320" height="36" rx="3"/><text x="430" y="202" class="t">Memory: free</text><text x="430" y="216" class="s">other keys; Frame says a run leaves them unchanged</text>
+<rect class="b-up" x="420" y="238" width="320" height="44" rx="3"/><text x="430" y="256" class="t">Pinned environment (UserMode64)</text><text x="430" y="272" class="s">CR0, CR4, EFER 0xD01, CS 0x33 / attr 0x2FA, CPL 3</text>
+<rect class="b-in plan" x="420" y="292" width="320" height="40" rx="3"/><text x="430" y="308" class="t">Free</text><text x="430" y="323" class="s">choiceState, cycleCount, FS/GS bases, other msrs</text>
+<line class="ar" x1="220" y1="52" x2="418" y2="52" marker-end="url(#ah2)" marker-start="url(#ah2)"/><text x="319" y="46" class="lab" text-anchor="middle">RegsAgree, FlagsAgree, PcAgree</text>
+<line class="ar" x1="220" y1="116" x2="418" y2="116" marker-end="url(#ah2)" marker-start="url(#ah2)"/><text x="319" y="110" class="lab" text-anchor="middle">MemAgree</text>
+<line class="ar" x1="220" y1="160" x2="418" y2="160" marker-end="url(#ah2)"/><text x="319" y="154" class="lab" text-anchor="middle">CodeAt, CodeDisjoint (via E)</text>
+<text x="319" y="262" class="lab" text-anchor="middle">no Kraken counterpart:</text><text x="319" y="276" class="lab" text-anchor="middle">fixed by R.mode</text>
+</svg>
+</div>
+<figcaption>R is a structure of seven clauses: <code>regs</code>, <code>flags</code>, <code>pc</code>, <code>dmem</code>, <code>code</code>, <code>disj</code>, <code>mode</code> (<code>Statement/Defs.lean</code>; DESIGN §3.1). The x86isa memory may hold more than Kraken's <code>dmem</code>; R constrains only the keys it names. Free state is listed in DESIGN §3.4.</figcaption>
+</figure>
+
+<h3>The compiled statements, verbatim</h3>
+<p>From <code>KrakenRefinement/Statement/Main.lean</code> (lines 24–35):</p>
+<pre><code>def StepSimFor (E : Encoder) (S : Instr → Prop) : Prop :=
+  ∀ [Host] [SailChoice] (hints : Nat → E.Hint) (s : MachineState) (σ : XState)
+    (Q : MachineState → Prop),
+    ProgIn S Host.prog → Encodable E hints → R E hints s σ → step1C s Q →
+    ∃ n σ' s', runN n σ = some σ' ∧ Q s' ∧ R E hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s'
+
+/-- Whatever Kraken proves with `Eventually step1C` also holds on the model. -/
+def RefinementFor (E : Encoder) (S : Instr → Prop) : Prop :=
+  ∀ [Host] [SailChoice] (hints : Nat → E.Hint) (s : MachineState) (σ : XState)
+    (post : MachineState → Prop),
+    ProgIn S Host.prog → Encodable E hints → R E hints s σ → Eventually step1C post s →
+    ∃ n σ' s', runN n σ = some σ' ∧ post s' ∧ R E hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s'</code></pre>
+<p><code>step1C s Q := step1 Host.exe s (fun s' =&gt; Q s' ∧ CanonSucc s')</code>. <code>∀ [SailChoice]</code> quantifies over every choice source, so a Kraken value fixed where x86isa leaves it undefined is caught. <code>SameDom</code> is in the conclusion because without it refinement does not follow from <code>step_sim</code> (review A-2).</p>
+
+<h3>It catches wrong values and missing faults, not caution or shared bugs</h3>
+<div class="scroll"><table>
+<thead><tr><th>Kraken defect</th><th>Example</th><th>Caught?</th></tr></thead>
+<tbody>
+<tr><td>Wrong result value</td><td><code>shr</code> CF from the wrong bit</td><td>Yes (R fails)</td></tr>
+<tr><td>Kraken succeeds where x86isa faults</td><td><code>div</code> by zero returns a value</td><td>Yes (<code>runN = none</code>); canonicity is a hypothesis (D-A, I-1)</td></tr>
+<tr><td>Kraken fixes a value x86isa leaves undefined</td><td>AF after <code>and</code></td><td>Yes (<code>∀ [SailChoice]</code>)</td></tr>
+<tr><td>Missing side-effect write</td><td>x86 writes 8 bytes, Kraken 4</td><td>Yes, through <code>Frame</code></td></tr>
+<tr><td>Kraken too cautious</td><td><code>unimplemented</code> on a legal case</td><td>No (progress/precision, later)</td></tr>
+<tr><td>Bug shared with x86isa or the translator</td><td>both misread the SDM</td><td>No (gate GT-hw)</td></tr>
+<tr><td>Parser maps text to the wrong AST</td><td>AT&amp;T operand order in <code>sub</code>/<code>cmp</code>/<code>shld</code></td><td>Never by <code>step_sim</code>; only by Claim E's byte check and gate G-enc</td></tr>
+<tr><td>Missing SSE alignment check</td><td>unaligned <code>movaps</code> succeeds</td><td>No: x86isa checks alignment only under AC, R pins AC = 0 (C-10)</td></tr>
+<tr><td>Feature the target CPU lacks</td><td><code>rep bsf</code> read as TZCNT</td><td>No (<code>feature_flag_fn = 1</code>); kept out of <code>targetForms</code></td></tr>
+<tr><td>Out-of-slice instruction</td><td>PSHUFB</td><td>No (excluded by <code>ProgIn S</code>)</td></tr>
+<tr><td>Errors in R, <code>UserMode64</code>, loader model</td><td>—</td><td>No (trusted base)</td></tr>
+</tbody></table></div>
+
+<h3>Refinement from step_sim is proved; step_sim and R-totality are open</h3>
+<div class="scroll"><table>
+<thead><tr><th>Theorem</th><th>What it says</th><th>Where</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td><code>refinement_of_stepSim</code></td><td><code>StepSimFor E S → RefinementFor E S</code>, by induction on <code>Eventually</code></td><td><code>Main.lean:158</code></td><td class="status">proved</td></tr>
+<tr><td><code>rDetermines</code></td><td>R + R + <code>SameDom</code> give equal Kraken states, so <code>s'</code> is unique</td><td><code>Main.lean:231</code></td><td class="status">proved</td></tr>
+<tr><td><code>step1_conj</code></td><td>Kraken's <code>step1</code> is conjunctive in its postcondition</td><td><code>Main.lean:84</code></td><td class="status">proved</td></tr>
+<tr><td><code>eventually_step1C_of_inv</code></td><td>lift <code>Eventually step1</code> to <code>step1C</code> with an invariant that holds forever (unusable for a callee, G-1)</td><td><code>Main.lean:90</code></td><td class="status">proved</td></tr>
+<tr><td><code>eventually_step1C_of_inv_until</code></td><td>the same, invariant needed only until <code>post</code>: the route for leanVM</td><td><code>Main.lean:107</code></td><td class="status">proved (round 3)</td></tr>
+<tr><td><code>leaf_eventually_step1C</code></td><td><code>push %rbx; pop %rbx; ret</code> under a hand-made <code>Host</code></td><td><code>Witness.lean:165</code></td><td class="status">proved</td></tr>
+<tr><td><code>popRsp_step1C</code>, <code>popRsp_intermediate_not_canonical</code></td><td>the <code>pop %rsp</code> residual: <code>step1C</code> holds, intermediate rsp + 8 is not canonical</td><td><code>Witness.lean:219, 236</code></td><td class="status">proved</td></tr>
+<tr><td><code>userMode64_userState</code></td><td>the literal <code>userInit</code> state satisfies <code>UserMode64</code> for every source</td><td><code>UserInit.lean:54</code></td><td class="status">proved</td></tr>
+<tr><td><code>memKey_inj</code>, <code>getElem?_toDMem</code>, <code>getElem?_toXMem</code>, <code>memAgree</code></td><td>region-built memories satisfy <code>MemAgree</code></td><td><code>MemSpec.lean</code></td><td class="status">proved</td></tr>
+<tr><td><code>StepSimFor</code></td><td>the per-instruction simulation (milestones M5/M6)</td><td><code>Main.lean:24</code></td><td class="status">open</td></tr>
+<tr><td><code>RTotalStatement</code></td><td>every reasonable Kraken state has an R-partner</td><td><code>Main.lean</code></td><td class="status">open</td></tr>
+</tbody></table></div>
+<p class="muted">Build: <code>lake build</code>, 195 jobs, no <code>sorry</code>. Axiom audit: 209 constants in <code>KrakenRefinement.Statement.*</code>, none beyond <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code> (<code>doc/evidence/stmt-work/axioms-all.out</code>).</p>
+</section>
+
+<section id="translation">
+<h2>The translation is the weakest link, and every step of it is trusted</h2>
+<p>Claim G says nothing about hardware directly: it compares Kraken with a model produced by a five-tool chain. A mistranslation there gives <strong>false assurance (FA)</strong> if it coincides with a Kraken bug, and otherwise a <strong>false negative (FN)</strong>, a true statement that cannot be proved. Only the Lean kernel can cause an <strong>unsound (US)</strong> result (DESIGN §4).</p>
+<div class="scroll"><table>
+<thead><tr><th>Stage</th><th>Who wrote it</th><th>How it is checked now</th><th>What a bug causes</th><th>How to reduce trust</th></tr></thead>
+<tbody>
+<tr><td>ACL2 x86isa <code>78cd95e</code></td><td>upstream x86isa</td><td>it is the reference</td><td>FA if Kraken shares the mistake</td><td>GT-hw: model vs hardware/SDE (M6)</td></tr>
+<tr><td>Python translator (≈10k lines), including what it sends to ACL2 for macro expansion</td><td>hand-written, in <code>sail-x86-from-acl2</code>; plus <code>specialTokens.py</code> (3212 lines), <code>handwritten_tokens.py</code> (409), <code>manualInterventions.py</code> (527), <code>config_patterns.py</code></td><td>not differential-tested; in 2026 a lexer bug silently dropped code before ACL2 saw it</td><td>FA if it coincides with a Kraken bug, else FN</td><td>GT-acl2: model vs ACL2 execution, ≥ 10,000 cases per form (M3); commit it</td></tr>
+<tr><td>x86isa guards relied on</td><td>upstream, used by the translator</td><td>“unreachable under the guard” and <code>mbt p := true</code> are assumed</td><td>FA if a guard is not established</td><td>GT-acl2</td></tr>
+<tr><td>Hand-written Sail layer</td><td>hand-written (<code>prelude.sail</code> 759 lines, <code>memory_accessors</code>, <code>registers</code>, <code>register_accessors</code>, <code>opcode_ext</code>)</td><td>re-checked against ACL2: <code>rb</code>, <code>wb</code>, <code>memi</code>; <code>logcount</code>, <code>logand</code> (200k random values); <code>select_segment_register</code>, <code>select_address_size</code>. All others: no — including <code>canonical_address_p</code>, <code>read_rip</code>/<code>write_rip</code>, <code>x86_operation_mode</code>, on which I-1 and <code>Canonical</code> rest</td><td>FA</td><td>per-family entry condition: re-check or GT-acl2 coverage before M5/M6</td></tr>
+<tr><td>Sail 0.20.3 type-check and Lean backend</td><td>upstream Sail</td><td>—</td><td>FA in principle</td><td>GT-acl2</td></tr>
+<tr><td>lean-sail v6 <code>c816ea7a</code> + v4.36 patch</td><td>upstream; the patch is ours (one explicit <code>Nat.decLt</code> in an interpreter the model does not use)</td><td>read (<code>readBytes</code> order, <code>IntRange</code> bounds, <code>choose</code>), pinned</td><td>FA</td><td>—</td></tr>
+<tr><td>Post-processing T1–T4</td><td>ours, <code>scripts/postprocess_model.py</code></td><td>idempotent; asserts how often each edit fires; <code>test/ModelSmoke.lean</code> reproduces the v4.29 outputs verbatim; <code>rfl</code> recovers the original <code>SailM</code> (<code>Smoke.lean:35</code>)</td><td>FA if an edit changes meaning</td><td>logged, counted, regression-tested</td></tr>
+<tr><td>Generated, vendored model</td><td>output of the chain</td><td>fresh import + post-processing is byte-identical to the vendored copy; input sha256 <code>68e4d98b…</code> in <code>PROVENANCE</code></td><td>—</td><td>committed (<code>fc9cfe4</code>)</td></tr>
+<tr><td>Statement definitions (<code>Defs.lean</code>, <code>Main.lean</code>, future <code>SupportedTarget</code>)</td><td>ours</td><td>three review rounds; compiled</td><td>a too-weak R gives a weak theorem; a too-strong <code>Encodable</code> narrows Claim G silently</td><td>freeze after the pilot (D-D), guard theorems G0–G4</td></tr>
+<tr><td>Lean kernel and the standard axioms</td><td>Lean</td><td><code>#print axioms</code></td><td>US</td><td>—</td></tr>
+</tbody></table></div>
+
+<h3>T1–T4: four scripted edits to the generated model</h3>
+<ul>
+<li><strong>T1</strong> wraps 50 generated <code>assert (c) "msg"</code> do-elements in parentheses, because Lean v4.36 parses a leading <code>assert</code> as its new intrinsic-verification keyword.</li>
+<li><strong>T2</strong> makes the model generic over <code>@[nospecialize] class SailChoice where src : ChoiceSource</code>; the Sail backend hard-codes <code>trivialChoiceSource</code> (<code>pretty_print_lean.ml:1517</code>). Also inserts <code>letI : SailChoice := ⟨trivialChoiceSource⟩</code> into <code>Out.lean</code>'s <code>main</code>, off the step path.</li>
+<li><strong>T3</strong> retypes the unused helper <code>unwrapValue</code> to the old meaning of <code>SailM</code>; the script asserts nothing calls it.</li>
+<li><strong>T4</strong> sets <code>backward.do.legacy</code> in <code>Out.Logging</code> only (print helpers), because v4.36's new <code>do</code> elaborator is exponential there.</li>
+</ul>
+<p>Full diff: <code>doc/evidence/model-postprocess.diff</code> (189 changed lines in a 1,318-line file).</p>
+
+<h3>Deliberate assumptions in the model, and where it is stronger than hardware</h3>
+<ul>
+<li><code>feature_flag_fn = 1</code>: every CPUID feature is present. So <code>F3 0F BC</code> decodes as TZCNT, while a baseline CPU runs BSF (review F-6). The verifier has 4 such instructions.</li>
+<li><code>x86_operation_mode</code> is hand-written (only 64-bit or compatibility). Forced types in <code>config_patterns.py</code>.</li>
+<li><code>zp x</code> is translated as <code>x == 0</code>: FA-capable for negative <code>x</code>, since ACL2's <code>(zp -1)</code> is <code>t</code>.</li>
+<li>Stronger than hardware: alignment checks only under AC; app-view (no page faults); no interrupts; an always-miss TLB. Weaker: REGEN items 3–5 and 18–19, recursion fuel 1024 (FN only).</li>
+</ul>
+
+<h3>Claim G checks bytes against the model; Claim E ties those bytes to the shipped ELF</h3>
+<div class="cols">
+<div class="note"><p><strong>Claim G</strong> (the general theorem): for every fork program in <code>S</code> with <code>Encodable hints</code>, the model running <code>encode(p)</code> refines Kraken on <code>p</code>. It checks AST semantics against bytes and says nothing about assembly text, the parser or a binary.</p></div>
+<div class="note"><p><strong>Claim E</strong> (per binary, M7): the linked ELF, loaded at bias <code>b</code>, started in a state satisfying leanVM's precondition, terminates on x86isa in leanVM's postcondition within <code>Frame</code>. It follows from Claim G, <code>verify_correct</code> and the per-binary checks. Blocked for <code>xmss_verify</code> and <code>wots_leaf</code> until D-B (I-2).</p></div>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>Added to Claim E's trusted base</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>ELF → Lean transcription</td><td>recommended: hash the file in the kernel from a <code>ByteArray</code> literal</td></tr>
+<tr><td>Image loader model</td><td>PT_LOAD mapping, <code>R_X86_64_RELATIVE</code> at bias <code>b</code>, zero-fill; text relocations rejected, so <code>.text</code> does not depend on the bias</td></tr>
+<tr><td>Process-environment idealisation</td><td>no interrupts or signals, no page faults, W^X/RELRO keep text, rodata and GOT constant; control state = <code>userInit</code>, not Linux's real CR4</td></tr>
+<tr><td>Data check definitions</td><td>ELF rodata and GOT equal the bytes leanVM puts in <code>dmem</code>; trap directives excluded</td></tr>
+<tr><td>Composition glue</td><td>a <code>Host</code> built from the ELF, not <code>elf_witness.py</code>'s (wrong for two functions, I-2)</td></tr>
+<tr><td>leanVM's statement</td><td><code>verify_correct</code>'s own specification</td></tr>
+</tbody></table></div>
+<p><strong>Leaves the trusted base once M7 exists:</strong> rustc, the assembler, the linker, Kraken's parser and printer, <code>faithful.sh</code>/<code>compare.py</code>, <code>check-linked-elf.py</code>, <code>elf_witness.py</code>. Until then they are exactly as trusted as today.</p>
+
+<h3>The encoder is outside the trusted base, but only the byte check makes that useful</h3>
+<ol>
+<li>R names the bytes <code>encode(p)</code>, so <code>step_sim</code> is a statement about those bytes.</li>
+<li>If the encoder emits wrong bytes, <code>step_sim</code> is false and so unprovable; a wrong encoder cannot make Claim G unsound.</li>
+<li>Exception: if the encoder and Kraken are wrong <em>the same way</em>, the theorem holds and says nothing about what the assembly text means.</li>
+<li>Claim E's byte check catches that exception on every form that occurs in a checked binary.</li>
+</ol>
+<p>Reviewers A and B could not construct a counterexample. Design (A), encoder plus byte equality with per-instruction hints, was chosen over (B) a decoder relation and (C) trusting the assembler. <code>ctx.size</code> is checked, never used to choose a form. Gate <strong>G-enc</strong> (M2, and on every encoder change) compares <code>encode</code> with GNU <code>as</code> and LLVM MC bytes for every form and hint on random operands, plus <code>parse (print i) = i</code>; so “fix the encoder to make the proof go through” needs the assembler to agree.</p>
+
+<h3>The translator is not reproducible yet (I-3)</h3>
+<p>Done: <code>PROVENANCE</code> records the input hash and post-processing; the vendored model is committed; a fresh import is byte-identical. <strong>Missing before the freeze:</strong></p>
+<ol>
+<li>commit the translator, <code>scripts-2026/</code> and the REGEN notes in <code>sail-x86-from-acl2</code> (<code>git status</code>: 15 modified translator files; untracked <code>lean/</code>, <code>scripts-2026/</code>, <code>patches-2026/</code>);</li>
+<li>version or hash the generated Sail (<code>output/</code> is git-ignored);</li>
+<li>record the ACL2 build (Lisp, commit, whether the books were certified) and the Sail opam lock;</li>
+<li>record per-file sha256 of the vendored model in the pinned table.</li>
+</ol>
+</section>
+
+<section id="issues">
+<h2>Two confirmed issues, three smaller modelling divergences</h2>
+
+<h3>I-1: Kraken lets control transfers reach non-canonical addresses; x86 faults</h3>
+<p>Kraken's <code>ret</code>, <code>call</code>, <code>jmp</code>, <code>push</code> and <code>pop</code> never check that the new pc or rsp is canonical (top 16 bits a sign extension of bit 47). x86isa faults or model-errors on the same bytes.</p>
+<ul>
+<li><strong>Confirmed by Lean proof</strong> on fork <code>6930e39c</code> (<code>ForkRet.lean</code>): <code>ret_to_noncanonical_eventually</code> (<code>ret</code> from rsp = 0x1000 holding <code>0x0000_8000_0000_0000</code> reaches that pc), <code>ret_rsp_noncanonical</code>, <code>jmp_to_noncanonical</code>, for every <code>[Layout] [Labels]</code>; and on upstream <code>566929d1</code> (<code>UpstreamRet.lean</code>). Standard axioms only.</li>
+<li><strong>Confirmed by running the model</strong> (v4.36 <code>XRet.lean</code>, v4.29 <code>XRet_v429.lean</code>): <code>#GP :BAD-RETURN-ADDRESS TOS</code> for <code>ret</code>; <code>:NON-CANONICAL-STACK-ADDRESS</code> for <code>ret</code>/<code>pop %rax</code> at rsp = <code>0x7FFF_FFFF_FFF8</code>; <code>JMP-ADDR</code>, <code>CALL-RIP</code>. Reproduced through the round-2 harness from the literal CPL-3 <code>userInit</code> under all three choice sources.</li>
+<li><strong>Not proved on the Kraken side:</strong> <code>call *%rax</code> and <code>push</code>/<code>pop</code> at the rsp boundary (same unchecked code, by reading).</li>
+<li><strong>leanVM affected</strong> (by reading): <code>verify_correct</code> (<code>NativeRustcX64/Xmss.lean:136-177</code>) and <code>verify_confined</code>. Nothing forces <code>retAddr</code>, rsp or buffers to be canonical (<code>grep -i canonical</code> finds nothing), so the theorem “proves” a return to any 64-bit address. Harmless for real runs, false about hardware on part of its domain.</li>
+<li><strong>Fix options:</strong> D-A (a) <code>CanonSucc</code> side condition, the provisional default; (b) weaker disjunctive conclusion, not recommended; (c) fix Kraken (non-canonical target or rsp goes to <code>False</code>). Ready to report to Kraken and leanVM; reporting is the user's call.</li>
+<li>Evidence: <code>issues/1-noncanonical-control-transfer/</code> (commit <code>29c11ba</code>), <code>doc/evidence/ISSUES.md</code>, DESIGN §7.</li>
+</ul>
+
+<h3>I-2: leanVM's ELF witness misplaces instructions after a zero-byte .p2align</h3>
+<ul>
+<li><strong>Confirmed by execution:</strong> LLVM 23.1.1 (rustc 1.99.1 <code>global_asm!</code> as a stand-in for <code>clang -c</code>, <code>rust-lld</code>) and GNU 2.42 both emit 0 bytes for the in-body <code>.p2align 4</code> at line 2482 (<code>xmss_verify</code>) and line 4328 (<code>wots_leaf</code>). <code>elf_witness.py</code>, unmodified, prints “8 functions byte-identical” yet writes 213 sizes for 214 <code>.instr</code> directives and 569 for 570.</li>
+<li><strong>First divergence:</strong> <code>xmss_verify</code> <code>.LBB4_2</code> at witness <code>0x204b48</code> vs real <code>0x204b40</code>; <strong>166 of 219</strong> directives misplaced, byteLen 912 vs 911. <code>wots_leaf</code>: <strong>140 of 588</strong> misplaced. The other 6 functions match exactly.</li>
+<li><strong>Inferred, not executed:</strong> that <code>flatSecsOk</code> still passes on the witness (leanVM's full build was not attempted), and that return addresses pushed by <code>call</code>s in the shifted regions differ from hardware's. Label-relative data addresses do not depend on pc, so the functional result is unaffected.</li>
+<li><strong>Second fragility:</strong> the script's NOP merge recognises only <code>nop…</code>/<code>data16 nop…</code>; GNU objdump's <code>cs nopw</code>/<code>xchg %ax,%ax</code> cause further spurious drift.</li>
+<li><strong>Consequence here:</strong> <code>Encodable</code> is unsatisfiable at the true layout for these two functions (Kraken's <code>instrSize_pos</code> forbids size 0), so G1/G2b and Claim E for XMSS wait on D-B.</li>
+<li><strong>Fix options (D-B):</strong> (i) re-ingest without empty aligns plus a count check; (ii) allow size-0 <code>.nopalign</code> in the fork; (iii) erase-and-transfer, not feasible as a pure transfer; (iv) build with <code>-C llvm-args=-align-loops=1</code> (removed all in-body aligns in a one-function test).</li>
+<li>Evidence: <code>issues/2-elf-witness-align-drift/</code>, <code>doc/evidence/ISSUES.md</code>.</li>
+</ul>
+
+<h3>Smaller divergences the theorem cannot catch or must exclude</h3>
+<div class="scroll"><table>
+<thead><tr><th>Item</th><th>What happens</th><th>Evidence</th><th>Treatment</th></tr></thead>
+<tbody>
+<tr><td>C-10 alignment only under AC</td><td>x86isa checks <code>movaps</code>/<code>movdqa</code> alignment only when CR0.AM ∧ rflags.AC ∧ CPL 3; R pins AC = 0. Kraken gives <code>gp_unaligned</code> (stricter, so soundness holds), but a Kraken form without <code>checkAlign</code> would pass. Hardware raises #GP regardless.</td><td>confirmed by execution: <code>c10_movaps_unaligned</code>, <code>satisfiability/results/i1-and-c10.json</code>; DESIGN §3.2</td><td>GT-hw with unaligned operands; corpus is built with SSE off</td></tr>
+<tr><td>F-6 <code>rep bsf</code>: TZCNT vs BSF</td><td>model decodes TZCNT (<code>feature_flag_fn = 1</code>); a <code>target-cpu=x86-64</code> CPU runs BSF; they differ on a zero source and in flags</td><td>vendor <code>Prelude.lean:37-38</code>, <code>Bit.lean:624</code>; DESIGN §3.8, §4.4</td><td>kept out of <code>targetForms</code> until Kraken's <code>rep bsf</code> is the intersection</td></tr>
+<tr><td><code>pop %rsp</code></td><td>model checks intermediate rsp + 8, which <code>CanonSucc</code> cannot see; <code>step1C</code> holds and the model throws</td><td><code>Witness.lean:219, 236</code>; <code>doc/evidence/stmt-work/XPopRsp.out</code></td><td><code>PopToRsp</code> excluded inside <code>ProgIn</code> for every <code>S</code></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="sat">
+<h2>Satisfiability is tested on real code, but kernel-proved only piecewise</h2>
+<p>A theorem with unsatisfiable hypotheses is vacuous. The evidence so far is runs, not proofs, and the checker is a hand transcription of R.</p>
+
+<h3>What is kernel-proved, tested, and missing per hypothesis</h3>
+<div class="scroll"><table>
+<thead><tr><th>Hypothesis</th><th>Kernel-proved, for which instance</th><th>Tested</th><th>Missing</th></tr></thead>
+<tbody>
+<tr><td><code>[Host]</code></td><td>the leaf Host (<code>Witness.lean</code>, hand layout, <code>addr_determines_offset</code> proved)</td><td>25 programs, layouts from GNU <code>as</code></td><td>an ELF-derived Host (G2b, G3)</td></tr>
+<tr><td><code>ProgIn S</code></td><td>—</td><td>— (no fixed S)</td><td><code>targetForms</code> (M2), G0/G1</td></tr>
+<tr><td><code>Encodable E hints</code></td><td>— (no <code>Encoder</code> value exists)</td><td><code>CodeFits</code> half only, 25 programs</td><td>the encoder (M2), G0/G1</td></tr>
+<tr><td><code>R E hints s σ</code></td><td>parts: <code>UserMode64 (userState c)</code> for every source; <code>MemAgree</code> for region-built memories</td><td>hand transcription of R, 25 programs, 524 runs</td><td>any <code>∃ σ, R …</code> theorem (<code>RTotalStatement</code> open), G0, G2a</td></tr>
+<tr><td><code>step1C</code> / <code>Eventually step1C</code></td><td>the 3-instruction leaf, direct proof</td><td><code>CanonSucc</code> at every step of the 25 programs</td><td>through a lifting lemma (G4a), the leanVM entry (G4)</td></tr>
+<tr><td>all jointly</td><td>—</td><td>the 25 programs</td><td><strong>G0</strong> (joint toy witness)</td></tr>
+</tbody></table></div>
+
+<h3>The corpus lies inside the shared slice at mnemonic level</h3>
+<div class="scroll"><table>
+<thead><tr><th>Program (leanVM flags, fork)</th><th class="n">Instructions supported</th><th class="n">Core functions</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>leanXMSS <code>xmss_verify</code> (+7 callees)</td><td class="n">1803/1803</td><td class="n">8/8</td><td>G1 blocked by I-2 until D-B; lockstep only for callees</td></tr>
+<tr><td>leanSPHINCS <code>sphincs_verify</code></td><td class="n">3047/3047</td><td class="n">6/6</td><td>instruction level OK</td></tr>
+<tr><td>leanDA <code>verify_cell</code></td><td class="n">1568/1568</td><td class="n">5/5</td><td>a copy, not a <code>lean_da</code> build</td></tr>
+<tr><td>historical no_std VM verifier</td><td class="n">15769/15769</td><td class="n">137/137</td><td>old protocol</td></tr>
+<tr><td>current <code>crates/verifier</code>, no_std port</td><td class="n">59030/59096 (99.9%)</td><td class="n">139/161</td><td>missing 38 <code>bsr</code>, 13 <code>div</code>, 4 <code>rep bsf</code>, 6 <code>rep;movsq</code> syntax, 5 <code>ud2</code></td></tr>
+<tr><td>Kraken examples (upstream, 20 files)</td><td class="n">89/89</td><td class="n">—</td><td>fork lacks <code>Memcpy.lean</code>, <code>CallConv/*</code></td></tr>
+<tr><td>Kraken asm tests (67 files)</td><td class="n">1081/1166 (92.7%)</td><td class="n">—</td><td>misses are out-of-slice (PSHUFB, SSE FP, AVX-512, …)</td></tr>
+</tbody></table></div>
+<p>The flags are load-bearing: with SSE on, support drops to 85.0%; with <code>x86-64-v3</code> 75.7%; with <code>v4</code> 57.9% (CORPUS).</p>
+
+<h3>Lockstep: round 1 on the old relation, round 2 on the relation as written</h3>
+<div class="scroll"><table>
+<thead><tr><th></th><th>Round 1 (SATISFIABILITY)</th><th>Round 2 (SATISFIABILITY-2)</th></tr></thead>
+<tbody>
+<tr><td>Kraken / model</td><td>upstream <code>566929d1</code> / v4.29 model, two drivers via JSON</td><td>fork <code>6930e39c</code> / vendored v4.36 model, one Lean process</td></tr>
+<tr><td>Relation</td><td>round-0 R: CPL 0, per-bit mode check, no <code>Frame</code>/<code>SameDom</code></td><td>round-1 R with literal CPL-3 <code>userInit</code>, <code>Frame</code>, <code>SameDom</code>, <code>CanonSucc</code>, <code>CodeFits</code></td></tr>
+<tr><td>Programs, runs</td><td class="n">22 programs, 22 runs</td><td class="n">25 real programs, 524 runs (+3 deliberate tests, 9 runs)</td></tr>
+<tr><td>Steps (Kraken / model)</td><td class="n">6,457 / 6,462</td><td class="n">138,033 / 138,148</td></tr>
+<tr><td>Violations</td><td class="n">0 mismatches, 0 x86isa errors</td><td class="n">0; R(s₀, σ₀) in 524/524</td></tr>
+<tr><td>Postconditions (Python)</td><td>all hold; Keccak-f[1600] reference</td><td class="n">524/524</td></tr>
+<tr><td>Choice sources</td><td>trivial only</td><td>trivial, ones, seeded random</td></tr>
+<tr><td>Start states</td><td>one per program</td><td>base + 20 random (3 for keccak-based)</td></tr>
+<tr><td>Kraken <code>undefined</code></td><td>wildcards (fields where oracles disagree)</td><td>resolved by search; 55,206 steps had one, all flags, all matched</td></tr>
+<tr><td>Mutation self-test of the checker</td><td class="n">27 per program, all caught</td><td class="n">64 × 84 base states = 5,376, all under the expected clause</td></tr>
+</tbody></table></div>
+
+<h3>Fault injection shows the checks have teeth</h3>
+<div class="scroll"><table>
+<thead><tr><th>Mutation (round 2)</th><th class="n">Detected</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td><code>swap</code>: first <code>xor</code> patched to <code>add</code></td><td class="n">20/23</td><td>missed only from the 3 base states (no carries)</td></tr>
+<tr><td><code>swap</code>: first <code>xor</code> patched to <code>sub</code></td><td class="n">23/23</td><td></td></tr>
+<tr><td>Kraken: CF flipped after <code>addq</code></td><td class="n">23/23</td><td><code>R.flags.cf</code> at step 2</td></tr>
+<tr><td>Kraken: CF flipped after <code>incl</code></td><td class="n">23/23</td><td><code>R.flags.cf</code> at step 15</td></tr>
+<tr><td>Kraken: every <code>undefined</code> fixed to 0</td><td class="n">45/69</td><td>all 24 trivial-source runs miss it; all 45 ones/random runs catch it, so <code>∀ [SailChoice]</code> is load-bearing</td></tr>
+</tbody></table></div>
+<p>Deliberate tests behaved as predicted: in the two I-1 programs <code>CanonSucc</code> fails and the model faults (6 runs); in the C-10 program Kraken's <code>step1</code> is False (3 runs). The harness's totals (28 programs, 533 runs, 138,042/138,151 steps) include these.</p>
+
+<h3>Caveats</h3>
+<ul>
+<li>The checker in <code>Lockstep.lean</code> re-implements R: it imports only <code>Out.Main</code> and Kraken, not <code>KrakenRefinement.Statement</code>, and has no <code>check = true → R</code> lemma. Reviewer G found the constants equal by reading. Fix planned (DESIGN §5.3).</li>
+<li>σ₀ also loads data-directive bytes, which R does not name.</li>
+<li>Bytes come from GNU <code>as</code>/<code>ld</code>, not a verified encoder; no hardware or SDE cross-check.</li>
+<li>Lower-half addresses only; DF = 0; SSE only <code>movaps</code>; strings only <code>rep movsb</code>; no word-sized <code>undefined</code> occurred.</li>
+<li><code>xmss_verify</code> and <code>sphincs_verify</code> were not run, only callees (<code>Hasher::update</code>, <code>Hasher::finalize</code>, <code>keccak_f</code>, <code>memcpy</code>, <code>memset</code>).</li>
+<li>Shared Kraken/x86isa bugs are invisible except through the Python postconditions.</li>
+</ul>
+</section>
+
+<section id="problems">
+<h2>Problems we hit, and how each was fixed</h2>
+<div class="scroll"><table>
+<thead><tr><th>Problem</th><th>Cause</th><th>Fix</th><th>Evidence</th></tr></thead>
+<tbody>
+<tr><td>Which Kraken to target</td><td>leanVM's proofs use the fork (<code>Labels</code> ×678, <code>step1</code> ×313, <code>gotSlot</code> ×42); upstream lacks <code>gotSlot</code>, <code>bt</code>/<code>bts</code>; only 3/9 signature core functions fully supported upstream</td><td>fork <code>6930e39c</code> on Lean v4.36.0 (D-I, confirm only)</td><td>TOOLCHAIN §1, CORPUS §0</td></tr>
+<tr><td>Generated <code>assert</code> no longer parses</td><td>v4.36 reads a leading <code>assert</code> as a new keyword</td><td>T1: parenthesise 50 sites</td><td>TOOLCHAIN §2</td></tr>
+<tr><td>Model fixed to one choice source</td><td>Sail backend hard-codes <code>trivialChoiceSource</code></td><td>T2: <code>SailChoice</code> class; round-0 <code>univChoice</code> edit dropped</td><td>TOOLCHAIN §3</td></tr>
+<tr><td>Compiler blow-up after T2</td><td>LCNF specialised the model per instance (heartbeat limit; <code>Out.lean</code> 28 s vs 0.9 s)</td><td><code>@[nospecialize]</code> on the class</td><td>TOOLCHAIN §3</td></tr>
+<tr><td><code>Out.Logging</code> never finished (&gt; 7 min, 11 GB)</td><td>new <code>do</code> elaborator exponential (14 statements: 13.5 s)</td><td>T4: legacy elaborator in that file only (18 statements: 0.75 s); global use breaks 18 modules</td><td>TOOLCHAIN §2</td></tr>
+<tr><td>lean-sail fails on v4.36</td><td>instance search no longer unfolds <code>FinChoice := Nat</code></td><td>explicit <code>Nat.decLt</code>, in an unused interpreter</td><td><code>vendor/lean-sail-v4.36.patch</code></td></tr>
+<tr><td>Kernel cannot run one model step</td><td><code>decide +kernel</code> &gt; 145 s, 76 GB (compiled <code>#eval</code>: 1.0 s)</td><td>lockstep compiled; per-binary checks as <code>Bool</code> functions with soundness lemmas</td><td>DESIGN §5.2, REVIEW-r1-D</td></tr>
+<tr><td>Kernel stuck on the register map</td><td><code>decide +kernel</code>/<code>rfl</code> on <code>ExtDHashMap</code> lookups gets stuck, not slow</td><td>closed-form lemmas (<code>get?_regsOf</code>, <code>MemSpec</code>)</td><td>STATEMENT-DRAFT</td></tr>
+<tr><td><code>bv_decide</code> unusable</td><td>adds axiom <code>t2._native.bv_decide.ax_1_5</code></td><td>excluded by axiom policy; hand BitVec library planned</td><td><code>doc/evidence/fix-r1/bv2.lean</code></td></tr>
+<tr><td>Model started in compatibility mode</td><td>hand-written CS attribute 0x209B; the model keeps L at bit 9 → <code>:SEGMENT-LIMIT-FAIL</code></td><td>build with generated updaters: 0x2FA (<code>csAttr_eq</code>)</td><td>SATISFIABILITY-2 finding 2</td></tr>
+<tr><td>“All-ones” source never moved a flag</td><td>undefined flags come from <code>undefined_nat</code>, which returned 0</td><td>nat = 2^64−1; test sources must vary <code>.nat</code></td><td>SATISFIABILITY-2 finding 3</td></tr>
+<tr><td>Kraken's printed <code>nop n</code> assembles to 8 bytes</td><td>GNU <code>as</code> reads it as <code>nopl</code> with a memory operand</td><td>print <code>.nops n</code>; G-enc compares against <code>.nops</code></td><td>DESIGN §5.5</td></tr>
+<tr><td><code>ld</code> relaxed GOT loads to <code>leaq</code></td><td>GOTPCRELX relaxation changes semantics against Kraken</td><td>print slots as absolute <code>__got_sym</code> via <code>--defsym</code></td><td>SATISFIABILITY-2 §1</td></tr>
+<tr><td>Round-0 statement false at <code>ret</code></td><td>non-canonical successor (I-1)</td><td><code>step1C</code> with <code>CanonSucc</code> (D-A (a))</td><td>REVIEW-r1-A A-1, r1-C C-1</td></tr>
+<tr><td><code>step1C</code> still false for <code>pop %rsp</code></td><td>intermediate rsp checked</td><td><code>PopToRsp</code> excluded in <code>ProgIn</code></td><td>REVIEW-r2-E, <code>Witness.lean</code></td></tr>
+<tr><td>Refinement did not compose</td><td>composing <code>Frame</code> needs equal data domains</td><td><code>SameDom</code> in the conclusion; proved</td><td>REVIEW-r1-A A-2</td></tr>
+<tr><td>Lifting lemma unusable for a callee</td><td>invariant had to hold forever, after <code>post</code> too</td><td><code>eventually_step1C_of_inv_until</code></td><td>REVIEW-r3-G G-1</td></tr>
+<tr><td>R-totality false as sketched</td><td>empty choice-state type; overlapping code after wrap</td><td><code>Nonempty SailChoice.src.α</code>, <code>CodeConsistent</code></td><td>STATEMENT-DRAFT, E-5</td></tr>
+<tr><td><code>R.regs</code> ill-typed</td><td><code>RegisterType (gpr r)</code> does not reduce for variable <code>r</code></td><td><code>gprGet?</code>, one clause per register</td><td>REVIEW-r2-E E-6</td></tr>
+<tr><td>Evidence checked the wrong R</td><td>round 1 tested the round-0 relation</td><td>SATISFIABILITY-2 rerun on the target stack</td><td>E-1, F-3</td></tr>
+<tr><td>Step totals misprinted</td><td>arithmetic slip 6,473/6,478</td><td>corrected to 6,457/6,462 from <code>summary.json</code></td><td>SATISFIABILITY-2</td></tr>
+<tr><td>GNU tools reject leanVM asm</td><td>DWARF-5 <code>.file</code>, objdump line wrap, NOP spellings</td><td>drop <code>.file</code>/<code>.loc</code>, <code>--insn-width=16</code>, rename NOPs (copies only)</td><td>ISSUES.md</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="decisions">
+<h2>Seven decisions need the user; each has a default</h2>
+<div class="scroll"><table>
+<thead><tr><th>ID</th><th>Question</th><th>Options and cost</th><th>Recommendation</th><th>Default</th></tr></thead>
+<tbody>
+<tr><td><strong>D-A</strong></td><td>Canonical-successor gap (I-1)</td><td>(a) <code>step1C</code> side condition: leanVM proves <code>Eventually step1C</code>; cost not measured (G4a, M3). Lower bound: one inductive canonicity invariant per function, ~300 lemmas untouched; upper bound: about 300 statements and the step tactics change. (b) Weaker disjunctive conclusion: no cost, weak. (c) Fix Kraken: a PR and fork bump plus the same facts (inferred)</td><td>(a) now; report I-1 so (c) can follow. Choice rests on timing and ownership, not cost</td><td>(a)</td></tr>
+<tr><td><strong>D-B</strong></td><td>Zero-byte alignment vs <code>instrSize_pos</code> (I-2)</td><td>(i) leanVM re-ingests without empty aligns + count check; (ii) fork allows size-0 <code>.nopalign</code>; (iii) erase + transfer: not feasible; (iv) <code>-C llvm-args=-align-loops=1</code>: leanVM re-pins and re-checks</td><td>(i) plus the count check now; (iv) as alternative; report I-2</td><td>(i)</td></tr>
+<tr><td><strong>D-C</strong></td><td>Load bias</td><td>(a) ∀ b via <code>encode_shift</code> + <code>PositionIndependent</code>; (b) ET_EXEC / one bias (weaker Claim E)</td><td>(b) first, then (a)</td><td>(b)</td></tr>
+<tr><td><strong>D-D</strong></td><td>Freeze timing</td><td>(1) freeze at M0 with full target; (2) parametric <code>StepSimFor S</code>, freeze after M3 + M5 pilot</td><td>(2)</td><td>(2)</td></tr>
+<tr><td>D-E</td><td>Adopt <code>Frame</code></td><td>adopt / drop</td><td>adopt</td><td>adopt</td></tr>
+<tr><td>D-F</td><td>Exact literal <code>userInit</code>, CPL 3</td><td>literal pin / per-bit pins</td><td>literal pin</td><td>literal pin</td></tr>
+<tr><td><strong>D-G</strong></td><td>Pilot go/no-go thresholds</td><td>≤ 2 CPU-min, ≤ 8 GB, ≤ 300 hand-written lines per form (marginal) / user's numbers</td><td>as proposed</td><td>as proposed</td></tr>
+<tr><td><strong>D-H</strong></td><td>Narrow to address size W64</td><td>narrow (corpus has no addr32) / keep addr32 (encoder 0x67 path, W32 count-0 case)</td><td>narrow in <code>S</code> only</td><td>narrow in <code>S</code></td></tr>
+<tr><td><strong>D-I</strong></td><td>Confirm fork <code>6930e39c</code> on v4.36.0</td><td>confirm / move to upstream (port the statements)</td><td>confirm</td><td>confirm</td></tr>
+</tbody></table></div>
+<p class="muted">Bold rows are marked DECISION NEEDED in DESIGN §8; D-E and D-F carry a recommendation and default but are not marked. The M5 pilot covers <code>add r64,r64</code>, <code>mov r64,[base+disp]</code>, <code>mov [base+disp],r64</code>, <code>jcc rel32</code>, <code>call rel32</code>, <code>ret</code>.</p>
+</section>
+
+<section id="review">
+<h2>Three adversarial review rounds closed every important finding</h2>
+<div class="scroll"><table>
+<thead><tr><th>Round</th><th>Reviewer (model), scope</th><th class="n">Findings</th><th>Disposition (DEFENCE.md)</th></tr></thead>
+<tbody>
+<tr><td rowspan="4">1 (round-0 design)</td><td>A (Fable): statements and R</td><td class="n">8</td><td rowspan="4">40 in all: 32 fixed, 1 rebutted (A-6, moot), 7 deferred (6 user decisions: A-1, C-1, A-4, B-1, B-5, D-6; 1 out of scope: B-3 remainder)</td></tr>
+<tr><td>B (Fable): trust chain and encoder</td><td class="n">10</td></tr>
+<tr><td>C (Opus): fidelity</td><td class="n">10</td></tr>
+<tr><td>D (Opus): feasibility and plan, timed probes</td><td class="n">12</td></tr>
+<tr><td rowspan="2">2 (round-1 design)</td><td>E (Fable): statements, vacuity, trust chain</td><td class="n">9</td><td rowspan="2">19 new: 21 items fixed (counting notes and I-1/I-2 status updates); E-1 and F-3 fixed in wording, then with evidence by SATISFIABILITY-2; 0 rebutted; D-A…D-D still deferred</td></tr>
+<tr><td>F (Opus): fidelity and feasibility</td><td class="n">10</td></tr>
+<tr><td rowspan="2">3 (round-2 design, <code>Statement/</code>)</td><td>G (Fable): final re-review, Lean probes</td><td class="n">6</td><td rowspan="2">17 of 19 tracked items fixed; 0 rebutted. Not closed by the author: committing the round-2 harness (since committed in <code>1e2022c</code>); checker refactor, G0 and G4a are plan items</td></tr>
+<tr><td>H (Opus): closure, fidelity, TCB, plan</td><td class="n">10 + 1 obs.</td></tr>
+</tbody></table></div>
+<p>Round-3 verdicts: reviewer G, “nothing blocks putting the four decisions to the user once G-1/E-2 are corrected”; reviewer H, “No blocking or important defect remains.”</p>
+<h3>Commits</h3>
+<div class="scroll"><table>
+<thead><tr><th>Commit</th><th>Message</th></tr></thead>
+<tbody>
+<tr><td><code>93204f3</code></td><td>doc: close out review round 3; add eventually_step1C_of_inv_until</td></tr>
+<tr><td><code>1e2022c</code></td><td>satisfiability: round-2 lockstep on the fork + v4.36 model, round-1 R</td></tr>
+<tr><td><code>a6ffb1c</code></td><td>doc: refinement design document (round 2) and its defence</td></tr>
+<tr><td><code>e3f4c08</code></td><td>statement: compiling draft of the refinement statements (no sorry)</td></tr>
+<tr><td><code>29c11ba</code></td><td>issues: executable reproductions of two confirmed issues</td></tr>
+<tr><td><code>e231762</code></td><td>satisfiability: concrete lockstep harness, R witnesses for 22 programs</td></tr>
+<tr><td><code>fc9cfe4</code></td><td>build: one-toolchain package for Kraken fork + regenerated x86isa model</td></tr>
+<tr><td><code>6fcce96</code></td><td>corpus: x86-64 assembly corpus and static scope analysis</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="where">
+<h2>Where everything is</h2>
+<p>All paths are relative to <code>/home/devops/riscv-fuzz/kraken-refinement</code>.</p>
+<div class="scroll"><table>
+<thead><tr><th>Path</th><th>Content</th></tr></thead>
+<tbody>
+<tr><td><code>doc/DESIGN.md</code>, <code>doc/DEFENCE.md</code></td><td>the design (authority) and the review dispositions</td></tr>
+<tr><td><code>KrakenRefinement/Statement/</code></td><td><code>Defs</code>, <code>Main</code>, <code>MemSpec</code>, <code>UserInit</code>, <code>Witness</code>: compiled statements and proofs</td></tr>
+<tr><td><code>vendor/x86isa/</code>, <code>vendor/lean-sail/</code>, <code>vendor/lean-sail-v4.36.patch</code></td><td>post-processed model with <code>PROVENANCE</code>; patched lean-sail</td></tr>
+<tr><td><code>scripts/import-model.sh</code>, <code>scripts/postprocess_model.py</code></td><td>model import and T1–T4</td></tr>
+<tr><td><code>test/ModelSmoke.lean</code>, <code>KrakenRefinement/Smoke.lean</code></td><td>behaviour regression vs v4.29; <code>rfl</code> recovery of <code>SailM</code></td></tr>
+<tr><td><code>issues/1-noncanonical-control-transfer/</code>, <code>issues/2-elf-witness-align-drift/</code></td><td>I-1 and I-2 reproductions (README, <code>repro.sh</code>, <code>repro.out</code>)</td></tr>
+<tr><td><code>satisfiability/</code> (<code>Lockstep.lean</code>, <code>run2.py</code>, <code>results/</code>)</td><td>lockstep harnesses and results, rounds 1 and 2</td></tr>
+<tr><td><code>corpus/</code></td><td>assembly corpus and scope analysis (<code>analysis/results/SUMMARY.md</code>)</td></tr>
+<tr><td><code>doc/evidence/</code></td><td>CORPUS, TOOLCHAIN, SATISFIABILITY(-2), ISSUES, STATEMENT-DRAFT, REVIEW-r1…r3, <code>model-postprocess.diff</code>, axiom audits, probe sources, fork copies</td></tr>
+<tr><td><code>/home/devops/riscv-fuzz/sail-x86-from-acl2</code></td><td>translator and REGEN notes (outside this repo, uncommitted parts: I-3)</td></tr>
+</tbody></table></div>
+</section>
+
+<footer>Report generated from the repository documents at commit <code>93204f3</code>. Numbers are quoted as stated in the sources; “inferred” in the sources is kept as inferred here.</footer>
+</main>
+</body>
+</html>
