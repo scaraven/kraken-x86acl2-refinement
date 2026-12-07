@@ -42,12 +42,17 @@ def hexByte (b : UInt8) : String :=
 
 def hex (bs : List UInt8) : String := " ".intercalate (bs.map hexByte)
 
-/-- Bytes from lower-case hex digits (two per byte). -/
-def parseHex (s : String) : List UInt8 :=
-  let v (c : Char) := if c.toNat ≤ 57 then c.toNat - 48 else c.toNat - 87
-  let rec go : List Char → List UInt8
-    | a :: b :: rest => UInt8.ofNat (v a * 16 + v b) :: go rest
-    | _ => []
+/-- Bytes from lower-case hex digits (two per byte); any other character or an odd number of
+digits is an error. -/
+def parseHex (s : String) : Except String (List UInt8) :=
+  let v (c : Char) : Except String Nat :=
+    if '0' ≤ c ∧ c ≤ '9' then pure (c.toNat - 48)
+    else if 'a' ≤ c ∧ c ≤ 'f' then pure (c.toNat - 87)
+    else throw s!"parseHex: bad digit {repr c} in {repr s}"
+  let rec go : List Char → Except String (List UInt8)
+    | [] => pure []
+    | [_] => throw s!"parseHex: odd number of digits in {repr s}"
+    | a :: b :: rest => do pure (UInt8.ofNat ((← v a) * 16 + (← v b)) :: (← go rest))
   go s.toList
 
 end KrakenRefinement.Enc

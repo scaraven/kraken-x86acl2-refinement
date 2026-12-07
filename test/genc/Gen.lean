@@ -667,7 +667,7 @@ def loadVariant (dir name : String) (style : NopStyle) : IO Variant := do
     let msg := (c.getObjValAs? String "msg").toOption.getD ""
     let warn := (c.getObjValAs? String "warn").toOption.getD ""
     let s := (c.getObjValAs? Nat "s").toOption.getD 0
-    let bytes := parseHex ((c.getObjValAs? String "bytes").toOption.getD "")
+    let bytes ← IO.ofExcept (parseHex ((c.getObjValAs? String "bytes").toOption.getD ""))
     res := res.insert id ⟨ok, msg, s, bytes, warn⟩
   pure ⟨name, style, m, got, res⟩
 

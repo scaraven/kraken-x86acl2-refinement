@@ -43,7 +43,7 @@ def parseFunc (j : Json) : Except String Func := do
   let insns ← arr.mapM fun x => do
     let a ← getNat (← x.getArrVal? 0)
     let h ← (← x.getArrVal? 1).getStr?
-    pure { addr := a, bytes := parseHex h : Insn }
+    pure { addr := a, bytes := ← parseHex h : Insn }
   pure { name, start, insns }
 
 def parseMap (j : Json) : Except String (List (String × Nat)) := do
