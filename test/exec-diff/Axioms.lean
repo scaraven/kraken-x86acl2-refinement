@@ -27,3 +27,5 @@ elab "#audit_exec" : command => do
 #print axioms KrakenRefinement.Exec.Witness.w_steps
 #print axioms KrakenRefinement.Exec.Witness.d_fails
 #print axioms KrakenRefinement.Exec.fuzzStep_leaf
+#print axioms KrakenRefinement.Exec.fuzzStep_unique
+#print axioms KrakenRefinement.Exec.Witness.u_step

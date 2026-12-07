@@ -95,6 +95,8 @@ Theorems, in words:
 | `Steps.eventually`, `Steps.split_post`, `evalT_eventually` | If `Eventually (step1 Host.exe) post s` and `evalT` returns `.ok s'`, then either some state on a `Step1Leaf` chain from `s` to `s'` satisfies `post`, or `Eventually (step1 Host.exe) post s'` still holds. |
 | `reach_iff` | `Reach t s'` (`Statement/RedZone.lean`) is `step1 Host.exe t (fun _ => True) ∧ Step1Leaf Host.exe _ t s'`. |
 | `fuzzStep_leaf` | Under `Host`, for a directive of positive size at index `k`: if the runner's per-directive step (`evalEffectsT h u` of `Directive.interp` with `next` to the end address and `jmp` failing) returns `some (d', b)`, then `⟨d', addrOf k + size⟩` is a `Step1Leaf` of `⟨d, addrOf k⟩`. |
+| `evalEffectsT_unique` (`Exec/Determinism.lean`) | If `evalEffectsT h false es = some (d, false)` (the run met no `undefined`), every `Leaf` of `es` has data `d` and `es` has no `Fails`: only `undefined` branches, so the tree has a single path. |
+| `fuzzStep_unique` | Same setting as `fuzzStep_leaf`, with `sawUndef` starting and ending `false`: for every `Q`, `step1 Host.exe ⟨d, addrOf k⟩ Q ↔ Q ⟨d', addrOf k + size⟩`. The runner's result is the only outcome `step1` allows, and the step cannot fail. |
 
 Labels: `step1` under `Host` uses `Executable.labels Host.exe Host.gotSlot`; `eval` uses whatever is
 passed, or `e.labels panicSlots` without labels. `Executable.labels` is the same function in both,
@@ -117,9 +119,12 @@ Non-vacuity (`Exec/Witness.lean`, by `simp`/`rfl`/`decide`, no `native_decide`):
   concrete `Host` whose `addr_determines_offset` comes from `addrDeterminesOffset_of_lt`.
 * `d_error`, `d_fails`: a program starting with a data byte; `evalT` returns Kraken's
   `unimplemented` message and `evalT_error_host` gives a reachable state where `step1` is `False`.
+* `u_eval`, `u_step`: the runner's step on `leaq 41, %rax` (index 1 of the same program) returns
+  rax = 41 with `sawUndef = false` for every hash, and `fuzzStep_unique` gives
+  `step1 Host.exe s0 Q ↔ Q ⟨rax = 41, 0x401004⟩`.
 
 Axioms: `lake env lean test/exec-diff/Axioms.lean` audits every constant declared in a
-`KrakenRefinement.Exec.*` module: 264 theorems and 146 other constants, none outside `propext`,
+`KrakenRefinement.Exec.*` module: 271 theorems and 147 other constants, none outside `propext`,
 `Classical.choice`, `Quot.sound`.
 
 ## What is NOT proved
@@ -145,11 +150,17 @@ Axioms: `lake env lean test/exec-diff/Axioms.lean` audits every constant declare
 **Fuzzing `eval` against hardware is evidence for `step1`, modulo mirror fidelity.** If `eval`
 returns `s'` on a program (and `AddrDeterminesOffset` holds, as for any non-wrapping layout), then,
 assuming `eval` computes what `evalT` computes, `s'` is reached by a chain of `step1` outcomes, so
-a test that compares `s'` with hardware is a test of states `step1` allows. When no `undefined` was
-resolved on the way, each step's tree along the path has no branching, so (by this reasoning, which
-is not a proved lemma here) `s'` is the only outcome of that chain, and a hardware run ending in a
-different state on the same input exhibits a step where hardware leaves the outcomes `step1` allows:
-a bug in the semantics the refinement theorem is about, not only in the test interpreter. Conversely,
-an `eval` error (other than fuel) is a reachable state where `step1` is `False` for every
-postcondition. The same holds for the per-instruction fuzzer through `fuzzStep_leaf`, modulo the
-fidelity of `evalEffectsT`.
+a test that compares `s'` with hardware is a test of states `step1` allows. Conversely, an `eval`
+error (other than fuel) is a reachable state where `step1` is `False` for every postcondition.
+
+For the per-instruction fuzzer (modulo the fidelity of `evalEffectsT`) the converse direction is
+proved too. When a step reports `sawUndef = false`, `fuzzStep_unique` shows that its result is the
+only outcome `step1` allows from that state, and that `step1` cannot fail there. A hardware run of
+the same directive from the same state that ends in different data is then a counterexample to
+`step1` itself: a bug in the semantics the refinement theorem is about, not only in the test
+interpreter. Steps that resolve an `undefined` give only the one-sided `fuzzStep_leaf`; the runner
+compares those only when the result does not depend on the hash.
+
+For whole `eval` runs this uniqueness is not proved. The argument would chain `evalEffectsT_unique`
+along `straightline`, but `handleEffectsT` keeps no `sawUndef` flag, so there is no hypothesis to
+state it with.

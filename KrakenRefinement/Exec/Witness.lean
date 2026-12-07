@@ -1,4 +1,4 @@
-import KrakenRefinement.Exec.Eval
+import KrakenRefinement.Exec.Determinism
 
 /-!
 # Non-vacuity of the `eval` ↔ `step1` link
@@ -19,6 +19,9 @@ where `until_` is tested) and leaves `incq` unexecuted.
 
 `d_error` / `d_fails`: a program whose first directive is a data byte; `evalT` returns the
 `unimplemented` error, and `evalT_error_host` gives a reachable state where `step1` is `False`.
+
+`u_step`: the fuzz runner's step on `leaq 41, %rax` (index 1 of `wProg`) meets no `undefined`, so
+`fuzzStep_unique` gives `step1 Host.exe s0 Q ↔ Q ⟨rax = 41, 0x401004⟩`.
 -/
 
 namespace KrakenRefinement.Exec.Witness
@@ -135,6 +138,38 @@ attribute [local instance] dHost
 theorem d_fails : ∃ t, Steps (Step1Leaf Host.exe inferInstance) s0 t ∧ ∀ Q, ¬ step1 Host.exe t Q := by
   obtain ⟨msg, h, hne⟩ := d_error
   exact evalT_error_host (fuel := 1) (until_ := fun _ => false) h hne
+
+end
+
+/-! ## A fuzz step without `undefined` -/
+
+section
+attribute [local instance] wHost
+
+/-- The runner's step on `leaq 41, %rax` returns rax = 41 and reports no `undefined`. -/
+theorem u_eval (h : UInt64) : evalEffectsT h false
+    (Directive.interp (.instr (.regular .W64 .W64 (.lea (.low .rax .W64) (.mk .none .none (.int64 41)))))
+      ({} : MachineData) ⟨0x401000, 0x401000 + .ofNat 4⟩
+      (fun s => .done ⟨s, (⟨(0x401000 : Int64), 0x401000 + .ofNat 4⟩ : Std.Rco Int64).upper⟩)
+      (fun _ _ => .unimplemented "jump")) =
+    some (({} : MachineData).setReg (.low .rax .W64) 41, false) := by
+  simp only [Directive.interp, Instr.interp, Operation.interp]
+  simp only [evalEffectsT, Option.some.injEq, Prod.mk.injEq, and_true]
+  congr 1
+
+/-- `fuzzStep_unique`, instantiated: `step1` from `s0` holds for `Q` exactly when `Q` holds at the
+state the runner computed. -/
+theorem u_step (Q : MachineState → Prop) :
+    step1 Host.exe s0 Q ↔ Q ⟨({} : MachineData).setReg (.low .rax .W64) 41, 0x401000 + .ofNat 4⟩ := by
+  have hc : Host.exe.program[1]? = some { directive := .instr (.regular .W64 .W64
+      (.lea (.low .rax .W64) (.mk .none .none (.int64 41)))), size := 4 } := by
+    show (wLayout.apply wProg).program[1]? = _
+    rw [w_apply]; rfl
+  have ha : Host.addrOf 1 = 0x401000 := by decide
+  have := fuzzStep_unique hc (by decide) {} 0 (d' := ({} : MachineData).setReg (.low .rax .W64) 41)
+    (by rw [ha]; exact u_eval 0) Q
+  rw [ha] at this
+  exact this
 
 end
 
