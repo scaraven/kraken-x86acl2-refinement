@@ -12,7 +12,8 @@ import KrakenRefinement.Statement.RedZone
   raises :NON-CANONICAL-STACK-ADDRESS (review r2-E A-1). Hence `PopToRsp` is excluded in
   `ProgIn`.
 * Red zone (DESIGN §3.9), on `movq %rax, D(%rsp); movq D(%rsp), %rbx` at 0x401000:
-  `redzone_safe` (D = -8: `Eventually (step1H W)` for every `W < 2^64 - 128`);
+  `redzone_safe` (D = -8: `Eventually (step1H W)` for every `W < 2^64 - 127`, which is tight:
+  at `W = 2^64 - 127` the window wraps onto `rsp - 1`);
   `redzone_unsafe_step1C` (D = -200: Kraken proves the round trip without signals),
   `redzone_unsafe_small` (it survives `W < 65`), and `redzone_unsafe_not_step1H` /
   `redzone_unsafe_not_postH` (refuted under signals for every `W ≥ 65` by an explicit clobber).
@@ -467,9 +468,9 @@ theorem rz_load200 : Mem.loadInt rzD0.dmem rzA200 8 = some 0 := by
 
 /-- `-8(%rsp)` is in the red zone: for every `W` that does not wrap onto it, it is outside the
 signal window. -/
-theorem rz_notWin8 (W : Nat) (hW : W < 2 ^ 64 - 128) :
+theorem rz_notWin8 (W : Nat) (hW : W < 2 ^ 64 - 127) :
     ∀ i < 8, ¬ InSigWindow W (rspOf rzD0) (rzA8 + .ofNat 64 i) := by
-  have h : ∀ i < 8, 2 ^ 64 - 128 ≤ (rspOf rzD0 - 128 - (rzA8 + .ofNat 64 i)).toNat := by decide
+  have h : ∀ i < 8, 2 ^ 64 - 127 ≤ (rspOf rzD0 - 128 - (rzA8 + .ofNat 64 i)).toNat := by decide
   intro i hi hw
   have := h i hi
   have := hw.2
@@ -490,7 +491,7 @@ attribute [local instance] rzSafeHost
 
 /-- Non-vacuity of `step1H`: a program that keeps its data in the red zone satisfies the
 round trip under signals, for every window size that does not wrap onto the red zone. -/
-theorem redzone_safe (W : Nat) (hW : W < 2 ^ 64 - 128) :
+theorem redzone_safe (W : Nat) (hW : W < 2 ^ 64 - 127) :
     Eventually (step1H W) (PostH W rzPost) ⟨rzD0, 0x401000⟩ :=
   rz_eventually_step1H (-8) rfl W rzA8 rzAddr_8 ⟨0, rz_load8⟩ (rz_notWin8 W hW)
 
