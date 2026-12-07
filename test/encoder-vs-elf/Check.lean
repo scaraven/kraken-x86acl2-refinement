@@ -105,12 +105,14 @@ def hintsToTry (style : NopStyle) : List Hint :=
   let singles : List Hint :=
     [{ base with rel := Choice.long }, { base with disp := Choice.long },
      { base with imm := Choice.long }, { base with swap := true }, { base with noAcc := true },
-     { base with disp := Choice.short }, { base with imm := Choice.short }]
+     { base with disp := Choice.short }, { base with imm := Choice.short },
+     { base with repFirst := true }]
   let pairs : List Hint := singles.flatMap fun a => singles.map fun b =>
     { a with rel := if b.rel != Choice.auto then b.rel else a.rel,
              disp := if b.disp != Choice.auto then b.disp else a.disp,
              imm := if b.imm != Choice.auto then b.imm else a.imm,
-             swap := a.swap || b.swap, noAcc := a.noAcc || b.noAcc }
+             swap := a.swap || b.swap, noAcc := a.noAcc || b.noAcc,
+             repFirst := a.repFirst || b.repFirst }
   base :: singles ++ pairs
 
 def choiceName : Choice → String
@@ -120,7 +122,8 @@ def hintName (h : Hint) : String :=
   let parts := (if h.rel != .auto then [s!"rel={choiceName h.rel}"] else []) ++
     (if h.disp != .auto then [s!"disp={choiceName h.disp}"] else []) ++
     (if h.imm != .auto then [s!"imm={choiceName h.imm}"] else []) ++
-    (if h.swap then ["swap"] else []) ++ (if h.noAcc then ["noAcc"] else [])
+    (if h.swap then ["swap"] else []) ++ (if h.noAcc then ["noAcc"] else []) ++
+    (if h.repFirst then ["repFirst"] else [])
   if parts.isEmpty then "default" else ",".intercalate parts
 
 def main (args : List String) : IO UInt32 := do

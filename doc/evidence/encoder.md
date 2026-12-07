@@ -20,7 +20,8 @@ Tool and raw results: `test/encoder-vs-elf/` (README there).
   `EncCtx.size`. Proved: `enc_length` (output length = `size`) and `enc_size_independent`
   (two sizes never give different bytes): the layout size cannot choose a form.
 * `Hint`: `disp`/`imm`/`rel` ∈ {auto, short, long}; `swap` (`03 /r` instead of `01 /r` for
-  register-register operands); `noAcc` (no accumulator short forms); `nops` ∈ {llvm, gnu}.
+  register-register operands); `noAcc` (no accumulator short forms); `repFirst` (for string operations with a `66` prefix,
+  `f3 66` instead of `66 f3`: LLVM MC's order, found by G-enc); `nops` ∈ {llvm, gnu}.
   The default `{}` picks the shortest form that fits.
 * Special cases implemented: `rsp`/`r12` base needs a SIB; `rbp`/`r13` base has no `mod = 00`
   form; no base means SIB with base 101 and disp32 (`mod = 00`, `rm = 101` is rip-relative);

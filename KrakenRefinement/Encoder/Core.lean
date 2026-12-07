@@ -19,8 +19,8 @@ How it works:
 * The first form whose fields all fit is the encoding. Finally its length is compared with
   `size`, the layout's size: `size` is checked, never used to choose a form.
 * `Hint` restricts the candidates: 8- vs 32-bit displacement, immediate and branch offset, the
-  `01 /r` vs `03 /r` direction for register-register operands, the accumulator short forms, and
-  the NOP sequence. `Hint` defaults (`{}`) choose the shortest form that fits, which is what
+  `01 /r` vs `03 /r` direction for register-register operands, the accumulator short forms, the
+  order of the `rep` and `66` prefixes, and the NOP sequence. `Hint` defaults (`{}`) choose the shortest form that fits, which is what
   LLVM MC does for values it knows when it assembles; operands that are relocations or other
   forward references are assembled in the long form, which the test chooses by hint.
 
@@ -52,6 +52,9 @@ structure Hint where
   swap : Bool := false
   /-- Do not use the accumulator short forms (`04`/`05`-style ALU, `a8`/`a9` test). -/
   noAcc : Bool := false
+  /-- Put `rep` (`f3`) before the operand-size prefix `66` (LLVM MC's order; GNU as puts it
+  after). -/
+  repFirst : Bool := false
   nops : NopStyle := .llvm
   deriving Repr, DecidableEq, Inhabited
 
@@ -443,11 +446,13 @@ def branchOp (d : Nat) (rel : List (List Piece)) (aw : Width) (h : Hint) :
   | .mem m => do withModRM [] false (digit d) (← memMod aw h.disp m) [0xff] [[]]
 
 /-- String instructions: `a4`/`a5` (movs), `aa`/`ab` (stos), with `f3` for `rep`. -/
-def stringOp (op8 : Nat) (w aw : Width) (rep : Bool) : Option (List (List Piece)) := do
+def stringOp (op8 : Nat) (w aw : Width) (h : Hint) (rep : Bool) : Option (List (List Piece)) := do
   let apre ← match aw with | .W64 => some [] | .W32 => some [0x67] | _ => none
   let (pre, W) := opsz w
   let rx ← rex W false false false false false
-  some [lits (apre ++ pre ++ (if rep then [0xf3] else []) ++ rx ++ byteOr w op8 (op8 + 1))]
+  let f3 : List UInt8 := if rep then [0xf3] else []
+  let legacy := if h.repFirst then f3 ++ pre else pre ++ f3
+  some [lits (apre ++ legacy ++ rx ++ byteOr w op8 (op8 + 1))]
 
 /-- Candidate forms of a general-purpose operation, or `none` if it is not covered. -/
 def operationForms {w} (aw : Width) (h : Hint) : Operation w → Option (List (List Piece))
@@ -463,8 +468,8 @@ def operationForms {w} (aw : Width) (h : Hint) : Operation w → Option (List (L
     if w = .W8 then none
     let (pre, W) := opsz w
     withModRM pre W (regCode d) (← rmMod aw h x) [0x0f, UInt8.ofNat (0x40 + ccNum cc)] [[]]
-  | .movs rep => stringOp 0xa4 w aw rep
-  | .stos rep => stringOp 0xaa w aw rep
+  | .movs rep => stringOp 0xa4 w aw h rep
+  | .stos rep => stringOp 0xaa w aw h rep
   | .lea d a => do
     if w = .W8 then none
     let (pre, W) := opsz w
