@@ -113,9 +113,51 @@ Case #165 in `results.txt` is an address-size-32 `shrd` with the absolute addres
 It prints as `shrd $1, %ebx, 2147483647`, which assembles without `67`. Cases #867
 (`testl $farL, 36`) and #2451 (`jmp *farL`) behave the same way.
 
+**F5. The Intel printer prints a symbolic shift count without `OFFSET`.** In Intel syntax a bare
+symbol is a memory operand. `Operand.toStr` in `PrintIntel.lean` adds `OFFSET` for this reason,
+but the `ToString ShiftCountExpr` instance does not. The instruction is in the parser image. Found
+by seed 2 (case #312, `llvm_intel`, class `enc-none,asm-accepts []`).
+```lean
+def k : Instr := .regular .W64 .W64 (.shl (.reg .rbx) (.imm8 (.label "L")))
+#eval Kraken.X64.ATT.instr k   -- "shlq $L, %rbx"
+#eval toString k               -- "shl rbx, L"
+-- parse (ATT.instr k) = [.instr k]: true
+```
+Assembling `a2: shl rbx, b2` (Intel syntax):
+* LLVM MC 23.1.1 accepts it, with no diagnostic, as the APX NDD form `shl rbx, QWORD PTR [b2], 1`:
+  `62 f4 e4 18 d1 24 25 <abs32 b2>`. This is a different instruction.
+* GNU as 2.42 rejects it: "operand size mismatch for `shl'".
+* A label difference `(b2 - a2)` is read as an immediate by GNU (`48 c1 e3 04`). LLVM rejects it
+  ("cannot use more than one symbol in memory operand").
+
+The impact is small: a label used as a shift count must fit in 8 bits, and `encode` refuses
+#312 because its label value does not fit. The fix is `| .imm8 v => (Operand.imm (w := .W8) v).toStr`
+(or `OFFSET` for every non-integer count). The reproducers are `test/genc/repro-f5.lean` (printer) and
+`test/genc/repro-f5-intel.s` (assemble with `rustc_as.sh repro-f5-intel.s o intel`, or with GNU as after
+adding `.intel_syntax noprefix`).
+
+## Seed 2 (`test/genc/results-seed2.txt`)
+
+The same tool was run with seed 2 and 3000 cases (cases.json sha256 `0ce67c93…6170466`); 2163
+of the cases are in the parser image.
+* Reference text: `agree` 2187 / 2177, `agree(hint)` 15 / 25, both reject 656 / 660 (GNU / LLVM).
+* Parser image, reference text: agree or both reject in 2094 (GNU) and 2096 (LLVM) of 2163 cases.
+  The rest are oversized immediates, displacements and fills (out of scope, F2), GNU's
+  negative-imm8 rejections and LLVM's `.nops 0` rejection, as for seed 1.
+* Kraken's printers on the parser image: 2033 / 2038 (AT&T) and 2090 / 2051 (Intel).
+* No new encoder disagreement. Every `disagree` is aw32 with an absolute address (F4, 4 cases),
+  or a rip or `rel` constant outside the parser's shape (F3).
+* New classes compared with seed 1 come from new tag combinations of known causes, and from two
+  cases:
+  * F5 (above).
+  * #2608, `rcrb $.-b-.-.+b+b, %r10b`. Its value `b - after` is about -147. `encode` refuses
+    it as oversized, and GNU truncates it to `6d`. This is the `imm-oversize` tag missing a case
+    where labels cancel (Known risk, as #1869 in seed 1).
+* F1 shows again (#1069, `pushw $c1069_f-c1069_b` → Intel `push OFFSET (…)` → `68 00 01 00 00`).
+
 ## Caveats
 
-* One seed, 3000 cases. Shapes outside the generator are not tested: AVX, `mulx`, every
+* Two seeds (1 and 2), 3000 cases each. Shapes outside the generator are not tested: AVX, `mulx`, every
   operand form of every operation, and scales and indexes combined with every base.
 * `agree(hint)` means some hint in the fixed list reproduces the assembler. The default hint is
   the shortest form. The ELF check showed that the eight leanXMSS functions need no other hint.

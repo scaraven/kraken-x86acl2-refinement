@@ -33,6 +33,8 @@ Tools:
 * `rustc_as.sh` runs LLVM MC on one file. `setup.sh` creates the Lake project.
 * `results.txt` holds the output of `genc check 1 3000` (cases.json sha256
   `3a933337…62bad9d`).
+* `results-seed2.txt` holds the output of `genc check 2 3000` (`drive.py WORK 2 3000`; cases.json
+  sha256 `0ce67c93…6170466`).
 
 ## The cases
 
