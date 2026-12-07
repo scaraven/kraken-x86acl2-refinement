@@ -215,7 +215,8 @@ theorem instrSim_orRR32 : InstrSimFor Enc.enc OrRR32 := by
   have hpre : (x86_fetch_decode_execute ()).run σ =
       (do write_user_rflags (logicFlags32 (A.setWidth 32 ||| B.setWidth 32) f) afMask
           write_iptr .Mode_64bit ((s.pc.toBitVec + BitVec.ofNat 64 bs.length).setWidth 48)).run
-        { σ with regs := optSet σ.regs (some (d, (A.setWidth 32 ||| B.setWidth 32).setWidth 64)) } := by
+        { σ with
+          regs := optSet σ.regs (some (d, (A.setWidth 32 ||| B.setWidth 32).setWidth 64)) } := by
     cases hsw : (hints k).swap
     · simp only [hsw, Bool.false_eq_true, ↓reduceIte] at hbs'
       rw [step32_eg hm hrip hbs' hbytes hcan (by decide) (by decide) (by decide) (by decide)

@@ -34,7 +34,8 @@ def krOptSet (m : Reg64s) : Option (Reg64 × BitVec 64) → Reg64s
   | none => m
   | some (d, v) => m.set64 d v
 
-theorem optSet_rflags (m : Std.ExtDHashMap Register RegisterType) (wr : Option (Reg64 × BitVec 64)) :
+theorem optSet_rflags (m : Std.ExtDHashMap Register RegisterType)
+    (wr : Option (Reg64 × BitVec 64)) :
     (optSet m wr).get? .rflags = m.get? .rflags := by
   cases wr with
   | none => rfl
