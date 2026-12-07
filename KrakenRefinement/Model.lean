@@ -3,13 +3,16 @@ Model-side symbolic-execution library for the regenerated x86isa model (DESIGN M
 -/
 import KrakenRefinement.Model.Forms.Add
 import KrakenRefinement.Model.Forms.AddFlags
+import KrakenRefinement.Model.Forms.AddGE
 import KrakenRefinement.Model.Forms.Ret
 import KrakenRefinement.Model.Forms.Call
 import KrakenRefinement.Model.Forms.Jcc
+import KrakenRefinement.Model.Forms.Jcc8
 import KrakenRefinement.Model.Forms.MovLoad
 import KrakenRefinement.Model.Forms.MovLoadSib
 import KrakenRefinement.Model.Forms.MovStore
 import KrakenRefinement.Model.Forms.MovStoreSib
+import KrakenRefinement.Model.Forms.MovDisp0
 import KrakenRefinement.Model.Frame
 import KrakenRefinement.Model.LittleEndian
 import KrakenRefinement.Model.Preserve
