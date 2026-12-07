@@ -1,0 +1,73 @@
+import Kraken.X64.Semantics
+
+/-!
+# Batch B2 (`AluImm`): Boolean classifier (light: imports only Kraken)
+
+`aluImmB` mirrors `S_aluImm` (`Sim/Forms/AluImm.lean`), one `Bool` function per form predicate,
+so that membership of a concrete program's instructions can be decided by kernel evaluation and
+the census can count B2 without importing the model. Soundness: `Sim/Forms/AluImm/Sound.lean`.
+-/
+
+namespace KrakenRefinement.Sim.AluImm.Classify
+
+/-- `add r64, imm` (`AddRI64`). -/
+def addRI64B : Instr → Bool
+  | .regular _ .W64 (.add (.reg (.low _ .W64)) (.imm _)) => true
+  | _ => false
+
+/-- `sub r64, imm` (`SubRI64`). -/
+def subRI64B : Instr → Bool
+  | .regular _ .W64 (.sub (.reg (.low _ .W64)) (.imm _)) => true
+  | _ => false
+
+/-- `and r64, imm` (`AndRI64`). -/
+def andRI64B : Instr → Bool
+  | .regular _ .W64 (.and (.reg (.low _ .W64)) (.imm _)) => true
+  | _ => false
+
+/-- `cmp rax, imm` (`CmpRaxImm`). -/
+def cmpRaxImmB : Instr → Bool
+  | .regular _ .W64 (.cmp (.reg (.low .rax .W64)) (.imm _)) => true
+  | _ => false
+
+/-- `not r64` (`Not64`). -/
+def not64B : Instr → Bool
+  | .regular _ .W64 (.not (.reg (.low _ .W64))) => true
+  | _ => false
+
+/-- `inc r64` (`Inc64`). -/
+def inc64B : Instr → Bool
+  | .regular _ .W64 (.inc (.reg (.low _ .W64))) => true
+  | _ => false
+
+/-- `rol r64, imm8` (`RolI64`). -/
+def rolI64B : Instr → Bool
+  | .regular _ .W64 (.rol (.reg (.low _ .W64)) (.imm8 _)) => true
+  | _ => false
+
+/-- `shl r64, imm8` (`ShlI64`). -/
+def shlI64B : Instr → Bool
+  | .regular _ .W64 (.shl (.reg (.low _ .W64)) (.imm8 _)) => true
+  | _ => false
+
+/-- `shr r64, imm8` (`ShrI64`). -/
+def shrI64B : Instr → Bool
+  | .regular _ .W64 (.shr (.reg (.low _ .W64)) (.imm8 _)) => true
+  | _ => false
+
+/-- `shl r64, cl` (`ShlCL64`). -/
+def shlCL64B : Instr → Bool
+  | .regular _ .W64 (.shl (.reg (.low _ .W64)) .cl) => true
+  | _ => false
+
+/-- `shr r64, cl` (`ShrCL64`). -/
+def shrCL64B : Instr → Bool
+  | .regular _ .W64 (.shr (.reg (.low _ .W64)) .cl) => true
+  | _ => false
+
+/-- The Boolean mirror of `S_aluImm`. -/
+def aluImmB (i : Instr) : Bool :=
+  addRI64B i || (subRI64B i || (andRI64B i || (cmpRaxImmB i || (not64B i || (inc64B i ||
+    (rolI64B i || (shlI64B i || (shrI64B i || (shlCL64B i || shrCL64B i)))))))))
+
+end KrakenRefinement.Sim.AluImm.Classify

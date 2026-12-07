@@ -1,0 +1,35 @@
+import KrakenRefinement.Sim.Forms.AluImm
+import KrakenRefinement.Sim.Forms.AluImm.Classify
+
+/-!
+# Batch B2 (`AluImm`): soundness of the classifier
+
+`aluImmB_sound`: an instruction `aluImmB` accepts is in `S_aluImm`.
+-/
+
+namespace KrakenRefinement.Sim.AluImm.Classify
+
+/-- One classifier against its predicate: the accepting pattern gives the witnesses. -/
+macro "classify_sound" f:ident h:ident : tactic => `(tactic| (
+  unfold $f:ident at $h:ident
+  split at $h:ident <;> first | exact ⟨_, _, _, rfl⟩ | exact ⟨_, _, rfl⟩ | cases $h:ident))
+
+theorem aluImmB_sound {i : Instr} (h : aluImmB i = true) : S_aluImm i := by
+  simp only [aluImmB, Bool.or_eq_true] at h
+  rcases h with h | h | h | h | h | h | h | h | h | h | h
+  · exact .inl (by classify_sound addRI64B h)
+  · exact .inr (.inl (by classify_sound subRI64B h))
+  · exact .inr (.inr (.inl (by classify_sound andRI64B h)))
+  · exact .inr (.inr (.inr (.inl (by classify_sound cmpRaxImmB h))))
+  · exact .inr (.inr (.inr (.inr (.inl (by classify_sound not64B h)))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inl (by classify_sound inc64B h))))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inl (by classify_sound rolI64B h)))))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl (by classify_sound shlI64B h))))))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl
+      (by classify_sound shrI64B h)))))))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl
+      (by classify_sound shlCL64B h))))))))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr
+      (by classify_sound shrCL64B h))))))))))
+
+end KrakenRefinement.Sim.AluImm.Classify
