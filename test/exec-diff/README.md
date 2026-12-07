@@ -13,13 +13,13 @@ first command builds it and the mirror module):
 
 ```
 timeout 1800 lake build KrakenRunnerX64Lib KrakenRefinement
-timeout 3000 lake env lean test/exec-diff/ExecDiff.lean
+XMSS_ASM=/path/to/signatures-x86_64.s timeout 3000 lake env lean test/exec-diff/ExecDiff.lean
 ```
 
 Prerequisite for corpus 4: the leanXMSS assembly `signatures-x86_64.s` (leanVM PR #990 head
 ae850bda, `formal/lean_sig_asm/rustc/asm/`). It is not in this repository; set `XMSS_ASM` to its
-path. Without it (the default path is this session's scratch copy) corpus 4 is skipped with a
-printed `[corpus 4] SKIPPED` line and the other corpora still run. `EXECDIFF_CORPORA` selects
+path. Without it corpus 4 is skipped with a printed `[corpus 4] SKIPPED: XMSS_ASM not set` line
+and the other corpora still run (a set but missing path is an error). `EXECDIFF_CORPORA` selects
 corpora by digit (default `1234`), e.g. `EXECDIFF_CORPORA=2` runs only the hand-written cases
 (a few seconds).
 
@@ -53,8 +53,15 @@ direction flag and data memory) and pc, or the same error string.
    pin down which state `eval` hashes to resolve `undefined` (the block start): AF of `andq`/`testq`
    is `undefined` and the final flags are compared, (a) in a second block entered by a jump after a
    `movq $c, %rbx` in the first, (b) after a `movq $c, %rbx` earlier in the same block, for 12
-   constants `c`. Mutation check (scratch copies, not committed): with `evalT` hashing the run-start
-   state instead, corpus 2 alone reports 7 mismatches; with a constant resolver (`from_hash 0`), 17.
+   constants `c`. Mutation check (committed): `EXECDIFF_MUTANT=runstart` compares `eval` with a
+   copy of `evalT` (`evalMut` in `ExecDiff.lean`) that hashes the run-start state instead of the
+   block start, `EXECDIFF_MUTANT=const` with one resolving from `from_hash 0`. With
+   `EXECDIFF_CORPORA=2` they report 7 and 17 mismatches and fail (exit 1), as they should; unmutated,
+   corpus 2 reports 0:
+   ```
+   EXECDIFF_CORPORA=2 EXECDIFF_MUTANT=runstart timeout 600 lake env lean test/exec-diff/ExecDiff.lean
+   EXECDIFF_CORPORA=2 EXECDIFF_MUTANT=const timeout 600 lake env lean test/exec-diff/ExecDiff.lean
+   ```
 3. **2000 random programs** (seed 20261207): random instructions from the runner's own generator
    (`fuzzConfig.genInstr`, parsed), labels, `jcc`/`jmp`/`call` to labels (some absent: target -1),
    `ret`, data bytes/words, empty data, flag-`undefined` producers (`mul`, `imul`, shifts, `bt`,
@@ -73,7 +80,17 @@ Fuel: `evalT` gets 20000 blocks (corpora 1, 2), 2000 (corpus 3), 5000 (corpus 4)
 split: "shown divergent" means a block-start state repeated (within the last 16 blocks) before
 `until_` held or an error occurred; `eval` is a function of the block-start state, so it cannot
 return (typically a jump to an address where no directive starts, which `eval` re-enters with the
-same state). The remaining skipped runs are not known to diverge: they may be long runs.
+same state). The remaining skipped runs are not known to diverge: they may be long runs. The walk
+that shows divergence uses no mirror code for the block transition: it calls Kraken's own handler,
+`Executable.eval.handleEffects` (the partial `where` function of `eval`, reachable by name), with
+`eval`'s resolver for the block start and stop condition `fun _ => true`, so that each `.done t` leaf
+returns `.ok t` at once (`krakenBlock`). It also computes each transition with `handleEffectsT` and
+counts a disagreement as a mismatch (the report's `divergence walks` line). What the walk does take
+from Kraken unchanged is `Executable.straightline`, which is a total `def`, not mirrored.
+
+Size bound: `ExecDiff.lean` computes `(prog.map fakeSizeBound).sum` (the hypothesis of
+`fakeLayout_addrDeterminesOffset`/`fakeHost`, `KrakenRefinement/Exec/SizeBound.lean`) for the program
+of every `eval` case, prints the maximum and fails if it reaches `2^16`.
 
 Coverage counters come from a separate walk over the blocks `evalT` visits, with `eval`'s resolver
 (test instrumentation, not compared): runs that resolved an `undefined`, runs with two or more blocks
@@ -88,13 +105,20 @@ eval-vs-evalT cases: 2390, agree: 1833, skipped (outOfFuel): 557, of which shown
   coverage: runs resolving >= 1 undefined 183, runs with >= 2 blocks 185, blocks in total 4154
             until_ true at start 180, until_ stopped the run after >= 1 block 444, labels = none 843
 evalEffects-vs-evalEffectsT cases: 37449, agree: 37449; some 19881 (undefined seen 4590), none 17568
+divergence walks: block transitions by Kraken's handler 15391, disagreeing with the mirror 0
+max (prog.map fakeSizeBound).sum over the eval cases: 27225 (fakeHost needs < 65536)
 mismatches: 0
-time 165028 ms
+time 205163 ms
 ```
 
 `cases` includes the 69 `runKraken`-vs-`evalT` comparisons (counted in `agree`, not in the result
-breakdown). Every non-skipped case agreed. Of the 557 skipped runs, 550 are shown to diverge, so
-`eval` does not return on them either; 7 (all in the random corpus) are not known to diverge and
+breakdown). The size bound is 1290 at most over corpora 1-3 (the 69 hardware-test files, the
+hand-written and the random programs) and 27225 for the concatenated leanXMSS program. Every
+non-skipped case agreed. Of the 557 skipped runs, 550 are shown to diverge by a
+walk over Kraken's own block transitions (15391 transitions computed by
+`Executable.eval.handleEffects`, all equal to `handleEffectsT`'s), so `eval` does not return on them
+either; this rests on calling Kraken's `where` function directly being the same computation as the
+call inside `eval`, not on the mirror; 7 (all in the random corpus) are not known to diverge and
 are not compared. Limits: the leanXMSS runs are shallow (60 cases: 8 reach the sentinel, 16 stop at
 an unmapped load, 12 are GOT refusals, 24 diverge, all of them shown divergent; why each load is
 unmapped was not investigated); the random programs rarely run long; the `panic!` message of an

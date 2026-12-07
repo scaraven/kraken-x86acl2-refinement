@@ -1,6 +1,6 @@
 # Kraken's executable interpreters and `step1`
 
-Modules: `KrakenRefinement/Exec/{Mirror,Tree,Param,Handle,Straightline,Eval,Determinism,FakeLayout,Witness}.lean`
+Modules: `KrakenRefinement/Exec/{Mirror,Tree,Param,Handle,Straightline,Eval,Determinism,SizeBound,FakeLayout,Witness}.lean`
 (imported by `KrakenRefinement.Exec`). Test: `test/exec-diff/`. Kraken: kevaundray fork 6930e39c
 (the `.lake/packages/Kraken` checkout; line numbers below are for it).
 
@@ -52,12 +52,15 @@ results (same final `MachineData` and pc, or the same error string). Command and
 
 * `eval` vs `evalT`: 2390 cases (69 of them the runner's `runKraken` vs `evalT`), 1833 compared and
   equal, 557 skipped because `evalT` ran out of fuel, **0 mismatches**. Of the skipped runs, 550 are
-  shown to diverge (a block-start state repeats, so `eval` cannot return either); 7 are not known
-  to diverge and are not compared. The equal runs include 624 `.ok` results, 406 unimplemented,
+  shown to diverge (a block-start state repeats, so `eval` cannot return either); the walk that
+  shows it computes each block with Kraken's own handler `Executable.eval.handleEffects` (called by
+  name, stop condition `fun _ => true`), not with the mirror, and 15391 such transitions all equal
+  `handleEffectsT`'s. 7 are not known to diverge and are not compared. The equal runs include 624 `.ok` results, 406 unimplemented,
   160 #GP, 503 unmapped loads, 54 unmapped stores, 17 GOT refusals; 183 runs resolved an
   `undefined`, 185 crossed at least one block boundary, 444 were stopped by `until_` after at least
   one block, 843 ran without labels. 24 hand-written cases make the block-start hashing observable
-  (a mutant hashing the run-start state fails 7 of them, a constant resolver 17).
+  (a mutant hashing the run-start state fails 7 of them, a constant resolver 17; committed as
+  `EXECDIFF_MUTANT=runstart|const`).
 * `evalEffects` vs `evalEffectsT`: 37449 cases (the runner's real `parseSteps` closures on the 69
   hardware-test files, and every instruction of the 2000 random programs, three hashes each),
   **0 mismatches**; 4590 of them resolved an `undefined`, 17568 returned `none`.
@@ -95,7 +98,7 @@ Theorems, in words:
 | `evalT_none` | Without labels, `evalT` either refuses GOT references or is the run with `e.labels panicSlots`. |
 | `evalT_ok_host`, `evalT_error_host` | The two for `Host.exe` and the `Labels` instance `step1` uses under `Host`; the error form gives `∀ Q, ¬ step1 Host.exe t Q`. |
 | `evalT_none_ok_host`, `evalT_none_error_host` | The same for `eval` called without labels (`labels = none`), when `Host.gotSlot = panicSlots` (`host_labels_eq`: then the labels `step1` uses are the ones `eval` computes); the error form excludes the GOT-slot refusal. |
-| `fakeLayout_addrDeterminesOffset` (`Exec/FakeLayout.lean`) | For every program whose hash-independent size bound `(prog.map fakeSizeBound).sum` is below `2^16` (`fakeSizeBound`: 15 per instruction, the `nop` size for `nop`, 0 per label, the byte count for data): `AddrDeterminesOffset prog.fakeLayout`. The start `(hash prog).toInt64 <<< 16` has its low 16 bits clear, so it is at most `2^64 - 2^16` whatever the hash; every size is at most its bound whatever the hash. |
+| `fakeLayout_addrDeterminesOffset` (`Exec/FakeLayout.lean`) | For every program whose hash-independent size bound `(prog.map fakeSizeBound).sum` is below `2^16` (`fakeSizeBound`, `Exec/SizeBound.lean`, a `module` so the differential test can evaluate it: 15 per instruction, the `nop` size for `nop`, 0 per label, the byte count for data): `AddrDeterminesOffset prog.fakeLayout`. The start `(hash prog).toInt64 <<< 16` has its low 16 bits clear, so it is at most `2^64 - 2^16` whatever the hash; every size is at most its bound whatever the hash. |
 | `fakeHost`, `fakeHost_exe`, `fakeHost_labels` | Under the same bound, a `Host` with `Host.exe = prog.fakeLayout` (by `rfl`), `gotSlot = panicSlots`, and labels equal (by `rfl`) to `prog.fakeLayout.labels panicSlots`, the labels the runner passes to `eval` and installs in `parseSteps`. So every `Host` theorem applies to the runner's programs. |
 | `Step1Leaf.post` | `step1 e s Q → Step1Leaf e labels s t → Q t`. |
 | `Steps.inv`, `evalT_inv` | A `step1` invariant (`∀ t, Inv t → step1 Host.exe t Inv`) holds at every `.ok` result of `evalT` from an `Inv` state. |
@@ -153,9 +156,10 @@ Axioms: `lake env lean test/exec-diff/Axioms.lean` audits every constant declare
   theorems hold for every resolution, and hardware may choose differently. (The per-instruction
   fuzzer only keeps sequences whose result does not depend on the resolution, `stepDeterministic`.)
 * Anything about `fakeLayout` programs whose size bound reaches `2^16` (about 4000 instructions at
-  15 bytes each). Measured with `#eval` (scratch script, not part of the build): the largest bound
-  over the 69 hardware-test files is 1290, and the concatenated leanXMSS program of corpus 4 (1885
-  directives) has bound 27225. A `Host` for a given program needs the bound as a proof (`decide`
+  15 bytes each). The differential test computes the bound for the program of every `eval` case it
+  runs and fails at `2^16`: at most 1290 over corpora 1-3 (the 69 hardware-test files, the
+  hand-written and the 2000 random programs), 27225 for the concatenated leanXMSS program of
+  corpus 4 (1885 directives). A `Host` for a given program needs the bound as a proof (`decide`
   for a literal program, as in the witnesses).
 * `fuzzStep_leaf` covers one directive of positive size; the fuzzer also runs size-0 directives
   (labels), which are inert, and rejects jumps (`jmp` continuation fails), as the lemma reflects.
@@ -170,8 +174,8 @@ one place:
    what `evalEffectsT` computes.
 2. **The layout condition**: proved for the runner's `fakeLayout` programs below the `2^16` size
    bound (`fakeLayout_addrDeterminesOffset`, `fakeHost`); the bound holds for every program the
-   test corpus runs (measured: at most 27225), but is a per-program fact, not a theorem about the
-   runner.
+   differential test runs (computed and checked by `ExecDiff.lean` for every `eval` case: at most
+   27225, `RESULTS.txt`), but is a per-program fact, not a theorem about the runner.
 3. **Code addresses**: the hardware binary is laid out by the assembler, not by `fakeLayout`
    (the runner's comment, `KrakenRunnerX64.lean:122-123`). The theorems relate Kraken's states at
    `fakeLayout` addresses; the hardware run is a different, relocated run. The runner bridges this

@@ -1,4 +1,5 @@
 import KrakenRefinement.Exec.Eval
+import KrakenRefinement.Exec.SizeBound
 
 /-!
 # The theorems apply to the executables Kraken's hardware testing runs
@@ -15,25 +16,15 @@ So `fakeLayout_addrDeterminesOffset`: a program whose `fakeSizeBound`s sum to le
 satisfies `AddrDeterminesOffset prog.fakeLayout` (`evalT_ok`/`evalT_error` apply), and `fakeHost`
 is a `Host` whose `exe` is exactly `prog.fakeLayout` and whose GOT-slot function is the one `eval`
 installs without labels (`panicSlots`), so the `Host` theorems (`evalT_ok_host`,
-`evalT_none_host`, `fuzzStep_leaf`, `fuzzStep_unique`) apply to the runner's programs.
+`evalT_none_ok_host`, `evalT_none_error_host`, `fuzzStep_leaf`, `fuzzStep_unique`) apply to
+the runner's programs.
 -/
 
 namespace KrakenRefinement.Exec
 
 /-! ## Specification -/
 
-/-- An upper bound on `Instr.fakeSize h i` for every hash `h`. -/
-def instrFakeSizeBound (i : Instr) : Nat :=
-  match i with
-  | .regular _ _ (.nop sz) => max 1 sz
-  | _ => 15
-
-/-- An upper bound on a directive's size in `Program.fakeLayout`, for every program hash. -/
-def fakeSizeBound : Directive → Nat
-  | .instr i => instrFakeSizeBound i
-  | .label _ => 0
-  | .byteArray arr => arr.size
-  | .word bytes _ => bytes
+-- `instrFakeSizeBound`, `fakeSizeBound`: `KrakenRefinement/Exec/SizeBound.lean`.
 
 /-- The `Layout` that `Program.fakeLayout prog` builds (copied from it; `fakeLayout_eq`). -/
 @[instance_reducible] def fakeLayoutOf (prog : Program) : Layout :=

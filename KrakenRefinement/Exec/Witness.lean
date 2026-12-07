@@ -4,7 +4,8 @@ import KrakenRefinement.Exec.FakeLayout
 /-!
 # Non-vacuity of the `eval` ↔ `step1` link
 
-A program of three instructions and two labels under a concrete `Host` (start 0x401000, every instruction 4 bytes):
+A program of three instructions and two labels under a concrete `Host` (start 0x401000, every
+instruction 4 bytes):
 
 ```
 main: leaq 41, %rax        # 0x401000
@@ -57,7 +58,8 @@ def wExe : Executable where
   startAddr := 0x401000
   program :=
     [{ directive := .label "main", size := 0 },
-     { directive := .instr (.regular .W64 .W64 (.lea (.low .rax .W64) (.mk .none .none (.int64 41)))),
+     { directive :=
+         .instr (.regular .W64 .W64 (.lea (.low .rax .W64) (.mk .none .none (.int64 41)))),
        size := 4 },
      { directive := .instr (.regular .W64 .W64 (.jcc .nz "end")), size := 4 },
      { directive := .instr (.regular .W64 .W64 (.inc (.reg (.low .rax .W64)))), size := 4 },
@@ -132,8 +134,9 @@ def dExe : Executable where
 theorem d_apply : dLayout.apply [.byteArray ⟨#[0x90]⟩] = dExe := rfl
 
 /-- `eval` stops with Kraken's `unimplemented` message on the data byte. -/
-theorem d_error : ∃ msg, evalT 1 dExe s0 (fun _ => false) (some (dExe.labels panicSlots)) = .error msg ∧
-    msg ≠ outOfFuel := by
+theorem d_error :
+    ∃ msg, evalT 1 dExe s0 (fun _ => false) (some (dExe.labels panicSlots)) = .error msg ∧
+      msg ≠ outOfFuel := by
   refine ⟨"Unimplemented: execution reached data block at 4198400", ?_, ?_⟩
   · rw [evalT]
     simp only [Executable.straightline, s0, dExe, Kraken.Executable.directivesFromAddress,
@@ -147,7 +150,8 @@ section
 attribute [local instance] dHost
 
 /-- `evalT_error_host`, instantiated: a reachable state where `step1` is `False`. -/
-theorem d_fails : ∃ t, Steps (Step1Leaf Host.exe inferInstance) s0 t ∧ ∀ Q, ¬ step1 Host.exe t Q := by
+theorem d_fails :
+    ∃ t, Steps (Step1Leaf Host.exe inferInstance) s0 t ∧ ∀ Q, ¬ step1 Host.exe t Q := by
   obtain ⟨msg, h, hne⟩ := d_error
   exact evalT_error_host (fuel := 1) (until_ := fun _ => false) h hne
 
@@ -160,9 +164,11 @@ attribute [local instance] wHost
 
 /-- The runner's step on `leaq 41, %rax` returns rax = 41 and reports no `undefined`. -/
 theorem u_eval (h : UInt64) : evalEffectsT h false
-    (Directive.interp (.instr (.regular .W64 .W64 (.lea (.low .rax .W64) (.mk .none .none (.int64 41)))))
+    (Directive.interp
+      (.instr (.regular .W64 .W64 (.lea (.low .rax .W64) (.mk .none .none (.int64 41)))))
       ({} : MachineData) ⟨0x401000, 0x401000 + .ofNat 4⟩
-      (fun s => .done ⟨s, (⟨(0x401000 : Int64), 0x401000 + .ofNat 4⟩ : Std.Rco Int64).upper⟩)
+      (fun s =>
+        .done ⟨s, (⟨(0x401000 : Int64), 0x401000 + .ofNat 4⟩ : Std.Rco Int64).upper⟩)
       (fun _ _ => .unimplemented "jump")) =
     some (({} : MachineData).setReg (.low .rax .W64) 41, false) := by
   simp only [Directive.interp, Instr.interp, Operation.interp]
@@ -172,7 +178,8 @@ theorem u_eval (h : UInt64) : evalEffectsT h false
 /-- `fuzzStep_unique`, instantiated: `step1` from `s0` holds for `Q` exactly when `Q` holds at the
 state the runner computed. -/
 theorem u_step (Q : MachineState → Prop) :
-    step1 Host.exe s0 Q ↔ Q ⟨({} : MachineData).setReg (.low .rax .W64) 41, 0x401000 + .ofNat 4⟩ := by
+    step1 Host.exe s0 Q ↔
+      Q ⟨({} : MachineData).setReg (.low .rax .W64) 41, 0x401000 + .ofNat 4⟩ := by
   have hc : Host.exe.program[1]? = some { directive := .instr (.regular .W64 .W64
       (.lea (.low .rax .W64) (.mk .none .none (.int64 41)))), size := 4 } := by
     show (wLayout.apply wProg).program[1]? = _
@@ -186,7 +193,6 @@ theorem u_step (Q : MachineState → Prop) :
 end
 
 /-! ## Programs laid out by the runner (`Program.fakeLayout`) -/
-
 
 /-- `leaq 41, %rax` -/
 def leaInstr : Instr := .regular .W64 .W64 (.lea (.low .rax .W64) (.mk .none .none (.int64 41)))
@@ -203,7 +209,9 @@ abbrev fExe : Executable := fProg.fakeLayout
 /-- The (hash-dependent) size `fakeLayout` gives `leaq`. -/
 def fSz : Nat := (fakeLayoutOf fProg).size (.instr leaInstr) 1
 
-theorem f_program : fExe.program = [{ directive := .label "main", size := 0 }, { directive := .instr leaInstr, size := fSz }] := rfl
+theorem f_program : fExe.program =
+    [{ directive := .label "main", size := 0 }, { directive := .instr leaInstr, size := fSz }] :=
+  rfl
 
 theorem f_from : fExe.directivesFromAddress fExe.startAddr = fExe.program := by
   exact Kraken.Executable.directivesFromStart (layout := fakeLayoutOf fProg) fProg
@@ -211,10 +219,12 @@ theorem f_from : fExe.directivesFromAddress fExe.startAddr = fExe.program := by
 /-- Start: all-zero state at the start address. -/
 def f0 : MachineState := ⟨{}, fExe.startAddr⟩
 /-- Result: rax = 41, after `leaq`. -/
-def f1 : MachineState := ⟨({} : MachineData).setReg (.low .rax .W64) 41, fExe.startAddr + .ofNat 0 + .ofNat fSz⟩
+def f1 : MachineState :=
+  ⟨({} : MachineData).setReg (.low .rax .W64) 41, fExe.startAddr + .ofNat 0 + .ofNat fSz⟩
 
 /-- The mirror of `eval` runs `fProg` to rax = 41. -/
-theorem f_eval : evalT 2 fExe f0 (fun s => s.data.regs.rax == 41) (some (fExe.labels panicSlots)) = .ok f1 := by
+theorem f_eval :
+    evalT 2 fExe f0 (fun s => s.data.regs.rax == 41) (some (fExe.labels panicSlots)) = .ok f1 := by
   rw [evalT]
   simp only [Executable.straightline, f0, f_from, f_program]
   simp only [Directives.interp, Directive.interp, leaInstr, Instr.interp, Operation.interp]
@@ -271,7 +281,8 @@ def tSz : Nat := (fakeLayoutOf tProg).size (.instr testInstr) 0
 
 /-- What `testq %rax, %rax` leaves from the all-zero state when AF is resolved to `af`. -/
 def tData (af : Bool) : MachineData :=
-  { ({} : MachineData) with status := .from_result (0 : BitVec 64) { cf := false, af, of := false } }
+  { ({} : MachineData) with
+    status := .from_result (0 : BitVec 64) { cf := false, af, of := false } }
 
 /-- The runner's step on `testq` resolves AF from the hash and reports an `undefined`. -/
 theorem test_effects [Labels] (h : UInt64) (p : Std.Rco Int64) :

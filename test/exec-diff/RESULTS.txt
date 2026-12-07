@@ -4,6 +4,8 @@ eval-vs-evalT cases: 276, agree: 276, skipped (outOfFuel): 0, of which shown div
   coverage: runs resolving >= 1 undefined 48, runs with >= 2 blocks 5, blocks in total 216
             until_ true at start 0, until_ stopped the run after >= 1 block 207, labels = none 69
 evalEffects-vs-evalEffectsT cases: 3639, agree: 3639; some 3615 (undefined seen 300), none 24
+divergence walks: block transitions by Kraken's handler 0, disagreeing with the mirror 0
+max (prog.map fakeSizeBound).sum over the eval cases: 1290 (fakeHost needs < 65536)
 mismatches: 0
 [+ corpus 2]
 eval-vs-evalT cases: 330, agree: 330, skipped (outOfFuel): 0, of which shown divergent (block-start state repeats): 0
@@ -11,6 +13,8 @@ eval-vs-evalT cases: 330, agree: 330, skipped (outOfFuel): 0, of which shown div
   coverage: runs resolving >= 1 undefined 72, runs with >= 2 blocks 19, blocks in total 279
             until_ true at start 0, until_ stopped the run after >= 1 block 246, labels = none 84
 evalEffects-vs-evalEffectsT cases: 3639, agree: 3639; some 3615 (undefined seen 300), none 24
+divergence walks: block transitions by Kraken's handler 0, disagreeing with the mirror 0
+max (prog.map fakeSizeBound).sum over the eval cases: 1290 (fakeHost needs < 65536)
 mismatches: 0
 [+ corpus 3]
 eval-vs-evalT cases: 2330, agree: 1797, skipped (outOfFuel): 533, of which shown divergent (block-start state repeats): 526
@@ -18,6 +22,8 @@ eval-vs-evalT cases: 2330, agree: 1797, skipped (outOfFuel): 533, of which shown
   coverage: runs resolving >= 1 undefined 175, runs with >= 2 blocks 177, blocks in total 4062
             until_ true at start 180, until_ stopped the run after >= 1 block 436, labels = none 831
 evalEffects-vs-evalEffectsT cases: 37449, agree: 37449; some 19881 (undefined seen 4590), none 17568
+divergence walks: block transitions by Kraken's handler 15191, disagreeing with the mirror 0
+max (prog.map fakeSizeBound).sum over the eval cases: 1290 (fakeHost needs < 65536)
 mismatches: 0
 [+ corpus 4] parsed functions 12: #[memcpy, memset, xmss_verify, _RNvNtCs1gUZZmupoa8_4core9panicking9panic_fmt, _RNvNtNtCs1gUZZmupoa8_4core5slice5index16slice_index_fail, _RNvNtCs1gUZZmupoa8_4core9panicking5panic, _RNvNtCs1gUZZmupoa8_4core6option13unwrap_failed, _RNvCsndc0WgnAaH_9keccak2568keccak_f, _RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher6update, _RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher8finalize, _RNvMs_NtCs7Pyp4CbMBld_9lean_xmss6schemeNtB4_14LayerSignature4read, _RNvNtCs7Pyp4CbMBld_9lean_xmss4wots9wots_leaf]; not parsed: #[_RNvCs5fGHjzWXRav_7___rustc17rust_begin_unwind, sphincs_verify]
 [all]
@@ -26,10 +32,7 @@ eval-vs-evalT cases: 2390, agree: 1833, skipped (outOfFuel): 557, of which shown
   coverage: runs resolving >= 1 undefined 183, runs with >= 2 blocks 185, blocks in total 4154
             until_ true at start 180, until_ stopped the run after >= 1 block 444, labels = none 843
 evalEffects-vs-evalEffectsT cases: 37449, agree: 37449; some 19881 (undefined seen 4590), none 17568
+divergence walks: block transitions by Kraken's handler 15391, disagreeing with the mirror 0
+max (prog.map fakeSizeBound).sum over the eval cases: 27225 (fakeHost needs < 65536)
 mismatches: 0
-time 165028 ms
-
-real	2m46.780s
-user	2m45.578s
-sys	0m1.879s
-EXIT 0
+time 205163 ms

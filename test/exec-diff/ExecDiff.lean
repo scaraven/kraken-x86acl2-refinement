@@ -19,6 +19,7 @@ Run: see `test/exec-diff/README.md`.
 
 meta import all KrakenRunnerX64
 meta import KrakenRefinement.Exec.Mirror
+meta import KrakenRefinement.Exec.SizeBound
 meta import Kraken.X64.Parser
 meta import Kraken.Parser
 
@@ -50,6 +51,11 @@ structure Stats where
   untilAfterBoundary : Nat := 0
   labelsNone : Nat := 0
   blocks : Nat := 0
+  -- largest `(prog.map fakeSizeBound).sum` over the programs of the `eval` cases
+  maxBound : Nat := 0
+  -- divergence walks: block transitions where Kraken's handler and the mirror's disagree
+  cycleDisagree : Nat := 0
+  cycleBlocks : Nat := 0
   -- `evalEffects` comparisons
   effCases : Nat := 0
   effAgree : Nat := 0
@@ -97,34 +103,86 @@ def classify (st : Stats) : Except String MachineState → Stats
     else if m.startsWith "No GOT slot" then { st with errGot := st.errGot + 1 }
     else { st with errUnimpl := st.errUnimpl + 1 }
 
-/-- Divergence evidence for a run `evalT` did not finish: follows the blocks with `eval`'s resolver
-and reports whether a block-start state repeats (within a window of 16) before `until_` holds or an
-error occurs. `eval` is a function of the block-start state, so a repeat means it never returns. -/
+/-- One block of `Executable.eval` computed by Kraken's own handler: `Executable.eval.handleEffects`
+(the partial `where` function of `eval`, with `eval`'s resolver for block start `s`) on the block's
+effect tree, with stop condition `fun _ => true`, so that at a `.done t` leaf the call
+`eval e t (fun _ => true) _` returns `.ok t` at once. Uses no mirror code. -/
+def krakenBlock (e : Executable) (labels : Labels) (s : MachineState) :
+    Except String MachineState :=
+  Executable.eval.handleEffects e s (fun _ => true) (some labels) (e.straightline s .done labels)
+
+/-- Divergence evidence for a run `evalT` did not finish: follows the blocks with Kraken's own block
+transition (`krakenBlock`) and reports whether a block-start state repeats (within a window of 16)
+before `until_` holds or an error occurs. `eval` is a function of the block-start state, so a
+repeat means it never returns. Each transition is also computed with the mirror's handler; a
+disagreement is returned as an error (counted as a mismatch). Also returns the number of block
+transitions computed. -/
 def cycleWalk (e : Executable) (until_ : MachineState → Bool) (labels : Labels) :
-    Nat → MachineState → List MachineState → Bool
-  | 0, _, _ => false
-  | fuel + 1, s, win =>
-    if until_ s then false else
-    if win.any (fun t => t.pc == s.pc && t.data == s.data) then true else
-    match handleEffectsT (hashResolver s) .ok (e.straightline s .done labels) with
-    | .ok s' => cycleWalk e until_ labels fuel s' ((s :: win).take 16)
-    | .error _ => false
+    Nat → MachineState → List MachineState → Nat → Except String (Bool × Nat)
+  | 0, _, _, n => .ok (false, n)
+  | fuel + 1, s, win, n =>
+    if until_ s then .ok (false, n) else
+    if win.any (fun t => t.pc == s.pc && t.data == s.data) then .ok (true, n) else
+    let rK := krakenBlock e labels s
+    if !sameRes rK (handleEffectsT (hashResolver s) .ok (e.straightline s .done labels)) then
+      .error s!"block at pc={s.pc}: Kraken's handler and handleEffectsT disagree"
+    else match rK with
+    | .ok s' => cycleWalk e until_ labels fuel s' ((s :: win).take 16) (n + 1)
+    | .error _ => .ok (false, n + 1)
+
+/-- A copy of `evalT` whose resolver is chosen by `ρ` from the run-start state `s0` and the block
+start; used only for the mutation check (`EXECDIFF_MUTANT`). -/
+def evalMut (ρ : MachineState → MachineState → Resolver) (s0 : MachineState) :
+    Nat → (e : Executable) → (s : MachineState) → (until_ : MachineState → Bool) →
+    (labels : Option Labels) → Except String MachineState
+  | 0, _, _, _, _ => .error outOfFuel
+  | fuel + 1, e, s, until_, labels =>
+  match labels with
+  | some labels' =>
+    if until_ s then .ok s else
+    handleEffectsT (ρ s0 s) (fun s => evalMut ρ s0 fuel e s until_ labels)
+      (Executable.straightline e s .done labels')
+  | none =>
+    if hasSlot e then .error "No GOT slot address mapping supplied" else
+    evalMut ρ s0 fuel e s until_ (some (e.labels panicSlots))
+
+/-- `$EXECDIFF_MUTANT`: unset compares `eval` with `evalT` itself; `runstart` with a mutant that
+resolves `undefined` from the run-start state; `const` with one that resolves it from hash 0.
+A mutant run is expected to report mismatches (and to fail). -/
+def mutantMode : IO (Option Bool) := do
+  match (← IO.getEnv "EXECDIFF_MUTANT") with
+  | some "runstart" => return some true
+  | some "const" => return some false
+  | some m => throw (.userError s!"unknown EXECDIFF_MUTANT {m}")
+  | none => return none
+
+/-- The mutant resolvers: `true` = run start, `false` = hash 0. -/
+def mutantResolver (runStart : Bool) : MachineState → MachineState → Resolver :=
+  if runStart then fun s0 _ => hashResolver s0
+  else fun _ _ => fun _ [t : NondetSupportingType _] => t.from_hash 0
 
 /-- One `eval` vs `evalT` case. -/
 def compareEval (FUEL : Nat) (name : String) (e : Executable) (s : MachineState)
     (until_ : MachineState → Bool) (labels : Option Labels) (st : Stats) : IO Stats := do
-  let rT := evalT FUEL e s until_ labels
+  let bound := (e.program.map (fakeSizeBound ·.directive)).sum
+  let st := { st with maxBound := max st.maxBound bound }
+  let rT := match ← mutantMode with
+    | none => evalT FUEL e s until_ labels
+    | some m => evalMut (mutantResolver m) s FUEL e s until_ labels
   match rT with
   | .error m =>
     if m == outOfFuel then
       let lab := labels.getD (e.labels panicSlots)
       let st := { st with cases := st.cases + 1, skippedFuel := st.skippedFuel + 1 }
-      return if cycleWalk e until_ lab FUEL s [] then { st with skippedCycle := st.skippedCycle + 1 }
-        else st
-    else finish rT
-  | _ => finish rT
+      return match cycleWalk e until_ lab FUEL s [] 0 with
+        | .ok (b, n) =>
+          let st := { st with cycleBlocks := st.cycleBlocks + n }
+          if b then { st with skippedCycle := st.skippedCycle + 1 } else st
+        | .error m => { st.mis s!"{name}: {m}" with cycleDisagree := st.cycleDisagree + 1 }
+    else finish st rT
+  | _ => finish st rT
 where
-  finish (rT : Except String MachineState) : IO Stats := do
+  finish (st : Stats) (rT : Except String MachineState) : IO Stats := do
     logp s!"eval {name}"
     let rE := e.eval s until_ labels
     let st := { st with cases := st.cases + 1 }
@@ -382,16 +440,15 @@ def corpusRandom (n : Nat) (st : Stats) : StateT StdGen IO Stats := do
 
 /-! ## Corpus 4: leanXMSS x86-64 functions (leanVM PR #990, `signatures-x86_64.s`) -/
 
-/-- The leanXMSS assembly: `$XMSS_ASM`, else the copy used for the recorded results (this
-session's scratch area; it is not in the repository). -/
-def xmssPath : IO System.FilePath := do
-  return (← IO.getEnv "XMSS_ASM").getD
-    "/tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/i2-branches/src990/formal/lean_sig_asm/rustc/asm/signatures-x86_64.s"
+/-- The leanXMSS assembly: `$XMSS_ASM` (it is not in the repository; unset, corpus 4 is skipped). -/
+def xmssPath : IO (Option System.FilePath) := do
+  return (← IO.getEnv "XMSS_ASM").map System.FilePath.mk
 
 /-- Splits the file into functions (a global label up to its `.Lfunc_end`) and parses the ones
 Kraken's parser accepts, concatenated into one program. -/
 def xmssProgram : IO (Program × Array String × Array String) := do
-  let src ← IO.FS.readFile (← xmssPath)
+  let some path ← xmssPath | throw (.userError "XMSS_ASM not set")
+  let src ← IO.FS.readFile path
   let mut fns : Array (String × Array String) := #[]
   let mut cur : Option (String × Array String) := none
   for l in src.splitOn "\n" do
@@ -449,6 +506,8 @@ def report (st : Stats) : String :=
   s!"  coverage: runs resolving >= 1 undefined {st.withUndef}, runs with >= 2 blocks {st.multiBlock}, blocks in total {st.blocks}\n" ++
   s!"            until_ true at start {st.untilAtStart}, until_ stopped the run after >= 1 block {st.untilAfterBoundary}, labels = none {st.labelsNone}\n" ++
   s!"evalEffects-vs-evalEffectsT cases: {st.effCases}, agree: {st.effAgree}; some {st.effSome} (undefined seen {st.effUndef}), none {st.effNone}\n" ++
+  s!"divergence walks: block transitions by Kraken's handler {st.cycleBlocks}, disagreeing with the mirror {st.cycleDisagree}\n" ++
+  s!"max (prog.map fakeSizeBound).sum over the eval cases: {st.maxBound} (fakeHost needs < 65536)\n" ++
   s!"mismatches: {st.mismatches.size}"
 
 /-- `$EXECDIFF_CORPORA` selects corpora by digit (default `1234`, all of them). -/
@@ -471,15 +530,18 @@ def runDiff : IO Unit := do
     IO.println s!"[+ corpus 3]\n{report st}"
     logp s!"[+ corpus 3] {(← IO.monoMsNow) - t0} ms\n{report st}"
   if sel.contains '4' then
-    if ← (← xmssPath).pathExists then
+    match ← xmssPath with
+    | some path =>
+      unless ← path.pathExists do throw (.userError s!"XMSS_ASM: {path} not found")
       let (st', okFns, badFns) ← corpusXmss st
       st := st'
       IO.println s!"[+ corpus 4] parsed functions {okFns.size}: {okFns}; not parsed: {badFns}"
-    else
-      IO.println s!"[corpus 4] SKIPPED: {← xmssPath} not found (set XMSS_ASM)"
+    | none => IO.println "[corpus 4] SKIPPED: XMSS_ASM not set"
   IO.println s!"[all]\n{report st}"
   IO.println s!"time {(← IO.monoMsNow) - t0} ms"
   for m in st.mismatches.toList.take 20 do IO.println s!"MISMATCH {m}"
+  if st.maxBound ≥ 2 ^ 16 then
+    throw (.userError s!"a program exceeds the fakeHost size bound: {st.maxBound}")
   if st.mismatches.size > 0 then throw (.userError "differential test failed")
 
 end
