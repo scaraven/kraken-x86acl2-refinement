@@ -2,7 +2,7 @@
 
 Modules: `KrakenRefinement/Glue/{Fetch,Reduction,Unfold,Witness}.lean` (imported by
 `KrakenRefinement.Glue`). Every theorem in them depends only on `propext`, `Classical.choice` and
-`Quot.sound` (57 theorems audited by walking the environment, as `stmt-work/AxiomsAll.lean` does).
+`Quot.sound` (56 theorems audited by walking the environment, as `stmt-work/AxiomsAll.lean` does).
 
 ## Main results
 

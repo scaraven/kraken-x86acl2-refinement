@@ -64,13 +64,11 @@ theorem inert_of_mem_exe {c : Kraken.Sized Directive} (hc : c ∈ Host.exe.progr
 /-- If every directive starting at `s.pc` has size `0`, the step returns `s` unchanged. -/
 theorem step_eq_ret_of_forall_size_eq_zero (s : MachineState) (ret : MachineState → Effects)
     (h : ∀ c ∈ Host.exe.directivesAtAddress s.pc, c.size = 0) :
-    Host.exe.step s ret inferInstance = ret s := by
-  have := interp_append_of_inert (pre := Host.exe.directivesAtAddress s.pc)
+    Host.exe.step s ret inferInstance = ret s :=
+  (List.append_nil _ ▸ interp_append_of_inert (pre := Host.exe.directivesAtAddress s.pc)
     (fun c hc => ⟨h c hc,
       inert_of_mem_exe (Kraken.Executable.mem_of_mem_directivesAtAddress hc) (h c hc)⟩)
-    [] s.data s.pc (fun pc d => ret ⟨d, pc⟩)
-  rw [List.append_nil] at this
-  exact this
+    [] s.data s.pc (fun pc d => ret ⟨d, pc⟩) :)
 
 /-- The step at the address of directive `k`, when that directive has positive size, is that
 directive's interpretation with `Executable.step`'s continuations: `next` goes to the address

@@ -97,9 +97,10 @@ theorem instrSimProg_of_instrSim {E : Encoder} {S : Instr → Prop} (h : InstrSi
 theorem stepSim_of_instrSimProg {E : Encoder} {S : Instr → Prop} (h : InstrSimProgFor E S) :
     StepSimFor E S := by
   intro _ _ hints s σ Q hp he hR hstep
+  rw [step1C] at hstep
   by_cases hz : ∀ c ∈ Host.exe.directivesAtAddress s.pc, c.size = 0
   · -- no directive of positive size starts at `s.pc`: Kraken's step is a no-op
-    rw [step1C, step1_eq_of_forall_size_eq_zero hz] at hstep
+    rw [step1_eq_of_forall_size_eq_zero hz] at hstep
     exact ⟨0, σ, s, rfl, hstep.1, hR, frame_refl hR.flags, fun _ => Iff.rfl⟩
   · obtain ⟨c, hc, hpos⟩ : ∃ c ∈ Host.exe.directivesAtAddress s.pc, c.size ≠ 0 := by
       simpa using hz
@@ -107,17 +108,17 @@ theorem stepSim_of_instrSimProg {E : Encoder} {S : Instr → Prop} (h : InstrSim
     obtain ⟨dir, hdir, rfl⟩ := Option.map_eq_some_iff.mp (Host.exe_getElem? k ▸ hck)
     cases dir with
     | instr i =>
-      rw [step1C, step1_eq_instrEffect hdir hpc.symm] at hstep
+      rw [step1_eq_instrEffect hdir hpc.symm] at hstep
       exact h hints k i s σ Q hdir hp hpc.symm he hR hstep
     | label l => exact absurd rfl hpos
     | byteArray bs =>
-      rw [step1C, step1_eq_directive hck (Nat.pos_of_ne_zero hpos) hpc.symm] at hstep
+      rw [step1_eq_directive hck (Nat.pos_of_ne_zero hpos) hpc.symm] at hstep
       have hne : bs.isEmpty = false := by
         simpa [ByteArray.isEmpty, Kraken.Layout.size] using hpos
       simp [Directive.interp, hne, Effects.All] at hstep
     | word n e =>
       obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hpos
-      rw [step1C, step1_eq_directive hck (Nat.succ_pos m) hpc.symm] at hstep
+      rw [step1_eq_directive hck (Nat.succ_pos m) hpc.symm] at hstep
       simp [Directive.interp, Effects.All] at hstep
 
 /-- **The reduction**: the per-instruction obligation gives `StepSimFor`. -/

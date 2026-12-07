@@ -17,8 +17,7 @@ private theorem findSome?_eq_of_getElem? {α β : Type _} {f : α → Option β}
       (∀ j < k, ∀ y, L[j]? = some y → f y = none) → L.findSome? f = some b
   | [], _, _, _, h, _, _ => by simp at h
   | y :: L, 0, x, b, h, hf, _ => by
-    simp only [List.getElem?_cons_zero, Option.some.injEq] at h
-    subst h
+    cases h
     simp [hf]
   | y :: L, k + 1, x, b, h, hf, hpre => by
     rw [List.findSome?_cons, hpre 0 (Nat.zero_lt_succ k) y rfl]
@@ -41,6 +40,19 @@ theorem instrEffect_avx_all (k : Nat) (a : Width) (w : AvxWidth) (op : AvxOperat
         ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ d
         (fun d' => .done ⟨d', Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩)).All P := rfl
 
+/-- An address-annotated directive whose index does not hold `.label l` is skipped by the label
+search. -/
+private theorem labelSearch_eq_none {l : Kraken.Label} {j : Nat}
+    {y : Kraken.Addressable Directive} (hy : Host.exe.withAddresses[j]? = some y)
+    (h : Host.prog[j]? ≠ some (.label l : Directive)) :
+    (if y.directive = .label l then some y.addr else none) = none := by
+  rw [Kraken.Executable.getElem?_withAddresses_eq, Host.exe_getElem?] at hy
+  obtain ⟨c, hc, rfl⟩ := Option.map_eq_some_iff.mp hy
+  obtain ⟨d, hd, rfl⟩ := Option.map_eq_some_iff.mp hc
+  simp only [ite_eq_right_iff, reduceCtorEq, imp_false]
+  rintro rfl
+  exact h hd
+
 /-- Under `Host`, label `l` resolves to the address of the first `.label l` directive. -/
 theorem label_eq_addrOf {k : Nat} {l : Kraken.Label}
     (hk : Host.prog[k]? = some (.label l : Directive))
@@ -53,13 +65,7 @@ theorem label_eq_addrOf {k : Nat} {l : Kraken.Label}
   · rw [Kraken.Executable.getElem?_withAddresses_eq, Host.exe_getElem?, hk]
     rfl
   · simp
-  · intro j hj y hy
-    rw [Kraken.Executable.getElem?_withAddresses_eq, Host.exe_getElem?] at hy
-    obtain ⟨c, hc, rfl⟩ := Option.map_eq_some_iff.mp hy
-    obtain ⟨d, hd, rfl⟩ := Option.map_eq_some_iff.mp hc
-    simp only [ite_eq_right_iff, reduceCtorEq, imp_false]
-    rintro rfl
-    exact hfirst j hj hd
+  · exact fun j hj y hy => labelSearch_eq_none hy (hfirst j hj)
 
 /-- A label with no `.label` directive resolves to `-1`. -/
 theorem label_eq_neg_one {l : Kraken.Label}
@@ -70,11 +76,6 @@ theorem label_eq_neg_one {l : Kraken.Label}
   · rfl
   · intro y hy
     obtain ⟨j, hj⟩ := List.mem_iff_getElem?.mp hy
-    rw [Kraken.Executable.getElem?_withAddresses_eq, Host.exe_getElem?] at hj
-    obtain ⟨c, hc, rfl⟩ := Option.map_eq_some_iff.mp hj
-    obtain ⟨d, hd, rfl⟩ := Option.map_eq_some_iff.mp hc
-    simp only [ite_eq_right_iff, reduceCtorEq, imp_false]
-    rintro rfl
-    exact h j hd
+    exact labelSearch_eq_none hj (h j)
 
 end KrakenRefinement
