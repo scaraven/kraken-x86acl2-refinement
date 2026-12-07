@@ -2,6 +2,13 @@
 
 Status: CONFIRMED on both Kraken targets (proved in Lean) and in the x86isa model (executed).
 
+**Correction (hardware test, `hw/`).** Only the branch-target half is a Kraken bug. On real
+hardware (AMD Zen 4) a near `jmp`/`call`/`ret` to a non-canonical target raises #GP at the branch,
+as x86isa says. A non-canonical RSP after `ret`/`pop` does **not** fault: the fault (#SS) comes on
+the next stack access, which Kraken also rejects when `dmem` is canonical. So `ret_rsp_noncanonical`
+is correct x86 behaviour. The `:NON-CANONICAL-STACK-ADDRESS` model errors below are x86isa being
+stricter than hardware. See `hw/README.md` and DESIGN §7 I-1a/I-1b.
+
 Kraken's `ret`, `jmp r/m`, `call r/m` (and `push`/`pop`/`call`/`ret` for RSP) take any 64-bit value.
 There is no canonicity check (`Kraken/X64/Semantics.lean`, `.ret` / `.jmp` / `.call` / `.push` / `.pop`
 in `Operation.interp`, the same code upstream and in the fork). x86isa raises #GP on a non-canonical

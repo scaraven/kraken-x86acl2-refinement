@@ -49,13 +49,18 @@ data bytes; the program's machine code in memory; and the processor in a fixed 6
 mode.
 
 **First results, before any proof** (§7; reproductions in `kraken-refinement/issues/`).
-- **I-1, confirmed.** Kraken lets `ret`, `call`, `jmp` and the stack instructions move to
-  *non-canonical* addresses (the top 16 bits not a sign extension of bit 47). Lean proofs on
-  both the fork and upstream Kraken show `ret` and `jmp` reaching such an address, and the model
-  faults on the same bytes. As a consequence, leanVM's XMSS theorem "proves" a return to any
-  64-bit address `retAddr`, although hardware faults for non-canonical ones. The fix is a user
-  decision (§8, D-A). Until then the theorem carries an explicit "successor addresses are
-  canonical" condition (§2.1, §2.5).
+- **I-1, confirmed, in two halves (corrected after the hardware test, §7).** Kraken lets
+  `ret`, `call` and `jmp` transfer control to *non-canonical* addresses (the top bits not a sign
+  extension of the highest implemented address bit). Lean proofs on both the fork and upstream
+  Kraken show `ret` and `jmp` reaching such an address. The model faults on the same bytes, and
+  so does real hardware: #GP at the branch instruction. That half is a genuine Kraken bug.
+  As a consequence, leanVM's XMSS theorem "proves" a return to any 64-bit address `retAddr`,
+  although hardware faults for non-canonical ones. The other half, RSP becoming non-canonical
+  after `ret`/`pop`/`push`, is **not** a Kraken bug: hardware only faults (#SS) on a later
+  stack access, which Kraken's `dmem` check already rejects. x86isa is stricter than hardware
+  there, and the theorem must still carry the condition because it is stated against x86isa.
+  The fix is a user decision (§8, D-A). Until then the theorem carries an explicit "successor
+  addresses are canonical" condition (§2.1, §2.5).
 - **I-2, confirmed by running LLVM.** leanVM's ELF witness gives `xmss_verify` and `wots_leaf`
   a layout that differs from the linked ELF after an empty alignment directive. User decision
   D-B.
@@ -237,7 +242,9 @@ means success**: no fault, no model error, no stub, and every byte read was load
   `RegisterAccessors.lean:43-44`).
 - `add_to_iptr` model-errors on a non-canonical next RIP (`DecodingAndSpecUtils.lean:63-70`).
 - `add_to_sptr` model-errors on a non-canonical new RSP (`:149-157`). PUSH, POP, CALL and RET
-  go through it.
+  go through it. **This is stricter than hardware** (native test, §7 I-1: `ret $0x2000` leaving
+  RSP non-canonical does not fault; the next `push` raises #SS). x86isa's own doc string for
+  `add-to-*sp` calls the check a deliberately "safe" choice because the manuals are unclear.
 - RET faults with #GP on a non-canonical return address (`Out/Subroutine.lean:196-206`).
   Indirect CALL does too (`:113-123`).
 - Jumps check that the target is canonical (`Out/JumpAndLoop.lean:102, 231, 374`).
@@ -483,7 +490,18 @@ stronger than strictly needed: `mov rsp, X` with a non-canonical X does not faul
 costs nothing for real programs, though, and it is easy to discharge. The precise variant
 (rsp only after push, pop, call and ret) is the alternative if leanVM objects.
 
-**Residual: `pop %rsp` (review E A-1).** `CanonSucc` looks at the *final* rsp. The model checks
+**Which half is whose (hardware test, §7 I-1).** `CanonSucc` has two conjuncts with different
+standing. *Canonical pc* covers a real Kraken over-approximation: hardware raises #GP at a
+near branch to a non-canonical target, and Kraken steps. *Canonical rsp* covers only an x86isa
+over-strictness: hardware leaves a non-canonical RSP alone until the next stack access, and
+Kraken then fails too, because a non-canonical address is never in a canonical `dmem`. The rsp
+conjunct, and the `pop %rsp` exclusion below, are therefore **artefacts of the reference model**,
+not of Kraken. They stay because the theorem is stated against x86isa. Removing them would need
+a TCB edit to the model's `add_to_sptr` (check canonicity at the access, not at the update),
+which is not proposed now. Option (c) fixes only the pc half: the Kraken report should ask for
+a canonicity check on branch targets, not on RSP updates.
+
+**Residual: `pop %rsp` (review E A-1; an x86isa artefact, see above).** `CanonSucc` looks at the *final* rsp. The model checks
 the *intermediate* rsp + 8 in `add_to_sptr` (vendor `DecodingAndSpecUtils.lean:150-158`), and
 for `pop %rsp` the final rsp is the popped value (fork `Semantics-fork.lean:640-644`). With rsp =
 `0x0000_7FFF_FFFF_FFF8` and `0x1000` stored there, `step1C` holds and the model throws. **Confirmed on both sides:** in Lean,
@@ -1122,6 +1140,13 @@ re-checked against ACL2 or covered by GT-acl2 for that family's instructions.
   (LZCNT vs BSR) are handled the same way when they enter `targetForms`;
 - alignment checks only under AC, which R pins to 0, so unaligned `movaps`/`movdqa` succeed in
   the model (§3.2);
+- canonicity of RSP: the model errors as soon as RSP would become non-canonical, hardware only on
+  the next stack access (native test, §7 I-1). This costs the theorem the rsp conjunct of
+  `CanonSucc` and the `pop %rsp` exclusion (§2.5), not soundness;
+- canonical width: the model uses 48 bits (4-level paging). On a 5-level-paging host, such as the
+  test machine, addresses from 2^47 to 2^56 are canonical and mappable, so the model faults where
+  the host would not. Linux hands out such addresses only on request (an mmap hint above 2^47),
+  and leanVM's witnesses are all below 2^47;
 - app-view (no page faults);
 - no interrupts;
 - the always-miss TLB (allowed by the ISA).
@@ -1597,43 +1622,82 @@ kraken-refinement/
 
 ## 7. Issues found so far
 
-**I-1. Kraken: control transfers and stack updates are not checked for canonicity. CONFIRMED.**
+**I-1. Kraken: control transfers are not checked for canonicity. CONFIRMED (Lean proof,
+model execution, native hardware). Corrected in this revision: the RSP half is an x86isa
+artefact, not a Kraken bug.**
 (Round 1 said "found by reading code, not exhibited"; that is superseded.) Source:
-`doc/evidence/ISSUES.md`; `kraken-refinement/issues/1-noncanonical-control-transfer/` (commit `29c11ba`).
+`doc/evidence/ISSUES.md`; `kraken-refinement/issues/1-noncanonical-control-transfer/` (commit `29c11ba`),
+hardware probe in its `hw/` folder.
+
+*I-1a. Branch targets: a genuine Kraken over-approximation.*
 - *Confirmed by Lean proof, on both Kraken targets* (no `sorry`, no `native_decide`; `#print
   axioms` = `propext, Classical.choice, Quot.sound`):
   - fork `6930e39c` (`ForkRet.lean`, v4.36.0): `ret_to_noncanonical_eventually` (`ret` from
-    rsp = 0x1000 holding `0x0000_8000_0000_0000` reaches that pc), `ret_rsp_noncanonical` (`ret`
-    at rsp = `0x0000_7FFF_FFFF_FFF8` leaves rsp = `0x0000_8000_0000_0000`), `jmp_to_noncanonical`
-    (`jmp *%rax`), all for every `[Layout] [Labels]`, hence every `Host`;
-  - upstream `566929d1` (`UpstreamRet.lean`): the same three, plus a version over a concrete
+    rsp = 0x1000 holding `0x0000_8000_0000_0000` reaches that pc), `jmp_to_noncanonical`
+    (`jmp *%rax`), both for every `[Layout] [Labels]`, hence every `Host`;
+  - upstream `566929d1` (`UpstreamRet.lean`): the same, plus a version over a concrete
     `Layout retProg`, the exact shape `refinement` would consume.
 - *Confirmed by execution of the model* on the same bytes and a related state, on both the
   vendored v4.36 model (`XRet.lean`) and v4.29 (`XRet_v429.lean`): `ret` gives `#GP
-  :BAD-RETURN-ADDRESS TOS`; `ret` at the top of the canonical range and `pop %rax` there give
-  `:NON-CANONICAL-STACK-ADDRESS`; `jmp *%rax` gives `JMP-ADDR`; `call *%rax` gives `CALL-RIP`.
-  The counterexample state satisfies every clause of R, so the round-0 `step_sim` is false.
-- *Not proved on the Kraken side:* `call *%rax` and `push`/`pop` at the rsp boundary. They run
-  through the same unchecked code (`Semantics-fork.lean:636-644, 931-941`), so this is by
-  reading.
+  :BAD-RETURN-ADDRESS TOS`; `jmp *%rax` gives `JMP-ADDR`; `call *%rax` gives `CALL-RIP`. The
+  counterexample state satisfies every clause of R, so the round-0 `step_sim` is false.
+- *Confirmed on hardware* (`hw/probe.c`, AMD EPYC 9254, Zen 4, 5-level paging, so canonical is
+  57-bit there): `jmp *%rdi`, `call *%rdi` and `ret` to 2^56 each raise #GP(0) **at the branch
+  instruction** (REG_RIP = the branch). The faulting `call` pushes nothing and the faulting `ret`
+  pops nothing. Control: the same three to the canonical, unmapped 0x1000 transfer and then raise
+  #PF at the target, and that `call` pushes its return address. 2^47, the address in the Lean
+  witnesses, is canonical on this host (#PF at the target), but not on a 4-level machine or in
+  x86isa. Kraken accepts every 64-bit target, so the bug exists at both widths.
+- *What the SDM says* (Vol. 2 instruction pages, from the felixcloutier.com transcription, not the
+  official PDF): JMP pseudocode "IF 64-bit mode and tempRIP is not canonical THEN #GP(0);", and
+  under 64-bit mode exceptions "#GP(0) … If target offset in destination operand is
+  non-canonical."; RET "#GP(0) If the return instruction pointer is non-canonical."; CALL near
+  "tempRIP := DEST; … Push(RIP); RIP := tempRIP;" (its exception list was not retrieved). Intel
+  and the hardware agree. The AMD manual (APM), the relevant one for the test host, was not
+  consulted.
+- *Not proved on the Kraken side:* `call *%rax`. It runs through the same unchecked code
+  (`Semantics-fork.lean:931-941`), so this is by reading.
+
+*I-1b. RSP: x86isa is stricter than hardware; Kraken is right.*
+- Kraken's `ret_rsp_noncanonical` (`ret` at rsp = `0x0000_7FFF_FFFF_FFF8` leaves rsp =
+  `0x0000_8000_0000_0000`) is proved on both targets, and the model errors there
+  (`:NON-CANONICAL-STACK-ADDRESS`, also for `pop %rax`).
+- **Hardware does not fault.** `ret $0x2000` from rsp = 2^56 − 4112 leaves rsp = 2^56 + 0xff8 and
+  execution continues. The next `push` raises #SS(0) at the push. The SDM agrees: RET's
+  pseudocode updates "RSP := RSP + SRC" with no check, and POP/PUSH list "#SS(0) If the stack
+  address is in a non-canonical form", which is a check on the access. x86isa's `add-to-*sp`
+  doc string says the manuals are unclear and that faulting early is the "safe" choice. (The exact
+  `ret`-at-top-8 state cannot be built in Linux user space, because the kernel never maps the
+  last page below the boundary. `ret imm16` uses the same update rule.)
+- Kraken behaves like the hardware here. A later access through the non-canonical rsp is not in
+  `dmem`, because MemAgree requires `dmem` to be canonical, so Kraken fails exactly where the
+  hardware faults.
+- Cost to the theorem: the rsp conjunct of `CanonSucc` and the `pop %rsp` exclusion remain,
+  relabelled as model artefacts (§2.5, §4.4).
+
+*Common to both halves.*
 - *Limits of the exhibit:* the issue folder's model runs used the trivial source and the round-0
   mode state (review E-7). SATISFIABILITY-2 then reproduced both `ret` cases through the round-1
   harness, from the literal `userInit` at CPL 3, under all three choice sources (§5.6, finding 5).
-  `call`/`push`/`pop` are still not proved on the Kraken side.
+  Hardware: one AMD machine, user mode, near transfers only. Not tested: Intel hardware or Intel
+  SDE, far transfers, `iret`/`sysret`, LAM/LASS.
 - *leanVM theorem touched* (confirmed by reading): `verify_correct`
   (`formal/lean_sig_asm/NativeRustcX64/Xmss.lean:136-177`) and `verify_confined` (`:221ff`).
   `retAddr` occurs only in `hRetAddr` and in the conclusion `finalState.pc = retAddr`. `StackOk`
   (`Elf/X64/Basic.lean:73`) only bounds rsp by `2^64`. `grep -i canonical` over
   `formal/lean_sig_asm` and `formal/elf` finds nothing. So nothing forces `retAddr`, rsp, the
   stack span or any buffer address to be canonical. The witnesses `elf_witness.py` emits happen
-  to be canonical.
+  to be canonical. The I-1a part is a false hardware claim for a non-canonical `retAddr`. A
+  related point outside I-1 proper: Kraken accepts a memory access to a non-canonical address in
+  `dmem`, which hardware faults (#GP/#SS). Our R excludes it (MemAgree: `dmem` canonical).
+  leanVM's statements do not.
 - *Assessment.* Harmless for every real run (Linux maps nothing non-canonical, and the entering
-  `call` already succeeded), but Kraken is not a sound abstraction of x86 for these states, and
-  leanVM's statement asserts something false about hardware on part of its domain. The SDM
-  agrees that a non-canonical RIP or stack reference raises #GP/#SS (my knowledge; not checked in
-  this session).
-- *Resolution:* decision D-A. The issue is ready to report to Kraken (fork and upstream) and to
-  leanVM; reporting is the user's call.
+  `call` already succeeded). Even so, Kraken is not a sound abstraction of x86 for non-canonical
+  branch targets, and leanVM's statement asserts something false about hardware on part of its
+  domain.
+- *Resolution:* decision D-A. The report to Kraken (fork and upstream) should ask for a check on
+  branch targets (`ret`, `jmp r/m`, `call r/m`) only, not on RSP updates. Reporting is the user's
+  call.
 
 **I-2. leanVM ELF witness: instruction sizes shift after a zero-byte `.p2align`. CONFIRMED
 (one sub-step inferred).** (Round 1 listed the LLVM run as not done; superseded.) Source:
@@ -1666,7 +1730,7 @@ kraken-refinement/
 
 | ID | Question | Options (cost) | Recommendation | Default if no answer |
 |---|---|---|---|---|
-| **D-A** | Canonical-successor gap (I-1) — **DECISION NEEDED (user)** | (a) `step1C` side condition: leanVM proves `Eventually step1C`. Cost (§2.5): Not measured; G4a (M3) measures it. Lower bound, if G4a succeeds through `eventually_step1C_of_inv_until`: leanVM keeps its ~300 `Eventually (step1 …)` lemmas and proves one inductive canonicity invariant per function, re-established at every program point (which return-address slots hold canonical values, the frame offset at each pc, that no store overwrites them), plus canonical-stack, canonical-`retAddr` and canonical-code hypotheses on the top theorems. Upper bound, if it does not: about 300 statements and the fork's step tactics change. (b) Weaker disjunctive conclusion (no leanVM cost; weak result). (c) Fix Kraken and target the fixed fork: a Kraken PR plus the same canonicity facts in leanVM; equal to (a)'s cost if the old `step1` is kept alongside the fixed one (the lifting lemma applies), otherwise inside leanVM's proofs (*inferred*). | (a) as the provisional default (sound on either cost); report I-1 to Kraken so that (c) can follow. The choice between (a) and (c) rests on timing and ownership of the fix, not on cost. | (a) |
+| **D-A** | Canonical-successor gap (I-1) — **DECISION NEEDED (user)** | (a) `step1C` side condition: leanVM proves `Eventually step1C`. Cost (§2.5): Not measured; G4a (M3) measures it. Lower bound, if G4a succeeds through `eventually_step1C_of_inv_until`: leanVM keeps its ~300 `Eventually (step1 …)` lemmas and proves one inductive canonicity invariant per function, re-established at every program point (which return-address slots hold canonical values, the frame offset at each pc, that no store overwrites them), plus canonical-stack, canonical-`retAddr` and canonical-code hypotheses on the top theorems. Upper bound, if it does not: about 300 statements and the fork's step tactics change. (b) Weaker disjunctive conclusion (no leanVM cost; weak result). (c) Fix Kraken and target the fixed fork: a Kraken PR plus the same canonicity facts in leanVM; equal to (a)'s cost if the old `step1` is kept alongside the fixed one (the lifting lemma applies), otherwise inside leanVM's proofs (*inferred*). | (a) as the provisional default (sound on either cost); report I-1a (branch targets only) to Kraken so that (c) can follow. (c) removes only the pc half: the rsp half is an x86isa artefact (§2.5). The choice between (a) and (c) rests on timing and ownership of the fix, not on cost. | (a) |
 | **D-B** | Zero-byte alignment vs `instrSize_pos` (I-2) — **DECISION NEEDED (user)** | (i) leanVM re-ingests without empty aligns, plus a count check in the witness (leanVM tooling change; proofs re-run, generated). (ii) The fork allows size-0 `.nopalign`, or makes alignment a directive (Kraken change; leanVM rebuild; `inert_of_size_zero`-style lemmas need revisiting). (iii) Erase empty aligns in our theorem plus a transfer lemma: **not feasible as a pure transfer**, because erasing a size-1 directive shifts every later label address and every pushed return address, so `Eventually` at leanVM's (wrong) layout implies nothing at the ELF layout. (ISSUES.md's option 3, "erase empty aligns plus a `nopalign = next s` lemma", is the same idea; it would work only if leanVM's proofs were redone at the erased program's layout, which is option (i).) (iv) **New in round 2:** build with `-C llvm-args=-align-loops=1`, which removed all in-body aligns in a one-function rustc 1.99.1 test (ISSUES.md; not tried on the corpus). Cost: the pinned assembly changes, so leanVM re-pins and re-checks its proofs; codegen may slow slightly. | (i), plus the count check now (it turns silent drift into an error); (iv) as an alternative if leanVM prefers changing flags to changing ingest. Report I-2 to leanVM. | (i) |
 | **D-C** | Load bias — **DECISION NEEDED (user)** | (a) ∀ b via `encode_shift` + `PositionIndependent` (one lemma + one check). (b) ET_EXEC / one bias only (no cost; weaker Claim E). | (b) first, then (a) | (b) |
 | **D-D** | Freeze timing and the parametric statement — **DECISION NEEDED (user)** | (1) Freeze at M0 with `Supported` = the full target (no program result before M6; a dropped form breaks the frozen file). (2) `StepSimFor S`/`RefinementFor S` parametric; draft at M0, **freeze after M3 + the M5 pilot**; program results allowed for any proved `S`. | (2) | (2) |

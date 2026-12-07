@@ -1,0 +1,11 @@
+paging: 5-level (57-bit canonical)
+jmp *%rdi  -> 2^56 (non-canonical)           SIGSEGV(sig 11) trap 13 #GP err 0 rip 0x401256 (at the jmp) rsp 0x7fff040a3e98
+call *%rdi -> 2^56 (non-canonical)           SIGSEGV(sig 11) trap 13 #GP err 0 rip 0x40125f (at the call) rsp 0x7fff040a3e98 [call pushed: no]
+ret        -> 2^56 (non-canonical)           SIGSEGV(sig 11) trap 13 #GP err 0 rip 0x401263 (at the ret) rsp 0x7fff040a3e90
+jmp *%rdi  -> 2^47 (non-canon. at 48 only)   SIGSEGV(sig 11) trap 14 #PF err 20 rip 0x800000000000 (at the target) rsp 0x7fff040a3e98
+ret        -> 2^47 (non-canon. at 48 only)   SIGSEGV(sig 11) trap 14 #PF err 20 rip 0x800000000000 (at the target) rsp 0x7fff040a3e98
+jmp *%rdi  -> 0x1000 (canonical, unmapped)   SIGSEGV(sig 11) trap 14 #PF err 20 rip 0x1000 (at the target) rsp 0x7fff040a3e98
+call *%rdi -> 0x1000 (canonical, unmapped)   SIGSEGV(sig 11) trap 14 #PF err 20 rip 0x1000 (at the target) rsp 0x7fff040a3e90 [call pushed: yes]
+ret        -> 0x1000 (canonical, unmapped)   SIGSEGV(sig 11) trap 14 #PF err 20 rip 0x1000 (at the target) rsp 0x7fff040a3e98
+ret $0x2000 leaving RSP past the boundary    no fault; RSP after = 0x100000000000ff8 (NON-CANONICAL)
+  ... then push through that RSP             SIGBUS trap 12 #SS err 0 rip 0x4012b1 (at the push) rsp 0x100000000000ff8

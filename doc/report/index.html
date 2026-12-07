@@ -103,7 +103,7 @@ footer{margin-top:56px;font-size:0.85rem;color:var(--slate)}
 <main>
 <header>
 <h1>Kraken refinement report</h1>
-<p class="lede">The theorem says that whatever Kraken proves about a program with <code>Eventually step1C</code> also holds when the machine-translated ACL2 x86isa model runs that program's bytes: in finitely many steps, without faulting, ending in an R-related state, and touching nothing outside Kraken's frame. The statements compile with no <code>sorry</code> and refinement is proved from <code>step_sim</code>, but <code>step_sim</code> itself is not proved yet; along the way the work confirmed two issues (Kraken accepts non-canonical control transfers; leanVM's ELF witness drifts after an empty alignment) and ran lockstep tests showing that the relation is satisfiable on 25 real programs.</p>
+<p class="lede">The theorem says that whatever Kraken proves about a program with <code>Eventually step1C</code> also holds when the machine-translated ACL2 x86isa model runs that program's bytes: in finitely many steps, without faulting, ending in an R-related state, and touching nothing outside Kraken's frame. The statements compile with no <code>sorry</code> and refinement is proved from <code>step_sim</code>, but <code>step_sim</code> itself is not proved yet; along the way the work confirmed two issues (Kraken accepts non-canonical branch targets, where hardware raises #GP; leanVM's ELF witness drifts after an empty alignment) and ran lockstep tests showing that the relation is satisfiable on 25 real programs.</p>
 <p class="muted">Sources: <code>doc/DESIGN.md</code> (round 3, commit <code>93204f3</code>), <code>doc/DEFENCE.md</code> and <code>doc/evidence/</code>. Date of the sources: 2026-12-07.</p>
 </header>
 
@@ -120,7 +120,7 @@ footer{margin-top:56px;font-size:0.85rem;color:var(--slate)}
 </ul></nav>
 
 <div class="figs" role="list">
-<div class="fig key" role="listitem"><b>2</b><span>issues confirmed (I-1 by Lean proof and model run; I-2 by running LLVM and GNU)</span></div>
+<div class="fig key" role="listitem"><b>2</b><span>issues confirmed (I-1 by Lean proof, model run and native hardware, branch-target half only; I-2 by running LLVM and GNU)</span></div>
 <div class="fig" role="listitem"><b>138,033</b><span>Kraken steps in lockstep, 524 runs on 25 programs, 0 violations of R, Frame, SameDom, CanonSucc</span></div>
 <div class="fig" role="listitem"><b>1803/1803</b><span>XMSS verifier instructions in the shared slice (SPHINCS 3047/3047, DA 1568/1568), mnemonic level</span></div>
 <div class="fig" role="listitem"><b>209</b><span>constants in <code>Statement/</code> (50 declared theorems) on the standard three axioms only</span></div>
@@ -307,7 +307,7 @@ def RefinementFor (E : Encoder) (S : Instr → Prop) : Prop :=
 <li><code>feature_flag_fn = 1</code>: every CPUID feature is present. So <code>F3 0F BC</code> decodes as TZCNT, while a baseline CPU runs BSF (review F-6). The verifier has 4 such instructions.</li>
 <li><code>x86_operation_mode</code> is hand-written (only 64-bit or compatibility). Forced types in <code>config_patterns.py</code>.</li>
 <li><code>zp x</code> is translated as <code>x == 0</code>: FA-capable for negative <code>x</code>, since ACL2's <code>(zp -1)</code> is <code>t</code>.</li>
-<li>Stronger than hardware: alignment checks only under AC; app-view (no page faults); no interrupts; an always-miss TLB. Weaker: REGEN items 3–5 and 18–19, recursion fuel 1024 (FN only).</li>
+<li>Stronger than hardware: alignment checks only under AC; RSP canonicity checked at the update rather than at the next stack access (I-1b); 48-bit canonical width, while 5-level-paging hosts accept 57 bits; app-view (no page faults); no interrupts; an always-miss TLB. Weaker: REGEN items 3–5 and 18–19, recursion fuel 1024 (FN only).</li>
 </ul>
 
 <h3>Claim G checks bytes against the model; Claim E ties those bytes to the shipped ELF</h3>
@@ -350,14 +350,25 @@ def RefinementFor (E : Encoder) (S : Instr → Prop) : Prop :=
 <h2>Two confirmed issues, three smaller modelling divergences</h2>
 
 <h3>I-1: Kraken lets control transfers reach non-canonical addresses; x86 faults</h3>
-<p>Kraken's <code>ret</code>, <code>call</code>, <code>jmp</code>, <code>push</code> and <code>pop</code> never check that the new pc or rsp is canonical (top 16 bits a sign extension of bit 47). x86isa faults or model-errors on the same bytes.</p>
+<p><strong>Corrected after a native hardware test.</strong> The issue has two halves, and only the first is a Kraken bug.</p>
+<p><strong>I-1a: branch targets (a genuine Kraken over-approximation).</strong> Kraken's <code>ret</code>, <code>jmp r/m</code> and <code>call r/m</code> take any 64-bit target. The SDM, x86isa and the hardware agree that a non-canonical target raises #GP.</p>
 <ul>
-<li><strong>Confirmed by Lean proof</strong> on fork <code>6930e39c</code> (<code>ForkRet.lean</code>): <code>ret_to_noncanonical_eventually</code> (<code>ret</code> from rsp = 0x1000 holding <code>0x0000_8000_0000_0000</code> reaches that pc), <code>ret_rsp_noncanonical</code>, <code>jmp_to_noncanonical</code>, for every <code>[Layout] [Labels]</code>; and on upstream <code>566929d1</code> (<code>UpstreamRet.lean</code>). Standard axioms only.</li>
-<li><strong>Confirmed by running the model</strong> (v4.36 <code>XRet.lean</code>, v4.29 <code>XRet_v429.lean</code>): <code>#GP :BAD-RETURN-ADDRESS TOS</code> for <code>ret</code>; <code>:NON-CANONICAL-STACK-ADDRESS</code> for <code>ret</code>/<code>pop %rax</code> at rsp = <code>0x7FFF_FFFF_FFF8</code>; <code>JMP-ADDR</code>, <code>CALL-RIP</code>. Reproduced through the round-2 harness from the literal CPL-3 <code>userInit</code> under all three choice sources.</li>
-<li><strong>Not proved on the Kraken side:</strong> <code>call *%rax</code> and <code>push</code>/<code>pop</code> at the rsp boundary (same unchecked code, by reading).</li>
-<li><strong>leanVM affected</strong> (by reading): <code>verify_correct</code> (<code>NativeRustcX64/Xmss.lean:136-177</code>) and <code>verify_confined</code>. Nothing forces <code>retAddr</code>, rsp or buffers to be canonical (<code>grep -i canonical</code> finds nothing), so the theorem “proves” a return to any 64-bit address. Harmless for real runs, false about hardware on part of its domain.</li>
-<li><strong>Fix options:</strong> D-A (a) <code>CanonSucc</code> side condition, the provisional default; (b) weaker disjunctive conclusion, not recommended; (c) fix Kraken (non-canonical target or rsp goes to <code>False</code>). Ready to report to Kraken and leanVM; reporting is the user's call.</li>
-<li>Evidence: <code>issues/1-noncanonical-control-transfer/</code> (commit <code>29c11ba</code>), <code>doc/evidence/ISSUES.md</code>, DESIGN §7.</li>
+<li><strong>Lean proof</strong> on fork <code>6930e39c</code> (<code>ForkRet.lean</code>): <code>ret_to_noncanonical_eventually</code> (<code>ret</code> from rsp = 0x1000 holding <code>0x0000_8000_0000_0000</code> reaches that pc) and <code>jmp_to_noncanonical</code>, for every <code>[Layout] [Labels]</code>; the same on upstream <code>566929d1</code> (<code>UpstreamRet.lean</code>). Standard axioms only. <code>call *%rax</code> is by reading only.</li>
+<li><strong>Model run</strong> (v4.36 <code>XRet.lean</code>, v4.29 <code>XRet_v429.lean</code>): <code>#GP :BAD-RETURN-ADDRESS</code> with <code>TOS</code>, <code>JMP-ADDR</code> and <code>CALL-RIP</code>. Reproduced through the round-2 harness from the literal CPL-3 <code>userInit</code> under all three choice sources.</li>
+<li><strong>Hardware</strong> (<code>hw/probe.c</code>; AMD EPYC 9254, Zen 4; 5-level paging, so canonical means 57-bit there): <code>jmp</code>, <code>call</code> and <code>ret</code> to 2^56 each raise #GP(0) <em>at the branch instruction</em>. The faulting <code>call</code> pushes nothing. As a control, the canonical but unmapped 0x1000 gives #PF at the target.</li>
+<li><strong>SDM</strong> (felixcloutier transcription of Vol. 2): JMP “IF 64-bit mode and tempRIP is not canonical THEN #GP(0);”; RET “#GP(0) If the return instruction pointer is non-canonical.”</li>
+<li><strong>leanVM affected</strong> (by reading): <code>verify_correct</code> (<code>NativeRustcX64/Xmss.lean:136-177</code>) and <code>verify_confined</code>. Nothing forces <code>retAddr</code> to be canonical, so the theorem “proves” a return to any 64-bit address. That is harmless for real runs, but false about hardware on part of its domain.</li>
+</ul>
+<p><strong>I-1b: RSP (an x86isa artefact; Kraken is right).</strong> Kraken proves that <code>ret</code> at rsp = <code>0x7FFF_FFFF_FFF8</code> leaves rsp non-canonical. x86isa model-errors there (<code>:NON-CANONICAL-STACK-ADDRESS</code>, also for <code>pop %rax</code>).</p>
+<ul>
+<li>On the hardware, <code>ret $0x2000</code> leaving rsp = 2^56 + 0xff8 <strong>does not fault</strong>. The next <code>push</code> raises #SS(0). The SDM's RET pseudocode does “RSP := RSP + SRC” with no check. x86isa's own doc string calls its early check a deliberately “safe” choice.</li>
+<li>Kraken matches the hardware: a later access through that rsp is not in a canonical <code>dmem</code>, so Kraken fails exactly where the hardware faults.</li>
+<li>The theorem still needs the rsp conjunct of <code>CanonSucc</code> and the <code>pop %rsp</code> exclusion, because it is stated against x86isa. Both are now labelled as model artefacts.</li>
+</ul>
+<ul>
+<li><strong>Fix options:</strong> D-A (a), the <code>CanonSucc</code> side condition, is the provisional default; (b), a weaker disjunctive conclusion, is not recommended; (c) is to fix Kraken, and only for branch targets, since that removes only the pc half. The report to Kraken and leanVM is ready; sending it is the user's call.</li>
+<li><strong>Not tested:</strong> Intel hardware or Intel SDE, far transfers, <code>iret</code>/<code>sysret</code>, LAM/LASS.</li>
+<li>Evidence: <code>issues/1-noncanonical-control-transfer/</code> (with <code>hw/</code>), <code>doc/evidence/ISSUES.md</code>, DESIGN §7.</li>
 </ul>
 
 <h3>I-2: leanVM's ELF witness misplaces instructions after a zero-byte .p2align</h3>
