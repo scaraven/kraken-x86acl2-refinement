@@ -84,4 +84,35 @@ theorem fde_rex_modrm_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   cases (one_byte_opcode_execute .Mode_64bit (pc.setWidth 48) ((pc + 3#64).setWidth 48)
     (pfOf op 1#4) rex op modrm 0#8).run σ <;> rfl
 
+
+/-- One opcode byte, no prefix, no ModRM. -/
+theorem fde_plain_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
+    (hrip : σ.regs.get? .rip = some pc) (hc : ∀ k ≤ 1, Canonical (pc + BitVec.ofNat 64 k))
+    {op : BitVec 8}
+    (hb0 : σ.mem[memKey pc]? = some op)
+    (hcode : get_one_byte_prefix_array_code op = 0)
+    (hnrex : (bits_of_int (ash_int (BitVec.toNatInt op) (-4)) 4 == 4#4) = false)
+    (hvex : (op == 0xC5#8 || op == 0xC4#8) = false) (hevex : (op == 0x62#8) = false)
+    (hmp : one_byte_opcode_modr_m_p .Mode_64bit op = false) :
+    (x86_fetch_decode_execute ()).run σ =
+      (one_byte_opcode_execute .Mode_64bit (pc.setWidth 48) ((pc + BitVec.ofNat 64 1).setWidth 48)
+        (pfOf op 0#4) 0#8 op 0#8 0#8).run σ := by
+  have hc0 : Canonical pc := by simpa using hc 0 (by omega)
+  have hpre : (get_prefixes .Mode_64bit (pc.setWidth 48) 0#52 0#8 15).run σ =
+      .ok (pfOf op 0#4, 0#8) σ := by
+    rw [get_prefixes, get_prefixes_opcode_run h hrip hb0 hcode hnrex _ (by decide) _ (by decide)]
+    rfl
+  simp only [x86_fetch_decode_execute, run_bind, ms_run h, fault_run h, readReg_run h.app_view,
+    readReg_run h.inhibit, x86_operation_mode_run h, read_iptr, read_rip_run hrip, in_64bit_mode,
+    Bool.or_false, Bool.false_eq_true, ↓reduceIte, run_pure, hpre, Mk_prefixes, pfOf_num,
+    pfOf_nxt]
+  rw [show (1 + BitVec.toNatInt (0#4) : Int) = ((1 : Nat) : Int) by decide, bits_of_int_natCast,
+    add_to_iptr_run σ 1 hc0 (by decide) (hc 1 (by omega))]
+  simp only [run_bind, hvex, hevex, Bool.false_eq_true, ↓reduceIte, hmp, Bool.false_and,
+    run_pure, Mk_modr_m, Mk_sib]
+  simp only [select_address_size, pfOf_adr, in_64bit_mode, BitVec.reduceBEq, Bool.false_eq_true,
+    ↓reduceIte, run_pure]
+  cases (one_byte_opcode_execute .Mode_64bit (pc.setWidth 48) ((pc + 1#64).setWidth 48)
+    (pfOf op 0#4) 0#8 op 0#8 0#8).run σ <;> rfl
+
 end KrakenRefinement.Model
