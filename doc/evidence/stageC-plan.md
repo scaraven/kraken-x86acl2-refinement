@@ -123,6 +123,16 @@ Rules shared by all batches:
   "Depends on" line and imports the owner's file after the owner's merge; it never re-proves it.
   Nothing in a "Library used" line is to be re-proved: it exists in `Sim/Lib`, `Model/Lib` or the
   pilot, under the name given.
+* Two-byte opcodes (`0F xx`): `setcc_exec_run` is already generic in the REX byte, the length
+  `L` and the prefix count, but it is one monolithic handler lemma for `0F 90..9F`. It is a
+  template, not a reusable piece: each batch writes one handler lemma per two-byte opcode it
+  needs, after that template, and owns it (B1: `0F 40..4F` cmovcc and `0F AF` imul; B2: `0F AD`
+  shrd; B4: `0F B6`/`0F B7` movzx). No batch owns a shared "two-byte decode" piece.
+* Logic ALU forms: `instrSim_xorRR`, `instrSim_andRR` and `instrSim_orRR` (and the `*_instrEffect`
+  lemmas beside them) are the same proof up to the operator, the ALU number, the encoder opcode,
+  the two dispatch lemmas and the spec run. B1 factors a core generic in those (in its own
+  `Sim/Forms/AluReg/LogicCore.lean`) before `TestRR64`/`AluRR32`, and uses it for its logic forms;
+  B3 follows the same factoring for its memory `xor` instead of copying the block again.
 * Declaration names: a batch puts its declarations in the namespaces
   `KrakenRefinement.Sim.<B>` and `KrakenRefinement.Model.<B>` (e.g.
   `KrakenRefinement.Model.AluImm.gpr_and_spec_1_run`), so two batches cannot collide with each
@@ -167,16 +177,16 @@ is the smallest batch, so it can start with its other forms and take B2's two pi
   flags and no write; `logicFlags`, `rflagsMergeAF_logicFlags`, `write_user_rflags_af_run`),
   `alu_eg_rr32_exec_run`/`alu_ge_rr32_exec_run`, `alu32_fetch`, `enc_alu_rr32`, `AluSpec32`
   (`logicFlags32`, `sf_spec32_eq`, `zf_spec32_eq`, `pf32_eq`), `fde_modrm_run`,
-  `fde_rex_modrm_run`, `write_rgfi_size4_run`, `setcc_exec_run`'s two-byte decode shape,
+  `fde_rex_modrm_run`, `write_rgfi_size4_run`, `setcc_exec_run` (as the template only),
   `cond_spec_lowNibble`, pilot `jcc_cond_run`/`ccHolds`, `Flags`, `Post`, `add_decode`,
   `alu_rr_bytes`.
 * New pieces (owned): encoder lemma for `Enc.testOp` on two registers (64 and 32 bit); size-4
   spec runs `gpr_or_spec_4_run`, `gpr_and_spec_4_run` (logic, `logicFlags32`) and
   `gpr_add_spec_4_run` (32-bit add flags, the size-4 twin of the pilot's add flags); the mov
   handler at mod 11 (`x86_mov_op_en_mr`/`_rm` with a register operand, sizes 8 and 4, dispatch
-  `89`/`8B` with the mod-11 path); two-byte opcode with ModRM under REX.W for `0F 4x`/`0F AF`
-  (the REX twin of `setcc_exec_run`'s shape); `x86_cmovcc` with the condition symbolic;
-  `x86_imul_op_en_rm` at size 8.
+  `89`/`8B` with the mod-11 path); the logic-op core (see the shared rules); one two-byte handler
+  lemma per opcode after the `setcc_exec_run` template: `0F 40..4F` (`x86_cmovcc`, condition
+  symbolic) and `0F AF` (`x86_imul_op_en_rm` at size 8).
 * Model lemmas expected: one `*_rr_run` per handler (mov at size 4/8, cmovcc, imul), flags for
   imul: the model leaves SF/ZF/AF/PF undefined and so does Kraken (`undefined` four times,
   demonic), CF = OF = signed overflow on both sides; check before starting.
@@ -201,7 +211,7 @@ is the smallest batch, so it can start with its other forms and take B2's two pi
   reads), `rme_size4_run`, `fde_rex_plain_run` (accumulator forms), `fde_modrm_run` and
   `fde_rex_modrm_run`, `write_rgfi_size4_run`, `write_rgfi_size1_run`/`mergeLow8_eq` (8-bit
   write), `AluSpec` (`gpr_and_spec_8_run`, `gpr_sub_spec_8_run`, `subFlags`, `logicFlags`),
-  `AluSpec32`, `Flags`, `Post`.
+  `AluSpec32`, `setcc_exec_run` (as the template for `0F AD`), `Flags`, `Post`.
 * New pieces (owned): the accumulator forms (`REX.W 05+8k id`, `3D id`, `05+8k id` at size 4,
   `A8 ib`, `24 ib`: decode without ModRM plus the imm read, encoder lemma for the `acc` hint); the
   8-bit register read `rr08` through `rgfi_size 1` with the REX/no-REX split (also used by B4);
@@ -212,7 +222,8 @@ is the smallest batch, so it can start with its other forms and take B2's two pi
   dispatch with the `/digit` symbolic; flags: `inc` (CF kept), `not` (none), `rol`
   (CF/OF only, OF defined for count 1), `shr`/`shl` (Kraken: AF `undefined`, OF defined only for
   count 1, flags unchanged for count 0; model: x86isa's rules, compared per op before proving),
-  `shrd`.
+  `shrd`; the two-byte handler lemma for `REX.W 0F AD /r` mod 11 (`x86_shld_shrd` with the count
+  in `cl`) after the `setcc_exec_run` template.
 * Depends on: nothing beyond C1. Size: 190 instructions.
 
 ### B3 `MemAlu`: 64-bit memory `xor` and 64-bit `lea` (Sim/Forms/MemAlu, Model/Forms/MemAlu)
@@ -246,19 +257,27 @@ is the smallest batch, so it can start with its other forms and take B2's two pi
 | `Lea32` | `.regular .W64 .W32 (.lea (.low d .W32) m)`, `m` ∈ {`BD`, `BI`} | 2+1 | `8D /r`, optional REX; the 64-bit address truncated to 32 bits |
 
 * Library used: `memOperandAt` (optional-REX base+disp operand, any prefix `pre`: `66`, a REX
-  byte, or a longer `pre` ending in `0F` for two-byte opcodes), `modrm_rm32`/`modrm_sib32`/
+  byte, or a longer `pre` ending in `0F` for two-byte opcodes; it serves only the forms whose
+  instruction ends at the displacement: `MovStoreW`, the memory `Movzx*`, `Lea32`), `modrm_rm32`/`modrm_sib32`/
   `modrm_reg32`/`rx32_facts` (the decode-fact pattern), `fde_modrm_run`, `fde_modrm_sib_run`,
   `mov_load32_exec_run`/`mov_store32_exec_run` (the templates for the narrow load/store handlers),
   the 4-byte bridges `Sim/Lib/Store32.lean` and `load32_all`/`MemAgree.load4` (the templates for
   1 and 2 bytes; `memKey_add_inj`, `getElem?_wbMem_*` are already generic in `n ≤ 8`),
-  `rme_size1_run`, `rme_size4_run`, `logext32`, `write_rgfi_size4_run`, `setcc_exec_run`'s
-  two-byte shape (for `0F B6/B7`), `AluSpec` (`gpr_sub_spec_8_run` pattern), `Flags`, `Post`.
+  `rme_size1_run`, `rme_size4_run`, `logext32`, `write_rgfi_size4_run`, `setcc_exec_run` (as
+  the template for `0F B6/B7`), `AluSpec` (`gpr_sub_spec_8_run` pattern), `Flags`, `Post`.
 * New pieces (owned): 1- and 2-byte memory loads and stores on both sides (`wr8`/`wr16` over
   `wbMem`, `wme_size 1/2`, `rme_size 1/2` at an address, `load8_all`/`load16_all`,
   `Mem.storeInt _ _ 1/2`, and the `MemAgree`/`R`/`frame`/`sim_store*_rip` twins of
   `Sim/Lib/Store32.lean` at n = 1, 2); the optional-REX base+index memory operand
   (`memOperandIdxAt`: the pilot's `MovIdx` pattern generalised to any prefix and REX value, the
-  index twin of `memOperandAt`); the `66` operand-size prefix decode and the imm16 read; the
+  index twin of `memOperandAt`); suffix-generic memory operands for the forms with an immediate
+  after the displacement (`MovMI`, 18 instructions, and `AluMI8`, 6): `memOperandAt` and
+  `memOperandIdxAt` cannot be instantiated there, because `MemShape` says the instruction ends
+  right after the displacement and evaluates `e` over `<a, a + bs.length>`, so B4 proves twins
+  for the shape `pre ++ modrm :: sib ++ disp ++ suf` with `e` evaluated over the whole instruction
+  (`suf` the imm8/16/32) and the ModRM reg field a `/digit` (`memOperandSufAt`,
+  `memOperandIdxSufAt`); the 16-bit register read through `rgfi_size 2` (for `MovStoreW 16`); the
+  `66` operand-size prefix decode and the imm16 read; the
   `REX.W C7 /0` memory handler with an imm32 after a displacement; the `movzx` handlers (size-1/2
   read, zero-extending 32-bit write); the 8-bit `sub` spec run for `cmp m8, imm8`
   (`gpr_sub_spec_1_run`); `lea` at size 4 (truncation, optional REX).
