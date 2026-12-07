@@ -1,0 +1,7 @@
+ELF: xmss_llvm, sha256 7c2029d7679f5323263fe1851f36b2968f5a95df79bb3c46f98f09048b9424a9
+  built by test/encoder-vs-elf/run.sh (LLVM 23.1.1 MC via rustc 1.99.1 global_asm!,
+  rust-lld --no-relax) from leanVM ae850bda signatures-x86_64.s
+elf_insns.py JSON sha256: 94b017bd902ee4c25e026736371657274c48dde194c9f310f587a5e74e5cf8ea
+llvm-objdump: LLVM version 23.1.1-rust-1.101.0-nightly
+command: scripts/import-leanxmss.py <ELF> vendor/leanxmss [LLVM_OBJDUMP]
+Llvm.lean sha256: 72039e1e0b61e755fc0977dfecfa9df0caacb84c3c433e851d89178730a97e9e

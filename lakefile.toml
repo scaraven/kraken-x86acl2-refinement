@@ -22,6 +22,14 @@ path = "vendor/x86isa"
 [[lean_lib]]
 name = "KrakenRefinement"
 
+# leanVM's eight leanXMSS x86-64 programs (PR #990 head ae850bda), the source text leanVM's
+# `ingest_x64` generates, vendored by scripts/import-leanxmss.sh (vendor/leanxmss/PROVENANCE).
+# Not a default target; KrakenRefinement.Programs imports it. No leanVM dependency at build time.
+[[lean_lib]]
+name = "LeanXmss"
+srcDir = "vendor/leanxmss"
+globs = ["NativeRustcArm.Code.Infix", "NativeRustcX64.Code.+", "LeanXmssElf.+"]
+
 # Regression check (not a default target): the ported model gives the same results as the
 # v4.29 build on sail-x86-from-acl2/lean/Smoke.lean. Run: lake build ModelSmoke
 [[lean_lib]]
