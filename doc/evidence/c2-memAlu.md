@@ -61,7 +61,10 @@ Each form also has an encodable census instance checked by `decide +kernel` (thr
 
 `MemAluCount.lean`, checked with `decide +kernel` in a copy of the C1 census project
 (`test/census/setup.sh` layout plus a `MemAluClassify` library for the light classifier;
-`run.sh` does the same from a leanVM checkout). Program order: memcpy, memset, xmss_verify,
+`run.sh` does the same from a leanVM checkout). `run.sh` was also run end to end on the
+PR #990 `formal/` tree (`signatures-x86_64.s` sha256 `4cd020e3…`) into a fresh work directory:
+101-job Lake build of the programs, encoder and classifiers, then the same three `[propext]`
+lines, 4.88 s user, 2.34 GB peak for `MemAluCount.lean`, 54 s wall in all, exit 0. Program order: memcpy, memset, xmss_verify,
 keccak_f, Hasher::update, Hasher::finalize, LayerSignature::read, wots_leaf.
 
 | theorem | per program | total | plan |
