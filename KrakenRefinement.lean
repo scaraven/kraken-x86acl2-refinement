@@ -11,3 +11,4 @@ import KrakenRefinement.Encoder.Hints
 import KrakenRefinement.Model
 import KrakenRefinement.Exec
 import KrakenRefinement.Sim
+import KrakenRefinement.Programs
