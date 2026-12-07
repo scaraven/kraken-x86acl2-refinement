@@ -136,7 +136,13 @@ docstrings. Total lines (`wc -l`) are in brackets.
 | Sim/Bridge/MovIdx.lean (pass 2) | library (indexed mem operand) | 5.4 | 1823 | 229 [253] |
 | Sim/Forms/MovIdx.lean (pass 2) | form (2 forms) | 1.2 | 1724 | 148 [166] |
 | Sim/Pilot.lean | assembly | 0.7 | 1697 | 29 [37] |
+| Sim/Bridge/Post.lean (golf) | library (shared proof steps) | — | — | [101] |
 | Sim/Witness.lean | non-vacuity | 2.2 | 1779 | 276 [322] |
+
+The golf pass moved the repeated prefix-byte and `R`/`Frame`/`SameDom` steps of the load, store
+and `ret` proofs into Sim/Bridge/Post.lean. Totals (`wc -l`) after it: Forms/MovLoad 76,
+Forms/MovStore 72, Forms/MovIdx 129, Forms/Ret 64, Forms/Jcc 147, Forms/Call 104. The other
+figures in this section were measured before the golf pass.
 
 Per form (marginal layer (b) file, plus any Model addition the form needed):
 
@@ -189,6 +195,8 @@ elaboration is not the bottleneck. The bottleneck is the line count of the encod
 | `runN_one` | Bridge/Basic | a model step `run σ = .ok () σ'` gives `runN 1 σ = some σ'` |
 | `R.of_regs`, `frame_of_regs` | Bridge/Basic | `R` and `Frame` after a step that changes only registers and flags |
 | `R.of_store`, `frame_of_store`, `sameDom_store` | Bridge/Mem | the same after an 8-byte store inside `dmem` |
+| `sim_gpr_rip`, `sim_store_rip` | Bridge/Post | the whole `InstrSimFor` conclusion from a one-step model run that writes one GPR and `rip` (resp. `rip` and an 8-byte `wr64`), when Kraken's successor changes only that register (resp. its memory by `storeInt`) and the pc |
+| `bytes_getD`, `prefix_bytes` | Bridge/Post | the fetched bytes in `getD` form; the first two bytes (REX, opcode) from `bs[0]?`, `bs[1]?` |
 | `toBitVec_add_ofNat`, `add_ofNat_add_ofNat` | Bridge/Basic | Int64/BitVec pc arithmetic |
 | `RegsAgree.set`, `RegsAgree.keep` | Bridge/Regs | GPR agreement after `gprSet`/`insert .rip`, or with registers unchanged |
 | `get_low64`, `set_low64`, `get64_set64_self/ne`, `gprGet?_insert_rip/rflags`, `get?_zmms_gprSet`, `regOfIdx_ofNat_regNum` | Bridge/Regs | register-file rewriting |
@@ -216,7 +224,7 @@ elaboration is not the bottleneck. The bottleneck is the line count of the encod
    - if the displacement value mentions `bs.length`, `generalize … = v` before `rcases`;
    - rewrite the Kraken hypothesis with `F_instrEffect`, and peel memory with `load64_all`/`store64_all`;
    - obtain the model step from the model lemma, with byte facts from `fetch` and register facts from `hR.regs`;
-   - build `R` with `R.of_regs`/`R.of_store`, `Frame` with `frame_of_*`, and `SameDom` by `Iff.rfl` or `sameDom_store`. Canonicity of the new pc and rsp comes from `CanonSucc` (`hC`).
+   - if the step writes one GPR and `rip`, or `rip` and one 8-byte store, close with `sim_gpr_rip` / `sim_store_rip` (the Kraken-side equalities are `rfl`; the pc equality is usually `by simp [hlen, ← hpc]`); otherwise build `R` with `R.of_regs`/`R.of_store`, `Frame` with `frame_of_*`, and `SameDom` by `Iff.rfl` or `sameDom_store`. Canonicity of the new pc and rsp comes from `CanonSucc` (`hC`).
 5. Add `F` to `S` with `instrSim_or`.
 
 ## Counterexamples to Statement definitions

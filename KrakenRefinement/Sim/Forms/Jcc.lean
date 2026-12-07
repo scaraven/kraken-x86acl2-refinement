@@ -81,9 +81,7 @@ theorem instrSim_jcc : InstrSimFor Enc.enc Jcc := by
   obtain ⟨f, hf, -⟩ := hR.flags
   have hcond := ccHolds_ccNum cc hR.flags hf
   obtain ⟨o1, o2, o3, o4, o5, o6⟩ := jcc_opcodes cc
-  have hb' : ∀ j, j < bs.length →
-      σ.mem[memKey (s.pc.toBitVec + BitVec.ofNat 64 j)]? = some ((bs[j]?.getD 0).toBitVec) :=
-    fun j hj => by rw [List.getElem?_eq_getElem hj]; exact hbytes j hj
+  have hb' := bytes_getD hbytes
   have hpc' : s.pc.toBitVec = (Host.addrOf k).toBitVec := by rw [hpc]
   -- the new pc, as the model computes it
   let tgt : BitVec 64 := (if cc.interp s.data.status then Labels.label l
@@ -111,9 +109,7 @@ theorem instrSim_jcc : InstrSimFor Enc.enc Jcc := by
         (fun hc => by rw [ht]; rw [o3, hcond] at hc; simpa [hc] using hC.1)
       rw [ht, o3, hcond] at this
       refine ⟨this.trans ?_⟩
-      have h2 : s.pc.toBitVec + 2#64 = (Host.addrOf k + .ofNat (Host.layout.instrSize k)).toBitVec := by
-        rw [← hfall]; rfl
-      rw [h2]
+      rw [show s.pc.toBitVec + 2#64 = _ from hfall]
       simp only [tgt]
       cases cc.interp s.data.status <;> rfl
     · have h0 := hb' 0 (by simp)
@@ -134,9 +130,7 @@ theorem instrSim_jcc : InstrSimFor Enc.enc Jcc := by
         hf (fun hc => by rw [ht]; rw [o6, hcond] at hc; simpa [hc] using hC.1)
       rw [ht, o6, hcond] at this
       refine ⟨this.trans ?_⟩
-      have h6 : s.pc.toBitVec + 6#64 = (Host.addrOf k + .ofNat (Host.layout.instrSize k)).toBitVec := by
-        rw [← hfall]; rfl
-      rw [h6]
+      rw [show s.pc.toBitVec + 6#64 = _ from hfall]
       simp only [tgt]
       cases cc.interp s.data.status <;> rfl
   refine ⟨1, _, _, runN_one hrun, hQ, ?_, ?_, fun _ => Iff.rfl⟩

@@ -10,8 +10,8 @@ import KrakenRefinement.Sim.Forms.MovIdx
 # Layer (b) for the six pilot forms
 
 `S_pilot` is the union of the per-form predicates (`AddRR`, `MovLoad`, `MovStore`, `Jcc`,
-`Call`, `Ret`, and the indexed memory forms `MovLoadIdx`, `MovStoreIdx`); each has its own `InstrSimFor` theorem in `Sim/Forms/`. Combining them with
-`instrSim_or` gives the obligation for `S_pilot`, and the frozen reductions of `Glue/Reduction`
+`Call`, `Ret`, and the indexed memory forms `MovLoadIdx`, `MovStoreIdx`); each has its own
+`InstrSimFor` theorem in `Sim/Forms/`. Combining them with `instrSim_or` gives the obligation for `S_pilot`, and the frozen reductions of `Glue/Reduction`
 and `Statement/Main` turn it into `StepSimFor` and `RefinementFor` for the encoder `Enc.enc`.
 -/
 

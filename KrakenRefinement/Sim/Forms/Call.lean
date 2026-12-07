@@ -58,9 +58,7 @@ theorem instrSim_call : InstrSimFor Enc.enc Call := by
   have hwin : ∀ j < 8, s.data.regs.get64 .rsp - Width.W64.bytesv + BitVec.ofNat 64 j ∈
       s.data.dmem := mem_of_loadBytes hl8
   obtain ⟨hcw, -⟩ := MemAgree.load hR.dmem hl8
-  have hb' : ∀ j, j < bs.length →
-      σ.mem[memKey (s.pc.toBitVec + BitVec.ofNat 64 j)]? = some ((bs[j]?.getD 0).toBitVec) :=
-    fun j hj => by rw [List.getElem?_eq_getElem hj]; exact hbytes j hj
+  have hb' := bytes_getD hbytes
   have hpc' : s.pc.toBitVec = (Host.addrOf k).toBitVec := by rw [hpc]
   simp only at hshape
   generalize hvv : (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,

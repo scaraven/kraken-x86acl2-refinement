@@ -43,7 +43,6 @@ theorem instrSim_ret : InstrSimFor Enc.enc Ret := by
   obtain ⟨bs8, hl8, hQ, hC⟩ := load64_all hstep
   have hm := hR.mode
   have hrip := hR.pc.1
-  obtain ⟨f, hf, -⟩ := hR.flags
   obtain ⟨hcw, hmb⟩ := MemAgree.load hR.dmem hl8
   have h0 := hbytes 0 (by simp)
   simp only [BitVec.add_zero, List.getElem_cons_zero] at h0
@@ -60,17 +59,6 @@ theorem instrSim_ret : InstrSimFor Enc.enc Ret := by
       · rw [show j = 8 by omega]; exact hsp8) _ hmb
     (by rw [hv]; simpa using hC.1)
   rw [hv] at hrun
-  refine ⟨1, _, _, runN_one hrun, hQ, ?_, ?_, fun _ => Iff.rfl⟩
-  · refine R.of_regs hR ?_ (FlagsAgree.keep hR.flags rfl rfl ?_) ⟨?_, hC.1⟩ rfl rfl ?_
-    · refine RegsAgree.set hR.regs .rsp _ rfl rfl (fun q => ?_) ?_
-      · rw [gprGet?_insert_rip]; rfl
-      · rw [get?_insert_ne (by decide), get?_zmms_gprSet]
-    · rw [get?_insert_ne (by decide), rflags_gprSet]
-    · rw [Std.ExtDHashMap.get?_insert_self]
-      simp
-    · exact userMode64_gpr_rip hm .rsp _ _ rfl
-  · refine frame_of_regs rfl (fun q hq => ?_) hf
-      (by rw [get?_insert_ne (by decide), rflags_gprSet]; exact hf) rfl
-    exact frame_gpr_rip _ .rsp _ _ (gpr_ne_of_not_tracked hq .rsp).symm (Model.not_tracked_ne hq).2
+  exact sim_gpr_rip hR .rsp hrun hQ rfl rfl rfl rfl rfl (by simp) hC.1
 
 end KrakenRefinement.Sim

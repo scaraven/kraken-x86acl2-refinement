@@ -67,16 +67,7 @@ theorem instrSim_movLoadIdx : InstrSimFor Enc.enc MovLoadIdx := by
   obtain ⟨bs8, hl8, hQ, hC⟩ := load64_all hstep
   have hm := hR.mode
   have hrip := hR.pc.1
-  obtain ⟨f, hf, -⟩ := hR.flags
-  have hp := memShapeIdx_prefix hshape
-  have hb' : ∀ j, j < bs.length →
-      σ.mem[memKey (s.pc.toBitVec + BitVec.ofNat 64 j)]? = some ((bs[j]?.getD 0).toBitVec) :=
-    fun j hj => by rw [List.getElem?_eq_getElem hj]; exact hbytes j hj
-  have hlen2 : 1 < bs.length := (List.getElem?_eq_some_iff.mp hp.2).1
-  have hb0 : σ.mem[memKey s.pc.toBitVec]? = some (rexRXB d x b).toBitVec := by
-    have := hb' 0 (by omega); rw [hp.1] at this; simpa using this
-  have hb1 : σ.mem[memKey (s.pc.toBitVec + BitVec.ofNat 64 1)]? = some 0x8B#8 := by
-    have := hb' 1 (by omega); rw [hp.2] at this; exact this
+  obtain ⟨hb0, hb1⟩ := prefix_bytes hbytes (memShapeIdx_prefix hshape)
   obtain ⟨hr1, hr2⟩ := rexB_bounds _ _ _
   obtain ⟨hcw, hmb⟩ := MemAgree.load hR.dmem hl8
   rw [← hlen] at hcw hmb
@@ -88,17 +79,7 @@ theorem instrSim_movLoadIdx : InstrSimFor Enc.enc MovLoadIdx := by
   have hrun := mov_load_sib_core hm hrip hn (fun j hj => hcan j (by omega)) hb0 hb1 hb2 hb3 hr1
     hr2 hmod3 hrm hea (fun j hj => hcw j hj) _ (fun j hj => hmb j hj)
   rw [hreg, regIdx_r, hv, ← hl] at hrun
-  refine ⟨1, _, _, runN_one hrun, hQ, ?_, ?_, fun _ => Iff.rfl⟩
-  · refine R.of_regs hR ?_ (FlagsAgree.keep hR.flags rfl rfl ?_) ⟨?_, hC.1⟩ rfl rfl ?_
-    · refine RegsAgree.set hR.regs d _ rfl rfl (fun q => ?_) ?_
-      · simp only [gprGet?_insert_rip]
-      · rw [get?_insert_ne (by decide), get?_zmms_gprSet]
-    · rw [get?_insert_ne (by decide), rflags_gprSet]
-    · simp [hlen, ← hpc]
-    · exact userMode64_gpr_rip hm d _ _ rfl
-  · refine frame_of_regs rfl (fun q hq => ?_) hf
-      (by rw [get?_insert_ne (by decide), rflags_gprSet]; exact hf) rfl
-    exact frame_gpr_rip _ d _ _ (gpr_ne_of_not_tracked hq d).symm (Model.not_tracked_ne hq).2
+  exact sim_gpr_rip hR d hrun hQ rfl rfl rfl rfl rfl (by simp [hlen, ← hpc]) hC.1
 
 theorem instrSim_movStoreIdx : InstrSimFor Enc.enc MovStoreIdx := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
@@ -109,16 +90,7 @@ theorem instrSim_movStoreIdx : InstrSimFor Enc.enc MovStoreIdx := by
   obtain ⟨⟨bs8, hl8⟩, hQ, hC⟩ := store64_all hstep
   have hm := hR.mode
   have hrip := hR.pc.1
-  obtain ⟨f, hf, -⟩ := hR.flags
-  have hp := memShapeIdx_prefix hshape
-  have hb' : ∀ j, j < bs.length →
-      σ.mem[memKey (s.pc.toBitVec + BitVec.ofNat 64 j)]? = some ((bs[j]?.getD 0).toBitVec) :=
-    fun j hj => by rw [List.getElem?_eq_getElem hj]; exact hbytes j hj
-  have hlen2 : 1 < bs.length := (List.getElem?_eq_some_iff.mp hp.2).1
-  have hb0 : σ.mem[memKey s.pc.toBitVec]? = some (rexRXB r x b).toBitVec := by
-    have := hb' 0 (by omega); rw [hp.1] at this; simpa using this
-  have hb1 : σ.mem[memKey (s.pc.toBitVec + BitVec.ofNat 64 1)]? = some 0x89#8 := by
-    have := hb' 1 (by omega); rw [hp.2] at this; exact this
+  obtain ⟨hb0, hb1⟩ := prefix_bytes hbytes (memShapeIdx_prefix hshape)
   obtain ⟨hr1, hr2⟩ := rexB_bounds _ _ _
   have hwin := mem_of_loadBytes hl8
   obtain ⟨hcw, -⟩ := MemAgree.load hR.dmem hl8
@@ -133,16 +105,7 @@ theorem instrSim_movStoreIdx : InstrSimFor Enc.enc MovStoreIdx := by
   have hrun := mov_store_sib_core hm hrip hn (fun j hj => hcan j (by omega)) hb0 hb1 hb2 hb3 hr1
     hr2 hmod3 hrm hea (fun j hj => hcw j hj) hsrc
   rw [← hl] at hrun
-  refine ⟨1, _, _, runN_one hrun, hQ, ?_, ?_, sameDom_store hwin rfl⟩
-  · refine R.of_store hR he hwin rfl rfl ?_ (FlagsAgree.keep hR.flags rfl rfl ?_) ⟨?_, hC.1⟩ ?_
-    · refine RegsAgree.keep hR.regs rfl rfl (fun q => ?_) ?_
-      · simp only [gprGet?_insert_rip]
-      · rw [get?_insert_ne (by decide)]
-    · rw [get?_insert_ne (by decide)]
-    · simp [hlen, ← hpc]
-    · exact userMode64_rip hm _ rfl
-  · exact frame_of_store hwin rfl (fun q hq => frame_rip _ _ (Model.not_tracked_ne hq).2) hf
-      (by rw [get?_insert_ne (by decide)]; exact hf) rfl
+  exact sim_store_rip hR he hwin hrun hQ rfl rfl rfl rfl rfl (by simp [hlen, ← hpc]) hC.1
 
 /-! ## Non-vacuity: both forms have encodable instances
 
