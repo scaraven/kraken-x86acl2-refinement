@@ -232,7 +232,8 @@ def rex (w r x b need forbid : Bool) : Option (List UInt8) :=
 field and `m` as the `rm` operand. `pre` are legacy and mandatory prefixes (after `67`). -/
 def withModRM (pre : List UInt8) (w : Bool) (reg : RegCode) (m : Mod) (opc : List UInt8)
     (tails : List (List Piece)) : Option (List (List Piece)) := do
-  let rx ← rex w (decide (8 ≤ reg.num)) m.x m.b (reg.needRex || m.needRex) (reg.noRex || m.noRex)
+  let rx ← rex w (decide (8 ≤ reg.num)) m.x m.b (reg.needRex || m.needRex)
+    (reg.noRex || m.noRex)
   let head := lits (m.addrPre ++ pre ++ rx ++ opc)
   some ((m.body reg.num).flatMap fun body => tails.map fun t => head ++ body ++ t)
 
