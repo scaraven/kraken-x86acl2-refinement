@@ -27,29 +27,27 @@ Tools:
    * During development the gate found one encoder difference. LLVM puts the `rep` prefix
      before the operand-size prefix (`f3 66 ab`), and GNU puts it after (`66 f3 ab`). This
      became the `repFirst` hint. The ELF check is unchanged after the hint was added (1817/1819).
-   * Review round 1 widened the encoder at address size 32: a displacement now counts modulo
-     `2^32`, as in Kraken's `AddrExpr.interp` and the hardware. Four cases per seed that were
-     `enc-none,asm-accepts [aw32, disp-oversize]` now agree (#1893, `adcx
-     4294967295(%r15d,%r14d,2), %r15` → `67 66 4f 0f 38 f6 7c 77 ff`). Two cases of seed 1
-     (#837, #2549) moved from `both-reject` to `asm-rejects`: `encode` now gives bytes, and the
-     linker refuses a 32-bit displacement relocation for a value outside 32 bits (cause
-     `relocAw32`).
+   * At address size 32 `encode` takes a displacement modulo `2^32`, as Kraken's
+     `AddrExpr.interp` and the hardware do (#1893, `adcx 4294967295(%r15d,%r14d,2), %r15` →
+     `67 66 4f 0f 38 f6 7c 77 ff`, the assemblers' bytes).
+   * The causes are checked against the bytes where a rule could hide an encoder bug: F4 needs
+     `encode`'s bytes to be the assembler's with a `67` prefix in front, `aw32rip` needs a
+     `(%rip)` operand, and data #290 needs a printed `.` and a value off by a non-zero multiple
+     of the word's width. A row that fails its check is left unmapped.
 
 2. **#290 and #291 are flagged, in instructions and in data words.** Counts by cause (from
    `causes.txt`; a case is counted once, under the first matching rule):
 
    | variant | #290 | #291 | `nop n` (§5.5) | data #290 | data #291 |
    |---|---|---|---|---|---|
-   | GNU, AT&T | 120 | 58 | 74 | 139 | 53 |
-   | LLVM, AT&T | 121 | 56 | 74 | 139 | 49 |
+   | GNU, AT&T | 120 | 58 | 74 | 136 | 56 |
+   | LLVM, AT&T | 121 | 56 | 74 | 135 | 53 |
    | GNU, Intel | 119 | 0 | 0 | 136 | 0 |
    | LLVM, Intel | 121 | 0 | 0 | 133 | 0 |
 
    The Intel printer parenthesises every subexpression, so it has no #291; it prints `after`
-   as `.` like the AT&T printer (#290). An earlier version of this table counted cases by tag,
-   not by cause, and so gave the Intel printers 137 and 152 "#291" cases: those are cases with
-   a nested tree whose real cause is #290, an assembler that cannot evaluate a prefix with two
-   labels (`spell`) or LLVM's Intel parser (`llvmIntel`).
+   as `.` like the AT&T printer (#290). A data word with both bugs (its value is not off by a
+   multiple of the width) counts under #291 for AT&T.
 
    Directed reproducers (`results.txt`, GNU and AT&T):
    * #290: `movq $., %rax` assembles to the instruction's start address. The AST means
@@ -61,9 +59,12 @@ Tools:
      `nopl 5`/`nopl 13` with an absolute memory operand: 8 bytes, `0f 1f 04 25 05 00 00 00`.
      LLVM rejects them as ambiguous. This happens in the parser image too: 65 GNU cases and 54
      LLVM cases. The Intel printer prints `.nops n`, which is correct.
-   * Data #290: `.word 8 (L - after)` prints as `.quad c3000_f-.`; in a data directive `.` is the
-     start of the word, so the assembler emits `0x80` where the AST means `0x78` (off by 8,
-     #3000). `.word 8 after` prints as `.quad .` (#3002, off by 8).
+   * Data #290: both printers print `after_current_instruction` and `before_current_instruction`
+     as the same text `.`, so the printer is not injective on data words. Kraken never evaluates
+     a data word's expression (`Directive.interp` skips `.word`), so a value needs a convention:
+     the gate takes the word to span `[addr, addr + n)`. Under it, `.word 8 (L - after)` prints
+     as `.quad c3000_f-.`, the assembler (for which `.` is the word's start) emits `0x80`, and
+     the AST's value is `0x78` (off by 8, #3000); `.word 8 after` prints as `.quad .` (#3002).
    * Data #291: `.word 8 (10 - (3 - 1))` prints as `.quad 10-3-1` (6, the AST means 8, #3004);
      `.word 4 (L - (L' + 4))` prints as `.long c3005_f-c3005_b+4` (`04 01 00 00` against
      `fc 00 00 00`, #3005).
@@ -87,8 +88,8 @@ Instruction variants first, then data variants. `ref` is the reference text.
 
 | cause | GNU ref | LLVM ref | GNU AT&T | LLVM AT&T | GNU Intel | LLVM Intel | data: ref G/L | data: AT&T G/L | data: Intel G/L |
 |---|---|---|---|---|---|---|---|---|---|
-| P290 printer bug #290 | 0 | 0 | 120 | 121 | 119 | 121 | 0 / 0 | 139 / 139 | 136 / 133 |
-| P291 printer bug #291 (AT&T) | 0 | 0 | 58 | 56 | 0 | 0 | 0 / 0 | 53 / 49 | 0 / 0 |
+| P290 printer bug #290 | 0 | 0 | 120 | 121 | 119 | 121 | 0 / 0 | 136 / 135 | 136 / 133 |
+| P291 printer bug #291 (AT&T) | 0 | 0 | 58 | 56 | 0 | 0 | 0 / 0 | 56 / 53 | 0 / 0 |
 | P55 printer bug §5.5 (`nop n`) | 0 | 0 | 74 | 74 | 0 | 0 | | | |
 | F1 Intel `push` width 16 | 0 | 0 | 0 | 0 | 1 | 1 | | | |
 | F3 rip disp outside the parser's shape | 14 | 14 | 11 | 16 | 8 | 3 | | | |
@@ -206,10 +207,11 @@ Assembling `a2: shl rbx, b2` (Intel syntax):
   ("cannot use more than one symbol in memory operand").
 
 The impact is small: a label used as a shift count must fit in 8 bits, and `encode` refuses
-#312 because its label value does not fit. The fix is `| .imm8 v => (Operand.imm (w := .W8) v).toStr`
-(or `OFFSET` for every non-integer count). The reproducers are `test/genc/repro-f5.lean` (printer) and
-`test/genc/repro-f5-intel.s` (assemble with `rustc_as.sh repro-f5-intel.s o intel`, or with GNU as after
-adding `.intel_syntax noprefix`).
+#312 because its label value does not fit. The fix is
+`| .imm8 v => (Operand.imm (w := .W8) v).toStr` (or `OFFSET` for every non-integer count). The
+reproducers are `test/genc/repro-f5.lean` (printer) and `test/genc/repro-f5-intel.s` (assemble
+with `rustc_as.sh repro-f5-intel.s o intel`, or with GNU as after adding
+`.intel_syntax noprefix`).
 
 **F6. Data words of a width other than 1, 2, 4 or 8 bytes print as a directive no assembler
 knows.** `dataWordDirective` (both printers) prints `.word n e` as `.{n}byte`, citing "the GNU
@@ -232,11 +234,12 @@ maps to a cause; no row is unmapped.
   negative-imm8 rejections and LLVM's `.nops 0` rejection, as for seed 1.
 * Kraken's printers on the parser image: 2037 / 2042 (AT&T) and 2094 / 2053 (Intel).
 * Data words: reference text agrees in 489 / 461 of 600; parser image 226 / 207 of 251, the
-  rest values too large for their width (`dataBig`). #290 is flagged in 135 / 135 (AT&T) and
-  134 / 133 (Intel) data cases, #291 in 49 / 47 (AT&T).
+  rest values too large for their width (`dataBig`). #290 is flagged in 134 / 132 (AT&T) and
+  134 / 133 (Intel) data cases, #291 in 50 / 50 (AT&T), under the data-word convention above.
 * One data case is `disagree` (#3097, `.long -4294967296-2--989301090-12+.-c3097_b`): #291 and
   #290 change the value into one that fits 4 bytes, while the AST's value (and so the reference
-  text) does not fit and is rejected; `causes.py` files it under #290.
+  text) does not fit and is rejected; `causes.py` files it under #291 (the value is not off by a
+  multiple of 4, so the #290 check fails).
 * No new encoder disagreement. Every `disagree` is aw32 with an absolute address (F4, 4 cases),
   or a rip or `rel` constant outside the parser's shape (F3).
 * New classes compared with seed 1 come from new tag combinations of known causes, and from two
@@ -257,6 +260,6 @@ maps to a cause; no row is unmapped.
 * `agree(hint)` means some hint in the fixed list reproduces the assembler. The default hint is
   the shortest form. The ELF check showed that the eight leanXMSS functions need no other hint.
 * The causes are assigned by the fixed rules of `causes.py`, written by reading the examples;
-  the tags they use are computed from the AST, the rest from the assembler messages. A rule can
-  be too coarse (a case counts under the first rule that matches), but no case is left without
-  a cause.
+  the tags they use are computed from the AST, the rest from the assembler messages and, for
+  F4, `aw32rip` and data #290, from the bytes and text. Other rules can still be too coarse (a
+  case counts under the first rule that matches), but no case is left without a cause.

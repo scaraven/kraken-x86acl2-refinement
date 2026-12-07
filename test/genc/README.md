@@ -27,8 +27,9 @@ Tools:
     writes `OUT/classes.tsv`: one row (variant, case id, class and tags, detail) per case that
     neither agrees nor is rejected by both sides.
 * `causes.py OUT` maps every row of `classes.tsv` to one named cause by fixed rules (class,
-  tags, variant, case text, assembler message) and prints a count table. A row that no rule
-  matches is printed as `UNMAPPED`; both committed runs have none.
+  tags, variant, case text, assembler message, and for F4, `aw32rip` and data #290 the bytes)
+  and prints a count table. A row that no rule matches is printed as `UNMAPPED`; both
+  committed runs have none.
 * `drive.py` writes one assembly file per (assembler, printer) pair, with one section per case:
   `cN_b: .org 0x7f+k; int3; cN_s: <text>; cN_e: .org 0x100; cN_f:`.
   * When the assembler or the linker rejects a case, the case is dropped and the file is
@@ -120,5 +121,6 @@ Each class is split by feature tags. The tags are computed from the AST and name
 `nop-n(§5.5)`, `aw32`, `imm-oversize`, `disp-oversize`, `setcc-width`, `movx-width`,
 `push-width`, `pad>255`.
 
-`causes.py` maps every non-agreeing case to a cause (printer bug, encoder bug, assembler or
-linker difference, out of scope); `doc/evidence/genc.md` explains each cause.
+`causes.py` maps every non-agreeing case to a cause (printer bug, assembler or linker
+difference, out of scope); a case none of them explains, such as an encoder bug, stays
+`UNMAPPED`; `doc/evidence/genc.md` explains each cause.

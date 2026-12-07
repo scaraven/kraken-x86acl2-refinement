@@ -7,7 +7,10 @@ Usage: causes.py WORKDIR/out      (reads out/classes.tsv and out/cases.json, wri
 Each row of classes.tsv is (variant, case id, class [tags], detail). The rules below look at
 the class, the tags, the variant, the case's texts and the assembler message, and name one
 cause. A row no rule matches is reported as UNMAPPED (the run prints them; there should be
-none). Output: one table of counts per (cause, variant), then the unmapped rows.
+none). There is no "encoder bug" cause: where a rule could otherwise hide one, it checks the
+bytes or the text (F4: enc = 67 ++ asm; aw32rip: a (%rip) operand; data #290: a printed `.` and
+a value off by a non-zero multiple of the width), so a wrong encoding is left UNMAPPED.
+Output: one table of counts per (cause, variant), then the unmapped rows.
 """
 import collections, json, re, sys
 
@@ -41,6 +44,34 @@ CAUSES = {
 }
 
 
+def byte_pair(detail, second):
+    """(assembler bytes, encoder/expected bytes) from a detail `asm [..] enc [..]`, else None."""
+    m = re.match(r"^asm \[([0-9a-f ]*)\] " + second + r" \[([0-9a-f ]*)\]", detail)
+    return (m.group(1).split(), m.group(2).split()) if m else None
+
+
+def only_prefix_lost(detail):
+    """F4's fact: `enc` is the assembler's bytes with the 0x67 address-size prefix in front."""
+    p = byte_pair(detail, "enc")
+    return p is not None and p[1] == ["67"] + p[0]
+
+
+DOT = re.compile(r"(?<![\w.$])\.(?![\w.])")
+
+
+def dot_shift(text, detail):
+    """#290's fact for a data word of n bytes: the printed text uses `.`, and the assembled value
+    differs from the expected one by a non-zero multiple of n (`.` is the word's start, `after`
+    its end, under the convention that the word spans [addr, addr+n))."""
+    p = byte_pair(detail, "expected")
+    if p is None or not DOT.search(text) or len(p[0]) != len(p[1]):
+        return False
+    n = len(p[0])
+    le = lambda bs: int("".join(reversed(bs)), 16)
+    d = (le(p[0]) - le(p[1])) % (1 << (8 * n))
+    return d != 0 and d % n == 0
+
+
 def cause(variant, cid, key, detail):
     data = variant.startswith("data ")
     v = variant.split()[-1]
@@ -51,7 +82,8 @@ def cause(variant, cid, key, detail):
     msg = detail
     if data:
         if cat.startswith("printer") or cat == "disagree":
-            if "after(#290)" in t:
+            text = cases[cid]["att" if printer == "att" else "intel"]
+            if "after(#290)" in t and (cat == "printer(rejected)" or dot_shift(text, msg)):
                 return "P290"
             if "nested(#291)" in t and printer == "att":
                 return "P291"
@@ -97,13 +129,14 @@ def cause(variant, cid, key, detail):
             return "F4"
         if printer == "intel" and cat == "printer" and cases[cid]["att"].startswith("pushw"):
             return "F1"
-        if cat == "printer(rejected)" and ("invalid operands" in msg or "relocatable expression" in msg):
+        if cat == "printer(rejected)" and (
+                "invalid operands" in msg or "relocatable expression" in msg):
             return "spell"
         return None
     if cat == "disagree":
         if "rip-noncanonical" in t:
             return "F3rip"
-        if "aw32" in t:
+        if "aw32" in t and only_prefix_lost(msg):
             return "F4"
         return None
     if cat == "asm-rejects":
@@ -135,7 +168,7 @@ def cause(variant, cid, key, detail):
             return "isaWidth"
         if t & {"imm-oversize", "disp-oversize", "pad>255"}:
             return "trunc"
-        if "aw32" in t:
+        if "aw32" in t and "(%rip)" in cases[cid]["att"]:
             return "aw32rip"
         if printer == "intel" and shift:
             return "F5"

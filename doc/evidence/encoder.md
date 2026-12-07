@@ -20,8 +20,9 @@ Tool and raw results: `test/encoder-vs-elf/` (README there).
   `EncCtx.size`. Proved: `enc_length` (output length = `size`) and `enc_size_independent`
   (two sizes never give different bytes): the layout size cannot choose a form.
 * `Hint`: `disp`/`imm`/`rel` ∈ {auto, short, long}; `swap` (`03 /r` instead of `01 /r` for
-  register-register operands); `noAcc` (no accumulator short forms); `repFirst` (for string operations with a `66` prefix,
-  `f3 66` instead of `66 f3`: LLVM MC's order, found by G-enc); `nops` ∈ {llvm, gnu}.
+  register-register operands); `noAcc` (no accumulator short forms); `repFirst` (for string
+  operations with a `66` prefix, `f3 66` instead of `66 f3`: LLVM MC's order, found by G-enc);
+  `nops` ∈ {llvm, gnu}.
   The default `{}` picks the shortest form that fits.
 * Special cases implemented: `rsp`/`r12` base needs a SIB; `rbp`/`r13` base has no `mod = 00`
   form; no base means SIB with base 101 and disp32 (`mod = 00`, `rm = 101` is rip-relative);
@@ -80,8 +81,9 @@ both pick the shortest encoding, the `01 /r` direction, the accumulator forms an
 by 1, and every branch to a local label fits where the assembler relaxed it.
 
 Negative controls (same run): forcing the all-32-bit hint leaves 549 of 1819 instructions
-unmatched (554 before an 8-bit ALU immediate was given its only form, imm8, under every hint) (`results/llvm-long.txt`), and flipping one ELF byte (xmss_verify's 10th instruction)
-makes exactly that instruction fail (`results/corrupt.txt`, 3 = 2 + 1).
+unmatched (`results/llvm-long.txt`; an 8-bit ALU immediate has only the imm8 form, so it
+matches under every hint), and flipping one ELF byte (xmss_verify's 10th instruction) makes
+exactly that instruction fail (`results/corrupt.txt`, 3 = 2 + 1).
 
 Caveats: the LLVM ELF is assembled by rustc's integrated LLVM MC (the same LLVM 23.1.1 as
 leanVM's pin), not by leanVM's `clang` driver; LLVM's NOP length is the default-CPU one. The
