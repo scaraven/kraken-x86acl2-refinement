@@ -2,12 +2,14 @@ import KrakenRefinement.Programs.Forms
 import Kraken.X64.PrintATT
 
 /-!
-# Report (not part of the library build): the instructions still waiting, per batch
+# Report (a script, not part of any Lake target): the instructions still waiting, per batch
 
-Run: `timeout 600 lake env lean KrakenRefinement/Programs/Report.lean`. For each batch table of
-`Programs/Forms.lean` (REPORT ONLY, `waitB1` … `waitB6`): every instruction of the eight programs
-that `nowB` does not accept and the table does, grouped by its AT&T mnemonic, with the count and
-the programs it occurs in.
+Run, after `lake build KrakenRefinement.Programs`:
+`timeout 600 lake env lean scripts/leanxmss-report.lean`.
+
+For each batch table of `Programs/Forms.lean` (REPORT ONLY, `waitB1` … `waitB6`): every
+instruction of the eight programs that `nowB` does not accept and the table does, grouped by its
+AT&T mnemonic, with the count and the programs it occurs in.
 -/
 
 open KrakenRefinement.Programs

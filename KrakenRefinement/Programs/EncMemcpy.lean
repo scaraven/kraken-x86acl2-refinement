@@ -6,7 +6,8 @@ import KrakenRefinement.Programs.Defs
 `memcpyHost`: leanVM's program at the addresses of the LLVM-built ELF, with the outside symbols at
 their ELF addresses and the ELF GOT slots (`ElfFn.host`). Every instruction has at least one ELF
 byte (`memcpy_allPos`), so the layout's sizes are the ELF's; the entry label is at the ELF symbol
-(`memcpy_entry`); every instruction encodes with the default hint to exactly its ELF bytes
+(`memcpy_entry`); leanVM's program sits in the host program at a fixed offset
+(`memcpy_code_infix`); every instruction encodes with the default hint to exactly its ELF bytes
 (`memcpy_check`, by `decide +kernel`), hence `memcpy_encodable`; no two code bytes collide
 (`memcpy_codeConsistent`).
 -/
@@ -23,6 +24,10 @@ theorem memcpy_allPos : memcpyFn.allPos = true := by decide +kernel
 theorem memcpy_entry : memcpyFn.labels.label memcpyFn.entry = .ofNat memcpyFn.start := by decide +kernel
 
 theorem memcpy_check : memcpyFn.check = true := by decide +kernel
+
+/-- leanVM's program sits in the host program at offset 7. -/
+theorem memcpy_code_infix : memcpyFn.code.IsInfixAt memcpyFn.prog 7 :=
+  isInfixAt_of_isPrefixOf (by decide +kernel)
 
 theorem memcpy_encodable : @Encodable memcpyHost Enc.enc (fun _ => {}) :=
   memcpyFn.encodable memcpy_noWrap memcpy_check

@@ -11,16 +11,17 @@
 #
 # Usage: import-leanxmss.sh [--repo LEANVM_GIT_CHECKOUT] [--commit REV] [--formal FORMAL_DIR]
 #                           [--out DIR] [--work DIR] [--check]
-#   --repo/--commit (default /home/devops/leanEthereum/leanVM at ae850bda): read the sources with
-#     `git archive` (the checkout is not modified). --formal: use a plain copy of formal/ instead
-#     (the commit is then unverified; the PROVENANCE file says so).
+#   --repo/--commit (default: the environment variable LEANVM, else
+#     /home/devops/leanEthereum/leanVM; commit ae850bda): read the sources with `git archive`
+#     (the checkout is not modified). --formal: use a plain copy of formal/ instead (the commit
+#     is then unverified; the PROVENANCE file says so).
 #   --out (default vendor/leanxmss of this repo). --check: generate into a temporary directory and
 #     diff against --out instead of writing it.
 # Needs: this repo's built .lake/packages/Kraken, elan with Lean v4.36.0.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/.." && pwd)
-LEANVM=/home/devops/leanEthereum/leanVM
+LEANVM=${LEANVM:-/home/devops/leanEthereum/leanVM}
 REV=ae850bda
 FORMAL=
 OUT=$repo/vendor/leanxmss

@@ -15,7 +15,9 @@ the ELF walk `place`). Kraken's `Layout` requires every instruction size to be a
   address that is a multiple of its alignment, `Encodable Enc.enc hints` is false, for every
   hint function. The encoder gives the empty padding 0 bytes, which is not the layout size.
   Hence `xmssVerify_not_encodable`/`wotsLeaf_not_encodable`: any `Host` that contains the program
-  and puts that directive at its ELF address is not `Encodable`.
+  and puts that directive at its ELF address is not `Encodable`. These hypotheses are
+  satisfiable: `xmssVerify_host_not_encodable`/`wotsLeaf_host_not_encodable` apply them to
+  `ElfFn.host`, whose layout gives the directive size 1 (so it is not the ELF's layout).
 
 A host can make these programs `Encodable` only by placing the directive at an address that is
 not a multiple of 16, which changes the code that follows (and is not the ELF), or by changing
@@ -140,6 +142,46 @@ theorem wotsLeaf_not_encodable [Host] (hints : Nat → enc.Hint) {off : Nat}
     (haddr : Host.addrOf (off + 447) = 0x2067f0) : ¬ Encodable enc hints :=
   wotsLeafFn.not_encodable hints wotsLeaf_code_447 (by rw [wotsLeaf_empty.2])
     (by rw [wotsLeaf_empty.2]; omega) hin (by rw [haddr, wotsLeaf_empty.2]; rfl)
+
+/-! ## The hypotheses are satisfiable
+
+`ElfFn.host` gives the empty directive size 1 (`max 1`), so this host is NOT the ELF's layout
+(everything after the directive is one byte off). It contains the program and puts the directive
+at its ELF address, so the theorems above apply to it. -/
+
+theorem xmssVerify_noWrap : xmssVerifyFn.NoWrap := by decide +kernel
+
+theorem xmssVerify_code_infix : xmssVerifyFn.code.IsInfixAt xmssVerifyFn.prog 13 :=
+  isInfixAt_of_isPrefixOf (by decide +kernel)
+
+/-- The size-1 host of xmss_verify (not the ELF's layout) is not `Encodable`, for any hints. -/
+theorem xmssVerify_host_not_encodable (hints : Nat → enc.Hint) :
+    ¬ @Encodable (xmssVerifyFn.host xmssVerify_noWrap) enc hints :=
+  letI := xmssVerifyFn.host xmssVerify_noWrap
+  have hsum : Int64.ofNat xmssVerifyFn.toImage.base +
+      .ofNat ((xmssVerifyFn.toImage.exeProg.take (13 + 52)).map (·.size)).sum = 0x204b40 := by
+    decide +kernel
+  have hin : xmssVerifyFn.code.IsInfixAt Host.prog 13 :=
+    (xmssVerifyFn.host_prog xmssVerify_noWrap).symm ▸ xmssVerify_code_infix
+  xmssVerify_not_encodable hints hin
+    ((xmssVerifyFn.toImage.host_addrOf xmssVerify_noWrap _).trans hsum)
+
+theorem wotsLeaf_noWrap : wotsLeafFn.NoWrap := by decide +kernel
+
+theorem wotsLeaf_code_infix : wotsLeafFn.code.IsInfixAt wotsLeafFn.prog 31 :=
+  isInfixAt_of_isPrefixOf (by decide +kernel)
+
+/-- The size-1 host of wots_leaf (not the ELF's layout) is not `Encodable`, for any hints. -/
+theorem wotsLeaf_host_not_encodable (hints : Nat → enc.Hint) :
+    ¬ @Encodable (wotsLeafFn.host wotsLeaf_noWrap) enc hints :=
+  letI := wotsLeafFn.host wotsLeaf_noWrap
+  have hsum : Int64.ofNat wotsLeafFn.toImage.base +
+      .ofNat ((wotsLeafFn.toImage.exeProg.take (31 + 447)).map (·.size)).sum = 0x2067f0 := by
+    decide +kernel
+  have hin : wotsLeafFn.code.IsInfixAt Host.prog 31 :=
+    (wotsLeafFn.host_prog wotsLeaf_noWrap).symm ▸ wotsLeaf_code_infix
+  wotsLeaf_not_encodable hints hin
+    ((wotsLeafFn.toImage.host_addrOf wotsLeaf_noWrap _).trans hsum)
 
 /-! ## NOT the real programs: the empty directive removed -/
 

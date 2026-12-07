@@ -3,8 +3,9 @@
 leanVM's eight leanXMSS x86-64 Kraken programs (PR #990 head `ae850bda`) and the facts of the
 LLVM-built ELF are now part of this repository's build, with no leanVM dependency at build time.
 `KrakenRefinement/Programs/` proves `Encodable Enc.enc (fun _ => {})` at the real layout for the
-six programs issue I-2 does not affect, proves that I-2 makes it false for the other two, and gives
-the `ProgIn` scaffold that C3 completes with the batch classifiers.
+six programs issue I-2 does not affect (each in its own host, and all six in one host), proves
+that I-2 makes it false for the other two, and gives the `ProgIn` scaffold that C3 completes with
+the batch classifiers.
 
 ## 1. What is vendored, and how
 
@@ -17,8 +18,20 @@ leanVM does not commit the program text. Its wrapper modules (`ingest_x64 "Nativ
 `Ingest.filesForModule` with the same arguments: arch `x64` with `ns := "NativeRustcX64"` and
 `labels := true`, inputs `xmss` and `sphincs` both set to the x86-64 assembly, and no name table.
 The call runs outside elaboration, from leanVM's own `RustcIngest` built against this repo's
-Kraken (`6930e39c`), and the script writes the generated text to files. The 21 vendored modules
-are therefore the text leanVM elaborates, byte for byte. They are the eight function modules,
+Kraken (`6930e39c`), and the script writes the generated text to files.
+
+One argument differs. `elaborateModule` passes the environment of the wrapper module
+(`← getEnv`). The script passes a fresh environment that imports only `Kraken.X64.Syntax`, as
+leanVM's own `RustcIngest/Generate.lean` does. The generator reads the environment in one place
+only, `hasImplicit` (`Core.lean:249`). There it looks up the type of a constant that `toExpr`
+produced for a Kraken syntax value, to decide whether to print `@`. Those constants are defined in
+`Kraken.X64.Syntax` or in what it imports, and a constant's type does not depend on which
+environment holds it, so the text should be the same. This is an argument, not a check. What is
+checked is weaker in one respect: `--check` compares a fresh run of the script (same reduced
+environment) with the vendored text, and the cross-check below compares the elaborated `code` of
+the eight programs (their `repr`), not source text. So the checked claims are (i) the vendored
+text is what the generator produces with the reduced environment, and (ii) it elaborates to the
+same eight programs as leanVM's wrappers. The 21 vendored modules are the eight function modules,
 their `Names` modules, and the `Part<i>` modules of keccak_f and wots_leaf. `Infix.lean` is
 copied verbatim because the generated modules import it.
 
@@ -28,8 +41,9 @@ scripts/import-leanxmss.sh --check         # regenerate in a temp dir and diff (
 scripts/import-leanxmss.sh --formal DIR    # from a plain copy of formal/ (commit unverified)
 ```
 
-By default the sources come from `git archive ae850bda` of `/home/devops/leanEthereum/leanVM`,
-which leaves the checkout untouched. The script also runs a cross-check. It builds leanVM's own
+By default the sources come from `git archive ae850bda` of the checkout named by the environment
+variable `LEANVM` (else `/home/devops/leanEthereum/leanVM`, or `--repo DIR`), which leaves the
+checkout untouched. The script also runs a cross-check. It builds leanVM's own
 wrapper modules (elaborated as leanVM elaborates them) in one Lake project and the generated text
 in another. In each project it prints `repr` of the eight `code` lists, then compares the two
 outputs with `cmp`. Measured output (also with `--formal` on the `src990` copy):
@@ -88,6 +102,34 @@ An `ElfFn` pairs a vendored program with its function's ELF facts. The eight are
   bytes are not the ELF's, and it is never an instruction, so neither `Encodable` nor `codeBytes`
   looks at it. The host program starts at `0x2001c8`, the round-constant table, for all eight
   programs.
+* **What a single-function host does not cover.** Kraken's step at address `a` interprets the
+  directives that start at `a` (`Executable.directivesAtAddress`), its `Directive.interp` of a
+  nonempty `.byteArray` is `.unimplemented`, and `Effects.All post (.unimplemented _)` is `False`
+  (Kraken `X64/Semantics.lean:1044-1063`, `Layout.lean:79`, `X64/OmniSemantics.lean:13`; read
+  from the source, not a theorem here). So `step1` (hence `step1C`) is `False` at an outside
+  label followed by a nonempty gap: Kraken has no step there. In every host, every outside label
+  is followed by a nonempty gap except wots_leaf's, which is the last directive of every host
+  but wots_leaf's own (`#eval`, `c3prep/r1/L.lean`). There the step interprets the label alone
+  and returns the same state, so a run that reaches it stays there. None of the six programs
+  calls wots_leaf. Under `<p>Host`, a call to another function lands on such a label, and an
+  `Eventually step1C post` proof can only pass through paths that never reach it. memcpy, memset
+  and keccak_f contain no call, so their hosts are closed. Hasher::update (`call keccak_f`,
+  `call *%rbp`, `call slice_index_fail`), Hasher::finalize (`call *memcpy@GOTPCREL(%rip)`,
+  `call *memset@GOTPCREL(%rip)`, `call keccak_f`, `call panic_fmt`, `call slice_index_fail`) and
+  LayerSignature::read (`call *memcpy@GOTPCREL(%rip)`, `call *%rbx`, `call unwrap_failed`) are
+  not (the `callq` lines of the assembly, by function). Under their own host, a headline covers an
+  execution only up to its first call.
+* **The six-body host** (`Programs/Six.lean`): `sixImage` puts the bodies of all six
+  `Encodable` functions at their ELF addresses in one host program. Segments (`Seg`: a symbol, or
+  a body walked over its ELF instructions by `place`) are sorted by address and laid out with gaps
+  between them (`Seg.build`); every other symbol (xmss_verify, wots_leaf, the panic stubs, the
+  round-constant table) is a label over a gap. It starts at `0x2001c8` and has 1084 directives.
+  In it, update's and finalize's direct `call keccak_f` lands on keccak_f's body. A call through
+  the GOT (`*memcpy@GOTPCREL`) jumps to the address stored in the GOT slot, which is data memory
+  (C3's start relation must put memcpy's and memset's addresses there); an indirect call through a
+  register (`*%rbp`, `*%rbx`) depends on the register. Calls to panic stubs, xmss_verify and
+  wots_leaf still land on gaps. xmss_verify and wots_leaf are left out because with either one in
+  the host program at its ELF address, `Encodable` is false (I-2, section 4).
 * `ElfFn.layout`: start `0x2001c8`, and each instruction's size is its ELF byte count. Kraken's
   `instrSize` must be positive, so a directive with 0 ELF bytes gets size 1. That happens only at
   the I-2 directives, and then the layout is not the ELF's (`allPos = false`).
@@ -111,7 +153,7 @@ An `ElfFn` pairs a vendored program with its function's ELF facts. The eight are
 (Instruction and ELF-instruction counts differ where an `.align` pads with two NOPs, or with
 none at the I-2 directives.)
 
-## 3. `Encodable` results (`Programs/Enc*.lean`)
+## 3. `Encodable` results (`Programs/Enc*.lean`, `Programs/Six.lean`)
 
 The checker `checkFrom` makes one pass over the laid-out host program. For every instruction it
 requires that `Enc.encode L addr size {} i` equals the instruction's ELF bytes and that the last
@@ -119,42 +161,64 @@ byte lies below `2^47`. Here `L` is the host's labels, `addr` the layout address
 layout size. Soundness (`checkFrom_sound`, `encode_of_check`, `encodable_of_check`) gives
 `Encodable Enc.enc (fun _ => {})`: every instruction encodes to exactly its layout size, and
 `CodeFits` holds by `canonical_of_lt`. The checker also gives the stronger
-`ElfFn.encode_eq_bytes`: every instruction encodes to exactly its ELF bytes. Per program, each by
-`decide +kernel`, with no `native_decide`:
+`Image.encode_eq_bytes`: every instruction encodes to exactly its ELF bytes. The checker and its
+soundness are stated for an `Image` (start address, host program, ELF bytes per directive, GOT
+slots); `ElfFn` and `SetImage` each build one. Per program, each by `decide +kernel`, with no
+`native_decide`:
 
 * `<p>_noWrap`, `<p>_allPos`: every instruction has ELF bytes, so the layout sizes are the ELF
   sizes;
 * `<p>_entry`: the entry label is at the ELF symbol address. Together with `place` (contiguous
-  from the start), this puts every directive at its ELF address;
+  from the start), this puts every directive at its ELF address. That last step is an argument,
+  not a theorem; `Image.host_addrOf` gives the address of directive `k` of a host in closed form,
+  and section 4 uses it at one directive;
+* `<p>_code_infix : <p>Fn.code.IsInfixAt <p>Fn.prog off`: leanVM's program sits in the host
+  program at offset 7, 9, 23, 25, 27, 29 (memcpy, memset, keccak_f, update, finalize,
+  layer_read). This also shows that `<p>Fn.prog` is not the empty fallback of `ElfFn.prog`;
 * `<p>_check`, then `<p>_encodable : @Encodable <p>Host Enc.enc (fun _ => {})`;
 * `<p>_codeConsistent : ∀ hints, @CodeConsistent <p>Host Enc.enc hints`, from the generic
   `codeConsistent_of_noWrap` (no wrap and no directive with more code bytes than its size). This
   is the layout premise `RTotalStatement` needs.
 
+The six-body host (section 2), in `Programs/Six.lean`, by the same checker:
+
+* `six_noWrap`, `six_allPos`, `six_check`, then
+  `six_encodable : @Encodable sixHost Enc.enc (fun _ => {})` and
+  `six_codeConsistent : ∀ hints, @CodeConsistent sixHost Enc.enc hints`;
+* `six_<p>_infix`: the six bodies sit in `sixImage.prog` at offsets 7, 40, 84, 702, 811, 897;
+  `six_entry`: each entry label is at its ELF address;
+* `six_progIn : (∀ f ∈ sixSet.fns, ProgIn S f.code) → ProgIn S sixImage.prog` (the host program
+  adds no instruction: `Seg.build_instr`, `SetImage.instr_mem`).
+
 Negative control: `memcpy_check_corrupt` changes one ELF byte (`48 89 f8` to `48 89 f9`), and
 the check is then `false`.
 
-Cost, measured with `/usr/bin/time -f %U lake env lean <file>`. The import baseline is 0.37 s
-(a file importing only `Programs.Defs`):
+Cost, measured with `/usr/bin/time -f %U lake env lean <file>`. Each figure is a single run on a
+shared 48-core host where other builds run, so it depends on the load. Column A was measured at
+pass 1 (import baseline 0.37 s, a file importing only `Programs.Defs`), column B in fix round 1
+with the load average between 32 and 43 (`c3prep/r1/times.txt`). The reviewer measured 9.42 s,
+15.29 s and 17.85 s for `EncKeccakF`, `I2` and `Forms` on the loaded host during review.
 
-| file | CPU-s | peak RSS | content |
-|---|---|---|---|
-| `EncMemcpy` | 1.97 | 1.9 GB | memcpy (with the negative control) |
-| `EncMemset` | 1.85 | 1.9 GB | memset |
-| `EncKeccakF` | 5.68 | 2.4 GB | keccak_f, 615 instructions, in one piece (no split needed) |
-| `EncUpdate` | 3.47 | 2.1 GB | Hasher::update |
-| `EncFinalize` | 3.62 | 2.0 GB | Hasher::finalize |
-| `EncLayerRead` | 4.15 | 2.1 GB | LayerSignature::read |
-| `I2` | 9.58 | 2.7 GB | section 4, including the two "dropped" checks |
-| `Forms` | 10.75 | 3.2 GB | section 5 (its import of `Sim.Lib.ClassifySound` is heavier) |
-| `Layout` | 1.18 | 1.7 GB | generic definitions and soundness proofs |
+| file | CPU-s (A) | CPU-s (B) | peak RSS (B) | content |
+|---|---|---|---|---|
+| `EncMemcpy` | 1.97 | 3.58 | 1.9 GB | memcpy (with the negative control) |
+| `EncMemset` | 1.85 | 3.43 | 1.9 GB | memset |
+| `EncKeccakF` | 5.68 | 11.48 | 2.4 GB | keccak_f, 615 instructions, in one piece (no split needed) |
+| `EncUpdate` | 3.47 | 6.67 | 2.1 GB | Hasher::update |
+| `EncFinalize` | 3.62 | 6.47 | 2.1 GB | Hasher::finalize |
+| `EncLayerRead` | 4.15 | 7.71 | 2.2 GB | LayerSignature::read |
+| `I2` | 9.58 | 24.58 | 2.7 GB | section 4, including the two "dropped" checks (B: also the two witnesses) |
+| `Six` | | 24.83 | 3.0 GB | the six-body host, 1084 directives |
+| `Forms` | 10.75 | 17.96 | 3.2 GB | section 5 (its import of `Sim.Lib.ClassifySound` is heavier) |
+| `Layout` | 1.18 | 2.44 | 1.8 GB | generic definitions and soundness proofs |
 
 A first version evaluated `Layout.apply` (`List.mapIdx`, which builds its result with `Array`
 pushes) and looked sizes up with `List.getD`. keccak_f then took 23 s and 7.7 GB. The checker now
-walks `ElfFn.sized`, which is structural, and `apply_program` proves it equal to
+walks `Image.sized`, which is structural, and `apply_program` proves it equal to
 `Layout.apply`.
 
-`#print axioms` for every theorem above: `[propext, Classical.choice, Quot.sound]` or a subset.
+`#print axioms` for every theorem named in this document (109 theorems, script `c3prep/r1/Ax.lean`,
+output `c3prep/r1/axioms.out`): `[propext, Classical.choice, Quot.sound]` or a subset.
 
 ## 4. Issue I-2, stated precisely (`Programs/I2.lean`)
 
@@ -172,19 +236,26 @@ byte (`xmssVerify_code_52`, `wotsLeaf_code_447`). The ELF walk puts them at `0x2
 3. `xmssVerify_not_encodable`: any `Host` whose program contains xmss_verify's code (at any
    offset `off`, `IsInfixAt`) and puts directive `off + 52` at `0x204b40` is not `Encodable`, for
    any hints. `wotsLeaf_not_encodable` is the same with directive 447 at `0x2067f0`.
+4. The hypotheses of item 3 are satisfiable: `xmssVerify_host_not_encodable` and
+   `wotsLeaf_host_not_encodable` apply item 3 to `xmssVerifyFn.host`/`wotsLeafFn.host`
+   (`*_noWrap`; `*_code_infix`, offsets 13 and 31; the directive's address from
+   `Image.host_addrOf`, `0x204b40`/`0x2067f0`). This host is the size-1 layout of
+   `ElfFn.layout`, **not the ELF's layout**: the empty directive gets 1 byte, so everything after
+   it is one byte off the ELF.
 
-So `RefinementFor Enc.enc S` cannot be instantiated for these two programs at their ELF layout,
-or at any layout that places the empty directive at an address that is a multiple of 16. A host
-could avoid this only by moving the directive off a multiple of 16, which shifts all the code
-after it away from the ELF, or by changing the program. This does not affect `ProgIn` (section 5).
+So for these two programs, at their ELF layout or at any host that places the empty directive at
+an address that is a multiple of 16, the `Encodable` premise of `RefinementFor Enc.enc S` and
+`StepSimFor Enc.enc S` is false for every `hints`. Both statements still apply to such a host,
+but they give nothing there. A host could avoid this only by moving the directive off a multiple
+of 16, which shifts all the code after it away from the ELF, or by changing the program. This does not affect `ProgIn` (section 5).
 Resolving I-2 is decision D-B (DESIGN §8), not this stage.
 
 Only to show that I-2 is the whole obstacle: `xmssVerifyDroppedFn` and `wotsLeafDroppedFn` are
 the programs with the empty directive removed (`List.eraseIdx`). **They are not leanVM's
 programs.** At the ELF layout they encode to exactly the ELF bytes: `*_allPos`, `*_check`,
-`xmssVerifyDropped_encodable`, `wotsLeafDropped_encodable`. No "size 1" variant is given. With
-size 1, the directive still sits at an address that is a multiple of 16 and still encodes to 0
-bytes (item 2), so that variant is not `Encodable` either.
+`xmssVerifyDropped_encodable`, `wotsLeafDropped_encodable`. No `Encodable` "size 1" variant
+exists: with size 1, the directive still sits at an address that is a multiple of 16 and still
+encodes to 0 bytes, so that host is not `Encodable` (item 4).
 
 ## 5. `ProgIn` scaffold and what is still waiting (`Programs/Forms.lean`)
 
@@ -214,7 +285,7 @@ the order memcpy, memset, xmss_verify, keccak_f, update, finalize, layer_read, w
 `waiting_covered` (kernel-checked) shows three things: every instruction of the eight programs
 is accepted by `nowB` or by a batch table; no instruction is accepted by two batch tables; and no
 batch table accepts an instruction that `nowB` accepts. The totals reproduce the plan's coverage
-table. By mnemonic (`lake env lean KrakenRefinement/Programs/Report.lean`, a script outside the
+table. By mnemonic (`lake env lean scripts/leanxmss-report.lean`, a script outside the
 library build):
 
 * B1 (213): `movq` r,r 171, `movl` 13, `testq` 8, `cmove`/`cmovb` 6+3, `imulq` 5, `orl` 3,
@@ -238,10 +309,15 @@ library build):
 2. `ProgIn S Host.prog` concerns the host program, not only `code`. The host program's other
    directives are labels and gaps (no instructions), so `ProgIn` of the host program follows from
    `ProgIn` of `code`: `ElfFn.progIn_prog : ProgIn S f.code → ProgIn S f.prog`, for every `S`
-   (`Programs/ProgInHost.lean`, standard axioms).
-3. State the headline for the six programs with `<p>Host` and `<p>_encodable` (hints `fun _ =>
-   {}`). For xmss_verify and wots_leaf, state the I-2 consequence (section 4) rather than a
-   theorem that needs `Encodable`.
+   (`Programs/ProgInHost.lean`, standard axioms), and `six_progIn` for the six-body host.
+3. State the headline for the six programs with hints `fun _ => {}` and either host. With
+   `sixHost` (`six_encodable`), update's and finalize's direct calls to keccak_f land on code.
+   With a single-function host (`<p>Host`, `<p>_encodable`), the headline covers update, finalize
+   and layer_read only up to their first call, because Kraken has no step at a gap (section 2);
+   memcpy, memset and keccak_f make no call, so for them the two hosts give the same coverage.
+   In both, calls to panic stubs, xmss_verify and wots_leaf land on gaps, and calls through the
+   GOT or a register go where the data says. For xmss_verify and wots_leaf, state the I-2
+   consequence (section 4) rather than a theorem that needs `Encodable`.
 4. Still open, and not provable here: `CodeDisjoint` and `R` depend on the data memory of the
    start state. The GOT slots (`0x207b50`, `0x207b58`) must lie in Kraken's data memory and in
    `MemAgree` for `call [rip+GOT]`/`mov r, [rip+GOT]` (plan §4, B5). The start relation's

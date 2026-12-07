@@ -6,7 +6,8 @@ import KrakenRefinement.Programs.Defs
 `finalizeHost`: leanVM's program at the addresses of the LLVM-built ELF, with the outside symbols at
 their ELF addresses and the ELF GOT slots (`ElfFn.host`). Every instruction has at least one ELF
 byte (`finalize_allPos`), so the layout's sizes are the ELF's; the entry label is at the ELF symbol
-(`finalize_entry`); every instruction encodes with the default hint to exactly its ELF bytes
+(`finalize_entry`); leanVM's program sits in the host program at a fixed offset
+(`finalize_code_infix`); every instruction encodes with the default hint to exactly its ELF bytes
 (`finalize_check`, by `decide +kernel`), hence `finalize_encodable`; no two code bytes collide
 (`finalize_codeConsistent`).
 -/
@@ -23,6 +24,10 @@ theorem finalize_allPos : finalizeFn.allPos = true := by decide +kernel
 theorem finalize_entry : finalizeFn.labels.label finalizeFn.entry = .ofNat finalizeFn.start := by decide +kernel
 
 theorem finalize_check : finalizeFn.check = true := by decide +kernel
+
+/-- leanVM's program sits in the host program at offset 27. -/
+theorem finalize_code_infix : finalizeFn.code.IsInfixAt finalizeFn.prog 27 :=
+  isInfixAt_of_isPrefixOf (by decide +kernel)
 
 theorem finalize_encodable : @Encodable finalizeHost Enc.enc (fun _ => {}) :=
   finalizeFn.encodable finalize_noWrap finalize_check

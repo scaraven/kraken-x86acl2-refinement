@@ -17,9 +17,12 @@ An `ElfFn` is one of leanVM's Kraken programs together with the ELF facts of its
   at its ELF address: a label for each symbol, with `gap` directives (zero bytes; the ELF
   contents there are not modelled and are never instructions) in between. So the `Labels` the
   `Host` derives give every label the program references its ELF value.
-* `ElfFn.layout`: start at the lowest address, each instruction's size its ELF byte count.
+* An `Image` is a host program with its start address, the ELF bytes of every directive and the
+  GOT slots; `ElfFn.toImage` is the one above, `SetImage` (`Programs/Six.lean`) one with several
+  function bodies. Everything below is stated for an `Image`.
+* `Image.layout`: start at the lowest address, each instruction's size its ELF byte count.
   `instrSize` must be positive, so a directive with zero ELF bytes gets size 1 there (issue I-2:
-  that layout is then not the ELF's; `ElfFn.allPos` says when this does not happen).
+  that layout is then not the ELF's; `Image.allPos` says when this does not happen).
 * `checkFrom`: one pass over the laid-out program that runs `Enc.encode` on every instruction
   at its address and size and compares with the ELF bytes. `encodable_of_check`: if it accepts,
   `Encodable Enc.enc (fun _ => {})` holds for the `Host`.
@@ -56,7 +59,9 @@ def place : Nat → List (Nat × List Nat) → Program → Option (List (List Na
 
 /-! ## The host program: the function and the outside symbols at their ELF addresses -/
 
-/-- `n` bytes whose contents are not modelled (zeros). Never an instruction. -/
+/-- `n` bytes whose contents are not modelled (zeros). Never an instruction. For `n > 0` Kraken has
+no step at its address (`Directive.interp` of a nonempty `.byteArray` is `.unimplemented`), so a
+jump or call to a label followed by a gap ends what Kraken can prove about a run. -/
 def gap (n : Nat) : Directive := .byteArray ⟨Array.replicate n 0⟩
 
 /-- Labels at their addresses (ascending) from address `cur`, with gaps; the address after the
@@ -406,6 +411,11 @@ theorem encode_eq_bytes (hw : f.NoWrap) (h : f.check = true) {k : Nat} {i : Inst
 
 end Image
 
+/-- `IsInfixAt` from a Boolean prefix test (for `decide +kernel`). -/
+theorem isInfixAt_of_isPrefixOf {α : Type _} [DecidableEq α] {l₁ l₂ : List α} {k : Nat}
+    (h : l₁.isPrefixOf (l₂.drop k) = true) : l₁.IsInfixAt l₂ k :=
+  List.isPrefixOf_iff_prefix.mp h
+
 /-- One of leanVM's programs with the ELF facts of its function. -/
 structure ElfFn where
   /-- leanVM's program (`NativeRustcX64.*.code`); its first directive is the label `entry`. -/
@@ -470,6 +480,10 @@ abbrev host (h : f.NoWrap) : Host := f.toImage.host h
 abbrev labels : Labels := f.toImage.labels
 /-- The `Encodable` check of `Image.check`. -/
 abbrev check : Bool := f.toImage.check
+
+/-- The host's program is `f.prog` (a generic `rfl`, so that it can be used on a concrete `f`
+without unfolding `f.prog`). -/
+theorem host_prog (hw : f.NoWrap) : (letI := f.host hw; Host.prog) = f.prog := rfl
 
 theorem encodable (hw : f.NoWrap) (h : f.check = true) :
     @Encodable (f.host hw) enc (fun _ => {}) :=
