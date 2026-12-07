@@ -123,4 +123,13 @@ theorem instrSim_jmpRel : InstrSimFor Enc.enc JmpRel := by
   · exact frame_of_regs rfl (fun q hq => frame_rip _ _ (Model.not_tracked_ne hq).2) hf
       (by rw [get?_insert_ne (by decide)]; exact hf) rfl
 
+/-! Both encodings occur (census: `eb rel8` ×7, `e9 rel32` ×5). -/
+
+example : JmpRel (.regular .W64 .W64 (.jmp (.rel (.int64 0x10)))) ∧
+    Enc.encode ⟨fun _ => 0, fun _ => 0⟩ 0x401000 2 {} (.regular .W64 .W64 (.jmp (.rel
+      (.int64 0x10)))) = some [0xeb, 0x10] ∧
+    Enc.encode ⟨fun _ => 0, fun _ => 0⟩ 0x401000 5 { rel := .long } (.regular .W64 .W64 (.jmp
+      (.rel (.int64 0x10)))) = some [0xe9, 0x10, 0x00, 0x00, 0x00] :=
+  ⟨⟨_, _, _, rfl⟩, by decide +kernel, by decide +kernel⟩
+
 end KrakenRefinement.Sim.Control

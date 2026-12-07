@@ -104,4 +104,14 @@ theorem instrSim_callGot : InstrSimFor Enc.enc CallGot := by
     ← bytesv_W64] at hrun
   exact sim_call_post hR he hwin hrun hQ (by simp) hC.1
 
+/-! The census form `call *f@GOTPCREL(%rip)`: the slot `gotSlot f` relative to the end of the
+instruction. -/
+
+example : CallGot (.regular .W64 .W64 (.call (.mem ⟨some .rip, none,
+      .sub (.gotSlot "f") .after_current_instruction⟩))) ∧
+    Enc.encode ⟨fun _ => 0, fun _ => 0x402000⟩ 0x401000 6 {} (.regular .W64 .W64 (.call (.mem
+      ⟨some .rip, none, .sub (.gotSlot "f") .after_current_instruction⟩))) =
+      some [0xff, 0x15, 0xfa, 0x0f, 0x00, 0x00] :=
+  ⟨⟨_, rfl⟩, by decide +kernel⟩
+
 end KrakenRefinement.Sim.Control

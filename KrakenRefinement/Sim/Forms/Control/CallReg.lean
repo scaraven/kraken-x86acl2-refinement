@@ -94,4 +94,13 @@ theorem instrSim_callReg : InstrSimFor Enc.enc CallReg := by
   rw [hnext, ← bytesv_W64] at hrun
   exact sim_call_post hR he hwin hrun hQ (by simp) hC.1
 
+/-! Both encodings occur (census: `ff /2` ×5, `41 ff /2` ×7). -/
+
+example : CallReg (.regular .W64 .W64 (.call (.reg (.low .rbp .W64)))) ∧
+    Enc.encode ⟨fun _ => 0, fun _ => 0⟩ 0x401000 2 {} (.regular .W64 .W64 (.call (.reg
+      (.low .rbp .W64)))) = some [0xff, 0xd5] ∧
+    Enc.encode ⟨fun _ => 0, fun _ => 0⟩ 0x401000 3 {} (.regular .W64 .W64 (.call (.reg
+      (.low .r11 .W64)))) = some [0x41, 0xff, 0xd3] :=
+  ⟨⟨_, _, rfl⟩, by decide +kernel, by decide +kernel⟩
+
 end KrakenRefinement.Sim.Control
