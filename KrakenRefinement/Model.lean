@@ -9,4 +9,5 @@ import KrakenRefinement.Model.Forms.Jcc
 import KrakenRefinement.Model.Forms.MovLoad
 import KrakenRefinement.Model.Forms.MovLoadSib
 import KrakenRefinement.Model.Forms.MovStore
+import KrakenRefinement.Model.Forms.MovStoreSib
 import KrakenRefinement.Model.Frame
