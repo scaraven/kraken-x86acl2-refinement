@@ -75,7 +75,7 @@ time 155083 ms
 ```
 
 `cases` includes the 69 `runKraken`-vs-`evalT` comparisons (counted in `agree`, not in the result
-breakdown). Every non-skipped case agreed. Limits: the leanXMSS runs are shallow (8 of 60 reach the
-sentinel; most stop at an unmapped load, e.g. of read-only data the stripped file does not define,
-or exceed the fuel); the random programs rarely run long; the `panic!` message of an unresolved GOT
+breakdown). Every non-skipped case agreed. Limits: the leanXMSS runs are shallow (60 cases: 8 reach the
+sentinel, 16 stop at an unmapped load, 12 are GOT refusals, 24 exceed the fuel; why each load is
+unmapped was not investigated); the random programs rarely run long; the `panic!` message of an unresolved GOT
 slot is not compared (it goes to stderr and differs in its source position; both return `0`).
