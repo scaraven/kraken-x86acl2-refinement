@@ -30,7 +30,7 @@ All declarations are in `KrakenRefinement.Sim.NopAlign` and `KrakenRefinement.Mo
 
 `#print axioms instrSim_nopAlign`: `[propext, Classical.choice, Quot.sound]`;
 `nopAlignB_sound`: `[propext]`. `test/c2-nopAlign/Check.lean` audits every constant of the
-`{Sim,Model}.Forms.NopAlign*` modules: `NopAlign constants audited: 183; outside the standard
+`{Sim,Model}.Forms.NopAlign*` modules: `NopAlign constants audited: 182; outside the standard
 three: []`. No `sorry`, `admit`, `axiom`, `native_decide`, `bv_decide`, `implemented_by`.
 
 ### Forms proved
@@ -64,8 +64,9 @@ Model side (new pieces, owned, in `Model/Forms/NopAlign/`):
   override: ignored in 64-bit mode, the prefix vector is unchanged), and
   `fde_legacy_plain_run`, the decode up to the one-byte dispatch for an opcode without ModRM
   after any prefix scan given as a hypothesis.
-* `Prefix.lean`: the scans of the four prefix strings `Enc.nop1` uses (none, `66`, `66 2E`,
-  `66 66 2E`) to a concrete prefix vector (`pfOf op 0`, `pf66 op 1/2/3`).
+* `Prefix.lean`: the scans of the three prefixed strings `Enc.nop1` uses (`66`, `66 2E`,
+  `66 66 2E`) to a concrete prefix vector (`pf66 op 1/2/3`); the unprefixed NOPs use the
+  library's `fde_plain_run`.
 * `Step.lean`: `dispatch_90` and `dispatch_1F` (by `rfl`, `maxRecDepth 4000` as for the other
   dispatch lemmas); `nop90_exec_run` (`x86_xchg` with opcode `90` and REX.B clear writes only
   `rip`); `nop1F_tail_run` (`x86_two_byte_nop`: effective address, length check, `rip`);
@@ -76,6 +77,9 @@ Model side (new pieces, owned, in `Model/Forms/NopAlign/`):
   `84 00`: base `rax`, index `rax` scale 1, displacement 0, 8 or 32 bit) from the existing
   `effaddr_*` lemmas; `nop1_step_1` .. `nop1_step_11` and `nop1_step`: with the bytes of
   `Enc.nop1 n` at `pc`, one model step writes `rip := pc + n` and nothing else.
+  `Nop1.lean` imports `KrakenRefinement.Encoder.Nops` (for `Enc.nop1`): the first `Model` file
+  to import an `Encoder` module. `Encoder/Nops.lean` has no imports, so there is no cycle, but
+  the C3 integrator will meet this new `Model -> Encoder` edge.
 * `Loop.lean`: `nopList_run` (induction over a list of NOP lengths; a length 0 contributes no
   bytes and no step) and `nops_run` (`Enc.nops s n` as the list `[m, …, m, n % m]`):
   `∃ k, runN k σ = some { σ with regs := σ.regs.insert .rip (pc + n) }`.
@@ -84,7 +88,8 @@ The model step needs `rax` in the register file (the `0F 1F` memory forms read i
 effective address, which they discard); `R` provides it (`hR.regs.1 .rax`). No memory is
 accessed, so no data-memory hypothesis is needed.
 
-The obligation uses `k` model steps, `k` = number of NOPs (`n / m` plus one if `n % m ≠ 0`).
+The induction in `nopList_run` constructs `k` = number of NOPs (`n / m` plus one if `n % m ≠ 0`)
+model steps; the theorems state only `∃ k`, not this count.
 The empty padding (`n = 0`) needs no special case: `Encodable` gives `n = instrSize k ≥ 1`
 anyway, and the loop lemma also holds for `n = 0` (zero steps).
 
@@ -123,7 +128,7 @@ CPU = user + sys; RSS includes about 1.6-1.7 GB for loading the imports. Lines =
 | file | CPU s | peak RSS MB | lines [total] |
 |---|---|---|---|
 | Model/Forms/NopAlign/Decode.lean | 1.4 | 1669 | 80 [89] |
-| Model/Forms/NopAlign/Prefix.lean | 1.0 | 1663 | 72 [83] |
+| Model/Forms/NopAlign/Prefix.lean | 1.0 | 1659 | 66 [76] |
 | Model/Forms/NopAlign/Step.lean | 1.2 | 1663 | 110 [122] |
 | Model/Forms/NopAlign/Nop1.lean | 1.7 | 1698 | 218 [255] |
 | Model/Forms/NopAlign/Loop.lean | 1.0 | 1661 | 112 [126] |
@@ -136,7 +141,7 @@ CPU = user + sys; RSS includes about 1.6-1.7 GB for loading the imports. Lines =
 | test/c2-nopAlign/Count.lean (census project) | 3.7 | 2247 | — |
 
 Every file is far under the 60 CPU-s limit. Total for the batch's library and form files:
-about 9.9 CPU-s and 696 counted lines.
+about 9.9 CPU-s and 690 counted lines.
 
 ## The exact `S_nopAlign`
 

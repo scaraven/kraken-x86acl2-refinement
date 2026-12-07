@@ -43,7 +43,8 @@ example : Enc.encode ⟨fun _ => 0, fun _ => 0⟩ 0x401001 15 {}
       some [0x66, 0x2e, 0x0f, 0x1f, 0x84, 0x00, 0x00, 0x00, 0x00, 0x00,
         0x0f, 0x1f, 0x44, 0x00, 0x00] := by decide +kernel
 
-/-- An aligned address gives no bytes: `Encodable` fails there for every layout size ≥ 1. -/
+/-- An aligned address gives no bytes: `Encodable` fails there, checked here for layout size 1
+(every size ≥ 1 follows from `length_nops`, not shown by this example). -/
 example : Enc.encode ⟨fun _ => 0, fun _ => 0⟩ 0x401000 1 {}
     (.regular .W64 .W64 (.nopalign 16 none)) = none := by decide +kernel
 

@@ -4,8 +4,9 @@ import KrakenRefinement.Model.Forms.NopAlign.Decode
 # B6 `NopAlign`, model side: the prefix scans of the encoder's NOPs
 
 `Enc.nop1` uses four prefix strings before the opcode: none, `66`, `66 2E` and `66 66 2E`.
-`pre0_run` .. `pre3_run` give the model's prefix vector for each (`pf66 op n`: `opr = 66`,
-`nxt = op`, `num = n`; the second `66` of `66 66 2E` writes the same `opr` again).
+`pre1_run` .. `pre3_run` give the model's prefix vector for the three prefixed strings (`pf66 op n`: `opr = 66`,
+`nxt = op`, `num = n`; the second `66` of `66 66 2E` writes the same `opr` again). The
+unprefixed NOPs go through the library's `fde_plain_run`.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
@@ -18,14 +19,6 @@ def pf66 (op : BitVec 8) (n : BitVec 4) : BitVec 52 :=
   _update_prefixes_num (_update_prefixes_nxt (_update_prefixes_opr 0#52 0x66#8) op) n
 
 variable [SailChoice]
-
-theorem pre0_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
-    (hrip : σ.regs.get? .rip = some pc) {op : BitVec 8} (hb0 : σ.mem[memKey pc]? = some op)
-    (hcode : get_one_byte_prefix_array_code op = 0)
-    (hnrex : (bits_of_int (ash_int (BitVec.toNatInt op) (-4)) 4 == 4#4) = false) :
-    (get_prefixes .Mode_64bit (pc.setWidth 48) 0#52 0#8 15).run σ = .ok (pfOf op 0#4, 0#8) σ := by
-  rw [get_prefixes, get_prefixes_opcode_run h hrip hb0 hcode hnrex _ (by decide) _ (by decide)]
-  rfl
 
 theorem pre1_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (hrip : σ.regs.get? .rip = some pc) (hc : ∀ k ≤ 1, Canonical (pc + BitVec.ofNat 64 k))
