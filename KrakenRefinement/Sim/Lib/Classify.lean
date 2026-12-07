@@ -151,4 +151,15 @@ def setccRB : Instr → Bool
 /-- The Boolean mirror of `S_lib4`. -/
 def lib4B (i : Instr) : Bool := lib3B i || setccRB i
 
+/-! ## Stage C1 pass 5: the forms of `S_lib5` -/
+
+/-- `mov r32, [b + e]` (`MovLoad32`). -/
+def movLoad32B : Instr → Bool
+  | .regular .W64 .W32 (.mov (.reg (.low _ .W32)) (.regOrMem (.mem ⟨some (.reg _), none, _⟩))) =>
+    true
+  | _ => false
+
+/-- The Boolean mirror of `S_lib5`. -/
+def lib5B (i : Instr) : Bool := lib4B i || movLoad32B i
+
 end KrakenRefinement.Sim.Classify

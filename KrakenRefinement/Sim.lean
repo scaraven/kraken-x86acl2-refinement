@@ -16,3 +16,5 @@ import KrakenRefinement.Sim.Lib.AluRR32
 import KrakenRefinement.Sim.Lib.Lib3
 import KrakenRefinement.Sim.Lib.Setcc
 import KrakenRefinement.Sim.Lib.Lib4
+import KrakenRefinement.Sim.Lib.MovLoad32
+import KrakenRefinement.Sim.Lib.Lib5
