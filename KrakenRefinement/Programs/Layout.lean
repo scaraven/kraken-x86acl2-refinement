@@ -104,50 +104,17 @@ theorem labels_eq (e : Executable) (slots : Label → Int64) :
   funext l
   exact labelAddr_eq l e.program e.startAddr
 
-/-- One of leanVM's programs with the ELF facts of its function. -/
-structure ElfFn where
-  /-- leanVM's program (`NativeRustcX64.*.code`); its first directive is the label `entry`. -/
-  code : Program
-  /-- The ELF symbol of the function. -/
-  entry : String
-  /-- Its ELF address. -/
-  start : Nat
-  /-- The ELF instructions of the function: address and bytes. -/
-  insns : List (Nat × List Nat)
-  /-- Values of the symbols outside the program (ascending addresses). -/
-  symbols : List (String × Nat)
-  /-- GOT slots. -/
+/-- A host program: its start address, its directives, the ELF bytes of every directive (empty
+for labels and gaps) and the GOT slots. `ElfFn` (one function) and `SetImage` (several functions,
+`Programs/Six.lean`) build one. -/
+structure Image where
+  base : Nat
+  prog : Program
+  bytes : List (List Nat)
   got : List (String × Nat)
 
-namespace ElfFn
-variable (f : ElfFn)
-
-/-- The outside symbols: every symbol but the function's own. -/
-def ext : List (String × Nat) := f.symbols.filter (·.1 != f.entry)
-
-/-- The host program with its start address and the ELF bytes of every directive: the symbols
-below the function, a gap, the function, the symbols above it. -/
-def image? : Option (Nat × Program × List (List Nat)) := do
-  let bytes ← place f.start f.insns f.code
-  let codeEnd := f.start + (bytes.map List.length).sum
-  let pre := f.ext.filter (·.2 < f.start)
-  let post := f.ext.filter (f.start ≤ ·.2)
-  let base := (pre.head?.map (·.2)).getD f.start
-  let (p, e) ← anchors base pre
-  if e ≤ f.start then
-    let (q, _) ← anchors codeEnd post
-    some (base, p ++ gap (f.start - e) :: f.code ++ q,
-      List.replicate (p.length + 1) [] ++ bytes ++ List.replicate q.length [])
-  else none
-
-/-- Start address of the host program. -/
-def base : Nat := (f.image?.map (·.1)).getD 0
-
-/-- The host program. -/
-def prog : Program := (f.image?.map (·.2.1)).getD []
-
-/-- The ELF bytes of every directive of the host program (empty for labels and gaps). -/
-def bytes : List (List Nat) := (f.image?.map (·.2.2)).getD []
+namespace Image
+variable (f : Image)
 
 /-- Every instruction of the host program has at least one ELF byte (false exactly when the
 function has an empty `.nopalign`, issue I-2). -/
@@ -165,7 +132,7 @@ def allPos : Bool :=
 /-- The GOT slot of a label (0 for labels without one). -/
 def slots (l : Label) : Int64 := .ofNat ((f.got.lookup l).getD 0)
 
-/-- The size `ElfFn.layout` gives a directive with ELF bytes `bs`. -/
+/-- The size `Image.layout` gives a directive with ELF bytes `bs`. -/
 def dirSize : Directive → List Nat → Nat
   | .instr _, bs => max 1 bs.length
   | .label _, _ => 0
@@ -225,7 +192,16 @@ theorem addrDeterminesOffset (h : f.NoWrap) :
 /-- The labels `f.check` uses: `labelAddr` over the laid-out host program. -/
 @[instance_reducible] def labels : Labels := ⟨fun l => labelAddr l (.ofNat f.base) f.exeProg, f.slots⟩
 
-end ElfFn
+/-- The address of directive `k` of the host of `f`: the start plus the sizes before it. -/
+theorem host_addrOf (h : f.NoWrap) (k : Nat) :
+    (letI := f.host h; Host.addrOf k) =
+      .ofNat f.base + .ofNat ((f.exeProg.take k).map (·.size)).sum := by
+  letI := f.host h
+  show (f.layout.apply f.prog).addrOf k = _
+  simp only [Kraken.Executable.addrOf, Kraken.Executable.sizeBefore, apply_program]
+  rfl
+
+end Image
 
 /-! ## The checker -/
 
@@ -372,10 +348,11 @@ theorem enc_codeBytes_le [Host] (hints : Nat → enc.Hint) (k : Nat) :
     | some bs => simp only [Option.getD_some]; exact Nat.le_of_eq (enc_length h)
   · simp
 
-namespace ElfFn
-variable (f : ElfFn)
+namespace Image
+variable (f : Image)
 
-/-- The check: every instruction of the host program, laid out by `ElfFn.layout` with the
+
+/-- The check: every instruction of the host program, laid out by `Image.layout` with the
 host's labels, encodes (default hint) to exactly its ELF bytes, below `2^47`. -/
 def check : Bool := checkFrom f.labels {} (.ofNat f.base) f.exeProg f.bytes
 
@@ -427,6 +404,89 @@ theorem encode_eq_bytes (hw : f.NoWrap) (h : f.check = true) {k : Nat} {i : Inst
       some ((f.bytes.getD k []).map UInt8.ofNat) :=
   (@encode_of_check (f.host hw) f.bytes (f.check_host hw h) k i hk).1
 
+end Image
+
+/-- One of leanVM's programs with the ELF facts of its function. -/
+structure ElfFn where
+  /-- leanVM's program (`NativeRustcX64.*.code`); its first directive is the label `entry`. -/
+  code : Program
+  /-- The ELF symbol of the function. -/
+  entry : String
+  /-- Its ELF address. -/
+  start : Nat
+  /-- The ELF instructions of the function: address and bytes. -/
+  insns : List (Nat × List Nat)
+  /-- Values of the symbols outside the program (ascending addresses). -/
+  symbols : List (String × Nat)
+  /-- GOT slots. -/
+  got : List (String × Nat)
+
+namespace ElfFn
+variable (f : ElfFn)
+
+
+/-- The outside symbols: every symbol but the function's own. -/
+def ext : List (String × Nat) := f.symbols.filter (·.1 != f.entry)
+
+/-- The host program with its start address and the ELF bytes of every directive: the symbols
+below the function, a gap, the function, the symbols above it. -/
+def image? : Option (Nat × Program × List (List Nat)) := do
+  let bytes ← place f.start f.insns f.code
+  let codeEnd := f.start + (bytes.map List.length).sum
+  let pre := f.ext.filter (·.2 < f.start)
+  let post := f.ext.filter (f.start ≤ ·.2)
+  let base := (pre.head?.map (·.2)).getD f.start
+  let (p, e) ← anchors base pre
+  if e ≤ f.start then
+    let (q, _) ← anchors codeEnd post
+    some (base, p ++ gap (f.start - e) :: f.code ++ q,
+      List.replicate (p.length + 1) [] ++ bytes ++ List.replicate q.length [])
+  else none
+
+/-- Start address of the host program. -/
+def base : Nat := (f.image?.map (·.1)).getD 0
+
+/-- The host program. -/
+def prog : Program := (f.image?.map (·.2.1)).getD []
+
+/-- The ELF bytes of every directive of the host program (empty for labels and gaps). -/
+def bytes : List (List Nat) := (f.image?.map (·.2.2)).getD []
+
+/-- The host program of `f` as an `Image`. -/
+def toImage : Image := ⟨f.base, f.prog, f.bytes, f.got⟩
+
+/-- Every instruction of the host program has at least one ELF byte (false exactly when the
+function has an empty `.nopalign`, issue I-2). -/
+abbrev allPos : Bool := f.toImage.allPos
+/-- The layout of `Image.layout`. -/
+abbrev layout : Layout := f.toImage.layout
+/-- The laid-out host program. -/
+abbrev exeProg : List (Kraken.Sized Directive) := f.toImage.exeProg
+/-- No address wraps. -/
+abbrev NoWrap : Prop := f.toImage.NoWrap
+/-- The `Host` of `f`. -/
+abbrev host (h : f.NoWrap) : Host := f.toImage.host h
+/-- The labels of the host of `f`. -/
+abbrev labels : Labels := f.toImage.labels
+/-- The `Encodable` check of `Image.check`. -/
+abbrev check : Bool := f.toImage.check
+
+theorem encodable (hw : f.NoWrap) (h : f.check = true) :
+    @Encodable (f.host hw) enc (fun _ => {}) :=
+  f.toImage.encodable hw h
+
+theorem codeConsistent (hw : f.NoWrap) (hints : Nat → enc.Hint) :
+    @CodeConsistent (f.host hw) enc hints :=
+  f.toImage.codeConsistent hw hints
+
+theorem encode_eq_bytes (hw : f.NoWrap) (h : f.check = true) {k : Nat} {i : Instr}
+    (hk : f.prog[k]? = some (.instr i : Directive)) :
+    letI := f.host hw
+    enc.encode inferInstance (ctxAt enc (fun _ => {}) k) i =
+      some ((f.bytes.getD k []).map UInt8.ofNat) :=
+  f.toImage.encode_eq_bytes hw h hk
+
 end ElfFn
+
 
 end KrakenRefinement.Programs
