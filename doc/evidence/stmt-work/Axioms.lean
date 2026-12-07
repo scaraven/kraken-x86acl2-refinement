@@ -52,6 +52,12 @@ open KrakenRefinement KrakenRefinement.Witness
 #print axioms sigRun_final
 #print axioms envOK_id
 #print axioms envFF_ok
+#print axioms envFF_at
+#print axioms inSigWindow_mono
+#print axioms clobber_mono
+#print axioms postH_mono
+#print axioms step1H_mono
+#print axioms eventually_step1H_mono
 #print axioms not_reach_of_stuck
 #print axioms reach_store
 #print axioms rz_stuck

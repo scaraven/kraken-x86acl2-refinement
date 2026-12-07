@@ -73,8 +73,9 @@ def alignPad (pad : Option Nat) (n : Nat) : List UInt8 :=
   | none => nopPad n
   | some p => if p % 256 = 0x90 then nopPad n else List.replicate n p.toUInt8
 
-/-- The `.align` forms whose padding is not NOPs: excluded from every proved instruction set
-(issue I-4). `pad = some 0x190` is excluded too, although GNU `as` truncates it to 0x90. -/
+/-- The `.align` forms with an explicit fill other than 0x90, to be excluded from every proved
+instruction set (issue I-4; not yet used by a statement). Their padding is not NOPs, except
+for `p % 256 = 0x90` (e.g. 0x190, which GNU `as` truncates to 0x90), excluded all the same. -/
 def NopAlignFill : Instr → Prop
   | .regular _ _ (.nopalign _ (some p)) => p ≠ 0x90
   | _ => False

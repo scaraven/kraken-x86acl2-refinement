@@ -24,7 +24,9 @@ adversarial environment, without changing any existing definition:
 * Relations to the old statements: `step1H_zero_iff`, `step1C_of_step1H`,
   `refinement_of_refinementSig` (every `W`), `refinementFor_of_refinementSig_zero`;
   `sigRun_final` (the final states are `R`-related).
-* Admissible environments: `envOK_id` (no clobber) and `envFF` (0xFF at every clobberable key).
+* Admissible environments: `envOK_id` (no clobber) and `envFF` (0xFF at every clobberable key,
+  `envFF_at`).
+* Monotonicity in `W` (Kraken side): `step1H_mono`, `eventually_step1H_mono`.
 
 The non-vacuity witnesses (a red-zone-respecting program, and a program that is refuted) are in
 `Witness.lean`.
@@ -68,7 +70,8 @@ def step1H (W : Nat) (s : MachineState) (Q : MachineState → Prop) : Prop :=
   ∀ t, Clobber W s t → step1C t Q
 
 /-- `s'` is a successor of one Kraken step from `t`: the step succeeds from `t` (no failing
-branch), and some branch (some choice of `undefined`) ends in `s'`. False from a stuck `t`. -/
+branch), and some branch (some choice of `undefined`) ends in `s'`. False from a stuck `t`, and
+false if a choice type of `undefined` were empty (Kraken's are inhabited), so it adds no case. -/
 def Reach (t s' : MachineState) : Prop :=
   step1 Host.exe t (fun _ => True) ∧ ¬ step1 Host.exe t (· ≠ s')
 
@@ -139,6 +142,22 @@ theorem clobber_zero {s t : MachineState} (h : Clobber 0 s t) : t = s := by
   subst this
   rfl
 
+/-- A larger window contains a smaller one. -/
+theorem inSigWindow_mono {W W' : Nat} (h : W ≤ W') {r a : BitVec 64} (hw : InSigWindow W r a) :
+    InSigWindow W' r a :=
+  ⟨hw.1, Nat.le_trans hw.2 h⟩
+
+/-- A clobber for a smaller window is a clobber for a larger one. -/
+theorem clobber_mono {W W' : Nat} (h : W ≤ W') {s t : MachineState} (hc : Clobber W s t) :
+    Clobber W' s t := by
+  obtain ⟨m, ⟨hd, hm⟩, rfl⟩ := hc
+  exact ⟨m, ⟨hd, fun a ha => hm a fun hw => ha (inSigWindow_mono h hw)⟩, rfl⟩
+
+/-- `PostH` for a larger window implies it for a smaller one. -/
+theorem postH_mono {W W' : Nat} (h : W ≤ W') {post : MachineState → Prop} {s : MachineState}
+    (hp : PostH W' post s) : PostH W post s :=
+  fun t ht => hp t (clobber_mono h ht)
+
 /-- `PostH W post` implies `post`. -/
 theorem post_of_postH {W : Nat} {post : MachineState → Prop} {s : MachineState}
     (h : PostH W post s) : post s :=
@@ -170,6 +189,14 @@ theorem envFF_ok [SailChoice] (W : Nat) (dom : DataMem) : EnvOK W dom (envFF W d
   rw [Std.ExtHashMap.getElem?_map]
   cases σ.mem[k]? <;> simp [hk]
 
+/-- `envFF` writes 0xFF at every mapped clobberable key: it is not the identity. -/
+theorem envFF_at [SailChoice] (W : Nat) (dom : DataMem) (j : Nat) (σ : XState) (k : Nat)
+    (hk : SigKey W dom σ k) (hm : k ∈ σ.mem) : (envFF W dom j σ).mem[k]? = some 0xFF := by
+  show (σ.mem.map _)[k]? = _
+  rw [Std.ExtHashMap.getElem?_map]
+  obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp (Std.ExtHashMap.mem_iff_isSome_getElem?.mp hm)
+  simp [hv, hk]
+
 /-- Kraken's step cannot be stuck towards a `Reach`-successor. -/
 theorem not_reach_of_stuck [Host] {t : MachineState} (h : ¬ step1 Host.exe t (fun _ => True))
     (s' : MachineState) : ¬ Reach t s' :=
@@ -194,6 +221,19 @@ theorem eventually_step1C_of_step1H {W : Nat} {post : MachineState → Prop} {s 
   induction h with
   | done s hp => exact .done s (post_of_postH hp)
   | step s mid hs _ ih => exact .step s mid (step1C_of_step1H hs) ih
+
+/-- `step1H` for a larger window implies it for a smaller one. -/
+theorem step1H_mono {W W' : Nat} (h : W ≤ W') {s : MachineState} {Q : MachineState → Prop}
+    (hs : step1H W' s Q) : step1H W s Q :=
+  fun t ht => hs t (clobber_mono h ht)
+
+/-- A Kraken proof for window `W'` covers every smaller signal frame. -/
+theorem eventually_step1H_mono {W W' : Nat} (h : W ≤ W') {post : MachineState → Prop}
+    {s : MachineState} (hev : Eventually (step1H W') (PostH W' post) s) :
+    Eventually (step1H W) (PostH W post) s := by
+  induction hev with
+  | done s hp => exact .done s (postH_mono h hp)
+  | step s mid hs _ ih => exact .step s mid (step1H_mono h hs) ih
 
 /-- For `W = 0`, `Eventually step1C` gives the hypothesis of `RefinementSigFor`. -/
 theorem eventually_step1H_zero {post : MachineState → Prop} {s : MachineState}

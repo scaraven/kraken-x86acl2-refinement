@@ -429,7 +429,8 @@ def RTotalStatement (E : Encoder) : Prop :=
 | `memKey_inj`, `getElem?_toDMem`, `getElem?_toXMem`, `memAgree` | region-built memories (§5.2) | `MemSpec.lean` |
 | `refinementSig_of_stepSim W E S : StepSimFor E S → RefinementSigFor W E S` | the red-zone/signal variant follows from `step_sim` for every window `W` (§3.9) | `RedZone.lean:307` |
 | `refinement_of_refinementSig`, `refinementFor_of_refinementSig_zero E S : RefinementSigFor 0 E S → RefinementFor E S` | for every `W` the variant gives `RefinementFor`'s conclusion from `Eventually (step1H W) (PostH W post)`; at `W = 0` it implies the original statement (§3.9) | `RedZone.lean` |
-| `sigRun_final`, `envOK_id`, `envFF_ok` | a run's final states are `R`-related; the identity and a 0xFF-writing environment are admissible for every `W` (§3.9) | `RedZone.lean` |
+| `sigRun_final`, `envOK_id`, `envFF_ok`, `envFF_at` | a run's final states are `R`-related; the identity and a 0xFF-writing environment are admissible for every `W`, and the latter writes 0xFF at every mapped clobberable key (§3.9) | `RedZone.lean` |
+| `eventually_step1H_mono` | `Eventually (step1H W') (PostH W' post)` implies it for every `W ≤ W'` (§3.9) | `RedZone.lean` |
 | `reach_store`, `not_reach_stuck` | `Reach` holds for a real successor and fails from a stuck state (§3.9) | `Witness.lean` |
 | `redzone_safe`, `redzone_unsafe_step1C`, `redzone_unsafe_small`, `redzone_unsafe_not_step1H`, `redzone_unsafe_not_postH` | non-vacuity of `step1H W`: red-zone code is safe for every `W < 2^64 - 127` (tight: at `W = 2^64 - 127` the window reaches `rsp - 1`); code using `rsp-200` is safe under `step1C` and for `W < 65`, unsafe for every `W ≥ 65` (§3.9) | `Witness.lean:494-591` |
 | `alignPad_length`, `alignGap_lt` | the `.align` padding convention has the requested length (§4.3) | `Align.lean` |
@@ -1051,7 +1052,7 @@ zone, `rsp-128-W … rsp-129` (wrapping modulo 2^64), between any two Kraken ste
   requires the step from `t` to succeed, so a segment cannot start at a stuck Kraken state); the
   final state meets `post` and is `R`-related (`sigRun_final`); and `Frame`, `SameDom` hold over
   the whole run. Admissible environments include the identity (`envOK_id`) and one that writes
-  0xFF at every clobberable key (`envFF_ok`).
+  0xFF at every clobberable key (`envFF_ok`; it writes every mapped one, `envFF_at`).
 
 **Proved.** `refinementSig_of_stepSim : StepSimFor E S → RefinementSigFor W E S` for every `W`
 (the environment is mirrored into a Kraken clobber by `mirror_clobber`, then `step_sim` is
@@ -1089,8 +1090,10 @@ from the stack altogether. A deployment picks `W` to cover its frame size; any `
 - `Reach t s'` is exactly one successful Kraken step. The only slack is degenerate: a successor
   that is also reachable in more steps (e.g. a self-loop past the program end) can be used for
   either count, which is harmless.
-- There is no monotonicity lemma in `W`; each `W` is a separate statement (all follow from
-  `step_sim`).
+- Monotonicity in `W` is Kraken-side only: `eventually_step1H_mono` (a proof of
+  `Eventually (step1H W')` gives it for every `W ≤ W'`), so proving the hypothesis for the
+  deployment's largest frame covers every smaller one. Each `RefinementSigFor W` is still a
+  separate statement (all follow from `step_sim`).
 
 Decision row D-J (§8).
 
@@ -1854,7 +1857,7 @@ Upstream report: AeneasVerif/kraken#303. Source: `issues/3-nopalign-fill/` (READ
   `pad` is the fill byte (this document called it a max-skip bound until this revision; §3.8 and
   §4.3 are corrected). Kraken's semantics is `next s` whatever `pad` is (fork
   `Semantics.lean:944`). GNU `as` 2.42 pads with NOPs only when `pad` is absent or its low byte is
-  0x90, and otherwise repeats the byte (1200 measured cases).
+  0x90, and otherwise repeats the byte (1222 measured cases: 1200, plus 22 for pads 0x190 and 0x100).
 - *Exhibit.* `.align 16, 0` at 0x40100E becomes `00 00` = `add %al,(%rax)`.
   `AlignIssue.lean` proves: Kraken's only successor is the same data at pc 0x401010
   (`kraken_step`, `kraken_successor_unique`); `R` holds between Kraken's start state and the model

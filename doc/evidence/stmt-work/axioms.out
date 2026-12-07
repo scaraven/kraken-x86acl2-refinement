@@ -50,6 +50,12 @@
 'KrakenRefinement.sigRun_final' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KrakenRefinement.envOK_id' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KrakenRefinement.envFF_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrakenRefinement.envFF_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrakenRefinement.inSigWindow_mono' does not depend on any axioms
+'KrakenRefinement.clobber_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrakenRefinement.postH_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrakenRefinement.step1H_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrakenRefinement.eventually_step1H_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KrakenRefinement.not_reach_of_stuck' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KrakenRefinement.Witness.reach_store' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KrakenRefinement.Witness.rz_stuck' depends on axioms: [propext, Classical.choice, Quot.sound]
