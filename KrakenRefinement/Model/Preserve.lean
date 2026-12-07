@@ -47,7 +47,8 @@ theorem not_tracked_ne {k : Register} (hk : ¬ Tracked k) : k ≠ .rflags ∧ k 
 
 /-- add: dst GPR, rflags (any value equal to the old one outside `flagMask`), rip. -/
 theorem userMode64_gpr_flags_rip {σ σ' : XState} (h : UserMode64 σ) (d : Reg64) (v : BitVec 64)
-    {f fl : BitVec 32} (hf : σ.regs.get? .rflags = some f) (hm : f &&& ~~~flagMask = fl &&& ~~~flagMask)
+    {f fl : BitVec 32} (hf : σ.regs.get? .rflags = some f)
+        (hm : f &&& ~~~flagMask = fl &&& ~~~flagMask)
     (r : BitVec 64) (hσ : σ'.regs = ((gprSet σ.regs d v).insert .rflags fl).insert .rip r) :
     UserMode64 σ' :=
   h.of_regs (fun _ hk => hσ ▸ frame_gpr_flags_rip _ d v fl r (gpr_ne_of_not_tracked hk d).symm

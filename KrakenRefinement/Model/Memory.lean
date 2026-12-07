@@ -1,12 +1,13 @@
 import KrakenRefinement.Model.Monad
 
 /-!
-# App-view memory: `rb`, `wb` and the instruction fetch (DESIGN §1.2 "Memory keying")
+# App-view memory: `rb` and `wb` (DESIGN §1.2 "Memory keying")
 
 `rb n addr` reads the bytes at keys `(mask_signed 48 addr + k) mod 2^48`, `k < n`, through a
 `for` loop over the inclusive range `[0 : n-1]`; `wb` writes them the same way. Both are proved
 once, for every `n`, by induction over the loop (`forIn_range_run`). The read value is `rbAcc`,
-the loop's own accumulator; the written memory is `wbMem`.
+the loop's own accumulator; the written memory is `wbMem`. Their meaning (little-endian bytes)
+is proved in `LittleEndian.lean`; the instruction fetch is in `Fetch.lean`.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
@@ -137,12 +138,15 @@ theorem wb_run {w : Nat} (n : Nat) (addr : BitVec w) (kind : String) (value : Bi
       .ok () { σ with mem := wbMem σ.mem (byteKey addr) (wbByte value) n } := by
   unfold wb
   simp only [run_bind]
-  rw [forIn_range_run n _ _ (fun _ => ()) (fun k => { σ with mem := wbMem σ.mem (byteKey addr) (wbByte value) k }) (σ0 := σ) (hσ0 := rfl)]
+  rw [forIn_range_run n _ _ (fun _ => ())
+      (fun k => { σ with mem := wbMem σ.mem (byteKey addr) (wbByte value) k }) (σ0 := σ)
+          (hσ0 := rfl)]
   · rfl
   · rfl
   · intro k hk
     simp only [run_bind, canonical_address_p_run, decide_eq_true (hcan k hk), Bool.not_true,
-      Bool.false_eq_true, ↓reduceIte, readReg_run (σ := { σ with mem := wbMem σ.mem (byteKey addr) (wbByte value) k }) hav, run_pure,
+      Bool.false_eq_true, ↓reduceIte, readReg_run
+          (σ := { σ with mem := wbMem σ.mem (byteKey addr) (wbByte value) k }) hav, run_pure,
       bang_memi_run (σ := { σ with mem := wbMem σ.mem (byteKey addr) (wbByte value) k }) _ _ hrip]
     simp only [toNat_zeroExtend_48_52]
     rfl

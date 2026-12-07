@@ -43,7 +43,8 @@ theorem mov_load_sib_core {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   have hm3 : (_get_modr_m_mod modrm == 3#2) = false := by simpa using hmod3
   simp only [select_operand_size_rexw hw, select_segment_register_pfOf, pfOf_adr, BitVec.reduceBEq]
   generalize hs : (if ((_get_modr_m_mod modrm == 1#2 || _get_modr_m_mod modrm == 2#2) &&
-      _get_modr_m_r_m modrm == 5#3 || (!_get_modr_m_mod modrm == 3#2 && (_get_modr_m_r_m modrm == 4#3 &&
+      _get_modr_m_r_m modrm == 5#3 ||
+          (!_get_modr_m_mod modrm == 3#2 && (_get_modr_m_r_m modrm == 4#3 &&
       _get_sib_base sib == 4#3) || (_get_modr_m_mod modrm == 1#2 || _get_modr_m_mod modrm == 2#2) &&
       (_get_modr_m_r_m modrm == 4#3 && _get_sib_base sib == 5#3))) = true then 2 else 3) = seg
   have hseg : (seg == 4 || seg == 5) = false := by subst hs; split <;> rfl
@@ -55,10 +56,12 @@ theorem mov_load_sib_core {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   have hc4 : Canonical (pc + BitVec.ofNat 64 4) := hc 4 (by omega)
   have hcn : Canonical (pc + BitVec.ofNat 64 (4 + n)) := hc (4 + n) (Nat.le_refl _)
   have en := zeroExtend_bits_of_int_3 (show n < 8 by omega)
-  have ev : Sail.BitVec.truncate (Sail.BitVec.zeroExtend (Sail.BitVec.zeroExtend (rbAcc 8 f 8) 256) 512) 64
+  have ev : Sail.BitVec.truncate
+      (Sail.BitVec.zeroExtend (Sail.BitVec.zeroExtend (rbAcc 8 f 8) 256) 512) 64
       = rbAcc 8 f 8 := by
     simp [Sail.BitVec.truncate, Sail.BitVec.zeroExtend]
-  generalize hR : gprSet σ.regs (regOfIdx (reg_index (_get_modr_m_reg modrm) rex 2#2)) (rbAcc 8 f 8) = R
+  generalize hR : gprSet σ.regs (regOfIdx (reg_index (_get_modr_m_reg modrm) rex 2#2))
+      (rbAcc 8 f 8) = R
   have hRo : ∀ k, (∀ q, gpr q ≠ k) → R.get? k = σ.regs.get? k := by
     intro k hk; rw [← hR]; exact get?_gprSet_of_not_gpr _ _ _ hk
   simp only [en, add_to_iptr_off σ pc 4 n hc4 (by omega) hcn,
@@ -123,6 +126,7 @@ theorem mov_load_sib_disp32_step {σ : XState} (h : UserMode64 σ) {pc : BitVec 
     canonical_offsets_shift hc (by omega)
   exact mov_load_sib_core h hrip (n := 4) (by omega) hc hb0 hb1 hb2 hb3 hr1 hr2
     (by rw [hmod]; decide) hrm
-    (by rw [hmod, hrm]; exact effaddr_sib_disp32_run h hrip hx g hdisp rex sib hbase hidx) hcea f hmem
+    (by rw [hmod, hrm]; exact effaddr_sib_disp32_run h hrip hx g hdisp rex sib hbase hidx)
+    hcea f hmem
 
 end KrakenRefinement.Model

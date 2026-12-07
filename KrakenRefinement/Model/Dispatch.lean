@@ -56,7 +56,8 @@ theorem dispatch_0F (pm sr tr pf rex modrm sib) :
 
 set_option maxRecDepth 4000 in
 /-- The two-byte jcc opcodes 0x80..0x8F, for a symbolic opcode. -/
-theorem dispatch_jcc (pm sr tr pf mp rex op modrm sib) (h1 : 0x80 ≤ op.toNat) (h2 : op.toNat ≤ 0x8F) :
+theorem dispatch_jcc (pm sr tr pf mp rex op modrm sib) (h1 : 0x80 ≤ op.toNat)
+    (h2 : op.toNat ≤ 0x8F) :
     two_byte_opcode_execute pm sr tr pf mp rex op modrm sib =
       (do if ((0xF0#8 == (_get_prefixes_lck pf)) : Bool) then x86_fault "(:UD)" else pure ()
           x86_two_byte_jcc pm sr tr pf rex op modrm sib) := by

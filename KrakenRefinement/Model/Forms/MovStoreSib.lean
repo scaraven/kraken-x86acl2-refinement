@@ -73,13 +73,17 @@ theorem mov_store_sib_disp8_step {σ : XState} (h : UserMode64 σ) {pc : BitVec 
     (hrm : _get_modr_m_r_m modrm = 4#3) {base idx v : BitVec 64}
     (hbase : gprGet? σ.regs (regOfIdx (reg_index (_get_sib_base sib) rex 0#2)) = some base)
     (hidx : SibIndex σ.regs rex sib idx)
-    (hcea : ∀ k ≤ 7, Canonical (base + (idx <<< (_get_sib_scale sib).toNat) + d.signExtend 64 + BitVec.ofNat 64 k))
+    (hcea : ∀ k ≤ 7, Canonical (base + (idx <<< (_get_sib_scale sib).toNat) + d.signExtend 64 +
+      BitVec.ofNat 64 k))
     (hsrc : gprGet? σ.regs (regOfIdx (reg_index (_get_modr_m_reg modrm) rex 2#2)) = some v) :
     (x86_fetch_decode_execute ()).run σ = .ok ()
       { σ with regs := σ.regs.insert .rip (pc + BitVec.ofNat 64 5),
-               mem := wr64 σ.mem (base + (idx <<< (_get_sib_scale sib).toNat) + d.signExtend 64) v } :=
+               mem := wr64 σ.mem
+                   (base + (idx <<< (_get_sib_scale sib).toNat) + d.signExtend 64) v } :=
   mov_store_sib_core h hrip (n := 1) (by omega) hc hb0 hb1 hb2 hb3 hr1 hr2 (by rw [hmod]; decide)
-    hrm (by rw [hmod, hrm]; exact effaddr_sib_disp8_run h hrip (hc 4 (by omega)) hb4 rex sib hbase hidx)
+    hrm
+    (by rw [hmod, hrm]
+        exact effaddr_sib_disp8_run h hrip (hc 4 (by omega)) hb4 rex sib hbase hidx)
     hcea hsrc
 
 /-- `mov [base + index*scale + disp32], r64`: REX.W 89, mod = 10, r/m = 100, SIB, four
@@ -96,11 +100,15 @@ theorem mov_store_sib_disp32_step {σ : XState} (h : UserMode64 σ) {pc : BitVec
     (hrm : _get_modr_m_r_m modrm = 4#3) {base idx v : BitVec 64}
     (hbase : gprGet? σ.regs (regOfIdx (reg_index (_get_sib_base sib) rex 0#2)) = some base)
     (hidx : SibIndex σ.regs rex sib idx)
-    (hcea : ∀ k ≤ 7, Canonical (base + (idx <<< (_get_sib_scale sib).toNat) + (rbAcc 4 g 4).signExtend 64 + BitVec.ofNat 64 k))
+    (hcea : ∀ k ≤ 7,
+        Canonical (base + (idx <<< (_get_sib_scale sib).toNat) + (rbAcc 4 g 4).signExtend 64 +
+            BitVec.ofNat 64 k))
     (hsrc : gprGet? σ.regs (regOfIdx (reg_index (_get_modr_m_reg modrm) rex 2#2)) = some v) :
     (x86_fetch_decode_execute ()).run σ = .ok ()
       { σ with regs := σ.regs.insert .rip (pc + BitVec.ofNat 64 8),
-               mem := wr64 σ.mem (base + (idx <<< (_get_sib_scale sib).toNat) + (rbAcc 4 g 4).signExtend 64) v } := by
+               mem := wr64 σ.mem
+                   (base + (idx <<< (_get_sib_scale sib).toNat) +
+                       (rbAcc 4 g 4).signExtend 64) v } := by
   have hx : ∀ k ≤ 3, Canonical (pc + BitVec.ofNat 64 4 + BitVec.ofNat 64 k) :=
     canonical_offsets_shift hc (by omega)
   exact mov_store_sib_core h hrip (n := 4) (by omega) hc hb0 hb1 hb2 hb3 hr1 hr2

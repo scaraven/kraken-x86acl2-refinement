@@ -18,7 +18,8 @@ def addOut (a b : BitVec 64) (f : BitVec 32) : BitVec 64 × BitVec 32 × BitVec 
   let sraw : BitVec 65 := bits_of_int (a.toInt + b.toInt) 65
   let res : BitVec 64 := Sail.BitVec.truncate raw 64
   let cf := bool_to_bits (!((0 ≤b raw.toNatInt) && (raw.toNatInt <b 2 ^i 64)))
-  let pf := bool_to_bits (!bits_to_bool (get_slice_int 1 (logcount_int (loghead_bits 8 res).toNatInt) 0))
+  let pf := bool_to_bits
+      (!bits_to_bool (get_slice_int 1 (logcount_int (loghead_bits 8 res).toNatInt) 0))
   let of := bool_to_bits (!((-(2 ^i (64 -i 1)) ≤b sraw.toInt) && (sraw.toInt <b 2 ^i (64 -i 1))))
   (res, _update_rflagsbits_of (_update_rflagsbits_sf (_update_rflagsbits_zf
     (_update_rflagsbits_af (_update_rflagsbits_pf (_update_rflagsbits_cf f cf) pf)
@@ -49,7 +50,8 @@ theorem add_rr_step {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (hdst : gprGet? σ.regs (regOfIdx (reg_index (_get_modr_m_r_m modrm) rex 0#2)) = some a)
     (hsrc : gprGet? σ.regs (regOfIdx (reg_index (_get_modr_m_reg modrm) rex 2#2)) = some b) :
     (x86_fetch_decode_execute ()).run σ = .ok ()
-      { σ with regs := ((gprSet σ.regs (regOfIdx (reg_index (_get_modr_m_r_m modrm) rex 0#2)) (a + b)).insert
+      { σ with regs :=
+          ((gprSet σ.regs (regOfIdx (reg_index (_get_modr_m_r_m modrm) rex 0#2)) (a + b)).insert
           .rflags (rflagsMerge f (addOut a b f).2.1)).insert .rip (pc + BitVec.ofNat 64 3) } := by
   have hns : x86_decode_sib_p modrm false = false := by
     simp [x86_decode_sib_p, hmod]
@@ -61,7 +63,8 @@ theorem add_rr_step {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   have e1 : (0#1 == Sail.BitVec.truncate (1#8 &&& 1#8) 1) = false := by decide
   rw [e1, select_operand_size_rexw hw]
   simp only [rgfi_size8_run, hsrc, select_segment_register_pfOf]
-  simp +decide only [↓reduceIte, operand_rm_reg8_run (Int.toNat 8) rfl _ _ _ _ _ _ _ _ _ hdst, BitVec.reduceBEq]
+  simp +decide only [↓reduceIte, operand_rm_reg8_run (Int.toNat 8) rfl _ _ _ _ _ _ _ _ _ hdst,
+      BitVec.reduceBEq]
   have e2 : Sail.BitVec.zeroExtend (bits_of_int 0 3) 48 = BitVec.ofNat 48 0 := by decide
   have e3 : Sail.BitVec.truncate (Sail.BitVec.zeroExtend a 512) 64 = a := by
     simp [Sail.BitVec.truncate, Sail.BitVec.zeroExtend]
@@ -79,7 +82,8 @@ theorem add_rr_step {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   have e5 : Sail.BitVec.truncate (Sail.BitVec.zeroExtend (a + b) 128) 64 = a + b := by
     simp [Sail.BitVec.truncate, Sail.BitVec.zeroExtend]
   have e6 : (addOut a b f).2.2 = 0#32 := rfl
-  have hlog' : ((gprSet σ.regs (regOfIdx (reg_index (_get_modr_m_r_m modrm) rex 0#2)) (a + b)).insert
+  have hlog' :
+      ((gprSet σ.regs (regOfIdx (reg_index (_get_modr_m_r_m modrm) rex 0#2)) (a + b)).insert
       .rflags (rflagsMerge f (addOut a b f).2.1)).get? .log_register_writes = some false := by
     rw [get?_insert_ne (by decide), get?_gprSet_of_not_gpr _ _ _ (by intro q; cases q <;> decide)]
     exact hlog

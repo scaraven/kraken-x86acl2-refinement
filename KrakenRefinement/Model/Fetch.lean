@@ -42,10 +42,12 @@ theorem rme08_fetch_run {σ : XState} (h : UserMode64 σ) {r : BitVec 64}
     (hb : σ.mem[memKey x]? = some b) :
     (rme08 .Mode_64bit (Sail.BitVec.signExtend (x.setWidth 48) 64) 1 ":X").run σ = .ok b σ := by
   have hrb := rb1_run h hrip x hb
-  simp only [rme08, ea_to_la, rml08, run_bind, run_pure, in_64bit_mode, readReg_run h.seg_hidden_attrs]
+  simp only [rme08, ea_to_la, rml08, run_bind, run_pure, in_64bit_mode,
+      readReg_run h.seg_hidden_attrs]
   have hse : (Sail.BitVec.signExtend (x.setWidth 48) 64).toInt = (x.setWidth 48).toInt :=
     BitVec.toInt_signExtend_of_le (by omega)
-  have htr : Sail.BitVec.truncate (Sail.BitVec.signExtend (x.setWidth 48) 64) 48 = x.setWidth 48 := by
+  have htr : Sail.BitVec.truncate
+      (Sail.BitVec.signExtend (x.setWidth 48) 64) 48 = x.setWidth 48 := by
     apply BitVec.eq_of_getLsbD_eq
     intro i hi
     simp [Sail.BitVec.truncate, Sail.BitVec.signExtend, BitVec.getLsbD_signExtend, hi]
@@ -81,7 +83,8 @@ theorem get_prefixes_rex_run {σ : XState} (h : UserMode64 σ) {r : BitVec 64}
   have hf' : (fuel ≤b 0) = false := by simp only [decide_eq_false_iff_not]; omega
   have hc' : (cnt == 0) = false := by simp only [beq_eq_false_iff_ne]; omega
   rw [get_prefixes_fuel.eq_1]
-  simp only [hf', hc', Bool.false_eq_true, ↓reduceIte, run_bind, rme08_fetch_run h hrip x hb, hcode, in_64bit_mode, Bool.true_and, hrex,
+  simp only [hf', hc', Bool.false_eq_true, ↓reduceIte, run_bind, rme08_fetch_run h hrip x hb,
+      hcode, in_64bit_mode, Bool.true_and, hrex,
     ↓reduceIte, add_to_iptr_run σ 1 hx (by decide) hx1,
     check_range_run 0 15 ((cnt : Int) - 1) (by omega) (by omega)]
   rw [show ((cnt : Int) - 1).toNat = cnt - 1 by omega]
@@ -96,7 +99,8 @@ theorem get_prefixes_opcode_run {σ : XState} (h : UserMode64 σ) {r : BitVec 64
     (hnrex : (bits_of_int (ash_int (BitVec.toNatInt b) (-4)) 4 == 4#4) = false)
     (fuel : Int) (hf : 0 < fuel) (cnt : Nat) (hc1 : 0 < cnt) (pf : BitVec 52) (rex : BitVec 8) :
     (get_prefixes_fuel fuel .Mode_64bit (x.setWidth 48) pf rex cnt).run σ =
-      .ok (_update_prefixes_num (_update_prefixes_nxt pf b) (bits_of_int (15 - (cnt : Int)) 4), rex) σ := by
+      .ok (_update_prefixes_num (_update_prefixes_nxt pf b) (bits_of_int (15 - (cnt : Int)) 4),
+          rex) σ := by
   have hf' : (fuel ≤b 0) = false := by simp only [decide_eq_false_iff_not]; omega
   have hc' : (cnt == 0) = false := by simp only [beq_eq_false_iff_ne]; omega
   rw [get_prefixes_fuel.eq_1]

@@ -33,7 +33,8 @@ theorem extract_update_ne (v : BitVec 32) (i j : Nat) (hij : i ≠ j) (x : BitVe
     · simp [h, h']
     · simp [h, h', BitVec.getLsbD_of_ge v i (by omega)]
   · by_cases h : i < 32
-    · simp [h, Nat.not_lt_of_gt h', show ¬ i - j = 0 by omega, BitVec.getLsbD_of_ge x (i - j) (by omega)]
+    · simp [h, Nat.not_lt_of_gt h', show ¬ i - j = 0 by omega,
+        BitVec.getLsbD_of_ge x (i - j) (by omega)]
     · simp [h, BitVec.getLsbD_of_ge v i (by omega)]
 
 /-- `rflagsMerge f u` (what `write_user_rflags u 0` stores) is `u` when `u` is `f` with CF PF
@@ -59,7 +60,8 @@ theorem getLsbD_updateSubrange' {w : Nat} (v : BitVec w) (lo L : Nat) (y : BitVe
   · by_cases h1 : lo ≤ i <;> by_cases h2 : i < lo + L
     · simp [-BitVec.getLsbD_eq_getElem, hi, h1, h2, show ¬ i < lo by omega,
         show i - lo < L by omega, show i - lo < w by omega]
-    · simp [-BitVec.getLsbD_eq_getElem, hi, h1, h2, show ¬ i < lo by omega, show ¬ i - lo < L by omega,
+    · simp [-BitVec.getLsbD_eq_getElem, hi, h1, h2, show ¬ i < lo by omega,
+        show ¬ i - lo < L by omega,
         BitVec.getLsbD_of_ge y (i - lo) (by omega)]
     · simp [-BitVec.getLsbD_eq_getElem, hi, h1, h2, show i < lo by omega]
     · omega
@@ -74,7 +76,8 @@ theorem extractLsb_eq_ofBool (v : BitVec 32) (i : Nat) :
 
 @[simp] theorem one_beq_ofBool (b : Bool) : (1#1 == BitVec.ofBool b) = b := by cases b <;> rfl
 @[simp] theorem zero_beq_ofBool (b : Bool) : (0#1 == BitVec.ofBool b) = !b := by cases b <;> rfl
-@[simp] theorem ofBool_beq_ofBool (a b : Bool) : (BitVec.ofBool a == BitVec.ofBool b) = (a == b) := by
+@[simp] theorem ofBool_beq_ofBool (a b : Bool) : (BitVec.ofBool a == BitVec.ofBool b) =
+    (a == b) := by
   cases a <;> cases b <;> rfl
 
 /-- The six status flags `write_user_rflags` and the arithmetic forms write: CF PF AF ZF SF OF. -/

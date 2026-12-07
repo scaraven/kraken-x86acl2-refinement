@@ -64,7 +64,9 @@ theorem fde_rex_modrm_sib_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   have hc0 : Canonical pc := canonical_of_offsets hc
   have hpre : (get_prefixes .Mode_64bit (pc.setWidth 48) 0#52 0#8 15).run σ =
       .ok (pfOf op 1#4, rex) σ := by
-    rw [get_prefixes, get_prefixes_rex_run h hrip hc0 (by simpa using hc 1 (by omega)) hb0 hr1 hr2 1024 (by decide) 15 (by decide) (by decide),
+    rw [get_prefixes,
+        get_prefixes_rex_run h hrip hc0 (by simpa using hc 1 (by omega)) hb0 hr1 hr2 1024
+            (by decide) 15 (by decide) (by decide),
       get_prefixes_opcode_run h hrip hb1 hcode hnrex _ (by decide) _ (by decide)]
     rfl
   simp only [x86_fetch_decode_execute, run_bind, ms_run h, fault_run h, readReg_run h.app_view,
@@ -73,14 +75,16 @@ theorem fde_rex_modrm_sib_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     pfOf_nxt]
   rw [show (1 + BitVec.toNatInt (1#4) : Int) = ((2 : Nat) : Int) by decide, bits_of_int_natCast,
     add_to_iptr_run σ 2 hc0 (by decide) (hc 2 (by omega))]
-  simp only [run_bind, hvex, hevex, Bool.false_eq_true, ↓reduceIte, hmp, Bool.false_and, Bool.or_self,
+  simp only [run_bind, hvex, hevex, Bool.false_eq_true, ↓reduceIte, hmp, Bool.false_and,
+      Bool.or_self,
     run_pure, rme08_fetch_run h hrip (pc + BitVec.ofNat 64 2) hb2,
     add_to_iptr_off σ pc 2 1 (hc 2 (by omega)) (by decide) (hc 3 (by omega)), Nat.reduceAdd,
     select_address_size, pfOf_adr, Mk_modr_m, Mk_sib, Bool.true_and]
   simp only [in_64bit_mode, BitVec.reduceBEq, Bool.false_eq_true, ↓reduceIte, run_pure,
     Int.reduceBEq, hs]
   simp only [run_bind, rme08_fetch_run h hrip (pc + BitVec.ofNat 64 3) hb3,
-    add_to_iptr_off σ pc 3 1 (hc 3 (by omega)) (by decide) (hc 4 (by omega)), Nat.reduceAdd, run_pure]
+    add_to_iptr_off σ pc 3 1 (hc 3 (by omega)) (by decide)
+        (hc 4 (by omega)), Nat.reduceAdd, run_pure]
   cases (one_byte_opcode_execute .Mode_64bit (pc.setWidth 48) ((pc + 4#64).setWidth 48)
     (pfOf op 1#4) rex op modrm sib).run σ <;> rfl
 
@@ -119,7 +123,8 @@ theorem effaddr_sib_disp8_run {σ : XState} (h : UserMode64 σ) {r : BitVec 64}
 /-- `[base + index*scale + disp32]` (ModRM mod = 10, r/m = 100, SIB byte `sib`); `x` is the
 address of the first displacement byte. -/
 theorem effaddr_sib_disp32_run {σ : XState} (h : UserMode64 σ) {r : BitVec 64}
-    (hrip : σ.regs.get? .rip = some r) {x : BitVec 64} (hx : ∀ k ≤ 3, Canonical (x + BitVec.ofNat 64 k))
+    (hrip : σ.regs.get? .rip = some r) {x : BitVec 64}
+        (hx : ∀ k ≤ 3, Canonical (x + BitVec.ofNat 64 k))
     (f : Nat → BitVec 8) (hd : ∀ k < 4, σ.mem[memKey (x + BitVec.ofNat 64 k)]? = some (f k))
     (rex sib : BitVec 8) {base idx : BitVec 64}
     (hbase : gprGet? σ.regs (regOfIdx (reg_index (_get_sib_base sib) rex 0#2)) = some base)

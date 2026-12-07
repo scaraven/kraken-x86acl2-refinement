@@ -51,7 +51,8 @@ theorem jcc_step {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     is_some, hcond]
   rw [show Sail.BitVec.signExtend ((pc + 2#64).setWidth 48) 64 = pc + 2#64 from hc2]
   cases cond
-  · simp only [Bool.false_eq_true, ↓reduceIte, run_bind, show bits_of_int 4 48 = BitVec.ofNat 48 4 from rfl,
+  · simp only [Bool.false_eq_true, ↓reduceIte, run_bind,
+      show bits_of_int 4 48 = BitVec.ofNat 48 4 from rfl,
       add_to_iptr_off σ pc 2 4 hc2 (by decide) (hc 6 (by omega)), Nat.reduceAdd]
     exact write_iptr_run hc6 hlog
   · have hci : ∀ k ≤ 3, Canonical (pc + 2#64 + BitVec.ofNat 64 k) :=

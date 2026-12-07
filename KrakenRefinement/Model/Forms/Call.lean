@@ -20,13 +20,14 @@ theorem call_step {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (hs : ∀ k ≤ 7, Canonical (sp - 8#64 + BitVec.ofNat 64 k)) :
     (x86_fetch_decode_execute ()).run σ = .ok ()
       { σ with
-        regs := gprSet (σ.regs.insert .rip (pc + 5#64 + (rbAcc 4 f 4).signExtend 64)) .rsp (sp - 8#64)
+        regs := gprSet (σ.regs.insert .rip (pc + 5#64 + (rbAcc 4 f 4).signExtend 64)) .rsp
+            (sp - 8#64)
         mem := wr64 σ.mem (sp - 8#64) (pc + 5#64) } := by
   rw [fde_plain_run h hrip (fun k hk => hc k (by omega)) hb0 (by decide) (by decide) (by decide)
     (by decide) (by decide), dispatch_E8]
   simp only [run_bind, pfOf_lck, BitVec.reduceBEq, Bool.false_eq_true, ↓reduceIte,
-    x86_call_e8_op_en_m, select_operand_size, in_64bit_mode, pfOf_opr, Bool.not_true, Bool.and_false,
-    run_pure, check_range_run 0 4 4 (by decide) (by decide)]
+    x86_call_e8_op_en_m, select_operand_size, in_64bit_mode, pfOf_opr, Bool.not_true,
+    Bool.and_false, run_pure, check_range_run 0 4 4 (by decide) (by decide)]
   have hc0 : Canonical pc := canonical_of_offsets hc
   have hc1 : Canonical (pc + 1#64) := hc 1 (by omega)
   have hc5 : Canonical (pc + 5#64) := hc 5 (by omega)

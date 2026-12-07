@@ -43,8 +43,10 @@ theorem getLsbD_rbAcc_le (n : Nat) (f : Nat → BitVec 8) (k : Nat) (hk : k ≤ 
     rw [rbAcc, getLsbD_updateSubrange_byte _ _ (by omega), ih (by omega)]
     by_cases h1 : 8 * k ≤ i <;> by_cases h2 : i < 8 * k + 8
     · have hq : i / 8 = k := by omega
-      simp [-BitVec.getLsbD_eq_getElem, h1, h2, hq, show i - 8 * k = i % 8 by omega, show i < 8 * (k + 1) by omega]
-    · simp [-BitVec.getLsbD_eq_getElem, h2, show ¬ i < 8 * k by omega, show ¬ i < 8 * (k + 1) by omega]
+      simp [-BitVec.getLsbD_eq_getElem, h1, h2, hq, show i - 8 * k = i % 8 by omega,
+          show i < 8 * (k + 1) by omega]
+    · simp [-BitVec.getLsbD_eq_getElem, h2, show ¬ i < 8 * k by omega,
+        show ¬ i < 8 * (k + 1) by omega]
     · simp [-BitVec.getLsbD_eq_getElem, h1, show i < 8 * k by omega, show i < 8 * (k + 1) by omega]
     · omega
 

@@ -11,7 +11,8 @@ theorem bits_of_int_toInt_add (a b : BitVec 64) : bits_of_int (a.toInt + b.toInt
 
 variable [SailChoice]
 
-theorem rime_size1_run {σ : XState} (h : UserMode64 σ) {r : BitVec 64} (hrip : σ.regs.get? .rip = some r)
+theorem rime_size1_run {σ : XState} (h : UserMode64 σ) {r : BitVec 64}
+    (hrip : σ.regs.get? .rip = some r)
     {x : BitVec 64} (hx : Canonical x) {b : BitVec 8} (hb : σ.mem[memKey x]? = some b) :
     (rime_size .Mode_64bit 1 x 1 ":X" false { mem_ptr? := false }).run σ =
       .ok (Sail.BitVec.signExtend b 64) σ := by
@@ -23,7 +24,8 @@ theorem rime_size1_run {σ : XState} (h : UserMode64 σ) {r : BitVec 64} (hrip :
 
 theorem effaddr_disp8_run {σ : XState} (h : UserMode64 σ) {r : BitVec 64}
     (hrip : σ.regs.get? .rip = some r) {x : BitVec 64} (hx : Canonical x) {d : BitVec 8}
-    (hd : σ.mem[memKey x]? = some d) (rex : BitVec 8) (rm : BitVec 3) (hrm : rm ≠ 4#3) (sib : BitVec 8)
+    (hd : σ.mem[memKey x]? = some d) (rex : BitVec 8) (rm : BitVec 3) (hrm : rm ≠ 4#3)
+        (sib : BitVec 8)
     {base : BitVec 64} (hbase : gprGet? σ.regs (regOfIdx (reg_index rm rex 0#2)) = some base) :
     (x86_effective_addr .Mode_64bit false (x.setWidth 48) rex rm 1#2 sib 0#3).run σ =
       .ok (base + d.signExtend 64, 1) σ := by
@@ -38,7 +40,8 @@ theorem effaddr_disp8_run {σ : XState} (h : UserMode64 σ) {r : BitVec 64}
   simp only [Sail.BitVec.signExtend, bits_of_int_toInt_add]
 
 theorem effaddr_disp32_run {σ : XState} (h : UserMode64 σ) {r : BitVec 64}
-    (hrip : σ.regs.get? .rip = some r) {x : BitVec 64} (hx : ∀ k ≤ 3, Canonical (x + BitVec.ofNat 64 k))
+    (hrip : σ.regs.get? .rip = some r) {x : BitVec 64}
+        (hx : ∀ k ≤ 3, Canonical (x + BitVec.ofNat 64 k))
     (f : Nat → BitVec 8) (hd : ∀ k < 4, σ.mem[memKey (x + BitVec.ofNat 64 k)]? = some (f k))
     (rex : BitVec 8) (rm : BitVec 3) (hrm : rm ≠ 4#3) (sib : BitVec 8)
     {base : BitVec 64} (hbase : gprGet? σ.regs (regOfIdx (reg_index rm rex 0#2)) = some base) :

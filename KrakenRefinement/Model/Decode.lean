@@ -13,7 +13,8 @@ open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 namespace KrakenRefinement.Model
 
 /-- The prefix vector after a scan that found no legacy prefix: opcode `op`, `n` bytes scanned. -/
-def pfOf (op : BitVec 8) (n : BitVec 4) : BitVec 52 := _update_prefixes_num (_update_prefixes_nxt 0 op) n
+def pfOf (op : BitVec 8) (n : BitVec 4) : BitVec 52 := _update_prefixes_num
+    (_update_prefixes_nxt 0 op) n
 
 macro "pf_field" : tactic => `(tactic| (
   apply BitVec.eq_of_getLsbD_eq; intro i hi
@@ -73,7 +74,9 @@ theorem fde_rex_modrm_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   have hc0 : Canonical pc := canonical_of_offsets hc
   have hpre : (get_prefixes .Mode_64bit (pc.setWidth 48) 0#52 0#8 15).run σ =
       .ok (pfOf op 1#4, rex) σ := by
-    rw [get_prefixes, get_prefixes_rex_run h hrip hc0 (by simpa using hc 1 (by omega)) hb0 hr1 hr2 1024 (by decide) 15 (by decide) (by decide),
+    rw [get_prefixes,
+        get_prefixes_rex_run h hrip hc0 (by simpa using hc 1 (by omega)) hb0 hr1 hr2 1024
+            (by decide) 15 (by decide) (by decide),
       get_prefixes_opcode_run h hrip hb1 hcode hnrex _ (by decide) _ (by decide)]
     rfl
   simp only [x86_fetch_decode_execute, run_bind, ms_run h, fault_run h, readReg_run h.app_view,
@@ -82,7 +85,8 @@ theorem fde_rex_modrm_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     pfOf_nxt]
   rw [show (1 + BitVec.toNatInt (1#4) : Int) = ((2 : Nat) : Int) by decide, bits_of_int_natCast,
     add_to_iptr_run σ 2 hc0 (by decide) (hc 2 (by omega))]
-  simp only [run_bind, hvex, hevex, Bool.false_eq_true, ↓reduceIte, hmp, Bool.false_and, Bool.or_self,
+  simp only [run_bind, hvex, hevex, Bool.false_eq_true, ↓reduceIte, hmp, Bool.false_and,
+      Bool.or_self,
     run_pure, rme08_fetch_run h hrip (pc + BitVec.ofNat 64 2) hb2,
     add_to_iptr_off σ pc 2 1 (hc 2 (by omega)) (by decide) (hc 3 (by omega)), Nat.reduceAdd,
     select_address_size, pfOf_adr, Mk_modr_m, Mk_sib, Bool.true_and]

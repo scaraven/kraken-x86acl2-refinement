@@ -42,7 +42,8 @@ theorem bits_of_int_eq (x : Int) (n : Nat) : bits_of_int x n = BitVec.ofInt n x 
   apply BitVec.eq_of_toInt_eq
   rw [BitVec.toInt_ofInt, bits_of_int, Sail.get_slice_int, BitVec.toInt_eq_toNat_bmod]
   have h1 : ((2 : Int) ^ n) ∣ 2 ^ (0 + n + 1) := ⟨2, by rw [Nat.zero_add, Int.pow_succ]⟩
-  have h2 : (0 : Int) ≤ x % 2 ^ (0 + n + 1) := Int.emod_nonneg _ (Int.ne_of_gt (Int.pow_pos (by decide)))
+  have h2 : (0 : Int) ≤ x % 2 ^ (0 + n + 1) := Int.emod_nonneg _
+      (Int.ne_of_gt (Int.pow_pos (by decide)))
   have : ((BitVec.extractLsb' 0 n (BitVec.ofInt (0 + n + 1) x)).toNat : Int) = x % 2 ^ n := by
     rw [BitVec.extractLsb'_toNat, BitVec.toNat_ofInt, Nat.shiftRight_zero, Int.natCast_emod]
     simp only [Int.natCast_pow, Int.cast_ofNat_Int]
@@ -50,7 +51,8 @@ theorem bits_of_int_eq (x : Int) (n : Nat) : bits_of_int x n = BitVec.ofInt n x 
       Int.toNat_of_nonneg h2, Int.emod_emod_of_dvd _ h1]
   rw [this]; simpa [Int.natCast_pow] using Int.emod_bmod x (2 ^ n)
 
-theorem toInt_setWidth48_of_canonical {a : BitVec 64} (h : Canonical a) : (a.setWidth 48).toInt = a.toInt := by
+theorem toInt_setWidth48_of_canonical {a : BitVec 64} (h : Canonical a) :
+    (a.setWidth 48).toInt = a.toInt := by
   rw [canonical_iff, BitVec.toInt_eq_toNat_bmod] at h
   rw [BitVec.toInt_setWidth, BitVec.toInt_eq_toNat_bmod]
   have := a.isLt

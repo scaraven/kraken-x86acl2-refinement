@@ -29,7 +29,8 @@ def gprSet (m : Std.ExtDHashMap Register RegisterType) : Reg64 → BitVec 64 →
   | .r12, v => m.insert .r12 v | .r13, v => m.insert .r13 v | .r14, v => m.insert .r14 v
   | .r15, v => m.insert .r15 v
 
-theorem gprGet?_gprSet_self (m : Std.ExtDHashMap Register RegisterType) (r : Reg64) (v : BitVec 64) :
+theorem gprGet?_gprSet_self (m : Std.ExtDHashMap Register RegisterType) (r : Reg64)
+    (v : BitVec 64) :
     gprGet? (gprSet m r v) r = some v := by
   cases r <;> simp [gprSet, gprGet?]
 
@@ -44,8 +45,8 @@ theorem get?_gprSet_ne_gpr (m : Std.ExtDHashMap Register RegisterType) (r : Reg6
 
 /-- Registers that are not GPRs are untouched by a GPR write. -/
 theorem get?_gprSet_of_not_gpr (m : Std.ExtDHashMap Register RegisterType) (r : Reg64)
-    (v : BitVec 64) {k : Register} (hk : ∀ q, gpr q ≠ k) : (gprSet m r v).get? k = m.get? k := by
-  cases r <;> exact get?_insert_ne (by first | exact hk .rax | exact hk .rbx | exact hk .rcx | exact hk .rdx | exact hk .rsi | exact hk .rdi | exact hk .rsp | exact hk .rbp | exact hk .r8 | exact hk .r9 | exact hk .r10 | exact hk .r11 | exact hk .r12 | exact hk .r13 | exact hk .r14 | exact hk .r15)
+    (v : BitVec 64) {k : Register} (hk : ∀ q, gpr q ≠ k) : (gprSet m r v).get? k = m.get? k :=
+  get?_gprSet_ne_gpr m r v (Ne.symm (hk r))
 
 theorem gpr_ne_of_not_tracked {k : Register} (hk : ¬ Tracked k) (q : Reg64) : gpr q ≠ k := by
   rintro rfl; cases q <;> simp [gpr, tracked] at hk
@@ -74,7 +75,8 @@ theorem rgfi_run (i : BitVec 4) (σ : XState) :
 
 theorem write_rgfi_run (i : BitVec 4) (v : BitVec 64) {σ : XState}
     (hlog : σ.regs.get? .log_register_writes = some false) :
-    (write_rgfi (BitVec.toNatInt i) v).run σ = .ok () { σ with regs := gprSet σ.regs (regOfIdx i) v } := by
+    (write_rgfi (BitVec.toNatInt i) v).run σ = .ok ()
+        { σ with regs := gprSet σ.regs (regOfIdx i) v } := by
   rcases bv4_cases i with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl <;>
   · simp +decide only [write_rgfi, write_gpr, run_bind, BitVec.toNatInt,

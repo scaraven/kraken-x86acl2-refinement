@@ -87,7 +87,8 @@ theorem pf_eq (r : BitVec 64) :
   · simp [h, bits_to_bool]
   · simp [show bitCount (r.toNat % 256) % 2 = 1 by omega, bits_to_bool]
 
-theorem addOut_res : Sail.BitVec.truncate (bits_of_int (a.toNatInt + b.toNatInt) 65) 64 = a + b := by
+theorem addOut_res : Sail.BitVec.truncate
+    (bits_of_int (a.toNatInt + b.toNatInt) 65) 64 = a + b := by
   simp only [bits_of_int_eq, Sail.BitVec.truncate]
   apply BitVec.eq_of_toNat_eq
   simp [BitVec.toNatInt, BitVec.toNat_setWidth, BitVec.toNat_add]

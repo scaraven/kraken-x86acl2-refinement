@@ -73,7 +73,8 @@ theorem mov_store_disp8_step {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
       { σ with regs := σ.regs.insert .rip (pc + BitVec.ofNat 64 4),
                mem := wr64 σ.mem (base + d.signExtend 64) v } :=
   mov_store_core h hrip (n := 1) (by omega) hc hb0 hb1 hb2 hr1 hr2 (by rw [hmod]; decide) hrm
-    (by rw [hmod]; exact effaddr_disp8_run h hrip (hc 3 (by omega)) hb3 rex _ hrm 0#8 hbase) hcea hsrc
+    (by rw [hmod]; exact effaddr_disp8_run h hrip (hc 3 (by omega)) hb3 rex _ hrm 0#8 hbase)
+    hcea hsrc
 
 /-- `mov [base + disp32], r64`: REX.W 89, mod = 10, r/m ≠ 100, four displacement bytes. -/
 theorem mov_store_disp32_step {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}

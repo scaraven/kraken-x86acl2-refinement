@@ -31,7 +31,8 @@ theorem rexw_facts (b : BitVec 8) (h1 : 0x48 ≤ b.toNat) (h2 : b.toNat ≤ 0x4F
 
 theorem check_instruction_length_ok {pc : BitVec 64} (k : Nat) (hk15 : k ≤ 15)
     (hpc : Canonical pc) (hk : Canonical (pc + BitVec.ofNat 64 k)) :
-    check_instruction_length (pc.setWidth 48) ((pc + BitVec.ofNat 64 k).setWidth 48) 0#3 = none := by
+    check_instruction_length (pc.setWidth 48)
+        ((pc + BitVec.ofNat 64 k).setWidth 48) 0#3 = none := by
   have hsum : (pc + BitVec.ofNat 64 k).toInt = pc.toInt + k := by
     have := (canonical_iff pc).1 hpc
     rw [BitVec.toInt_add, BitVec.toInt_eq_toNat_bmod (BitVec.ofNat 64 k), BitVec.toNat_ofNat]
@@ -49,7 +50,8 @@ theorem check_instruction_length_ok {pc : BitVec 64} (k : Nat) (hk15 : k ≤ 15)
     Int.bmod_eq_of_le (n := k) (m := 2 ^ 50) (by omega) (by omega)]
   simp only [decide_eq_true_eq]; split <;> first | rfl | omega
 
-theorem check_instruction_length_ok' {pc : BitVec 64} (k : Nat) (d : BitVec 3) (hk15 : k + d.toNat ≤ 15)
+theorem check_instruction_length_ok' {pc : BitVec 64} (k : Nat) (d : BitVec 3)
+    (hk15 : k + d.toNat ≤ 15)
     (hpc : Canonical pc) (hk : Canonical (pc + BitVec.ofNat 64 (k + d.toNat))) :
     check_instruction_length (pc.setWidth 48) ((pc + BitVec.ofNat 64 k).setWidth 48) d = none := by
   have h1 := (canonical_iff pc).1 hpc
@@ -63,7 +65,8 @@ theorem check_instruction_length_ok' {pc : BitVec 64} (k : Nat) (d : BitVec 3) (
     rw [canonical_iff, hsum' k (by omega)]; omega
   have hd := d.isLt
   simp only [check_instruction_length, toInt_setWidth48_of_canonical hpc,
-    toInt_setWidth48_of_canonical hkc, hsum' k (by omega), bits_of_int_eq, BitVec.toInt_ofInt, BitVec.toNatInt]
+    toInt_setWidth48_of_canonical hkc, hsum' k
+        (by omega), bits_of_int_eq, BitVec.toInt_ofInt, BitVec.toNatInt]
   have e0 : Int.ofNat (BitVec.ofInt 3 ↑(Int.ofNat d.toNat).toNat).toNat = d.toNat := by
     simp
   rw [e0, Int.bmod_eq_of_le (n := pc.toInt + k) (m := 2 ^ 48) (by omega) (by omega),
@@ -77,14 +80,16 @@ variable [SailChoice]
 
 theorem write_rip_run (v : BitVec 48) {σ : XState}
     (hlog : σ.regs.get? .log_register_writes = some false) :
-    (write_rip v).run σ = .ok () { σ with regs := σ.regs.insert .rip (Sail.BitVec.signExtend v 64) } := by
+    (write_rip v).run σ = .ok ()
+        { σ with regs := σ.regs.insert .rip (Sail.BitVec.signExtend v 64) } := by
   simp only [write_rip, run_bind, writeReg_run, regval_into_reg]
   erw [readReg_run (r := .log_register_writes) (by rw [get?_insert_ne (by decide)]; exact hlog)]
   rfl
 
 theorem write_iptr_run {x : BitVec 64} (hx : Canonical x) {σ : XState}
     (hlog : σ.regs.get? .log_register_writes = some false) :
-    (write_iptr .Mode_64bit (x.setWidth 48)).run σ = .ok () { σ with regs := σ.regs.insert .rip x } := by
+    (write_iptr .Mode_64bit (x.setWidth 48)).run σ = .ok ()
+        { σ with regs := σ.regs.insert .rip x } := by
   simp only [write_iptr, in_64bit_mode, ↓reduceIte, write_rip_run _ hlog]
   rw [show Sail.BitVec.signExtend (x.setWidth 48) 64 = x from hx]
 
@@ -132,7 +137,8 @@ theorem select_segment_register_pfOf (op : BitVec 8) (n : BitVec 4) (md : BitVec
 theorem operand_rm_reg8_run (sz8 : Nat) (hs : sz8 = 8) (ac mp : Bool) (seg : Nat) (p4 : Bool)
     (rip : BitVec 48) (rex : BitVec 8) (rm : BitVec 3) (sib : BitVec 8) (k : BitVec 3) {σ : XState}
     {a : BitVec 64} (ha : gprGet? σ.regs (regOfIdx (reg_index rm rex 0#2)) = some a) :
-    (x86_operand_from_modr_m_and_sib_bytes .Mode_64bit 0 sz8 ac mp seg p4 rip rex rm 3#2 sib k).run σ =
+    (x86_operand_from_modr_m_and_sib_bytes .Mode_64bit 0 sz8 ac mp seg p4 rip rex rm 3#2 sib
+        k).run σ =
       .ok (Sail.BitVec.zeroExtend a 512, 0, 0#64) σ := by
   subst hs
   simp only [x86_operand_from_modr_m_and_sib_bytes, BitVec.reduceBEq, ↓reduceIte, run_bind,
