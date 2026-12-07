@@ -5,3 +5,6 @@ import KrakenRefinement.Model.Forms.Add
 import KrakenRefinement.Model.Forms.Ret
 import KrakenRefinement.Model.Forms.Call
 import KrakenRefinement.Model.Forms.Jcc
+import KrakenRefinement.Model.Forms.MovLoad
+import KrakenRefinement.Model.Forms.MovStore
+import KrakenRefinement.Model.Frame

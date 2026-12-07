@@ -73,4 +73,24 @@ theorem jcc_step {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
       add_to_iptr_int_run σ (4 + (rbAcc 4 f 4).toInt) hc2 hr (by rw [e]; exact ht), e]
     exact write_iptr_run ht hlog
 
+theorem run_map {α β : Type} (g : α → β) (x : SailM α) (σ : XState) :
+    (g <$> x).run σ = match x.run σ with
+      | .ok v s => .ok (g v) s
+      | .error e s => .error e s := by
+  show EStateM.map g x σ = _
+  unfold EStateM.map EStateM.run; cases x σ <;> rfl
+
+/-- The condition hypothesis of `jcc_step` is always satisfiable: for each jcc opcode the model's
+condition evaluation only reads `rflags` and returns. -/
+theorem jcc_cond_total (op : BitVec 8) (ho1 : 0x80 ≤ op.toNat) (ho2 : op.toNat ≤ 0x8F) {σ : XState}
+    {f : BitVec 32} (hf : σ.regs.get? .rflags = some f) :
+    ∃ cond, (jcc_cmovcc_setcc_spec op).run σ = .ok cond σ := by
+  have hop : op = 0x80#8 ∨ op = 0x81#8 ∨ op = 0x82#8 ∨ op = 0x83#8 ∨ op = 0x84#8 ∨ op = 0x85#8 ∨
+      op = 0x86#8 ∨ op = 0x87#8 ∨ op = 0x88#8 ∨ op = 0x89#8 ∨ op = 0x8A#8 ∨ op = 0x8B#8 ∨
+      op = 0x8C#8 ∨ op = 0x8D#8 ∨ op = 0x8E#8 ∨ op = 0x8F#8 := by bv_omega
+  rcases hop with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl <;>
+  simp +decide [jcc_cmovcc_setcc_spec, run_bind, run_map, readReg_run hf,
+    Bool.eq_false_or_eq_true, Classical.em]
+
 end KrakenRefinement.Model

@@ -89,12 +89,4 @@ theorem add_rr_step {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   exact write_iptr_run (σ := { σ with regs := R.insert .rflags (rflagsMerge f (addOut a b f).2.1) })
     (hc 3 (by omega)) hlog'
 
-/-- Frame of `add_rr_step`: only the destination GPR, `rflags` and `rip` change; in particular
-`ms` and `fault` stay clear. -/
-theorem add_rr_frame (m : Std.ExtDHashMap Register RegisterType) (d : Reg64) (v : BitVec 64)
-    (rip : RegisterType .rip) (fl : RegisterType .rflags) {k : Register} (hd : k ≠ gpr d)
-    (hf : k ≠ .rflags) (hr : k ≠ .rip) :
-    (((gprSet m d v).insert .rflags fl).insert .rip rip).get? k = m.get? k := by
-  rw [get?_insert_ne (Ne.symm hr), get?_insert_ne (Ne.symm hf), get?_gprSet_ne_gpr _ _ _ hd]
-
 end KrakenRefinement.Model
