@@ -60,6 +60,29 @@ def pilotB (i : Instr) : Bool :=
   addRRB i || movLoadB i || movStoreB i || jccB i || callB i || retB i || movLoadIdxB i ||
     movStoreIdxB i
 
+/-- `xor r64, r64` (`XorRR`). -/
+def xorRRB : Instr → Bool
+  | .regular _ .W64 (.xor (.reg (.low _ .W64)) (.regOrMem (.reg (.low _ .W64)))) => true
+  | _ => false
+
+/-- `cmp r64, r64` (`CmpRR`). -/
+def cmpRRB : Instr → Bool
+  | .regular _ .W64 (.cmp (.reg (.low _ .W64)) (.regOrMem (.reg (.low _ .W64)))) => true
+  | _ => false
+
+/-- `push r64` (`PushR`). -/
+def pushRB : Instr → Bool
+  | .regular _ .W64 (.push (.regOrMem (.reg (.low _ .W64)))) => true
+  | _ => false
+
+/-- `mov r32, imm` (`MovRImm32`). -/
+def movRImm32B : Instr → Bool
+  | .regular _ .W32 (.mov (.reg (.low _ .W32)) (.imm _)) => true
+  | _ => false
+
+/-- The Boolean mirror of `S_lib` (the Stage C1 library's representative forms). -/
+def libB (i : Instr) : Bool := xorRRB i || cmpRRB i || pushRB i || movRImm32B i
+
 /-- `PopToRsp`, decided. -/
 def popToRspB : Instr → Bool
   | .regular _ _ (.pop (.reg r)) => decide (r.base = .rsp)
