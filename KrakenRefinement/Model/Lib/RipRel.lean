@@ -1,5 +1,6 @@
 import KrakenRefinement.Model.EffAddr
 import KrakenRefinement.Model.Lib.AluImm
+import KrakenRefinement.Model.Lib.RipRelAt
 
 /-!
 # Stage C1 library: rip-relative effective addresses, and `lea r64, [rip + disp32]`
@@ -25,19 +26,8 @@ theorem effaddr_rip_run {σ : XState} (h : UserMode64 σ) {r : BitVec 64}
     (rex sib : BitVec 8) :
     (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 3).setWidth 48) rex 5#3 0#2 sib
         0#3).run σ =
-      .ok (pc + BitVec.ofNat 64 7 + (rbAcc 4 f 4).signExtend 64, 4) σ := by
-  have hx : ∀ k ≤ 3, Canonical (pc + BitVec.ofNat 64 3 + BitVec.ofNat 64 k) := fun k hk => by
-    rw [BitVec.add_assoc, ← BitVec.ofNat_add]; exact hc (3 + k) (by omega)
-  have hx' : Sail.BitVec.signExtend ((pc + BitVec.ofNat 64 3).setWidth 48) 64 =
-      pc + BitVec.ofNat 64 3 := hc 3 (by omega)
-  have hr4 := rime_size4_run h hrip hx f hd 1 (by decide) ":X"
-  have h4 : bits_of_int (4 + BitVec.toNatInt (0#3)) 48 = BitVec.ofNat 48 4 := by decide
-  simp only [x86_effective_addr, run_bind, select_address_size, in_64bit_mode, ↓reduceIte, run_pure,
-    Int.reduceBEq, Bool.false_eq_true, x86_effective_addr_32_64, hx']
-  simp +decide only [↓reduceIte, run_pure, run_bind, hr4, h4,
-    add_to_iptr_off σ pc 3 4 (hc 3 (by omega)) (by decide) (hc 7 (by omega))]
-  rw [toInt_setWidth48_of_canonical (hc 7 (by omega))]
-  simp only [Sail.BitVec.signExtend, bits_of_int_toInt_add]
+      .ok (pc + BitVec.ofNat 64 7 + (rbAcc 4 f 4).signExtend 64, 4) σ :=
+  effaddr_rip_at_run h hrip 3 hc f hd rex sib
 
 set_option maxRecDepth 4000 in
 theorem dispatch_8D_raw (pm sr tr pf rex modrm sib) :

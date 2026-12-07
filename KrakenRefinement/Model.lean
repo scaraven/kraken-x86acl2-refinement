@@ -24,6 +24,7 @@ import KrakenRefinement.Model.Lib.Push
 import KrakenRefinement.Model.Lib.MovImm
 import KrakenRefinement.Model.Lib.Pop
 import KrakenRefinement.Model.Lib.AluImm
+import KrakenRefinement.Model.Lib.RipRelAt
 import KrakenRefinement.Model.Lib.RipRel
 import KrakenRefinement.Model.Lib.MovImm64
 import KrakenRefinement.Model.Lib.AluRR32
