@@ -1,6 +1,7 @@
 import KrakenRefinement.Sim.Forms.MemAlu.XorMR
 import KrakenRefinement.Sim.Forms.MemAlu.XorRM
 import KrakenRefinement.Sim.Forms.MemAlu.Lea
+import KrakenRefinement.Model.Forms.MemAlu
 
 /-!
 # Stage C2, batch B3 `MemAlu`: 64-bit memory `xor` and 64-bit `lea`
@@ -39,7 +40,8 @@ example : S_memAlu (.regular .W64 .W64 (.xor (.reg (.low .rdi .W64))
         .int64 (-8)⟩)))) = some [0x4a, 0x33, 0x7c, 0x3e, 0xf8] :=
   ⟨.inr (.inl (.inr ⟨_, _, _, _, _, rfl⟩)), by decide +kernel⟩
 
-example : S_memAlu (.regular .W64 .W64 (.lea (.low .rbp .W64) ⟨some (.reg .rsp), none, .int64 32⟩)) ∧
+example :
+    S_memAlu (.regular .W64 .W64 (.lea (.low .rbp .W64) ⟨some (.reg .rsp), none, .int64 32⟩)) ∧
     Enc.encode ⟨fun _ => 0, fun _ => 0⟩ 0x401000 5 {} (.regular .W64 .W64
       (.lea (.low .rbp .W64) ⟨some (.reg .rsp), none, .int64 32⟩)) =
       some [0x48, 0x8d, 0x6c, 0x24, 0x20] :=

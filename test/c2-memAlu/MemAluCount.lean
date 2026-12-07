@@ -10,6 +10,9 @@ in each program, per form, and the check that none of them is already in `S_pilo
 plan (`doc/evidence/stageC-plan.md`, B3) assigns 202 instructions to the batch: `XorMR64` 104,
 `XorRM64` 25, `Lea64` 73. Program order as in `test/census/DecideCost.lean`: memcpy, memset,
 xmss_verify, keccak_f, Hasher::update, Hasher::finalize, LayerSignature::read, wots_leaf.
+The theorems compare counts, not the identity of the accepted instructions: that `memAluB`
+accepts exactly the plan's 202 rests on these per-program, per-form counts together with the
+cross-check against `test/census/results/raw-llvm.tsv` in `doc/evidence/c2-memAlu.md`.
 Run with `run.sh` (see README.md).
 -/
 
@@ -52,5 +55,8 @@ theorem lib7_memAlu_count :
   decide +kernel
 
 #print axioms memAlu_count
+#print axioms xorMR64_count
+#print axioms xorRM64_count
+#print axioms lea64_count
 #print axioms memAlu_disjoint
 #print axioms lib7_memAlu_count

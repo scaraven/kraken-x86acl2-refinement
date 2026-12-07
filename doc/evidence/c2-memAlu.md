@@ -78,7 +78,7 @@ keccak_f, Hasher::update, Hasher::finalize, LayerSignature::read, wots_leaf.
 
 No difference from the plan. The per-program numbers also agree with a count of the census rows
 of `test/census/results/raw-llvm.tsv` by form key (the eight `xor`/`lea` keys of B3 grouped by
-function). Axioms of the three `#print axioms` lines: `[propext]`. Cost: 4.9 s user, 2.33 GB peak
+function). Axioms of the six `#print axioms` lines: `[propext]`. Cost: 4.9 s user, 2.33 GB peak
 (`/usr/bin/time lake env lean MemAluCount.lean`). The gate can fail: changing the last entry of
 `memAlu_count` to 94 makes the kernel reject the `decide` proof.
 

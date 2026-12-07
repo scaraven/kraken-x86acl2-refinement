@@ -11,11 +11,11 @@ the given SIB byte, and `hea` is the effective-address run at `pc + L` (any of t
 `effaddr_*` lemmas, through `memOperand`/`memOperandIdx`). So one lemma serves the forms with and
 without a SIB byte.
 
-* `alu_eg_mem_run`: the E-G handler `x86_add_xadd_adc_sub_sbb_or_and_xor_cmp_test_e_g n` (`01 09
+* `alu_eg_mem_run`: the E-G handler `x86_add_xadd_adc_sub_sbb_or_and_xor_cmp_test_e_g m` (`01 09
   21 29 31` ...) with a memory `r/m` and REX.W: read 8 bytes at `ea`, the spec run, write the
   result back at `ea` (read-modify-write), reduced to `write_user_rflags; write_iptr` on the
-  state with the store done, for every operation that writes (`n ≠ 7, 8, 38`).
-* `alu_ge_mem_run`: the G-E handler `x86_add_adc_sub_sbb_or_and_xor_cmp_g_e n` (`03 0b ... 33`)
+  state with the store done, for every operation that writes (`m ≠ 7, 8, 38`).
+* `alu_ge_mem_run`: the G-E handler `x86_add_adc_sub_sbb_or_and_xor_cmp_g_e m` (`03 0b ... 33`)
   with a memory source: read 8 bytes at `ea`, the result written to the `reg` register.
 * `lea_mem_run`: `x86_lea` (`8d`) with REX.W and a memory operand: the effective address written
   to the `reg` register, no memory access.
@@ -40,7 +40,7 @@ theorem dispatch_33_sib (sr tr rex modrm sib) :
         0x33#8 modrm sib := by
   rw [dispatch_33_raw]; simp [pfOf_lck]
 
-/-- E-G ALU operation `n` with a memory destination at `ea` (read-modify-write), REX.W. -/
+/-- E-G ALU operation `m` with a memory destination at `ea` (read-modify-write), REX.W. -/
 theorem alu_eg_mem_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (hrip : σ.regs.get? .rip = some pc) {L n : Nat} (hL : L ≤ 4) (hn : n ≤ 4)
     (hc : ∀ k ≤ L + n, Canonical (pc + BitVec.ofNat 64 k))
@@ -79,7 +79,6 @@ theorem alu_eg_mem_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
       _get_sib_base sib == 4#3) || (_get_modr_m_mod modrm == 1#2 || _get_modr_m_mod modrm == 2#2) &&
       (_get_modr_m_r_m modrm == 4#3 && _get_sib_base sib == 5#3))) = true then 2 else 3) = seg
   have hseg : (seg == 4 || seg == 5) = false := by subst hs; split <;> rfl
-  have hlog := h.log_register_writes
   simp only [x86_operand_from_modr_m_and_sib_bytes, run_bind, hm3, Bool.false_eq_true, ↓reduceIte,
     show ((8 : Int)).toNat = 8 from rfl, hea, alignment_checking_enabled_p_run h, Bool.and_false,
     run_pure, rme_size8_run h hrip hcea g hmem seg hseg]
@@ -96,10 +95,10 @@ theorem alu_eg_mem_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   simp only [en, add_to_iptr_off σ pc L n hcL (by omega) hcn,
     check_instruction_length_ok (L + n) (by omega) hc0 hcn, is_some, Bool.false_eq_true,
     ↓reduceIte, run_bind, readReg_run hf, ev, hspec, hm, hm78, x86_operand_to_reg_mem, hm3,
-    alignment_checking_enabled_p_run h, Bool.and_false, run_pure, wme_size8_run h hrip hcea seg hseg,
-    e5]
+    alignment_checking_enabled_p_run h, Bool.and_false, run_pure,
+    wme_size8_run h hrip hcea seg hseg, e5]
 
-/-- G-E ALU operation `n` with a memory source at `ea`, REX.W. -/
+/-- G-E ALU operation `m` with a memory source at `ea`, REX.W. -/
 theorem alu_ge_mem_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (hrip : σ.regs.get? .rip = some pc) {L n : Nat} (hL : L ≤ 4) (hn : n ≤ 4)
     (hc : ∀ k ≤ L + n, Canonical (pc + BitVec.ofNat 64 k))
@@ -125,7 +124,8 @@ theorem alu_ge_mem_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
       (do write_user_rflags out undef
           write_iptr .Mode_64bit ((pc + BitVec.ofNat 64 (L + n)).setWidth 48)).run
         { σ with
-          regs := aluWriteGE m σ.regs (regOfIdx (reg_index (_get_modr_m_reg modrm) rex 2#2)) r } := by
+          regs :=
+            aluWriteGE m σ.regs (regOfIdx (reg_index (_get_modr_m_reg modrm) rex 2#2)) r } := by
   rw [hdec, hdisp]
   have hw := rexw_facts rex hr1 hr2
   have hm3 : (_get_modr_m_mod modrm == 3#2) = false := by simpa using hmod3
