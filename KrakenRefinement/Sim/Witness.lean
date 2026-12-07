@@ -100,7 +100,7 @@ theorem pilot_progIn : ProgIn S_pilot Host.prog := by
   | 2 => cases hk; exact ⟨Or.inr (Or.inr (Or.inl ⟨_, _, _, rfl⟩)), id⟩
   | 3 => cases hk; exact ⟨Or.inr (Or.inr (Or.inr (Or.inl ⟨_, _, _, _, rfl⟩))), id⟩
   | 4 => cases hk; exact ⟨Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨_, _, _, rfl⟩)))), id⟩
-  | 5 => cases hk; exact ⟨Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨_, _, rfl⟩)))), id⟩
+  | 5 => cases hk; exact ⟨Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨_, _, rfl⟩))))), id⟩
   | 6 => cases hk
   | n + 7 => cases hk
 
