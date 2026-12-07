@@ -14,8 +14,6 @@ directives whose start address is `s.pc`. Under `Host` this file shows:
   `Executable.step` builds (`step_eq_directive`).
 -/
 
-
-
 namespace KrakenRefinement.Glue
 
 /-- Interpreting a prefix of size-`0` inert directives changes nothing. -/
@@ -68,7 +66,8 @@ theorem step_eq_ret_of_forall_size_eq_zero (s : MachineState) (ret : MachineStat
     (h : ∀ c ∈ Host.exe.directivesAtAddress s.pc, c.size = 0) :
     Host.exe.step s ret inferInstance = ret s := by
   have := interp_append_of_inert (pre := Host.exe.directivesAtAddress s.pc)
-    (fun c hc => ⟨h c hc, inert_of_mem_exe (Kraken.Executable.mem_of_mem_directivesAtAddress hc) (h c hc)⟩)
+    (fun c hc => ⟨h c hc,
+      inert_of_mem_exe (Kraken.Executable.mem_of_mem_directivesAtAddress hc) (h c hc)⟩)
     [] s.data s.pc (fun pc d => ret ⟨d, pc⟩)
   rw [List.append_nil] at this
   exact this
