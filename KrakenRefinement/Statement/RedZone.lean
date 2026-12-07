@@ -22,7 +22,9 @@ adversarial environment, without changing any existing definition:
   Kraken step from the clobbered state.
 * `RefinementSigFor W E S` and `refinementSig_of_stepSim : StepSimFor E S → RefinementSigFor W E S`.
 * Relations to the old statements: `step1H_zero_iff`, `step1C_of_step1H`,
-  `refinementFor_of_refinementSig_zero`.
+  `refinement_of_refinementSig` (every `W`), `refinementFor_of_refinementSig_zero`;
+  `sigRun_final` (the final states are `R`-related).
+* Admissible environments: `envOK_id` (no clobber) and `envFF` (0xFF at every clobberable key).
 
 The non-vacuity witnesses (a red-zone-respecting program, and a program that is refuted) are in
 `Witness.lean`.
@@ -35,8 +37,9 @@ namespace KrakenRefinement
 /-! ## Specification -/
 
 /-- `a` is in the signal window of `rsp`: `a = rsp - 128 - k` for some `1 ≤ k ≤ W`, mod `2^64`.
-If `rsp < 128 + W` the window wraps to the top of the address space; it reaches the red zone or
-the bytes above `rsp` only if `W > 2^64 - 129` or so. Real `W` is a few KB. -/
+If `rsp < 128 + W` the window wraps to the top of the address space. It reaches the red zone
+(and the bytes at and above `rsp`) exactly when `W ≥ 2^64 - 127`: `rsp - 1` is at distance
+`2^64 - 127`. Real `W` is a few KB. -/
 def InSigWindow (W : Nat) (rsp a : BitVec 64) : Prop :=
   1 ≤ (rsp - 128 - a).toNat ∧ (rsp - 128 - a).toNat ≤ W
 
@@ -64,8 +67,10 @@ variable [Host]
 def step1H (W : Nat) (s : MachineState) (Q : MachineState → Prop) : Prop :=
   ∀ t, Clobber W s t → step1C t Q
 
-/-- `s'` is a successor of `t` on some branch of Kraken's step (some choice of `undefined`). -/
-def Reach (t s' : MachineState) : Prop := ¬ step1 Host.exe t (· ≠ s')
+/-- `s'` is a successor of one Kraken step from `t`: the step succeeds from `t` (no failing
+branch), and some branch (some choice of `undefined`) ends in `s'`. False from a stuck `t`. -/
+def Reach (t s' : MachineState) : Prop :=
+  step1 Host.exe t (fun _ => True) ∧ ¬ step1 Host.exe t (· ≠ s')
 
 end HostSection
 
@@ -96,7 +101,8 @@ variable [Host] (E : Encoder) (hints : Nat → E.Hint)
 /-- A run under `env` from boundary `j`, Kraken state `s`, model state `σ`, ending in Kraken
 state `sf` and model state `σf`. At each boundary the environment clobbers (`env j σ`), and the
 clobbered model state is related to a clobber `t` of `s`. Then either `post t` holds and the run
-ends, or `n` model steps match one Kraken step from `t` to a successor `s'` (`Reach t s'`). -/
+ends, or `n` model steps match one Kraken step from `t` to a successor `s'` (`Reach t s'`, which
+requires Kraken's step from `t` to succeed). -/
 inductive SigRun (W : Nat) (env : Nat → XState → XState) (post : MachineState → Prop) :
     Nat → MachineState → XState → MachineState → XState → Prop
   | done {j s σ t} : Clobber W s t → R E hints t (env j σ) → post t →
@@ -110,7 +116,8 @@ end Code
 end Model
 
 /-- Whatever Kraken proves with `Eventually (step1H W)` (and a clobber-closed postcondition)
-holds on the model under every admissible environment, clobbering at Kraken step boundaries. -/
+holds on the model under every admissible environment, clobbering at Kraken step boundaries.
+The final states are also `R`-related (`sigRun_final`). -/
 def RefinementSigFor (W : Nat) (E : Encoder) (S : Instr → Prop) : Prop :=
   ∀ [Host] [SailChoice] (hints : Nat → E.Hint) (s : MachineState) (σ : XState)
     (post : MachineState → Prop) (env : Nat → XState → XState),
@@ -146,6 +153,27 @@ theorem clobber_insert (W : Nat) (s : MachineState) (a : BitVec 64) (v : UInt8)
     exact ⟨fun h => h.elim (fun e => e ▸ ha) id, Or.inr⟩
   · have : a ≠ b := by rintro rfl; exact hb hw
     simp [Std.ExtHashMap.getElem?_insert, this]
+
+/-- The environment that changes nothing is admissible, for every window size. -/
+theorem envOK_id [SailChoice] (W : Nat) (dom : DataMem) : EnvOK W dom (fun _ σ => σ) :=
+  fun _ σ => ⟨σ.mem, rfl, fun _ => Iff.rfl, fun _ _ => rfl⟩
+
+open Classical in
+/-- An environment that clobbers: it writes 0xFF at every clobberable key, at every boundary. -/
+noncomputable def envFF [SailChoice] (W : Nat) (dom : DataMem) : Nat → XState → XState :=
+  fun _ σ => { σ with mem := σ.mem.map fun k v => if SigKey W dom σ k then 0xFF else v }
+
+/-- `envFF` is admissible. -/
+theorem envFF_ok [SailChoice] (W : Nat) (dom : DataMem) : EnvOK W dom (envFF W dom) := by
+  intro j σ
+  refine ⟨_, rfl, fun k => Std.ExtHashMap.mem_map, fun k hk => ?_⟩
+  rw [Std.ExtHashMap.getElem?_map]
+  cases σ.mem[k]? <;> simp [hk]
+
+/-- Kraken's step cannot be stuck towards a `Reach`-successor. -/
+theorem not_reach_of_stuck [Host] {t : MachineState} (h : ¬ step1 Host.exe t (fun _ => True))
+    (s' : MachineState) : ¬ Reach t s' :=
+  fun hr => h hr.1
 
 section HostSection
 variable [Host]
@@ -197,7 +225,8 @@ private theorem Effects.all_reach_aux {Q : MachineState → Prop} :
 
 private theorem step1C_reach_aux [Host] {t : MachineState} {Q : MachineState → Prop}
     (h : step1C t Q) : step1C t (fun x => Q x ∧ Reach t x) :=
-  Effects.all_imp (fun _ hx => ⟨⟨hx.1.1, hx.2⟩, hx.1.2⟩) _ (Effects.all_reach_aux _ h)
+  Effects.all_imp (fun _ hx => ⟨⟨hx.1.1, Effects.all_imp (fun _ _ => trivial) _ h, hx.2⟩, hx.1.2⟩)
+    _ (Effects.all_reach_aux _ h)
 
 end Helpers
 
@@ -312,16 +341,34 @@ private theorem sigRun_id_aux [Host] [SailChoice] {E : Encoder} {hints : Nat →
     obtain ⟨n', hn', hR'⟩ := ih
     exact ⟨n + n', runN_trans hrun hn', hR'⟩
 
-/-- For `W = 0` the signal statement implies the original one (run it with the environment that
-changes nothing). -/
+/-- The final states of a run are `R`-related and satisfy `post`. -/
+theorem sigRun_final [Host] [SailChoice] {E : Encoder} {hints : Nat → E.Hint} {W : Nat}
+    {env : Nat → XState → XState} {post : MachineState → Prop} {j : Nat}
+    {s sf : MachineState} {σ σf : XState}
+    (h : SigRun E hints W env post j s σ sf σf) : R E hints sf σf ∧ post sf := by
+  induction h with
+  | done _ hR hp => exact ⟨hR, hp⟩
+  | step _ _ _ _ _ _ _ ih => exact ih
+
+/-- For every `W`, the signal statement gives the conclusion of `RefinementFor` from the
+stronger hypothesis `Eventually (step1H W) (PostH W post)` (run it with the identity
+environment). -/
+theorem refinement_of_refinementSig {W : Nat} {E : Encoder} {S : Instr → Prop}
+    (h : RefinementSigFor W E S) [Host] [SailChoice] (hints : Nat → E.Hint) (s : MachineState)
+    (σ : XState) (post : MachineState → Prop) (hp : ProgIn S Host.prog)
+    (he : Encodable E hints) (hR : R E hints s σ)
+    (hev : Eventually (step1H W) (PostH W post) s) :
+    ∃ n σ' s', runN n σ = some σ' ∧ post s' ∧ R E hints s' σ' ∧ Frame s σ σ' ∧
+      SameDom s s' := by
+  obtain ⟨s', σ', hrun, hpost, hF, hD⟩ :=
+    h hints s σ post (fun _ σ => σ) hp he hR (envOK_id W _) hev
+  obtain ⟨n, hn, hR'⟩ := sigRun_id_aux hrun
+  exact ⟨n, σ', s', hn, hpost, hR', hF, hD⟩
+
+/-- For `W = 0` the signal statement implies the original one. -/
 theorem refinementFor_of_refinementSig_zero (E : Encoder) (S : Instr → Prop)
     (h : RefinementSigFor 0 E S) : RefinementFor E S := by
   intro instH instC hints s σ post hp he hR hev
-  have henv : EnvOK 0 s.data.dmem (fun _ σ => σ) := fun _ σ =>
-    ⟨σ.mem, rfl, fun _ => Iff.rfl, fun _ _ => rfl⟩
-  obtain ⟨s', σ', hrun, hpost, hF, hD⟩ :=
-    h hints s σ post (fun _ σ => σ) hp he hR henv (eventually_step1H_zero hev)
-  obtain ⟨n, hn, hR'⟩ := sigRun_id_aux hrun
-  exact ⟨n, σ', s', hn, hpost, hR', hF, hD⟩
+  exact refinement_of_refinementSig h hints s σ post hp he hR (eventually_step1H_zero hev)
 
 end KrakenRefinement

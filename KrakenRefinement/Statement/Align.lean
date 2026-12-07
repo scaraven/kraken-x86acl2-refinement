@@ -17,9 +17,13 @@ This file fixes the convention the verified encoder will follow, as a specificat
   bytes, `e9 rel32` beyond), followed by NOPs.
 * any other `pad`: the low byte of `pad`, repeated.
 
-Only `pad ∈ {none, some 0x90}` is meant to enter a proved instruction set: other fill bytes are
-executed by the CPU (`00 00` is `add %al,(%rax)`), while Kraken skips them, so step_sim is false
-for them (issue I-4, `issues/3-nopalign-fill`). `NopAlignFill` names the excluded forms.
+Only `pad ∈ {none, some 0x90}` is meant to enter a proved instruction set. Other fill bytes are
+in general not NOPs and are executed by the CPU, while Kraken skips them, so step_sim fails for
+them; this is shown for `pad = 0` (`00 00` is `add %al,(%rax)`; issue I-4,
+`issues/3-nopalign-fill`). `NopAlignFill` names the excluded forms; it also excludes
+`some p` with `p % 256 = 0x90, p ≠ 0x90`, whose padding is NOPs, to keep the set simple. No
+statement uses `NopAlignFill` yet: the future instruction set (`formOf`/`SupportedTarget`,
+DESIGN §3.8) is to exclude it; until then a chosen `S` must be disjoint from it.
 
 Known deviation, left to the encoder's hints: after a data directive (not an instruction) GNU
 `as` emits one `90` and then the NOP fill of the remaining bytes.
@@ -29,7 +33,8 @@ namespace KrakenRefinement
 
 /-! ## Specification -/
 
-/-- Padding of `.align a` at address `addr`: the bytes up to the next multiple of `a`. -/
+/-- Padding of `.align a` at address `addr`: the bytes up to the next multiple of `a`. GNU `as`
+accepts only powers of two for `a` (x86 ELF); every in-scope form has one. -/
 def alignGap (a : Nat) (addr : Int64) : Nat :=
   if a = 0 then 0 else (a - addr.toBitVec.toNat % a) % a
 

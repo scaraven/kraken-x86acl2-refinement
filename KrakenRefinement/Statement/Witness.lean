@@ -2,7 +2,7 @@ import KrakenRefinement.Statement.Main
 import KrakenRefinement.Statement.RedZone
 
 /-!
-# Non-vacuity of the `step1C` hypothesis on a real leaf, and the `pop %rsp` exhibit
+# Non-vacuity witnesses: a real leaf, the `pop %rsp` exhibit, and the red zone
 
 * `leaf_eventually_step1C`: for the leaf `push %rbx; pop %rbx; ret` (bytes 53 5b c3, one byte
   each, placed at 0x401000 under a concrete `Host`), from a state with a canonical stack and a
@@ -11,6 +11,12 @@ import KrakenRefinement.Statement.RedZone
 * `popRsp_step1C`: `step1C` holds for `pop %rsp` at rsp = 0x0000_7FFF_FFFF_FFF8, where the model
   raises :NON-CANONICAL-STACK-ADDRESS (review r2-E A-1). Hence `PopToRsp` is excluded in
   `ProgIn`.
+* Red zone (DESIGN §3.9), on `movq %rax, D(%rsp); movq D(%rsp), %rbx` at 0x401000:
+  `redzone_safe` (D = -8: `Eventually (step1H W)` for every `W < 2^64 - 128`);
+  `redzone_unsafe_step1C` (D = -200: Kraken proves the round trip without signals),
+  `redzone_unsafe_small` (it survives `W < 65`), and `redzone_unsafe_not_step1H` /
+  `redzone_unsafe_not_postH` (refuted under signals for every `W ≥ 65` by an explicit clobber).
+  `reach_store` and `not_reach_stuck` pin `Reach` on the real successor and on a stuck state.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out
@@ -510,6 +516,26 @@ theorem redzone_unsafe_small (W : Nat) (hW : W < 65) :
 /-- The data memory after the store of rax at `-200(%rsp)`. -/
 def rzM1 : DataMem :=
   Mem.storeInt rzD0.dmem rzA200 Width.W64.bytes (rzD0.regs.get (.low .rax .W64)).toInt
+
+/-- `Reach` holds for the real successor of the store. -/
+theorem reach_store : Reach ⟨rzD0, 0x401000⟩ ⟨{ rzD0 with dmem := rzM1 }, 0x401001⟩ := by
+  refine ⟨?_, ?_⟩ <;> rw [rz_store_eq (-200) rfl] <;>
+    simp only [rzAddr_200, MachineData.store, Effects.All_require_write_access, rz_load200]
+  · trivial
+  · exact fun h => h rfl
+
+/-- With no memory mapped, the store fails (`nonmem_store`): Kraken's step is stuck. -/
+theorem rz_stuck : ¬ step1 Host.exe ⟨{ rzD0 with dmem := {} }, 0x401000⟩ (fun _ => True) := by
+  rw [rz_store_eq (-200) rfl]
+  have h : ∀ a, Mem.loadInt ({} : DataMem) a 8 = none := by
+    intro a; simp [Mem.loadInt, Mem.loadBytes, List.range_succ]
+  simp only [MachineData.store, Effects.All_require_write_access, h]
+  exact id
+
+/-- `Reach` is false from the stuck state, for every candidate successor. -/
+theorem not_reach_stuck (s' : MachineState) :
+    ¬ Reach ⟨{ rzD0 with dmem := {} }, 0x401000⟩ s' :=
+  not_reach_of_stuck rz_stuck s'
 
 theorem rzM1_mem : rzA200 + 7 ∈ rzM1 := by
   rw [Std.ExtHashMap.mem_iff_isSome_getElem?]

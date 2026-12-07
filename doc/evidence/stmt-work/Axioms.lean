@@ -48,6 +48,14 @@ open KrakenRefinement KrakenRefinement.Witness
 #print axioms mirror_clobber
 #print axioms refinementSig_of_stepSim
 #print axioms refinementFor_of_refinementSig_zero
+#print axioms refinement_of_refinementSig
+#print axioms sigRun_final
+#print axioms envOK_id
+#print axioms envFF_ok
+#print axioms not_reach_of_stuck
+#print axioms reach_store
+#print axioms rz_stuck
+#print axioms not_reach_stuck
 #print axioms redzone_safe
 #print axioms redzone_unsafe_step1C
 #print axioms redzone_unsafe_small
