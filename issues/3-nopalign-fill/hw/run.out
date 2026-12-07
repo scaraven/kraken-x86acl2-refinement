@@ -1,0 +1,17 @@
+   0:	48 89 f8             	mov    %rdi,%rax
+   3:	90                   	nop
+   4:	90                   	nop
+   5:	90                   	nop
+   6:	90                   	nop
+   7:	90                   	nop
+   8:	90                   	nop
+   9:	90                   	nop
+   a:	90                   	nop
+   b:	90                   	nop
+   c:	90                   	nop
+   d:	90                   	nop
+   e:	00 00                	add    %al,(%rax)
+  10:	c3                   	ret
+model name	: AMD EPYC 9254 24-Core Processor
+address 0x404090, al = 0x90, byte before = 0x00
+byte after = 0x90 (Kraken's successor keeps 0x00)

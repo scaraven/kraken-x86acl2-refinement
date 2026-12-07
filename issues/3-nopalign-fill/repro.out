@@ -1,0 +1,30 @@
+== GNU as: padding bytes (gas-padding.sh)
+gas-padding.sh: 1200 cases written to gas-padding.out and AlignGas.lean
+repro (.fill 14; .align 16, 0; hlt):
+   d:	90                   	nop
+   e:	00 00                	add    %al,(%rax)
+  10:	f4                   	hlt
+== alignPad agrees with GNU as on all measured cases (AlignGas.lean; silent = all #guard pass)
+== Kraken side proved, R proved, model executed (AlignIssue.lean)
+Kraken successor (kraken_successor_unique, R_successor_needs): rip=0x401010 mem[0x600010]=0x00
+control: .align 16 (bytes 66 90), rax=0x600010
+  start:  rip=0x000000000040100e mem[0x600010]=0x00
+  step 1: OK rip=0x0000000000401010 mem[0x600010]=0x00
+  step 2: ERROR 4198416 Out of Memory Range
+.align 16, 0 (bytes 00 00), rax=0x600010 (mapped, al=0x10)
+  start:  rip=0x000000000040100e mem[0x600010]=0x00
+  step 1: OK rip=0x0000000000401010 mem[0x600010]=0x10
+  step 2: ERROR 4198416 Out of Memory Range
+.align 16, 0 (bytes 00 00), rax=0x700010 (unmapped)
+  start:  rip=0x000000000040100e mem[0x600010]=0x00
+  step 1: ERROR 7340048 Out of Memory Range
+h1/h1m: (xstep (σ0 0x600010)).map (mem[0x600010]) = some (some 0x10#8)
+h2: ((xstep (σ0 0x600010)).bind xstep).isNone = true
+'AlignIssue.kraken_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlignIssue.kraken_step1C' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlignIssue.kraken_successor_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlignIssue.encodable' depends on axioms: [propext, Quot.sound]
+'AlignIssue.R_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlignIssue.not_R_zero_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlignIssue.R_successor_needs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlignIssue.not_stepSim_of_run' depends on axioms: [propext, Classical.choice, Quot.sound]
