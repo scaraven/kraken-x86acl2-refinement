@@ -20,12 +20,13 @@ How it works:
   `size`, the layout's size: `size` is checked, never used to choose a form.
 * `Hint` restricts the candidates: 8- vs 32-bit displacement, immediate and branch offset, the
   `01 /r` vs `03 /r` direction for register-register operands, the accumulator short forms, the
-  order of the `rep` and `66` prefixes, and the NOP sequence. `Hint` defaults (`{}`) choose the shortest form that fits, which is what
-  LLVM MC does for values it knows when it assembles; operands that are relocations or other
-  forward references are assembled in the long form, which the test chooses by hint.
+  order of the `rep` and `66` prefixes, and the NOP sequence. `Hint` defaults (`{}`) choose the
+  shortest form that fits, which is what LLVM MC does for values it knows when it assembles.
+  Operands that are relocations or other forward references are assembled in the long form,
+  which the test chooses by hint.
 
-Scope: 64-bit mode, address size 64 (and 32 with the `67` prefix), general-purpose
-instructions. AVX/SSE instructions and `mulx` (VEX) return `none`.
+Scope: 64-bit mode, address size 64 (and 32 with the `67` prefix, where a displacement counts
+modulo `2^32`), general-purpose instructions. AVX/SSE instructions and `mulx` (VEX) return `none`.
 -/
 
 namespace KrakenRefinement.Enc
@@ -150,12 +151,25 @@ def modrm (md reg rm : Nat) : UInt8 := UInt8.ofNat (md * 64 + (reg % 8) * 8 + rm
 def scaleBits : Width → Nat
   | .W8 => 0 | .W16 => 1 | .W32 => 2 | .W64 => 3
 
+/-- The displacement that matters at address size `aw`. At address size 32 the address is
+computed modulo `2^32` (Kraken's `AddrExpr.interp`, like the hardware), so only the
+displacement modulo `2^32` matters; it is taken as a signed 32-bit number. -/
+def dispVal (aw : Width) (v : Int) : Int :=
+  if aw = .W32 then
+    let u := v % 2 ^ 32
+    if u < 2 ^ 31 then u else u - 2 ^ 32
+  else v
+
+/-- A displacement field of `bits` bits for the value `v` at address size `aw`. -/
+def dispFits (aw : Width) (bits : Nat) (v : Int) : Bool := inS bits (dispVal aw v)
+
 /-- Displacement candidates `(mod, field)` for a base register; `zeroOk` iff `mod = 00` is
 available (base not `rbp`/`r13`). -/
-def dispCands (h : Choice) (zeroOk : Bool) (e : ConstExpr) : List (Nat × List Piece) :=
-  let d0 := (0, [Piece.num e 0 (· == 0)])
-  let d8 := (1, [Piece.num e 1 (inS 8)])
-  let d32 := (2, [Piece.num e 4 (inS 32)])
+def dispCands (aw : Width) (h : Choice) (zeroOk : Bool) (e : ConstExpr) :
+    List (Nat × List Piece) :=
+  let d0 := (0, [Piece.num e 0 (dispVal aw · == 0)])
+  let d8 := (1, [Piece.num e 1 (dispFits aw 8)])
+  let d32 := (2, [Piece.num e 4 (dispFits aw 32)])
   match h with
   | .auto => (if zeroOk then [d0] else []) ++ [d8, d32]
   | .short => [d8]
@@ -186,7 +200,7 @@ def memMod (aw : Width) (h : Choice) (a : AddrExpr) : Option Mod := do
       | some (i, s) => UInt8.ofNat (s * 64 + (i % 8) * 8 + 5)
       | none => UInt8.ofNat (4 * 8 + 5)
     some { x, addrPre,
-           body := fun reg => [[.lit (modrm 0 reg 4), .lit sib, .num a.disp 4 (inS 32)]] }
+           body := fun reg => [[.lit (modrm 0 reg 4), .lit sib, .num a.disp 4 (dispFits aw 32)]] }
   | some (.reg b) =>
     let bn := regNum b
     let needSib := idx.isSome || bn % 8 == 4
@@ -197,7 +211,7 @@ def memMod (aw : Width) (h : Choice) (a : AddrExpr) : Option Mod := do
       else []
     let rm := if needSib then 4 else bn % 8
     some { x, b := decide (8 ≤ bn), addrPre,
-           body := fun reg => (dispCands h (bn % 8 != 5) a.disp).map fun (md, d) =>
+           body := fun reg => (dispCands aw h (bn % 8 != 5) a.disp).map fun (md, d) =>
              .lit (modrm md reg rm) :: sib ++ d }
 
 def rmMod {w} (aw : Width) (h : Hint) : RegOrMem w → Option Mod
@@ -288,8 +302,9 @@ def aluOp (d : Nat) {w} (aw : Width) (h : Hint) (dst : RegOrMem w) (src : Operan
         else []
       | .mem _ => []
     if w = .W8 then
+      -- imm8 is the only immediate form of an 8-bit operation, under every hint.
       let gen ← withModRM pre W (digit d) m [0x80] [[immFull w e]]
-      immChoice h.imm (some (acc ++ gen)) none
+      some (acc ++ gen)
     else
       let short ← withModRM pre W (digit d) m [0x83] [[immS8 w e]]
       let long ← withModRM pre W (digit d) m [0x81] [[immFull w e]]
@@ -411,9 +426,8 @@ def imulOp {w} (aw : Width) (h : Hint) (d : Option (RegOrMem w)) (a : RegOrMem w
   | _, _ => none
 
 /-- `bt`/`bts` (`0f a3`/`0f ab`, `0f ba /4`/`0f ba /5`). -/
-def btOp (opReg : UInt8) (d : Nat) {w} (h : Hint) (base : Reg w) (off : BitOffset w) :
+def btOp (opReg : UInt8) (d : Nat) {w} (base : Reg w) (off : BitOffset w) :
     Option (List (List Piece)) := do
-  let _ := h
   if w = .W8 then none
   let (pre, W) := opsz w
   match off with
@@ -511,8 +525,8 @@ def operationForms {w} (aw : Width) (h : Hint) : Operation w → Option (List (L
   | .bswap d => do
     if w = .W8 || w = .W16 then none
     withOpReg [] (opsz w).2 (regCode d) 0xc8 [[]] (esc := [0x0f])
-  | .bt b o => btOp 0xa3 4 h b o
-  | .bts b o => btOp 0xab 5 h b o
+  | .bt b o => btOp 0xa3 4 b o
+  | .bts b o => btOp 0xab 5 b o
   | .cld => some [lits [0xfc]]
   | .std => some [lits [0xfd]]
   | .jcc cc l =>

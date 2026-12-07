@@ -32,7 +32,7 @@ name = "Code"
 globs = ["NativeRustcArm.Code.Infix", "NativeRustcX64.Code.Xmss", "NativeRustcX64.Code.Common.+", "NativeRustcX64.Code.Xmss.+"]
 [[lean_lib]]
 name = "EncCore"
-globs = ["KrakenRefinement.Encoder.Core", "KrakenRefinement.Encoder.Nops"]
+globs = ["KrakenRefinement.Encoder.Core", "KrakenRefinement.Encoder.Nops", "KrakenRefinement.Encoder.Hints"]
 [[lean_exe]]
 name = "check"
 root = "Check"

@@ -6,6 +6,12 @@ padding the assembler emits, and LLVM MC and GNU as emit different sequences, so
 a hint (`NopStyle`). Both assemblers fill `n` bytes with as many maximal NOPs as fit, followed
 by one shorter NOP for the remainder (measured: `.nops n` and `.p2align` padding after an
 instruction, n = 1..63, LLVM 23.1.1 MC via rustc 1.99.1 and GNU as 2.42; `test/genc/`).
+
+Bound: this holds for GNU as only up to n = 87 (seven 11-byte NOPs and a remainder). From 88
+bytes on, GNU as 2.42 starts the padding with a jump over it (`eb rel8`, from about 130 bytes
+`e9 rel32`), then NOPs, so `nops .gnu n` does not reproduce GNU's bytes for `nop n` with
+n ≥ 88 or for an alignment padding of 88 bytes or more. LLVM MC keeps plain NOPs (measured up to
+191 bytes). The leanXMSS corpus pads at most 15 bytes (`.p2align 4`).
 -/
 
 namespace KrakenRefinement.Enc

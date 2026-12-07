@@ -20,11 +20,7 @@ def enc : Encoder where
 theorem enc_length {L : Labels} {c : EncCtx enc.Hint} {i : Instr} {bs : List UInt8}
     (h : enc.encode L c i = some bs) : bs.length = c.size := by
   simp only [enc, encode] at h
-  split at h
-  · split at h
-    · exact (Option.some.inj h) ▸ ‹_›
-    · exact absurd h (by simp)
-  · exact absurd h (by simp)
+  split at h <;> (try split at h) <;> simp_all
 
 /-- The size never selects the bytes: two sizes give the same bytes or one gives none. -/
 theorem enc_size_independent {L : Labels} {a : Int64} {h : Hint} {i : Instr} {n m : Nat}

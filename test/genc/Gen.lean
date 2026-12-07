@@ -1,5 +1,5 @@
 import Lean.Data.Json
-import KrakenRefinement.Encoder.Core
+import KrakenRefinement.Encoder.Hints
 import Kraken.X64.PrintATT
 import Kraken.X64.Parser
 
@@ -560,45 +560,6 @@ def genCases (seed n : Nat) : List Case :=
 def intelText (i : Instr) : String := toString i
 
 /-! ## Comparison -/
-
-def hexByte (b : UInt8) : String :=
-  let s := Nat.toDigits 16 b.toNat
-  String.ofList (if s.length = 1 then '0' :: s else s)
-
-def hex (bs : List UInt8) : String := " ".intercalate (bs.map hexByte)
-
-def parseHex (s : String) : List UInt8 :=
-  let v (c : Char) := if c.toNat ≤ 57 then c.toNat - 48 else c.toNat - 87
-  let rec go : List Char → List UInt8
-    | a :: b :: rest => UInt8.ofNat (v a * 16 + v b) :: go rest
-    | _ => []
-  go s.toList
-
-def hintsToTry (style : NopStyle) : List Hint :=
-  let base : Hint := { nops := style }
-  let singles : List Hint :=
-    [{ base with rel := Choice.long }, { base with disp := Choice.long },
-     { base with imm := Choice.long }, { base with swap := true }, { base with noAcc := true },
-     { base with disp := Choice.short }, { base with imm := Choice.short },
-     { base with repFirst := true }]
-  let pairs : List Hint := singles.flatMap fun a => singles.map fun b =>
-    { a with rel := if b.rel != Choice.auto then b.rel else a.rel,
-             disp := if b.disp != Choice.auto then b.disp else a.disp,
-             imm := if b.imm != Choice.auto then b.imm else a.imm,
-             swap := a.swap || b.swap, noAcc := a.noAcc || b.noAcc,
-             repFirst := a.repFirst || b.repFirst }
-  base :: singles ++ pairs
-
-def choiceName : Choice → String
-  | Choice.auto => "auto" | Choice.short => "short" | Choice.long => "long"
-
-def hintName (h : Hint) : String :=
-  let parts := (if h.rel != Choice.auto then [s!"rel={choiceName h.rel}"] else []) ++
-    (if h.disp != Choice.auto then [s!"disp={choiceName h.disp}"] else []) ++
-    (if h.imm != Choice.auto then [s!"imm={choiceName h.imm}"] else []) ++
-    (if h.swap then ["swap"] else []) ++ (if h.noAcc then ["noAcc"] else []) ++
-    (if h.repFirst then ["repFirst"] else [])
-  if parts.isEmpty then "default" else ",".intercalate parts
 
 /-- Result of one assembly of one case. -/
 structure Asm where

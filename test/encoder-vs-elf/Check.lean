@@ -1,6 +1,6 @@
 import Lean.Data.Json
 import NativeRustcX64.Code.Xmss
-import KrakenRefinement.Encoder.Core
+import KrakenRefinement.Encoder.Hints
 import Kraken.X64.PrintATT
 
 /-!
@@ -31,21 +31,6 @@ structure Func where
   name : String
   start : Nat
   insns : Array Insn
-
-def hexByte (b : UInt8) : String :=
-  let s := Nat.toDigits 16 b.toNat
-  String.ofList (if s.length = 1 then '0' :: s else s)
-
-def hex (bs : List UInt8) : String := " ".intercalate (bs.map hexByte)
-
-def parseHex (s : String) : List UInt8 :=
-  let cs := s.toList
-  let rec go : List Char → List UInt8
-    | a :: b :: rest =>
-      UInt8.ofNat ((Char.toNat a |> fun c => if c ≤ 57 then c - 48 else c - 87) * 16 +
-        (Char.toNat b |> fun c => if c ≤ 57 then c - 48 else c - 87)) :: go rest
-    | _ => []
-  go cs
 
 def getNat (j : Json) : Except String Nat := do
   let n ← j.getNat?
@@ -98,33 +83,6 @@ def place (f : Func) (p : Program) : Except String (List Placed) := do
     | _ => throw s!"{f.name}: unexpected data directive"
   if i != f.insns.size then throw s!"{f.name}: {f.insns.size - i} ELF instructions left over"
   pure out.toList
-
-/-- Hints in the order they are tried: the default first, then single changes, then pairs. -/
-def hintsToTry (style : NopStyle) : List Hint :=
-  let base : Hint := { nops := style }
-  let singles : List Hint :=
-    [{ base with rel := Choice.long }, { base with disp := Choice.long },
-     { base with imm := Choice.long }, { base with swap := true }, { base with noAcc := true },
-     { base with disp := Choice.short }, { base with imm := Choice.short },
-     { base with repFirst := true }]
-  let pairs : List Hint := singles.flatMap fun a => singles.map fun b =>
-    { a with rel := if b.rel != Choice.auto then b.rel else a.rel,
-             disp := if b.disp != Choice.auto then b.disp else a.disp,
-             imm := if b.imm != Choice.auto then b.imm else a.imm,
-             swap := a.swap || b.swap, noAcc := a.noAcc || b.noAcc,
-             repFirst := a.repFirst || b.repFirst }
-  base :: singles ++ pairs
-
-def choiceName : Choice → String
-  | Choice.auto => "auto" | Choice.short => "short" | Choice.long => "long"
-
-def hintName (h : Hint) : String :=
-  let parts := (if h.rel != .auto then [s!"rel={choiceName h.rel}"] else []) ++
-    (if h.disp != .auto then [s!"disp={choiceName h.disp}"] else []) ++
-    (if h.imm != .auto then [s!"imm={choiceName h.imm}"] else []) ++
-    (if h.swap then ["swap"] else []) ++ (if h.noAcc then ["noAcc"] else []) ++
-    (if h.repFirst then ["repFirst"] else [])
-  if parts.isEmpty then "default" else ",".intercalate parts
 
 def main (args : List String) : IO UInt32 := do
   let (path, styleS, mode) ← match args with

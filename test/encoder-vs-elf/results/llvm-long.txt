@@ -362,11 +362,10 @@ _RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher6update: 108 directives, 103 instruction
   0x2058de: xorq %rax, 120(%r14): ELF [49 31 46 78] enc(default) [49 31 46 78]
   0x2058e2: movq (%rsp), %rax: ELF [48 8b 04 24] enc(default) [48 8b 04 24]
   0x20590a: addq $56, %rsp: ELF [48 83 c4 38] enc(default) [48 83 c4 38]
-_RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher8finalize: 85 directives, 82 instructions: 0 match with the default hint, 60 with another hint, 22 do not match
-  hint rel=long,disp=long,imm=long: 60
+_RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher8finalize: 85 directives, 82 instructions: 0 match with the default hint, 61 with another hint, 21 do not match
+  hint rel=long,disp=long,imm=long: 61
   0x20597f: lea 8(%rsp), %r12: ELF [4c 8d 64 24 08] enc(default) [4c 8d 64 24 08]
   0x2059a3: xorb $1, 8(%rsp,%r14,1): ELF [42 80 74 34 08 01] enc(default) [42 80 74 34 08 01]
-  0x2059a9: xorb $-128, 143(%rsp): ELF [80 b4 24 8f 00 00 00 80] enc(default) [80 b4 24 8f 00 00 00 80]
   0x2059b1: movq 8(%rsp), %rax: ELF [48 8b 44 24 08] enc(default) [48 8b 44 24 08]
   0x2059be: movq 16(%rsp), %rax: ELF [48 8b 44 24 10] enc(default) [48 8b 44 24 10]
   0x2059cb: movq 24(%rsp), %rax: ELF [48 8b 44 24 18] enc(default) [48 8b 44 24 18]
@@ -463,8 +462,8 @@ _RNvMs_NtCs7Pyp4CbMBld_9lean_xmss6schemeNtB4_14LayerSignature4read: 185 directiv
   0x205e58: movq 8(%rsp), %rcx: ELF [48 8b 4c 24 08] enc(default) [48 8b 4c 24 08]
   0x205e5d: movq (%rcx), %rax: ELF [48 8b 01] enc(default) [48 8b 01]
   0x205e60: movq 8(%rcx), %rcx: ELF [48 8b 49 08] enc(default) [48 8b 49 08]
-_RNvNtCs7Pyp4CbMBld_9lean_xmss4wots9wots_leaf: 588 directives, 570 instructions: 0 match with the default hint, 467 with another hint, 103 do not match
-  hint rel=long,disp=long,imm=long: 467
+_RNvNtCs7Pyp4CbMBld_9lean_xmss4wots9wots_leaf: 588 directives, 570 instructions: 0 match with the default hint, 471 with another hint, 99 do not match
+  hint rel=long,disp=long,imm=long: 471
   0x205eca: movq %rdi, 96(%rsp): ELF [48 89 7c 24 60] enc(default) [48 89 7c 24 60]
   0x205ed7: movl %ecx, 52(%rsp): ELF [89 4c 24 34] enc(default) [89 4c 24 34]
   0x205ee5: movq %rdx, 8(%rsp): ELF [48 89 54 24 08] enc(default) [48 89 54 24 08]
@@ -476,9 +475,7 @@ _RNvNtCs7Pyp4CbMBld_9lean_xmss4wots9wots_leaf: 588 directives, 570 instructions:
   0x2060aa: movq 8(%rsp), %rax: ELF [48 8b 44 24 08] enc(default) [48 8b 44 24 08]
   0x2060b2: movq %rax, 8(%rsp): ELF [48 89 44 24 08] enc(default) [48 89 44 24 08]
   0x2060e5: lea 2(%rax), %ecx: ELF [8d 48 02] enc(default) [8d 48 02]
-  0x2060ef: andb $3, %r9b: ELF [41 80 e1 03] enc(default) [41 80 e1 03]
   0x2060f3: movb %r9b, -1(%rdi): ELF [44 88 4f ff] enc(default) [44 88 4f ff]
-  0x206104: andb $3, %r9b: ELF [41 80 e1 03] enc(default) [41 80 e1 03]
   0x206108: movb %r9b, (%rdi): ELF [44 88 0f] enc(default) [44 88 0f]
   0x20610b: addq $4, %rax: ELF [48 83 c0 04] enc(default) [48 83 c0 04]
   0x20610f: addq $2, %rdi: ELF [48 83 c7 02] enc(default) [48 83 c7 02]
@@ -554,8 +551,6 @@ _RNvNtCs7Pyp4CbMBld_9lean_xmss4wots9wots_leaf: 588 directives, 570 instructions:
   0x2067b5: movq 72(%rsp), %rax: ELF [48 8b 44 24 48] enc(default) [48 8b 44 24 48]
   0x2067c2: movq 64(%rsp), %rax: ELF [48 8b 44 24 40] enc(default) [48 8b 44 24 40]
   0x2067f0: .align 16: bytes agree (0 bytes) but size 0 violates instrSize_pos (issue I-2): unencodable
-  0x206844: xorb $1, 128(%rsp,%r15,1): ELF [42 80 b4 3c 80 00 00 00 01] enc(default) [42 80 b4 3c 80 00 00 00 01]
-  0x20684d: xorb $-128, 263(%rsp): ELF [80 b4 24 07 01 00 00 80] enc(default) [80 b4 24 07 01 00 00 80]
   0x206995: movq %rax, 80(%rsp): ELF [48 89 44 24 50] enc(default) [48 89 44 24 50]
   0x20699a: movq %rcx, 88(%rsp): ELF [48 89 4c 24 58] enc(default) [48 89 4c 24 58]
   0x20699f: movq 56(%rsp), %r14: ELF [4c 8b 74 24 38] enc(default) [4c 8b 74 24 38]
@@ -568,4 +563,4 @@ _RNvNtCs7Pyp4CbMBld_9lean_xmss4wots9wots_leaf: 588 directives, 570 instructions:
   0x206b20: movq 96(%rsp), %rbx: ELF [48 8b 5c 24 60] enc(default) [48 8b 5c 24 60]
   0x206b25: lea 1(%rbx), %rdi: ELF [48 8d 7b 01] enc(default) [48 8d 7b 01]
   0x206b39: movb $1, (%rbx): ELF [c6 03 01] enc(default) [c6 03 01]
-TOTAL non-matching instructions: 554
+TOTAL non-matching instructions: 549

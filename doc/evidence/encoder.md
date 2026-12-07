@@ -26,14 +26,21 @@ Tool and raw results: `test/encoder-vs-elf/` (README there).
 * Special cases implemented: `rsp`/`r12` base needs a SIB; `rbp`/`r13` base has no `mod = 00`
   form; no base means SIB with base 101 and disp32 (`mod = 00`, `rm = 101` is rip-relative);
   `rsp` cannot be an index; `spl/bpl/sil/dil` need REX and `ah/ch/dh/bh` forbid it;
-  address size 32 adds `67`; shifts by 1 use `d0/d1`.
+  address size 32 adds `67`, and there a displacement counts modulo `2^32` (Kraken's
+  `AddrExpr.interp` and the hardware both compute the address modulo `2^32`), so
+  `4294967295(%r15d,%r14d,2)` encodes as disp8 `ff`, as both assemblers do; shifts by 1 use
+  `d0/d1`.
 * `nop n` = `n` bytes of the style's NOP padding (the `.nops n` bytes).
   `.nopalign a pad` = `(-addr) mod a` bytes: NOP padding when `pad = none`, or `pad = 0x90`
   under the GNU style; otherwise `replicate n pad` (`pad` is the `.align` fill byte). Under the
   LLVM style `pad = 0x90` is `replicate n 0x90`: measured, LLVM MC treats an explicit `0x90`
   fill as data, GNU as treats it as code padding (`test/genc/`).
   LLVM's NOP padding uses 10-byte NOPs (`66 2e 0f 1f 84 …`) then one remainder NOP; GNU's uses
-  11-byte NOPs (`66 66 2e 0f 1f 84 …`). Both measured for n = 1..63.
+  11-byte NOPs (`66 66 2e 0f 1f 84 …`). Both measured for n = 1..63. Bound for GNU: from
+  n = 88 on, GNU as 2.42 starts the padding with a jump over it (`eb rel8`, later `e9 rel32`),
+  so `nops .gnu n` reproduces GNU only for n ≤ 87 (measured: n = 87 is NOPs, n = 88 starts with
+  `eb 56`, n = 200 with `e9 c3 00 00 00`); no hint models the jump form. LLVM MC keeps plain NOPs
+  (measured to 191 bytes). The leanXMSS corpus pads at most 15 bytes.
 * Not covered (returns `none`): AVX/SSE instructions, `mulx` (VEX), address sizes 8/16,
   `rip` with an index or at address size 32, memory-to-memory forms, and widths the ISA lacks
   (`push` of 32 bits, `movzx` from 32 bits, 8-bit `lea`/`cmov`/`imul`/`bt`, …).
@@ -72,8 +79,8 @@ Every instruction matched with the default hint `{}`. So, on this corpus, LLVM M
 both pick the shortest encoding, the `01 /r` direction, the accumulator forms and `d1` shifts
 by 1, and every branch to a local label fits where the assembler relaxed it.
 
-Negative controls (same run): forcing the all-32-bit hint leaves 554 of 1819 instructions
-unmatched (`results/llvm-long.txt`), and flipping one ELF byte (xmss_verify's 10th instruction)
+Negative controls (same run): forcing the all-32-bit hint leaves 549 of 1819 instructions
+unmatched (554 before an 8-bit ALU immediate was given its only form, imm8, under every hint) (`results/llvm-long.txt`), and flipping one ELF byte (xmss_verify's 10th instruction)
 makes exactly that instruction fail (`results/corrupt.txt`, 3 = 2 + 1).
 
 Caveats: the LLVM ELF is assembled by rustc's integrated LLVM MC (the same LLVM 23.1.1 as
