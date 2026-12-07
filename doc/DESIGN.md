@@ -21,7 +21,7 @@ Pinned inputs (as of 2026-12-07):
 | Kraken (upstream, reference only) | `566929d1`, `nightly-2026-09-21` | `/home/devops/riscv-fuzz/kraken` |
 | leanVM | PR #992 on #990 on #989, head `554e31c203` | `/home/devops/leanEthereum/leanVM` |
 | x86isa model | ACL2 `78cd95e` → translator (**uncommitted**, §4.4) → Sail 0.20.3 → lean-sail v6 `c816ea7a` (+ `vendor/lean-sail-v4.36.patch`) → post-processing T1–T4 (`scripts/postprocess_model.py`) | `kraken-refinement/vendor/x86isa`, committed in `kraken-refinement` `fc9cfe4`; `PROVENANCE` records the input sha256 `68e4d98b…` |
-| Issues | reproductions of I-1 and I-2 | `kraken-refinement/issues/`, commit `29c11ba`; `doc/evidence/ISSUES.md` |
+| Issues | reproductions of I-1 and I-2; I-4 (`.align` fill byte, Kraken #303) | `kraken-refinement/issues/`, commit `29c11ba` (I-1, I-2); `issues/3-nopalign-fill/` (I-4); `doc/evidence/ISSUES.md` |
 | Corpus | leanVM recipe reproduced byte-identically (sha256 `4cd020e3…` = leanVM's pin) | `kraken-refinement/corpus/`, commit `6fcce96`; `doc/evidence/CORPUS.md` |
 
 All evidence the document cites is copied into the repository under `doc/evidence/` (agent
@@ -64,6 +64,18 @@ mode.
 - **I-2, confirmed by running LLVM.** leanVM's ELF witness gives `xmss_verify` and `wots_leaf`
   a layout that differs from the linked ELF after an empty alignment directive. User decision
   D-B.
+- **I-4, confirmed (Kraken #303).** `.align a, p` with a fill byte `p` other than 0x90 is a
+  no-op in Kraken, but GNU `as` fills the gap with `p` repeated and the CPU executes those
+  bytes (`00 00` is `add %al,(%rax)`). Kraken side proved in Lean, model executed, native run.
+  Such forms are to be excluded from every proved set (`NopAlignFill`, §4.3; no statement uses
+  it yet, so a chosen `S` must be disjoint from it); leanVM's ingest never emits them.
+
+**Extension: signals and the red zone (§3.9).** `RefinementSigFor W` is a variant of the theorem
+in which an asynchronous environment (a signal handler) may overwrite the `W` bytes below the
+128-byte red zone between any two Kraken steps. The implication from `step_sim` is proved
+(`refinementSig_of_stepSim`; `step_sim` itself is open), and two
+small witnesses show that it separates red-zone-safe code from code that keeps live data below
+the red zone (Kraken #92).
 
 **Evidence so far (tests, not proofs).** An executable re-implementation of the relation as now
 written is satisfied by real code (§5.6). On the fork and the v4.36 model, 25 programs, including
@@ -411,10 +423,17 @@ def RTotalStatement (E : Encoder) : Prop :=
 | `step1_conj : Step1ConjStatement` | from `Effects.all_and` | `Main.lean:84` |
 | `eventually_step1C_of_inv` | `Eventually (step1 Host.exe) post s` plus a per-step invariant that re-establishes itself with `CanonSucc` gives `Eventually step1C post s` (§2.5) | `Main.lean:90` (kept; its invariant must hold forever, which review G-1 showed is unusable for a callee) |
 | `eventually_step1C_of_inv_until` (round 3) | the same with the weaker hypothesis `Inv s → ¬ post s → …`: the invariant need only hold until `post` (review G-1). This is the route for leanVM (§2.5). | `Main.lean:107` |
-| `leaf_eventually_step1C` | `Eventually step1C` for `push %rbx; pop %rbx; ret` under a concrete hand-made `Host` | `Witness.lean:165` |
-| `popRsp_step1C`, `popRsp_intermediate_not_canonical` | the `pop %rsp` residual (§2.5) | `Witness.lean:219, 236` |
+| `leaf_eventually_step1C` | `Eventually step1C` for `push %rbx; pop %rbx; ret` under a concrete hand-made `Host` | `Witness.lean:173` |
+| `popRsp_step1C`, `popRsp_intermediate_not_canonical` | the `pop %rsp` residual (§2.5) | `Witness.lean:227, 244` |
 | `userMode64_userState c` | the literal `userInit` state satisfies `UserMode64`, for every `[SailChoice]` | `UserInit.lean:54` |
 | `memKey_inj`, `getElem?_toDMem`, `getElem?_toXMem`, `memAgree` | region-built memories (§5.2) | `MemSpec.lean` |
+| `refinementSig_of_stepSim W E S : StepSimFor E S → RefinementSigFor W E S` | the red-zone/signal variant follows from `step_sim` for every window `W` (§3.9) | `RedZone.lean:352` |
+| `refinement_of_refinementSig`, `refinementFor_of_refinementSig_zero E S : RefinementSigFor 0 E S → RefinementFor E S` | for every `W` the variant gives `RefinementFor`'s conclusion from `Eventually (step1H W) (PostH W post)`; at `W = 0` it implies the original statement (§3.9) | `RedZone.lean` |
+| `sigRun_final`, `envOK_id`, `envFF_ok`, `envFF_at` | a run's final states are `R`-related; the identity and a 0xFF-writing environment are admissible for every `W`, and the latter writes 0xFF at every mapped clobberable key (§3.9) | `RedZone.lean` |
+| `eventually_step1H_mono` | `Eventually (step1H W') (PostH W' post)` implies it for every `W ≤ W'` (§3.9) | `RedZone.lean` |
+| `reach_store`, `not_reach_stuck` | `Reach` holds for a real successor and fails from a stuck state (§3.9) | `Witness.lean` |
+| `redzone_safe`, `redzone_unsafe_step1C`, `redzone_unsafe_small`, `redzone_unsafe_not_step1H`, `redzone_unsafe_not_postH` | non-vacuity of `step1H W`: red-zone code is safe for every `W < 2^64 - 127` (tight: at `W = 2^64 - 127` the window reaches `rsp - 1`); code using `rsp-200` is safe under `step1C` and for `W < 65`, unsafe for every `W ≥ 65` (§3.9) | `Witness.lean:493-591` |
+| `alignPad_length`, `alignGap_lt` | the `.align` padding convention has the requested length (§4.3) | `Align.lean` |
 
 **Open:** `StepSimFor` (M5/M6) and `RTotalStatement`.
 
@@ -453,7 +472,8 @@ obligation (§2.5).
 There are three cases for `n`:
 - `n = 0` for Kraken no-op steps.
 - `n = c + 1` for `rep` with count `c` (§1.2).
-- `n = number of NOP instructions` for `.nopalign` padding.
+- `n = number of NOP instructions` for `.nopalign` padding, or `n = 1` from 88 bytes on, where
+  GNU `as` emits one `jmp` over the rest (`alignPad`, §4.3).
 
 `rDetermines` together with `SameDom` makes `s'` unique, so the existential cannot pick a
 convenient state. `Eventually` is inductive, so `n` is finite: x86isa terminates.
@@ -506,7 +526,7 @@ the *intermediate* rsp + 8 in `add_to_sptr` (vendor `DecodingAndSpecUtils.lean:1
 for `pop %rsp` the final rsp is the popped value (fork `Semantics-fork.lean:640-644`). With rsp =
 `0x0000_7FFF_FFFF_FFF8` and `0x1000` stored there, `step1C` holds and the model throws. **Confirmed on both sides:** in Lean,
 `popRsp_step1C` proves `step1C` for exactly this state, and `popRsp_intermediate_not_canonical`
-shows that rsp + 8 is not canonical (`Witness.lean:219, 236`). The model run
+shows that rsp + 8 is not canonical (`Witness.lean:227, 244`). The model run
 (`doc/evidence/stmt-work/XPopRsp.out`, round-0 harness state) gives `:NON-CANONICAL-STACK-ADDRESS`, with
 `pop %rsp` from rsp = 0x1000 as the passing control. **Decision taken (STATEMENT-DRAFT; I agree):
 exclude the form, not change `CanonSucc`.** `PopToRsp` (any `pop` whose destination has base
@@ -546,7 +566,7 @@ checked when F enters `targetForms` and recorded in `Supported.lean`.
   facts go inside leanVM's existing proofs (*inferred*, not shown).
 
 Evidence so far:
-1. `leaf_eventually_step1C` (`Witness.lean:165`, proved) gives `Eventually step1C` for
+1. `leaf_eventually_step1C` (`Witness.lean:173`, proved) gives `Eventually step1C` for
    `push %rbx; pop %rbx; ret` under a concrete hand-made `Host`, from rsp = 0x7FFF_0000_1000 with
    return address 0x401100. It is proved by three direct steps, **not** through a lifting lemma, so
    neither lemma's hypothesis has a witness yet. **Limits:** concrete values; the layout is
@@ -571,6 +591,8 @@ Evidence so far:
 | Kraken matches a feature the target CPU lacks | `rep bsf` read as TZCNT | **No**, because `feature_flag_fn = 1` (§4.4). Handled by keeping such forms out of `targetForms` |
 | Out-of-slice instruction | PSHUFB | No (excluded by `ProgIn S`) |
 | Errors in R, `UserMode64`, the loader model | — | No (TCB, §4) |
+| Kraken skips bytes the CPU executes | `.align 16, 0` (I-4) | **Yes**: `step_sim` is refuted for `.align 16, 0` given the executed model run (`not_stepSim_of_run`, conditional on two `#eval` facts, §7 I-4), so such forms are to be excluded (`NopAlignFill`, §4.3; not yet used by a statement) |
+| Kraken code relies on memory below the red zone | live data at `rsp-200` across an instruction (Kraken #92) | **No** by `RefinementFor` (no signals); **yes** by `RefinementSigFor W` for `W ≥ 65` at that offset, as a Kraken-side obligation (`step1H W`, §3.9) |
 
 ### 2.7 Future work: progress and precision
 
@@ -986,10 +1008,15 @@ statement. Proved subsets are `S := fun i => ∃ f ∈ provedForms, formOf i = s
   'addr32|\(%e[a-z]{2}\)|\(%r[0-9]+d\)'` gives 0 on the verifier and signatures asm). Adding
   W32 later needs an encoder 0x67 path under G-enc and a decision on repString's W32 count-0
   `undefined` case.
-- **`.nopalign a (some m)`** (max-skip; fork `Syntax-fork.lean:252`): excluded. When the required
-  padding exceeds `m`, GNU emits 0 bytes, which hits the D-B problem. The corpus has none: ingest
-  maps `.p2align k` to `.align 2^k` without max-skip (`RustcIngest/X64.lean:28-31`), and no corpus
-  file has a three-argument `.p2align` (review F-9).
+- **`.nopalign a (some p)` with `p ≠ 0x90`** (fork `Syntax-fork.lean:252`): to be excluded
+  (`NopAlignFill`, `Statement/Align.lean`; not yet referenced by a statement: `formOf` and
+  `SupportedTarget` are to use it, and until then a chosen `S` must be disjoint from it). **Correction:** earlier rounds called `p` a max-skip
+  bound. It is the `.align` **fill byte**: Kraken prints `.align a, p` (fork `PrintATT.lean:133-134`),
+  and GNU `as` then fills the gap with `p` repeated, which the CPU executes while Kraken steps over
+  it (I-4). `.nopalign a none` and `.nopalign a (some 0x90)` are padded with NOPs and stay in scope
+  (§4.3). The corpus has no fill byte in code: ingest maps `.p2align k` to `.align 2^k`
+  (`RustcIngest/X64.lean:28-31`); the two `.p2align 3, 0x0` in the signatures file are in
+  `.rodata` (I-4).
 - **`pop %rsp`**: excluded (§2.5).
 - **`rep bsf` / TZCNT** (verifier only): kept out until Kraken's `rep bsf` is the intersection of
   BSF and TZCNT, i.e. `undefined` wherever they differ (zero source; CF/ZF). Reason: the model
@@ -997,6 +1024,78 @@ statement. Proved subsets are `S := fun i => ∃ f ∈ provedForms, formOf i = s
   TZCNT would pass Claim G and be wrong on a `target-cpu=x86-64` machine (review F-6). The
   alternative, a BMI1 assumption in Claim E, is not recommended. This narrows scope only and
   needs no user decision.
+
+### 3.9 Signals and the red zone (extension; Kraken #92)
+
+`KrakenRefinement/Statement/RedZone.lean`. Nothing in §2–§3.8 changes.
+
+**Why.** The x86-64 SysV ABI reserves 128 bytes below `rsp` (the red zone): a signal handler's
+frame is placed below it. So bytes at `rsp-129` and lower can be overwritten at any instruction
+boundary by the kernel delivering a signal. Kraken has no signals. A Kraken proof can therefore
+rely on data stored below the red zone, and the main theorem cannot notice: x86isa has no signals
+either, and `RefinementFor` runs both machines without interference. Kraken issue #92 asks for
+exactly this to be ruled out.
+
+**The idea.** Let an adversary, the *environment*, overwrite the `W` bytes just below the red
+zone, `rsp-128-W … rsp-129` (wrapping modulo 2^64), between any two Kraken steps. Then:
+- Kraken side: `step1H W s Q` asks that `Q` hold after one step from **every** clobbered version
+  of `s` (`Clobber W s t`: same `dmem` domain, same bytes outside the window, anything inside).
+  `Eventually (step1H W) (PostH W post)` is the clobber-tolerant analogue of
+  `Eventually step1C post`; `PostH W post` asks `post` of every clobbered final state, because a
+  signal can also arrive after the last instruction, before the caller reads the result.
+- Model side: an environment `env j σ` rewrites model memory at the same window keys, only at
+  addresses in the initial Kraken `dmem` (`EnvOK W dom env`, via `XClobber`/`SigKey`). The
+  environment is quantified universally and may depend on the step index and state.
+- Statement: `RefinementSigFor W E S` says that for every such environment, a run exists
+  (`SigRun`) that interleaves environment clobbers with model segments, each segment ending in
+  a state related to a successor (`Reach`) of one Kraken step from the clobbered state (`Reach t s'`
+  requires the step from `t` to succeed, so a segment cannot start at a stuck Kraken state); the
+  final state meets `post` and is `R`-related (`sigRun_final`); and `Frame`, `SameDom` hold over
+  the whole run. Admissible environments include the identity (`envOK_id`) and one that writes
+  0xFF at every clobberable key (`envFF_ok`; it writes every mapped one, `envFF_at`).
+
+**Proved.** `refinementSig_of_stepSim : StepSimFor E S → RefinementSigFor W E S` for every `W`
+(the environment is mirrored into a Kraken clobber by `mirror_clobber`, then `step_sim` is
+applied). For every `W`, `refinement_of_refinementSig` gives `RefinementFor`'s conclusion from
+the stronger hypothesis `Eventually (step1H W) (PostH W post)` (run it with the identity
+environment, `envOK_id`); at `W = 0`, `refinementFor_of_refinementSig_zero : RefinementSigFor 0 E S
+→ RefinementFor E S` (`step1H 0` is `step1C`, `step1H_zero_iff`).
+`eventually_step1C_of_step1H`: the new Kraken obligation implies the old one, so it is strictly
+an extra obligation for leanVM.
+
+**Non-vacuity.** `rzProg D = movq %rax,D(%rsp); movq D(%rsp),%rbx`, postcondition
+`rbx = rax` at the end:
+- (a) `D = -8` (inside the red zone): `redzone_safe` proves `Eventually (step1H W) (PostH W rzPost)`
+  for every `W < 2^64 - 127` (tight: at `W = 2^64 - 127` the window reaches `rsp - 1`).
+- (b) `D = -200` (below it): `redzone_unsafe_step1C` proves the plain `Eventually step1C`, so the
+  old statement accepts it; `redzone_unsafe_small` still proves it for `W < 65`; and
+  `redzone_unsafe_not_step1H` refutes `Eventually (step1H W) post` for every `W ≥ 65` and every
+  `post` implying `rzPost` (the clobber writes 0xFF to `rsp-193`, so `rbx` becomes
+  `0xFF22334455667788`). The threshold 65 is exact for this program.
+
+**Choosing `W`.** `W` is a parameter. A Linux x86-64 signal frame (`ucontext`, `siginfo`, and the
+XSAVE area, which grows with AVX-512; sizes not measured here) is a few KB, and `sigaltstack` removes the frame
+from the stack altogether. A deployment picks `W` to cover its frame size; any `W` follows from
+`step_sim`.
+
+**What it does not cover.**
+- It is a Kraken-side obligation only: x86isa has no signal delivery, so the environment is an
+  abstraction of the kernel, not something the model checks.
+- Clobbers happen only between Kraken steps; a signal in the middle of a `rep` or of a NOP/`jmp`
+  padding sequence (several model steps for one Kraken step) is not modelled, because `step_sim`
+  says nothing about intermediate model states.
+- The environment writes only window addresses that are in the initial `dmem` (needed to keep
+  `Frame` and `CodeAt`); stores outside `dmem`, signal handlers that change registers, and
+  handlers that observe memory are out of scope.
+- `Reach t s'` is exactly one successful Kraken step. The only slack is degenerate: a successor
+  that is also reachable in more steps (e.g. a self-loop past the program end) can be used for
+  either count, which is harmless.
+- Monotonicity in `W` is Kraken-side only: `eventually_step1H_mono` (a proof of
+  `Eventually (step1H W')` gives it for every `W ≤ W'`), so proving the hypothesis for the
+  deployment's largest frame covers every smaller one. Each `RefinementSigFor W` is still a
+  separate statement (all follow from `step_sim`).
+
+Decision row D-J (§8).
 
 ---
 
@@ -1024,7 +1123,7 @@ or any binary.
 | lean-sail v6 `c816ea7a` + `vendor/lean-sail-v4.36.patch` | Library semantics: `readBytes` order, `IntRange` bounds, `choose` | FA | Read (§1.2), pinned |
 | Post-processing T1–T4 (`scripts/postprocess_model.py`; diff `doc/evidence/model-postprocess.diff`) | Model edits. **T1** wraps 50 `assert` do-elements in parentheses (a v4.36 parse change). **T2** makes the model generic over `SailChoice` (`@[nospecialize]`, codegen only), and inserts `letI : SailChoice := ⟨trivialChoiceSource⟩` into `Out.lean`'s `main` (off the step path). **T3** retypes the unused `unwrapValue`. **T4** applies `backward.do.legacy` to `Out.Logging` only (print helpers; its terms come from the legacy elaborator). | FA if an edit changes meaning. The script asserts how many times each edit fires. `test/ModelSmoke.lean` reproduces the v4.29 outputs verbatim at `⟨trivialChoiceSource⟩`. The `rfl` recovery of the original `SailM` at that instance is in `KrakenRefinement/Smoke.lean:35` (review F-10). | Logged, idempotent, counted, regression-tested |
 | lean-sail v4.36 patch | One explicit `Nat.decLt` instance in `ArchSemSequential.interpretSailEffects`, an interpreter the model does not use (TOOLCHAIN.md §2) | none expected | patch file |
-| Statement definitions: **every definition in `KrakenRefinement/Statement/Defs.lean`**, by name `XState`, `xstep`, `runN`, `memKey`, `Canonical`, `rspOf`, `CanonSucc`, `step1C`, `SameDom`, **`PopToRsp`** (excluded in every statement), `ProgIn`, `EncCtx`, `Encoder`, `ctxAt`, `codeBytes`, `byteAddr`, **`CodeFits`, `Encodable`** (too strong narrows Claim G silently), `CodeConsistent`, `CodeDisjoint`, `gpr`, `gprGet?`, `zmmVec`, `tracked`/`Tracked`, `flagMask`, `csAttr`, `userInitVal`, `Pinned`, `UserMode64`, `RegsAgree`, `FlagsAgree`, `PcAgree`, `MemAgree`, `CodeAt`, `R`, `Frame`; the statements in `Main.lean`; and `SupportedTarget` (not yet written) | They define what is claimed | A too-weak R gives a weak theorem | Review, frozen, guard theorems |
+| Statement definitions: **every definition in `KrakenRefinement/Statement/Defs.lean`**, by name `XState`, `xstep`, `runN`, `memKey`, `Canonical`, `rspOf`, `CanonSucc`, `step1C`, `SameDom`, **`PopToRsp`** (excluded in every statement), `ProgIn`, `EncCtx`, `Encoder`, `ctxAt`, `codeBytes`, `byteAddr`, **`CodeFits`, `Encodable`** (too strong narrows Claim G silently), `CodeConsistent`, `CodeDisjoint`, `gpr`, `gprGet?`, `zmmVec`, `tracked`/`Tracked`, `flagMask`, `csAttr`, `userInitVal`, `Pinned`, `UserMode64`, `RegsAgree`, `FlagsAgree`, `PcAgree`, `MemAgree`, `CodeAt`, `R`, `Frame`; the statements in `Main.lean`; `NopAlignFill` (`Align.lean`, the excluded `.align` forms); for the red-zone variant, every definition in `RedZone.lean` (`InSigWindow`, `ClobberMem`, `Clobber`, `step1H`, `Reach`, `PostH`, `SigKey`, `XClobber`, `EnvOK`, `SigRun`, `RefinementSigFor`); and `SupportedTarget` (not yet written) | They define what is claimed | A too-weak R gives a weak theorem | Review, frozen, guard theorems |
 | Lean kernel and the standard axioms | — | US | `#print axioms` = `[propext, Classical.choice, Quot.sound]` |
 
 **Not in Claim G's TCB:** the encoder, which `step_sim` checks. Kraken's definitions are not in
@@ -1040,7 +1139,7 @@ within `Frame`. It follows from Claim G, `verify_correct`, and the per-binary ch
 |---|---|
 | ELF → Lean transcription | Either the file's hash is computed in the kernel from a `ByteArray` literal, or the generating script is trusted. Recommended: hash in the kernel. |
 | Image loader model | PT_LOAD mapping, applying `R_X86_64_RELATIVE` at bias `b`, zero-fill. leanVM's checker rejects text relocations (`check-linked-elf.py:238-241, 459-460`, per reviewer B), so `.text` bytes do not depend on the bias. |
-| Process-environment idealisation | The real process is treated as an app-view x86isa run: no interrupts or signals between instructions, no page faults, W^X/RELRO keeping text, rodata and GOT constant (the model cannot express permissions), and control state = `userInit`, which differs from Linux's real CR4. |
+| Process-environment idealisation | The real process is treated as an app-view x86isa run: no interrupts or signals between instructions (the red-zone variant, §3.9, relaxes this for signal-frame writes below the red zone, as a Kraken-side obligation), no page faults, W^X/RELRO keeping text, rodata and GOT constant (the model cannot express permissions), and control state = `userInit`, which differs from Linux's real CR4. |
 | Data check definitions | ELF rodata and GOT contents equal the bytes leanVM's precondition puts in `dmem`. Trap directives excluded. |
 | Composition glue | A `Host` built from the ELF (layout = ELF sizes, `gotSlot` = the ELF's GOT). `verify_correct` (stated for every `[Host]`) is instantiated at it, with its `Placed`/`GotAt`/`BytesAt` hypotheses discharged by the per-binary checks. `elf_witness.py`'s Host is **not** used (review H-4; it is wrong for two functions, I-2). |
 | leanVM's statement | `verify_correct`'s own specification definitions. |
@@ -1098,8 +1197,34 @@ encoder, checked by G-enc and not assumed.
 - A hint selects among equivalent forms: `01 /r` vs `03 /r`, imm8 vs imm32, rel8 vs rel32, and
   NOP patterns. The theorem holds for all hints.
 - The layout is a given (`Host`). Branch relaxation is not solved inside the theorem.
-- `.nopalign a none` occupies `(-addr) mod a` bytes. When that is 0, `Encodable` fails: see D-B.
-  `.nopalign a (some m)` is excluded by `formOf` (§3.8).
+- `.nopalign a pad` occupies `alignGap a addr = (-addr) mod a` bytes. When that is 0, `Encodable`
+  fails: see D-B (unchanged).
+- **Padding convention (I-4).** The verified encoder emits `alignPad pad (alignGap a addr)`
+  (`KrakenRefinement/Statement/Align.lean`), which transcribes what GNU `as` 2.42 emits after an
+  instruction. `pad` is the fill byte, not a max-skip bound.
+
+  ```lean
+  def nopPad (n : Nat) : List UInt8 :=
+    if n < 88 then nopFill n                                -- 11-byte NOPs, then one shorter
+    else if n ≤ 129 then 0xeb :: (n - 2).toUInt8 :: nopFill (n - 2)   -- jmp rel8 over the rest
+    else 0xe9 :: le32 (n - 5) ++ nopFill (n - 5)                       -- jmp rel32 over the rest
+
+  def alignPad (pad : Option Nat) (n : Nat) : List UInt8 :=
+    match pad with
+    | none => nopPad n
+    | some p => if p % 256 = 0x90 then nopPad n else List.replicate n p.toUInt8
+  ```
+
+  `issues/3-nopalign-fill/AlignGas.lean` checks it with 1200 `#guard`s against GNU `as` output for
+  `pad ∈ {none, 0x90, 0, 0xcc}` and gaps 1–300, plus 22 for `pad ∈ {0x190, 0x100}` (low byte used:
+  0x190 gives NOPs, 0x100 gives zeros). `a` is a power of two in every in-scope form (GNU `as`
+  rejects others). **In scope:** `pad ∈ {none, some 0x90}` (NOPs,
+  possibly one `jmp`). **Out of scope:** every other `pad` (`NopAlignFill`, to be used by
+  `formOf`/`SupportedTarget`; no statement references it yet): the bytes are in general not NOPs,
+  Kraken skips them and the CPU executes them, so `step_sim` fails (shown for `pad = 0`, I-4). `some 0x190` is excluded too, although
+  GNU `as` truncates it to 0x90; nothing in the corpus needs it. The encoder uses the address, not
+  `ctx.size` (which is only checked). After a data directive GNU `as` emits one `90` and then the
+  NOP fill of the rest; that variant is left to the hints, and G-enc must cover it.
 
 ### 4.4 The hand-written Sail layer, versioning, and the model test gates
 
@@ -1724,6 +1849,33 @@ hardware probe in its `hw/` folder.
 
 **I-3. Reproducibility.** The translator and generated Sail are not under version control (§4.4).
 
+**I-4. Kraken: `.align a, p` with a non-NOP fill byte is a no-op in Kraken, code on x86.
+CONFIRMED (Lean proof on the Kraken side, `R` proved, model executed, native hardware).**
+Upstream report: AeneasVerif/kraken#303. Source: `issues/3-nopalign-fill/` (README, Lean files,
+`repro.sh`/`repro.out`, `gas-padding.sh`/`.out`, `hw/`).
+- *What.* `Operation.nopalign (alignment : Nat) (pad : Option Nat)` prints as `.align a, p`;
+  `pad` is the fill byte (this document called it a max-skip bound until this revision; §3.8 and
+  §4.3 are corrected). Kraken's semantics is `next s` whatever `pad` is (fork
+  `Semantics.lean:944`). GNU `as` 2.42 pads with NOPs only when `pad` is absent or its low byte is
+  0x90, and otherwise repeats the byte (1222 measured cases: 1200, plus 22 for pads 0x190 and 0x100).
+- *Exhibit.* `.align 16, 0` at 0x40100E becomes `00 00` = `add %al,(%rax)`.
+  `AlignIssue.lean` proves: Kraken's only successor is the same data at pc 0x401010
+  (`kraken_step`, `kraken_successor_unique`); `R` holds between Kraken's start state and the model
+  state `σ0 a` for every rax `a` (`R_holds`, under the encoder `alignEnc` that follows
+  `alignPad`, `encodable`); zero model steps do not relate (`not_R_zero_steps`); any related model
+  state has rip 0x401010 and the data byte 0 (`R_successor_needs`). `not_stepSim_of_run` derives
+  `¬ StepSimFor alignEnc S` for every `S` containing the form from two facts about the model run
+  (step 1 writes 0x10 to the data byte; step 2 fails). Those two facts are evaluated by `#eval`,
+  so the compiled evaluator of the vendored model is trusted for them; a kernel proof of a
+  concrete model step does not finish (§6.3). The native run (AMD EPYC 9254) changes the byte
+  from 0x00 to al.
+- *Assessment.* A soundness bug: Kraken proves a postcondition the machine can falsify (memory
+  changed, or a fault when rax is unmapped). leanVM is not affected: its ingest accepts only the
+  one-argument `.p2align k` in code.
+- *Resolution.* No user decision needed: such forms are to be excluded from every proved set
+  (`NopAlignFill`, §4.3; not yet referenced by a statement, so until `SupportedTarget` exists a
+  chosen `S` must be disjoint from it), and the encoder follows `alignPad`.
+
 ---
 
 ## 8. Decisions (one table; replaces round 0's Q1–Q4)
@@ -1739,6 +1891,7 @@ hardware probe in its `hw/` folder.
 | **D-G** | Pilot go/no-go thresholds (§6.3) — **DECISION NEEDED (user)** | as proposed (≤ 2 CPU-min, ≤ 8 GB, ≤ 300 lines per form, marginal) / user's numbers | as proposed | as proposed |
 | **D-H** | Narrow settled decision 5 to address size W64 — **DECISION NEEDED (user)** (reviews E-4, F-5, G-4, H-9) | Narrow (the corpus uses no addr32) / keep addr32 (cost: an encoder 0x67 path under G-enc, and a decision on repString's W32 count-0 `undefined` case) | Narrow, in `S` only (`formOf`/`targetForms`); compiled `ProgIn` unchanged | Narrow in `S` only |
 | **D-I** | Confirm fork `6930e39c` on v4.36.0 as the target (CONTEXT settled item 10 left it open; former Q3) — **confirm only** | Confirm / move to upstream (cost: port the statements, since `step1`, `Labels` and `Layout` change shape; R and the model side carry over) | Confirm (leanVM depends on the fork; §6.2) | Confirm |
+| D-J | Signals and the red zone (Kraken #92; §3.9) | (1) Keep `RefinementFor` only (no signals; the §4.2 idealisation). (2) Add `RefinementSigFor W` as an additional, stronger-hypothesis variant with `W` a parameter, clobbers at Kraken step boundaries, in the data-memory domain only (done; proved from `StepSimFor`). (3) Model signal delivery inside x86isa (not possible: the model has no signals). | (2), with `W` chosen per deployment (Linux x86-64 frames with AVX-512 XSAVE state are a few KB); the main theorem is unchanged | (2) as an option; leanVM may keep proving `Eventually step1C` |
 
 **Dropped:**
 - *Q2 (`univChoice`)* is moot: T2 already makes the model generic over `SailChoice`, and the
