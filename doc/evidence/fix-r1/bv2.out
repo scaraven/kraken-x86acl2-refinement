@@ -1,0 +1,2 @@
+'t2' depends on axioms: [propext, Classical.choice, Quot.sound, t2._native.bv_decide.ax_1_5]
+'t3' depends on axioms: [propext, Classical.choice, Quot.sound, t3._native.bv_decide.ax_1_5]

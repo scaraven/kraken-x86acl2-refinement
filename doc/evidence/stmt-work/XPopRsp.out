@@ -1,0 +1,7 @@
+pop %rax, rsp=0x00007ffffffffff8 (control): ERROR model exception: Model error: :NON-CANONICAL-STACK-ADDRESS
+pop %rsp, rsp=0x1000, [rsp]=0x2000 (control): OK rsp=0000000000002000 rip=000000000021 ms_reg=false fault_reg=false
+pop %rsp, rsp=0x00007ffffffffff8, [rsp]=0x1000: ERROR model exception: Model error: :NON-CANONICAL-STACK-ADDRESS
+
+real	0m0.792s
+user	0m0.496s
+sys	0m0.334s

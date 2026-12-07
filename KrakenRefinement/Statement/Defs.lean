@@ -31,7 +31,7 @@ variable [SailChoice]
 abbrev XState := SequentialState RegisterType SailChoice.src
 
 /-- One successful x86isa step. It calls `x86_fetch_decode_execute` directly, never
-`x86_run_halt`, because only the latter catches exceptions (`Out/Main.lean:106`). -/
+`x86_run_halt`, because only the latter catches exceptions (vendor `Out/Main.lean:107`). -/
 def xstep (σ : XState) : Option XState :=
   match (Out.Functions.x86_fetch_decode_execute ()).run σ with
   | .ok () σ' => some σ'

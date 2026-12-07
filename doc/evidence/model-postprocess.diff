@@ -1,0 +1,1318 @@
+Only in /home/devops/riscv-fuzz/sail-x86-from-acl2/lean: .gitignore
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/AddSpec.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/AddSpec.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/AddSpec.lean	2026-12-04 18:28:48.089599450 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/AddSpec.lean	2026-12-07 12:50:21.998536218 +0000
+@@ -11,6 +11,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/AndSpec.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/AndSpec.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/AndSpec.lean	2026-12-04 18:28:48.089706560 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/AndSpec.lean	2026-12-07 12:50:21.998639139 +0000
+@@ -11,6 +11,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/ApplicationLevelMemory.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/ApplicationLevelMemory.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/ApplicationLevelMemory.lean	2026-12-04 18:28:48.089812130 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/ApplicationLevelMemory.lean	2026-12-07 12:50:21.998724829 +0000
+@@ -9,6 +9,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Arith.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Arith.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Arith.lean	2026-12-04 18:28:48.088704478 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Arith.lean	2026-12-07 12:50:21.998811889 +0000
+@@ -12,6 +12,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/ArithAndLogic.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/ArithAndLogic.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/ArithAndLogic.lean	2026-12-04 18:28:48.089940960 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/ArithAndLogic.lean	2026-12-07 12:50:21.998932920 +0000
+@@ -20,6 +20,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/ArithAndLogicSpec.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/ArithAndLogicSpec.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/ArithAndLogicSpec.lean	2026-12-04 18:28:48.089770680 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/ArithAndLogicSpec.lean	2026-12-07 12:50:21.999034130 +0000
+@@ -14,6 +14,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Auxiliary.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Auxiliary.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Auxiliary.lean	2026-12-04 18:28:48.090137441 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Auxiliary.lean	2026-12-07 12:50:21.999145050 +0000
+@@ -10,6 +10,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Bit.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Bit.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Bit.lean	2026-12-04 18:28:48.089978300 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Bit.lean	2026-12-07 12:50:21.999327581 +0000
+@@ -17,6 +17,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+@@ -440,7 +441,7 @@
+                     then (pure (b_not (BitVec.toNatInt (logbit_bits bitoffset bitbase))))
+                     else
+                       (do
+-                        assert false "Pattern match failure at ./bit.sail:314.130-318.1"
++                        (assert false "Pattern match failure at ./bit.sail:314.130-318.1")
+                         throw Error.Exit))))) 128) seg_reg addr rex_byte r_m mod_var)
+   else (pure ())
+   (write_iptr proc_mode temp_rip)
+@@ -451,7 +452,7 @@
+   then (x86_model_error "recursion fuel exhausted in bsr")
+   else
+     (do
+-      assert ((n ≥b 0) && (! (0 == n))) "./bit.sail:328.46-328.47"
++      (assert ((n ≥b 0) && (! (0 == n))) "./bit.sail:328.46-328.47")
+       if ((n == 1) : Bool)
+       then (pure 0)
+       else (nat_of_int (1 +i (← (bsr_fuel (fuel -i 1) (← (nat_of_int (logtail_int 1 n))))))))
+@@ -605,7 +606,7 @@
+   then (x86_model_error "recursion fuel exhausted in tzcnt")
+   else
+     (do
+-      assert ((i ≥b 0) && ((bits ≥b 0) && (i ≤b bits))) "./bit.sail:465.59-465.60"
++      (assert ((i ≥b 0) && ((bits ≥b 0) && (i ≤b bits))) "./bit.sail:465.59-465.60")
+       if ((bits == i) : Bool)
+       then (pure bits)
+       else
+@@ -688,7 +689,7 @@
+   then (x86_model_error "recursion fuel exhausted in lzcnt")
+   else
+     (do
+-      assert ((i_plus_1 ≥b 0) && ((bits ≥b 0) && (i_plus_1 ≤b bits))) "./bit.sail:533.73-533.74"
++      (assert ((i_plus_1 ≥b 0) && ((bits ≥b 0) && (i_plus_1 ≤b bits))) "./bit.sail:533.73-533.74")
+       if ((i_plus_1 == 0) : Bool)
+       then (pure bits)
+       else
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Conditional.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Conditional.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Conditional.lean	2026-12-04 18:28:48.090023970 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Conditional.lean	2026-12-07 12:50:21.999468171 +0000
+@@ -17,6 +17,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Config.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Config.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Config.lean	2026-12-04 18:28:48.089492999 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Config.lean	2026-12-07 12:50:21.999557702 +0000
+@@ -12,6 +12,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/DecodingAndSpecUtils.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/DecodingAndSpecUtils.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/DecodingAndSpecUtils.lean	2026-12-04 18:28:48.089895440 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/DecodingAndSpecUtils.lean	2026-12-07 12:50:21.999694612 +0000
+@@ -18,6 +18,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Defs.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Defs.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Defs.lean	2026-12-04 18:28:48.088607318 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Defs.lean	2026-12-07 12:50:21.998331248 +0000
+@@ -11,6 +11,13 @@
+ 
+ namespace Out
+ 
++/-- kraken-refinement post-processing (T2): the source of Sail `undefined` values.
++The model is generic over it; `⟨trivialChoiceSource⟩` recovers the original model. -/
++@[nospecialize] class SailChoice where
++  src : ChoiceSource
++
++variable [SailChoice]
++
+ abbrev bit := (BitVec 1)
+ 
+ abbrev bits k_n := (BitVec k_n)
+@@ -348,8 +355,8 @@
+ 
+ 
+ 
+-abbrev SailM := PreSailM RegisterType trivialChoiceSource exception
+-abbrev SailME := PreSailME RegisterType trivialChoiceSource exception
++abbrev SailM := PreSailM RegisterType SailChoice.src exception
++abbrev SailME := PreSailME RegisterType SailChoice.src exception
+ 
+ 
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/DispatchMacros.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/DispatchMacros.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/DispatchMacros.lean	2026-12-04 18:28:48.091031403 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/DispatchMacros.lean	2026-12-07 12:50:21.999805412 +0000
+@@ -11,6 +11,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Divide.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Divide.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Divide.lean	2026-12-04 18:28:48.090095841 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Divide.lean	2026-12-07 12:50:21.999907013 +0000
+@@ -16,6 +16,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/DivideSpec.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/DivideSpec.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/DivideSpec.lean	2026-12-04 18:28:48.090060931 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/DivideSpec.lean	2026-12-07 12:50:22.000006243 +0000
+@@ -9,6 +9,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/EvexOpcodesDispatch.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/EvexOpcodesDispatch.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/EvexOpcodesDispatch.lean	2026-12-04 18:28:48.096165279 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/EvexOpcodesDispatch.lean	2026-12-07 12:50:22.046930388 +0000
+@@ -17,6 +17,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Exchange.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Exchange.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Exchange.lean	2026-12-04 18:28:48.090179201 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Exchange.lean	2026-12-07 12:50:22.074756861 +0000
+@@ -18,6 +18,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/FakeReal.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/FakeReal.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/FakeReal.lean	2026-12-04 18:28:48.088579307 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/FakeReal.lean	2026-12-07 12:50:22.074873361 +0000
+@@ -2,6 +2,7 @@
+ import Out.Defs
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ abbrev real := Float
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Flags.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Flags.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Flags.lean	2026-12-04 18:28:48.090214971 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Flags.lean	2026-12-07 12:50:22.074949531 +0000
+@@ -13,6 +13,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Flow.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Flow.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Flow.lean	2026-12-04 18:28:48.088674168 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Flow.lean	2026-12-07 12:50:22.075020332 +0000
+@@ -12,6 +12,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/GetPrefixes.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/GetPrefixes.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/GetPrefixes.lean	2026-12-04 18:28:48.097320036 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/GetPrefixes.lean	2026-12-07 12:50:22.075093172 +0000
+@@ -13,6 +13,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Halt.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Halt.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Halt.lean	2026-12-04 18:28:48.090252091 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Halt.lean	2026-12-07 12:50:22.075156312 +0000
+@@ -10,6 +10,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Init.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Init.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Init.lean	2026-12-04 18:28:48.089463019 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Init.lean	2026-12-07 12:50:22.075214082 +0000
+@@ -12,6 +12,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/JumpAndLoop.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/JumpAndLoop.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/JumpAndLoop.lean	2026-12-04 18:28:48.090284311 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/JumpAndLoop.lean	2026-12-07 12:50:22.075320762 +0000
+@@ -21,6 +21,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/LinearMemory.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/LinearMemory.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/LinearMemory.lean	2026-12-04 18:28:48.089339249 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/LinearMemory.lean	2026-12-07 12:50:22.075562673 +0000
+@@ -11,6 +11,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+@@ -54,7 +55,7 @@
+   (rml16 lin_addr r_x)
+ 
+ def wml16 (lin_addr : (BitVec 48)) (sailval : (BitVec 16)) : SailM Unit := do
+-  assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:43.46-43.47"
++  (assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:43.46-43.47")
+   let one__plus_lin_addr : (sbits 49) := (bits_of_int (1 +i (BitVec.toInt lin_addr)) 49)
+   if ((← (canonical_address_p (BitVec.toInt one__plus_lin_addr))) : Bool)
+   then (wb 2 lin_addr ":W" sailval)
+@@ -64,7 +65,7 @@
+   (wml16 lin_addr sailval)
+ 
+ def rml32 (lin_addr : (BitVec 48)) (r_x : String) : SailM (BitVec 32) := do
+-  assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:58.46-58.47"
++  (assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:58.46-58.47")
+   let three__plus_lin_addr : (sbits 49) := (bits_of_int (3 +i (BitVec.toInt lin_addr)) 49)
+   if ((← (canonical_address_p (BitVec.toInt three__plus_lin_addr))) : Bool)
+   then (rb 4 lin_addr r_x)
+@@ -74,7 +75,7 @@
+   (rml32 lin_addr r_x)
+ 
+ def wml32 (lin_addr : (BitVec 48)) (sailval : (BitVec 32)) : SailM Unit := do
+-  assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:72.46-72.47"
++  (assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:72.46-72.47")
+   let three__plus_lin_addr : (sbits 49) := (bits_of_int (3 +i (BitVec.toInt lin_addr)) 49)
+   if ((← (canonical_address_p (BitVec.toInt three__plus_lin_addr))) : Bool)
+   then (wb 4 lin_addr ":W" sailval)
+@@ -84,21 +85,21 @@
+   (wml32 lin_addr sailval)
+ 
+ def rml48 (lin_addr : (BitVec 48)) (r_x : String) : SailM (BitVec 48) := do
+-  assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:87.46-87.47"
++  (assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:87.46-87.47")
+   let five__plus_lin_addr : (sbits 49) := (bits_of_int (5 +i (BitVec.toInt lin_addr)) 49)
+   if ((← (canonical_address_p (BitVec.toInt five__plus_lin_addr))) : Bool)
+   then (rb 6 lin_addr r_x)
+   else (x86_model_error "rml48")
+ 
+ def wml48 (lin_addr : (BitVec 48)) (sailval : (BitVec 48)) : SailM Unit := do
+-  assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:96.46-96.47"
++  (assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:96.46-96.47")
+   let five__plus_lin_addr : (sbits 49) := (bits_of_int (5 +i (BitVec.toInt lin_addr)) 49)
+   if ((← (canonical_address_p (BitVec.toInt five__plus_lin_addr))) : Bool)
+   then (wb 6 lin_addr ":W" sailval)
+   else (x86_model_error "wml48")
+ 
+ def rml64 (lin_addr : (BitVec 48)) (r_x : String) : SailM (BitVec 64) := do
+-  assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:107.46-107.47"
++  (assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:107.46-107.47")
+   let seven__plus_lin_addr : (sbits 49) := (bits_of_int (7 +i (BitVec.toInt lin_addr)) 49)
+   if ((← (canonical_address_p (BitVec.toInt seven__plus_lin_addr))) : Bool)
+   then (rb 8 lin_addr r_x)
+@@ -108,7 +109,7 @@
+   (rml64 lin_addr r_x)
+ 
+ def wml64 (lin_addr : (BitVec 48)) (sailval : (BitVec 64)) : SailM Unit := do
+-  assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:121.46-121.47"
++  (assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:121.46-121.47")
+   let seven__plus_lin_addr : (sbits 50) := (bits_of_int (7 +i (BitVec.toInt lin_addr)) 50)
+   if ((← (canonical_address_p (BitVec.toInt seven__plus_lin_addr))) : Bool)
+   then (wb 8 lin_addr ":W" sailval)
+@@ -118,28 +119,28 @@
+   (wml64 lin_addr sailval)
+ 
+ def rml80 (lin_addr : (BitVec 48)) (r_x : String) : SailM (BitVec 80) := do
+-  assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:136.46-136.47"
++  (assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:136.46-136.47")
+   let nine__plus_lin_addr : (sbits 49) := (bits_of_int (9 +i (BitVec.toInt lin_addr)) 49)
+   if ((← (canonical_address_p (BitVec.toInt nine__plus_lin_addr))) : Bool)
+   then (rb 10 lin_addr r_x)
+   else (x86_model_error "rml80")
+ 
+ def wml80 (lin_addr : (BitVec 48)) (sailval : (BitVec 80)) : SailM Unit := do
+-  assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:145.46-145.47"
++  (assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:145.46-145.47")
+   let nine__plus_lin_addr : (sbits 49) := (bits_of_int (9 +i (BitVec.toInt lin_addr)) 49)
+   if ((← (canonical_address_p (BitVec.toInt nine__plus_lin_addr))) : Bool)
+   then (wb 10 lin_addr ":W" sailval)
+   else (x86_model_error "wml80")
+ 
+ def rml128 (lin_addr : (BitVec 48)) (r_x : String) : SailM (BitVec 128) := do
+-  assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:156.46-156.47"
++  (assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:156.46-156.47")
+   let one_5_plus_lin_addr : (sbits 49) := (bits_of_int (15 +i (BitVec.toInt lin_addr)) 49)
+   if ((← (canonical_address_p (BitVec.toInt one_5_plus_lin_addr))) : Bool)
+   then (rb 16 lin_addr r_x)
+   else (x86_model_error "rml128")
+ 
+ def wml128 (lin_addr : (BitVec 48)) (sailval : (BitVec 128)) : SailM Unit := do
+-  assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:165.46-165.47"
++  (assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:165.46-165.47")
+   let one_5_plus_lin_addr : (sbits 49) := (bits_of_int (15 +i (BitVec.toInt lin_addr)) 49)
+   if ((← (canonical_address_p (BitVec.toInt one_5_plus_lin_addr))) : Bool)
+   then
+@@ -229,7 +230,7 @@
+   else (x86_model_error "wml128")
+ 
+ def rml256 (lin_addr : (BitVec 48)) (r_x : String) : SailM (BitVec 256) := do
+-  assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:242.46-242.47"
++  (assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:242.46-242.47")
+   let three_1_plus_lin_addr : (sbits 49) := (bits_of_int (31 +i (BitVec.toInt lin_addr)) 49)
+   if ((← (canonical_address_p (BitVec.toInt three_1_plus_lin_addr))) : Bool)
+   then
+@@ -368,7 +369,7 @@
+   else (x86_model_error "rml256")
+ 
+ def wml256 (lin_addr : (BitVec 48)) (sailval : (BitVec 256)) : SailM Unit := do
+-  assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:349.46-349.47"
++  (assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:349.46-349.47")
+   let three_1_plus_lin_addr : (sbits 49) := (bits_of_int (31 +i (BitVec.toInt lin_addr)) 49)
+   if ((← (canonical_address_p (BitVec.toInt three_1_plus_lin_addr))) : Bool)
+   then
+@@ -538,7 +539,7 @@
+   else (x86_model_error "wml256")
+ 
+ def rml512 (lin_addr : (BitVec 48)) (r_x : String) : SailM (BitVec 512) := do
+-  assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:490.46-490.47"
++  (assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:490.46-490.47")
+   let _63_plus_lin_addr : (sbits 49) := (bits_of_int (63 +i (BitVec.toInt lin_addr)) 49)
+   if ((← (canonical_address_p (BitVec.toInt _63_plus_lin_addr))) : Bool)
+   then
+@@ -813,7 +814,7 @@
+   else (x86_model_error "rml512")
+ 
+ def wml512 (lin_addr : (BitVec 48)) (sailval : (BitVec 512)) : SailM Unit := do
+-  assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:693.46-693.47"
++  (assert (← (canonical_address_p (BitVec.toInt lin_addr))) "./linear_memory.sail:693.46-693.47")
+   let _63_plus_lin_addr : (sbits 49) := (bits_of_int (63 +i (BitVec.toInt lin_addr)) 49)
+   if ((← (canonical_address_p (BitVec.toInt _63_plus_lin_addr))) : Bool)
+   then
+@@ -1204,7 +1205,7 @@
+   | _ => (x86_model_error "wiml-size")
+ 
+ def write_canonical_address_to_memory_user_exec (lin_addr : (BitVec 48)) (canonical_address : (BitVec 48)) : SailM (Option String) := do
+-  assert ((← readReg app_view) && (← (canonical_address_p (7 +i (BitVec.toInt lin_addr))))) "./linear_memory.sail:1017.69-1017.70"
++  (assert ((← readReg app_view) && (← (canonical_address_p (7 +i (BitVec.toInt lin_addr))))) "./linear_memory.sail:1017.69-1017.70")
+   let canonical_address_low_nat : (BitVec 32) := (Sail.BitVec.truncate canonical_address 32)
+   let canonical_address_high_int : (sbits 32) :=
+     (Sail.BitVec.signExtend
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Logging.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Logging.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Logging.lean	2026-12-04 18:28:48.089525089 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Logging.lean	2026-12-07 12:50:22.357826221 +0000
+@@ -5,11 +5,13 @@
+ set_option maxRecDepth 1_000_000
+ set_option linter.unusedVariables false
+ set_option match.ignoreUnusedAlts true
++set_option backward.do.legacy true  -- kraken-refinement post-processing (T4)
+ 
+ open Sail
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Logical.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Logical.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Logical.lean	2026-12-04 18:28:48.090322961 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Logical.lean	2026-12-07 12:50:22.075750034 +0000
+@@ -16,6 +16,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Main.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Main.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Main.lean	2026-12-04 18:28:48.099397690 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Main.lean	2026-12-07 12:50:22.075839454 +0000
+@@ -17,6 +17,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/MemoryAccessors.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/MemoryAccessors.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/MemoryAccessors.lean	2026-12-04 18:28:48.089429039 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/MemoryAccessors.lean	2026-12-07 12:50:22.075921344 +0000
+@@ -15,6 +15,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Move.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Move.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Move.lean	2026-12-04 18:28:48.090358881 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Move.lean	2026-12-07 12:50:22.076034955 +0000
+@@ -17,6 +17,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/MoveSse.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/MoveSse.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/MoveSse.lean	2026-12-04 18:28:48.090410271 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/MoveSse.lean	2026-12-07 12:50:22.076179965 +0000
+@@ -15,6 +15,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/MoveVex.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/MoveVex.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/MoveVex.lean	2026-12-04 18:28:48.092752736 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/MoveVex.lean	2026-12-07 12:50:22.076293356 +0000
+@@ -15,6 +15,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Multiply.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Multiply.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Multiply.lean	2026-12-04 18:28:48.090486701 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Multiply.lean	2026-12-07 12:50:22.076400636 +0000
+@@ -17,6 +17,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/MultiplySpec.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/MultiplySpec.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/MultiplySpec.lean	2026-12-04 18:28:48.090452271 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/MultiplySpec.lean	2026-12-07 12:50:22.076486366 +0000
+@@ -9,6 +9,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/NonArith.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/NonArith.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/NonArith.lean	2026-12-04 18:28:48.092805006 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/NonArith.lean	2026-12-07 12:50:22.076562396 +0000
+@@ -14,6 +14,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/OpcodeExt.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/OpcodeExt.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/OpcodeExt.lean	2026-12-04 18:28:48.089115799 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/OpcodeExt.lean	2026-12-07 12:50:22.076646187 +0000
+@@ -11,6 +11,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Option.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Option.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Option.lean	2026-12-04 18:28:48.088764588 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Option.lean	2026-12-07 12:50:22.076713537 +0000
+@@ -12,6 +12,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/OrSpec.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/OrSpec.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/OrSpec.lean	2026-12-04 18:28:48.089673720 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/OrSpec.lean	2026-12-07 12:50:22.076784487 +0000
+@@ -11,6 +11,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Out.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Out.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Out.lean	2026-12-04 18:28:48.088643458 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Out.lean	2026-12-07 12:50:22.076852137 +0000
+@@ -12,6 +12,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Padd.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Padd.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Padd.lean	2026-12-04 18:28:48.090523672 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Padd.lean	2026-12-07 12:50:22.076946248 +0000
+@@ -16,6 +16,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Paging.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Paging.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Paging.lean	2026-12-04 18:28:48.089306409 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Paging.lean	2026-12-07 12:50:22.077025418 +0000
+@@ -9,6 +9,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+@@ -39,6 +40,6 @@
+   ((loghead_int 12 lin_addr) == (loghead_int 12 lin_addr_2))
+ 
+ def la_to_pa (lin_addr : (BitVec 48)) (r_w_x : String) : SailM (BitVec 52) := do
+-  assert ((← (canonical_address_p (BitVec.toInt lin_addr))) && (! (← readReg app_view))) "./paging.sail:415.71-415.72"
++  (assert ((← (canonical_address_p (BitVec.toInt lin_addr))) && (! (← readReg app_view))) "./paging.sail:415.71-415.72")
+   (ia32e_la_to_pa lin_addr r_w_x)
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/PagingStructures.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/PagingStructures.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/PagingStructures.lean	2026-12-04 18:28:48.089202099 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/PagingStructures.lean	2026-12-07 12:50:22.077116298 +0000
+@@ -12,6 +12,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Pcmp.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Pcmp.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Pcmp.lean	2026-12-04 18:28:48.092709996 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Pcmp.lean	2026-12-07 12:50:22.077216888 +0000
+@@ -16,6 +16,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/PhysicalMemory.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/PhysicalMemory.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/PhysicalMemory.lean	2026-12-04 18:28:48.089275139 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/PhysicalMemory.lean	2026-12-07 12:50:22.077284849 +0000
+@@ -9,6 +9,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/PrefixModrmSibDecoding.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/PrefixModrmSibDecoding.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/PrefixModrmSibDecoding.lean	2026-12-04 18:28:48.091064503 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/PrefixModrmSibDecoding.lean	2026-12-07 12:50:22.077362029 +0000
+@@ -13,6 +13,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Prelude.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Prelude.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Prelude.lean	2026-12-04 18:28:48.088896308 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Prelude.lean	2026-12-07 12:50:22.077523569 +0000
+@@ -12,6 +12,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+@@ -85,7 +86,7 @@
+ 
+ /-- Type quantifiers: k_n : Int, low : Int, width : Int -/
+ def bitslice (x : (BitVec k_n)) (low : Int) (width : Int) : SailM (BitVec width) := do
+-  assert (((Sail.BitVec.length x) ≥b 0) && ((low ≥b 0) && (width >b 0))) "prelude.sail:139.38-139.39"
++  (assert (((Sail.BitVec.length x) ≥b 0) && ((low ≥b 0) && (width >b 0))) "prelude.sail:139.38-139.39")
+   if (((low +i width) ≤b (Sail.BitVec.length x)) : Bool)
+   then (pure (Sail.BitVec.extractLsb x ((low +i width) -i 1) low))
+   else
+@@ -97,7 +98,7 @@
+ 
+ /-- Type quantifiers: k_n : Int, low : Int, width : Int -/
+ def signed_bitslice (x : (BitVec k_n)) (low : Int) (width : Int) : SailM (BitVec width) := do
+-  assert (((Sail.BitVec.length x) ≥b 0) && ((low ≥b 0) && (width >b 0))) "prelude.sail:153.38-153.39"
++  (assert (((Sail.BitVec.length x) ≥b 0) && ((low ≥b 0) && (width >b 0))) "prelude.sail:153.38-153.39")
+   if (((low +i width) ≤b (Sail.BitVec.length x)) : Bool)
+   then (pure (Sail.BitVec.extractLsb x ((low +i width) -i 1) low))
+   else
+@@ -110,7 +111,7 @@
+ 
+ /-- Type quantifiers: i : Int -/
+ def nat_of_int (i : Int) : SailM Nat := do
+-  assert (i ≥b 0) "prelude.sail:166.15-166.16"
++  (assert (i ≥b 0) "prelude.sail:166.15-166.16")
+   (pure i)
+ 
+ /-- Type quantifiers: i : Int -/
+@@ -121,7 +122,7 @@
+ 
+ /-- Type quantifiers: n : Int, m : Int, i : Int, n ≤ m -/
+ def check_range (n : Int) (m : Int) (i : Int) : SailM Int := do
+-  assert ((n ≤b i) && (i ≤b m)) "prelude.sail:175.23-175.24"
++  (assert ((n ≤b i) && (i ≤b m)) "prelude.sail:175.23-175.24")
+   (pure i)
+ 
+ /-- Type quantifiers: x : Int, n : Nat, n ≥ 0 -/
+@@ -144,7 +145,7 @@
+ 
+ /-- Type quantifiers: j : Int, i : Int -/
+ def b_xor (i : Int) (j : Int) : SailM Int := do
+-  assert ((0 ≤b i) && ((i ≤b 1) && ((0 ≤b j) && (j ≤b 1)))) "prelude.sail:195.41-195.42"
++  (assert ((0 ≤b i) && ((i ≤b 1) && ((0 ≤b j) && (j ≤b 1)))) "prelude.sail:195.41-195.42")
+   if ((i == 0) : Bool)
+   then
+     (if ((j == 0) : Bool)
+@@ -177,7 +178,7 @@
+ 
+ /-- Type quantifiers: x : Int, bits : Int -/
+ def unsigned_byte_p_int (bits : Int) (x : Int) : SailM Bool := do
+-  assert (bits ≥b 0) "prelude.sail:224.17-224.18"
++  (assert (bits ≥b 0) "prelude.sail:224.17-224.18")
+   (pure ((0 ≤b x) && (x <b (2 ^i bits))))
+ 
+ /-- Type quantifiers: bits : Int, k_n : Nat, k_n ≥ 0 -/
+@@ -186,7 +187,7 @@
+ 
+ /-- Type quantifiers: x : Int, bits : Int -/
+ def signed_byte_p_int (bits : Int) (x : Int) : SailM Bool := do
+-  assert (bits ≥b 0) "prelude.sail:238.17-238.18"
++  (assert (bits ≥b 0) "prelude.sail:238.17-238.18")
+   (pure (((Neg.neg (2 ^i (bits -i 1))) ≤b x) && (x <b (2 ^i (bits -i 1)))))
+ 
+ /-- Type quantifiers: bits : Int, k_n : Nat, k_n > 0 -/
+@@ -227,7 +228,7 @@
+ 
+ /-- Type quantifiers: j : Int, i : Int -/
+ def logbitp_int (i : Int) (j : Int) : SailM Bool := do
+-  assert (i ≥b 0) "prelude.sail:317.14-317.15"
++  (assert (i ≥b 0) "prelude.sail:317.14-317.15")
+   (pure (bits_to_bool (get_slice_int 1 j i)))
+ 
+ /-- Type quantifiers: k_n : Nat, pos : Int, k_n ≥ 0 -/
+@@ -238,7 +239,7 @@
+ 
+ /-- Type quantifiers: j : Int, pos : Int -/
+ def logbit_int (pos : Int) (j : Int) : SailM (BitVec 1) := do
+-  assert (pos ≥b 0) "prelude.sail:337.16-337.17"
++  (assert (pos ≥b 0) "prelude.sail:337.16-337.17")
+   (pure (get_slice_int 1 j pos))
+ 
+ /-- Type quantifiers: k_n : Nat, pos : Int, k_n ≥ 0 -/
+@@ -335,7 +336,7 @@
+ 
+ /-- Type quantifiers: i : Int, size : Int -/
+ def binary_logext (size : Int) (i : Int) : SailM Int := do
+-  assert (0 <b size) "prelude.sail:486.16-486.17"
++  (assert (0 <b size) "prelude.sail:486.16-486.17")
+   (pure (binary_logapp (size -i 1) i
+       (← do
+         if ((← (logbitp_int (size -i 1) i)) : Bool)
+@@ -373,7 +374,7 @@
+ 
+ /-- Type quantifiers: places : Int, width : Int, x : Int -/
+ def rotate_left_int (x : Int) (width : Int) (places : Int) : SailM Int := do
+-  assert (0 ≤b places) "prelude.sail:561.19-561.20"
++  (assert (0 ≤b places) "prelude.sail:561.19-561.20")
+   let placesMod := (mod places width)
+   let low_num := (width -i placesMod)
+   let xl := (get_slice_int low_num x 0)
+@@ -388,7 +389,7 @@
+ 
+ /-- Type quantifiers: places : Int, width : Int, x : Int -/
+ def rotate_right_int (x : Int) (width : Int) (places : Int) : SailM Int := do
+-  assert (0 ≤b places) "prelude.sail:579.19-579.20"
++  (assert (0 ≤b places) "prelude.sail:579.19-579.20")
+   let placesMod := (mod places width)
+   let xl := (get_slice_int placesMod x 0)
+   let xh := (get_slice_int (width -i placesMod) x placesMod)
+@@ -563,7 +564,7 @@
+   (_get_ia32e_page_tablesbits_p (Mk_ia32e_page_tablesbits entry))
+ 
+ def page_table_entry_addr (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) : SailM (BitVec 52) := do
+-  assert ((← (unsigned_byte_p_int 52 (BitVec.toNatInt base_addr))) && ((loghead_bits 12 base_addr) == 0x000#12)) "./paging.sail:70.91-70.92"
++  (assert ((← (unsigned_byte_p_int 52 (BitVec.toNatInt base_addr))) && ((loghead_bits 12 base_addr) == 0x000#12)) "./paging.sail:70.91-70.92")
+   (pure (changeSlice_bits base_addr 3 9 (Sail.BitVec.extractLsb lin_addr 20 12)))
+ 
+ def _get_ia32e_page_tablesbits_xd (v : (BitVec 64)) : (BitVec 1) :=
+@@ -692,7 +693,7 @@
+ 
+ /-- Type quantifiers: addr : Int -/
+ def rm_low_32 (addr : Int) : SailM (BitVec 32) := do
+-  assert (! (← readReg app_view)) "./physical_memory.sail:12.27-12.28"
++  (assert (! (← readReg app_view)) "./physical_memory.sail:12.27-12.28")
+   let byte0 ← (( do (pure (loghead_bits 8 (← (memi (bits_of_int addr 64))))) ) : SailM
+     (BitVec 8) )
+   let byte1 ← (( do (pure (loghead_bits 8 (← (memi (bits_of_int (1 +i addr) 64))))) ) : SailM
+@@ -710,7 +711,7 @@
+ 
+ /-- Type quantifiers: addr : Int -/
+ def rm_low_64 (addr : Int) : SailM (BitVec 64) := do
+-  assert (! (← readReg app_view)) "./physical_memory.sail:40.27-40.28"
++  (assert (! (← readReg app_view)) "./physical_memory.sail:40.27-40.28")
+   let dword0 ← (( do (rm_low_32 addr) ) : SailM (BitVec 32) )
+   let dword1 ← (( do (rm_low_32 (4 +i addr)) ) : SailM (BitVec 32) )
+   (pure ((bits_of_int (ash_left_int (BitVec.toNatInt dword1) 32) 64) ||| (Sail.BitVec.zeroExtend
+@@ -729,7 +730,7 @@
+   (_update_ia32e_page_tablesbits_d (Mk_ia32e_page_tablesbits entry) 1#1)
+ 
+ def wm_low_32 (addr : (BitVec 52)) (sailval : (BitVec 32)) : SailM Unit := do
+-  assert (! (← readReg app_view)) "./physical_memory.sail:25.27-25.28"
++  (assert (! (← readReg app_view)) "./physical_memory.sail:25.27-25.28")
+   let addr : Int := (BitVec.toNatInt addr)
+   let byte0 : (BitVec 8) := (Sail.BitVec.extractLsb sailval 7 0)
+   let byte1 : (BitVec 8) := (Sail.BitVec.extractLsb sailval 15 8)
+@@ -741,7 +742,7 @@
+   (bang_memi (bits_of_int (3 +i addr) 64) byte3)
+ 
+ def wm_low_64 (addr : (BitVec 52)) (sailval : (BitVec 64)) : SailM Unit := do
+-  assert (! (← readReg app_view)) "./physical_memory.sail:49.27-49.28"
++  (assert (! (← readReg app_view)) "./physical_memory.sail:49.27-49.28")
+   let addr : Int := (BitVec.toNatInt addr)
+   let dword0 : (BitVec 32) := (Sail.BitVec.extractLsb sailval 31 0)
+   let dword1 : (BitVec 32) := (Sail.BitVec.extractLsb sailval 63 32)
+@@ -749,7 +750,7 @@
+   (wm_low_32 (bits_of_int (4 +i addr) 52) dword1)
+ 
+ def ia32e_la_to_pa_page_table (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) (u_s_acc : (BitVec 1)) (r_w_acc : (BitVec 1)) (x_d_acc : (BitVec 1)) (wp : (BitVec 1)) (smep : (BitVec 1)) (smap : (BitVec 1)) (ac : (BitVec 1)) (nxe : (BitVec 1)) (implicit_supervisor_access_var : (BitVec 1)) (r_w_x : String) (cpl : (BitVec 2)) : SailM Int := do
+-  assert (! (← readReg app_view)) "./paging.sail:197.27-197.28"
++  (assert (! (← readReg app_view)) "./paging.sail:197.27-197.28")
+   let lin_addr ← (( do (binary_logext 48 (BitVec.toNatInt (loghead_bits 48 lin_addr))) ) : SailM
+     Int )
+   let base_addr : (BitVec 52) := (changeSlice_bits (loghead_bits 52 base_addr) 0 12 0x000#12)
+@@ -794,11 +795,11 @@
+           0 12 (BitVec.toNatInt (get_slice_int 12 lin_addr 0)))))
+ 
+ def page_directory_entry_addr (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) : SailM (BitVec 52) := do
+-  assert ((← (unsigned_byte_p_int 52 (BitVec.toNatInt base_addr))) && ((loghead_bits 12 base_addr) == 0x000#12)) "./paging.sail:76.91-76.92"
++  (assert ((← (unsigned_byte_p_int 52 (BitVec.toNatInt base_addr))) && ((loghead_bits 12 base_addr) == 0x000#12)) "./paging.sail:76.91-76.92")
+   (pure (changeSlice_bits base_addr 3 9 (Sail.BitVec.extractLsb lin_addr 29 21)))
+ 
+ def ia32e_la_to_pa_page_directory (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) (u_s_acc : (BitVec 1)) (r_w_acc : (BitVec 1)) (x_d_acc : (BitVec 1)) (wp : (BitVec 1)) (smep : (BitVec 1)) (smap : (BitVec 1)) (ac : (BitVec 1)) (nxe : (BitVec 1)) (implicit_supervisor_access_var : (BitVec 1)) (r_w_x : String) (cpl : (BitVec 2)) : SailM Int := do
+-  assert (! (← readReg app_view)) "./paging.sail:233.27-233.28"
++  (assert (! (← readReg app_view)) "./paging.sail:233.27-233.28")
+   let lin_addr ← (( do (binary_logext 48 (BitVec.toNatInt (loghead_bits 48 lin_addr))) ) : SailM
+     Int )
+   let base_addr : (BitVec 52) := (changeSlice_bits (loghead_bits 52 base_addr) 0 12 0x000#12)
+@@ -871,11 +872,11 @@
+           (pure (BitVec.toNatInt p_addr))))
+ 
+ def page_dir_ptr_table_entry_addr (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) : SailM (BitVec 52) := do
+-  assert ((← (unsigned_byte_p_int 52 (BitVec.toNatInt base_addr))) && ((loghead_bits 12 base_addr) == 0x000#12)) "./paging.sail:82.91-82.92"
++  (assert ((← (unsigned_byte_p_int 52 (BitVec.toNatInt base_addr))) && ((loghead_bits 12 base_addr) == 0x000#12)) "./paging.sail:82.91-82.92")
+   (pure (changeSlice_bits base_addr 3 9 (Sail.BitVec.extractLsb lin_addr 38 30)))
+ 
+ def ia32e_la_to_pa_page_dir_ptr_table (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) (u_s_acc : (BitVec 1)) (r_w_acc : (BitVec 1)) (x_d_acc : (BitVec 1)) (wp : (BitVec 1)) (smep : (BitVec 1)) (smap : (BitVec 1)) (ac : (BitVec 1)) (nxe : (BitVec 1)) (implicit_supervisor_access_var : (BitVec 1)) (r_w_x : String) (cpl : (BitVec 2)) : SailM Int := do
+-  assert (! (← readReg app_view)) "./paging.sail:285.27-285.28"
++  (assert (! (← readReg app_view)) "./paging.sail:285.27-285.28")
+   let lin_addr ← (( do (binary_logext 48 (BitVec.toNatInt (loghead_bits 48 lin_addr))) ) : SailM
+     Int )
+   let base_addr : (BitVec 52) := (changeSlice_bits (loghead_bits 52 base_addr) 0 12 0x000#12)
+@@ -948,11 +949,11 @@
+           (pure (BitVec.toNatInt p_addr))))
+ 
+ def pml4_table_entry_addr (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) : SailM (BitVec 52) := do
+-  assert ((← (unsigned_byte_p_int 52 (BitVec.toNatInt base_addr))) && ((loghead_bits 12 base_addr) == 0x000#12)) "./paging.sail:88.91-88.92"
++  (assert ((← (unsigned_byte_p_int 52 (BitVec.toNatInt base_addr))) && ((loghead_bits 12 base_addr) == 0x000#12)) "./paging.sail:88.91-88.92")
+   (pure (changeSlice_bits base_addr 3 9 (Sail.BitVec.extractLsb lin_addr 47 39)))
+ 
+ def ia32e_la_to_pa_pml4_table (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) (wp : (BitVec 1)) (smep : (BitVec 1)) (smap : (BitVec 1)) (ac : (BitVec 1)) (nxe : (BitVec 1)) (implicit_supervisor_access_var : (BitVec 1)) (r_w_x : String) (cpl : (BitVec 2)) : SailM (BitVec 52) := do
+-  assert (! (← readReg app_view)) "./paging.sail:337.27-337.28"
++  (assert (! (← readReg app_view)) "./paging.sail:337.27-337.28")
+   let lin_addr ← (( do (binary_logext 48 (BitVec.toNatInt (loghead_bits 48 lin_addr))) ) : SailM
+     Int )
+   let base_addr : (BitVec 52) := (changeSlice_bits (loghead_bits 52 base_addr) 0 12 0x000#12)
+@@ -999,7 +1000,7 @@
+       (pure p_addr))
+ 
+ def ia32e_la_to_pa_without_tlb_internal (lin_addr : (BitVec 48)) (wp : (BitVec 1)) (smep : (BitVec 1)) (smap : (BitVec 1)) (ac : (BitVec 1)) (nxe : (BitVec 1)) (implicit_supervisor_access_var : (BitVec 1)) (r_w_x : String) (cpl : (BitVec 2)) : SailM (BitVec 52) := do
+-  assert (! (← readReg app_view)) "./paging.sail:373.27-373.28"
++  (assert (! (← readReg app_view)) "./paging.sail:373.27-373.28")
+   let lin_addr ← (( do (binary_logext 48 (BitVec.toNatInt (loghead_bits 48 lin_addr))) ) : SailM
+     Int )
+   let r_w_x : String :=
+@@ -1017,7 +1018,7 @@
+   (pure (GetElem?.getElem! (← readReg msrs) idx))
+ 
+ def ia32e_la_to_pa_without_tlb (lin_addr : (BitVec 48)) (r_w_x : String) : SailM (BitVec 52) := do
+-  assert (! (← readReg app_view)) "./paging.sail:386.27-386.28"
++  (assert (! (← readReg app_view)) "./paging.sail:386.27-386.28")
+   let lin_addr ← (( do (binary_logext 48 (BitVec.toNatInt (loghead_bits 48 lin_addr))) ) : SailM
+     Int )
+   let r_w_x : String :=
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Pshuf.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Pshuf.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Pshuf.lean	2026-12-04 18:28:48.090996372 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Pshuf.lean	2026-12-07 12:50:22.077620850 +0000
+@@ -16,6 +16,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Psub.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Psub.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Psub.lean	2026-12-04 18:28:48.090560612 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Psub.lean	2026-12-07 12:50:22.077716390 +0000
+@@ -16,6 +16,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/PushAndPop.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/PushAndPop.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/PushAndPop.lean	2026-12-04 18:28:48.090597852 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/PushAndPop.lean	2026-12-07 12:50:22.077841740 +0000
+@@ -17,6 +17,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+@@ -254,7 +255,7 @@
+                     then (pure 5)
+                     else
+                       (do
+-                        assert false "Pattern match failure at ./push_and_pop.sail:237.37-243.1"
++                        (assert false "Pattern match failure at ./push_and_pop.sail:237.37-243.1")
+                         throw Error.Exit))))) ) : SailM Int )
+   let descriptor ← (( do (unimplemented_get_segment_descriptor seg_reg selector) ) : SailM
+     (BitVec 64) )
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Regfp.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Regfp.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Regfp.lean	2026-12-04 18:28:48.088859908 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Regfp.lean	2026-12-07 12:50:22.077930271 +0000
+@@ -12,6 +12,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RegisterAccessors.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RegisterAccessors.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RegisterAccessors.lean	2026-12-04 18:28:48.089084038 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RegisterAccessors.lean	2026-12-07 12:50:22.078000451 +0000
+@@ -11,6 +11,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+@@ -34,7 +35,7 @@
+ 
+ /-- Type quantifiers: regNum : Int -/
+ def write_rgfi (regNum : Int) (regval_to_write : (BitVec 64)) : SailM Unit := do
+-  assert ((0 ≤b regNum) && (regNum <b 16)) "register_accessors.sail:12.36-12.37"
++  (assert ((0 ≤b regNum) && (regNum <b 16)) "register_accessors.sail:12.36-12.37")
+   (write_gpr regNum (regval_into_reg regval_to_write))
+ 
+ def log_rip_write (_ : Unit) : SailM Unit := do
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RegisterReadersAndWriters.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RegisterReadersAndWriters.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RegisterReadersAndWriters.lean	2026-12-04 18:28:48.089238849 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RegisterReadersAndWriters.lean	2026-12-07 12:50:22.078093171 +0000
+@@ -13,6 +13,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RegisterTypes.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RegisterTypes.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RegisterTypes.lean	2026-12-04 18:28:48.088950328 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RegisterTypes.lean	2026-12-07 12:50:22.078162761 +0000
+@@ -12,6 +12,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Registers.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Registers.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Registers.lean	2026-12-04 18:28:48.089052198 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Registers.lean	2026-12-07 12:50:22.078232312 +0000
+@@ -9,6 +9,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+@@ -52,7 +53,7 @@
+ 
+ /-- Type quantifiers: regNum : Int -/
+ def rgfi (regNum : Int) : SailM (BitVec 64) := do
+-  assert ((0 ≤b regNum) && (regNum <b 16)) "register_accessors.sail:6.36-6.37"
++  (assert ((0 ≤b regNum) && (regNum <b 16)) "register_accessors.sail:6.36-6.37")
+   (pure (regval_from_reg (← (read_gpr regNum))))
+ 
+ /-- Type quantifiers: k_n : Int -/
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RflagsSpec.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RflagsSpec.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RflagsSpec.lean	2026-12-04 18:28:48.089562239 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RflagsSpec.lean	2026-12-07 12:50:22.078317262 +0000
+@@ -10,6 +10,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RotateAndShift.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RotateAndShift.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RotateAndShift.lean	2026-12-04 18:28:48.090732182 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RotateAndShift.lean	2026-12-07 12:50:22.078417682 +0000
+@@ -20,6 +20,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RotatesSpec.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RotatesSpec.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RotatesSpec.lean	2026-12-04 18:28:48.090689182 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RotatesSpec.lean	2026-12-07 12:50:22.078556573 +0000
+@@ -11,6 +11,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Segmentation.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Segmentation.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Segmentation.lean	2026-12-04 18:28:48.089393689 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Segmentation.lean	2026-12-07 12:50:22.078700033 +0000
+@@ -13,6 +13,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/SegmentationStructures.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/SegmentationStructures.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/SegmentationStructures.lean	2026-12-04 18:28:48.089152239 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/SegmentationStructures.lean	2026-12-07 12:50:22.078918904 +0000
+@@ -9,6 +9,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Segmentationinst.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Segmentationinst.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Segmentationinst.lean	2026-12-04 18:28:48.090770032 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Segmentationinst.lean	2026-12-07 12:50:22.079062504 +0000
+@@ -19,6 +19,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/ShiftsSpec.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/ShiftsSpec.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/ShiftsSpec.lean	2026-12-04 18:28:48.090638012 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/ShiftsSpec.lean	2026-12-07 12:50:22.079294235 +0000
+@@ -12,6 +12,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/ShuffleAndUnpack.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/ShuffleAndUnpack.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/ShuffleAndUnpack.lean	2026-12-04 18:28:48.090960612 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/ShuffleAndUnpack.lean	2026-12-07 12:50:22.079437116 +0000
+@@ -17,6 +17,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Signextend.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Signextend.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Signextend.lean	2026-12-04 18:28:48.090810132 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Signextend.lean	2026-12-07 12:50:22.079518496 +0000
+@@ -12,6 +12,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/SpecializationV1.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/SpecializationV1.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/SpecializationV1.lean	2026-12-04 18:28:48.088531427 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/SpecializationV1.lean	2026-12-07 12:50:22.330982845 +0000
+@@ -4,6 +4,7 @@
+ open Sail ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ @[simp_sail]
+ def sailTryCatch (e : SailM α) (h : exception → SailM α) : SailM α := PreSail.sailTryCatch e h
+@@ -81,7 +82,7 @@
+ 
+ abbrev sailTryCatchE (e : SailME β α) (h : exception → SailME β α) : SailME β α := PreSail.sailTryCatchE e h
+ 
+-def unwrapValue [Inhabited α] (x : SailM α) : α :=
++def unwrapValue [Inhabited α] (x : PreSailM RegisterType trivialChoiceSource exception α) : α :=
+   match x.run default with
+   | .ok x _ => x
+   | _ => default
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Step.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Step.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Step.lean	2026-12-04 18:28:48.098165285 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Step.lean	2026-12-07 12:50:22.099930593 +0000
+@@ -35,6 +35,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/String.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/String.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/String.lean	2026-12-04 18:28:48.088801448 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/String.lean	2026-12-07 12:50:22.119024941 +0000
+@@ -12,6 +12,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/String0.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/String0.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/String0.lean	2026-12-04 18:28:48.090844092 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/String0.lean	2026-12-07 12:50:22.119165652 +0000
+@@ -18,6 +18,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Structures.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Structures.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Structures.lean	2026-12-04 18:28:48.088982308 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Structures.lean	2026-12-07 12:50:22.119444763 +0000
+@@ -9,6 +9,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/SubSpec.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/SubSpec.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/SubSpec.lean	2026-12-04 18:28:48.089638010 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/SubSpec.lean	2026-12-07 12:50:22.120184455 +0000
+@@ -11,6 +11,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Subroutine.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Subroutine.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Subroutine.lean	2026-12-04 18:28:48.090922062 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Subroutine.lean	2026-12-07 12:50:22.120312295 +0000
+@@ -20,6 +20,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Syscall.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Syscall.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Syscall.lean	2026-12-04 18:28:48.090885912 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Syscall.lean	2026-12-07 12:50:22.120424556 +0000
+@@ -18,6 +18,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/TopLevelMemory.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/TopLevelMemory.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/TopLevelMemory.lean	2026-12-04 18:28:48.089845650 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/TopLevelMemory.lean	2026-12-07 12:50:22.120567746 +0000
+@@ -16,6 +16,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/TwoByteOpcodesDispatch.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/TwoByteOpcodesDispatch.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/TwoByteOpcodesDispatch.lean	2026-12-04 18:28:48.092316915 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/TwoByteOpcodesDispatch.lean	2026-12-07 12:50:22.134930728 +0000
+@@ -34,6 +34,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Vector.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Vector.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Vector.lean	2026-12-04 18:28:48.088734058 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Vector.lean	2026-12-07 12:50:22.138208422 +0000
+@@ -9,6 +9,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/VexOpcodesDispatch.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/VexOpcodesDispatch.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/VexOpcodesDispatch.lean	2026-12-04 18:28:48.093165271 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/VexOpcodesDispatch.lean	2026-12-07 12:50:22.151930794 +0000
+@@ -26,6 +26,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/XorSpec.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/XorSpec.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/XorSpec.lean	2026-12-04 18:28:48.089737310 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/XorSpec.lean	2026-12-07 12:50:22.154847485 +0000
+@@ -11,6 +11,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out.lean
+--- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out.lean	2026-12-04 18:28:48.099451720 +0000
++++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out.lean	2026-12-07 12:50:22.330779805 +0000
+@@ -13,6 +13,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+@@ -85,4 +86,5 @@
+ open Out.Functions
+ 
+ def main (_ : List String) : IO UInt32 := do
++  letI : SailChoice := ⟨trivialChoiceSource⟩  -- kraken-refinement post-processing (T2)
+   main_of_sail_main default (sail_model_init >=> sail_main)

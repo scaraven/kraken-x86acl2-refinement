@@ -100,6 +100,26 @@ theorem eventually_step1C_of_inv [Host] (Inv : MachineState → Prop)
     exact Effects.all_imp (fun x h => ⟨⟨h.1, h.2.1⟩, h.2.2⟩) _
       (Effects.all_and _ hstep (hinv s mid hs hstep))
 
+/-- Weaker hypothesis than `eventually_step1C_of_inv`: the invariant only has to be
+re-established by steps taken while `post` does not yet hold. This is the form a leanVM callee
+lemma can use, since after `post` (e.g. `pc = retAddr`) the run continues in code the lemma knows
+nothing about (review r3-G G-1; proof from the reviewer's `revG-work/Lift.lean`). -/
+theorem eventually_step1C_of_inv_until [Host] (Inv : MachineState → Prop)
+    {post : MachineState → Prop}
+    (hinv : ∀ s Q, Inv s → ¬ post s → step1 Host.exe s Q →
+      step1 Host.exe s (fun s' => Inv s' ∧ CanonSucc s'))
+    {s : MachineState}
+    (hev : Eventually (step1 Host.exe) post s) (hs : Inv s) :
+    Eventually step1C post s := by
+  induction hev with
+  | done s hp => exact .done s hp
+  | step s mid hstep _ ih =>
+    by_cases hp : post s
+    · exact .done s hp
+    · refine .step s (fun s' => mid s' ∧ Inv s') ?_ (fun s' h => ih s' h.1 h.2)
+      exact Effects.all_imp (fun x h => ⟨⟨h.1, h.2.1⟩, h.2.2⟩) _
+        (Effects.all_and _ hstep (hinv s mid hs hp hstep))
+
 /-! ## refinement from step_sim -/
 
 section Compose

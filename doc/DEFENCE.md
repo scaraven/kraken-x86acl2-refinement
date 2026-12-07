@@ -2,7 +2,7 @@
 
 Artifact: `/home/devops/riscv-fuzz/kraken-refinement/doc/DESIGN.md` (new, uncommitted). No Lean
 was compiled; every Lean block in the design is marked "sketch, not compiled". Nothing outside
-`doc/` and this file was edited (the fork files in `<run>/fork/` are read-only copies fetched with
+`doc/` and this file was edited (the fork files in `doc/evidence/fork/` are read-only copies fetched with
 `gh api repos/kevaundray/kraken/contents/<f>?ref=6930e39c…`).
 
 ## Decisions
@@ -88,7 +88,7 @@ was compiled; every Lean block in the design is marked "sketch, not compiled". N
 - **Why**: a `Supported` that grows with proofs makes the frozen statement a moving target.
 
 ### D11. Toolchain leaning: fork `6930e39c` + Lean v4.36.0 (§6.2), PENDING TOOLCHAIN.
-- **Evidence**: fork `Layout` not program-indexed (`<run>/fork/Layout-fork.lean:40-43`), total
+- **Evidence**: fork `Layout` not program-indexed (`doc/evidence/fork/Layout-fork.lean:40-43`), total
   `Labels` with `gotSlot`, unresolved = `-1` (`Semantics-fork.lean:467-470, 1078-1081`), no
   `resolve_label` in the fork's `Effects.All`; leanVM requires the fork
   (`formal/lean_sig_asm/lakefile.toml`, `[[require]] Kraken … rev = "6930e39c…"`).
@@ -125,7 +125,7 @@ was compiled; every Lean block in the design is marked "sketch, not compiled". N
 
 # Amendments, round 1
 
-DESIGN.md has been rewritten as round 1. The round-0 text is kept at `fix-r1/DESIGN-r0.md`.
+DESIGN.md has been rewritten as round 1. The round-0 text is kept at `doc/evidence/fix-r1/DESIGN-r0.md`.
 The sections above are left as written. Where round 1 supersedes them, the list at the end of
 this section says so. "§" refers to round-1 DESIGN.md.
 
@@ -204,7 +204,7 @@ this section says so. "§" refers to round-1 DESIGN.md.
   (initialisation) (§1.2). There are 11 `sailThrow` lines, and one catch.
 - **C-6: fixed** (see A-3).
 - **C-7: fixed.** The fork's `OmniSemantics`, `WP/Host` and core `OmniSemantics` are saved in
-  `<run>/fork/`. §1.1 states that `Placed` is a leanVM definition.
+  `doc/evidence/fork/`. §1.1 states that `Placed` is a leanVM definition.
 - **C-8: fixed.** The memory path is spelled out: `ea_to_la` (canonical check of the start), then
   `rml*` (48-bit truncation, check of the last byte), then `rb` (§1.2).
 - **C-9: fixed.** All 8 Booleans, including `implicit_supervisor_access` and `marking_view`, are
@@ -239,7 +239,7 @@ this section says so. "§" refers to round-1 DESIGN.md.
 - **D-11: fixed.** There is now one decisions table, D-A..D-G, with options, cost,
   recommendation and default. Q2 and Q3 are dropped with reasons (§8).
 - **D-12: fixed.** "No `bv_decide`" is confirmed. On v4.36.0, a `bv_decide` proof depends on
-  `t2._native.bv_decide.ax_1_5` (`fix-r1/bv2.lean`; `#print axioms` output). §6.3 plans a hand
+  `t2._native.bv_decide.ax_1_5` (`doc/evidence/fix-r1/bv2.lean`; `#print axioms` output). §6.3 plans a hand
   BitVec/flag library instead.
 
 ## Evidence agents integrated in this pass
@@ -286,7 +286,7 @@ this section says so. "§" refers to round-1 DESIGN.md.
 
 # Amendments, round 2
 
-The round-1 DESIGN.md is saved as `fix-r1/DESIGN-r1.md`. Round-1 amendments above are not
+The round-1 DESIGN.md is saved as `doc/evidence/fix-r1/DESIGN-r1.md`. Round-1 amendments above are not
 rewritten. Where round 2 corrects them, it says so here. "§" refers to round-2 DESIGN.md.
 
 ## Review E
@@ -437,3 +437,117 @@ rewritten. Where round 2 corrects them, it says so here. "§" refers to round-2 
   - I-1 is reproduced at `userInit` under all sources (§7);
   - the GOT/rodata G2 shape works on `Hasher::update`/`finalize`.
 - The round-1 §5.5 "next steps" 1–4 are marked done. Risk 5a is restated.
+
+---
+
+# Amendments, round 3 (close-out)
+
+Reviews G (Fable) and H (Opus). Earlier sections stand as written. Where round 3 corrects
+them, this section says so. The cited evidence is now in the repository under `doc/evidence/`.
+The final copy of this file is `doc/DEFENCE.md`.
+
+## Review G
+- **G-1 (the lifting lemma is unusable for a callee): fixed in Lean.**
+  - Added `eventually_step1C_of_inv_until` to `KrakenRefinement/Statement/Main.lean:107`, reusing
+    the reviewer's proof from `revG-work/Lift.lean`. Its invariant need hold only while `¬ post`.
+  - The old lemma is kept; §2.2 says why it is not the route.
+  - `timeout 900 lake build KrakenRefinement`: success (195 jobs).
+  - Axiom audit over every theorem constant of `Statement/*`
+    (`doc/evidence/stmt-work/AxiomsAll.lean`, `axioms-all.out`): 209 constants, none outside the
+    standard three.
+  - **Not done:** re-deriving `leaf_eventually_step1C` through the new lemma. It is listed as the
+    first step of G4a (§2.5).
+- **E-2 (carried; the cost of D-A was stated as fact): fixed.** My round-2 sentences "This cost is
+  now much smaller" and "(c) is now the more expensive option" are **withdrawn**.
+  - §2.5's table, its prose, §8 D-A and risk 3 now give one text. The cost is not measured.
+    - Lower bound: one inductive canonicity invariant per function (return-address slots, frame
+      offsets, no overwriting stores), with the ~300 lemmas untouched.
+    - Upper bound: about 300 statements and the step tactics.
+    - G4a measures it.
+  - (a) stays the provisional default, which is sound on either cost.
+  - The (a)/(c) choice is stated to rest on timing and ownership, not cost.
+  - The recommendation text is no longer "cheaper route".
+- **G-2 (checker re-implements R; harness uncommitted; σ₀ loads data bytes): partly fixed.**
+  - (a) Fixed in the text: §0 and §5.6 now say "executable re-implementation / hand
+    transcription". §5.3 adds the M2/M3 task to make the checker decide the compiled clauses, with
+    Bool checkers and soundness lemmas. **The code change itself is not done**, because the harness
+    belongs to SATISFIABILITY-2.
+  - (b) **Not closed:** the round-2 harness and results are still untracked in git. I was told
+    not to commit. §5.6 says the evidence is unpinned until they are committed.
+  - (c) Fixed in the text: §5.3 records that σ₀ loads data-directive bytes, and the M3 harness
+    drops them.
+- **G-3 (hypotheses never witnessed jointly): fixed in the plan.**
+  - Added guard G0 to §5.1 (M0/M2-early): the leaf Host plus a three-entry table encoder, with
+    `ProgIn ∧ Encodable ∧ R ∧ Eventually step1C` on one state.
+  - Added the hypothesis × kernel-proved / tested / missing table to §5.1.
+  - G0 itself is **not proved** in this pass.
+- **G-4 (decisions missing from the table): fixed.** In §8, D-G is now marked DECISION NEEDED,
+  D-H (addr32 → W64, narrow in S only) is new, and D-I (fork `6930e39c` on v4.36.0, confirm only)
+  replaces "Dropped: Q3".
+- **G-5 (drift): fixed.**
+  - (a) Header rewritten.
+  - (b) The "35 theorems" claim is replaced by the full audit described above.
+  - (c) The counts are split (see H-1).
+  - (d) §4.3's interface now quotes the compiled `Encoder`; the length fact is a conjunct of
+    `Encodable`.
+  - (e) M2 no longer lists `R_total`/`R_determines`.
+  - (f) `Defs.lean:34` now cites vendor `Out/Main.lean:107`, and the §2.1 quote is updated.
+- **F-1 (carried nit): fixed.** §5.4's "too large" sentence is replaced (see H-8). The arena is
+  now described as being in both the verifier and DA (CORPUS.md:273).
+
+## Review H
+- **H-1 (mixed populations in the counts): fixed.**
+  - §0 and §5.6 now give the 25 real programs: 524 runs, 138,033 Kraken and 138,148 model steps,
+    with all checks holding and 524/524 postconditions.
+  - The 3 deliberate tests (9 runs) are reported separately, and §5.6 says that the harness's
+    "0 violations" excludes them.
+  - My round-2 sentence "CanonSucc held at every one of 138,042 Kraken steps" was false as
+    written, and is withdrawn.
+- **H-2: fixed in the text, code change planned.** Same as G-2(a).
+- **H-3 (three different D-A costs): fixed.** Same as E-2; the table, prose, §8 and risk 3 agree.
+- **H-4 (Claim E glue used the broken witness): fixed.**
+  - The glue row now says: a Host built from the ELF, with `verify_correct` instantiated at it
+    and its hypotheses discharged by our checks; `elf_witness.py`'s Host is not used.
+  - Added: Claim E for `xmss_verify`/`wots_leaf` is blocked until D-B.
+- **H-5 (incomplete TCB list): fixed.** The Claim G TCB row now names every definition in
+  `Defs.lean`, with `PopToRsp`, `Encodable` and `CodeFits` highlighted. The `main` edit of T2 is
+  added.
+- **H-6 (evidence in /tmp): fixed, except the commit.**
+  - The cited reports, reviews, diffs, fork copies, probe sources, the regenerated `bv_decide`
+    output (`doc/evidence/fix-r1/bv2.out`), the axiom audits and `XPopRsp.{lean,out}` are copied to
+    `doc/evidence/` (720 KB, no traces).
+  - DESIGN.md has no `/tmp` or `<run>` path left. DEFENCE.md's run-directory and `fix-r1/` citations
+    are repointed to `doc/evidence/`. The `Witness.lean` docstring now cites
+    `doc/evidence/stmt-work/XPopRsp.out`.
+  - Probe-D *outputs* were never saved as files. Their numbers live in
+    `doc/evidence/REVIEW-r1-D.md`, and the probe sources are in `doc/evidence/probe-D/`.
+  - **Not closed:** committing the round-2 satisfiability files (see G-2(b)).
+- **H-7 (plan does not match what is done): fixed.**
+  - M2 now lists only the remaining work, and states that the definitions and `rDetermines` are
+    done.
+  - M3 credits what SATISFIABILITY-2 delivered, and lists what is left.
+  - §5.3 gives a numeric coverage minimum: ≥ 100 steps per form × size × flag class, ≥ 10
+    random states, all three sources.
+  - §6.1 points `refinement_of_stepSim` at `Statement/Main.lean:158`.
+  - `R_of_project` stays as the name of a planned lemma (G3).
+- **H-8: fixed.** Same as F-1.
+- **H-9: fixed.** Row D-H.
+- **H-10: fixed.**
+  - Header rewritten.
+  - Theorem audit as above.
+  - "189 changed lines (file: 1,318)".
+  - Asm tests 1081/1166, with the CORPUS.md:156 discrepancy noted.
+  - `Defs.lean:34` re-cited to vendor `Main.lean:107`.
+- **H-11 ((c) cost asymmetric and not marked inferred): fixed.** The (c) comparison is now
+  marked *inferred*, and adds that if the old `step1` is kept alongside the fixed one, the same
+  lifting lemma applies and the costs are equal.
+
+## Counts (round 3)
+- Fixed: 17 of 19 (G-1, E-2, G-3 (plan), G-4, G-5, F-1, H-1, H-3, H-4, H-5, H-7, H-8, H-9, H-10,
+  H-11, plus G-2/H-2 in the text).
+- Not closed: committing the round-2 satisfiability harness and results (G-2(b), H-6), which is
+  outside my scope. The checker refactor (G-2(a)/H-2), G0 and G4a are plan items with
+  milestones, not done.
+- Rebutted: 0.
+- User decisions: D-A (default (a); cost unmeasured), D-B, D-C, D-D, D-G, D-H, and D-I (confirm
+  only).

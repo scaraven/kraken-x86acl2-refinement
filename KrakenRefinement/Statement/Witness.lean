@@ -215,7 +215,7 @@ theorem loadP : Mem.loadInt dP.dmem (dP.regs.get64 .rsp) Width.W64.bytes = some 
 
 /-- Kraken proves `step1C` for `pop %rsp` here: the successor has pc 0x401001 and rsp 0x1000, both
 canonical. The model checks the intermediate rsp + 8 = 0x0000_8000_0000_0000 and raises
-:NON-CANONICAL-STACK-ADDRESS (executed: `stmt-work/XPopRsp.out` in the design run directory). -/
+:NON-CANONICAL-STACK-ADDRESS (executed: `doc/evidence/stmt-work/XPopRsp.out`). -/
 theorem popRsp_step1C :
     step1C ⟨dP, 0x401000⟩ (fun s' => s'.pc = 0x401001 ∧ rspOf s'.data = 0x1000) := by
   unfold step1C
