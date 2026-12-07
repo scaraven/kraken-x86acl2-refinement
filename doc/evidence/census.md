@@ -16,8 +16,10 @@ Tool and raw results: `test/census/` (`run.sh`, `Census.lean`, `census.py`, `res
 * For each instruction, `Census.lean` records the AST shape (`formKey`), the first hint of
   `hintsToTry` under which `Enc.encode` reproduces the ELF bytes, the index and the piece shape
   of the candidate form `firstFit` chose under that hint, every candidate shape under every hint
-  of `hintsToTry` (the `allshapes` column), and `Classify.pilotB` (the Boolean mirror of
-  `S_pilot`, `KrakenRefinement/Sim/Lib/Classify.lean`, proved sound in `ClassifySound.lean`).
+  of `hintsToTry` (the `allshapes` column), `Classify.pilotB` (the Boolean mirror of
+  `S_pilot`, `KrakenRefinement/Sim/Lib/Classify.lean`, proved sound in `ClassifySound.lean`) and
+  `Classify.lib7B` (the mirror of the Stage C1 library set `S_lib7`, proved sound in
+  `Sim/Lib/Lib7.lean`; column `lib` of the raw TSV, `in_S_lib7` of the forms TSV).
 * `census.py` turns the piece shapes into encoding descriptions (prefixes, REX bits present,
   opcode, `/r` or `/digit`, ModRM mod, SIB, displacement/immediate/branch-offset size) and
   aggregates per form.
@@ -42,21 +44,23 @@ because the encoder treats them differently (mod 00, `d1`); a form predicate lea
 | directives | 1,865 |
 | labels | 46 |
 | data directives (`byteArray`, `word`) | 0 |
-| `.instr` directives | 1,819 = 1,803 instructions + 16 `.nopalign 16` |
+| `.instr` directives | 1,819 = 1,803 instructions + 16 `.nopalign 16` (all with fill `none`) |
 | `.nopalign` with non-empty padding | 14 (sizes 1,1,1,2,4,5,7,7,7,8,9,9,13,15) |
 | `.nopalign` with empty padding (issue I-2, `Encodable` unsatisfiable there) | 2 |
 | `.nop n` | 0 |
 | distinct forms (fine key) | 89 instruction forms + 1 `nopalign` form |
 | distinct forms with disp/imm/count kinds merged | 74 (= the 73 (mnemonic, shape) forms of CONTEXT + `nopalign`) |
-| operation constructors | 27 (`add and call cmovcc cmp imul inc jcc jmp lea mov movzx nopalign not or pop push ret rol setcc shl shr shrd sub test xor`) |
+| operation constructors | 26 (`add and call cmovcc cmp imul inc jcc jmp lea mov movzx nopalign not or pop push ret rol setcc shl shr shrd sub test xor`; the form keys split `movzx` into `movzx8`/`movzx16` by source width) |
 | in `S_pilot` | 677 of 1,819 (matches pilot-bridge.md's 677 of 1,803) |
+| in `S_lib7` (Stage C1 library) | 440 more (disjoint from `S_pilot`), so 1,117 of 1,819 together |
 | address size | 64 everywhere (no `67` prefix, no 32-bit addressing) |
 | AVX/SSE, string ops, `bt`, `mul`, `adc`, `sbb`, `neg`, `dec`, `sar`, `ror`, `rcl`, `rcr`, `shld`, `bswap`, `movsx`, `cld`/`std` | none |
 
 Hints: every one of the 1,819 instructions (incl. `nopalign`) is reproduced with the default hint
 `{}` in both ELFs (`hints matched: {'default': 1819}`). So in the real layout the encoder emits:
-the `01 /r` (not swapped) direction for every register-register ALU/mov (723 mod-11
-instructions); the accumulator short form exactly once (`testb $imm, %al` → `a8 ib`); imm8 where
+the `01 /r`/`89 /r` (not swapped) direction for every register-register ALU/mov (472
+instructions: 288 ALU, 184 mov; 723 encodings in all have ModRM mod 11, the rest being
+shifts, unary ops, group-1 immediates, `cmovcc`, `call reg`, `imul`, `shrd`, `movzx`, `setcc`); the accumulator short form exactly once (`testb $imm, %al` → `a8 ib`); imm8 where
 the value fits (126 imm8, 88 imm32, 1 imm16, 8 `movabs` imm64); disp0 for 51 memory operands,
 disp8 for 419, disp32 for 372; SIB for 643 (617 without index: base rsp/r12); 21 rip-relative
 operands; `7x rel8` 16× / `eb rel8` 7×, `0f 8x rel32` 41× / `e9 rel32` 5×, `e8 rel32` 34×.
@@ -101,8 +105,8 @@ with an immediate, `c7 /0 imm32` next to `movabs` for 64-bit `mov r, imm`, and `
 
 The per-form table with counts, emitted encodings, all-hint encodings, functions and an example
 is `test/census/results/forms-llvm.tsv` (machine-readable TSV); `raw-llvm.tsv` has every
-directive. The proof status per form and the batch each form belongs to are in
-`doc/evidence/stageC-plan.md`.
+directive. The `in_S_pilot`/`in_S_lib7` columns give the proof status per form; the batch each
+remaining form belongs to is in `doc/evidence/stageC-plan.md` (section 2, form table).
 
 ## Non-instruction directives
 
