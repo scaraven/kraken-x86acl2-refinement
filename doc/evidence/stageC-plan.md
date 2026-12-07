@@ -132,7 +132,7 @@ axioms `[propext]`): `S_pilot ∨ S_lib5` covers 1,036 of 1,819 (per program 12,
 `countInstrs movStore32B` = 3 in xmss_verify, 5 in wots_leaf).
 
 Effect on the batches: B4 drops `MovLoad32` (5) and `MovStoreW 32` (8). `memOperandAt` is the address piece for every
-optional-REX ModRM memory form, so B4's narrow stores (`MovStoreW 8/16/32`), `MovMI 16/8` and
+optional-REX ModRM memory form, so B4's narrow stores (`MovStoreW 8/16`), `MovMI 16/8` and
 `Movzx*` from memory, and B3's 32-bit and 8-bit memory ALU forms reuse it with their own prefix
 (`66` for 16-bit, the `rex32`-style optional REX, or `0F` for two-byte opcodes, which is just a
 longer `pre`). Each needs only its own `rx` decode facts (the `modrm_*32` pattern, by `decide`
