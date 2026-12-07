@@ -17,3 +17,6 @@ import KrakenRefinement.Model.Frame
 import KrakenRefinement.Model.LittleEndian
 import KrakenRefinement.Model.Preserve
 import KrakenRefinement.Model.Witness
+import KrakenRefinement.Model.Lib.AluRR
+import KrakenRefinement.Model.Lib.AluDispatch
+import KrakenRefinement.Model.Lib.AluSpec
