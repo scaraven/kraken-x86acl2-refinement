@@ -1,0 +1,218 @@
+{
+ "i1_ret_noncanonical_target": [
+  {
+   "run": "base-trivial",
+   "stop": "x86 fault where Kraken steps, and CanonSucc fails (excluded by step1C; issue I-1)",
+   "x86_error": {
+    "step": 1,
+    "pc": "0x401000",
+    "kraken_successor_rsp": "0x7ffecafee200",
+    "kraken_successor_pc": "0x800000000000",
+    "instr": [
+     "ret"
+    ],
+    "error": "x86 error at rip 0x401000: model exception: Fault: (!!FAULT-FRESH :GP 0 :BAD-RETURN-ADDRESS TOS)",
+    "CanonSucc_of_kraken_successor": [
+     "CanonSucc.pc: 0x800000000000"
+    ]
+   },
+   "kraken_error": null,
+   "R0": true,
+   "sigma0_mode": [
+    "n64_bit_modep = (some true)",
+    "CPL = (some 3)",
+    "alignment_checking_enabled_p = (some false)"
+   ]
+  },
+  {
+   "run": "base-ones",
+   "stop": "x86 fault where Kraken steps, and CanonSucc fails (excluded by step1C; issue I-1)",
+   "x86_error": {
+    "step": 1,
+    "pc": "0x401000",
+    "kraken_successor_rsp": "0x7ffecafee200",
+    "kraken_successor_pc": "0x800000000000",
+    "instr": [
+     "ret"
+    ],
+    "error": "x86 error at rip 0x401000: model exception: Fault: (!!FAULT-FRESH :GP 0 :BAD-RETURN-ADDRESS TOS)",
+    "CanonSucc_of_kraken_successor": [
+     "CanonSucc.pc: 0x800000000000"
+    ]
+   },
+   "kraken_error": null,
+   "R0": true,
+   "sigma0_mode": [
+    "n64_bit_modep = (some true)",
+    "CPL = (some 3)",
+    "alignment_checking_enabled_p = (some false)"
+   ]
+  },
+  {
+   "run": "base-random",
+   "stop": "x86 fault where Kraken steps, and CanonSucc fails (excluded by step1C; issue I-1)",
+   "x86_error": {
+    "step": 1,
+    "pc": "0x401000",
+    "kraken_successor_rsp": "0x7ffecafee200",
+    "kraken_successor_pc": "0x800000000000",
+    "instr": [
+     "ret"
+    ],
+    "error": "x86 error at rip 0x401000: model exception: Fault: (!!FAULT-FRESH :GP 0 :BAD-RETURN-ADDRESS TOS)",
+    "CanonSucc_of_kraken_successor": [
+     "CanonSucc.pc: 0x800000000000"
+    ]
+   },
+   "kraken_error": null,
+   "R0": true,
+   "sigma0_mode": [
+    "n64_bit_modep = (some true)",
+    "CPL = (some 3)",
+    "alignment_checking_enabled_p = (some false)"
+   ]
+  }
+ ],
+ "i1_ret_noncanonical_rsp": [
+  {
+   "run": "base-trivial",
+   "stop": "x86 fault where Kraken steps, and CanonSucc fails (excluded by step1C; issue I-1)",
+   "x86_error": {
+    "step": 1,
+    "pc": "0x401000",
+    "kraken_successor_rsp": "0x800000000000",
+    "kraken_successor_pc": "0x400800",
+    "instr": [
+     "ret"
+    ],
+    "error": "x86 error at rip 0x401000: model exception: Model error: :NON-CANONICAL-STACK-ADDRESS",
+    "CanonSucc_of_kraken_successor": [
+     "CanonSucc.rsp: 0x800000000000"
+    ]
+   },
+   "kraken_error": null,
+   "R0": true,
+   "sigma0_mode": [
+    "n64_bit_modep = (some true)",
+    "CPL = (some 3)",
+    "alignment_checking_enabled_p = (some false)"
+   ]
+  },
+  {
+   "run": "base-ones",
+   "stop": "x86 fault where Kraken steps, and CanonSucc fails (excluded by step1C; issue I-1)",
+   "x86_error": {
+    "step": 1,
+    "pc": "0x401000",
+    "kraken_successor_rsp": "0x800000000000",
+    "kraken_successor_pc": "0x400800",
+    "instr": [
+     "ret"
+    ],
+    "error": "x86 error at rip 0x401000: model exception: Model error: :NON-CANONICAL-STACK-ADDRESS",
+    "CanonSucc_of_kraken_successor": [
+     "CanonSucc.rsp: 0x800000000000"
+    ]
+   },
+   "kraken_error": null,
+   "R0": true,
+   "sigma0_mode": [
+    "n64_bit_modep = (some true)",
+    "CPL = (some 3)",
+    "alignment_checking_enabled_p = (some false)"
+   ]
+  },
+  {
+   "run": "base-random",
+   "stop": "x86 fault where Kraken steps, and CanonSucc fails (excluded by step1C; issue I-1)",
+   "x86_error": {
+    "step": 1,
+    "pc": "0x401000",
+    "kraken_successor_rsp": "0x800000000000",
+    "kraken_successor_pc": "0x400800",
+    "instr": [
+     "ret"
+    ],
+    "error": "x86 error at rip 0x401000: model exception: Model error: :NON-CANONICAL-STACK-ADDRESS",
+    "CanonSucc_of_kraken_successor": [
+     "CanonSucc.rsp: 0x800000000000"
+    ]
+   },
+   "kraken_error": null,
+   "R0": true,
+   "sigma0_mode": [
+    "n64_bit_modep = (some true)",
+    "CPL = (some 3)",
+    "alignment_checking_enabled_p = (some false)"
+   ]
+  }
+ ],
+ "c10_movaps_unaligned": [
+  {
+   "run": "base-trivial",
+   "stop": "kraken error (step1 is False here: Effects.All fails)",
+   "x86_error": null,
+   "kraken_error": {
+    "x86_one_step": "ok, rip 0x401008, mode clause holds",
+    "step": 1,
+    "pc": "0x401004",
+    "instr": [
+     "movaps %xmm0, (%rsp)"
+    ],
+    "errors": [
+     "gp_unaligned 0x7ffecafee1d8 16"
+    ]
+   },
+   "R0": true,
+   "sigma0_mode": [
+    "n64_bit_modep = (some true)",
+    "CPL = (some 3)",
+    "alignment_checking_enabled_p = (some false)"
+   ]
+  },
+  {
+   "run": "base-ones",
+   "stop": "kraken error (step1 is False here: Effects.All fails)",
+   "x86_error": null,
+   "kraken_error": {
+    "x86_one_step": "ok, rip 0x401008, mode clause holds",
+    "step": 1,
+    "pc": "0x401004",
+    "instr": [
+     "movaps %xmm0, (%rsp)"
+    ],
+    "errors": [
+     "gp_unaligned 0x7ffecafee1d8 16"
+    ]
+   },
+   "R0": true,
+   "sigma0_mode": [
+    "n64_bit_modep = (some true)",
+    "CPL = (some 3)",
+    "alignment_checking_enabled_p = (some false)"
+   ]
+  },
+  {
+   "run": "base-random",
+   "stop": "kraken error (step1 is False here: Effects.All fails)",
+   "x86_error": null,
+   "kraken_error": {
+    "x86_one_step": "ok, rip 0x401008, mode clause holds",
+    "step": 1,
+    "pc": "0x401004",
+    "instr": [
+     "movaps %xmm0, (%rsp)"
+    ],
+    "errors": [
+     "gp_unaligned 0x7ffecafee1d8 16"
+    ]
+   },
+   "R0": true,
+   "sigma0_mode": [
+    "n64_bit_modep = (some true)",
+    "CPL = (some 3)",
+    "alignment_checking_enabled_p = (some false)"
+   ]
+  }
+ ]
+}

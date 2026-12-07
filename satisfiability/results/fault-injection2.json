@@ -1,0 +1,189 @@
+{
+ "fi-xor2add/swap": {
+  "what": "swap, byte 1 patched 0x31->0x01 (first xor becomes add)",
+  "runs": 23,
+  "detected": 20,
+  "by_choice_detected": {
+   "ones/missed": 1,
+   "ones/detected": 7,
+   "random/missed": 1,
+   "random/detected": 6,
+   "trivial/missed": 1,
+   "trivial/detected": 7
+  },
+  "undetected_runs": [
+   "base-trivial",
+   "base-ones",
+   "base-random"
+  ],
+  "first_report": {
+   "violations": [
+    "R.regs.rax: kraken 0xa63eb62fe2890af0 x86 0x47bec8b004954b06",
+    "R.flags.cf: kraken false x86 true",
+    "R.flags.sf: kraken true x86 false"
+   ],
+   "step": 1,
+   "pc": "0x401000",
+   "instr": [
+    "xorq %rbx, %rax"
+   ]
+  }
+ },
+ "fi-xor2sub/swap": {
+  "what": "swap, byte 1 patched 0x31->0x29 (first xor becomes sub)",
+  "runs": 23,
+  "detected": 23,
+  "by_choice_detected": {
+   "ones/detected": 8,
+   "random/detected": 7,
+   "trivial/detected": 8
+  },
+  "undetected_runs": [],
+  "first_report": {
+   "violations": [
+    "R.regs.rax: kraken 0x3333333333333333 x86 0xeeeeeeeeeeeeeeef",
+    "R.flags.cf: kraken false x86 true",
+    "R.flags.pf: kraken true x86 false",
+    "R.flags.sf: kraken false x86 true"
+   ],
+   "step": 1,
+   "pc": "0x401000",
+   "instr": [
+    "xorq %rbx, %rax"
+   ]
+  }
+ },
+ "km-addq/flags_mix": {
+  "what": "flags_mix, Kraken successor of every addq with CF flipped",
+  "runs": 23,
+  "detected": 23,
+  "by_choice_detected": {
+   "ones/detected": 8,
+   "random/detected": 7,
+   "trivial/detected": 8
+  },
+  "undetected_runs": [],
+  "first_report": {
+   "violations": [
+    "R.flags.cf: kraken false x86 true"
+   ],
+   "step": 2,
+   "pc": "0x401007",
+   "instr": [
+    "addq $1, %rax"
+   ]
+  }
+ },
+ "km-incl/flags_mix": {
+  "what": "flags_mix, Kraken successor of every incl with CF flipped",
+  "runs": 23,
+  "detected": 23,
+  "by_choice_detected": {
+   "ones/detected": 8,
+   "random/detected": 7,
+   "trivial/detected": 8
+  },
+  "undetected_runs": [],
+  "first_report": {
+   "violations": [
+    "R.flags.cf: kraken false x86 true"
+   ],
+   "step": 15,
+   "pc": "0x401035",
+   "instr": [
+    "incl %ebp"
+   ]
+  }
+ },
+ "km-fix/corpus_keccak_f": {
+  "what": "Kraken undefined replaced by the constant 0 (as if Kraken fixed values the model leaves undefined)",
+  "runs": 23,
+  "detected": 15,
+  "by_choice_detected": {
+   "ones/detected": 8,
+   "random/detected": 7,
+   "trivial/missed": 8
+  },
+  "undetected_runs": [
+   "base-trivial",
+   "rand1-trivial",
+   "rand4-trivial",
+   "rand7-trivial",
+   "rand10-trivial",
+   "rand13-trivial",
+   "rand16-trivial",
+   "rand19-trivial"
+  ],
+  "first_report": {
+   "violations": [
+    "R.flags.af: kraken false x86 true"
+   ],
+   "step": 14,
+   "pc": "0x401029",
+   "instr": [
+    "xorq %r13, %rdx"
+   ]
+  }
+ },
+ "km-fix/corpus_memset": {
+  "what": "Kraken undefined replaced by the constant 0 (as if Kraken fixed values the model leaves undefined)",
+  "runs": 23,
+  "detected": 15,
+  "by_choice_detected": {
+   "ones/detected": 8,
+   "random/detected": 7,
+   "trivial/missed": 8
+  },
+  "undetected_runs": [
+   "base-trivial",
+   "rand1-trivial",
+   "rand4-trivial",
+   "rand7-trivial",
+   "rand10-trivial",
+   "rand13-trivial",
+   "rand16-trivial",
+   "rand19-trivial"
+  ],
+  "first_report": {
+   "violations": [
+    "R.flags.af: kraken false x86 true"
+   ],
+   "step": 3,
+   "pc": "0x401005",
+   "instr": [
+    "orl %eax, %ecx"
+   ]
+  }
+ },
+ "km-fix/flags_mix": {
+  "what": "Kraken undefined replaced by the constant 0 (as if Kraken fixed values the model leaves undefined)",
+  "runs": 23,
+  "detected": 15,
+  "by_choice_detected": {
+   "ones/detected": 8,
+   "random/detected": 7,
+   "trivial/missed": 8
+  },
+  "undetected_runs": [
+   "base-trivial",
+   "rand1-trivial",
+   "rand4-trivial",
+   "rand7-trivial",
+   "rand10-trivial",
+   "rand13-trivial",
+   "rand16-trivial",
+   "rand19-trivial"
+  ],
+  "first_report": {
+   "violations": [
+    "R.flags.af: kraken false x86 true",
+    "R.flags.of: kraken false x86 true"
+   ],
+   "step": 7,
+   "pc": "0x40101a",
+   "instr": [
+    "shlq $3, %r10"
+   ]
+  }
+ }
+}
