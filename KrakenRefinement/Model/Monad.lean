@@ -77,5 +77,11 @@ theorem writeReg_run (r : Register) (v : RegisterType r) (σ : XState) :
 theorem assert_true_run (s : String) (σ : XState) :
     (PreSail.assert true s : SailM Unit).run σ = .ok () σ := rfl
 
+theorem run_map {α β : Type} (g : α → β) (x : SailM α) (σ : XState) :
+    (g <$> x).run σ = match x.run σ with
+      | .ok v s => .ok (g v) s
+      | .error e s => .error e s := by
+  show EStateM.map g x σ = _
+  unfold EStateM.map EStateM.run; cases x σ <;> rfl
 
 end KrakenRefinement.Model

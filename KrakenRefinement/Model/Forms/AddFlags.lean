@@ -102,6 +102,10 @@ theorem addOut_flags (f : BitVec 32) : (addOut a b f).2.1 = addFlags a b f := by
 theorem rflagsMerge_addFlags (f : BitVec 32) : rflagsMerge f (addFlags a b f) = addFlags a b f :=
   rflagsMerge_upd ..
 
+/-- Frame's rflags clause for `add`: outside the status bits, `addFlags a b f` is `f`. -/
+theorem addFlags_mask (f : BitVec 32) : addFlags a b f &&& ~~~flagMask = f &&& ~~~flagMask := by
+  rw [← rflagsMerge_addFlags]; exact rflagsMerge_mask f _
+
 /-- Orientation check: `0xFF…FF + 1` sets CF, ZF, AF and PF and clears SF and OF;
 `0x7F…FF + 1` sets OF and SF only among CF ZF SF OF. -/
 example :

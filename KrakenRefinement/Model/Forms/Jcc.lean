@@ -1,5 +1,6 @@
 import KrakenRefinement.Model.Mem64
 import KrakenRefinement.Model.Dispatch
+import KrakenRefinement.Model.Flags
 
 /-!
 # Model step: `jcc rel32` (0F 80..8F) with a symbolic condition
@@ -70,13 +71,6 @@ theorem jcc_step {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
       add_to_iptr_int_run σ (4 + (rbAcc 4 f 4).toInt) hc2 hr (by rw [e]; exact ht), e]
     exact write_iptr_run ht hlog
 
-theorem run_map {α β : Type} (g : α → β) (x : SailM α) (σ : XState) :
-    (g <$> x).run σ = match x.run σ with
-      | .ok v s => .ok (g v) s
-      | .error e s => .error e s := by
-  show EStateM.map g x σ = _
-  unfold EStateM.map EStateM.run; cases x σ <;> rfl
-
 /-- The condition hypothesis of `jcc_step` is always satisfiable: for each jcc opcode the model's
 condition evaluation only reads `rflags` and returns. -/
 theorem jcc_cond_total (op : BitVec 8) (ho1 : 0x80 ≤ op.toNat) (ho2 : op.toNat ≤ 0x8F) {σ : XState}
@@ -88,5 +82,44 @@ theorem jcc_cond_total (op : BitVec 8) (ho1 : 0x80 ≤ op.toNat) (ho2 : op.toNat
   rcases hop with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl <;>
   simp +decide [jcc_cmovcc_setcc_spec, run_map, readReg_run hf, Classical.em]
+
+/-- The x86 condition codes (SDM Vol. 2, Appendix B, Table B-1) on the rflags bits CF = 0,
+PF = 2, ZF = 6, SF = 7, OF = 11. Written from the manual, not from the model. -/
+def ccHolds (cc : BitVec 4) (f : BitVec 32) : Bool :=
+  let cf := f.getLsbD 0; let pf := f.getLsbD 2; let zf := f.getLsbD 6
+  let sf := f.getLsbD 7; let of := f.getLsbD 11
+  match cc.toNat with
+  | 0 => of | 1 => !of | 2 => cf | 3 => !cf | 4 => zf | 5 => !zf
+  | 6 => cf || zf | 7 => !cf && !zf | 8 => sf | 9 => !sf | 10 => pf | 11 => !pf
+  | 12 => sf != of | 13 => sf == of | 14 => zf || sf != of | _ => !zf && sf == of
+
+/-- The model's jcc condition is `ccHolds` of the opcode's low nibble. -/
+theorem jcc_cond_run (op : BitVec 8) (ho1 : 0x80 ≤ op.toNat) (ho2 : op.toNat ≤ 0x8F)
+    {σ : XState} {f : BitVec 32} (hf : σ.regs.get? .rflags = some f) :
+    (jcc_cmovcc_setcc_spec op).run σ = .ok (ccHolds (op.setWidth 4) f) σ := by
+  have hop : op = 0x80#8 ∨ op = 0x81#8 ∨ op = 0x82#8 ∨ op = 0x83#8 ∨ op = 0x84#8 ∨ op = 0x85#8 ∨
+      op = 0x86#8 ∨ op = 0x87#8 ∨ op = 0x88#8 ∨ op = 0x89#8 ∨ op = 0x8A#8 ∨ op = 0x8B#8 ∨
+      op = 0x8C#8 ∨ op = 0x8D#8 ∨ op = 0x8E#8 ∨ op = 0x8F#8 := by bv_omega
+  rcases hop with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl <;>
+  simp +decide [jcc_cmovcc_setcc_spec, run_map, readReg_run hf, ccHolds, _get_rflagsbits_cf,
+    _get_rflagsbits_pf, _get_rflagsbits_zf, _get_rflagsbits_sf, _get_rflagsbits_of,
+    extractLsb_eq_ofBool, -BitVec.getLsbD_eq_getElem] <;>
+  cases f.getLsbD 6 <;> cases f.getLsbD 7 <;> cases f.getLsbD 11 <;> rfl
+
+/-- `jcc_step` with the condition evaluated: the branch is taken iff `ccHolds` holds. -/
+theorem jcc_step_cc {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
+    (hrip : σ.regs.get? .rip = some pc) (hc : ∀ k ≤ 6, Canonical (pc + BitVec.ofNat 64 k))
+    (hb0 : σ.mem[memKey pc]? = some 0x0F#8) {op : BitVec 8}
+    (hb1 : σ.mem[memKey (pc + 1#64)]? = some op) (ho1 : 0x80 ≤ op.toNat) (ho2 : op.toNat ≤ 0x8F)
+    (f : Nat → BitVec 8)
+    (himm : ∀ k < 4, σ.mem[memKey (pc + 2#64 + BitVec.ofNat 64 k)]? = some (f k))
+    {fl : BitVec 32} (hf : σ.regs.get? .rflags = some fl)
+    (htgt : ccHolds (op.setWidth 4) fl = true →
+      Canonical (pc + 6#64 + (rbAcc 4 f 4).signExtend 64)) :
+    (x86_fetch_decode_execute ()).run σ = .ok ()
+      { σ with regs := (σ.regs.insert .rip (if ccHolds (op.setWidth 4) fl
+          then pc + 6#64 + (rbAcc 4 f 4).signExtend 64 else pc + 6#64)) } :=
+  jcc_step h hrip hc hb0 hb1 ho1 ho2 f himm (jcc_cond_run op ho1 ho2 hf) htgt
 
 end KrakenRefinement.Model
