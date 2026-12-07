@@ -13,6 +13,27 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 
 namespace KrakenRefinement.Model
 
+/-- Register lookups after an `insert`, for concrete register constructors. -/
+theorem get?_insert_ne {m : Std.ExtDHashMap Register RegisterType} {k a : Register}
+    {v : RegisterType k} (h : k ≠ a) : (m.insert k v).get? a = m.get? a := by
+  rw [Std.ExtDHashMap.get?_insert]; simp [h]
+
+theorem get?_insert_self' {m : Std.ExtDHashMap Register RegisterType} {k : Register}
+    {v : RegisterType k} : (m.insert k v).get? k = some v :=
+  Std.ExtDHashMap.get?_insert_self
+
+theorem mem_getElem?_insert_ne {m : Std.ExtHashMap Nat (BitVec 8)} {k a : Nat} {v : BitVec 8}
+    (h : k ≠ a) : (m.insert k v)[a]? = m[a]? := by
+  rw [Std.ExtHashMap.getElem?_insert]; simp [h]
+
+theorem insert_insert_same {m : Std.ExtDHashMap Register RegisterType} {k : Register}
+    {v v' : RegisterType k} : (m.insert k v).insert k v' = m.insert k v' := by
+  apply Std.ExtDHashMap.ext_get?
+  intro a
+  by_cases h : k = a
+  · subst h; simp
+  · simp [get?_insert_ne h]
+
 variable [SailChoice]
 
 /-- The result type of one model action. -/
@@ -44,24 +65,17 @@ theorem readReg_run {r : Register} {v : RegisterType r} {σ : XState}
     (h : σ.regs.get? r = some v) : (PreSail.readReg r : SailM _).run σ = .ok v σ := by
   simp only [PreSail.readReg, run_bind, run_get, h]; rfl
 
+theorem readReg_run' (r : Register) (σ : XState) :
+    (PreSail.readReg r : SailM _).run σ =
+      match σ.regs.get? r with | some v => .ok v σ | none => .error .Unreachable σ := by
+  simp only [PreSail.readReg, run_bind, run_get]
+  cases σ.regs.get? r <;> rfl
+
 theorem writeReg_run (r : Register) (v : RegisterType r) (σ : XState) :
     (PreSail.writeReg r v : SailM _).run σ = .ok ⟨⟩ { σ with regs := σ.regs.insert r v } := rfl
 
 theorem assert_true_run (s : String) (σ : XState) :
     (PreSail.assert true s : SailM Unit).run σ = .ok () σ := rfl
 
-
-/-- Register lookups after an `insert`, for concrete register constructors. -/
-theorem get?_insert_ne {m : Std.ExtDHashMap Register RegisterType} {k a : Register}
-    {v : RegisterType k} (h : k ≠ a) : (m.insert k v).get? a = m.get? a := by
-  rw [Std.ExtDHashMap.get?_insert]; simp [h]
-
-theorem get?_insert_self' {m : Std.ExtDHashMap Register RegisterType} {k : Register}
-    {v : RegisterType k} : (m.insert k v).get? k = some v :=
-  Std.ExtDHashMap.get?_insert_self
-
-theorem mem_getElem?_insert_ne {m : Std.ExtHashMap Nat (BitVec 8)} {k a : Nat} {v : BitVec 8}
-    (h : k ≠ a) : (m.insert k v)[a]? = m[a]? := by
-  rw [Std.ExtHashMap.getElem?_insert]; simp [h]
 
 end KrakenRefinement.Model
