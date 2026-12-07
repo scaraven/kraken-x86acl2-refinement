@@ -130,6 +130,11 @@ def RefinementSigFor (W : Nat) (E : Encoder) (S : Instr → Prop) : Prop :=
 
 /-! ## Load-bearing lemmas -/
 
+/-- A clobber keeps the data-memory domain. -/
+theorem Clobber.sameDom {W : Nat} {s t : MachineState} (h : Clobber W s t) : SameDom s t := by
+  obtain ⟨m, ⟨hdom, -⟩, rfl⟩ := h
+  exact hdom
+
 /-- No signal is a clobber. -/
 theorem clobber_refl (W : Nat) (s : MachineState) : Clobber W s s :=
   ⟨s.data.dmem, ⟨fun _ => Iff.rfl, fun _ _ => rfl⟩, rfl⟩
@@ -355,12 +360,11 @@ theorem refinementSig_of_stepSim (W : Nat) (E : Encoder) (S : Instr → Prop) (h
   | done s hpost =>
     intro j σ hR henv
     obtain ⟨t, hct, hRt, hF⟩ := mirror_clobber he hR (henv j σ)
-    have hdt : SameDom s t := by obtain ⟨m, ⟨hdom, -⟩, rfl⟩ := hct; exact hdom
-    exact ⟨t, _, .done hct hRt (hpost t hct), hpost t hct, hF, hdt⟩
+    exact ⟨t, _, .done hct hRt (hpost t hct), hpost t hct, hF, hct.sameDom⟩
   | step s mid hstep _ ih =>
     intro j σ hR henv
     obtain ⟨t, hct, hRt, hF⟩ := mirror_clobber he hR (henv j σ)
-    have hdt : SameDom s t := by obtain ⟨m, ⟨hdom, -⟩, rfl⟩ := hct; exact hdom
+    have hdt : SameDom s t := hct.sameDom
     obtain ⟨n, σ₁, s₁, hrun, ⟨hmid, hreach⟩, hR₁, hF₁, hD₁⟩ :=
       h hints t (env j σ) _ hp he hRt (step1C_reach_aux (hstep t hct))
     have hd₁ : SameDom s s₁ := sameDom_trans hdt hD₁

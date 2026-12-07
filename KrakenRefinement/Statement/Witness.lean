@@ -361,6 +361,16 @@ theorem zeroAt_getElem? (n : Nat) (hn : n ≤ 2 ^ 64) (base a : BitVec 64) :
 
 end MemHelpers
 
+/-- Unfold Kraken's step on `rzExe` at a concrete pc, given `Host.exe = rzExe`'s layout. -/
+local macro "rz_step " hexe:term : tactic => `(tactic| (
+  simp only [step1, Executable.step, $hexe:term, rz_apply, rzExe,
+    Kraken.Executable.directivesAtAddress, Kraken.Executable.withAddresses.eq_1,
+    Kraken.Executable.withAddresses.eq_2]
+  simp (config := {decide := true}) only [List.dropWhile_cons, List.takeWhile_cons,
+    List.map_cons, List.map_nil, Directives.interp, ↓reduceIte, List.dropWhile_nil,
+    List.takeWhile_nil]
+  rfl))
+
 section RZ
 variable [Host] (D : Int64) (hexe : Host.exe = leafLayout.apply (rzProg D))
 include hexe
@@ -370,31 +380,19 @@ theorem rz_store_eq (d : MachineData) (post : MachineState → Prop) :
     step1 Host.exe ⟨d, 0x401000⟩ post =
     (d.store (rzAddr d.regs D (0x401000...0x401000 + Int64.ofNat 1)) (d.regs.get (.low .rax .W64))
       (fun s => .done ⟨s, 0x401001⟩)).All post := by
-  simp only [step1, Executable.step, hexe, rz_apply, rzExe, Kraken.Executable.directivesAtAddress,
-    Kraken.Executable.withAddresses.eq_1, Kraken.Executable.withAddresses.eq_2]
-  simp (config := {decide := true}) only [List.dropWhile_cons, List.takeWhile_cons,
-    List.map_cons, List.map_nil, Directives.interp, ↓reduceIte]
-  rfl
+  rz_step hexe
 
 /-- Kraken's step at the load, unfolded. -/
 theorem rz_load_eq (d : MachineData) (post : MachineState → Prop) :
     step1 Host.exe ⟨d, 0x401001⟩ post =
     (d.load (rzAddr d.regs D (0x401001...0x401001 + Int64.ofNat 1)) .W64
       (fun v s => .done ⟨s.setReg (.low .rbx .W64) v, 0x401002⟩)).All post := by
-  simp only [step1, Executable.step, hexe, rz_apply, rzExe, Kraken.Executable.directivesAtAddress,
-    Kraken.Executable.withAddresses.eq_1, Kraken.Executable.withAddresses.eq_2]
-  simp (config := {decide := true}) only [List.dropWhile_cons, List.takeWhile_cons,
-    List.map_cons, Directives.interp, ↓reduceIte]
-  rfl
+  rz_step hexe
 
 /-- Past the program Kraken's step is the identity. -/
 theorem rz_end_eq (d : MachineData) (post : MachineState → Prop) :
     step1 Host.exe ⟨d, 0x401002⟩ post = post ⟨d, 0x401002⟩ := by
-  simp only [step1, Executable.step, hexe, rz_apply, rzExe, Kraken.Executable.directivesAtAddress,
-    Kraken.Executable.withAddresses.eq_1, Kraken.Executable.withAddresses.eq_2]
-  simp (config := {decide := true}) only [List.dropWhile_cons, List.map_nil, Directives.interp,
-    ↓reduceIte, List.dropWhile_nil, List.takeWhile_nil]
-  rfl
+  rz_step hexe
 
 /-- Generic run: if the 8 bytes at `D(%rsp)` are mapped and outside the signal window, the
 store and the load survive every clobber, and the round trip holds under signals. -/
@@ -574,9 +572,8 @@ theorem redzone_unsafe_not_step1H (W : Nat) (hW : 65 ≤ W) {post : MachineState
     | done _ h => exact absurd (hpost _ h).1 (by decide)
     | step _ mid' h1 hrest' =>
       have hwin : InSigWindow W (rzD0.regs.get64 .rsp) (rzA200 + 7) := by
-        have h := rz_dist200 7 (by decide)
-        exact ⟨by rw [show (7 : BitVec 64) = .ofNat 64 7 from rfl]; exact h ▸ by decide,
-          by rw [show (7 : BitVec 64) = .ofNat 64 7 from rfl]; exact h ▸ hW⟩
+        have h : (rzD0.regs.get64 .rsp - 128 - (rzA200 + 7)).toNat = 65 := by decide
+        exact ⟨by omega, by omega⟩
       have h1' := h1 _ (clobber_insert W _ (rzA200 + 7) 0xFF rzM1_mem hwin)
       unfold step1C withMem at h1'
       rw [rz_load_eq (-200) rfl] at h1'

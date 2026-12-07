@@ -93,11 +93,8 @@ theorem nopFill_length (n : Nat) : (nopFill n).length = n := by
     rcases Nat.eq_zero_or_pos (n % 11) with h | h
     · rw [h]; rfl
     · exact nopOfLen_length (by omega) h
-  have hs : ∀ k, (List.replicate k (11 : Nat)).sum = 11 * k := fun k => by
-    induction k with
-    | zero => rfl
-    | succ k ih => rw [List.replicate_succ, List.sum_cons, ih]; omega
-  simp only [nopFill, List.length_append, List.length_flatten, List.map_replicate, h11, hr, hs]
+  simp only [nopFill, List.length_append, List.length_flatten, List.map_replicate, h11, hr,
+    List.sum_replicate_nat]
   omega
 
 /-- The padding has exactly the requested length (needed for `Encodable`). -/
@@ -108,8 +105,7 @@ theorem alignPad_length (pad : Option Nat) (n : Nat) : (alignPad pad n).length =
     · exact nopFill_length n
     · split
       · simp only [List.length_cons, nopFill_length]; omega
-      · simp only [List.length_cons, List.length_append, le32, List.length_cons, List.length_nil,
-          nopFill_length]
+      · simp only [List.length_cons, List.length_append, le32, List.length_nil, nopFill_length]
         omega
   unfold alignPad
   split

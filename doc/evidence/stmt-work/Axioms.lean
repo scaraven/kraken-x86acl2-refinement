@@ -38,6 +38,7 @@ open KrakenRefinement KrakenRefinement.Witness
 #print axioms alignPad_length
 #print axioms alignGap_lt
 #print axioms clobber_refl
+#print axioms Clobber.sameDom
 #print axioms clobber_zero
 #print axioms post_of_postH
 #print axioms clobber_insert

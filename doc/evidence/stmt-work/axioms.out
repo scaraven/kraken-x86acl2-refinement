@@ -36,6 +36,7 @@
 'KrakenRefinement.alignPad_length' depends on axioms: [propext, Quot.sound]
 'KrakenRefinement.alignGap_lt' does not depend on any axioms
 'KrakenRefinement.clobber_refl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrakenRefinement.Clobber.sameDom' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KrakenRefinement.clobber_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KrakenRefinement.post_of_postH' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KrakenRefinement.clobber_insert' depends on axioms: [propext, Classical.choice, Quot.sound]
