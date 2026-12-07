@@ -1,0 +1,327 @@
+import KrakenRefinement.Statement.Main
+import KrakenRefinement.Statement.MemSpec
+
+/-!
+# Asynchronous clobbers below the red zone (DESIGN §3.9; Kraken issue #92)
+
+On Linux x86-64 a signal can be delivered at any instruction boundary. The kernel writes the
+signal frame below `rsp - 128` (the 128-byte red zone below `rsp` is left alone), so a program
+that keeps live data below `rsp - 128` is wrong on a real system. Kraken's `step1`, and therefore
+`step1C` and `RefinementFor`, accept such programs. This file adds an execution model with an
+adversarial environment, without changing any existing definition:
+
+* `InSigWindow W rsp a`: `a` is one of the `W` bytes `rsp - 128 - k`, `1 ≤ k ≤ W`, computed in
+  64-bit wrapping arithmetic (the window of a signal frame of at most `W` bytes).
+* Kraken side: `Clobber W s t` (same pc, registers, flags and dmem domain; dmem bytes outside the
+  window unchanged), `step1H W s Q` (`step1C` from every clobber of `s`), and `PostH W post s`
+  (`post` holds for every clobber of `s`: a signal may also arrive after the last instruction).
+* Model side: `XClobber W dom σ τ` (model memory may change only at the keys of window addresses,
+  by the model's rsp, that lie in the Kraken data-memory domain `dom`), an environment
+  `env : Nat → XState → XState` that clobbers before every Kraken step and after the last one,
+  and `SigRun`, a run cut into segments, each ending in a state related to a successor of one
+  Kraken step from the clobbered state.
+* `RefinementSigFor W E S` and `refinementSig_of_stepSim : StepSimFor E S → RefinementSigFor W E S`.
+* Relations to the old statements: `step1H_zero_iff`, `step1C_of_step1H`,
+  `refinementFor_of_refinementSig_zero`.
+
+The non-vacuity witnesses (a red-zone-respecting program, and a program that is refuted) are in
+`Witness.lean`.
+-/
+
+open Sail Sail.ConcurrencyInterfaceV1 Out
+
+namespace KrakenRefinement
+
+/-! ## Specification -/
+
+/-- `a` is in the signal window of `rsp`: `a = rsp - 128 - k` for some `1 ≤ k ≤ W`, mod `2^64`.
+If `rsp < 128 + W` the window wraps to the top of the address space; it reaches the red zone or
+the bytes above `rsp` only if `W > 2^64 - 129` or so. Real `W` is a few KB. -/
+def InSigWindow (W : Nat) (rsp a : BitVec 64) : Prop :=
+  1 ≤ (rsp - 128 - a).toNat ∧ (rsp - 128 - a).toNat ≤ W
+
+instance (W : Nat) (rsp a : BitVec 64) : Decidable (InSigWindow W rsp a) :=
+  inferInstanceAs (Decidable (_ ∧ _))
+
+/-- `s` with its data memory replaced by `m`. -/
+def withMem (s : MachineState) (m : DataMem) : MachineState :=
+  ⟨{ s.data with dmem := m }, s.pc⟩
+
+/-- `m` is what a signal frame can leave in `s`'s data memory: the same domain, and the same
+bytes outside the window of `s`'s rsp. -/
+def ClobberMem (W : Nat) (s : MachineState) (m : DataMem) : Prop :=
+  (∀ a, a ∈ m ↔ a ∈ s.data.dmem) ∧
+  ∀ a, ¬ InSigWindow W (rspOf s.data) a → m[a]? = s.data.dmem[a]?
+
+/-- Kraken state `t` is `s` after a signal: only window bytes of the data memory may differ. -/
+def Clobber (W : Nat) (s t : MachineState) : Prop :=
+  ∃ m, ClobberMem W s m ∧ t = withMem s m
+
+section HostSection
+variable [Host]
+
+/-- Kraken's step, sound under signals: `step1C` holds from every clobber of `s`. -/
+def step1H (W : Nat) (s : MachineState) (Q : MachineState → Prop) : Prop :=
+  ∀ t, Clobber W s t → step1C t Q
+
+/-- `s'` is a successor of `t` on some branch of Kraken's step (some choice of `undefined`). -/
+def Reach (t s' : MachineState) : Prop := ¬ step1 Host.exe t (· ≠ s')
+
+end HostSection
+
+/-- The final postcondition under signals: `post` holds after any clobber of `s`. -/
+def PostH (W : Nat) (post : MachineState → Prop) (s : MachineState) : Prop :=
+  ∀ t, Clobber W s t → post t
+
+section Model
+variable [SailChoice]
+
+/-- Model key `k` may be clobbered in `σ`: it is the key of a window address (by the model's rsp)
+that lies in the Kraken data-memory domain `dom`. -/
+def SigKey (W : Nat) (dom : DataMem) (σ : XState) (k : Nat) : Prop :=
+  ∃ a ∈ dom, ∃ r, gprGet? σ.regs .rsp = some r ∧ InSigWindow W r a ∧ k = memKey a
+
+/-- `τ` is `σ` after a signal: only clobberable keys change, and no key appears or disappears. -/
+def XClobber (W : Nat) (dom : DataMem) (σ τ : XState) : Prop :=
+  ∃ xm : Std.ExtHashMap Nat (BitVec 8), τ = { σ with mem := xm } ∧
+    (∀ k, k ∈ xm ↔ k ∈ σ.mem) ∧ ∀ k, ¬ SigKey W dom σ k → xm[k]? = σ.mem[k]?
+
+/-- An admissible environment: at every boundary `j` it maps a model state to a clobber of it. -/
+def EnvOK (W : Nat) (dom : DataMem) (env : Nat → XState → XState) : Prop :=
+  ∀ j σ, XClobber W dom σ (env j σ)
+
+section Code
+variable [Host] (E : Encoder) (hints : Nat → E.Hint)
+
+/-- A run under `env` from boundary `j`, Kraken state `s`, model state `σ`, ending in Kraken
+state `sf` and model state `σf`. At each boundary the environment clobbers (`env j σ`), and the
+clobbered model state is related to a clobber `t` of `s`. Then either `post t` holds and the run
+ends, or `n` model steps match one Kraken step from `t` to a successor `s'` (`Reach t s'`). -/
+inductive SigRun (W : Nat) (env : Nat → XState → XState) (post : MachineState → Prop) :
+    Nat → MachineState → XState → MachineState → XState → Prop
+  | done {j s σ t} : Clobber W s t → R E hints t (env j σ) → post t →
+      SigRun W env post j s σ t (env j σ)
+  | step {j s σ t s' σ' sf σf} (n : Nat) : Clobber W s t → R E hints t (env j σ) → Reach t s' →
+      runN n (env j σ) = some σ' → R E hints s' σ' → SigRun W env post (j + 1) s' σ' sf σf →
+      SigRun W env post j s σ sf σf
+
+end Code
+
+end Model
+
+/-- Whatever Kraken proves with `Eventually (step1H W)` (and a clobber-closed postcondition)
+holds on the model under every admissible environment, clobbering at Kraken step boundaries. -/
+def RefinementSigFor (W : Nat) (E : Encoder) (S : Instr → Prop) : Prop :=
+  ∀ [Host] [SailChoice] (hints : Nat → E.Hint) (s : MachineState) (σ : XState)
+    (post : MachineState → Prop) (env : Nat → XState → XState),
+    ProgIn S Host.prog → Encodable E hints → R E hints s σ → EnvOK W s.data.dmem env →
+    Eventually (step1H W) (PostH W post) s →
+    ∃ s' σ', SigRun E hints W env post 0 s σ s' σ' ∧ post s' ∧ Frame s σ σ' ∧ SameDom s s'
+
+/-! ## Load-bearing lemmas -/
+
+/-- No signal is a clobber. -/
+theorem clobber_refl (W : Nat) (s : MachineState) : Clobber W s s :=
+  ⟨s.data.dmem, ⟨fun _ => Iff.rfl, fun _ _ => rfl⟩, rfl⟩
+
+/-- With `W = 0` the window is empty and the only clobber is the identity. -/
+theorem clobber_zero {s t : MachineState} (h : Clobber 0 s t) : t = s := by
+  obtain ⟨m, ⟨-, hm⟩, rfl⟩ := h
+  have : m = s.data.dmem :=
+    Std.ExtHashMap.ext_getElem? fun a => hm a fun ⟨h1, h2⟩ => by omega
+  subst this
+  rfl
+
+/-- `PostH W post` implies `post`. -/
+theorem post_of_postH {W : Nat} {post : MachineState → Prop} {s : MachineState}
+    (h : PostH W post s) : post s :=
+  h s (clobber_refl W s)
+
+/-- Overwriting one mapped window byte is a clobber. -/
+theorem clobber_insert (W : Nat) (s : MachineState) (a : BitVec 64) (v : UInt8)
+    (ha : a ∈ s.data.dmem) (hw : InSigWindow W (s.data.regs.get64 .rsp) a) :
+    Clobber W s (withMem s (s.data.dmem.insert a v)) := by
+  refine ⟨_, ⟨fun b => ?_, fun b hb => ?_⟩, rfl⟩
+  · rw [Std.ExtHashMap.mem_insert, beq_iff_eq]
+    exact ⟨fun h => h.elim (fun e => e ▸ ha) id, Or.inr⟩
+  · have : a ≠ b := by rintro rfl; exact hb hw
+    simp [Std.ExtHashMap.getElem?_insert, this]
+
+section HostSection
+variable [Host]
+
+/-- `step1H` implies `step1C` (the identity is a clobber). -/
+theorem step1C_of_step1H {W : Nat} {s : MachineState} {Q : MachineState → Prop}
+    (h : step1H W s Q) : step1C s Q :=
+  h s (clobber_refl W s)
+
+/-- For `W = 0`, `step1H` is `step1C`. -/
+theorem step1H_zero_iff {s : MachineState} {Q : MachineState → Prop} :
+    step1H 0 s Q ↔ step1C s Q :=
+  ⟨step1C_of_step1H, fun h _ ht => clobber_zero ht ▸ h⟩
+
+/-- A proof under signals is a proof without them. -/
+theorem eventually_step1C_of_step1H {W : Nat} {post : MachineState → Prop} {s : MachineState}
+    (h : Eventually (step1H W) (PostH W post) s) : Eventually step1C post s := by
+  induction h with
+  | done s hp => exact .done s (post_of_postH hp)
+  | step s mid hs _ ih => exact .step s mid (step1C_of_step1H hs) ih
+
+/-- For `W = 0`, `Eventually step1C` gives the hypothesis of `RefinementSigFor`. -/
+theorem eventually_step1H_zero {post : MachineState → Prop} {s : MachineState}
+    (h : Eventually step1C post s) : Eventually (step1H 0) (PostH 0 post) s := by
+  induction h with
+  | done s hp => exact .done s fun t ht => clobber_zero ht ▸ hp
+  | step s mid hs _ ih => exact .step s mid (step1H_zero_iff.mpr hs) ih
+
+end HostSection
+
+/-! ## Proof helpers -/
+
+section Helpers
+
+/-- Every successor on which `Q` holds is reachable. -/
+private theorem Effects.all_reach_aux {Q : MachineState → Prop} :
+    ∀ e : Effects, e.All Q → e.All (fun x => Q x ∧ ¬ e.All (· ≠ x))
+  | .done _, h => ⟨h, fun h' => h' rfl⟩
+  | .unimplemented _, h => h.elim
+  | .gp_unaligned .., h => h.elim
+  | .nonmem_load .., h => h.elim
+  | .nonmem_store .., h => h.elim
+  | @Effects.undefined _ _ k, h => fun v =>
+      Effects.all_imp (fun _ hx => ⟨hx.1, fun h' => hx.2 (h' v)⟩) (k v)
+        (Effects.all_reach_aux (k v) (h v))
+  | .require_read_access _ k, h => Effects.all_reach_aux (k ()) h
+  | .require_write_access _ k, h => Effects.all_reach_aux (k ()) h
+  | .require_exec_access _ k, h => Effects.all_reach_aux (k ()) h
+
+private theorem step1C_reach_aux [Host] {t : MachineState} {Q : MachineState → Prop}
+    (h : step1C t Q) : step1C t (fun x => Q x ∧ Reach t x) :=
+  Effects.all_imp (fun _ hx => ⟨⟨hx.1.1, hx.2⟩, hx.1.2⟩) _ (Effects.all_reach_aux _ h)
+
+end Helpers
+
+/-! ## Load-bearing: a model clobber is mirrored by a Kraken clobber -/
+
+section Mirror
+
+private theorem mem_canon_aux {m : DataMem} {xm : Std.ExtHashMap Nat (BitVec 8)}
+    (h : MemAgree m xm) {a : BitVec 64} (ha : a ∈ m) :
+    Canonical a ∧ xm[memKey a]? = some (m[a]'ha).toBitVec :=
+  h a _ (Std.ExtHashMap.getElem?_eq_some_getElem ha)
+
+private theorem codeByte_canonical_aux [Host] {E : Encoder} {hints : Nat → E.Hint}
+    (he : Encodable E hints) {k j : Nat} (h : j < (codeBytes E hints k).length) :
+    Canonical (byteAddr k j) := by
+  unfold codeBytes at h
+  split at h
+  · rename_i i hk
+    obtain ⟨bs, hbs, hlen⟩ := he.1 k i hk
+    rw [hbs, Option.getD_some, hlen] at h
+    exact he.2 k i hk j (Nat.le_of_lt h)
+  · simp at h
+
+variable [SailChoice]
+
+/-- A model clobber of an `R`-related state is mirrored by a Kraken clobber: the result is
+`R`-related to it, and the model change is within `Frame`. -/
+theorem mirror_clobber [Host] {E : Encoder} {hints : Nat → E.Hint} {W : Nat}
+    {s : MachineState} {σ τ : XState} (he : Encodable E hints) (hR : R E hints s σ)
+    (hc : XClobber W s.data.dmem σ τ) :
+    ∃ t, Clobber W s t ∧ R E hints t τ ∧ Frame s σ τ := by
+  obtain ⟨xm, rfl, hdom, hxm⟩ := hc
+  have hrsp : gprGet? σ.regs .rsp = some (rspOf s.data) := hR.regs.1 .rsp
+  -- the key of a canonical address that is not a clobberable dmem address is kept
+  have keep : ∀ a, Canonical a → (∀ b ∈ s.data.dmem, InSigWindow W (rspOf s.data) b → b ≠ a) →
+      xm[memKey a]? = σ.mem[memKey a]? := by
+    intro a hca hn
+    refine hxm _ fun ⟨b, hb, r, hr, hbw, hk⟩ => ?_
+    rw [hrsp] at hr
+    cases hr
+    exact hn b hb hbw (memKey_inj (mem_canon_aux hR.dmem hb).1 hca hk.symm)
+  let f : BitVec 64 → UInt8 → UInt8 := fun a v => ((xm[memKey a]?).map UInt8.ofBitVec).getD v
+  let mm := s.data.dmem.map f
+  have hmm : ∀ a, mm[a]? = (s.data.dmem[a]?).map (f a) := fun a => Std.ExtHashMap.getElem?_map
+  refine ⟨withMem s mm, ⟨mm, ⟨fun a => Std.ExtHashMap.mem_map, fun a hw => ?_⟩, rfl⟩, ?_, ?_⟩
+  · rw [hmm]
+    cases hv : s.data.dmem[a]? with
+    | none => rfl
+    | some v =>
+      have ha : a ∈ s.data.dmem := Std.ExtHashMap.mem_iff_isSome_getElem?.mpr (by simp [hv])
+      have h1 := hR.dmem a v hv
+      have h2 := keep a h1.1 fun b _ hbw hba => hw (hba ▸ hbw)
+      simp only [Option.map_some, f, h2, h1.2, Option.getD_some, UInt8.ofBitVec_toBitVec]
+  · refine ⟨hR.regs, hR.flags, hR.pc, fun a w h => ?_, fun k j h => ?_, fun k j h hin => ?_,
+      hR.mode⟩
+    · change mm[a]? = some w at h
+      rw [hmm] at h
+      obtain ⟨v, hv, rfl⟩ := Option.map_eq_some_iff.mp h
+      obtain ⟨hca, hx⟩ := hR.dmem a v hv
+      have : memKey a ∈ xm := (hdom _).mpr (Std.ExtHashMap.mem_iff_isSome_getElem?.mpr (by simp [hx]))
+      obtain ⟨b, hb⟩ := Option.isSome_iff_exists.mp (Std.ExtHashMap.mem_iff_isSome_getElem?.mp this)
+      exact ⟨hca, by show xm[memKey a]? = _; simp [f, hb]⟩
+    · have hca := codeByte_canonical_aux he h
+      show xm[memKey (byteAddr k j)]? = _
+      rw [keep _ hca fun b hb _ hba => hR.disj k j h (hba ▸ hb)]
+      exact hR.code k j h
+    · exact hR.disj k j h (Std.ExtHashMap.mem_map.mp hin)
+  · obtain ⟨fl, hf, -⟩ := hR.flags
+    refine ⟨fun k hk => hxm k fun ⟨a, ha, _, _, _, hka⟩ => hk a ha hka, fun _ _ => rfl,
+      fl, fl, hf, hf, rfl⟩
+
+end Mirror
+
+/-! ## The refinement under signals from `step_sim` -/
+
+/-- `RefinementSigFor` follows from `step_sim`, for every window size, encoder and instruction
+set. -/
+theorem refinementSig_of_stepSim (W : Nat) (E : Encoder) (S : Instr → Prop) (h : StepSimFor E S) :
+    RefinementSigFor W E S := by
+  intro instH instC hints s σ post env hp he hR henv hev
+  suffices key : ∀ j σ, R E hints s σ → EnvOK W s.data.dmem env →
+      ∃ s' σ', SigRun E hints W env post j s σ s' σ' ∧ post s' ∧ Frame s σ σ' ∧ SameDom s s' from
+    key 0 σ hR henv
+  clear hR henv
+  induction hev with
+  | done s hpost =>
+    intro j σ hR henv
+    obtain ⟨t, hct, hRt, hF⟩ := mirror_clobber he hR (henv j σ)
+    have hdt : SameDom s t := by obtain ⟨m, ⟨hdom, -⟩, rfl⟩ := hct; exact hdom
+    exact ⟨t, _, .done hct hRt (hpost t hct), hpost t hct, hF, hdt⟩
+  | step s mid hstep _ ih =>
+    intro j σ hR henv
+    obtain ⟨t, hct, hRt, hF⟩ := mirror_clobber he hR (henv j σ)
+    have hdt : SameDom s t := by obtain ⟨m, ⟨hdom, -⟩, rfl⟩ := hct; exact hdom
+    obtain ⟨n, σ₁, s₁, hrun, ⟨hmid, hreach⟩, hR₁, hF₁, hD₁⟩ :=
+      h hints t (env j σ) _ hp he hRt (step1C_reach_aux (hstep t hct))
+    have hd₁ : SameDom s s₁ := sameDom_trans hdt hD₁
+    have henv₁ : EnvOK W s₁.data.dmem env := fun j' σ' => by
+      obtain ⟨xm, e, hk, hxm⟩ := henv j' σ'
+      refine ⟨xm, e, hk, fun k hk' => hxm k fun ⟨a, ha, r⟩ => hk' ⟨a, (hd₁ a).mpr ha, r⟩⟩
+    obtain ⟨sf, σf, hrun', hpost, hFf, hDf⟩ := ih s₁ hmid (j + 1) σ₁ hR₁ henv₁
+    exact ⟨sf, σf, .step n hct hRt hreach hrun hR₁ hrun', hpost,
+      frame_trans (frame_trans hF hF₁ hdt) hFf hd₁, sameDom_trans hd₁ hDf⟩
+
+private theorem sigRun_id_aux [Host] [SailChoice] {E : Encoder} {hints : Nat → E.Hint}
+    {W : Nat} {post : MachineState → Prop} {j : Nat} {s sf : MachineState} {σ σf : XState}
+    (h : SigRun E hints W (fun _ σ => σ) post j s σ sf σf) :
+    ∃ n, runN n σ = some σf ∧ R E hints sf σf := by
+  induction h with
+  | done _ hR _ => exact ⟨0, rfl, hR⟩
+  | step n _ _ _ hrun _ _ ih =>
+    obtain ⟨n', hn', hR'⟩ := ih
+    exact ⟨n + n', runN_trans hrun hn', hR'⟩
+
+/-- For `W = 0` the signal statement implies the original one (run it with the environment that
+changes nothing). -/
+theorem refinementFor_of_refinementSig_zero (E : Encoder) (S : Instr → Prop)
+    (h : RefinementSigFor 0 E S) : RefinementFor E S := by
+  intro instH instC hints s σ post hp he hR hev
+  have henv : EnvOK 0 s.data.dmem (fun _ σ => σ) := fun _ σ =>
+    ⟨σ.mem, rfl, fun _ => Iff.rfl, fun _ _ => rfl⟩
+  obtain ⟨s', σ', hrun, hpost, hF, hD⟩ :=
+    h hints s σ post (fun _ σ => σ) hp he hR henv (eventually_step1H_zero hev)
+  obtain ⟨n, hn, hR'⟩ := sigRun_id_aux hrun
+  exact ⟨n, σ', s', hn, hpost, hR', hF, hD⟩
+
+end KrakenRefinement
