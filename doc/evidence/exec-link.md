@@ -124,7 +124,7 @@ Non-vacuity (`Exec/Witness.lean`, by `simp`/`rfl`/`decide`, no `native_decide`):
   `step1 Host.exe s0 Q ↔ Q ⟨rax = 41, 0x401004⟩`.
 
 Axioms: `lake env lean test/exec-diff/Axioms.lean` audits every constant declared in a
-`KrakenRefinement.Exec.*` module: 271 theorems and 147 other constants, none outside `propext`,
+`KrakenRefinement.Exec.*` module: 273 theorems and 147 other constants, none outside `propext`,
 `Classical.choice`, `Quot.sound`.
 
 ## What is NOT proved

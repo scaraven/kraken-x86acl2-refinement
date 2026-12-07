@@ -126,6 +126,16 @@ theorem evalEffectsT_of_all (h : UInt64) (u : Bool) {es : Effects} {post : Machi
     obtain ⟨x, b, hp, hl, he⟩ := ih () u ha
     exact ⟨x, b, hp, .exec hl, he⟩
 
+/-- Once `sawUndef` is `true` it stays `true`. -/
+theorem evalEffectsT_true_ne {h : UInt64} {d : MachineData} (es : Effects) :
+    evalEffectsT h true es ≠ some (d, false) := by
+  induction es with
+  | done a => simp [evalEffectsT]
+  | undefined c ih => exact ih _
+  | require_read_access _ _ ih | require_write_access _ _ ih | require_exec_access _ _ ih =>
+    exact ih ()
+  | _ => simp [evalEffectsT]
+
 /-- What the fuzzer's determinism check relies on: a run that met no `undefined`
 (`sawUndef = false` at the end) gives the same result for every hash. -/
 theorem evalEffectsT_hash_indep {h : UInt64} {u : Bool} {es : Effects} {d : MachineData}
@@ -133,20 +143,7 @@ theorem evalEffectsT_hash_indep {h : UInt64} {u : Bool} {es : Effects} {d : Mach
     evalEffectsT h' u es = some (d, false) := by
   induction es generalizing u with
   | done a => exact he
-  | undefined cont ih =>
-    exfalso
-    clear ih
-    simp only [evalEffectsT] at he
-    revert he
-    generalize cont _ = es
-    suffices ∀ es, evalEffectsT h true es ≠ some (d, false) from this es
-    intro es
-    induction es with
-    | done a => simp [evalEffectsT]
-    | undefined c ih => exact ih _
-    | require_read_access _ _ ih | require_write_access _ _ ih | require_exec_access _ _ ih =>
-      exact ih ()
-    | _ => simp [evalEffectsT]
+  | undefined cont => exact absurd he (evalEffectsT_true_ne _)
   | require_read_access _ _ ih | require_write_access _ _ ih | require_exec_access _ _ ih =>
     exact ih () he
   | _ => simp [evalEffectsT] at he

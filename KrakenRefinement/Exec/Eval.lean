@@ -192,6 +192,21 @@ theorem reach_iff (t s' : MachineState) :
   · rintro ⟨⟨hf, -⟩, hl⟩
     exact ⟨⟨hf, fun _ _ => trivial⟩, fun ⟨_, h⟩ => h s' hl rfl⟩
 
+/-- The step tree at index `k` against the fuzz runner's tree for the same directive: a leaf of
+the step is replaced by itself (at the address after the directive) or by the runner's failing
+jump continuation. -/
+theorem fuzzStep_rel {k : Nat} {c : Kraken.Sized Directive}
+    (hc : Host.exe.program[k]? = some c) (hpos : 0 < c.size) (d : MachineData) :
+    TreeRel (fun y u => (u = .done y ∧ y.pc = Host.addrOf k + .ofNat c.size) ∨
+        u = .unimplemented "jump")
+      (Host.exe.step ⟨d, Host.addrOf k⟩ .done inferInstance)
+      (c.directive.interp d ⟨Host.addrOf k, Host.addrOf k + .ofNat c.size⟩
+        (fun s => .done ⟨s, (⟨Host.addrOf k, Host.addrOf k + .ofNat c.size⟩ : Std.Rco Int64).upper⟩)
+        (fun _ _ => .unimplemented "jump")) := by
+  rw [KrakenRefinement.Glue.step_eq_directive hc hpos _ rfl]
+  exact directive_interp_rel _ _ _ (fun _ => .done (.inl ⟨rfl, rfl⟩))
+    (fun _ _ => .done (.inr rfl))
+
 /-- **The fuzz runner's step.** `fuzzConfig.parseSteps` (`KrakenRunnerX64.lean`) runs the
 directive at index `k` with `evalEffects`, `next` going to the address after it and `jmp`
 failing. When that returns `some (d', b)`, the state `⟨d', addrOf k + size⟩` is an outcome of
@@ -204,16 +219,7 @@ theorem fuzzStep_leaf {k : Nat} {c : Kraken.Sized Directive}
       (fun _ _ => .unimplemented "jump")) = some (d', b)) :
     Step1Leaf Host.exe inferInstance ⟨d, Host.addrOf k⟩ ⟨d', Host.addrOf k + .ofNat c.size⟩ := by
   obtain ⟨x, hx, rfl⟩ := leaf_of_evalEffectsT he
-  let L : MachineState → Effects → Prop := fun y u =>
-    (u = .done y ∧ y.pc = Host.addrOf k + .ofNat c.size) ∨ u = .unimplemented "jump"
-  have hrel : TreeRel L (Host.exe.step ⟨d, Host.addrOf k⟩ .done inferInstance)
-      (c.directive.interp d ⟨Host.addrOf k, Host.addrOf k + .ofNat c.size⟩
-        (fun s => .done ⟨s, (⟨Host.addrOf k, Host.addrOf k + .ofNat c.size⟩ : Std.Rco Int64).upper⟩)
-        (fun _ _ => .unimplemented "jump")) := by
-    rw [KrakenRefinement.Glue.step_eq_directive hc hpos _ rfl]
-    exact directive_interp_rel _ _ _ (fun _ => .done (.inl ⟨rfl, rfl⟩))
-      (fun _ _ => .done (.inr rfl))
-  obtain ⟨y, u, hy, hu, hux⟩ := hrel.leaf hx
+  obtain ⟨y, u, hy, hu, hux⟩ := (fuzzStep_rel hc hpos d).leaf hx
   rcases hu with ⟨rfl, hpc⟩ | rfl
   · have hxy : x = y := by cases hux; rfl
     subst hxy

@@ -115,6 +115,11 @@ theorem endPc_take_drop {i n : Nat} (h : i + n ≤ e.program.length) :
       ← Kraken.Executable.addrOf_succ e (List.getElem?_eq_getElem hi),
       ih (i := i + 1) (by omega), Nat.add_right_comm, Nat.add_assoc]
 
+/-- The suffix from `i` is its first `r` elements followed by the suffix from `i + r`. -/
+theorem drop_eq_take_append_drop {α : Type _} (l : List α) (i r : Nat) :
+    l.drop i = (l.drop i).take r ++ l.drop (i + r) := by
+  rw [← List.drop_drop, List.take_append_drop]
+
 /-- Minimal element of a nonempty set of naturals (no Mathlib here). -/
 private theorem exists_least {P : Nat → Prop} {n : Nat} (h : P n) :
     ∃ j, P j ∧ ∀ k, k < j → ¬ P k := by
@@ -168,16 +173,12 @@ theorem split_from (hado : AddrDeterminesOffset e) {i : Nat} (hi : i < e.program
     · exact h0
   have hmap : ws.map (·.toSized) = e.program.drop i := by
     rw [hws_def, List.map_drop, map_toSized_withAddresses]
-  have hsplit : e.program.drop i = (e.program.drop i).take r ++ e.program.drop (i + r) := by
-    have := List.take_append_drop r (e.program.drop i)
-    rw [List.drop_drop] at this
-    exact this.symm
   refine ⟨r, hr_pos, by omega, ?_, ?_, ?_⟩
   · show ((e.withAddresses.dropWhile _).takeWhile _).map _ = _
     rw [hdrop, List.takeWhile_eq_take_findIdx_not, List.map_take, ← hws_def, hmap]
     rw [← hr_def]
   · show (e.withAddresses.dropWhile _).map _ = _
-    rw [hdrop, ← hws_def, hmap, ← hsplit]
+    rw [hdrop, ← hws_def, hmap, ← drop_eq_take_append_drop]
   · intro hlt k hk heq
     apply hend (by omega)
     have hsb := hado k (i + r) heq
@@ -247,12 +248,8 @@ private theorem drop_rel (hado : AddrDeterminesOffset e) {i : Nat} (hi : i < e.p
           (fun pc s => .done ⟨s, pc⟩)) := by
   obtain ⟨r, hr, hle, hat, hfrom, hnext⟩ := split_from hado hi hfirst
   refine ⟨r, hr, hle, hnext, ?_⟩
-  have hdrop : e.program.drop i = (e.program.drop i).take r ++ e.program.drop (i + r) := by
-    have := List.take_append_drop r (e.program.drop i)
-    rw [List.drop_drop] at this
-    exact this.symm
   rw [step_eq, hat]
-  conv => rhs; rw [hdrop, interpK_append]
+  conv => rhs; rw [drop_eq_take_append_drop _ i r, interpK_append]
   refine interpK_rel _ _ _ (fun d' => ?_) (fun q d' => .done (.inl rfl))
   simp only
   rw [endPc_take_drop e hle]

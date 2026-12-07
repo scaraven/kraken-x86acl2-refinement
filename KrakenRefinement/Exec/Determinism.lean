@@ -29,10 +29,7 @@ theorem evalEffectsT_unique {h : UInt64} {es : Effects} {d : MachineData}
     refine ⟨fun x hx => ?_, fun hf => by cases hf⟩
     cases hx
     exact he.1
-  | undefined cont _ =>
-    exfalso
-    simp only [evalEffectsT] at he
-    exact aux_evalEffectsT_true_ne _ he
+  | undefined cont _ => exact absurd he (evalEffectsT_true_ne _)
   | require_read_access _ _ ih =>
     obtain ⟨h1, h2⟩ := ih () he
     exact ⟨fun x hx => by cases hx with | read hx => exact h1 x hx,
@@ -46,15 +43,6 @@ theorem evalEffectsT_unique {h : UInt64} {es : Effects} {d : MachineData}
     exact ⟨fun x hx => by cases hx with | exec hx => exact h1 x hx,
       fun hf => by cases hf with | exec hf => exact h2 hf⟩
   | _ => simp [evalEffectsT] at he
-where
-  /-- Once `sawUndef` is `true` it stays `true`. -/
-  aux_evalEffectsT_true_ne (es : Effects) : evalEffectsT h true es ≠ some (d, false) := by
-    induction es with
-    | done a => simp [evalEffectsT]
-    | undefined c ih => exact ih _
-    | require_read_access _ _ ih | require_write_access _ _ ih | require_exec_access _ _ ih =>
-      exact ih ()
-    | _ => simp [evalEffectsT]
 
 /-! ## Proof helpers -/
 
@@ -119,15 +107,7 @@ theorem fuzzStep_unique {k : Nat} {c : Kraken.Sized Directive}
     step1 Host.exe ⟨d, Host.addrOf k⟩ Q ↔ Q ⟨d', Host.addrOf k + .ofNat c.size⟩ := by
   obtain ⟨hdata, hnf⟩ := evalEffectsT_unique he
   have hleaf := fuzzStep_leaf hc hpos d h false he
-  let L : MachineState → Effects → Prop := fun y u =>
-    (u = .done y ∧ y.pc = Host.addrOf k + .ofNat c.size) ∨ u = .unimplemented "jump"
-  have hrel : TreeRel L (Host.exe.step ⟨d, Host.addrOf k⟩ .done inferInstance)
-      (c.directive.interp d ⟨Host.addrOf k, Host.addrOf k + .ofNat c.size⟩
-        (fun s => .done ⟨s, (⟨Host.addrOf k, Host.addrOf k + .ofNat c.size⟩ : Std.Rco Int64).upper⟩)
-        (fun _ _ => .unimplemented "jump")) := by
-    rw [KrakenRefinement.Glue.step_eq_directive hc hpos _ rfl]
-    exact directive_interp_rel _ _ _ (fun _ => .done (.inl ⟨rfl, rfl⟩))
-      (fun _ _ => .done (.inr rfl))
+  have hrel := fuzzStep_rel hc hpos d
   -- every outcome of the step is the one the runner returned
   have huniq : ∀ y, Step1Leaf Host.exe inferInstance ⟨d, Host.addrOf k⟩ y →
       y = ⟨d', Host.addrOf k + .ofNat c.size⟩ := by
