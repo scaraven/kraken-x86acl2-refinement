@@ -24,7 +24,7 @@ theorem jcc_step {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
           (if cond then pc + 6#64 + (rbAcc 4 f 4).signExtend 64 else pc + 6#64)) } := by
   rw [fde_plain_run h hrip (fun k hk => hc k (by omega)) hb0 (by decide) (by decide) (by decide)
     (by decide) (by decide), dispatch_0F]
-  have hc0 : Canonical pc := by simpa using hc 0 (by omega)
+  have hc0 : Canonical pc := canonical_of_offsets hc
   have hc1 : Canonical (pc + 1#64) := hc 1 (by omega)
   have hc2 : Canonical (pc + 2#64) := hc 2 (by omega)
   have hop : op = 0x80#8 ∨ op = 0x81#8 ∨ op = 0x82#8 ∨ op = 0x83#8 ∨ op = 0x84#8 ∨ op = 0x85#8 ∨
@@ -53,10 +53,8 @@ theorem jcc_step {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   · simp only [Bool.false_eq_true, ↓reduceIte, run_bind, show bits_of_int 4 48 = BitVec.ofNat 48 4 from rfl,
       add_to_iptr_off σ pc 2 4 hc2 (by decide) (hc 6 (by omega)), Nat.reduceAdd]
     exact write_iptr_run hc6 hlog
-  · have hci : ∀ k ≤ 3, Canonical (pc + 2#64 + BitVec.ofNat 64 k) := by
-      intro k hk
-      have := hc (2 + k) (by omega)
-      rwa [BitVec.ofNat_add, ← BitVec.add_assoc] at this
+  · have hci : ∀ k ≤ 3, Canonical (pc + 2#64 + BitVec.ofNat 64 k) :=
+      canonical_offsets_shift hc (by omega)
     have ht := htgt rfl
     have e : pc + 2#64 + BitVec.ofInt 64 (4 + (rbAcc 4 f 4).toInt) =
         pc + 6#64 + (rbAcc 4 f 4).signExtend 64 := by

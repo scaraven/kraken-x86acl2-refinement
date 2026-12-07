@@ -66,7 +66,7 @@ theorem add_rr_step {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   have e3 : Sail.BitVec.truncate (Sail.BitVec.zeroExtend a 512) 64 = a := by
     simp [Sail.BitVec.truncate, Sail.BitVec.zeroExtend]
   rw [e2, add_to_iptr_off σ pc 3 0 (hc 3 (by omega)) (by decide) (hc 3 (by omega))]
-  simp only [Nat.add_zero, check_instruction_length_ok 3 (by omega) (by simpa using hc 0 (by omega))
+  simp only [Nat.add_zero, check_instruction_length_ok 3 (by omega) (canonical_of_offsets hc)
     (hc 3 (by omega)), is_some, Bool.false_eq_true, ↓reduceIte, run_bind, readReg_run hf, e3,
     gpr_arith_logic_spec, gpr_arith_logic_spec_8]
   have e4 : Int.toNat 8 = 8 := rfl

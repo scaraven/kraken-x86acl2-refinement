@@ -48,6 +48,12 @@ omit [SailChoice] in
 theorem bits_of_int_natCast (n w : Nat) : bits_of_int (n : Int) w = BitVec.ofNat w n := by
   rw [bits_of_int_eq]; simp
 
+omit [SailChoice] in
+theorem zeroExtend_bits_of_int_3 {n : Nat} (hn : n < 8) :
+    Sail.BitVec.zeroExtend (bits_of_int (n : Int) 3) 48 = BitVec.ofNat 48 n := by
+  rw [bits_of_int_natCast]; apply BitVec.eq_of_toNat_eq
+  simp [Sail.BitVec.zeroExtend, BitVec.toNat_setWidth]; omega
+
 /-- REX, opcode, ModRM, no SIB. -/
 theorem fde_rex_modrm_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (hrip : σ.regs.get? .rip = some pc) (hc : ∀ k ≤ 3, Canonical (pc + BitVec.ofNat 64 k))
@@ -64,7 +70,7 @@ theorem fde_rex_modrm_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (x86_fetch_decode_execute ()).run σ =
       (one_byte_opcode_execute .Mode_64bit (pc.setWidth 48) ((pc + BitVec.ofNat 64 3).setWidth 48)
         (pfOf op 1#4) rex op modrm 0#8).run σ := by
-  have hc0 : Canonical pc := by simpa using hc 0 (by omega)
+  have hc0 : Canonical pc := canonical_of_offsets hc
   have hpre : (get_prefixes .Mode_64bit (pc.setWidth 48) 0#52 0#8 15).run σ =
       .ok (pfOf op 1#4, rex) σ := by
     rw [get_prefixes, get_prefixes_rex_run h hrip hc0 (by simpa using hc 1 (by omega)) hb0 hr1 hr2 1024 (by decide) 15 (by decide) (by decide),
@@ -98,7 +104,7 @@ theorem fde_plain_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (x86_fetch_decode_execute ()).run σ =
       (one_byte_opcode_execute .Mode_64bit (pc.setWidth 48) ((pc + BitVec.ofNat 64 1).setWidth 48)
         (pfOf op 0#4) 0#8 op 0#8 0#8).run σ := by
-  have hc0 : Canonical pc := by simpa using hc 0 (by omega)
+  have hc0 : Canonical pc := canonical_of_offsets hc
   have hpre : (get_prefixes .Mode_64bit (pc.setWidth 48) 0#52 0#8 15).run σ =
       .ok (pfOf op 0#4, 0#8) σ := by
     rw [get_prefixes, get_prefixes_opcode_run h hrip hb0 hcode hnrex _ (by decide) _ (by decide)]

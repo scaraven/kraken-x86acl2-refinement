@@ -61,7 +61,7 @@ theorem fde_rex_modrm_sib_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (x86_fetch_decode_execute ()).run σ =
       (one_byte_opcode_execute .Mode_64bit (pc.setWidth 48) ((pc + BitVec.ofNat 64 4).setWidth 48)
         (pfOf op 1#4) rex op modrm sib).run σ := by
-  have hc0 : Canonical pc := by simpa using hc 0 (by omega)
+  have hc0 : Canonical pc := canonical_of_offsets hc
   have hpre : (get_prefixes .Mode_64bit (pc.setWidth 48) 0#52 0#8 15).run σ =
       .ok (pfOf op 1#4, rex) σ := by
     rw [get_prefixes, get_prefixes_rex_run h hrip hc0 (by simpa using hc 1 (by omega)) hb0 hr1 hr2 1024 (by decide) 15 (by decide) (by decide),
@@ -126,7 +126,7 @@ theorem effaddr_sib_disp32_run {σ : XState} (h : UserMode64 σ) {r : BitVec 64}
     (hidx : SibIndex σ.regs rex sib idx) :
     (x86_effective_addr .Mode_64bit false (x.setWidth 48) rex 4#3 2#2 sib 0#3).run σ =
       .ok (base + (idx <<< (_get_sib_scale sib).toNat) + (rbAcc 4 f 4).signExtend 64, 4) σ := by
-  have hx0 : Canonical x := by simpa using hx 0 (by omega)
+  have hx0 : Canonical x := canonical_of_offsets hx
   have hx' : Sail.BitVec.signExtend (x.setWidth 48) 64 = x := hx0
   have hrg := rgfi_run (reg_index (_get_sib_base sib) rex 0#2) σ
   rw [hbase] at hrg

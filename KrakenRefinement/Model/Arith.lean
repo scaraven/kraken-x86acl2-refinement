@@ -16,6 +16,19 @@ theorem eq_bits_nat_eq_false {n k : Nat} {v : BitVec n} (hk : k < 2 ^ n)
   have : v.toNat ≠ k := fun e => h (BitVec.eq_of_toNat_eq (by simp [e, Nat.mod_eq_of_lt hk]))
   simp [eq_bits_nat, BitVec.toNatInt]; omega
 
+/-- The first address of a range of canonical addresses is canonical. -/
+theorem canonical_of_offsets {x : BitVec 64} {n : Nat}
+    (h : ∀ k ≤ n, Canonical (x + BitVec.ofNat 64 k)) : Canonical x := by
+  simpa using h 0 (Nat.zero_le n)
+
+/-- Shifting a range of canonical offsets from `x` by `a`. -/
+theorem canonical_offsets_shift {x : BitVec 64} {a m n : Nat}
+    (h : ∀ k ≤ n, Canonical (x + BitVec.ofNat 64 k)) (ham : a + m ≤ n) :
+    ∀ k ≤ m, Canonical (x + BitVec.ofNat 64 a + BitVec.ofNat 64 k) := by
+  intro k hk
+  have := h (a + k) (by omega)
+  rwa [BitVec.ofNat_add, ← BitVec.add_assoc] at this
+
 theorem canonical_iff (a : BitVec 64) :
     Canonical a ↔ -(2 ^ 47 : Int) ≤ a.toInt ∧ a.toInt < 2 ^ 47 := by
   rw [Canonical, ← BitVec.toInt_inj, BitVec.toInt_signExtend_of_le (by omega),

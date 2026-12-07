@@ -35,12 +35,10 @@ theorem mov_store_core {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (by decide) (by decide) (by decide) (by decide) hns, dispatch_89]
   have hw := rexw_facts rex hr1 hr2
   have hm3 : (_get_modr_m_mod modrm == 3#2) = false := by simpa using hmod3
-  have hc0 : Canonical pc := by simpa using hc 0 (by omega)
+  have hc0 : Canonical pc := canonical_of_offsets hc
   have hc3 : Canonical (pc + BitVec.ofNat 64 3) := hc 3 (by omega)
   have hcn : Canonical (pc + BitVec.ofNat 64 (3 + n)) := hc (3 + n) (Nat.le_refl _)
-  have en : Sail.BitVec.zeroExtend (bits_of_int (n : Int) 3) 48 = BitVec.ofNat 48 n := by
-    rw [bits_of_int_natCast]; apply BitVec.eq_of_toNat_eq
-    simp [Sail.BitVec.zeroExtend, BitVec.toNat_setWidth]; omega
+  have en := zeroExtend_bits_of_int_3 (show n < 8 by omega)
   have ev : (Sail.BitVec.zeroExtend v 128).setWidth 64 = v := by
     simp [Sail.BitVec.zeroExtend]
   simp only [run_bind, pfOf_lck, BitVec.reduceBEq, Bool.false_eq_true, ↓reduceIte,
@@ -93,10 +91,8 @@ theorem mov_store_disp32_step {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (x86_fetch_decode_execute ()).run σ = .ok ()
       { σ with regs := σ.regs.insert .rip (pc + BitVec.ofNat 64 7),
                mem := wr64 σ.mem (base + (rbAcc 4 g 4).signExtend 64) v } := by
-  have hx : ∀ k ≤ 3, Canonical (pc + BitVec.ofNat 64 3 + BitVec.ofNat 64 k) := by
-    intro k hk
-    have := hc (3 + k) (by omega)
-    rwa [BitVec.ofNat_add, ← BitVec.add_assoc] at this
+  have hx : ∀ k ≤ 3, Canonical (pc + BitVec.ofNat 64 3 + BitVec.ofNat 64 k) :=
+    canonical_offsets_shift hc (by omega)
   exact mov_store_core h hrip (n := 4) (by omega) hc hb0 hb1 hb2 hr1 hr2 (by rw [hmod]; decide) hrm
     (by rw [hmod]; exact effaddr_disp32_run h hrip hx g hdisp rex _ hrm 0#8 hbase) hcea hsrc
 

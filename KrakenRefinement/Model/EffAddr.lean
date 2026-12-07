@@ -45,7 +45,7 @@ theorem effaddr_disp32_run {σ : XState} (h : UserMode64 σ) {r : BitVec 64}
     (x86_effective_addr .Mode_64bit false (x.setWidth 48) rex rm 2#2 sib 0#3).run σ =
       .ok (base + (rbAcc 4 f 4).signExtend 64, 4) σ := by
   have hrm' : eq_bits_nat rm 4 = false := eq_bits_nat_eq_false (by decide) hrm
-  have hx0 : Canonical x := by simpa using hx 0 (by omega)
+  have hx0 : Canonical x := canonical_of_offsets hx
   have hx' : Sail.BitVec.signExtend (x.setWidth 48) 64 = x := hx0
   have hrg := rgfi_run (reg_index rm rex 0#2) σ
   rw [hbase] at hrg

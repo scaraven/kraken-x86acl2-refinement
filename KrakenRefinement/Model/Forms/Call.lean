@@ -27,13 +27,11 @@ theorem call_step {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   simp only [run_bind, pfOf_lck, BitVec.reduceBEq, Bool.false_eq_true, ↓reduceIte,
     x86_call_e8_op_en_m, select_operand_size, in_64bit_mode, pfOf_opr, Bool.not_true, Bool.and_false,
     run_pure, check_range_run 0 4 4 (by decide) (by decide)]
-  have hc0 : Canonical pc := by simpa using hc 0 (by omega)
+  have hc0 : Canonical pc := canonical_of_offsets hc
   have hc1 : Canonical (pc + 1#64) := hc 1 (by omega)
   have hc5 : Canonical (pc + 5#64) := hc 5 (by omega)
-  have hci : ∀ k ≤ 3, Canonical (pc + 1#64 + BitVec.ofNat 64 k) := by
-    intro k hk
-    have := hc (1 + k) (by omega)
-    rwa [BitVec.ofNat_add, ← BitVec.add_assoc] at this
+  have hci : ∀ k ≤ 3, Canonical (pc + 1#64 + BitVec.ofNat 64 k) :=
+    canonical_offsets_shift hc (by omega)
   have hsp8 : Canonical (sp - 8#64) := by simpa using hs 0 (by omega)
   have hlog := h.log_register_writes
   rw [show Sail.BitVec.signExtend ((pc + 1#64).setWidth 48) 64 = pc + 1#64 from hc1]

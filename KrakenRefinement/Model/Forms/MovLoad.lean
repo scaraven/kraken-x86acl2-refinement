@@ -48,12 +48,10 @@ theorem mov_load_core {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   simp only [x86_operand_from_modr_m_and_sib_bytes, run_bind, hm3, Bool.false_eq_true, ↓reduceIte,
     show ((8 : Int)).toNat = 8 from rfl, hea, alignment_checking_enabled_p_run h, Bool.and_false,
     run_pure, rme_size8_run h hrip hcea f hmem seg hseg]
-  have hc0 : Canonical pc := by simpa using hc 0 (by omega)
+  have hc0 : Canonical pc := canonical_of_offsets hc
   have hc3 : Canonical (pc + BitVec.ofNat 64 3) := hc 3 (by omega)
   have hcn : Canonical (pc + BitVec.ofNat 64 (3 + n)) := hc (3 + n) (Nat.le_refl _)
-  have en : Sail.BitVec.zeroExtend (bits_of_int (n : Int) 3) 48 = BitVec.ofNat 48 n := by
-    rw [bits_of_int_natCast]; apply BitVec.eq_of_toNat_eq
-    simp [Sail.BitVec.zeroExtend, BitVec.toNat_setWidth]; omega
+  have en := zeroExtend_bits_of_int_3 (show n < 8 by omega)
   have ev : Sail.BitVec.truncate (Sail.BitVec.zeroExtend (Sail.BitVec.zeroExtend (rbAcc 8 f 8) 256) 512) 64
       = rbAcc 8 f 8 := by
     simp [Sail.BitVec.truncate, Sail.BitVec.zeroExtend]
@@ -109,10 +107,8 @@ theorem mov_load_disp32_step {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (x86_fetch_decode_execute ()).run σ = .ok ()
       { σ with regs := (gprSet σ.regs (regOfIdx (reg_index (_get_modr_m_reg modrm) rex 2#2))
           (rbAcc 8 f 8)).insert .rip (pc + BitVec.ofNat 64 7) } := by
-  have hx : ∀ k ≤ 3, Canonical (pc + BitVec.ofNat 64 3 + BitVec.ofNat 64 k) := by
-    intro k hk
-    have := hc (3 + k) (by omega)
-    rwa [BitVec.ofNat_add, ← BitVec.add_assoc] at this
+  have hx : ∀ k ≤ 3, Canonical (pc + BitVec.ofNat 64 3 + BitVec.ofNat 64 k) :=
+    canonical_offsets_shift hc (by omega)
   exact mov_load_core h hrip (n := 4) (by omega) hc hb0 hb1 hb2 hr1 hr2 (by rw [hmod]; decide) hrm
     (by rw [hmod]; exact effaddr_disp32_run h hrip hx g hdisp rex _ hrm 0#8 hbase) hcea f hmem
 
