@@ -1,5 +1,5 @@
 == GNU as: padding bytes (gas-padding.sh)
-gas-padding.sh: 1200 cases written to gas-padding.out and AlignGas.lean
+gas-padding.sh: 1222 cases written to gas-padding.out and AlignGas.lean
 repro (.fill 14; .align 16, 0; hlt):
    d:	90                   	nop
    e:	00 00                	add    %al,(%rax)

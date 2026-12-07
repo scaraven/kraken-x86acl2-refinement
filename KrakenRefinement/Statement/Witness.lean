@@ -361,7 +361,8 @@ theorem zeroAt_getElem? (n : Nat) (hn : n ≤ 2 ^ 64) (base a : BitVec 64) :
 
 end MemHelpers
 
-/-- Unfold Kraken's step on `rzExe` at a concrete pc, given `Host.exe = rzExe`'s layout. -/
+/-- Unfold Kraken's step on `rzExe` at a concrete pc, given
+`hexe : Host.exe = leafLayout.apply (rzProg D)`. -/
 local macro "rz_step " hexe:term : tactic => `(tactic| (
   simp only [step1, Executable.step, $hexe:term, rz_apply, rzExe,
     Kraken.Executable.directivesAtAddress, Kraken.Executable.withAddresses.eq_1,

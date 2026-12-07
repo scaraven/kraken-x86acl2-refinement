@@ -427,12 +427,12 @@ def RTotalStatement (E : Encoder) : Prop :=
 | `popRsp_step1C`, `popRsp_intermediate_not_canonical` | the `pop %rsp` residual (§2.5) | `Witness.lean:227, 244` |
 | `userMode64_userState c` | the literal `userInit` state satisfies `UserMode64`, for every `[SailChoice]` | `UserInit.lean:54` |
 | `memKey_inj`, `getElem?_toDMem`, `getElem?_toXMem`, `memAgree` | region-built memories (§5.2) | `MemSpec.lean` |
-| `refinementSig_of_stepSim W E S : StepSimFor E S → RefinementSigFor W E S` | the red-zone/signal variant follows from `step_sim` for every window `W` (§3.9) | `RedZone.lean:347` |
+| `refinementSig_of_stepSim W E S : StepSimFor E S → RefinementSigFor W E S` | the red-zone/signal variant follows from `step_sim` for every window `W` (§3.9) | `RedZone.lean:352` |
 | `refinement_of_refinementSig`, `refinementFor_of_refinementSig_zero E S : RefinementSigFor 0 E S → RefinementFor E S` | for every `W` the variant gives `RefinementFor`'s conclusion from `Eventually (step1H W) (PostH W post)`; at `W = 0` it implies the original statement (§3.9) | `RedZone.lean` |
 | `sigRun_final`, `envOK_id`, `envFF_ok`, `envFF_at` | a run's final states are `R`-related; the identity and a 0xFF-writing environment are admissible for every `W`, and the latter writes 0xFF at every mapped clobberable key (§3.9) | `RedZone.lean` |
 | `eventually_step1H_mono` | `Eventually (step1H W') (PostH W' post)` implies it for every `W ≤ W'` (§3.9) | `RedZone.lean` |
 | `reach_store`, `not_reach_stuck` | `Reach` holds for a real successor and fails from a stuck state (§3.9) | `Witness.lean` |
-| `redzone_safe`, `redzone_unsafe_step1C`, `redzone_unsafe_small`, `redzone_unsafe_not_step1H`, `redzone_unsafe_not_postH` | non-vacuity of `step1H W`: red-zone code is safe for every `W < 2^64 - 127` (tight: at `W = 2^64 - 127` the window reaches `rsp - 1`); code using `rsp-200` is safe under `step1C` and for `W < 65`, unsafe for every `W ≥ 65` (§3.9) | `Witness.lean:494-591` |
+| `redzone_safe`, `redzone_unsafe_step1C`, `redzone_unsafe_small`, `redzone_unsafe_not_step1H`, `redzone_unsafe_not_postH` | non-vacuity of `step1H W`: red-zone code is safe for every `W < 2^64 - 127` (tight: at `W = 2^64 - 127` the window reaches `rsp - 1`); code using `rsp-200` is safe under `step1C` and for `W < 65`, unsafe for every `W ≥ 65` (§3.9) | `Witness.lean:493-591` |
 | `alignPad_length`, `alignGap_lt` | the `.align` padding convention has the requested length (§4.3) | `Align.lean` |
 
 **Open:** `StepSimFor` (M5/M6) and `RTotalStatement`.
