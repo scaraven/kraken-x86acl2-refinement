@@ -100,4 +100,35 @@ def countInstrs (f : Instr → Bool) (p : Program) : Nat :=
     | .instr i => f i
     | _ => false
 
+/-! ## Stage C1 pass 2: the forms of `S_lib2` -/
+
+/-- `pop r64` (`PopR`). -/
+def popRB : Instr → Bool
+  | .regular _ .W64 (.pop (.reg (.low _ .W64))) => true
+  | _ => false
+
+/-- `cmp r64, imm` with `r ≠ rax` (`CmpRImm`). -/
+def cmpRImmB : Instr → Bool
+  | .regular _ .W64 (.cmp (.reg (.low r .W64)) (.imm _)) => decide (r ≠ .rax)
+  | _ => false
+
+/-- `lea r64, [rip + e]` (`LeaRip`). -/
+def leaRipB : Instr → Bool
+  | .regular .W64 .W64 (.lea (.low _ .W64) ⟨some .rip, none, _⟩) => true
+  | _ => false
+
+/-- `mov r64, [rip + e]` (`MovLoadRip`). -/
+def movLoadRipB : Instr → Bool
+  | .regular .W64 .W64 (.mov (.reg (.low _ .W64)) (.regOrMem (.mem ⟨some .rip, none, _⟩))) => true
+  | _ => false
+
+/-- `mov r64, imm` (`MovRImm64`). -/
+def movRImm64B : Instr → Bool
+  | .regular _ .W64 (.mov (.reg (.low _ .W64)) (.imm _)) => true
+  | _ => false
+
+/-- The Boolean mirror of `S_lib2`. -/
+def lib2B (i : Instr) : Bool :=
+  libB i || popRB i || cmpRImmB i || leaRipB i || movLoadRipB i || movRImm64B i
+
 end KrakenRefinement.Sim.Classify
