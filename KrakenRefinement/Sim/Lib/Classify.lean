@@ -162,4 +162,15 @@ def movLoad32B : Instr → Bool
 /-- The Boolean mirror of `S_lib5`. -/
 def lib5B (i : Instr) : Bool := lib4B i || movLoad32B i
 
+/-! ## Stage C1 pass 5: the forms of `S_lib6` -/
+
+/-- `mov [b + e], r32` (`MovStore32`). -/
+def movStore32B : Instr → Bool
+  | .regular .W64 .W32 (.mov (.mem ⟨some (.reg _), none, _⟩) (.regOrMem (.reg (.low _ .W32)))) =>
+    true
+  | _ => false
+
+/-- The Boolean mirror of `S_lib6`. -/
+def lib6B (i : Instr) : Bool := lib5B i || movStore32B i
+
 end KrakenRefinement.Sim.Classify

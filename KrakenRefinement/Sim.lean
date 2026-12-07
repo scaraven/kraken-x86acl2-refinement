@@ -18,3 +18,6 @@ import KrakenRefinement.Sim.Lib.Setcc
 import KrakenRefinement.Sim.Lib.Lib4
 import KrakenRefinement.Sim.Lib.MovLoad32
 import KrakenRefinement.Sim.Lib.Lib5
+import KrakenRefinement.Sim.Lib.Store32
+import KrakenRefinement.Sim.Lib.MovStore32
+import KrakenRefinement.Sim.Lib.Lib6

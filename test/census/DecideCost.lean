@@ -56,9 +56,16 @@ theorem lib5_count :
       [12, 12, 99, 363, 65, 47, 147, 291] := by
   decide +kernel
 
+-- pass 5: S_pilot ∨ S_lib6 (adds MovStore32: 8, three in xmss_verify, five in wots_leaf)
+theorem lib6_count :
+    programs.map (countInstrs fun i => pilotB i || lib6B i) =
+      [12, 12, 102, 363, 65, 47, 147, 296] := by
+  decide +kernel
+
 #print axioms keccak_count
 #print axioms all_count
 #print axioms lib2_count
 #print axioms lib3_count
 #print axioms lib4_count
 #print axioms lib5_count
+#print axioms lib6_count
