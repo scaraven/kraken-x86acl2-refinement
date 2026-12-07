@@ -1,11 +1,3 @@
-<!--
-DRAFT, not posted. A comment on leanEthereum/leanVM PR #990, for I-2.
-Written to leanVM CONTRIBUTING.md: AI authorship disclosed, checks done and not done listed, Writing
-rules (no em or en dashes, one paragraph per line, full forms, active voice, lists introduced by a
-sentence, code by identifier, files by path from the repository root, links pinned to commit ae850bda).
-Before posting: edit the Authorship line to say what you reviewed, and delete this comment.
--->
-
 The x86-64 ELF witness for `xmss_verify` and `wots_leaf` places most of their directives at the wrong addresses. The cause is a zero-byte `.p2align` inside each function. `elf_witness.py` reports `OK ... 8 functions byte-identical` all the same, so the drift is silent. The bug is in this PR's witness generation, and #992 inherits it unchanged. The other six functions are placed correctly.
 
 ## What happens
@@ -69,4 +61,4 @@ Three possible fixes:
 
 ## Authorship
 
-Claude Code (Claude Opus 5.5) found this issue, wrote the reproduction scripts and wrote this comment. Human review: [say what you checked].
+Claude Code (Claude Opus 5.5) found this issue, wrote the reproduction scripts and wrote this comment. Human review: I read the comment briefly. I did not rerun the checks.
