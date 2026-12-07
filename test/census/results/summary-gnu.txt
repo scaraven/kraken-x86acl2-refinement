@@ -1,5 +1,5 @@
 directives: 1865; by kind: {'label': 46, 'instr': 1803, 'nopalign': 16}
-.instr directives (incl. nopalign): 1819; in S_pilot: 677
+.instr directives (incl. nopalign): 1819; in S_pilot: 677; in S_lib7: 440
 distinct forms: 90 (instruction forms 89)
 nopalign: 16; non-empty: 14; sizes: [0, 0, 1, 1, 1, 2, 4, 5, 7, 7, 7, 8, 9, 9, 13, 15]
 hints matched: {'default': 1819}

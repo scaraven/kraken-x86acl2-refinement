@@ -162,11 +162,12 @@ def main():
         if r["kind"] not in ("instr", "nopalign", "nop"):
             continue
         k = r["form"]
-        e = forms.setdefault(k, dict(count=0, pilot=0, enc=collections.Counter(),
+        e = forms.setdefault(k, dict(count=0, pilot=0, lib=0, enc=collections.Counter(),
                                      hints=collections.Counter(), all=set(), funcs=set(),
                                      example=r["att"], kind=r["kind"]))
         e["count"] += 1
         e["pilot"] += r["pilot"] == "yes"
+        e["lib"] += r.get("lib") == "yes"
         e["hints"][r["hint"]] += 1
         e["funcs"].add(r["func"])
         if r["kind"] == "instr":
@@ -177,7 +178,7 @@ def main():
             e["enc"][f"{r['size']} pad bytes"] += 1
     fams = collections.Counter()
     with open(f"{outdir}/forms.tsv", "w") as o:
-        o.write("form\tfamily\tcount\tin_S_pilot\temitted_encodings\tall_hint_encodings\t"
+        o.write("form\tfamily\tcount\tin_S_pilot\tin_S_lib7\temitted_encodings\tall_hint_encodings\t"
                 "hints_matched\tfunctions\texample\n")
         for k, e in sorted(forms.items(), key=lambda kv: (family(kv[0]), -kv[1]["count"])):
             fam = family(k)
@@ -187,13 +188,17 @@ def main():
             hints = ",".join(f"{h}:{n}" for h, n in e["hints"].items())
             pil = "all" if e["pilot"] == e["count"] else "none" if e["pilot"] == 0 else \
                 f"{e['pilot']}/{e['count']}"
-            o.write(f"{k}\t{fam}\t{e['count']}\t{pil}\t{emitted}\t{allenc}\t{hints}\t"
+            lib = "all" if e["lib"] == e["count"] else "none" if e["lib"] == 0 else \
+                f"{e['lib']}/{e['count']}"
+            o.write(f"{k}\t{fam}\t{e['count']}\t{pil}\t{lib}\t{emitted}\t{allenc}\t{hints}\t"
                     f"{len(e['funcs'])}\t{e['example']}\n")
     ninstr = sum(e["count"] for e in forms.values())
     npilot = sum(e["pilot"] for e in forms.values())
+    nlib = sum(e["lib"] for e in forms.values())
     with open(f"{outdir}/summary.txt", "w") as o:
         o.write(f"directives: {len(rows)}; by kind: {dict(kinds)}\n")
-        o.write(f".instr directives (incl. nopalign): {ninstr}; in S_pilot: {npilot}\n")
+        o.write(f".instr directives (incl. nopalign): {ninstr}; in S_pilot: {npilot}; "
+                f"in S_lib7: {nlib}\n")
         o.write(f"distinct forms: {len(forms)} (instruction forms "
                 f"{sum(1 for e in forms.values() if e['kind'] == 'instr')})\n")
         o.write(f"nopalign: {len(nopal)}; non-empty: {sum(1 for r in nopal if r['size'] != '0')}"

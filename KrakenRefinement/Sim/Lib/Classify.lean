@@ -3,7 +3,8 @@ import Kraken.X64.Semantics
 /-!
 # Boolean form classifiers (light: imports only Kraken)
 
-One `Bool` function per form predicate of `Sim/Forms/`, so that membership of a concrete
+One `Bool` function per form predicate of `Sim/Forms/` (the pilot) and `Sim/Lib/` (the Stage C1
+library), so that membership of a concrete
 program's instructions in an instruction set can be decided by kernel evaluation (`decide`),
 and so that the census tool (`test/census/`) can report coverage without importing the model.
 Each classifier is proved sound against its predicate in `Sim/Lib/ClassifySound.lean`.
@@ -172,5 +173,25 @@ def movStore32B : Instr → Bool
 
 /-- The Boolean mirror of `S_lib6`. -/
 def lib6B (i : Instr) : Bool := lib5B i || movStore32B i
+
+/-! ## Stage C1 round 1: the forms of `S_lib7` -/
+
+/-- `and r64, r64` (`AndRR`). -/
+def andRRB : Instr → Bool
+  | .regular _ .W64 (.and (.reg (.low _ .W64)) (.regOrMem (.reg (.low _ .W64)))) => true
+  | _ => false
+
+/-- `or r64, r64` (`OrRR`). -/
+def orRRB : Instr → Bool
+  | .regular _ .W64 (.or (.reg (.low _ .W64)) (.regOrMem (.reg (.low _ .W64)))) => true
+  | _ => false
+
+/-- `sub r64, r64` (`SubRR`). -/
+def subRRB : Instr → Bool
+  | .regular _ .W64 (.sub (.reg (.low _ .W64)) (.regOrMem (.reg (.low _ .W64)))) => true
+  | _ => false
+
+/-- The Boolean mirror of `S_lib7`. -/
+def lib7B (i : Instr) : Bool := lib6B i || andRRB i || orRRB i || subRRB i
 
 end KrakenRefinement.Sim.Classify

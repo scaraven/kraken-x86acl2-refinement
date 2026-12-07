@@ -12,13 +12,14 @@ instruction's address and bytes, external labels, GOT slots). The layout walk is
 `test/encoder-vs-elf/Check.lean` (copied below, `place`).
 
 Output (stdout, TSV, one line per directive of the eight programs):
-`func idx addr size kind form att hint cand ncand shape bytes pilot allshapes`
+`func idx addr size kind form att hint cand ncand shape bytes pilot lib allshapes`
 * `kind`: `instr`, `nopalign`, `nop`, `label` (no other directive occurs).
 * `form`: the AST shape (operation, address size, operand size, operand kinds), see `formKey`.
 * `hint`: the first hint of `hintsToTry` whose encoding equals the ELF bytes (`default` = `{}`).
 * `cand`/`ncand`: index of the candidate form `firstFit` chose under that hint, and the number of
   candidate forms; `shape`: that candidate's pieces (`hh` literal byte, `Nn` an n-byte field).
 * `pilot`: `Classify.pilotB` (the Boolean mirror of `S_pilot`).
+* `lib`: `Classify.lib7B` (the Boolean mirror of the Stage C1 library set `S_lib7`).
 * `allshapes`: every candidate shape of `operationForms` under every hint of `hintsToTry`
   (whether or not its fields fit), `|`-separated: the encodings a proof of the form must cover,
   since `StepSimFor` quantifies over all hints and layouts.
@@ -226,13 +227,13 @@ def main (args : List String) : IO UInt32 := do
         lbl := lbl.insert l x.addr
   let L : Labels :=
     ⟨fun l => Int64.ofNat (lbl.getD l 0), fun l => Int64.ofNat ((got.lookup l).getD 0)⟩
-  IO.println "func\tidx\taddr\tsize\tkind\tform\tatt\thint\tcand\tncand\tshape\tbytes\tpilot\tallshapes"
+  IO.println "func\tidx\taddr\tsize\tkind\tform\tatt\thint\tcand\tncand\tshape\tbytes\tpilot\tlib\tallshapes"
   for (sym, ps) in placed do
     let mut idx := 0
     for x in ps do
       let a := Int64.ofNat x.addr
-      let row (kind form att hint cand ncand shape pilot : String) (all : String := "") :=
-        s!"{sym}\t{idx}\t0x{String.ofList (Nat.toDigits 16 x.addr)}\t{x.bytes.length}\t{kind}\t{form}\t{att}\t{hint}\t{cand}\t{ncand}\t{shape}\t{hex x.bytes}\t{pilot}\t{all}"
+      let row (kind form att hint cand ncand shape pilot : String) (lib : String := "") (all : String := "") :=
+        s!"{sym}\t{idx}\t0x{String.ofList (Nat.toDigits 16 x.addr)}\t{x.bytes.length}\t{kind}\t{form}\t{att}\t{hint}\t{cand}\t{ncand}\t{shape}\t{hex x.bytes}\t{pilot}\t{lib}\t{all}"
       match x.d with
       | .label l => IO.println (row "label" "label" l "" "" "" "" "")
       | .instr i =>
@@ -241,6 +242,7 @@ def main (args : List String) : IO UInt32 := do
           | .regular _ _ (.nop _) => "nop"
           | _ => "instr"
         let pilot := if KrakenRefinement.Sim.Classify.pilotB i then "yes" else "no"
+        let lib := if KrakenRefinement.Sim.Classify.lib7B i then "yes" else "no"
         let size := x.bytes.length
         let h? := hs.find? (fun h => encode L a size h i == some x.bytes)
         let hint := match h? with | some h => hintName h | none => "NOMATCH"
@@ -258,7 +260,7 @@ def main (args : List String) : IO UInt32 := do
           | _ => []
         let all := all.foldl (fun acc x => if acc.contains x then acc else acc ++ [x]) []
         IO.println (row kind (formKey i) (Kraken.X64.ATT.instr i) hint cand ncand shape pilot
-          ("|".intercalate all))
+          lib ("|".intercalate all))
       | _ => IO.println (row "data" "data" "" "" "" "" "" "")
       idx := idx + 1
   return 0

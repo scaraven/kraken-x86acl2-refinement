@@ -21,3 +21,5 @@ import KrakenRefinement.Sim.Lib.Lib5
 import KrakenRefinement.Sim.Lib.Store32
 import KrakenRefinement.Sim.Lib.MovStore32
 import KrakenRefinement.Sim.Lib.Lib6
+import KrakenRefinement.Sim.Lib.AluRR64
+import KrakenRefinement.Sim.Lib.Lib7

@@ -62,6 +62,13 @@ theorem lib6_count :
       [12, 12, 102, 363, 65, 47, 147, 296] := by
   decide +kernel
 
+-- round 1: S_pilot ∨ S_lib7 (adds AndRR, OrRR, SubRR: 73; 1 in xmss_verify, 50 in keccak_f,
+-- 2 in Hasher::update, 20 in wots_leaf)
+theorem lib7_count :
+    programs.map (countInstrs fun i => pilotB i || lib7B i) =
+      [12, 12, 103, 413, 67, 47, 147, 316] := by
+  decide +kernel
+
 #print axioms keccak_count
 #print axioms all_count
 #print axioms lib2_count
@@ -69,3 +76,4 @@ theorem lib6_count :
 #print axioms lib4_count
 #print axioms lib5_count
 #print axioms lib6_count
+#print axioms lib7_count
