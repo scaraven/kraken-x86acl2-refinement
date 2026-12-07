@@ -1,0 +1,45 @@
+memcpy                   R0=True ksteps=82 x86steps=82 mism=0 stop=kraken pc has no directive of positive size (left the program) OK
+memcpy_n0                R0=True ksteps=4 x86steps=4 mism=0 stop=kraken pc has no directive of positive size (left the program) OK
+swap                     R0=True ksteps=3 x86steps=3 mism=0 stop=kraken pc has no directive of positive size (left the program) OK
+p2                       R0=True ksteps=4 x86steps=4 mism=0 stop=kraken pc has no directive of positive size (left the program) OK
+p2_jump                  R0=True ksteps=6 x86steps=6 mism=0 stop=kraken pc has no directive of positive size (left the program) OK
+p3                       R0=True ksteps=19 x86steps=19 mism=0 stop=kraken pc has no directive of positive size (left the program) OK
+p5                       R0=True ksteps=3 x86steps=3 mism=0 stop=kraken pc has no directive of positive size (left the program) OK
+p6                       R0=True ksteps=3 x86steps=3 mism=0 stop=kraken pc has no directive of positive size (left the program) OK
+p7                       R0=True ksteps=4 x86steps=4 mism=0 stop=kraken pc has no directive of positive size (left the program) OK
+move_2_regs_to_heap      R0=True ksteps=4 x86steps=4 mism=0 stop=kraken pc has no directive of positive size (left the program) OK
+sib_example              R0=True ksteps=4 x86steps=4 mism=0 stop=kraken pc has no directive of positive size (left the program) OK
+alu_mem_example          R0=True ksteps=4 x86steps=4 mism=0 stop=kraken pc has no directive of positive size (left the program) OK
+dynamic_stack_example    R0=True ksteps=9 x86steps=9 mism=0 stop=kraken pc has no directive of positive size (left the program) OK
+sysv_inc                 R0=True ksteps=7 x86steps=7 mism=0 stop=kraken pc has no directive of positive size (left the program) OK
+win64_inc                R0=True ksteps=8 x86steps=8 mism=0 stop=kraken pc has no directive of positive size (left the program) OK
+win64_spill              R0=True ksteps=5 x86steps=5 mism=0 stop=kraken pc has no directive of positive size (left the program) OK
+flags_mix                R0=True ksteps=27 x86steps=32 mism=0 stop=kraken pc has no directive of positive size (left the program) OK
+corpus_memcpy            R0=True ksteps=117 x86steps=117 mism=0 stop=kraken pc has no directive of positive size (left the program) OK
+corpus_memcpy_aligned    R0=True ksteps=26 x86steps=26 mism=0 stop=kraken pc has no directive of positive size (left the program) OK
+corpus_memset            R0=True ksteps=86 x86steps=86 mism=0 stop=kraken pc has no directive of positive size (left the program) OK
+corpus_memset_aligned    R0=True ksteps=28 x86steps=28 mism=0 stop=kraken pc has no directive of positive size (left the program) OK
+corpus_keccak_f          R0=True ksteps=6004 x86steps=6004 mism=0 stop=kraken pc has no directive of positive size (left the program) OK
+alu_mem_example          postcondition True
+corpus_keccak_f          postcondition True
+corpus_memcpy            postcondition True
+corpus_memcpy_aligned    postcondition True
+corpus_memset            postcondition True
+corpus_memset_aligned    postcondition True
+dynamic_stack_example    postcondition True
+flags_mix                postcondition True
+memcpy                   postcondition True
+memcpy_n0                postcondition True
+move_2_regs_to_heap      postcondition True
+p2                       postcondition True
+p2_jump                  postcondition True
+p3                       postcondition True
+p5                       postcondition True
+p6                       postcondition True
+p7                       postcondition True
+sib_example              postcondition True
+swap                     postcondition True
+sysv_inc                 postcondition True
+win64_inc                postcondition True
+win64_spill              postcondition True
+DONE

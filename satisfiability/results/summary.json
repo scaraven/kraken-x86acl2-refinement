@@ -1,0 +1,6483 @@
+[
+ {
+  "prog": "memcpy",
+  "start": "0x401000",
+  "sizes": [
+   0,
+   3,
+   4,
+   2,
+   0,
+   2,
+   2,
+   4,
+   4,
+   4,
+   2,
+   0,
+   1
+  ],
+  "labels": {
+   "done": "0x40101b",
+   "loop": "0x401009",
+   "memcpy": "0x401000"
+  },
+  "end": "0x40101c",
+  "init": {
+   "R": true,
+   "data_bytes": 0,
+   "data_bytes_in_dmem": 0,
+   "dmem_bytes": 1178,
+   "instr_bytes": 28,
+   "loader_vs_dmem_diff": [],
+   "negative_controls": [
+    {
+     "detected": true,
+     "mutation": "rax+1",
+     "violations": [
+      "RegsAgree.rax: kraken 0x1111111111111111 x86 0x1111111111111112"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "r15 bit63",
+     "violations": [
+      "RegsAgree.r15: kraken 0xf0f0f0f0f0f0f0f x86 0x8f0f0f0f0f0f0f0f"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm7 bit300",
+     "violations": [
+      "RegsAgree.zmm7: kraken 0x0 x86 0x1000000000000000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm31 bit511",
+     "violations": [
+      "RegsAgree.zmm31: kraken 0xdeadbeef x86 0x800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000deadbeef"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "cf",
+     "violations": [
+      "FlagsAgree.cf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "pf",
+     "violations": [
+      "FlagsAgree.pf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "af",
+     "violations": [
+      "FlagsAgree.af: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zf",
+     "violations": [
+      "FlagsAgree.zf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "sf",
+     "violations": [
+      "FlagsAgree.sf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "of",
+     "violations": [
+      "FlagsAgree.of: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "df",
+     "violations": [
+      "FlagsAgree.df: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rip+1",
+     "violations": [
+      "PcAgree.rip: kraken 0x401000 x86 0x401001"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte changed",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 (some 4)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte missing",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 none"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte changed",
+     "violations": [
+      "MemAgree.code 0x401000: want 72 x86 (some 73)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte in dmem",
+     "violations": [
+      "MemAgree.code.disjoint 0x401000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical pc",
+     "violations": [
+      "PcAgree.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical dmem address",
+     "violations": [
+      "MemAgree.data.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "app_view off",
+     "violations": [
+      "UserMode64.app_view"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "ms_reg set",
+     "violations": [
+      "UserMode64.ms_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "fault_reg set",
+     "violations": [
+      "UserMode64.fault_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "handle_exceptions on",
+     "violations": [
+      "UserMode64.handle_exceptions"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "TF set",
+     "violations": [
+      "UserMode64.rflags.TF"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "AC set",
+     "violations": [
+      "UserMode64.rflags.AC"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rflags bit1 clear",
+     "violations": [
+      "UserMode64.rflags.bit1"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "CR4 cleared",
+     "violations": [
+      "UserMode64.CR4"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "EFER cleared",
+     "violations": [
+      "UserMode64.64-bit-mode"
+     ]
+    }
+   ],
+   "sigma_mem_bytes": 1206,
+   "violations": []
+  },
+  "kraken_steps": 82,
+  "x86_steps": 82,
+  "stop": "kraken pc has no directive of positive size (left the program)",
+  "kraken_error": null,
+  "mismatches": [],
+  "wildcards": {},
+  "final_pc": "0x400800"
+ },
+ {
+  "prog": "memcpy_n0",
+  "start": "0x401000",
+  "sizes": [
+   0,
+   3,
+   4,
+   2,
+   0,
+   2,
+   2,
+   4,
+   4,
+   4,
+   2,
+   0,
+   1
+  ],
+  "labels": {
+   "done": "0x40101b",
+   "loop": "0x401009",
+   "memcpy": "0x401000"
+  },
+  "end": "0x40101c",
+  "init": {
+   "R": true,
+   "data_bytes": 0,
+   "data_bytes_in_dmem": 0,
+   "dmem_bytes": 1152,
+   "instr_bytes": 28,
+   "loader_vs_dmem_diff": [],
+   "negative_controls": [
+    {
+     "detected": true,
+     "mutation": "rax+1",
+     "violations": [
+      "RegsAgree.rax: kraken 0x1111111111111111 x86 0x1111111111111112"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "r15 bit63",
+     "violations": [
+      "RegsAgree.r15: kraken 0xf0f0f0f0f0f0f0f x86 0x8f0f0f0f0f0f0f0f"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm7 bit300",
+     "violations": [
+      "RegsAgree.zmm7: kraken 0x0 x86 0x1000000000000000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm31 bit511",
+     "violations": [
+      "RegsAgree.zmm31: kraken 0xdeadbeef x86 0x800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000deadbeef"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "cf",
+     "violations": [
+      "FlagsAgree.cf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "pf",
+     "violations": [
+      "FlagsAgree.pf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "af",
+     "violations": [
+      "FlagsAgree.af: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zf",
+     "violations": [
+      "FlagsAgree.zf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "sf",
+     "violations": [
+      "FlagsAgree.sf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "of",
+     "violations": [
+      "FlagsAgree.of: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "df",
+     "violations": [
+      "FlagsAgree.df: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rip+1",
+     "violations": [
+      "PcAgree.rip: kraken 0x401000 x86 0x401001"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte changed",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 (some 4)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte missing",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 none"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte changed",
+     "violations": [
+      "MemAgree.code 0x401000: want 72 x86 (some 73)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte in dmem",
+     "violations": [
+      "MemAgree.code.disjoint 0x401000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical pc",
+     "violations": [
+      "PcAgree.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical dmem address",
+     "violations": [
+      "MemAgree.data.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "app_view off",
+     "violations": [
+      "UserMode64.app_view"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "ms_reg set",
+     "violations": [
+      "UserMode64.ms_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "fault_reg set",
+     "violations": [
+      "UserMode64.fault_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "handle_exceptions on",
+     "violations": [
+      "UserMode64.handle_exceptions"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "TF set",
+     "violations": [
+      "UserMode64.rflags.TF"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "AC set",
+     "violations": [
+      "UserMode64.rflags.AC"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rflags bit1 clear",
+     "violations": [
+      "UserMode64.rflags.bit1"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "CR4 cleared",
+     "violations": [
+      "UserMode64.CR4"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "EFER cleared",
+     "violations": [
+      "UserMode64.64-bit-mode"
+     ]
+    }
+   ],
+   "sigma_mem_bytes": 1180,
+   "violations": []
+  },
+  "kraken_steps": 4,
+  "x86_steps": 4,
+  "stop": "kraken pc has no directive of positive size (left the program)",
+  "kraken_error": null,
+  "mismatches": [],
+  "wildcards": {},
+  "final_pc": "0x400800"
+ },
+ {
+  "prog": "swap",
+  "start": "0x401000",
+  "sizes": [
+   3,
+   3,
+   3
+  ],
+  "labels": {},
+  "end": "0x401009",
+  "init": {
+   "R": true,
+   "data_bytes": 0,
+   "data_bytes_in_dmem": 0,
+   "dmem_bytes": 1152,
+   "instr_bytes": 9,
+   "loader_vs_dmem_diff": [],
+   "negative_controls": [
+    {
+     "detected": true,
+     "mutation": "rax+1",
+     "violations": [
+      "RegsAgree.rax: kraken 0x1111111111111111 x86 0x1111111111111112"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "r15 bit63",
+     "violations": [
+      "RegsAgree.r15: kraken 0xf0f0f0f0f0f0f0f x86 0x8f0f0f0f0f0f0f0f"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm7 bit300",
+     "violations": [
+      "RegsAgree.zmm7: kraken 0x0 x86 0x1000000000000000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm31 bit511",
+     "violations": [
+      "RegsAgree.zmm31: kraken 0xdeadbeef x86 0x800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000deadbeef"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "cf",
+     "violations": [
+      "FlagsAgree.cf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "pf",
+     "violations": [
+      "FlagsAgree.pf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "af",
+     "violations": [
+      "FlagsAgree.af: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zf",
+     "violations": [
+      "FlagsAgree.zf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "sf",
+     "violations": [
+      "FlagsAgree.sf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "of",
+     "violations": [
+      "FlagsAgree.of: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "df",
+     "violations": [
+      "FlagsAgree.df: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rip+1",
+     "violations": [
+      "PcAgree.rip: kraken 0x401000 x86 0x401001"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte changed",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 (some 4)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte missing",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 none"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte changed",
+     "violations": [
+      "MemAgree.code 0x401000: want 72 x86 (some 73)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte in dmem",
+     "violations": [
+      "MemAgree.code.disjoint 0x401000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical pc",
+     "violations": [
+      "PcAgree.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical dmem address",
+     "violations": [
+      "MemAgree.data.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "app_view off",
+     "violations": [
+      "UserMode64.app_view"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "ms_reg set",
+     "violations": [
+      "UserMode64.ms_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "fault_reg set",
+     "violations": [
+      "UserMode64.fault_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "handle_exceptions on",
+     "violations": [
+      "UserMode64.handle_exceptions"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "TF set",
+     "violations": [
+      "UserMode64.rflags.TF"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "AC set",
+     "violations": [
+      "UserMode64.rflags.AC"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rflags bit1 clear",
+     "violations": [
+      "UserMode64.rflags.bit1"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "CR4 cleared",
+     "violations": [
+      "UserMode64.CR4"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "EFER cleared",
+     "violations": [
+      "UserMode64.64-bit-mode"
+     ]
+    }
+   ],
+   "sigma_mem_bytes": 1161,
+   "violations": []
+  },
+  "kraken_steps": 3,
+  "x86_steps": 3,
+  "stop": "kraken pc has no directive of positive size (left the program)",
+  "kraken_error": null,
+  "mismatches": [],
+  "wildcards": {
+   "xorq %rbx, %rax": [
+    "af"
+   ],
+   "xorq %rax, %rbx": [
+    "af"
+   ]
+  },
+  "final_pc": "0x401009"
+ },
+ {
+  "prog": "p2",
+  "start": "0x401000",
+  "sizes": [
+   0,
+   7,
+   3,
+   2,
+   7
+  ],
+  "labels": {
+   "start": "0x401000"
+  },
+  "end": "0x401013",
+  "init": {
+   "R": true,
+   "data_bytes": 0,
+   "data_bytes_in_dmem": 0,
+   "dmem_bytes": 1152,
+   "instr_bytes": 19,
+   "loader_vs_dmem_diff": [],
+   "negative_controls": [
+    {
+     "detected": true,
+     "mutation": "rax+1",
+     "violations": [
+      "RegsAgree.rax: kraken 0x1111111111111111 x86 0x1111111111111112"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "r15 bit63",
+     "violations": [
+      "RegsAgree.r15: kraken 0xf0f0f0f0f0f0f0f x86 0x8f0f0f0f0f0f0f0f"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm7 bit300",
+     "violations": [
+      "RegsAgree.zmm7: kraken 0x0 x86 0x1000000000000000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm31 bit511",
+     "violations": [
+      "RegsAgree.zmm31: kraken 0xdeadbeef x86 0x800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000deadbeef"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "cf",
+     "violations": [
+      "FlagsAgree.cf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "pf",
+     "violations": [
+      "FlagsAgree.pf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "af",
+     "violations": [
+      "FlagsAgree.af: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zf",
+     "violations": [
+      "FlagsAgree.zf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "sf",
+     "violations": [
+      "FlagsAgree.sf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "of",
+     "violations": [
+      "FlagsAgree.of: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "df",
+     "violations": [
+      "FlagsAgree.df: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rip+1",
+     "violations": [
+      "PcAgree.rip: kraken 0x401000 x86 0x401001"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte changed",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 (some 4)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte missing",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 none"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte changed",
+     "violations": [
+      "MemAgree.code 0x401000: want 72 x86 (some 73)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte in dmem",
+     "violations": [
+      "MemAgree.code.disjoint 0x401000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical pc",
+     "violations": [
+      "PcAgree.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical dmem address",
+     "violations": [
+      "MemAgree.data.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "app_view off",
+     "violations": [
+      "UserMode64.app_view"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "ms_reg set",
+     "violations": [
+      "UserMode64.ms_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "fault_reg set",
+     "violations": [
+      "UserMode64.fault_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "handle_exceptions on",
+     "violations": [
+      "UserMode64.handle_exceptions"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "TF set",
+     "violations": [
+      "UserMode64.rflags.TF"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "AC set",
+     "violations": [
+      "UserMode64.rflags.AC"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rflags bit1 clear",
+     "violations": [
+      "UserMode64.rflags.bit1"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "CR4 cleared",
+     "violations": [
+      "UserMode64.CR4"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "EFER cleared",
+     "violations": [
+      "UserMode64.64-bit-mode"
+     ]
+    }
+   ],
+   "sigma_mem_bytes": 1171,
+   "violations": []
+  },
+  "kraken_steps": 4,
+  "x86_steps": 4,
+  "stop": "kraken pc has no directive of positive size (left the program)",
+  "kraken_error": null,
+  "mismatches": [],
+  "wildcards": {
+   "xorq %rax, %rax": [
+    "af"
+   ]
+  },
+  "final_pc": "0x401013"
+ },
+ {
+  "prog": "p2_jump",
+  "start": "0x401000",
+  "sizes": [
+   7,
+   0,
+   4,
+   2,
+   7
+  ],
+  "labels": {
+   "loop": "0x401007"
+  },
+  "end": "0x401014",
+  "init": {
+   "R": true,
+   "data_bytes": 0,
+   "data_bytes_in_dmem": 0,
+   "dmem_bytes": 1152,
+   "instr_bytes": 20,
+   "loader_vs_dmem_diff": [],
+   "negative_controls": [
+    {
+     "detected": true,
+     "mutation": "rax+1",
+     "violations": [
+      "RegsAgree.rax: kraken 0x1111111111111111 x86 0x1111111111111112"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "r15 bit63",
+     "violations": [
+      "RegsAgree.r15: kraken 0xf0f0f0f0f0f0f0f x86 0x8f0f0f0f0f0f0f0f"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm7 bit300",
+     "violations": [
+      "RegsAgree.zmm7: kraken 0x0 x86 0x1000000000000000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm31 bit511",
+     "violations": [
+      "RegsAgree.zmm31: kraken 0xdeadbeef x86 0x800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000deadbeef"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "cf",
+     "violations": [
+      "FlagsAgree.cf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "pf",
+     "violations": [
+      "FlagsAgree.pf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "af",
+     "violations": [
+      "FlagsAgree.af: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zf",
+     "violations": [
+      "FlagsAgree.zf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "sf",
+     "violations": [
+      "FlagsAgree.sf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "of",
+     "violations": [
+      "FlagsAgree.of: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "df",
+     "violations": [
+      "FlagsAgree.df: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rip+1",
+     "violations": [
+      "PcAgree.rip: kraken 0x401000 x86 0x401001"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte changed",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 (some 4)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte missing",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 none"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte changed",
+     "violations": [
+      "MemAgree.code 0x401000: want 72 x86 (some 73)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte in dmem",
+     "violations": [
+      "MemAgree.code.disjoint 0x401000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical pc",
+     "violations": [
+      "PcAgree.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical dmem address",
+     "violations": [
+      "MemAgree.data.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "app_view off",
+     "violations": [
+      "UserMode64.app_view"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "ms_reg set",
+     "violations": [
+      "UserMode64.ms_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "fault_reg set",
+     "violations": [
+      "UserMode64.fault_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "handle_exceptions on",
+     "violations": [
+      "UserMode64.handle_exceptions"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "TF set",
+     "violations": [
+      "UserMode64.rflags.TF"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "AC set",
+     "violations": [
+      "UserMode64.rflags.AC"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rflags bit1 clear",
+     "violations": [
+      "UserMode64.rflags.bit1"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "CR4 cleared",
+     "violations": [
+      "UserMode64.CR4"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "EFER cleared",
+     "violations": [
+      "UserMode64.64-bit-mode"
+     ]
+    }
+   ],
+   "sigma_mem_bytes": 1172,
+   "violations": []
+  },
+  "kraken_steps": 6,
+  "x86_steps": 6,
+  "stop": "kraken pc has no directive of positive size (left the program)",
+  "kraken_error": null,
+  "mismatches": [],
+  "wildcards": {},
+  "final_pc": "0x401014"
+ },
+ {
+  "prog": "p3",
+  "start": "0x401000",
+  "sizes": [
+   0,
+   7,
+   0,
+   4,
+   2,
+   5,
+   4,
+   2,
+   0,
+   1
+  ],
+  "labels": {
+   "_end": "0x401018",
+   "init": "0x401000",
+   "start": "0x401007"
+  },
+  "end": "0x401019",
+  "init": {
+   "R": true,
+   "data_bytes": 0,
+   "data_bytes_in_dmem": 0,
+   "dmem_bytes": 1152,
+   "instr_bytes": 25,
+   "loader_vs_dmem_diff": [],
+   "negative_controls": [
+    {
+     "detected": true,
+     "mutation": "rax+1",
+     "violations": [
+      "RegsAgree.rax: kraken 0x1111111111111111 x86 0x1111111111111112"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "r15 bit63",
+     "violations": [
+      "RegsAgree.r15: kraken 0xf0f0f0f0f0f0f0f x86 0x8f0f0f0f0f0f0f0f"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm7 bit300",
+     "violations": [
+      "RegsAgree.zmm7: kraken 0x0 x86 0x1000000000000000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm31 bit511",
+     "violations": [
+      "RegsAgree.zmm31: kraken 0xdeadbeef x86 0x800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000deadbeef"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "cf",
+     "violations": [
+      "FlagsAgree.cf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "pf",
+     "violations": [
+      "FlagsAgree.pf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "af",
+     "violations": [
+      "FlagsAgree.af: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zf",
+     "violations": [
+      "FlagsAgree.zf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "sf",
+     "violations": [
+      "FlagsAgree.sf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "of",
+     "violations": [
+      "FlagsAgree.of: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "df",
+     "violations": [
+      "FlagsAgree.df: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rip+1",
+     "violations": [
+      "PcAgree.rip: kraken 0x401000 x86 0x401001"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte changed",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 (some 4)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte missing",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 none"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte changed",
+     "violations": [
+      "MemAgree.code 0x401000: want 72 x86 (some 73)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte in dmem",
+     "violations": [
+      "MemAgree.code.disjoint 0x401000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical pc",
+     "violations": [
+      "PcAgree.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical dmem address",
+     "violations": [
+      "MemAgree.data.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "app_view off",
+     "violations": [
+      "UserMode64.app_view"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "ms_reg set",
+     "violations": [
+      "UserMode64.ms_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "fault_reg set",
+     "violations": [
+      "UserMode64.fault_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "handle_exceptions on",
+     "violations": [
+      "UserMode64.handle_exceptions"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "TF set",
+     "violations": [
+      "UserMode64.rflags.TF"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "AC set",
+     "violations": [
+      "UserMode64.rflags.AC"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rflags bit1 clear",
+     "violations": [
+      "UserMode64.rflags.bit1"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "CR4 cleared",
+     "violations": [
+      "UserMode64.CR4"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "EFER cleared",
+     "violations": [
+      "UserMode64.64-bit-mode"
+     ]
+    }
+   ],
+   "sigma_mem_bytes": 1177,
+   "violations": []
+  },
+  "kraken_steps": 19,
+  "x86_steps": 19,
+  "stop": "kraken pc has no directive of positive size (left the program)",
+  "kraken_error": null,
+  "mismatches": [],
+  "wildcards": {},
+  "final_pc": "0x401019"
+ },
+ {
+  "prog": "p5",
+  "start": "0x401000",
+  "sizes": [
+   0,
+   7,
+   3,
+   0,
+   3
+  ],
+  "labels": {
+   "start": "0x401000",
+   "start2": "0x40100a"
+  },
+  "end": "0x40100d",
+  "init": {
+   "R": true,
+   "data_bytes": 0,
+   "data_bytes_in_dmem": 0,
+   "dmem_bytes": 1152,
+   "instr_bytes": 13,
+   "loader_vs_dmem_diff": [],
+   "negative_controls": [
+    {
+     "detected": true,
+     "mutation": "rax+1",
+     "violations": [
+      "RegsAgree.rax: kraken 0x1111111111111111 x86 0x1111111111111112"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "r15 bit63",
+     "violations": [
+      "RegsAgree.r15: kraken 0xf0f0f0f0f0f0f0f x86 0x8f0f0f0f0f0f0f0f"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm7 bit300",
+     "violations": [
+      "RegsAgree.zmm7: kraken 0x0 x86 0x1000000000000000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm31 bit511",
+     "violations": [
+      "RegsAgree.zmm31: kraken 0xdeadbeef x86 0x800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000deadbeef"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "cf",
+     "violations": [
+      "FlagsAgree.cf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "pf",
+     "violations": [
+      "FlagsAgree.pf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "af",
+     "violations": [
+      "FlagsAgree.af: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zf",
+     "violations": [
+      "FlagsAgree.zf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "sf",
+     "violations": [
+      "FlagsAgree.sf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "of",
+     "violations": [
+      "FlagsAgree.of: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "df",
+     "violations": [
+      "FlagsAgree.df: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rip+1",
+     "violations": [
+      "PcAgree.rip: kraken 0x401000 x86 0x401001"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte changed",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 (some 4)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte missing",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 none"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte changed",
+     "violations": [
+      "MemAgree.code 0x401000: want 72 x86 (some 73)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte in dmem",
+     "violations": [
+      "MemAgree.code.disjoint 0x401000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical pc",
+     "violations": [
+      "PcAgree.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical dmem address",
+     "violations": [
+      "MemAgree.data.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "app_view off",
+     "violations": [
+      "UserMode64.app_view"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "ms_reg set",
+     "violations": [
+      "UserMode64.ms_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "fault_reg set",
+     "violations": [
+      "UserMode64.fault_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "handle_exceptions on",
+     "violations": [
+      "UserMode64.handle_exceptions"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "TF set",
+     "violations": [
+      "UserMode64.rflags.TF"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "AC set",
+     "violations": [
+      "UserMode64.rflags.AC"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rflags bit1 clear",
+     "violations": [
+      "UserMode64.rflags.bit1"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "CR4 cleared",
+     "violations": [
+      "UserMode64.CR4"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "EFER cleared",
+     "violations": [
+      "UserMode64.64-bit-mode"
+     ]
+    }
+   ],
+   "sigma_mem_bytes": 1165,
+   "violations": []
+  },
+  "kraken_steps": 3,
+  "x86_steps": 3,
+  "stop": "kraken pc has no directive of positive size (left the program)",
+  "kraken_error": null,
+  "mismatches": [],
+  "wildcards": {},
+  "final_pc": "0x40100d"
+ },
+ {
+  "prog": "p6",
+  "start": "0x401000",
+  "sizes": [
+   1,
+   7,
+   1
+  ],
+  "labels": {},
+  "end": "0x401009",
+  "init": {
+   "R": true,
+   "data_bytes": 0,
+   "data_bytes_in_dmem": 0,
+   "dmem_bytes": 1152,
+   "instr_bytes": 9,
+   "loader_vs_dmem_diff": [],
+   "negative_controls": [
+    {
+     "detected": true,
+     "mutation": "rax+1",
+     "violations": [
+      "RegsAgree.rax: kraken 0x1111111111111111 x86 0x1111111111111112"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "r15 bit63",
+     "violations": [
+      "RegsAgree.r15: kraken 0xf0f0f0f0f0f0f0f x86 0x8f0f0f0f0f0f0f0f"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm7 bit300",
+     "violations": [
+      "RegsAgree.zmm7: kraken 0x0 x86 0x1000000000000000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm31 bit511",
+     "violations": [
+      "RegsAgree.zmm31: kraken 0xdeadbeef x86 0x800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000deadbeef"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "cf",
+     "violations": [
+      "FlagsAgree.cf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "pf",
+     "violations": [
+      "FlagsAgree.pf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "af",
+     "violations": [
+      "FlagsAgree.af: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zf",
+     "violations": [
+      "FlagsAgree.zf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "sf",
+     "violations": [
+      "FlagsAgree.sf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "of",
+     "violations": [
+      "FlagsAgree.of: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "df",
+     "violations": [
+      "FlagsAgree.df: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rip+1",
+     "violations": [
+      "PcAgree.rip: kraken 0x401000 x86 0x401001"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte changed",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 (some 4)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte missing",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 none"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte changed",
+     "violations": [
+      "MemAgree.code 0x401000: want 80 x86 (some 81)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte in dmem",
+     "violations": [
+      "MemAgree.code.disjoint 0x401000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical pc",
+     "violations": [
+      "PcAgree.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical dmem address",
+     "violations": [
+      "MemAgree.data.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "app_view off",
+     "violations": [
+      "UserMode64.app_view"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "ms_reg set",
+     "violations": [
+      "UserMode64.ms_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "fault_reg set",
+     "violations": [
+      "UserMode64.fault_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "handle_exceptions on",
+     "violations": [
+      "UserMode64.handle_exceptions"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "TF set",
+     "violations": [
+      "UserMode64.rflags.TF"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "AC set",
+     "violations": [
+      "UserMode64.rflags.AC"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rflags bit1 clear",
+     "violations": [
+      "UserMode64.rflags.bit1"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "CR4 cleared",
+     "violations": [
+      "UserMode64.CR4"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "EFER cleared",
+     "violations": [
+      "UserMode64.64-bit-mode"
+     ]
+    }
+   ],
+   "sigma_mem_bytes": 1161,
+   "violations": []
+  },
+  "kraken_steps": 3,
+  "x86_steps": 3,
+  "stop": "kraken pc has no directive of positive size (left the program)",
+  "kraken_error": null,
+  "mismatches": [],
+  "wildcards": {},
+  "final_pc": "0x401009"
+ },
+ {
+  "prog": "p7",
+  "start": "0x401000",
+  "sizes": [
+   0,
+   5,
+   3,
+   0,
+   6,
+   2,
+   0,
+   4,
+   0
+  ],
+  "labels": {
+   "done": "0x401014",
+   "end": "0x401008",
+   "size": "0x401010",
+   "start": "0x401000"
+  },
+  "end": "0x401014",
+  "init": {
+   "R": true,
+   "data_bytes": 4,
+   "data_bytes_in_dmem": 4,
+   "dmem_bytes": 1156,
+   "instr_bytes": 16,
+   "loader_vs_dmem_diff": [],
+   "negative_controls": [
+    {
+     "detected": true,
+     "mutation": "rax+1",
+     "violations": [
+      "RegsAgree.rax: kraken 0x1111111111111111 x86 0x1111111111111112"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "r15 bit63",
+     "violations": [
+      "RegsAgree.r15: kraken 0xf0f0f0f0f0f0f0f x86 0x8f0f0f0f0f0f0f0f"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm7 bit300",
+     "violations": [
+      "RegsAgree.zmm7: kraken 0x0 x86 0x1000000000000000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm31 bit511",
+     "violations": [
+      "RegsAgree.zmm31: kraken 0xdeadbeef x86 0x800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000deadbeef"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "cf",
+     "violations": [
+      "FlagsAgree.cf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "pf",
+     "violations": [
+      "FlagsAgree.pf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "af",
+     "violations": [
+      "FlagsAgree.af: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zf",
+     "violations": [
+      "FlagsAgree.zf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "sf",
+     "violations": [
+      "FlagsAgree.sf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "of",
+     "violations": [
+      "FlagsAgree.of: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "df",
+     "violations": [
+      "FlagsAgree.df: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rip+1",
+     "violations": [
+      "PcAgree.rip: kraken 0x401000 x86 0x401001"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte changed",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 (some 4)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte missing",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 none"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte changed",
+     "violations": [
+      "MemAgree.code 0x401000: want 15 x86 (some 16)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte in dmem",
+     "violations": [
+      "MemAgree.code.disjoint 0x401000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical pc",
+     "violations": [
+      "PcAgree.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical dmem address",
+     "violations": [
+      "MemAgree.data.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "app_view off",
+     "violations": [
+      "UserMode64.app_view"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "ms_reg set",
+     "violations": [
+      "UserMode64.ms_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "fault_reg set",
+     "violations": [
+      "UserMode64.fault_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "handle_exceptions on",
+     "violations": [
+      "UserMode64.handle_exceptions"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "TF set",
+     "violations": [
+      "UserMode64.rflags.TF"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "AC set",
+     "violations": [
+      "UserMode64.rflags.AC"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rflags bit1 clear",
+     "violations": [
+      "UserMode64.rflags.bit1"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "CR4 cleared",
+     "violations": [
+      "UserMode64.CR4"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "EFER cleared",
+     "violations": [
+      "UserMode64.64-bit-mode"
+     ]
+    }
+   ],
+   "sigma_mem_bytes": 1172,
+   "violations": []
+  },
+  "kraken_steps": 4,
+  "x86_steps": 4,
+  "stop": "kraken pc has no directive of positive size (left the program)",
+  "kraken_error": null,
+  "mismatches": [],
+  "wildcards": {},
+  "final_pc": "0x401014"
+ },
+ {
+  "prog": "move_2_regs_to_heap",
+  "start": "0x401000",
+  "sizes": [
+   3,
+   4,
+   3,
+   4
+  ],
+  "labels": {},
+  "end": "0x40100e",
+  "init": {
+   "R": true,
+   "data_bytes": 0,
+   "data_bytes_in_dmem": 0,
+   "dmem_bytes": 1168,
+   "instr_bytes": 14,
+   "loader_vs_dmem_diff": [],
+   "negative_controls": [
+    {
+     "detected": true,
+     "mutation": "rax+1",
+     "violations": [
+      "RegsAgree.rax: kraken 0x1111111111111111 x86 0x1111111111111112"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "r15 bit63",
+     "violations": [
+      "RegsAgree.r15: kraken 0xf0f0f0f0f0f0f0f x86 0x8f0f0f0f0f0f0f0f"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm7 bit300",
+     "violations": [
+      "RegsAgree.zmm7: kraken 0x0 x86 0x1000000000000000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm31 bit511",
+     "violations": [
+      "RegsAgree.zmm31: kraken 0xdeadbeef x86 0x800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000deadbeef"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "cf",
+     "violations": [
+      "FlagsAgree.cf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "pf",
+     "violations": [
+      "FlagsAgree.pf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "af",
+     "violations": [
+      "FlagsAgree.af: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zf",
+     "violations": [
+      "FlagsAgree.zf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "sf",
+     "violations": [
+      "FlagsAgree.sf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "of",
+     "violations": [
+      "FlagsAgree.of: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "df",
+     "violations": [
+      "FlagsAgree.df: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rip+1",
+     "violations": [
+      "PcAgree.rip: kraken 0x401000 x86 0x401001"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte changed",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 (some 4)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte missing",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 none"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte changed",
+     "violations": [
+      "MemAgree.code 0x401000: want 72 x86 (some 73)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte in dmem",
+     "violations": [
+      "MemAgree.code.disjoint 0x401000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical pc",
+     "violations": [
+      "PcAgree.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical dmem address",
+     "violations": [
+      "MemAgree.data.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "app_view off",
+     "violations": [
+      "UserMode64.app_view"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "ms_reg set",
+     "violations": [
+      "UserMode64.ms_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "fault_reg set",
+     "violations": [
+      "UserMode64.fault_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "handle_exceptions on",
+     "violations": [
+      "UserMode64.handle_exceptions"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "TF set",
+     "violations": [
+      "UserMode64.rflags.TF"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "AC set",
+     "violations": [
+      "UserMode64.rflags.AC"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rflags bit1 clear",
+     "violations": [
+      "UserMode64.rflags.bit1"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "CR4 cleared",
+     "violations": [
+      "UserMode64.CR4"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "EFER cleared",
+     "violations": [
+      "UserMode64.64-bit-mode"
+     ]
+    }
+   ],
+   "sigma_mem_bytes": 1182,
+   "violations": []
+  },
+  "kraken_steps": 4,
+  "x86_steps": 4,
+  "stop": "kraken pc has no directive of positive size (left the program)",
+  "kraken_error": null,
+  "mismatches": [],
+  "wildcards": {},
+  "final_pc": "0x40100e"
+ },
+ {
+  "prog": "sib_example",
+  "start": "0x401000",
+  "sizes": [
+   7,
+   4,
+   7,
+   4
+  ],
+  "labels": {},
+  "end": "0x401016",
+  "init": {
+   "R": true,
+   "data_bytes": 0,
+   "data_bytes_in_dmem": 0,
+   "dmem_bytes": 1160,
+   "instr_bytes": 22,
+   "loader_vs_dmem_diff": [],
+   "negative_controls": [
+    {
+     "detected": true,
+     "mutation": "rax+1",
+     "violations": [
+      "RegsAgree.rax: kraken 0x1111111111111111 x86 0x1111111111111112"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "r15 bit63",
+     "violations": [
+      "RegsAgree.r15: kraken 0x3 x86 0x8000000000000003"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm7 bit300",
+     "violations": [
+      "RegsAgree.zmm7: kraken 0x0 x86 0x1000000000000000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm31 bit511",
+     "violations": [
+      "RegsAgree.zmm31: kraken 0xdeadbeef x86 0x800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000deadbeef"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "cf",
+     "violations": [
+      "FlagsAgree.cf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "pf",
+     "violations": [
+      "FlagsAgree.pf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "af",
+     "violations": [
+      "FlagsAgree.af: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zf",
+     "violations": [
+      "FlagsAgree.zf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "sf",
+     "violations": [
+      "FlagsAgree.sf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "of",
+     "violations": [
+      "FlagsAgree.of: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "df",
+     "violations": [
+      "FlagsAgree.df: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rip+1",
+     "violations": [
+      "PcAgree.rip: kraken 0x401000 x86 0x401001"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte changed",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 (some 4)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte missing",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 none"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte changed",
+     "violations": [
+      "MemAgree.code 0x401000: want 72 x86 (some 73)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte in dmem",
+     "violations": [
+      "MemAgree.code.disjoint 0x401000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical pc",
+     "violations": [
+      "PcAgree.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical dmem address",
+     "violations": [
+      "MemAgree.data.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "app_view off",
+     "violations": [
+      "UserMode64.app_view"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "ms_reg set",
+     "violations": [
+      "UserMode64.ms_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "fault_reg set",
+     "violations": [
+      "UserMode64.fault_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "handle_exceptions on",
+     "violations": [
+      "UserMode64.handle_exceptions"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "TF set",
+     "violations": [
+      "UserMode64.rflags.TF"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "AC set",
+     "violations": [
+      "UserMode64.rflags.AC"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rflags bit1 clear",
+     "violations": [
+      "UserMode64.rflags.bit1"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "CR4 cleared",
+     "violations": [
+      "UserMode64.CR4"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "EFER cleared",
+     "violations": [
+      "UserMode64.64-bit-mode"
+     ]
+    }
+   ],
+   "sigma_mem_bytes": 1182,
+   "violations": []
+  },
+  "kraken_steps": 4,
+  "x86_steps": 4,
+  "stop": "kraken pc has no directive of positive size (left the program)",
+  "kraken_error": null,
+  "mismatches": [],
+  "wildcards": {},
+  "final_pc": "0x401016"
+ },
+ {
+  "prog": "alu_mem_example",
+  "start": "0x401000",
+  "sizes": [
+   7,
+   7,
+   7,
+   7
+  ],
+  "labels": {},
+  "end": "0x40101c",
+  "init": {
+   "R": true,
+   "data_bytes": 0,
+   "data_bytes_in_dmem": 0,
+   "dmem_bytes": 1160,
+   "instr_bytes": 28,
+   "loader_vs_dmem_diff": [],
+   "negative_controls": [
+    {
+     "detected": true,
+     "mutation": "rax+1",
+     "violations": [
+      "RegsAgree.rax: kraken 0x1111111111111111 x86 0x1111111111111112"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "r15 bit63",
+     "violations": [
+      "RegsAgree.r15: kraken 0xf0f0f0f0f0f0f0f x86 0x8f0f0f0f0f0f0f0f"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm7 bit300",
+     "violations": [
+      "RegsAgree.zmm7: kraken 0x0 x86 0x1000000000000000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm31 bit511",
+     "violations": [
+      "RegsAgree.zmm31: kraken 0xdeadbeef x86 0x800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000deadbeef"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "cf",
+     "violations": [
+      "FlagsAgree.cf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "pf",
+     "violations": [
+      "FlagsAgree.pf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "af",
+     "violations": [
+      "FlagsAgree.af: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zf",
+     "violations": [
+      "FlagsAgree.zf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "sf",
+     "violations": [
+      "FlagsAgree.sf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "of",
+     "violations": [
+      "FlagsAgree.of: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "df",
+     "violations": [
+      "FlagsAgree.df: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rip+1",
+     "violations": [
+      "PcAgree.rip: kraken 0x401000 x86 0x401001"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte changed",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 (some 4)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte missing",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 none"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte changed",
+     "violations": [
+      "MemAgree.code 0x401000: want 72 x86 (some 73)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte in dmem",
+     "violations": [
+      "MemAgree.code.disjoint 0x401000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical pc",
+     "violations": [
+      "PcAgree.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical dmem address",
+     "violations": [
+      "MemAgree.data.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "app_view off",
+     "violations": [
+      "UserMode64.app_view"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "ms_reg set",
+     "violations": [
+      "UserMode64.ms_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "fault_reg set",
+     "violations": [
+      "UserMode64.fault_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "handle_exceptions on",
+     "violations": [
+      "UserMode64.handle_exceptions"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "TF set",
+     "violations": [
+      "UserMode64.rflags.TF"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "AC set",
+     "violations": [
+      "UserMode64.rflags.AC"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rflags bit1 clear",
+     "violations": [
+      "UserMode64.rflags.bit1"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "CR4 cleared",
+     "violations": [
+      "UserMode64.CR4"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "EFER cleared",
+     "violations": [
+      "UserMode64.64-bit-mode"
+     ]
+    }
+   ],
+   "sigma_mem_bytes": 1188,
+   "violations": []
+  },
+  "kraken_steps": 4,
+  "x86_steps": 4,
+  "stop": "kraken pc has no directive of positive size (left the program)",
+  "kraken_error": null,
+  "mismatches": [],
+  "wildcards": {},
+  "final_pc": "0x40101c"
+ },
+ {
+  "prog": "dynamic_stack_example",
+  "start": "0x401000",
+  "sizes": [
+   9,
+   3,
+   8,
+   7,
+   5,
+   7,
+   5,
+   3,
+   5
+  ],
+  "labels": {},
+  "end": "0x401034",
+  "init": {
+   "R": true,
+   "data_bytes": 0,
+   "data_bytes_in_dmem": 0,
+   "dmem_bytes": 1152,
+   "instr_bytes": 52,
+   "loader_vs_dmem_diff": [],
+   "negative_controls": [
+    {
+     "detected": true,
+     "mutation": "rax+1",
+     "violations": [
+      "RegsAgree.rax: kraken 0x1111111111111111 x86 0x1111111111111112"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "r15 bit63",
+     "violations": [
+      "RegsAgree.r15: kraken 0x2 x86 0x8000000000000002"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm7 bit300",
+     "violations": [
+      "RegsAgree.zmm7: kraken 0x0 x86 0x1000000000000000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm31 bit511",
+     "violations": [
+      "RegsAgree.zmm31: kraken 0xdeadbeef x86 0x800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000deadbeef"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "cf",
+     "violations": [
+      "FlagsAgree.cf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "pf",
+     "violations": [
+      "FlagsAgree.pf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "af",
+     "violations": [
+      "FlagsAgree.af: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zf",
+     "violations": [
+      "FlagsAgree.zf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "sf",
+     "violations": [
+      "FlagsAgree.sf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "of",
+     "violations": [
+      "FlagsAgree.of: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "df",
+     "violations": [
+      "FlagsAgree.df: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rip+1",
+     "violations": [
+      "PcAgree.rip: kraken 0x401000 x86 0x401001"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte changed",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 (some 4)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte missing",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 none"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte changed",
+     "violations": [
+      "MemAgree.code 0x401000: want 72 x86 (some 73)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte in dmem",
+     "violations": [
+      "MemAgree.code.disjoint 0x401000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical pc",
+     "violations": [
+      "PcAgree.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical dmem address",
+     "violations": [
+      "MemAgree.data.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "app_view off",
+     "violations": [
+      "UserMode64.app_view"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "ms_reg set",
+     "violations": [
+      "UserMode64.ms_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "fault_reg set",
+     "violations": [
+      "UserMode64.fault_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "handle_exceptions on",
+     "violations": [
+      "UserMode64.handle_exceptions"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "TF set",
+     "violations": [
+      "UserMode64.rflags.TF"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "AC set",
+     "violations": [
+      "UserMode64.rflags.AC"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rflags bit1 clear",
+     "violations": [
+      "UserMode64.rflags.bit1"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "CR4 cleared",
+     "violations": [
+      "UserMode64.CR4"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "EFER cleared",
+     "violations": [
+      "UserMode64.64-bit-mode"
+     ]
+    }
+   ],
+   "sigma_mem_bytes": 1204,
+   "violations": []
+  },
+  "kraken_steps": 9,
+  "x86_steps": 9,
+  "stop": "kraken pc has no directive of positive size (left the program)",
+  "kraken_error": null,
+  "mismatches": [],
+  "wildcards": {},
+  "final_pc": "0x401034"
+ },
+ {
+  "prog": "sysv_inc",
+  "start": "0x401000",
+  "sizes": [
+   0,
+   3,
+   4,
+   1,
+   0,
+   4,
+   5,
+   4,
+   1
+  ],
+  "labels": {
+   "sysv_caller": "0x401008",
+   "sysv_inc": "0x401000"
+  },
+  "end": "0x401016",
+  "init": {
+   "R": true,
+   "data_bytes": 0,
+   "data_bytes_in_dmem": 0,
+   "dmem_bytes": 1152,
+   "instr_bytes": 22,
+   "loader_vs_dmem_diff": [],
+   "negative_controls": [
+    {
+     "detected": true,
+     "mutation": "rax+1",
+     "violations": [
+      "RegsAgree.rax: kraken 0x1111111111111111 x86 0x1111111111111112"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "r15 bit63",
+     "violations": [
+      "RegsAgree.r15: kraken 0xf0f0f0f0f0f0f0f x86 0x8f0f0f0f0f0f0f0f"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm7 bit300",
+     "violations": [
+      "RegsAgree.zmm7: kraken 0x0 x86 0x1000000000000000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm31 bit511",
+     "violations": [
+      "RegsAgree.zmm31: kraken 0xdeadbeef x86 0x800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000deadbeef"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "cf",
+     "violations": [
+      "FlagsAgree.cf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "pf",
+     "violations": [
+      "FlagsAgree.pf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "af",
+     "violations": [
+      "FlagsAgree.af: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zf",
+     "violations": [
+      "FlagsAgree.zf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "sf",
+     "violations": [
+      "FlagsAgree.sf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "of",
+     "violations": [
+      "FlagsAgree.of: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "df",
+     "violations": [
+      "FlagsAgree.df: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rip+1",
+     "violations": [
+      "PcAgree.rip: kraken 0x401008 x86 0x401009"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte changed",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 (some 4)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte missing",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 none"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte changed",
+     "violations": [
+      "MemAgree.code 0x401000: want 72 x86 (some 73)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte in dmem",
+     "violations": [
+      "MemAgree.code.disjoint 0x401000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical pc",
+     "violations": [
+      "PcAgree.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical dmem address",
+     "violations": [
+      "MemAgree.data.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "app_view off",
+     "violations": [
+      "UserMode64.app_view"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "ms_reg set",
+     "violations": [
+      "UserMode64.ms_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "fault_reg set",
+     "violations": [
+      "UserMode64.fault_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "handle_exceptions on",
+     "violations": [
+      "UserMode64.handle_exceptions"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "TF set",
+     "violations": [
+      "UserMode64.rflags.TF"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "AC set",
+     "violations": [
+      "UserMode64.rflags.AC"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rflags bit1 clear",
+     "violations": [
+      "UserMode64.rflags.bit1"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "CR4 cleared",
+     "violations": [
+      "UserMode64.CR4"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "EFER cleared",
+     "violations": [
+      "UserMode64.64-bit-mode"
+     ]
+    }
+   ],
+   "sigma_mem_bytes": 1174,
+   "violations": []
+  },
+  "kraken_steps": 7,
+  "x86_steps": 7,
+  "stop": "kraken pc has no directive of positive size (left the program)",
+  "kraken_error": null,
+  "mismatches": [],
+  "wildcards": {},
+  "final_pc": "0x400800"
+ },
+ {
+  "prog": "win64_inc",
+  "start": "0x401000",
+  "sizes": [
+   0,
+   5,
+   5,
+   4,
+   1,
+   0,
+   4,
+   5,
+   4,
+   1
+  ],
+  "labels": {
+   "win64_caller": "0x40100f",
+   "win64_inc": "0x401000"
+  },
+  "end": "0x40101d",
+  "init": {
+   "R": true,
+   "data_bytes": 0,
+   "data_bytes_in_dmem": 0,
+   "dmem_bytes": 1152,
+   "instr_bytes": 29,
+   "loader_vs_dmem_diff": [],
+   "negative_controls": [
+    {
+     "detected": true,
+     "mutation": "rax+1",
+     "violations": [
+      "RegsAgree.rax: kraken 0x1111111111111111 x86 0x1111111111111112"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "r15 bit63",
+     "violations": [
+      "RegsAgree.r15: kraken 0xf0f0f0f0f0f0f0f x86 0x8f0f0f0f0f0f0f0f"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm7 bit300",
+     "violations": [
+      "RegsAgree.zmm7: kraken 0x0 x86 0x1000000000000000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm31 bit511",
+     "violations": [
+      "RegsAgree.zmm31: kraken 0xdeadbeef x86 0x800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000deadbeef"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "cf",
+     "violations": [
+      "FlagsAgree.cf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "pf",
+     "violations": [
+      "FlagsAgree.pf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "af",
+     "violations": [
+      "FlagsAgree.af: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zf",
+     "violations": [
+      "FlagsAgree.zf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "sf",
+     "violations": [
+      "FlagsAgree.sf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "of",
+     "violations": [
+      "FlagsAgree.of: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "df",
+     "violations": [
+      "FlagsAgree.df: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rip+1",
+     "violations": [
+      "PcAgree.rip: kraken 0x40100f x86 0x401010"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte changed",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 (some 4)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte missing",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 none"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte changed",
+     "violations": [
+      "MemAgree.code 0x401000: want 72 x86 (some 73)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte in dmem",
+     "violations": [
+      "MemAgree.code.disjoint 0x401000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical pc",
+     "violations": [
+      "PcAgree.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical dmem address",
+     "violations": [
+      "MemAgree.data.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "app_view off",
+     "violations": [
+      "UserMode64.app_view"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "ms_reg set",
+     "violations": [
+      "UserMode64.ms_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "fault_reg set",
+     "violations": [
+      "UserMode64.fault_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "handle_exceptions on",
+     "violations": [
+      "UserMode64.handle_exceptions"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "TF set",
+     "violations": [
+      "UserMode64.rflags.TF"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "AC set",
+     "violations": [
+      "UserMode64.rflags.AC"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rflags bit1 clear",
+     "violations": [
+      "UserMode64.rflags.bit1"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "CR4 cleared",
+     "violations": [
+      "UserMode64.CR4"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "EFER cleared",
+     "violations": [
+      "UserMode64.64-bit-mode"
+     ]
+    }
+   ],
+   "sigma_mem_bytes": 1181,
+   "violations": []
+  },
+  "kraken_steps": 8,
+  "x86_steps": 8,
+  "stop": "kraken pc has no directive of positive size (left the program)",
+  "kraken_error": null,
+  "mismatches": [],
+  "wildcards": {},
+  "final_pc": "0x400800"
+ },
+ {
+  "prog": "win64_spill",
+  "start": "0x401000",
+  "sizes": [
+   0,
+   4,
+   4,
+   4,
+   4,
+   1
+  ],
+  "labels": {
+   "win64_spill": "0x401000"
+  },
+  "end": "0x401011",
+  "init": {
+   "R": true,
+   "data_bytes": 0,
+   "data_bytes_in_dmem": 0,
+   "dmem_bytes": 1152,
+   "instr_bytes": 17,
+   "loader_vs_dmem_diff": [],
+   "negative_controls": [
+    {
+     "detected": true,
+     "mutation": "rax+1",
+     "violations": [
+      "RegsAgree.rax: kraken 0x1111111111111111 x86 0x1111111111111112"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "r15 bit63",
+     "violations": [
+      "RegsAgree.r15: kraken 0xf0f0f0f0f0f0f0f x86 0x8f0f0f0f0f0f0f0f"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm7 bit300",
+     "violations": [
+      "RegsAgree.zmm7: kraken 0x0 x86 0x1000000000000000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm31 bit511",
+     "violations": [
+      "RegsAgree.zmm31: kraken 0xdeadbeef x86 0x800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000deadbeef"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "cf",
+     "violations": [
+      "FlagsAgree.cf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "pf",
+     "violations": [
+      "FlagsAgree.pf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "af",
+     "violations": [
+      "FlagsAgree.af: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zf",
+     "violations": [
+      "FlagsAgree.zf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "sf",
+     "violations": [
+      "FlagsAgree.sf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "of",
+     "violations": [
+      "FlagsAgree.of: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "df",
+     "violations": [
+      "FlagsAgree.df: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rip+1",
+     "violations": [
+      "PcAgree.rip: kraken 0x401000 x86 0x401001"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte changed",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 (some 4)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte missing",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 none"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte changed",
+     "violations": [
+      "MemAgree.code 0x401000: want 72 x86 (some 73)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte in dmem",
+     "violations": [
+      "MemAgree.code.disjoint 0x401000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical pc",
+     "violations": [
+      "PcAgree.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical dmem address",
+     "violations": [
+      "MemAgree.data.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "app_view off",
+     "violations": [
+      "UserMode64.app_view"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "ms_reg set",
+     "violations": [
+      "UserMode64.ms_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "fault_reg set",
+     "violations": [
+      "UserMode64.fault_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "handle_exceptions on",
+     "violations": [
+      "UserMode64.handle_exceptions"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "TF set",
+     "violations": [
+      "UserMode64.rflags.TF"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "AC set",
+     "violations": [
+      "UserMode64.rflags.AC"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rflags bit1 clear",
+     "violations": [
+      "UserMode64.rflags.bit1"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "CR4 cleared",
+     "violations": [
+      "UserMode64.CR4"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "EFER cleared",
+     "violations": [
+      "UserMode64.64-bit-mode"
+     ]
+    }
+   ],
+   "sigma_mem_bytes": 1169,
+   "violations": []
+  },
+  "kraken_steps": 5,
+  "x86_steps": 5,
+  "stop": "kraken pc has no directive of positive size (left the program)",
+  "kraken_error": null,
+  "mismatches": [],
+  "wildcards": {},
+  "final_pc": "0x400800"
+ },
+ {
+  "prog": "flags_mix",
+  "start": "0x401000",
+  "sizes": [
+   0,
+   7,
+   4,
+   4,
+   3,
+   4,
+   4,
+   4,
+   3,
+   3,
+   4,
+   4,
+   3,
+   3,
+   3,
+   2,
+   3,
+   6,
+   3,
+   3,
+   3,
+   2,
+   2,
+   5,
+   5,
+   7,
+   2,
+   1
+  ],
+  "labels": {
+   "flags_mix": "0x401000"
+  },
+  "end": "0x401061",
+  "init": {
+   "R": true,
+   "data_bytes": 0,
+   "data_bytes_in_dmem": 0,
+   "dmem_bytes": 1152,
+   "instr_bytes": 97,
+   "loader_vs_dmem_diff": [],
+   "negative_controls": [
+    {
+     "detected": true,
+     "mutation": "rax+1",
+     "violations": [
+      "RegsAgree.rax: kraken 0x1111111111111111 x86 0x1111111111111112"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "r15 bit63",
+     "violations": [
+      "RegsAgree.r15: kraken 0xf0f0f0f0f0f0f0f x86 0x8f0f0f0f0f0f0f0f"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm7 bit300",
+     "violations": [
+      "RegsAgree.zmm7: kraken 0x0 x86 0x1000000000000000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm31 bit511",
+     "violations": [
+      "RegsAgree.zmm31: kraken 0xdeadbeef x86 0x800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000deadbeef"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "cf",
+     "violations": [
+      "FlagsAgree.cf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "pf",
+     "violations": [
+      "FlagsAgree.pf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "af",
+     "violations": [
+      "FlagsAgree.af: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zf",
+     "violations": [
+      "FlagsAgree.zf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "sf",
+     "violations": [
+      "FlagsAgree.sf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "of",
+     "violations": [
+      "FlagsAgree.of: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "df",
+     "violations": [
+      "FlagsAgree.df: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rip+1",
+     "violations": [
+      "PcAgree.rip: kraken 0x401000 x86 0x401001"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte changed",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 (some 4)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte missing",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 none"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte changed",
+     "violations": [
+      "MemAgree.code 0x401000: want 72 x86 (some 73)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte in dmem",
+     "violations": [
+      "MemAgree.code.disjoint 0x401000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical pc",
+     "violations": [
+      "PcAgree.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical dmem address",
+     "violations": [
+      "MemAgree.data.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "app_view off",
+     "violations": [
+      "UserMode64.app_view"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "ms_reg set",
+     "violations": [
+      "UserMode64.ms_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "fault_reg set",
+     "violations": [
+      "UserMode64.fault_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "handle_exceptions on",
+     "violations": [
+      "UserMode64.handle_exceptions"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "TF set",
+     "violations": [
+      "UserMode64.rflags.TF"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "AC set",
+     "violations": [
+      "UserMode64.rflags.AC"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rflags bit1 clear",
+     "violations": [
+      "UserMode64.rflags.bit1"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "CR4 cleared",
+     "violations": [
+      "UserMode64.CR4"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "EFER cleared",
+     "violations": [
+      "UserMode64.64-bit-mode"
+     ]
+    }
+   ],
+   "sigma_mem_bytes": 1249,
+   "violations": []
+  },
+  "kraken_steps": 27,
+  "x86_steps": 32,
+  "stop": "kraken pc has no directive of positive size (left the program)",
+  "kraken_error": null,
+  "mismatches": [],
+  "wildcards": {
+   "shlq $3, %r10": [
+    "af",
+    "of"
+   ],
+   "shrq $1, %r10": [
+    "af"
+   ],
+   "sarq %cl, %r11": [
+    "af"
+   ],
+   "rolq $7, %r12": [
+    "of"
+   ],
+   "imulq %r13, %r14": [
+    "af",
+    "pf",
+    "sf",
+    "zf"
+   ],
+   "mulq %rsi": [
+    "af",
+    "pf",
+    "sf",
+    "zf"
+   ],
+   "andq $3855, %rax": [
+    "af"
+   ],
+   "orq %rdx, %rcx": [
+    "af"
+   ],
+   "xorq %rax, %rax": [
+    "af"
+   ],
+   "testq %r9, %r9": [
+    "af"
+   ]
+  },
+  "final_pc": "0x400800"
+ },
+ {
+  "prog": "corpus_memcpy",
+  "start": "0x401000",
+  "sizes": [
+   0,
+   3,
+   2,
+   2,
+   2,
+   2,
+   4,
+   2,
+   3,
+   2,
+   2,
+   0,
+   4,
+   4,
+   3,
+   3,
+   2,
+   2,
+   0,
+   3,
+   2,
+   2,
+   0,
+   4,
+   4,
+   4,
+   3,
+   2,
+   0,
+   1
+  ],
+  "labels": {
+   ".LBB1_3": "0x401018",
+   ".LBB1_4": "0x40102a",
+   ".LBB1_6": "0x401031",
+   ".LBB1_7": "0x401042",
+   "memcpy": "0x401000"
+  },
+  "end": "0x401043",
+  "init": {
+   "R": true,
+   "data_bytes": 0,
+   "data_bytes_in_dmem": 0,
+   "dmem_bytes": 1194,
+   "instr_bytes": 67,
+   "loader_vs_dmem_diff": [],
+   "negative_controls": [
+    {
+     "detected": true,
+     "mutation": "rax+1",
+     "violations": [
+      "RegsAgree.rax: kraken 0x1111111111111111 x86 0x1111111111111112"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "r15 bit63",
+     "violations": [
+      "RegsAgree.r15: kraken 0xf0f0f0f0f0f0f0f x86 0x8f0f0f0f0f0f0f0f"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm7 bit300",
+     "violations": [
+      "RegsAgree.zmm7: kraken 0x0 x86 0x1000000000000000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm31 bit511",
+     "violations": [
+      "RegsAgree.zmm31: kraken 0xdeadbeef x86 0x800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000deadbeef"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "cf",
+     "violations": [
+      "FlagsAgree.cf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "pf",
+     "violations": [
+      "FlagsAgree.pf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "af",
+     "violations": [
+      "FlagsAgree.af: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zf",
+     "violations": [
+      "FlagsAgree.zf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "sf",
+     "violations": [
+      "FlagsAgree.sf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "of",
+     "violations": [
+      "FlagsAgree.of: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "df",
+     "violations": [
+      "FlagsAgree.df: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rip+1",
+     "violations": [
+      "PcAgree.rip: kraken 0x401000 x86 0x401001"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte changed",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 (some 4)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte missing",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 none"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte changed",
+     "violations": [
+      "MemAgree.code 0x401000: want 72 x86 (some 73)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte in dmem",
+     "violations": [
+      "MemAgree.code.disjoint 0x401000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical pc",
+     "violations": [
+      "PcAgree.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical dmem address",
+     "violations": [
+      "MemAgree.data.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "app_view off",
+     "violations": [
+      "UserMode64.app_view"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "ms_reg set",
+     "violations": [
+      "UserMode64.ms_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "fault_reg set",
+     "violations": [
+      "UserMode64.fault_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "handle_exceptions on",
+     "violations": [
+      "UserMode64.handle_exceptions"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "TF set",
+     "violations": [
+      "UserMode64.rflags.TF"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "AC set",
+     "violations": [
+      "UserMode64.rflags.AC"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rflags bit1 clear",
+     "violations": [
+      "UserMode64.rflags.bit1"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "CR4 cleared",
+     "violations": [
+      "UserMode64.CR4"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "EFER cleared",
+     "violations": [
+      "UserMode64.64-bit-mode"
+     ]
+    }
+   ],
+   "sigma_mem_bytes": 1261,
+   "violations": []
+  },
+  "kraken_steps": 117,
+  "x86_steps": 117,
+  "stop": "kraken pc has no directive of positive size (left the program)",
+  "kraken_error": null,
+  "mismatches": [],
+  "wildcards": {
+   "orl %eax, %ecx": [
+    "af"
+   ],
+   "orl %ecx, %edi": [
+    "af"
+   ],
+   "testb $7, %dil": [
+    "af"
+   ],
+   "testq %rdx, %rdx": [
+    "af"
+   ],
+   "xorl %ecx, %ecx": [
+    "af"
+   ]
+  },
+  "final_pc": "0x400800"
+ },
+ {
+  "prog": "corpus_memcpy_aligned",
+  "start": "0x401000",
+  "sizes": [
+   0,
+   3,
+   2,
+   2,
+   2,
+   2,
+   4,
+   2,
+   3,
+   2,
+   2,
+   0,
+   4,
+   4,
+   3,
+   3,
+   2,
+   2,
+   0,
+   3,
+   2,
+   2,
+   0,
+   4,
+   4,
+   4,
+   3,
+   2,
+   0,
+   1
+  ],
+  "labels": {
+   ".LBB1_3": "0x401018",
+   ".LBB1_4": "0x40102a",
+   ".LBB1_6": "0x401031",
+   ".LBB1_7": "0x401042",
+   "memcpy": "0x401000"
+  },
+  "end": "0x401043",
+  "init": {
+   "R": true,
+   "data_bytes": 0,
+   "data_bytes_in_dmem": 0,
+   "dmem_bytes": 1200,
+   "instr_bytes": 67,
+   "loader_vs_dmem_diff": [],
+   "negative_controls": [
+    {
+     "detected": true,
+     "mutation": "rax+1",
+     "violations": [
+      "RegsAgree.rax: kraken 0x1111111111111111 x86 0x1111111111111112"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "r15 bit63",
+     "violations": [
+      "RegsAgree.r15: kraken 0xf0f0f0f0f0f0f0f x86 0x8f0f0f0f0f0f0f0f"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm7 bit300",
+     "violations": [
+      "RegsAgree.zmm7: kraken 0x0 x86 0x1000000000000000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm31 bit511",
+     "violations": [
+      "RegsAgree.zmm31: kraken 0xdeadbeef x86 0x800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000deadbeef"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "cf",
+     "violations": [
+      "FlagsAgree.cf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "pf",
+     "violations": [
+      "FlagsAgree.pf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "af",
+     "violations": [
+      "FlagsAgree.af: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zf",
+     "violations": [
+      "FlagsAgree.zf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "sf",
+     "violations": [
+      "FlagsAgree.sf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "of",
+     "violations": [
+      "FlagsAgree.of: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "df",
+     "violations": [
+      "FlagsAgree.df: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rip+1",
+     "violations": [
+      "PcAgree.rip: kraken 0x401000 x86 0x401001"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte changed",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 (some 4)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte missing",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 none"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte changed",
+     "violations": [
+      "MemAgree.code 0x401000: want 72 x86 (some 73)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte in dmem",
+     "violations": [
+      "MemAgree.code.disjoint 0x401000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical pc",
+     "violations": [
+      "PcAgree.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical dmem address",
+     "violations": [
+      "MemAgree.data.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "app_view off",
+     "violations": [
+      "UserMode64.app_view"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "ms_reg set",
+     "violations": [
+      "UserMode64.ms_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "fault_reg set",
+     "violations": [
+      "UserMode64.fault_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "handle_exceptions on",
+     "violations": [
+      "UserMode64.handle_exceptions"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "TF set",
+     "violations": [
+      "UserMode64.rflags.TF"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "AC set",
+     "violations": [
+      "UserMode64.rflags.AC"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rflags bit1 clear",
+     "violations": [
+      "UserMode64.rflags.bit1"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "CR4 cleared",
+     "violations": [
+      "UserMode64.CR4"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "EFER cleared",
+     "violations": [
+      "UserMode64.64-bit-mode"
+     ]
+    }
+   ],
+   "sigma_mem_bytes": 1267,
+   "violations": []
+  },
+  "kraken_steps": 26,
+  "x86_steps": 26,
+  "stop": "kraken pc has no directive of positive size (left the program)",
+  "kraken_error": null,
+  "mismatches": [],
+  "wildcards": {
+   "orl %eax, %ecx": [
+    "af"
+   ],
+   "orl %ecx, %edi": [
+    "af"
+   ],
+   "testb $7, %dil": [
+    "af"
+   ],
+   "testq %rdx, %rdx": [
+    "af"
+   ],
+   "xorl %ecx, %ecx": [
+    "af"
+   ]
+  },
+  "final_pc": "0x400800"
+ },
+ {
+  "prog": "corpus_memset",
+  "start": "0x401000",
+  "sizes": [
+   0,
+   3,
+   2,
+   2,
+   3,
+   2,
+   3,
+   2,
+   2,
+   0,
+   4,
+   3,
+   3,
+   2,
+   2,
+   0,
+   3,
+   2,
+   4,
+   10,
+   4,
+   2,
+   0,
+   4,
+   4,
+   3,
+   2,
+   0,
+   1
+  ],
+  "labels": {
+   ".LBB2_3": "0x401013",
+   ".LBB2_4": "0x401021",
+   ".LBB2_6": "0x40103a",
+   ".LBB2_7": "0x401047",
+   "memset": "0x401000"
+  },
+  "end": "0x401048",
+  "init": {
+   "R": true,
+   "data_bytes": 0,
+   "data_bytes_in_dmem": 0,
+   "dmem_bytes": 1171,
+   "instr_bytes": 72,
+   "loader_vs_dmem_diff": [],
+   "negative_controls": [
+    {
+     "detected": true,
+     "mutation": "rax+1",
+     "violations": [
+      "RegsAgree.rax: kraken 0x1111111111111111 x86 0x1111111111111112"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "r15 bit63",
+     "violations": [
+      "RegsAgree.r15: kraken 0xf0f0f0f0f0f0f0f x86 0x8f0f0f0f0f0f0f0f"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm7 bit300",
+     "violations": [
+      "RegsAgree.zmm7: kraken 0x0 x86 0x1000000000000000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm31 bit511",
+     "violations": [
+      "RegsAgree.zmm31: kraken 0xdeadbeef x86 0x800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000deadbeef"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "cf",
+     "violations": [
+      "FlagsAgree.cf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "pf",
+     "violations": [
+      "FlagsAgree.pf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "af",
+     "violations": [
+      "FlagsAgree.af: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zf",
+     "violations": [
+      "FlagsAgree.zf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "sf",
+     "violations": [
+      "FlagsAgree.sf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "of",
+     "violations": [
+      "FlagsAgree.of: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "df",
+     "violations": [
+      "FlagsAgree.df: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rip+1",
+     "violations": [
+      "PcAgree.rip: kraken 0x401000 x86 0x401001"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte changed",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 (some 4)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte missing",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 none"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte changed",
+     "violations": [
+      "MemAgree.code 0x401000: want 72 x86 (some 73)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte in dmem",
+     "violations": [
+      "MemAgree.code.disjoint 0x401000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical pc",
+     "violations": [
+      "PcAgree.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical dmem address",
+     "violations": [
+      "MemAgree.data.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "app_view off",
+     "violations": [
+      "UserMode64.app_view"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "ms_reg set",
+     "violations": [
+      "UserMode64.ms_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "fault_reg set",
+     "violations": [
+      "UserMode64.fault_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "handle_exceptions on",
+     "violations": [
+      "UserMode64.handle_exceptions"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "TF set",
+     "violations": [
+      "UserMode64.rflags.TF"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "AC set",
+     "violations": [
+      "UserMode64.rflags.AC"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rflags bit1 clear",
+     "violations": [
+      "UserMode64.rflags.bit1"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "CR4 cleared",
+     "violations": [
+      "UserMode64.CR4"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "EFER cleared",
+     "violations": [
+      "UserMode64.64-bit-mode"
+     ]
+    }
+   ],
+   "sigma_mem_bytes": 1243,
+   "violations": []
+  },
+  "kraken_steps": 86,
+  "x86_steps": 86,
+  "stop": "kraken pc has no directive of positive size (left the program)",
+  "kraken_error": null,
+  "mismatches": [],
+  "wildcards": {
+   "orl %eax, %ecx": [
+    "af"
+   ],
+   "testb $7, %cl": [
+    "af"
+   ],
+   "testq %rdx, %rdx": [
+    "af"
+   ],
+   "xorl %ecx, %ecx": [
+    "af"
+   ]
+  },
+  "final_pc": "0x400800"
+ },
+ {
+  "prog": "corpus_memset_aligned",
+  "start": "0x401000",
+  "sizes": [
+   0,
+   3,
+   2,
+   2,
+   3,
+   2,
+   3,
+   2,
+   2,
+   0,
+   4,
+   3,
+   3,
+   2,
+   2,
+   0,
+   3,
+   2,
+   4,
+   10,
+   4,
+   2,
+   0,
+   4,
+   4,
+   3,
+   2,
+   0,
+   1
+  ],
+  "labels": {
+   ".LBB2_3": "0x401013",
+   ".LBB2_4": "0x401021",
+   ".LBB2_6": "0x40103a",
+   ".LBB2_7": "0x401047",
+   "memset": "0x401000"
+  },
+  "end": "0x401048",
+  "init": {
+   "R": true,
+   "data_bytes": 0,
+   "data_bytes_in_dmem": 0,
+   "dmem_bytes": 1184,
+   "instr_bytes": 72,
+   "loader_vs_dmem_diff": [],
+   "negative_controls": [
+    {
+     "detected": true,
+     "mutation": "rax+1",
+     "violations": [
+      "RegsAgree.rax: kraken 0x1111111111111111 x86 0x1111111111111112"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "r15 bit63",
+     "violations": [
+      "RegsAgree.r15: kraken 0xf0f0f0f0f0f0f0f x86 0x8f0f0f0f0f0f0f0f"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm7 bit300",
+     "violations": [
+      "RegsAgree.zmm7: kraken 0x0 x86 0x1000000000000000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm31 bit511",
+     "violations": [
+      "RegsAgree.zmm31: kraken 0xdeadbeef x86 0x800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000deadbeef"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "cf",
+     "violations": [
+      "FlagsAgree.cf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "pf",
+     "violations": [
+      "FlagsAgree.pf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "af",
+     "violations": [
+      "FlagsAgree.af: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zf",
+     "violations": [
+      "FlagsAgree.zf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "sf",
+     "violations": [
+      "FlagsAgree.sf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "of",
+     "violations": [
+      "FlagsAgree.of: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "df",
+     "violations": [
+      "FlagsAgree.df: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rip+1",
+     "violations": [
+      "PcAgree.rip: kraken 0x401000 x86 0x401001"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte changed",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 (some 4)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte missing",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 none"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte changed",
+     "violations": [
+      "MemAgree.code 0x401000: want 72 x86 (some 73)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte in dmem",
+     "violations": [
+      "MemAgree.code.disjoint 0x401000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical pc",
+     "violations": [
+      "PcAgree.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical dmem address",
+     "violations": [
+      "MemAgree.data.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "app_view off",
+     "violations": [
+      "UserMode64.app_view"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "ms_reg set",
+     "violations": [
+      "UserMode64.ms_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "fault_reg set",
+     "violations": [
+      "UserMode64.fault_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "handle_exceptions on",
+     "violations": [
+      "UserMode64.handle_exceptions"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "TF set",
+     "violations": [
+      "UserMode64.rflags.TF"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "AC set",
+     "violations": [
+      "UserMode64.rflags.AC"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rflags bit1 clear",
+     "violations": [
+      "UserMode64.rflags.bit1"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "CR4 cleared",
+     "violations": [
+      "UserMode64.CR4"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "EFER cleared",
+     "violations": [
+      "UserMode64.64-bit-mode"
+     ]
+    }
+   ],
+   "sigma_mem_bytes": 1256,
+   "violations": []
+  },
+  "kraken_steps": 28,
+  "x86_steps": 28,
+  "stop": "kraken pc has no directive of positive size (left the program)",
+  "kraken_error": null,
+  "mismatches": [],
+  "wildcards": {
+   "orl %eax, %ecx": [
+    "af"
+   ],
+   "testb $7, %cl": [
+    "af"
+   ],
+   "testq %rdx, %rdx": [
+    "af"
+   ],
+   "imulq %rsi, %rcx": [
+    "af",
+    "pf",
+    "sf",
+    "zf"
+   ],
+   "xorl %esi, %esi": [
+    "af"
+   ]
+  },
+  "final_pc": "0x400800"
+ },
+ {
+  "prog": "corpus_keccak_f",
+  "start": "0x401000",
+  "sizes": [
+   0,
+   1,
+   2,
+   2,
+   2,
+   2,
+   1,
+   4,
+   3,
+   4,
+   4,
+   4,
+   7,
+   5,
+   3,
+   5,
+   5,
+   3,
+   3,
+   4,
+   4,
+   7,
+   5,
+   3,
+   5,
+   5,
+   3,
+   3,
+   4,
+   4,
+   4,
+   5,
+   5,
+   3,
+   7,
+   5,
+   3,
+   3,
+   4,
+   4,
+   5,
+   3,
+   4,
+   7,
+   5,
+   5,
+   3,
+   3,
+   4,
+   4,
+   5,
+   5,
+   3,
+   4,
+   7,
+   5,
+   5,
+   3,
+   3,
+   4,
+   5,
+   3,
+   7,
+   3,
+   3,
+   7,
+   3,
+   7,
+   3,
+   5,
+   7,
+   3,
+   5,
+   5,
+   0,
+   3,
+   3,
+   3,
+   3,
+   5,
+   3,
+   3,
+   3,
+   3,
+   3,
+   5,
+   3,
+   3,
+   3,
+   3,
+   5,
+   3,
+   3,
+   3,
+   3,
+   5,
+   3,
+   4,
+   4,
+   3,
+   4,
+   3,
+   3,
+   3,
+   4,
+   3,
+   3,
+   3,
+   3,
+   5,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   5,
+   3,
+   3,
+   3,
+   5,
+   3,
+   4,
+   7,
+   5,
+   5,
+   3,
+   5,
+   3,
+   5,
+   5,
+   3,
+   4,
+   4,
+   5,
+   3,
+   5,
+   3,
+   4,
+   4,
+   5,
+   3,
+   4,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   5,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   5,
+   3,
+   5,
+   3,
+   3,
+   5,
+   3,
+   3,
+   5,
+   5,
+   3,
+   4,
+   5,
+   3,
+   3,
+   4,
+   3,
+   5,
+   3,
+   5,
+   3,
+   3,
+   4,
+   4,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   5,
+   3,
+   3,
+   3,
+   3,
+   3,
+   5,
+   3,
+   5,
+   3,
+   5,
+   3,
+   3,
+   3,
+   3,
+   5,
+   5,
+   3,
+   4,
+   5,
+   3,
+   5,
+   3,
+   4,
+   4,
+   5,
+   3,
+   5,
+   3,
+   4,
+   4,
+   5,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   5,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   5,
+   3,
+   5,
+   3,
+   3,
+   3,
+   3,
+   5,
+   5,
+   5,
+   5,
+   3,
+   3,
+   5,
+   5,
+   3,
+   3,
+   3,
+   5,
+   3,
+   5,
+   4,
+   5,
+   3,
+   3,
+   5,
+   5,
+   5,
+   3,
+   5,
+   5,
+   3,
+   3,
+   3,
+   5,
+   5,
+   5,
+   5,
+   4,
+   4,
+   4,
+   4,
+   4,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   5,
+   3,
+   5,
+   3,
+   5,
+   3,
+   3,
+   3,
+   3,
+   5,
+   5,
+   3,
+   3,
+   5,
+   3,
+   3,
+   3,
+   5,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   5,
+   3,
+   5,
+   4,
+   5,
+   5,
+   5,
+   3,
+   4,
+   3,
+   5,
+   3,
+   4,
+   4,
+   3,
+   4,
+   3,
+   3,
+   3,
+   3,
+   5,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   5,
+   3,
+   5,
+   5,
+   7,
+   4,
+   3,
+   5,
+   5,
+   3,
+   4,
+   5,
+   3,
+   3,
+   4,
+   3,
+   5,
+   3,
+   4,
+   4,
+   3,
+   4,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   5,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   5,
+   3,
+   5,
+   3,
+   3,
+   5,
+   3,
+   3,
+   5,
+   5,
+   3,
+   5,
+   3,
+   5,
+   4,
+   5,
+   3,
+   5,
+   3,
+   3,
+   3,
+   4,
+   5,
+   5,
+   4,
+   5,
+   5,
+   3,
+   5,
+   3,
+   4,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   5,
+   3,
+   5,
+   5,
+   3,
+   4,
+   5,
+   3,
+   3,
+   4,
+   4,
+   5,
+   3,
+   3,
+   4,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   4,
+   4,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   5,
+   3,
+   4,
+   3,
+   3,
+   3,
+   5,
+   3,
+   5,
+   5,
+   3,
+   3,
+   3,
+   5,
+   3,
+   3,
+   5,
+   5,
+   5,
+   4,
+   4,
+   4,
+   4,
+   5,
+   4,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   5,
+   5,
+   5,
+   3,
+   5,
+   3,
+   3,
+   5,
+   5,
+   3,
+   5,
+   5,
+   3,
+   5,
+   5,
+   5,
+   5,
+   3,
+   5,
+   4,
+   5,
+   5,
+   3,
+   3,
+   3,
+   3,
+   5,
+   5,
+   3,
+   5,
+   3,
+   5,
+   3,
+   5,
+   5,
+   3,
+   3,
+   5,
+   4,
+   5,
+   7,
+   6,
+   5,
+   3,
+   5,
+   4,
+   4,
+   5,
+   4,
+   4,
+   5,
+   4,
+   5,
+   7,
+   5,
+   4,
+   5,
+   4,
+   5,
+   4,
+   5,
+   7,
+   5,
+   7,
+   5,
+   4,
+   5,
+   4,
+   5,
+   4,
+   5,
+   4,
+   5,
+   7,
+   5,
+   4,
+   4,
+   5,
+   4,
+   7,
+   7,
+   5,
+   7,
+   7,
+   7,
+   4,
+   1,
+   2,
+   2,
+   2,
+   2,
+   1,
+   1,
+   0,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8
+  ],
+  "labels": {
+   ".LBB9_1": "0x40112f",
+   "_RNvCsndc0WgnAaH_9keccak2568keccak_f": "0x401000",
+   "anon_0": "0x40191b"
+  },
+  "end": "0x4019db",
+  "init": {
+   "R": true,
+   "data_bytes": 192,
+   "data_bytes_in_dmem": 192,
+   "dmem_bytes": 1544,
+   "instr_bytes": 2331,
+   "loader_vs_dmem_diff": [],
+   "negative_controls": [
+    {
+     "detected": true,
+     "mutation": "rax+1",
+     "violations": [
+      "RegsAgree.rax: kraken 0x1111111111111111 x86 0x1111111111111112"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "r15 bit63",
+     "violations": [
+      "RegsAgree.r15: kraken 0xf0f0f0f0f0f0f0f x86 0x8f0f0f0f0f0f0f0f"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm7 bit300",
+     "violations": [
+      "RegsAgree.zmm7: kraken 0x0 x86 0x1000000000000000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zmm31 bit511",
+     "violations": [
+      "RegsAgree.zmm31: kraken 0xdeadbeef x86 0x800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000deadbeef"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "cf",
+     "violations": [
+      "FlagsAgree.cf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "pf",
+     "violations": [
+      "FlagsAgree.pf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "af",
+     "violations": [
+      "FlagsAgree.af: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "zf",
+     "violations": [
+      "FlagsAgree.zf: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "sf",
+     "violations": [
+      "FlagsAgree.sf: kraken true x86 false"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "of",
+     "violations": [
+      "FlagsAgree.of: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "df",
+     "violations": [
+      "FlagsAgree.df: kraken false x86 true"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rip+1",
+     "violations": [
+      "PcAgree.rip: kraken 0x401000 x86 0x401001"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte changed",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 (some 4)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "dmem byte missing",
+     "violations": [
+      "MemAgree.data 0x7ffecafeddb8: kraken 3 x86 none"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte changed",
+     "violations": [
+      "MemAgree.code 0x401000: want 85 x86 (some 86)"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "code byte in dmem",
+     "violations": [
+      "MemAgree.code.disjoint 0x401000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical pc",
+     "violations": [
+      "PcAgree.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "noncanonical dmem address",
+     "violations": [
+      "MemAgree.data.canonical 0x800000000000"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "app_view off",
+     "violations": [
+      "UserMode64.app_view"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "ms_reg set",
+     "violations": [
+      "UserMode64.ms_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "fault_reg set",
+     "violations": [
+      "UserMode64.fault_reg"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "handle_exceptions on",
+     "violations": [
+      "UserMode64.handle_exceptions"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "TF set",
+     "violations": [
+      "UserMode64.rflags.TF"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "AC set",
+     "violations": [
+      "UserMode64.rflags.AC"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "rflags bit1 clear",
+     "violations": [
+      "UserMode64.rflags.bit1"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "CR4 cleared",
+     "violations": [
+      "UserMode64.CR4"
+     ]
+    },
+    {
+     "detected": true,
+     "mutation": "EFER cleared",
+     "violations": [
+      "UserMode64.64-bit-mode"
+     ]
+    }
+   ],
+   "sigma_mem_bytes": 3875,
+   "violations": []
+  },
+  "kraken_steps": 6004,
+  "x86_steps": 6004,
+  "stop": "kraken pc has no directive of positive size (left the program)",
+  "kraken_error": null,
+  "mismatches": [],
+  "wildcards": {
+   "xorq %r13, %rdx": [
+    "af"
+   ],
+   "xorq %rcx, %rax": [
+    "af"
+   ],
+   "xorq %rdx, %rax": [
+    "af"
+   ],
+   "xorq %r10, %rdx": [
+    "af"
+   ],
+   "xorq %rcx, %r14": [
+    "af"
+   ],
+   "xorq %rdx, %r14": [
+    "af"
+   ],
+   "xorq %rcx, %rdx": [
+    "af"
+   ],
+   "xorq %rbx, %r15": [
+    "af"
+   ],
+   "xorq %rdx, %r15": [
+    "af"
+   ],
+   "xorq %r8, %rdx": [
+    "af"
+   ],
+   "xorq %rcx, %rbp": [
+    "af"
+   ],
+   "xorq %rdx, %rbp": [
+    "af"
+   ],
+   "xorq %rsi, %rcx": [
+    "af"
+   ],
+   "xorq %rdx, %rcx": [
+    "af"
+   ],
+   "xorq %rsi, %r14": [
+    "af"
+   ],
+   "xorq %r11, %r15": [
+    "af"
+   ],
+   "xorq %r12, %rbp": [
+    "af"
+   ],
+   "xorq %r9, %rcx": [
+    "af"
+   ],
+   "xorq %rcx, %rsi": [
+    "af"
+   ],
+   "xorq %r14, %rsi": [
+    "af"
+   ],
+   "xorq %r15, %rcx": [
+    "af"
+   ],
+   "xorq %rax, %rsi": [
+    "af"
+   ],
+   "xorq %rbp, %rax": [
+    "af"
+   ],
+   "xorq %rdi, %r13": [
+    "af"
+   ],
+   "xorq %r14, %rbx": [
+    "af"
+   ],
+   "xorq %rsi, %rbp": [
+    "af"
+   ],
+   "rolq $43, %rbx": [
+    "of"
+   ],
+   "rolq $44, %rbp": [
+    "of"
+   ],
+   "xorq %rcx, %r12": [
+    "af"
+   ],
+   "rolq $21, %r12": [
+    "of"
+   ],
+   "xorq %rax, %r9": [
+    "af"
+   ],
+   "rolq $14, %r9": [
+    "of"
+   ],
+   "andq %r12, %r14": [
+    "af"
+   ],
+   "xorq %rbp, %r14": [
+    "af"
+   ],
+   "andq %rbp, %r15": [
+    "af"
+   ],
+   "andq %rbx, %rdi": [
+    "af"
+   ],
+   "andq %r13, %rsi": [
+    "af"
+   ],
+   "xorq %r12, %rsi": [
+    "af"
+   ],
+   "andq %r9, %r12": [
+    "af"
+   ],
+   "xorq %rbx, %r12": [
+    "af"
+   ],
+   "xorq %r9, %r15": [
+    "af"
+   ],
+   "xorq -8(%rsi,%r15,1), %rdi": [
+    "af"
+   ],
+   "xorq %r13, %rdi": [
+    "af"
+   ],
+   "xorq %rcx, %r8": [
+    "af"
+   ],
+   "rolq $28, %r8": [
+    "of"
+   ],
+   "rolq $3, %rdi": [
+    "of"
+   ],
+   "xorq %r12, %rdx": [
+    "af"
+   ],
+   "xorq %rax, %r14": [
+    "af"
+   ],
+   "rolq $45, %rdx": [
+    "of"
+   ],
+   "rolq $20, %r14": [
+    "of"
+   ],
+   "xorq %r15, %r11": [
+    "af"
+   ],
+   "rolq $61, %r11": [
+    "of"
+   ],
+   "andq %rdi, %rsi": [
+    "af"
+   ],
+   "andq %r11, %rbx": [
+    "af"
+   ],
+   "xorq %rdi, %rbx": [
+    "af"
+   ],
+   "andq %r8, %rsi": [
+    "af"
+   ],
+   "andq %rdx, %rdi": [
+    "af"
+   ],
+   "xorq %rdx, %rsi": [
+    "af"
+   ],
+   "xorq %r8, %r9": [
+    "af"
+   ],
+   "xorq %r14, %rdi": [
+    "af"
+   ],
+   "andq %r14, %r8": [
+    "af"
+   ],
+   "xorq %r11, %r8": [
+    "af"
+   ],
+   "rolq $6, %r11": [
+    "of"
+   ],
+   "xorq %r12, %r10": [
+    "af"
+   ],
+   "rolq $25, %rsi": [
+    "of"
+   ],
+   "xorq %r13, %r8": [
+    "af"
+   ],
+   "rolq $8, %r9": [
+    "of"
+   ],
+   "rolq $18, %r8": [
+    "of"
+   ],
+   "andq %rsi, %rdx": [
+    "af"
+   ],
+   "andq %r8, %rdx": [
+    "af"
+   ],
+   "xorq %rsi, %rdx": [
+    "af"
+   ],
+   "andq %r10, %rbp": [
+    "af"
+   ],
+   "xorq %r9, %rbp": [
+    "af"
+   ],
+   "andq %r9, %rsi": [
+    "af"
+   ],
+   "xorq %r10, %rdi": [
+    "af"
+   ],
+   "andq %r11, %r10": [
+    "af"
+   ],
+   "xorq %r8, %r13": [
+    "af"
+   ],
+   "xorq %r14, %r8": [
+    "af"
+   ],
+   "rolq $36, %r8": [
+    "of"
+   ],
+   "xorq %r15, %r10": [
+    "af"
+   ],
+   "rolq $10, %rdx": [
+    "of"
+   ],
+   "rolq $15, %r10": [
+    "of"
+   ],
+   "xorq %rcx, %rdi": [
+    "af"
+   ],
+   "rolq $56, %rdi": [
+    "of"
+   ],
+   "rolq $27, %r9": [
+    "of"
+   ],
+   "xorq -64(%rsp), %r15": [
+    "af"
+   ],
+   "andq %rdx, %rsi": [
+    "af"
+   ],
+   "andq %rdi, %r14": [
+    "af"
+   ],
+   "andq %r10, %rdx": [
+    "af"
+   ],
+   "xorq %r10, %r12": [
+    "af"
+   ],
+   "xorq %r9, %rsi": [
+    "af"
+   ],
+   "andq %r8, %r9": [
+    "af"
+   ],
+   "xorq %rdi, %r9": [
+    "af"
+   ],
+   "xorq 64(%rsp), %r8": [
+    "af"
+   ],
+   "xorq %r8, %rbx": [
+    "af"
+   ],
+   "xorq 72(%rsp), %r9": [
+    "af"
+   ],
+   "xorq %r12, %r8": [
+    "af"
+   ],
+   "xorq %r9, %r8": [
+    "af"
+   ],
+   "xorq %r11, %r14": [
+    "af"
+   ],
+   "xorq 24(%rsp), %r9": [
+    "af"
+   ],
+   "xorq %r9, %r13": [
+    "af"
+   ],
+   "xorq 40(%rsp), %rcx": [
+    "af"
+   ],
+   "xorq -104(%rsp), %rax": [
+    "af"
+   ],
+   "xorq %rdx, %r10": [
+    "af"
+   ],
+   "xorq %rax, %r10": [
+    "af"
+   ],
+   "xorq -56(%rsp), %rbp": [
+    "af"
+   ],
+   "xorq -24(%rsp), %r11": [
+    "af"
+   ],
+   "rolq $62, %r15": [
+    "of"
+   ],
+   "rolq $41, %rbp": [
+    "of"
+   ],
+   "rolq $55, %rcx": [
+    "of"
+   ],
+   "rolq $2, %r11": [
+    "of"
+   ],
+   "rolq $39, %r9": [
+    "of"
+   ],
+   "andq %r9, %rax": [
+    "af"
+   ],
+   "andq %r11, %r13": [
+    "af"
+   ],
+   "andq %rbp, %r9": [
+    "af"
+   ],
+   "andq %r15, %rax": [
+    "af"
+   ],
+   "xorq %r15, %r14": [
+    "af"
+   ],
+   "xorq %rcx, %r9": [
+    "af"
+   ],
+   "andq %rcx, %r15": [
+    "af"
+   ],
+   "xorq -96(%rsp), %rax": [
+    "af"
+   ],
+   "xorq %rsi, %rax": [
+    "af"
+   ],
+   "xorq %r14, %rax": [
+    "af"
+   ],
+   "xorq %r13, %rbx": [
+    "af"
+   ],
+   "xorq %rbp, %r8": [
+    "af"
+   ],
+   "xorq %r9, %r10": [
+    "af"
+   ],
+   "xorq %r10, %r9": [
+    "af"
+   ],
+   "xorq %r11, %rdx": [
+    "af"
+   ],
+   "xorq %rbx, %r11": [
+    "af"
+   ],
+   "xorq %r8, %rax": [
+    "af"
+   ],
+   "xorq %rax, %rdi": [
+    "af"
+   ],
+   "xorq %rax, %rbp": [
+    "af"
+   ],
+   "xorq %rax, -120(%rsp)": [
+    "af"
+   ],
+   "xorq %rax, (%rsp)": [
+    "af"
+   ],
+   "xorq -40(%rsp), %rax": [
+    "af"
+   ],
+   "xorq %r9, %rax": [
+    "af"
+   ],
+   "rolq $43, %rax": [
+    "of"
+   ],
+   "xorq %r11, %r12": [
+    "af"
+   ],
+   "xorq %rsi, %r15": [
+    "af"
+   ],
+   "rolq $44, %r15": [
+    "of"
+   ],
+   "rolq $14, %rdi": [
+    "of"
+   ],
+   "andq %r12, %rsi": [
+    "af"
+   ],
+   "xorq %r15, %rsi": [
+    "af"
+   ],
+   "andq %r15, %rsi": [
+    "af"
+   ],
+   "andq %rax, %r15": [
+    "af"
+   ],
+   "andq %rcx, %r8": [
+    "af"
+   ],
+   "andq %rdi, %r12": [
+    "af"
+   ],
+   "xorq %rax, %r12": [
+    "af"
+   ],
+   "xorq %rdi, %rsi": [
+    "af"
+   ],
+   "xorq (%rcx,%rsi,1), %r15": [
+    "af"
+   ],
+   "xorq %r10, %r15": [
+    "af"
+   ],
+   "xorq %r11, %r10": [
+    "af"
+   ],
+   "rolq $28, %r10": [
+    "of"
+   ],
+   "rolq $3, %rsi": [
+    "of"
+   ],
+   "rolq $45, %rax": [
+    "of"
+   ],
+   "rolq $20, %rbp": [
+    "of"
+   ],
+   "rolq $61, %r13": [
+    "of"
+   ],
+   "andq %r13, %r14": [
+    "af"
+   ],
+   "andq %r10, %r14": [
+    "af"
+   ],
+   "andq %rax, %rsi": [
+    "af"
+   ],
+   "xorq %rbp, %rsi": [
+    "af"
+   ],
+   "andq %rbp, %r10": [
+    "af"
+   ],
+   "xorq %r13, %r10": [
+    "af"
+   ],
+   "xorq %r9, %rdi": [
+    "af"
+   ],
+   "xorq 80(%rsp), %r9": [
+    "af"
+   ],
+   "rolq $6, %rdi": [
+    "of"
+   ],
+   "xorq %rbx, %r14": [
+    "af"
+   ],
+   "rolq $25, %rdx": [
+    "of"
+   ],
+   "rolq $8, %rsi": [
+    "of"
+   ],
+   "xorq %r15, %r12": [
+    "af"
+   ],
+   "rolq $18, %r12": [
+    "of"
+   ],
+   "andq %rdx, %rbp": [
+    "af"
+   ],
+   "xorq %r14, %rbp": [
+    "af"
+   ],
+   "andq %rsi, %r11": [
+    "af"
+   ],
+   "andq %r14, %rdx": [
+    "af"
+   ],
+   "xorq %rdi, %r11": [
+    "af"
+   ],
+   "xorq %rcx, %r15": [
+    "af"
+   ],
+   "rolq $36, %r15": [
+    "of"
+   ],
+   "rolq $15, %rax": [
+    "of"
+   ],
+   "rolq $10, %r12": [
+    "of"
+   ],
+   "xorq %r10, %r11": [
+    "af"
+   ],
+   "rolq $56, %r11": [
+    "of"
+   ],
+   "andq %r12, %rdi": [
+    "af"
+   ],
+   "andq %r11, %r15": [
+    "af"
+   ],
+   "xorq %r12, %r15": [
+    "af"
+   ],
+   "rolq $27, %rbx": [
+    "of"
+   ],
+   "andq %rax, %rdx": [
+    "af"
+   ],
+   "andq %rbx, %r12": [
+    "af"
+   ],
+   "xorq %rbx, %rdi": [
+    "af"
+   ],
+   "andq %r10, %rbx": [
+    "af"
+   ],
+   "xorq %r11, %rbx": [
+    "af"
+   ],
+   "xorq 16(%rsp), %rax": [
+    "af"
+   ],
+   "xorq %rbx, %rdx": [
+    "af"
+   ],
+   "andq %r13, %rbx": [
+    "af"
+   ],
+   "xorq 72(%rsp), %r14": [
+    "af"
+   ],
+   "xorq -32(%rsp), %rcx": [
+    "af"
+   ],
+   "rolq $62, %r9": [
+    "of"
+   ],
+   "rolq $41, %rcx": [
+    "of"
+   ],
+   "rolq $55, %r14": [
+    "of"
+   ],
+   "rolq $2, %rax": [
+    "of"
+   ],
+   "rolq $39, %r10": [
+    "of"
+   ],
+   "andq %r10, %r13": [
+    "af"
+   ],
+   "andq %rax, %r11": [
+    "af"
+   ],
+   "andq %rcx, %r10": [
+    "af"
+   ],
+   "xorq %r14, %r10": [
+    "af"
+   ],
+   "andq %r14, %r9": [
+    "af"
+   ],
+   "xorq -88(%rsp), %rbx": [
+    "af"
+   ],
+   "xorq %rbx, %rax": [
+    "af"
+   ],
+   "xorq %rax, %r15": [
+    "af"
+   ],
+   "xorq -112(%rsp), %r14": [
+    "af"
+   ],
+   "xorq %rdi, %rcx": [
+    "af"
+   ],
+   "xorq -104(%rsp), %rcx": [
+    "af"
+   ],
+   "xorq -72(%rsp), %r14": [
+    "af"
+   ],
+   "xorq -56(%rsp), %rax": [
+    "af"
+   ],
+   "xorq %r8, %rbp": [
+    "af"
+   ],
+   "xorq %rdi, %r14": [
+    "af"
+   ],
+   "xorq -128(%rsp), %rcx": [
+    "af"
+   ],
+   "xorq %r13, %rax": [
+    "af"
+   ],
+   "xorq %r10, %r14": [
+    "af"
+   ]
+  },
+  "final_pc": "0x400800"
+ }
+]
