@@ -16,20 +16,43 @@ macro "classify_sound" f:ident h:ident : tactic => `(tactic| (
 
 theorem aluImmB_sound {i : Instr} (h : aluImmB i = true) : S_aluImm i := by
   simp only [aluImmB, Bool.or_eq_true] at h
-  rcases h with h | h | h | h | h | h | h | h | h | h | h
-  · exact .inl (by classify_sound addRI64B h)
-  · exact .inr (.inl (by classify_sound subRI64B h))
-  · exact .inr (.inr (.inl (by classify_sound andRI64B h)))
-  · exact .inr (.inr (.inr (.inl (by classify_sound cmpRaxImmB h))))
-  · exact .inr (.inr (.inr (.inr (.inl (by classify_sound not64B h)))))
-  · exact .inr (.inr (.inr (.inr (.inr (.inl (by classify_sound inc64B h))))))
-  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inl (by classify_sound rolI64B h)))))))
-  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl (by classify_sound shlI64B h))))))))
-  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl
-      (by classify_sound shrI64B h)))))))))
-  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl
-      (by classify_sound shlCL64B h))))))))))
-  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr
-      (by classify_sound shrCL64B h))))))))))
+  rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h
+  · refine .inl ?_
+    classify_sound addRI64B h
+  · iterate 1 refine .inr ?_
+    refine .inl ?_
+    classify_sound subRI64B h
+  · iterate 2 refine .inr ?_
+    refine .inl ?_
+    classify_sound andRI64B h
+  · iterate 3 refine .inr ?_
+    refine .inl ?_
+    classify_sound cmpRaxImmB h
+  · iterate 4 refine .inr ?_
+    refine .inl ?_
+    classify_sound not64B h
+  · iterate 5 refine .inr ?_
+    refine .inl ?_
+    classify_sound inc64B h
+  · iterate 6 refine .inr ?_
+    refine .inl ?_
+    classify_sound rolI64B h
+  · iterate 7 refine .inr ?_
+    refine .inl ?_
+    classify_sound shlI64B h
+  · iterate 8 refine .inr ?_
+    refine .inl ?_
+    classify_sound shrI64B h
+  · iterate 9 refine .inr ?_
+    refine .inl ?_
+    classify_sound shlCL64B h
+  · iterate 10 refine .inr ?_
+    refine .inl ?_
+    classify_sound shrCL64B h
+  · iterate 11 refine .inr ?_
+    refine .inl ?_
+    classify_sound cmpRI32B h
+  · iterate 12 refine .inr ?_
+    classify_sound orRI32B h
 
 end KrakenRefinement.Sim.AluImm.Classify

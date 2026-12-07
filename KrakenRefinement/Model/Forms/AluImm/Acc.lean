@@ -9,11 +9,8 @@ whose destination is `al`/`eax`/`rax` (`04`/`05`-style `op acc, imm`, and `A8 ib
 * `dispatch_acc`: the opcode chain at `05 0D 25 2D 3D` (add or and sub cmp, full width),
   `24 A8` (and, test, byte), for a symbolic opcode in that list;
 * `alu_rax_i64_run`: `REX.W op id` (`rax := rax ∘ signExtend imm32`), reduced to its last two
-  actions like `alu_ei_r_run`;
-* `alu_rax_i32_exec_run`: `op id` at operand size 4 (no REX.W; zero-extending write);
-* `alu_rax_i8_exec_run`: `op ib` at operand size 1 (low byte of `rax`, merged).
-The two narrower lemmas start after decode, for any prefix count, so they serve the forms with and
-without a REX byte.
+  actions like `alu_ei_r_run`.
+The size-4 form (`op id`, no prefix) is `alu_eax_i32_run` in `AluRI32.lean`.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions

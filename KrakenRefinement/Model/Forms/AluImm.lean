@@ -1,4 +1,6 @@
 import KrakenRefinement.Model.Forms.AluImm.Acc
+import KrakenRefinement.Model.Forms.AluImm.AluRI32
+import KrakenRefinement.Model.Forms.AluImm.AluSpec32
 import KrakenRefinement.Model.Forms.AluImm.AluSpec8
 import KrakenRefinement.Model.Forms.AluImm.Rflags
 import KrakenRefinement.Model.Forms.AluImm.Rr08
@@ -9,7 +11,8 @@ import KrakenRefinement.Model.Forms.AluImm.Unary
 /-!
 # Batch B2 (`AluImm`): the model-side lemmas
 
-Root of `Model/Forms/AluImm/`: the accumulator forms (`Acc`); the 8-bit logical spec runs
+Root of `Model/Forms/AluImm/`: the accumulator forms (`Acc`); group 1 and the accumulator form at
+operand size 4 (`AluRI32`) with the size-4 `cmp`/`or` spec runs (`AluSpec32`); the 8-bit logical spec runs
 `gpr_and_spec_1_run`/`gpr_xor_spec_1_run` with `logicFlags8` (`AluSpec8`, for B4);
 `write_user_rflags` for any undefined mask (`Rflags`); the 8-bit register read `rr08` (`Rr08`,
 also for B4); group-2 dispatch and runs (`Shift`) with the 64-bit `rol`/`shl`/`shr` specs per count
