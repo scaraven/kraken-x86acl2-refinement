@@ -1,0 +1,46 @@
+cause | gnu_ref | llvm_ref | gnu_att | llvm_att | gnu_intel | llvm_intel | data gnu_ref | data llvm_ref | data gnu_att | data llvm_att | data gnu_intel | data llvm_intel
+P290 | 0 | 0 | 120 | 121 | 119 | 121 | 0 | 0 | 139 | 139 | 136 | 133
+P291 | 0 | 0 | 58 | 56 | 0 | 0 | 0 | 0 | 53 | 49 | 0 | 0
+P55 | 0 | 0 | 74 | 74 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0
+F1 | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0
+F3rip | 14 | 14 | 11 | 16 | 8 | 3 | 0 | 0 | 0 | 0 | 0 | 0
+F3rel | 0 | 0 | 8 | 8 | 10 | 4 | 0 | 0 | 0 | 0 | 0 | 0
+F4 | 3 | 3 | 4 | 4 | 7 | 3 | 0 | 0 | 0 | 0 | 0 | 0
+F5 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0
+slot | 1 | 1 | 1 | 1 | 1 | 0 | 1 | 1 | 1 | 1 | 1 | 1
+width | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 | 2 | 2
+spell | 0 | 0 | 12 | 9 | 55 | 0 | 0 | 0 | 3 | 3 | 41 | 26
+llvmIntel | 0 | 0 | 0 | 0 | 0 | 155 | 0 | 0 | 0 | 0 | 0 | 0
+negimm8 | 8 | 0 | 8 | 0 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0
+nops0 | 0 | 13 | 0 | 0 | 0 | 13 | 0 | 0 | 0 | 0 | 0 | 0
+reloc32 | 3 | 3 | 1 | 2 | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 0
+relocAw32 | 2 | 2 | 1 | 1 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0
+trunc | 85 | 91 | 85 | 91 | 85 | 91 | 0 | 0 | 0 | 0 | 0 | 0
+truncTag | 3 | 2 | 2 | 1 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0
+dataBig | 0 | 0 | 0 | 0 | 0 | 0 | 103 | 132 | 103 | 132 | 103 | 132
+isaWidth | 27 | 25 | 23 | 22 | 15 | 6 | 0 | 0 | 0 | 0 | 0 | 0
+aw32rip | 19 | 19 | 15 | 15 | 15 | 15 | 0 | 0 | 0 | 0 | 0 | 0
+unmapped rows: 0
+
+P290: printer bug #290 (`after` printed as `.`)
+P291: printer bug #291 (nested right operand, AT&T)
+P55: printer bug §5.5 (AT&T `nop n`)
+F1: printer bug F1 (Intel drops 16-bit width of push imm)
+F3rip: printer bug F3 (rip disp outside the parser's shape)
+F3rel: printer bug F3 (`rel` target that is not a label)
+F4: printer bug F4 (aw32 lost: no register, or rip)
+F5: printer bug F5 (Intel symbolic shift count without OFFSET)
+slot: printer: GOT slot outside @GOTPCREL has no spelling
+width: printer: `.Nbyte` for N not in {1,2,4,8} (GNU/LLVM have no such directive)
+spell: printer spelling not assemblable (meaning kept): a prefix sums two labels
+llvmIntel: LLVM Intel parser rejects Kraken's expression spelling (label differences, `.`)
+negimm8: assembler difference: GNU rejects a negative 8-bit count/offset
+nops0: assembler difference: LLVM rejects `.nops 0`
+reloc32: linker: R_X86_64_32 (unsigned) for a signed imm32/data value
+relocAw32: assembler/linker: aw32 disp outside 32 bits refused (Kraken: modulo 2^32)
+asmForm: assembler fixes imm32 for a symbolic `movq $e, %r` and rejects the 64-bit value
+trunc: out of scope: oversized value, assembler truncates (F2)
+truncTag: out of scope: oversized value the AST tag misses (labels cancel), F2
+dataBig: data value too large for its width: assembler rejects
+isaWidth: out of scope: width the ISA lacks
+aw32rip: out of scope: aw32 rip-relative not covered by encode

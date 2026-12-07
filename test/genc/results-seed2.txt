@@ -1,17 +1,18 @@
 == gnu_ref: 3000 cases
-agree: 2187
+agree: 2191
 agree(hint): 15
 asm-rejects []: 4
+asm-rejects [after(#290), nested(#291), aw32]: 2
 asm-rejects [after(#290), nested(#291), rip-noncanonical]: 6
 asm-rejects [after(#290), nested(#291)]: 2
+asm-rejects [nested(#291), aw32]: 1
 asm-rejects [nested(#291), rip-noncanonical]: 4
 asm-rejects [rip-noncanonical]: 3
 asm-rejects [slot-noncanonical]: 1
-both-reject: 656
+both-reject: 653
 disagree [aw32]: 4
 enc-none,asm-accepts [after(#290), nested(#291), rip-noncanonical, aw32]: 2
 enc-none,asm-accepts [after(#290)]: 1
-enc-none,asm-accepts [aw32, disp-oversize]: 4
 enc-none,asm-accepts [aw32, imm-oversize]: 3
 enc-none,asm-accepts [aw32, setcc-width]: 2
 enc-none,asm-accepts [aw32]: 3
@@ -25,9 +26,8 @@ enc-none,asm-accepts [pad>255]: 24
 enc-none,asm-accepts [rip-noncanonical, aw32]: 3
 enc-none,asm-accepts [rip-noncanonical, setcc-width]: 1
 enc-none,asm-accepts [setcc-width]: 14
-parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2094
+parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2098
   parser-image, not agreeing: asm-rejects []: 4
-  parser-image, not agreeing: enc-none,asm-accepts [aw32, disp-oversize]: 4
   parser-image, not agreeing: enc-none,asm-accepts [aw32, imm-oversize]: 2
   parser-image, not agreeing: enc-none,asm-accepts [disp-oversize]: 4
   parser-image, not agreeing: enc-none,asm-accepts [imm-oversize]: 37
@@ -37,6 +37,9 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2094
   #1455 att `shrd $-1, %cx, %r13w` intel `shrd r13w, cx, -1` ref `shrd $-1, %cx, %r13w`: asm: operand type mismatch for `shrd'
   #2509 att `shrd $-25, %r15, %r12` intel `shrd r12, r15, -25` ref `shrd $-25, %r15, %r12`: asm: operand type mismatch for `shrd'
   #2892 att `shld $-1, %r9d, -452966956` intel `shld DWORD PTR [-452966956], r9d, -1` ref `shld $-1, %r9d, -452966956`: asm: operand type mismatch for `shld'
+-- asm-rejects [after(#290), nested(#291), aw32]
+  #1461 att `imull $c1461_f, .+.-31+3219353456430277307-11+c1461_b-29(%r14d,%r12d,2), %eax` intel `imul eax, DWORD PTR [r14d+r12d*2+(((. + .) - (31 + 3219353456430277307)) - ((11 + c1461_b) - 29))], OFFSET c1461_f` ref `imull $c1461_f, 0-31-3219353456430277307-11+29+c1461_e-c1461_b+c1461_s(%r14d,%r12d,2), %eax`: link: relocation truncated to fit: R_X86_64_32 against `.text.c1461'
+  #2889 att `subl $-27+23+.+.-c2889_b, -6-c2889_f-.--2489101988967379842+c2889_b(%eax)` intel `sub DWORD PTR [eax+(((-6 - (c2889_f - .)) - -2489101988967379842) + c2889_b)], OFFSET ((-27 + ((23 + .) + .)) - c2889_b)` ref `subl $-27+23+c2889_e-c2889_b+c2889_e, -6--2489101988967379842+c2889_s-c2889_f+c2889_b(%eax)`: link: additional relocation overflows omitted from the output
 -- asm-rejects [after(#290), nested(#291), rip-noncanonical]
   #51 att `xorq %r14, .-.-.+94-c51_b-c51_b(%rip)` intel `xor QWORD PTR [rip+(((. - ((. - .) + 94)) - c51_b) - c51_b)], r14` ref `-`: no text (reference printer)
   #342 att `mulq c342_b-.-90+9+.(%rip)` intel `mul QWORD PTR [rip+(c342_b - ((. - 90) + (9 + .)))]` ref `-`: no text (reference printer)
@@ -47,6 +50,8 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2094
 -- asm-rejects [after(#290), nested(#291)]
   #906 att `movl $c906_f-13-.+.+c906_b-1154761823-c906_b, %r11d` intel `mov r11d, OFFSET ((((c906_f - 13) - .) + ((. + c906_b) - 1154761823)) - c906_b)` ref `movl $0-13-1154761823+c906_f-c906_s+c906_e-c906_b+c906_b, %r11d`: link: relocation truncated to fit: R_X86_64_32 against `.text.c906'
   #2922 att `movq $c2922_b-7422380097959578652-.+c2922_b-c2922_b-c2922_b-c2922_b, %r14` intel `mov r14, OFFSET (((((c2922_b - (7422380097959578652 - .)) + c2922_b) - c2922_b) - c2922_b) - c2922_b)` ref `movq $0-7422380097959578652+c2922_b-c2922_b+c2922_e-c2922_b+c2922_b-c2922_b, %r14`: asm: value of 98fe68a05930b46d too large for field of 4 bytes at 0000000000000085
+-- asm-rejects [nested(#291), aw32]
+  #2245 att `lea -19-c2245_f-7125202938742781317-c2245_f+c2245_b+c2245_b(%r15d,%r12d,1), %r15` intel `lea r15, [r15d+r12d*1+((((-19 - (c2245_f - 7125202938742781317)) - c2245_f) + c2245_b) + c2245_b)]` ref `lea -19+7125202938742781317+c2245_b-c2245_f+c2245_b-c2245_f(%r15d,%r12d,1), %r15`: asm: value of 62e1ce5264553372 too large for field of 4 bytes at 0000000000000091
 -- asm-rejects [nested(#291), rip-noncanonical]
   #480 att `incq -5+10-.(%rip)` intel `inc QWORD PTR [rip+(-5 + (10 - .))]` ref `-`: no text (reference printer)
   #526 att `andl $c526_f-23-c526_b, .-c526_b+26-c526_b--10-c526_b-c526_b(%rip)` intel `and DWORD PTR [rip+(((. - ((c526_b + 26) - (c526_b - -10))) - c526_b) - c526_b)], OFFSET ((c526_f - 23) - c526_b)` ref `-`: no text (reference printer)
@@ -68,22 +73,17 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2094
   #1984 att `shrd %cl, %di, c1984_f+c1984_f-.--2+.-.+.-c1984_b-c1984_b(%rip)` intel `shrd WORD PTR [rip+((((c1984_f + (c1984_f - .)) - ((-2 + .) - (. + .))) - c1984_b) - c1984_b)], di, cl` ref `shrd %cl, %di, 0--2+c1984_e-c1984_s+c1984_f-c1984_e+c1984_f-c1984_b+c1984_s-c1984_b+c1984_s(%rip)`: asm [66 0f ad 3d fa 01 00 00] enc [none]
 -- enc-none,asm-accepts [after(#290)]
   #2608 att `rcrb $.-c2608_b-.-.+c2608_b+c2608_b, %r10b` intel `rcr r10b, (((((. - c2608_b) - .) - .) + c2608_b) + c2608_b)` ref `rcrb $c2608_s-c2608_b+c2608_b-c2608_s+c2608_b-c2608_e, %r10b`: asm [41 c0 da 6d] enc [none]
--- enc-none,asm-accepts [aw32, disp-oversize]
-  #306 att `movb 6048350204959838868(%r9d), %r8b` intel `mov r8b, BYTE PTR [r9d+6048350204959838868]` ref `movb 6048350204959838868(%r9d), %r8b`: asm [67 45 8a 81 94 d2 ca 43] enc [none]
-  #891 att `lea 4360452754225882310(,%ecx,4), %esp` intel `lea esp, [ecx*4+4360452754225882310]` ref `lea 4360452754225882310(,%ecx,4), %esp`: asm [67 8d 24 8d c6 e4 81 63] enc [none]
-  #1245 att `testq $-98, 4417467375747251800(%edi)` intel `test QWORD PTR [edi+4417467375747251800], -98` ref `testq $-98, 4417467375747251800(%edi)`: asm [67 48 f7 87 58 be 4a 6a 9e ff ff ff] enc [none]
-  #2886 att `subl $c2886_f-c2886_b, -3349206303799821645(%edx,%ecx,8)` intel `sub DWORD PTR [edx+ecx*8+-3349206303799821645], OFFSET (c2886_f - c2886_b)` ref `subl $c2886_f-c2886_b, -3349206303799821645(%edx,%ecx,8)`: asm [67 81 ac ca b3 3a 83 8e 00 01 00 00] enc [none]
 -- enc-none,asm-accepts [aw32, imm-oversize]
   #420 att `addl $6627042375692128048, 12(%r11d)` intel `add DWORD PTR [r11d+12], 6627042375692128048` ref `addl $6627042375692128048, 12(%r11d)`: asm [67 41 81 43 0c 30 0f 97 da] enc [none]
-  #1070 att `cmpw $282855026, farL+-19(%ebp,%r14d,2)` intel `cmp WORD PTR [ebp+r14d*2+(farL + -19)], 282855026` ref `cmpw $282855026, -19+farL(%ebp,%r14d,2)`: asm [67 66 42 81 bc 75 ed 5f 4b 00 72 06] enc [none]
+  #1070 att `cmpw $282855026, farL+-19(%ebp,%r14d,2)` intel `cmp WORD PTR [ebp+r14d*2+(farL + -19)], 282855026` ref `cmpw $282855026, -19+farL(%ebp,%r14d,2)`: asm [67 66 42 81 bc 75 ed bf 4d 00 72 06] enc [none]
   #2042 att `testw $58706002, 103(%r15d)` intel `test WORD PTR [r15d+103], 58706002` ref `testw $58706002, 103(%r15d)`: asm [67 66 41 f7 47 67 52 c8] enc [none]
 -- enc-none,asm-accepts [aw32, setcc-width]
   #241 att `setbe -1027002112(%ebp)` intel `setbe QWORD PTR [ebp+-1027002112]` ref `setbe -1027002112(%ebp)`: asm [67 0f 96 85 00 31 c9 c2] enc [none]
-  #1532 att `setp farL+-10` intel `setp DWORD PTR [(farL + -10)]` ref `setp -10+farL`: asm [0f 9a 04 25 f6 5f 4b 00] enc [none]
+  #1532 att `setp farL+-10` intel `setp DWORD PTR [(farL + -10)]` ref `setp -10+farL`: asm [0f 9a 04 25 f6 bf 4d 00] enc [none]
 -- enc-none,asm-accepts [aw32]
-  #1384 att `addq farL+10(%rip), %rsi` intel `add rsi, QWORD PTR [rip+(farL + 10)]` ref `addq 10+farL(%rip), %rsi`: asm [48 03 35 7a 32 06 00] enc [none]
-  #1927 att `movq %r14, farL(%rip)` intel `mov QWORD PTR [rip+farL], r14` ref `movq %r14, farL(%rip)`: asm [4c 89 35 f9 27 04 00] enc [none]
-  #2437 att `movzwl ext@GOTPCREL(%rip), %r13d` intel `movzx r13d, WORD PTR [rip+ext@GOTPCREL]` ref `movzwl ext@GOTPCREL(%rip), %r13d`: asm [44 0f b7 2d 89 4d 02 00] enc [none]
+  #1384 att `addq farL+10(%rip), %rsi` intel `add rsi, QWORD PTR [rip+(farL + 10)]` ref `addq 10+farL(%rip), %rsi`: asm [48 03 35 7a 92 08 00] enc [none]
+  #1927 att `movq %r14, farL(%rip)` intel `mov QWORD PTR [rip+farL], r14` ref `movq %r14, farL(%rip)`: asm [4c 89 35 f9 87 06 00] enc [none]
+  #2437 att `movzwl ext@GOTPCREL(%rip), %r13d` intel `movzx r13d, WORD PTR [rip+ext@GOTPCREL]` ref `movzwl ext@GOTPCREL(%rip), %r13d`: asm [44 0f b7 2d 89 ad 04 00] enc [none]
 -- enc-none,asm-accepts [disp-oversize]
   #437 att `lea 8913713263934011485(%r13,%r10,2), %ebx` intel `lea ebx, [r13+r10*2+8913713263934011485]` ref `lea 8913713263934011485(%r13,%r10,2), %ebx`: asm [43 8d 9c 55 5d 78 79 96] enc [none]
   #678 att `lea -6781669245999375798(%r8,%r13,2), %cx` intel `lea cx, [r8+r13*2+-6781669245999375798]` ref `lea -6781669245999375798(%r8,%r13,2), %cx`: asm [66 43 8d 8c 68 4a 1a 04 68] enc [none]
@@ -124,27 +124,28 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2094
 -- enc-none,asm-accepts [rip-noncanonical, setcc-width]
   #2058 att `setne c2058_f-c2058_b(%rip)` intel `setne QWORD PTR [rip+(c2058_f - c2058_b)]` ref `setne c2058_e-c2058_b+c2058_f(%rip)`: asm [0f 95 05 00 01 00 00] enc [none]
 -- enc-none,asm-accepts [setcc-width]
-  #402 att `setp farL(%rax)` intel `setp DWORD PTR [rax+farL]` ref `setp farL(%rax)`: asm [0f 9a 80 00 60 4b 00] enc [none]
+  #402 att `setp farL(%rax)` intel `setp DWORD PTR [rax+farL]` ref `setp farL(%rax)`: asm [0f 9a 80 00 c0 4d 00] enc [none]
   #485 att `setle 32(,%rax,8)` intel `setle QWORD PTR [rax*8+32]` ref `setle 32(,%rax,8)`: asm [0f 9e 04 c5 20 00 00 00] enc [none]
   #561 att `setb -76(,%r8,8)` intel `setb QWORD PTR [r8*8+-76]` ref `setb -76(,%r8,8)`: asm [42 0f 92 04 c5 b4 ff ff ff] enc [none]
-  #728 att `sets ext@GOTPCREL(%rip)` intel `sets QWORD PTR [rip+ext@GOTPCREL]` ref `sets ext@GOTPCREL(%rip)`: asm [0f 98 05 8e c4 08 00] enc [none]
+  #728 att `sets ext@GOTPCREL(%rip)` intel `sets QWORD PTR [rip+ext@GOTPCREL]` ref `sets ext@GOTPCREL(%rip)`: asm [0f 98 05 8e 24 0b 00] enc [none]
   #730 att `setge -129` intel `setge WORD PTR [-129]` ref `setge -129`: asm [0f 9d 04 25 7f ff ff ff] enc [none]
   #1160 att `setnp -86(%rbp,%r11,4)` intel `setnp QWORD PTR [rbp+r11*4+-86]` ref `setnp -86(%rbp,%r11,4)`: asm [42 0f 9b 44 9d aa] enc [none]
 == llvm_ref: 3000 cases
-agree: 2177
+agree: 2181
 agree(hint): 25
+asm-rejects [after(#290), nested(#291), aw32]: 2
 asm-rejects [after(#290), nested(#291), rip-noncanonical]: 6
 asm-rejects [after(#290), nested(#291)]: 2
+asm-rejects [nested(#291), aw32]: 1
 asm-rejects [nested(#291), rip-noncanonical]: 4
 asm-rejects [nop-n(§5.5)]: 4
 asm-rejects [rip-noncanonical]: 3
 asm-rejects [slot-noncanonical]: 1
-both-reject: 660
+both-reject: 657
 disagree [aw32]: 4
 enc-none,asm-accepts [after(#290), nested(#291), rip-noncanonical, aw32]: 2
 enc-none,asm-accepts [after(#290), nested(#291)]: 2
 enc-none,asm-accepts [after(#290)]: 1
-enc-none,asm-accepts [aw32, disp-oversize]: 4
 enc-none,asm-accepts [aw32, imm-oversize]: 3
 enc-none,asm-accepts [aw32, setcc-width]: 2
 enc-none,asm-accepts [aw32]: 3
@@ -157,13 +158,15 @@ enc-none,asm-accepts [pad>255]: 24
 enc-none,asm-accepts [rip-noncanonical, aw32]: 3
 enc-none,asm-accepts [rip-noncanonical, setcc-width]: 1
 enc-none,asm-accepts [setcc-width]: 14
-parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2096
+parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2100
   parser-image, not agreeing: asm-rejects [nop-n(§5.5)]: 3
-  parser-image, not agreeing: enc-none,asm-accepts [aw32, disp-oversize]: 4
   parser-image, not agreeing: enc-none,asm-accepts [aw32, imm-oversize]: 2
   parser-image, not agreeing: enc-none,asm-accepts [disp-oversize]: 4
   parser-image, not agreeing: enc-none,asm-accepts [imm-oversize]: 36
   parser-image, not agreeing: enc-none,asm-accepts [pad>255]: 18
+-- asm-rejects [after(#290), nested(#291), aw32]
+  #1461 att `imull $c1461_f, .+.-31+3219353456430277307-11+c1461_b-29(%r14d,%r12d,2), %eax` intel `imul eax, DWORD PTR [r14d+r12d*2+(((. + .) - (31 + 3219353456430277307)) - ((11 + c1461_b) - 29))], OFFSET c1461_f` ref `imull $c1461_f, 0-31-3219353456430277307-11+29+c1461_e-c1461_b+c1461_s(%r14d,%r12d,2), %eax`: link: relocation truncated to fit: R_X86_64_32S against `.text.c1461'
+  #2889 att `subl $-27+23+.+.-c2889_b, -6-c2889_f-.--2489101988967379842+c2889_b(%eax)` intel `sub DWORD PTR [eax+(((-6 - (c2889_f - .)) - -2489101988967379842) + c2889_b)], OFFSET ((-27 + ((23 + .) + .)) - c2889_b)` ref `subl $-27+23+c2889_e-c2889_b+c2889_e, -6--2489101988967379842+c2889_s-c2889_f+c2889_b(%eax)`: link: additional relocation overflows omitted from the output
 -- asm-rejects [after(#290), nested(#291), rip-noncanonical]
   #51 att `xorq %r14, .-.-.+94-c51_b-c51_b(%rip)` intel `xor QWORD PTR [rip+(((. - ((. - .) + 94)) - c51_b) - c51_b)], r14` ref `-`: no text (reference printer)
   #342 att `mulq c342_b-.-90+9+.(%rip)` intel `mul QWORD PTR [rip+(c342_b - ((. - 90) + (9 + .)))]` ref `-`: no text (reference printer)
@@ -174,6 +177,8 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2096
 -- asm-rejects [after(#290), nested(#291)]
   #906 att `movl $c906_f-13-.+.+c906_b-1154761823-c906_b, %r11d` intel `mov r11d, OFFSET ((((c906_f - 13) - .) + ((. + c906_b) - 1154761823)) - c906_b)` ref `movl $0-13-1154761823+c906_f-c906_s+c906_e-c906_b+c906_b, %r11d`: link: relocation truncated to fit: R_X86_64_32 against `.text.c906'
   #2922 att `movq $c2922_b-7422380097959578652-.+c2922_b-c2922_b-c2922_b-c2922_b, %r14` intel `mov r14, OFFSET (((((c2922_b - (7422380097959578652 - .)) + c2922_b) - c2922_b) - c2922_b) - c2922_b)` ref `movq $0-7422380097959578652+c2922_b-c2922_b+c2922_e-c2922_b+c2922_b-c2922_b, %r14`: asm: value of -7422380097959578515 is too large for field of 4 bytes
+-- asm-rejects [nested(#291), aw32]
+  #2245 att `lea -19-c2245_f-7125202938742781317-c2245_f+c2245_b+c2245_b(%r15d,%r12d,1), %r15` intel `lea r15, [r15d+r12d*1+((((-19 - (c2245_f - 7125202938742781317)) - c2245_f) + c2245_b) + c2245_b)]` ref `lea -19+7125202938742781317+c2245_b-c2245_f+c2245_b-c2245_f(%r15d,%r12d,1), %r15`: asm: value of 7125202938742780786 is too large for field of 4 bytes
 -- asm-rejects [nested(#291), rip-noncanonical]
   #480 att `incq -5+10-.(%rip)` intel `inc QWORD PTR [rip+(-5 + (10 - .))]` ref `-`: no text (reference printer)
   #526 att `andl $c526_f-23-c526_b, .-c526_b+26-c526_b--10-c526_b-c526_b(%rip)` intel `and DWORD PTR [rip+(((. - ((c526_b + 26) - (c526_b - -10))) - c526_b) - c526_b)], OFFSET ((c526_f - 23) - c526_b)` ref `-`: no text (reference printer)
@@ -203,22 +208,17 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2096
   #1116 att `xorl $c1116_f+.+2+c1116_f--31-c1116_b-c1116_b, c1116_f--2147483648-256+10-c1116_b(%rsi)` intel `xor DWORD PTR [rsi+((c1116_f - ((-2147483648 - 256) + 10)) - c1116_b)], OFFSET ((((c1116_f + (. + 2)) + (c1116_f - -31)) - c1116_b) - c1116_b)` ref `xorl $2--31+c1116_f-c1116_b+c1116_e-c1116_b+c1116_f, 0--2147483648+256-10+c1116_f-c1116_b(%rsi)`: asm [81 b6 f6 01 00 80 35 3d 44 00] enc [none]
 -- enc-none,asm-accepts [after(#290)]
   #2608 att `rcrb $.-c2608_b-.-.+c2608_b+c2608_b, %r10b` intel `rcr r10b, (((((. - c2608_b) - .) - .) + c2608_b) + c2608_b)` ref `rcrb $c2608_s-c2608_b+c2608_b-c2608_s+c2608_b-c2608_e, %r10b`: asm [41 c0 da 6d] enc [none]
--- enc-none,asm-accepts [aw32, disp-oversize]
-  #306 att `movb 6048350204959838868(%r9d), %r8b` intel `mov r8b, BYTE PTR [r9d+6048350204959838868]` ref `movb 6048350204959838868(%r9d), %r8b`: asm [67 45 8a 81 94 d2 ca 43] enc [none]
-  #891 att `lea 4360452754225882310(,%ecx,4), %esp` intel `lea esp, [ecx*4+4360452754225882310]` ref `lea 4360452754225882310(,%ecx,4), %esp`: asm [67 8d 24 8d c6 e4 81 63] enc [none]
-  #1245 att `testq $-98, 4417467375747251800(%edi)` intel `test QWORD PTR [edi+4417467375747251800], -98` ref `testq $-98, 4417467375747251800(%edi)`: asm [67 48 f7 87 58 be 4a 6a 9e ff ff ff] enc [none]
-  #2886 att `subl $c2886_f-c2886_b, -3349206303799821645(%edx,%ecx,8)` intel `sub DWORD PTR [edx+ecx*8+-3349206303799821645], OFFSET (c2886_f - c2886_b)` ref `subl $c2886_f-c2886_b, -3349206303799821645(%edx,%ecx,8)`: asm [67 81 ac ca b3 3a 83 8e 00 01 00 00] enc [none]
 -- enc-none,asm-accepts [aw32, imm-oversize]
   #420 att `addl $6627042375692128048, 12(%r11d)` intel `add DWORD PTR [r11d+12], 6627042375692128048` ref `addl $6627042375692128048, 12(%r11d)`: asm [67 41 81 43 0c 30 0f 97 da] enc [none]
-  #1070 att `cmpw $282855026, farL+-19(%ebp,%r14d,2)` intel `cmp WORD PTR [ebp+r14d*2+(farL + -19)], 282855026` ref `cmpw $282855026, -19+farL(%ebp,%r14d,2)`: asm [67 66 42 81 bc 75 ed 5f 4b 00 72 06] enc [none]
+  #1070 att `cmpw $282855026, farL+-19(%ebp,%r14d,2)` intel `cmp WORD PTR [ebp+r14d*2+(farL + -19)], 282855026` ref `cmpw $282855026, -19+farL(%ebp,%r14d,2)`: asm [67 66 42 81 bc 75 ed 9f 4d 00 72 06] enc [none]
   #2042 att `testw $58706002, 103(%r15d)` intel `test WORD PTR [r15d+103], 58706002` ref `testw $58706002, 103(%r15d)`: asm [67 66 41 f7 47 67 52 c8] enc [none]
 -- enc-none,asm-accepts [aw32, setcc-width]
   #241 att `setbe -1027002112(%ebp)` intel `setbe QWORD PTR [ebp+-1027002112]` ref `setbe -1027002112(%ebp)`: asm [67 0f 96 85 00 31 c9 c2] enc [none]
-  #1532 att `setp farL+-10` intel `setp DWORD PTR [(farL + -10)]` ref `setp -10+farL`: asm [0f 9a 04 25 f6 5f 4b 00] enc [none]
+  #1532 att `setp farL+-10` intel `setp DWORD PTR [(farL + -10)]` ref `setp -10+farL`: asm [0f 9a 04 25 f6 9f 4d 00] enc [none]
 -- enc-none,asm-accepts [aw32]
-  #1384 att `addq farL+10(%rip), %rsi` intel `add rsi, QWORD PTR [rip+(farL + 10)]` ref `addq 10+farL(%rip), %rsi`: asm [48 03 35 7a 32 06 00] enc [none]
-  #1927 att `movq %r14, farL(%rip)` intel `mov QWORD PTR [rip+farL], r14` ref `movq %r14, farL(%rip)`: asm [4c 89 35 39 29 04 00] enc [none]
-  #2437 att `movzwl ext@GOTPCREL(%rip), %r13d` intel `movzx r13d, WORD PTR [rip+ext@GOTPCREL]` ref `movzwl ext@GOTPCREL(%rip), %r13d`: asm [44 0f b7 2d 09 50 02 00] enc [none]
+  #1384 att `addq farL+10(%rip), %rsi` intel `add rsi, QWORD PTR [rip+(farL + 10)]` ref `addq 10+farL(%rip), %rsi`: asm [48 03 35 7a 72 08 00] enc [none]
+  #1927 att `movq %r14, farL(%rip)` intel `mov QWORD PTR [rip+farL], r14` ref `movq %r14, farL(%rip)`: asm [4c 89 35 39 69 06 00] enc [none]
+  #2437 att `movzwl ext@GOTPCREL(%rip), %r13d` intel `movzx r13d, WORD PTR [rip+ext@GOTPCREL]` ref `movzwl ext@GOTPCREL(%rip), %r13d`: asm [44 0f b7 2d 09 90 04 00] enc [none]
 -- enc-none,asm-accepts [disp-oversize]
   #223 att `andl -6704259660335805827, %edi` intel `and edi, DWORD PTR [-6704259660335805827]` ref `andl -6704259660335805827, %edi`: asm [23 3c 25 7d 0a b4 0f] enc [none]
   #951 att `mulq 6262041815855973617` intel `mul QWORD PTR [6262041815855973617]` ref `mulq 6262041815855973617`: asm [48 f7 24 25 f1 c4 bc 92] enc [none]
@@ -253,27 +253,28 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2096
 -- enc-none,asm-accepts [rip-noncanonical, setcc-width]
   #2058 att `setne c2058_f-c2058_b(%rip)` intel `setne QWORD PTR [rip+(c2058_f - c2058_b)]` ref `setne c2058_e-c2058_b+c2058_f(%rip)`: asm [0f 95 05 00 01 00 00] enc [none]
 -- enc-none,asm-accepts [setcc-width]
-  #402 att `setp farL(%rax)` intel `setp DWORD PTR [rax+farL]` ref `setp farL(%rax)`: asm [0f 9a 80 00 60 4b 00] enc [none]
+  #402 att `setp farL(%rax)` intel `setp DWORD PTR [rax+farL]` ref `setp farL(%rax)`: asm [0f 9a 80 00 a0 4d 00] enc [none]
   #485 att `setle 32(,%rax,8)` intel `setle QWORD PTR [rax*8+32]` ref `setle 32(,%rax,8)`: asm [0f 9e 04 c5 20 00 00 00] enc [none]
   #561 att `setb -76(,%r8,8)` intel `setb QWORD PTR [r8*8+-76]` ref `setb -76(,%r8,8)`: asm [42 0f 92 04 c5 b4 ff ff ff] enc [none]
-  #728 att `sets ext@GOTPCREL(%rip)` intel `sets QWORD PTR [rip+ext@GOTPCREL]` ref `sets ext@GOTPCREL(%rip)`: asm [0f 98 05 8e c4 08 00] enc [none]
+  #728 att `sets ext@GOTPCREL(%rip)` intel `sets QWORD PTR [rip+ext@GOTPCREL]` ref `sets ext@GOTPCREL(%rip)`: asm [0f 98 05 8e 04 0b 00] enc [none]
   #730 att `setge -129` intel `setge WORD PTR [-129]` ref `setge -129`: asm [0f 9d 04 25 7f ff ff ff] enc [none]
   #1160 att `setnp -86(%rbp,%r11,4)` intel `setnp QWORD PTR [rbp+r11*4+-86]` ref `setnp -86(%rbp,%r11,4)`: asm [42 0f 9b 44 9d aa] enc [none]
 == gnu_att: 3000 cases
-agree: 1949
+agree: 1953
 agree(hint): 2
 asm-rejects []: 4
+asm-rejects [after(#290), nested(#291), aw32]: 2
 asm-rejects [after(#290), nested(#291), rip-noncanonical]: 5
 asm-rejects [after(#290), nested(#291)]: 2
+asm-rejects [nested(#291), aw32]: 1
 asm-rejects [nested(#291), rip-noncanonical]: 3
 asm-rejects [slot-noncanonical]: 1
-both-reject: 663
+both-reject: 660
 disagree [after(#290), nested(#291), rip-noncanonical]: 1
 disagree [aw32]: 4
 disagree [nested(#291), rip-noncanonical]: 1
 disagree [rip-noncanonical]: 3
 enc-none,asm-accepts [after(#290), rip-noncanonical, aw32]: 1
-enc-none,asm-accepts [aw32, disp-oversize]: 4
 enc-none,asm-accepts [aw32, imm-oversize]: 3
 enc-none,asm-accepts [aw32, setcc-width]: 2
 enc-none,asm-accepts [aw32]: 3
@@ -302,9 +303,8 @@ printer(rejected) [after(#290)]: 6
 printer(rejected) [nested(#291), rel-noncanonical]: 4
 printer(rejected) [nested(#291), rip-noncanonical]: 4
 printer(rejected) [nested(#291)]: 29
-parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2033
+parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2037
   parser-image, not agreeing: asm-rejects []: 4
-  parser-image, not agreeing: enc-none,asm-accepts [aw32, disp-oversize]: 4
   parser-image, not agreeing: enc-none,asm-accepts [aw32, imm-oversize]: 2
   parser-image, not agreeing: enc-none,asm-accepts [disp-oversize]: 4
   parser-image, not agreeing: enc-none,asm-accepts [imm-oversize]: 37
@@ -315,6 +315,9 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2033
   #1455 att `shrd $-1, %cx, %r13w` intel `shrd r13w, cx, -1` ref `shrd $-1, %cx, %r13w`: asm: operand type mismatch for `shrd'
   #2509 att `shrd $-25, %r15, %r12` intel `shrd r12, r15, -25` ref `shrd $-25, %r15, %r12`: asm: operand type mismatch for `shrd'
   #2892 att `shld $-1, %r9d, -452966956` intel `shld DWORD PTR [-452966956], r9d, -1` ref `shld $-1, %r9d, -452966956`: asm: operand type mismatch for `shld'
+-- asm-rejects [after(#290), nested(#291), aw32]
+  #1461 att `imull $c1461_f, .+.-31+3219353456430277307-11+c1461_b-29(%r14d,%r12d,2), %eax` intel `imul eax, DWORD PTR [r14d+r12d*2+(((. + .) - (31 + 3219353456430277307)) - ((11 + c1461_b) - 29))], OFFSET c1461_f` ref `imull $c1461_f, 0-31-3219353456430277307-11+29+c1461_e-c1461_b+c1461_s(%r14d,%r12d,2), %eax`: asm: invalid operands (.text.c1461 and .text.c1461 sections) for `+'
+  #2889 att `subl $-27+23+.+.-c2889_b, -6-c2889_f-.--2489101988967379842+c2889_b(%eax)` intel `sub DWORD PTR [eax+(((-6 - (c2889_f - .)) - -2489101988967379842) + c2889_b)], OFFSET ((-27 + ((23 + .) + .)) - c2889_b)` ref `subl $-27+23+c2889_e-c2889_b+c2889_e, -6--2489101988967379842+c2889_s-c2889_f+c2889_b(%eax)`: asm: invalid operands (*ABS* and .text.c2889 sections) for `-'; invalid operands (*ABS* and .text.c2889 sections) for `-'; invalid operands (.text.c2889 and .text.c2889 sections) for `+'
 -- asm-rejects [after(#290), nested(#291), rip-noncanonical]
   #51 att `xorq %r14, .-.-.+94-c51_b-c51_b(%rip)` intel `xor QWORD PTR [rip+(((. - ((. - .) + 94)) - c51_b) - c51_b)], r14` ref `-`: asm: invalid operands (*ABS* and .text.c51 sections) for `-'; invalid operands (*ABS* and .text.c51 sections) for `-'
   #531 att `andq $.+c531_b+c531_b--1412981753-.-c531_b-c531_b-c531_b-c531_b, .+.+.-c531_f--16+c531_f-27-c531_b-c531_b(%rip)` intel `and QWORD PTR [rip+(((((. + .) + .) - ((c531_f - -16) + (c531_f - 27))) - c531_b) - c531_b)], OFFSET (((((. + ((c531_b + c531_b) - (-1412981753 - .))) - c531_b) - c531_b) - c531_b) - c531_b)` ref `-`: asm: invalid operands (.text.c531 and .text.c531 sections) for `+'; invalid operands (.text.c531 and .text.c531 sections) for `+'; invalid operands (*ABS* and .text.c531 sections) for `-'; invalid operands (*ABS* and .text.c531 sections) for `-'; invalid operands (*ABS* and .text.c531 sections) for `-'
@@ -324,6 +327,8 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2033
 -- asm-rejects [after(#290), nested(#291)]
   #906 att `movl $c906_f-13-.+.+c906_b-1154761823-c906_b, %r11d` intel `mov r11d, OFFSET ((((c906_f - 13) - .) + ((. + c906_b) - 1154761823)) - c906_b)` ref `movl $0-13-1154761823+c906_f-c906_s+c906_e-c906_b+c906_b, %r11d`: asm: invalid operands (.text.c906 and .text.c906 sections) for `+'
   #2922 att `movq $c2922_b-7422380097959578652-.+c2922_b-c2922_b-c2922_b-c2922_b, %r14` intel `mov r14, OFFSET (((((c2922_b - (7422380097959578652 - .)) + c2922_b) - c2922_b) - c2922_b) - c2922_b)` ref `movq $0-7422380097959578652+c2922_b-c2922_b+c2922_e-c2922_b+c2922_b-c2922_b, %r14`: asm: invalid operands (*ABS* and .text.c2922 sections) for `-'
+-- asm-rejects [nested(#291), aw32]
+  #2245 att `lea -19-c2245_f-7125202938742781317-c2245_f+c2245_b+c2245_b(%r15d,%r12d,1), %r15` intel `lea r15, [r15d+r12d*1+((((-19 - (c2245_f - 7125202938742781317)) - c2245_f) + c2245_b) + c2245_b)]` ref `lea -19+7125202938742781317+c2245_b-c2245_f+c2245_b-c2245_f(%r15d,%r12d,1), %r15`: asm: invalid operands (*ABS* and .text.c2245 sections) for `-'; invalid operands (*ABS* and .text.c2245 sections) for `-'; invalid operands (.text.c2245 and .text.c2245 sections) for `+'; value of 9d1e31ad9baac868 too large for field of 4 bytes at 0000000000000091
 -- asm-rejects [nested(#291), rip-noncanonical]
   #526 att `andl $c526_f-23-c526_b, .-c526_b+26-c526_b--10-c526_b-c526_b(%rip)` intel `and DWORD PTR [rip+(((. - ((c526_b + 26) - (c526_b - -10))) - c526_b) - c526_b)], OFFSET ((c526_f - 23) - c526_b)` ref `-`: asm: invalid operands (*ABS* and .text.c526 sections) for `-'; invalid operands (*ABS* and .text.c526 sections) for `-'
   #2100 att `addb -11+c2100_b+c2100_b-c2100_f-.+.-c2100_b-c2100_b-c2100_b-c2100_b(%rip), %r13b` intel `add r13b, BYTE PTR [rip+((((((-11 + (c2100_b + c2100_b)) - (c2100_f - (. + .))) - c2100_b) - c2100_b) - c2100_b) - c2100_b)]` ref `-`: asm: invalid operands (.text.c2100 and .text.c2100 sections) for `+'; invalid operands (*ABS* and .text.c2100 sections) for `-'; invalid operands (*ABS* and .text.c2100 sections) for `-'; invalid operands (*ABS* and .text.c2100 sections) for `-'; invalid operands (*ABS* and .text.c2100 sections) for `-'
@@ -345,22 +350,17 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2033
   #2882 att `incw c2882_b-c2882_b-c2882_b(%rip)` intel `inc WORD PTR [rip+((c2882_b - c2882_b) - c2882_b)]` ref `-`: asm [66 ff 05 ec ac b5 ff] enc [66 ff 05 80 ad b5 ff]
 -- enc-none,asm-accepts [after(#290), rip-noncanonical, aw32]
   #1642 att `andq .-c1642_b-c1642_b(%rip), %r12` intel `and r12, QWORD PTR [rip+((. - c1642_b) - c1642_b)]` ref `-`: asm [4c 23 25 b9 2c ba ff] enc [none]
--- enc-none,asm-accepts [aw32, disp-oversize]
-  #306 att `movb 6048350204959838868(%r9d), %r8b` intel `mov r8b, BYTE PTR [r9d+6048350204959838868]` ref `movb 6048350204959838868(%r9d), %r8b`: asm [67 45 8a 81 94 d2 ca 43] enc [none]
-  #891 att `lea 4360452754225882310(,%ecx,4), %esp` intel `lea esp, [ecx*4+4360452754225882310]` ref `lea 4360452754225882310(,%ecx,4), %esp`: asm [67 8d 24 8d c6 e4 81 63] enc [none]
-  #1245 att `testq $-98, 4417467375747251800(%edi)` intel `test QWORD PTR [edi+4417467375747251800], -98` ref `testq $-98, 4417467375747251800(%edi)`: asm [67 48 f7 87 58 be 4a 6a 9e ff ff ff] enc [none]
-  #2886 att `subl $c2886_f-c2886_b, -3349206303799821645(%edx,%ecx,8)` intel `sub DWORD PTR [edx+ecx*8+-3349206303799821645], OFFSET (c2886_f - c2886_b)` ref `subl $c2886_f-c2886_b, -3349206303799821645(%edx,%ecx,8)`: asm [67 81 ac ca b3 3a 83 8e 00 01 00 00] enc [none]
 -- enc-none,asm-accepts [aw32, imm-oversize]
   #420 att `addl $6627042375692128048, 12(%r11d)` intel `add DWORD PTR [r11d+12], 6627042375692128048` ref `addl $6627042375692128048, 12(%r11d)`: asm [67 41 81 43 0c 30 0f 97 da] enc [none]
-  #1070 att `cmpw $282855026, farL+-19(%ebp,%r14d,2)` intel `cmp WORD PTR [ebp+r14d*2+(farL + -19)], 282855026` ref `cmpw $282855026, -19+farL(%ebp,%r14d,2)`: asm [67 66 42 81 bc 75 ed bf 4a 00 72 06] enc [none]
+  #1070 att `cmpw $282855026, farL+-19(%ebp,%r14d,2)` intel `cmp WORD PTR [ebp+r14d*2+(farL + -19)], 282855026` ref `cmpw $282855026, -19+farL(%ebp,%r14d,2)`: asm [67 66 42 81 bc 75 ed af 4c 00 72 06] enc [none]
   #2042 att `testw $58706002, 103(%r15d)` intel `test WORD PTR [r15d+103], 58706002` ref `testw $58706002, 103(%r15d)`: asm [67 66 41 f7 47 67 52 c8] enc [none]
 -- enc-none,asm-accepts [aw32, setcc-width]
   #241 att `setbe -1027002112(%ebp)` intel `setbe QWORD PTR [ebp+-1027002112]` ref `setbe -1027002112(%ebp)`: asm [67 0f 96 85 00 31 c9 c2] enc [none]
-  #1532 att `setp farL+-10` intel `setp DWORD PTR [(farL + -10)]` ref `setp -10+farL`: asm [0f 9a 04 25 f6 bf 4a 00] enc [none]
+  #1532 att `setp farL+-10` intel `setp DWORD PTR [(farL + -10)]` ref `setp -10+farL`: asm [0f 9a 04 25 f6 af 4c 00] enc [none]
 -- enc-none,asm-accepts [aw32]
-  #1384 att `addq farL+10(%rip), %rsi` intel `add rsi, QWORD PTR [rip+(farL + 10)]` ref `addq 10+farL(%rip), %rsi`: asm [48 03 35 ba d9 05 00] enc [none]
-  #1927 att `movq %r14, farL(%rip)` intel `mov QWORD PTR [rip+farL], r14` ref `movq %r14, farL(%rip)`: asm [4c 89 35 f9 e6 03 00] enc [none]
-  #2437 att `movzwl ext@GOTPCREL(%rip), %r13d` intel `movzx r13d, WORD PTR [rip+ext@GOTPCREL]` ref `movzwl ext@GOTPCREL(%rip), %r13d`: asm [44 0f b7 2d 89 1b 02 00] enc [none]
+  #1384 att `addq farL+10(%rip), %rsi` intel `add rsi, QWORD PTR [rip+(farL + 10)]` ref `addq 10+farL(%rip), %rsi`: asm [48 03 35 ba c9 07 00] enc [none]
+  #1927 att `movq %r14, farL(%rip)` intel `mov QWORD PTR [rip+farL], r14` ref `movq %r14, farL(%rip)`: asm [4c 89 35 f9 d6 05 00] enc [none]
+  #2437 att `movzwl ext@GOTPCREL(%rip), %r13d` intel `movzx r13d, WORD PTR [rip+ext@GOTPCREL]` ref `movzwl ext@GOTPCREL(%rip), %r13d`: asm [44 0f b7 2d 89 0b 04 00] enc [none]
 -- enc-none,asm-accepts [disp-oversize]
   #437 att `lea 8913713263934011485(%r13,%r10,2), %ebx` intel `lea ebx, [r13+r10*2+8913713263934011485]` ref `lea 8913713263934011485(%r13,%r10,2), %ebx`: asm [43 8d 9c 55 5d 78 79 96] enc [none]
   #678 att `lea -6781669245999375798(%r8,%r13,2), %cx` intel `lea cx, [r8+r13*2+-6781669245999375798]` ref `lea -6781669245999375798(%r8,%r13,2), %cx`: asm [66 43 8d 8c 68 4a 1a 04 68] enc [none]
@@ -394,10 +394,10 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2033
 -- enc-none,asm-accepts [rip-noncanonical, setcc-width]
   #2058 att `setne c2058_f-c2058_b(%rip)` intel `setne QWORD PTR [rip+(c2058_f - c2058_b)]` ref `setne c2058_e-c2058_b+c2058_f(%rip)`: asm [0f 95 05 70 a8 b8 ff] enc [none]
 -- enc-none,asm-accepts [setcc-width]
-  #402 att `setp farL(%rax)` intel `setp DWORD PTR [rax+farL]` ref `setp farL(%rax)`: asm [0f 9a 80 00 c0 4a 00] enc [none]
+  #402 att `setp farL(%rax)` intel `setp DWORD PTR [rax+farL]` ref `setp farL(%rax)`: asm [0f 9a 80 00 b0 4c 00] enc [none]
   #485 att `setle 32(,%rax,8)` intel `setle QWORD PTR [rax*8+32]` ref `setle 32(,%rax,8)`: asm [0f 9e 04 c5 20 00 00 00] enc [none]
   #561 att `setb -76(,%r8,8)` intel `setb QWORD PTR [r8*8+-76]` ref `setb -76(,%r8,8)`: asm [42 0f 92 04 c5 b4 ff ff ff] enc [none]
-  #728 att `sets ext@GOTPCREL(%rip)` intel `sets QWORD PTR [rip+ext@GOTPCREL]` ref `sets ext@GOTPCREL(%rip)`: asm [0f 98 05 4e 4b 08 00] enc [none]
+  #728 att `sets ext@GOTPCREL(%rip)` intel `sets QWORD PTR [rip+ext@GOTPCREL]` ref `sets ext@GOTPCREL(%rip)`: asm [0f 98 05 4e 3b 0a 00] enc [none]
   #730 att `setge -129` intel `setge WORD PTR [-129]` ref `setge -129`: asm [0f 9d 04 25 7f ff ff ff] enc [none]
   #1160 att `setnp -86(%rbp,%r11,4)` intel `setnp QWORD PTR [rbp+r11*4+-86]` ref `setnp -86(%rbp,%r11,4)`: asm [42 0f 9b 44 9d aa] enc [none]
 -- printer [after(#290), nested(#291), rel-noncanonical]
@@ -495,20 +495,21 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2033
   #672 att `addb $-15-.-c672_f-c672_b-.-c672_b-c672_b, %r10b` intel `add r10b, OFFSET (((-15 - (. - c672_f)) - ((c672_b - .) - c672_b)) - c672_b)` ref `addb $-15+c672_f-c672_s+c672_s-c672_b+c672_b-c672_b, %r10b`: asm: invalid operands (*ABS* and .text.c672 sections) for `-'; invalid operands (*ABS* and .text.c672 sections) for `-'; invalid operands (*ABS* and .text.c672 sections) for `-'; invalid operands (*ABS* and .text.c672 sections) for `-'; invalid operands (*ABS* and .text.c672 sections) for `-'
   #676 att `imulq $.-c676_b-.+c676_f-c676_b+11--27+c676_b+c676_b+c676_b+c676_b, %r13, %rbx` intel `imul rbx, r13, OFFSET ((((((. - c676_b) - (. + c676_f)) - ((c676_b + 11) - (-27 + c676_b))) + c676_b) + c676_b) + c676_b)` ref `imulq $0-11+-27+c676_s-c676_b+c676_b-c676_s+c676_b-c676_f+c676_b-c676_b+c676_b, %r13, %rbx`: asm: invalid operands (*ABS* and .text.c676 sections) for `-'; invalid operands (.text.c676 and .text.c676 sections) for `+'; invalid operands (.text.c676 and .text.c676 sections) for `+'
 == llvm_att: 3000 cases
-agree: 1941
+agree: 1945
 agree(hint): 15
+asm-rejects [after(#290), nested(#291), aw32]: 2
 asm-rejects [after(#290), nested(#291), rip-noncanonical]: 5
 asm-rejects [after(#290), nested(#291)]: 2
+asm-rejects [nested(#291), aw32]: 1
 asm-rejects [nested(#291), rip-noncanonical]: 3
 asm-rejects [nop-n(§5.5)]: 4
 asm-rejects [slot-noncanonical]: 1
-both-reject: 668
+both-reject: 665
 disagree [after(#290), nested(#291), rip-noncanonical]: 1
 disagree [aw32]: 4
 disagree [nested(#291), rip-noncanonical]: 1
 disagree [rip-noncanonical]: 3
 enc-none,asm-accepts [after(#290), rip-noncanonical, aw32]: 1
-enc-none,asm-accepts [aw32, disp-oversize]: 4
 enc-none,asm-accepts [aw32, imm-oversize]: 3
 enc-none,asm-accepts [aw32, setcc-width]: 2
 enc-none,asm-accepts [aw32]: 3
@@ -538,14 +539,16 @@ printer(rejected) [nested(#291), rel-noncanonical]: 3
 printer(rejected) [nested(#291), rip-noncanonical]: 3
 printer(rejected) [nested(#291)]: 26
 printer(rejected) [nop-n(§5.5)]: 65
-parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2038
+parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2042
   parser-image, not agreeing: asm-rejects [nop-n(§5.5)]: 3
-  parser-image, not agreeing: enc-none,asm-accepts [aw32, disp-oversize]: 4
   parser-image, not agreeing: enc-none,asm-accepts [aw32, imm-oversize]: 2
   parser-image, not agreeing: enc-none,asm-accepts [disp-oversize]: 4
   parser-image, not agreeing: enc-none,asm-accepts [imm-oversize]: 36
   parser-image, not agreeing: enc-none,asm-accepts [pad>255]: 18
   parser-image, not agreeing: printer(rejected) [nop-n(§5.5)]: 58
+-- asm-rejects [after(#290), nested(#291), aw32]
+  #1461 att `imull $c1461_f, .+.-31+3219353456430277307-11+c1461_b-29(%r14d,%r12d,2), %eax` intel `imul eax, DWORD PTR [r14d+r12d*2+(((. + .) - (31 + 3219353456430277307)) - ((11 + c1461_b) - 29))], OFFSET c1461_f` ref `imull $c1461_f, 0-31-3219353456430277307-11+29+c1461_e-c1461_b+c1461_s(%r14d,%r12d,2), %eax`: asm: expected relocatable expression
+  #2889 att `subl $-27+23+.+.-c2889_b, -6-c2889_f-.--2489101988967379842+c2889_b(%eax)` intel `sub DWORD PTR [eax+(((-6 - (c2889_f - .)) - -2489101988967379842) + c2889_b)], OFFSET ((-27 + ((23 + .) + .)) - c2889_b)` ref `subl $-27+23+c2889_e-c2889_b+c2889_e, -6--2489101988967379842+c2889_s-c2889_f+c2889_b(%eax)`: asm: expected relocatable expression; expected relocatable expression
 -- asm-rejects [after(#290), nested(#291), rip-noncanonical]
   #51 att `xorq %r14, .-.-.+94-c51_b-c51_b(%rip)` intel `xor QWORD PTR [rip+(((. - ((. - .) + 94)) - c51_b) - c51_b)], r14` ref `-`: asm: expected relocatable expression
   #531 att `andq $.+c531_b+c531_b--1412981753-.-c531_b-c531_b-c531_b-c531_b, .+.+.-c531_f--16+c531_f-27-c531_b-c531_b(%rip)` intel `and QWORD PTR [rip+(((((. + .) + .) - ((c531_f - -16) + (c531_f - 27))) - c531_b) - c531_b)], OFFSET (((((. + ((c531_b + c531_b) - (-1412981753 - .))) - c531_b) - c531_b) - c531_b) - c531_b)` ref `-`: asm: expected relocatable expression; expected relocatable expression
@@ -555,6 +558,8 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2038
 -- asm-rejects [after(#290), nested(#291)]
   #906 att `movl $c906_f-13-.+.+c906_b-1154761823-c906_b, %r11d` intel `mov r11d, OFFSET ((((c906_f - 13) - .) + ((. + c906_b) - 1154761823)) - c906_b)` ref `movl $0-13-1154761823+c906_f-c906_s+c906_e-c906_b+c906_b, %r11d`: asm: expected relocatable expression
   #2922 att `movq $c2922_b-7422380097959578652-.+c2922_b-c2922_b-c2922_b-c2922_b, %r14` intel `mov r14, OFFSET (((((c2922_b - (7422380097959578652 - .)) + c2922_b) - c2922_b) - c2922_b) - c2922_b)` ref `movq $0-7422380097959578652+c2922_b-c2922_b+c2922_e-c2922_b+c2922_b-c2922_b, %r14`: asm: expected relocatable expression
+-- asm-rejects [nested(#291), aw32]
+  #2245 att `lea -19-c2245_f-7125202938742781317-c2245_f+c2245_b+c2245_b(%r15d,%r12d,1), %r15` intel `lea r15, [r15d+r12d*1+((((-19 - (c2245_f - 7125202938742781317)) - c2245_f) + c2245_b) + c2245_b)]` ref `lea -19+7125202938742781317+c2245_b-c2245_f+c2245_b-c2245_f(%r15d,%r12d,1), %r15`: asm: expected relocatable expression
 -- asm-rejects [nested(#291), rip-noncanonical]
   #526 att `andl $c526_f-23-c526_b, .-c526_b+26-c526_b--10-c526_b-c526_b(%rip)` intel `and DWORD PTR [rip+(((. - ((c526_b + 26) - (c526_b - -10))) - c526_b) - c526_b)], OFFSET ((c526_f - 23) - c526_b)` ref `-`: asm: expected relocatable expression
   #2100 att `addb -11+c2100_b+c2100_b-c2100_f-.+.-c2100_b-c2100_b-c2100_b-c2100_b(%rip), %r13b` intel `add r13b, BYTE PTR [rip+((((((-11 + (c2100_b + c2100_b)) - (c2100_f - (. + .))) - c2100_b) - c2100_b) - c2100_b) - c2100_b)]` ref `-`: asm: expected relocatable expression
@@ -581,22 +586,17 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2038
   #2882 att `incw c2882_b-c2882_b-c2882_b(%rip)` intel `inc WORD PTR [rip+((c2882_b - c2882_b) - c2882_b)]` ref `-`: asm [66 ff 05 bc f4 b5 ff] enc [66 ff 05 c0 f4 b5 ff]
 -- enc-none,asm-accepts [after(#290), rip-noncanonical, aw32]
   #1642 att `andq .-c1642_b-c1642_b(%rip), %r12` intel `and r12, QWORD PTR [rip+((. - c1642_b) - c1642_b)]` ref `-`: asm [4c 23 25 3e 50 ba ff] enc [none]
--- enc-none,asm-accepts [aw32, disp-oversize]
-  #306 att `movb 6048350204959838868(%r9d), %r8b` intel `mov r8b, BYTE PTR [r9d+6048350204959838868]` ref `movb 6048350204959838868(%r9d), %r8b`: asm [67 45 8a 81 94 d2 ca 43] enc [none]
-  #891 att `lea 4360452754225882310(,%ecx,4), %esp` intel `lea esp, [ecx*4+4360452754225882310]` ref `lea 4360452754225882310(,%ecx,4), %esp`: asm [67 8d 24 8d c6 e4 81 63] enc [none]
-  #1245 att `testq $-98, 4417467375747251800(%edi)` intel `test QWORD PTR [edi+4417467375747251800], -98` ref `testq $-98, 4417467375747251800(%edi)`: asm [67 48 f7 87 58 be 4a 6a 9e ff ff ff] enc [none]
-  #2886 att `subl $c2886_f-c2886_b, -3349206303799821645(%edx,%ecx,8)` intel `sub DWORD PTR [edx+ecx*8+-3349206303799821645], OFFSET (c2886_f - c2886_b)` ref `subl $c2886_f-c2886_b, -3349206303799821645(%edx,%ecx,8)`: asm [67 81 ac ca b3 3a 83 8e 00 01 00 00] enc [none]
 -- enc-none,asm-accepts [aw32, imm-oversize]
   #420 att `addl $6627042375692128048, 12(%r11d)` intel `add DWORD PTR [r11d+12], 6627042375692128048` ref `addl $6627042375692128048, 12(%r11d)`: asm [67 41 81 43 0c 30 0f 97 da] enc [none]
-  #1070 att `cmpw $282855026, farL+-19(%ebp,%r14d,2)` intel `cmp WORD PTR [ebp+r14d*2+(farL + -19)], 282855026` ref `cmpw $282855026, -19+farL(%ebp,%r14d,2)`: asm [67 66 42 81 bc 75 ed 6f 4a 00 72 06] enc [none]
+  #1070 att `cmpw $282855026, farL+-19(%ebp,%r14d,2)` intel `cmp WORD PTR [ebp+r14d*2+(farL + -19)], 282855026` ref `cmpw $282855026, -19+farL(%ebp,%r14d,2)`: asm [67 66 42 81 bc 75 ed 4f 4c 00 72 06] enc [none]
   #2042 att `testw $58706002, 103(%r15d)` intel `test WORD PTR [r15d+103], 58706002` ref `testw $58706002, 103(%r15d)`: asm [67 66 41 f7 47 67 52 c8] enc [none]
 -- enc-none,asm-accepts [aw32, setcc-width]
   #241 att `setbe -1027002112(%ebp)` intel `setbe QWORD PTR [ebp+-1027002112]` ref `setbe -1027002112(%ebp)`: asm [67 0f 96 85 00 31 c9 c2] enc [none]
-  #1532 att `setp farL+-10` intel `setp DWORD PTR [(farL + -10)]` ref `setp -10+farL`: asm [0f 9a 04 25 f6 6f 4a 00] enc [none]
+  #1532 att `setp farL+-10` intel `setp DWORD PTR [(farL + -10)]` ref `setp -10+farL`: asm [0f 9a 04 25 f6 4f 4c 00] enc [none]
 -- enc-none,asm-accepts [aw32]
-  #1384 att `addq farL+10(%rip), %rsi` intel `add rsi, QWORD PTR [rip+(farL + 10)]` ref `addq 10+farL(%rip), %rsi`: asm [48 03 35 7a ab 05 00] enc [none]
-  #1927 att `movq %r14, farL(%rip)` intel `mov QWORD PTR [rip+farL], r14` ref `movq %r14, farL(%rip)`: asm [4c 89 35 79 c6 03 00] enc [none]
-  #2437 att `movzwl ext@GOTPCREL(%rip), %r13d` intel `movzx r13d, WORD PTR [rip+ext@GOTPCREL]` ref `movzwl ext@GOTPCREL(%rip), %r13d`: asm [44 0f b7 2d c9 03 02 00] enc [none]
+  #1384 att `addq farL+10(%rip), %rsi` intel `add rsi, QWORD PTR [rip+(farL + 10)]` ref `addq 10+farL(%rip), %rsi`: asm [48 03 35 7a 8b 07 00] enc [none]
+  #1927 att `movq %r14, farL(%rip)` intel `mov QWORD PTR [rip+farL], r14` ref `movq %r14, farL(%rip)`: asm [4c 89 35 79 a6 05 00] enc [none]
+  #2437 att `movzwl ext@GOTPCREL(%rip), %r13d` intel `movzx r13d, WORD PTR [rip+ext@GOTPCREL]` ref `movzwl ext@GOTPCREL(%rip), %r13d`: asm [44 0f b7 2d c9 e3 03 00] enc [none]
 -- enc-none,asm-accepts [disp-oversize]
   #223 att `andl -6704259660335805827, %edi` intel `and edi, DWORD PTR [-6704259660335805827]` ref `andl -6704259660335805827, %edi`: asm [23 3c 25 7d 0a b4 0f] enc [none]
   #951 att `mulq 6262041815855973617` intel `mul QWORD PTR [6262041815855973617]` ref `mulq 6262041815855973617`: asm [48 f7 24 25 f1 c4 bc 92] enc [none]
@@ -625,10 +625,10 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2038
 -- enc-none,asm-accepts [rip-noncanonical, setcc-width]
   #2058 att `setne c2058_f-c2058_b(%rip)` intel `setne QWORD PTR [rip+(c2058_f - c2058_b)]` ref `setne c2058_e-c2058_b+c2058_f(%rip)`: asm [0f 95 05 70 da b8 ff] enc [none]
 -- enc-none,asm-accepts [setcc-width]
-  #402 att `setp farL(%rax)` intel `setp DWORD PTR [rax+farL]` ref `setp farL(%rax)`: asm [0f 9a 80 00 70 4a 00] enc [none]
+  #402 att `setp farL(%rax)` intel `setp DWORD PTR [rax+farL]` ref `setp farL(%rax)`: asm [0f 9a 80 00 50 4c 00] enc [none]
   #485 att `setle 32(,%rax,8)` intel `setle QWORD PTR [rax*8+32]` ref `setle 32(,%rax,8)`: asm [0f 9e 04 c5 20 00 00 00] enc [none]
   #561 att `setb -76(,%r8,8)` intel `setb QWORD PTR [r8*8+-76]` ref `setb -76(,%r8,8)`: asm [42 0f 92 04 c5 b4 ff ff ff] enc [none]
-  #728 att `sets ext@GOTPCREL(%rip)` intel `sets QWORD PTR [rip+ext@GOTPCREL]` ref `sets ext@GOTPCREL(%rip)`: asm [0f 98 05 8e 0b 08 00] enc [none]
+  #728 att `sets ext@GOTPCREL(%rip)` intel `sets QWORD PTR [rip+ext@GOTPCREL]` ref `sets ext@GOTPCREL(%rip)`: asm [0f 98 05 8e eb 09 00] enc [none]
   #730 att `setge -129` intel `setge WORD PTR [-129]` ref `setge -129`: asm [0f 9d 04 25 7f ff ff ff] enc [none]
   #1160 att `setnp -86(%rbp,%r11,4)` intel `setnp QWORD PTR [rbp+r11*4+-86]` ref `setnp -86(%rbp,%r11,4)`: asm [42 0f 9b 44 9d aa] enc [none]
 -- printer [after(#290), nested(#291), aw32]
@@ -727,18 +727,19 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2038
   #381 att `nop 3` intel `.nops 3` ref `.nops 3`: asm: ambiguous instructions require an explicit suffix (could be 'nopw', 'nopl', or 'nopq')
   #472 att `nop 8` intel `.nops 8` ref `.nops 8`: asm: ambiguous instructions require an explicit suffix (could be 'nopw', 'nopl', or 'nopq')
 == gnu_intel: 3000 cases
-agree: 2026
+agree: 2030
 agree(hint): 2
 asm-rejects []: 4
+asm-rejects [after(#290), nested(#291), aw32]: 2
 asm-rejects [after(#290), nested(#291), rip-noncanonical]: 6
 asm-rejects [after(#290), nested(#291)]: 2
+asm-rejects [nested(#291), aw32]: 1
 asm-rejects [nested(#291), rip-noncanonical]: 4
 asm-rejects [rip-noncanonical]: 1
 asm-rejects [slot-noncanonical]: 1
-both-reject: 671
+both-reject: 668
 disagree [aw32]: 4
 disagree [rip-noncanonical]: 2
-enc-none,asm-accepts [aw32, disp-oversize]: 4
 enc-none,asm-accepts [aw32, imm-oversize]: 3
 enc-none,asm-accepts [aw32, movx-width]: 1
 enc-none,asm-accepts [aw32]: 3
@@ -767,9 +768,8 @@ printer(rejected) [after(#290)]: 6
 printer(rejected) [nested(#291), rel-noncanonical]: 5
 printer(rejected) [nested(#291), rip-noncanonical]: 4
 printer(rejected) [nested(#291)]: 26
-parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2090
+parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2094
   parser-image, not agreeing: asm-rejects []: 4
-  parser-image, not agreeing: enc-none,asm-accepts [aw32, disp-oversize]: 4
   parser-image, not agreeing: enc-none,asm-accepts [aw32, imm-oversize]: 2
   parser-image, not agreeing: enc-none,asm-accepts [disp-oversize]: 4
   parser-image, not agreeing: enc-none,asm-accepts [imm-oversize]: 37
@@ -781,6 +781,9 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2090
   #1455 att `shrd $-1, %cx, %r13w` intel `shrd r13w, cx, -1` ref `shrd $-1, %cx, %r13w`: asm: operand type mismatch for `shrd'
   #2509 att `shrd $-25, %r15, %r12` intel `shrd r12, r15, -25` ref `shrd $-25, %r15, %r12`: asm: operand type mismatch for `shrd'
   #2892 att `shld $-1, %r9d, -452966956` intel `shld DWORD PTR [-452966956], r9d, -1` ref `shld $-1, %r9d, -452966956`: asm: operand type mismatch for `shld'
+-- asm-rejects [after(#290), nested(#291), aw32]
+  #1461 att `imull $c1461_f, .+.-31+3219353456430277307-11+c1461_b-29(%r14d,%r12d,2), %eax` intel `imul eax, DWORD PTR [r14d+r12d*2+(((. + .) - (31 + 3219353456430277307)) - ((11 + c1461_b) - 29))], OFFSET c1461_f` ref `imull $c1461_f, 0-31-3219353456430277307-11+29+c1461_e-c1461_b+c1461_s(%r14d,%r12d,2), %eax`: asm: invalid operands (.text.c1461 and .text.c1461 sections) for `+'; invalid operands (*ABS* and .text.c1461 sections) for `-'; value of d3528f16970c1e46 too large for field of 4 bytes at 000000000000008c
+  #2889 att `subl $-27+23+.+.-c2889_b, -6-c2889_f-.--2489101988967379842+c2889_b(%eax)` intel `sub DWORD PTR [eax+(((-6 - (c2889_f - .)) - -2489101988967379842) + c2889_b)], OFFSET ((-27 + ((23 + .) + .)) - c2889_b)` ref `subl $-27+23+c2889_e-c2889_b+c2889_e, -6--2489101988967379842+c2889_s-c2889_f+c2889_b(%eax)`: asm: invalid operands (.text.c2889 and .text.c2889 sections) for `+'; invalid operands (*ABS* and .text.c2889 sections) for `-'
 -- asm-rejects [after(#290), nested(#291), rip-noncanonical]
   #51 att `xorq %r14, .-.-.+94-c51_b-c51_b(%rip)` intel `xor QWORD PTR [rip+(((. - ((. - .) + 94)) - c51_b) - c51_b)], r14` ref `-`: asm: invalid operands (*ABS* and .text.c51 sections) for `-'
   #342 att `mulq c342_b-.-90+9+.(%rip)` intel `mul QWORD PTR [rip+(c342_b - ((. - 90) + (9 + .)))]` ref `-`: asm: invalid operands (.text.c342 and .text.c342 sections) for `+'
@@ -791,6 +794,8 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2090
 -- asm-rejects [after(#290), nested(#291)]
   #906 att `movl $c906_f-13-.+.+c906_b-1154761823-c906_b, %r11d` intel `mov r11d, OFFSET ((((c906_f - 13) - .) + ((. + c906_b) - 1154761823)) - c906_b)` ref `movl $0-13-1154761823+c906_f-c906_s+c906_e-c906_b+c906_b, %r11d`: asm: invalid operands (.text.c906 and .text.c906 sections) for `+'; invalid operands (*ABS* and .text.c906 sections) for `-'
   #2922 att `movq $c2922_b-7422380097959578652-.+c2922_b-c2922_b-c2922_b-c2922_b, %r14` intel `mov r14, OFFSET (((((c2922_b - (7422380097959578652 - .)) + c2922_b) - c2922_b) - c2922_b) - c2922_b)` ref `movq $0-7422380097959578652+c2922_b-c2922_b+c2922_e-c2922_b+c2922_b-c2922_b, %r14`: asm: invalid operands (*ABS* and .text.c2922 sections) for `-'; invalid operands (.text.c2922 and .text.c2922 sections) for `+'; invalid operands (*ABS* and .text.c2922 sections) for `-'; invalid operands (*ABS* and .text.c2922 sections) for `-'; invalid operands (*ABS* and .text.c2922 sections) for `-'; value of 98fe68a05930b466 too large for field of 4 bytes at 0000000000000085
+-- asm-rejects [nested(#291), aw32]
+  #2245 att `lea -19-c2245_f-7125202938742781317-c2245_f+c2245_b+c2245_b(%r15d,%r12d,1), %r15` intel `lea r15, [r15d+r12d*1+((((-19 - (c2245_f - 7125202938742781317)) - c2245_f) + c2245_b) + c2245_b)]` ref `lea -19+7125202938742781317+c2245_b-c2245_f+c2245_b-c2245_f(%r15d,%r12d,1), %r15`: asm: invalid operands (*ABS* and .text.c2245 sections) for `-'; invalid operands (*ABS* and .text.c2245 sections) for `-'; invalid operands (.text.c2245 and .text.c2245 sections) for `+'; value of 62e1ce5264553372 too large for field of 4 bytes at 0000000000000091
 -- asm-rejects [nested(#291), rip-noncanonical]
   #480 att `incq -5+10-.(%rip)` intel `inc QWORD PTR [rip+(-5 + (10 - .))]` ref `-`: asm: invalid operands (*ABS* and .text.c480 sections) for `-'
   #526 att `andl $c526_f-23-c526_b, .-c526_b+26-c526_b--10-c526_b-c526_b(%rip)` intel `and DWORD PTR [rip+(((. - ((c526_b + 26) - (c526_b - -10))) - c526_b) - c526_b)], OFFSET ((c526_f - 23) - c526_b)` ref `-`: asm: invalid operands (*ABS* and .text.c526 sections) for `-'
@@ -808,21 +813,16 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2090
 -- disagree [rip-noncanonical]
   #10 att `movq 4096(%rip), %rax` intel `mov rax, QWORD PTR [rip+4096]` ref `-`: asm [48 8b 05 00 10 00 00] enc [48 8b 05 f8 02 c0 ff]
   #11 att `movq c11_f(%rip), %rax` intel `mov rax, QWORD PTR [rip+c11_f]` ref `-`: asm [48 8b 05 6a 00 00 00] enc [48 8b 05 c0 0e 40 00]
--- enc-none,asm-accepts [aw32, disp-oversize]
-  #306 att `movb 6048350204959838868(%r9d), %r8b` intel `mov r8b, BYTE PTR [r9d+6048350204959838868]` ref `movb 6048350204959838868(%r9d), %r8b`: asm [67 45 8a 81 94 d2 ca 43] enc [none]
-  #891 att `lea 4360452754225882310(,%ecx,4), %esp` intel `lea esp, [ecx*4+4360452754225882310]` ref `lea 4360452754225882310(,%ecx,4), %esp`: asm [67 8d 24 8d c6 e4 81 63] enc [none]
-  #1245 att `testq $-98, 4417467375747251800(%edi)` intel `test QWORD PTR [edi+4417467375747251800], -98` ref `testq $-98, 4417467375747251800(%edi)`: asm [67 48 f7 87 58 be 4a 6a 9e ff ff ff] enc [none]
-  #2886 att `subl $c2886_f-c2886_b, -3349206303799821645(%edx,%ecx,8)` intel `sub DWORD PTR [edx+ecx*8+-3349206303799821645], OFFSET (c2886_f - c2886_b)` ref `subl $c2886_f-c2886_b, -3349206303799821645(%edx,%ecx,8)`: asm [67 81 ac ca b3 3a 83 8e 00 01 00 00] enc [none]
 -- enc-none,asm-accepts [aw32, imm-oversize]
   #420 att `addl $6627042375692128048, 12(%r11d)` intel `add DWORD PTR [r11d+12], 6627042375692128048` ref `addl $6627042375692128048, 12(%r11d)`: asm [67 41 81 43 0c 30 0f 97 da] enc [none]
-  #1070 att `cmpw $282855026, farL+-19(%ebp,%r14d,2)` intel `cmp WORD PTR [ebp+r14d*2+(farL + -19)], 282855026` ref `cmpw $282855026, -19+farL(%ebp,%r14d,2)`: asm [67 66 42 81 bc 75 ed af 4a 00 72 06] enc [none]
+  #1070 att `cmpw $282855026, farL+-19(%ebp,%r14d,2)` intel `cmp WORD PTR [ebp+r14d*2+(farL + -19)], 282855026` ref `cmpw $282855026, -19+farL(%ebp,%r14d,2)`: asm [67 66 42 81 bc 75 ed af 4c 00 72 06] enc [none]
   #2042 att `testw $58706002, 103(%r15d)` intel `test WORD PTR [r15d+103], 58706002` ref `testw $58706002, 103(%r15d)`: asm [67 66 41 f7 47 67 52 c8] enc [none]
 -- enc-none,asm-accepts [aw32, movx-width]
   #2930 att `movsll -86(%r10d,%eax,2), %r8d` intel `movsx r8d, DWORD PTR [r10d+eax*2+-86]` ref `movsll -86(%r10d,%eax,2), %r8d`: asm [67 45 63 44 42 aa] enc [none]
 -- enc-none,asm-accepts [aw32]
-  #1384 att `addq farL+10(%rip), %rsi` intel `add rsi, QWORD PTR [rip+(farL + 10)]` ref `addq 10+farL(%rip), %rsi`: asm [48 03 35 ba ce 05 00] enc [none]
-  #1927 att `movq %r14, farL(%rip)` intel `mov QWORD PTR [rip+farL], r14` ref `movq %r14, farL(%rip)`: asm [4c 89 35 79 de 03 00] enc [none]
-  #2437 att `movzwl ext@GOTPCREL(%rip), %r13d` intel `movzx r13d, WORD PTR [rip+ext@GOTPCREL]` ref `movzwl ext@GOTPCREL(%rip), %r13d`: asm [44 0f b7 2d 09 13 02 00] enc [none]
+  #1384 att `addq farL+10(%rip), %rsi` intel `add rsi, QWORD PTR [rip+(farL + 10)]` ref `addq 10+farL(%rip), %rsi`: asm [48 03 35 ba ce 07 00] enc [none]
+  #1927 att `movq %r14, farL(%rip)` intel `mov QWORD PTR [rip+farL], r14` ref `movq %r14, farL(%rip)`: asm [4c 89 35 79 de 05 00] enc [none]
+  #2437 att `movzwl ext@GOTPCREL(%rip), %r13d` intel `movzx r13d, WORD PTR [rip+ext@GOTPCREL]` ref `movzwl ext@GOTPCREL(%rip), %r13d`: asm [44 0f b7 2d 09 13 04 00] enc [none]
 -- enc-none,asm-accepts [disp-oversize]
   #437 att `lea 8913713263934011485(%r13,%r10,2), %ebx` intel `lea ebx, [r13+r10*2+8913713263934011485]` ref `lea 8913713263934011485(%r13,%r10,2), %ebx`: asm [43 8d 9c 55 5d 78 79 96] enc [none]
   #678 att `lea -6781669245999375798(%r8,%r13,2), %cx` intel `lea cx, [r8+r13*2+-6781669245999375798]` ref `lea -6781669245999375798(%r8,%r13,2), %cx`: asm [66 43 8d 8c 68 4a 1a 04 68] enc [none]
@@ -947,19 +947,20 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2090
   #672 att `addb $-15-.-c672_f-c672_b-.-c672_b-c672_b, %r10b` intel `add r10b, OFFSET (((-15 - (. - c672_f)) - ((c672_b - .) - c672_b)) - c672_b)` ref `addb $-15+c672_f-c672_s+c672_s-c672_b+c672_b-c672_b, %r10b`: asm: invalid operands (*ABS* and .text.c672 sections) for `-'; invalid operands (*ABS* and .text.c672 sections) for `-'
   #676 att `imulq $.-c676_b-.+c676_f-c676_b+11--27+c676_b+c676_b+c676_b+c676_b, %r13, %rbx` intel `imul rbx, r13, OFFSET ((((((. - c676_b) - (. + c676_f)) - ((c676_b + 11) - (-27 + c676_b))) + c676_b) + c676_b) + c676_b)` ref `imulq $0-11+-27+c676_s-c676_b+c676_b-c676_s+c676_b-c676_f+c676_b-c676_b+c676_b, %r13, %rbx`: asm: invalid operands (.text.c676 and .text.c676 sections) for `+'; invalid operands (.text.c676 and .text.c676 sections) for `+'
 == llvm_intel: 3000 cases
-agree: 1924
+agree: 1927
 agree(hint): 7
+asm-rejects [after(#290), nested(#291), aw32]: 2
 asm-rejects [after(#290), nested(#291), rip-noncanonical]: 6
 asm-rejects [after(#290), nested(#291)]: 2
+asm-rejects [nested(#291), aw32]: 1
 asm-rejects [nested(#291), rip-noncanonical]: 4
 asm-rejects [nop-n(§5.5)]: 4
 asm-rejects [rip-noncanonical]: 1
 asm-rejects [slot-noncanonical]: 1
-both-reject: 685
+both-reject: 681
 disagree [aw32]: 4
 disagree [rip-noncanonical]: 2
 enc-none,asm-accepts []: 1
-enc-none,asm-accepts [aw32, disp-oversize]: 3
 enc-none,asm-accepts [aw32, imm-oversize]: 3
 enc-none,asm-accepts [aw32]: 3
 enc-none,asm-accepts [disp-oversize]: 4
@@ -975,23 +976,27 @@ printer(rejected) [after(#290), nested(#291), rel-noncanonical]: 5
 printer(rejected) [after(#290), nested(#291), rip-noncanonical]: 9
 printer(rejected) [after(#290), nested(#291)]: 78
 printer(rejected) [after(#290)]: 33
+printer(rejected) [aw32, disp-oversize]: 1
 printer(rejected) [aw32]: 2
 printer(rejected) [nested(#291), rel-noncanonical]: 5
 printer(rejected) [nested(#291), rip-noncanonical]: 4
 printer(rejected) [nested(#291)]: 36
 printer(rejected) [rel-noncanonical]: 3
 printer(rejected) [rip-noncanonical]: 2
-parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2051
+parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2053
   parser-image, not agreeing: asm-rejects [nop-n(§5.5)]: 3
   parser-image, not agreeing: enc-none,asm-accepts []: 1
-  parser-image, not agreeing: enc-none,asm-accepts [aw32, disp-oversize]: 3
   parser-image, not agreeing: enc-none,asm-accepts [aw32, imm-oversize]: 2
   parser-image, not agreeing: enc-none,asm-accepts [disp-oversize]: 4
   parser-image, not agreeing: enc-none,asm-accepts [imm-oversize]: 36
   parser-image, not agreeing: enc-none,asm-accepts [pad>255]: 18
   parser-image, not agreeing: enc-none,asm-accepts [push-width]: 2
   parser-image, not agreeing: printer(rejected) []: 42
+  parser-image, not agreeing: printer(rejected) [aw32, disp-oversize]: 1
   parser-image, not agreeing: printer(rejected) [aw32]: 1
+-- asm-rejects [after(#290), nested(#291), aw32]
+  #1461 att `imull $c1461_f, .+.-31+3219353456430277307-11+c1461_b-29(%r14d,%r12d,2), %eax` intel `imul eax, DWORD PTR [r14d+r12d*2+(((. + .) - (31 + 3219353456430277307)) - ((11 + c1461_b) - 29))], OFFSET c1461_f` ref `imull $c1461_f, 0-31-3219353456430277307-11+29+c1461_e-c1461_b+c1461_s(%r14d,%r12d,2), %eax`: asm: unknown token in expression
+  #2889 att `subl $-27+23+.+.-c2889_b, -6-c2889_f-.--2489101988967379842+c2889_b(%eax)` intel `sub DWORD PTR [eax+(((-6 - (c2889_f - .)) - -2489101988967379842) + c2889_b)], OFFSET ((-27 + ((23 + .) + .)) - c2889_b)` ref `subl $-27+23+c2889_e-c2889_b+c2889_e, -6--2489101988967379842+c2889_s-c2889_f+c2889_b(%eax)`: asm: unknown token in expression
 -- asm-rejects [after(#290), nested(#291), rip-noncanonical]
   #51 att `xorq %r14, .-.-.+94-c51_b-c51_b(%rip)` intel `xor QWORD PTR [rip+(((. - ((. - .) + 94)) - c51_b) - c51_b)], r14` ref `-`: asm: unknown token in expression
   #342 att `mulq c342_b-.-90+9+.(%rip)` intel `mul QWORD PTR [rip+(c342_b - ((. - 90) + (9 + .)))]` ref `-`: asm: unknown token in expression
@@ -1002,6 +1007,8 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2051
 -- asm-rejects [after(#290), nested(#291)]
   #906 att `movl $c906_f-13-.+.+c906_b-1154761823-c906_b, %r11d` intel `mov r11d, OFFSET ((((c906_f - 13) - .) + ((. + c906_b) - 1154761823)) - c906_b)` ref `movl $0-13-1154761823+c906_f-c906_s+c906_e-c906_b+c906_b, %r11d`: asm: unexpected token!
   #2922 att `movq $c2922_b-7422380097959578652-.+c2922_b-c2922_b-c2922_b-c2922_b, %r14` intel `mov r14, OFFSET (((((c2922_b - (7422380097959578652 - .)) + c2922_b) - c2922_b) - c2922_b) - c2922_b)` ref `movq $0-7422380097959578652+c2922_b-c2922_b+c2922_e-c2922_b+c2922_b-c2922_b, %r14`: asm: unexpected token!
+-- asm-rejects [nested(#291), aw32]
+  #2245 att `lea -19-c2245_f-7125202938742781317-c2245_f+c2245_b+c2245_b(%r15d,%r12d,1), %r15` intel `lea r15, [r15d+r12d*1+((((-19 - (c2245_f - 7125202938742781317)) - c2245_f) + c2245_b) + c2245_b)]` ref `lea -19+7125202938742781317+c2245_b-c2245_f+c2245_b-c2245_f(%r15d,%r12d,1), %r15`: asm: cannot use more than one symbol in memory operand
 -- asm-rejects [nested(#291), rip-noncanonical]
   #480 att `incq -5+10-.(%rip)` intel `inc QWORD PTR [rip+(-5 + (10 - .))]` ref `-`: asm: unknown token in expression
   #526 att `andl $c526_f-23-c526_b, .-c526_b+26-c526_b--10-c526_b-c526_b(%rip)` intel `and DWORD PTR [rip+(((. - ((c526_b + 26) - (c526_b - -10))) - c526_b) - c526_b)], OFFSET ((c526_f - 23) - c526_b)` ref `-`: asm: unknown token in expression
@@ -1026,18 +1033,14 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2051
   #11 att `movq c11_f(%rip), %rax` intel `mov rax, QWORD PTR [rip+c11_f]` ref `-`: asm [48 8b 05 6a 00 00 00] enc [48 8b 05 40 07 40 00]
 -- enc-none,asm-accepts []
   #312 att `shlw $c312_f, %bx` intel `shl bx, c312_f` ref `shlw $c312_f, %bx`: asm [62 f4 65 18 d1 24 25 40 fc 40 00] enc [none]
--- enc-none,asm-accepts [aw32, disp-oversize]
-  #306 att `movb 6048350204959838868(%r9d), %r8b` intel `mov r8b, BYTE PTR [r9d+6048350204959838868]` ref `movb 6048350204959838868(%r9d), %r8b`: asm [67 45 8a 81 94 d2 ca 43] enc [none]
-  #891 att `lea 4360452754225882310(,%ecx,4), %esp` intel `lea esp, [ecx*4+4360452754225882310]` ref `lea 4360452754225882310(,%ecx,4), %esp`: asm [67 8d 24 8d c6 e4 81 63] enc [none]
-  #1245 att `testq $-98, 4417467375747251800(%edi)` intel `test QWORD PTR [edi+4417467375747251800], -98` ref `testq $-98, 4417467375747251800(%edi)`: asm [67 48 f7 87 58 be 4a 6a 9e ff ff ff] enc [none]
 -- enc-none,asm-accepts [aw32, imm-oversize]
   #420 att `addl $6627042375692128048, 12(%r11d)` intel `add DWORD PTR [r11d+12], 6627042375692128048` ref `addl $6627042375692128048, 12(%r11d)`: asm [67 41 81 43 0c 30 0f 97 da] enc [none]
-  #1070 att `cmpw $282855026, farL+-19(%ebp,%r14d,2)` intel `cmp WORD PTR [ebp+r14d*2+(farL + -19)], 282855026` ref `cmpw $282855026, -19+farL(%ebp,%r14d,2)`: asm [67 66 42 81 bc 75 ed ef 49 00 72 06] enc [none]
+  #1070 att `cmpw $282855026, farL+-19(%ebp,%r14d,2)` intel `cmp WORD PTR [ebp+r14d*2+(farL + -19)], 282855026` ref `cmpw $282855026, -19+farL(%ebp,%r14d,2)`: asm [67 66 42 81 bc 75 ed df 4b 00 72 06] enc [none]
   #2042 att `testw $58706002, 103(%r15d)` intel `test WORD PTR [r15d+103], 58706002` ref `testw $58706002, 103(%r15d)`: asm [67 66 41 f7 47 67 52 c8] enc [none]
 -- enc-none,asm-accepts [aw32]
-  #1384 att `addq farL+10(%rip), %rsi` intel `add rsi, QWORD PTR [rip+(farL + 10)]` ref `addq 10+farL(%rip), %rsi`: asm [48 03 35 fa 6e 05 00] enc [none]
-  #1927 att `movq %r14, farL(%rip)` intel `mov QWORD PTR [rip+farL], r14` ref `movq %r14, farL(%rip)`: asm [4c 89 35 39 9f 03 00] enc [none]
-  #2437 att `movzwl ext@GOTPCREL(%rip), %r13d` intel `movzx r13d, WORD PTR [rip+ext@GOTPCREL]` ref `movzwl ext@GOTPCREL(%rip), %r13d`: asm [44 0f b7 2d 09 f8 01 00] enc [none]
+  #1384 att `addq farL+10(%rip), %rsi` intel `add rsi, QWORD PTR [rip+(farL + 10)]` ref `addq 10+farL(%rip), %rsi`: asm [48 03 35 fa 5e 07 00] enc [none]
+  #1927 att `movq %r14, farL(%rip)` intel `mov QWORD PTR [rip+farL], r14` ref `movq %r14, farL(%rip)`: asm [4c 89 35 39 8f 05 00] enc [none]
+  #2437 att `movzwl ext@GOTPCREL(%rip), %r13d` intel `movzx r13d, WORD PTR [rip+ext@GOTPCREL]` ref `movzwl ext@GOTPCREL(%rip), %r13d`: asm [44 0f b7 2d 09 e8 03 00] enc [none]
 -- enc-none,asm-accepts [disp-oversize]
   #223 att `andl -6704259660335805827, %edi` intel `and edi, DWORD PTR [-6704259660335805827]` ref `andl -6704259660335805827, %edi`: asm [23 3c 25 7d 0a b4 0f] enc [none]
   #951 att `mulq 6262041815855973617` intel `mul QWORD PTR [6262041815855973617]` ref `mulq 6262041815855973617`: asm [48 f7 24 25 f1 c4 bc 92] enc [none]
@@ -1107,6 +1110,8 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2051
   #22 att `imulw $.-., %bp, %r8w` intel `imul r8w, bp, OFFSET (. - .)` ref `imulw $c22_s-c22_e, %bp, %r8w`: asm: unexpected token!
   #274 att `testq .+-20+-31-.+c274_b(%r14), %rbx` intel `test rbx, QWORD PTR [r14+((((. + -20) + -31) - .) + c274_b)]` ref `testq -20+-31+c274_s-c274_e+c274_b(%r14), %rbx`: asm: unknown token in expression
   #286 att `shld $.-c286_b, %dx, %r15w` intel `shld r15w, dx, (. - c286_b)` ref `shld $c286_e-c286_b, %dx, %r15w`: asm: unknown token in expression
+-- printer(rejected) [aw32, disp-oversize]
+  #2886 att `subl $c2886_f-c2886_b, -3349206303799821645(%edx,%ecx,8)` intel `sub DWORD PTR [edx+ecx*8+-3349206303799821645], OFFSET (c2886_f - c2886_b)` ref `subl $c2886_f-c2886_b, -3349206303799821645(%edx,%ecx,8)`: asm: unexpected token!
 -- printer(rejected) [aw32]
   #76 att `notl c76_f--18(%ecx,%edi,4)` intel `not DWORD PTR [ecx+edi*4+(c76_f - -18)]` ref `notl 0--18+c76_f(%ecx,%edi,4)`: asm: unknown token in expression
   #1396 att `imull $c1396_f-c1396_b, farL(%r11d), %r14d` intel `imul r14d, DWORD PTR [r11d+farL], OFFSET (c1396_f - c1396_b)` ref `imull $c1396_f-c1396_b, farL(%r11d), %r14d`: asm: unexpected token!
@@ -1135,3 +1140,498 @@ parser-image cases (parse (att i) = [i]): 2163, agree or both reject: 2051
 -- printer(rejected) [rip-noncanonical]
   #159 att `shrd %cl, %r11, .-c159_b(%rip)` intel `shrd QWORD PTR [rip+(. - c159_b)], r11, cl` ref `shrd %cl, %r11, c159_e-c159_b+c159_s(%rip)`: asm: unknown token in expression
   #1800 att `rorl $.-c1800_b, 5--6+.+-58-c1800_b(%rip)` intel `ror DWORD PTR [rip+((((5 - -6) + .) + -58) - c1800_b)], (. - c1800_b)` ref `rorl $c1800_s-c1800_b, 5--6+-58+c1800_e-c1800_b+c1800_s(%rip)`: asm: unknown token in expression
+== data gnu_ref: 600 data cases
+agree: 489
+asm-rejects []: 1
+asm-rejects [after(#290), nested(#291), value-oversize]: 21
+asm-rejects [after(#290), nested(#291)]: 1
+asm-rejects [after(#290), value-oversize]: 3
+asm-rejects [nested(#291), value-oversize]: 13
+asm-rejects [nested(#291)]: 2
+asm-rejects [slot]: 1
+asm-rejects [value-oversize]: 67
+asm-rejects [width]: 2
+parser-image data cases (parse (att d) = [d]): 251, agree: 226
+  parser-image, not agreeing: asm-rejects [value-oversize]: 25
+-- asm-rejects []
+  #3308 att `.long -1797214615+19+c3308_b` intel `.long ((-1797214615 + 19) + c3308_b)` ref `.long -1797214615+19+c3308_b`: link: relocation truncated to fit: R_X86_64_32 against `.text.c3308'
+-- asm-rejects [after(#290), nested(#291), value-oversize]
+  #3038 att `.short .-c3038_b+.-c3038_f+2147483647` intel `.short ((. - c3038_b) + (. - (c3038_f + 2147483647)))` ref `.short 0-2147483647+c3038_e-c3038_b+c3038_s-c3038_f`: asm: value of ffffffff80000015 too large for field of 2 bytes at 0000000000000089
+  #3040 att `.byte 27-.+c3040_f+.+c3040_f+.-14-c3040_f-c3040_b-c3040_b-c3040_b-c3040_b` intel `.byte (((((((27 - .) + (c3040_f + .)) + ((c3040_f + .) - (14 - c3040_f))) - c3040_b) - c3040_b) - c3040_b) - c3040_b)` ref `.byte 27-14+c3040_f-c3040_e+c3040_s-c3040_b+c3040_f-c3040_b+c3040_e-c3040_b+c3040_f-c3040_b`: asm: value of 914 too large for field of 1 byte at 0000000000000085
+  #3045 att `.short .+28-8218819580712330209+.-.--20-.-c3045_b+c3045_b` intel `.short ((((. + 28) - (8218819580712330209 + .)) - ((. - -20) - (. - c3045_b))) + c3045_b)` ref `.short 28-8218819580712330209+-20+c3045_s-c3045_e+c3045_e-c3045_s+c3045_b-c3045_b`: asm: value of 8df0e322f29ddc27 too large for field of 2 bytes at 0000000000000088
+  #3085 att `.byte -23-.-32768-.+-13+c3085_b` intel `.byte ((-23 - ((. - 32768) - (. + -13))) + c3085_b)` ref `.byte -23+32768+-13+c3085_e-c3085_s+c3085_b`: link: relocation truncated to fit: R_X86_64_8 against `.text.c3085'
+  #3095 att `.long .+.-c3095_f+-5277325074966197780` intel `.long ((. + (. - c3095_f)) + -5277325074966197780)` ref `.long -5277325074966197780+c3095_e-c3095_f+c3095_s`: link: relocation truncated to fit: R_X86_64_32 against `.text.c3095'
+  #3097 att `.long -4294967296-2--989301090-12+.-c3097_b` intel `.long ((-4294967296 - ((2 - -989301090) - (12 + .))) - c3097_b)` ref `.long -4294967296-2+-989301090+12+c3097_e-c3097_b`: asm: value of fffffffec508772e too large for field of 4 bytes at 0000000000000082
+-- asm-rejects [after(#290), nested(#291)]
+  #3493 att `.long c3493_b-1702836234+.-.-c3493_f+c3493_f-c3493_f+c3493_b` intel `.long ((((c3493_b - 1702836234) + (. - .)) - ((c3493_f + c3493_f) - c3493_f)) + c3493_b)` ref `.long 0-1702836234+c3493_b-c3493_e+c3493_e-c3493_f+c3493_f-c3493_f+c3493_b`: link: relocation truncated to fit: R_X86_64_32 against `.text.c3493'
+-- asm-rejects [after(#290), value-oversize]
+  #3130 att `.short .` intel `.short .` ref `.short c3130_e`: link: relocation truncated to fit: R_X86_64_16 against `.text.c3130'
+  #3299 att `.short .` intel `.short .` ref `.short c3299_e`: link: relocation truncated to fit: R_X86_64_16 against `.text.c3299'
+  #3382 att `.byte 6--2719696017275552699-.+c3382_b+c3382_b` intel `.byte ((((6 - -2719696017275552699) - .) + c3382_b) + c3382_b)` ref `.byte 6--2719696017275552699+c3382_b-c3382_e+c3382_b`: link: relocation truncated to fit: R_X86_64_8 against `.text.c3382'
+-- asm-rejects [nested(#291), value-oversize]
+  #3024 att `.byte 15+-14-c3024_f+c3024_b-c3024_f+c3024_b+c3024_b` intel `.byte (((15 + ((-14 - c3024_f) + (c3024_b - c3024_f))) + c3024_b) + c3024_b)` ref `.byte 15+-14+c3024_b-c3024_f+c3024_b-c3024_f+c3024_b`: link: relocation truncated to fit: R_X86_64_8 against `.text.c3024'
+  #3056 att `.short .+c3056_b+9130027682092196094+c3056_f+-8-c3056_b-c3056_b` intel `.short (((((. + c3056_b) + (9130027682092196094 + c3056_f)) + -8) - c3056_b) - c3056_b)` ref `.short 9130027682092196094+-8+c3056_s-c3056_b+c3056_b-c3056_b+c3056_f`: link: relocation truncated to fit: R_X86_64_16 against `.text.c3056'
+  #3077 att `.short 25-.+c3077_b+8647206330539607480+c3077_b+64+-14` intel `.short (((25 - .) + (c3077_b + 8647206330539607480)) + ((c3077_b + 64) + -14))` ref `.short 25+8647206330539607480+64+-14+c3077_b-c3077_s+c3077_b`: link: additional relocation overflows omitted from the output
+  #3101 att `.byte c3101_f+12+7823619946343220316+127-c3101_b` intel `.byte ((c3101_f + ((12 + 7823619946343220316) + 127)) - c3101_b)` ref `.byte 12+7823619946343220316+127+c3101_f-c3101_b`: asm: value of 6c9314e3cf72c5e7 too large for field of 1 byte at 0000000000000082
+  #3202 att `.short c3202_f-.-.+4294967296+30+c3202_b+c3202_b` intel `.short (((((c3202_f - .) - (. + 4294967296)) + 30) + c3202_b) + c3202_b)` ref `.short 0-4294967296+30+c3202_f-c3202_s+c3202_b-c3202_s+c3202_b`: link: additional relocation overflows omitted from the output
+  #3237 att `.byte c3237_b-c3237_f--31+6585766557302408454--14--2459829631609860626+.+c3237_b+c3237_b` intel `.byte ((((c3237_b - (c3237_f - -31)) + ((6585766557302408454 - -14) - (-2459829631609860626 + .))) + c3237_b) + c3237_b)` ref `.byte -31+6585766557302408454--14--2459829631609860626+c3237_b-c3237_f+c3237_b-c3237_s+c3237_b`: link: relocation truncated to fit: R_X86_64_8 against `.text.c3237'
+-- asm-rejects [nested(#291)]
+  #3345 att `.long c3345_f-32767+-299763596-.--18+.` intel `.long (((c3345_f - 32767) + -299763596) - (. - (-18 + .)))` ref `.long 0-32767+-299763596+-18+c3345_f-c3345_s+c3345_s`: link: relocation truncated to fit: R_X86_64_32 against `.text.c3345'
+  #3363 att `.long .+c3363_f+-305419896+-1-c3363_b` intel `.long (((. + (c3363_f + -305419896)) + -1) - c3363_b)` ref `.long -305419896+-1+c3363_s-c3363_b+c3363_f`: link: relocation truncated to fit: R_X86_64_32 against `.text.c3363'
+-- asm-rejects [slot]
+  #3013 att `.quad slot(ext)` intel `.quad slot(ext)` ref `-`: no text (reference printer)
+-- asm-rejects [value-oversize]
+  #3016 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3020 att `.short farL+-22` intel `.short (farL + -22)` ref `.short -22+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3026 att `.short farL+-29` intel `.short (farL + -29)` ref `.short -29+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3042 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3079 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3083 att `.byte c3083_f-c3083_b` intel `.byte (c3083_f - c3083_b)` ref `.byte c3083_f-c3083_b`: asm: value of 256 too large for field of 1 byte at 0000000000000087
+-- asm-rejects [width]
+  #3014 att `.3byte 5` intel `.3byte 5` ref `-`: no text (reference printer)
+  #3015 att `.16byte 5` intel `.16byte 5` ref `-`: no text (reference printer)
+== data llvm_ref: 600 data cases
+agree: 461
+asm-rejects []: 1
+asm-rejects [after(#290), nested(#291), value-oversize]: 21
+asm-rejects [after(#290), nested(#291)]: 1
+asm-rejects [after(#290), value-oversize]: 3
+asm-rejects [nested(#291), value-oversize]: 13
+asm-rejects [nested(#291)]: 2
+asm-rejects [slot]: 1
+asm-rejects [value-oversize]: 95
+asm-rejects [width]: 2
+parser-image data cases (parse (att d) = [d]): 251, agree: 207
+  parser-image, not agreeing: asm-rejects [value-oversize]: 44
+-- asm-rejects []
+  #3308 att `.long -1797214615+19+c3308_b` intel `.long ((-1797214615 + 19) + c3308_b)` ref `.long -1797214615+19+c3308_b`: link: relocation truncated to fit: R_X86_64_32 against `.text.c3308'
+-- asm-rejects [after(#290), nested(#291), value-oversize]
+  #3038 att `.short .-c3038_b+.-c3038_f+2147483647` intel `.short ((. - c3038_b) + (. - (c3038_f + 2147483647)))` ref `.short 0-2147483647+c3038_e-c3038_b+c3038_s-c3038_f`: asm: value of -2147483627 is too large for field of 2 bytes
+  #3040 att `.byte 27-.+c3040_f+.+c3040_f+.-14-c3040_f-c3040_b-c3040_b-c3040_b-c3040_b` intel `.byte (((((((27 - .) + (c3040_f + .)) + ((c3040_f + .) - (14 - c3040_f))) - c3040_b) - c3040_b) - c3040_b) - c3040_b)` ref `.byte 27-14+c3040_f-c3040_e+c3040_s-c3040_b+c3040_f-c3040_b+c3040_e-c3040_b+c3040_f-c3040_b`: asm: value of 914 is too large for field of 1 byte
+  #3045 att `.short .+28-8218819580712330209+.-.--20-.-c3045_b+c3045_b` intel `.short ((((. + 28) - (8218819580712330209 + .)) - ((. - -20) - (. - c3045_b))) + c3045_b)` ref `.short 28-8218819580712330209+-20+c3045_s-c3045_e+c3045_e-c3045_s+c3045_b-c3045_b`: asm: value of -8218819580712330201 is too large for field of 2 bytes
+  #3085 att `.byte -23-.-32768-.+-13+c3085_b` intel `.byte ((-23 - ((. - 32768) - (. + -13))) + c3085_b)` ref `.byte -23+32768+-13+c3085_e-c3085_s+c3085_b`: link: relocation truncated to fit: R_X86_64_8 against `.text.c3085'
+  #3095 att `.long .+.-c3095_f+-5277325074966197780` intel `.long ((. + (. - c3095_f)) + -5277325074966197780)` ref `.long -5277325074966197780+c3095_e-c3095_f+c3095_s`: link: relocation truncated to fit: R_X86_64_32 against `.text.c3095'
+  #3097 att `.long -4294967296-2--989301090-12+.-c3097_b` intel `.long ((-4294967296 - ((2 - -989301090) - (12 + .))) - c3097_b)` ref `.long -4294967296-2+-989301090+12+c3097_e-c3097_b`: asm: value of -5284268242 is too large for field of 4 bytes
+-- asm-rejects [after(#290), nested(#291)]
+  #3493 att `.long c3493_b-1702836234+.-.-c3493_f+c3493_f-c3493_f+c3493_b` intel `.long ((((c3493_b - 1702836234) + (. - .)) - ((c3493_f + c3493_f) - c3493_f)) + c3493_b)` ref `.long 0-1702836234+c3493_b-c3493_e+c3493_e-c3493_f+c3493_f-c3493_f+c3493_b`: link: relocation truncated to fit: R_X86_64_32 against `.text.c3493'
+-- asm-rejects [after(#290), value-oversize]
+  #3130 att `.short .` intel `.short .` ref `.short c3130_e`: link: relocation truncated to fit: R_X86_64_16 against `.text.c3130'
+  #3299 att `.short .` intel `.short .` ref `.short c3299_e`: link: relocation truncated to fit: R_X86_64_16 against `.text.c3299'
+  #3382 att `.byte 6--2719696017275552699-.+c3382_b+c3382_b` intel `.byte ((((6 - -2719696017275552699) - .) + c3382_b) + c3382_b)` ref `.byte 6--2719696017275552699+c3382_b-c3382_e+c3382_b`: link: relocation truncated to fit: R_X86_64_8 against `.text.c3382'
+-- asm-rejects [nested(#291), value-oversize]
+  #3024 att `.byte 15+-14-c3024_f+c3024_b-c3024_f+c3024_b+c3024_b` intel `.byte (((15 + ((-14 - c3024_f) + (c3024_b - c3024_f))) + c3024_b) + c3024_b)` ref `.byte 15+-14+c3024_b-c3024_f+c3024_b-c3024_f+c3024_b`: link: relocation truncated to fit: R_X86_64_8 against `.text.c3024'
+  #3056 att `.short .+c3056_b+9130027682092196094+c3056_f+-8-c3056_b-c3056_b` intel `.short (((((. + c3056_b) + (9130027682092196094 + c3056_f)) + -8) - c3056_b) - c3056_b)` ref `.short 9130027682092196094+-8+c3056_s-c3056_b+c3056_b-c3056_b+c3056_f`: link: relocation truncated to fit: R_X86_64_16 against `.text.c3056'
+  #3077 att `.short 25-.+c3077_b+8647206330539607480+c3077_b+64+-14` intel `.short (((25 - .) + (c3077_b + 8647206330539607480)) + ((c3077_b + 64) + -14))` ref `.short 25+8647206330539607480+64+-14+c3077_b-c3077_s+c3077_b`: link: additional relocation overflows omitted from the output
+  #3101 att `.byte c3101_f+12+7823619946343220316+127-c3101_b` intel `.byte ((c3101_f + ((12 + 7823619946343220316) + 127)) - c3101_b)` ref `.byte 12+7823619946343220316+127+c3101_f-c3101_b`: asm: value of 7823619946343220711 is too large for field of 1 byte
+  #3202 att `.short c3202_f-.-.+4294967296+30+c3202_b+c3202_b` intel `.short (((((c3202_f - .) - (. + 4294967296)) + 30) + c3202_b) + c3202_b)` ref `.short 0-4294967296+30+c3202_f-c3202_s+c3202_b-c3202_s+c3202_b`: link: additional relocation overflows omitted from the output
+  #3237 att `.byte c3237_b-c3237_f--31+6585766557302408454--14--2459829631609860626+.+c3237_b+c3237_b` intel `.byte ((((c3237_b - (c3237_f - -31)) + ((6585766557302408454 - -14) - (-2459829631609860626 + .))) + c3237_b) + c3237_b)` ref `.byte -31+6585766557302408454--14--2459829631609860626+c3237_b-c3237_f+c3237_b-c3237_s+c3237_b`: link: relocation truncated to fit: R_X86_64_8 against `.text.c3237'
+-- asm-rejects [nested(#291)]
+  #3345 att `.long c3345_f-32767+-299763596-.--18+.` intel `.long (((c3345_f - 32767) + -299763596) - (. - (-18 + .)))` ref `.long 0-32767+-299763596+-18+c3345_f-c3345_s+c3345_s`: link: relocation truncated to fit: R_X86_64_32 against `.text.c3345'
+  #3363 att `.long .+c3363_f+-305419896+-1-c3363_b` intel `.long (((. + (c3363_f + -305419896)) + -1) - c3363_b)` ref `.long -305419896+-1+c3363_s-c3363_b+c3363_f`: link: relocation truncated to fit: R_X86_64_32 against `.text.c3363'
+-- asm-rejects [slot]
+  #3013 att `.quad slot(ext)` intel `.quad slot(ext)` ref `-`: no text (reference printer)
+-- asm-rejects [value-oversize]
+  #3012 att `.short 300000` intel `.short 300000` ref `.short 300000`: asm: out of range literal value
+  #3016 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3020 att `.short farL+-22` intel `.short (farL + -22)` ref `.short -22+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3026 att `.short farL+-29` intel `.short (farL + -29)` ref `.short -29+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3030 att `.byte 65535` intel `.byte 65535` ref `.byte 65535`: asm: out of range literal value
+  #3033 att `.byte -6407710805289337349` intel `.byte -6407710805289337349` ref `.byte -6407710805289337349`: asm: out of range literal value
+-- asm-rejects [width]
+  #3014 att `.3byte 5` intel `.3byte 5` ref `-`: no text (reference printer)
+  #3015 att `.16byte 5` intel `.16byte 5` ref `-`: no text (reference printer)
+== data gnu_att: 600 data cases
+agree: 302
+asm-rejects []: 1
+asm-rejects [after(#290), nested(#291), value-oversize]: 20
+asm-rejects [after(#290), nested(#291)]: 1
+asm-rejects [after(#290), value-oversize]: 3
+asm-rejects [nested(#291), value-oversize]: 13
+asm-rejects [nested(#291)]: 2
+asm-rejects [slot]: 1
+asm-rejects [value-oversize]: 67
+asm-rejects [width]: 2
+disagree [after(#290), nested(#291), value-oversize]: 1
+printer [after(#290), nested(#291)]: 3
+printer [after(#290)]: 78
+printer [nested(#291)]: 13
+printer(rejected) []: 4
+printer(rejected) [after(#290), nested(#291)]: 51
+printer(rejected) [after(#290)]: 2
+printer(rejected) [nested(#291), value-oversize]: 1
+printer(rejected) [nested(#291)]: 35
+parser-image data cases (parse (att d) = [d]): 251, agree: 226
+  parser-image, not agreeing: asm-rejects [value-oversize]: 25
+-- asm-rejects []
+  #3308 att `.long -1797214615+19+c3308_b` intel `.long ((-1797214615 + 19) + c3308_b)` ref `.long -1797214615+19+c3308_b`: link: relocation truncated to fit: R_X86_64_32 against `.text.c3308'
+-- asm-rejects [after(#290), nested(#291), value-oversize]
+  #3038 att `.short .-c3038_b+.-c3038_f+2147483647` intel `.short ((. - c3038_b) + (. - (c3038_f + 2147483647)))` ref `.short 0-2147483647+c3038_e-c3038_b+c3038_s-c3038_f`: asm: value of 0000000080000011 too large for field of 2 bytes at 0000000000000089
+  #3040 att `.byte 27-.+c3040_f+.+c3040_f+.-14-c3040_f-c3040_b-c3040_b-c3040_b-c3040_b` intel `.byte (((((((27 - .) + (c3040_f + .)) + ((c3040_f + .) - (14 - c3040_f))) - c3040_b) - c3040_b) - c3040_b) - c3040_b)` ref `.byte 27-14+c3040_f-c3040_e+c3040_s-c3040_b+c3040_f-c3040_b+c3040_e-c3040_b+c3040_f-c3040_b`: asm: invalid operands (*ABS* and .text.c3040 sections) for `-'; invalid operands (.text.c3040 and .text.c3040 sections) for `+'; invalid operands (.text.c3040 and .text.c3040 sections) for `+'; invalid operands (*ABS* and .text.c3040 sections) for `-'; invalid operands (*ABS* and .text.c3040 sections) for `-'; invalid operands (*ABS* and .text.c3040 sections) for `-'; invalid operands (*ABS* and .text.c3040 sections) for `-'
+  #3045 att `.short .+28-8218819580712330209+.-.--20-.-c3045_b+c3045_b` intel `.short ((((. + 28) - (8218819580712330209 + .)) - ((. - -20) - (. - c3045_b))) + c3045_b)` ref `.short 28-8218819580712330209+-20+c3045_s-c3045_e+c3045_e-c3045_s+c3045_b-c3045_b`: asm: invalid operands (.text.c3045 and .text.c3045 sections) for `+'; invalid operands (*ABS* and .text.c3045 sections) for `-'; invalid operands (*ABS* and .text.c3045 sections) for `-'; invalid operands (*ABS* and .text.c3045 sections) for `-'
+  #3085 att `.byte -23-.-32768-.+-13+c3085_b` intel `.byte ((-23 - ((. - 32768) - (. + -13))) + c3085_b)` ref `.byte -23+32768+-13+c3085_e-c3085_s+c3085_b`: asm: invalid operands (*ABS* and .text.c3085 sections) for `-'; invalid operands (*ABS* and .text.c3085 sections) for `-'
+  #3095 att `.long .+.-c3095_f+-5277325074966197780` intel `.long ((. + (. - c3095_f)) + -5277325074966197780)` ref `.long -5277325074966197780+c3095_e-c3095_f+c3095_s`: asm: invalid operands (.text.c3095 and .text.c3095 sections) for `+'
+  #3112 att `.byte .-c3112_f+.-.+c3112_b+c3112_b+c3112_b` intel `.byte (((((. - (c3112_f + .)) - .) + c3112_b) + c3112_b) + c3112_b)` ref `.byte c3112_e-c3112_f+c3112_b-c3112_s+c3112_b-c3112_e+c3112_b`: asm: invalid operands (.text.c3112 and .text.c3112 sections) for `+'
+-- asm-rejects [after(#290), nested(#291)]
+  #3493 att `.long c3493_b-1702836234+.-.-c3493_f+c3493_f-c3493_f+c3493_b` intel `.long ((((c3493_b - 1702836234) + (. - .)) - ((c3493_f + c3493_f) - c3493_f)) + c3493_b)` ref `.long 0-1702836234+c3493_b-c3493_e+c3493_e-c3493_f+c3493_f-c3493_f+c3493_b`: asm: invalid operands (.text.c3493 and .text.c3493 sections) for `+'; invalid operands (*ABS* and .text.c3493 sections) for `-'; invalid operands (*ABS* and .text.c3493 sections) for `-'
+-- asm-rejects [after(#290), value-oversize]
+  #3130 att `.short .` intel `.short .` ref `.short c3130_e`: link: relocation truncated to fit: R_X86_64_16 against `.text.c3130'
+  #3299 att `.short .` intel `.short .` ref `.short c3299_e`: link: relocation truncated to fit: R_X86_64_16 against `.text.c3299'
+  #3382 att `.byte 6--2719696017275552699-.+c3382_b+c3382_b` intel `.byte ((((6 - -2719696017275552699) - .) + c3382_b) + c3382_b)` ref `.byte 6--2719696017275552699+c3382_b-c3382_e+c3382_b`: asm: invalid operands (*ABS* and .text.c3382 sections) for `-'; invalid operands (.text.c3382 and .text.c3382 sections) for `+'; value of 25be4d1e3ec10336 too large for field of 1 byte at 000000000000008b
+-- asm-rejects [nested(#291), value-oversize]
+  #3024 att `.byte 15+-14-c3024_f+c3024_b-c3024_f+c3024_b+c3024_b` intel `.byte (((15 + ((-14 - c3024_f) + (c3024_b - c3024_f))) + c3024_b) + c3024_b)` ref `.byte 15+-14+c3024_b-c3024_f+c3024_b-c3024_f+c3024_b`: asm: invalid operands (*ABS* and .text.c3024 sections) for `-'; invalid operands (.text.c3024 and .text.c3024 sections) for `+'; value of fffffffffffffe01 too large for field of 1 byte at 0000000000000089
+  #3056 att `.short .+c3056_b+9130027682092196094+c3056_f+-8-c3056_b-c3056_b` intel `.short (((((. + c3056_b) + (9130027682092196094 + c3056_f)) + -8) - c3056_b) - c3056_b)` ref `.short 9130027682092196094+-8+c3056_s-c3056_b+c3056_b-c3056_b+c3056_f`: asm: invalid operands (.text.c3056 and .text.c3056 sections) for `+'
+  #3077 att `.short 25-.+c3077_b+8647206330539607480+c3077_b+64+-14` intel `.short (((25 - .) + (c3077_b + 8647206330539607480)) + ((c3077_b + 64) + -14))` ref `.short 25+8647206330539607480+64+-14+c3077_b-c3077_s+c3077_b`: asm: invalid operands (*ABS* and .text.c3077 sections) for `-'; invalid operands (.text.c3077 and .text.c3077 sections) for `+'; value of 78010c57bf528576 too large for field of 2 bytes at 000000000000008d
+  #3101 att `.byte c3101_f+12+7823619946343220316+127-c3101_b` intel `.byte ((c3101_f + ((12 + 7823619946343220316) + 127)) - c3101_b)` ref `.byte 12+7823619946343220316+127+c3101_f-c3101_b`: asm: value of 6c9314e3cf72c5e7 too large for field of 1 byte at 0000000000000082
+  #3202 att `.short c3202_f-.-.+4294967296+30+c3202_b+c3202_b` intel `.short (((((c3202_f - .) - (. + 4294967296)) + 30) + c3202_b) + c3202_b)` ref `.short 0-4294967296+30+c3202_f-c3202_s+c3202_b-c3202_s+c3202_b`: asm: invalid operands (*ABS* and .text.c3202 sections) for `-'; invalid operands (.text.c3202 and .text.c3202 sections) for `+'; value of 0000000100000000 too large for field of 2 bytes at 000000000000008f
+  #3237 att `.byte c3237_b-c3237_f--31+6585766557302408454--14--2459829631609860626+.+c3237_b+c3237_b` intel `.byte ((((c3237_b - (c3237_f - -31)) + ((6585766557302408454 - -14) - (-2459829631609860626 + .))) + c3237_b) + c3237_b)` ref `.byte -31+6585766557302408454--14--2459829631609860626+c3237_b-c3237_f+c3237_b-c3237_s+c3237_b`: asm: invalid operands (.text.c3237 and .text.c3237 sections) for `+'
+-- asm-rejects [nested(#291)]
+  #3345 att `.long c3345_f-32767+-299763596-.--18+.` intel `.long (((c3345_f - 32767) + -299763596) - (. - (-18 + .)))` ref `.long 0-32767+-299763596+-18+c3345_f-c3345_s+c3345_s`: link: relocation truncated to fit: R_X86_64_32 against `.text.c3345'
+  #3363 att `.long .+c3363_f+-305419896+-1-c3363_b` intel `.long (((. + (c3363_f + -305419896)) + -1) - c3363_b)` ref `.long -305419896+-1+c3363_s-c3363_b+c3363_f`: asm: invalid operands (.text.c3363 and .text.c3363 sections) for `+'
+-- asm-rejects [slot]
+  #3013 att `.quad slot(ext)` intel `.quad slot(ext)` ref `-`: asm: junk at end of line, first unrecognized character is `('
+-- asm-rejects [value-oversize]
+  #3016 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3020 att `.short farL+-22` intel `.short (farL + -22)` ref `.short -22+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3026 att `.short farL+-29` intel `.short (farL + -29)` ref `.short -29+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3042 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3079 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3083 att `.byte c3083_f-c3083_b` intel `.byte (c3083_f - c3083_b)` ref `.byte c3083_f-c3083_b`: asm: value of 256 too large for field of 1 byte at 0000000000000087
+-- asm-rejects [width]
+  #3014 att `.3byte 5` intel `.3byte 5` ref `-`: asm: unknown pseudo-op: `.3byte'
+  #3015 att `.16byte 5` intel `.16byte 5` ref `-`: asm: unknown pseudo-op: `.16byte'
+-- disagree [after(#290), nested(#291), value-oversize]
+  #3097 att `.long -4294967296-2--989301090-12+.-c3097_b` intel `.long ((-4294967296 - ((2 - -989301090) - (12 + .))) - c3097_b)` ref `.long -4294967296-2+-989301090+12+c3097_e-c3097_b`: asm [d6 89 f7 3a] expected [2e 77 08 c5]
+-- printer [after(#290), nested(#291)]
+  #3170 att `.long .--6--24-c3170_b+c3170_b` intel `.long (((. - (-6 - -24)) - c3170_b) + c3170_b)` ref `.long 0--6+-24+c3170_e-c3170_b+c3170_b`: asm [6c 44 4b 00] expected [40 44 4b 00]
+  #3408 att `.quad .-4096251733468480791-.-.-256` intel `.quad (((. - 4096251733468480791) - (. - .)) - 256)` ref `.quad 0-4096251733468480791-256+c3408_s-c3408_s+c3408_e`: asm [20 75 bc 53 c0 30 27 c7] expected [ba 7e 54 54 c0 30 27 c7]
+  #3464 att `.quad -88+-4644822736350215764+.+8` intel `.quad (-88 + (-4644822736350215764 + (. + 8)))` ref `.quad -88+-4644822736350215764+8+c3464_e`: asm [aa 3a 7c a3 54 46 8a bf] expected [b2 3a 7c a3 54 46 8a bf]
+-- printer [after(#290)]
+  #3000 att `.quad c3000_f-.` intel `.quad (c3000_f - .)` ref `.quad c3000_f-c3000_e`: asm [7f 00 00 00 00 00 00 00] expected [77 00 00 00 00 00 00 00]
+  #3001 att `.long c3001_b-.` intel `.long (c3001_b - .)` ref `.long c3001_b-c3001_e`: asm [75 ff ff ff] expected [71 ff ff ff]
+  #3002 att `.quad .` intel `.quad .` ref `.quad c3002_e`: asm [0f b7 4a 00 00 00 00 00] expected [17 b7 4a 00 00 00 00 00]
+  #3017 att `.long c3017_f-.` intel `.long (c3017_f - .)` ref `.long c3017_f-c3017_e`: asm [7b 00 00 00] expected [77 00 00 00]
+  #3018 att `.short c3018_f-.` intel `.short (c3018_f - .)` ref `.short c3018_f-c3018_e`: asm [7a 00] expected [78 00]
+  #3019 att `.quad .-c3019_b` intel `.quad (. - c3019_b)` ref `.quad c3019_e-c3019_b`: asm [88 00 00 00 00 00 00 00] expected [90 00 00 00 00 00 00 00]
+-- printer [nested(#291)]
+  #3004 att `.quad 10-3-1` intel `.quad (10 - (3 - 1))` ref `.quad 10-3+1`: asm [06 00 00 00 00 00 00 00] expected [08 00 00 00 00 00 00 00]
+  #3005 att `.long c3005_f-c3005_b+4` intel `.long (c3005_f - (c3005_b + 4))` ref `.long 0-4+c3005_f-c3005_b`: asm [04 01 00 00] expected [fc 00 00 00]
+  #3032 att `.long c3032_f--129-5+-28--27` intel `.long (c3032_f - ((-129 - 5) + (-28 - -27)))` ref `.long 0--129+5--28+-27+c3032_f`: asm [3b d2 4a 00] expected [47 d2 4a 00]
+  #3035 att `.quad c3035_f--17-c3035_f--13+23--20` intel `.quad (((c3035_f - -17) - c3035_f) - ((-13 + 23) - -20))` ref `.quad 0--17--13-23+-20+c3035_f-c3035_f`: asm [49 00 00 00 00 00 00 00] expected [f3 ff ff ff ff ff ff ff]
+  #3154 att `.quad .+121351967834474501--31+-1-.` intel `.quad (((. + 121351967834474501) - (-31 + -1)) - .)` ref `.quad 121351967834474501--31--1+c3154_s-c3154_s`: asm [23 88 91 c7 f8 20 af 01] expected [25 88 91 c7 f8 20 af 01]
+  #3159 att `.quad 30--20--117+14+.+9-.` intel `.quad (((30 - -20) - (-117 + 14)) + (. + (9 - .)))` ref `.quad 30--20--117-14+9+c3159_s-c3159_s`: asm [be 00 00 00 00 00 00 00] expected [a2 00 00 00 00 00 00 00]
+-- printer(rejected) []
+  #3144 att `.quad c3144_b+.-c3144_b` intel `.quad ((c3144_b + .) - c3144_b)` ref `.quad c3144_b-c3144_b+c3144_s`: asm: invalid operands (.text.c3144 and .text.c3144 sections) for `+'
+  #3179 att `.quad .+c3179_b-c3179_b-c3179_b` intel `.quad (((. + c3179_b) - c3179_b) - c3179_b)` ref `.quad c3179_s-c3179_b+c3179_b-c3179_b`: asm: invalid operands (.text.c3179 and .text.c3179 sections) for `+'; invalid operands (*ABS* and .text.c3179 sections) for `-'
+  #3383 att `.quad -15-.--32-1862706785+c3383_b+c3383_b` intel `.quad (((((-15 - .) - -32) - 1862706785) + c3383_b) + c3383_b)` ref `.quad -15--32-1862706785+c3383_b-c3383_s+c3383_b`: asm: invalid operands (*ABS* and .text.c3383 sections) for `-'; invalid operands (.text.c3383 and .text.c3383 sections) for `+'
+  #3585 att `.long -15-.+-5+c3585_b+c3585_b` intel `.long ((((-15 - .) + -5) + c3585_b) + c3585_b)` ref `.long -15+-5+c3585_b-c3585_s+c3585_b`: asm: invalid operands (*ABS* and .text.c3585 sections) for `-'; invalid operands (.text.c3585 and .text.c3585 sections) for `+'
+-- printer(rejected) [after(#290), nested(#291)]
+  #3037 att `.quad .+.-20-14+53-c3037_b` intel `.quad ((. + ((. - 20) - (14 + 53))) - c3037_b)` ref `.quad 0-20-14-53+c3037_e-c3037_b+c3037_s`: asm: invalid operands (.text.c3037 and .text.c3037 sections) for `+'
+  #3041 att `.quad 6+c3041_b+-2+-24--19+.-c3041_b-c3041_b` intel `.quad ((((6 + (c3041_b + -2)) + ((-24 - -19) + .)) - c3041_b) - c3041_b)` ref `.quad 6+-2+-24--19+c3041_b-c3041_b+c3041_e-c3041_b`: asm: invalid operands (.text.c3041 and .text.c3041 sections) for `+'; invalid operands (*ABS* and .text.c3041 sections) for `-'
+  #3055 att `.long .-.+.+.+c3055_f-c3055_b-c3055_b-c3055_b` intel `.long ((((((. - .) + (. + .)) + c3055_f) - c3055_b) - c3055_b) - c3055_b)` ref `.long c3055_s-c3055_s+c3055_e-c3055_b+c3055_e-c3055_b+c3055_f-c3055_b`: asm: invalid operands (.text.c3055 and .text.c3055 sections) for `+'; invalid operands (*ABS* and .text.c3055 sections) for `-'
+  #3058 att `.quad .-.-c3058_f+.+-26--87-.-c3058_b` intel `.quad ((((. - .) - c3058_f) + ((. + -26) - (-87 - .))) - c3058_b)` ref `.quad -26--87+c3058_s-c3058_s+c3058_e-c3058_f+c3058_s-c3058_b`: asm: invalid operands (*ABS* and .text.c3058 sections) for `-'
+  #3059 att `.quad 102341439685101116-1238761795+.+c3059_b--19+5-25-c3059_f-c3059_b` intel `.quad ((((102341439685101116 - 1238761795) + (. + c3059_b)) - ((-19 + 5) - (25 - c3059_f))) - c3059_b)` ref `.quad 102341439685101116-1238761795--19-5+25+c3059_e-c3059_f+c3059_b-c3059_b`: asm: invalid operands (.text.c3059 and .text.c3059 sections) for `+'; invalid operands (*ABS* and .text.c3059 sections) for `-'
+  #3072 att `.long -26-c3072_f-.+-31+c3072_b--12-c3072_b` intel `.long (((-26 - (c3072_f - .)) + (-31 + (c3072_b - -12))) - c3072_b)` ref `.long -26+-31--12+c3072_e-c3072_f+c3072_b-c3072_b`: asm: invalid operands (*ABS* and .text.c3072 sections) for `-'; invalid operands (*ABS* and .text.c3072 sections) for `-'
+-- printer(rejected) [after(#290)]
+  #3411 att `.long .+.-c3411_b-c3411_b` intel `.long (((. + .) - c3411_b) - c3411_b)` ref `.long c3411_e-c3411_b+c3411_s-c3411_b`: asm: invalid operands (.text.c3411 and .text.c3411 sections) for `+'; invalid operands (*ABS* and .text.c3411 sections) for `-'
+  #3422 att `.long .+c3422_b-.` intel `.long ((. + c3422_b) - .)` ref `.long c3422_e-c3422_e+c3422_b`: asm: invalid operands (.text.c3422 and .text.c3422 sections) for `+'
+-- printer(rejected) [nested(#291), value-oversize]
+  #3181 att `.byte -15-.+.+.-.+-52+.+c3181_b` intel `.byte (((-15 - (. + .)) + ((. - .) + (-52 + .))) + c3181_b)` ref `.byte -15+-52+c3181_s-c3181_s+c3181_s-c3181_s+c3181_b-c3181_s`: asm: invalid operands (*ABS* and .text.c3181 sections) for `-'; invalid operands (.text.c3181 and .text.c3181 sections) for `+'; invalid operands (*ABS* and .text.c3181 sections) for `-'; invalid operands (.text.c3181 and .text.c3181 sections) for `+'
+-- printer(rejected) [nested(#291)]
+  #3023 att `.quad 27+c3023_f+c3023_b+c3023_b+27-474283504-.-c3023_f-c3023_b-c3023_b-c3023_b` intel `.quad ((((((27 + c3023_f) + (c3023_b + c3023_b)) + ((27 - 474283504) - (. - c3023_f))) - c3023_b) - c3023_b) - c3023_b)` ref `.quad 27+27-474283504+c3023_f-c3023_s+c3023_b-c3023_b+c3023_b-c3023_b+c3023_f-c3023_b`: asm: invalid operands (.text.c3023 and .text.c3023 sections) for `+'; invalid operands (*ABS* and .text.c3023 sections) for `-'; invalid operands (*ABS* and .text.c3023 sections) for `-'; invalid operands (*ABS* and .text.c3023 sections) for `-'
+  #3029 att `.long -28-18+27-c3029_f+c3029_f-16--1+c3029_b+c3029_b` intel `.long (((((-28 - 18) + 27) - ((c3029_f + c3029_f) - (16 - -1))) + c3029_b) + c3029_b)` ref `.long -28-18+27+16--1+c3029_b-c3029_f+c3029_b-c3029_f`: asm: invalid operands (*ABS* and .text.c3029 sections) for `-'; invalid operands (.text.c3029 and .text.c3029 sections) for `+'
+  #3036 att `.long -162047362-c3036_f+c3036_b+-109-c3036_f+c3036_b` intel `.long ((((-162047362 - c3036_f) + (c3036_b + -109)) - c3036_f) + c3036_b)` ref `.long -162047362+-109+c3036_b-c3036_f+c3036_b-c3036_f`: asm: invalid operands (*ABS* and .text.c3036 sections) for `-'
+  #3044 att `.quad 1--18+c3044_b+15+c3044_b-c3044_b-c3044_b` intel `.quad (((((1 - -18) + (c3044_b + 15)) + c3044_b) - c3044_b) - c3044_b)` ref `.quad 1--18+15+c3044_b-c3044_b+c3044_b-c3044_b`: asm: invalid operands (.text.c3044 and .text.c3044 sections) for `+'; invalid operands (*ABS* and .text.c3044 sections) for `-'
+  #3048 att `.quad -19+-29-.+c3048_b-28+.-c3048_b` intel `.quad ((((-19 + -29) - .) + ((c3048_b - 28) + .)) - c3048_b)` ref `.quad -19+-29-28+c3048_b-c3048_s+c3048_s-c3048_b`: asm: invalid operands (*ABS* and .text.c3048 sections) for `-'; invalid operands (.text.c3048 and .text.c3048 sections) for `+'
+  #3051 att `.quad c3051_b--2+-10+c3051_b+c3051_b` intel `.quad ((c3051_b - (-2 + (-10 + c3051_b))) + c3051_b)` ref `.quad 0--2--10+c3051_b-c3051_b+c3051_b`: asm: invalid operands (.text.c3051 and .text.c3051 sections) for `+'
+== data llvm_att: 600 data cases
+agree: 278
+asm-rejects []: 1
+asm-rejects [after(#290), nested(#291), value-oversize]: 20
+asm-rejects [after(#290), nested(#291)]: 1
+asm-rejects [after(#290), value-oversize]: 3
+asm-rejects [nested(#291), value-oversize]: 13
+asm-rejects [nested(#291)]: 2
+asm-rejects [slot]: 1
+asm-rejects [value-oversize]: 95
+asm-rejects [width]: 2
+disagree [after(#290), nested(#291), value-oversize]: 1
+printer [after(#290), nested(#291)]: 9
+printer [after(#290)]: 78
+printer [nested(#291)]: 17
+printer(rejected) []: 2
+printer(rejected) [after(#290), nested(#291)]: 45
+printer(rejected) [after(#290)]: 2
+printer(rejected) [nested(#291), value-oversize]: 1
+printer(rejected) [nested(#291)]: 29
+parser-image data cases (parse (att d) = [d]): 251, agree: 207
+  parser-image, not agreeing: asm-rejects [value-oversize]: 44
+-- asm-rejects []
+  #3308 att `.long -1797214615+19+c3308_b` intel `.long ((-1797214615 + 19) + c3308_b)` ref `.long -1797214615+19+c3308_b`: link: relocation truncated to fit: R_X86_64_32 against `.text.c3308'
+-- asm-rejects [after(#290), nested(#291), value-oversize]
+  #3038 att `.short .-c3038_b+.-c3038_f+2147483647` intel `.short ((. - c3038_b) + (. - (c3038_f + 2147483647)))` ref `.short 0-2147483647+c3038_e-c3038_b+c3038_s-c3038_f`: asm: value of 2147483665 is too large for field of 2 bytes
+  #3040 att `.byte 27-.+c3040_f+.+c3040_f+.-14-c3040_f-c3040_b-c3040_b-c3040_b-c3040_b` intel `.byte (((((((27 - .) + (c3040_f + .)) + ((c3040_f + .) - (14 - c3040_f))) - c3040_b) - c3040_b) - c3040_b) - c3040_b)` ref `.byte 27-14+c3040_f-c3040_e+c3040_s-c3040_b+c3040_f-c3040_b+c3040_e-c3040_b+c3040_f-c3040_b`: asm: expected relocatable expression
+  #3045 att `.short .+28-8218819580712330209+.-.--20-.-c3045_b+c3045_b` intel `.short ((((. + 28) - (8218819580712330209 + .)) - ((. - -20) - (. - c3045_b))) + c3045_b)` ref `.short 28-8218819580712330209+-20+c3045_s-c3045_e+c3045_e-c3045_s+c3045_b-c3045_b`: asm: expected relocatable expression
+  #3085 att `.byte -23-.-32768-.+-13+c3085_b` intel `.byte ((-23 - ((. - 32768) - (. + -13))) + c3085_b)` ref `.byte -23+32768+-13+c3085_e-c3085_s+c3085_b`: asm: expected relocatable expression
+  #3095 att `.long .+.-c3095_f+-5277325074966197780` intel `.long ((. + (. - c3095_f)) + -5277325074966197780)` ref `.long -5277325074966197780+c3095_e-c3095_f+c3095_s`: asm: expected relocatable expression
+  #3112 att `.byte .-c3112_f+.-.+c3112_b+c3112_b+c3112_b` intel `.byte (((((. - (c3112_f + .)) - .) + c3112_b) + c3112_b) + c3112_b)` ref `.byte c3112_e-c3112_f+c3112_b-c3112_s+c3112_b-c3112_e+c3112_b`: asm: expected relocatable expression
+-- asm-rejects [after(#290), nested(#291)]
+  #3493 att `.long c3493_b-1702836234+.-.-c3493_f+c3493_f-c3493_f+c3493_b` intel `.long ((((c3493_b - 1702836234) + (. - .)) - ((c3493_f + c3493_f) - c3493_f)) + c3493_b)` ref `.long 0-1702836234+c3493_b-c3493_e+c3493_e-c3493_f+c3493_f-c3493_f+c3493_b`: asm: expected relocatable expression
+-- asm-rejects [after(#290), value-oversize]
+  #3130 att `.short .` intel `.short .` ref `.short c3130_e`: link: relocation truncated to fit: R_X86_64_16 against `.text.c3130'
+  #3299 att `.short .` intel `.short .` ref `.short c3299_e`: link: relocation truncated to fit: R_X86_64_16 against `.text.c3299'
+  #3382 att `.byte 6--2719696017275552699-.+c3382_b+c3382_b` intel `.byte ((((6 - -2719696017275552699) - .) + c3382_b) + c3382_b)` ref `.byte 6--2719696017275552699+c3382_b-c3382_e+c3382_b`: link: relocation truncated to fit: R_X86_64_8 against `.text.c3382'
+-- asm-rejects [nested(#291), value-oversize]
+  #3024 att `.byte 15+-14-c3024_f+c3024_b-c3024_f+c3024_b+c3024_b` intel `.byte (((15 + ((-14 - c3024_f) + (c3024_b - c3024_f))) + c3024_b) + c3024_b)` ref `.byte 15+-14+c3024_b-c3024_f+c3024_b-c3024_f+c3024_b`: link: additional relocation overflows omitted from the output
+  #3056 att `.short .+c3056_b+9130027682092196094+c3056_f+-8-c3056_b-c3056_b` intel `.short (((((. + c3056_b) + (9130027682092196094 + c3056_f)) + -8) - c3056_b) - c3056_b)` ref `.short 9130027682092196094+-8+c3056_s-c3056_b+c3056_b-c3056_b+c3056_f`: asm: expected relocatable expression
+  #3077 att `.short 25-.+c3077_b+8647206330539607480+c3077_b+64+-14` intel `.short (((25 - .) + (c3077_b + 8647206330539607480)) + ((c3077_b + 64) + -14))` ref `.short 25+8647206330539607480+64+-14+c3077_b-c3077_s+c3077_b`: link: relocation truncated to fit: R_X86_64_16 against `.text.c3077'
+  #3101 att `.byte c3101_f+12+7823619946343220316+127-c3101_b` intel `.byte ((c3101_f + ((12 + 7823619946343220316) + 127)) - c3101_b)` ref `.byte 12+7823619946343220316+127+c3101_f-c3101_b`: asm: value of 7823619946343220711 is too large for field of 1 byte
+  #3202 att `.short c3202_f-.-.+4294967296+30+c3202_b+c3202_b` intel `.short (((((c3202_f - .) - (. + 4294967296)) + 30) + c3202_b) + c3202_b)` ref `.short 0-4294967296+30+c3202_f-c3202_s+c3202_b-c3202_s+c3202_b`: link: relocation truncated to fit: R_X86_64_16 against `.text.c3202'
+  #3237 att `.byte c3237_b-c3237_f--31+6585766557302408454--14--2459829631609860626+.+c3237_b+c3237_b` intel `.byte ((((c3237_b - (c3237_f - -31)) + ((6585766557302408454 - -14) - (-2459829631609860626 + .))) + c3237_b) + c3237_b)` ref `.byte -31+6585766557302408454--14--2459829631609860626+c3237_b-c3237_f+c3237_b-c3237_s+c3237_b`: asm: expected relocatable expression
+-- asm-rejects [nested(#291)]
+  #3345 att `.long c3345_f-32767+-299763596-.--18+.` intel `.long (((c3345_f - 32767) + -299763596) - (. - (-18 + .)))` ref `.long 0-32767+-299763596+-18+c3345_f-c3345_s+c3345_s`: link: additional relocation overflows omitted from the output
+  #3363 att `.long .+c3363_f+-305419896+-1-c3363_b` intel `.long (((. + (c3363_f + -305419896)) + -1) - c3363_b)` ref `.long -305419896+-1+c3363_s-c3363_b+c3363_f`: asm: expected relocatable expression
+-- asm-rejects [slot]
+  #3013 att `.quad slot(ext)` intel `.quad slot(ext)` ref `-`: asm: unexpected token
+-- asm-rejects [value-oversize]
+  #3012 att `.short 300000` intel `.short 300000` ref `.short 300000`: asm: out of range literal value
+  #3016 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3020 att `.short farL+-22` intel `.short (farL + -22)` ref `.short -22+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3026 att `.short farL+-29` intel `.short (farL + -29)` ref `.short -29+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3030 att `.byte 65535` intel `.byte 65535` ref `.byte 65535`: asm: out of range literal value
+  #3033 att `.byte -6407710805289337349` intel `.byte -6407710805289337349` ref `.byte -6407710805289337349`: asm: out of range literal value
+-- asm-rejects [width]
+  #3014 att `.3byte 5` intel `.3byte 5` ref `-`: asm: unknown directive
+  #3015 att `.16byte 5` intel `.16byte 5` ref `-`: asm: unknown directive
+-- disagree [after(#290), nested(#291), value-oversize]
+  #3097 att `.long -4294967296-2--989301090-12+.-c3097_b` intel `.long ((-4294967296 - ((2 - -989301090) - (12 + .))) - c3097_b)` ref `.long -4294967296-2+-989301090+12+c3097_e-c3097_b`: asm [d6 89 f7 3a] expected [2e 77 08 c5]
+-- printer [after(#290), nested(#291)]
+  #3147 att `.long -15-c3147_f-7+c3147_b+.` intel `.long (((-15 - c3147_f) - 7) + (c3147_b + .))` ref `.long -15-7+c3147_b-c3147_f+c3147_e`: asm [b0 e1 4a 00] expected [b4 e1 4a 00]
+  #3170 att `.long .--6--24-c3170_b+c3170_b` intel `.long (((. - (-6 - -24)) - c3170_b) + c3170_b)` ref `.long 0--6+-24+c3170_e-c3170_b+c3170_b`: asm [2c f8 4a 00] expected [00 f8 4a 00]
+  #3250 att `.quad 20-.-6+12--16+c3250_b+c3250_b` intel `.quad (((((20 - .) - (6 + 12)) - -16) + c3250_b) + c3250_b)` ref `.quad 20-6-12--16+c3250_b-c3250_e+c3250_b`: asm [28 2e 4b 00 00 00 00 00] expected [08 2e 4b 00 00 00 00 00]
+  #3334 att `.short 5+-24-.+c3334_b` intel `.short (5 + ((-24 - .) + c3334_b))` ref `.short 5+-24+c3334_b-c3334_e`: asm [67 ff] expected [65 ff]
+  #3408 att `.quad .-4096251733468480791-.-.-256` intel `.quad (((. - 4096251733468480791) - (. - .)) - 256)` ref `.quad 0-4096251733468480791-256+c3408_s-c3408_s+c3408_e`: asm [e0 c8 bc 53 c0 30 27 c7] expected [fa 2a 54 54 c0 30 27 c7]
+  #3426 att `.quad -31+.-.+-1-.+.-.+c3426_b` intel `.quad (((-31 + (. - .)) + ((-1 - .) + (. - .))) + c3426_b)` ref `.quad -31+-1+c3426_e-c3426_e+c3426_e-c3426_s+c3426_b-c3426_s`: asm [57 ff ff ff ff ff ff ff] expected [5f ff ff ff ff ff ff ff]
+-- printer [after(#290)]
+  #3000 att `.quad c3000_f-.` intel `.quad (c3000_f - .)` ref `.quad c3000_f-c3000_e`: asm [7f 00 00 00 00 00 00 00] expected [77 00 00 00 00 00 00 00]
+  #3001 att `.long c3001_b-.` intel `.long (c3001_b - .)` ref `.long c3001_b-c3001_e`: asm [75 ff ff ff] expected [71 ff ff ff]
+  #3002 att `.quad .` intel `.quad .` ref `.quad c3002_e`: asm [4f 72 4a 00 00 00 00 00] expected [57 72 4a 00 00 00 00 00]
+  #3017 att `.long c3017_f-.` intel `.long (c3017_f - .)` ref `.long c3017_f-c3017_e`: asm [7b 00 00 00] expected [77 00 00 00]
+  #3018 att `.short c3018_f-.` intel `.short (c3018_f - .)` ref `.short c3018_f-c3018_e`: asm [7a 00] expected [78 00]
+  #3019 att `.quad .-c3019_b` intel `.quad (. - c3019_b)` ref `.quad c3019_e-c3019_b`: asm [88 00 00 00 00 00 00 00] expected [90 00 00 00 00 00 00 00]
+-- printer [nested(#291)]
+  #3004 att `.quad 10-3-1` intel `.quad (10 - (3 - 1))` ref `.quad 10-3+1`: asm [06 00 00 00 00 00 00 00] expected [08 00 00 00 00 00 00 00]
+  #3005 att `.long c3005_f-c3005_b+4` intel `.long (c3005_f - (c3005_b + 4))` ref `.long 0-4+c3005_f-c3005_b`: asm [04 01 00 00] expected [fc 00 00 00]
+  #3032 att `.long c3032_f--129-5+-28--27` intel `.long (c3032_f - ((-129 - 5) + (-28 - -27)))` ref `.long 0--129+5--28+-27+c3032_f`: asm [fb 8a 4a 00] expected [07 8b 4a 00]
+  #3035 att `.quad c3035_f--17-c3035_f--13+23--20` intel `.quad (((c3035_f - -17) - c3035_f) - ((-13 + 23) - -20))` ref `.quad 0--17--13-23+-20+c3035_f-c3035_f`: asm [49 00 00 00 00 00 00 00] expected [f3 ff ff ff ff ff ff ff]
+  #3108 att `.long .--19+102+64-c3108_f-.+-15+c3108_f` intel `.long (((. - -19) + (102 + 64)) - ((c3108_f - .) + (-15 + c3108_f)))` ref `.long 0--19+102+64--15+c3108_s-c3108_f+c3108_s-c3108_f`: asm [aa 00 00 00] expected [ca ff ff ff]
+  #3149 att `.long c3149_b-.-27-c3149_b+c3149_b-c3149_f+-305419896+c3149_b` intel `.long ((((c3149_b - .) - 27) - ((c3149_b + c3149_b) - (c3149_f + -305419896))) + c3149_b)` ref `.long 0-27+-305419896+c3149_b-c3149_s+c3149_f-c3149_b+c3149_b-c3149_b`: asm [e9 a7 cb ed] expected [e9 a9 cb ed]
+-- printer(rejected) []
+  #3144 att `.quad c3144_b+.-c3144_b` intel `.quad ((c3144_b + .) - c3144_b)` ref `.quad c3144_b-c3144_b+c3144_s`: asm: expected relocatable expression
+  #3179 att `.quad .+c3179_b-c3179_b-c3179_b` intel `.quad (((. + c3179_b) - c3179_b) - c3179_b)` ref `.quad c3179_s-c3179_b+c3179_b-c3179_b`: asm: expected relocatable expression
+-- printer(rejected) [after(#290), nested(#291)]
+  #3037 att `.quad .+.-20-14+53-c3037_b` intel `.quad ((. + ((. - 20) - (14 + 53))) - c3037_b)` ref `.quad 0-20-14-53+c3037_e-c3037_b+c3037_s`: asm: expected relocatable expression
+  #3041 att `.quad 6+c3041_b+-2+-24--19+.-c3041_b-c3041_b` intel `.quad ((((6 + (c3041_b + -2)) + ((-24 - -19) + .)) - c3041_b) - c3041_b)` ref `.quad 6+-2+-24--19+c3041_b-c3041_b+c3041_e-c3041_b`: asm: expected relocatable expression
+  #3055 att `.long .-.+.+.+c3055_f-c3055_b-c3055_b-c3055_b` intel `.long ((((((. - .) + (. + .)) + c3055_f) - c3055_b) - c3055_b) - c3055_b)` ref `.long c3055_s-c3055_s+c3055_e-c3055_b+c3055_e-c3055_b+c3055_f-c3055_b`: asm: expected relocatable expression
+  #3058 att `.quad .-.-c3058_f+.+-26--87-.-c3058_b` intel `.quad ((((. - .) - c3058_f) + ((. + -26) - (-87 - .))) - c3058_b)` ref `.quad -26--87+c3058_s-c3058_s+c3058_e-c3058_f+c3058_s-c3058_b`: asm: expected relocatable expression
+  #3059 att `.quad 102341439685101116-1238761795+.+c3059_b--19+5-25-c3059_f-c3059_b` intel `.quad ((((102341439685101116 - 1238761795) + (. + c3059_b)) - ((-19 + 5) - (25 - c3059_f))) - c3059_b)` ref `.quad 102341439685101116-1238761795--19-5+25+c3059_e-c3059_f+c3059_b-c3059_b`: asm: expected relocatable expression
+  #3072 att `.long -26-c3072_f-.+-31+c3072_b--12-c3072_b` intel `.long (((-26 - (c3072_f - .)) + (-31 + (c3072_b - -12))) - c3072_b)` ref `.long -26+-31--12+c3072_e-c3072_f+c3072_b-c3072_b`: asm: expected relocatable expression
+-- printer(rejected) [after(#290)]
+  #3411 att `.long .+.-c3411_b-c3411_b` intel `.long (((. + .) - c3411_b) - c3411_b)` ref `.long c3411_e-c3411_b+c3411_s-c3411_b`: asm: expected relocatable expression
+  #3422 att `.long .+c3422_b-.` intel `.long ((. + c3422_b) - .)` ref `.long c3422_e-c3422_e+c3422_b`: asm: expected relocatable expression
+-- printer(rejected) [nested(#291), value-oversize]
+  #3181 att `.byte -15-.+.+.-.+-52+.+c3181_b` intel `.byte (((-15 - (. + .)) + ((. - .) + (-52 + .))) + c3181_b)` ref `.byte -15+-52+c3181_s-c3181_s+c3181_s-c3181_s+c3181_b-c3181_s`: asm: expected relocatable expression
+-- printer(rejected) [nested(#291)]
+  #3023 att `.quad 27+c3023_f+c3023_b+c3023_b+27-474283504-.-c3023_f-c3023_b-c3023_b-c3023_b` intel `.quad ((((((27 + c3023_f) + (c3023_b + c3023_b)) + ((27 - 474283504) - (. - c3023_f))) - c3023_b) - c3023_b) - c3023_b)` ref `.quad 27+27-474283504+c3023_f-c3023_s+c3023_b-c3023_b+c3023_b-c3023_b+c3023_f-c3023_b`: asm: expected relocatable expression
+  #3029 att `.long -28-18+27-c3029_f+c3029_f-16--1+c3029_b+c3029_b` intel `.long (((((-28 - 18) + 27) - ((c3029_f + c3029_f) - (16 - -1))) + c3029_b) + c3029_b)` ref `.long -28-18+27+16--1+c3029_b-c3029_f+c3029_b-c3029_f`: asm: expected relocatable expression
+  #3044 att `.quad 1--18+c3044_b+15+c3044_b-c3044_b-c3044_b` intel `.quad (((((1 - -18) + (c3044_b + 15)) + c3044_b) - c3044_b) - c3044_b)` ref `.quad 1--18+15+c3044_b-c3044_b+c3044_b-c3044_b`: asm: expected relocatable expression
+  #3051 att `.quad c3051_b--2+-10+c3051_b+c3051_b` intel `.quad ((c3051_b - (-2 + (-10 + c3051_b))) + c3051_b)` ref `.quad 0--2--10+c3051_b-c3051_b+c3051_b`: asm: expected relocatable expression
+  #3060 att `.quad .-23+c3060_f-c3060_b` intel `.quad (. - (23 + (c3060_f - c3060_b)))` ref `.quad 0-23+c3060_s-c3060_f+c3060_b`: asm: expected relocatable expression
+  #3156 att `.quad c3156_b-16+.-c3156_f-c3156_b-.+c3156_f-c3156_b-c3156_b` intel `.quad ((((c3156_b - (16 + .)) - ((c3156_f - c3156_b) - (. + c3156_f))) - c3156_b) - c3156_b)` ref `.quad 0-16+c3156_b-c3156_s+c3156_b-c3156_f+c3156_s-c3156_b+c3156_f-c3156_b`: asm: expected relocatable expression
+== data gnu_intel: 600 data cases
+agree: 318
+asm-rejects []: 1
+asm-rejects [after(#290), nested(#291), value-oversize]: 21
+asm-rejects [after(#290), nested(#291)]: 1
+asm-rejects [after(#290), value-oversize]: 3
+asm-rejects [nested(#291), value-oversize]: 13
+asm-rejects [nested(#291)]: 2
+asm-rejects [slot]: 1
+asm-rejects [value-oversize]: 67
+asm-rejects [width]: 2
+printer [after(#290), nested(#291)]: 11
+printer [after(#290)]: 78
+printer(rejected) []: 4
+printer(rejected) [after(#290), nested(#291)]: 43
+printer(rejected) [after(#290)]: 2
+printer(rejected) [nested(#291), value-oversize]: 1
+printer(rejected) [nested(#291)]: 32
+parser-image data cases (parse (att d) = [d]): 251, agree: 226
+  parser-image, not agreeing: asm-rejects [value-oversize]: 25
+-- asm-rejects []
+  #3308 att `.long -1797214615+19+c3308_b` intel `.long ((-1797214615 + 19) + c3308_b)` ref `.long -1797214615+19+c3308_b`: link: relocation truncated to fit: R_X86_64_32 against `.text.c3308'
+-- asm-rejects [after(#290), nested(#291), value-oversize]
+  #3038 att `.short .-c3038_b+.-c3038_f+2147483647` intel `.short ((. - c3038_b) + (. - (c3038_f + 2147483647)))` ref `.short 0-2147483647+c3038_e-c3038_b+c3038_s-c3038_f`: asm: value of ffffffff80000013 too large for field of 2 bytes at 0000000000000089
+  #3040 att `.byte 27-.+c3040_f+.+c3040_f+.-14-c3040_f-c3040_b-c3040_b-c3040_b-c3040_b` intel `.byte (((((((27 - .) + (c3040_f + .)) + ((c3040_f + .) - (14 - c3040_f))) - c3040_b) - c3040_b) - c3040_b) - c3040_b)` ref `.byte 27-14+c3040_f-c3040_e+c3040_s-c3040_b+c3040_f-c3040_b+c3040_e-c3040_b+c3040_f-c3040_b`: asm: invalid operands (*ABS* and .text.c3040 sections) for `-'; invalid operands (.text.c3040 and .text.c3040 sections) for `+'; invalid operands (.text.c3040 and .text.c3040 sections) for `+'; invalid operands (*ABS* and .text.c3040 sections) for `-'; invalid operands (*ABS* and .text.c3040 sections) for `-'; invalid operands (*ABS* and .text.c3040 sections) for `-'; invalid operands (*ABS* and .text.c3040 sections) for `-'
+  #3045 att `.short .+28-8218819580712330209+.-.--20-.-c3045_b+c3045_b` intel `.short ((((. + 28) - (8218819580712330209 + .)) - ((. - -20) - (. - c3045_b))) + c3045_b)` ref `.short 28-8218819580712330209+-20+c3045_s-c3045_e+c3045_e-c3045_s+c3045_b-c3045_b`: asm: invalid operands (*ABS* and .text.c3045 sections) for `-'
+  #3085 att `.byte -23-.-32768-.+-13+c3085_b` intel `.byte ((-23 - ((. - 32768) - (. + -13))) + c3085_b)` ref `.byte -23+32768+-13+c3085_e-c3085_s+c3085_b`: link: relocation truncated to fit: R_X86_64_8 against `.text.c3085'
+  #3095 att `.long .+.-c3095_f+-5277325074966197780` intel `.long ((. + (. - c3095_f)) + -5277325074966197780)` ref `.long -5277325074966197780+c3095_e-c3095_f+c3095_s`: link: relocation truncated to fit: R_X86_64_32 against `.text.c3095'
+  #3097 att `.long -4294967296-2--989301090-12+.-c3097_b` intel `.long ((-4294967296 - ((2 - -989301090) - (12 + .))) - c3097_b)` ref `.long -4294967296-2+-989301090+12+c3097_e-c3097_b`: asm: invalid operands (*ABS* and .text.c3097 sections) for `-'
+-- asm-rejects [after(#290), nested(#291)]
+  #3493 att `.long c3493_b-1702836234+.-.-c3493_f+c3493_f-c3493_f+c3493_b` intel `.long ((((c3493_b - 1702836234) + (. - .)) - ((c3493_f + c3493_f) - c3493_f)) + c3493_b)` ref `.long 0-1702836234+c3493_b-c3493_e+c3493_e-c3493_f+c3493_f-c3493_f+c3493_b`: asm: invalid operands (.text.c3493 and .text.c3493 sections) for `+'; invalid operands (*ABS* and .text.c3493 sections) for `-'; invalid operands (.text.c3493 and .text.c3493 sections) for `+'
+-- asm-rejects [after(#290), value-oversize]
+  #3130 att `.short .` intel `.short .` ref `.short c3130_e`: link: relocation truncated to fit: R_X86_64_16 against `.text.c3130'
+  #3299 att `.short .` intel `.short .` ref `.short c3299_e`: link: relocation truncated to fit: R_X86_64_16 against `.text.c3299'
+  #3382 att `.byte 6--2719696017275552699-.+c3382_b+c3382_b` intel `.byte ((((6 - -2719696017275552699) - .) + c3382_b) + c3382_b)` ref `.byte 6--2719696017275552699+c3382_b-c3382_e+c3382_b`: asm: invalid operands (*ABS* and .text.c3382 sections) for `-'; invalid operands (.text.c3382 and .text.c3382 sections) for `+'; value of 25be4d1e3ec10336 too large for field of 1 byte at 000000000000008b
+-- asm-rejects [nested(#291), value-oversize]
+  #3024 att `.byte 15+-14-c3024_f+c3024_b-c3024_f+c3024_b+c3024_b` intel `.byte (((15 + ((-14 - c3024_f) + (c3024_b - c3024_f))) + c3024_b) + c3024_b)` ref `.byte 15+-14+c3024_b-c3024_f+c3024_b-c3024_f+c3024_b`: asm: invalid operands (*ABS* and .text.c3024 sections) for `-'; invalid operands (.text.c3024 and .text.c3024 sections) for `+'; value of fffffffffffffe01 too large for field of 1 byte at 0000000000000089
+  #3056 att `.short .+c3056_b+9130027682092196094+c3056_f+-8-c3056_b-c3056_b` intel `.short (((((. + c3056_b) + (9130027682092196094 + c3056_f)) + -8) - c3056_b) - c3056_b)` ref `.short 9130027682092196094+-8+c3056_s-c3056_b+c3056_b-c3056_b+c3056_f`: asm: invalid operands (.text.c3056 and .text.c3056 sections) for `+'
+  #3077 att `.short 25-.+c3077_b+8647206330539607480+c3077_b+64+-14` intel `.short (((25 - .) + (c3077_b + 8647206330539607480)) + ((c3077_b + 64) + -14))` ref `.short 25+8647206330539607480+64+-14+c3077_b-c3077_s+c3077_b`: asm: invalid operands (*ABS* and .text.c3077 sections) for `-'; invalid operands (.text.c3077 and .text.c3077 sections) for `+'; value of 78010c57bf528576 too large for field of 2 bytes at 000000000000008d
+  #3101 att `.byte c3101_f+12+7823619946343220316+127-c3101_b` intel `.byte ((c3101_f + ((12 + 7823619946343220316) + 127)) - c3101_b)` ref `.byte 12+7823619946343220316+127+c3101_f-c3101_b`: asm: value of 6c9314e3cf72c5e7 too large for field of 1 byte at 0000000000000082
+  #3202 att `.short c3202_f-.-.+4294967296+30+c3202_b+c3202_b` intel `.short (((((c3202_f - .) - (. + 4294967296)) + 30) + c3202_b) + c3202_b)` ref `.short 0-4294967296+30+c3202_f-c3202_s+c3202_b-c3202_s+c3202_b`: asm: invalid operands (*ABS* and .text.c3202 sections) for `-'; invalid operands (.text.c3202 and .text.c3202 sections) for `+'; value of ffffffff00000000 too large for field of 2 bytes at 000000000000008f
+  #3237 att `.byte c3237_b-c3237_f--31+6585766557302408454--14--2459829631609860626+.+c3237_b+c3237_b` intel `.byte ((((c3237_b - (c3237_f - -31)) + ((6585766557302408454 - -14) - (-2459829631609860626 + .))) + c3237_b) + c3237_b)` ref `.byte -31+6585766557302408454--14--2459829631609860626+c3237_b-c3237_f+c3237_b-c3237_s+c3237_b`: asm: invalid operands (*ABS* and .text.c3237 sections) for `-'; invalid operands (.text.c3237 and .text.c3237 sections) for `+'; value of 7d8869cee5be3584 too large for field of 1 byte at 0000000000000083
+-- asm-rejects [nested(#291)]
+  #3345 att `.long c3345_f-32767+-299763596-.--18+.` intel `.long (((c3345_f - 32767) + -299763596) - (. - (-18 + .)))` ref `.long 0-32767+-299763596+-18+c3345_f-c3345_s+c3345_s`: link: relocation truncated to fit: R_X86_64_32 against `.text.c3345'
+  #3363 att `.long .+c3363_f+-305419896+-1-c3363_b` intel `.long (((. + (c3363_f + -305419896)) + -1) - c3363_b)` ref `.long -305419896+-1+c3363_s-c3363_b+c3363_f`: asm: invalid operands (.text.c3363 and .text.c3363 sections) for `+'
+-- asm-rejects [slot]
+  #3013 att `.quad slot(ext)` intel `.quad slot(ext)` ref `-`: asm: junk at end of line, first unrecognized character is `('
+-- asm-rejects [value-oversize]
+  #3016 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3020 att `.short farL+-22` intel `.short (farL + -22)` ref `.short -22+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3026 att `.short farL+-29` intel `.short (farL + -29)` ref `.short -29+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3042 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3079 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3083 att `.byte c3083_f-c3083_b` intel `.byte (c3083_f - c3083_b)` ref `.byte c3083_f-c3083_b`: asm: value of 256 too large for field of 1 byte at 0000000000000087
+-- asm-rejects [width]
+  #3014 att `.3byte 5` intel `.3byte 5` ref `-`: asm: unknown pseudo-op: `.3byte'
+  #3015 att `.16byte 5` intel `.16byte 5` ref `-`: asm: unknown pseudo-op: `.16byte'
+-- printer [after(#290), nested(#291)]
+  #3072 att `.long -26-c3072_f-.+-31+c3072_b--12-c3072_b` intel `.long (((-26 - (c3072_f - .)) + (-31 + (c3072_b - -12))) - c3072_b)` ref `.long -26+-31--12+c3072_e-c3072_f+c3072_b-c3072_b`: asm [59 ff ff ff] expected [5d ff ff ff]
+  #3119 att `.long c3119_b+c3119_f-c3119_f+.-.+29` intel `.long ((c3119_b + (c3119_f - c3119_f)) + ((. - .) + 29))` ref `.long 29+c3119_b-c3119_f+c3119_f-c3119_e+c3119_s`: asm [dd 16 4b 00] expected [d9 16 4b 00]
+  #3170 att `.long .--6--24-c3170_b+c3170_b` intel `.long (((. - (-6 - -24)) - c3170_b) + c3170_b)` ref `.long 0--6+-24+c3170_e-c3170_b+c3170_b`: asm [7c 40 4b 00] expected [80 40 4b 00]
+  #3183 att `.long c3183_b--4+.-.+30-c3183_b` intel `.long ((((c3183_b - -4) + (. - .)) + 30) - c3183_b)` ref `.long 0--4+30+c3183_b-c3183_e+c3183_s-c3183_b`: asm [22 00 00 00] expected [1e 00 00 00]
+  #3230 att `.quad c3230_b-.+-20+c3230_b-17+.+4+c3230_b` intel `.quad ((((c3230_b - .) + (-20 + c3230_b)) - (17 + (. + 4))) + c3230_b)` ref `.quad -20-17-4+c3230_b-c3230_e+c3230_b-c3230_e+c3230_b`: asm [57 69 4b 00 00 00 00 00] expected [47 69 4b 00 00 00 00 00]
+  #3231 att `.short c3231_b--20+.-.+c3231_b-.-.-.-c3231_b` intel `.short ((((c3231_b - -20) + (. - .)) + ((c3231_b - .) - (. - .))) - c3231_b)` ref `.short 0--20+c3231_b-c3231_e+c3231_s-c3231_s+c3231_b-c3231_e+c3231_e-c3231_b`: asm [8e ff] expected [8c ff]
+-- printer [after(#290)]
+  #3000 att `.quad c3000_f-.` intel `.quad (c3000_f - .)` ref `.quad c3000_f-c3000_e`: asm [7f 00 00 00 00 00 00 00] expected [77 00 00 00 00 00 00 00]
+  #3001 att `.long c3001_b-.` intel `.long (c3001_b - .)` ref `.long c3001_b-c3001_e`: asm [75 ff ff ff] expected [71 ff ff ff]
+  #3002 att `.quad .` intel `.quad .` ref `.quad c3002_e`: asm [cf b0 4a 00 00 00 00 00] expected [d7 b0 4a 00 00 00 00 00]
+  #3017 att `.long c3017_f-.` intel `.long (c3017_f - .)` ref `.long c3017_f-c3017_e`: asm [7b 00 00 00] expected [77 00 00 00]
+  #3018 att `.short c3018_f-.` intel `.short (c3018_f - .)` ref `.short c3018_f-c3018_e`: asm [7a 00] expected [78 00]
+  #3019 att `.quad .-c3019_b` intel `.quad (. - c3019_b)` ref `.quad c3019_e-c3019_b`: asm [88 00 00 00 00 00 00 00] expected [90 00 00 00 00 00 00 00]
+-- printer(rejected) []
+  #3144 att `.quad c3144_b+.-c3144_b` intel `.quad ((c3144_b + .) - c3144_b)` ref `.quad c3144_b-c3144_b+c3144_s`: asm: invalid operands (.text.c3144 and .text.c3144 sections) for `+'
+  #3179 att `.quad .+c3179_b-c3179_b-c3179_b` intel `.quad (((. + c3179_b) - c3179_b) - c3179_b)` ref `.quad c3179_s-c3179_b+c3179_b-c3179_b`: asm: invalid operands (.text.c3179 and .text.c3179 sections) for `+'; invalid operands (*ABS* and .text.c3179 sections) for `-'
+  #3383 att `.quad -15-.--32-1862706785+c3383_b+c3383_b` intel `.quad (((((-15 - .) - -32) - 1862706785) + c3383_b) + c3383_b)` ref `.quad -15--32-1862706785+c3383_b-c3383_s+c3383_b`: asm: invalid operands (*ABS* and .text.c3383 sections) for `-'; invalid operands (.text.c3383 and .text.c3383 sections) for `+'
+  #3585 att `.long -15-.+-5+c3585_b+c3585_b` intel `.long ((((-15 - .) + -5) + c3585_b) + c3585_b)` ref `.long -15+-5+c3585_b-c3585_s+c3585_b`: asm: invalid operands (*ABS* and .text.c3585 sections) for `-'; invalid operands (.text.c3585 and .text.c3585 sections) for `+'
+-- printer(rejected) [after(#290), nested(#291)]
+  #3037 att `.quad .+.-20-14+53-c3037_b` intel `.quad ((. + ((. - 20) - (14 + 53))) - c3037_b)` ref `.quad 0-20-14-53+c3037_e-c3037_b+c3037_s`: asm: invalid operands (.text.c3037 and .text.c3037 sections) for `+'
+  #3041 att `.quad 6+c3041_b+-2+-24--19+.-c3041_b-c3041_b` intel `.quad ((((6 + (c3041_b + -2)) + ((-24 - -19) + .)) - c3041_b) - c3041_b)` ref `.quad 6+-2+-24--19+c3041_b-c3041_b+c3041_e-c3041_b`: asm: invalid operands (.text.c3041 and .text.c3041 sections) for `+'; invalid operands (*ABS* and .text.c3041 sections) for `-'
+  #3055 att `.long .-.+.+.+c3055_f-c3055_b-c3055_b-c3055_b` intel `.long ((((((. - .) + (. + .)) + c3055_f) - c3055_b) - c3055_b) - c3055_b)` ref `.long c3055_s-c3055_s+c3055_e-c3055_b+c3055_e-c3055_b+c3055_f-c3055_b`: asm: invalid operands (.text.c3055 and .text.c3055 sections) for `+'; invalid operands (*ABS* and .text.c3055 sections) for `-'
+  #3058 att `.quad .-.-c3058_f+.+-26--87-.-c3058_b` intel `.quad ((((. - .) - c3058_f) + ((. + -26) - (-87 - .))) - c3058_b)` ref `.quad -26--87+c3058_s-c3058_s+c3058_e-c3058_f+c3058_s-c3058_b`: asm: invalid operands (*ABS* and .text.c3058 sections) for `-'; invalid operands (*ABS* and .text.c3058 sections) for `-'
+  #3059 att `.quad 102341439685101116-1238761795+.+c3059_b--19+5-25-c3059_f-c3059_b` intel `.quad ((((102341439685101116 - 1238761795) + (. + c3059_b)) - ((-19 + 5) - (25 - c3059_f))) - c3059_b)` ref `.quad 102341439685101116-1238761795--19-5+25+c3059_e-c3059_f+c3059_b-c3059_b`: asm: invalid operands (.text.c3059 and .text.c3059 sections) for `+'; invalid operands (*ABS* and .text.c3059 sections) for `-'
+  #3121 att `.byte .+21-.+.+64-c3121_b-.-.+c3121_b+c3121_b` intel `.byte (((((. + 21) - (. + .)) + ((64 - c3121_b) - (. - .))) + c3121_b) + c3121_b)` ref `.byte 21+64+c3121_s-c3121_e+c3121_e-c3121_s+c3121_b-c3121_b+c3121_b-c3121_s`: asm: invalid operands (.text.c3121 and .text.c3121 sections) for `+'; invalid operands (*ABS* and .text.c3121 sections) for `-'; invalid operands (.text.c3121 and .text.c3121 sections) for `+'
+-- printer(rejected) [after(#290)]
+  #3411 att `.long .+.-c3411_b-c3411_b` intel `.long (((. + .) - c3411_b) - c3411_b)` ref `.long c3411_e-c3411_b+c3411_s-c3411_b`: asm: invalid operands (.text.c3411 and .text.c3411 sections) for `+'; invalid operands (*ABS* and .text.c3411 sections) for `-'
+  #3422 att `.long .+c3422_b-.` intel `.long ((. + c3422_b) - .)` ref `.long c3422_e-c3422_e+c3422_b`: asm: invalid operands (.text.c3422 and .text.c3422 sections) for `+'
+-- printer(rejected) [nested(#291), value-oversize]
+  #3181 att `.byte -15-.+.+.-.+-52+.+c3181_b` intel `.byte (((-15 - (. + .)) + ((. - .) + (-52 + .))) + c3181_b)` ref `.byte -15+-52+c3181_s-c3181_s+c3181_s-c3181_s+c3181_b-c3181_s`: asm: invalid operands (.text.c3181 and .text.c3181 sections) for `+'; invalid operands (.text.c3181 and .text.c3181 sections) for `+'
+-- printer(rejected) [nested(#291)]
+  #3023 att `.quad 27+c3023_f+c3023_b+c3023_b+27-474283504-.-c3023_f-c3023_b-c3023_b-c3023_b` intel `.quad ((((((27 + c3023_f) + (c3023_b + c3023_b)) + ((27 - 474283504) - (. - c3023_f))) - c3023_b) - c3023_b) - c3023_b)` ref `.quad 27+27-474283504+c3023_f-c3023_s+c3023_b-c3023_b+c3023_b-c3023_b+c3023_f-c3023_b`: asm: invalid operands (.text.c3023 and .text.c3023 sections) for `+'; invalid operands (*ABS* and .text.c3023 sections) for `-'
+  #3029 att `.long -28-18+27-c3029_f+c3029_f-16--1+c3029_b+c3029_b` intel `.long (((((-28 - 18) + 27) - ((c3029_f + c3029_f) - (16 - -1))) + c3029_b) + c3029_b)` ref `.long -28-18+27+16--1+c3029_b-c3029_f+c3029_b-c3029_f`: asm: invalid operands (.text.c3029 and .text.c3029 sections) for `+'; invalid operands (.text.c3029 and .text.c3029 sections) for `+'
+  #3036 att `.long -162047362-c3036_f+c3036_b+-109-c3036_f+c3036_b` intel `.long ((((-162047362 - c3036_f) + (c3036_b + -109)) - c3036_f) + c3036_b)` ref `.long -162047362+-109+c3036_b-c3036_f+c3036_b-c3036_f`: asm: invalid operands (*ABS* and .text.c3036 sections) for `-'
+  #3044 att `.quad 1--18+c3044_b+15+c3044_b-c3044_b-c3044_b` intel `.quad (((((1 - -18) + (c3044_b + 15)) + c3044_b) - c3044_b) - c3044_b)` ref `.quad 1--18+15+c3044_b-c3044_b+c3044_b-c3044_b`: asm: invalid operands (.text.c3044 and .text.c3044 sections) for `+'; invalid operands (*ABS* and .text.c3044 sections) for `-'
+  #3048 att `.quad -19+-29-.+c3048_b-28+.-c3048_b` intel `.quad ((((-19 + -29) - .) + ((c3048_b - 28) + .)) - c3048_b)` ref `.quad -19+-29-28+c3048_b-c3048_s+c3048_s-c3048_b`: asm: invalid operands (*ABS* and .text.c3048 sections) for `-'; invalid operands (.text.c3048 and .text.c3048 sections) for `+'
+  #3108 att `.long .--19+102+64-c3108_f-.+-15+c3108_f` intel `.long (((. - -19) + (102 + 64)) - ((c3108_f - .) + (-15 + c3108_f)))` ref `.long 0--19+102+64--15+c3108_s-c3108_f+c3108_s-c3108_f`: asm: expression is too complex to be resolved or converted into relocations
+== data llvm_intel: 600 data cases
+agree: 303
+asm-rejects []: 1
+asm-rejects [after(#290), nested(#291), value-oversize]: 21
+asm-rejects [after(#290), nested(#291)]: 1
+asm-rejects [after(#290), value-oversize]: 3
+asm-rejects [nested(#291), value-oversize]: 13
+asm-rejects [nested(#291)]: 2
+asm-rejects [slot]: 1
+asm-rejects [value-oversize]: 95
+asm-rejects [width]: 2
+printer [after(#290), nested(#291)]: 20
+printer [after(#290)]: 78
+printer(rejected) []: 2
+printer(rejected) [after(#290), nested(#291)]: 33
+printer(rejected) [after(#290)]: 2
+printer(rejected) [nested(#291), value-oversize]: 1
+printer(rejected) [nested(#291)]: 22
+parser-image data cases (parse (att d) = [d]): 251, agree: 207
+  parser-image, not agreeing: asm-rejects [value-oversize]: 44
+-- asm-rejects []
+  #3308 att `.long -1797214615+19+c3308_b` intel `.long ((-1797214615 + 19) + c3308_b)` ref `.long -1797214615+19+c3308_b`: link: relocation truncated to fit: R_X86_64_32 against `.text.c3308'
+-- asm-rejects [after(#290), nested(#291), value-oversize]
+  #3038 att `.short .-c3038_b+.-c3038_f+2147483647` intel `.short ((. - c3038_b) + (. - (c3038_f + 2147483647)))` ref `.short 0-2147483647+c3038_e-c3038_b+c3038_s-c3038_f`: asm: value of -2147483629 is too large for field of 2 bytes
+  #3040 att `.byte 27-.+c3040_f+.+c3040_f+.-14-c3040_f-c3040_b-c3040_b-c3040_b-c3040_b` intel `.byte (((((((27 - .) + (c3040_f + .)) + ((c3040_f + .) - (14 - c3040_f))) - c3040_b) - c3040_b) - c3040_b) - c3040_b)` ref `.byte 27-14+c3040_f-c3040_e+c3040_s-c3040_b+c3040_f-c3040_b+c3040_e-c3040_b+c3040_f-c3040_b`: asm: expected relocatable expression
+  #3045 att `.short .+28-8218819580712330209+.-.--20-.-c3045_b+c3045_b` intel `.short ((((. + 28) - (8218819580712330209 + .)) - ((. - -20) - (. - c3045_b))) + c3045_b)` ref `.short 28-8218819580712330209+-20+c3045_s-c3045_e+c3045_e-c3045_s+c3045_b-c3045_b`: asm: value evaluated as -8218819580712330201 is out of range.
+  #3085 att `.byte -23-.-32768-.+-13+c3085_b` intel `.byte ((-23 - ((. - 32768) - (. + -13))) + c3085_b)` ref `.byte -23+32768+-13+c3085_e-c3085_s+c3085_b`: link: additional relocation overflows omitted from the output
+  #3095 att `.long .+.-c3095_f+-5277325074966197780` intel `.long ((. + (. - c3095_f)) + -5277325074966197780)` ref `.long -5277325074966197780+c3095_e-c3095_f+c3095_s`: link: relocation truncated to fit: R_X86_64_32 against `.text.c3095'
+  #3097 att `.long -4294967296-2--989301090-12+.-c3097_b` intel `.long ((-4294967296 - ((2 - -989301090) - (12 + .))) - c3097_b)` ref `.long -4294967296-2+-989301090+12+c3097_e-c3097_b`: asm: value of -5284268246 is too large for field of 4 bytes
+-- asm-rejects [after(#290), nested(#291)]
+  #3493 att `.long c3493_b-1702836234+.-.-c3493_f+c3493_f-c3493_f+c3493_b` intel `.long ((((c3493_b - 1702836234) + (. - .)) - ((c3493_f + c3493_f) - c3493_f)) + c3493_b)` ref `.long 0-1702836234+c3493_b-c3493_e+c3493_e-c3493_f+c3493_f-c3493_f+c3493_b`: asm: expected relocatable expression
+-- asm-rejects [after(#290), value-oversize]
+  #3130 att `.short .` intel `.short .` ref `.short c3130_e`: link: relocation truncated to fit: R_X86_64_16 against `.text.c3130'
+  #3299 att `.short .` intel `.short .` ref `.short c3299_e`: link: relocation truncated to fit: R_X86_64_16 against `.text.c3299'
+  #3382 att `.byte 6--2719696017275552699-.+c3382_b+c3382_b` intel `.byte ((((6 - -2719696017275552699) - .) + c3382_b) + c3382_b)` ref `.byte 6--2719696017275552699+c3382_b-c3382_e+c3382_b`: link: relocation truncated to fit: R_X86_64_8 against `.text.c3382'
+-- asm-rejects [nested(#291), value-oversize]
+  #3024 att `.byte 15+-14-c3024_f+c3024_b-c3024_f+c3024_b+c3024_b` intel `.byte (((15 + ((-14 - c3024_f) + (c3024_b - c3024_f))) + c3024_b) + c3024_b)` ref `.byte 15+-14+c3024_b-c3024_f+c3024_b-c3024_f+c3024_b`: link: relocation truncated to fit: R_X86_64_8 against `.text.c3024'
+  #3056 att `.short .+c3056_b+9130027682092196094+c3056_f+-8-c3056_b-c3056_b` intel `.short (((((. + c3056_b) + (9130027682092196094 + c3056_f)) + -8) - c3056_b) - c3056_b)` ref `.short 9130027682092196094+-8+c3056_s-c3056_b+c3056_b-c3056_b+c3056_f`: asm: expected relocatable expression
+  #3077 att `.short 25-.+c3077_b+8647206330539607480+c3077_b+64+-14` intel `.short (((25 - .) + (c3077_b + 8647206330539607480)) + ((c3077_b + 64) + -14))` ref `.short 25+8647206330539607480+64+-14+c3077_b-c3077_s+c3077_b`: link: relocation truncated to fit: R_X86_64_16 against `.text.c3077'
+  #3101 att `.byte c3101_f+12+7823619946343220316+127-c3101_b` intel `.byte ((c3101_f + ((12 + 7823619946343220316) + 127)) - c3101_b)` ref `.byte 12+7823619946343220316+127+c3101_f-c3101_b`: asm: value of 7823619946343220711 is too large for field of 1 byte
+  #3202 att `.short c3202_f-.-.+4294967296+30+c3202_b+c3202_b` intel `.short (((((c3202_f - .) - (. + 4294967296)) + 30) + c3202_b) + c3202_b)` ref `.short 0-4294967296+30+c3202_f-c3202_s+c3202_b-c3202_s+c3202_b`: link: relocation truncated to fit: R_X86_64_16 against `.text.c3202'
+  #3237 att `.byte c3237_b-c3237_f--31+6585766557302408454--14--2459829631609860626+.+c3237_b+c3237_b` intel `.byte ((((c3237_b - (c3237_f - -31)) + ((6585766557302408454 - -14) - (-2459829631609860626 + .))) + c3237_b) + c3237_b)` ref `.byte -31+6585766557302408454--14--2459829631609860626+c3237_b-c3237_f+c3237_b-c3237_s+c3237_b`: link: relocation truncated to fit: R_X86_64_8 against `.text.c3237'
+-- asm-rejects [nested(#291)]
+  #3345 att `.long c3345_f-32767+-299763596-.--18+.` intel `.long (((c3345_f - 32767) + -299763596) - (. - (-18 + .)))` ref `.long 0-32767+-299763596+-18+c3345_f-c3345_s+c3345_s`: link: relocation truncated to fit: R_X86_64_32 against `.text.c3345'
+  #3363 att `.long .+c3363_f+-305419896+-1-c3363_b` intel `.long (((. + (c3363_f + -305419896)) + -1) - c3363_b)` ref `.long -305419896+-1+c3363_s-c3363_b+c3363_f`: asm: expected relocatable expression
+-- asm-rejects [slot]
+  #3013 att `.quad slot(ext)` intel `.quad slot(ext)` ref `-`: asm: unexpected token
+-- asm-rejects [value-oversize]
+  #3012 att `.short 300000` intel `.short 300000` ref `.short 300000`: asm: out of range literal value
+  #3016 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3020 att `.short farL+-22` intel `.short (farL + -22)` ref `.short -22+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3026 att `.short farL+-29` intel `.short (farL + -29)` ref `.short -29+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3030 att `.byte 65535` intel `.byte 65535` ref `.byte 65535`: asm: out of range literal value
+  #3033 att `.byte -6407710805289337349` intel `.byte -6407710805289337349` ref `.byte -6407710805289337349`: asm: out of range literal value
+-- asm-rejects [width]
+  #3014 att `.3byte 5` intel `.3byte 5` ref `-`: asm: unknown directive
+  #3015 att `.16byte 5` intel `.16byte 5` ref `-`: asm: unknown directive
+-- printer [after(#290), nested(#291)]
+  #3072 att `.long -26-c3072_f-.+-31+c3072_b--12-c3072_b` intel `.long (((-26 - (c3072_f - .)) + (-31 + (c3072_b - -12))) - c3072_b)` ref `.long -26+-31--12+c3072_e-c3072_f+c3072_b-c3072_b`: asm [59 ff ff ff] expected [5d ff ff ff]
+  #3119 att `.long c3119_b+c3119_f-c3119_f+.-.+29` intel `.long ((c3119_b + (c3119_f - c3119_f)) + ((. - .) + 29))` ref `.long 29+c3119_b-c3119_f+c3119_f-c3119_e+c3119_s`: asm [5d 47 4a 00] expected [59 47 4a 00]
+  #3143 att `.quad 20-.-c3143_b--27-.+c3143_b+c3143_b` intel `.quad (((20 - ((. - c3143_b) - (-27 - .))) + c3143_b) + c3143_b)` ref `.quad 20+-27+c3143_b-c3143_e+c3143_b-c3143_e+c3143_b`: asm [27 5a 4a 00 00 00 00 00] expected [17 5a 4a 00 00 00 00 00]
+  #3170 att `.long .--6--24-c3170_b+c3170_b` intel `.long (((. - (-6 - -24)) - c3170_b) + c3170_b)` ref `.long 0--6+-24+c3170_e-c3170_b+c3170_b`: asm [fc 70 4a 00] expected [00 71 4a 00]
+  #3183 att `.long c3183_b--4+.-.+30-c3183_b` intel `.long ((((c3183_b - -4) + (. - .)) + 30) - c3183_b)` ref `.long 0--4+30+c3183_b-c3183_e+c3183_s-c3183_b`: asm [22 00 00 00] expected [1e 00 00 00]
+  #3230 att `.quad c3230_b-.+-20+c3230_b-17+.+4+c3230_b` intel `.quad ((((c3230_b - .) + (-20 + c3230_b)) - (17 + (. + 4))) + c3230_b)` ref `.quad -20-17-4+c3230_b-c3230_e+c3230_b-c3230_e+c3230_b`: asm [d7 99 4a 00 00 00 00 00] expected [c7 99 4a 00 00 00 00 00]
+-- printer [after(#290)]
+  #3000 att `.quad c3000_f-.` intel `.quad (c3000_f - .)` ref `.quad c3000_f-c3000_e`: asm [7f 00 00 00 00 00 00 00] expected [77 00 00 00 00 00 00 00]
+  #3001 att `.long c3001_b-.` intel `.long (c3001_b - .)` ref `.long c3001_b-c3001_e`: asm [75 ff ff ff] expected [71 ff ff ff]
+  #3002 att `.quad .` intel `.quad .` ref `.quad c3002_e`: asm [cf e8 49 00 00 00 00 00] expected [d7 e8 49 00 00 00 00 00]
+  #3017 att `.long c3017_f-.` intel `.long (c3017_f - .)` ref `.long c3017_f-c3017_e`: asm [7b 00 00 00] expected [77 00 00 00]
+  #3018 att `.short c3018_f-.` intel `.short (c3018_f - .)` ref `.short c3018_f-c3018_e`: asm [7a 00] expected [78 00]
+  #3019 att `.quad .-c3019_b` intel `.quad (. - c3019_b)` ref `.quad c3019_e-c3019_b`: asm [88 00 00 00 00 00 00 00] expected [90 00 00 00 00 00 00 00]
+-- printer(rejected) []
+  #3144 att `.quad c3144_b+.-c3144_b` intel `.quad ((c3144_b + .) - c3144_b)` ref `.quad c3144_b-c3144_b+c3144_s`: asm: expected relocatable expression
+  #3179 att `.quad .+c3179_b-c3179_b-c3179_b` intel `.quad (((. + c3179_b) - c3179_b) - c3179_b)` ref `.quad c3179_s-c3179_b+c3179_b-c3179_b`: asm: expected relocatable expression
+-- printer(rejected) [after(#290), nested(#291)]
+  #3037 att `.quad .+.-20-14+53-c3037_b` intel `.quad ((. + ((. - 20) - (14 + 53))) - c3037_b)` ref `.quad 0-20-14-53+c3037_e-c3037_b+c3037_s`: asm: expected relocatable expression
+  #3041 att `.quad 6+c3041_b+-2+-24--19+.-c3041_b-c3041_b` intel `.quad ((((6 + (c3041_b + -2)) + ((-24 - -19) + .)) - c3041_b) - c3041_b)` ref `.quad 6+-2+-24--19+c3041_b-c3041_b+c3041_e-c3041_b`: asm: expected relocatable expression
+  #3055 att `.long .-.+.+.+c3055_f-c3055_b-c3055_b-c3055_b` intel `.long ((((((. - .) + (. + .)) + c3055_f) - c3055_b) - c3055_b) - c3055_b)` ref `.long c3055_s-c3055_s+c3055_e-c3055_b+c3055_e-c3055_b+c3055_f-c3055_b`: asm: expected relocatable expression
+  #3058 att `.quad .-.-c3058_f+.+-26--87-.-c3058_b` intel `.quad ((((. - .) - c3058_f) + ((. + -26) - (-87 - .))) - c3058_b)` ref `.quad -26--87+c3058_s-c3058_s+c3058_e-c3058_f+c3058_s-c3058_b`: asm: expected relocatable expression
+  #3059 att `.quad 102341439685101116-1238761795+.+c3059_b--19+5-25-c3059_f-c3059_b` intel `.quad ((((102341439685101116 - 1238761795) + (. + c3059_b)) - ((-19 + 5) - (25 - c3059_f))) - c3059_b)` ref `.quad 102341439685101116-1238761795--19-5+25+c3059_e-c3059_f+c3059_b-c3059_b`: asm: expected relocatable expression
+  #3121 att `.byte .+21-.+.+64-c3121_b-.-.+c3121_b+c3121_b` intel `.byte (((((. + 21) - (. + .)) + ((64 - c3121_b) - (. - .))) + c3121_b) + c3121_b)` ref `.byte 21+64+c3121_s-c3121_e+c3121_e-c3121_s+c3121_b-c3121_b+c3121_b-c3121_s`: asm: expected relocatable expression
+-- printer(rejected) [after(#290)]
+  #3411 att `.long .+.-c3411_b-c3411_b` intel `.long (((. + .) - c3411_b) - c3411_b)` ref `.long c3411_e-c3411_b+c3411_s-c3411_b`: asm: expected relocatable expression
+  #3422 att `.long .+c3422_b-.` intel `.long ((. + c3422_b) - .)` ref `.long c3422_e-c3422_e+c3422_b`: asm: expected relocatable expression
+-- printer(rejected) [nested(#291), value-oversize]
+  #3181 att `.byte -15-.+.+.-.+-52+.+c3181_b` intel `.byte (((-15 - (. + .)) + ((. - .) + (-52 + .))) + c3181_b)` ref `.byte -15+-52+c3181_s-c3181_s+c3181_s-c3181_s+c3181_b-c3181_s`: asm: expected relocatable expression
+-- printer(rejected) [nested(#291)]
+  #3023 att `.quad 27+c3023_f+c3023_b+c3023_b+27-474283504-.-c3023_f-c3023_b-c3023_b-c3023_b` intel `.quad ((((((27 + c3023_f) + (c3023_b + c3023_b)) + ((27 - 474283504) - (. - c3023_f))) - c3023_b) - c3023_b) - c3023_b)` ref `.quad 27+27-474283504+c3023_f-c3023_s+c3023_b-c3023_b+c3023_b-c3023_b+c3023_f-c3023_b`: asm: expected relocatable expression
+  #3029 att `.long -28-18+27-c3029_f+c3029_f-16--1+c3029_b+c3029_b` intel `.long (((((-28 - 18) + 27) - ((c3029_f + c3029_f) - (16 - -1))) + c3029_b) + c3029_b)` ref `.long -28-18+27+16--1+c3029_b-c3029_f+c3029_b-c3029_f`: asm: expected relocatable expression
+  #3044 att `.quad 1--18+c3044_b+15+c3044_b-c3044_b-c3044_b` intel `.quad (((((1 - -18) + (c3044_b + 15)) + c3044_b) - c3044_b) - c3044_b)` ref `.quad 1--18+15+c3044_b-c3044_b+c3044_b-c3044_b`: asm: expected relocatable expression
+  #3048 att `.quad -19+-29-.+c3048_b-28+.-c3048_b` intel `.quad ((((-19 + -29) - .) + ((c3048_b - 28) + .)) - c3048_b)` ref `.quad -19+-29-28+c3048_b-c3048_s+c3048_s-c3048_b`: asm: expected relocatable expression
+  #3149 att `.long c3149_b-.-27-c3149_b+c3149_b-c3149_f+-305419896+c3149_b` intel `.long ((((c3149_b - .) - 27) - ((c3149_b + c3149_b) - (c3149_f + -305419896))) + c3149_b)` ref `.long 0-27+-305419896+c3149_b-c3149_s+c3149_f-c3149_b+c3149_b-c3149_b`: asm: expected relocatable expression
+  #3156 att `.quad c3156_b-16+.-c3156_f-c3156_b-.+c3156_f-c3156_b-c3156_b` intel `.quad ((((c3156_b - (16 + .)) - ((c3156_f - c3156_b) - (. + c3156_f))) - c3156_b) - c3156_b)` ref `.quad 0-16+c3156_b-c3156_s+c3156_b-c3156_f+c3156_s-c3156_b+c3156_f-c3156_b`: asm: expected relocatable expression

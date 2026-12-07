@@ -7,8 +7,9 @@ address with the same label values. Every disagreement is classified.
 ```
 test/genc/setup.sh WORK                     # Lake project: Kraken from this repo, Gen.lean linked
 (cd WORK && timeout 2400 lake build genc)
-timeout 1800 python3 -I test/genc/drive.py WORK 1 3000   # seed 1, 3000 cases; ~10 s after the build
+timeout 1800 python3 -I test/genc/drive.py WORK 1 3000   # seed 1: 3000 instructions + 600 data words
 cp WORK/out/check.txt test/genc/results.txt
+python3 -I test/genc/causes.py WORK/out > test/genc/causes.txt   # cause of every non-agreeing row
 ```
 
 Tools:
@@ -22,7 +23,12 @@ Tools:
 * `Gen.lean` (exe `genc`) has two modes.
   * `genc gen SEED N OUT` writes `OUT/cases.json`.
   * `genc check SEED N OUT` regenerates the same cases and reads the assembled bytes. It
-    classifies each case for each (assembler, printer) pair and prints the result.
+    classifies each case for each (assembler, printer) pair and prints the result. It also
+    writes `OUT/classes.tsv`: one row (variant, case id, class and tags, detail) per case that
+    neither agrees nor is rejected by both sides.
+* `causes.py OUT` maps every row of `classes.tsv` to one named cause by fixed rules (class,
+  tags, variant, case text, assembler message) and prints a count table. A row that no rule
+  matches is printed as `UNMAPPED`; both committed runs have none.
 * `drive.py` writes one assembly file per (assembler, printer) pair, with one section per case:
   `cN_b: .org 0x7f+k; int3; cN_s: <text>; cN_e: .org 0x100; cN_f:`.
   * When the assembler or the linker rejects a case, the case is dropped and the file is
@@ -32,9 +38,11 @@ Tools:
   * The bytes of case N are `[cN_s, cN_e)`.
 * `rustc_as.sh` runs LLVM MC on one file. `setup.sh` creates the Lake project.
 * `results.txt` holds the output of `genc check 1 3000` (cases.json sha256
-  `3a933337…62bad9d`).
+  `c4c20598…388c7215`), `causes.txt` its cause table.
 * `results-seed2.txt` holds the output of `genc check 2 3000` (`drive.py WORK 2 3000`; cases.json
-  sha256 `0ce67c93…6170466`).
+  sha256 `3d792ed0…4c440ff9`), `causes-seed2.txt` its cause table.
+* `classes.tsv` is not committed (about 420 KB per seed); the runs are deterministic, so
+  `drive.py` regenerates it.
 
 ## The cases
 
@@ -60,6 +68,22 @@ Tools:
     sides must reject these.
 * `roundtrip` records whether `Kraken.X64.Parser.parse (ATT.instr i) = [.instr i]`, that is,
   whether the case is in the parser's image.
+* **Data words** (`Directive.word n e`), `N / 5` of them (600 for N = 3000), with ids
+  `N, N+1, …` and their own PRNG stream, so the instruction cases of a seed are the same as
+  without them.
+  * 16 directed cases: #290 (`L - after`, `after`) and `L - before`; #291 (`10 - (3 - 1)`,
+    `L - (L' + 4)`); parser-image controls (`farL`, `farL - 8`, `L - L'`, `-1`, `0x1234`,
+    `-2^63`); a value too large for its width (`.short 300000`); a GOT slot; widths 3 and 16.
+  * Random cases: width 1, 2, 4 or 8; a number, `farL` (+ offset), `L - L'`, `L - after`, or
+    (40%) a random tree as above with label coefficient 0 or 1.
+  * There is no encoder for data. The expected bytes are the little-endian value of
+    `ConstExpr.interp` over `[addr, addr + n)`, modulo `2^(8n)`; Kraken itself gives a data word
+    a size and no bytes (`Directive.interp` only skips it).
+  * Printers: `ATT.directive` and the Intel `ToString Directive`; the reference text is
+    `ATT.directive` on the rewritten constant (none for a GOT slot or a width outside 1/2/4/8).
+  * Classes: `agree`, `printer`, `printer(rejected)`, `disagree`, `asm-rejects`, as for
+    instructions. Tags: `after(#290)`, `nested(#291)`, `slot`, `width`, and `value-oversize`
+    (the value, with the linked label values, does not fit `n` bytes signed or unsigned).
 
 ## The reference printer
 
@@ -96,5 +120,5 @@ Each class is split by feature tags. The tags are computed from the AST and name
 `nop-n(§5.5)`, `aw32`, `imm-oversize`, `disp-oversize`, `setcc-width`, `movx-width`,
 `push-width`, `pad>255`.
 
-`doc/evidence/genc.md` maps every class and tag in `results.txt` to a cause: printer bug,
-encoder bug, assembler difference, or out of scope.
+`causes.py` maps every non-agreeing case to a cause (printer bug, encoder bug, assembler or
+linker difference, out of scope); `doc/evidence/genc.md` explains each cause.

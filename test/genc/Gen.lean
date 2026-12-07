@@ -45,6 +45,7 @@ instance : Inhabited Width := ⟨.W64⟩
 instance : Inhabited (Reg .W8) := ⟨.ah⟩
 instance : Inhabited CondCode := ⟨.z⟩
 instance : Inhabited Instr := ⟨.regular .W64 .W64 .ret⟩
+instance : Inhabited ConstExpr := ⟨.int64 0⟩
 
 def regs64 : List Reg64 :=
   [.rax, .rbx, .rcx, .rdx, .rsi, .rdi, .rsp, .rbp, .r8, .r9, .r10, .r11, .r12, .r13, .r14, .r15]
@@ -559,6 +560,82 @@ def genCases (seed n : Nat) : List Case :=
 
 def intelText (i : Instr) : String := toString i
 
+/-! ## Data directives (`.word n e`)
+
+The same printer function (`ATT.const`) prints data words, so #290 and #291 can occur there too.
+Kraken gives a data word no bytes of its own (`Directive.interp` only skips it); its meaning
+here is the little-endian value of `e` over `[addr, addr + n)`, modulo `2^(8n)`, which is what
+an assembler emits for a resolvable expression. No encoder is involved. Data cases get the ids
+`N, N+1, ...` after the `N` instruction cases and their own PRNG stream, so the instruction
+cases of a seed do not change. -/
+
+/-- A data case: the directive `.word n e`. -/
+structure DCase where
+  id : Nat
+  k : Nat
+  n : Nat
+  e : ConstExpr
+
+/-- Directed data cases, for the data case with id `id`. -/
+def directedData (id : Nat) : List (Nat × ConstExpr) :=
+  [ -- #290: `after` printed as `.`, which in a data directive is the start of the word
+    (8, .sub (.label (lf id)) .after_current_instruction),
+    (4, .sub (.label (lb id)) .after_current_instruction),
+    (8, .after_current_instruction),
+    -- `before` is `.`: printed correctly
+    (8, .sub (.label (lf id)) .before_current_instruction),
+    -- #291: nested right operand
+    (8, .sub (i64 10) (.sub (i64 3) (i64 1))),
+    (4, .sub (.label (lf id)) (.add (.label (lb id)) (i64 4))),
+    -- parser-image controls
+    (8, .label farL), (8, .add (.label farL) (i64 (-8))), (4, .sub (.label (lf id)) (.label (lb id))),
+    (1, i64 (-1)), (2, i64 0x1234), (8, i64 (-2 ^ 63)),
+    -- a value that does not fit its width (Kraken keeps the low bytes)
+    (2, i64 300000),
+    -- a GOT slot: no assembler spelling
+    (8, .gotSlot "ext"),
+    -- widths without a GNU directive (`.3byte`, `.16byte`)
+    (3, i64 5), (16, i64 5) ]
+
+/-- A random data word for the data case with id `id`. -/
+def genWord (id : Nat) : G (Nat × ConstExpr) := do
+  let n ← pick [1, 2, 4, 8, 8, 8, 4]
+  let e ← match ← rand 10 with
+    | 0 | 1 => pure (i64 (← genInt))
+    | 2 => pure (.label farL)
+    | 3 => pure (.add (.label farL) (i64 (((← rand 64) : Int) - 32)))
+    | 4 => pure (.sub (.label (lf id)) (.label (lb id)))
+    | 5 => pure (.sub (.label (lf id)) .after_current_instruction)
+    | _ => weirdConst id
+  pure (n, e)
+
+/-- The data cases of a run with `n` instruction cases: `n / 5` of them, ids from `n`. -/
+def genDataCases (seed n : Nat) : List DCase :=
+  let nd := (directedData 0).length
+  let (cs, _) := (do
+    let mut out : Array DCase := #[]
+    for j in [0:n / 5] do
+      let id := n + j
+      let k ← rand 16
+      let (w, e) ← if j < nd then pure (directedData id)[j]! else genWord id
+      out := out.push ⟨id, k, w, e⟩
+    pure out : G (Array DCase)).run (UInt64.ofNat (seed * 0x9E3779B97F4A7C15 + 0x5DEECE66D) ||| 1)
+  cs.toList
+
+def DCase.dir (c : DCase) : Directive := .word c.n c.e
+
+/-- Reference text: Kraken's AT&T printer on the rewritten constant (as for instructions). -/
+def refData (c : DCase) : Option String :=
+  if c.n != 1 && c.n != 2 && c.n != 4 && c.n != 8 then none else
+  (refV c.id c.e).map fun e => Kraken.X64.ATT.directive (.word c.n e)
+
+/-- Tags computed from the AST (`value-oversize` is added by `check`, from the label values). -/
+def dataFeatures (c : DCase) : List String :=
+  (if hasAfter c.e then ["after(#290)"] else []) ++
+  (if nestedRight c.e then ["nested(#291)"] else []) ++
+  (if c.e.hasSlot then ["slot"] else []) ++
+  (if c.n != 1 && c.n != 2 && c.n != 4 && c.n != 8 then ["width"] else [])
+
 /-! ## Comparison -/
 
 /-- Result of one assembly of one case. -/
@@ -622,23 +699,35 @@ def roundtrip (i : Instr) : IO (Option Bool) := do
     pure (some (p == [.instr i]))
   catch _ => pure (some false)
 
+def dataJson (c : DCase) (rt : Bool) : Json :=
+  Json.mkObj [("id", c.id), ("k", c.k), ("att", Kraken.X64.ATT.directive c.dir),
+    ("intel", toString c.dir),
+    ("ref", match refData c with | some t => Json.str t | none => Json.null),
+    ("roundtrip", Json.bool rt), ("data", true),
+    ("features", Json.arr ((dataFeatures c).toArray.map Json.str))]
+
+def roundtripData (c : DCase) : IO Bool := do
+  try pure ((← Kraken.X64.Parser.parse (Kraken.X64.ATT.directive c.dir)) == [c.dir])
+  catch _ => pure false
+
 def gen (seed n : Nat) (out : String) : IO Unit := do
   let cs := genCases seed n
   let mut arr : Array Json := #[]
   for c in cs do arr := arr.push (caseJson c (← roundtrip c.instr))
+  for c in genDataCases seed n do arr := arr.push (dataJson c (← roundtripData c))
   IO.FS.writeFile s!"{out}/cases.json" (Json.arr arr).compress
 
 /-- Label values for a case the assembler rejected (so it has no symbols): its section at a
 64-aligned address `B`, `c_b = B`, instruction at `B + 0x80 + k`, `c_f = B + 0x100`. -/
-def fakeLabels (v : Variant) (c : Case) : Labels × Nat :=
+def fakeLabels (v : Variant) (id k : Nat) : Labels × Nat :=
   let B := 0x10000000
-  (⟨fun l => Int64.ofNat (if l == lb c.id then B else if l == lf c.id then B + 0x100
-      else v.syms.getD l 0), fun _ => Int64.ofNat v.got⟩, B + 0x80 + c.k)
+  (⟨fun l => Int64.ofNat (if l == lb id then B else if l == lf id then B + 0x100
+      else v.syms.getD l 0), fun _ => Int64.ofNat v.got⟩, B + 0x80 + k)
 
 /-- Classification of one (assembler, printer) result against the encoder. -/
 def classify (v : Variant) (ref : Option Variant) (c : Case) : String × String := Id.run do
   let some a := v.res[c.id]? | return ("missing", "")
-  let (L, addr) := if a.ok then (labelsOf v, a.s) else fakeLabels v c
+  let (L, addr) := if a.ok then (labelsOf v, a.s) else fakeLabels v c.id c.k
   let encAny := (hintsToTry v.style).any fun h => (encodeAt L (Int64.ofNat addr) h c.instr).isSome
   if a.ok then
     match encMatch v c a with
@@ -663,6 +752,71 @@ def classify (v : Variant) (ref : Option Variant) (c : Case) : String × String 
         | none => false
       if refAgrees then ("printer(rejected)", a.msg) else ("asm-rejects", a.msg)
 
+/-- The bytes of `.word n e` at `addr`: the value of `e` over `[addr, addr + n)`, little-endian,
+modulo `2^(8n)`. -/
+def wordValue (L : Labels) (addr : Nat) (c : DCase) : Int :=
+  let a := Int64.ofNat addr
+  (@ConstExpr.interp L c.e ⟨a, a + Int64.ofNat c.n⟩).toInt
+
+def wordBytes (L : Labels) (addr : Nat) (c : DCase) : List UInt8 :=
+  leBytes (wordValue L addr c) c.n
+
+/-- Classification of one (assembler, printer) result for a data case; `true` in the second
+component iff the value does not fit `n` bytes (signed or unsigned). -/
+def classifyData (v : Variant) (ref : Option Variant) (c : DCase) : String × String × Bool :=
+  Id.run do
+  let some a := v.res[c.id]? | return ("missing", "", false)
+  let (L, addr) := if a.ok then (labelsOf v, a.s) else fakeLabels v c.id c.k
+  let big := c.n < 8 && !inSU (8 * c.n) (wordValue L addr c)
+  let refAgrees := match ref with
+    | some r => match r.res[c.id]? with
+      | some ra => ra.ok && ra.bytes == wordBytes (labelsOf r) ra.s c
+      | none => false
+    | none => false
+  if a.ok then
+    if a.bytes == wordBytes L addr c then return ("agree", "", big)
+    let detail := s!"asm [{hex a.bytes}] expected [{hex (wordBytes L addr c)}]"
+    return (if refAgrees then "printer" else "disagree", detail, big)
+  else
+    return (if refAgrees then "printer(rejected)" else "asm-rejects", a.msg, big)
+
+def checkData (seed n : Nat) (rts : Array Json) (vs : List (Variant × Option Variant)) :
+    IO (Array String) := do
+  let mut rows : Array String := #[]
+  let ds := genDataCases seed n
+  let rtOf (id : Nat) : Bool :=
+    (rts[id]?.bind fun j => (j.getObjValAs? Bool "roundtrip").toOption) == some true
+  for (v, ref) in vs do
+    let mut hist : Std.HashMap String Nat := {}
+    let mut ex : Std.HashMap String (Array String) := {}
+    let mut rtTotal := 0; let mut rtAgree := 0
+    let mut rtHist : Std.HashMap String Nat := {}
+    for c in ds do
+      let (cat, detail, big) := classifyData v ref c
+      let feats := dataFeatures c ++ (if big then ["value-oversize"] else [])
+      let key := if cat == "agree" then cat else s!"{cat} [{", ".intercalate feats}]"
+      hist := hist.insert key (hist.getD key 0 + 1)
+      if cat != "agree" then rows := rows.push s!"data {v.name}\t{c.id}\t{key}\t{detail}"
+      if rtOf c.id then
+        rtTotal := rtTotal + 1
+        if cat == "agree" then rtAgree := rtAgree + 1
+        else rtHist := rtHist.insert key (rtHist.getD key 0 + 1)
+      let line := s!"  #{c.id} att `{Kraken.X64.ATT.directive c.dir}` intel `{toString c.dir}` \
+        ref `{(refData c).getD "-"}`: {detail}"
+      let arr := ex.getD key #[]
+      if arr.size < 6 then ex := ex.insert key (arr.push line)
+    IO.println s!"== data {v.name}: {ds.length} data cases"
+    for (k, cnt) in hist.toList.mergeSort (fun a b => a.1 ≤ b.1) do
+      IO.println s!"{k}: {cnt}"
+    IO.println s!"parser-image data cases (parse (att d) = [d]): {rtTotal}, agree: {rtAgree}"
+    for (k, cnt) in rtHist.toList.mergeSort (fun a b => a.1 ≤ b.1) do
+      IO.println s!"  parser-image, not agreeing: {k}: {cnt}"
+    for (k, arr) in ex.toList.mergeSort (fun a b => a.1 ≤ b.1) do
+      if k != "agree" then
+        IO.println s!"-- {k}"
+        for l in arr do IO.println l
+  return rows
+
 def check (seed n : Nat) (dir : String) : IO Unit := do
   let cs := genCases seed n
   let rts ← IO.ofExcept ((← IO.ofExcept (Json.parse (← IO.FS.readFile s!"{dir}/cases.json"))).getArr?)
@@ -673,6 +827,7 @@ def check (seed n : Nat) (dir : String) : IO Unit := do
     [(gRef, none), (lRef, none),
      (← loadVariant dir "gnu_att" .gnu, some gRef), (← loadVariant dir "llvm_att" .llvm, some lRef),
      (← loadVariant dir "gnu_intel" .gnu, some gRef), (← loadVariant dir "llvm_intel" .llvm, some lRef)]
+  let mut rows : Array String := #[]
   for (v, ref) in vs do
     let mut hist : Std.HashMap String Nat := {}
     let mut ex : Std.HashMap String (Array String) := {}
@@ -685,6 +840,8 @@ def check (seed n : Nat) (dir : String) : IO Unit := do
           cat == "asm-rejects" || cat == "enc-none,asm-accepts"
         then s!"{cat} [{", ".intercalate feats}]" else cat
       hist := hist.insert key (hist.getD key 0 + 1)
+      if cat != "agree" && cat != "agree(hint)" && cat != "both-reject" then
+        rows := rows.push s!"{v.name}\t{c.id}\t{key}\t{detail}"
       if rtOf c.id == some true then
         rtTotal := rtTotal + 1
         if cat == "agree" || cat == "agree(hint)" || cat == "both-reject" then rtAgree := rtAgree + 1
@@ -702,6 +859,9 @@ def check (seed n : Nat) (dir : String) : IO Unit := do
       if k != "agree" && k != "agree(hint)" && k != "both-reject" then
         IO.println s!"-- {k}"
         for l in arr do IO.println l
+  let drows ← checkData seed n rts vs
+  -- One row per case that neither agrees nor is rejected by both sides.
+  IO.FS.writeFile s!"{dir}/classes.tsv" ("\n".intercalate (rows ++ drows).toList ++ "\n")
 
 def main (args : List String) : IO UInt32 := do
   match args with
