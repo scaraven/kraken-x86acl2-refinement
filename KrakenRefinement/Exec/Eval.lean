@@ -118,7 +118,7 @@ theorem Steps.eventually [Layout] [labels : Labels] {e : Executable} {post : Mac
     | done _ hp => exact absurd hp hna
     | step _ mid hstep hk => exact ih (hk _ (Step1Leaf.post hstep hab))
 
-theorem Steps.mono {α : Type _} {R R' : α → α → Prop} (hR : ∀ a b, R a b → R' a b) {s s' : α}
+private theorem Steps.mono {α : Type _} {R R' : α → α → Prop} (hR : ∀ a b, R a b → R' a b) {s s' : α}
     (h : Steps R s s') : Steps R' s s' := by
   induction h with
   | refl => exact .refl _
@@ -159,6 +159,30 @@ theorem evalT_error_host {fuel : Nat} {s : MachineState} {msg : String}
     ∃ t, Steps (Step1Leaf Host.exe inferInstance) s t ∧ ∀ Q, ¬ step1 Host.exe t Q := by
   obtain ⟨t, ht, hf⟩ := evalT_error host_addrDeterminesOffset _ fuel s msg h hne
   exact ⟨t, ht, fun Q => hf.not_all Q⟩
+
+/-- When `Host.gotSlot` is the function `Executable.eval` installs without labels, the labels
+`step1` uses are the ones `eval` computes. -/
+theorem host_labels_eq (hg : Host.gotSlot = panicSlots) :
+    (inferInstance : Labels) = Host.exe.labels panicSlots := by
+  show Host.exe.labels Host.gotSlot = _
+  rw [hg]
+
+/-- `evalT_ok_host` for `eval` called without labels (`labels = none`). -/
+theorem evalT_none_ok_host (hg : Host.gotSlot = panicSlots) {fuel : Nat} {s s' : MachineState}
+    (h : evalT (fuel + 1) Host.exe s until_ none = .ok s') :
+    Steps (Step1Leaf Host.exe inferInstance) s s' ∧ until_ s' = true := by
+  have h' := evalT_none h (by intro hc; cases hc)
+  rw [← host_labels_eq hg] at h'
+  exact evalT_ok_host h'
+
+/-- `evalT_error_host` for `eval` called without labels, other than its GOT-slot refusal. -/
+theorem evalT_none_error_host (hg : Host.gotSlot = panicSlots) {fuel : Nat} {s : MachineState}
+    {msg : String} (h : evalT (fuel + 1) Host.exe s until_ none = .error msg)
+    (hne : msg ≠ outOfFuel) (hgot : msg ≠ "No GOT slot address mapping supplied") :
+    ∃ t, Steps (Step1Leaf Host.exe inferInstance) s t ∧ ∀ Q, ¬ step1 Host.exe t Q := by
+  have h' := evalT_none h (by intro hc; cases hc; exact hgot rfl)
+  rw [← host_labels_eq hg] at h'
+  exact evalT_error_host h' hne
 
 /-- Invariants proved with `step1` hold at every result of `eval`. -/
 theorem evalT_inv {Inv : MachineState → Prop} (hinv : ∀ t, Inv t → step1 Host.exe t Inv)

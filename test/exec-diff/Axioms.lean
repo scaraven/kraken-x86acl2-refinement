@@ -29,3 +29,10 @@ elab "#audit_exec" : command => do
 #print axioms KrakenRefinement.Exec.fuzzStep_leaf
 #print axioms KrakenRefinement.Exec.fuzzStep_unique
 #print axioms KrakenRefinement.Exec.Witness.u_step
+#print axioms KrakenRefinement.Exec.fakeLayout_addrDeterminesOffset
+#print axioms KrakenRefinement.Exec.evalT_none_ok_host
+#print axioms KrakenRefinement.Exec.evalT_none_error_host
+#print axioms KrakenRefinement.Exec.Witness.f_steps
+#print axioms KrakenRefinement.Exec.Witness.f_none_steps
+#print axioms KrakenRefinement.Exec.Witness.f_step
+#print axioms KrakenRefinement.Exec.Witness.t_leaf

@@ -17,14 +17,14 @@ variable {L : MachineState → Effects → Prop}
 
 /-! ## Proof helpers: one lemma per CPS combinator of `Kraken/X64/Semantics.lean` -/
 
-theorem ite_rel {c : Prop} [Decidable c] {a₁ a₂ b₁ b₂ : Effects}
+private theorem ite_rel {c : Prop} [Decidable c] {a₁ a₂ b₁ b₂ : Effects}
     (ha : c → TreeRel L a₁ a₂) (hb : ¬ c → TreeRel L b₁ b₂) :
     TreeRel L (if c then a₁ else b₁) (if c then a₂ else b₂) := by
   by_cases h : c
   · simp only [h, ite_true]; exact ha h
   · simp only [h, ite_false]; exact hb h
 
-theorem require_access_read_rel {addr : BitVec 64} {bytes : UInt64} {o₁ o₂ : Unit → Effects}
+private theorem require_access_read_rel {addr : BitVec 64} {bytes : UInt64} {o₁ o₂ : Unit → Effects}
     (h : TreeRel L (o₁ ()) (o₂ ())) :
     TreeRel L (require_access require_read_access addr bytes o₁)
       (require_access require_read_access addr bytes o₂) := by
@@ -34,7 +34,7 @@ theorem require_access_read_rel {addr : BitVec 64} {bytes : UInt64} {o₁ o₂ :
   · exact .read h
   · exact .read (.read h)
 
-theorem require_access_write_rel {addr : BitVec 64} {bytes : UInt64} {o₁ o₂ : Unit → Effects}
+private theorem require_access_write_rel {addr : BitVec 64} {bytes : UInt64} {o₁ o₂ : Unit → Effects}
     (h : TreeRel L (o₁ ()) (o₂ ())) :
     TreeRel L (require_access require_write_access addr bytes o₁)
       (require_access require_write_access addr bytes o₂) := by
@@ -44,7 +44,7 @@ theorem require_access_write_rel {addr : BitVec 64} {bytes : UInt64} {o₁ o₂ 
   · exact .write h
   · exact .write (.write h)
 
-theorem load_rel {s : MachineData} {addr : BitVec 64} {w : Width}
+private theorem load_rel {s : MachineData} {addr : BitVec 64} {w : Width}
     {k₁ k₂ : w.type → MachineData → Effects} (h : ∀ v d, TreeRel L (k₁ v d) (k₂ v d)) :
     TreeRel L (s.load addr w k₁) (s.load addr w k₂) := by
   unfold MachineData.load
@@ -53,7 +53,7 @@ theorem load_rel {s : MachineData} {addr : BitVec 64} {w : Width}
   · exact h _ _
   · exact .nonmem_load fun v m => h _ _
 
-theorem loadAvx_rel {s : MachineData} {addr : BitVec 64} {w : AvxWidth} {c : Bool}
+private theorem loadAvx_rel {s : MachineData} {addr : BitVec 64} {w : AvxWidth} {c : Bool}
     {k₁ k₂ : w.type → MachineData → Effects} (h : ∀ v d, TreeRel L (k₁ v d) (k₂ v d)) :
     TreeRel L (s.loadAvx addr w k₁ c) (s.loadAvx addr w k₂ c) := by
   unfold MachineData.loadAvx
@@ -62,7 +62,7 @@ theorem loadAvx_rel {s : MachineData} {addr : BitVec 64} {w : AvxWidth} {c : Boo
   · exact h _ _
   · exact .unimplemented _
 
-theorem store_rel {s : MachineData} {addr : BitVec 64} {w : Width} {v : w.type}
+private theorem store_rel {s : MachineData} {addr : BitVec 64} {w : Width} {v : w.type}
     {k₁ k₂ : MachineData → Effects} (h : ∀ d, TreeRel L (k₁ d) (k₂ d)) :
     TreeRel L (s.store addr v k₁) (s.store addr v k₂) := by
   unfold MachineData.store
@@ -71,7 +71,7 @@ theorem store_rel {s : MachineData} {addr : BitVec 64} {w : Width} {v : w.type}
   · exact h _
   · exact .nonmem_store fun m => h _
 
-theorem storeAvx_rel {s : MachineData} {addr : BitVec 64} {w : AvxWidth} {v : w.type} {c : Bool}
+private theorem storeAvx_rel {s : MachineData} {addr : BitVec 64} {w : AvxWidth} {v : w.type} {c : Bool}
     {k₁ k₂ : MachineData → Effects} (h : ∀ d, TreeRel L (k₁ d) (k₂ d)) :
     TreeRel L (s.storeAvx addr v k₁ c) (s.storeAvx addr v k₂ c) := by
   unfold MachineData.storeAvx
@@ -83,7 +83,7 @@ theorem storeAvx_rel {s : MachineData} {addr : BitVec 64} {w : AvxWidth} {v : w.
 section Operands
 variable [Labels] [AddressSize]
 
-theorem set_rel {w} {s : MachineData} {d : Dst w} {v : w.type} {p : Std.Rco Int64}
+private theorem set_rel {w} {s : MachineData} {d : Dst w} {v : w.type} {p : Std.Rco Int64}
     {k₁ k₂ : MachineData → Effects} (h : ∀ d, TreeRel L (k₁ d) (k₂ d)) :
     TreeRel L (s.set d v p k₁) (s.set d v p k₂) := by
   unfold MachineData.set
@@ -91,7 +91,7 @@ theorem set_rel {w} {s : MachineData} {d : Dst w} {v : w.type} {p : Std.Rco Int6
   · exact h _
   · exact store_rel h
 
-theorem setAvx_rel {w} {s : MachineData} {d : AvxDst w} {v : w.type} {p : Std.Rco Int64}
+private theorem setAvx_rel {w} {s : MachineData} {d : AvxDst w} {v : w.type} {p : Std.Rco Int64}
     {c : Bool} {k₁ k₂ : MachineData → Effects} (h : ∀ d, TreeRel L (k₁ d) (k₂ d)) :
     TreeRel L (s.setAvx d v p k₁ c) (s.setAvx d v p k₂ c) := by
   unfold MachineData.setAvx
@@ -99,7 +99,7 @@ theorem setAvx_rel {w} {s : MachineData} {d : AvxDst w} {v : w.type} {p : Std.Rc
   · exact h _
   · exact storeAvx_rel h
 
-theorem setAvxLegacy_rel {w} {s : MachineData} {d : AvxDst w} {v : w.type} {p : Std.Rco Int64}
+private theorem setAvxLegacy_rel {w} {s : MachineData} {d : AvxDst w} {v : w.type} {p : Std.Rco Int64}
     {c : Bool} {k₁ k₂ : MachineData → Effects} (h : ∀ d, TreeRel L (k₁ d) (k₂ d)) :
     TreeRel L (s.setAvxLegacy d v p k₁ c) (s.setAvxLegacy d v p k₂ c) := by
   unfold MachineData.setAvxLegacy
@@ -108,11 +108,11 @@ theorem setAvxLegacy_rel {w} {s : MachineData} {d : AvxDst w} {v : w.type} {p : 
   · exact storeAvx_rel h
 
 omit [Labels] [AddressSize] in
-theorem reg_rel {w} {r : Reg w} {s : MachineData} {p : Std.Rco Int64}
+private theorem reg_rel {w} {r : Reg w} {s : MachineData} {p : Std.Rco Int64}
     {k₁ k₂ : w.type → MachineData → Effects} (h : ∀ v d, TreeRel L (k₁ v d) (k₂ v d)) :
     TreeRel L (r.interp s p k₁) (r.interp s p k₂) := h _ _
 
-theorem regOrMem_rel {w} {o : RegOrMem w} {s : MachineData} {p : Std.Rco Int64}
+private theorem regOrMem_rel {w} {o : RegOrMem w} {s : MachineData} {p : Std.Rco Int64}
     {k₁ k₂ : w.type → MachineData → Effects} (h : ∀ v d, TreeRel L (k₁ v d) (k₂ v d)) :
     TreeRel L (o.interp s p k₁) (o.interp s p k₂) := by
   unfold RegOrMem.interp
@@ -120,7 +120,7 @@ theorem regOrMem_rel {w} {o : RegOrMem w} {s : MachineData} {p : Std.Rco Int64}
   · exact h _ _
   · exact load_rel h
 
-theorem avxRegOrMem_rel {w} {o : AvxRegOrMem w} {s : MachineData} {p : Std.Rco Int64}
+private theorem avxRegOrMem_rel {w} {o : AvxRegOrMem w} {s : MachineData} {p : Std.Rco Int64}
     {c : Bool} {k₁ k₂ : w.type → MachineData → Effects} (h : ∀ v d, TreeRel L (k₁ v d) (k₂ v d)) :
     TreeRel L (o.interp s p k₁ c) (o.interp s p k₂ c) := by
   unfold AvxRegOrMem.interp
@@ -128,7 +128,7 @@ theorem avxRegOrMem_rel {w} {o : AvxRegOrMem w} {s : MachineData} {p : Std.Rco I
   · exact h _ _
   · exact loadAvx_rel h
 
-theorem operand_rel {w} {o : Operand w} {s : MachineData} {p : Std.Rco Int64}
+private theorem operand_rel {w} {o : Operand w} {s : MachineData} {p : Std.Rco Int64}
     {k₁ k₂ : w.type → MachineData → Effects} (h : ∀ v d, TreeRel L (k₁ v d) (k₂ v d)) :
     TreeRel L (o.interp s p k₁) (o.interp s p k₂) := by
   unfold Operand.interp
@@ -136,7 +136,7 @@ theorem operand_rel {w} {o : Operand w} {s : MachineData} {p : Std.Rco Int64}
   · exact regOrMem_rel h
   · exact h _ _
 
-theorem avxOperand_rel {w} {o : AvxOperand w} {s : MachineData} {p : Std.Rco Int64}
+private theorem avxOperand_rel {w} {o : AvxOperand w} {s : MachineData} {p : Std.Rco Int64}
     {c : Bool} {k₁ k₂ : w.type → MachineData → Effects} (h : ∀ v d, TreeRel L (k₁ v d) (k₂ v d)) :
     TreeRel L (o.interp s p k₁ c) (o.interp s p k₂ c) := by
   unfold AvxOperand.interp
@@ -144,13 +144,13 @@ theorem avxOperand_rel {w} {o : AvxOperand w} {s : MachineData} {p : Std.Rco Int
   exact avxRegOrMem_rel h
 
 omit [AddressSize] in
-theorem bitOffset_rel {w} {o : BitOffset w} {s : MachineData} {p : Std.Rco Int64}
+private theorem bitOffset_rel {w} {o : BitOffset w} {s : MachineData} {p : Std.Rco Int64}
     {k₁ k₂ : Nat → Effects} (h : ∀ v, TreeRel L (k₁ v) (k₂ v)) :
     TreeRel L (o.interp s p k₁) (o.interp s p k₂) := by
   unfold BitOffset.interp
   split <;> exact h _
 
-theorem relRegOrMem_rel {o : RelRegOrMem} {s : MachineData} {p : Std.Rco Int64}
+private theorem relRegOrMem_rel {o : RelRegOrMem} {s : MachineData} {p : Std.Rco Int64}
     {k₁ k₂ : BitVec 64 → MachineData → Effects} (h : ∀ v d, TreeRel L (k₁ v d) (k₂ v d)) :
     TreeRel L (o.interp s p k₁) (o.interp s p k₂) := by
   unfold RelRegOrMem.interp
@@ -160,7 +160,7 @@ theorem relRegOrMem_rel {o : RelRegOrMem} {s : MachineData} {p : Std.Rco Int64}
   · exact load_rel h
 
 omit [Labels] in
-theorem repeatString_rel {step : MachineData → (MachineData → Effects) → Effects}
+private theorem repeatString_rel {step : MachineData → (MachineData → Effects) → Effects}
     (hstep : ∀ s (k₁ k₂ : MachineData → Effects), (∀ d, TreeRel L (k₁ d) (k₂ d)) →
       TreeRel L (step s k₁) (step s k₂)) :
     ∀ (n : Nat) (s : MachineData) {k₁ k₂ : MachineData → Effects},
@@ -170,7 +170,7 @@ theorem repeatString_rel {step : MachineData → (MachineData → Effects) → E
   | n + 1, s, _, _, h => hstep s _ _ fun _ => repeatString_rel hstep n _ h
 
 omit [Labels] in
-theorem repString_rel {step : MachineData → (MachineData → Effects) → Effects} {rs : List Reg64}
+private theorem repString_rel {step : MachineData → (MachineData → Effects) → Effects} {rs : List Reg64}
     {s : MachineData}
     (hstep : ∀ s (k₁ k₂ : MachineData → Effects), (∀ d, TreeRel L (k₁ d) (k₂ d)) →
       TreeRel L (step s k₁) (step s k₂))
@@ -204,13 +204,13 @@ macro "rel_tac" : tactic => `(tactic| repeat' (first
 section Ops
 variable [Labels] [AddressSize]
 
-theorem operation_rel {w} (op : Operation w) (p : Std.Rco Int64) (s : MachineData)
+private theorem operation_rel {w} (op : Operation w) (p : Std.Rco Int64) (s : MachineData)
     {n₁ n₂ : MachineData → Effects} {j₁ j₂ : Int64 → MachineData → Effects}
     (hn : ∀ d, TreeRel L (n₁ d) (n₂ d)) (hj : ∀ q d, TreeRel L (j₁ q d) (j₂ q d)) :
     TreeRel L (op.interp p s n₁ j₁) (op.interp p s n₂ j₂) := by
   cases op <;> simp only [Operation.interp] <;> rel_tac
 
-theorem avxOperation_rel {w} (op : AvxOperation w) (p : Std.Rco Int64) (s : MachineData)
+private theorem avxOperation_rel {w} (op : AvxOperation w) (p : Std.Rco Int64) (s : MachineData)
     {n₁ n₂ : MachineData → Effects} (hn : ∀ d, TreeRel L (n₁ d) (n₂ d)) :
     TreeRel L (op.interp p s n₁) (op.interp p s n₂) := by
   cases op <;> simp only [AvxOperation.interp] <;> rel_tac

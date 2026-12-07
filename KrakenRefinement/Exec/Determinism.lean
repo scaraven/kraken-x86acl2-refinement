@@ -48,7 +48,7 @@ theorem evalEffectsT_unique {h : UInt64} {es : Effects} {d : MachineData}
 
 /-- Each leaf `y` of `t` is replaced in `t'` by a related `u` whose leaves and failures are
 leaves and failures of `t'`. -/
-theorem TreeRel.aux_leaf_subst {L : MachineState → Effects → Prop} {t t' : Effects}
+private theorem TreeRel.aux_leaf_subst {L : MachineState → Effects → Prop} {t t' : Effects}
     (h : TreeRel L t t') {y : MachineState} (hy : Leaf t y) :
     ∃ u, L y u ∧ (∀ x, Leaf u x → Leaf t' x) ∧ (Fails u → Fails t') := by
   induction h with
@@ -76,7 +76,7 @@ theorem TreeRel.aux_leaf_subst {L : MachineState → Effects → Prop} {t t' : E
       exact ⟨u, hu, fun x hx => .exec (h1 x hx), fun hf => .exec (h2 hf)⟩
 
 /-- A failure of `t` is kept in `t'`. -/
-theorem TreeRel.aux_fails {L : MachineState → Effects → Prop} {t t' : Effects}
+private theorem TreeRel.aux_fails {L : MachineState → Effects → Prop} {t t' : Effects}
     (h : TreeRel L t t') (hf : Fails t) : Fails t' := by
   induction h with
   | done => cases hf

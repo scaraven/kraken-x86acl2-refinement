@@ -1,9 +1,10 @@
 import KrakenRefinement.Exec.Determinism
+import KrakenRefinement.Exec.FakeLayout
 
 /-!
 # Non-vacuity of the `eval` ↔ `step1` link
 
-A four-instruction program under a concrete `Host` (start 0x401000, every instruction 4 bytes):
+A program of three instructions and two labels under a concrete `Host` (start 0x401000, every instruction 4 bytes):
 
 ```
 main: leaq 41, %rax        # 0x401000
@@ -22,6 +23,17 @@ where `until_` is tested) and leaves `incq` unexecuted.
 
 `u_step`: the fuzz runner's step on `leaq 41, %rax` (index 1 of `wProg`) meets no `undefined`, so
 `fuzzStep_unique` gives `step1 Host.exe s0 Q ↔ Q ⟨rax = 41, 0x401004⟩`.
+
+**Programs laid out by the runner** (`Program.fakeLayout`, opaque hash, so the start address and
+the instruction sizes stay symbolic), under `fakeHost`:
+
+* `f_eval`, `f_steps`: `main: leaq 41, %rax` run by `evalT` with labels; `evalT_ok_host` gives the
+  `step1` chain. `f_eval_none`, `f_none_steps`: the same run without labels, through
+  `evalT_none_ok_host`.
+* `f_step`: `fuzzStep_unique` on the runner's step of `leaq`.
+* `t_leaf`: the runner's step on `testq %rax, %rax`, whose AF is `undefined`: `evalEffectsT`
+  reports the `undefined` (`test_effects`, flag `true`), and `fuzzStep_leaf` makes the state it
+  computed a `step1` outcome, for every hash.
 -/
 
 namespace KrakenRefinement.Exec.Witness
@@ -171,6 +183,115 @@ theorem u_step (Q : MachineState → Prop) :
   rw [ha] at this
   exact this
 
+end
+
+/-! ## Programs laid out by the runner (`Program.fakeLayout`) -/
+
+
+/-- `leaq 41, %rax` -/
+def leaInstr : Instr := .regular .W64 .W64 (.lea (.low .rax .W64) (.mk .none .none (.int64 41)))
+
+/-- `main: leaq 41, %rax` -/
+def fProg : Program := [.label "main", .instr leaInstr]
+
+/-- The program is short enough for `fakeHost`. -/
+theorem f_size : (fProg.map fakeSizeBound).sum < 2 ^ 16 := by decide
+
+/-- The runner's executable for `fProg`. -/
+abbrev fExe : Executable := fProg.fakeLayout
+
+/-- The (hash-dependent) size `fakeLayout` gives `leaq`. -/
+def fSz : Nat := (fakeLayoutOf fProg).size (.instr leaInstr) 1
+
+theorem f_program : fExe.program = [{ directive := .label "main", size := 0 }, { directive := .instr leaInstr, size := fSz }] := rfl
+
+theorem f_from : fExe.directivesFromAddress fExe.startAddr = fExe.program := by
+  exact Kraken.Executable.directivesFromStart (layout := fakeLayoutOf fProg) fProg
+
+/-- Start: all-zero state at the start address. -/
+def f0 : MachineState := ⟨{}, fExe.startAddr⟩
+/-- Result: rax = 41, after `leaq`. -/
+def f1 : MachineState := ⟨({} : MachineData).setReg (.low .rax .W64) 41, fExe.startAddr + .ofNat 0 + .ofNat fSz⟩
+
+/-- The mirror of `eval` runs `fProg` to rax = 41. -/
+theorem f_eval : evalT 2 fExe f0 (fun s => s.data.regs.rax == 41) (some (fExe.labels panicSlots)) = .ok f1 := by
+  rw [evalT]
+  simp only [Executable.straightline, f0, f_from, f_program]
+  simp only [Directives.interp, Directive.interp, leaInstr, Instr.interp, Operation.interp]
+  simp (config := {decide := true}) only [MachineData.setReg, ↓reduceIte, handleEffectsT]
+  rw [evalT]
+  simp (config := {decide := true}) only [↓reduceIte, f1]
+  rfl
+
+/-- The runner's step on `leaq 41, %rax`, at any address. -/
+theorem lea_effects [Labels] (h : UInt64) (p : Std.Rco Int64) :
+    evalEffectsT h false (Directive.interp (.instr leaInstr) ({} : MachineData) p
+      (fun s => .done ⟨s, p.upper⟩) (fun _ _ => .unimplemented "jump")) =
+    some (({} : MachineData).setReg (.low .rax .W64) 41, false) := by
+  simp only [leaInstr, Directive.interp, Instr.interp, Operation.interp]
+  rfl
+
+/-- The same run without labels. -/
+theorem f_eval_none :
+    evalT 3 fExe f0 (fun s => s.data.regs.rax == 41) none = .ok f1 := by
+  rw [evalT]
+  simp (config := {decide := true}) only [↓reduceIte]
+  exact f_eval
+
+/-- The runner's program as a `Host`. -/
+@[instance_reducible] def fHost : Host := fakeHost fProg f_size
+
+section
+attribute [local instance] fHost
+
+/-- `evalT_ok_host`, instantiated on a `fakeLayout` program. -/
+theorem f_steps : Steps (Step1Leaf Host.exe inferInstance) f0 f1 ∧ f1.data.regs.rax = 41 :=
+  ⟨(evalT_ok_host (until_ := fun s => s.data.regs.rax == 41) (fuel := 2) f_eval).1, rfl⟩
+
+/-- `evalT_none_ok_host`, instantiated. -/
+theorem f_none_steps : Steps (Step1Leaf Host.exe inferInstance) f0 f1 :=
+  (evalT_none_ok_host (until_ := fun s => s.data.regs.rax == 41) rfl f_eval_none).1
+
+/-- `fuzzStep_unique`, instantiated on a `fakeLayout` program. -/
+theorem f_step (Q : MachineState → Prop) :
+    step1 Host.exe ⟨{}, Host.addrOf 1⟩ Q ↔
+      Q ⟨({} : MachineData).setReg (.low .rax .W64) 41, Host.addrOf 1 + .ofNat fSz⟩ :=
+  fuzzStep_unique (c := { directive := .instr leaInstr, size := fSz }) rfl
+    ((fakeLayoutOf fProg).instrSize_pos 1) {} 0 (lea_effects 0 _) Q
+end
+
+/-- `testq %rax, %rax` (AF `undefined`) -/
+def testInstr : Instr := .regular .W64 .W64 (.test (.reg (.low .rax .W64)) (.reg (.low .rax .W64)))
+/-- A one-instruction program. -/
+def tProg : Program := [.instr testInstr]
+/-- The program is short enough for `fakeHost`. -/
+theorem t_size : (tProg.map fakeSizeBound).sum < 2 ^ 16 := by decide
+/-- The size `fakeLayout` gives `testq`. -/
+def tSz : Nat := (fakeLayoutOf tProg).size (.instr testInstr) 0
+
+/-- What `testq %rax, %rax` leaves from the all-zero state when AF is resolved to `af`. -/
+def tData (af : Bool) : MachineData :=
+  { ({} : MachineData) with status := .from_result (0 : BitVec 64) { cf := false, af, of := false } }
+
+/-- The runner's step on `testq` resolves AF from the hash and reports an `undefined`. -/
+theorem test_effects [Labels] (h : UInt64) (p : Std.Rco Int64) :
+    evalEffectsT h false (Directive.interp (.instr testInstr) ({} : MachineData) p
+      (fun s => .done ⟨s, p.upper⟩) (fun _ _ => .unimplemented "jump")) =
+    some (tData (NondetSupportingType.from_hash h), true) := by
+  simp only [testInstr, Directive.interp, Instr.interp, Operation.interp]
+  rfl
+
+/-- `tProg` as a `Host`. -/
+@[instance_reducible] def tHost : Host := fakeHost tProg t_size
+
+section
+attribute [local instance] tHost
+/-- `fuzzStep_leaf` through an `undefined` node, instantiated. -/
+theorem t_leaf (h : UInt64) :
+    Step1Leaf Host.exe inferInstance ⟨{}, Host.addrOf 0⟩
+      ⟨tData (NondetSupportingType.from_hash h), Host.addrOf 0 + .ofNat tSz⟩ :=
+  fuzzStep_leaf (c := { directive := .instr testInstr, size := tSz }) rfl
+    ((fakeLayoutOf tProg).instrSize_pos 0) {} h false (test_effects h _)
 end
 
 end KrakenRefinement.Exec.Witness

@@ -52,7 +52,7 @@ def AddrDeterminesOffset (e : Executable) : Prop :=
 /-! ## Proof helpers -/
 
 /-- `Directives.interp` with separate continuations for the end of the list and for jumps. -/
-def interpK [Labels] : List (Kraken.Sized Directive) → MachineData → Int64 →
+private def interpK [Labels] : List (Kraken.Sized Directive) → MachineData → Int64 →
     (Int64 → MachineData → Effects) → (Int64 → MachineData → Effects) → Effects
   | [], s, pc, endK, _ => endK pc s
   | c :: ds, s, pc, endK, jmpK =>
@@ -60,11 +60,11 @@ def interpK [Labels] : List (Kraken.Sized Directive) → MachineData → Int64 �
       (fun s => interpK ds s (pc + .ofNat c.size) endK jmpK) jmpK
 
 /-- The address after a list of directives starting at `pc`. -/
-def endPc : List (Kraken.Sized Directive) → Int64 → Int64
+private def endPc : List (Kraken.Sized Directive) → Int64 → Int64
   | [], pc => pc
   | c :: ds, pc => endPc ds (pc + .ofNat c.size)
 
-theorem interp_eq_interpK [Labels] (ds : List (Kraken.Sized Directive)) (s : MachineData)
+private theorem interp_eq_interpK [Labels] (ds : List (Kraken.Sized Directive)) (s : MachineData)
     (pc : Int64) (ret : Int64 → MachineData → Effects) :
     Directives.interp ds s pc ret = interpK ds s pc ret ret := by
   induction ds generalizing s pc with
@@ -73,14 +73,14 @@ theorem interp_eq_interpK [Labels] (ds : List (Kraken.Sized Directive)) (s : Mac
     obtain ⟨dir, sz⟩ := c
     simp only [Directives.interp, interpK, ih]
 
-theorem interpK_append [Labels] (xs ys : List (Kraken.Sized Directive)) (s : MachineData)
+private theorem interpK_append [Labels] (xs ys : List (Kraken.Sized Directive)) (s : MachineData)
     (pc : Int64) (endK jmpK : Int64 → MachineData → Effects) :
     interpK (xs ++ ys) s pc endK jmpK = interpK xs s pc (fun pc s => interpK ys s pc endK jmpK) jmpK := by
   induction xs generalizing s pc with
   | nil => rfl
   | cons c xs ih => simp only [List.cons_append, interpK, ih]
 
-theorem interpK_rel [Labels] {L : MachineState → Effects → Prop} (xs : List (Kraken.Sized Directive))
+private theorem interpK_rel [Labels] {L : MachineState → Effects → Prop} (xs : List (Kraken.Sized Directive))
     (s : MachineData) (pc : Int64) {e₁ e₂ j₁ j₂ : Int64 → MachineData → Effects}
     (he : ∀ d, TreeRel L (e₁ (endPc xs pc) d) (e₂ (endPc xs pc) d))
     (hj : ∀ q d, TreeRel L (j₁ q d) (j₂ q d)) :
@@ -92,20 +92,20 @@ theorem interpK_rel [Labels] {L : MachineState → Effects → Prop} (xs : List 
 section Exe
 variable (e : Executable)
 
-theorem map_toSized_withAddresses : e.withAddresses.map (·.toSized) = e.program :=
+private theorem map_toSized_withAddresses : e.withAddresses.map (·.toSized) = e.program :=
   Kraken.Executable.withAddresses_map_snd e.program e.startAddr
 
-theorem length_withAddresses : e.withAddresses.length = e.program.length := by
+private theorem length_withAddresses : e.withAddresses.length = e.program.length := by
   rw [← List.length_map (f := (·.toSized)), map_toSized_withAddresses]
 
-theorem getElem_withAddresses_addr (k : Nat) (hk : k < e.withAddresses.length) :
+private theorem getElem_withAddresses_addr (k : Nat) (hk : k < e.withAddresses.length) :
     e.withAddresses[k].addr = e.addrOf k := by
   have h := Kraken.Executable.getElem?_withAddresses_eq e k
   rw [List.getElem?_eq_getElem hk] at h
   obtain ⟨c, _, hc⟩ := Option.map_eq_some_iff.mp h.symm
   rw [← hc]
 
-theorem endPc_take_drop {i n : Nat} (h : i + n ≤ e.program.length) :
+private theorem endPc_take_drop {i n : Nat} (h : i + n ≤ e.program.length) :
     endPc ((e.program.drop i).take n) (e.addrOf i) = e.addrOf (i + n) := by
   induction n generalizing i with
   | zero => rfl
@@ -116,7 +116,7 @@ theorem endPc_take_drop {i n : Nat} (h : i + n ≤ e.program.length) :
       ih (i := i + 1) (by omega), Nat.add_right_comm, Nat.add_assoc]
 
 /-- The suffix from `i` is its first `r` elements followed by the suffix from `i + r`. -/
-theorem drop_eq_take_append_drop {α : Type _} (l : List α) (i r : Nat) :
+private theorem drop_eq_take_append_drop {α : Type _} (l : List α) (i r : Nat) :
     l.drop i = (l.drop i).take r ++ l.drop (i + r) := by
   rw [← List.drop_drop, List.take_append_drop]
 
@@ -133,14 +133,14 @@ private theorem exists_least {P : Nat → Prop} {n : Nat} (h : P n) :
 variable {e}
 
 /-- Under `AddrDeterminesOffset`, equal addresses are equal offsets. -/
-theorem addrOf_eq_iff (hado : AddrDeterminesOffset e) (j k : Nat) :
+private theorem addrOf_eq_iff (hado : AddrDeterminesOffset e) (j k : Nat) :
     e.addrOf j = e.addrOf k ↔ e.sizeBefore j = e.sizeBefore k :=
   ⟨hado j k, fun h => by simp only [Kraken.Executable.addrOf, h]⟩
 
 /-- The decomposition of the directives from address `addrOf i`, when no earlier directive sits at
 that address: the run at `addrOf i` (`directivesAtAddress`) followed by the directives from index
 `i + r`, where `i + r` is the first index after `i` at a different address. -/
-theorem split_from (hado : AddrDeterminesOffset e) {i : Nat} (hi : i < e.program.length)
+private theorem split_from (hado : AddrDeterminesOffset e) {i : Nat} (hi : i < e.program.length)
     (hfirst : ∀ k, k < i → e.addrOf k ≠ e.addrOf i) :
     ∃ r, 0 < r ∧ i + r ≤ e.program.length ∧
       e.directivesAtAddress (e.addrOf i) = (e.program.drop i).take r ∧
