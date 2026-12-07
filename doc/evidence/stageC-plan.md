@@ -28,6 +28,37 @@ memory loads and stores, the rip-relative effective address, the ModRM decode wi
 (`fde_modrm_run`, needed by every 32-bit form whose registers are all below r8) and the
 memory-operand ModRM decode beyond the pilot's base+disp and base+index shapes.
 
+### 1a. Pass 2 additions (`S_lib2`)
+
+Pass 2 added these pieces to the library. Each is used in at least one fully proved form, and
+`S_lib2 i := S_lib i ∨ PopR i ∨ CmpRImm i ∨ LeaRip i ∨ MovLoadRip i ∨ MovRImm64 i` with
+`instrSim_lib2 : InstrSimFor Enc.enc S_lib2` and `lib2B_sound` (`Sim/Lib/Lib2.lean`).
+
+| piece | files | used in |
+|---|---|---|
+| pop: `dispatch_pop` (symbolic `58..5F`), `pop_exec_run`, `pop_step_plain/rex`; post helper `sim_gpr2_rip` (two GPR writes, then rip) | `Model/Lib/Pop.lean`, `Sim/Lib/Pop.lean` | `PopR` |
+| 1-byte zero-extended read `rme_size1_run`, `rml08_run`; group 1 dispatch `dispatch_81_raw`/`dispatch_83_raw`, `grp1Chain_eq`, `grp1Num`; generic `alu_ei_r_run` (any ALU number and immediate size); sign extension of imm8/imm32 (`logext8`, `logext32`, `signExtend_ofInt8/32`); `alu83_r_run`, `alu81_r_run`; encoder bytes `enc_alu_ri` for every `aluOp k` with a 64-bit register other than rax | `Model/Lib/AluImm.lean`, `Sim/Lib/AluImm.lean` | `CmpRImm` |
+| rip-relative effective address `effaddr_rip_run` (mod 00 rm 101, displacement read at pc+3, added to the end of the instruction); Kraken side `krAddrRip_eq`; `dispatch_8D_raw`, `lea_rip_run` | `Model/Lib/RipRel.lean`, `Sim/Lib/RipRel.lean` | `LeaRip`, `MovLoadRip` (via the pilot's `mov_load_core`) |
+| imm64: `movoi64_step` (`REX.W B8+r io`), `dispatch_C7_raw`, `movmi64_r_run` (`REX.W C7 /0 id`, sign-extended) | `Model/Lib/MovImm64.lean`, `Sim/Lib/MovImm64.lean` | `MovRImm64` |
+
+Kernel counts (`test/census/DecideCost.lean`, `lib2_count`, `decide +kernel`, axioms
+`[propext]`): `PopR` 34, `CmpRImm` 34, `LeaRip` 2, `MovLoadRip` 8, `MovRImm64` 8, so 86 new
+instructions; `S_pilot ∨ S_lib2` covers 1,005 of the 1,819 instruction directives (per program
+10, 10, 91, 363, 64, 45, 145, 277). The classifiers overlap neither `pilotB` nor `libB`.
+
+These forms leave their batches (file ownership stays disjoint): B2 drops `cmp r64, imm` with
+`d ≠ rax` (34 of the 35; the rax form with `imm := long` and `acc` stays in B2), B3 drops the
+`RIP e` shape of `Lea64` (2), B4 drops `MovRImm64` (8), and B5 drops `PopR` (34) and the GOT
+load `mov r64, [rip+e]` (8). B3's rip-relative address piece now exists (`effaddr_rip_run`), so
+B5's `call [rip+GOT]` no longer waits on B3. B2 can reuse `alu_ei_r_run`, `enc_alu_ri` and the
+sign-extension lemmas directly for the other ALU numbers (`add`, `sub`, `and`, `or`, `xor`):
+only the `gpr_arith_logic_spec` fact and the Kraken flag computation change.
+
+Still not in the library after pass 2: 8- and 16-bit register merges, 1/2/4-byte memory loads
+and stores (the store bridge `wr64`/`MemAgree.store`/`frame_of_store` is 8-byte only), the
+ModRM decode without REX (`fde_modrm_run`), and memory-operand ModRM shapes beyond base+disp,
+base+index and rip-relative. Each stays with the batch named in section 2.
+
 ## 2. Batches
 
 Rules shared by all batches:
@@ -184,11 +215,12 @@ Each census form belongs to exactly one batch (the rows above); counts are from
 |---|---|
 | `S_pilot` | 677 |
 | `S_lib` | 242 |
+| `S_lib2` minus `S_lib` (pass 2) | 86 |
 | B1 `AluReg` | 311 |
-| B2 `AluImm` | 224 |
-| B3 `MemAlu` | 213 |
-| B4 `NarrowMov` | 59 |
-| B5 `Control` | 77 |
+| B2 `AluImm` | 224 − 34 = 190 |
+| B3 `MemAlu` | 213 − 2 = 211 |
+| B4 `NarrowMov` | 59 − 8 = 51 |
+| B5 `Control` | 77 − 42 = 35 |
 | B6 `NopAlign` | 16 (14 provable, see I-2) |
 | total | 1,819 |
 
@@ -200,18 +232,18 @@ The C3 integrator re-checks this with the classifiers (`countInstrs` per program
 
 ```lean
 def S_xmss (i : Instr) : Prop :=
-  S_pilot i ∨ S_lib i ∨ S_aluReg i ∨ S_aluImm i ∨ S_memAlu i ∨ S_narrowMov i ∨ S_control i ∨
+  S_pilot i ∨ S_lib2 i ∨ S_aluReg i ∨ S_aluImm i ∨ S_memAlu i ∨ S_narrowMov i ∨ S_control i ∨
     S_nopAlign i
 theorem instrSim_xmss : InstrSimFor Enc.enc S_xmss :=
-  instrSim_or instrSim_pilot <| instrSim_or instrSim_lib <| instrSim_or instrSim_aluReg <| …
+  instrSim_or instrSim_pilot <| instrSim_or instrSim_lib2 <| instrSim_or instrSim_aluReg <| …
 theorem stepSim_xmss : StepSimFor Enc.enc S_xmss := stepSim_of_instrSim instrSim_xmss
 ```
 
 Membership (`ProgIn S_xmss p` for each of the eight programs):
 
-* `xmssB i := pilotB i || libB i || aluRegB i || …` in a light module (imports only Kraken and the
+* `xmssB i := pilotB i || lib2B i || aluRegB i || …` in a light module (imports only Kraken and the
   batches' `Classify.lean`); `xmssB_sound : xmssB i = true → S_xmss i` by cases from the
-  per-batch soundness lemmas (pattern: `pilotB_sound`, `libB_sound`).
+  per-batch soundness lemmas (pattern: `pilotB_sound`, `libB_sound`, `lib2B_sound`).
 * `progIn_of_all xmssB_sound (h : allInstrs xmssB p = true) : ProgIn S_xmss p`
   (`Sim/Lib/ClassifySound.lean`); `allInstrs` also checks `popToRspB` (none in the corpus).
 * `h` by `decide +kernel` on the concrete program. Plain `decide` hits `maxRecDepth` in the
