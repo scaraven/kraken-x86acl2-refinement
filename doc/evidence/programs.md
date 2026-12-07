@@ -124,6 +124,8 @@ An `ElfFn` pairs a vendored program with its function's ELF facts. The eight are
   a body walked over its ELF instructions by `place`) are sorted by address and laid out with gaps
   between them (`Seg.build`); every other symbol (xmss_verify, wots_leaf, the panic stubs, the
   round-constant table) is a label over a gap. It starts at `0x2001c8` and has 1084 directives.
+  Kraken resolves a label to its first definition, so one host for six bodies needs every label
+  defined once; `six_labels_nodup` proves it (33 labels).
   In it, update's and finalize's direct `call keccak_f` lands on keccak_f's body. A call through
   the GOT (`*memcpy@GOTPCREL`) jumps to the address stored in the GOT slot, which is data memory
   (C3's start relation must put memcpy's and memset's addresses there); an indirect call through a
@@ -136,7 +138,7 @@ An `ElfFn` pairs a vendored program with its function's ELF facts. The eight are
 * `ElfFn.host`: the `Host` with the program and layout above and `gotSlot` = the ELF GOT slots
   (0 for other labels). `addr_determines_offset` follows from `NoWrap` (the host program ends
   below `2^64`) and `Exec.addrDeterminesOffset_of_lt`.
-* `ElfFn.host_labels`: the host's `Labels` are `labelAddr` over the laid-out program (structural
+* `Image.host_labels`: the host's `Labels` are `labelAddr` over the laid-out program (structural
   recursion; Kraken's `withAddresses` is well-founded and does not reduce well in the kernel).
 
 | program | ELF start | code bytes (= ELF symbol size) | instr. | ELF insns | host directives | `allPos` |
@@ -187,6 +189,7 @@ The six-body host (section 2), in `Programs/Six.lean`, by the same checker:
   `six_codeConsistent : ∀ hints, @CodeConsistent sixHost Enc.enc hints`;
 * `six_<p>_infix`: the six bodies sit in `sixImage.prog` at offsets 7, 40, 84, 702, 811, 897;
   `six_entry`: each entry label is at its ELF address;
+* `six_labels_nodup`: no label is defined twice in `sixImage.prog`;
 * `six_progIn : (∀ f ∈ sixSet.fns, ProgIn S f.code) → ProgIn S sixImage.prog` (the host program
   adds no instruction: `Seg.build_instr`, `SetImage.instr_mem`).
 

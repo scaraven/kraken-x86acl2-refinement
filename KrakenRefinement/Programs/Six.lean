@@ -109,7 +109,8 @@ theorem Seg.build_instr : ∀ {cur : Nat} {segs : List Seg} {p : Program} {b : L
       · simp at h
     · simp at h
 
-/-- Several of leanVM's programs with the ELF facts (symbols and GOT slots from the first). -/
+/-- Several of leanVM's programs with the ELF symbols and GOT slots. The symbols and GOT slots are
+given here; those of the member `ElfFn`s are not read. -/
 structure SetImage where
   fns : List ElfFn
   symbols : List (String × Nat)
@@ -191,6 +192,13 @@ theorem six_finalize_infix : finalizeFn.code.IsInfixAt sixImage.prog 811 :=
   isInfixAt_of_isPrefixOf (by decide +kernel)
 theorem six_layerRead_infix : layerReadFn.code.IsInfixAt sixImage.prog 897 :=
   isInfixAt_of_isPrefixOf (by decide +kernel)
+
+/-- No label is defined twice in the host program. Kraken resolves a label to its first
+definition, so a label repeated across two bodies would send the later body's jumps into the
+earlier one. -/
+theorem six_labels_nodup :
+    (sixImage.prog.filterMap fun d => match d with | .label l => some l | _ => none).Nodup := by
+  decide +kernel
 
 theorem six_entry : ∀ f ∈ sixSet.fns, sixImage.labels.label f.entry = .ofNat f.start := by
   decide +kernel
