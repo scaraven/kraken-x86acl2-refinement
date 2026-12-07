@@ -1,0 +1,83 @@
+import Out
+open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions Register
+instance : SailChoice := ⟨trivialChoiceSource⟩
+
+/-! Copied from sail-x86-from-acl2/lean/Smoke.lean (v4.29), adapted to the choice-generic
+model at `⟨trivialChoiceSource⟩`; the expected output is the v4.29 run, verbatim.
+
+Smoke test: execute a few bytes of x86-64 code on the regenerated x86isa model
+in app-view, 64-bit mode. -/
+
+/-- Set up 64-bit app-view state, load `code` at `rip0`, set GPRs. -/
+def setup (code : List (BitVec 8)) (rip0 : Nat) (gprs : List (Nat × BitVec 64)) : SailM Unit := do
+  sail_model_init ()
+  writeReg app_view true
+  writeReg ms_reg false
+  writeReg fault_reg false
+  writeReg enable_peripherals false
+  writeReg handle_exceptions false
+  writeReg inhibit_interrupts_one_instruction false
+  writeReg implicit_supervisor_access false
+  writeReg rflags 0x2
+  for i in List.range 16 do write_rgfi i 0
+  for (r, v) in gprs do write_rgfi r v
+  initialise_64_bit_mode ()
+  -- As a Linux user process sees it: CR4.OSFXSR (bit 9) and CR4.OSXMMEXCPT
+  -- (bit 10) set, CR0.EM = 0.  Without them x86isa raises #UD on SSE.
+  let cr := (← readReg ctrs)
+  writeReg ctrs (cr.set! 4 (cr[4]! ||| 0x600))
+  write_rip (BitVec.ofNat 48 rip0)
+  for (b, i) in code.zip (List.range code.length) do
+    PreSail.writeByte (rip0 + i) b
+
+def showErr : Sail.Error exception → String
+  | .User (.Emsg m) => s!"model exception: {m}"
+  | e => e.print
+
+def runOne (name : String) (code : List (BitVec 8)) (gprs : List (Nat × BitVec 64)) : IO Unit := do
+  let prog : SailM (BitVec 64 × BitVec 64 × BitVec 48 × BitVec 32) := do
+    setup code 0x401000 gprs
+    x86_fetch_decode_execute ()
+    pure (← rgfi 0, ← rgfi 3, ← read_rip (), ← readReg rflags)
+  match prog.run (default : SequentialState RegisterType trivialChoiceSource) with
+  | .ok (a, b, ip, fl) _ =>
+    IO.println s!"{name}: rax={a.toHex} rbx={b.toHex} rip={ip.toHex} rflags={fl.toHex}"
+  | .error e _ => IO.println s!"{name}: ERROR {showErr e}"
+
+def runXmm (name : String) (code : List (BitVec 8)) (x0 x1 : BitVec 128) : IO Unit := do
+  let prog : SailM (BitVec 128 × BitVec 48) := do
+    setup code 0x401000 []
+    wx128 0 x0
+    wx128 1 x1
+    x86_fetch_decode_execute ()
+    pure (← rx128 0, ← read_rip ())
+  match prog.run (default : SequentialState RegisterType trivialChoiceSource) with
+  | .ok (r, ip) _ => IO.println s!"{name}: xmm0={r.toHex} rip={ip.toHex}"
+  | .error e _ => IO.println s!"{name}: ERROR {showErr e}"
+
+def smoke : IO Unit := do
+  -- add rax, rbx (48 01 d8)
+  runOne "add rax,rbx 2+3" [0x48, 0x01, 0xd8] [(0, 2), (3, 3)]
+  -- add rax, rbx with signed overflow: 0x7fff...ffff + 1
+  runOne "add rax,rbx ovf" [0x48, 0x01, 0xd8] [(0, 0x7fffffffffffffff), (3, 1)]
+  -- sub rax, rbx -> zero (48 29 d8)
+  runOne "sub rax,rbx =0" [0x48, 0x29, 0xd8] [(0, 5), (3, 5)]
+  -- paddd xmm0, xmm1 (66 0f fe c1): lanes wrap mod 2^32
+  runXmm "paddd xmm0,xmm1" [0x66, 0x0f, 0xfe, 0xc1]
+    0x00000004_00000003_00000002_ffffffff 0x00000010_00000020_00000030_00000001
+  -- pshufd xmm0, xmm1, 0x1b (66 0f 70 c1 1b): reverse the lanes
+  runXmm "pshufd xmm0,xmm1,1b" [0x66, 0x0f, 0x70, 0xc1, 0x1b]
+    0 0x44444444_33333333_22222222_11111111
+  -- addps xmm0, xmm1 (0f 58 c1): FP arithmetic, out of slice (expect model error)
+  runXmm "addps xmm0,xmm1" [0x0f, 0x58, 0xc1] 0 0
+
+/--
+info: add rax,rbx 2+3: rax=0000000000000005 rbx=0000000000000003 rip=000000401003 rflags=00000006
+add rax,rbx ovf: rax=8000000000000000 rbx=0000000000000001 rip=000000401003 rflags=00000896
+sub rax,rbx =0: rax=0000000000000000 rbx=0000000000000005 rip=000000401003 rflags=00000046
+paddd xmm0,xmm1: xmm0=00000014000000230000003200000000 rip=000000401004
+pshufd xmm0,xmm1,1b: xmm0=11111111222222223333333344444444 rip=000000401005
+addps xmm0,xmm1: ERROR model exception: Model error: X86-ADDPS/SUBPS/MULPS/DIVPS/MAXPS/MINPS-OP/EN-RM not in translated slice
+-/
+#guard_msgs in
+#eval smoke

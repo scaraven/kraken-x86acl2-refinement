@@ -1,0 +1,4 @@
+source: /home/devops/riscv-fuzz/sail-x86-from-acl2/lean (Sail 0.20.3 --lean output of the sail-x86-from-acl2 pipeline, scripts-2026/leangen.sh)
+input sha256 (sorted sha256sum of Out/*.lean Out.lean, then sha256): 68e4d98b44de24d174ecc5d29359cb142e6ed103f6cb7f68156717028ea3945e
+post-processing: scripts/postprocess_model.py (T1 assert-paren, T2 choice-generic, T3 unwrapValue, T4 legacy-do in Out.Logging)
+imported: 2026-12-07T12:50:22Z

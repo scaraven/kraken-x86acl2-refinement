@@ -1,0 +1,7 @@
+upstream: https://github.com/rems-project/lean-sail tag v6 = c816ea7ad03cce98d51acee252540fd4215fede8
+          (the rev pinned by sail-x86-from-acl2/lean/lake-manifest.json), exported with `git archive`.
+local changes (see ../lean-sail-v4.36.patch):
+  - lean-toolchain: v4.29.0 -> v4.36.0
+  - Sail/ArchSemSequential.lean: explicit `Nat.decLt` instance (v4.36 instance search no longer
+    unfolds `def FinChoice := Nat`). This module is the ArchSem (V2) interpreter; the x86isa
+    model uses ConcurrencyInterfaceV1 and does not call it.

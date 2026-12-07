@@ -1,0 +1,29 @@
+name = "kraken-refinement"
+version = "0.1.0"
+defaultTargets = ["KrakenRefinement"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+# Kraken: the kevaundray fork that leanVM's formal/lean_sig_asm proofs are written against
+# (Host, gotSlot, bt/bts). Same rev as leanVM formal/lean_sig_asm/lakefile.toml.
+[[require]]
+name = "Kraken"
+git = "https://github.com/kevaundray/kraken"
+rev = "6930e39c710ac5e5307612e985f97520858023ab"
+
+# Regenerated x86isa model (Sail -> Lean), post-processed by scripts/postprocess_model.py.
+# It requires lean-sail v6 from vendor/lean-sail (patched for v4.36).
+[[require]]
+name = "out"
+path = "vendor/x86isa"
+
+[[lean_lib]]
+name = "KrakenRefinement"
+
+# Regression check (not a default target): the ported model gives the same results as the
+# v4.29 build on sail-x86-from-acl2/lean/Smoke.lean. Run: lake build ModelSmoke
+[[lean_lib]]
+name = "ModelSmoke"
+srcDir = "test"
