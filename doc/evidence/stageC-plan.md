@@ -59,6 +59,33 @@ and stores (the store bridge `wr64`/`MemAgree.store`/`frame_of_store` is 8-byte 
 ModRM decode without REX (`fde_modrm_run`), and memory-operand ModRM shapes beyond base+disp,
 base+index and rip-relative. Each stays with the batch named in section 2.
 
+### 1b. Pass 3 additions (`S_lib3`)
+
+| piece | files | used in |
+|---|---|---|
+| ModRM decode without REX `fde_modrm_run` (opcode + ModRM, no prefix, no SIB; the twin of `fde_rex_modrm_run`); operand size 4 `select_operand_size_norexw`; 32-bit register reads `rgfi_size4_run`, `operand_rm_reg4_run`; the two ALU handlers at size 4 and mod = 11 after decode, for any prefix count, `alu_eg_rr32_exec_run`/`alu_ge_rr32_exec_run` (generic in the ALU number, zero-extending write `aluWrite32`/`aluWriteGE32`) | `Model/Lib/AluRR32.lean` | `XorRR32` |
+| 32-bit logic flags `logicFlags32`, `gpr_xor_spec_size4_run` (`gpr_arith_logic_spec 4 5`), `rflagsMergeAF_logicFlags32`, `sf_spec32_eq`, `zf_spec32_eq`, `pf32_eq` | `Model/Lib/AluSpec32.lean` | `XorRR32` |
+| encoder bytes `enc_alu_rr32` for every `aluOp k` on two 32-bit registers (optional REX `rexOpt`, both `swap` values); `alu32_decode` (all 256 register pairs); `alu32_fetch` (the decode with or without REX, giving the REX value and prefix count for the exec lemmas); Kraken `get_low32`, `status_from_result32` (PF of a 32-bit result) | `Sim/Lib/AluRR32.lean` | `XorRR32` |
+
+`S_lib3 i := S_lib2 i ∨ XorRR32 i`, `instrSim_lib3`, `lib3B` (light `Classify.lean`) and
+`lib3B_sound` (`Sim/Lib/Lib3.lean`). Kernel count (`test/census/DecideCost.lean`, `lib3_count`,
+axioms `[propext]`): `XorRR32` covers all 25 `xor r32, r32` instructions, so `S_pilot ∨ S_lib3`
+covers 1,030 of 1,819 (per program 12, 12, 97, 363, 65, 47, 147, 287).
+
+Effect on the batches: B1 drops `xor r32, r32` (25) from `AluRR32` and no longer owns
+`fde_modrm_run` (it exists now); B2, B3 and B4 no longer wait on B1 for it. B1's other 32-bit
+ALU forms (`or`, `add`, `test`) need only `alu_eg_rr32_exec_run`/`alu_ge_rr32_exec_run`,
+`alu32_fetch`, `enc_alu_rr32` (`test` has its own encoder function `Enc.testOp`), the
+dispatch for their opcode and a size-4 spec-run lemma (`gpr_or_spec_4`, `gpr_add_spec_4`,
+`gpr_and_spec_4`); `MovRR32` needs a size-4 twin of the mov handler on top of `alu32_fetch`.
+
+Still not in the library after pass 3: 8- and 16-bit register merges (`replaceLow` on the Kraken
+side; `rr08`/`wr08` with the REX-dependent high-byte registers on the model side), 1/2/4-byte
+memory loads and stores (the pilot's `memOperand`/`MemShape` machinery is REX.W-only; a 32-bit
+load or store needs its optional-REX twin, a `loadBytes … 4` version of `load64_all` and
+`MemAgree.load`, and for stores a narrow `storeInt` version of `MemAgree.store`/`R.of_store`),
+and memory-operand ModRM shapes beyond base+disp, base+index and rip-relative.
+
 ## 2. Batches
 
 Rules shared by all batches:
@@ -90,7 +117,7 @@ stated. The encodings listed are all those `Enc.enc` can emit for the predicate,
 | predicate | exact shape | instr. | encodings |
 |---|---|---|---|
 | `AluRR64 op` for op ∈ {and, sub, or, test} | `.regular aw .W64 (op (R64 d) (.regOrMem (R64 r)))` (`test`: first operand `.reg (.low d .W64)` as `RegOrMem`) | 64+8+1+8 | `REX.W 21/29/09/85 /r` mod 11; G-E twin `23/2B/0B` under `swap` (`test` has none) |
-| `AluRR32 op` for op ∈ {xor, or, add, test} | same with `.W32`, `R32` | 25+3+2+2 | `31/09/01/85 /r` mod 11 with optional `REX.R/REX.B`; G-E twins |
+| `AluRR32 op` for op ∈ {or, add, test} (`xor` is in `S_lib3`) | same with `.W32`, `R32` | 3+2+2 | `31/09/01/85 /r` mod 11 with optional `REX.R/REX.B`; G-E twins |
 | `MovRR64` | `.regular aw .W64 (.mov (R64 d) (.regOrMem (R64 r)))` | 171 | `REX.W 89 /r`, `REX.W 8B /r` (swap) |
 | `MovRR32` | `.W32`, `R32` | 13 | `89 /r`, `8B /r`, optional REX |
 | `Cmov64` | `.regular aw .W64 (.cmovcc cc (.low d .W64) (.reg (.low r .W64)))` | 9 | `REX.W 0F 4x /r` |
@@ -106,7 +133,7 @@ stated. The encodings listed are all those `Enc.enc` can emit for the predicate,
   size 4/8, `x86_cmovcc` with the condition symbolic, `x86_imul_op_en_rm`), flags as in C1
   (imul: CF = OF, SF/ZF/AF/PF undefined in the model; Kraken's `imul` must be checked against
   that before the batch starts).
-* Depends on: nothing beyond C1. Size: 311 instructions.
+* Depends on: nothing beyond C1. Size: 311 instructions (286 after pass 3, which moved `xor r32, r32` and `fde_modrm_run` into the library, §1b).
 
 ### B2 `AluImm`: immediates, unary, shifts (Sim/Forms/AluImm, Model/Forms/AluImm)
 
@@ -216,7 +243,8 @@ Each census form belongs to exactly one batch (the rows above); counts are from
 | `S_pilot` | 677 |
 | `S_lib` | 242 |
 | `S_lib2` minus `S_lib` (pass 2) | 86 |
-| B1 `AluReg` | 311 |
+| `S_lib3` minus `S_lib2` (pass 3) | 25 |
+| B1 `AluReg` | 311 − 25 = 286 |
 | B2 `AluImm` | 224 − 34 = 190 |
 | B3 `MemAlu` | 213 − 2 = 211 |
 | B4 `NarrowMov` | 59 − 8 = 51 |
@@ -232,18 +260,18 @@ The C3 integrator re-checks this with the classifiers (`countInstrs` per program
 
 ```lean
 def S_xmss (i : Instr) : Prop :=
-  S_pilot i ∨ S_lib2 i ∨ S_aluReg i ∨ S_aluImm i ∨ S_memAlu i ∨ S_narrowMov i ∨ S_control i ∨
+  S_pilot i ∨ S_lib3 i ∨ S_aluReg i ∨ S_aluImm i ∨ S_memAlu i ∨ S_narrowMov i ∨ S_control i ∨
     S_nopAlign i
 theorem instrSim_xmss : InstrSimFor Enc.enc S_xmss :=
-  instrSim_or instrSim_pilot <| instrSim_or instrSim_lib2 <| instrSim_or instrSim_aluReg <| …
+  instrSim_or instrSim_pilot <| instrSim_or instrSim_lib3 <| instrSim_or instrSim_aluReg <| …
 theorem stepSim_xmss : StepSimFor Enc.enc S_xmss := stepSim_of_instrSim instrSim_xmss
 ```
 
 Membership (`ProgIn S_xmss p` for each of the eight programs):
 
-* `xmssB i := pilotB i || lib2B i || aluRegB i || …` in a light module (imports only Kraken and the
+* `xmssB i := pilotB i || lib3B i || aluRegB i || …` in a light module (imports only Kraken and the
   batches' `Classify.lean`); `xmssB_sound : xmssB i = true → S_xmss i` by cases from the
-  per-batch soundness lemmas (pattern: `pilotB_sound`, `libB_sound`, `lib2B_sound`).
+  per-batch soundness lemmas (pattern: `pilotB_sound`, `libB_sound`, `lib2B_sound`, `lib3B_sound`).
 * `progIn_of_all xmssB_sound (h : allInstrs xmssB p = true) : ProgIn S_xmss p`
   (`Sim/Lib/ClassifySound.lean`); `allInstrs` also checks `popToRspB` (none in the corpus).
 * `h` by `decide +kernel` on the concrete program. Plain `decide` hits `maxRecDepth` in the
