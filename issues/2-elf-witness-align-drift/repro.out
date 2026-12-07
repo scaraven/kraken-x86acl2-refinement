@@ -1,0 +1,103 @@
+4cd020e3e8a62db52b36b19e707f1f2eb709b3413bbc1edc90537debb7a7b1d0  leanVM/formal/lean_sig_asm/rustc/asm/signatures-x86_64.s
+OK xmss_llvm: 8 functions byte-identical, 1 rodata sections verified, 2 GOT slots R_X86_64_RELATIVE/local
+Wrote x86_64 layout JSON to layout_llvm.json
+Wrote concrete x86_64 Host witness to w_llvm.lean
+OK xmss_gnu: 8 functions byte-identical, 1 rodata sections verified, 2 GOT slots R_X86_64_RELATIVE/local
+Wrote x86_64 layout JSON to layout_gnu.json
+Wrote concrete x86_64 Host witness to w_gnu.lean
+=== llvm: all functions
+memcpy                                   .instr directives (instr+align) = 27, witness sizes = 27 no divergence 
+memset                                   .instr directives (instr+align) = 26, witness sizes = 26 no divergence 
+xmss_verify                              .instr directives (instr+align) = 214, witness sizes = 213 directives at a wrong address: 166 of 219 
+_RNvCsndc0WgnAaH_9keccak2568keccak_f     .instr directives (instr+align) = 615, witness sizes = 615 no divergence 
+_RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher .instr directives (instr+align) = 103, witness sizes = 103 no divergence 
+_RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher .instr directives (instr+align) = 82, witness sizes = 82 no divergence 
+_RNvMs_NtCs7Pyp4CbMBld_9lean_xmss6scheme .instr directives (instr+align) = 182, witness sizes = 182 no divergence 
+_RNvNtCs7Pyp4CbMBld_9lean_xmss4wots9wots .instr directives (instr+align) = 570, witness sizes = 569 directives at a wrong address: 140 of 588 
+=== llvm: detail
+xmss_verify: vaddr=0x204a60  .instr directives (instr+align) = 214, witness sizes = 213
+witness byteLen = 912, sum(sizes) = 911
+zero-byte .p2align in body (asm line, real addr): [(2482, '0x204b40')]
+first diverging directive (index, asm line, kind, text): witness addr/size vs real addr/size
+  [  49] line  2479 instr callq *memcpy@GOTPCREL(%rip)           witness 0x204b33/6   real 0x204b33/6 
+  [  50] line  2480 instr xorl %ebp, %ebp                        witness 0x204b39/2   real 0x204b39/2 
+  [  51] line  2481 instr leaq 112(%rsp), %rbx                   witness 0x204b3b/5   real 0x204b3b/5 
+  [  52] line  2482 align .p2align 4                             witness 0x204b40/8   real 0x204b40/0   <== first divergence
+  [  53] line  2483 label .LBB4_2:                               witness 0x204b48/0   real 0x204b40/0 
+  [  54] line  2484 instr leaq 520(%rsp), %r14                   witness 0x204b48/3   real 0x204b40/8 
+  [  55] line  2485 instr movq (%r14), %rax                      witness 0x204b4b/4   real 0x204b48/3 
+  [  56] line  2486 instr movq 8(%r14), %rcx                     witness 0x204b4f/5   real 0x204b4b/4 
+  [  57] line  2487 instr movq %rcx, 88(%rsp)                    witness 0x204b54/5   real 0x204b4f/5 
+  last [218] line 2658 retq: witness 0x204def/1  real 0x204dee/1
+directives at a wrong address: 166 of 219
+_RNvNtCs7Pyp4CbMBld_9lean_xmss4wots9wots_leaf: vaddr=0x205eb0  .instr directives (instr+align) = 570, witness sizes = 569
+witness byteLen = 3228, sum(sizes) = 3227
+zero-byte .p2align in body (asm line, real addr): [(4328, '0x2067f0')]
+first diverging directive (index, asm line, kind, text): witness addr/size vs real addr/size
+  [ 444] line  4325 instr movq $0, 696(%rsp)                     witness 0x2067dc/12  real 0x2067dc/12
+  [ 445] line  4326 instr xorl %r15d, %r15d                      witness 0x2067e8/3   real 0x2067e8/3 
+  [ 446] line  4327 instr jmp .LBB13_20                          witness 0x2067eb/5   real 0x2067eb/5 
+  [ 447] line  4328 align .p2align 4                             witness 0x2067f0/5   real 0x2067f0/0   <== first divergence
+  [ 448] line  4329 label .LBB13_21:                             witness 0x2067f5/0   real 0x2067f0/0 
+  [ 449] line  4330 instr movl $200, %edx                        witness 0x2067f5/8   real 0x2067f0/5 
+  [ 450] line  4331 instr leaq 704(%rsp), %r12                   witness 0x2067fd/3   real 0x2067f5/8 
+  [ 451] line  4332 instr movq %r12, %rdi                        witness 0x206800/8   real 0x2067fd/3 
+  [ 452] line  4333 instr leaq 360(%rsp), %rsi                   witness 0x206808/3   real 0x206800/8 
+  last [587] line 4468 callq _RNvNtNtCs1gUZZmupoa8_4core5slice5index16slice_index_fail: witness 0x206b4b/1  real 0x206b46/5
+directives at a wrong address: 140 of 588
+=== gnu: all functions
+memcpy                                   .instr directives (instr+align) = 27, witness sizes = 27 no divergence 
+memset                                   .instr directives (instr+align) = 26, witness sizes = 26 no divergence 
+xmss_verify                              .instr directives (instr+align) = 214, witness sizes = 213 directives at a wrong address: 166 of 219 
+_RNvCsndc0WgnAaH_9keccak2568keccak_f     .instr directives (instr+align) = 615, witness sizes = 615 no divergence 
+_RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher .instr directives (instr+align) = 103, witness sizes = 103 no divergence 
+_RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher .instr directives (instr+align) = 82, witness sizes = 82 no divergence 
+_RNvMs_NtCs7Pyp4CbMBld_9lean_xmss6scheme .instr directives (instr+align) = 182, witness sizes = 182 no divergence 
+_RNvNtCs7Pyp4CbMBld_9lean_xmss4wots9wots .instr directives (instr+align) = 570, witness sizes = 569 directives at a wrong address: 140 of 588 
+=== gnu: detail
+xmss_verify: vaddr=0x4044e0  .instr directives (instr+align) = 214, witness sizes = 213
+witness byteLen = 912, sum(sizes) = 911
+zero-byte .p2align in body (asm line, real addr): [(2482, '0x4045c0')]
+first diverging directive (index, asm line, kind, text): witness addr/size vs real addr/size
+  [  49] line  2479 instr callq *memcpy@GOTPCREL(%rip)           witness 0x4045b3/6   real 0x4045b3/6 
+  [  50] line  2480 instr xorl %ebp, %ebp                        witness 0x4045b9/2   real 0x4045b9/2 
+  [  51] line  2481 instr leaq 112(%rsp), %rbx                   witness 0x4045bb/5   real 0x4045bb/5 
+  [  52] line  2482 align .p2align 4                             witness 0x4045c0/8   real 0x4045c0/0   <== first divergence
+  [  53] line  2483 label .LBB4_2:                               witness 0x4045c8/0   real 0x4045c0/0 
+  [  54] line  2484 instr leaq 520(%rsp), %r14                   witness 0x4045c8/3   real 0x4045c0/8 
+  [  55] line  2485 instr movq (%r14), %rax                      witness 0x4045cb/4   real 0x4045c8/3 
+  [  56] line  2486 instr movq 8(%r14), %rcx                     witness 0x4045cf/5   real 0x4045cb/4 
+  [  57] line  2487 instr movq %rcx, 88(%rsp)                    witness 0x4045d4/5   real 0x4045cf/5 
+  last [218] line 2658 retq: witness 0x40486f/1  real 0x40486e/1
+directives at a wrong address: 166 of 219
+_RNvNtCs7Pyp4CbMBld_9lean_xmss4wots9wots_leaf: vaddr=0x4058f0  .instr directives (instr+align) = 570, witness sizes = 569
+witness byteLen = 3228, sum(sizes) = 3227
+zero-byte .p2align in body (asm line, real addr): [(4328, '0x406230')]
+first diverging directive (index, asm line, kind, text): witness addr/size vs real addr/size
+  [ 444] line  4325 instr movq $0, 696(%rsp)                     witness 0x40621c/12  real 0x40621c/12
+  [ 445] line  4326 instr xorl %r15d, %r15d                      witness 0x406228/3   real 0x406228/3 
+  [ 446] line  4327 instr jmp .LBB13_20                          witness 0x40622b/5   real 0x40622b/5 
+  [ 447] line  4328 align .p2align 4                             witness 0x406230/5   real 0x406230/0   <== first divergence
+  [ 448] line  4329 label .LBB13_21:                             witness 0x406235/0   real 0x406230/0 
+  [ 449] line  4330 instr movl $200, %edx                        witness 0x406235/8   real 0x406230/5 
+  [ 450] line  4331 instr leaq 704(%rsp), %r12                   witness 0x40623d/3   real 0x406235/8 
+  [ 451] line  4332 instr movq %r12, %rdi                        witness 0x406240/8   real 0x40623d/3 
+  [ 452] line  4333 instr leaq 360(%rsp), %rsi                   witness 0x406248/3   real 0x406240/8 
+  last [587] line 4468 callq _RNvNtNtCs1gUZZmupoa8_4core5slice5index16slice_index_fail: witness 0x40658b/1  real 0x406586/5
+directives at a wrong address: 140 of 588
+      d3: ff 15 00 00 00 00            	callq	*(%rip)                 # 0xd9 <xmss_verify+0xd9>
+      d9: 31 ed                        	xorl	%ebp, %ebp
+      db: 48 8d 5c 24 70               	leaq	0x70(%rsp), %rbx
+      e0: 4c 8d b4 24 08 02 00 00      	leaq	0x208(%rsp), %r14
+      e8: 49 8b 06                     	movq	(%r14), %rax
+      eb: 49 8b 4e 08                  	movq	0x8(%r14), %rcx
+info: ingestcount: no previous manifest, creating one from scratch
+warning: toolchain not updated; multiple toolchain candidates:
+  leanprover/lean4:v4.36.0
+    from ingestcount
+  leanprover/lean4:nightly-2026-09-21
+    from Kraken
+(219, 214)
+["instr", "instr", "nopalign", "label .LXmssVerify_2", "instr", "instr"]
+(588, 570)
+["instr", "instr", "nopalign", "label .LWotsLeaf_21", "instr", "instr"]

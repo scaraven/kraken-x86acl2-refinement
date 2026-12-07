@@ -1,0 +1,13 @@
+name = "ingestcount"
+[leanOptions]
+autoImplicit = false
+weak.linter.concreteInstances = false
+[[require]]
+name = "Kraken"
+path = "/home/devops/riscv-fuzz/kraken-refinement/.lake/packages/Kraken"
+[[lean_lib]]
+name = "RustcIngest"
+globs = ["RustcIngest.+"]
+[[lean_lib]]
+name = "Code"
+roots = ["NativeRustcArm.Code.Infix", "NativeRustcX64.Code.Xmss.XmssVerify", "NativeRustcX64.Code.Xmss.WotsLeaf"]

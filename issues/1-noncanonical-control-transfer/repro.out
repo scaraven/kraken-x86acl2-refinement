@@ -1,0 +1,22 @@
+== Kraken fork 6930e39c (v4.36.0)
+'ret_to_noncanonical_eventually' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ret_rsp_noncanonical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'jmp_to_noncanonical' depends on axioms: [propext, Classical.choice, Quot.sound]
+== Kraken upstream 566929d1
+'ret_to_noncanonical_eventually'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ret_rsp_noncanonical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'jmp_to_noncanonical' depends on axioms: [propext, Classical.choice, Quot.sound]
+== x86isa model, vendored v4.36 (needs: lake build Out)
+ret, [rsp=0x1000]=0x30 (control): OK rsp=0000000000001008 rip=000000000030 ms_reg=false fault_reg=false
+ret, [rsp=0x1000]=0x0000800000000000: ERROR model exception: Fault: (!!FAULT-FRESH :GP 0 :BAD-RETURN-ADDRESS TOS)
+ret, rsp=0x00007ffffffffff8, [rsp]=0x20: ERROR model exception: Model error: :NON-CANONICAL-STACK-ADDRESS
+jmp *%rax, rax=0x0000800000000000: ERROR model exception: Fault: (!!FAULT-FRESH :GP 0 :BAD-RETURN-ADDRESS JMP-ADDR)
+call *%rax, rax=0x0000800000000000: ERROR model exception: Fault: (!!FAULT-FRESH :GP 0 :BAD-RETURN-ADDRESS CALL-RIP)
+pop %rax, rsp=0x00007ffffffffff8: ERROR model exception: Model error: :NON-CANONICAL-STACK-ADDRESS
+== x86isa model, sail-x86-from-acl2/lean v4.29
+ret, [rsp=0x1000]=0x30 (control): OK rsp=0000000000001008 rip=000000000030 ms_reg=false fault_reg=false
+ret, [rsp=0x1000]=0x0000800000000000: ERROR model exception: Fault: (!!FAULT-FRESH :GP 0 :BAD-RETURN-ADDRESS TOS)
+ret, rsp=0x00007ffffffffff8, [rsp]=0x20: ERROR model exception: Model error: :NON-CANONICAL-STACK-ADDRESS
+jmp *%rax, rax=0x0000800000000000: ERROR model exception: Fault: (!!FAULT-FRESH :GP 0 :BAD-RETURN-ADDRESS JMP-ADDR)
+call *%rax, rax=0x0000800000000000: ERROR model exception: Fault: (!!FAULT-FRESH :GP 0 :BAD-RETURN-ADDRESS CALL-RIP)
+pop %rax, rsp=0x00007ffffffffff8: ERROR model exception: Model error: :NON-CANONICAL-STACK-ADDRESS
