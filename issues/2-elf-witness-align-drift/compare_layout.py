@@ -38,6 +38,8 @@ src = open(wit).read()
 m = re.search(rf"private def instrSizes{idx} : List Nat := \[([^\]]*)\]", src)
 sizes = [int(x) for x in m.group(1).split(",")]
 m2 = re.search(rf"vaddr := (0x[0-9a-f]+), prog := [^,]*, dirSizes := instrSizeList \S+ instrSizes{idx}\b", src)
+if m2 is None:
+    m2 = re.search(rf"mkX64Layout (0x[0-9a-f]+) \S+ instrSizes{idx}\b", src)
 vaddr = int(m2.group(1), 16)
 
 ninstr = sum(1 for k, _, _ in dirs if k != "label")
