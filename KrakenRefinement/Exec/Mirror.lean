@@ -6,7 +6,7 @@ public import Kraken.X64.Semantics
 # Total mirrors of Kraken's executable interpreters
 
 `Executable.eval` (with its local `handleEffects`; fork `Kraken/X64/Semantics.lean:1098-1121`)
-and the fuzz runner's `evalEffects` (`KrakenRunnerX64.lean:107-111`) are `partial def`s, so Lean
+and the fuzz runner's `evalEffects` (`KrakenRunnerX64.lean:104-108`) are `partial def`s, so Lean
 cannot unfold them. This module copies them as total functions, as close to verbatim as
 possible:
 
