@@ -1730,7 +1730,7 @@ kraken-refinement/
 | M2 | (Definitions of R, `userInitVal`, `Frame`, `MemSpec` and `rDetermines` are **done**, `e3f4c08`.) `RTotalStatement`; encoder for the corpus forms; Bool checkers; lockstep checker on the compiled clauses (§5.3); gate G-enc; guards G0, G1 (SPHINCS first), G2a; `n64_bit_modep` lemma | G1 (non-XMSS programs) and G2a within the §5.2 budget. G1/G2b for XMSS are gated on D-B, which is external. |
 | M3 | Lockstep (§5.3), GT-acl2, guard G4a | GT-acl2 ≥ 10,000 cases per form; lockstep coverage minimum of §5.3 per form. **Already met by SATISFIABILITY-2:** fork + v4.36 harness, search walker for `undefined`, three choice sources, random start states, per-clause mutation self-test. **Still to do:** coverage counts per form, checker on compiled clauses, data bytes out of σ₀, top functions. |
 | M4 | `refinement_of_stepSim` | **proved early** (`e3f4c08`); M4 now only re-checks it against the frozen statement |
-| M5 | Pilot (§6.3) | go/no-go decision |
+| M5 | Pilot (§6.3) | go/no-go decision. **Done: GO** (stage M, model side; stage B2, `stepSim_pilot`), §6.6 |
 | — | **Freeze** `Statement/` and `SupportedTarget` (D-D) | user sign-off |
 | M6 | Families covering leanXMSS; GT-hw | `StepSimFor S` with S ⊇ XMSS forms |
 | M7 | Image loader and checks (G3), D-A obligation (G4), composition with `verify_correct` | end-to-end Claim E theorem |
@@ -1742,6 +1742,21 @@ kraken-refinement/
   `native_decide`, `bv_decide`, `implemented_by` and `extern`.
 - A build check that no module in the cone of `x86_fetch_decode_execute` mentions `sailTryCatch`.
 - Every hypothesis has a guard (§5.1). Model edits only through `postprocess_model.py`.
+
+### 6.6 Execution status (headline campaign, 2026-12-07)
+
+Each stage ran the implement / adversarial review / fix / re-review lifecycle and was merged into
+`main` only when its last review was clean. Evidence files are the record; this table points to them.
+
+| Stage | Result | Evidence |
+|---|---|---|
+| A | `.align` fill byte corrected (I-4); red-zone signal-clobber extension `RefinementSigFor` with `refinementSig_of_stepSim` and `refinement_of_refinementSig` proved (§3.9) | `Statement/RedZone.lean`, `Statement/Align.lean`, `issues/3-nopalign-fill/` |
+| G | Program-level glue: `stepSim_of_instrSim : InstrSimFor E S → StepSimFor E S`, `instrSim_or`, the converse `stepSim_iff_instrSimProg` | `doc/evidence/glue.md` |
+| B1 | Concrete encoder `Enc.enc` (`enc_length`, `enc_size_independent`); 1817 / 1819 leanXMSS instructions byte-equal to the LLVM and GNU ELFs (the 2 are I-2); gate G-enc flags #290, #291 in instructions and data words; new printer finding I-5 | `doc/evidence/encoder.md`, `doc/evidence/genc.md` |
+| M (M5) | Model-side step lemmas for the pilot forms, semantic flags incl. PF, little-endian memory, `UserMode64` preservation; **GO**: worst form 1.4 CPU-s, 1.73 GB, 121 lines | `doc/evidence/pilot-model.md` |
+| EV | Kraken's `eval` / runner linked to `step1`: total mirrors, leaf soundness, straight-line = iterated steps, uniqueness for undefined-free fuzz steps; mirror fidelity by differential test (TCB) | `doc/evidence/exec-link.md`, `test/exec-diff/` |
+| B2 | `stepSim_pilot : StepSimFor Enc.enc S_pilot`, `refinement_pilot`, concrete non-vacuity witness; no Statement definition was in the way | `doc/evidence/pilot-bridge.md` |
+| C1 | (running) census of leanXMSS forms, shared bridge library, batch plan | `doc/evidence/census.md`, `doc/evidence/stageC-plan.md` |
 
 ---
 
@@ -1875,6 +1890,15 @@ Upstream report: AeneasVerif/kraken#303. Source: `issues/3-nopalign-fill/` (READ
 - *Resolution.* No user decision needed: such forms are to be excluded from every proved set
   (`NopAlignFill`, §4.3; not yet referenced by a statement, so until `SupportedTarget` exists a
   chosen `S` must be disjoint from it), and the encoder follows `alignPad`.
+
+**I-5. Kraken: the Intel printer prints a symbolic shift count without `OFFSET`. CONFIRMED (fork
+and upstream `120924f9`).** `ToString ShiftCountExpr` in `PrintIntel.lean` prints `.imm8 v` with
+plain `toString`, so `shl rbx, L` reads `L` as memory in Intel syntax. GNU as 2.42 rejects it;
+LLVM MC 23.1.1 silently assembles a different instruction (APX `shl rbx, QWORD PTR [L], 1`).
+Kraken's own `att2intel` produces it from valid AT&T `shlq $L, %rbx`. Small impact (the count is
+8 bits); not in leanXMSS. Found by gate G-enc (`doc/evidence/genc.md`, F5). Draft issue (to be
+posted by a human): `issues/4-intel-shift-count-offset/drafts/kraken-issue.md`; fix, one line,
+checked to type-check on upstream.
 
 ---
 
