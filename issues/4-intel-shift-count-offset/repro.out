@@ -1,0 +1,81 @@
+### fork: 6930e39
+"shlq $L, %rbx"
+"shl rbx, L"
+true
+"mov rbx, OFFSET L"
+"shl rbx, 3"
+"shl rbx, -1"
+"shl rbx, cl"
+"shl rbx, (b - a)"
+### upstream: 120924f90
+"shlq $L, %rbx"
+"shl rbx, L"
+true
+"mov rbx, OFFSET L"
+"shl rbx, 3"
+"shl rbx, -1"
+"shl rbx, cl"
+"shl rbx, (b - a)"
+# att2intel att2intel-in.S
+.intel_syntax noprefix
+shl rbx, L
+L:
+.nops 1
+### fixed: 120924f90 + fix.diff
+"shlq $L, %rbx"
+"shl rbx, OFFSET L"
+true
+"mov rbx, OFFSET L"
+"shl rbx, 3"
+"shl rbx, -1"
+"shl rbx, cl"
+"shl rbx, OFFSET (b - a)"
+# att2intel att2intel-in.S
+.intel_syntax noprefix
+shl rbx, OFFSET L
+L:
+.nops 1
+### GNU as: bug.s
+bug.s: Assembler messages:
+bug.s:2: Error: operand size mismatch for `shl'
+### LLVM MC: bug.s
+0000000000000000 <L-0xb>:
+   0:	62 f4 e4 18 d1 24 25 	shl    rbx,QWORD PTR ds:0x0,1
+   7:	00 00 00 00 
+			7: R_X86_64_32S	.text+0xb
+000000000000000b <L>:
+   b:	90                   	nop
+### GNU as: fixed.s
+0000000000000000 <L-0x4>:
+   0:	48 c1 e3 00          	shl    rbx,0x0
+			3: R_X86_64_8	.text+0x4
+0000000000000004 <L>:
+   4:	90                   	nop
+### LLVM MC: fixed.s
+0000000000000000 <L-0x4>:
+   0:	48 c1 e3 00          	shl    rbx,0x0
+			3: R_X86_64_8	.text+0x4
+0000000000000004 <L>:
+   4:	90                   	nop
+### GNU as: diff.s
+0000000000000000 <a>:
+   0:	48 c1 e3 04          	shl    rbx,0x4
+0000000000000004 <b>:
+   4:	90                   	nop
+### LLVM MC: diff.s
+error: cannot use more than one symbol in memory operand
+error: aborting due to 1 previous error; 1 warning emitted
+### GNU as: diff-fixed.s
+0000000000000000 <a>:
+   0:	48 c1 e3 04          	shl    rbx,0x4
+0000000000000004 <b>:
+   4:	90                   	nop
+### LLVM MC: diff-fixed.s
+error: unexpected token!
+error: aborting due to 1 previous error; 1 warning emitted
+### GNU as: att.s
+0000000000000000 <L-0x4>:
+   0:	48 c1 e3 00          	shl    rbx,0x0
+			3: R_X86_64_8	.text+0x4
+0000000000000004 <L>:
+   4:	90                   	nop

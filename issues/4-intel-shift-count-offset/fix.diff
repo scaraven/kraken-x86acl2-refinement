@@ -1,0 +1,11 @@
+--- a/Kraken/X64/PrintIntel.lean
++++ b/Kraken/X64/PrintIntel.lean
+@@ -123,7 +123,7 @@
+ 
+ instance : ToString ShiftCountExpr where toString
+   | .cl => "cl"
+-  | .imm8 v => ToString.toString v
++  | .imm8 v => (Operand.imm (w := .W8) v).toStr
+ 
+ /-- The width letter Intel syntax gives a string instruction. -/
+ def stringSuffix : Width → String | .W8 => "b" | .W16 => "w" | .W32 => "d" | .W64 => "q"
