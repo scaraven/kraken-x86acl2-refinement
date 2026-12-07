@@ -86,6 +86,29 @@ load or store needs its optional-REX twin, a `loadBytes … 4` version of `load6
 `MemAgree.load`, and for stores a narrow `storeInt` version of `MemAgree.store`/`R.of_store`),
 and memory-operand ModRM shapes beyond base+disp, base+index and rip-relative.
 
+### 1c. Pass 4 additions (`S_lib4`)
+
+| piece | files | used in |
+|---|---|---|
+| 8-bit register write: `mergeLow8 old b` (`changeSlice_bits old 0 8 b`), `write_rgfi_size1_run` (operand size 1, `wr08` for any REX byte or an index below 4 without REX: bits 0..7 replaced, the rest kept; the ah..bh path is excluded by hypothesis); two-byte opcode with ModRM after the one-byte stage (`setcc_exec_run`, generic in the length `L` and prefix count, so it serves `fde_plain_run` and `fde_rex_plain_run` with opcode `0F`); `dispatch_setcc` (`0x90..0x9F`, symbolic); `cond_spec_lowNibble`, `setcc_cond_run` (the condition reads only the opcode's low nibble, so the pilot's `jcc_cond_run`/`ccHolds` serve setcc and, later, cmovcc `0x40..0x4F`) | `Model/Lib/Setcc.lean` | `SetccR` |
+| Kraken side of the merge: `mergeLow8_eq : mergeLow8 old b = old.replaceLow b` (Kraken's `Reg64s.set` on `.low r .W8`); encoder bytes `enc_setcc` (`setccRex d ++ [0F, 90+cc, modrm 3 0 r]`, REX `40` for spl..dil, `41` for r8b..r15b); `setcc_decode` (all 16 registers) | `Sim/Lib/Setcc.lean` | `SetccR` |
+
+`S_lib4 i := S_lib3 i ∨ SetccR i` with `SetccR i := ∃ aw cc d, i = .regular aw .W8 (.setcc cc
+(.reg (.low d .W8)))`, `instrSim_lib4`, `lib4B` (light `Classify.lean`) and `lib4B_sound`
+(`Sim/Lib/Lib4.lean`). Kernel count (`lib4_count`, axioms `[propext]`): `S_pilot ∨ S_lib4`
+covers 1,031 of 1,819 (per program 12, 12, 98, 363, 65, 47, 147, 287; the one `sete %al` is in
+xmss_verify).
+
+Effect on the batches: B4 drops `Setcc8` (1). The 8-bit register *write* exists now
+(`write_rgfi_size1_run`, `mergeLow8_eq`), so B2's `AluRI8 and`, `Inc8` and `ShiftI 8` need only
+the 8-bit register *read* (`rr08`, the same REX split, through `rgfi_size 1`) and their flags;
+B4 no longer waits on B2 for the write. B1's `Cmovcc64` can reuse `setcc_exec_run`'s two-byte
+decode shape and `cond_spec_lowNibble`.
+
+Still not in the library after pass 4: the 8-bit register read and the 16-bit merge (`wr16`),
+1/2/4-byte memory loads and stores, and memory-operand ModRM shapes beyond base+disp,
+base+index and rip-relative.
+
 ## 2. Batches
 
 Rules shared by all batches:
@@ -150,8 +173,8 @@ stated. The encodings listed are all those `Enc.enc` can emit for the predicate,
 * Library used: `AluSpec`, `Flags`, `Post`, `fde_rex_modrm_run`, `write_rgfi_size4_run`.
 * New pieces (owned): sign-extended imm8 read (`rime_size1_run` exists in `Model/EffAddr.lean`
   for disp8; the immediate path is `rme/rime_size 1` at `temp_rip`), imm32 sign-extended to 64
-  (`rime_size4_run`, existing), the 8-bit register read/write with REX/no-REX (`rr08`/`wr08`,
-  `replaceLow` on the Kraken side: the 8/16-bit merge piece), the group-1/2/3/5 dispatch at
+  (`rime_size4_run`, existing), the 8-bit register read with REX/no-REX (`rr08`; the write
+  `write_rgfi_size1_run`/`mergeLow8_eq` exists since pass 4, section 1c), the group-1/2/3/5 dispatch at
   `80 81 83 C0 C1 D0 D1 D3 F6 F7 FE FF` with the `/digit` symbolic, `inc` flags (CF kept),
   shift/rotate flags (Kraken: `undefined` AF, OF defined only for count 1, flags unchanged for
   count 0; model: x86isa's rules, to be compared per op before proving).
@@ -186,7 +209,6 @@ stated. The encodings listed are all those `Enc.enc` can emit for the predicate,
 | `MovStoreW w` w ∈ {8, 16, 32} | `.regular .W64 w (.mov (.mem m) (.regOrMem (.reg (.low r w))))`, `m` ∈ {`BD`, `BI`} | 10+5+8 | `88 /r` (REX for sil..dil), `66 89 /r`, `89 /r` |
 | `MovMI w` w ∈ {64, 16, 8} | `.regular .W64 w (.mov (.mem (BD b e)) (.imm c))` | 11+1+6 | `REX.W C7 /0 id` (sign-extended imm32), `66 C7 /0 iw`, `C6 /0 ib` |
 | `Movzx8to32`, `Movzx16to32` | `.regular .W64 .W32 (.movzx (R32 d) src)` with `src : RegOrMem .W8/.W16`, register or `BD`/`BI` memory | 3+1 | `0F B6 /r`, `0F B7 /r` |
-| `Setcc8` | `.regular aw .W8 (.setcc cc (R8 d))` | 1 | `0F 9x /0` mod 11 |
 | `MovRImm64` | `.regular aw .W64 (.mov (R64 d) (.imm e))` | 8 | `REX.W B8+r io` (default), `REX.W C7 /0 id` (`imm := short`, when the value fits) |
 
 * Library used: `rme_size4_run`, `write_rgfi_size4_run`, `fde_rex_plain_run`, `dispatch_movoi`
@@ -195,7 +217,8 @@ stated. The encodings listed are all those `Enc.enc` can emit for the predicate,
 * New pieces (owned): 2- and 4-byte loads/stores (`rme_size 2/4` with an address, `wme_size
   1/2/4`, `Mem.storeInt _ _ n` for n = 1, 2, 4 and the `MemAgree` store lemma at those sizes),
   imm64 (`rme_size8_run` at `temp_rip`), imm16, the 16-bit merge (`wr16`, `replaceLow`).
-* Depends on: B1's `fde_modrm_run`, B2's 8-bit register read/write. Size: 59 instructions.
+* Depends on: B2's 8-bit register read (for `MovStoreW 8`; the write is in `Model/Lib/Setcc.lean`).
+  Size: 59 instructions (58 after pass 4 moved `Setcc8` to `S_lib4`).
 
 ### B5 `Control`: `pop`, `jmp`, indirect `call`, GOT loads (Sim/Forms/Control, Model/Forms/Control)
 
@@ -244,10 +267,11 @@ Each census form belongs to exactly one batch (the rows above); counts are from
 | `S_lib` | 242 |
 | `S_lib2` minus `S_lib` (pass 2) | 86 |
 | `S_lib3` minus `S_lib2` (pass 3) | 25 |
+| `S_lib4` minus `S_lib3` (pass 4) | 1 |
 | B1 `AluReg` | 311 − 25 = 286 |
 | B2 `AluImm` | 224 − 34 = 190 |
 | B3 `MemAlu` | 213 − 2 = 211 |
-| B4 `NarrowMov` | 59 − 8 = 51 |
+| B4 `NarrowMov` | 59 − 8 − 1 = 50 |
 | B5 `Control` | 77 − 42 = 35 |
 | B6 `NopAlign` | 16 (14 provable, see I-2) |
 | total | 1,819 |
@@ -260,18 +284,18 @@ The C3 integrator re-checks this with the classifiers (`countInstrs` per program
 
 ```lean
 def S_xmss (i : Instr) : Prop :=
-  S_pilot i ∨ S_lib3 i ∨ S_aluReg i ∨ S_aluImm i ∨ S_memAlu i ∨ S_narrowMov i ∨ S_control i ∨
+  S_pilot i ∨ S_lib4 i ∨ S_aluReg i ∨ S_aluImm i ∨ S_memAlu i ∨ S_narrowMov i ∨ S_control i ∨
     S_nopAlign i
 theorem instrSim_xmss : InstrSimFor Enc.enc S_xmss :=
-  instrSim_or instrSim_pilot <| instrSim_or instrSim_lib3 <| instrSim_or instrSim_aluReg <| …
+  instrSim_or instrSim_pilot <| instrSim_or instrSim_lib4 <| instrSim_or instrSim_aluReg <| …
 theorem stepSim_xmss : StepSimFor Enc.enc S_xmss := stepSim_of_instrSim instrSim_xmss
 ```
 
 Membership (`ProgIn S_xmss p` for each of the eight programs):
 
-* `xmssB i := pilotB i || lib3B i || aluRegB i || …` in a light module (imports only Kraken and the
+* `xmssB i := pilotB i || lib4B i || aluRegB i || …` in a light module (imports only Kraken and the
   batches' `Classify.lean`); `xmssB_sound : xmssB i = true → S_xmss i` by cases from the
-  per-batch soundness lemmas (pattern: `pilotB_sound`, `libB_sound`, `lib2B_sound`, `lib3B_sound`).
+  per-batch soundness lemmas (pattern: `pilotB_sound`, `libB_sound`, `lib2B_sound`, `lib3B_sound`, `lib4B_sound`).
 * `progIn_of_all xmssB_sound (h : allInstrs xmssB p = true) : ProgIn S_xmss p`
   (`Sim/Lib/ClassifySound.lean`); `allInstrs` also checks `popToRspB` (none in the corpus).
 * `h` by `decide +kernel` on the concrete program. Plain `decide` hits `maxRecDepth` in the
