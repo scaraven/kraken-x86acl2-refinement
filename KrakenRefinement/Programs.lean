@@ -8,6 +8,7 @@ import KrakenRefinement.Programs.EncFinalize
 import KrakenRefinement.Programs.EncLayerRead
 import KrakenRefinement.Programs.I2
 import KrakenRefinement.Programs.Forms
+import KrakenRefinement.Programs.ProgInHost
 
 /-!
 # The eight leanXMSS programs (Stage C3-prep, `doc/evidence/programs.md`)
@@ -18,4 +19,5 @@ import KrakenRefinement.Programs.Forms
   Hasher::update, Hasher::finalize and LayerSignature::read.
 * `I2`: xmss_verify and wots_leaf are not `Encodable` at their ELF layout (issue I-2).
 * `Forms`: the `ProgIn` scaffold and the per-batch report.
+* `ProgInHost`: `ProgIn S f.code → ProgIn S f.prog` (the host program adds no instruction).
 -/

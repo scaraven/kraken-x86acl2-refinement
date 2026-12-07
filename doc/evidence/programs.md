@@ -237,8 +237,8 @@ library build):
    delete them.
 2. `ProgIn S Host.prog` concerns the host program, not only `code`. The host program's other
    directives are labels and gaps (no instructions), so `ProgIn` of the host program follows from
-   `ProgIn` of `code`. C3 needs a short lemma for this, or can decide `allInstrs` on `<p>Fn.prog`
-   directly.
+   `ProgIn` of `code`: `ElfFn.progIn_prog : ProgIn S f.code → ProgIn S f.prog`, for every `S`
+   (`Programs/ProgInHost.lean`, standard axioms).
 3. State the headline for the six programs with `<p>Host` and `<p>_encodable` (hints `fun _ =>
    {}`). For xmss_verify and wots_leaf, state the I-2 consequence (section 4) rather than a
    theorem that needs `Encodable`.
