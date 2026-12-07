@@ -55,6 +55,20 @@ Total 35 instructions, as the plan's B5 size.
 
 There is no difference from the plan's count.
 
+The count test is not a Lake target of this repository (the programs come from leanVM's
+`NativeRustcX64`, not a dependency), so the batch's `lake build` check does not run it; it moves
+into the build when the corpus becomes a dependency (C3). A durable source for
+`LEANVM_FORMAL_DIR` is leanVM commit `ae850bda` (PR #990 head) in the local leanVM clone, exported
+without touching the checkout:
+
+```
+mkdir -p DIR && git -C /home/devops/leanEthereum/leanVM archive ae850bda formal | tar -x -C DIR
+test/c2-control/run.sh DIR/formal WORKDIR
+```
+
+The export's `formal/` is a superset of the scratchpad copy `i2-branches/src990/formal` and agrees
+with it on every common file (`diff -rq`), with `signatures-x86_64.s` sha256 `4cd020e3…`.
+
 Measured: `run.sh` builds the project in 49 s wall; `lake env lean ControlCount.lean` takes
 2.92 s user, peak RSS 1.86 GB.
 
@@ -79,6 +93,15 @@ Measured: `run.sh` builds the project in 49 s wall; `lake env lean ControlCount.
 * The GOT slot: Kraken's `load` is under `require_access` and `Mem.loadInt`; `load64_all` gives
   its 8 bytes in Kraken's data memory, and `MemAgree.load` (from `R`) gives them in the model
   memory with canonical addresses. The stack window comes from `store64_all` the same way.
+  So for `CallGot` the obligation is exercised only from states whose Kraken data memory holds
+  the 8 GOT-slot bytes (otherwise the hypothesis `(instrEffect k i s.data).All …` is false, as
+  `load64_all` shows, and the obligation is vacuous). No
+  witness on a concrete Host shows such an `R`-related state; that the start relation maps the GOT
+  into Kraken's data memory is an obligation of C3 (`userInit` / the start relation), not shown
+  here.
+* The three dispatch lemmas `dispatch_EB`, `dispatch_E9` (Jmp.lean) and `dispatch_FF_raw`
+  (CallFF.lean) are `rfl` proofs under `set_option maxRecDepth 4000 in`, the value the pilot and
+  library dispatch lemmas use (Model/Lib/Pop.lean, Model/Lib/MovImm.lean, Model/Forms/Jcc8.lean).
 
 ### `CanonSucc` and issue I-1a
 
