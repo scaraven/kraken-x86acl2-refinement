@@ -141,4 +141,14 @@ def xorRR32B : Instr → Bool
 /-- The Boolean mirror of `S_lib3`. -/
 def lib3B (i : Instr) : Bool := lib2B i || xorRR32B i
 
+/-! ## Stage C1 pass 4: the forms of `S_lib4` -/
+
+/-- `setcc r8` on a low-byte register (`SetccR`). -/
+def setccRB : Instr → Bool
+  | .regular _ .W8 (.setcc _ (.reg (.low _ .W8))) => true
+  | _ => false
+
+/-- The Boolean mirror of `S_lib4`. -/
+def lib4B (i : Instr) : Bool := lib3B i || setccRB i
+
 end KrakenRefinement.Sim.Classify
