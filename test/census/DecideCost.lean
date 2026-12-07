@@ -38,6 +38,13 @@ theorem lib2_count :
       [10, 10, 91, 363, 64, 45, 145, 277] := by
   decide +kernel
 
+-- pass 3: S_pilot ∨ S_lib3 (adds XorRR32: 25)
+theorem lib3_count :
+    programs.map (countInstrs fun i => pilotB i || lib3B i) =
+      [12, 12, 97, 363, 65, 47, 147, 287] := by
+  decide +kernel
+
 #print axioms keccak_count
 #print axioms all_count
 #print axioms lib2_count
+#print axioms lib3_count

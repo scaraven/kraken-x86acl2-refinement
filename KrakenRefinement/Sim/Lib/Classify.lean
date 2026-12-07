@@ -131,4 +131,14 @@ def movRImm64B : Instr → Bool
 def lib2B (i : Instr) : Bool :=
   libB i || popRB i || cmpRImmB i || leaRipB i || movLoadRipB i || movRImm64B i
 
+/-! ## Stage C1 pass 3: the forms of `S_lib3` -/
+
+/-- `xor r32, r32` (`XorRR32`). -/
+def xorRR32B : Instr → Bool
+  | .regular _ .W32 (.xor (.reg (.low _ .W32)) (.regOrMem (.reg (.low _ .W32)))) => true
+  | _ => false
+
+/-- The Boolean mirror of `S_lib3`. -/
+def lib3B (i : Instr) : Bool := lib2B i || xorRR32B i
+
 end KrakenRefinement.Sim.Classify
