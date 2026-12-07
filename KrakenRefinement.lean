@@ -8,3 +8,4 @@ import KrakenRefinement.Statement
 import KrakenRefinement.Glue
 import KrakenRefinement.Encoder
 import KrakenRefinement.Encoder.Hints
+import KrakenRefinement.Model
