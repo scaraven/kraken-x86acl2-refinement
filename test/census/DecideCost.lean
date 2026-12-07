@@ -44,7 +44,14 @@ theorem lib3_count :
       [12, 12, 97, 363, 65, 47, 147, 287] := by
   decide +kernel
 
+-- pass 4: S_pilot ∨ S_lib4 (adds SetccR: 1, in xmss_verify)
+theorem lib4_count :
+    programs.map (countInstrs fun i => pilotB i || lib4B i) =
+      [12, 12, 98, 363, 65, 47, 147, 287] := by
+  decide +kernel
+
 #print axioms keccak_count
 #print axioms all_count
 #print axioms lib2_count
 #print axioms lib3_count
+#print axioms lib4_count
