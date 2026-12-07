@@ -32,5 +32,12 @@ theorem all_count : programs.map (countInstrs pilotB) = [8, 7, 56, 200, 44, 32, 
   decide +kernel
 theorem all_walk : programs.all (allInstrs fun _ => true) = true := by decide +kernel
 
+-- pass 2: S_pilot ∨ S_lib2 (counts as in doc/evidence/stageC-plan.md)
+theorem lib2_count :
+    programs.map (countInstrs fun i => pilotB i || lib2B i) =
+      [10, 10, 91, 363, 64, 45, 145, 277] := by
+  decide +kernel
+
 #print axioms keccak_count
 #print axioms all_count
+#print axioms lib2_count
