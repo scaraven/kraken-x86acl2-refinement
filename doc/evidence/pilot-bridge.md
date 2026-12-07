@@ -8,24 +8,29 @@ completed successfully (307 jobs)`.
 `KrakenRefinement/Sim/Pilot.lean`:
 
 ```lean
-def S_pilot (i : Instr) : Prop := AddRR i ∨ MovLoad i ∨ MovStore i ∨ Jcc i ∨ Call i ∨ Ret i
+def S_pilot (i : Instr) : Prop :=
+  AddRR i ∨ MovLoad i ∨ MovStore i ∨ Jcc i ∨ Call i ∨ Ret i ∨ MovLoadIdx i ∨ MovStoreIdx i
 theorem instrSim_pilot : InstrSimFor Enc.enc S_pilot
 theorem stepSim_pilot : StepSimFor Enc.enc S_pilot          -- stepSim_of_instrSim instrSim_pilot
 theorem refinement_pilot : RefinementFor Enc.enc S_pilot    -- refinement_of_stepSim
 ```
 
 `#print axioms` of `stepSim_pilot`, `refinement_pilot`, `refinement_pilot_witness` and
-`pilot_witness_run`: `[propext, Classical.choice, Quot.sound]`. No `sorry`, `admit`, `axiom`,
+`pilot_witness_run` (and, since pass 2, `instrSim_movLoadIdx`, `instrSim_movStoreIdx`):
+`[propext, Classical.choice, Quot.sound]`. No `sorry`, `admit`, `axiom`,
 `native_decide`, `bv_decide` or `implemented_by` in the diff. Statement/, Glue/ and Encoder/ are
 unchanged. Model/ gets three new files and three import lines in `Model.lean`.
 
-The six forms (`Sim/Forms/*.lean`) are:
+The six forms (`Sim/Forms/*.lean`; the two memory forms each have an indexed variant, added in
+pass 2 in `Sim/Forms/MovIdx.lean`) are:
 
 | Predicate | Kraken instruction | Encodings covered (all hints) | Model lemmas used |
 |---|---|---|---|
 | `AddRR` | `add r64, r64` (any address size) | `REX.W 01 /r` and, under `swap`, `REX.W 03 /r` | `add_rr_step_flags`, `add_ge_rr_step` (new) |
 | `MovLoad` | `mov r64, [b + e]`, aw = W64, no index | `REX.W 8B` with mod 00/01/10; SIB `24` for b = rsp/r12 | `mov_load_core`, `mov_load_sib_core` |
 | `MovStore` | `mov [b + e], r64`, aw = W64, no index | `REX.W 89`, the same addressing modes | `mov_store_core`, `mov_store_sib_core` |
+| `MovLoadIdx` | `mov r64, [b + x*s + e]`, aw = W64, any index `x`, any scale `s` | `REX.W(RXB) 8B`, ModRM r/m = 100, SIB `s x b`, mod 00/01/10 | `mov_load_sib_core` |
+| `MovStoreIdx` | `mov [b + x*s + e], r64`, the same | `REX.W(RXB) 89`, the same | `mov_store_sib_core` |
 | `Jcc` | `jcc cc l`, any cc (16), any aw/w | `70+cc rel8` and `0F 80+cc rel32` | `jcc8_step` (new), `jcc_step_cc` |
 | `Call` | `call (.rel e)`, any aw/w | `E8 rel32` | `call_step` |
 | `Ret` | `ret`, any aw/w | `C3` | `ret_step` |
@@ -66,13 +71,21 @@ step1C`. The witness runs only one Kraken step, not the whole program.
 ## Restriction table
 
 The counts come from the leanXMSS assembly
-`src990/formal/lean_sig_asm/rustc/asm/signatures-x86_64.s` (4,017 instructions, AT&T syntax). It
-was classified by `stageB2/scratch/count.py` (`python3 -I count.py <file>`).
+`src990/formal/lean_sig_asm/rustc/asm/signatures-x86_64.s` (AT&T syntax). It was classified by
+`stageB2/scratch/count.py` (`python3 -I count.py <file>`), in pass 2 by `stageB2/scratch2/count2.py`
+(`python3 -I count2.py <file> [function labels...]`), which counts indexed moves as in `S_pilot` and
+can restrict the count to named functions.
+
+Correction (pass 2): the file holds 4,017 instructions, but 2,214 of them are outside the eight
+leanXMSS functions (mostly `sphincs_verify`, plus Rust panic stubs). Over the eight functions
+(memcpy, memset, xmss_verify, keccak_f, Hasher::update, Hasher::finalize, LayerSignature::read,
+wots_leaf) there are 1,803 instructions, matching the corpus description. The pass-1 counts below
+are whole-file counts. The eight-function counts follow the table.
 
 | Restriction in `S_pilot` | Why: the lemma that needs it | leanXMSS instructions it excludes |
 |---|---|---|
 | mov: address size W64 | Encoder emits `67` for aw = W32 (`Encoder/Core.lean:465`); `mov_load_core` / `mov_store_core` decode no `67` prefix | 0 (no 32-bit addressing in the file) |
-| mov: no index register | `memOperand` (Bridge/Mov) evaluates the model's `x86_effective_addr` run only for SIB index = 100 (none). `mov_*_core` and `mov_*_sib_core` take a general effective-address run (`hea`), so lifting this needs a new `memOperand` case (index × scale through `x86_effective_addr_from_sib`), not new step lemmas | 65 (41 loads, 24 stores) |
+| ~~mov: no index register~~ (lifted in pass 2) | `MovLoadIdx`/`MovStoreIdx` cover `[b + x*s + e]` through `memOperandIdx` (Bridge/MovIdx) and the existing `mov_*_sib_core`. Index `rsp` is not a restriction of `S`: the encoder rejects it (x86 has no such encoding), so the `Encodable` premise excludes it (`enc_mov_load_idx` returns `x ≠ .rsp`) | 0 (was 65) |
 | mov: base is a register (no `rip`, no absolute) | Kraken's `AddrExpr` base must be `.reg b` in `MovLoad`/`MovStore`, and `memOperand` handles only that case. Rip-relative (mod 00, rm 101) and absolute (SIB base 101) also go through the same `hea` hypothesis, so they too need only a `memOperand` case | 29 (rip-relative loads) |
 | mov and add: operand width 64 | Kraken side: `load64_all` / `store64_all` (8-byte `Mem.loadInt`/`storeInt`), `RegsAgree.set` writes a full GPR; model side: lemmas assume REX.W | 233 non-64-bit moves with memory (`movl` 65, `movb` 82, `movw` 6, `movzbl` 80); `addl`/`addb` are in the other-mnemonic row |
 | add: register-register only | `add_rr_step_flags` / `add_ge_rr_step` are mod = 11 | 44 (`addq $imm` 42, memory 2) |
@@ -80,11 +93,21 @@ was classified by `stageB2/scratch/count.py` (`python3 -I count.py <file>`).
 | mov: register↔memory only | not a restriction of the pilot list (reg-reg and imm moves are other forms) | 385 (`movq reg,reg` 352, imm 33) |
 | `PopToRsp` (statement-wide, not this stage) | `ProgIn` excludes it | n/a |
 
-In S_pilot: 1,565 of 4,017 (39%). Of these, 786 are `movq` loads and 491 are `movq` stores with
-base+disp, 104 are jcc, 94 are `addq r,r`, 81 are `callq` rel and 9 are `retq`. 1,613 instructions
-have a mnemonic outside the pilot entirely (`xorq` 482, `leaq` 220, `movl` reg forms, ...).
-Caveat: `callq foo@PLT` is counted as `.rel`. That assumes Kraken's parser turns a PLT call into
-`.call (.rel (.label …))`, which this stage did not check.
+Whole file, pass 1: in S_pilot 1,565 of 4,017 (39%). Of these, 786 are `movq` loads and 491 are
+`movq` stores with base+disp, 104 are jcc, 94 are `addq r,r`, 81 are `callq` rel and 9 are `retq`.
+1,613 instructions have a mnemonic outside the pilot entirely (`xorq` 482, `leaq` 220, `movl` reg
+forms, ...). With the indexed moves of pass 2: 1,630 of 4,017.
+
+**The eight leanXMSS functions, pass 2** (`count2.py <file> memcpy memset xmss_verify <5 mangled
+names>`): in `S_pilot` 677 of 1,803 (38%): 333 `movq` loads base+disp, 3 indexed loads, 217 stores
+base+disp, 8 indexed stores, 57 jcc, 17 `addq r,r`, 34 `callq` rel, 8 `retq`. Excluded by a
+restriction row: `addq $imm` 26, indirect `callq *` 23, rip-relative loads 8, non-64-bit moves with
+memory 37 (`movb` 16, `movl` 13, `movw` 6, `movzbl` 2). Outside the pilot list: `movq reg,reg`
+171, `movq $imm, mem` 11, other mnemonics 850.
+
+The PLT caveat of pass 1 is resolved: the file contains no `@PLT` at all, every direct `callq`
+names a plain label, and Kraken's parser (`Kraken/X64/Parser/Elab.lean`, `elabRelTarget`) turns
+`callq label` into `.call (.rel (.sub (.label l) .after_current_instruction))`, which is in `Call`.
 
 ## Costs
 
@@ -110,8 +133,10 @@ docstrings. Total lines (`wc -l`) are in brackets.
 | Sim/Forms/Jcc.lean | form | 1.5 | 1728 | 138 [153] |
 | Sim/Forms/Call.lean | form | 1.0 | 1709 | 96 [106] |
 | Sim/Forms/Ret.lean | form | 0.8 | 1708 | 67 [76] |
-| Sim/Pilot.lean | assembly | 0.7 | 1695 | 26 [34] |
-| Sim/Witness.lean | non-vacuity | 2.3 | 1781 | 276 [322] |
+| Sim/Bridge/MovIdx.lean (pass 2) | library (indexed mem operand) | 5.4 | 1823 | 229 [253] |
+| Sim/Forms/MovIdx.lean (pass 2) | form (2 forms) | 1.2 | 1724 | 148 [166] |
+| Sim/Pilot.lean | assembly | 0.7 | 1697 | 29 [37] |
+| Sim/Witness.lean | non-vacuity | 2.2 | 1779 | 276 [322] |
 
 Per form (marginal layer (b) file, plus any Model addition the form needed):
 
@@ -123,6 +148,7 @@ Per form (marginal layer (b) file, plus any Model addition the form needed):
 | jcc | 1.5 + 3.2 | 138 + 82 |
 | call rel32 | 1.0 | 96 |
 | ret | 0.8 | 67 |
+| mov load + store, indexed (pass 2) | 1.2 for both (+5.4 library) | 148 for both, incl. 2 encode examples (+229 library) |
 
 Against D-G's proposed thresholds (≤ 2 CPU-min, ≤ 8 GB, ≤ 300 lines per form, measured on the
 last two forms): the last two forms (call, ret) cost 1.0 s / 0.8 s, 1.7 GB, and 96 / 67 lines.
@@ -138,7 +164,7 @@ The per-form recipe below is mechanical once a form's operand bridge exists. The
 - **Per-form files:** 73 × ~100 lines ≈ 7,300 lines and 73 × ~1.5 s ≈ 2 CPU-min of
   elaboration (parallel).
 - **New library pieces** (estimates, not measured):
-  - indexed SIB operand (a `memOperand` case with index and scale; the model step lemmas already take a general effective address): ~200 lines;
+  - indexed SIB operand: done in pass 2 (`Bridge/MovIdx.lean`, 229 lines measured, close to the ~200 estimate);
   - rip-relative operand (a `memOperand` case): ~150 lines;
   - immediate operands (imm8/imm32, sign-extension; `signExtend_ofInt` and `rbAcc_leBytes` already exist): ~100 lines;
   - sub-64-bit register writes (`set32` zero-extends, `set8`/`set16` merge) and 1/2/4-byte `loadN_all`/`storeN_all`: ~300 lines;
@@ -172,6 +198,9 @@ elaboration is not the bottleneck. The bottleneck is the line count of the encod
 | `MemAgree.load`, `MemAgree.store`, `CodeAt.store`, `mem_of_loadBytes` | Bridge/Mem | data bytes in the model memory, before and after a store |
 | `rbAcc8_ofBytes`, `toBytes8_toBitVec`, `int_ofBytes_eq` | Bridge/Mem | the model's little-endian read/write equals Kraken's `Int.ofBytes`/`storeInt` |
 | `MemShape`, `enc_mov_load`, `enc_mov_store` | Bridge/Mov | the three displacement encodings (with SIB for rsp/r12) |
+| `MemShapeIdx`, `sibIdx`, `rexRXB`, `enc_mov_load_idx`, `enc_mov_store_idx` | Bridge/MovIdx | the three displacement encodings of `[b + x*s + e]`, and `x ≠ rsp` |
+| `memOperandIdx`, `krAddrIdx`, `krAddrIdx_eq` | Bridge/MovIdx | the indexed analogue of `memOperand` / `krAddr`: model effective address = Kraken's `get64 b + (get64 x <<< scaleBits s) + e` |
+| `sibIdx_fields`, `modrm4_fields`, `regIdx_b`, `regIdx_x`, `regIdx_r`, `regIdx_x_ne`, `rexB_bounds` | Bridge/MovIdx | decoded fields of any `UInt8.ofNat` ModRM/SIB byte (general `BitVec` arithmetic, no per-register case split) and of REX with arbitrary R/X/B bits; reusable for every ModRM form |
 | `memOperand` | Bridge/Mov | from a `MemShape` and the fetched bytes: the modrm byte and the model's effective-address run equals Kraken's `regs.get64 b + e.interp` |
 | `krAddr`, `krAddr_eq` | Bridge/Mov | Kraken's `AddrExpr.interp` for `[b + e]` as BitVec |
 | `rbAcc_leBytes`, `signExtend_ofInt`, `leBytes_one`, `int64_toBitVec` | Bridge/Mov | encoded immediates and displacements read back by the model |
