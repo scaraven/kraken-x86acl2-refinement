@@ -21,6 +21,28 @@ addresses and the operand register and memory values.
 | `jcc rel32`, 0F 80..8F, symbolic condition | `jcc_step` (+ `jcc_cond_total`) | `Model/Forms/Jcc.lean` | `rip := if cond then pc+6+sext rel32 else pc+6` |
 | `call rel32`, E8 | `call_step` | `Model/Forms/Call.lean` | `rip := pc+5+sext rel32`, `rsp := sp-8`, `mem := wr64 mem (sp-8) (pc+5)` |
 | `ret`, C3 | `ret_step` | `Model/Forms/Ret.lean` | `rsp := sp+8`, `rip :=` 8 bytes at `sp` |
+| `add r/m64, r64`, flags semantic (pass 2) | `add_rr_step_flags` (+ `addOut_flags`) | `Model/Forms/AddFlags.lean` | as `add_rr_step`, with `rflags := addFlags a b f` (CF PF AF ZF SF OF as Boolean conditions, below) |
+| `mov r64, [base+index*scale+disp8]`, REX.W 8B, mod=01, SIB (pass 2) | `mov_load_sib_disp8_step` | `Model/Forms/MovLoadSib.lean` | dst GPR := 8 bytes at `base + (idx <<< scale) + sext d`, `rip := pc+5` |
+| `mov r64, [base+index*scale+disp32]`, SIB (pass 2) | `mov_load_sib_disp32_step` | same | same with `sext disp32`, `rip := pc+8` |
+| `mov [base+index*scale+disp8], r64`, REX.W 89, SIB (pass 2) | `mov_store_sib_disp8_step` | `Model/Forms/MovStoreSib.lean` | `mem := wr64 mem ea v`, `rip := pc+5` |
+| `mov [base+index*scale+disp32], r64`, SIB (pass 2) | `mov_store_sib_disp32_step` | same | `mem := wr64 mem ea v`, `rip := pc+8` |
+
+The SIB forms cover `[rsp + disp]` (SIB byte 0x24: base rsp, no index). `SibIndex regs rex sib idx`
+says the index contributes `idx`: 0 when the index field with REX.X is 0b100, else the GPR's value.
+
+`addFlags a b f` (pass 2) is `f` with these six bits replaced (r = a + b), written in the shape of
+Kraken's `Operation.interp` for `add`:
+
+| Flag | Condition |
+|---|---|
+| CF | `r.toNat != a.toNat + b.toNat` |
+| PF | `bitCount (r.toNat % 256) % 2 == 0` (`bitCount`: `Model/Parity.lean`) |
+| AF | `r.toNat % 16 != a.toNat % 16 + b.toNat % 16` |
+| ZF | `r == 0` |
+| SF | `r.msb` |
+| OF | `r.toInt != a.toInt + b.toInt` |
+
+An `example` in `AddFlags.lean` checks the orientation on `0xFF…FF + 1` and `0x7F…FF + 1`.
 
 Frame: `σ'` is the pre-state with only the listed keys written, through `insert` and `gprSet`.
 `Model/Frame.lean` proves that every other register key reads the same as before
@@ -51,6 +73,9 @@ Lean contains no `sorry`, `admit`, `axiom`, `native_decide`, `bv_decide` or `imp
 | `EffAddr.lean` | `[base+disp8]`, `[base+disp32]` effective address | 63 |
 | `Frame.lean` | frame lemmas | 36 |
 | **total** | | **1072** |
+| `Parity.lean` (pass 2) | `logcount_int n = bitCount n` by unfolding the `while` loop | 66 |
+| `Flags.lean` (pass 2) | rflags single-bit field read-after-write, `rflagsMerge_upd` | 44 |
+| `Sib.lean` (pass 2) | `fde_rex_modrm_sib_run` (REX+op+ModRM+SIB), `SibIndex`, SIB effective addresses with disp8/disp32 | 127 |
 
 Line counts are non-blank, non-comment lines (`grep -cv '^\s*$\|^\s*--'`), so docstrings count.
 
@@ -69,6 +94,12 @@ the whole file, including about 0.34 s user and 1.62 GB to import the model
 | `Forms/Jcc.lean` | 1 (+ totality) | 1.37 | 0.34 | 1.73 GB | 88 | 88 |
 | `Forms/Call.lean` | 1 | 0.64 | 0.34 | 1.68 GB | 54 | 54 |
 | `Forms/Ret.lean` | 1 | 0.53 | 0.34 | 1.68 GB | 41 | 41 |
+| `Forms/AddFlags.lean` (pass 2) | 1 (flags of `add`) | 1.08 | 0.35 | 1.71 GB | 121 | 121 (about 90 of them reusable for other `add`-family flags) |
+| `Forms/MovLoadSib.lean` (pass 2) | 2 (shared core) | 0.81 | 0.33 | 1.69 GB | 123 | ~62 |
+| `Forms/MovStoreSib.lean` (pass 2) | 2 (shared core) | 0.72 | 0.34 | 1.68 GB | 105 | ~53 |
+
+Pass 2 library files: Parity 0.63 s, Flags 0.51 s, Sib 1.05 s (user CPU), each at most 1.70 GB
+peak RSS. Same method, one run each.
 
 Library files: Monad 0.49 s, Mode 0.87, Memory 0.84, Arith 1.11, Fetch 0.99, Decode 2.30,
 Regs 3.42, Dispatch 2.10, Common 1.13, Mem64 1.84, EffAddr 0.59, Frame 0.43 (user CPU s). The
@@ -83,8 +114,8 @@ CPU-s, about 6 s of which is the repeated import.
 | ≤ 8 GB per form | 1.73 GB (import alone is 1.62 GB) | met |
 | ≤ 300 hand-written lines per form | 88 lines (`Jcc.lean`) | met |
 
-**Verdict: GO for model-side layer (a).** One caveat below (PF) blocks the flag part of the
-later Kraken bridge for every flag-setting form. It does not block the model-side lemmas.
+**Verdict: GO for model-side layer (a).** (Pass 1 listed PF as a caveat that blocks the flag
+bridge. Pass 2 removed it; see Finding 1.)
 
 ## Extrapolation to the ~73 leanXMSS forms (estimate, not measured)
 
@@ -103,13 +134,24 @@ later Kraken bridge for every flag-setting form. It does not block the model-sid
   - imm8 and imm32 decoding.
   - `push` and `pop`.
   - Other `*_spec` flag functions.
-- **Most likely to cost more than the pilot:** forms whose flag specs go through `logcount_int`
-  (PF; see below). Also the SIB effective address, which is another `x86_effective_addr_from_sib`
-  branch with its own `rbp`/`r13` and no-index cases.
+- **Most likely to cost more than the pilot:** pass 1 named PF and SIB here. Pass 2 measured
+  both. PF costs one library file (0.63 s, 66 lines) plus about 30 lines per flag spec. SIB costs
+  one library file (1.05 s, 127 lines) plus a core of about 60 lines per opcode family.
+  Neither changes the per-form figures materially. Measured, not extrapolated.
 
 ## Findings and tactics
 
-1. **PF is opaque in the model (blocks the flag bridge).** `pf_spec64` calls `logcount_int`.
+1. **Superseded in pass 2: PF is NOT opaque on Lean v4.36.** The paragraphs below record the
+   pass-1 belief. It was wrong for the toolchain in use. Since v4.36, `Lean.Loop.forIn` is
+   defined through `repeatM` and has the unfolding lemma `Lean.Loop.forIn_eq_of_monadTail`
+   (`Init.Internal.Order.While`) for every monad with `Lean.Order.MonadTail`, and `Id` has that
+   instance. `Model/Parity.lean` uses it to prove `logcount_int_ofNat : logcount_int n = bitCount n`
+   by strong induction on the loop variable (0.63 CPU-s). `Forms/AddFlags.lean` then proves all
+   six `add` flags semantically (`addOut_flags`). There was no vendor edit and no axiom. The
+   `decide` failure on `logcount_int 3 = 2` is still expected: `decide` does not use the
+   unfolding lemma.
+
+   Pass-1 text: **PF is opaque in the model (blocks the flag bridge).** `pf_spec64` calls `logcount_int`.
    The generator emits `logcount_int` as a `while` loop (`Loop.forIn`), which is partial and has
    no unfolding equation, so no lemma can evaluate it. An earlier session found that `decide`
    gets stuck on `logcount_int 3 = 2`. `add_rr_step` therefore states the output flags through
@@ -149,9 +191,12 @@ later Kraken bridge for every flag-setting form. It does not block the model-sid
 
 - Fault paths. Only the success path is proved, under explicit canonical-address and byte-
   presence hypotheses.
-- SIB and RIP-relative addressing: r/m = 100 is excluded, and mod = 00 is not covered.
+- RIP-relative addressing and mod = 00 (no displacement; in SIB, base 0b101 means disp32 with no
+  base) are not covered. SIB with disp8/disp32 is covered for `mov` load/store (pass 2) but is
+  not wired into `add`/other forms.
 - Operand sizes other than 64 bits.
-- Semantic CF/ZF/SF/OF/AF lemmas for `add`, and PF in any form.
+- Semantic flags are proved for `add` only (pass 2). Other flag-setting forms need their own
+  `*_spec` lemmas, which can reuse `Parity.lean`, `Flags.lean` and the CF/OF/AF patterns.
 - The bridge to Kraken's state. `regOfIdx` uses Kraken's `Reg64` names, and `memKey`/`Canonical`
   come from `Statement/Defs.lean`, but no refinement statement is proved here.
 - 43 linter warnings remain in `Model/` (counted per file with `lake env lean`) (unused simp arguments, deprecated `dif_pos`/`dif_neg`
