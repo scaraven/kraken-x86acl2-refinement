@@ -11,8 +11,8 @@ namespace KrakenRefinement.Model
 
 variable [SailChoice]
 
-/-- The model's `add` result and output flags, as a pure term (PF kept as the model's opaque
-`logcount_int` expression). -/
+/-- The model's `add` result and output flags, as a pure term in the model's own expressions.
+`addOut_flags` (Forms/AddFlags) states the flags semantically, PF included. -/
 def addOut (a b : BitVec 64) (f : BitVec 32) : BitVec 64 × BitVec 32 × BitVec 32 :=
   let raw : BitVec 65 := bits_of_int (a.toNatInt + b.toNatInt) 65
   let sraw : BitVec 65 := bits_of_int (a.toInt + b.toInt) 65
