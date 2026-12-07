@@ -1,0 +1,870 @@
+import Lean.Data.Json
+import KrakenRefinement.Encoder.Hints
+import Kraken.X64.PrintATT
+import Kraken.X64.Parser
+
+/-!
+# Gate G-enc: generated Kraken instructions, printed, assembled, compared with `Enc.encode`
+
+`genc gen SEED N OUT` writes `OUT/cases.json`: N cases (a fixed list of directed cases, then
+seeded random ones). Each case is one Kraken `Instr`, built directly as an AST (not by the
+parser), with
+* `att`: Kraken's AT&T printer (`Kraken.X64.ATT.instr`), `intel`: Kraken's Intel printer;
+* `ref`: a reference AT&T text with the same meaning, or null: Kraken's AT&T printer applied to
+  a rewritten AST (see `refInstr`), `.nops n` for `nop n`;
+* `roundtrip`: whether `parse (att) = [.instr i]` (the instruction is in the parser's image);
+* `features`: shapes that are known printer hazards (#290, #291, ...).
+
+`genc check SEED N OUT` regenerates the same cases, reads the assembled bytes that `drive.py`
+wrote to `OUT/res_<assembler>_<printer>.json`, and compares them with `Enc.encode` at the same
+address with the same label values. It writes the classification to stdout.
+-/
+
+open Lean KrakenRefinement.Enc
+
+/-! ## Deterministic PRNG (xorshift64*) -/
+
+abbrev G := StateM UInt64
+
+def next : G UInt64 := do
+  let x ← get
+  let x := x ^^^ (x >>> 12)
+  let x := x ^^^ (x <<< 25)
+  let x := x ^^^ (x >>> 27)
+  set x
+  pure (x * 0x2545F4914F6CDD1D)
+
+def rand (n : Nat) : G Nat := do pure ((← next).toNat % max n 1)
+def chance (p : Nat) : G Bool := do pure ((← rand 100) < p)
+def pick {α} [Inhabited α] (xs : List α) : G α := do pure xs[← rand xs.length]!
+
+/-! ## Operands -/
+
+instance : Inhabited Reg64 := ⟨.rax⟩
+instance : Inhabited Width := ⟨.W64⟩
+instance : Inhabited (Reg .W8) := ⟨.ah⟩
+instance : Inhabited CondCode := ⟨.z⟩
+instance : Inhabited Instr := ⟨.regular .W64 .W64 .ret⟩
+instance : Inhabited ConstExpr := ⟨.int64 0⟩
+
+def regs64 : List Reg64 :=
+  [.rax, .rbx, .rcx, .rdx, .rsi, .rdi, .rsp, .rbp, .r8, .r9, .r10, .r11, .r12, .r13, .r14, .r15]
+
+def genReg : (w : Width) → G (Reg w)
+  | .W8 => do if ← chance 10 then pick [.ah, .bh, .ch, .dh] else pure (.low (← pick regs64) .W8)
+  | w => do pure (.low (← pick regs64) w)
+
+def interesting : List Int :=
+  [0, 1, -1, 2, 3, 5, 7, 8, 16, 31, 32, 63, 64, 100, 127, -128, 128, -129, 255, 256, -256, 4096,
+   32767, -32768, 32768, 65535, 65536, 2 ^ 31 - 1, -2 ^ 31, 2 ^ 31, 2 ^ 32 - 1, 2 ^ 32, -2 ^ 32,
+   2 ^ 63 - 1, -2 ^ 63, 0x12345678, -0x12345678, 0x123456789abcdef, 0xfffffff0, -16]
+
+def i64 (v : Int) : ConstExpr := .int64 (Int64.ofInt v)
+
+def genInt : G Int := do
+  match ← rand 5 with
+  | 0 | 1 => pick interesting
+  | 2 => pure (((← rand 256) : Int) - 128)
+  | 3 => pure (((← rand (2 ^ 32)) : Int) - 2 ^ 31)
+  | _ => pure (Int64.ofNat (← rand (2 ^ 64))).toInt
+
+/-- Labels of case `n`: `b` before the instruction, `f` after it (same section). -/
+def lb (n : Nat) : String := s!"c{n}_b"
+def lf (n : Nat) : String := s!"c{n}_f"
+def farL : String := "farL"
+
+/-- Coefficient of labels (and `.`) in `e`: an assembler can only resolve an expression in
+which it is 0 (a number) or 1 (one relocatable address plus a number). -/
+def coef : ConstExpr → Int
+  | .label _ | .gotSlot _ => 1
+  | .before_current_instruction | .after_current_instruction => 1
+  | .add a b => coef a + coef b
+  | .sub a b => coef a - coef b
+  | _ => 0
+
+/-- Make the label coefficient `t` by subtracting/adding `c_b`. -/
+def fixCoef (n : Nat) (t : Int) (e : ConstExpr) : ConstExpr :=
+  let c := coef e
+  if c > t then (List.replicate (c - t).toNat ()).foldl (fun acc _ => .sub acc (.label (lb n))) e
+  else if c < t then (List.replicate (t - c).toNat ()).foldl (fun acc _ => .add acc (.label (lb n))) e
+  else e
+
+def genLeaf (n : Nat) : G ConstExpr := do
+  match ← rand 7 with
+  | 0 | 1 => pure (i64 (((← rand 64) : Int) - 32))
+  | 2 => pure (i64 (← genInt))
+  | 3 => pure (.label (lb n))
+  | 4 => pure (.label (lf n))
+  | 5 => pure .before_current_instruction
+  | _ => pure .after_current_instruction
+
+/-- A random `ConstExpr` tree, nested on both sides (outside the parser's image). -/
+def genTree (n : Nat) : Nat → G ConstExpr
+  | 0 => genLeaf n
+  | d + 1 => do
+    if ← chance 30 then genLeaf n else
+    let a ← genTree n d
+    let b ← genTree n d
+    pure (if ← chance 50 then .add a b else .sub a b)
+
+/-- A random tree whose label coefficient is one of `ts`. -/
+def weirdConst (n : Nat) (ts : List Int := [0, 1]) : G ConstExpr := do
+  pure (fixCoef n (← pick ts) (← genTree n 3))
+
+/-- An immediate. -/
+def genImm (n : Nat) (weird : Bool) : G ConstExpr := do
+  if weird then weirdConst n else
+  match ← rand 10 with
+  | 0 => pure (.label farL)
+  | 1 => pure (.add (.label farL) (i64 (((← rand 64) : Int) - 32)))
+  | 2 => pure (.sub (.label (lf n)) (.label (lb n)))
+  | _ => pure (i64 (← genInt))
+
+/-- A displacement from a base/index register or an absolute address. -/
+def genDisp (n : Nat) (weird : Bool) : G ConstExpr := do
+  if weird then weirdConst n else
+  match ← rand 10 with
+  | 0 => pure (.label farL)
+  | 1 => pure (.add (.label farL) (i64 (((← rand 64) : Int) - 32)))
+  | 2 | 3 | 4 => pure (i64 (((← rand 256) : Int) - 128))
+  | 5 => pure (i64 0)
+  | _ => pure (i64 (← genInt))
+
+/-- A rip-relative displacement: the parser's `label - after_current_instruction` shape, or a
+number. -/
+def genRipDisp (n : Nat) (weird : Bool) : G ConstExpr := do
+  if weird then weirdConst n [0, 0, 0, -1] else
+  match ← rand 6 with
+  | 0 => pure (.sub (.label farL) .after_current_instruction)
+  | 1 => pure (.sub (.label (lf n)) .after_current_instruction)
+  | 2 => pure (.sub (.label (lb n)) .after_current_instruction)
+  | 3 => pure (.sub (.add (.label farL) (i64 (((← rand 64) : Int) - 32))) .after_current_instruction)
+  | 4 => pure (.sub (.gotSlot "ext") .after_current_instruction)
+  | _ => pure (i64 (((← rand 512) : Int) - 256))
+
+def genScale : G Width := pick [.W8, .W16, .W32, .W64]
+
+def genMem (n : Nat) (weird : Bool) : G AddrExpr := do
+  match ← rand 10 with
+  | 0 | 1 => pure ⟨some .rip, none, ← genRipDisp n weird⟩
+  | 2 => pure ⟨none, none, ← genDisp n weird⟩
+  | 3 => pure ⟨none, some ⟨← pick regs64, ← genScale⟩, ← genDisp n weird⟩
+  | 4 | 5 | 6 => pure ⟨some (.reg (← pick regs64)), some ⟨← pick regs64, ← genScale⟩, ← genDisp n weird⟩
+  | _ => pure ⟨some (.reg (← pick regs64)), none, ← genDisp n weird⟩
+
+def genRM (n : Nat) (weird : Bool) (w : Width) : G (RegOrMem w) := do
+  if ← chance 55 then pure (.reg (← genReg w)) else pure (.mem (← genMem n weird))
+
+def genOperand (n : Nat) (weird : Bool) (w : Width) : G (Operand w) := do
+  match ← rand 3 with
+  | 0 => pure (.reg (← genReg w))
+  | 1 => pure (.mem (← genMem n weird))
+  | _ => pure (.imm (← genImm n weird))
+
+def genCount (n : Nat) (weird : Bool) : G ShiftCountExpr := do
+  if ← chance 25 then pure .cl else
+  if weird then pure (.imm8 (← weirdConst n)) else
+  pure (.imm8 (i64 (← pick [1, 1, 1, 0, 2, 3, 4, 7, 8, 13, 31, 32, 63, 64, 255, -1, 256])))
+
+def genTarget (n : Nat) (weird : Bool) : G RelRegOrMem := do
+  match ← rand 6 with
+  | 0 => pure (.reg (.low (← pick regs64) .W64))
+  | 1 => pure (.mem (← genMem n weird))
+  | _ =>
+    if weird then pure (.rel (← weirdConst n [0, -1])) else
+    pure (.rel (.sub (.label (← pick [lb n, lf n, farL])) .after_current_instruction))
+
+def ccs : List CondCode := [.o, .no, .c, .nc, .z, .nz, .be, .a, .s, .ns, .p, .np, .l, .ge, .le, .g]
+
+def widths : List Width := [.W8, .W16, .W32, .W64, .W64, .W32]
+
+/-- A random operation of width `w` (some forms invalid on purpose: both sides must reject). -/
+def genOp (n : Nat) (weird : Bool) (w : Width) : G (Operation w) := do
+  let rm := genRM n weird w
+  let op := genOperand n weird w
+  let reg := genReg w
+  let cnt := genCount n weird
+  match ← rand 42 with
+  | 0 | 1 | 2 => pure (.mov (← rm) (← op))
+  | 3 => do
+    let w' ← pick [.W8, .W16, .W32]
+    pure (@Operation.movsx w w' (← rm) (← genRM n weird w'))
+  | 4 => do
+    let w' ← pick [.W8, .W16, .W32]
+    pure (@Operation.movzx w w' (← rm) (← genRM n weird w'))
+  | 5 => pure (.push (← op))
+  | 6 => pure (.pop (← rm))
+  | 7 => pure (.setcc (← pick ccs) (← rm))
+  | 8 => pure (.cmovcc (← pick ccs) (← reg) (← rm))
+  | 9 => pure (.movs (← chance 50))
+  | 10 => pure (.stos (← chance 50))
+  | 11 => pure (.lea (← reg) (← genMem n weird))
+  | 12 | 13 => pure (.add (← rm) (← op))
+  | 14 => pure (.adc (← rm) (← op))
+  | 15 => pure (.adcx (← reg) (← rm))
+  | 16 => pure (.adox (← reg) (← rm))
+  | 17 => pure (.inc (← rm))
+  | 18 => pure (.dec (← rm))
+  | 19 => pure (.neg (← rm))
+  | 20 | 21 => pure (.sub (← rm) (← op))
+  | 22 => pure (.sbb (← rm) (← op))
+  | 23 | 24 => pure (.cmp (← rm) (← op))
+  | 25 => pure (.mul (← rm))
+  | 26 => pure (.imul1 (← rm))
+  | 27 => pure (.imul none (.reg (← reg)) (← op))
+  | 28 => pure (.imul (some (.reg (← reg))) (← rm) (.imm (← genImm n weird)))
+  | 29 | 30 => pure (.test (← rm) (← op))
+  | 31 | 32 => pure (.and (← rm) (← op))
+  | 33 => pure (.not (← rm))
+  | 34 => pure (.or (← rm) (← op))
+  | 35 | 36 => pure (.xor (← rm) (← op))
+  | 37 => do
+    let d ← rm
+    let c ← cnt
+    match ← rand 7 with
+    | 0 => pure (.shl d c) | 1 => pure (.shr d c) | 2 => pure (.sar d c) | 3 => pure (.rol d c)
+    | 4 => pure (.ror d c) | 5 => pure (.rcl d c) | _ => pure (.rcr d c)
+  | 38 => pure (.shld (← rm) (← reg) (← cnt))
+  | 39 => pure (.shrd (← rm) (← reg) (← cnt))
+  | 40 => pure (.bswap (← reg))
+  | 41 => do
+    let e ← if weird then weirdConst n else pure (i64 (← pick [0, 1, 7, 31, 63, 200, 255]))
+    let r1 ← reg
+    let r2 ← reg
+    let off : BitOffset w := if ← chance 50 then .reg r1 else .imm e
+    pure (if ← chance 50 then .bt r2 off else .bts r2 off)
+  | _ => pure (.not (← rm))
+
+/-- Width-less operations; the parser gives them width 64. -/
+def genCtl (n : Nat) (weird : Bool) : G (Operation .W64) := do
+  match ← rand 9 with
+  | 0 => pure (if ← chance 50 then .cld else .std)
+  | 1 | 2 => pure (.jcc (← pick ccs) (← pick [lb n, lf n, farL]))
+  | 3 => pure (.jmp (← genTarget n weird))
+  | 4 => pure (.call (← genTarget n weird))
+  | 5 => pure .ret
+  | 6 => pure (.nop (← pick [1, 2, 3, 5, 8, 9, 10, 11, 12, 15, 21, 33, 40, 0]))
+  | _ => pure (.nopalign (← pick [2, 4, 8, 16, 16, 32, 64, 3])
+      (← pick [none, none, some 0x90, some 0, some 0xcc, some 300]))
+
+/-- A random instruction for case `n`. -/
+def genInstr (n : Nat) : G Instr := do
+  let weird ← chance 30
+  let aw ← if ← chance 8 then pure Width.W32 else pure Width.W64
+  if ← chance 20 then return .regular aw .W64 (← genCtl n weird)
+  let w ← pick widths
+  pure (.regular aw w (← genOp n weird w))
+
+/-! ## Directed cases: the known printer hazards, once each -/
+
+def directed (n : Nat) : List Instr :=
+  let a := Instr.regular .W64
+  let rax : Reg .W64 := .rax
+  [ -- #290: `after_current_instruction` printed as `.`
+    a .W64 (.mov (.reg rax) (.imm .after_current_instruction)),
+    a .W64 (.lea rax ⟨some (.reg .rbx), none, .sub .after_current_instruction (.label (lb n))⟩),
+    a .W64 (.add (.reg rax) (.imm (.sub (.label (lf n)) .after_current_instruction))),
+    -- `before_current_instruction` is `.`: printed correctly
+    a .W64 (.mov (.reg rax) (.imm (.sub (.label (lf n)) .before_current_instruction))),
+    -- #291: nested right operand without parentheses
+    a .W64 (.mov (.reg rax) (.imm (.sub (i64 10) (.sub (i64 3) (i64 1))))),
+    a .W64 (.mov (.reg rax) (.imm (.sub (.label (lf n)) (.add (.label (lb n)) (i64 4))))),
+    a .W64 (.mov (.reg rax) (.mem ⟨some (.reg .rsp), none, .sub (i64 64) (.sub (i64 16) (i64 8))⟩)),
+    -- §5.5: AT&T `nop n`
+    a .W64 (.nop 5), a .W64 (.nop 1), a .W64 (.nop 13),
+    -- rip with `int - after` (outside the parser's image)
+    a .W64 (.mov (.reg rax) (.mem ⟨some .rip, none, .sub (i64 0x1000) .after_current_instruction⟩)),
+    -- rip with a bare label (outside the parser's image)
+    a .W64 (.mov (.reg rax) (.mem ⟨some .rip, none, .label (lf n)⟩)),
+    -- relative branch to a bare number (outside the parser's image)
+    a .W64 (.jmp (.rel (i64 5))),
+    -- GOT slot outside the `@GOTPCREL` shape
+    a .W64 (.mov (.reg rax) (.imm (.gotSlot "ext"))),
+    -- parser-image controls
+    a .W64 (.call (.mem ⟨some .rip, none, .sub (.gotSlot "ext") .after_current_instruction⟩)),
+    a .W64 (.mov (.reg rax) (.mem ⟨some .rip, none, .sub (.label farL) .after_current_instruction⟩)),
+    a .W64 (.nopalign 16 none), a .W64 (.nopalign 16 (some 0x90)), a .W64 (.nopalign 16 (some 0)),
+    a .W32 (.and (.reg .eax) (.imm (i64 0xfffffff0))),
+    a .W64 (.mov (.reg rax) (.imm (i64 0x123456789abcdef))) ]
+
+/-! ## The reference printing -/
+
+/-- Signed leaves of `e`. -/
+def terms : ConstExpr → Bool → List (Bool × ConstExpr)
+  | .add x y, s => terms x s ++ terms y s
+  | .sub x y, s => terms x s ++ terms y (!s)
+  | e, s => [(s, e)]
+
+def isFar : ConstExpr → Bool
+  | .label l => l == farL
+  | _ => false
+
+def isNum : ConstExpr → Bool
+  | .int64 _ => true
+  | _ => false
+
+/-- Interleave positive and negative terms: `p₁ - q₁ + p₂ - q₂ ...`, then the rest. -/
+def interleave : List ConstExpr → List ConstExpr → List (Bool × ConstExpr)
+  | p :: ps, q :: qs => (true, p) :: (false, q) :: interleave ps qs
+  | ps, qs => ps.map ((true, ·)) ++ qs.map ((false, ·))
+
+/-- A left-nested chain with the same value (Int64 arithmetic is a commutative ring), which
+the AT&T printer prints correctly without parentheses. Terms are ordered so that every prefix
+is something an assembler can evaluate: numbers first, then same-section labels paired as
+differences, then the far label. -/
+def chain (e : ConstExpr) : ConstExpr :=
+  let ts := terms e true
+  let nums := ts.filter (isNum ·.2)
+  let pos := (ts.filter fun (s, x) => s && !isNum x && !isFar x).map (·.2)
+  let neg := (ts.filter fun (s, x) => !s && !isNum x && !isFar x).map (·.2)
+  let far := ts.filter fun (_, x) => isFar x
+  match nums ++ interleave pos neg ++ far with
+  | [] => .int64 0
+  | (s, x) :: rest =>
+    rest.foldl (fun acc (s, y) => if s then .add acc y else .sub acc y)
+      (if s then x else .sub (.int64 0) x)
+
+/-- `before`/`after` as the case's start/end labels. -/
+def subst (n : Nat) : ConstExpr → ConstExpr
+  | .before_current_instruction => .label s!"c{n}_s"
+  | .after_current_instruction => .label s!"c{n}_e"
+  | .add x y => .add (subst n x) (subst n y)
+  | .sub x y => .sub (subst n x) (subst n y)
+  | e => e
+
+def hasSlot (e : ConstExpr) : Bool := e.hasSlot
+
+/-- Reference form of a constant: `none` if it holds a GOT slot (no assembler spelling). -/
+def refC (n : Nat) (e : ConstExpr) : Option ConstExpr :=
+  if hasSlot e then none else some (chain (subst n e))
+
+/-- An immediate or displacement must be a number or one relocatable address. -/
+def refV (n : Nat) (e : ConstExpr) : Option ConstExpr :=
+  if coef e != 0 && coef e != 1 then none else refC n e
+
+def refAddr (n : Nat) (a : AddrExpr) : Option AddrExpr :=
+  match a.base, a.disp with
+  | some .rip, .sub (.gotSlot l) .after_current_instruction =>
+    if a.idx.isNone then some a else none
+  | some .rip, .int64 _ => some a
+  | some .rip, .sub x .after_current_instruction =>
+    if x.hasSlot || coef x != 1 || subst n x != x then refRip n a else
+    some { a with disp := .sub (chain x) .after_current_instruction }
+  | some .rip, _ => refRip n a
+  | _, d => do some { a with disp := ← refV n d }
+where
+  refRip (n : Nat) (a : AddrExpr) : Option AddrExpr := do
+    let d := a.disp
+    -- Kraken's address is `after + d`. `X(%rip)` means address X when X is relocatable, so
+    -- print X = `c_e + d`; that needs `d` to be a number (label coefficient 0). Otherwise the
+    -- address is absolute or not an address, and AT&T has no rip-relative spelling for it.
+    if coef d != 0 || d.hasSlot then none
+    some { a with disp := .sub (chain (.add (.label s!"c{n}_e") (subst n d))) .after_current_instruction }
+
+def refRM {w} (n : Nat) : RegOrMem w → Option (RegOrMem w)
+  | .reg r => some (.reg r)
+  | .mem a => (refAddr n a).map .mem
+
+def refOp {w} (n : Nat) : Operand w → Option (Operand w)
+  | .regOrMem x => (refRM n x).map .regOrMem
+  | .imm e => (refV n e).map .imm
+
+def refCnt (n : Nat) : ShiftCountExpr → Option ShiftCountExpr
+  | .cl => some .cl
+  | .imm8 e => (refV n e).map .imm8
+
+def refTarget (n : Nat) : RelRegOrMem → Option RelRegOrMem
+  | .rel (.sub x .after_current_instruction) =>
+    if !x.hasSlot && subst n x == x && (coef x == 0 || coef x == 1) then
+      some (.rel (.sub (chain x) .after_current_instruction))
+    else refRel n (.sub x .after_current_instruction)
+  | .rel e => refRel n e
+  | .reg r => some (.reg r)
+  | .mem a => (refAddr n a).map .mem
+where
+  /-- target = after + e: `c_e + e - after` prints as `c_e+e` (absolute or relocatable). -/
+  refRel (n : Nat) (e : ConstExpr) : Option RelRegOrMem :=
+    if (coef e != 0 && coef e != -1) || e.hasSlot then none else
+    some (.rel (.sub (chain (.add (.label s!"c{n}_e") (subst n e))) .after_current_instruction))
+
+/-- The same operation, with every constant rewritten so that Kraken's AT&T printer prints it
+with its Kraken meaning. -/
+def refOperation {w} (n : Nat) : Operation w → Option (Operation w)
+  | .mov d x => return .mov (← refRM n d) (← refOp n x)
+  | .movsx d x => return .movsx (← refRM n d) (← refRM n x)
+  | .movzx d x => return .movzx (← refRM n d) (← refRM n x)
+  | .push x => return .push (← refOp n x)
+  | .pop d => return .pop (← refRM n d)
+  | .setcc c d => return .setcc c (← refRM n d)
+  | .cmovcc c d x => return .cmovcc c d (← refRM n x)
+  | .lea d a => return .lea d (← refAddr n a)
+  | .add d x => return .add (← refRM n d) (← refOp n x)
+  | .adc d x => return .adc (← refRM n d) (← refOp n x)
+  | .adcx d x => return .adcx d (← refRM n x)
+  | .adox d x => return .adox d (← refRM n x)
+  | .inc d => return .inc (← refRM n d)
+  | .dec d => return .dec (← refRM n d)
+  | .neg d => return .neg (← refRM n d)
+  | .sub d x => return .sub (← refRM n d) (← refOp n x)
+  | .sbb d x => return .sbb (← refRM n d) (← refOp n x)
+  | .cmp d x => return .cmp (← refRM n d) (← refOp n x)
+  | .mul d => return .mul (← refRM n d)
+  | .imul1 d => return .imul1 (← refRM n d)
+  | .imul d a b => do
+    let d' ← match d with | some x => (refRM n x).map some | none => some none
+    return .imul d' (← refRM n a) (← refOp n b)
+  | .test d x => return .test (← refRM n d) (← refOp n x)
+  | .and d x => return .and (← refRM n d) (← refOp n x)
+  | .not d => return .not (← refRM n d)
+  | .or d x => return .or (← refRM n d) (← refOp n x)
+  | .xor d x => return .xor (← refRM n d) (← refOp n x)
+  | .shl d c => return .shl (← refRM n d) (← refCnt n c)
+  | .shr d c => return .shr (← refRM n d) (← refCnt n c)
+  | .sar d c => return .sar (← refRM n d) (← refCnt n c)
+  | .rol d c => return .rol (← refRM n d) (← refCnt n c)
+  | .ror d c => return .ror (← refRM n d) (← refCnt n c)
+  | .rcl d c => return .rcl (← refRM n d) (← refCnt n c)
+  | .rcr d c => return .rcr (← refRM n d) (← refCnt n c)
+  | .shld d x c => return .shld (← refRM n d) x (← refCnt n c)
+  | .shrd d x c => return .shrd (← refRM n d) x (← refCnt n c)
+  | .bt b (.imm e) => return .bt b (.imm (← refV n e))
+  | .bts b (.imm e) => return .bts b (.imm (← refV n e))
+  | .jmp t => return .jmp (← refTarget n t)
+  | .call t => return .call (← refTarget n t)
+  | op => some op
+
+def refText (n : Nat) : Instr → Option String
+  | .regular _ _ (.nop k) => some s!".nops {k}"
+  | .regular aw w op => (refOperation n op).map fun op' => Kraken.X64.ATT.instr (.regular aw w op')
+  | .avx .. => none
+
+/-! ## Features (known hazards) -/
+
+def hasAfter : ConstExpr → Bool
+  | .after_current_instruction => true
+  | .add x y | .sub x y => hasAfter x || hasAfter y
+  | _ => false
+
+def nestedRight : ConstExpr → Bool
+  | .add x y | .sub x y =>
+    nestedRight x || nestedRight y || (match y with | .add .. | .sub .. => true | _ => false)
+  | _ => false
+
+/-- The constants of an instruction, each tagged with where it occurs. -/
+def addrConsts (a : AddrExpr) : List (String × ConstExpr) :=
+  match a.base with
+  | some .rip => [("rip", a.disp)]
+  | _ => [("disp", a.disp)]
+
+def rmConsts {w} : RegOrMem w → List (String × ConstExpr)
+  | .reg _ => []
+  | .mem a => addrConsts a
+
+def opConsts {w} : Operand w → List (String × ConstExpr)
+  | .regOrMem x => rmConsts x
+  | .imm e => [("imm", e)]
+
+def cntConsts : ShiftCountExpr → List (String × ConstExpr)
+  | .cl => []
+  | .imm8 e => [("imm", e)]
+
+def consts : Instr → List (String × ConstExpr)
+  | .regular _ _ op => match op with
+    | .mov d x | .add d x | .adc d x | .sub d x | .sbb d x | .cmp d x | .test d x | .and d x
+    | .or d x | .xor d x => rmConsts d ++ opConsts x
+    | .movsx d x | .movzx d x => rmConsts d ++ rmConsts x
+    | .push x => opConsts x
+    | .pop d | .inc d | .dec d | .neg d | .not d | .mul d | .imul1 d | .setcc _ d => rmConsts d
+    | .cmovcc _ _ x | .adcx _ x | .adox _ x => rmConsts x
+    | .lea _ a => addrConsts a
+    | .imul d a b => (d.map rmConsts).getD [] ++ rmConsts a ++ opConsts b
+    | .shl d c | .shr d c | .sar d c | .rol d c | .ror d c | .rcl d c | .rcr d c
+    | .shld d _ c | .shrd d _ c => rmConsts d ++ cntConsts c
+    | .bt _ (.imm e) | .bts _ (.imm e) => [("imm", e)]
+    | .jmp (.rel e) | .call (.rel e) => [("rel", e)]
+    | .jmp (.mem a) | .call (.mem a) => addrConsts a
+    | _ => []
+  | .avx .. => []
+
+/-- `after_current_instruction` where the printer prints it as `.` (everywhere except the
+parser's `x - after` shape of rip displacements and branch offsets). -/
+def badAfter (k : String) (e : ConstExpr) : Bool :=
+  match k, e with
+  | "rip", .sub x .after_current_instruction | "rel", .sub x .after_current_instruction => hasAfter x
+  | _, _ => hasAfter e
+
+/-- Address size 32 on an instruction with a memory operand or a string operation. -/
+def aw32 : Instr → Bool
+  | .regular .W32 w op => match op with
+    | .movs _ | .stos _ => true
+    | _ => (consts (.regular .W64 w op)).any fun (k, _) => k == "disp" || k == "rip"
+  | _ => false
+
+/-- A numeric immediate outside what the operation's field can hold (signed or unsigned). -/
+def oversize : Instr → Bool
+  | .regular _ w op =>
+    let bits := match w with | .W8 => 8 | .W16 => 16 | _ => 32
+    (consts (.regular .W64 w op)).any fun (k, e) => k == "imm" && match e with
+      | .int64 v => !(-2 ^ (bits - 1) ≤ v.toInt && v.toInt < 2 ^ bits) &&
+          !(match op with | .mov (.reg _) _ => w == .W64 | _ => false)
+      | _ => false
+  | _ => false
+
+def features (i : Instr) : List String :=
+  let cs := consts i
+  (if cs.any (fun (k, e) => badAfter k e) then ["after(#290)"] else []) ++
+  (if cs.any (fun (_, e) => nestedRight e) then ["nested(#291)"] else []) ++
+  (if cs.any (fun (k, e) => k == "rip" && match e with
+      | .sub (.gotSlot _) .after_current_instruction => false
+      | .sub x .after_current_instruction => !(x.hasSlot) && (match x with | .int64 _ => true | _ => false)
+      | .int64 _ => false
+      | _ => true) then ["rip-noncanonical"] else []) ++
+  (if cs.any (fun (k, e) => k == "rel" && match e with
+      | .sub _ .after_current_instruction => false
+      | _ => true) then ["rel-noncanonical"] else []) ++
+  (if cs.any (fun (k, e) => e.hasSlot && !(k == "rip" && match e with
+      | .sub (.gotSlot _) .after_current_instruction => true | _ => false))
+    then ["slot-noncanonical"] else []) ++
+  (match i with | .regular _ _ (.nop k) => if k != 1 then ["nop-n(§5.5)"] else [] | _ => []) ++
+  (if aw32 i then ["aw32"] else []) ++
+  (if oversize i then ["imm-oversize"] else []) ++
+  (if cs.any (fun (k, e) => k == "disp" && match e with
+      | .int64 v => !(-2 ^ 31 ≤ v.toInt && v.toInt < 2 ^ 31)
+      | _ => false) then ["disp-oversize"] else []) ++
+  (match i with
+   | .regular _ w (.setcc _ _) => if w != .W8 then ["setcc-width"] else []
+   | .regular _ w (@Operation.movsx _ w' _ _) | .regular _ w (@Operation.movzx _ w' _ _) =>
+     if w'.bits < w.bits && w'.bits < 32 then [] else ["movx-width"]
+   | .regular _ w (.push _) => if w == .W8 || w == .W32 then ["push-width"] else []
+   | .regular _ _ (.nopalign _ (some p)) => if p ≥ 256 then ["pad>255"] else []
+   | _ => [])
+
+/-! ## Cases -/
+
+structure Case where
+  id : Nat
+  k : Nat
+  instr : Instr
+
+def genCases (seed n : Nat) : List Case :=
+  let d := directed 0
+  let nd := d.length
+  let (cs, _) := (do
+    let mut out : Array Case := #[]
+    for j in [0:n] do
+      let k ← rand 16
+      if j < nd then out := out.push ⟨j, k, (directed j)[j]!⟩
+      else out := out.push ⟨j, k, ← genInstr j⟩
+    pure out : G (Array Case)).run (UInt64.ofNat seed ||| 1)
+  cs.toList
+
+def intelText (i : Instr) : String := toString i
+
+/-! ## Data directives (`.word n e`)
+
+The same printer function (`ATT.const`) prints data words, so #290 and #291 can occur there too.
+Kraken gives a data word no bytes of its own (`Directive.interp` only skips it); its meaning
+here is the little-endian value of `e` over `[addr, addr + n)`, modulo `2^(8n)`, which is what
+an assembler emits for a resolvable expression. No encoder is involved. Data cases get the ids
+`N, N+1, ...` after the `N` instruction cases and their own PRNG stream, so the instruction
+cases of a seed do not change. -/
+
+/-- A data case: the directive `.word n e`. -/
+structure DCase where
+  id : Nat
+  k : Nat
+  n : Nat
+  e : ConstExpr
+
+/-- Directed data cases, for the data case with id `id`. -/
+def directedData (id : Nat) : List (Nat × ConstExpr) :=
+  [ -- #290: `after` printed as `.`, which in a data directive is the start of the word
+    (8, .sub (.label (lf id)) .after_current_instruction),
+    (4, .sub (.label (lb id)) .after_current_instruction),
+    (8, .after_current_instruction),
+    -- `before` is `.`: printed correctly
+    (8, .sub (.label (lf id)) .before_current_instruction),
+    -- #291: nested right operand
+    (8, .sub (i64 10) (.sub (i64 3) (i64 1))),
+    (4, .sub (.label (lf id)) (.add (.label (lb id)) (i64 4))),
+    -- parser-image controls
+    (8, .label farL), (8, .add (.label farL) (i64 (-8))), (4, .sub (.label (lf id)) (.label (lb id))),
+    (1, i64 (-1)), (2, i64 0x1234), (8, i64 (-2 ^ 63)),
+    -- a value that does not fit its width (Kraken keeps the low bytes)
+    (2, i64 300000),
+    -- a GOT slot: no assembler spelling
+    (8, .gotSlot "ext"),
+    -- widths without a GNU directive (`.3byte`, `.16byte`)
+    (3, i64 5), (16, i64 5) ]
+
+/-- A random data word for the data case with id `id`. -/
+def genWord (id : Nat) : G (Nat × ConstExpr) := do
+  let n ← pick [1, 2, 4, 8, 8, 8, 4]
+  let e ← match ← rand 10 with
+    | 0 | 1 => pure (i64 (← genInt))
+    | 2 => pure (.label farL)
+    | 3 => pure (.add (.label farL) (i64 (((← rand 64) : Int) - 32)))
+    | 4 => pure (.sub (.label (lf id)) (.label (lb id)))
+    | 5 => pure (.sub (.label (lf id)) .after_current_instruction)
+    | _ => weirdConst id
+  pure (n, e)
+
+/-- The data cases of a run with `n` instruction cases: `n / 5` of them, ids from `n`. -/
+def genDataCases (seed n : Nat) : List DCase :=
+  let nd := (directedData 0).length
+  let (cs, _) := (do
+    let mut out : Array DCase := #[]
+    for j in [0:n / 5] do
+      let id := n + j
+      let k ← rand 16
+      let (w, e) ← if j < nd then pure (directedData id)[j]! else genWord id
+      out := out.push ⟨id, k, w, e⟩
+    pure out : G (Array DCase)).run (UInt64.ofNat (seed * 0x9E3779B97F4A7C15 + 0x5DEECE66D) ||| 1)
+  cs.toList
+
+def DCase.dir (c : DCase) : Directive := .word c.n c.e
+
+/-- Reference text: Kraken's AT&T printer on the rewritten constant (as for instructions). -/
+def refData (c : DCase) : Option String :=
+  if c.n != 1 && c.n != 2 && c.n != 4 && c.n != 8 then none else
+  (refV c.id c.e).map fun e => Kraken.X64.ATT.directive (.word c.n e)
+
+/-- Tags computed from the AST (`value-oversize` is added by `check`, from the label values). -/
+def dataFeatures (c : DCase) : List String :=
+  (if hasAfter c.e then ["after(#290)"] else []) ++
+  (if nestedRight c.e then ["nested(#291)"] else []) ++
+  (if c.e.hasSlot then ["slot"] else []) ++
+  (if c.n != 1 && c.n != 2 && c.n != 4 && c.n != 8 then ["width"] else [])
+
+/-! ## Comparison -/
+
+/-- Result of one assembly of one case. -/
+structure Asm where
+  ok : Bool
+  msg : String
+  s : Nat
+  bytes : List UInt8
+  warn : String
+
+structure Variant where
+  name : String
+  style : NopStyle
+  syms : Std.HashMap String Nat
+  got : Nat
+  res : Std.HashMap Nat Asm
+
+def loadVariant (dir name : String) (style : NopStyle) : IO Variant := do
+  let j ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"{dir}/res_{name}.json"))
+  let syms ← IO.ofExcept (j.getObjVal? "syms" >>= Json.getObj?)
+  let mut m : Std.HashMap String Nat := {}
+  for (k, v) in syms.toList do m := m.insert k (← IO.ofExcept v.getNat?)
+  let got ← IO.ofExcept (j.getObjValAs? Nat "got")
+  let cases ← IO.ofExcept (j.getObjValAs? (Array Json) "cases")
+  let mut res : Std.HashMap Nat Asm := {}
+  for c in cases do
+    let id ← IO.ofExcept (c.getObjValAs? Nat "id")
+    let ok ← IO.ofExcept (c.getObjValAs? Bool "ok")
+    let msg := (c.getObjValAs? String "msg").toOption.getD ""
+    let warn := (c.getObjValAs? String "warn").toOption.getD ""
+    let s := (c.getObjValAs? Nat "s").toOption.getD 0
+    let bytes ← IO.ofExcept (parseHex ((c.getObjValAs? String "bytes").toOption.getD ""))
+    res := res.insert id ⟨ok, msg, s, bytes, warn⟩
+  pure ⟨name, style, m, got, res⟩
+
+def labelsOf (v : Variant) : Labels :=
+  ⟨fun l => Int64.ofNat (v.syms.getD l 0), fun _ => Int64.ofNat v.got⟩
+
+/-- Does `enc` reproduce the assembler's bytes for case `c`? `some (hint name)` if so. -/
+def encMatch (v : Variant) (c : Case) (a : Asm) : Option String :=
+  let L := labelsOf v
+  (hintsToTry v.style).findSome? fun h =>
+    if encode L (Int64.ofNat a.s) a.bytes.length h c.instr == some a.bytes then some (hintName h)
+    else none
+
+def encDefault (v : Variant) (c : Case) (a : Asm) : Option (List UInt8) :=
+  encodeAt (labelsOf v) (Int64.ofNat a.s) { nops := v.style } c.instr
+
+/-! ## Main -/
+
+def caseJson (c : Case) (rt : Option Bool) : Json :=
+  Json.mkObj [("id", c.id), ("k", c.k), ("att", Kraken.X64.ATT.instr c.instr),
+    ("intel", intelText c.instr),
+    ("ref", match refText c.id c.instr with | some t => Json.str t | none => Json.null),
+    ("roundtrip", match rt with | some b => Json.bool b | none => Json.null),
+    ("features", Json.arr ((features c.instr).toArray.map Json.str))]
+
+def roundtrip (i : Instr) : IO (Option Bool) := do
+  try
+    let p ← Kraken.X64.Parser.parse (Kraken.X64.ATT.instr i)
+    pure (some (p == [.instr i]))
+  catch _ => pure (some false)
+
+def dataJson (c : DCase) (rt : Bool) : Json :=
+  Json.mkObj [("id", c.id), ("k", c.k), ("att", Kraken.X64.ATT.directive c.dir),
+    ("intel", toString c.dir),
+    ("ref", match refData c with | some t => Json.str t | none => Json.null),
+    ("roundtrip", Json.bool rt), ("data", true),
+    ("features", Json.arr ((dataFeatures c).toArray.map Json.str))]
+
+def roundtripData (c : DCase) : IO Bool := do
+  try pure ((← Kraken.X64.Parser.parse (Kraken.X64.ATT.directive c.dir)) == [c.dir])
+  catch _ => pure false
+
+def gen (seed n : Nat) (out : String) : IO Unit := do
+  let cs := genCases seed n
+  let mut arr : Array Json := #[]
+  for c in cs do arr := arr.push (caseJson c (← roundtrip c.instr))
+  for c in genDataCases seed n do arr := arr.push (dataJson c (← roundtripData c))
+  IO.FS.writeFile s!"{out}/cases.json" (Json.arr arr).compress
+
+/-- Label values for a case the assembler rejected (so it has no symbols): its section at a
+64-aligned address `B`, `c_b = B`, instruction at `B + 0x80 + k`, `c_f = B + 0x100`. -/
+def fakeLabels (v : Variant) (id k : Nat) : Labels × Nat :=
+  let B := 0x10000000
+  (⟨fun l => Int64.ofNat (if l == lb id then B else if l == lf id then B + 0x100
+      else v.syms.getD l 0), fun _ => Int64.ofNat v.got⟩, B + 0x80 + k)
+
+/-- Classification of one (assembler, printer) result against the encoder. -/
+def classify (v : Variant) (ref : Option Variant) (c : Case) : String × String := Id.run do
+  let some a := v.res[c.id]? | return ("missing", "")
+  let (L, addr) := if a.ok then (labelsOf v, a.s) else fakeLabels v c.id c.k
+  let encAny := (hintsToTry v.style).any fun h => (encodeAt L (Int64.ofNat addr) h c.instr).isSome
+  if a.ok then
+    match encMatch v c a with
+    | some h => (if h == "default" then "agree" else "agree(hint)", h)
+    | none =>
+      let refAgrees := match ref with
+        | some r => match r.res[c.id]? with
+          | some ra => ra.ok && (encMatch r c ra).isSome
+          | none => false
+        | none => false
+      let detail := s!"asm [{hex a.bytes}] enc [{((encDefault v c a).map hex).getD "none"}]"
+      if refAgrees then ("printer", detail)
+      else if !encAny then ("enc-none,asm-accepts", detail)
+      else ("disagree", detail)
+  else
+    if !encAny then ("both-reject", a.msg)
+    else
+      let refAgrees := match ref with
+        | some r => match r.res[c.id]? with
+          | some ra => ra.ok && (encMatch r c ra).isSome
+          | none => false
+        | none => false
+      if refAgrees then ("printer(rejected)", a.msg) else ("asm-rejects", a.msg)
+
+/-- The bytes of `.word n e` at `addr`: the value of `e` over `[addr, addr + n)`, little-endian,
+modulo `2^(8n)`. -/
+def wordValue (L : Labels) (addr : Nat) (c : DCase) : Int :=
+  let a := Int64.ofNat addr
+  (@ConstExpr.interp L c.e ⟨a, a + Int64.ofNat c.n⟩).toInt
+
+def wordBytes (L : Labels) (addr : Nat) (c : DCase) : List UInt8 :=
+  leBytes (wordValue L addr c) c.n
+
+/-- Classification of one (assembler, printer) result for a data case; `true` in the second
+component iff the value does not fit `n` bytes (signed or unsigned). -/
+def classifyData (v : Variant) (ref : Option Variant) (c : DCase) : String × String × Bool :=
+  Id.run do
+  let some a := v.res[c.id]? | return ("missing", "", false)
+  let (L, addr) := if a.ok then (labelsOf v, a.s) else fakeLabels v c.id c.k
+  let big := c.n < 8 && !inSU (8 * c.n) (wordValue L addr c)
+  let refAgrees := match ref with
+    | some r => match r.res[c.id]? with
+      | some ra => ra.ok && ra.bytes == wordBytes (labelsOf r) ra.s c
+      | none => false
+    | none => false
+  if a.ok then
+    if a.bytes == wordBytes L addr c then return ("agree", "", big)
+    let detail := s!"asm [{hex a.bytes}] expected [{hex (wordBytes L addr c)}]"
+    return (if refAgrees then "printer" else "disagree", detail, big)
+  else
+    return (if refAgrees then "printer(rejected)" else "asm-rejects", a.msg, big)
+
+def checkData (seed n : Nat) (rts : Array Json) (vs : List (Variant × Option Variant)) :
+    IO (Array String) := do
+  let mut rows : Array String := #[]
+  let ds := genDataCases seed n
+  let rtOf (id : Nat) : Bool :=
+    (rts[id]?.bind fun j => (j.getObjValAs? Bool "roundtrip").toOption) == some true
+  for (v, ref) in vs do
+    let mut hist : Std.HashMap String Nat := {}
+    let mut ex : Std.HashMap String (Array String) := {}
+    let mut rtTotal := 0; let mut rtAgree := 0
+    let mut rtHist : Std.HashMap String Nat := {}
+    for c in ds do
+      let (cat, detail, big) := classifyData v ref c
+      let feats := dataFeatures c ++ (if big then ["value-oversize"] else [])
+      let key := if cat == "agree" then cat else s!"{cat} [{", ".intercalate feats}]"
+      hist := hist.insert key (hist.getD key 0 + 1)
+      if cat != "agree" then rows := rows.push s!"data {v.name}\t{c.id}\t{key}\t{detail}"
+      if rtOf c.id then
+        rtTotal := rtTotal + 1
+        if cat == "agree" then rtAgree := rtAgree + 1
+        else rtHist := rtHist.insert key (rtHist.getD key 0 + 1)
+      let line := s!"  #{c.id} att `{Kraken.X64.ATT.directive c.dir}` intel `{toString c.dir}` \
+        ref `{(refData c).getD "-"}`: {detail}"
+      let arr := ex.getD key #[]
+      if arr.size < 6 then ex := ex.insert key (arr.push line)
+    IO.println s!"== data {v.name}: {ds.length} data cases"
+    for (k, cnt) in hist.toList.mergeSort (fun a b => a.1 ≤ b.1) do
+      IO.println s!"{k}: {cnt}"
+    IO.println s!"parser-image data cases (parse (att d) = [d]): {rtTotal}, agree: {rtAgree}"
+    for (k, cnt) in rtHist.toList.mergeSort (fun a b => a.1 ≤ b.1) do
+      IO.println s!"  parser-image, not agreeing: {k}: {cnt}"
+    for (k, arr) in ex.toList.mergeSort (fun a b => a.1 ≤ b.1) do
+      if k != "agree" then
+        IO.println s!"-- {k}"
+        for l in arr do IO.println l
+  return rows
+
+def check (seed n : Nat) (dir : String) : IO Unit := do
+  let cs := genCases seed n
+  let rts ← IO.ofExcept ((← IO.ofExcept (Json.parse (← IO.FS.readFile s!"{dir}/cases.json"))).getArr?)
+  let rtOf (id : Nat) : Option Bool := (rts[id]?.bind fun j => (j.getObjValAs? Bool "roundtrip").toOption)
+  let gRef ← loadVariant dir "gnu_ref" .gnu
+  let lRef ← loadVariant dir "llvm_ref" .llvm
+  let vs : List (Variant × Option Variant) :=
+    [(gRef, none), (lRef, none),
+     (← loadVariant dir "gnu_att" .gnu, some gRef), (← loadVariant dir "llvm_att" .llvm, some lRef),
+     (← loadVariant dir "gnu_intel" .gnu, some gRef), (← loadVariant dir "llvm_intel" .llvm, some lRef)]
+  let mut rows : Array String := #[]
+  for (v, ref) in vs do
+    let mut hist : Std.HashMap String Nat := {}
+    let mut ex : Std.HashMap String (Array String) := {}
+    let mut rtTotal := 0; let mut rtAgree := 0
+    let mut rtHist : Std.HashMap String Nat := {}
+    for c in cs do
+      let (cat, detail) := classify v ref c
+      let feats := features c.instr
+      let key := if cat == "printer" || cat == "printer(rejected)" || cat == "disagree" ||
+          cat == "asm-rejects" || cat == "enc-none,asm-accepts"
+        then s!"{cat} [{", ".intercalate feats}]" else cat
+      hist := hist.insert key (hist.getD key 0 + 1)
+      if cat != "agree" && cat != "agree(hint)" && cat != "both-reject" then
+        rows := rows.push s!"{v.name}\t{c.id}\t{key}\t{detail}"
+      if rtOf c.id == some true then
+        rtTotal := rtTotal + 1
+        if cat == "agree" || cat == "agree(hint)" || cat == "both-reject" then rtAgree := rtAgree + 1
+        else rtHist := rtHist.insert key (rtHist.getD key 0 + 1)
+      let line := s!"  #{c.id} att `{Kraken.X64.ATT.instr c.instr}` intel `{intelText c.instr}` ref `{(refText c.id c.instr).getD "-"}`: {detail}"
+      let arr := ex.getD key #[]
+      if arr.size < 6 then ex := ex.insert key (arr.push line)
+    IO.println s!"== {v.name}: {cs.length} cases"
+    for (k, cnt) in hist.toList.mergeSort (fun a b => a.1 ≤ b.1) do
+      IO.println s!"{k}: {cnt}"
+    IO.println s!"parser-image cases (parse (att i) = [i]): {rtTotal}, agree or both reject: {rtAgree}"
+    for (k, cnt) in rtHist.toList.mergeSort (fun a b => a.1 ≤ b.1) do
+      IO.println s!"  parser-image, not agreeing: {k}: {cnt}"
+    for (k, arr) in ex.toList.mergeSort (fun a b => a.1 ≤ b.1) do
+      if k != "agree" && k != "agree(hint)" && k != "both-reject" then
+        IO.println s!"-- {k}"
+        for l in arr do IO.println l
+  let drows ← checkData seed n rts vs
+  -- One row per case that neither agrees nor is rejected by both sides.
+  IO.FS.writeFile s!"{dir}/classes.tsv" ("\n".intercalate (rows ++ drows).toList ++ "\n")
+
+def main (args : List String) : IO UInt32 := do
+  match args with
+  | ["gen", seed, n, out] => gen seed.toNat! n.toNat! out; return 0
+  | ["check", seed, n, dir] => check seed.toNat! n.toNat! dir; return 0
+  | _ => IO.eprintln "usage: genc gen|check SEED N DIR"; return 2

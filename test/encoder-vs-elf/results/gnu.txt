@@ -1,0 +1,11 @@
+memcpy: 32 directives, 27 instructions: 27 match with the default hint, 0 with another hint, 0 do not match
+memset: 31 directives, 26 instructions: 26 match with the default hint, 0 with another hint, 0 do not match
+xmss_verify: 219 directives, 214 instructions: 213 match with the default hint, 0 with another hint, 1 do not match
+  0x4045c0: .align 16: bytes agree (0 bytes) but size 0 violates instrSize_pos (issue I-2): unencodable
+_RNvCsndc0WgnAaH_9keccak2568keccak_f: 617 directives, 615 instructions: 615 match with the default hint, 0 with another hint, 0 do not match
+_RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher6update: 108 directives, 103 instructions: 103 match with the default hint, 0 with another hint, 0 do not match
+_RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher8finalize: 85 directives, 82 instructions: 82 match with the default hint, 0 with another hint, 0 do not match
+_RNvMs_NtCs7Pyp4CbMBld_9lean_xmss6schemeNtB4_14LayerSignature4read: 185 directives, 182 instructions: 182 match with the default hint, 0 with another hint, 0 do not match
+_RNvNtCs7Pyp4CbMBld_9lean_xmss4wots9wots_leaf: 588 directives, 570 instructions: 569 match with the default hint, 0 with another hint, 1 do not match
+  0x406230: .align 16: bytes agree (0 bytes) but size 0 violates instrSize_pos (issue I-2): unencodable
+TOTAL non-matching instructions: 2
