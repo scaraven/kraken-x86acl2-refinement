@@ -61,7 +61,7 @@ theorem jcc_opcodes (cc : CondCode) :
   cases cc <;> decide
 
 /-- The branch target the model computes from the encoded offset is the label. -/
-theorem rel_target (x lab : Int64) (n : Nat) (hn : n < 2 ^ 64) :
+theorem rel_target (x lab : Int64) (n : Nat) :
     x.toBitVec + BitVec.ofNat 64 n + BitVec.ofInt 64 (lab - (x + Int64.ofNat n)).toInt =
       lab.toBitVec := by
   rw [← int64_toBitVec, Int64.toBitVec_sub, toBitVec_add_ofNat]
@@ -106,7 +106,7 @@ theorem instrSim_jcc : InstrSimFor Enc.enc Jcc := by
       have ht : s.pc.toBitVec + 2#64 + (BitVec.ofInt 8 v).signExtend 64 =
           (Labels.label l).toBitVec := by
         rw [signExtend_ofInt (by decide) (by decide) hv, hpc', ← hvv]
-        exact rel_target _ _ 2 (by decide)
+        exact rel_target _ _ 2
       have := jcc8_step hm hrip (fun j hj => hcan j (by simp; omega)) h0 o1 o2 h1 hf
         (fun hc => by rw [ht]; rw [o3, hcond] at hc; simpa [hc] using hC.1)
       rw [ht, o3, hcond] at this
@@ -129,7 +129,7 @@ theorem instrSim_jcc : InstrSimFor Enc.enc Jcc := by
           (rbAcc 4 (fun j => ((Enc.leBytes v 4)[j]?.getD 0).toBitVec) 4).signExtend 64 =
           (Labels.label l).toBitVec := by
         rw [rbAcc_leBytes, signExtend_ofInt (w := 8 * 4) (by decide) (by decide) hv, hpc', ← hvv]
-        exact rel_target _ _ 6 (by decide)
+        exact rel_target _ _ 6
       have := jcc_step_cc hm hrip (fun j hj => hcan j (by simp; omega)) h0 h1 o4 o5 _ himm
         hf (fun hc => by rw [ht]; rw [o6, hcond] at hc; simpa [hc] using hC.1)
       rw [ht, o6, hcond] at this

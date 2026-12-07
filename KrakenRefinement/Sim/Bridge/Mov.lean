@@ -309,7 +309,7 @@ theorem memOperand {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     · obtain ⟨hrm4, -, hbs⟩ := modrm_rm 1 (by decide) r b h4
       have h3 := hb' 3 (by simp [sibOf, h4])
       simp only [sibOf, h4, ↓reduceIte, List.cons_append, List.nil_append,
-        List.getElem?_cons_succ, List.getElem?_cons_zero, Option.getD_some] at h3
+        List.getElem?_cons_succ] at h3
       refine Or.inl ⟨h4, by simp [sibOf, h4], ?_⟩
       rw [modrm_mod 1 (by decide)]
       have := effaddr_disp8_run h hrip (hc 3 (by simp [sibOf, h4])) h3 _ _ hrm4 0#8
