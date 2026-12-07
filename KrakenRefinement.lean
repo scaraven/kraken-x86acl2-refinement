@@ -5,3 +5,4 @@ model (Sail -> Lean) on one toolchain, so that one theorem can mention both.
 import KrakenRefinement.Imports
 import KrakenRefinement.Smoke
 import KrakenRefinement.Statement
+import KrakenRefinement.Glue
