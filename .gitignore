@@ -2,3 +2,4 @@
 build/
 *.olean
 corpus/build/
+__pycache__/
