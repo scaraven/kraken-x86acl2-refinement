@@ -1,4 +1,4 @@
-import KrakenRefinement.Sim.Forms.AluReg.Cmov
+import KrakenRefinement.Sim.Lib.Setcc
 import KrakenRefinement.Model.Forms.AluReg.Imul
 import KrakenRefinement.Sim.Lib.Post
 

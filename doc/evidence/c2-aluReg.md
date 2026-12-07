@@ -147,8 +147,10 @@ None.
 ## Per-file costs
 
 Each file was measured with `/usr/bin/time -f "%U %S %M" timeout 900 lake env lean <file>` on
-the shared host, with other batches building at the same time. Every file elaborates in under
-2 CPU-s.
+the shared host, with other batches building at the same time. The table is one measurement;
+a re-run under different load gave up to about 3 CPU-s for some files (for example
+`Model/Forms/AluReg/Cmov.lean` 3.03 s). Every file elaborates in about 1 to 3 CPU-s depending on
+host load, far below the 60 CPU-s limit.
 
 | file | lines | user s | sys s | peak RSS (KB) |
 |---|---|---|---|---|
