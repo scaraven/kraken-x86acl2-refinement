@@ -375,12 +375,13 @@ def modelInstrCount (d : Directive) (size : Nat) (h : Enc.Hint) : Nat :=
 
 /-- A Kraken mutation (self-test): `flag p` flips CF in every leaf of an instruction whose form
 starts with `p`; `store p` flips bit 0 of the first data byte the leaf changed; `jump p` adds 1
-to the successor pc when it is not the fall-through address. -/
+to the successor pc when it is not the fall-through address; `succ p` adds 1 to the successor pc
+in every leaf (for `ret` to the next instruction, where `jump` changes nothing). -/
 inductive KMut
-  | flag (p : String) | store (p : String) | jump (p : String)
+  | flag (p : String) | store (p : String) | jump (p : String) | succ (p : String)
 
 def KMut.pre : KMut → String
-  | .flag p | .store p | .jump p => p
+  | .flag p | .store p | .jump p | .succ p => p
 
 def KMut.apply (km : KMut) (L : List (BitVec 64)) (s : MachineState) (fall : Int64)
     (x : MachineState) : MachineState :=
@@ -392,6 +393,7 @@ def KMut.apply (km : KMut) (L : List (BitVec 64)) (s : MachineState) (fall : Int
       | none => x
     | none => x
   | .jump _ => if x.pc != fall then { x with pc := x.pc + 1 } else x
+  | .succ _ => { x with pc := x.pc + 1 }
 
 structure Opts where
   maxSteps : Nat := 100000
@@ -452,10 +454,12 @@ def Stats.json (st : Stats) : Json :=
 /-- Mnemonics whose forms write status flags (for the coverage classes). -/
 def flagWriters : List String :=
   ["add", "adc", "sub", "sbb", "cmp", "xor", "and", "or", "test", "inc", "dec", "neg", "shl", "shr",
-   "sar", "rol", "ror", "rcl", "rcr", "shld", "shrd", "imul", "imul1", "mul", "bt", "bts"]
+   "sar", "rol", "ror", "rcl", "rcr", "shld", "shrd", "imul", "imul1", "mul", "bt", "bts",
+   -- flag readers (flags unchanged, so the class is the input flags)
+   "jcc", "cmovcc", "setcc"]
 
 /-- Flag class of a step for coverage: the model's CF, ZF, SF, OF after it, for a form whose
-mnemonic writes flags, else `-`. -/
+mnemonic writes or reads flags, else `-`. -/
 def flagClass [SailChoice] (form : String) (σ' : XState) : String :=
   if !flagWriters.contains ((form.splitOn " ").headD "") then "-" else
   match xflags σ' with
