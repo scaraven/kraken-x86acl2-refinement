@@ -14,6 +14,8 @@ import KrakenRefinement.Ext.Shift2
 import KrakenRefinement.Ext.Shift2Witness
 import KrakenRefinement.Ext.ExtMisc
 import KrakenRefinement.Ext.ExtMiscWitness
+import KrakenRefinement.Ext.E1.Embed
+import KrakenRefinement.Ext.E1.Witness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -489,3 +491,21 @@ local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_movsxd_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 example := KrakenRefinement.Ext.headline_ext_jmp_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteExtMisc
+#check_std_axioms KrakenRefinement.Sim.AluCarry.instrSim_aluCarry
+#check_std_axioms KrakenRefinement.Sim.Reg32.instrSim_reg32
+#check_std_axioms KrakenRefinement.Sim.Reg32.instrSim_testRI64
+#check_std_axioms KrakenRefinement.Sim.Reg32.instrSim_testRI32
+#check_std_axioms KrakenRefinement.Sim.Reg32.instrSim_inc32
+#check_std_axioms KrakenRefinement.Sim.Reg32.instrSim_not32
+#check_std_axioms KrakenRefinement.Sim.Reg32.instrSim_cmov32
+#check_std_axioms KrakenRefinement.Sim.Reg32.instrSim_imul32
+#check_std_axioms KrakenRefinement.Sim.Reg32.instrSim_imulRI64
+#check_std_axioms KrakenRefinement.Sim.Reg32.instrSim_imulRI32
+#check_std_axioms KrakenRefinement.Sim.AluCarry.aluCarryB_sound
+#check_std_axioms KrakenRefinement.Sim.Reg32.reg32B_sound
+#check_std_axioms KrakenRefinement.Ext.aluCarry_le_ext
+#check_std_axioms KrakenRefinement.Ext.reg32_le_ext
+#check_std_axioms KrakenRefinement.Ext.e1_progIn
+#check_std_axioms KrakenRefinement.Ext.e1_encodable
+#check_std_axioms KrakenRefinement.e1_two_steps
+#check_std_axioms KrakenRefinement.headline_ext_e1_witness

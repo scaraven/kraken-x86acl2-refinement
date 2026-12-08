@@ -1,0 +1,62 @@
+agree  adcq %rbx, %rax                    Enc.enc 4811d8                   gas 4811d8
+agree  adcq %r9, %rcx                     Enc.enc 4c11c9                   gas 4c11c9
+agree  sbbq %rbx, %rax                    Enc.enc 4819d8                   gas 4819d8
+agree  sbbq %r9, %rcx                     Enc.enc 4c19c9                   gas 4c19c9
+agree  sbbq %rcx, %rcx                    Enc.enc 4819c9                   gas 4819c9
+agree  adcl %r10d, %edx                   Enc.enc 4411d2                   gas 4411d2
+agree  sbbl %esi, %r11d                   Enc.enc 4119f3                   gas 4119f3
+agree  adcq $5, %rdi                      Enc.enc 4883d705                 gas 4883d705
+agree  adcq $-1, %rdi                     Enc.enc 4883d7ff                 gas 4883d7ff
+agree  adcq $1000, %rax                   Enc.enc 4815e8030000             gas 4815e8030000
+agree  sbbq $1000, %rax                   Enc.enc 481de8030000             gas 481de8030000
+agree  sbbq $1, %rbx                      Enc.enc 4883db01                 gas 4883db01
+agree  sbbq $-2147483648, %r13            Enc.enc 4981dd00000080           gas 4981dd00000080
+agree  adcl $-3, %r8d                     Enc.enc 4183d0fd                 gas 4183d0fd
+agree  adcl $70000, %eax                  Enc.enc 1570110100               gas 1570110100
+agree  sbbl $70000, %eax                  Enc.enc 1d70110100               gas 1d70110100
+agree  sbbl $16, %ecx                     Enc.enc 83d910                   gas 83d910
+agree  adcq 8(%rsp), %rax                 Enc.enc 4813442408               gas 4813442408
+agree  adcq 16(%rbx), %rax                Enc.enc 48134310                 gas 48134310
+agree  adcq (%rbp,%rcx,8), %r12           Enc.enc 4c1364cd00               gas 4c1364cd00
+agree  sbbq 8(%rsp), %rax                 Enc.enc 481b442408               gas 481b442408
+agree  sbbq (%rbp,%rcx,8), %r12           Enc.enc 4c1b64cd00               gas 4c1b64cd00
+agree  sbbq 4(%rbp,%rcx,4), %r12          Enc.enc 4c1b648d04               gas 4c1b648d04
+agree  subl %ebx, %eax                    Enc.enc 29d8                     gas 29d8
+agree  andl %r13d, %ebx                   Enc.enc 4421eb                   gas 4421eb
+agree  cmpl %ecx, %r14d                   Enc.enc 4139ce                   gas 4139ce
+agree  orq $64, %r15                      Enc.enc 4983cf40                 gas 4983cf40
+agree  orq $305419896, %rax               Enc.enc 480d78563412             gas 480d78563412
+agree  xorq $-1, %rax                     Enc.enc 4883f0ff                 gas 4883f0ff
+agree  xorq $305419896, %rdx              Enc.enc 4881f278563412           gas 4881f278563412
+agree  addl $300, %esi                    Enc.enc 81c62c010000             gas 81c62c010000
+agree  addl $305419896, %eax              Enc.enc 0578563412               gas 0578563412
+agree  subl $7, %eax                      Enc.enc 83e807                   gas 83e807
+agree  subl $305419896, %edi              Enc.enc 81ef78563412             gas 81ef78563412
+agree  andl $255, %edi                    Enc.enc 81e7ff000000             gas 81e7ff000000
+agree  andl $-256, %eax                   Enc.enc 2500ffffff               gas 2500ffffff
+agree  xorl $74565, %r9d                  Enc.enc 4181f145230100           gas 4181f145230100
+agree  xorl $-1, %eax                     Enc.enc 83f0ff                   gas 83f0ff
+agree  xorq $305419896, %rax              Enc.enc 483578563412             gas 483578563412
+agree  xorl $305419896, %eax              Enc.enc 3578563412               gas 3578563412
+agree  subl $305419896, %eax              Enc.enc 2d78563412               gas 2d78563412
+agree  testq $305419896, %rax             Enc.enc 48a978563412             gas 48a978563412
+agree  testq $7, %r10                     Enc.enc 49f7c207000000           gas 49f7c207000000
+agree  testl $255, %ecx                   Enc.enc f7c1ff000000             gas f7c1ff000000
+agree  testl $2147483648, %eax            Enc.enc a900000080               gas a900000080
+agree  incl %r9d                          Enc.enc 41ffc1                   gas 41ffc1
+agree  notl %esi                          Enc.enc f7d6                     gas f7d6
+agree  cmovl %ecx, %r8d                   Enc.enc 440f4cc1                 gas 440f4cc1
+agree  cmovb %ecx, %r8d                   Enc.enc 440f42c1                 gas 440f42c1
+agree  cmove %ecx, %r8d                   Enc.enc 440f44c1                 gas 440f44c1
+agree  cmovs %ecx, %r8d                   Enc.enc 440f48c1                 gas 440f48c1
+agree  cmovo %ecx, %r8d                   Enc.enc 440f40c1                 gas 440f40c1
+agree  cmovle %ecx, %r8d                  Enc.enc 440f4ec1                 gas 440f4ec1
+agree  cmova %ecx, %r8d                   Enc.enc 440f47c1                 gas 440f47c1
+agree  cmovge %ecx, %r8d                  Enc.enc 440f4dc1                 gas 440f4dc1
+agree  cmovne %ecx, %r8d                  Enc.enc 440f45c1                 gas 440f45c1
+agree  imull %ebx, %edx                   Enc.enc 0fafd3                   gas 0fafd3
+agree  imulq $10, %rbx, %rax              Enc.enc 486bc30a                 gas 486bc30a
+agree  imulq $1000, %r12                  Enc.enc 4d69e4e8030000           gas 4d69e4e8030000
+agree  imull $-5, %ecx, %r8d              Enc.enc 446bc1fb                 gas 446bc1fb
+agree  imull $100000, %eax                Enc.enc 69c0a0860100             gas 69c0a0860100
+forms texts: 61 agree: 61 differ: 0

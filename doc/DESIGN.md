@@ -1907,6 +1907,12 @@ batch is appended to `S_A`, and `instrSim_extMisc` to `instrSim_A`. The embeddin
 rax, ecx` and of `jmp rax`) are in `KR/Ext/ExtMisc.lean` and `KR/Ext/ExtMiscWitness.lean`. Not
 done: `bt` (4 forms, budget). Excluded: `bts` (4 forms), because the model writes a wrong value
 (I-8). There are 54 hardware vectors in `test/hw/extmisc/` (EXTEND-ABC, "Stage E4 as landed").
+*Stage E1.* `S_A` gains `S_aluCarry` (the ten `adc`/`sbb` forms of A-1) and `S_reg32` (the
+17 A-16 forms; EXTEND-ABC §5.1 lists them and what E1 did not test).
+`KR/Ext/E1/` holds the embeddings, a 31-instruction test program with `ProgIn S_ext` and
+`Encodable` by `decide +kernel`, and `headline_ext_e1_witness` (a two-step Kraken run through
+`adc` and `sub r32` from an `rTotal` start). The `.olean.hash` of `Headline`, `Headline990` and
+`Programs3a20.Set` is unchanged.
 
 ---
 
