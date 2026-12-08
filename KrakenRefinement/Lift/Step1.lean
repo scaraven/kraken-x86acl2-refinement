@@ -28,8 +28,9 @@ below `2^47` and canonical. Pushes, pops, calls and returns touch memory at the 
 other instructions keep `rsp`, except `sub` and `add` of an immediate. A `sub` lowers `rsp` by at
 most 4 KiB from a state where `rsp` was just used to access memory (`StackNear`), so it cannot
 wrap below zero. After an `add`, the next instruction accesses memory near `rsp`, so a successor
-that has not reached `post` has `rsp` near a mapped byte. The `sub` rule is checked syntactically: the instruction before it is
-an access and no label sits at its address, so control reaches it only by falling through.
+that has not reached `post` has `rsp` near a mapped byte. The `sub` rule is checked
+syntactically: the instruction before it is an access and no label sits at its address, so
+control reaches it only by falling through.
 -/
 
 namespace KrakenRefinement.Lift
@@ -50,7 +51,8 @@ def StackTop (d : MachineData) : Prop := ∃ a ∈ d.dmem, (rspOf d).toNat ≤ a
 
 /-- An instruction after which `rsp` is near a byte it has just accessed. -/
 def Establishes (i : Instr) : Prop :=
-  rspKind i = .push ∨ rspKind i = .pop ∨ ∃ j, rspKind i = .access j ∧ j.toBitVec.toNat ≤ 2 ^ 12
+  rspKind i = .push ∨ rspKind i = .pop ∨
+    ∃ j, rspKind i = .access j ∧ j.toBitVec.toNat ≤ 2 ^ 12
 
 /-- The stack discipline of a program (DESIGN-level condition G4a; decided by `stackCheck`). -/
 def StackDiscipline (p : Program) : Prop :=
@@ -67,7 +69,9 @@ def StackDiscipline (p : Program) : Prop :=
 
 section Helpers
 
-theorem canonical_of_lt' {x : BitVec 64} (h : x.toNat < 2 ^ 47) : Canonical x := by
+/- A copy of `Programs.canonical_of_lt` (`Programs/Layout.lean`), which imports the encoder:
+the generic lift does not depend on the program layer. -/
+private theorem canonical_of_lt' {x : BitVec 64} (h : x.toNat < 2 ^ 47) : Canonical x := by
   unfold Canonical
   have hmsb : (x.setWidth 48).msb = false := by
     rw [BitVec.msb_eq_decide]
@@ -165,7 +169,7 @@ theorem eq_of_addrOf_eq_instr {j k : Nat} {i i' : Instr}
     omega
 
 omit [Host] in
-theorem exists_least {P : Nat → Prop} {n : Nat} (h : P n) :
+private theorem exists_least {P : Nat → Prop} {n : Nat} (h : P n) :
     ∃ j, j ≤ n ∧ P j ∧ ∀ k < j, ¬ P k := by
   induction n using Nat.strongRecOn with
   | ind n ih =>
@@ -176,8 +180,10 @@ theorem exists_least {P : Nat → Prop} {n : Nat} (h : P n) :
     · exact ⟨n, Nat.le_refl _, h, fun k hk hp => hm ⟨k, hk, hp⟩⟩
 
 /-- A defined label resolves to the address of a `.label` directive. -/
-theorem label_addr {l : Kraken.Label} (h : ∃ j : Nat, Host.prog[j]? = some (.label l : Directive)) :
-    ∃ j : Nat, Host.prog[j]? = some (.label l : Directive) ∧ Labels.label l = Host.addrOf j := by
+theorem label_addr {l : Kraken.Label}
+    (h : ∃ j : Nat, Host.prog[j]? = some (.label l : Directive)) :
+    ∃ j : Nat, Host.prog[j]? = some (.label l : Directive) ∧
+      Labels.label l = Host.addrOf j := by
   obtain ⟨n, hn⟩ := h
   obtain ⟨j, -, hj, hmin⟩ :=
     exists_least (P := fun j => Host.prog[j]? = some (.label l : Directive)) hn
@@ -312,7 +318,8 @@ theorem lift_step (hc : CodeFits) (hp : StackDiscipline Host.prog) {post : Machi
   obtain ⟨k, i, hk, hpc⟩ := pc_of_eventually hev hn
   obtain ⟨mid, hmid, hcont⟩ := eventually_inv hev hn
   rw [step1_eq_instrEffect hk hpc] at hmid ⊢
-  refine Effects.all_imp (fun s' h => ?_) _ (all_of_safe _ hmid (safe_kind (k := k) (d := s.data) i))
+  refine Effects.all_imp (fun s' h => ?_) _
+    (all_of_safe _ hmid (safe_kind (k := k) (d := s.data) i))
   obtain ⟨hmid', hkind⟩ := h
   have hev' := hcont s' hmid'
   obtain ⟨hother, hsub, hadd, hlab⟩ := hp k i hk
@@ -330,7 +337,8 @@ theorem lift_step (hc : CodeFits) (hp : StackDiscipline Host.prog) {post : Machi
   generalize hκ : rspKind i = κ at hkind hother hsub hadd hlab
   cases κ with
   | keep =>
-    refine ⟨hst.1.of_keep hkind.2, fun hat => absurd (establishes_of_atSub hp hk hkind.1 hat) ?_⟩
+    refine ⟨hst.1.of_keep hkind.2,
+      fun hat => absurd (establishes_of_atSub hp hk hkind.1 hat) ?_⟩
     exact not_establishes hκ nofun nofun (fun _ => nofun)
   | branch l =>
     refine ⟨hst.1.of_keep hkind.2, fun hat => ?_⟩
@@ -355,7 +363,8 @@ theorem lift_step (hc : CodeFits) (hp : StackDiscipline Host.prog) {post : Machi
       rw [hkind.2.2, BitVec.toNat_sub_of_le]
       rw [BitVec.le_def]
       omega
-    refine ⟨⟨a, (hdeq a).mpr ha, by omega⟩, fun hat => absurd (establishes_of_atSub hp hk hkind.1 hat) ?_⟩
+    refine ⟨⟨a, (hdeq a).mpr ha, by omega⟩,
+      fun hat => absurd (establishes_of_atSub hp hk hkind.1 hat) ?_⟩
     exact not_establishes hκ nofun nofun (fun _ => nofun)
   | addRsp n =>
     obtain ⟨i', hk1, hi'⟩ := hadd n rfl

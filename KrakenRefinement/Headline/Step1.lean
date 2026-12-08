@@ -20,8 +20,8 @@ that passes a syntactic check and every start state that a Linux process can be 
 * `StackNear s.data`: `rsp` is within 4 KiB of a mapped byte.
 
 `RefinementStep1For` is `RefinementFor` with that premise and these hypotheses;
-`headline_step1` proves it from `headline`. `headline_ret` is the form for a leanVM `Spec`-shaped
-postcondition (return to a canonical address with `rsp` 8 above a mapped entry `rsp`).
+`headline_step1` proves it from `headline`. `headline_ret` takes the postcondition of a leanVM
+`Spec` verbatim (return to a canonical address with `rsp` 8 above a mapped entry `rsp`).
 
 Non-vacuity: `stackCheck` holds, by kernel evaluation, on the eight vendored function bodies,
 on `sixHost`'s program and on the six single-function host programs (`stack_*`); all hypotheses
@@ -67,23 +67,24 @@ theorem canonSucc_of_ret {m : DataMem} (hm : DomMargin m) {a r : BitVec 64} (ha 
   refine ⟨hpc ▸ hr, ?_⟩
   have := hm a ha
   rw [hsp]
-  apply canonical_of_lt'
+  apply canonical_of_lt
   rw [BitVec.toNat_add, show (8 : BitVec 64).toNat = 8 from rfl]
   omega
 
-/-- `headline_step1` for a leanVM `Spec`-shaped postcondition: return to the canonical address
-`r` with `rsp` 8 above the entry `rsp`, which is mapped (it holds `r`). -/
+/-- `headline_step1` for the postcondition of leanVM's `Spec` (`formal/elf/Elf/X64/Basic.lean`
+at 3a2085219b): pc is the canonical return address `r`, `rsp` is 8 above the mapped entry `rsp`. -/
 theorem headline_ret [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {s : MachineState}
-    {σ : XState} {r : BitVec 64} {Q : MachineState → Prop}
+    {σ : XState} {r : Int64} {Q : MachineData → Prop}
     (hp : ProgIn S_xmss Host.prog) (he : Encodable Enc.enc hints)
     (hst : StackDiscipline Host.prog) (hm : DomMargin s.data.dmem)
-    (hrsp : rspOf s.data ∈ s.data.dmem) (hr : Canonical r) (hR : R Enc.enc hints s σ)
+    (hrsp : rspOf s.data ∈ s.data.dmem) (hr : Canonical r.toBitVec) (hR : R Enc.enc hints s σ)
     (hev : Eventually (step1 Host.exe)
-      (fun s' => s'.pc.toBitVec = r ∧ rspOf s'.data = rspOf s.data + 8 ∧ Q s') s) :
+      (fun st => st.pc = r ∧ rspOf st.data = rspOf s.data + 8#64 ∧ Q st.data) s) :
     ∃ n σ' s', runN n σ = some σ' ∧
-      (s'.pc.toBitVec = r ∧ rspOf s'.data = rspOf s.data + 8 ∧ Q s') ∧
+      (s'.pc = r ∧ rspOf s'.data = rspOf s.data + 8#64 ∧ Q s'.data) ∧
       R Enc.enc hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s' :=
-  headline_step1 hints s σ _ hp he hst (fun _ h => canonSucc_of_ret hm hrsp hr h.1 h.2.1) hm
+  headline_step1 hints s σ _ hp he hst
+    (fun _ h => canonSucc_of_ret hm hrsp hr (congrArg Int64.toBitVec h.1) h.2.1) hm
     (stackNear_of_mem hrsp) hR hev
 
 /-! ## The program condition on the vendored programs -/
@@ -113,16 +114,19 @@ theorem stack_memsetHost : StackDiscipline (letI := memsetHost; Host.prog) := by
   rw [show (letI := memsetHost; Host.prog) = memsetFn.prog from memsetFn.host_prog memset_noWrap]
   exact stackDiscipline_of_check (by decide +kernel)
 theorem stack_keccakFHost : StackDiscipline (letI := keccakFHost; Host.prog) := by
-  rw [show (letI := keccakFHost; Host.prog) = keccakFFn.prog from keccakFFn.host_prog keccakF_noWrap]
+  rw [show (letI := keccakFHost; Host.prog) = keccakFFn.prog from
+    keccakFFn.host_prog keccakF_noWrap]
   exact stackDiscipline_of_check (by decide +kernel)
 theorem stack_updateHost : StackDiscipline (letI := updateHost; Host.prog) := by
   rw [show (letI := updateHost; Host.prog) = updateFn.prog from updateFn.host_prog update_noWrap]
   exact stackDiscipline_of_check (by decide +kernel)
 theorem stack_finalizeHost : StackDiscipline (letI := finalizeHost; Host.prog) := by
-  rw [show (letI := finalizeHost; Host.prog) = finalizeFn.prog from finalizeFn.host_prog finalize_noWrap]
+  rw [show (letI := finalizeHost; Host.prog) = finalizeFn.prog from
+    finalizeFn.host_prog finalize_noWrap]
   exact stackDiscipline_of_check (by decide +kernel)
 theorem stack_layerReadHost : StackDiscipline (letI := layerReadHost; Host.prog) := by
-  rw [show (letI := layerReadHost; Host.prog) = layerReadFn.prog from layerReadFn.host_prog layerRead_noWrap]
+  rw [show (letI := layerReadHost; Host.prog) = layerReadFn.prog from
+    layerReadFn.host_prog layerRead_noWrap]
   exact stackDiscipline_of_check (by decide +kernel)
 
 /-! ## Non-vacuity on the leaf -/
@@ -189,7 +193,8 @@ theorem lift_needs_canonPost :
     StackDiscipline Host.prog ∧ DomMargin dR.dmem ∧ StackNear dR ∧
     Eventually (step1 Host.exe) postR ⟨dR, 0x401002⟩ ∧
     ¬ Eventually step1C postR ⟨dR, 0x401002⟩ := by
-  refine ⟨leaf_stack, fun a h => ?_, stackNear_of_mem ((mem_At_iff _ _ _).mpr ⟨0, by decide, by decide⟩),
+  refine ⟨leaf_stack, fun a h => ?_,
+    stackNear_of_mem ((mem_At_iff _ _ _).mpr ⟨0, by decide, by decide⟩),
     .step _ postR ?_ fun _ h => .done _ h, ?_⟩
   · have := range_of_mem_At (by decide) h
     simp at this
@@ -248,7 +253,8 @@ theorem lift_needs_margin :
     ¬ Eventually step1C postM ⟨dM, 0x401000⟩ := by
   refine ⟨leaf_stack, ?_, stackNear_of_mem ((mem_At_iff _ _ _).mpr ⟨8, by decide, by decide⟩),
     fun h => absurd (h _ ((mem_At_iff _ _ _).mpr ⟨0, by decide, rfl⟩)).2 (by decide),
-    .step _ (· = ⟨dM1, 0x401001⟩) ?_ fun _ e => e ▸ .step _ postM ?_ fun _ h => .done _ h, ?_⟩
+    .step _ (· = ⟨dM1, 0x401001⟩) ?_
+      fun _ e => e ▸ .step _ postM ?_ fun _ h => .done _ h, ?_⟩
   · rintro ⟨d, pc⟩ ⟨hpc, hsp⟩
     cases hpc
     exact ⟨(by decide : Canonical 0x401002#64), hsp ▸ by decide⟩
@@ -303,19 +309,21 @@ theorem startRsp_mem : startRsp.toBitVec ∈ startMem := by
 
 /-- On `sixHost`, every hypothesis of `headline_step1` except the Kraken run holds at each of the
 six start states: `R` (for a choice source with an inhabited state type), the program condition,
-the margin and a mapped `rsp`; and `headline_ret` applies to each with the return address
-`0x2015c0` the state holds at `rsp`. -/
+the margin and a mapped `rsp`; and the 8 bytes at `rsp` hold the canonical return address
+`0x2015c0`, as `headline_ret` needs. -/
 theorem start_lift_hyps [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := sixHost
     ∀ s ∈ [startMemcpy, startMemset, startKeccakF, startUpdate, startFinalize, startLayerRead],
       (∃ σ, R Enc.enc (fun _ => {}) s σ) ∧ StackDiscipline Host.prog ∧
       DomMargin s.data.dmem ∧ StackNear s.data ∧ rspOf s.data ∈ s.data.dmem ∧
+      Mem.loadInt s.data.dmem (rspOf s.data) 8 = some 0x2015c0 ∧
       Canonical (0x2015c0 : BitVec 64) := by
   intro s hs
   have hR := (headline_start hne s hs).1
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
   refine ⟨hR, stack_sixHost, ?_⟩
   rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;>
-    exact ⟨startMem_domMargin, stackNear_of_mem startRsp_mem, startRsp_mem, by decide⟩
+    exact ⟨startMem_domMargin, stackNear_of_mem startRsp_mem, startRsp_mem, startMem_ret_load,
+      by decide⟩
 
 end KrakenRefinement

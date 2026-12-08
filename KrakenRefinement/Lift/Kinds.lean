@@ -117,7 +117,7 @@ section Keep
 variable [Labels] [AddressSize] {P : MachineState → Prop} {d₀ : MachineData}
 
 omit [Labels] [AddressSize] in
-theorem ne_of_bne {r : Reg64} (h : (r != .rsp) = true) : r ≠ .rsp := by
+private theorem ne_of_bne {r : Reg64} (h : (r != .rsp) = true) : r ≠ .rsp := by
   rintro rfl; exact absurd h (by decide)
 
 omit [Labels] [AddressSize] in
@@ -168,16 +168,7 @@ section Kinds
 variable [Host] {k : Nat} {d : MachineData}
 
 omit [Host] in
-theorem get64_set64_self' (m : Reg64s) (r : Reg64) (v : BitVec 64) :
-    (m.set64 r v).get64 r = v := by
-  cases r <;> simp [Reg64s.set64, Reg64s.get64]
-
-omit [Host] in
-theorem get_low64' (m : Reg64s) (r : Reg64) : m.get (.low r .W64) = m.get64 r := by
-  simp [Reg64s.get, Reg.base, Reg.offset, BitVec.take, BitVec.drop]
-
-omit [Host] in
-theorem int64_add_sub_cancel (a b : Int64) : a + (b - a) = b := by
+private theorem int64_add_sub_cancel (a b : Int64) : a + (b - a) = b := by
   apply Int64.toBitVec_inj.mp
   simp only [Int64.toBitVec_add, Int64.toBitVec_sub]
   rw [BitVec.add_comm, BitVec.sub_add_cancel]
@@ -202,7 +193,7 @@ theorem safe_kind_push (a : Width) (src : Operand .W64) :
   dsimp only [Operation.interp]
   refine safe_operand src (Keep.refl d) fun v d1 h1 => safe_store fun d' hr hm hw => ?_
   have hr' : rspOf d' = rspOf d - 8 := by
-    simp only [rspOf, hr, get64_set64_self', h1.1]; rfl
+    simp only [rspOf, hr, get64_set64_self, h1.1]; rfl
   have h2 : d1.regs.get64 .rsp - 8 ∈ d1.dmem := by simpa [rspOf] using hw 0 (by decide)
   rw [h1.1] at h2
   exact ⟨rfl, fun x => (hm x).trans (h1.2 x), hr', hr' ▸ (h1.2 _).mp h2⟩
@@ -216,7 +207,7 @@ theorem safe_kind_pop (a : Width) (r : Reg .W64) (hr : r.base ≠ .rsp) :
   refine ⟨rfl, fun _ => Iff.rfl, ?_, ?_⟩
   · simpa [rspOf] using hw 0 (by decide)
   · show (((d.regs.set64 .rsp (d.regs.get64 .rsp + _)).set r v).get64 .rsp) = _
-    rw [get64_rsp_set _ r v hr, get64_set64_self']; rfl
+    rw [get64_rsp_set _ r v hr, get64_set64_self]; rfl
 
 theorem safe_kind_call (a w : Width) (tgt : RelRegOrMem) :
     Safe (KindPost k d .call) (instrEffect k (.regular a w (.call tgt)) d) := by
@@ -225,7 +216,7 @@ theorem safe_kind_call (a w : Width) (tgt : RelRegOrMem) :
   dsimp only [Operation.interp]
   refine safe_relrm tgt (Keep.refl d) fun v d1 h1 => safe_store fun d' hr hm hw => ?_
   have hr' : rspOf d' = rspOf d - 8 := by
-    simp only [rspOf, hr, get64_set64_self', h1.1]; rfl
+    simp only [rspOf, hr, get64_set64_self, h1.1]; rfl
   have h2 : d1.regs.get64 .rsp - 8 ∈ d1.dmem := by simpa [rspOf] using hw 0 (by decide)
   rw [h1.1] at h2
   exact ⟨fun x => (hm x).trans (h1.2 x), hr', hr' ▸ (h1.2 _).mp h2⟩
@@ -238,7 +229,7 @@ theorem safe_kind_ret (a w : Width) :
   refine safe_load fun v hw => ?_
   refine ⟨fun _ => Iff.rfl, by simpa [rspOf] using hw 0 (by decide), ?_⟩
   show (d.regs.set64 .rsp (d.regs.get64 .rsp + 8)).get64 .rsp = _
-  rw [get64_set64_self']; rfl
+  rw [get64_set64_self]; rfl
 
 theorem safe_kind_branch (a w : Width) (cc : CondCode) (l : Kraken.Label) :
     Safe (KindPost k d (.branch l)) (instrEffect k (.regular a w (.jcc cc l)) d) := by
@@ -250,7 +241,8 @@ theorem safe_kind_branch (a w : Width) (cc : CondCode) (l : Kraken.Label) :
 
 theorem safe_kind_jmp (a w : Width) (l : Kraken.Label) :
     Safe (KindPost k d (.jmp l))
-      (instrEffect k (.regular a w (.jmp (.rel (.sub (.label l) .after_current_instruction)))) d) := by
+      (instrEffect k
+        (.regular a w (.jmp (.rel (.sub (.label l) .after_current_instruction)))) d) := by
   rw [safe_regular]
   refine ⟨?_, Keep.refl d⟩
   show Int64.ofBitVec (fallOf k + (Labels.label l - fallOf k)).toBitVec = _
@@ -262,7 +254,7 @@ theorem safe_kind_subRsp (a : Width) (n : Int64) :
   rw [safe_regular]
   refine ⟨rfl, fun _ => Iff.rfl, ?_⟩
   show ((d.regs.set (.low .rsp .W64) _).get64 .rsp) = _
-  simp only [Reg64s.set, get64_set64_self', get_low64', rspOf, BitVec.truncate_eq_setWidth,
+  simp only [Reg64s.set, get64_set64_self, get_low64, rspOf, BitVec.truncate_eq_setWidth,
     BitVec.setWidth_eq]
   rfl
 
@@ -272,22 +264,24 @@ theorem safe_kind_addRsp (a : Width) (n : Int64) :
   rw [safe_regular]
   refine ⟨rfl, fun _ => Iff.rfl, ?_⟩
   show ((d.regs.set (.low .rsp .W64) _).get64 .rsp) = _
-  simp only [Reg64s.set, get64_set64_self', get_low64', rspOf, BitVec.truncate_eq_setWidth,
+  simp only [Reg64s.set, get64_set64_self, get_low64, rspOf, BitVec.truncate_eq_setWidth,
     BitVec.setWidth_eq]
   rw [BitVec.add_comm]
   rfl
 
 omit [Host] in
-theorem pos_bytes (w : Width) : 0 < w.bytes := by cases w <;> decide
+private theorem pos_bytes (w : Width) : 0 < w.bytes := by cases w <;> decide
 
 theorem safe_kind_accessSt (w : Width) (j : Int64) (src : Operand w) :
-    Safe (KindPost k d (.access j)) (instrEffect k (.regular .W64 w (.mov (.mem (rspMem j)) src)) d) := by
+    Safe (KindPost k d (.access j))
+      (instrEffect k (.regular .W64 w (.mov (.mem (rspMem j)) src)) d) := by
   rw [safe_regular]
   letI : AddressSize := ⟨.W64⟩
   dsimp only [Operation.interp]
   refine safe_operand src (Keep.refl d) fun v d1 h1 => ?_
   dsimp only [MachineData.set]
-  refine safe_store fun d' hr hm hw => ⟨rfl, ⟨hr ▸ h1.1, fun x => (hm x).trans (h1.2 x)⟩, ?_⟩
+  refine safe_store fun d' hr hm hw =>
+    ⟨rfl, ⟨hr ▸ h1.1, fun x => (hm x).trans (h1.2 x)⟩, ?_⟩
   have h2 := hw 0 (pos_bytes w)
   have ha := krAddr_eq d1.regs .rsp (.int64 j) ⟨Host.addrOf k, fallOf k⟩
   simp only [krAddr] at ha
@@ -309,7 +303,8 @@ theorem safe_kind_accessLd (w : Width) (j : Int64) (dst : RegOrMem w) (hd : NoRs
   exact h2
 
 theorem safe_kind_accessCmp (w : Width) (j : Int64) (b : Operand w) :
-    Safe (KindPost k d (.access j)) (instrEffect k (.regular .W64 w (.cmp (.mem (rspMem j)) b)) d) := by
+    Safe (KindPost k d (.access j))
+      (instrEffect k (.regular .W64 w (.cmp (.mem (rspMem j)) b)) d) := by
   rw [safe_regular]
   letI : AddressSize := ⟨.W64⟩
   dsimp only [Operation.interp, RegOrMem.interp]

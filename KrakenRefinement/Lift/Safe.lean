@@ -1,5 +1,6 @@
 import KrakenRefinement.Glue.Unfold
 import KrakenRefinement.Sim.Bridge.Mem
+import KrakenRefinement.Sim.Bridge.Regs
 
 /-!
 # What every successful Kraken step guarantees about its outcomes
@@ -9,9 +10,9 @@ import KrakenRefinement.Sim.Bridge.Mem
 `Safe` says nothing about success, so per-instruction facts can be proved once for every state
 and combined with a step proof `Effects.All Q e` by `all_of_safe`.
 
-This file proves the compositional `Safe` lemmas for Kraken's operand readers and writers, relative
-to a base state `d₀`: `Keep d₀ d` (same `rsp` and same data-memory domain as `d₀`) survives every
-load, every store and every register write whose register is not based on `rsp`. The
+This file proves the compositional `Safe` lemmas for Kraken's operand readers and writers,
+relative to a base state `d₀`: `Keep d₀ d` (same `rsp` and same data-memory domain as `d₀`)
+survives every load, every store and every register write whose register is not based on `rsp`. The
 per-instruction facts built on them are in `Lift/Kinds.lean`.
 -/
 
@@ -79,18 +80,14 @@ def Keep (d₀ d : MachineData) : Prop :=
 
 theorem Keep.refl (d : MachineData) : Keep d d := ⟨rfl, fun _ => Iff.rfl⟩
 
-theorem get64_set64_ne' (m : Reg64s) {r q : Reg64} (v : BitVec 64) (h : r ≠ q) :
-    (m.set64 r v).get64 q = m.get64 q := by
-  cases r <;> cases q <;> first | exact absurd rfl h | rfl
-
 /-- A register write whose register is not based on `rsp` keeps `rsp`. -/
 theorem get64_rsp_set (m : Reg64s) {w : Width} (r : Reg w) (v : w.type) (h : r.base ≠ .rsp) :
     (m.set r v).get64 .rsp = m.get64 .rsp := by
   cases r with
   | low q w =>
     have hq : q ≠ .rsp := h
-    cases w <;> exact get64_set64_ne' _ _ hq
-  | ah | bh | ch | dh => exact get64_set64_ne' _ _ h
+    cases w <;> exact get64_set64_ne _ _ hq
+  | ah | bh | ch | dh => exact get64_set64_ne _ _ h
 
 theorem Keep.setReg {d₀ d : MachineData} (h : Keep d₀ d) {w : Width} (r : Reg w) (v : w.type)
     (hr : r.base ≠ .rsp) : Keep d₀ (d.setReg r v) :=
@@ -202,7 +199,8 @@ theorem safe_set {w : Width} (dst : RegOrMem w) (hd : NoRsp dst = true) {d : Mac
     (hk : Keep d₀ d) {v : w.type} {p : Std.Rco Int64} {ret : MachineData → Effects}
     (h : ∀ d', Keep d₀ d' → Safe P (ret d')) : Safe P (d.set dst v p ret) := by
   cases dst with
-  | reg r => exact h _ (hk.setReg r v fun he => by rw [NoRsp, he] at hd; exact absurd hd (by decide))
+  | reg r =>
+    exact h _ (hk.setReg r v fun he => by rw [NoRsp, he] at hd; exact absurd hd (by decide))
   | mem a => exact safe_store_keep hk h
 
 end Ops

@@ -160,3 +160,60 @@ example := start_lift_hyps (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteLift
 #print axioms KrakenRefinement.headline_step1
 #print axioms KrakenRefinement.Lift.eventually_step1C_of_step1
+
+/-! `headline_ret` takes a leanVM `Spec` proof as it stands: `specRetOf` and `Spec'` transcribe
+`retOf` and `Spec` of leanVM's `formal/elf/Elf/X64/Basic.lean` at 3a2085219b (its `rspOf` is
+`KrakenRefinement.rspOf`, `d.regs.get64 .rsp`). -/
+section SpecShape
+open Sail Sail.ConcurrencyInterfaceV1 Out KrakenRefinement.Lift
+
+/-- leanVM's `retOf`. -/
+def specRetOf (m : MachineData) : Int64 :=
+  Int64.ofBitVec (BitVec.ofInt 64 ((Mem.loadInt m.dmem (rspOf m) 8).getD 0))
+
+/-- leanVM's `Spec`. -/
+def Spec' [Host] (entry : Int64) (P : MachineData → Prop)
+    (Q : MachineData → MachineData → Prop) : Prop :=
+  ∀ m, P m → Eventually (step1 Host.exe)
+    (fun st ↦ st.pc = specRetOf m ∧ rspOf st.data = rspOf m + 8#64 ∧ Q m st.data) ⟨m, entry⟩
+
+example [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {entry : Int64}
+    {P : MachineData → Prop} {Q : MachineData → MachineData → Prop} (hspec : Spec' entry P Q)
+    {m : MachineData} (hP : P m) {σ : XState}
+    (hp : ProgIn S_xmss Host.prog) (he : Encodable Enc.enc hints)
+    (hst : StackDiscipline Host.prog) (hm : DomMargin m.dmem) (hrsp : rspOf m ∈ m.dmem)
+    (hr : Canonical (specRetOf m).toBitVec) (hR : R Enc.enc hints ⟨m, entry⟩ σ) :
+    ∃ n σ' s', runN n σ = some σ' ∧
+      (s'.pc = specRetOf m ∧ rspOf s'.data = rspOf m + 8#64 ∧ Q m s'.data) ∧
+      R Enc.enc hints s' σ' ∧ Frame ⟨m, entry⟩ σ σ' ∧ SameDom ⟨m, entry⟩ s' :=
+  headline_ret hp he hst hm hrsp hr hR (hspec m hP)
+
+end SpecShape
+
+/-! `stackCheck` rejects each clause's violation and accepts stack probes (the pattern of the
+3a2085219b assembly's large frames). -/
+section StackCheckMutations
+open Sail Sail.ConcurrencyInterfaceV1 Out KrakenRefinement.Lift
+
+private def subI (n : Int64) : Directive :=
+  .instr (.regular .W64 .W64 (.sub (.reg (.low .rsp .W64)) (.imm (.int64 n))))
+private def addI (n : Int64) : Directive :=
+  .instr (.regular .W64 .W64 (.add (.reg (.low .rsp .W64)) (.imm (.int64 n))))
+private def pushI : Directive := .instr (.regular .W64 .W64 (.push (.reg (.low .rbx .W64))))
+private def retI : Directive := .instr (.regular .W64 .W64 .ret)
+private def movRsp : Directive :=
+  .instr (.regular .W64 .W64 (.mov (.reg (.low .rsp .W64)) (.reg (.low .rax .W64))))
+private def probeI : Directive :=
+  .instr (.regular .W64 .W64 (.mov (.mem ⟨some (.reg .rsp), none, .int64 0⟩) (.imm (.int64 0))))
+
+example : stackCheck [subI 8, retI] = false := by decide +kernel
+example : stackCheck [pushI, subI 4097, retI] = false := by decide +kernel
+example : stackCheck [pushI, subI 8, subI 8, retI] = false := by decide +kernel
+example : stackCheck [pushI, addI 8, subI 8, retI] = false := by decide +kernel
+example : stackCheck [pushI, subI (-8), retI] = false := by decide +kernel
+example : stackCheck [pushI, .label "x", subI 8, retI] = false := by decide +kernel
+example : stackCheck [movRsp, retI] = false := by decide +kernel
+example : stackCheck [pushI, subI 4096, probeI, subI 4096, probeI, subI 1096, addI 9288, retI] =
+    true := by decide +kernel
+
+end StackCheckMutations
