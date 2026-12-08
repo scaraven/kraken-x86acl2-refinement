@@ -1823,7 +1823,7 @@ Each stage ran the implement / adversarial review / fix / re-review lifecycle an
 | LIFT (2026-12-08) | Generic `step1 → step1C` lift `eventually_step1C_of_step1` under a kernel-checked stack discipline; `headline_step1`, `headline_ret` (leanVM's `Spec` postcondition verbatim); `stackCheck` on the vendored programs (merge `ffc9bf7`) | `doc/evidence/lift.md` |
 | HW (2026-12-08) | Model vs this machine's CPU with Kraken as third witness: 42,525 one-instruction vectors (ae850bda census forms, shift/rotate counts, sampled ae850bda leanXMSS states), no common-mode error, I-6 confirmed on hardware (`ror`, 16-bit, `%cl` too) (merge `b4f5e55`); later, 3a2085219b vectors: 13 `MovMI32` vectors, 11 agree and the 2 fault cases are in the known MODEL WRONG no-paging class; xmss_verify's first 9,000 steps and memcpy and memset to their return on `verifyHost`, all agree | `doc/evidence/hw-model.md`, `test/hw/`, `issues/6-model-narrow-rotate/` |
 | COMPOSE (2026-12-08) | `compose/` (separate package): leanVM's `verify_correct` and five callee contracts at 3a2085219b composed with `headline_990_ret` on `verifyHost` (`verify_refines`, `verify_model`, `<f>_refines`); `headline_990_step1`/`headline_990_ret`; joint satisfiability (`*_nonvacuous`) and model runs to the return for memcpy, memset, keccak_f, xmss_verify (`*_reached`) (merge `88d04e6`) | `doc/evidence/compose.md` |
-| EXT-BRIEF (2026-12-08) | Design brief for extending the instruction set to groups A, B and C: 204 forms inventoried against Kraken and the model (file:line), the statement design (`S_ext`, `refinementFor_mono`, `headline_ext`, no new hypothesis), designs for rep strings, I-6 and address size 32, no change to `R` for VEX, and an 11-stage plan; one measured pilot form (`neg r64`: 1.6 CPU-s, 1.75 GB, 155 lines, not committed). No Lean change | `doc/design/EXTEND-ABC.md` |
+| EXT-BRIEF (2026-12-08) | Design brief for extending the instruction set to groups A, B and C: 216 planned forms inventoried against Kraken and the model (file:line) and the 269-cell residue listed, the statement design (`S_ext`, `refinementFor_mono`, `headline_ext`, the encoder transfer lemmas, no new hypothesis), designs for rep strings, I-6, the new model defect I-7 and address size 32, no change to `R` for VEX, and an 11-stage plan; one measured pilot form (`neg r64`: 1.6 CPU-s, 1.75 GB, 155 lines, not committed). No Lean change | `doc/design/EXTEND-ABC.md` |
 
 ### 6.7 Headline
 
@@ -1853,27 +1853,16 @@ supplies the Kraken runs and G4a's composition; I-2 does not arise at that head.
 
 ### 6.8 Extension to groups A, B and C (design, 2026-12-08)
 
-`doc/design/EXTEND-ABC.md` plans the extension of the proved instruction set beyond `S_xmss3a20`.
-It covers 204 forms:
-- A: 121 forms, provable by the existing recipe, including legacy SSE integer moves and
-  arithmetic.
-- B: 62 forms: rep strings, 8- and 16-bit rotates at safe literal counts, address size 32.
-- C: 21 VEX forms and `mulx`.
-
-The brief makes three corrections to the earlier grouping:
-- The model's VEX path reads neither CR4.OSXSAVE nor XCR0, so C needs no change to `R`'s pinned
-  configuration. The resulting fidelity gap is open decision D-K.
-- `rcl`/`rcr` at 32 and 64 bits are A.
-- At 8 and 16 bits, `rcl`/`rcr` share the I-6 defect.
-
-It recommends:
-- excluding I-6 statically inside `S`, with no new hypothesis (D-L);
-- re-opening D-H to include address size 32;
-- adding VEX through a separate encoder `Enc.encX`, so that every existing file except the
-  root import list stays byte-identical (D-N).
-
-The extended headline `headline_ext` implies `headline` and `headline_990` through a new
-`refinementFor_mono`. The brief's decisions D-K to D-O are not yet in §8.
+`doc/design/EXTEND-ABC.md` plans the extension of the proved instruction set beyond `S_xmss3a20`:
+216 planned forms (A 135 including 16 legacy-SSE forms, B 62, C 19 VEX forms including `mulx`'s
+4), a chosen subset whose residue (269 further cells, mostly memory operands) is listed with
+reasons (its §1.7, open decision D-P). It finds that C needs no change to `R` (the model's VEX path
+reads neither CR4.OSXSAVE nor XCR0; fidelity gap D-K), and a new model defect I-7 (the
+model's VEX.256 store writes only 128 bits; the two ymm store forms are excluded). It recommends
+excluding I-6 and I-7 statically inside `S` with no new hypothesis, re-opening D-H for address
+size 32, and adding VEX through a separate encoder `Enc.encX` with two transfer lemmas (one
+proved in a scratch file, one stated; D-N). `headline_ext` implies `headline`, `headline_990` and
+`headline_sig` through `refinementFor_mono`. Decisions D-K to D-Q are not yet in §8.
 
 ---
 
