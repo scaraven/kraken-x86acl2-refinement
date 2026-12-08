@@ -74,6 +74,7 @@ import KrakenRefinement.Sim.Forms.Addr32.MovMI
 import KrakenRefinement.Sim.Forms.Addr32.Movzx
 import KrakenRefinement.Sim.Forms.Addr32.Alu8
 import KrakenRefinement.Sim.Forms.Addr32.Xor
+import KrakenRefinement.Sim.Forms.Addr32.RegAW
 import KrakenRefinement.Sim.Forms.Addr32
 import KrakenRefinement.Sim.Forms.Addr32.Classify
 import KrakenRefinement.Sim.Forms.Addr32.Sound

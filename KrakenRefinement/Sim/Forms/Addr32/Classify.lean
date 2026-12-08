@@ -102,11 +102,29 @@ def xorMR64AB : Instr → Bool
   | .regular .W32 .W64 (.xor (.mem ⟨some (.reg _), _, _⟩) (.regOrMem (.reg (.low _ .W64)))) => true
   | _ => false
 
+/-- `movzx r32, r8` at any address size (`Movzx8RAW`). -/
+def movzx8RAWB : Instr → Bool
+  | .regular _ .W32 (.movzx (.reg (.low _ .W32)) (.reg (.low _ .W8) : RegOrMem .W8)) => true
+  | _ => false
+
+/-- `movzx r32, ah/ch/dh/bh` at any address size (`Movzx8HAW`). -/
+def movzx8HAWB : Instr → Bool
+  | .regular _ .W32 (.movzx (.reg (.low _ .W32)) (.reg .ah : RegOrMem .W8)) => true
+  | .regular _ .W32 (.movzx (.reg (.low _ .W32)) (.reg .ch : RegOrMem .W8)) => true
+  | .regular _ .W32 (.movzx (.reg (.low _ .W32)) (.reg .dh : RegOrMem .W8)) => true
+  | .regular _ .W32 (.movzx (.reg (.low _ .W32)) (.reg .bh : RegOrMem .W8)) => true
+  | _ => false
+
+/-- `movzx r32, r16` at any address size (`Movzx16RAW`). -/
+def movzx16RAWB : Instr → Bool
+  | .regular _ .W32 (.movzx (.reg (.low _ .W32)) (.reg (.low _ .W16) : RegOrMem .W16)) => true
+  | _ => false
+
 /-- The Boolean mirror of `S_addr32`. -/
 def addr32B (i : Instr) : Bool :=
   lea64AB i || (lea32AB i || (movLoad64AB i || (movLoad32AB i || (movStore64AB i || (movStore32AB i
     || (movStore16AB i || (movStore8AB i || (movMI64AB i || (movMI32AB i || (movMI16AB i ||
     (movMI8AB i || (movzx8MAB i || (movzx16MAB i || (xorMI8AB i || (cmpMI8AB i || (xorRM64AB i ||
-    (xorMR64AB i)))))))))))))))))
+    (xorMR64AB i || (movzx8RAWB i || (movzx8HAWB i || movzx16RAWB i)))))))))))))))))))
 
 end KrakenRefinement.Sim.Addr32.Classify

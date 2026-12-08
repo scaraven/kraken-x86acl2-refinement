@@ -29,6 +29,9 @@ evaluation):
 0x401065  67 41 80 3c 14 ff               cmp byte [r12d + edx], -1
 0x40106b  67 4c 33 44 fe 80               xor r8, [esi + edi*8 - 0x80]
 0x401071  67 49 31 45 00                  xor [r13d + 0], rax
+0x401076  40 0f b6 ce                     movzx ecx, sil        (aw = .W32: no 67)
+0x40107a  0f b6 d4                        movzx edx, ah         (aw = .W32: no 67)
+0x40107d  44 0f b7 c8                     movzx r9d, ax         (aw = .W32: no 67)
 ```
 
 Every premise of `headline_ext` holds on it: `ProgIn S_ext` (`addr32Prog_progIn`, from the
@@ -56,7 +59,8 @@ def addr32Bytes : List (List Nat) :=
    [0x67, 0x66, 0x41, 0xC7, 0x03, 0x07, 0x00], [0x67, 0xC6, 0x42, 0x01, 0x5A],
    [0x67, 0x0F, 0xB6, 0x06], [0x67, 0x46, 0x0F, 0xB7, 0x7C, 0x73, 0x40],
    [0x67, 0x80, 0x71, 0x03, 0x0F], [0x67, 0x41, 0x80, 0x3C, 0x14, 0xFF],
-   [0x67, 0x4C, 0x33, 0x44, 0xFE, 0x80], [0x67, 0x49, 0x31, 0x45, 0x00]]
+   [0x67, 0x4C, 0x33, 0x44, 0xFE, 0x80], [0x67, 0x49, 0x31, 0x45, 0x00],
+   [0x40, 0x0F, 0xB6, 0xCE], [0x0F, 0xB6, 0xD4], [0x44, 0x0F, 0xB7, 0xC8]]
 
 /-- `addr32Prog` at 0x401000, no GOT. -/
 def addr32Image : Image := ⟨0x401000, addr32Prog, addr32Bytes, []⟩
@@ -85,7 +89,7 @@ private theorem addr32_next_0 :
     Host.addrOf 0 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 0) = Host.addrOf 1 := by
   simp only [Image.host_addrOf]; decide +kernel
 
-private theorem addr32_canonical (k : Nat) (hk : k ≤ 20) : Canonical (Host.addrOf k).toBitVec := by
+private theorem addr32_canonical (k : Nat) (hk : k ≤ 23) : Canonical (Host.addrOf k).toBitVec := by
   simp only [Image.host_addrOf]
   revert k
   decide +kernel
@@ -95,7 +99,7 @@ def startLea : MachineState := ⟨{ regs := { rbx := 0xFFFFFFFC } }, Host.addrOf
 
 /-- `R` holds for a start state with no data memory at a directive address. -/
 theorem addr32_start_R [SailChoice] (hne : Nonempty SailChoice.src.α) (d : Reg64s) (k : Nat)
-    (hk : k ≤ 20) :
+    (hk : k ≤ 23) :
     ∃ σ, R Enc.enc (fun _ => {}) ⟨{ regs := d }, Host.addrOf k⟩ σ :=
   rTotal Enc.enc (fun _ => {}) _ hne addr32_encodable (addr32Image.codeConsistent addr32_noWrap _)
     (fun _ ha => absurd ha (Std.ExtHashMap.not_mem_empty))

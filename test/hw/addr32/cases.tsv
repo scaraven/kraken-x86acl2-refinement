@@ -5,6 +5,11 @@
 # (base 0xfffffff0 + 0x600010) or upper base bits the address size discards. No flags are
 # written by mov, lea and movzx; the flag digits vary the start state. xor/cmp with a memory
 # operand (80 /6, 80 /7, 33, 31) write the flags; xor leaves AF undefined (masked).
+# Round 1: index registers with nonzero upper 32 bits and with bit 31 set (Kraken scales the
+# address-size-truncated index, the model the 64-bit one; both truncate the sum to 32 bits), and
+# the register-only `…AW` movzx forms. Their AT&T text names no address size, so RunCases parses
+# the aw = .W64 instruction; its bytes are those of the aw = .W32 one (the encoder emits no 67
+# for a register operand), so the vector checks the bytes both instructions denote.
 lea64_wrap	leaq 8(%ebx), %rax	rbx=0xfffffffc	0000
 lea64_hi	leaq 8(%ebx), %rax	rbx=0xdeadbeef00000010	1111
 lea32_m1	leal -1(%ecx,%r12d,1), %r9d	rcx=0x0,r12=0x0,r9=0xffffffffffffffff	1010
@@ -35,3 +40,10 @@ xorrm64_idx	xorq -0x80(%esi,%edi,8), %r8	rsi=0x600080,rdi=0x0,r8=0x123456789abcd
 xorrm64_wrap	xorq 0x600010(%ebx), %rax	rbx=0xfffffff0,rax=0xffffffffffffffff	0000	got
 xormr64	xorq %rax, (%r13d)	r13=0xffffffff00600000,rax=0x8000000000000001	0110	got
 xormr64_self	xorq %rdx, (%edi)	rdi=0x600000,rdx=0x0	1001	got
+lea64_idx_hi	leaq (%ebx,%ecx,8), %rax	rbx=0x10,rcx=0xffffffff80000001	0000
+lea64_idx_hi2	leaq (%ebx,%ecx,8), %rax	rbx=0x0,rcx=0xdeadbeef00000002	1111
+lea32_idx_b31	leal 4(%eax,%edx,4), %r9d	rax=0x5,rdx=0x80000000,r9=0xffffffffffffffff	1010
+load64_idx_hi	movq (%ebx,%ecx,2), %rax	rbx=0x600000,rcx=0xdead000080000000	0101	got
+movzx8r_aw	movzbl %sil, %ecx	rsi=0xffffffffffffff9c,rcx=0xffffffffffffffff	0000
+movzx8h_aw	movzbl %ah, %edx	rax=0x1234,rdx=0xffffffffffffffff	1111
+movzx16r_aw	movzwl %ax, %r9d	rax=0xffffffffffff8001,r9=0xffffffffffffffff	0101

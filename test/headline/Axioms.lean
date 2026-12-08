@@ -473,6 +473,9 @@ end ConcreteShift2
 #check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_cmpMI8A
 #check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_xorRM64A
 #check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_xorMR64A
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_movzx8RAW
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_movzx8HAW
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_movzx16RAW
 #check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_addr32
 #check_axioms_le KrakenRefinement.Sim.Addr32.Classify.addr32B_sound [propext]
 #check_std_axioms KrakenRefinement.Model.Addr32.effaddr_p4_run

@@ -1906,9 +1906,10 @@ The batch is appended to `S_B`, and `instrSim_addr32` to `instrSim_B`. The embed
 `addr32_le_ext` and a non-vacuity witness are in `KR/Ext/Addr32.lean` and
 `KR/Ext/Addr32Witness.lean`. The witness applies `headline_ext` to one Kraken step of
 `lea rax, [ebx + 8]` whose 32-bit sum wraps. The address lemmas `effaddr_p4_run` and
-`krAddrIx32_eq` prove the §3.4 reading. The `…AW` register variants were not added. There are
-30 hardware vectors in `test/hw/addr32/` and 2304 G-enc rows (`test/genc/results-addr32.txt`),
-all agree (EXTEND-ABC, "Stage E5 as landed").
+`krAddrIx32_eq` prove the §3.4 reading. The `…AW` register variants (`movzx r32, r8/ah..bh/r16`
+with `aw` free) are in `KR/Sim/Forms/Addr32/RegAW.lean` and in `S_addr32`. There are 37 hardware
+vectors in `test/hw/addr32/`, all agree, and 2880 G-enc rows (`test/genc/results-addr32.txt`),
+2848 agree and 32 rejected by encoder and assemblers alike (EXTEND-ABC, "Stage E5 as landed").
 
 ---
 

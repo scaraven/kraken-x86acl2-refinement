@@ -1,5 +1,5 @@
-vectors: 30
-{"mutation": null, "classes": {"agree": 30}, "missing_results": 0, "model_frame_false": 0}
+vectors: 37
+{"mutation": null, "classes": {"agree": 37}, "missing_results": 0, "model_frame_false": 0}
 lea64_wrap lea 8(%ebx), %rax                  bytes 67488d4308                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 lea64_hi   lea 8(%ebx), %rax                  bytes 67488d4308                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 lea32_m1   lea -1(%ecx,%r12d,1), %r9d         bytes 67468d4c21ff               hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
@@ -30,3 +30,10 @@ xorrm64_idx xorq -128(%esi,%edi,8), %r8        bytes 674c3344fe80               
 xorrm64_wrap xorq 6291472(%ebx), %rax           bytes 6748338310006000           hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 xormr64    xorq %rax, (%r13d)                 bytes 6749314500                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 xormr64_self xorq %rdx, (%edi)                  bytes 67483117                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+lea64_idx_hi lea (%ebx,%ecx,8), %rax            bytes 67488d04cb                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+lea64_idx_hi2 lea (%ebx,%ecx,8), %rax            bytes 67488d04cb                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+lea32_idx_b31 lea 4(%eax,%edx,4), %r9d           bytes 67448d4c9004               hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+load64_idx_hi movq (%ebx,%ecx,2), %rax           bytes 67488b044b                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+movzx8r_aw movzx %sil, %ecx                   bytes 400fb6ce                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+movzx8h_aw movzx %ah, %edx                    bytes 0fb6d4                     hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+movzx16r_aw movzx %ax, %r9d                    bytes 440fb7c8                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []

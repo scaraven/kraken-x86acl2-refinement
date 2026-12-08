@@ -10,8 +10,9 @@ the repository root:
 One case per line: `name<TAB>instruction (AT&T)<TAB>reg=hex,...<TAB>CZSO` (start CF, ZF, SF, OF
 as four 0/1 digits), and an optional fifth field `got`: map lockstep3's 8-byte GOT slot at
 `gotAddr` (0x600000, holding the address of `F`), the one data region below 2^32, which the
-address-size-32 memory cases (`addr32/`) access. Every GPR other than rsp that the line does not name is 0; rsp, the stack
-and heap are lockstep3's (`Forms.startState`); PF and AF are drawn by `startState`'s generator.
+address-size-32 memory cases (`addr32/`) access. Every GPR other than rsp that the line does not
+name is 0; rsp, the stack and heap are lockstep3's (`Forms.startState`); PF and AF are drawn by
+`startState`'s generator.
 -/
 
 open Lean KrakenRefinement KrakenRefinement.Check Lockstep3 Lockstep3.Forms

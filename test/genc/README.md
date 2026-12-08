@@ -43,10 +43,14 @@ Tools:
 * `results-seed2.txt` holds the output of `genc check 2 3000` (`drive.py WORK 2 3000`; cases.json
   sha256 `3d792ed0…4c440ff9`), `causes-seed2.txt` its cause table.
 * `results-addr32.txt` holds the output of `genc check addr32 0` (`drive.py WORK addr32 0`;
-  cases.json sha256 `60a287f0…48d900d1`): the row set `addr32` of `Gen.lean` (stage E5, the 18
-  `S_addr32` forms at address size 32 × 16 base registers × 4 displacements × with and without
-  an index, 2304 cases, no data cases). All 2304 agree under the default hint in all six
-  variants, so `classes.tsv` is empty and there is no cause table. Selecting the row set does
+  cases.json sha256 `420f46c1…44a63693`): the row set `addr32` of `Gen.lean` (stage E5). First
+  the 18 `S_addr32` memory forms at address size 32 × 16 base registers × 4 displacements × with
+  and without an index (2304 cases; the indexed rows take each scale 1, 2, 4, 8 in 288 cases),
+  then the register-only `…AW` forms `movzx r32, r8/r16/ah..bh` at address size 32 for every
+  destination and source (576 cases): 2880 cases, no data cases. 2848 agree under the default
+  hint in all six variants; the other 32 (`movzx r8d..r15d, ah..bh`, which need REX and so
+  cannot name `ah`..`bh`) are rejected by the encoder and both assemblers (`both-reject`).
+  `classes.tsv` is empty and there is no cause table. Selecting the row set does
   not change the seeded sets: `genc gen 1 3000` and `genc gen 2 3000` still give the two
   cases.json hashes above.
 * `classes.tsv` is not committed (about 420 KB per seed); the runs are deterministic, so

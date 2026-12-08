@@ -564,8 +564,11 @@ def genCases (seed n : Nat) : List Case :=
 list instead of the seeded cases, and no data cases; `N` is ignored. One row per (form, base
 register, displacement class, index): the 18 `S_addr32` forms at address size 32 (the 67
 prefix), every base register (rsp, rbp, r12 and r13 included), displacements 0, 8-bit, 32-bit
-and one at or above 2^31 (taken modulo 2^32), without an index and with a rotating index register
-(rsp skipped) and scale. The seeded sets (numeric `SEED`) are unchanged. -/
+and one at or above 2^31 (taken modulo 2^32), without an index and with an index register
+(rsp skipped) and scale that rotate independently of the index toggle, so that every scale
+(1, 2, 4, 8) and every operand register occurs in indexed rows. Then the register-only `…AW`
+forms at address size 32 (`movzx r32, r8/ah..bh/r16`, no 67 prefix): every destination and
+source register. The seeded sets (numeric `SEED`) are unchanged. -/
 
 def addr32Forms (r : Reg64) (a : AddrExpr) : List Instr :=
   let i := Instr.regular .W32
@@ -592,11 +595,23 @@ def addr32Rows : List Instr := Id.run do
   for b in regs64 do
     for d in disps do
       for withIdx in [false, true] do
-        let ix := if withIdx then some ⟨idxs[j % idxs.length]!, [Width.W8, .W16, .W32, .W64][j % 4]!⟩
+        -- `q` counts (base, displacement) pairs, so the selectors below do not follow the parity
+        -- of `withIdx` (`j % 2`); scale and operand register cycle through all values.
+        let q := j / 2
+        let ix := if withIdx then
+            some ⟨idxs[(q + j) % idxs.length]!, [Width.W8, .W16, .W32, .W64][q % 4]!⟩
           else none
-        let r := regs64[(j * 5 + 3) % regs64.length]!
+        let r := regs64[(q * 5 + j * 3 + 3) % regs64.length]!
         out := out ++ (addr32Forms r ⟨some (.reg b), ix, i64 d⟩).toArray
         j := j + 1
+  for d in regs64 do
+    for r in regs64 do
+      out := out.push (.regular .W32 .W32 (.movzx (.reg (.low d .W32))
+        (.reg (.low r .W8) : RegOrMem .W8)))
+      out := out.push (.regular .W32 .W32 (.movzx (.reg (.low d .W32))
+        (.reg (.low r .W16) : RegOrMem .W16)))
+    for h in [Reg.ah, .ch, .dh, .bh] do
+      out := out.push (.regular .W32 .W32 (.movzx (.reg (.low d .W32)) (.reg h : RegOrMem .W8)))
   pure out.toList
 
 def addr32Cases : List Case :=

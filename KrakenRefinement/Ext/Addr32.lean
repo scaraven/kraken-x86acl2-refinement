@@ -8,10 +8,11 @@ import KrakenRefinement.Sim.Forms.Addr32.Sound
   sits in `S_B`);
 * `progIn_ext_of_addr32`: `ProgIn S_ext p` from the Boolean classifier `addr32B`;
 * `addr32Prog`: instructions of every `S_addr32` form, with and without an index register and a
-  REX prefix; `addr32Prog_classified` checks it by kernel evaluation and `addr32B_rejects` checks
-  that the classifier rejects neighbouring forms outside the batch (address size 64 and 16,
-  a `rip` or absent base, a 16-bit `lea` destination, an `ah` source, `movzx` to a 64-bit
-  register, `xor` at width 32, an `add`).
+  REX prefix (the last three: the register-only `…AW` forms at address size 32);
+  `addr32Prog_classified` checks it by kernel evaluation and `addr32B_rejects` checks that the
+  classifier rejects neighbouring forms outside the batch (address size 64 and 16,
+  a `rip` or absent base, a 16-bit `lea` destination, an `ah` store source, `movzx` to a 64-bit
+  register from memory or a register, `xor` at width 32, an `add`).
 -/
 
 namespace KrakenRefinement.Ext
@@ -62,7 +63,12 @@ def addr32Prog : Program :=
    .instr (.regular .W32 .W64 (.xor (.reg (.low .r8 .W64))
      (.regOrMem (.mem ⟨some (.reg .rsi), some ⟨.rdi, .W64⟩, .int64 (-0x80)⟩)))),
    .instr (.regular .W32 .W64 (.xor (.mem ⟨some (.reg .r13), none, .int64 0⟩)
-     (.regOrMem (.reg (.low .rax .W64)))))]
+     (.regOrMem (.reg (.low .rax .W64))))),
+   .instr (.regular .W32 .W32 (.movzx (.reg (.low .rcx .W32))
+     (.reg (.low .rsi .W8) : RegOrMem .W8))),
+   .instr (.regular .W32 .W32 (.movzx (.reg (.low .rdx .W32)) (.reg .ah : RegOrMem .W8))),
+   .instr (.regular .W32 .W32 (.movzx (.reg (.low .r9 .W32))
+     (.reg (.low .rax .W16) : RegOrMem .W16)))]
 
 /-- The classifier accepts every instruction of `addr32Prog` (and none is `pop rsp`). -/
 theorem addr32Prog_classified : allInstrs addr32B addr32Prog = true := by decide +kernel
@@ -84,6 +90,7 @@ theorem addr32B_rejects :
      .regular .W32 .W8 (.mov (.mem ⟨some (.reg .rdi), none, .int64 0⟩) (.regOrMem (.reg .ah))),
      .regular .W32 .W64 (.movzx (.reg (.low .rax .W64))
        (.mem ⟨some (.reg .rsi), none, .int64 0⟩ : RegOrMem .W8)),
+     .regular .W32 .W64 (.movzx (.reg (.low .rax .W64)) (.reg (.low .rsi .W8) : RegOrMem .W8)),
      .regular .W32 .W32 (.xor (.reg (.low .rax .W32)) (.regOrMem (.mem ⟨some (.reg .rbx), none,
        .int64 8⟩))),
      .regular .W32 .W64 (.add (.reg (.low .rax .W64)) (.regOrMem (.mem ⟨some (.reg .rbx), none,

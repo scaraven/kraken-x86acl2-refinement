@@ -12,11 +12,15 @@ namespace KrakenRefinement.Sim.Addr32.Classify
 /-- One classifier against its predicate: the accepting pattern gives the witnesses. -/
 local macro "classify_sound" f:ident h:ident : tactic => `(tactic| (
   unfold $f:ident at $h:ident
-  split at $h:ident <;> first | exact ⟨_, _, _, _, rfl⟩ | cases $h:ident))
+  split at $h:ident <;> first
+    | exact ⟨_, _, _, _, rfl⟩
+    | exact ⟨_, _, _, rfl⟩
+    | exact ⟨_, _, _, (by simp), rfl⟩
+    | cases $h:ident))
 
 theorem addr32B_sound {i : Instr} (h : addr32B i = true) : S_addr32 i := by
   simp only [addr32B, Bool.or_eq_true] at h
-  rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+  rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
   · unfold S_addr32
     left
     classify_sound lea64AB h
@@ -86,6 +90,18 @@ theorem addr32B_sound {i : Instr} (h : addr32B i = true) : S_addr32 i := by
     classify_sound xorRM64AB h
   · unfold S_addr32
     iterate 17 right
+    left
     classify_sound xorMR64AB h
+  · unfold S_addr32
+    iterate 18 right
+    left
+    classify_sound movzx8RAWB h
+  · unfold S_addr32
+    iterate 19 right
+    left
+    classify_sound movzx8HAWB h
+  · unfold S_addr32
+    iterate 20 right
+    classify_sound movzx16RAWB h
 
 end KrakenRefinement.Sim.Addr32.Classify
