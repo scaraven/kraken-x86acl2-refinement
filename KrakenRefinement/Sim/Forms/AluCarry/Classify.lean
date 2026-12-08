@@ -52,12 +52,14 @@ def sbbRI32B : Instr → Bool
 
 /-- `adc r64, [b + e] or [b + x*s + e]` (`AdcRM64`). -/
 def adcRM64B : Instr → Bool
-  | .regular .W64 .W64 (.adc (.reg (.low _ .W64)) (.regOrMem (.mem ⟨some (.reg _), _, _⟩))) => true
+  | .regular .W64 .W64 (.adc (.reg (.low _ .W64)) (.regOrMem (.mem ⟨some (.reg _), _, _⟩))) =>
+    true
   | _ => false
 
 /-- `sbb r64, [b + e] or [b + x*s + e]` (`SbbRM64`). -/
 def sbbRM64B : Instr → Bool
-  | .regular .W64 .W64 (.sbb (.reg (.low _ .W64)) (.regOrMem (.mem ⟨some (.reg _), _, _⟩))) => true
+  | .regular .W64 .W64 (.sbb (.reg (.low _ .W64)) (.regOrMem (.mem ⟨some (.reg _), _, _⟩))) =>
+    true
   | _ => false
 
 /-- The Boolean mirror of `S_aluCarry`. -/

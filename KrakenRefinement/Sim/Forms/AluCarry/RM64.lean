@@ -61,7 +61,8 @@ theorem adcRM_instrEffect [Host] (k : Nat) (d : Reg64) (m : AddrExpr) (dat : Mac
     (instrEffect k (.regular .W64 .W64 (.adc (.reg (.low d .W64)) (.regOrMem (.mem m)))) dat).All
         P ↔
     (dat.load ((@AddrExpr.interp _ ⟨.W64⟩ m dat.regs
-        ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)⟩).zeroExtend 64) .W64
+        ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)⟩).zeroExtend 64)
+      .W64
       (fun v d' => .done ⟨{ d' with
             status := .from_result (v + d'.regs.get (.low d .W64) +
                 BitVec.ofNat 64 d'.status.cf.toNat) {
@@ -83,7 +84,8 @@ theorem sbbRM_instrEffect [Host] (k : Nat) (d : Reg64) (m : AddrExpr) (dat : Mac
     (instrEffect k (.regular .W64 .W64 (.sbb (.reg (.low d .W64)) (.regOrMem (.mem m)))) dat).All
         P ↔
     (dat.load ((@AddrExpr.interp _ ⟨.W64⟩ m dat.regs
-        ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)⟩).zeroExtend 64) .W64
+        ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)⟩).zeroExtend 64)
+      .W64
       (fun v d' => .done ⟨{ d' with
             status := .from_result (d'.regs.get (.low d .W64) - v -
                 BitVec.ofNat 64 d'.status.cf.toNat) {
@@ -102,8 +104,9 @@ theorem sbbRM_instrEffect [Host] (k : Nat) (d : Reg64) (m : AddrExpr) (dat : Mac
 
 /-- The common tail of the 64-bit `adc`/`sbb` proofs with no undefined flag: from the model step
 reduced to `write_user_rflags; write_iptr` with `updFlags` flags on GPR `d` := `v`, the post. -/
-theorem carry64_post [Host] [SailChoice] {E : Encoder} {hints : Nat → E.Hint} {s s' : MachineState}
-    {σ : XState} {Q : MachineState → Prop} (hR : R E hints s σ) {f : BitVec 32}
+theorem carry64_post [Host] [SailChoice] {E : Encoder} {hints : Nat → E.Hint}
+    {s s' : MachineState} {σ : XState} {Q : MachineState → Prop} (hR : R E hints s σ)
+    {f : BitVec 32}
     (hf : σ.regs.get? .rflags = some f) (d : Reg64) (v : BitVec 64) {pc : BitVec 64}
     (hc : Canonical pc) (c p a z sf o : Bool)
     (hpre : (x86_fetch_decode_execute ()).run σ =
@@ -115,7 +118,8 @@ theorem carry64_post [Host] [SailChoice] {E : Encoder} {hints : Nat → E.Hint} 
     (hz : s'.data.zmms = s.data.zmms) (hs : s'.data.status = ⟨c, p, a, z, sf, o⟩)
     (hdf : s'.data.df = s.data.df) (hdmem : s'.data.dmem = s.data.dmem)
     (hpc : pc = s'.pc.toBitVec) (hcan : Canonical s'.pc.toBitVec) :
-    ∃ n σ' s', runN n σ = some σ' ∧ Q s' ∧ R E hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s' := by
+    ∃ n σ' s', runN n σ = some σ' ∧ Q s' ∧ R E hints s' σ' ∧ Frame s σ σ' ∧
+      SameDom s s' := by
   have hlog := hR.mode.log_register_writes
   have hfl : (gprSet σ.regs d v).get? .rflags = some f := by
     rw [rflags_gprSet]; exact hf
@@ -193,9 +197,11 @@ theorem instrSim_adcRM64BD : InstrSimFor Enc.enc AdcRM64BD := by
       exact this
   rw [adcFlags, cfIn_eq h0] at hpre
   obtain ⟨hQ, hC⟩ := hstep
-  exact carry64_post hR hf d _ (hcan _ (Nat.le_refl _)) _ _ _ _ _ _ hpre hQ (by rw [adc_res_comm]; rfl) rfl
-    (adc_status64 A B _) rfl rfl (by simp [hlen, ← hpc]) hC.1
+  exact carry64_post hR hf d _ (hcan _ (Nat.le_refl _)) _ _ _ _ _ _ hpre hQ
+    (by rw [adc_res_comm]; rfl) rfl (adc_status64 A B _) rfl rfl (by simp [hlen, ← hpc]) hC.1
 
+/-- One-step simulation (`InstrSimFor Enc.enc`) for
+  `adc r64, [base + index * scale]` (`AdcRM64BI`). -/
 theorem instrSim_adcRM64BI : InstrSimFor Enc.enc AdcRM64BI := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨d, b, x, sc, e, rfl⟩ := hS
@@ -241,12 +247,15 @@ theorem instrSim_adcRM64BI : InstrSimFor Enc.enc AdcRM64BI := by
   rw [← hl, hreg, regIdx_r] at hpre
   rw [adcFlags, cfIn_eq h0] at hpre
   obtain ⟨hQ, hC⟩ := hstep
-  exact carry64_post hR hf d _ (hcan _ (Nat.le_refl _)) _ _ _ _ _ _ hpre hQ (by rw [adc_res_comm]; rfl) rfl
-    (adc_status64 A B _) rfl rfl (by simp [hlen, ← hpc]) hC.1
+  exact carry64_post hR hf d _ (hcan _ (Nat.le_refl _)) _ _ _ _ _ _ hpre hQ
+    (by rw [adc_res_comm]; rfl) rfl (adc_status64 A B _) rfl rfl (by simp [hlen, ← hpc]) hC.1
 
+/-- One-step simulation (`InstrSimFor Enc.enc`) for
+  `adc r64, m64`, both memory shapes (`AdcRM64`). -/
 theorem instrSim_adcRM64 : InstrSimFor Enc.enc AdcRM64 :=
   instrSim_or instrSim_adcRM64BD instrSim_adcRM64BI
 
+/-- One-step simulation (`InstrSimFor Enc.enc`) for `sbb r64, [base + disp]` (`SbbRM64BD`). -/
 theorem instrSim_sbbRM64BD : InstrSimFor Enc.enc SbbRM64BD := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨d, b, e, rfl⟩ := hS
@@ -311,6 +320,8 @@ theorem instrSim_sbbRM64BD : InstrSimFor Enc.enc SbbRM64BD := by
   exact carry64_post hR hf d _ (hcan _ (Nat.le_refl _)) _ _ _ _ _ _ hpre hQ rfl rfl
     (sbb_status64 A B _) rfl rfl (by simp [hlen, ← hpc]) hC.1
 
+/-- One-step simulation (`InstrSimFor Enc.enc`) for
+  `sbb r64, [base + index * scale]` (`SbbRM64BI`). -/
 theorem instrSim_sbbRM64BI : InstrSimFor Enc.enc SbbRM64BI := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨d, b, x, sc, e, rfl⟩ := hS
@@ -359,6 +370,8 @@ theorem instrSim_sbbRM64BI : InstrSimFor Enc.enc SbbRM64BI := by
   exact carry64_post hR hf d _ (hcan _ (Nat.le_refl _)) _ _ _ _ _ _ hpre hQ rfl rfl
     (sbb_status64 A B _) rfl rfl (by simp [hlen, ← hpc]) hC.1
 
+/-- One-step simulation (`InstrSimFor Enc.enc`) for
+  `sbb r64, m64`, both memory shapes (`SbbRM64`). -/
 theorem instrSim_sbbRM64 : InstrSimFor Enc.enc SbbRM64 :=
   instrSim_or instrSim_sbbRM64BD instrSim_sbbRM64BI
 

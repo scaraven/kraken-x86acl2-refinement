@@ -80,6 +80,7 @@ end Kraken
 
 /-! ## The proofs -/
 
+/-- One-step simulation (`InstrSimFor Enc.enc`) for `sub r32, r32` (`SubRR32`). -/
 theorem instrSim_subRR32 : InstrSimFor Enc.enc SubRR32 := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨aw, d, r, rfl⟩ := hS
@@ -141,6 +142,7 @@ theorem instrSim_subRR32 : InstrSimFor Enc.enc SubRR32 := by
     rfl rfl (cmp_status32 _ _) rfl rfl
     (by simp [hlen, ← hpc]) hC.1
 
+/-- One-step simulation (`InstrSimFor Enc.enc`) for `and r32, r32` (`AndRR32`). -/
 theorem instrSim_andRR32 : InstrSimFor Enc.enc AndRR32 := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨aw, d, r, rfl⟩ := hS
@@ -188,6 +190,7 @@ theorem instrSim_andRR32 : InstrSimFor Enc.enc AndRR32 := by
     (fun _ => status_from_result32 _ _) (fun _ => rfl) (fun _ => rfl)
     (fun _ => by simp [hlen, ← hpc])
 
+/-- One-step simulation (`InstrSimFor Enc.enc`) for `cmp r32, r32` (`CmpRR32`). -/
 theorem instrSim_cmpRR32 : InstrSimFor Enc.enc CmpRR32 := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨aw, d, r, rfl⟩ := hS

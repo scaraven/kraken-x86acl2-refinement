@@ -19,7 +19,8 @@ variable [SailChoice]
 set_option maxRecDepth 4000 in
 theorem dispatch_11_raw (pm sr tr pf rex modrm sib) :
     one_byte_opcode_execute pm sr tr pf rex 0x11#8 modrm sib =
-      (do if ((((_get_modr_m_mod modrm) == 0b11#2) && (0xF0#8 == (_get_prefixes_lck pf))) : Bool) then x86_fault "(:UD)" else pure ()
+      (do if ((((_get_modr_m_mod modrm) == 0b11#2) && (0xF0#8 == (_get_prefixes_lck pf))) : Bool)
+          then x86_fault "(:UD)" else pure ()
           x86_add_xadd_adc_sub_sbb_or_and_xor_cmp_test_e_g 2 pm sr tr pf rex 0x11#8 modrm sib) := by
   rfl
 
@@ -45,7 +46,8 @@ theorem dispatch_13 (sr tr rex modrm) :
 set_option maxRecDepth 4000 in
 theorem dispatch_19_raw (pm sr tr pf rex modrm sib) :
     one_byte_opcode_execute pm sr tr pf rex 0x19#8 modrm sib =
-      (do if ((((_get_modr_m_mod modrm) == 0b11#2) && (0xF0#8 == (_get_prefixes_lck pf))) : Bool) then x86_fault "(:UD)" else pure ()
+      (do if ((((_get_modr_m_mod modrm) == 0b11#2) && (0xF0#8 == (_get_prefixes_lck pf))) : Bool)
+          then x86_fault "(:UD)" else pure ()
           x86_add_xadd_adc_sub_sbb_or_and_xor_cmp_test_e_g 6 pm sr tr pf rex 0x19#8 modrm sib) := by
   rfl
 

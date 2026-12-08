@@ -18,6 +18,8 @@ def S_aluCarry (i : Instr) : Prop :=
   AdcRR64 i ∨ SbbRR64 i ∨ AdcRR32 i ∨ SbbRR32 i ∨ AdcRI64 i ∨
     SbbRI64 i ∨ AdcRI32 i ∨ SbbRI32 i ∨ AdcRM64 i ∨ SbbRM64 i
 
+/-- One-step simulation (`InstrSimFor Enc.enc`) for
+  every form of batch `AluCarry` (`S_aluCarry`). -/
 theorem instrSim_aluCarry : InstrSimFor Enc.enc S_aluCarry :=
   instrSim_or instrSim_adcRR64 <|
     instrSim_or instrSim_sbbRR64 <|

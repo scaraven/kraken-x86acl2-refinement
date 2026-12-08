@@ -42,14 +42,18 @@ variable [Host] (k : Nat) (aw : Width) (d : Reg64) (e : ConstExpr) (dat : Machin
 theorem adcImm64_instrEffect :
     (instrEffect k (.regular aw .W64 (.adc (.reg (.low d .W64)) (.imm e))) dat).All P ↔
     P ⟨{ dat with
-          status := .from_result (immK k e + dat.regs.get64 d + BitVec.ofNat 64 dat.status.cf.toNat) {
+          status := .from_result (immK k e + dat.regs.get64 d + BitVec.ofNat 64
+              dat.status.cf.toNat) {
             cf := (immK k e + dat.regs.get64 d + BitVec.ofNat 64 dat.status.cf.toNat).unsigned !=
               (immK k e).unsigned + (dat.regs.get64 d).unsigned + (dat.status.cf.toNat : Int)
-            af := ((immK k e + dat.regs.get64 d + BitVec.ofNat 64 dat.status.cf.toNat).take 4).unsigned !=
-              ((immK k e).take 4).unsigned + ((dat.regs.get64 d).take 4).unsigned + (dat.status.cf.toNat : Int),
+            af := ((immK k e + dat.regs.get64 d + BitVec.ofNat 64 dat.status.cf.toNat).take
+                4).unsigned !=
+              ((immK k e).take 4).unsigned + ((dat.regs.get64 d).take
+                  4).unsigned + (dat.status.cf.toNat : Int),
             of := (immK k e + dat.regs.get64 d + BitVec.ofNat 64 dat.status.cf.toNat).signed !=
               (immK k e).signed + (dat.regs.get64 d).signed + (dat.status.cf.toNat : Int) }
-          regs := dat.regs.set64 d (immK k e + dat.regs.get64 d + BitVec.ofNat 64 dat.status.cf.toNat) },
+          regs := dat.regs.set64 d (immK k e + dat.regs.get64 d + BitVec.ofNat 64
+              dat.status.cf.toNat) },
        Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ := by
   rw [← get_low64]
   exact Iff.rfl
@@ -57,14 +61,18 @@ theorem adcImm64_instrEffect :
 theorem sbbImm64_instrEffect :
     (instrEffect k (.regular aw .W64 (.sbb (.reg (.low d .W64)) (.imm e))) dat).All P ↔
     P ⟨{ dat with
-          status := .from_result (dat.regs.get64 d - immK k e - BitVec.ofNat 64 dat.status.cf.toNat) {
+          status := .from_result (dat.regs.get64 d - immK k e - BitVec.ofNat 64
+              dat.status.cf.toNat) {
             cf := (dat.regs.get64 d - immK k e - BitVec.ofNat 64 dat.status.cf.toNat).unsigned !=
               (dat.regs.get64 d).unsigned - (immK k e).unsigned - (dat.status.cf.toNat : Int)
-            af := ((dat.regs.get64 d - immK k e - BitVec.ofNat 64 dat.status.cf.toNat).take 4).unsigned !=
-              ((dat.regs.get64 d).take 4).unsigned - ((immK k e).take 4).unsigned - (dat.status.cf.toNat : Int),
+            af := ((dat.regs.get64 d - immK k e - BitVec.ofNat 64 dat.status.cf.toNat).take
+                4).unsigned !=
+              ((dat.regs.get64 d).take 4).unsigned - ((immK k e).take
+                  4).unsigned - (dat.status.cf.toNat : Int),
             of := (dat.regs.get64 d - immK k e - BitVec.ofNat 64 dat.status.cf.toNat).signed !=
               (dat.regs.get64 d).signed - (immK k e).signed - (dat.status.cf.toNat : Int) }
-          regs := dat.regs.set64 d (dat.regs.get64 d - immK k e - BitVec.ofNat 64 dat.status.cf.toNat) },
+          regs := dat.regs.set64 d (dat.regs.get64 d - immK k e - BitVec.ofNat 64
+              dat.status.cf.toNat) },
        Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ := by
   rw [← get_low64]
   exact Iff.rfl
@@ -72,33 +80,50 @@ theorem sbbImm64_instrEffect :
 theorem adcImm32_instrEffect :
     (instrEffect k (.regular aw .W32 (.adc (.reg (.low d .W32)) (.imm e))) dat).All P ↔
     P ⟨{ dat with
-          status := .from_result (immK32 k e + dat.regs.get (.low d .W32) + BitVec.ofNat 32 dat.status.cf.toNat) {
-            cf := (immK32 k e + dat.regs.get (.low d .W32) + BitVec.ofNat 32 dat.status.cf.toNat).unsigned !=
-              (immK32 k e).unsigned + (dat.regs.get (.low d .W32)).unsigned + (dat.status.cf.toNat : Int)
-            af := ((immK32 k e + dat.regs.get (.low d .W32) + BitVec.ofNat 32 dat.status.cf.toNat).take 4).unsigned !=
-              ((immK32 k e).take 4).unsigned + ((dat.regs.get (.low d .W32)).take 4).unsigned + (dat.status.cf.toNat : Int),
-            of := (immK32 k e + dat.regs.get (.low d .W32) + BitVec.ofNat 32 dat.status.cf.toNat).signed !=
-              (immK32 k e).signed + (dat.regs.get (.low d .W32)).signed + (dat.status.cf.toNat : Int) }
-          regs := dat.regs.set64 d ((immK32 k e + dat.regs.get (.low d .W32) + BitVec.ofNat 32 dat.status.cf.toNat).zeroExtend 64) },
+          status := .from_result (immK32 k e + dat.regs.get (.low d .W32) + BitVec.ofNat 32
+              dat.status.cf.toNat) {
+            cf := (immK32 k e + dat.regs.get (.low d .W32) + BitVec.ofNat 32
+                dat.status.cf.toNat).unsigned !=
+              (immK32 k e).unsigned + (dat.regs.get (.low d .W32)).unsigned + (dat.status.cf.toNat
+                  : Int)
+            af := ((immK32 k e + dat.regs.get (.low d .W32) + BitVec.ofNat 32
+                dat.status.cf.toNat).take 4).unsigned !=
+              ((immK32 k e).take 4).unsigned + ((dat.regs.get (.low d .W32)).take
+                  4).unsigned + (dat.status.cf.toNat : Int),
+            of := (immK32 k e + dat.regs.get (.low d .W32) + BitVec.ofNat 32
+                dat.status.cf.toNat).signed !=
+              (immK32 k e).signed + (dat.regs.get (.low d .W32)).signed + (dat.status.cf.toNat :
+                  Int) }
+          regs := dat.regs.set64 d ((immK32 k e + dat.regs.get (.low d .W32) + BitVec.ofNat 32
+              dat.status.cf.toNat).zeroExtend 64) },
        Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ :=
   Iff.rfl
 
 theorem sbbImm32_instrEffect :
     (instrEffect k (.regular aw .W32 (.sbb (.reg (.low d .W32)) (.imm e))) dat).All P ↔
     P ⟨{ dat with
-          status := .from_result (dat.regs.get (.low d .W32) - immK32 k e - BitVec.ofNat 32 dat.status.cf.toNat) {
-            cf := (dat.regs.get (.low d .W32) - immK32 k e - BitVec.ofNat 32 dat.status.cf.toNat).unsigned !=
-              (dat.regs.get (.low d .W32)).unsigned - (immK32 k e).unsigned - (dat.status.cf.toNat : Int)
-            af := ((dat.regs.get (.low d .W32) - immK32 k e - BitVec.ofNat 32 dat.status.cf.toNat).take 4).unsigned !=
-              ((dat.regs.get (.low d .W32)).take 4).unsigned - ((immK32 k e).take 4).unsigned - (dat.status.cf.toNat : Int),
-            of := (dat.regs.get (.low d .W32) - immK32 k e - BitVec.ofNat 32 dat.status.cf.toNat).signed !=
-              (dat.regs.get (.low d .W32)).signed - (immK32 k e).signed - (dat.status.cf.toNat : Int) }
-          regs := dat.regs.set64 d ((dat.regs.get (.low d .W32) - immK32 k e - BitVec.ofNat 32 dat.status.cf.toNat).zeroExtend 64) },
+          status := .from_result (dat.regs.get (.low d .W32) - immK32 k e - BitVec.ofNat 32
+              dat.status.cf.toNat) {
+            cf := (dat.regs.get (.low d .W32) - immK32 k e - BitVec.ofNat 32
+                dat.status.cf.toNat).unsigned !=
+              (dat.regs.get (.low d .W32)).unsigned - (immK32 k e).unsigned - (dat.status.cf.toNat
+                  : Int)
+            af := ((dat.regs.get (.low d .W32) - immK32 k e - BitVec.ofNat 32
+                dat.status.cf.toNat).take 4).unsigned !=
+              ((dat.regs.get (.low d .W32)).take 4).unsigned - ((immK32 k e).take
+                  4).unsigned - (dat.status.cf.toNat : Int),
+            of := (dat.regs.get (.low d .W32) - immK32 k e - BitVec.ofNat 32
+                dat.status.cf.toNat).signed !=
+              (dat.regs.get (.low d .W32)).signed - (immK32 k e).signed - (dat.status.cf.toNat :
+                  Int) }
+          regs := dat.regs.set64 d ((dat.regs.get (.low d .W32) - immK32 k e - BitVec.ofNat 32
+              dat.status.cf.toNat).zeroExtend 64) },
        Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ :=
   Iff.rfl
 
 end Kraken
 
+/-- One-step simulation (`InstrSimFor Enc.enc`) for `adc r64, imm` (`AdcRI64`). -/
 theorem instrSim_adcRI64 : InstrSimFor Enc.enc AdcRI64 := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨aw, d, e, rfl⟩ := hS
@@ -120,7 +145,8 @@ theorem instrSim_adcRI64 : InstrSimFor Enc.enc AdcRI64 := by
     rw [get?_gprSet_of_not_gpr _ _ _ (by intro q; cases q <;> decide)]; exact hlog
   have hrun : (x86_fetch_decode_execute ()).run σ = .ok ()
       { σ with
-        regs := ((gprSet σ.regs d (adcRes A B (cfIn f))).insert .rflags (adcFlags A B (cfIn f) f)).insert
+        regs := ((gprSet σ.regs d (adcRes A B (cfIn f))).insert .rflags (adcFlags A B (cfIn f)
+            f)).insert
           .rip (s.pc.toBitVec + BitVec.ofNat 64 bs.length)
         choiceState := σ.choiceState } := by
     rw [hpre, accNumG_adc, run_bind]
@@ -130,9 +156,11 @@ theorem instrSim_adcRI64 : InstrSimFor Enc.enc AdcRI64 := by
     exact write_iptr_run (hcan _ (Nat.le_refl _)) (by rw [get?_insert_ne (by decide)]; exact hlog1)
   rw [adcFlags, cfIn_eq h0] at hrun
   obtain ⟨hQ, hC⟩ := hstep
-  exact sim_gpr_flags_rip hR d hf _ _ _ _ _ _ _ hrun hQ (by rw [adc_res_comm]) rfl (adc_status64 A B _) rfl rfl
+  exact sim_gpr_flags_rip hR d hf _ _ _ _ _ _ _ hrun hQ (by rw [adc_res_comm]) rfl (adc_status64 A
+      B _) rfl rfl
     (by simp [hlen, ← hpc]) hC.1
 
+/-- One-step simulation (`InstrSimFor Enc.enc`) for `sbb r64, imm` (`SbbRI64`). -/
 theorem instrSim_sbbRI64 : InstrSimFor Enc.enc SbbRI64 := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨aw, d, e, rfl⟩ := hS
@@ -154,7 +182,8 @@ theorem instrSim_sbbRI64 : InstrSimFor Enc.enc SbbRI64 := by
     rw [get?_gprSet_of_not_gpr _ _ _ (by intro q; cases q <;> decide)]; exact hlog
   have hrun : (x86_fetch_decode_execute ()).run σ = .ok ()
       { σ with
-        regs := ((gprSet σ.regs d (sbbRes A B (cfIn f))).insert .rflags (sbbFlags A B (cfIn f) f)).insert
+        regs := ((gprSet σ.regs d (sbbRes A B (cfIn f))).insert .rflags (sbbFlags A B (cfIn f)
+            f)).insert
           .rip (s.pc.toBitVec + BitVec.ofNat 64 bs.length)
         choiceState := σ.choiceState } := by
     rw [hpre, accNumG_sbb, run_bind]
@@ -167,6 +196,7 @@ theorem instrSim_sbbRI64 : InstrSimFor Enc.enc SbbRI64 := by
   exact sim_gpr_flags_rip hR d hf _ _ _ _ _ _ _ hrun hQ rfl rfl (sbb_status64 A B _) rfl rfl
     (by simp [hlen, ← hpc]) hC.1
 
+/-- One-step simulation (`InstrSimFor Enc.enc`) for `adc r32, imm` (`AdcRI32`). -/
 theorem instrSim_adcRI32 : InstrSimFor Enc.enc AdcRI32 := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨aw, d, e, rfl⟩ := hS
@@ -181,7 +211,8 @@ theorem instrSim_adcRI32 : InstrSimFor Enc.enc AdcRI32 := by
     (res := (adcRes (A.setWidth 32) (immK32 k e) (cfIn f)).setWidth 64)
     (out := adcFlags (A.setWidth 32) (immK32 k e) (cfIn f) f) (undef := 0#32) (fun σ' => by
       rw [accNumG_adc, gpr_adc_spec_4_run, setWidth_setWidth_32, setWidth_setWidth_32])
-  have hw' : (((adcRes (A.setWidth 32) (immK32 k e) (cfIn f)).setWidth 64).setWidth 32).setWidth 64 =
+  have hw' : (((adcRes (A.setWidth 32) (immK32 k e) (cfIn f)).setWidth 64).setWidth
+      32).setWidth 64 =
       (adcRes (A.setWidth 32) (immK32 k e) (cfIn f)).setWidth 64 := by rw [setWidth_setWidth_32]
   rw [accNumG_adc] at hpre
   simp only [aluWrite32, show (2 == 8 || 2 == 7) = false from rfl, Bool.false_eq_true,
@@ -191,6 +222,7 @@ theorem instrSim_adcRI32 : InstrSimFor Enc.enc AdcRI32 := by
   exact carry32_post hR hf d _ (hcan bs.length (Nat.le_refl _)) _ _ _ _ _ _ hpre hQ
     (by rw [adc_res_comm]) rfl (adc_status32 _ _ _) rfl rfl (by simp [hlen, ← hpc]) hC.1
 
+/-- One-step simulation (`InstrSimFor Enc.enc`) for `sbb r32, imm` (`SbbRI32`). -/
 theorem instrSim_sbbRI32 : InstrSimFor Enc.enc SbbRI32 := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨aw, d, e, rfl⟩ := hS
@@ -205,7 +237,8 @@ theorem instrSim_sbbRI32 : InstrSimFor Enc.enc SbbRI32 := by
     (res := (sbbRes (A.setWidth 32) (immK32 k e) (cfIn f)).setWidth 64)
     (out := sbbFlags (A.setWidth 32) (immK32 k e) (cfIn f) f) (undef := 0#32) (fun σ' => by
       rw [accNumG_sbb, gpr_sbb_spec_4_run, setWidth_setWidth_32, setWidth_setWidth_32])
-  have hw' : (((sbbRes (A.setWidth 32) (immK32 k e) (cfIn f)).setWidth 64).setWidth 32).setWidth 64 =
+  have hw' : (((sbbRes (A.setWidth 32) (immK32 k e) (cfIn f)).setWidth 64).setWidth
+      32).setWidth 64 =
       (sbbRes (A.setWidth 32) (immK32 k e) (cfIn f)).setWidth 64 := by rw [setWidth_setWidth_32]
   rw [accNumG_sbb] at hpre
   simp only [aluWrite32, show (6 == 8 || 6 == 7) = false from rfl, Bool.false_eq_true,

@@ -347,6 +347,14 @@ end ConcreteExt
 #print axioms KrakenRefinement.headline_ext_step1
 #check_std_axioms KrakenRefinement.Sim.AluCarry.instrSim_aluCarry
 #check_std_axioms KrakenRefinement.Sim.Reg32.instrSim_reg32
+#check_std_axioms KrakenRefinement.Sim.Reg32.instrSim_testRI64
+#check_std_axioms KrakenRefinement.Sim.Reg32.instrSim_testRI32
+#check_std_axioms KrakenRefinement.Sim.Reg32.instrSim_inc32
+#check_std_axioms KrakenRefinement.Sim.Reg32.instrSim_not32
+#check_std_axioms KrakenRefinement.Sim.Reg32.instrSim_cmov32
+#check_std_axioms KrakenRefinement.Sim.Reg32.instrSim_imul32
+#check_std_axioms KrakenRefinement.Sim.Reg32.instrSim_imulRI64
+#check_std_axioms KrakenRefinement.Sim.Reg32.instrSim_imulRI32
 #check_std_axioms KrakenRefinement.Sim.AluCarry.aluCarryB_sound
 #check_std_axioms KrakenRefinement.Sim.Reg32.reg32B_sound
 #check_std_axioms KrakenRefinement.Ext.aluCarry_le_ext

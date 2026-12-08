@@ -73,22 +73,27 @@ lies in `[-16, 15]`, so the 32 cases are evaluated. -/
 macro "logand_eval" : tactic => `(tactic| (
   unfold logand_int
   simp only [Id.run, forIn]
-  repeat (rw [Lean.Loop.forIn_eq_of_monadTail]; simp (config := {decide := true}) [isEven, floor2])))
+  repeat (rw [Lean.Loop.forIn_eq_of_monadTail]; simp (config := {decide := true}) [isEven,
+    floor2])))
 
 /-- The model's `sbb` AF test is the sign of the 4-bit difference. -/
 theorem logand63_af (y : Int) (h1 : -16 ≤ y) (h2 : y ≤ 15) :
     ((bits_of_int (logand_int 63 y) 6).toNatInt >b 15) = decide (y < 0) := by
-  have : y = (-16) ∨ y = (-15) ∨ y = (-14) ∨ y = (-13) ∨ y = (-12) ∨ y = (-11) ∨ y = (-10) ∨ y = (-9) ∨
-      y = (-8) ∨ y = (-7) ∨ y = (-6) ∨ y = (-5) ∨ y = (-4) ∨ y = (-3) ∨ y = (-2) ∨ y = (-1) ∨
+  have : y = (-16) ∨ y = (-15) ∨ y = (-14) ∨ y = (-13) ∨ y = (-12) ∨ y = (-11) ∨
+      y = (-10) ∨ y = (-9) ∨ y = (-8) ∨ y = (-7) ∨ y = (-6) ∨ y = (-5) ∨ y = (-4) ∨
+      y = (-3) ∨ y = (-2) ∨ y = (-1) ∨
       y = 0 ∨ y = 1 ∨ y = 2 ∨ y = 3 ∨ y = 4 ∨ y = 5 ∨ y = 6 ∨ y = 7 ∨
       y = 8 ∨ y = 9 ∨ y = 10 ∨ y = 11 ∨ y = 12 ∨ y = 13 ∨ y = 14 ∨ y = 15 := by omega
-  rcases this with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> logand_eval <;> decide
+  rcases this with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl <;> logand_eval <;> decide
 
 private theorem pow_64 : ((2 : Int) ^i (64 : Int)) = 18446744073709551616 := rfl
 
 theorem ofInt_toNat_cast (n : Nat) (v : Int) :
     (((BitVec.ofInt n v).toNat : Nat) : Int) = v % ((2 ^ n : Nat) : Int) := by
-  rw [BitVec.toNat_ofInt, Int.toNat_of_nonneg (Int.emod_nonneg _ (by have := Nat.two_pow_pos n; omega))]
+  rw [BitVec.toNat_ofInt,
+    Int.toNat_of_nonneg (Int.emod_nonneg _ (by have := Nat.two_pow_pos n; omega))]
 private theorem pow_63 : ((2 : Int) ^i ((64 : Int) -i 1)) = 9223372036854775808 := rfl
 
 section W64
@@ -117,7 +122,8 @@ theorem adc64_cf_eq : ((0 ≤b (bits_of_int (a.toNatInt + (b.toNatInt + (c : Int
     omega
   rw [this, adcRes_toNat a b hc, Bool.eq_iff_iff]; simp; omega
 
-theorem adc64_of_eq : ((-(2 ^i (64 -i 1)) ≤b (bits_of_int (a.toInt + (b.toInt + (c : Int))) 65).toInt) &&
+theorem adc64_of_eq : ((-(2 ^i (64 -i 1)) ≤b (bits_of_int (a.toInt + (b.toInt + (c : Int)))
+    65).toInt) &&
     ((bits_of_int (a.toInt + (b.toInt + (c : Int))) 65).toInt <b 2 ^i (64 -i 1))) =
     ((adcRes a b c).toInt == a.toInt + b.toInt + (c : Int)) := by
   simp only [bits_of_int_eq, BitVec.toInt_ofInt, adcRes, BitVec.toInt_add, pow_63]
@@ -243,7 +249,8 @@ theorem adc32_cf_eq : ((0 ≤b (bits_of_int (a.toNatInt + (b.toNatInt + (c : Int
     omega
   rw [this, adcRes_toNat a b hc, Bool.eq_iff_iff]; simp; omega
 
-theorem adc32_of_eq : ((-(2 ^i (32 -i 1)) ≤b (bits_of_int (a.toInt + (b.toInt + (c : Int))) 33).toInt) &&
+theorem adc32_of_eq : ((-(2 ^i (32 -i 1)) ≤b (bits_of_int (a.toInt + (b.toInt + (c : Int)))
+    33).toInt) &&
     ((bits_of_int (a.toInt + (b.toInt + (c : Int))) 33).toInt <b 2 ^i (32 -i 1))) =
     ((adcRes a b c).toInt == a.toInt + b.toInt + (c : Int)) := by
   simp only [bits_of_int_eq, BitVec.toInt_ofInt, adcRes, BitVec.toInt_add, pow_31]
@@ -343,7 +350,8 @@ end W32
 variable [SailChoice]
 
 theorem gpr_adc_spec_8_run (a b : BitVec 64) (f : BitVec 32) (σ : XState) :
-    (gpr_adc_spec_8 a b f).run σ = .ok (adcRes a b (cfIn f), adcFlags a b (cfIn f) f, 0#32) σ := by
+    (gpr_adc_spec_8 a b f).run σ =
+      .ok (adcRes a b (cfIn f), adcFlags a b (cfIn f) f, 0#32) σ := by
   have hcf : BitVec.toNatInt (_get_rflagsbits_cf f) = ((cfIn f : Nat) : Int) := rfl
   have hc := cfIn_le f
   simp only [gpr_adc_spec_8, cf_spec64, pf_spec64, of_spec64, unsigned_byte_p_int,
@@ -354,7 +362,8 @@ theorem gpr_adc_spec_8_run (a b : BitVec 64) (f : BitVec 32) (σ : XState) :
   rfl
 
 theorem gpr_sbb_spec_8_run (a b : BitVec 64) (f : BitVec 32) (σ : XState) :
-    (gpr_sbb_spec_8 a b f).run σ = .ok (sbbRes a b (cfIn f), sbbFlags a b (cfIn f) f, 0#32) σ := by
+    (gpr_sbb_spec_8 a b f).run σ =
+      .ok (sbbRes a b (cfIn f), sbbFlags a b (cfIn f) f, 0#32) σ := by
   have hcf : BitVec.toNatInt (_get_rflagsbits_cf f) = ((cfIn f : Nat) : Int) := rfl
   have hc := cfIn_le f
   simp only [gpr_sbb_spec_8, pf_spec64, of_spec64,
@@ -365,7 +374,8 @@ theorem gpr_sbb_spec_8_run (a b : BitVec 64) (f : BitVec 32) (σ : XState) :
   rfl
 
 theorem gpr_adc_spec_4_run' (a b : BitVec 32) (f : BitVec 32) (σ : XState) :
-    (gpr_adc_spec_4 a b f).run σ = .ok (adcRes a b (cfIn f), adcFlags a b (cfIn f) f, 0#32) σ := by
+    (gpr_adc_spec_4 a b f).run σ =
+      .ok (adcRes a b (cfIn f), adcFlags a b (cfIn f) f, 0#32) σ := by
   have hcf : BitVec.toNatInt (_get_rflagsbits_cf f) = ((cfIn f : Nat) : Int) := rfl
   have hc := cfIn_le f
   simp only [gpr_adc_spec_4, cf_spec32, pf_spec32, of_spec32, unsigned_byte_p_int,
@@ -376,7 +386,8 @@ theorem gpr_adc_spec_4_run' (a b : BitVec 32) (f : BitVec 32) (σ : XState) :
   rfl
 
 theorem gpr_sbb_spec_4_run' (a b : BitVec 32) (f : BitVec 32) (σ : XState) :
-    (gpr_sbb_spec_4 a b f).run σ = .ok (sbbRes a b (cfIn f), sbbFlags a b (cfIn f) f, 0#32) σ := by
+    (gpr_sbb_spec_4 a b f).run σ =
+      .ok (sbbRes a b (cfIn f), sbbFlags a b (cfIn f) f, 0#32) σ := by
   have hcf : BitVec.toNatInt (_get_rflagsbits_cf f) = ((cfIn f : Nat) : Int) := rfl
   have hc := cfIn_le f
   simp only [gpr_sbb_spec_4, pf_spec32, of_spec32,

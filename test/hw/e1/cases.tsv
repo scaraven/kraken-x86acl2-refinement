@@ -1,6 +1,7 @@
-# Stage E1 (EXTEND-ABC §6): adc/sbb (A-1) and the landed Reg32 forms (A-16), each with start
+# Stage E1 (EXTEND-ABC §6): adc/sbb (A-1) and the seventeen Reg32 forms (A-16), each with start
 # CF = 0 and CF = 1 (the last column is CZSO), at carry/borrow, overflow, AF and zero boundaries,
-# including the accumulator encodings (REX.W 15/1D id, 1D id, 0D, 35, 05, 25) and both memory
+# including the accumulator encodings (REX.W 15/1D/35/A9 id; 1D, 0D, 35, 2D, 05, 25, A9 id), the
+# signed-overflow edges of imul and a taken and a skipped cmovl, and both memory
 # shapes of adc/sbb r64, m64 (base+disp with rsp, rbx; base+index with rbp, rcx, scales 8 and 4,
 # heap 0x7ffe00001000..0x1fff). Kraken leaves AF undefined for and/or/xor; hw.py masks the model's
 # undefined bits (README.md).
@@ -102,3 +103,40 @@ xorri32-cf0	xorl $74565, %r9d	r9=0xffffffff00012345	0000
 xorri32-cf1	xorl $74565, %r9d	r9=0xffffffff00012345	1000
 xorri32-eax-cf0	xorl $-1, %eax	rax=0x0	0000
 xorri32-eax-cf1	xorl $-1, %eax	rax=0x0	1000
+xorri64-eax-cf0	xorq $0x12345678, %rax	rax=0xffffffff00000000	0000
+xorri64-eax-cf1	xorq $0x12345678, %rax	rax=0xffffffff00000000	1000
+xorri32-eax-imm32-cf0	xorl $0x12345678, %eax	rax=0xffffffff12345678	0000
+xorri32-eax-imm32-cf1	xorl $0x12345678, %eax	rax=0xffffffff12345678	1000
+subri32-eax-imm32-cf0	subl $0x12345678, %eax	rax=0x12345677	0000
+subri32-eax-imm32-cf1	subl $0x12345678, %eax	rax=0x12345677	1000
+testri64-rax-cf0	testq $0x12345678, %rax	rax=0x10000000	0000
+testri64-rax-cf1	testq $0x12345678, %rax	rax=0x10000000	1000
+testri64-r10-cf0	testq $0x7, %r10	r10=0x8000000000000008	0000
+testri64-r10-cf1	testq $0x7, %r10	r10=0x8000000000000008	1000
+testri32-cf0	testl $0xff, %ecx	rcx=0xffffffff00000080	0000
+testri32-cf1	testl $0xff, %ecx	rcx=0xffffffff00000080	1000
+testri32-eax-cf0	testl $0x80000000, %eax	rax=0x80000000	0000
+testri32-eax-cf1	testl $0x80000000, %eax	rax=0x80000000	1000
+inc32-cf0	incl %r9d	r9=0x7fffffff	0000
+inc32-cf1	incl %r9d	r9=0x7fffffff	1000
+inc32-wrap-cf0	incl %r9d	r9=0x12345678ffffffff	0000
+inc32-wrap-cf1	incl %r9d	r9=0x12345678ffffffff	1000
+inc32-af-cf0	incl %r9d	r9=0xf	0000
+inc32-af-cf1	incl %r9d	r9=0xf	1000
+not32-cf0	notl %esi	rsi=0xffffffff0000ffff	0000
+not32-cf1	notl %esi	rsi=0xffffffff0000ffff	1000
+cmovl32-take-cf0	cmovll %ecx, %r8d	rcx=0xffffffff00000005,r8=0x1234567812345678	0010
+cmovl32-take-cf1	cmovll %ecx, %r8d	rcx=0xffffffff00000005,r8=0x1234567812345678	1010
+cmovl32-skip-cf0	cmovll %ecx, %r8d	rcx=0xffffffff00000005,r8=0x1234567812345678	0000
+imul32-cf0	imull %ebx, %edx	rdx=0xffffffff00010000,rbx=0x10000	0000
+imul32-cf1	imull %ebx, %edx	rdx=0xffffffff00010000,rbx=0x10000	1000
+imul32-small-cf0	imull %ebx, %edx	rdx=0x3,rbx=0xfffffffffffffffe	0000
+imul32-small-cf1	imull %ebx, %edx	rdx=0x3,rbx=0xfffffffffffffffe	1000
+imulri64-s8-cf0	imulq $10, %rbx, %rax	rbx=0x7fffffffffffffff	0000
+imulri64-s8-cf1	imulq $10, %rbx, %rax	rbx=0x7fffffffffffffff	1000
+imulri64-imm32-cf0	imulq $1000, %r12	r12=0xfffffffffffffffd	0000
+imulri64-imm32-cf1	imulq $1000, %r12	r12=0xfffffffffffffffd	1000
+imulri32-s8-cf0	imull $-5, %ecx, %r8d	rcx=0xffffffff40000000,r8=0x1	0000
+imulri32-s8-cf1	imull $-5, %ecx, %r8d	rcx=0xffffffff40000000,r8=0x1	1000
+imulri32-imm32-cf0	imull $100000, %eax	rax=0x12345	0000
+imulri32-imm32-cf1	imull $100000, %eax	rax=0x12345	1000

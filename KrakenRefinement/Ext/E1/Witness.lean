@@ -57,8 +57,10 @@ private theorem e1_canonical_2 : Canonical (Host.addrOf 2).toBitVec := by
 
 /-- Kraken: from `e1Start`, `adc rax, rbx` then `sub eax, ebx` leave rax = 2. -/
 theorem e1_two_steps :
-    Eventually step1C (fun s => s.data.regs.get64 .rax = 2#64 ∧ s.pc = Host.addrOf 2) e1Start := by
-  refine .step _ (fun s => s.data.regs = e1Regs1 ∧ s.pc = Host.addrOf 1) ?_ fun s ⟨hr, hp⟩ => ?_
+    Eventually step1C (fun s => s.data.regs.get64 .rax = 2#64 ∧ s.pc = Host.addrOf 2)
+      e1Start := by
+  refine .step _ (fun s => s.data.regs = e1Regs1 ∧ s.pc = Host.addrOf 1) ?_
+    fun s ⟨hr, hp⟩ => ?_
   · unfold step1C
     have hpc : e1Start.pc = Host.addrOf 0 := by rw [e1_addrOf_0]; rfl
     rw [step1_eq_instrEffect e1_prog_0 hpc, AluCarry.adcRR64_instrEffect]

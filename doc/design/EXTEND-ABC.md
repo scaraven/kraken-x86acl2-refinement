@@ -1190,20 +1190,25 @@ review is clean, as in DESIGN §6.6.
 | — | optional D-K (b), a statement change | `Statement/Defs.lean` (edit), `Model/Mode.lean` (edit) | 0 | not estimated | — | — |
 
 
-**Status of E1 (landed in part).** `S_aluCarry` has all ten A-1 forms (`adc`/`sbb` r64,r64 ·
-r64,imm · r32,r32 · r32,imm · r64,m64 with base+disp and base+index). `S_reg32` has 9 of the 17
-A-16 forms: `add`/`sub`/`and`/`xor` r32,imm, `sub`/`and`/`cmp` r32,r32, `or`/`xor` r64,imm. Not
-landed (not found false; they need new model runs): `test` r64,imm and r32,imm (`F7 /0`, `A9`),
-`inc r32`, `not r32`, `cmovcc r32` (the model zero-extends the destination when the condition
-fails, `Out/Conditional.lean:312`), `imul r32,r32`, `imul` r64,r64,imm and r32,r32,imm (`69`,
-`6B`). The model's `sbb` AF (`sbb_af_spec*`) is a Sail `while` loop (`logand_int`) that the
-kernel does not reduce; `Model/Forms/AluCarry/Spec.lean` unfolds it with
-`Lean.Loop.forIn_eq_of_monadTail`. Files: `Model/Forms/AluCarry/`, `Sim/Forms/AluCarry/`,
-`Sim/Forms/Reg32/` (the Reg32 forms reuse the existing size-4 model runs, so there is no
-`Model/Forms/Reg32/`), `KR/Ext/E1/`; 2,732 counted lines; every file under 12 CPU-s
-(`Model/Forms/AluCarry/Spec.lean` 11.3 s, the others under 3 s). Hardware: `test/hw/e1/`
-(98 vectors, CF in {0, 1}, all agree); encoder bytes against GNU as: `test/genc/e1/` (38 texts,
-all agree).
+**Status of E1 (landed).** `S_aluCarry` has all ten A-1 forms (`adc`/`sbb` r64,r64 · r64,imm ·
+r32,r32 · r32,imm · r64,m64 with base+disp and base+index). `S_reg32` has all 17 A-16 forms:
+`add`/`sub`/`and`/`xor` r32,imm, `sub`/`and`/`cmp` r32,r32, `or`/`xor` r64,imm, `test` r64,imm
+and r32,imm (`F7 /0`, `A9`), `inc r32`, `not r32`, `cmovcc r32,r32` (the model zero-extends
+the destination also when the condition fails, `Out/Conditional.lean:312`, as Kraken does),
+`imul r32,r32` and `imul` r64/r32 with an immediate (`69`, `6B`, three- and two-operand
+spellings). The model's `sbb` AF (`sbb_af_spec*`) is a Sail `while` loop (`logand_int`) that
+the kernel does not reduce; `Model/Forms/AluCarry/Spec.lean` unfolds it with
+`Lean.Loop.forIn_eq_of_monadTail`. Files: `Model/Forms/AluCarry/`, `Model/Forms/Reg32/` (the
+size-4 runs of `not`, `inc`, `cmovcc`, `imul 0F AF` and `imul 69/6B`), `Sim/Forms/AluCarry/`,
+`Sim/Forms/Reg32/`, `KR/Ext/E1/`; 4,790 lines (`wc -l`, 26 files); every file under 12 CPU-s
+(`Model/Forms/AluCarry/Spec.lean` 11.8 s, `Sim/Forms/Reg32/Imul.lean` 11.7 s,
+`Sim/Forms/Reg32/Test.lean` 6.9 s, the others under 3 s). Hardware: `test/hw/e1/` (135 vectors,
+CF in {0, 1}, all agree); encoder bytes against GNU as: `test/genc/e1/` (53 texts, all agree).
+Not tested in E1: no `test/lockstep3` directed cells were added (§6 lockstep3), no rows were
+added to `test/genc/Gen.lean` or its LLVM comparison (only the GNU as check above), and only
+the default hint's bytes were checked, so the swapped register-register encodings (`11`/`13`,
+`19`/`1B`, `29`/`2B`, `21`/`23`, `39`/`3B` with the hint's `swap` bit) were not compared with
+hardware or an assembler; the proofs cover them, through `Enc.enc` under every hint.
 
 Total: 216 forms; lines 23,570-34,570 (the sum of the per-stage ranges); CPU 236-1,211 s, that
 is 4-21 CPU-min. **How the CPU and RSS columns were extrapolated:** CPU = lines / 100 × 1.0 s

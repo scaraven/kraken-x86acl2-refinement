@@ -36,6 +36,13 @@ import KrakenRefinement.Sim.Forms.AluCarry.Classify
 import KrakenRefinement.Sim.Forms.AluCarry.Sound
 import KrakenRefinement.Sim.Forms.Reg32.RR32
 import KrakenRefinement.Sim.Forms.Reg32.RI
+import KrakenRefinement.Model.Forms.Reg32.Unary
+import KrakenRefinement.Model.Forms.Reg32.Cmov
+import KrakenRefinement.Model.Forms.Reg32.Imul
+import KrakenRefinement.Sim.Forms.Reg32.Test
+import KrakenRefinement.Sim.Forms.Reg32.Unary
+import KrakenRefinement.Sim.Forms.Reg32.Cmov
+import KrakenRefinement.Sim.Forms.Reg32.Imul
 import KrakenRefinement.Sim.Forms.Reg32
 import KrakenRefinement.Sim.Forms.Reg32.Classify
 import KrakenRefinement.Sim.Forms.Reg32.Sound

@@ -36,4 +36,19 @@ agree  andl $255, %edi                    Enc.enc 81e7ff000000             gas 8
 agree  andl $-256, %eax                   Enc.enc 2500ffffff               gas 2500ffffff
 agree  xorl $74565, %r9d                  Enc.enc 4181f145230100           gas 4181f145230100
 agree  xorl $-1, %eax                     Enc.enc 83f0ff                   gas 83f0ff
-forms texts: 38 agree: 38 differ: 0
+agree  xorq $305419896, %rax              Enc.enc 483578563412             gas 483578563412
+agree  xorl $305419896, %eax              Enc.enc 3578563412               gas 3578563412
+agree  subl $305419896, %eax              Enc.enc 2d78563412               gas 2d78563412
+agree  testq $305419896, %rax             Enc.enc 48a978563412             gas 48a978563412
+agree  testq $7, %r10                     Enc.enc 49f7c207000000           gas 49f7c207000000
+agree  testl $255, %ecx                   Enc.enc f7c1ff000000             gas f7c1ff000000
+agree  testl $2147483648, %eax            Enc.enc a900000080               gas a900000080
+agree  incl %r9d                          Enc.enc 41ffc1                   gas 41ffc1
+agree  notl %esi                          Enc.enc f7d6                     gas f7d6
+agree  cmovl %ecx, %r8d                   Enc.enc 440f4cc1                 gas 440f4cc1
+agree  imull %ebx, %edx                   Enc.enc 0fafd3                   gas 0fafd3
+agree  imulq $10, %rbx, %rax              Enc.enc 486bc30a                 gas 486bc30a
+agree  imulq $1000, %r12                  Enc.enc 4d69e4e8030000           gas 4d69e4e8030000
+agree  imull $-5, %ecx, %r8d              Enc.enc 446bc1fb                 gas 446bc1fb
+agree  imull $100000, %eax                Enc.enc 69c0a0860100             gas 69c0a0860100
+forms texts: 53 agree: 53 differ: 0

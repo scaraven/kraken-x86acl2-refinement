@@ -28,7 +28,8 @@ theorem ri64_decodeG (k : Nat) (hk : k < 8) (r : Reg64) :
       accNumG (UInt8.ofNat (k * 8 + 5)).toBitVec ∧
     IsAccG (UInt8.ofNat (k * 8 + 5)).toBitVec ∧
     (0x00#8 == (0x01#8 &&& (UInt8.ofNat (k * 8 + 5)).toBitVec)) = false := by
-  rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7) with
+  rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7)
+    with
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> cases r <;>
     refine ⟨by decide, by decide, by decide, by decide, by decide, ?_, by decide⟩ <;>
     simp [IsAccG]
@@ -56,7 +57,8 @@ theorem alu_ri64_preG {σ : XState} (hm : UserMode64 σ) {pc : BitVec 64}
     (x86_fetch_decode_execute ()).run σ =
       (do write_user_rflags out undef
           write_iptr .Mode_64bit ((pc + BitVec.ofNat 64 bs.length).setWidth 48)).run
-        { σ with regs := aluWrite (accNumG (UInt8.ofNat (k * 8 + 5)).toBitVec) σ.regs r res } := by
+        { σ with
+          regs := aluWrite (accNumG (UInt8.ofNat (k * 8 + 5)).toBitVec) σ.regs r res } := by
   obtain ⟨hr1, hr2, hmod, hrm, hn, hacc, hbyte⟩ := ri64_decodeG k hk r
   have hb' := bytes_getD hb
   rcases hshape with ⟨hsh, hin⟩ | ⟨hsh, hin⟩ | ⟨rfl, hsh, hin⟩
@@ -132,7 +134,8 @@ theorem alu_ri64_startG [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {k : 
     {A : BitVec 64} (hA : gprGet? σ.regs r = some A) {f : BitVec 32}
     (hf : σ.regs.get? .rflags = some f) :
     ∃ B, immK k e = B ∧ ∀ {res : BitVec 64} {out undef : BitVec 32},
-      (∀ σ', (gpr_arith_logic_spec 8 (accNumG (UInt8.ofNat (kd * 8 + 5)).toBitVec) A B f).run σ' =
+      (∀ σ',
+        (gpr_arith_logic_spec 8 (accNumG (UInt8.ofNat (kd * 8 + 5)).toBitVec) A B f).run σ' =
         .ok (res, out, undef) σ') →
       (x86_fetch_decode_execute ()).run σ =
         (do write_user_rflags out undef
@@ -170,7 +173,8 @@ theorem ri32_decodeG (k : Nat) (hk : k < 8) (y : Reg64) :
       logbitp_bits 3 (rex32b .rax y).toBitVec = false ∧
       regOfIdx (reg_index (_get_modr_m_r_m (Enc.modrm 3 k (Enc.regNum y)).toBitVec)
         (rex32b .rax y).toBitVec 0#2) = y) := by
-  rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7) with
+  rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7)
+    with
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> cases y <;>
     refine ⟨by decide, by decide, ?_, by decide, by decide, by decide⟩ <;> simp [IsAccG]
 
@@ -208,7 +212,8 @@ theorem alu_ri32_startG [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {k : 
   rw [hB] at hspec
   obtain ⟨-, hn, hacc, hbyte, -, -⟩ := ri32_decodeG kd hkd r
   rcases hshape with ⟨hsh, hin⟩ | ⟨hsh, hin⟩ | ⟨rfl, hsh, hin⟩
-  · obtain ⟨L, rx, pn, hl, hL, hw, hy, htl, hrun⟩ := ri32_fetch hm hrip (by omega) hsh hbytes hcan
+  · obtain ⟨L, rx, pn, hl, hL, hw, hy, htl, hrun⟩ :=
+      ri32_fetch hm hrip (by omega) hsh hbytes hcan
       (by decide) (by decide) (by decide) (by decide) (by decide)
     have hl1 : bs.length = L + 1 := by rw [hl]; simp [Enc.leBytes]
     have hmod := (ri32_decodeG kd hkd r).1
@@ -228,7 +233,8 @@ theorem alu_ri32_startG [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {k : 
       (fun σ' => by rw [hn, rbAcc_leBytes, imm8_32 _ hin]; exact hspec σ')
     rw [hn, hy] at this
     exact this
-  · obtain ⟨L, rx, pn, hl, hL, hw, hy, htl, hrun⟩ := ri32_fetch hm hrip (by omega) hsh hbytes hcan
+  · obtain ⟨L, rx, pn, hl, hL, hw, hy, htl, hrun⟩ :=
+      ri32_fetch hm hrip (by omega) hsh hbytes hcan
       (by decide) (by decide) (by decide) (by decide) (by decide)
     have hl4 : bs.length = L + 4 := by rw [hl]; simp [Enc.leBytes]
     have hmod := (ri32_decodeG kd hkd r).1

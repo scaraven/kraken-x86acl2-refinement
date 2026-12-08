@@ -90,7 +90,8 @@ theorem carry32_post [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {s s' : 
     (hz : s'.data.zmms = s.data.zmms) (hs : s'.data.status = ⟨c, p, a, z, sf, o⟩)
     (hdf : s'.data.df = s.data.df) (hdmem : s'.data.dmem = s.data.dmem)
     (hpc : pc = s'.pc.toBitVec) (hcan : Canonical s'.pc.toBitVec) :
-    ∃ n σ' s', runN n σ = some σ' ∧ Q s' ∧ R Enc.enc hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s' := by
+    ∃ n σ' s', runN n σ = some σ' ∧ Q s' ∧ R Enc.enc hints s' σ' ∧ Frame s σ σ' ∧
+      SameDom s s' := by
   have hlog := hR.mode.log_register_writes
   have hfl : (gprSet σ.regs d (v.setWidth 64)).get? .rflags = some f := by
     rw [rflags_gprSet]; exact hf
@@ -106,6 +107,7 @@ theorem carry32_post [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {s s' : 
     exact write_iptr_run hc (by rw [get?_insert_ne (by decide)]; exact hlog1)
   exact sim_gpr_flags_rip hR d hf _ _ _ _ _ _ _ hrun hQ hregs hz hs hdf hdmem hpc hcan
 
+/-- One-step simulation (`InstrSimFor Enc.enc`) for `adc r32, r32` (`AdcRR32`). -/
 theorem instrSim_adcRR32 : InstrSimFor Enc.enc AdcRR32 := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨aw, d, r, rfl⟩ := hS
@@ -130,7 +132,8 @@ theorem instrSim_adcRR32 : InstrSimFor Enc.enc AdcRR32 := by
   have hpre : (x86_fetch_decode_execute ()).run σ =
       (do write_user_rflags (adcFlags (A.setWidth 32) (B.setWidth 32) (cfIn f) f) 0#32
           write_iptr .Mode_64bit ((s.pc.toBitVec + BitVec.ofNat 64 bs.length).setWidth 48)).run
-        { σ with regs := gprSet σ.regs d ((adcRes (A.setWidth 32) (B.setWidth 32) (cfIn f)).setWidth 64) } := by
+        { σ with regs := gprSet σ.regs d ((adcRes (A.setWidth 32) (B.setWidth 32) (cfIn
+            f)).setWidth 64) } := by
     cases hsw : (hints k).swap
     · simp only [hsw, Bool.false_eq_true, ↓reduceIte] at hbs'
       rw [step32_eg hm hrip hbs' hbytes hcan (by decide) (by decide) (by decide) (by decide)
@@ -153,6 +156,7 @@ theorem instrSim_adcRR32 : InstrSimFor Enc.enc AdcRR32 := by
   exact carry32_post hR hf d _ (hcan bs.length (Nat.le_refl _)) _ _ _ _ _ _ hpre hQ
     (by rw [adc_res_comm]) rfl (adc_status32 _ _ _) rfl rfl (by simp [hlen, ← hpc]) hC.1
 
+/-- One-step simulation (`InstrSimFor Enc.enc`) for `sbb r32, r32` (`SbbRR32`). -/
 theorem instrSim_sbbRR32 : InstrSimFor Enc.enc SbbRR32 := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨aw, d, r, rfl⟩ := hS
@@ -177,7 +181,8 @@ theorem instrSim_sbbRR32 : InstrSimFor Enc.enc SbbRR32 := by
   have hpre : (x86_fetch_decode_execute ()).run σ =
       (do write_user_rflags (sbbFlags (A.setWidth 32) (B.setWidth 32) (cfIn f) f) 0#32
           write_iptr .Mode_64bit ((s.pc.toBitVec + BitVec.ofNat 64 bs.length).setWidth 48)).run
-        { σ with regs := gprSet σ.regs d ((sbbRes (A.setWidth 32) (B.setWidth 32) (cfIn f)).setWidth 64) } := by
+        { σ with regs := gprSet σ.regs d ((sbbRes (A.setWidth 32) (B.setWidth 32) (cfIn
+            f)).setWidth 64) } := by
     cases hsw : (hints k).swap
     · simp only [hsw, Bool.false_eq_true, ↓reduceIte] at hbs'
       rw [step32_eg hm hrip hbs' hbytes hcan (by decide) (by decide) (by decide) (by decide)

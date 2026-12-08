@@ -9,6 +9,11 @@ import KrakenRefinement.Sim.Forms.AluCarry.RR32
 (`81/83 /0, /5, /4, /6`, eax: `05 2D 25 35`). Each proof copies the existing proof for a
 sibling digit (`and r64, imm`, `or`/`cmp r32, imm`, `Sim/Forms/AluImm`), with the common starts
 `alu_ri64_startG`/`alu_ri32_startG` that accept every digit.
+
+Shared with batch `AluCarry`: those starts live in `Sim/Forms/AluCarry/RiStart.lean`
+(namespace `Sim.AluImm`), and the accumulator runs (`IsAccG`, `accNumG`) in
+`Model/Forms/AluCarry/Acc.lean` (namespace `Model.AluImm`). They were written for both batches
+and placed with `AluCarry` because that batch landed first; `Reg32/Test.lean` uses them too.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
@@ -18,7 +23,8 @@ open KrakenRefinement.Sim.AluImm KrakenRefinement.Sim.AluReg
 namespace KrakenRefinement.Sim.Reg32
 
 /-- `or r64, imm`. -/
-def OrRI64 (i : Instr) : Prop := ∃ aw d e, i = .regular aw .W64 (.or (.reg (.low d .W64)) (.imm e))
+def OrRI64 (i : Instr) : Prop :=
+  ∃ aw d e, i = .regular aw .W64 (.or (.reg (.low d .W64)) (.imm e))
 
 /-- `xor r64, imm`. -/
 def XorRI64 (i : Instr) : Prop :=
@@ -120,6 +126,7 @@ end Kraken
 
 /-! ## The proofs -/
 
+/-- One-step simulation (`InstrSimFor Enc.enc`) for `or r64, imm` (`OrRI64`). -/
 theorem instrSim_orRI64 : InstrSimFor Enc.enc OrRI64 := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨aw, d, e, rfl⟩ := hS
@@ -158,6 +165,7 @@ theorem instrSim_orRI64 : InstrSimFor Enc.enc OrRI64 := by
   exact sim_gpr_flags_rip hR d hf false _ _ _ _ false _ hrun hQ rfl rfl
     (status_from_result _ _) rfl rfl (by simp [hlen, ← hpc]) hC.1
 
+/-- One-step simulation (`InstrSimFor Enc.enc`) for `xor r64, imm` (`XorRI64`). -/
 theorem instrSim_xorRI64 : InstrSimFor Enc.enc XorRI64 := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨aw, d, e, rfl⟩ := hS
@@ -196,6 +204,7 @@ theorem instrSim_xorRI64 : InstrSimFor Enc.enc XorRI64 := by
   exact sim_gpr_flags_rip hR d hf false _ _ _ _ false _ hrun hQ rfl rfl
     (status_from_result _ _) rfl rfl (by simp [hlen, ← hpc]) hC.1
 
+/-- One-step simulation (`InstrSimFor Enc.enc`) for `and r32, imm` (`AndRI32`). -/
 theorem instrSim_andRI32 : InstrSimFor Enc.enc AndRI32 := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨aw, d, e, rfl⟩ := hS
@@ -235,6 +244,7 @@ theorem instrSim_andRI32 : InstrSimFor Enc.enc AndRI32 := by
   exact sim_gpr_flags_rip hR d hf false _ _ _ _ false _ hrun hQ rfl rfl
     (status_from_result32 _ _) rfl rfl (by simp [hlen, ← hpc]) hC.1
 
+/-- One-step simulation (`InstrSimFor Enc.enc`) for `xor r32, imm` (`XorRI32`). -/
 theorem instrSim_xorRI32 : InstrSimFor Enc.enc XorRI32 := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨aw, d, e, rfl⟩ := hS
@@ -274,6 +284,7 @@ theorem instrSim_xorRI32 : InstrSimFor Enc.enc XorRI32 := by
   exact sim_gpr_flags_rip hR d hf false _ _ _ _ false _ hrun hQ rfl rfl
     (status_from_result32 _ _) rfl rfl (by simp [hlen, ← hpc]) hC.1
 
+/-- One-step simulation (`InstrSimFor Enc.enc`) for `sub r32, imm` (`SubRI32`). -/
 theorem instrSim_subRI32 : InstrSimFor Enc.enc SubRI32 := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨aw, d, e, rfl⟩ := hS
@@ -287,7 +298,8 @@ theorem instrSim_subRI32 : InstrSimFor Enc.enc SubRI32 := by
     (fun _ _ _ => rfl) hbs hlen hbytes hcan hm hR.pc.1 hA hf
     (res := (A.setWidth 32 - immK32 k e).setWidth 64)
     (out := subFlags32 (A.setWidth 32) (immK32 k e) f) (undef := 0#32) (fun σ' => by
-      rw [accNumG_5, gpr_sub_spec_size4_run 4 (by decide), setWidth_setWidth_32, setWidth_setWidth_32])
+      rw [accNumG_5, gpr_sub_spec_size4_run 4 (by decide), setWidth_setWidth_32,
+        setWidth_setWidth_32])
   have hw' : (((A.setWidth 32 - immK32 k e).setWidth 64).setWidth 32).setWidth 64 =
       (A.setWidth 32 - immK32 k e).setWidth 64 := by rw [setWidth_setWidth_32]
   rw [accNumG_5] at hpre
@@ -298,6 +310,7 @@ theorem instrSim_subRI32 : InstrSimFor Enc.enc SubRI32 := by
   exact AluCarry.carry32_post hR hf d _ (hcan bs.length (Nat.le_refl _)) _ _ _ _ _ _ hpre hQ
     rfl rfl (cmp_status32 _ _) rfl rfl (by simp [hlen, ← hpc]) hC.1
 
+/-- One-step simulation (`InstrSimFor Enc.enc`) for `add r32, imm` (`AddRI32`). -/
 theorem instrSim_addRI32 : InstrSimFor Enc.enc AddRI32 := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨aw, d, e, rfl⟩ := hS

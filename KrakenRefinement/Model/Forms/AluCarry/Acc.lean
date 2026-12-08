@@ -5,8 +5,12 @@ import KrakenRefinement.Model.Forms.AluImm.AluRI32
 
 `Model/Forms/AluImm/Acc.lean` covers the accumulator opcodes `05 0D 25 2D 3D` (add or and sub
 cmp). Here the same runs (`alu_rax_i64_runG`, `alu_eax_i32_runG`, copies of `alu_rax_i64_run` and
-`alu_eax_i32_run`) for all eight full-width opcodes `05+8k`, so that `adc` (`15`), `sbb` (`1D`)
-and `xor` (`35`) get them too. `accNumG` is the model's handler number of each.
+`alu_eax_i32_run`) for all eight full-width opcodes `05+8k` and for `A9` (`test`), so that `adc`
+(`15`), `sbb` (`1D`), `xor` (`35`) and `test` (`A9`) get them too. `accNumG` is the model's
+handler number of each (`dispatch_accG` checks it against `one_byte_opcode_execute`).
+
+The lemmas sit in namespace `Model.AluImm` next to the originals they copy; they are shared by
+the batches `AluCarry` and `Reg32`.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
@@ -16,16 +20,17 @@ namespace KrakenRefinement.Model.AluImm
 
 variable [SailChoice]
 
-/-- The model's operation number of the full-width accumulator opcode `op` (`05+8k`). -/
+/-- The model's operation number of the full-width accumulator opcode `op` (`05+8k`, and `A9`
+for `test`). -/
 def accNumG (op : BitVec 8) : Nat :=
   if op = 0x05#8 then 0 else if op = 0x0D#8 then 1 else if op = 0x15#8 then 2 else
   if op = 0x1D#8 then 6 else if op = 0x25#8 then 3 else if op = 0x2D#8 then 4 else
-  if op = 0x35#8 then 5 else 8
+  if op = 0x35#8 then 5 else if op = 0x3D#8 then 8 else 7
 
-/-- The eight full-width accumulator opcodes `05+8k`. -/
+/-- The nine full-width accumulator opcodes: `05+8k` and `A9` (`test`). -/
 def IsAccG (op : BitVec 8) : Prop :=
   op = 0x05#8 ∨ op = 0x0D#8 ∨ op = 0x15#8 ∨ op = 0x1D#8 ∨ op = 0x25#8 ∨ op = 0x2D#8 ∨
-    op = 0x35#8 ∨ op = 0x3D#8
+    op = 0x35#8 ∨ op = 0x3D#8 ∨ op = 0xA9#8
 
 set_option maxRecDepth 4000 in
 theorem dispatch_accG (pm sr tr pf rex op modrm sib) (h : IsAccG op) :
@@ -33,7 +38,7 @@ theorem dispatch_accG (pm sr tr pf rex op modrm sib) (h : IsAccG op) :
       (do if ((0xF0#8 == (_get_prefixes_lck pf)) : Bool) then x86_fault "(:UD)" else pure ()
           x86_add_adc_sub_sbb_or_and_xor_cmp_test_rax_i (accNumG op) pm sr tr pf rex op modrm
             sib) := by
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
 
 omit [SailChoice] in
 /-- Decode facts of the accumulator opcodes. -/
@@ -42,7 +47,7 @@ theorem accG_op_facts {op : BitVec 8} (h : IsAccG op) :
     (bits_of_int (ash_int (BitVec.toNatInt op) (-4)) 4 == 4#4) = false ∧
     (op == 0xC5#8 || op == 0xC4#8) = false ∧ (op == 0x62#8) = false ∧
     one_byte_opcode_modr_m_p .Mode_64bit op = false := by
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 theorem dispatch_accG' (sr tr rex op) (pn : BitVec 4) (h : IsAccG op) :
     one_byte_opcode_execute .Mode_64bit sr tr (pfOf op pn) rex op 0#8 0#8 =
@@ -62,7 +67,8 @@ theorem alu_rax_i64_runG {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     {a : BitVec 64} (hrax : gprGet? σ.regs .rax = some a)
     {fl : BitVec 32} (hf : σ.regs.get? .rflags = some fl)
     {r : BitVec 64} {out undef : BitVec 32}
-    (hspec : ∀ σ', (gpr_arith_logic_spec 8 (accNumG op) a ((rbAcc 4 f 4).signExtend 64) fl).run σ' =
+    (hspec : ∀ σ',
+      (gpr_arith_logic_spec 8 (accNumG op) a ((rbAcc 4 f 4).signExtend 64) fl).run σ' =
       .ok (r, out, undef) σ') :
     (x86_fetch_decode_execute ()).run σ =
       (do write_user_rflags out undef

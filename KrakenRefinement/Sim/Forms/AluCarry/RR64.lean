@@ -30,13 +30,16 @@ theorem adcRR64_instrEffect [Host] (k : Nat) (aw : Width) (d r : Reg64) (dat : M
     P ⟨{ dat with
           status := .from_result
             (dat.regs.get64 r + dat.regs.get64 d + BitVec.ofNat 64 dat.status.cf.toNat) {
-            cf := (dat.regs.get64 r + dat.regs.get64 d + BitVec.ofNat 64 dat.status.cf.toNat).unsigned !=
-              (dat.regs.get64 r).unsigned + (dat.regs.get64 d).unsigned + (dat.status.cf.toNat : Int)
+            cf := (dat.regs.get64 r + dat.regs.get64 d + BitVec.ofNat 64
+                dat.status.cf.toNat).unsigned !=
+              (dat.regs.get64 r).unsigned + (dat.regs.get64 d).unsigned + (dat.status.cf.toNat :
+                  Int)
             af := ((dat.regs.get64 r + dat.regs.get64 d +
                 BitVec.ofNat 64 dat.status.cf.toNat).take 4).unsigned !=
               ((dat.regs.get64 r).take 4).unsigned + ((dat.regs.get64 d).take 4).unsigned +
                 (dat.status.cf.toNat : Int),
-            of := (dat.regs.get64 r + dat.regs.get64 d + BitVec.ofNat 64 dat.status.cf.toNat).signed !=
+            of := (dat.regs.get64 r + dat.regs.get64 d + BitVec.ofNat 64
+                dat.status.cf.toNat).signed !=
               (dat.regs.get64 r).signed + (dat.regs.get64 d).signed + (dat.status.cf.toNat : Int) }
           regs := dat.regs.set64 d
             (dat.regs.get64 r + dat.regs.get64 d + BitVec.ofNat 64 dat.status.cf.toNat) },
@@ -51,13 +54,16 @@ theorem sbbRR64_instrEffect [Host] (k : Nat) (aw : Width) (d r : Reg64) (dat : M
     P ⟨{ dat with
           status := .from_result
             (dat.regs.get64 d - dat.regs.get64 r - BitVec.ofNat 64 dat.status.cf.toNat) {
-            cf := (dat.regs.get64 d - dat.regs.get64 r - BitVec.ofNat 64 dat.status.cf.toNat).unsigned !=
-              (dat.regs.get64 d).unsigned - (dat.regs.get64 r).unsigned - (dat.status.cf.toNat : Int)
+            cf := (dat.regs.get64 d - dat.regs.get64 r - BitVec.ofNat 64
+                dat.status.cf.toNat).unsigned !=
+              (dat.regs.get64 d).unsigned - (dat.regs.get64 r).unsigned - (dat.status.cf.toNat :
+                  Int)
             af := ((dat.regs.get64 d - dat.regs.get64 r -
                 BitVec.ofNat 64 dat.status.cf.toNat).take 4).unsigned !=
               ((dat.regs.get64 d).take 4).unsigned - ((dat.regs.get64 r).take 4).unsigned -
                 (dat.status.cf.toNat : Int),
-            of := (dat.regs.get64 d - dat.regs.get64 r - BitVec.ofNat 64 dat.status.cf.toNat).signed !=
+            of := (dat.regs.get64 d - dat.regs.get64 r - BitVec.ofNat 64
+                dat.status.cf.toNat).signed !=
               (dat.regs.get64 d).signed - (dat.regs.get64 r).signed - (dat.status.cf.toNat : Int) }
           regs := dat.regs.set64 d
             (dat.regs.get64 d - dat.regs.get64 r - BitVec.ofNat 64 dat.status.cf.toNat) },
@@ -67,6 +73,7 @@ theorem sbbRR64_instrEffect [Host] (k : Nat) (aw : Width) (d r : Reg64) (dat : M
 
 /-! ## The two proofs -/
 
+/-- One-step simulation (`InstrSimFor Enc.enc`) for `adc r64, r64` (`AdcRR64`). -/
 theorem instrSim_adcRR64 : InstrSimFor Enc.enc AdcRR64 := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨aw, d, r, rfl⟩ := hS
@@ -122,6 +129,7 @@ theorem instrSim_adcRR64 : InstrSimFor Enc.enc AdcRR64 := by
   exact sim_gpr_flags_rip hR d hf _ _ _ _ _ _ _ hrun hQ (by rw [adc_res_comm]) rfl
     (adc_status64 A B _) rfl rfl (by simp [hsize, ← hpc]) hC.1
 
+/-- One-step simulation (`InstrSimFor Enc.enc`) for `sbb r64, r64` (`SbbRR64`). -/
 theorem instrSim_sbbRR64 : InstrSimFor Enc.enc SbbRR64 := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨aw, d, r, rfl⟩ := hS
