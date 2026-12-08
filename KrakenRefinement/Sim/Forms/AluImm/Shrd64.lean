@@ -46,7 +46,7 @@ variable [Host] (k : Nat) (aw : Width) (d r : Reg64) (dat : MachineData)
     ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ .W64 = n)
 
 /-- The common unfolding of the `shrd` effect. -/
-macro "shrd_eff" : tactic => `(tactic| (
+local macro "shrd_eff" : tactic => `(tactic| (
   simp only [← get_low64]
   set_option maxRecDepth 20000 in
   simp only [instrEffect, Instr.interp, Operation.interp, RegOrMem.interp, Reg.interp,
@@ -136,7 +136,7 @@ end Start
 /-! ## The simulation, per count class -/
 
 /-- `wur_simp` with `shrd`'s count-1 flags. -/
-macro "wur_simp_shrd" " at " h:ident : tactic => `(tactic| (
+local macro "wur_simp_shrd" " at " h:ident : tactic => `(tactic| (
   rw [wurBits_iff] at $h:ident
   simp (disch := decide) only [shrdFlags1, shiftFlags, ofMask, afOfMask, afMask, Mk_rflagsbits,
     _update_rflagsbits_cf, _update_rflagsbits_pf, _update_rflagsbits_af, _update_rflagsbits_zf,

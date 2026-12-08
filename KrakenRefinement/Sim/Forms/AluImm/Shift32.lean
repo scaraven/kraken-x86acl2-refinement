@@ -3,9 +3,9 @@ import KrakenRefinement.Sim.Forms.AluImm.AluRI32
 import KrakenRefinement.Model.Forms.AluImm.Shift32
 
 /-!
-# Stage C2 (B2 `AluImm`): `shl`/`shr r32, imm8` (`ShiftI 32` of the plan)
+# Stage C2 (B2 `AluImm`): `rol`/`shl`/`shr r32, imm8` (`ShiftI 32` of the plan)
 
-* `ShlI32`, `ShrI32`: `op r32, imm8`, any register, any count expression; encodings
+* `RolI32`, `ShlI32`, `ShrI32`: `op r32, imm8`, any register, any count expression; encodings
   `[REX.B] D1 /k` (count 1) and `[REX.B] C1 /k ib` (`enc_shift32_imm`).
 * Kraken masks the count byte to 5 bits (`interpMasked` at `.W32`); so does the model without
   REX.W (`count_mask31`). Per count (0, 1, 2..31) the model's spec result (`ShiftSpec32`) and
@@ -17,6 +17,10 @@ open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.AluImm
 
 namespace KrakenRefinement.Sim.AluImm
+
+/-- `rol r32, imm8`. -/
+def RolI32 (i : Instr) : Prop :=
+  ∃ aw d e, i = .regular aw .W32 (.rol (.reg (.low d .W32)) (.imm8 e))
 
 /-- `shl r32, imm8`. -/
 def ShlI32 (i : Instr) : Prop :=
@@ -62,8 +66,9 @@ theorem enc_shift32_imm {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : 
       obtain ⟨-, rfl⟩ := he
       simp [show Enc.regNum .rax = 0 from rfl, c2, c3]
 
-/-- Decode facts of the group-2 bytes on a 32-bit register for `shl` (4) and `shr` (5). -/
-theorem sh32_decode (k : Nat) (hk : k = 4 ∨ k = 5) (y : Reg64) :
+/-- Decode facts of the group-2 bytes on a 32-bit register for `rol` (0), `shl` (4) and
+`shr` (5). -/
+theorem sh32_decode (k : Nat) (hk : k = 0 ∨ k = 4 ∨ k = 5) (y : Reg64) :
     _get_modr_m_mod (Enc.modrm 3 k (Enc.regNum y)).toBitVec = 3#2 ∧
     _get_modr_m_reg (Enc.modrm 3 k (Enc.regNum y)).toBitVec = BitVec.ofNat 3 k ∧
     (rex32 .rax y = [] →
@@ -74,7 +79,7 @@ theorem sh32_decode (k : Nat) (hk : k = 4 ∨ k = 5) (y : Reg64) :
       logbitp_bits 3 (rex32b .rax y).toBitVec = false ∧
       regOfIdx (reg_index (_get_modr_m_r_m (Enc.modrm 3 k (Enc.regNum y)).toBitVec)
         (rex32b .rax y).toBitVec 0#2) = y) := by
-  rcases hk with rfl | rfl <;> cases y <;> decide
+  rcases hk with rfl | rfl | rfl <;> cases y <;> decide
 
 section Fetch
 variable [SailChoice] {σ : XState}
@@ -83,7 +88,7 @@ variable [SailChoice] {σ : XState}
 reaches `one_byte_opcode_execute` after `L` bytes with some REX value `rx` and prefix count `pn`;
 the `tail` bytes follow at `pc + L`. The group-2 twin of `ri32_fetch`. -/
 theorem sh32_fetch (hm : UserMode64 σ) {pc : BitVec 64} (hrip : σ.regs.get? .rip = some pc)
-    {k : Nat} (hk : k = 4 ∨ k = 5) {y : Reg64} {opb : UInt8} {tl bs : List UInt8}
+    {k : Nat} (hk : k = 0 ∨ k = 4 ∨ k = 5) {y : Reg64} {opb : UInt8} {tl bs : List UInt8}
     (hbs : bs = rex32 .rax y ++ [opb, Enc.modrm 3 k (Enc.regNum y)] ++ tl)
     (hb : ∀ j (hj : j < bs.length), σ.mem[memKey (pc + BitVec.ofNat 64 j)]? =
       some (bs[j]).toBitVec)
@@ -137,7 +142,7 @@ theorem count_and31 (y : BitVec 8) : ((y.setWidth 5).setWidth 6).toNat = y.toNat
 /-! ## The common start: bytes, decode, count -/
 
 theorem shift32_imm_start [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {k : Nat} {aw : Width}
-    {d : Reg64} {e : ConstExpr} {op : Operation .W32} (kd : Nat) (hkd : kd = 4 ∨ kd = 5)
+    {d : Reg64} {e : ConstExpr} {op : Operation .W32} (kd : Nat) (hkd : kd = 0 ∨ kd = 4 ∨ kd = 5)
     (hop : ∀ L a h, Enc.encodeAt L a h (.regular aw .W32 op) =
       Enc.shiftOp kd aw h (.reg (.low d .W32)) (.imm8 e) >>= Enc.firstFit L a)
     {s : MachineState} {σ : XState} {bs : List UInt8}
@@ -213,10 +218,43 @@ abbrev succK32 (st : StatusFlags) (v : BitVec 32) : MachineState :=
     Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩
 
 /-- The common unfolding of the 32-bit shift effects. -/
-macro "shift_eff32" : tactic => `(tactic| (
+scoped macro "shift_eff32" : tactic => `(tactic| (
   set_option maxRecDepth 20000 in
   simp only [instrEffect, Instr.interp, Operation.interp, RegOrMem.interp, MachineData.set,
     apply_ite (Effects.All _), Effects.All]))
+
+include hn in
+theorem rol32_eff_zero (h0 : n = 0) :
+    (instrEffect k (.regular aw .W32 (.rol (.reg (.low d .W32)) c)) dat).All P ↔
+    P (succK32 k d dat dat.status (dat.regs.get (.low d .W32))) := by
+  subst h0
+  shift_eff32
+  simp only [hn, beq_self_eq_true, ↓reduceIte]
+  exact Iff.rfl
+
+include hn in
+theorem rol32_eff_one (h1 : n = 1) :
+    (instrEffect k (.regular aw .W32 (.rol (.reg (.low d .W32)) c)) dat).All P ↔
+    P (succK32 k d dat ⟨((dat.regs.get (.low d .W32)).rotateLeft 1).getLsbD 0, dat.status.pf,
+      dat.status.af, dat.status.zf, dat.status.sf,
+      ((dat.regs.get (.low d .W32)).rotateLeft 1).msb != (dat.regs.get (.low d .W32)).msb⟩
+      ((dat.regs.get (.low d .W32)).rotateLeft 1)) := by
+  subst h1
+  shift_eff32
+  simp only [hn, show ((1 : Nat) == 0) = false from rfl, beq_self_eq_true, Bool.false_eq_true,
+    ↓reduceIte]
+  exact Iff.rfl
+
+include hn in
+theorem rol32_eff_ge2 (h2 : 2 ≤ n) :
+    (instrEffect k (.regular aw .W32 (.rol (.reg (.low d .W32)) c)) dat).All P ↔
+    ∀ o : Bool, P (succK32 k d dat ⟨((dat.regs.get (.low d .W32)).rotateLeft n).getLsbD 0,
+      dat.status.pf, dat.status.af, dat.status.zf, dat.status.sf, o⟩
+      ((dat.regs.get (.low d .W32)).rotateLeft n)) := by
+  shift_eff32
+  simp only [hn, show (n == 0) = false by simp; omega, show (n == 1) = false by simp; omega,
+    Bool.false_eq_true, ↓reduceIte]
+  exact Iff.rfl
 
 include hn in
 theorem shl32_eff_zero (h0 : n = 0) :
@@ -289,7 +327,7 @@ end Kraken
 /-! ## Per operation: the model's spec against Kraken's effect, per count class -/
 
 /-- Bits of the model's `out`/`undef` values in a `WurBits` hypothesis (32-bit flags). -/
-macro "wur_simp32" " at " h:ident : tactic => `(tactic| (
+local macro "wur_simp32" " at " h:ident : tactic => `(tactic| (
   rw [wurBits_iff] at $h:ident
   simp (disch := decide) only [shiftFlags32, ofMask, afOfMask, afMask, Mk_rflagsbits,
     _update_rflagsbits_cf, _update_rflagsbits_pf, _update_rflagsbits_af, _update_rflagsbits_zf,
@@ -319,6 +357,47 @@ abbrev ShiftPre32 (kd : Nat) (s : MachineState) (σ : XState) (d : Reg64) (c6 : 
       (do write_user_rflags out undef
           write_rgfi_size (bits_of_int 8 4) idx ((res.setWidth 32).setWidth 64) rex
           write_iptr .Mode_64bit (pc.setWidth 48)).run σ
+
+omit [Host] [SailChoice] in
+theorem rotateLeft_one_lsb32 (a : BitVec 32) : (a.rotateLeft 1).getLsbD 0 = a.msb := by
+  simp [BitVec.msb_eq_getLsbD_last]
+
+theorem rol32_sim (hR : R Enc.enc hints s σ) (hf : σ.regs.get? .rflags = some f)
+    (hc6 : c.interpMasked s.data ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩
+      .W32 = c6.toNat) (h32 : c6.toNat < 32)
+    (hidx : regOfIdx idx = d) (hpcc : Canonical pc)
+    (hpcK : pc = (Host.addrOf k + .ofNat (Host.layout.instrSize k)).toBitVec)
+    (hpre : ShiftPre32 0 s σ d c6 f idx rex pc)
+    (hstep : (instrEffect k (.regular aw .W32 (.rol (.reg (.low d .W32)) c)) s.data).All
+      (fun s' => Q s' ∧ CanonSucc s')) :
+    ∃ n σ' s', runN n σ = some σ' ∧ Q s' ∧ R Enc.enc hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s' := by
+  obtain ⟨hfc, hfp, hfa, hfz, hfs, hfo⟩ := flagsAgree_bits hR.flags hf
+  rcases (by omega : c6.toNat = 0 ∨ c6.toNat = 1 ∨ 2 ≤ c6.toNat) with h0 | h1 | h2
+  · obtain ⟨hQ, hC⟩ := (rol32_eff_zero k aw d c s.data _ hc6 h0).1 hstep
+    obtain rfl : c6 = 0#6 := BitVec.eq_of_toNat_eq h0
+    refine sim_wur_gpr hR d hf hidx hpcc (hpre (rol32_spec_zero _ f)) ?_
+    intro cf pf af zf sf o hW
+    wur_simp32 at hW
+    obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ := hW
+    refine ⟨_, hQ, ?_, rfl, by rw [hfc, hfp, hfa, hfz, hfs, hfo], rfl, rfl, hpcK, hC.1⟩
+    simp only [setWidth_setWidth_32]
+  · obtain ⟨hQ, hC⟩ := (rol32_eff_one k aw d c s.data _ hc6 h1).1 hstep
+    obtain rfl : c6 = 1#6 := BitVec.eq_of_toNat_eq h1
+    refine sim_wur_gpr hR d hf hidx hpcc (hpre (rol32_spec_one _ f)) ?_
+    intro cf pf af zf sf o hW
+    wur_simp32 at hW
+    obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ := hW
+    refine ⟨_, hQ, ?_, rfl, ?_, rfl, rfl, hpcK, hC.1⟩
+    · simp only [setWidth_setWidth_32]
+    · simp only [hfp, hfa, hfz, hfs, rotateLeft_one_lsb32, bne_comm]
+  · refine sim_wur_gpr hR d hf hidx hpcc (hpre (rol32_spec_ge2 _ c6 h2 h32 f)) ?_
+    intro cf pf af zf sf o hW
+    wur_simp32 at hW
+    obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := hW
+    obtain ⟨hQ, hC⟩ := (rol32_eff_ge2 k aw d c s.data _ hc6 h2).1 hstep o
+    refine ⟨_, hQ, ?_, rfl, ?_, rfl, rfl, hpcK, hC.1⟩
+    · simp only [setWidth_setWidth_32]
+    · simp only [hfp, hfa, hfz, hfs]
 
 theorem shl32_sim (hR : R Enc.enc hints s σ) (hf : σ.regs.get? .rflags = some f)
     (hc6 : c.interpMasked s.data ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩
@@ -396,7 +475,20 @@ theorem shr32_sim (hR : R Enc.enc hints s σ) (hf : σ.regs.get? .rflags = some 
 
 end Core
 
-/-! ## The two forms -/
+/-! ## The three forms -/
+
+theorem instrSim_rolI32 : InstrSimFor Enc.enc RolI32 := by
+  intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
+  obtain ⟨aw, d, e, rfl⟩ := hS
+  obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
+  obtain ⟨f, hf, -⟩ := hR.flags
+  obtain ⟨c6, hc6, idx, rex, hidx, hpre⟩ := shift32_imm_start (aw := aw) (d := d) (e := e) 0
+    (by decide) (fun _ _ _ => rfl) hbs hlen hbytes hcan hR.mode hR.pc.1 (hR.regs.1 d) hf
+  rw [← get_low32] at hpre
+  have h32 : c6.toNat < 32 := by
+    rw [hc6]; show _ &&& 31 < 32; exact Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
+  exact rol32_sim hR hf hc6.symm h32 hidx (hcan _ (Nat.le_refl _)) (by simp [← hlen, ← hpc])
+    hpre hstep
 
 theorem instrSim_shlI32 : InstrSimFor Enc.enc ShlI32 := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep

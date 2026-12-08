@@ -2,9 +2,9 @@ import KrakenRefinement.Model.Forms.AluImm.ShiftSpec
 import KrakenRefinement.Model.Lib.AluSpec32
 
 /-!
-# Stage C2 (B2 `AluImm`): the 32-bit `shl`/`shr` specs, by count
+# Stage C2 (B2 `AluImm`): the 32-bit `rol`/`shl`/`shr` specs, by count
 
-For `sal_shl_spec_32` and `shr_spec_32` (through `shiftSpec k 4` on a zero-extended 32-bit
+For `rol_spec_32`, `sal_shl_spec_32` and `shr_spec_32` (through `shiftSpec k 4` on a zero-extended 32-bit
 value `x`) and a count `c : BitVec 6` below 32 (the handler masks the count to 5 bits without
 REX.W): the result, output flags and undefined mask for `c = 0` (nothing changes), `c = 1` and
 `2 ≤ c < 32`. `shiftFlags32` is the 32-bit twin of `shiftFlags`.
@@ -27,9 +27,6 @@ def shiftFlags32 (f : BitVec 32) (cf : Bool) (r : BitVec 32) : BitVec 32 :=
 omit [SailChoice] in
 theorem trunc_setWidth32 (x : BitVec 32) : Sail.BitVec.truncate (x.setWidth 64) 32 = x := by
   apply BitVec.eq_of_toNat_eq; simp [Sail.BitVec.truncate]
-
-omit [SailChoice] in
-theorem zext_setWidth32 (x : BitVec 32) : Sail.BitVec.zeroExtend x 64 = x.setWidth 64 := rfl
 
 omit [SailChoice] in
 theorem shl_res32 (a : BitVec 32) (c : BitVec 6) :
@@ -116,6 +113,54 @@ theorem bitslice32_run (a : BitVec 32) (low : Int) (h0 : 0 ≤ low) (h : low + 1
   apply BitVec.eq_of_getLsbD_eq; intro i hi
   obtain rfl : i = 0 := by omega
   cases hb : a.getLsbD low.toNat <;> simp_all [Sail.BitVec.extractLsb, bool_to_bits]
+
+/-! ## `rol` at 32 bits -/
+
+omit [SailChoice] in
+theorem rotate_left_bits_eq32 (a : BitVec 32) (c : BitVec 6) (hc : c.toNat < 32) :
+    rotate_left_bits a 32 (BitVec.toNatInt c) = a.rotateLeft c.toNat := by
+  simp only [rotate_left_bits, BitVec.toNatInt]
+  rw [BitVec.rotateLeft_def, Nat.mod_eq_of_lt hc]
+  simp only [HShiftLeft.hShiftLeft, HShiftRight.hShiftRight]
+  rw [show -(32 - Int.ofNat c.toNat) = Int.negSucc (31 - c.toNat) by
+    rw [Int.negSucc_eq, Int.ofNat_eq_natCast]; omega]
+  simp only [show 31 - c.toNat + 1 = 32 - c.toNat by omega]
+
+omit [SailChoice] in
+theorem rotateLeft_zero32 (a : BitVec 32) : a.rotateLeft 0 = a := by
+  have : a >>> 32 = 0#32 := by
+    apply BitVec.eq_of_getLsbD_eq; intro i hi; simp
+  simp [BitVec.rotateLeft_def, this]
+
+theorem rol32_spec_zero (x : BitVec 32) (f : BitVec 32) (σ : XState) :
+    (shiftSpec 0 4 (x.setWidth 64) 0#6 f).run σ = .ok (x.setWidth 64, f, 0#32) σ := by
+  rw [shiftSpec_rol]
+  simp only [rol_spec, rol_spec_32, trunc_setWidth32, rotate_left_bits_eq32 x 0#6 (by decide)]
+  simp only [eq_bits_nat, show BitVec.toNatInt 0#6 = ((0 : Nat) : Int) from rfl, beq_self_eq_true,
+    ↓reduceIte, run_bind, run_pure, show (0#6).toNat = 0 from rfl, rotateLeft_zero32]
+  rfl
+
+theorem rol32_spec_one (x : BitVec 32) (f : BitVec 32) (σ : XState) :
+    (shiftSpec 0 4 (x.setWidth 64) 1#6 f).run σ = .ok ((x.rotateLeft 1).setWidth 64,
+      _update_rflagsbits_of (_update_rflagsbits_cf f (bool_to_bits ((x.rotateLeft 1).getLsbD 0)))
+        (bool_to_bits ((x.rotateLeft 1).getLsbD 0 != (x.rotateLeft 1).msb)), 0#32) σ := by
+  rw [shiftSpec_rol]
+  simp only [rol_spec, rol_spec_32, trunc_setWidth32, rotate_left_bits_eq32 x 1#6 (by decide)]
+  simp only [eq_bits_nat_c 1#6 0 (by omega) (by decide), Bool.false_eq_true, ↓reduceIte]
+  simp only [eq_bits_nat, show (1#6).toNat = 1 from rfl,
+    show BitVec.toNatInt 1#6 = ((1 : Nat) : Int) from rfl, beq_self_eq_true, ↓reduceIte, run_bind,
+    b_xor_run, run_pure, extractLsb_00_32, logbit_31, bits_xor]
+  rfl
+
+theorem rol32_spec_ge2 (x : BitVec 32) (c : BitVec 6) (hc : 2 ≤ c.toNat) (hc32 : c.toNat < 32)
+    (f : BitVec 32) (σ : XState) :
+    (shiftSpec 0 4 (x.setWidth 64) c f).run σ = .ok ((x.rotateLeft c.toNat).setWidth 64,
+      _update_rflagsbits_cf f (bool_to_bits ((x.rotateLeft c.toNat).getLsbD 0)), ofMask) σ := by
+  rw [shiftSpec_rol]
+  simp only [rol_spec, rol_spec_32, trunc_setWidth32, rotate_left_bits_eq32 x c hc32]
+  simp only [eq_bits_nat_c c 0 (by omega) (by omega), eq_bits_nat_c c 1 (by omega) (by omega),
+    Bool.false_eq_true, ↓reduceIte, run_bind, run_pure, extractLsb_00_32]
+  rfl
 
 /-! ## `shl` at 32 bits -/
 

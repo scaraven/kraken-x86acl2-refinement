@@ -7,9 +7,9 @@ import KrakenRefinement.Sim.Forms.AluImm.Classify
 
 Kernel-checked (`decide +kernel`, no `native_decide`) counts of the instructions of leanVM's
 eight elaborated x86-64 programs that `aluImmB` accepts. The census rows the plan assigns to B2
-(`doc/evidence/stageC-plan.md` section 2) total 190; `aluImmB` covers the forms proved
-(`aluImm_total`), which since pass 3 are all of them: it accounts for all 190, which checks the
-plan's census rows.
+(`doc/evidence/stageC-plan.md` section 2) total 190, and `aluImmB` accepts exactly 190
+(`aluImm_total`). The per-form counts match the census rows; `rol r32`, `shr r8` (proved) and
+`rol r8` (left out on a FINDING) occur in none of the eight programs.
 `aluImm_disjoint` checks that no accepted instruction is already in `S_pilot ∨ S_lib7`.
 -/
 
@@ -46,9 +46,11 @@ theorem orRI32_total : total orRI32B = 1 := by decide +kernel
 theorem testRI8_total : total testRI8B = 4 := by decide +kernel
 theorem andRI8_total : total andRI8B = 2 := by decide +kernel
 theorem inc8_total : total inc8B = 1 := by decide +kernel
+theorem rolI32_total : total rolI32B = 0 := by decide +kernel
 theorem shlI32_total : total shlI32B = 2 := by decide +kernel
 theorem shrI32_total : total shrI32B = 4 := by decide +kernel
 theorem shlI8_total : total shlI8B = 1 := by decide +kernel
+theorem shrI8_total : total shrI8B = 0 := by decide +kernel
 theorem shrd64_total : total shrd64B = 2 := by decide +kernel
 
 -- no instruction aluImmB accepts is in S_pilot ∨ S_lib7

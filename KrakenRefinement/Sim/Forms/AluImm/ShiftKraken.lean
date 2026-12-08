@@ -29,7 +29,7 @@ abbrev succK (st : StatusFlags) (v : BitVec 64) : MachineState :=
     Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩
 
 /-- The common unfolding of the three shift effects. -/
-macro "shift_eff" : tactic => `(tactic| (
+local macro "shift_eff" : tactic => `(tactic| (
   rw [← get_low64]
   set_option maxRecDepth 20000 in
   simp only [instrEffect, Instr.interp, Operation.interp, RegOrMem.interp, MachineData.set,

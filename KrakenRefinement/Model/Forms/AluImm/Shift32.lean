@@ -5,7 +5,7 @@ import KrakenRefinement.Model.Lib.AluRR32
 # Stage C2 (B2 `AluImm`): group 2 on a 32-bit register
 
 * `shift32_ib_exec_run`: `[REX] C1 /k ib` with mod = 11 and no REX.W, after decode (`L` bytes up
-  to and including the ModRM byte, any prefix count `pn`), `k` one of shl 4, shr 5: the count
+  to and including the ModRM byte, any prefix count `pn`), `k` one of rol 0, shl 4, shr 5: the count
   byte is read at `pc + L` and masked to 5 bits;
 * `shift32_one_exec_run`: `[REX] D1 /k`, count 1.
 Both end in `write_user_rflags`, the register write and `write_iptr`. The size-4 write of the
@@ -45,7 +45,7 @@ theorem shift32_ib_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (hc : ∀ j ≤ L + 1, Canonical (pc + BitVec.ofNat 64 j))
     {rex modrm ib : BitVec 8} (pn : BitVec 4) (hw : logbitp_bits 3 rex = false)
     (hmod : _get_modr_m_mod modrm = 3#2)
-    (k : Nat) (hk : k = 4 ∨ k = 5) (hreg : _get_modr_m_reg modrm = BitVec.ofNat 3 k)
+    (k : Nat) (hk : k = 0 ∨ k = 4 ∨ k = 5) (hreg : _get_modr_m_reg modrm = BitVec.ofNat 3 k)
     (hb : σ.mem[memKey (pc + BitVec.ofNat 64 L)]? = some ib)
     {f : BitVec 32} (hf : σ.regs.get? .rflags = some f) {a : BitVec 64}
     (hdst : gprGet? σ.regs (regOfIdx (reg_index (_get_modr_m_r_m modrm) rex 0#2)) = some a)
@@ -59,7 +59,7 @@ theorem shift32_ib_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
             ((res.setWidth 32).setWidth 64) rex
           write_iptr .Mode_64bit ((pc + BitVec.ofNat 64 (L + 1)).setWidth 48)).run σ := by
   have hreg6 : _get_modr_m_reg modrm ≠ 6#3 := by
-    rw [hreg]; rcases hk with rfl | rfl <;> decide
+    rw [hreg]; rcases hk with rfl | rfl | rfl <;> decide
   rw [dispatch_C1_raw, grp2_exec _ _ _ _ _ _ _ _ (pfOf_lck _ _) hreg6]
   simp only [x86_sal_sar_shl_shr_rcl_rcr_rol_ror, run_bind, BitVec.reduceBEq, Bool.or_false,
     select_operand_size_norexw hw (pfOf_opr _ _), select_segment_register_pfOf]
@@ -89,7 +89,7 @@ theorem shift32_one_exec_run {σ : XState} {pc : BitVec 64} (L : Nat) (hL : L �
     (hc : ∀ j ≤ L, Canonical (pc + BitVec.ofNat 64 j))
     {rex modrm : BitVec 8} (pn : BitVec 4) (hw : logbitp_bits 3 rex = false)
     (hmod : _get_modr_m_mod modrm = 3#2)
-    (k : Nat) (hk : k = 4 ∨ k = 5) (hreg : _get_modr_m_reg modrm = BitVec.ofNat 3 k)
+    (k : Nat) (hk : k = 0 ∨ k = 4 ∨ k = 5) (hreg : _get_modr_m_reg modrm = BitVec.ofNat 3 k)
     {f : BitVec 32} (hf : σ.regs.get? .rflags = some f) {a : BitVec 64}
     (hdst : gprGet? σ.regs (regOfIdx (reg_index (_get_modr_m_r_m modrm) rex 0#2)) = some a)
     {res : BitVec 64} {out undef : BitVec 32}
@@ -102,7 +102,7 @@ theorem shift32_one_exec_run {σ : XState} {pc : BitVec 64} (L : Nat) (hL : L �
             ((res.setWidth 32).setWidth 64) rex
           write_iptr .Mode_64bit ((pc + BitVec.ofNat 64 L).setWidth 48)).run σ := by
   have hreg6 : _get_modr_m_reg modrm ≠ 6#3 := by
-    rw [hreg]; rcases hk with rfl | rfl <;> decide
+    rw [hreg]; rcases hk with rfl | rfl | rfl <;> decide
   rw [dispatch_D1_raw, grp2_exec _ _ _ _ _ _ _ _ (pfOf_lck _ _) hreg6]
   simp only [x86_sal_sar_shl_shr_rcl_rcr_rol_ror, run_bind, BitVec.reduceBEq, Bool.or_false,
     select_operand_size_norexw hw (pfOf_opr _ _), select_segment_register_pfOf]

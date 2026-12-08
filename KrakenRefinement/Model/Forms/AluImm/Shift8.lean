@@ -3,14 +3,14 @@ import KrakenRefinement.Model.Forms.AluImm.AluRI8
 import KrakenRefinement.Model.Forms.AluImm.AluSpec8
 
 /-!
-# Stage C2 (B2 `AluImm`): `shl` on a low-byte register (group 2 at operand size 1)
+# Stage C2 (B2 `AluImm`): `shl`/`shr` on a low-byte register (group 2 at operand size 1)
 
-* `shl8_spec_*`: `sal_shl_spec_8` (through `shiftSpec 4 1` on a zero-extended byte `x`) for a
-  count `c : BitVec 6` of 0, 1, 2..7 and at least 8 (the handler masks the count to 5 bits, so
-  counts 8..31 occur). For counts of at least 8 the model leaves CF, AF and OF undefined
-  (`cfAfOfMask`) and writes PF/ZF/SF of the result (`pzsFlags8`).
-* `shift8_ib_exec_run`, `shift8_one_exec_run`: `[REX] C0 /4 ib` and `[REX] D0 /4` with mod = 11
-  after decode, on a low-byte register (`hi`: the model's `rgfi_size 1` reads the low byte);
+* `shl8_spec_*`, `shr8_spec_*`: `sal_shl_spec_8` and `shr_spec_8` (through `shiftSpec k 1` on a
+  zero-extended byte `x`) for a count `c : BitVec 6` of 0, 1, 2..7 and at least 8 (the handler
+  masks the count to 5 bits, so counts 8..31 occur). For counts of at least 8 the model leaves CF,
+  AF and OF undefined (`cfAfOfMask`) and writes PF/ZF/SF of the result (`pzsFlags8`).
+* `shift8_ib_exec_run`, `shift8_one_exec_run`: `[REX] C0 /k ib` and `[REX] D0 /k` (shl 4, shr 5)
+  with mod = 11 after decode, on a low-byte register (`hi`: the model's `rgfi_size 1` reads the low byte);
 * `wur_write1_run`: after `write_user_rflags`, the size-1 register write is the size-8 write of
   the merged register (`mergeLow8`), so the 64-bit post lemma applies.
 -/
@@ -22,13 +22,13 @@ namespace KrakenRefinement.Model.AluImm
 
 variable [SailChoice]
 
-/-- The flags `shl` writes at 8 bits for a count from 1 to 7: CF and the result's PF ZF SF. -/
+/-- The flags `shl`/`shr` write at 8 bits for a count from 1 to 7: CF and the result's PF ZF SF. -/
 def shiftFlags8 (f : BitVec 32) (cf : Bool) (r : BitVec 8) : BitVec 32 :=
   _update_rflagsbits_sf (_update_rflagsbits_zf (_update_rflagsbits_pf
     (_update_rflagsbits_cf f (bool_to_bits cf)) (bool_to_bits (bitCount (r.toNat % 256) % 2 == 0)))
     (bool_to_bits (r == 0))) (bool_to_bits r.msb)
 
-/-- The flags `shl` writes at 8 bits for a count of at least 8: the result's PF ZF SF. -/
+/-- The flags `shl`/`shr` write at 8 bits for a count of at least 8: the result's PF ZF SF. -/
 def pzsFlags8 (f : BitVec 32) (r : BitVec 8) : BitVec 32 :=
   _update_rflagsbits_sf (_update_rflagsbits_zf (_update_rflagsbits_pf f
     (bool_to_bits (bitCount (r.toNat % 256) % 2 == 0))) (bool_to_bits (r == 0)))
@@ -154,6 +154,87 @@ theorem shl8_spec_big (x : BitVec 8) (c : BitVec 6) (hc : 8 ≤ c.toNat) (f : Bi
     zf_spec8_toNat, sf_spec8_eq, run_pure]
   rfl
 
+/-! ## `shr` at 8 bits, by count -/
+
+omit [SailChoice] in
+theorem shr_res8 (a : BitVec 8) (c : BitVec 6) :
+    bits_of_int (ash_int (BitVec.toNatInt a)
+      (BitVec.toInt (bits_of_int (-(BitVec.toNatInt c)) 9))) 8 = a >>> c.toNat := by
+  have hc64 : c.toNat < 64 := c.isLt
+  have ht : BitVec.toInt (bits_of_int (-(BitVec.toNatInt c)) 9) = -(c.toNat : Int) := by
+    simp only [bits_of_int_eq, BitVec.toNatInt, Int.ofNat_eq_natCast, BitVec.toInt_ofInt]
+    simp only [Int.bmod]; split <;> omega
+  rw [ht]
+  simp only [ash_int, bits_of_int_eq, BitVec.toNatInt, Int.ofNat_eq_natCast]
+  apply BitVec.eq_of_toNat_eq
+  by_cases h0 : c.toNat = 0
+  · simp [h0]
+  · have h1 : (-(c.toNat : Int) == 0) = false := by simp; omega
+    have h2 : (-(c.toNat : Int) >b 0) = false := by simp
+    simp only [h1, h2, Bool.false_eq_true, ↓reduceIte, Int.neg_neg, Sail.Int.shiftr]
+    rw [iterate_div2, show ((2 : Int) ^ c.toNat) = ((2 ^ c.toNat : Nat) : Int) by simp,
+      ← Int.natCast_ediv, BitVec.toNat_ofInt, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
+    have : a.toNat / 2 ^ c.toNat < 2 ^ 8 :=
+      Nat.lt_of_le_of_lt (Nat.div_le_self _ _) a.isLt
+    rw [← Int.natCast_emod, Int.toNat_natCast, Nat.mod_eq_of_lt this]
+
+omit [SailChoice] in
+theorem extractLsb_00_8 (r : BitVec 8) :
+    Sail.BitVec.extractLsb r 0 0 = bool_to_bits (r.getLsbD 0) := by
+  apply BitVec.eq_of_getLsbD_eq; intro i hi
+  obtain rfl : i = 0 := by omega
+  cases h : r.getLsbD 0 <;> simp_all [Sail.BitVec.extractLsb, bool_to_bits]
+
+theorem shr8_spec_zero (x : BitVec 8) (f : BitVec 32) (σ : XState) :
+    (shiftSpec 5 1 (x.setWidth 64) 0#6 f).run σ = .ok (x.setWidth 64, f, 0#32) σ := by
+  rw [shiftSpec_shr]
+  simp only [shr_spec, shr_spec_8, trunc_setWidth8, shr_res8, show (0#6).toNat = 0 from rfl]
+  simp only [eq_bits_nat, show BitVec.toNatInt 0#6 = ((0 : Nat) : Int) from rfl, beq_self_eq_true,
+    ↓reduceIte, run_bind, run_pure, BitVec.ushiftRight_zero]
+  rfl
+
+theorem shr8_spec_one (x : BitVec 8) (f : BitVec 32) (σ : XState) :
+    (shiftSpec 5 1 (x.setWidth 64) 1#6 f).run σ = .ok ((x >>> 1).setWidth 64,
+      _update_rflagsbits_of (shiftFlags8 f (x.getLsbD 0) (x >>> 1)) (bool_to_bits x.msb),
+      afMask) σ := by
+  rw [shiftSpec_shr]
+  simp only [shr_spec, shr_spec_8, trunc_setWidth8, shr_res8, show (1#6).toNat = 1 from rfl]
+  simp only [eq_bits_nat_c 1#6 0 (by omega) (by decide), Bool.false_eq_true, ↓reduceIte]
+  simp only [eq_bits_nat, show BitVec.toNatInt 1#6 = ((1 : Nat) : Int) from rfl, beq_self_eq_true,
+    ↓reduceIte, run_bind, run_pure, extractLsb_00_8, extractLsb_77, pf_spec8_run,
+    zf_spec8_eq, sf_spec8_eq]
+  rfl
+
+theorem shr8_spec_mid (x : BitVec 8) (c : BitVec 6) (hc : 2 ≤ c.toNat) (hc8 : c.toNat < 8)
+    (f : BitVec 32) (σ : XState) :
+    (shiftSpec 5 1 (x.setWidth 64) c f).run σ = .ok ((x >>> c.toNat).setWidth 64,
+      shiftFlags8 f (x.getLsbD (c.toNat - 1)) (x >>> c.toNat), afOfMask) σ := by
+  rw [shiftSpec_shr]
+  simp only [shr_spec, shr_spec_8, trunc_setWidth8, shr_res8]
+  simp only [eq_bits_nat_c c 0 (by omega) (by omega), eq_bits_nat_c c 1 (by omega) (by omega),
+    Bool.false_eq_true, ↓reduceIte, run_bind, run_pure]
+  simp only [BitVec.toNatInt, Int.ofNat_eq_natCast]
+  have h8 : ¬ ((8 : Int) ≤ (c.toNat : Int)) := by omega
+  simp only [h8, decide_false, Bool.false_eq_true, ↓reduceIte, run_bind,
+    bitslice8_run x ((c.toNat : Int) - 1) (by omega) (by omega),
+    show ((c.toNat : Int) - 1).toNat = c.toNat - 1 by omega,
+    pf_spec8_run, Int.toNat_natCast, zf_spec8_toNat, sf_spec8_eq, run_pure]
+  rfl
+
+theorem shr8_spec_big (x : BitVec 8) (c : BitVec 6) (hc : 8 ≤ c.toNat) (f : BitVec 32)
+    (σ : XState) :
+    (shiftSpec 5 1 (x.setWidth 64) c f).run σ = .ok ((x >>> c.toNat).setWidth 64,
+      pzsFlags8 f (x >>> c.toNat), cfAfOfMask) σ := by
+  rw [shiftSpec_shr]
+  simp only [shr_spec, shr_spec_8, trunc_setWidth8, shr_res8]
+  simp only [eq_bits_nat_c c 0 (by omega) (by omega), eq_bits_nat_c c 1 (by omega) (by omega),
+    Bool.false_eq_true, ↓reduceIte, run_bind, run_pure]
+  simp only [BitVec.toNatInt, Int.ofNat_eq_natCast]
+  have h8 : ((8 : Int) ≤ (c.toNat : Int)) := by omega
+  simp only [h8, decide_true, ↓reduceIte, run_bind, pf_spec8_run, Int.toNat_natCast,
+    zf_spec8_toNat, sf_spec8_eq, run_pure]
+  rfl
+
 /-! ## The handler at operand size 1 -/
 
 omit [SailChoice] in
@@ -195,18 +276,18 @@ theorem trunc_mask_res8 (res : BitVec 64) :
   apply BitVec.eq_of_getLsbD_eq; intro j hj
   simp [Sail.BitVec.truncate, Sail.BitVec.zeroExtend, sail_mask, trunc, Sail.BitVec.length]
 
-/-- `[REX] C0 /4 ib` on a low-byte register (mod = 11), after decode. -/
+/-- `[REX] C0 /k ib` on a low-byte register (mod = 11), after decode, `k` one of shl 4, shr 5. -/
 theorem shift8_ib_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (hrip : σ.regs.get? .rip = some pc) (L : Nat) (hL : L + 1 ≤ 15)
     (hc : ∀ j ≤ L + 1, Canonical (pc + BitVec.ofNat 64 j))
     {rex modrm ib : BitVec 8} (pn : BitVec 4) (hmod : _get_modr_m_mod modrm = 3#2)
-    (hreg : _get_modr_m_reg modrm = 4#3)
+    (k : Nat) (hk : k = 4 ∨ k = 5) (hreg : _get_modr_m_reg modrm = BitVec.ofNat 3 k)
     (hb : σ.mem[memKey (pc + BitVec.ofNat 64 L)]? = some ib)
     {f : BitVec 32} (hf : σ.regs.get? .rflags = some f) {a : BitVec 64}
     (hi : rex ≠ 0#8 ∨ (reg_index (_get_modr_m_r_m modrm) rex 0#2).toNat < 4)
     (hdst : gprGet? σ.regs (regOfIdx (reg_index (_get_modr_m_r_m modrm) rex 0#2)) = some a)
     {res : BitVec 64} {out undef : BitVec 32}
-    (hspec : ∀ σ', (shiftSpec 4 1 ((a.setWidth 8).setWidth 64) ((ib.setWidth 5).setWidth 6)
+    (hspec : ∀ σ', (shiftSpec k 1 ((a.setWidth 8).setWidth 64) ((ib.setWidth 5).setWidth 6)
       f).run σ' = .ok (res, out, undef) σ') :
     (one_byte_opcode_execute .Mode_64bit (pc.setWidth 48) ((pc + BitVec.ofNat 64 L).setWidth 48)
         (pfOf 0xC0#8 pn) rex 0xC0#8 modrm 0#8).run σ =
@@ -214,7 +295,7 @@ theorem shift8_ib_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
           write_rgfi_size (bits_of_int 8 4) (reg_index (_get_modr_m_r_m modrm) rex 0#2)
             (mergeLow8 a (res.setWidth 8)) rex
           write_iptr .Mode_64bit ((pc + BitVec.ofNat 64 (L + 1)).setWidth 48)).run σ := by
-  rw [dispatch_C0_raw, grp2_exec _ _ _ _ _ _ _ _ (pfOf_lck _ _) (by rw [hreg]; decide)]
+  rw [dispatch_C0_raw, grp2_exec _ _ _ _ _ _ _ _ (pfOf_lck _ _) (by rw [hreg]; rcases hk with rfl | rfl <;> decide)]
   simp only [x86_sal_sar_shl_shr_rcl_rcr_rol_ror, run_bind, BitVec.reduceBEq, Bool.or_false,
     select_operand_size, ↓reduceIte, run_pure, select_segment_register_pfOf]
   simp +decide only [hmod, operand_rm_reg1_run (Int.toNat 1) rfl _ _ _ _ _ _ _ _ _ hi hdst,
@@ -229,7 +310,7 @@ theorem shift8_ib_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     check_instruction_length_ok (L + 1) hL (canonical_of_offsets hc) (hc (L + 1) (by omega)),
     is_some, Bool.false_eq_true, ↓reduceIte, readReg_run hf, run_bind, Bool.not_true,
     Bool.false_and]
-  rw [grp2_sel _ 4 (by omega) (by rw [hreg])]
+  rw [grp2_sel _ k (by omega) hreg]
   simp only [trunc_zext_a8, rbAcc_one, count_mask31, show Int.toNat 1 = 1 from rfl, hspec]
   simp only [x86_operand_to_reg_mem, BitVec.reduceBEq, ↓reduceIte,
     show ((1 : Nat) : Int) = 1 from rfl]
@@ -239,16 +320,16 @@ theorem shift8_ib_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   simp only [run_bind, trunc_mask_res8] at hw
   exact hw
 
-/-- `[REX] D0 /4` on a low-byte register (mod = 11), after decode: count 1. -/
+/-- `[REX] D0 /k` on a low-byte register (mod = 11), after decode: count 1. -/
 theorem shift8_one_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (L : Nat)
     (hL : L ≤ 15) (hc : ∀ j ≤ L, Canonical (pc + BitVec.ofNat 64 j))
     {rex modrm : BitVec 8} (pn : BitVec 4) (hmod : _get_modr_m_mod modrm = 3#2)
-    (hreg : _get_modr_m_reg modrm = 4#3)
+    (k : Nat) (hk : k = 4 ∨ k = 5) (hreg : _get_modr_m_reg modrm = BitVec.ofNat 3 k)
     {f : BitVec 32} (hf : σ.regs.get? .rflags = some f) {a : BitVec 64}
     (hi : rex ≠ 0#8 ∨ (reg_index (_get_modr_m_r_m modrm) rex 0#2).toNat < 4)
     (hdst : gprGet? σ.regs (regOfIdx (reg_index (_get_modr_m_r_m modrm) rex 0#2)) = some a)
     {res : BitVec 64} {out undef : BitVec 32}
-    (hspec : ∀ σ', (shiftSpec 4 1 ((a.setWidth 8).setWidth 64) 1#6 f).run σ' =
+    (hspec : ∀ σ', (shiftSpec k 1 ((a.setWidth 8).setWidth 64) 1#6 f).run σ' =
       .ok (res, out, undef) σ') :
     (one_byte_opcode_execute .Mode_64bit (pc.setWidth 48) ((pc + BitVec.ofNat 64 L).setWidth 48)
         (pfOf 0xD0#8 pn) rex 0xD0#8 modrm 0#8).run σ =
@@ -256,7 +337,7 @@ theorem shift8_one_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (
           write_rgfi_size (bits_of_int 8 4) (reg_index (_get_modr_m_r_m modrm) rex 0#2)
             (mergeLow8 a (res.setWidth 8)) rex
           write_iptr .Mode_64bit ((pc + BitVec.ofNat 64 L).setWidth 48)).run σ := by
-  rw [dispatch_D0_raw, grp2_exec _ _ _ _ _ _ _ _ (pfOf_lck _ _) (by rw [hreg]; decide)]
+  rw [dispatch_D0_raw, grp2_exec _ _ _ _ _ _ _ _ (pfOf_lck _ _) (by rw [hreg]; rcases hk with rfl | rfl <;> decide)]
   simp only [x86_sal_sar_shl_shr_rcl_rcr_rol_ror, run_bind, BitVec.reduceBEq, Bool.or_false,
     Bool.false_or, select_operand_size, ↓reduceIte, run_pure,
     select_segment_register_pfOf]
@@ -271,7 +352,7 @@ theorem shift8_one_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (
   simp only [Nat.add_zero, eq_bits_nat, truncate_signExtend_49, run_pure,
     check_instruction_length_ok L hL (canonical_of_offsets hc) hcL, is_some,
     Bool.false_eq_true, ↓reduceIte, readReg_run hf, run_bind, Bool.not_true, Bool.false_and]
-  rw [grp2_sel _ 4 (by omega) (by rw [hreg])]
+  rw [grp2_sel _ k (by omega) hreg]
   simp only [trunc_zext_a8, e1, show Int.toNat 1 = 1 from rfl, hspec]
   simp only [x86_operand_to_reg_mem, BitVec.reduceBEq, ↓reduceIte,
     show ((1 : Nat) : Int) = 1 from rfl]

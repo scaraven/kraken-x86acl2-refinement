@@ -160,7 +160,7 @@ end Start
 /-! ## Per operation: the model's spec against Kraken's effect, per count class -/
 
 /-- Bits of the model's `out`/`undef` values in a `WurBits` hypothesis. -/
-macro "wur_simp" " at " h:ident : tactic => `(tactic| (
+scoped macro "wur_simp" " at " h:ident : tactic => `(tactic| (
   rw [wurBits_iff] at $h:ident
   simp (disch := decide) only [shiftFlags, ofMask, afOfMask, afMask, Mk_rflagsbits,
     _update_rflagsbits_cf, _update_rflagsbits_pf, _update_rflagsbits_af, _update_rflagsbits_zf,

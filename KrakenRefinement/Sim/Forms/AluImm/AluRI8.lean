@@ -122,10 +122,10 @@ theorem enc_test_ri8 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Wid
           obtain ⟨-, rfl⟩ := he
           simp [setccRex, c4, hr, h8, show 4 ≤ Enc.regNum r by omega]
 
-/-- Decode facts of the group-1/group-3 bytes on a low-byte register for `test` (0) and `and`
-(4), for every register: the REX value the decode yields (0, `40`, `41`), the low-byte case of
+/-- Decode facts of the ModRM byte `3 k d` on a low-byte register for `k` = 0 (`test`, `F6 /0`),
+4 (`and`, `80 /4`; `shl`, `C0 /4`) and 5 (`shr`, `C0 /5`), for every register: the REX value the decode yields (0, `40`, `41`), the low-byte case of
 `rr08`, and the register. -/
-theorem ri8_decode (k : Nat) (hk : k = 0 ∨ k = 4) (d : Reg64) :
+theorem ri8_decode (k : Nat) (hk : k = 0 ∨ k = 4 ∨ k = 5) (d : Reg64) :
     _get_modr_m_mod (Enc.modrm 3 k (Enc.regNum d)).toBitVec = 3#2 ∧
     _get_modr_m_reg (Enc.modrm 3 k (Enc.regNum d)).toBitVec = BitVec.ofNat 3 k ∧
     (Enc.regNum d < 4 →
@@ -138,7 +138,7 @@ theorem ri8_decode (k : Nat) (hk : k = 0 ∨ k = 4) (d : Reg64) :
     (8 ≤ Enc.regNum d →
       regOfIdx (reg_index (_get_modr_m_r_m (Enc.modrm 3 k (Enc.regNum d)).toBitVec) 0x41#8 0#2) =
         d) := by
-  rcases hk with rfl | rfl <;> cases d <;> decide
+  rcases hk with rfl | rfl | rfl <;> cases d <;> decide
 
 section Fetch
 variable [SailChoice] {σ : XState}
@@ -147,7 +147,7 @@ variable [SailChoice] {σ : XState}
 `one_byte_opcode_execute` after `L` bytes, with a REX value `rx` for which `rr08` reads the low
 byte of `d`; the `tail` bytes follow at `pc + L`. -/
 theorem ri8_fetch (hm : UserMode64 σ) {pc : BitVec 64} (hrip : σ.regs.get? .rip = some pc)
-    {k : Nat} (hk : k = 0 ∨ k = 4) {d : Reg64} {opb : UInt8} {tl bs : List UInt8}
+    {k : Nat} (hk : k = 0 ∨ k = 4 ∨ k = 5) {d : Reg64} {opb : UInt8} {tl bs : List UInt8}
     (hbs : bs = setccRex d ++ [opb, Enc.modrm 3 k (Enc.regNum d)] ++ tl)
     (hb : ∀ j (hj : j < bs.length), σ.mem[memKey (pc + BitVec.ofNat 64 j)]? =
       some (bs[j]).toBitVec)
@@ -316,10 +316,10 @@ theorem alu_ri8_start [SailChoice] {σ : XState} (hm : UserMode64 σ) {pc : BitV
           (opc.toBitVec == 0xF6#8)))) = true := by
       rcases hopc with rfl | rfl <;> decide
     obtain ⟨c1, c2, c3, c4, c5, c6, c7⟩ := hf1
-    obtain ⟨L, rx, pn, hl, hL, hi, hy, htl, hrun⟩ := ri8_fetch hm hrip hkd hsh hbytes hcan
+    obtain ⟨L, rx, pn, hl, hL, hi, hy, htl, hrun⟩ := ri8_fetch hm hrip (hkd.imp_right .inl) hsh hbytes hcan
       c1 c2 c3 c4 c5
     have hl1 : bs.length = L + 1 := by rw [hl]; simp [Enc.leBytes]
-    have hmod := (ri8_decode kd hkd r).1
+    have hmod := (ri8_decode kd (hkd.imp_right .inl) r).1
     rw [hrun, hl1]
     have h0 := htl 0 (by simp [Enc.leBytes])
     rw [show BitVec.ofNat 64 0 = 0 from rfl,

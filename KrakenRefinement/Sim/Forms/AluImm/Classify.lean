@@ -90,6 +90,11 @@ def inc8B : Instr → Bool
   | .regular _ .W8 (.inc (.reg (.low _ .W8))) => true
   | _ => false
 
+/-- `rol r32, imm8` (`RolI32`). -/
+def rolI32B : Instr → Bool
+  | .regular _ .W32 (.rol (.reg (.low _ .W32)) (.imm8 _)) => true
+  | _ => false
+
 /-- `shl r32, imm8` (`ShlI32`). -/
 def shlI32B : Instr → Bool
   | .regular _ .W32 (.shl (.reg (.low _ .W32)) (.imm8 _)) => true
@@ -105,6 +110,11 @@ def shlI8B : Instr → Bool
   | .regular _ .W8 (.shl (.reg (.low _ .W8)) (.imm8 _)) => true
   | _ => false
 
+/-- `shr r8, imm8` (`ShrI8`). -/
+def shrI8B : Instr → Bool
+  | .regular _ .W8 (.shr (.reg (.low _ .W8)) (.imm8 _)) => true
+  | _ => false
+
 /-- `shrd r64, r64, cl` (`Shrd64`). -/
 def shrd64B : Instr → Bool
   | .regular _ .W64 (.shrd (.reg (.low _ .W64)) (.low _ .W64) .cl) => true
@@ -114,7 +124,7 @@ def shrd64B : Instr → Bool
 def aluImmB (i : Instr) : Bool :=
   addRI64B i || (subRI64B i || (andRI64B i || (cmpRaxImmB i || (not64B i || (inc64B i ||
     (rolI64B i || (shlI64B i || (shrI64B i || (shlCL64B i || (shrCL64B i || (cmpRI32B i ||
-    (orRI32B i || (testRI8B i || (andRI8B i || (inc8B i || (shlI32B i ||
-    (shrI32B i || (shlI8B i || shrd64B i))))))))))))))))))
+    (orRI32B i || (testRI8B i || (andRI8B i || (inc8B i || (rolI32B i || (shlI32B i ||
+    (shrI32B i || (shlI8B i || (shrI8B i || shrd64B i))))))))))))))))))))
 
 end KrakenRefinement.Sim.AluImm.Classify
