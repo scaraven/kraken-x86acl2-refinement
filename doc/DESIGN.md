@@ -1823,7 +1823,7 @@ Each stage ran the implement / adversarial review / fix / re-review lifecycle an
 | LIFT (2026-12-08) | Generic `step1 → step1C` lift `eventually_step1C_of_step1` under a kernel-checked stack discipline; `headline_step1`, `headline_ret` (leanVM's `Spec` postcondition verbatim); `stackCheck` on the vendored programs (merge `ffc9bf7`) | `doc/evidence/lift.md` |
 | HW (2026-12-08) | Model vs this machine's CPU with Kraken as third witness: 42,525 one-instruction vectors (ae850bda census forms, shift/rotate counts, sampled ae850bda leanXMSS states), no common-mode error, I-6 confirmed on hardware (`ror`, 16-bit, `%cl` too) (merge `b4f5e55`); later, 3a2085219b vectors: 13 `MovMI32` vectors, 11 agree and the 2 fault cases are in the known MODEL WRONG no-paging class; xmss_verify's first 9,000 steps and memcpy and memset to their return on `verifyHost`, all agree | `doc/evidence/hw-model.md`, `test/hw/`, `issues/6-model-narrow-rotate/` |
 | COMPOSE (2026-12-08) | `compose/` (separate package): leanVM's `verify_correct` and five callee contracts at 3a2085219b composed with `headline_990_ret` on `verifyHost` (`verify_refines`, `verify_model`, `<f>_refines`); `headline_990_step1`/`headline_990_ret`; joint satisfiability (`*_nonvacuous`) and model runs to the return for memcpy, memset, keccak_f, xmss_verify (`*_reached`) (merge `88d04e6`) | `doc/evidence/compose.md` |
-| EXT-BRIEF (2026-12-08) | Design brief for extending the instruction set to groups A, B and C: 216 planned forms inventoried against Kraken and the model (file:line) and the 269-cell residue listed, the statement design (`S_ext`, `refinementFor_mono`, `headline_ext`, the encoder transfer lemmas, no new hypothesis), designs for rep strings, I-6, the new model defect I-7 and address size 32, no change to `R` for VEX, and an 11-stage plan; one measured pilot form (`neg r64`: 1.6 CPU-s, 1.75 GB, 155 lines, not committed). No Lean change | `doc/design/EXTEND-ABC.md` |
+| EXT-BRIEF (2026-12-08) | Design brief for extending the instruction set to groups A, B and C: 216 planned forms inventoried against Kraken and the model (file:line) and the residue listed (269 cells, 94 addressing-mode variants), the statement design (`S_ext`, `refinementFor_mono`, `headline_ext`, the encoder transfer lemmas, the step1 route through `StackDisciplineX`, no new hypothesis on `RefinementFor`), designs for rep strings, I-6, the new model defect I-7 and address size 32, no change to `R` for VEX, and a 12-stage plan; one measured pilot form (`neg r64`: 1.6 CPU-s, 1.75 GB, 155 lines, not committed). No Lean change | `doc/design/EXTEND-ABC.md` |
 
 ### 6.7 Headline
 
@@ -1855,14 +1855,18 @@ supplies the Kraken runs and G4a's composition; I-2 does not arise at that head.
 
 `doc/design/EXTEND-ABC.md` plans the extension of the proved instruction set beyond `S_xmss3a20`:
 216 planned forms (A 135 including 16 legacy-SSE forms, B 62, C 19 VEX forms including `mulx`'s
-4), a chosen subset whose residue (269 further cells, mostly memory operands) is listed with
-reasons (its §1.7, open decision D-P). It finds that C needs no change to `R` (the model's VEX path
+4), a chosen subset whose residue (269 further cells, mostly memory operands, plus 94
+addressing-mode variants of memory cells) is listed with reasons (its §1.7, open decision D-P). It finds that C needs no change to `R` (the model's VEX path
 reads neither CR4.OSXSAVE nor XCR0; fidelity gap D-K), and a new model defect I-7 (the
 model's VEX.256 store writes only 128 bits; the two ymm store forms are excluded). It recommends
 excluding I-6 and I-7 statically inside `S` with no new hypothesis, re-opening D-H for address
 size 32, and adding VEX through a separate encoder `Enc.encX` with two transfer lemmas (one
 proved in a scratch file, one stated; D-N). `headline_ext` implies `headline`, `headline_990` and
-`headline_sig` through `refinementFor_mono` and `refinementSigFor_mono`. Decisions D-K to D-Q are not yet in §8.
+`headline_sig` through `refinementFor_mono` and `refinementSigFor_mono`. For the step1 form
+(`RefinementStep1For`, used by `headline_ret` and `compose/`), 85 of the 216 forms are `other`
+under `rspKind`; a parallel classifier `rspKindX`/`StackDisciplineX` in new files (stage EL,
+D-R) covers them, with `StackDiscipline p → StackDisciplineX p` proved in a scratch file so the
+old step1 headlines stay derivable. Decisions D-K to D-R are not yet in §8.
 
 ---
 
