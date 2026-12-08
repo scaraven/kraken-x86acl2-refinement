@@ -1,0 +1,13 @@
+add a64 w64 r64,imm:int	C1Z0S0O1
+cmp a64 w64 r64,imm:int	C1Z0S1O1
+sub a64 w64 r64,imm:int	C1Z0S1O1
+shl a64 w64 r64,cl	C1Z1S0O0
+shl a64 w64 r64,cl	C1Z1S0O0
+shl a64 w64 r64,imm8:int	C1Z1S0O0
+shl a64 w64 r64,imm8:int	C1Z1S0O1
+shr a64 w64 r64,cl	C0Z1S1O1
+shr a64 w64 r64,cl	C0Z1S1O1
+shr a64 w64 r64,cl	C0Z1S1O1
+shr a64 w64 r64,cl	C0Z1S1O1
+shrd a64 w64 r64,r64,cl	C1Z1S0O1
+shrd a64 w64 r64,r64,cl	C1Z1S0O1

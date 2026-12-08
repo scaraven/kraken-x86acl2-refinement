@@ -1,0 +1,18 @@
+elf6 memcpy memcpy at 0x2015e0 (ELF 0x2015e0, +0)
+elf6 memset memset at 0x201640 (ELF 0x201640, +0)
+elf6 xmss_verify xmss_verify at 0x204a60 (ELF 0x204a60, +0)
+elf6 keccak_f _RNvCsndc0WgnAaH_9keccak2568keccak_f at 0x204e30 (ELF 0x204e30, +0)
+elf6 update _RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher6update at 0x205750 (ELF 0x205750, +0)
+elf6 finalize _RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher8finalize at 0x205930 (ELF 0x205930, +0)
+elf6 layer_read _RNvMs_NtCs7Pyp4CbMBld_9lean_xmss6schemeNtB4_14LayerSignature4read at 0x205b00 (ELF 0x205b00, +0)
+elf6 wots_leaf _RNvNtCs7Pyp4CbMBld_9lean_xmss4wots9wots_leaf at 0x205eb0 (ELF 0x205eb0, +0)
+elf6 align sizes: [8, 7, 13, 9, 1, 2, 1]
+shift8 memcpy memcpy at 0x2015e0 (ELF 0x2015e0, +0)
+shift8 memset memset at 0x201640 (ELF 0x201640, +0)
+shift8 xmss_verify xmss_verify at 0x204a68 (ELF 0x204a60, +8)
+shift8 keccak_f _RNvCsndc0WgnAaH_9keccak2568keccak_f at 0x204e30 (ELF 0x204e30, +0)
+shift8 update _RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher6update at 0x205750 (ELF 0x205750, +0)
+shift8 finalize _RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher8finalize at 0x205930 (ELF 0x205930, +0)
+shift8 layer_read _RNvMs_NtCs7Pyp4CbMBld_9lean_xmss6schemeNtB4_14LayerSignature4read at 0x205b00 (ELF 0x205b00, +0)
+shift8 wots_leaf _RNvNtCs7Pyp4CbMBld_9lean_xmss4wots9wots_leaf at 0x205eb0 (ELF 0x205eb0, +0)
+shift8 align sizes: [8, 7, 13, 9, 8, 7, 1, 2, 1, 15, 7, 9, 4, 1, 5, 13]

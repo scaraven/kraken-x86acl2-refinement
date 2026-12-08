@@ -44,3 +44,11 @@ srcDir = "test"
 name = "KrakenRunnerX64Lib"
 srcDir = ".lake/packages/Kraken"
 roots = ["KrakenRunnerX64"]
+
+# The three-way lockstep harness (test/lockstep3/, doc/evidence/lockstep3.md). Not a default
+# target; nothing in KrakenRefinement imports it. `Lockstep3.Runner` re-exports the fuzz runner's
+# private `evalEffects` (`import all KrakenRunnerX64`). Build: lake build Lockstep3
+[[lean_lib]]
+name = "Lockstep3"
+srcDir = "test/lockstep3"
+globs = ["Lockstep3.+"]
