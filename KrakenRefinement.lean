@@ -211,3 +211,6 @@ import KrakenRefinement.Model.Lib.Simd
 import KrakenRefinement.Model.Forms.Vex.Padd
 import KrakenRefinement.Sim.Forms.Vex.Padd
 import KrakenRefinement.Sim.Forms.VexPadd
+import KrakenRefinement.Model.Forms.Vex.Mulx
+import KrakenRefinement.Sim.Forms.Vex.Mulx
+import KrakenRefinement.Sim.Forms.VexMulx
