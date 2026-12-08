@@ -1883,7 +1883,7 @@ forms `rspKind` calls `other`, with an indirect `jmp` as the new class `jmpInd`)
 `stackCheckX` with its soundness, `headline_ext_step1X`, `headline_ext_retX` and the old step1
 and ret headlines re-derived from them. `KR/Lift/` is unchanged (`doc/evidence/lift.md` §8).
 The joint witness of EXTEND-ABC §2.3 (6) (an `Eventually` run through `mul`, `rep movsb` and
-`jmp *%rax`) is open until E2, E4 and E6 land; only its `stackCheckX` part is proved.
+`jmp *%rax`) landed with E6 (`KR/Ext/RepJointWitness.lean`).
 *Stage E2.* `S_unary2` (`KR/Sim/Forms/Unary2.lean`): `neg`, `dec`, `mul` and one-operand `imul`
 on 64- and 32-bit registers (8 forms), appended to `S_A`, with `instrSim_unary2` appended to
 `instrSim_A`. The embedding `unary2_le_ext` and a non-vacuity witness are in
@@ -1974,6 +1974,15 @@ in `test/hw/narrowri/`, all agree. E11 also adds `S_bt` (`KR/Sim/Forms/Bt.lean`)
 (`headline_ext` applied to one Kraken step of `bt rax, rcx` that sets CF) are in `KR/Ext/Bt.lean`
 and `KR/Ext/BtWitness.lean`. Its 19 hardware vectors in `test/hw/bt/`, run before the proof, all
 agree (EXTEND-ABC, "Stage E11 as landed").
+*Stage E6.* `S_string` (`KR/Sim/Forms/Rep.lean`): `movs` and `stos`, with and without `rep`, at
+widths 8-64 and address sizes 64 and 32 (32 forms). A `rep` form is one Kraken step and
+`count + 1` model steps, proved by induction on the count (`rep_loop`). The batch is appended to
+`S_B`, and `instrSim_string` to `instrSim_B`. The embedding `string_le_ext` and a non-vacuity
+witness are in `KR/Ext/Rep.lean` and `KR/Ext/RepWitness.lean`. The witness applies `headline_ext`
+to one Kraken step of `rep movsb` with count 2; the §2.3 (6) joint witness of the step1 route is
+in `KR/Ext/RepJointWitness.lean`. There are 181 hardware vectors in `test/hw/rep/`,
+all agree, and 32 G-enc rows (`test/genc/results-string.txt`), all agree (EXTEND-ABC, "Stage E6
+as landed").
 
 ---
 

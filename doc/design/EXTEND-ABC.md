@@ -1767,6 +1767,84 @@ tag. `instrSim_narrowRI : InstrSimFor Enc.enc S_narrowRI` comes from the generic
   every file under 4 CPU-s user (`/usr/bin/time … lake env lean FILE`; the largest are
   `NarrowRI/Enc.lean`, 2.5 s, and `Bt/Exec.lean`, 3.4 s).
 
+### Stage E6 as landed (`S_string`)
+
+`KR/Sim/Forms/Rep.lean` defines `S_string := Movs ∨ Stos` (a `def`), where
+`Movs i := ∃ aw w rep, (aw = .W64 ∨ aw = .W32) ∧ i = .regular aw w (.movs rep)` and `Stos` is the
+same with `.stos`: `movs` and `stos`, with and without `rep`, at widths 8-64 and address sizes 64
+and 32, the 32 B-1 forms of §1.4. It proves `instrSim_string : InstrSimFor Enc.enc S_string`
+(`instrSim_or instrSim_movs instrSim_stos`). `S_string` is appended to `S_B` and
+`instrSim_string` to `instrSim_B`. `KR/Ext/Rep.lean` proves `string_le_ext` (by `ext_embed`) and
+checks the classifier `stringB` (`stringB_sound`) on a 32-instruction program with every form
+(`stringProg`, `rep movsb` first) and against six neighbours (address size 16 and 8, `mov`).
+`KR/Ext/RepWitness.lean` is the §2.3 (4) witness: it lays the program out at 0x401000
+(`stringImage_check` by `decide +kernel`), gets `R` by `rTotal` from a start state with the
+four data bytes `11 22 00 00` at 0x600000 (`repMem_codeDisjoint`), and applies `headline_ext` to
+one Kraken step of `rep movsb` with rsi = 0x600000, rdi = 0x600002, rcx = 2
+(`repMovsb_first_step`, `headline_ext_repMovsb_witness`): two bytes copied, rcx = 0, at
+directive 1. The encoder is unchanged.
+
+- *Files.* The design's directories (`Sim/Forms/String/`, `KR/Model/Lib/String.lean`,
+  `KR/Sim/Lib/String.lean`) became `KR/Model/Forms/Rep/` (`Decode`, `Arith`, `Mem`, `Movs`) and
+  `KR/Sim/Forms/Rep/` (`Enc`, `Kraken`, `Iter`, `Loop`, `Sim`, `Classify`, `Sound`); the
+  string library is used only by this batch.
+- *Model side* (`KR/Model/Forms/Rep/Movs.lean`). `movs_run` and `stos_run` are one
+  `x86_movs`/`x86_stos` iteration for any width `n ∈ {1, 2, 4, 8}`, address size `a ∈ {4, 8}`,
+  `rep` and DF: the store, the pointers stepped by `ptrStep a`, and under `rep` the count
+  stepped down and rip unchanged, otherwise rip := next. `movs_rep0_run` and `stos_rep0_run` are
+  the step at count zero: only rip moves. `KR/Model/Forms/Rep/Decode.lean` decodes any legacy
+  prefix list of `66`, `67`, `F3` (in any order, up to three) followed by an optional REX.W and
+  `A4`/`A5`/`AA`/`AB` (`str_fetch`).
+- *Kraken side* (`KR/Sim/Forms/Rep/Kraken.lean`). `stringPtr_eq`, `stepString_eq` and
+  `count_eq` restate Kraken's address-size reads and writes as `ptrOf`/`ptrStep`. `movsStep` and
+  `stosStep` are one iteration of `Operation.interp`'s step.
+- *One iteration* (`KR/Sim/Forms/Rep/Iter.lean`). `movs_iter`/`stos_iter`: from `R` at the
+  instruction's pc and a nonzero count under `rep`, one iteration on both sides ends in `R` at
+  the same pc with the count register stepped down (under `rep`), or at the next pc (without
+  `rep`), with `Frame` and `SameDom`. Under `Effects.All` the load and store bytes are in `dmem`
+  (`loadW_all`, `storeW_all`), and `MemAgree` gives the model canonical, present bytes (§3.1
+  item 3). The decode (`str_decode`) quantifies over the hint's `repFirst`, so both prefix orders
+  `66 F3` and `F3 66` are proved.
+- *The loop* (`KR/Sim/Forms/Rep/Loop.lean`). `rep_loop` is the induction on the count of §3.1
+  item 2: `count` iterations and the count-zero step make `count + 1` model steps
+  (`runN_succ_of_one`, `frame_trans`, `sameDom_trans`); `ptr_dec` lowers the count at the
+  address size. At address size 32 and count zero Kraken's `repString` is
+  `undefined fun clear`; `repString_all` (`KR/Sim/Forms/Rep/Sim.lean`) takes `clear := false`,
+  which is what the model does (§3.1 item 5).
+- *Measured.* 2,110 lines in 15 new files (1,768 without the §2.3 (6) witness). Every file takes
+  0.4-7.0 CPU-s user (`Enc.lean` the most) and at most 2.29 GB peak RSS (`/usr/bin/time … lake env lean FILE`). The §5.1 row
+  estimated 3,500-5,000 lines and 35-175 s; one parametric iteration lemma per operation (§3.1,
+  "Cost risk") covers all widths, address sizes and both values of `rep`.
+- *Hardware.* `test/hw/rep/` has 181 vectors (counts 0, 1, 2 and 17, DF 0 and 1, overlapping
+  source and destination, address size 32 with nonzero upper pointer bits and a 2^32 wrap).
+  `test/hw/RunRep.lean` runs the model `count + 1` steps for a `rep` form, and the runner
+  single-steps the CPU until rip leaves the instruction. All 181 agree among the model, Kraken
+  and this machine's CPU (`run.out`, `cmp.jsonl.gz`). No model or Kraken defect was found.
+- *G-enc.* `Gen.lean` has a row set `string` (`drive.py WORK string 0`): the 32 forms. All agree
+  with GNU as under the default hint; with LLVM MC 28 agree under the default hint and 4 under
+  another (`rep movsw`/`rep stosw` at both address sizes: LLVM MC emits `f3 66`)
+  (`test/genc/results-string.txt`).
+- *§2.3 (6), the joint witness* (`KR/Ext/RepJointWitness.lean`; EL, E2 and E4 have landed).
+  `headline_ext_step1X_joint` gives every premise of `headline_ext_step1X` on EL's `witnessProg`
+  (`push rbx; mul rbx; rep movsb; pop rbx; jmp rax`, laid out at 0x401000): `ProgIn S_ext` from
+  the classifiers of the four batches (`jointB`), `Encodable` and the layout by `decide +kernel`,
+  `StackDisciplineX` (`stackDisciplineX_witness`) and `stackCheck = false`, the canonical
+  postcondition, `DomMargin` and `StackNear` (rsp = 0x600018 inside the 32 mapped bytes at
+  0x600000), `R` by `rTotal`, and `joint_run`, an `Eventually (step1 Host.exe)` run through all
+  five instructions (`rep movsb` with count 2) that jumps back to 0x401000 with rsp restored and
+  `11 22` copied. It then applies `headline_ext_step1X` (a model run of at least one step).
+  `headline_ext_retX_joint` gives the premises of `headline_ext_retX` on `mul rbx; ret` with the
+  return address 0x401000 at rsp (`mulRet_run`) and applies it, again with a model run of at
+  least one step. Its post is weak: with rax = 0x401000 and rbx = 1 the start state already has
+  the post's pc and rax, so only the rsp conjunct (8 above) separates the post from the start.
+- *Not tested.* As in E1-E5: no `test/lockstep3` directed cells for the new forms, no rep cells
+  that check the `count + 1` model steps, and no lockstep3 Kraken-side or model-side mutation
+  self-test for the family (§6 lockstep3; `test/lockstep3` is outside the stage's files). The
+  hardware vectors run only the default-hint encoding (`66 F3`); the `F3 66` order is proved and
+  checked against LLVM MC (G-enc) but not run on the CPU. The `test/hw` mutation self-test on the
+  181 rep vectors catches every applicable mutation: `hw.py compare --mutate flag` 181/181,
+  `store` 117/117 (64 vectors store nothing), `rip` 181/181.
+
 ## 6. Testing plan
 
 **G-enc** (`test/genc/`, `doc/evidence/genc.md`): add one row per new form to `Gen.lean`, with

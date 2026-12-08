@@ -30,6 +30,9 @@ import KrakenRefinement.Ext.NarrowRI
 import KrakenRefinement.Ext.NarrowRIWitness
 import KrakenRefinement.Ext.Bt
 import KrakenRefinement.Ext.BtWitness
+import KrakenRefinement.Ext.Rep
+import KrakenRefinement.Ext.RepWitness
+import KrakenRefinement.Ext.RepJointWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -680,3 +683,30 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_btRax_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteBt
+
+/-! Stage E6 (`S_string`): the batch, its embedding and classifier, the non-vacuity run. -/
+#check_std_axioms KrakenRefinement.Sim.Rep.movs_iter
+#check_std_axioms KrakenRefinement.Sim.Rep.stos_iter
+#check_std_axioms KrakenRefinement.Sim.Rep.rep_loop
+#check_std_axioms KrakenRefinement.Sim.Rep.instrSim_movs
+#check_std_axioms KrakenRefinement.Sim.Rep.instrSim_stos
+#check_std_axioms KrakenRefinement.Sim.Rep.instrSim_string
+#check_axioms_le KrakenRefinement.Sim.Rep.Classify.stringB_sound [propext]
+#check_std_axioms KrakenRefinement.Ext.string_le_ext
+#check_std_axioms KrakenRefinement.Ext.stringProg_progIn
+#check_axioms_le KrakenRefinement.Ext.stringProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.stringB_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.string_encodable
+#check_std_axioms KrakenRefinement.Ext.repMovsb_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_repMovsb_witness
+#check_std_axioms KrakenRefinement.Ext.joint_run
+#check_std_axioms KrakenRefinement.Ext.headline_ext_step1X_joint
+#check_std_axioms KrakenRefinement.Ext.mulRet_run
+#check_std_axioms KrakenRefinement.Ext.headline_ext_retX_joint
+section ConcreteString
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_repMovsb_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_step1X_joint (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_retX_joint (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteString

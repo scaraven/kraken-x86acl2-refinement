@@ -59,7 +59,10 @@ def mkinput(tag, path, out=sys.stdout):
         v = json.loads(line)
         pre = v["pre"]
         g = [hx(pre["regs"][r]) for r in GPR_ORDER] + [hx(pre["rip"]), hx(pre["rflags"])]
-        out.write(f"V {tag}/{v['id']} {v['n']}\n")
+        # a negative count: single-step until rip leaves the instruction, at most |n| steps
+        # (the rep string vectors of RunRep.lean, which set `until_leave`)
+        nn = -v["n"] if v.get("until_leave") else v["n"]
+        out.write(f"V {tag}/{v['id']} {nn}\n")
         out.write("G " + " ".join(f"{x:x}" for x in g) + "\n")
         for a, h in pre["mem"]:
             out.write(f"M {hx(a):x} {h}\n")

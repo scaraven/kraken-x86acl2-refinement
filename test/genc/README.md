@@ -56,6 +56,13 @@ Tools:
   image. Selecting the row set does
   not change the seeded sets: `genc gen 1 3000` and `genc gen 2 3000` still give the two
   cases.json hashes above.
+* `results-string.txt` holds the output of `genc check string 0` (`drive.py WORK string 0`;
+  cases.json sha256 `b0ef27ab…27cbdb58`): the row set `string` of `Gen.lean` (stage E6), the 32
+  `S_string` forms (`movs`/`stos`, `rep` and not, widths 8-64, address sizes 64 and 32), no data
+  cases. All 32 agree in every variant: under the default hint with GNU as, and with LLVM MC 28
+  under the default hint and 4 under another (`agree(hint)`: `rep movsw`/`rep stosw` at both
+  address sizes, where LLVM MC emits `f3 66` and the default hint `66 f3`). Selecting the row set
+  does not change the seeded sets (`genc gen 1 3000` and `genc gen 2 3000` give the hashes above).
 * `classes.tsv` is not committed (about 420 KB per seed); the runs are deterministic, so
   `drive.py` regenerates it.
 

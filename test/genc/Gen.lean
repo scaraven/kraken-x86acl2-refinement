@@ -618,9 +618,28 @@ def addr32Rows : List Instr := Id.run do
 def addr32Cases : List Case :=
   (addr32Rows.zip (List.range addr32Rows.length)).map fun (i, j) => ⟨j, j % 16, i⟩
 
-/-- The instruction cases of a run: the row set `addr32`, or the seeded set `SEED`. -/
+/-! ## Row set `string` (stage E6, the `S_string` forms)
+
+`genc gen string N OUT` / `genc check string N OUT` (and `drive.py WORK string N`): the 32
+`S_string` forms, `movs` and `stos` with and without `rep`, at widths 8-64 and address sizes 64
+and 32. `N` is ignored. -/
+
+def stringRows : List Instr := Id.run do
+  let mut out : Array Instr := #[]
+  for aw in [Width.W64, .W32] do
+    for rep in [true, false] do
+      for w in [Width.W8, .W16, .W32, .W64] do
+        out := out.push (.regular aw w (.movs rep))
+        out := out.push (.regular aw w (.stos rep))
+  pure out.toList
+
+def stringCases : List Case :=
+  (stringRows.zip (List.range stringRows.length)).map fun (i, j) => ⟨j, j % 16, i⟩
+
+/-- The instruction cases of a run: the row set `addr32` or `string`, or the seeded set `SEED`. -/
 def casesOf (set : String) (n : Nat) : List Case :=
-  if set == "addr32" then addr32Cases else genCases set.toNat! n
+  if set == "addr32" then addr32Cases else if set == "string" then stringCases
+  else genCases set.toNat! n
 
 def intelText (i : Instr) : String := toString i
 
@@ -687,7 +706,7 @@ def genDataCases (seed n : Nat) : List DCase :=
   cs.toList
 
 def dataCasesOf (set : String) (n : Nat) : List DCase :=
-  if set == "addr32" then [] else genDataCases set.toNat! n
+  if set == "addr32" || set == "string" then [] else genDataCases set.toNat! n
 
 def DCase.dir (c : DCase) : Directive := .word c.n c.e
 

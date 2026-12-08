@@ -1,0 +1,33 @@
+== gnu_ref: 32 cases
+agree: 32
+parser-image cases (parse (att i) = [i]): 32, agree or both reject: 32
+== llvm_ref: 32 cases
+agree: 28
+agree(hint): 4
+parser-image cases (parse (att i) = [i]): 32, agree or both reject: 32
+== gnu_att: 32 cases
+agree: 32
+parser-image cases (parse (att i) = [i]): 32, agree or both reject: 32
+== llvm_att: 32 cases
+agree: 28
+agree(hint): 4
+parser-image cases (parse (att i) = [i]): 32, agree or both reject: 32
+== gnu_intel: 32 cases
+agree: 32
+parser-image cases (parse (att i) = [i]): 32, agree or both reject: 32
+== llvm_intel: 32 cases
+agree: 28
+agree(hint): 4
+parser-image cases (parse (att i) = [i]): 32, agree or both reject: 32
+== data gnu_ref: 0 data cases
+parser-image data cases (parse (att d) = [d]): 0, agree: 0
+== data llvm_ref: 0 data cases
+parser-image data cases (parse (att d) = [d]): 0, agree: 0
+== data gnu_att: 0 data cases
+parser-image data cases (parse (att d) = [d]): 0, agree: 0
+== data llvm_att: 0 data cases
+parser-image data cases (parse (att d) = [d]): 0, agree: 0
+== data gnu_intel: 0 data cases
+parser-image data cases (parse (att d) = [d]): 0, agree: 0
+== data llvm_intel: 0 data cases
+parser-image data cases (parse (att d) = [d]): 0, agree: 0
