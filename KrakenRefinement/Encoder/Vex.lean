@@ -18,7 +18,8 @@ give `none`. The ymm stores are encoded even though the plan excludes them from 
 
 `HintX = Hint × VexHint`. The first component is the scalar hint, also used here for the
 displacement size (`disp`) and the register-register direction (`swap`: the store opcode
-`11`/`29`/`7f` instead of the load opcode `10`/`28`/`6f`). `VexHint.vex3` forces the three-byte
+`11`/`29`/`7f` instead of the load opcode `10`/`28`/`6f`; for a register-register `vpaddd`, the
+two sources exchanged, which is the same sum). `VexHint.vex3` forces the three-byte
 `c4` prefix where the two-byte `c5` would do; assemblers pick `c5` when they can. The bytes are
 checked against GNU as and LLVM MC by gate G-enc (`test/genc/`, mode `x`); like `encode`, this
 encoder is not trusted (DESIGN §4.3).
@@ -80,15 +81,15 @@ def sseForms (pre : List UInt8) (opc : UInt8) (reg : Nat) (m : Mod)
   withModRM pre false { num := reg } m [0x0f, opc] tails
 
 /-- A legacy SSE move between a register and a register or memory: `load` is the opcode with the
-register as destination (`r, r/m`), `load + 1` the store (`r/m, r`). -/
-def sseMove (pre : List UInt8) (load : UInt8) (aw : Width) (h : Hint)
+register as destination (`r, r/m`), `store` the one with the register as source (`r/m, r`). -/
+def sseMove (pre : List UInt8) (load store : UInt8) (aw : Width) (h : Hint)
     (d s : AvxRegOrMem .W128) : Option (List (List Piece)) := do
   match d, s with
   | .avx a, .avx b =>
-    if h.swap then sseForms pre (load + 1) (← vecNum b) (vecMod (← vecNum a))
+    if h.swap then sseForms pre store (← vecNum b) (vecMod (← vecNum a))
     else sseForms pre load (← vecNum a) (vecMod (← vecNum b))
   | .avx a, .mem m => sseForms pre load (← vecNum a) (← memMod aw h.disp m)
-  | .mem m, .avx b => sseForms pre (load + 1) (← vecNum b) (← memMod aw h.disp m)
+  | .mem m, .avx b => sseForms pre store (← vecNum b) (← memMod aw h.disp m)
   | .mem _, .mem _ => none
 
 /-! ## VEX -/
@@ -120,32 +121,33 @@ def vexL : AvxWidth → Option Bool
   | .W256 => some true
   | .W512 => none
 
-/-- A VEX move between a register and a register or memory (`vmovups`, `vmovdqu`). -/
-def vexMove (pp : Nat) (load : UInt8) {w} (aw : Width) (h : HintX) (d s : AvxRegOrMem w) :
+/-- A VEX move between a register and a register or memory (`vmovups`, `vmovdqu`); `load` and
+`store` as for `sseMove`. -/
+def vexMove (pp : Nat) (load store : UInt8) {w} (aw : Width) (h : HintX) (d s : AvxRegOrMem w) :
     Option (List (List Piece)) := do
   let l ← vexL w
   match d, s with
   | .avx a, .avx b =>
-    if h.1.swap then some (vexForms h.2 1 false 0 l pp (load + 1) (← vecNum b) (vecMod (← vecNum a)))
+    if h.1.swap then some (vexForms h.2 1 false 0 l pp store (← vecNum b) (vecMod (← vecNum a)))
     else some (vexForms h.2 1 false 0 l pp load (← vecNum a) (vecMod (← vecNum b)))
   | .avx a, .mem m => some (vexForms h.2 1 false 0 l pp load (← vecNum a) (← memMod aw h.1.disp m))
   | .mem m, .avx b =>
-    some (vexForms h.2 1 false 0 l pp (load + 1) (← vecNum b) (← memMod aw h.1.disp m))
+    some (vexForms h.2 1 false 0 l pp store (← vecNum b) (← memMod aw h.1.disp m))
   | .mem _, .mem _ => none
 
 /-- Candidate forms of the `.avx` operations this encoder covers. -/
 def avxForms {w} (aw : Width) (h : HintX) : AvxOperation w → Option (List (List Piece))
   | .movups d s => match w with
-    | .W128 => sseMove [] 0x10 aw h.1 d s
+    | .W128 => sseMove [] 0x10 0x11 aw h.1 d s
     | _ => none
   | .movaps d s => match w with
-    | .W128 => sseMove [] 0x28 aw h.1 d s
+    | .W128 => sseMove [] 0x28 0x29 aw h.1 d s
     | _ => none
   | .movdqu d s => match w with
-    | .W128 => sseMove [0xf3] 0x6f aw h.1 d s
+    | .W128 => sseMove [0xf3] 0x6f 0x7f aw h.1 d s
     | _ => none
   | .movdqa d s => match w with
-    | .W128 => sseMove [0x66] 0x6f aw h.1 d s
+    | .W128 => sseMove [0x66] 0x6f 0x7f aw h.1 d s
     | _ => none
   | .paddd d s => match w, d with
     | .W128, .avx a => do sseForms [0x66] 0xfe (← vecNum a) (← vecRmMod aw h.1 s)
@@ -153,13 +155,17 @@ def avxForms {w} (aw : Width) (h : HintX) : AvxOperation w → Option (List (Lis
   | .pshufd d s i => match w, d with
     | .W128, .avx a => do sseForms [0x66] 0x70 (← vecNum a) (← vecRmMod aw h.1 s) [[imm8 i]]
     | _, _ => none
-  | .vmovups d s => vexMove 0 0x10 aw h d s
-  | .vmovdqu d s => vexMove 2 0x6f aw h d s
-  | .vpaddd d a b => match d, a with
-    | .avx x, .avx y => do
+  | .vmovups d s => vexMove 0 0x10 0x11 aw h d s
+  | .vmovdqu d s => vexMove 2 0x6f 0x7f aw h d s
+  | .vpaddd d a b => match d, a, b with
+    | .avx x, .avx y, .avx z => do
+      -- `swap`: the two sources exchanged (LLVM MC does this to reach the `c5` prefix)
+      let (v, r) := if h.1.swap then (z, y) else (y, z)
+      some (vexForms h.2 1 false (← vecNum v) (← vexL w) 1 0xfe (← vecNum x) (vecMod (← vecNum r)))
+    | .avx x, .avx y, .mem m => do
       some (vexForms h.2 1 false (← vecNum y) (← vexL w) 1 0xfe (← vecNum x)
-        (← vecRmMod aw h.1 b))
-    | _, _ => none
+        (← memMod aw h.1.disp m))
+    | _, _, _ => none
   | .vzeroupper => some [lits (vexPrefix h.2.vex3 false false false 1 false 0 false 0 ++ [0x77])]
   | _ => none
 

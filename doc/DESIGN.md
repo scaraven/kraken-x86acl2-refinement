@@ -1913,6 +1913,14 @@ done: `bt` (4 forms, budget). Excluded: `bts` (4 forms), because the model write
 `Encodable` by `decide +kernel`, and `headline_ext_e1_witness` (a two-step Kraken run through
 `adc` and `sub r32` from an `rTotal` start). The `.olean.hash` of `Headline`, `Headline990` and
 `Programs3a20.Set` is unchanged.
+*Stage E9.* The extended encoder `Enc.encX` (`KR/Encoder/Vex.lean`: legacy SSE for the A-SSE
+forms, VEX for `vmovups`, `vmovdqu`, `vpaddd`, `vzeroupper`, and `mulx`; `Enc.enc` otherwise) and,
+in `KR/Glue/EncTransfer.lean`, `EncExt`, `Enc.encExtX : EncExt Enc.enc Enc.encX Enc.IsVex`,
+`instrSim_transfer` (proved by Host substitution, so a scalar result over `Enc.enc` holds over
+`Enc.encX` in programs that also contain VEX instructions) and `refinementFor_enc_restrict`.
+`KR/Ext/EncXScalar.lean` instantiates them: `instrSim_ext_encX` and `headline_ext_encX` for the
+`S_ext` forms outside `IsVex`. Decision D-N stays (a); `KR/Encoder/Core.lean` is unchanged. Gate
+G-enc mode x checks the new encodings against GNU as and LLVM MC (`doc/evidence/genc.md`).
 
 ---
 

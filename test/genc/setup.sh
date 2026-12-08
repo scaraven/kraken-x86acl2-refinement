@@ -18,7 +18,7 @@ name = "Kraken"
 path = "$repo/.lake/packages/Kraken"
 [[lean_lib]]
 name = "EncCore"
-globs = ["KrakenRefinement.Encoder.Core", "KrakenRefinement.Encoder.Nops", "KrakenRefinement.Encoder.Hints"]
+globs = ["KrakenRefinement.Encoder.Core", "KrakenRefinement.Encoder.Nops", "KrakenRefinement.Encoder.Hints", "KrakenRefinement.Encoder.Vex"]
 [[lean_exe]]
 name = "genc"
 root = "Gen"

@@ -609,7 +609,7 @@ the same for the two encoders, and `h` applies. It gives the old headlines from 
 
 The risk is in steps 1-2 (building a `Host` instance and the `Layout.apply` lemmas), not in the
 idea. The first deliverable of stage E9 is this proof; it is preceded by the statement probe,
-which already compiles (§2.5).
+which already compiles (§2.5). (Proved in E9, `KR/Glue/EncTransfer.lean`; "Stage E9 as landed".)
 
 **Option (b), the fallback: edit `Enc.encodeAt` in place.** Add the `.avx` and `mulx` cases to
 `Enc.encodeAt` and, if needed, a field to `Enc.Hint`. This is **a change to a constituent of
@@ -1404,6 +1404,40 @@ memory targets (`test/genc/Gen.lean:191-247`), so no rows were added.
   Kraken's syntax for `nop n` is `nop N`. An earlier case written `nopl (%rax)` did not parse and
   gave no vector (`run.sh` now shows `RunCases.lean`'s whole stderr, so such errors appear in
   `run.out`).
+
+### Stage E9 as landed (encoder `Enc.encX`, transfer lemmas)
+
+D-N stays (a): `KR/Encoder/Core.lean` and `KR/Encoder.lean` are unchanged, and no existing file
+other than the root import list and `test/headline/Axioms.lean` (appends) changed in
+`KrakenRefinement/`.
+- `KR/Encoder/Vex.lean` (imports only `Encoder/Core.lean`, so G-enc can run it): `VexHint`
+  (`vex3`), `HintX := Hint × VexHint`, `isVexB` (every `.avx` instruction and `mulx`),
+  `encodeAtX`, `encodeX` (`encode` when `isVexB i = false`, `encodeX_of_not_isVexB`). Covered:
+  the A-SSE forms of §1.3 (xmm, address size 64 and 32), `vmovups`/`vmovdqu` at xmm and ymm (the
+  ymm stores included; I-7 is a matter for `S_C`, not for the encoder), `vpaddd` at xmm and ymm
+  (memory only as the second source), `vzeroupper` and `mulx` r32/r64. Registers 16-31 and zmm
+  give `none` (EVEX). The scalar hint's `swap` selects the store opcode for register-register
+  moves and exchanges the two sources of a register-register `vpaddd` (LLVM MC's choice); E10's
+  `vpaddd` proofs must therefore cover both source orders (lane addition commutes).
+- `KR/Glue/EncTransfer.lean`: `EncExt` (the §2.4 text), **`instrSim_transfer` proved**, then
+  `refinementFor_enc_restrict` (the §2.5 scratch proof, with `progIn_mono` inlined so that the
+  file imports only `Glue/Reduction`, `Statement/RTotal`, `Encoder` and `Encoder/Vex`),
+  `Enc.encX`, `Enc.IsVex`, `Enc.encExtX` (`down := Prod.fst`, `up h := (h, {})`) and
+  `Enc.encX_length`. The transfer proof substitutes a `Host` whose program replaces every
+  instruction directive other than the one being simulated by the byte array of its `E'` bytes
+  (step 1 of §2.4 replaces only the `V` instructions; replacing all others needs no decision
+  procedure for `V` and the same size argument). Addresses, labels and `instrEffect` are equal
+  under both hosts; `Encodable E` and `R E` hold under the substituted host for `X.down ∘
+  hints`; the code bytes come back through `Frame` (`codeAt_of_frame`: code is outside `dmem`,
+  `memKey` is injective on canonical addresses) and `CodeDisjoint` through `SameDom`. 234
+  counted lines (module docstring included) up to `instrSim_transfer`, under the 1,400-line budget.
+- `KR/Ext/EncXScalar.lean`: `instrSim_ext_encX : InstrSimFor Enc.encX (fun i => S_ext i ∧ ¬
+  Enc.IsVex i)` and `headline_ext_encX`, the inhabitant of the transfer's hypotheses with the
+  concrete encoders. E10 still owes `∀ i, S_ext i → ¬ Enc.IsVex i` (per batch) to drop the
+  conjunct in `S_extX`.
+- G-enc mode x (`test/genc/README.md`, `doc/evidence/genc.md`): 3000 cases per seed, seeds 1 and
+  2, both assemblers, three printers each; every non-agreeing row has a cause, 0 unmapped. The
+  scalar mode's cases and output are unchanged.
 
 ## 6. Testing plan
 
