@@ -172,6 +172,12 @@ All eleven `#print axioms` lines report `[propext]`. Cost: 7.4 s user, 2.40 GB p
 of `narrowMem_count` to 26 makes the kernel reject the proof (`(kernel) application type
 mismatch`).
 
+`run.sh` was also run end to end, from leanVM PR #990's `formal/` tree into an empty work
+directory: `timeout 3000 test/c2-narrowMem/run.sh <src990>/formal <workdir>` exits 0 in 80.9 s
+wall. Setup prints `4cd020e3…` for `signatures-x86_64.s`, the census input. The build reports
+`Build completed successfully (101 jobs).`, and the eleven theorems again report `[propext]`.
+The check itself took 9.56 s user and 2.39 GB peak.
+
 ## New pieces (owned by B4)
 
 | piece | file |
