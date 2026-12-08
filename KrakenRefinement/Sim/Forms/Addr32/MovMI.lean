@@ -22,6 +22,10 @@ open KrakenRefinement.Sim.NarrowMem
 
 namespace KrakenRefinement.Sim.Addr32
 
+/-- The value of the immediate `c` of directive `k` with instruction size `n`. -/
+abbrev cvOf [Host] (c : ConstExpr) (k n : Nat) : Int64 :=
+  c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat n⟩
+
 def MovMI64A (i : Instr) : Prop :=
   ∃ b ix e c, i = .regular .W32 .W64 (.mov (.mem ⟨some (.reg b), ix, e⟩) (.imm c))
 
@@ -30,7 +34,7 @@ theorem movMI64A_instrEffect [Host] (k : Nat) (b : Reg64) (ix : Option AddrIndex
     (instrEffect k (.regular .W32 .W64 (.mov (.mem ⟨some (.reg b), ix, e⟩) (.imm c))) dat).All P ↔
     (dat.store (krAddrIx32 dat.regs b ix e
         ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩) (w := .W64)
-      ((c.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 64)
+      ((cvOf c k (Host.layout.instrSize k)).toBitVec.truncate 64)
       (fun d' => .done ⟨d', Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩)).All P :=
   Iff.rfl
 
@@ -41,8 +45,8 @@ theorem instrSim_movMI64A : InstrSimFor Enc.enc MovMI64A := by
   obtain ⟨hok, -, rx, T, hrex, hT, hsh⟩ := enc_ashape_ix32 rfl hbs
   change AShape _ _ ([0x67] ++ [] ++ rx ++ [0xc7]) 0 b ix _ T bs at hsh
   obtain ⟨hTe, hTok⟩ := tail_num hT
-  change T = Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt 4 at hTe
-  change Enc.inS 32 (c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt = true at hTok
+  change T = Enc.leBytes (cvOf c k bs.length).toInt 4 at hTe
+  change Enc.inS 32 (cvOf c k bs.length).toInt = true at hTok
   have hrxl := rx_len hrex
   obtain ⟨hW, -, hX, hB, -, hrx⟩ := rex_rxv hrex
   rw [movMI64A_instrEffect] at hstep
@@ -58,7 +62,8 @@ theorem instrSim_movMI64A : InstrSimFor Enc.enc MovMI64A := by
   obtain ⟨⟨t, ht⟩, X, hXT⟩ := cshape_split hsh
   have hTl : T.length = 4 := by rw [hTe]; simp
   have hs1 : sN ≤ 1 := by rcases hsib with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> omega
-  obtain ⟨y, rfl, hy1, hy2⟩ : ∃ y, rx = [y] ∧ 0x40 ≤ y.toBitVec.toNat ∧ y.toBitVec.toNat ≤ 0x4F := by
+  obtain ⟨y, rfl, hy1, hy2⟩ :
+      ∃ y, rx = [y] ∧ 0x40 ≤ y.toBitVec.toNat ∧ y.toBitVec.toNat ≤ 0x4F := by
     rcases hrx with rfl | h
     · simp [rxv] at hW; exact absurd hW (by decide)
     · exact h
@@ -71,7 +76,8 @@ theorem instrSim_movMI64A : InstrSimFor Enc.enc MovMI64A := by
     (fun j hj => hcan j (by simp at hj; omega)) (by decide) (by decide) (by decide)
     (by decide) (by decide) hmb hsib M (by simp; omega)
   have hf : ∀ j < 4, σ.mem[memKey (s.pc.toBitVec + BitVec.ofNat 64 (M + n) +
-      BitVec.ofNat 64 j)]? = some ((((Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt 4)[j]?.getD 0)).toBitVec) := by
+      BitVec.ofNat 64 j)]? =
+      some ((((Enc.leBytes (cvOf c k bs.length).toInt 4)[j]?.getD 0)).toBitVec) := by
     intro j hj
     have := bytes_tail hXT hbytes j (by omega)
     rw [hTe, hXl] at this
@@ -79,7 +85,7 @@ theorem instrSim_movMI64A : InstrSimFor Enc.enc MovMI64A := by
   have hrun := movmi67_64_exec_run hm hrip M n hn (by omega) (fun j hj => hcan j (by omega)) hlck
     hadr hseg hW hmod3 hreg hnr (hea M (by simp; omega))
     (fun j hj => hcw j (by omega))
-    (fun j => (((Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt 4)[j]?.getD 0)).toBitVec) hf
+    (fun j => (((Enc.leBytes (cvOf c k bs.length).toInt 4)[j]?.getD 0)).toBitVec) hf
   rw [rbAcc_leBytes, signExtend_ofInt (w := 8 * 4) (by decide) (by decide) hTok,
     ← int64_toBitVec] at hrun
   have hrun' := hfde.trans hrun
@@ -95,7 +101,7 @@ theorem movMI32A_instrEffect [Host] (k : Nat) (b : Reg64) (ix : Option AddrIndex
     (instrEffect k (.regular .W32 .W32 (.mov (.mem ⟨some (.reg b), ix, e⟩) (.imm c))) dat).All P ↔
     (dat.store (krAddrIx32 dat.regs b ix e
         ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩) (w := .W32)
-      ((c.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 32)
+      ((cvOf c k (Host.layout.instrSize k)).toBitVec.truncate 32)
       (fun d' => .done ⟨d', Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩)).All P :=
   Iff.rfl
 
@@ -106,7 +112,7 @@ theorem instrSim_movMI32A : InstrSimFor Enc.enc MovMI32A := by
   obtain ⟨hok, -, rx, T, hrex, hT, hsh⟩ := enc_ashape_ix32 rfl hbs
   change AShape _ _ ([0x67] ++ [] ++ rx ++ [0xc7]) 0 b ix _ T bs at hsh
   obtain ⟨hTe, -⟩ := tail_num hT
-  change T = Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt 4 at hTe
+  change T = Enc.leBytes (cvOf c k bs.length).toInt 4 at hTe
 
   have hrxl := rx_len hrex
   obtain ⟨hW, -, hX, hB, -, hrx⟩ := rex_rxv hrex
@@ -132,7 +138,8 @@ theorem instrSim_movMI32A : InstrSimFor Enc.enc MovMI32A := by
     (fun j hj => hcan j (by simp at hj; omega)) (by decide) (by decide) (by decide)
     (by decide) (by decide) hmb hsib M (by simp; omega)
   have hf : ∀ j < 4, σ.mem[memKey (s.pc.toBitVec + BitVec.ofNat 64 (M + n) +
-      BitVec.ofNat 64 j)]? = some ((((Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt 4)[j]?.getD 0)).toBitVec) := by
+      BitVec.ofNat 64 j)]? =
+      some ((((Enc.leBytes (cvOf c k bs.length).toInt 4)[j]?.getD 0)).toBitVec) := by
     intro j hj
     have := bytes_tail hXT hbytes j (by omega)
     rw [hTe, hXl] at this
@@ -140,9 +147,9 @@ theorem instrSim_movMI32A : InstrSimFor Enc.enc MovMI32A := by
   have hrun := movmi67_32_exec_run hm hrip M n hn (by omega) (fun j hj => hcan j (by omega)) hlck
     hadr hseg (by simpa using hopr) hW hmod3 hreg hnr (hea M (by simp; omega))
     (fun j hj => hcw j (by omega))
-    (fun j => (((Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt 4)[j]?.getD 0)).toBitVec) hf
-  have hv : (BitVec.ofInt (8 * 4) (c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt : BitVec (8 * 4)) =
-      ((c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toBitVec.truncate 32 : BitVec 32) := by
+    (fun j => (((Enc.leBytes (cvOf c k bs.length).toInt 4)[j]?.getD 0)).toBitVec) hf
+  have hv : (BitVec.ofInt (8 * 4) (cvOf c k bs.length).toInt : BitVec (8 * 4)) =
+      ((cvOf c k bs.length).toBitVec.truncate 32 : BitVec 32) := by
     rw [int64_toBitVec, Programs3a20.MovMI32.truncate_ofInt64_32]
   rw [rbAcc_leBytes, hv] at hrun
   have hrun' := hfde.trans hrun
@@ -158,7 +165,7 @@ theorem movMI16A_instrEffect [Host] (k : Nat) (b : Reg64) (ix : Option AddrIndex
     (instrEffect k (.regular .W32 .W16 (.mov (.mem ⟨some (.reg b), ix, e⟩) (.imm c))) dat).All P ↔
     (dat.store (krAddrIx32 dat.regs b ix e
         ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩) (w := .W16)
-      ((c.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 16)
+      ((cvOf c k (Host.layout.instrSize k)).toBitVec.truncate 16)
       (fun d' => .done ⟨d', Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩)).All P :=
   Iff.rfl
 
@@ -169,7 +176,7 @@ theorem instrSim_movMI16A : InstrSimFor Enc.enc MovMI16A := by
   obtain ⟨hok, -, rx, T, hrex, hT, hsh⟩ := enc_ashape_ix32 rfl hbs
   change AShape _ _ ([0x67] ++ [0x66] ++ rx ++ [0xc7]) 0 b ix _ T bs at hsh
   obtain ⟨hTe, -⟩ := tail_num hT
-  change T = Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt 2 at hTe
+  change T = Enc.leBytes (cvOf c k bs.length).toInt 2 at hTe
 
   have hrxl := rx_len hrex
   obtain ⟨hW, -, hX, hB, -, hrx⟩ := rex_rxv hrex
@@ -195,7 +202,8 @@ theorem instrSim_movMI16A : InstrSimFor Enc.enc MovMI16A := by
     (fun j hj => hcan j (by simp at hj; omega)) (by decide) (by decide) (by decide)
     (by decide) (by decide) hmb hsib M (by simp; omega)
   have hf : ∀ j < 2, σ.mem[memKey (s.pc.toBitVec + BitVec.ofNat 64 (M + n) +
-      BitVec.ofNat 64 j)]? = some ((((Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt 2)[j]?.getD 0)).toBitVec) := by
+      BitVec.ofNat 64 j)]? =
+      some ((((Enc.leBytes (cvOf c k bs.length).toInt 2)[j]?.getD 0)).toBitVec) := by
     intro j hj
     have := bytes_tail hXT hbytes j (by omega)
     rw [hTe, hXl] at this
@@ -203,9 +211,9 @@ theorem instrSim_movMI16A : InstrSimFor Enc.enc MovMI16A := by
   have hrun := movmi67_16_exec_run hm hrip M n hn (by omega) (fun j hj => hcan j (by omega)) hlck
     hadr hseg (by simpa using hopr) hW hmod3 hreg hnr (hea M (by simp; omega))
     (fun j hj => hcw j (by omega))
-    (fun j => (((Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt 2)[j]?.getD 0)).toBitVec) hf
-  have hv : (BitVec.ofInt (8 * 2) (c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt : BitVec (8 * 2)) =
-      ((c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toBitVec.truncate 16 : BitVec 16) := by
+    (fun j => (((Enc.leBytes (cvOf c k bs.length).toInt 2)[j]?.getD 0)).toBitVec) hf
+  have hv : (BitVec.ofInt (8 * 2) (cvOf c k bs.length).toInt : BitVec (8 * 2)) =
+      ((cvOf c k bs.length).toBitVec.truncate 16 : BitVec 16) := by
     rw [int64_toBitVec, truncate_ofInt64_16]
   rw [rbAcc_leBytes, hv] at hrun
   have hrun' := hfde.trans hrun
@@ -221,7 +229,7 @@ theorem movMI8A_instrEffect [Host] (k : Nat) (b : Reg64) (ix : Option AddrIndex)
     (instrEffect k (.regular .W32 .W8 (.mov (.mem ⟨some (.reg b), ix, e⟩) (.imm c))) dat).All P ↔
     (dat.store (krAddrIx32 dat.regs b ix e
         ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩) (w := .W8)
-      ((c.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 8)
+      ((cvOf c k (Host.layout.instrSize k)).toBitVec.truncate 8)
       (fun d' => .done ⟨d', Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩)).All P :=
   Iff.rfl
 
@@ -232,7 +240,7 @@ theorem instrSim_movMI8A : InstrSimFor Enc.enc MovMI8A := by
   obtain ⟨hok, -, rx, T, hrex, hT, hsh⟩ := enc_ashape_ix32 rfl hbs
   change AShape _ _ ([0x67] ++ [] ++ rx ++ [0xc6]) 0 b ix _ T bs at hsh
   obtain ⟨hTe, -⟩ := tail_num hT
-  change T = Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt 1 at hTe
+  change T = Enc.leBytes (cvOf c k bs.length).toInt 1 at hTe
 
   have hrxl := rx_len hrex
   obtain ⟨hW, -, hX, hB, -, hrx⟩ := rex_rxv hrex
@@ -258,7 +266,7 @@ theorem instrSim_movMI8A : InstrSimFor Enc.enc MovMI8A := by
     (fun j hj => hcan j (by simp at hj; omega)) (by decide) (by decide) (by decide)
     (by decide) (by decide) hmb hsib M (by simp; omega)
   have hf : σ.mem[memKey (s.pc.toBitVec + BitVec.ofNat 64 (M + n))]? =
-      some ((((Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt 1)[0]?.getD 0)).toBitVec) := by
+      some ((((Enc.leBytes (cvOf c k bs.length).toInt 1)[0]?.getD 0)).toBitVec) := by
     have := bytes_tail hXT hbytes 0 (by omega)
     rw [hTe, hXl] at this
     simpa using this
@@ -266,9 +274,9 @@ theorem instrSim_movMI8A : InstrSimFor Enc.enc MovMI8A := by
     hadr hseg hmod3 hreg hnr (hea M (by simp; omega))
     (by have := hcw 0 (by decide); simp only [BitVec.add_zero] at this
         exact this)
-    (fun j => (((Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt 1)[j]?.getD 0)).toBitVec) hf
-  have hv : (BitVec.ofInt (8 * 1) (c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt : BitVec (8 * 1)) =
-      ((c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toBitVec.truncate 8 : BitVec 8) := by
+    (fun j => (((Enc.leBytes (cvOf c k bs.length).toInt 1)[j]?.getD 0)).toBitVec) hf
+  have hv : (BitVec.ofInt (8 * 1) (cvOf c k bs.length).toInt : BitVec (8 * 1)) =
+      ((cvOf c k bs.length).toBitVec.truncate 8 : BitVec 8) := by
     rw [int64_toBitVec, truncate_ofInt64_8]
   rw [rbAcc_leBytes, hv] at hrun
   have hrun' := hfde.trans hrun

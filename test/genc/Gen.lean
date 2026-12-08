@@ -558,6 +558,54 @@ def genCases (seed n : Nat) : List Case :=
     pure out : G (Array Case)).run (UInt64.ofNat seed ||| 1)
   cs.toList
 
+/-! ## Row set `addr32` (stage E5, the `S_addr32` forms)
+
+`genc gen addr32 N OUT` / `genc check addr32 N OUT` (and `drive.py WORK addr32 N`) use this fixed
+list instead of the seeded cases, and no data cases; `N` is ignored. One row per (form, base
+register, displacement class, index): the 18 `S_addr32` forms at address size 32 (the 67
+prefix), every base register (rsp, rbp, r12 and r13 included), displacements 0, 8-bit, 32-bit
+and one at or above 2^31 (taken modulo 2^32), without an index and with a rotating index register
+(rsp skipped) and scale. The seeded sets (numeric `SEED`) are unchanged. -/
+
+def addr32Forms (r : Reg64) (a : AddrExpr) : List Instr :=
+  let i := Instr.regular .W32
+  [ i .W64 (.lea (.low r .W64) a), i .W32 (.lea (.low r .W32) a),
+    i .W64 (.mov (.reg (.low r .W64)) (.regOrMem (.mem a))),
+    i .W32 (.mov (.reg (.low r .W32)) (.regOrMem (.mem a))),
+    i .W64 (.mov (.mem a) (.regOrMem (.reg (.low r .W64)))),
+    i .W32 (.mov (.mem a) (.regOrMem (.reg (.low r .W32)))),
+    i .W16 (.mov (.mem a) (.regOrMem (.reg (.low r .W16)))),
+    i .W8 (.mov (.mem a) (.regOrMem (.reg (.low r .W8)))),
+    i .W64 (.mov (.mem a) (.imm (i64 (-2)))), i .W32 (.mov (.mem a) (.imm (i64 0x11223344))),
+    i .W16 (.mov (.mem a) (.imm (i64 0x1234))), i .W8 (.mov (.mem a) (.imm (i64 0x5a))),
+    i .W32 (.movzx (.reg (.low r .W32)) (.mem a : RegOrMem .W8)),
+    i .W32 (.movzx (.reg (.low r .W32)) (.mem a : RegOrMem .W16)),
+    i .W8 (.xor (.mem a) (.imm (i64 0x0f))), i .W8 (.cmp (.mem a) (.imm (i64 (-1)))),
+    i .W64 (.xor (.reg (.low r .W64)) (.regOrMem (.mem a))),
+    i .W64 (.xor (.mem a) (.regOrMem (.reg (.low r .W64)))) ]
+
+def addr32Rows : List Instr := Id.run do
+  let disps : List Int := [0, -8, 0x12345678, 0xfffffff0]
+  let idxs := regs64.filter (· != .rsp)
+  let mut out : Array Instr := #[]
+  let mut j := 0
+  for b in regs64 do
+    for d in disps do
+      for withIdx in [false, true] do
+        let ix := if withIdx then some ⟨idxs[j % idxs.length]!, [Width.W8, .W16, .W32, .W64][j % 4]!⟩
+          else none
+        let r := regs64[(j * 5 + 3) % regs64.length]!
+        out := out ++ (addr32Forms r ⟨some (.reg b), ix, i64 d⟩).toArray
+        j := j + 1
+  pure out.toList
+
+def addr32Cases : List Case :=
+  (addr32Rows.zip (List.range addr32Rows.length)).map fun (i, j) => ⟨j, j % 16, i⟩
+
+/-- The instruction cases of a run: the row set `addr32`, or the seeded set `SEED`. -/
+def casesOf (set : String) (n : Nat) : List Case :=
+  if set == "addr32" then addr32Cases else genCases set.toNat! n
+
 def intelText (i : Instr) : String := toString i
 
 /-! ## Data directives (`.word n e`)
@@ -621,6 +669,9 @@ def genDataCases (seed n : Nat) : List DCase :=
       out := out.push ⟨id, k, w, e⟩
     pure out : G (Array DCase)).run (UInt64.ofNat (seed * 0x9E3779B97F4A7C15 + 0x5DEECE66D) ||| 1)
   cs.toList
+
+def dataCasesOf (set : String) (n : Nat) : List DCase :=
+  if set == "addr32" then [] else genDataCases set.toNat! n
 
 def DCase.dir (c : DCase) : Directive := .word c.n c.e
 
@@ -710,11 +761,11 @@ def roundtripData (c : DCase) : IO Bool := do
   try pure ((← Kraken.X64.Parser.parse (Kraken.X64.ATT.directive c.dir)) == [c.dir])
   catch _ => pure false
 
-def gen (seed n : Nat) (out : String) : IO Unit := do
-  let cs := genCases seed n
+def gen (seed : String) (n : Nat) (out : String) : IO Unit := do
+  let cs := casesOf seed n
   let mut arr : Array Json := #[]
   for c in cs do arr := arr.push (caseJson c (← roundtrip c.instr))
-  for c in genDataCases seed n do arr := arr.push (dataJson c (← roundtripData c))
+  for c in dataCasesOf seed n do arr := arr.push (dataJson c (← roundtripData c))
   IO.FS.writeFile s!"{out}/cases.json" (Json.arr arr).compress
 
 /-- Label values for a case the assembler rejected (so it has no symbols): its section at a
@@ -780,10 +831,10 @@ def classifyData (v : Variant) (ref : Option Variant) (c : DCase) : String × St
   else
     return (if refAgrees then "printer(rejected)" else "asm-rejects", a.msg, big)
 
-def checkData (seed n : Nat) (rts : Array Json) (vs : List (Variant × Option Variant)) :
-    IO (Array String) := do
+def checkData (seed : String) (n : Nat) (rts : Array Json)
+    (vs : List (Variant × Option Variant)) : IO (Array String) := do
   let mut rows : Array String := #[]
-  let ds := genDataCases seed n
+  let ds := dataCasesOf seed n
   let rtOf (id : Nat) : Bool :=
     (rts[id]?.bind fun j => (j.getObjValAs? Bool "roundtrip").toOption) == some true
   for (v, ref) in vs do
@@ -817,8 +868,8 @@ def checkData (seed n : Nat) (rts : Array Json) (vs : List (Variant × Option Va
         for l in arr do IO.println l
   return rows
 
-def check (seed n : Nat) (dir : String) : IO Unit := do
-  let cs := genCases seed n
+def check (seed : String) (n : Nat) (dir : String) : IO Unit := do
+  let cs := casesOf seed n
   let rts ← IO.ofExcept ((← IO.ofExcept (Json.parse (← IO.FS.readFile s!"{dir}/cases.json"))).getArr?)
   let rtOf (id : Nat) : Option Bool := (rts[id]?.bind fun j => (j.getObjValAs? Bool "roundtrip").toOption)
   let gRef ← loadVariant dir "gnu_ref" .gnu
@@ -865,6 +916,6 @@ def check (seed n : Nat) (dir : String) : IO Unit := do
 
 def main (args : List String) : IO UInt32 := do
   match args with
-  | ["gen", seed, n, out] => gen seed.toNat! n.toNat! out; return 0
-  | ["check", seed, n, dir] => check seed.toNat! n.toNat! dir; return 0
+  | ["gen", seed, n, out] => gen seed n.toNat! out; return 0
+  | ["check", seed, n, dir] => check seed n.toNat! dir; return 0
   | _ => IO.eprintln "usage: genc gen|check SEED N DIR"; return 2

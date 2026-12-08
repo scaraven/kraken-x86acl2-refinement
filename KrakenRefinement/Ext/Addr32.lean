@@ -11,7 +11,7 @@ import KrakenRefinement.Sim.Forms.Addr32.Sound
   REX prefix; `addr32Prog_classified` checks it by kernel evaluation and `addr32B_rejects` checks
   that the classifier rejects neighbouring forms outside the batch (address size 64 and 16,
   a `rip` or absent base, a 16-bit `lea` destination, an `ah` source, `movzx` to a 64-bit
-  register, an ALU form).
+  register, `xor` at width 32, an `add`).
 -/
 
 namespace KrakenRefinement.Ext
@@ -46,7 +46,8 @@ def addr32Prog : Program :=
      (.regOrMem (.reg (.low .rcx .W16))))),
    .instr (.regular .W32 .W8 (.mov (.mem ⟨some (.reg .rdi), none, .int64 0⟩)
      (.regOrMem (.reg (.low .rsi .W8))))),
-   .instr (.regular .W32 .W64 (.mov (.mem ⟨some (.reg .rsp), none, .int64 8⟩) (.imm (.int64 (-1))))),
+   .instr (.regular .W32 .W64 (.mov (.mem ⟨some (.reg .rsp), none, .int64 8⟩)
+     (.imm (.int64 (-1))))),
    .instr (.regular .W32 .W32 (.mov (.mem ⟨some (.reg .rax), some ⟨.rbx, .W16⟩, .int64 4⟩)
      (.imm (.int64 0x11223344)))),
    .instr (.regular .W32 .W16 (.mov (.mem ⟨some (.reg .r11), none, .int64 0⟩) (.imm (.int64 7)))),
@@ -54,7 +55,14 @@ def addr32Prog : Program :=
    .instr (.regular .W32 .W32 (.movzx (.reg (.low .rax .W32))
      (.mem ⟨some (.reg .rsi), none, .int64 0⟩ : RegOrMem .W8))),
    .instr (.regular .W32 .W32 (.movzx (.reg (.low .r15 .W32))
-     (.mem ⟨some (.reg .rbx), some ⟨.r14, .W16⟩, .int64 0x40⟩ : RegOrMem .W16)))]
+     (.mem ⟨some (.reg .rbx), some ⟨.r14, .W16⟩, .int64 0x40⟩ : RegOrMem .W16))),
+   .instr (.regular .W32 .W8 (.xor (.mem ⟨some (.reg .rcx), none, .int64 3⟩) (.imm (.int64 0x0f)))),
+   .instr (.regular .W32 .W8 (.cmp (.mem ⟨some (.reg .r12), some ⟨.rdx, .W8⟩, .int64 0⟩)
+     (.imm (.int64 (-1))))),
+   .instr (.regular .W32 .W64 (.xor (.reg (.low .r8 .W64))
+     (.regOrMem (.mem ⟨some (.reg .rsi), some ⟨.rdi, .W64⟩, .int64 (-0x80)⟩)))),
+   .instr (.regular .W32 .W64 (.xor (.mem ⟨some (.reg .r13), none, .int64 0⟩)
+     (.regOrMem (.reg (.low .rax .W64)))))]
 
 /-- The classifier accepts every instruction of `addr32Prog` (and none is `pop rsp`). -/
 theorem addr32Prog_classified : allInstrs addr32B addr32Prog = true := by decide +kernel
@@ -76,7 +84,9 @@ theorem addr32B_rejects :
      .regular .W32 .W8 (.mov (.mem ⟨some (.reg .rdi), none, .int64 0⟩) (.regOrMem (.reg .ah))),
      .regular .W32 .W64 (.movzx (.reg (.low .rax .W64))
        (.mem ⟨some (.reg .rsi), none, .int64 0⟩ : RegOrMem .W8)),
-     .regular .W32 .W64 (.xor (.reg (.low .rax .W64)) (.regOrMem (.mem ⟨some (.reg .rbx), none,
+     .regular .W32 .W32 (.xor (.reg (.low .rax .W32)) (.regOrMem (.mem ⟨some (.reg .rbx), none,
+       .int64 8⟩))),
+     .regular .W32 .W64 (.add (.reg (.low .rax .W64)) (.regOrMem (.mem ⟨some (.reg .rbx), none,
        .int64 8⟩)))].all
       (fun i => !addr32B i) = true := by
   decide +kernel

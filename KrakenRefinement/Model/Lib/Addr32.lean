@@ -176,7 +176,8 @@ theorem select_address_size_67 {pf : BitVec 52} (hadr : _get_prefixes_adr pf = 0
 `pc + p + 1`, no SIB. -/
 theorem fde_pre67_modrm_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (hrip : σ.regs.get? .rip = some pc) (p : Nat) (hp : p + 2 ≤ 15)
-    (hc : ∀ k ≤ p + 2, Canonical (pc + BitVec.ofNat 64 k)) {pf : BitVec 52} {rex op modrm : BitVec 8}
+    (hc : ∀ k ≤ p + 2, Canonical (pc + BitVec.ofNat 64 k)) {pf : BitVec 52}
+    {rex op modrm : BitVec 8}
     (hpre : (get_prefixes .Mode_64bit (pc.setWidth 48) 0#52 0#8 15).run σ = .ok (pf, rex) σ)
     (hnum : _get_prefixes_num pf = BitVec.ofNat 4 p) (hnxt : _get_prefixes_nxt pf = op)
     (hadr : _get_prefixes_adr pf = 0x67#8)
@@ -269,7 +270,8 @@ theorem fde_pre67_plain_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
 no SIB. -/
 theorem twobyte67_modrm_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (hrip : σ.regs.get? .rip = some pc) (T : Nat)
-    (hc : ∀ k ≤ T + 2, Canonical (pc + BitVec.ofNat 64 k)) {pf : BitVec 52} {rex op modrm : BitVec 8}
+    (hc : ∀ k ≤ T + 2, Canonical (pc + BitVec.ofNat 64 k)) {pf : BitVec 52}
+    {rex op modrm : BitVec 8}
     (hadr : _get_prefixes_adr pf = 0x67#8)
     (hb1 : σ.mem[memKey (pc + BitVec.ofNat 64 T)]? = some op)
     (hb2 : σ.mem[memKey (pc + BitVec.ofNat 64 (T + 1))]? = some modrm)
@@ -280,7 +282,8 @@ theorem twobyte67_modrm_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (two_byte_opcode_decode_and_execute .Mode_64bit sr
         ((pc + BitVec.ofNat 64 T).setWidth 48) pf rex 0x0F#8).run σ =
       (two_byte_opcode_execute .Mode_64bit sr ((pc + BitVec.ofNat 64 (T + 2)).setWidth 48) pf
-        (compute_mandatory_prefix_for_two_byte_opcode .Mode_64bit op pf) rex op modrm 0#8).run σ := by
+        (compute_mandatory_prefix_for_two_byte_opcode .Mode_64bit op pf) rex op modrm
+        0#8).run σ := by
   have hcT : Canonical (pc + BitVec.ofNat 64 T) := hc T (by omega)
   have hcT1 : Canonical (pc + BitVec.ofNat 64 (T + 1)) := hc (T + 1) (by omega)
   have hcT2 : Canonical (pc + BitVec.ofNat 64 (T + 2)) := hc (T + 2) (by omega)
@@ -306,7 +309,8 @@ theorem twobyte67_modrm_sib_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 6
     (two_byte_opcode_decode_and_execute .Mode_64bit sr
         ((pc + BitVec.ofNat 64 T).setWidth 48) pf rex 0x0F#8).run σ =
       (two_byte_opcode_execute .Mode_64bit sr ((pc + BitVec.ofNat 64 (T + 3)).setWidth 48) pf
-        (compute_mandatory_prefix_for_two_byte_opcode .Mode_64bit op pf) rex op modrm sib).run σ := by
+        (compute_mandatory_prefix_for_two_byte_opcode .Mode_64bit op pf) rex op modrm
+        sib).run σ := by
   have hcT : Canonical (pc + BitVec.ofNat 64 T) := hc T (by omega)
   have hcT1 : Canonical (pc + BitVec.ofNat 64 (T + 1)) := hc (T + 1) (by omega)
   have hcT2 : Canonical (pc + BitVec.ofNat 64 (T + 2)) := hc (T + 2) (by omega)
@@ -323,7 +327,8 @@ theorem twobyte67_modrm_sib_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 6
 
 omit [SailChoice] in
 theorem bits_of_int_32_eq (x : Int) :
-    Sail.BitVec.zeroExtend (bits_of_int x 32) 64 = ((bits_of_int x 64).setWidth 32).setWidth 64 := by
+    Sail.BitVec.zeroExtend (bits_of_int x 32) 64 =
+      ((bits_of_int x 64).setWidth 32).setWidth 64 := by
   rw [bits_of_int_eq, bits_of_int_eq]
   apply BitVec.eq_of_toNat_eq
   simp [Sail.BitVec.zeroExtend, BitVec.toNat_ofInt]

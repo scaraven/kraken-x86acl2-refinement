@@ -1,0 +1,37 @@
+# Stage E5 (S_addr32, EXTEND-ABC §3.4 B-3): address size 32 (the 67 prefix). lea (no memory
+# access) with the 32-bit sum wrapping at 2^32 and nonzero upper base bits; loads, stores,
+# immediate stores and movzx at lockstep3's GOT slot (0x600000, the one mapped data region below
+# 2^32; fifth field `got`), reached directly, through an index, and through a 32-bit wrap
+# (base 0xfffffff0 + 0x600010) or upper base bits the address size discards. No flags are
+# written by mov, lea and movzx; the flag digits vary the start state. xor/cmp with a memory
+# operand (80 /6, 80 /7, 33, 31) write the flags; xor leaves AF undefined (masked).
+lea64_wrap	leaq 8(%ebx), %rax	rbx=0xfffffffc	0000
+lea64_hi	leaq 8(%ebx), %rax	rbx=0xdeadbeef00000010	1111
+lea32_m1	leal -1(%ecx,%r12d,1), %r9d	rcx=0x0,r12=0x0,r9=0xffffffffffffffff	1010
+lea64_sib_wrap	leaq 0x12345678(%r13d,%esi,4), %rdx	r13=0xf0000000,rsi=0x40000000	0101
+lea32_esp	leal (%esp), %ecx	rcx=0xffffffffffffffff	0000
+load64	movq (%ebx), %rax	rbx=0xabcd000000600000	1111	got
+load64_wrap	movq 0x600010(%ebx), %rax	rbx=0xfffffff0	1010	got
+load64_idx	movq -8(%edi,%ecx,8), %rax	rdi=0x100600000,rcx=0x1	0101	got
+load32	movl 4(%ebp), %r10d	rbp=0x600000,r10=0xffffffffffffffff	0000	got
+store64	movq %rdx, (%esi)	rsi=0x600000,rdx=0x1122334455667788	1111	got
+store64_wrap	movq %rdx, -0x10(%esi)	rsi=0xffffffff00600010,rdx=0x8877665544332211	1010	got
+store32_idx	movl %eax, (%r8d,%r9d,4)	r8=0x5ffffc,r9=0x1,rax=0xffffffffa5a5a5a5	0101	got
+store16	movw %cx, 2(%edi)	rdi=0x600000,rcx=0xbeef	0000	got
+store8	movb %sil, (%edi)	rdi=0x600000,rsi=0xab	1111	got
+store8_wrap	movb %al, -1(%edi)	rdi=0xff00000000600001,rax=0x7f	1010	got
+movmi64	movq $-1, (%r11d)	r11=0x600000	0101	got
+movmi32_idx	movl $0x11223344, 4(%eax,%ebx,2)	rax=0x5ffffc,rbx=0x0	0000	got
+movmi16	movw $7, (%r11d)	r11=0x600000	1111	got
+movmi8	movb $0x5a, 1(%edx)	rdx=0x600000	1010	got
+movzx8	movzbl (%esi), %eax	rsi=0x600003,rax=0xffffffffffffffff	0101	got
+movzx16_idx	movzwl 0x40(%ebx,%r14d,2), %r15d	rbx=0x5fffc0,r14=0x0	0000	got
+movzx8_wrap	movzbl 0x600010(%esi), %eax	rsi=0xfffffff0	1111	got
+xormi8	xorb $0x0f, 3(%ecx)	rcx=0x600000	1111	got
+xormi8_wrap	xorb $0x80, 0x600013(%ecx)	rcx=0xfffffff0	0000	got
+cmpmi8_idx	cmpb $-1, (%r12d,%edx,1)	r12=0x5ffffe,rdx=0x2	0101	got
+cmpmi8_eq	cmpb $0, 7(%esi)	rsi=0x600000	1010	got
+xorrm64_idx	xorq -0x80(%esi,%edi,8), %r8	rsi=0x600080,rdi=0x0,r8=0x123456789abcdef0	1111	got
+xorrm64_wrap	xorq 0x600010(%ebx), %rax	rbx=0xfffffff0,rax=0xffffffffffffffff	0000	got
+xormr64	xorq %rax, (%r13d)	r13=0xffffffff00600000,rax=0x8000000000000001	0110	got
+xormr64_self	xorq %rdx, (%edi)	rdi=0x600000,rdx=0x0	1001	got

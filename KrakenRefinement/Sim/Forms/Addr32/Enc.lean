@@ -99,16 +99,18 @@ theorem ff_shape32 {L : Labels} {a : Int64} {H : List UInt8} {rg rm : Nat} {S : 
          by simpa [Enc.dispFits] using h32⟩))
 
 theorem memMod32_bd (ch : Enc.Choice) (b : Reg64) (e : ConstExpr) :
-    Enc.memMod .W32 ch ⟨some (.reg b), none, e⟩ = some (Enc.Mod.mk false (decide (8 ≤ Enc.regNum b)) false false [0x67]
-      fun reg => (Enc.dispCands .W32 ch (Enc.regNum b % 8 != 5) e).map fun x =>
-        Enc.Piece.lit (Enc.modrm x.1 reg (rmB b none)) :: (Enc.lits (sibB b none) ++ x.2)) := by
+    Enc.memMod .W32 ch ⟨some (.reg b), none, e⟩ =
+      some (Enc.Mod.mk false (decide (8 ≤ Enc.regNum b)) false false [0x67]
+        fun reg => (Enc.dispCands .W32 ch (Enc.regNum b % 8 != 5) e).map fun x =>
+          Enc.Piece.lit (Enc.modrm x.1 reg (rmB b none)) :: (Enc.lits (sibB b none) ++ x.2)) := by
   simp only [Enc.memMod, rmB, sibB, rmOf, sibOf]
   by_cases h4 : Enc.regNum b % 8 = 4 <;> simp [h4, Enc.lits]
 
 theorem memMod32_bi (ch : Enc.Choice) (b x : Reg64) (s : Width) (e : ConstExpr) (hx : x ≠ .rsp) :
-    Enc.memMod .W32 ch ⟨some (.reg b), some ⟨x, s⟩, e⟩ = some (Enc.Mod.mk (decide (8 ≤ Enc.regNum x)) (decide (8 ≤ Enc.regNum b)) false false [0x67]
-      fun reg => (Enc.dispCands .W32 ch (Enc.regNum b % 8 != 5) e).map fun y =>
-        Enc.Piece.lit (Enc.modrm y.1 reg (rmB b (some ⟨x, s⟩))) ::
+    Enc.memMod .W32 ch ⟨some (.reg b), some ⟨x, s⟩, e⟩ =
+      some (Enc.Mod.mk (decide (8 ≤ Enc.regNum x)) (decide (8 ≤ Enc.regNum b)) false false [0x67]
+        fun reg => (Enc.dispCands .W32 ch (Enc.regNum b % 8 != 5) e).map fun y =>
+          Enc.Piece.lit (Enc.modrm y.1 reg (rmB b (some ⟨x, s⟩))) ::
           (Enc.lits (sibB b (some ⟨x, s⟩)) ++ y.2)) := by
   simp [Enc.memMod, rmB, sibB, sibIdx, hx, Enc.lits]
 

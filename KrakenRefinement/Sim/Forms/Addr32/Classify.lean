@@ -72,16 +72,41 @@ def movMI8AB : Instr → Bool
 
 /-- `movzx r32, byte [b + ix + e]` at address size 32 (`Movzx8MA`). -/
 def movzx8MAB : Instr → Bool
-  | .regular .W32 .W32 (.movzx (.reg (.low _ .W32)) (.mem ⟨some (.reg _), _, _⟩ : RegOrMem .W8)) => true
+  | .regular .W32 .W32 (.movzx (.reg (.low _ .W32))
+      (.mem ⟨some (.reg _), _, _⟩ : RegOrMem .W8)) => true
   | _ => false
 
 /-- `movzx r32, word [b + ix + e]` at address size 32 (`Movzx16MA`). -/
 def movzx16MAB : Instr → Bool
-  | .regular .W32 .W32 (.movzx (.reg (.low _ .W32)) (.mem ⟨some (.reg _), _, _⟩ : RegOrMem .W16)) => true
+  | .regular .W32 .W32 (.movzx (.reg (.low _ .W32))
+      (.mem ⟨some (.reg _), _, _⟩ : RegOrMem .W16)) => true
+  | _ => false
+
+/-- `xor byte [b + ix + e], imm8` at address size 32 (`XorMI8A`). -/
+def xorMI8AB : Instr → Bool
+  | .regular .W32 .W8 (.xor (.mem ⟨some (.reg _), _, _⟩) (.imm _)) => true
+  | _ => false
+
+/-- `cmp byte [b + ix + e], imm8` at address size 32 (`CmpMI8A`). -/
+def cmpMI8AB : Instr → Bool
+  | .regular .W32 .W8 (.cmp (.mem ⟨some (.reg _), _, _⟩) (.imm _)) => true
+  | _ => false
+
+/-- `xor r64, [b + ix + e]` at address size 32 (`XorRM64A`). -/
+def xorRM64AB : Instr → Bool
+  | .regular .W32 .W64 (.xor (.reg (.low _ .W64)) (.regOrMem (.mem ⟨some (.reg _), _, _⟩))) => true
+  | _ => false
+
+/-- `xor [b + ix + e], r64` at address size 32 (`XorMR64A`). -/
+def xorMR64AB : Instr → Bool
+  | .regular .W32 .W64 (.xor (.mem ⟨some (.reg _), _, _⟩) (.regOrMem (.reg (.low _ .W64)))) => true
   | _ => false
 
 /-- The Boolean mirror of `S_addr32`. -/
 def addr32B (i : Instr) : Bool :=
-  lea64AB i || (lea32AB i || (movLoad64AB i || (movLoad32AB i || (movStore64AB i || (movStore32AB i || (movStore16AB i || (movStore8AB i || (movMI64AB i || (movMI32AB i || (movMI16AB i || (movMI8AB i || (movzx8MAB i || (movzx16MAB i)))))))))))))
+  lea64AB i || (lea32AB i || (movLoad64AB i || (movLoad32AB i || (movStore64AB i || (movStore32AB i
+    || (movStore16AB i || (movStore8AB i || (movMI64AB i || (movMI32AB i || (movMI16AB i ||
+    (movMI8AB i || (movzx8MAB i || (movzx16MAB i || (xorMI8AB i || (cmpMI8AB i || (xorRM64AB i ||
+    (xorMR64AB i)))))))))))))))))
 
 end KrakenRefinement.Sim.Addr32.Classify

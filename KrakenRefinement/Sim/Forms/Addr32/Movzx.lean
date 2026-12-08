@@ -132,7 +132,8 @@ theorem instrSim_movzx8MA : InstrSimFor Enc.enc Movzx8MA := by
   have hs1 : sN ≤ 1 := by rcases hsib with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> omega
   obtain ⟨M, hM⟩ : ∃ M, M = rx.length + 4 + sN := ⟨_, rfl⟩
   have hl' : bs.length = M + n := by simp at hl; omega
-  obtain ⟨pn, hfde⟩ := decode_two32 hm hrip (op := 0xb6) hrx ⟨t, by simp [ht]⟩ hbytes sN (by simp; omega)
+  obtain ⟨pn, hfde⟩ := decode_two32 hm hrip (op := 0xb6) hrx ⟨t, by simp [ht]⟩ hbytes sN
+    (by simp; omega)
     (fun j hj => hcan j (by simp at hj; omega)) (fun pn => by revert pn; decide) (by decide)
     (by simpa using hmbm) (by simpa using hsib) M (by simp; omega)
   have hm0 := hmb 0 (by decide)
@@ -188,7 +189,8 @@ theorem instrSim_movzx16MA : InstrSimFor Enc.enc Movzx16MA := by
   have hs1 : sN ≤ 1 := by rcases hsib with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> omega
   obtain ⟨M, hM⟩ : ∃ M, M = rx.length + 4 + sN := ⟨_, rfl⟩
   have hl' : bs.length = M + n := by simp at hl; omega
-  obtain ⟨pn, hfde⟩ := decode_two32 hm hrip (op := 0xb7) hrx ⟨t, by simp [ht]⟩ hbytes sN (by simp; omega)
+  obtain ⟨pn, hfde⟩ := decode_two32 hm hrip (op := 0xb7) hrx ⟨t, by simp [ht]⟩ hbytes sN
+    (by simp; omega)
     (fun j hj => hcan j (by simp at hj; omega)) (fun pn => by revert pn; decide) (by decide)
     (by simpa using hmbm) (by simpa using hsib) M (by simp; omega)
   have hrun := movzx67_exec_run hm M n hn (by omega) (fun j hj => hcan j (by omega))
