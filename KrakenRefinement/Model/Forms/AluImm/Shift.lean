@@ -106,7 +106,8 @@ theorem grp2_sel (r : BitVec 3) (k : Nat) (hk : k = 0 ∨ k = 4 ∨ k = 5) (hr :
   rcases hk with rfl | rfl | rfl <;> rfl
 
 omit [SailChoice] in
-theorem trunc_zext_a (a : BitVec 64) : Sail.BitVec.truncate (Sail.BitVec.zeroExtend a 512) 64 = a := by
+theorem trunc_zext_a (a : BitVec 64) :
+    Sail.BitVec.truncate (Sail.BitVec.zeroExtend a 512) 64 = a := by
   simp [Sail.BitVec.truncate, Sail.BitVec.zeroExtend]
 
 omit [SailChoice] in
@@ -118,7 +119,8 @@ theorem trunc_mask_res (res : BitVec 64) :
 
 omit [SailChoice] in
 theorem count_mask63 (x : BitVec 8) :
-    Sail.BitVec.truncate (bits_of_int 63 256 &&& Sail.BitVec.zeroExtend x 256) 6 = x.setWidth 6 := by
+    Sail.BitVec.truncate (bits_of_int 63 256 &&& Sail.BitVec.zeroExtend x 256) 6 =
+      x.setWidth 6 := by
   apply BitVec.eq_of_getLsbD_eq; intro i hi
   have h63 : (63#6)[i] = true := by revert i; decide
   simp [Sail.BitVec.truncate, Sail.BitVec.zeroExtend, bits_of_int_eq, hi, h63]
@@ -156,7 +158,8 @@ theorem shift64_ib_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   have e2 : Sail.BitVec.zeroExtend (bits_of_int 0 3) 48 = BitVec.ofNat 48 0 := by decide
   have hc3 : Canonical (pc + BitVec.ofNat 64 3) := hc 3 (by omega)
   rw [e2, add_to_iptr_off σ pc 3 0 hc3 (by decide) hc3]
-  simp only [Nat.add_zero, eq_bits_nat, show Sail.BitVec.signExtend ((pc + BitVec.ofNat 64 3).setWidth 48) 64 =
+  simp only [Nat.add_zero, eq_bits_nat,
+    show Sail.BitVec.signExtend ((pc + BitVec.ofNat 64 3).setWidth 48) 64 =
       pc + BitVec.ofNat 64 3 from hc3,
     rme_size1_run h hrip hc3 (fun _ => ib) hb3 1 (by decide), run_pure,
     add_to_iptr_off σ pc 3 1 hc3 (by decide) (hc 4 (by omega)), truncate_signExtend_49,

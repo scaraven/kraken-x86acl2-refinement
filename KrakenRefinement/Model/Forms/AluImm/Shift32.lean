@@ -32,7 +32,8 @@ theorem count_mask31 (x : BitVec 8) :
 zero-extended low half. -/
 theorem write_rgfi_size4_eq8 (i : BitVec 4) (res : BitVec 64) (rex : BitVec 8) :
     write_rgfi_size (bits_of_int 4 4) i
-        (Sail.BitVec.truncate (Sail.BitVec.zeroExtend (sail_mask 64 (trunc (Int.toNat 4) res)) 128) 64) rex =
+        (Sail.BitVec.truncate
+          (Sail.BitVec.zeroExtend (sail_mask 64 (trunc (Int.toNat 4) res)) 128) 64) rex =
       write_rgfi_size (bits_of_int 8 4) i ((res.setWidth 32).setWidth 64) rex := by
   simp +decide only [write_rgfi_size, wr32, ↓reduceIte]
   congr 1
@@ -68,7 +69,8 @@ theorem shift32_ib_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   have e2 : Sail.BitVec.zeroExtend (bits_of_int 0 3) 48 = BitVec.ofNat 48 0 := by decide
   have hcL : Canonical (pc + BitVec.ofNat 64 L) := hc L (by omega)
   rw [e2, add_to_iptr_off σ pc L 0 hcL (by decide) hcL]
-  simp only [Nat.add_zero, eq_bits_nat, show Sail.BitVec.signExtend ((pc + BitVec.ofNat 64 L).setWidth 48) 64 =
+  simp only [Nat.add_zero, eq_bits_nat,
+    show Sail.BitVec.signExtend ((pc + BitVec.ofNat 64 L).setWidth 48) 64 =
       pc + BitVec.ofNat 64 L from hcL,
     rme_size1_run h hrip hcL (fun _ => ib) hb 1 (by decide), run_pure,
     add_to_iptr_off σ pc L 1 hcL (by decide) (hc (L + 1) (by omega)), truncate_signExtend_49,

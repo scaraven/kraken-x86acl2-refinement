@@ -10,7 +10,8 @@ import KrakenRefinement.Model.Forms.AluImm.AluSpec8
   masks the count to 5 bits, so counts 8..31 occur). For counts of at least 8 the model leaves CF,
   AF and OF undefined (`cfAfOfMask`) and writes PF/ZF/SF of the result (`pzsFlags8`).
 * `shift8_ib_exec_run`, `shift8_one_exec_run`: `[REX] C0 /k ib` and `[REX] D0 /k` (shl 4, shr 5)
-  with mod = 11 after decode, on a low-byte register (`hi`: the model's `rgfi_size 1` reads the low byte);
+  with mod = 11 after decode, on a low-byte register (`hi`: the model's `rgfi_size 1` reads the
+  low byte);
 * `wur_write1_run`: after `write_user_rflags`, the size-1 register write is the size-8 write of
   the merged register (`mergeLow8`), so the 64-bit post lemma applies.
 -/
@@ -295,7 +296,8 @@ theorem shift8_ib_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
           write_rgfi_size (bits_of_int 8 4) (reg_index (_get_modr_m_r_m modrm) rex 0#2)
             (mergeLow8 a (res.setWidth 8)) rex
           write_iptr .Mode_64bit ((pc + BitVec.ofNat 64 (L + 1)).setWidth 48)).run σ := by
-  rw [dispatch_C0_raw, grp2_exec _ _ _ _ _ _ _ _ (pfOf_lck _ _) (by rw [hreg]; rcases hk with rfl | rfl <;> decide)]
+  rw [dispatch_C0_raw, grp2_exec _ _ _ _ _ _ _ _ (pfOf_lck _ _)
+    (by rw [hreg]; rcases hk with rfl | rfl <;> decide)]
   simp only [x86_sal_sar_shl_shr_rcl_rcr_rol_ror, run_bind, BitVec.reduceBEq, Bool.or_false,
     select_operand_size, ↓reduceIte, run_pure, select_segment_register_pfOf]
   simp +decide only [hmod, operand_rm_reg1_run (Int.toNat 1) rfl _ _ _ _ _ _ _ _ _ hi hdst,
@@ -303,7 +305,8 @@ theorem shift8_ib_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   have e2 : Sail.BitVec.zeroExtend (bits_of_int 0 3) 48 = BitVec.ofNat 48 0 := by decide
   have hcL : Canonical (pc + BitVec.ofNat 64 L) := hc L (by omega)
   rw [e2, add_to_iptr_off σ pc L 0 hcL (by decide) hcL]
-  simp only [Nat.add_zero, eq_bits_nat, show Sail.BitVec.signExtend ((pc + BitVec.ofNat 64 L).setWidth 48) 64 =
+  simp only [Nat.add_zero, eq_bits_nat,
+    show Sail.BitVec.signExtend ((pc + BitVec.ofNat 64 L).setWidth 48) 64 =
       pc + BitVec.ofNat 64 L from hcL,
     rme_size1_run h hrip hcL (fun _ => ib) hb 1 (by decide),
     add_to_iptr_off σ pc L 1 hcL (by decide) (hc (L + 1) (by omega)), truncate_signExtend_49,
@@ -337,7 +340,8 @@ theorem shift8_one_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (
           write_rgfi_size (bits_of_int 8 4) (reg_index (_get_modr_m_r_m modrm) rex 0#2)
             (mergeLow8 a (res.setWidth 8)) rex
           write_iptr .Mode_64bit ((pc + BitVec.ofNat 64 L).setWidth 48)).run σ := by
-  rw [dispatch_D0_raw, grp2_exec _ _ _ _ _ _ _ _ (pfOf_lck _ _) (by rw [hreg]; rcases hk with rfl | rfl <;> decide)]
+  rw [dispatch_D0_raw, grp2_exec _ _ _ _ _ _ _ _ (pfOf_lck _ _)
+    (by rw [hreg]; rcases hk with rfl | rfl <;> decide)]
   simp only [x86_sal_sar_shl_shr_rcl_rcr_rol_ror, run_bind, BitVec.reduceBEq, Bool.or_false,
     Bool.false_or, select_operand_size, ↓reduceIte, run_pure,
     select_segment_register_pfOf]

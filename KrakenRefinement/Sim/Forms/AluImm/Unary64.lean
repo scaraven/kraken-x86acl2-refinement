@@ -75,7 +75,8 @@ theorem inc_instrEffect :
     P ⟨{ dat with
           status := .from_result (dat.regs.get64 d + 1) {
             cf := dat.status.cf
-            af := ((dat.regs.get64 d + 1).take 4).unsigned != ((dat.regs.get64 d).take 4).unsigned + 1,
+            af := ((dat.regs.get64 d + 1).take 4).unsigned !=
+              ((dat.regs.get64 d).take 4).unsigned + 1,
             of := (dat.regs.get64 d + 1).signed != (dat.regs.get64 d).signed + 1 }
           regs := dat.regs.set64 d (dat.regs.get64 d + 1) },
        Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ := by

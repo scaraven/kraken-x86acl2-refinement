@@ -4,10 +4,10 @@ import KrakenRefinement.Model.Lib.AluSpec32
 /-!
 # Stage C2 (B2 `AluImm`): the 32-bit `rol`/`shl`/`shr` specs, by count
 
-For `rol_spec_32`, `sal_shl_spec_32` and `shr_spec_32` (through `shiftSpec k 4` on a zero-extended 32-bit
-value `x`) and a count `c : BitVec 6` below 32 (the handler masks the count to 5 bits without
-REX.W): the result, output flags and undefined mask for `c = 0` (nothing changes), `c = 1` and
-`2 ≤ c < 32`. `shiftFlags32` is the 32-bit twin of `shiftFlags`.
+For `rol_spec_32`, `sal_shl_spec_32` and `shr_spec_32` (through `shiftSpec k 4` on a
+zero-extended 32-bit value `x`) and a count `c : BitVec 6` below 32 (the handler masks the count
+to 5 bits without REX.W): the result, output flags and undefined mask for `c = 0` (nothing
+changes), `c = 1` and `2 ≤ c < 32`. `shiftFlags32` is the 32-bit twin of `shiftFlags`.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
@@ -175,7 +175,8 @@ theorem shl32_spec_zero (x : BitVec 32) (f : BitVec 32) (σ : XState) :
 
 theorem shl32_spec_one (x : BitVec 32) (f : BitVec 32) (σ : XState) :
     (shiftSpec 4 4 (x.setWidth 64) 1#6 f).run σ = .ok ((x <<< 1).setWidth 64,
-      _update_rflagsbits_of (shiftFlags32 f x.msb (x <<< 1)) (bool_to_bits (x.msb != (x <<< 1).msb)),
+      _update_rflagsbits_of (shiftFlags32 f x.msb (x <<< 1))
+        (bool_to_bits (x.msb != (x <<< 1).msb)),
       afMask) σ := by
   rw [shiftSpec_shl]
   simp only [sal_shl_spec, sal_shl_spec_32, trunc_setWidth32, shl_res32,

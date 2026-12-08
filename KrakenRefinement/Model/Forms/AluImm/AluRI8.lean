@@ -90,7 +90,8 @@ theorem alu_ei_r8_exec_run {σ : XState} (h : UserMode64 σ) {pc rp : BitVec 64}
   have e2 : bits_of_int (0 : Int) 48 = BitVec.ofNat 48 0 := by decide
   rw [e2, add_to_iptr_off σ pc L 0 (hc L (by omega)) (by decide) (hc L (by omega))]
   have hz : ∀ σ', (binary_logext (ash_left_int 1 3)
-      (BitVec.toNatInt (Sail.BitVec.truncate (Sail.BitVec.zeroExtend (rbAcc 1 f 1) 256) 32))).run σ' =
+      (BitVec.toNatInt
+        (Sail.BitVec.truncate (Sail.BitVec.zeroExtend (rbAcc 1 f 1) 256) 32))).run σ' =
       .ok (rbAcc 1 f 1).toInt σ' := logext8 _
   simp only [Nat.add_zero, show Sail.BitVec.signExtend ((pc + BitVec.ofNat 64 L).setWidth 48) 64 =
     pc + BitVec.ofNat 64 L from hc L (by omega), show Int.toNat 1 = 1 from rfl,

@@ -155,7 +155,8 @@ theorem shift8_imm_start [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {k :
 section Kraken
 variable [Host] (k : Nat) (aw : Width) (d : Reg64) (c : ShiftCountExpr) (dat : MachineData)
   (P : MachineState → Prop) {n : Nat}
-  (hn : c.interpMasked dat ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ .W8 = n)
+  (hn : c.interpMasked dat ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩
+    .W8 = n)
 
 /-- Kraken's successor of instruction `k` replacing the low byte of `d` by `v`, status `st`. -/
 abbrev succK8 (st : StatusFlags) (v : BitVec 8) : MachineState :=

@@ -107,14 +107,30 @@ theorem ri32_decode (k : Nat) (hk : k = 1 ∨ k = 7) (y : Reg64) :
   rcases hk with rfl | rfl <;> cases y <;>
     refine ⟨by decide, by decide, ?_, by decide, by decide, by decide⟩ <;> simp [IsAcc]
 
+/-- Decode facts of the ModRM byte `3 k y` (any digit `k`) on a 32-bit register: mod, reg and,
+with or without the optional REX of `rex32`, the register. -/
+theorem rm32_decode (k : Nat) (hk : k < 8) (y : Reg64) :
+    _get_modr_m_mod (Enc.modrm 3 k (Enc.regNum y)).toBitVec = 3#2 ∧
+    _get_modr_m_reg (Enc.modrm 3 k (Enc.regNum y)).toBitVec = BitVec.ofNat 3 k ∧
+    (rex32 .rax y = [] →
+      regOfIdx (reg_index (_get_modr_m_r_m (Enc.modrm 3 k (Enc.regNum y)).toBitVec) 0#8 0#2) =
+        y) ∧
+    (rex32 .rax y = [rex32b .rax y] →
+      0x40 ≤ (rex32b .rax y).toBitVec.toNat ∧ (rex32b .rax y).toBitVec.toNat ≤ 0x4F ∧
+      logbitp_bits 3 (rex32b .rax y).toBitVec = false ∧
+      regOfIdx (reg_index (_get_modr_m_r_m (Enc.modrm 3 k (Enc.regNum y)).toBitVec)
+        (rex32b .rax y).toBitVec 0#2) = y) := by
+  rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7) with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> cases y <;> decide
+
 section Fetch
 variable [SailChoice] {σ : XState}
 
-/-- The decode of `[REX] op ModRM tail` (no REX.W, ModRM `3 k y`): the step reaches
+/-- The decode of `[REX] op ModRM tail` (no REX.W, ModRM `3 k y`, any digit `k`): the step reaches
 `one_byte_opcode_execute` after `L` bytes with some REX value `rx` and prefix count `pn`; the
 `tail` bytes follow at `pc + L`. -/
 theorem ri32_fetch (hm : UserMode64 σ) {pc : BitVec 64} (hrip : σ.regs.get? .rip = some pc)
-    {k : Nat} (hk : k = 1 ∨ k = 7) {y : Reg64} {opb : UInt8} {tl bs : List UInt8}
+    {k : Nat} (hk : k < 8) {y : Reg64} {opb : UInt8} {tl bs : List UInt8}
     (hbs : bs = rex32 .rax y ++ [opb, Enc.modrm 3 k (Enc.regNum y)] ++ tl)
     (hb : ∀ j (hj : j < bs.length), σ.mem[memKey (pc + BitVec.ofNat 64 j)]? =
       some (bs[j]).toBitVec)
@@ -133,7 +149,7 @@ theorem ri32_fetch (hm : UserMode64 σ) {pc : BitVec 64} (hrip : σ.regs.get? .r
         (one_byte_opcode_execute .Mode_64bit (pc.setWidth 48)
           ((pc + BitVec.ofNat 64 L).setWidth 48) (pfOf opb.toBitVec pn) rx opb.toBitVec
           (Enc.modrm 3 k (Enc.regNum y)).toBitVec 0#8).run σ := by
-  obtain ⟨hmod, -, -, -, hno, hyes⟩ := ri32_decode k hk y
+  obtain ⟨hmod, -, hno, hyes⟩ := rm32_decode k hk y
   have hns : x86_decode_sib_p (Enc.modrm 3 k (Enc.regNum y)).toBitVec false = false := by
     simp [x86_decode_sib_p, hmod]
   have hb' := bytes_getD hb
@@ -259,7 +275,8 @@ theorem alu_ri32_start [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {k : N
     (x86_fetch_decode_execute ()).run σ =
       (do write_user_rflags out undef
           write_iptr .Mode_64bit ((s.pc.toBitVec + BitVec.ofNat 64 bs.length).setWidth 48)).run
-        { σ with regs := aluWrite32 (accNum (UInt8.ofNat (kd * 8 + 5)).toBitVec) σ.regs r res } := by
+        { σ with
+          regs := aluWrite32 (accNum (UInt8.ofNat (kd * 8 + 5)).toBitVec) σ.regs r res } := by
   have hshape := enc_alu_ri32 (h := hints k) (aw := aw) kd (by omega) (hop _ _ _) hbs
   simp only at hshape
   generalize hvv : (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
@@ -271,7 +288,7 @@ theorem alu_ri32_start [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {k : N
   rw [hB] at hspec
   obtain ⟨-, hn, hacc, hbyte, -, -⟩ := ri32_decode kd hkd r
   rcases hshape with ⟨hsh, hin⟩ | ⟨hsh, hin⟩ | ⟨rfl, hsh, hin⟩
-  · obtain ⟨L, rx, pn, hl, hL, hw, hy, htl, hrun⟩ := ri32_fetch hm hrip hkd hsh hbytes hcan
+  · obtain ⟨L, rx, pn, hl, hL, hw, hy, htl, hrun⟩ := ri32_fetch hm hrip (by omega) hsh hbytes hcan
       (by decide) (by decide) (by decide) (by decide) (by decide)
     have hl1 : bs.length = L + 1 := by rw [hl]; simp [Enc.leBytes]
     have hmod := (ri32_decode kd hkd r).1
@@ -291,7 +308,7 @@ theorem alu_ri32_start [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {k : N
       (fun σ' => by rw [hn, rbAcc_leBytes, imm8_32 _ hin]; exact hspec σ')
     rw [hn, hy] at this
     exact this
-  · obtain ⟨L, rx, pn, hl, hL, hw, hy, htl, hrun⟩ := ri32_fetch hm hrip hkd hsh hbytes hcan
+  · obtain ⟨L, rx, pn, hl, hL, hw, hy, htl, hrun⟩ := ri32_fetch hm hrip (by omega) hsh hbytes hcan
       (by decide) (by decide) (by decide) (by decide) (by decide)
     have hl4 : bs.length = L + 4 := by rw [hl]; simp [Enc.leBytes]
     have hmod := (ri32_decode kd hkd r).1
@@ -304,7 +321,8 @@ theorem alu_ri32_start [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {k : N
       (grp1Num (_get_modr_m_reg (Enc.modrm 3 kd (Enc.regNum r)).toBitVec))
       (fun sr tr => by rw [dispatch_81_raw, grp1Chain_eq _ _ _ _ _ _ _ _ (pfOf_lck _ _)])
       (rme_size4_run hm hrip hci
-        (fun j => ((Enc.leBytes x.toInt 4)[j]?.getD 0).toBitVec) (fun j hj => htl j (by simp [Enc.leBytes]; omega)) 1
+        (fun j => ((Enc.leBytes x.toInt 4)[j]?.getD 0).toBitVec)
+        (fun j hj => htl j (by simp [Enc.leBytes]; omega)) 1
         (by decide) _) (logext32 _)
       (bits_loghead32 _) hf (by rw [hy]; exact hA)
       (fun σ' => by rw [hn, rbAcc_leBytes, BitVec.ofInt_toInt]; exact hspec σ')

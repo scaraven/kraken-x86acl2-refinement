@@ -33,7 +33,8 @@ theorem enc_shift64_imm {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : 
   rcases hc : h.imm <;>
     by_cases c3 : (@ConstExpr.interp L e ⟨a, a + 3⟩).toInt = 1 <;>
     by_cases c4 : Enc.inSU 8 (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt <;>
-    simp [hc, c3, c4, Enc.immChoice, Enc.imm8, Enc.firstFit, Enc.resolve, Enc.Piece.len, rex_eq] at he ⊢
+    simp [hc, c3, c4, Enc.immChoice, Enc.imm8, Enc.firstFit, Enc.resolve, Enc.Piece.len,
+      rex_eq] at he ⊢
   all_goals
     obtain ⟨-, rfl⟩ := he
     simp only [List.length_cons, leBytes_length, Nat.reduceAdd,

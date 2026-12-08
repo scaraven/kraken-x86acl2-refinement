@@ -21,7 +21,8 @@ namespace KrakenRefinement.Sim.AluImm
 section Kraken
 variable [Host] (k : Nat) (aw : Width) (d : Reg64) (c : ShiftCountExpr) (dat : MachineData)
   (P : MachineState → Prop) {n : Nat}
-  (hn : c.interpMasked dat ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ .W64 = n)
+  (hn : c.interpMasked dat ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩
+    .W64 = n)
 
 /-- Kraken's successor of instruction `k` writing `v` to `d` with status `st`. -/
 abbrev succK (st : StatusFlags) (v : BitVec 64) : MachineState :=

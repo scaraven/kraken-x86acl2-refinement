@@ -11,8 +11,9 @@ spl..dil, r8b..r15b with REX), and bits 8..15 of GPR `i - 4` otherwise (ah..bh).
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
+open KrakenRefinement.Model
 
-namespace KrakenRefinement.Model
+namespace KrakenRefinement.Model.AluImm
 
 variable [SailChoice]
 
@@ -64,4 +65,4 @@ theorem rgfi_size1_high_run (i : BitVec 4) (σ : XState) (h4 : 4 ≤ i.toNat) :
   simp +decide only [rgfi_size, ↓reduceIte, run_bind, rr08_high_run i σ h4]
   cases gprGet? σ.regs (regOfIdx (i - 4#4)) <;> simp [Sail.BitVec.zeroExtend]
 
-end KrakenRefinement.Model
+end KrakenRefinement.Model.AluImm

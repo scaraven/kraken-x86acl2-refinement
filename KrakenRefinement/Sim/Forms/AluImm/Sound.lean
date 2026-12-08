@@ -16,7 +16,8 @@ local macro "classify_sound" f:ident h:ident : tactic => `(tactic| (
 
 theorem aluImmB_sound {i : Instr} (h : aluImmB i = true) : S_aluImm i := by
   simp only [aluImmB, Bool.or_eq_true] at h
-  rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+  rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h |
+    h | h
   · refine .inl ?_
     classify_sound addRI64B h
   · iterate 1 refine .inr ?_

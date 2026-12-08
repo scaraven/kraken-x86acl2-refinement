@@ -57,7 +57,8 @@ theorem kraken_rol8_eff_ge2 [Host] (k : Nat) (aw : Width) (d : Reg64) (c : Shift
   exact Iff.rfl
 
 /-- Kraken's value and CF at count 9 on `0x80`. -/
-theorem kraken_value_9 : (0x80#8).rotateLeft 9 = 0x01#8 ∧ ((0x80#8).rotateLeft 9).getLsbD 0 = true := by
+theorem kraken_value_9 :
+    (0x80#8).rotateLeft 9 = 0x01#8 ∧ ((0x80#8).rotateLeft 9).getLsbD 0 = true := by
   decide
 
 /-- The two results differ (the model's low byte of `0#64` is `0x00`). -/

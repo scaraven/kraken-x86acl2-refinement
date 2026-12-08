@@ -66,75 +66,6 @@ theorem enc_shift32_imm {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : 
       obtain ⟨-, rfl⟩ := he
       simp [show Enc.regNum .rax = 0 from rfl, c2, c3]
 
-/-- Decode facts of the group-2 bytes on a 32-bit register for `rol` (0), `shl` (4) and
-`shr` (5). -/
-theorem sh32_decode (k : Nat) (hk : k = 0 ∨ k = 4 ∨ k = 5) (y : Reg64) :
-    _get_modr_m_mod (Enc.modrm 3 k (Enc.regNum y)).toBitVec = 3#2 ∧
-    _get_modr_m_reg (Enc.modrm 3 k (Enc.regNum y)).toBitVec = BitVec.ofNat 3 k ∧
-    (rex32 .rax y = [] →
-      regOfIdx (reg_index (_get_modr_m_r_m (Enc.modrm 3 k (Enc.regNum y)).toBitVec) 0#8 0#2) =
-        y) ∧
-    (rex32 .rax y = [rex32b .rax y] →
-      0x40 ≤ (rex32b .rax y).toBitVec.toNat ∧ (rex32b .rax y).toBitVec.toNat ≤ 0x4F ∧
-      logbitp_bits 3 (rex32b .rax y).toBitVec = false ∧
-      regOfIdx (reg_index (_get_modr_m_r_m (Enc.modrm 3 k (Enc.regNum y)).toBitVec)
-        (rex32b .rax y).toBitVec 0#2) = y) := by
-  rcases hk with rfl | rfl | rfl <;> cases y <;> decide
-
-section Fetch
-variable [SailChoice] {σ : XState}
-
-/-- The decode of `[REX] op ModRM tail` (no REX.W, ModRM `3 k y`, `k` = shl/shr): the step
-reaches `one_byte_opcode_execute` after `L` bytes with some REX value `rx` and prefix count `pn`;
-the `tail` bytes follow at `pc + L`. The group-2 twin of `ri32_fetch`. -/
-theorem sh32_fetch (hm : UserMode64 σ) {pc : BitVec 64} (hrip : σ.regs.get? .rip = some pc)
-    {k : Nat} (hk : k = 0 ∨ k = 4 ∨ k = 5) {y : Reg64} {opb : UInt8} {tl bs : List UInt8}
-    (hbs : bs = rex32 .rax y ++ [opb, Enc.modrm 3 k (Enc.regNum y)] ++ tl)
-    (hb : ∀ j (hj : j < bs.length), σ.mem[memKey (pc + BitVec.ofNat 64 j)]? =
-      some (bs[j]).toBitVec)
-    (hc : ∀ j ≤ bs.length, Canonical (pc + BitVec.ofNat 64 j))
-    (hcode : get_one_byte_prefix_array_code opb.toBitVec = 0)
-    (hnrex : (bits_of_int (ash_int (BitVec.toNatInt opb.toBitVec) (-4)) 4 == 4#4) = false)
-    (hvex : (opb.toBitVec == 0xC5#8 || opb.toBitVec == 0xC4#8) = false)
-    (hevex : (opb.toBitVec == 0x62#8) = false)
-    (hmp : one_byte_opcode_modr_m_p .Mode_64bit opb.toBitVec = true) :
-    ∃ (L : Nat) (rx : BitVec 8) (pn : BitVec 4), bs.length = L + tl.length ∧ L ≤ 3 ∧
-      logbitp_bits 3 rx = false ∧
-      regOfIdx (reg_index (_get_modr_m_r_m (Enc.modrm 3 k (Enc.regNum y)).toBitVec) rx 0#2) = y ∧
-      (∀ j < tl.length, σ.mem[memKey (pc + BitVec.ofNat 64 L + BitVec.ofNat 64 j)]? =
-        some ((tl[j]?.getD 0).toBitVec)) ∧
-      (x86_fetch_decode_execute ()).run σ =
-        (one_byte_opcode_execute .Mode_64bit (pc.setWidth 48)
-          ((pc + BitVec.ofNat 64 L).setWidth 48) (pfOf opb.toBitVec pn) rx opb.toBitVec
-          (Enc.modrm 3 k (Enc.regNum y)).toBitVec 0#8).run σ := by
-  obtain ⟨hmod, -, hno, hyes⟩ := sh32_decode k hk y
-  have hns : x86_decode_sib_p (Enc.modrm 3 k (Enc.regNum y)).toBitVec false = false := by
-    simp [x86_decode_sib_p, hmod]
-  have hb' := bytes_getD hb
-  rcases rex32_cases .rax y with hx | hx
-  · have hy := hno hx
-    rw [hx, List.nil_append] at hbs
-    subst hbs
-    refine ⟨2, 0#8, 0#4, by simp; omega, by omega, by decide, hy, fun j hj => ?_, ?_⟩
-    · have := hb' (2 + j) (by simp; omega)
-      rw [← add_ofNat_add_ofNat, show 2 + j = j + 2 by omega] at this
-      simpa [List.getElem?_append_right] using this
-    · exact fde_modrm_run hm hrip (fun j hj => hc j (by simp; omega))
-        (by simpa using hb 0 (by simp)) (by simpa using hb 1 (by simp)) hcode hnrex hvex hevex
-        hmp hns
-  · obtain ⟨h1, h2, hw, hy⟩ := hyes hx
-    rw [hx] at hbs
-    subst hbs
-    refine ⟨3, _, 1#4, by simp; omega, by omega, hw, hy, fun j hj => ?_, ?_⟩
-    · have := hb' (3 + j) (by simp; omega)
-      rw [← add_ofNat_add_ofNat, show 3 + j = j + 3 by omega] at this
-      simpa [List.getElem?_append_right] using this
-    · exact fde_rex_modrm_run hm hrip (fun j hj => hc j (by simp; omega))
-        (by simpa using hb 0 (by simp)) (by simpa using hb 1 (by simp))
-        (by simpa using hb 2 (by simp)) h1 h2 hcode hnrex hvex hevex hmp hns
-
-end Fetch
-
 theorem count_and31 (y : BitVec 8) : ((y.setWidth 5).setWidth 6).toNat = y.toNat &&& 31 := by
   rw [show (31 : Nat) = 2 ^ 5 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
   simp; omega
@@ -174,9 +105,10 @@ theorem shift32_imm_start [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {k 
       (x.toBitVec.setWidth 8).toNat &&& 31 := by
     rw [← hvv, ← hlen]
     rfl
-  obtain ⟨hmod, hreg, -, -⟩ := sh32_decode kd hkd d
+  have hkd8 : kd < 8 := by omega
+  obtain ⟨hmod, hreg, -, -⟩ := rm32_decode kd hkd8 d
   rcases hshape with ⟨hsh, hv⟩ | ⟨hsh, hv⟩
-  · obtain ⟨L, rx, pn, hl, hL, hw, hy, -, hrun⟩ := sh32_fetch (tl := []) hm hrip hkd
+  · obtain ⟨L, rx, pn, hl, hL, hw, hy, -, hrun⟩ := ri32_fetch (tl := []) hm hrip hkd8
       (by simpa using hsh) hbytes hcan (by decide) (by decide) (by decide) (by decide) (by decide)
     refine ⟨1#6, ?_, _, rx, hy, fun hspec => ?_⟩
     · rw [hx]
@@ -189,14 +121,15 @@ theorem shift32_imm_start [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {k 
       rw [hrun, hl]
       exact shift32_one_exec_run L (by omega) (fun j hj => hcan j (by omega)) pn hw hmod kd hkd
         hreg hf (by rw [hy]; exact hA) hspec
-  · obtain ⟨L, rx, pn, hl, hL, hw, hy, htl, hrun⟩ := sh32_fetch hm hrip hkd hsh hbytes hcan
+  · obtain ⟨L, rx, pn, hl, hL, hw, hy, htl, hrun⟩ := ri32_fetch hm hrip hkd8 hsh hbytes hcan
       (by decide) (by decide) (by decide) (by decide) (by decide)
     have hl1 : bs.length = L + 1 := by rw [hl]; simp [Enc.leBytes]
     have hib : ((Enc.leBytes x.toInt 1)[0]?.getD 0).toBitVec = x.toBitVec.setWidth 8 := by
       rw [leBytes_one, Int64.toInt, ofInt8_toInt]
     have h0 := htl 0 (by simp [Enc.leBytes])
     rw [hib] at h0
-    have h0' : σ.mem[memKey (s.pc.toBitVec + BitVec.ofNat 64 L)]? = some (x.toBitVec.setWidth 8) := by
+    have h0' : σ.mem[memKey (s.pc.toBitVec + BitVec.ofNat 64 L)]? =
+        some (x.toBitVec.setWidth 8) := by
       simpa using h0
     refine ⟨(x.toBitVec.setWidth 8 |>.setWidth 5).setWidth 6, ?_, _, rx, hy, fun hspec => ?_⟩
     · rw [hx, count_and31]
@@ -209,7 +142,8 @@ theorem shift32_imm_start [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {k 
 section Kraken
 variable [Host] (k : Nat) (aw : Width) (d : Reg64) (c : ShiftCountExpr) (dat : MachineData)
   (P : MachineState → Prop) {n : Nat}
-  (hn : c.interpMasked dat ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ .W32 = n)
+  (hn : c.interpMasked dat ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩
+    .W32 = n)
 
 /-- Kraken's successor of instruction `k` writing the 32-bit `v` (zero-extended) to `d` with
 status `st`. -/

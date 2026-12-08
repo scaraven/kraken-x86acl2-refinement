@@ -76,7 +76,8 @@ theorem write_user_rflags_ex (u m : BitVec 32) {σ : XState} {f : BitVec 32}
       (_get_rflagsbits_sf m ≠ 1#1 → s = _get_rflagsbits_sf u) ∧
       (_get_rflagsbits_of m ≠ 1#1 → o = _get_rflagsbits_of u) ∧
       (write_user_rflags u m).run σ =
-        .ok () { σ with regs := σ.regs.insert .rflags (updFlags f c p a z s o), choiceState := cs } := by
+        .ok ()
+          { σ with regs := σ.regs.insert .rflags (updFlags f c p a z s o), choiceState := cs } := by
   obtain ⟨c, cs1, hc, h1⟩ := wur_blockK _get_rflagsbits_cf _update_rflagsbits_cf m u hf
   let g1 := _update_rflagsbits_cf f c
   obtain ⟨p, cs2, hp, h2⟩ := wur_blockK _get_rflagsbits_pf _update_rflagsbits_pf m u

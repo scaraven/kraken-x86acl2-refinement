@@ -136,7 +136,8 @@ theorem alu_ri64_start [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {k : N
       (x86_fetch_decode_execute ()).run σ =
         (do write_user_rflags out undef
             write_iptr .Mode_64bit ((s.pc.toBitVec + BitVec.ofNat 64 bs.length).setWidth 48)).run
-          { σ with regs := aluWrite (accNum (UInt8.ofNat (kd * 8 + 5)).toBitVec) σ.regs r res } := by
+          { σ with
+            regs := aluWrite (accNum (UInt8.ofNat (kd * 8 + 5)).toBitVec) σ.regs r res } := by
   have hkd8 : kd < 8 := by omega
   have hshape := enc_alu_ri64 (h := hints k) (aw := aw) kd hkd8 (hop _ _ _) hbs
   simp only at hshape

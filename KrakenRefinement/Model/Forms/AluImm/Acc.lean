@@ -35,7 +35,8 @@ set_option maxRecDepth 4000 in
 theorem dispatch_acc (pm sr tr pf rex op modrm sib) (h : IsAcc op) :
     one_byte_opcode_execute pm sr tr pf rex op modrm sib =
       (do if ((0xF0#8 == (_get_prefixes_lck pf)) : Bool) then x86_fault "(:UD)" else pure ()
-          x86_add_adc_sub_sbb_or_and_xor_cmp_test_rax_i (accNum op) pm sr tr pf rex op modrm sib) := by
+          x86_add_adc_sub_sbb_or_and_xor_cmp_test_rax_i (accNum op) pm sr tr pf rex op modrm
+            sib) := by
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
 
 omit [SailChoice] in

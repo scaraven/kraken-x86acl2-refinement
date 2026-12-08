@@ -108,7 +108,8 @@ theorem alu_eax_i32_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   rw [fde_plain_run h hrip (fun k hk => hc k (by omega)) hb0 hcode hnrex hvex hevex hmp,
     dispatch_acc' _ _ _ _ _ hop]
   simp only [x86_add_adc_sub_sbb_or_and_xor_cmp_test_rax_i, run_bind, hbyte]
-  simp only [select_operand_size, in_64bit_mode, pfOf_opr, show logbitp_bits 3 0#8 = false by decide,
+  simp only [select_operand_size, in_64bit_mode, pfOf_opr,
+    show logbitp_bits 3 0#8 = false by decide,
     Bool.not_false, Bool.and_true, Bool.and_false, ↓reduceIte, run_pure, Bool.false_eq_true,
     Bool.true_and, BitVec.reduceBEq]
   have hr0 : gprGet? σ.regs (regOfIdx 0x0#4) = some a := hrax

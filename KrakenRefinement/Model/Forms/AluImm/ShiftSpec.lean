@@ -42,7 +42,8 @@ theorem b_xor_run (x y : BitVec 1) (σ : XState) :
   rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> rfl
 
 omit [SailChoice] in
-theorem extractLsb_00 (r : BitVec 64) : Sail.BitVec.extractLsb r 0 0 = bool_to_bits (r.getLsbD 0) := by
+theorem extractLsb_00 (r : BitVec 64) :
+    Sail.BitVec.extractLsb r 0 0 = bool_to_bits (r.getLsbD 0) := by
   apply BitVec.eq_of_getLsbD_eq; intro i hi
   obtain rfl : i = 0 := by omega
   cases h : r.getLsbD 0 <;> simp_all [Sail.BitVec.extractLsb, bool_to_bits]
@@ -90,7 +91,8 @@ theorem rol64_spec_one (a : BitVec 64) (f : BitVec 32) (σ : XState) :
         (bool_to_bits ((a.rotateLeft 1).getLsbD 0 != (a.rotateLeft 1).msb)), 0#32) σ := by
   simp only [shiftSpec, ↓reduceIte, rol_spec, rol_spec_64, rotate_left_bits_eq]
   simp only [eq_bits_nat_c 1#6 0 (by omega) (by decide), Bool.false_eq_true, ↓reduceIte]
-  simp only [eq_bits_nat, show (1#6).toNat = 1 from rfl, show BitVec.toNatInt 1#6 = ((1 : Nat) : Int) from rfl, beq_self_eq_true,
+  simp only [eq_bits_nat, show (1#6).toNat = 1 from rfl,
+    show BitVec.toNatInt 1#6 = ((1 : Nat) : Int) from rfl, beq_self_eq_true,
     ↓reduceIte, run_bind, b_xor_run, run_pure, extractLsb_00, logbit_63, bits_xor]
   rfl
 
@@ -111,7 +113,8 @@ theorem pf_spec64_run (r : BitVec 64) (σ : XState) :
 
 omit [SailChoice] in
 theorem shl_res (a : BitVec 64) (c : BitVec 6) :
-    bits_of_int (ash_left_int (BitVec.toNatInt a) (BitVec.toNatInt c).toNat) 64 = a <<< c.toNat := by
+    bits_of_int (ash_left_int (BitVec.toNatInt a) (BitVec.toNatInt c).toNat) 64 =
+      a <<< c.toNat := by
   simp only [ash_left_int, bits_of_int_eq, BitVec.toNatInt]
   apply BitVec.eq_of_toNat_eq
   have e : ((2 : Int) ^ ((c.toNat : Int))) = ((2 ^ c.toNat : Nat) : Int) := by
@@ -137,7 +140,8 @@ theorem shl64_spec_zero (a : BitVec 64) (f : BitVec 32) (σ : XState) :
   rfl
 
 omit [SailChoice] in
-theorem zf_spec_toNat (r : BitVec 64) : zf_spec (BitVec.toNatInt r).toNat = bool_to_bits (r == 0) := by
+theorem zf_spec_toNat (r : BitVec 64) :
+    zf_spec (BitVec.toNatInt r).toNat = bool_to_bits (r == 0) := by
   have := zf_spec_eq r
   simpa [BitVec.toNatInt] using this
 
