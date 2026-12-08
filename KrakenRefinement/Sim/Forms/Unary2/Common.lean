@@ -85,7 +85,8 @@ theorem sim_gpr2_flags_rip (hR : R E hints s σ) (a d : Reg64) {va vd pc : BitVe
     (hs : s'.data.status = ⟨c, p, af, z, sf, o⟩) (hdf : s'.data.df = s.data.df)
     (hdmem : s'.data.dmem = s.data.dmem) (hpc : pc = s'.pc.toBitVec)
     (hcan : Canonical s'.pc.toBitVec) :
-    ∃ n σ' s', runN n σ = some σ' ∧ Q s' ∧ R E hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s' := by
+    ∃ n σ' s', runN n σ = some σ' ∧ Q s' ∧ R E hints s' σ' ∧ Frame s σ σ' ∧
+      SameDom s s' := by
   have hfl' : (((gprSet (gprSet σ.regs a va) d vd).insert .rflags (updFlags f (bool_to_bits c)
       (bool_to_bits p) (bool_to_bits af) (bool_to_bits z) (bool_to_bits sf)
       (bool_to_bits o))).insert .rip pc).get? .rflags = some (updFlags f (bool_to_bits c)
@@ -93,7 +94,8 @@ theorem sim_gpr2_flags_rip (hR : R E hints s σ) (a d : Reg64) {va vd pc : BitVe
     rw [get?_insert_ne (by decide), Std.ExtDHashMap.get?_insert_self]
   have hfr : ∀ q, ¬ Tracked q → (((gprSet (gprSet σ.regs a va) d vd).insert .rflags
       (updFlags f (bool_to_bits c) (bool_to_bits p) (bool_to_bits af) (bool_to_bits z)
-        (bool_to_bits sf) (bool_to_bits o))).insert .rip pc).get? q = σ.regs.get? q := fun q hq => by
+        (bool_to_bits sf) (bool_to_bits o))).insert .rip pc).get? q = σ.regs.get? q :=
+      fun q hq => by
     rw [get?_insert_ne (Model.not_tracked_ne hq).2.symm,
       get?_insert_ne (Model.not_tracked_ne hq).1.symm,
       get?_gprSet_ne_gpr _ _ _ (gpr_ne_of_not_tracked hq d).symm,

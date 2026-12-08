@@ -58,7 +58,8 @@ theorem mul32_instrEffect :
           ((BitVec.ofInt 32 (((dat.regs.get (.low .rax .W32)).unsigned *
             (dat.regs.get (.low r .W32)).unsigned) >>> 32)).zeroExtend 64)
         status := { cf := (dat.regs.get (.low .rax .W32) * dat.regs.get (.low r .W32)).unsigned !=
-                      (dat.regs.get (.low .rax .W32)).unsigned * (dat.regs.get (.low r .W32)).unsigned,
+                      (dat.regs.get (.low .rax .W32)).unsigned *
+                        (dat.regs.get (.low r .W32)).unsigned,
                     pf := pf, af := af, zf := zf, sf := sf,
                     of := (dat.regs.get (.low .rax .W32) * dat.regs.get (.low r .W32)).unsigned !=
                       (dat.regs.get (.low .rax .W32)).unsigned *
@@ -74,7 +75,8 @@ theorem imul1_64_instrEffect :
           (((BitVec.ofInt 128 ((dat.regs.get64 .rax).toInt * (dat.regs.get64 r).toInt)).drop
             64).setWidth 64)
         status := { cf := (dat.regs.get64 .rax).toInt * (dat.regs.get64 r).toInt !=
-                      (BitVec.ofInt 64 ((dat.regs.get64 .rax).toInt * (dat.regs.get64 r).toInt)).toInt,
+                      (BitVec.ofInt 64
+                        ((dat.regs.get64 .rax).toInt * (dat.regs.get64 r).toInt)).toInt,
                     pf := pf, af := af, zf := zf, sf := sf,
                     of := (dat.regs.get64 .rax).toInt * (dat.regs.get64 r).toInt !=
                       (BitVec.ofInt 64 ((dat.regs.get64 .rax).toInt *
@@ -90,11 +92,13 @@ theorem imul1_32_instrEffect :
             (dat.regs.get (.low r .W32)).toInt)).take 32).zeroExtend 64)).set64 .rdx
           ((((BitVec.ofInt 64 ((dat.regs.get (.low .rax .W32)).toInt *
             (dat.regs.get (.low r .W32)).toInt)).drop 32).setWidth 32).zeroExtend 64)
-        status := { cf := (dat.regs.get (.low .rax .W32)).toInt * (dat.regs.get (.low r .W32)).toInt !=
+        status := { cf := (dat.regs.get (.low .rax .W32)).toInt *
+                        (dat.regs.get (.low r .W32)).toInt !=
                       (BitVec.ofInt 32 ((dat.regs.get (.low .rax .W32)).toInt *
                         (dat.regs.get (.low r .W32)).toInt)).toInt,
                     pf := pf, af := af, zf := zf, sf := sf,
-                    of := (dat.regs.get (.low .rax .W32)).toInt * (dat.regs.get (.low r .W32)).toInt !=
+                    of := (dat.regs.get (.low .rax .W32)).toInt *
+                        (dat.regs.get (.low r .W32)).toInt !=
                       (BitVec.ofInt 32 ((dat.regs.get (.low .rax .W32)).toInt *
                         (dat.regs.get (.low r .W32)).toInt)).toInt } },
        Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ :=
@@ -120,7 +124,8 @@ theorem krMulCf64 (a b : BitVec 64) :
   rw [Bool.eq_iff_iff]
   simp only [bne_iff_ne, ne_eq, BitVec.unsigned, mulHi64, BitVec.toNat_mul, BitVec.toNat_eq,
     BitVec.toNat_ofNat, show BitVec.toNat (0 : BitVec 64) = 0 from rfl]
-  rw [show ((a.toNat : Int) * (b.toNat : Int)) = ((a.toNat * b.toNat : Nat) : Int) by push_cast; rfl]
+  rw [show ((a.toNat : Int) * (b.toNat : Int)) = ((a.toNat * b.toNat : Nat) : Int) by
+    push_cast; rfl]
   generalize a.toNat * b.toNat = P at hp
   omega
 
@@ -140,7 +145,8 @@ theorem krMulCf32 (a b : BitVec 32) :
   rw [Bool.eq_iff_iff]
   simp only [bne_iff_ne, ne_eq, BitVec.unsigned, mulHi32, BitVec.toNat_mul, BitVec.toNat_eq,
     BitVec.toNat_ofNat, BitVec.toNat_setWidth, show BitVec.toNat (0 : BitVec 64) = 0 from rfl]
-  rw [show ((a.toNat : Int) * (b.toNat : Int)) = ((a.toNat * b.toNat : Nat) : Int) by push_cast; rfl]
+  rw [show ((a.toNat : Int) * (b.toNat : Int)) = ((a.toNat * b.toNat : Nat) : Int) by
+    push_cast; rfl]
   generalize a.toNat * b.toNat = P at hp
   omega
 

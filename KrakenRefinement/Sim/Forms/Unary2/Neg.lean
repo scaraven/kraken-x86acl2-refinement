@@ -7,9 +7,9 @@ import KrakenRefinement.Model.Forms.Unary2.Neg
 * `Neg64`: `REX.W F7 /3` on any 64-bit register (the measured pilot of EXTEND-ABC §5.2);
 * `Neg32`: `[REX.B] F7 /3` on any 32-bit register; Kraken and the model write the zero-extended
   32-bit result.
-Kraken (`Sem:717-724`): `v := -b`, CF := `b ≠ 0`, AF := `b[3:0] ≠ 0`, OF := `v.signed ≠ -b.signed`,
-PF ZF SF from the result. The model (`x86_not_neg_f6_f7`) computes the sub flags of `0 - b` and
-then CF := `b ≠ 0`; `neg_status`, `neg_status32` prove the two equal.
+Kraken (`Sem:717-724`): `v := -b`, CF := `b ≠ 0`, AF := `b[3:0] ≠ 0`,
+OF := `v.signed ≠ -b.signed`, PF ZF SF from the result. The model (`x86_not_neg_f6_f7`) computes
+the sub flags of `0 - b` and then CF := `b ≠ 0`; `neg_status`, `neg_status32` prove the two equal.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions

@@ -50,7 +50,8 @@ theorem dec32_instrEffect :
             cf := dat.status.cf
             af := ((dat.regs.get (.low d .W32) - 1).take 4).unsigned !=
               ((dat.regs.get (.low d .W32)).take 4).unsigned - 1,
-            of := (dat.regs.get (.low d .W32) - 1).signed != (dat.regs.get (.low d .W32)).signed - 1 }
+            of := (dat.regs.get (.low d .W32) - 1).signed !=
+              (dat.regs.get (.low d .W32)).signed - 1 }
           regs := dat.regs.set64 d ((dat.regs.get (.low d .W32) - 1).zeroExtend 64) },
        Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ :=
   Iff.rfl

@@ -430,7 +430,8 @@ theorem imul1_32_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (L 
     rw [get?_gprSet_of_not_gpr _ _ _ (by intro q; cases q <;> decide)]; exact hlog)]
   dsimp only
   rw [regOfIdx_rax, regOfIdx_rdx, setWidth_64_32_64, setWidth_64_32_64]
-  have hf' : (gprSet (gprSet σ.regs .rax ((x.setWidth 32 * b.setWidth 32).setWidth 64)) .rdx ((imulHi32 (x.setWidth 32) (b.setWidth 32)).setWidth 64)).get? .rflags = some f := by
+  have hf' : (gprSet (gprSet σ.regs .rax ((x.setWidth 32 * b.setWidth 32).setWidth 64)) .rdx
+      ((imulHi32 (x.setWidth 32) (b.setWidth 32)).setWidth 64)).get? .rflags = some f := by
     rw [rflags_gprSet, rflags_gprSet]; exact hf
   rw [readReg_run' .rflags]
   simp only [hf']
