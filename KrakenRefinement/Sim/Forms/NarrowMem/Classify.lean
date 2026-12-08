@@ -73,9 +73,18 @@ def lea32B : Instr → Bool
   | .regular .W64 .W32 (.lea (.low _ .W32) ⟨some (.reg _), _, _⟩) => true
   | _ => false
 
+/-- `movzx r32, ah/ch/dh/bh` (`Movzx8H`). -/
+def movzx8HB : Instr → Bool
+  | .regular .W64 .W32 (.movzx (w' := .W8) (.reg (.low _ .W32)) (.reg .ah)) => true
+  | .regular .W64 .W32 (.movzx (w' := .W8) (.reg (.low _ .W32)) (.reg .ch)) => true
+  | .regular .W64 .W32 (.movzx (w' := .W8) (.reg (.low _ .W32)) (.reg .dh)) => true
+  | .regular .W64 .W32 (.movzx (w' := .W8) (.reg (.low _ .W32)) (.reg .bh)) => true
+  | _ => false
+
 /-- The Boolean mirror of `S_narrowMem`. -/
 def narrowMemB (i : Instr) : Bool :=
   movStore8B i || movStore16B i || movMI64B i || movMI16B i || movMI8B i || movzx8RB i ||
-    movzx16RB i || movzx8MB i || movzx16MB i || xorMI8B i || cmpMI8B i || lea32B i
+    movzx16RB i || movzx8MB i || movzx16MB i || xorMI8B i || cmpMI8B i || lea32B i ||
+    movzx8HB i
 
 end KrakenRefinement.Sim.NarrowMem

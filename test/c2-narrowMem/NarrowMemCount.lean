@@ -53,11 +53,12 @@ theorem movMI8_count :
     programs.map (countInstrs movMI8B) = [0, 0, 2, 0, 0, 0, 0, 4] := by
   decide +kernel
 
--- Movzx8to32 (register 1, memory 2) and Movzx16to32 (memory 1): 4
+-- Movzx8to32 (low-byte register 1, memory 2, ah..bh 0) and Movzx16to32 (register 0, memory 1): 4
 theorem movzx_count :
-    [movzx8RB, movzx16RB, movzx8MB, movzx16MB].map (fun f => programs.map (countInstrs f)) =
+    [movzx8RB, movzx16RB, movzx8MB, movzx16MB, movzx8HB].map
+        (fun f => programs.map (countInstrs f)) =
       [[0, 1, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0, 0, 1],
-       [0, 0, 0, 0, 0, 0, 0, 1]] := by
+       [0, 0, 0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 0, 0, 0]] := by
   decide +kernel
 
 -- AluMI8: xor 2 + 2 = 4, cmp 2

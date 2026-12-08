@@ -13,8 +13,8 @@ section 2, B4), each proved as `InstrSimFor Enc.enc` for every register, hint an
 `[b + e]` or `[b + x*s + e]` (address size 64) where the plan allows both:
 * `MovStore8`, `MovStore16`: `mov m, r8` / `mov m, r16` (`MovStore.lean`);
 * `MovMI64`, `MovMI16`, `MovMI8`: `mov [b + e], imm` (`MovMI.lean`);
-* `Movzx8R`, `Movzx16R`, `Movzx8M`, `Movzx16M`: `movzx r32, r/m8` / `r/m16` (`Movzx.lean`; the
-  8-bit register source is a low byte, `ah`..`bh` are not covered);
+* `Movzx8R`, `Movzx16R`, `Movzx8M`, `Movzx16M`, `Movzx8H`: `movzx r32, r/m8` / `r/m16`
+  (`Movzx.lean`; `Movzx8R` is a low-byte source, `Movzx8H` an `ah`..`bh` source);
 * `XorMI8`, `CmpMI8`: `xor m, imm8` / `cmp m, imm8` at 8 bits (`AluMI8.lean`);
 * `Lea32`: `lea r32, m` (`Lea32.lean`).
 The Boolean mirror `narrowMemB` is in `NarrowMem/Classify.lean`, its soundness in
@@ -25,13 +25,14 @@ namespace KrakenRefinement.Sim.NarrowMem
 
 def S_narrowMem (i : Instr) : Prop :=
   MovStore8 i ∨ MovStore16 i ∨ MovMI64 i ∨ MovMI16 i ∨ MovMI8 i ∨ Movzx8R i ∨ Movzx16R i ∨
-    Movzx8M i ∨ Movzx16M i ∨ XorMI8 i ∨ CmpMI8 i ∨ Lea32 i
+    Movzx8M i ∨ Movzx16M i ∨ XorMI8 i ∨ CmpMI8 i ∨ Lea32 i ∨ Movzx8H i
 
 theorem instrSim_narrowMem : InstrSimFor Enc.enc S_narrowMem :=
   instrSim_or instrSim_movStore8 (instrSim_or instrSim_movStore16 (instrSim_or instrSim_movMI64
     (instrSim_or instrSim_movMI16 (instrSim_or instrSim_movMI8 (instrSim_or instrSim_movzx8R
       (instrSim_or instrSim_movzx16R (instrSim_or instrSim_movzx8M (instrSim_or instrSim_movzx16M
-        (instrSim_or instrSim_xorMI8 (instrSim_or instrSim_cmpMI8 instrSim_lea32))))))))))
+        (instrSim_or instrSim_xorMI8 (instrSim_or instrSim_cmpMI8 (instrSim_or instrSim_lea32
+          instrSim_movzx8H)))))))))))
 
 /-! ## Non-vacuity: encodable census instances
 

@@ -9,7 +9,7 @@ namespace KrakenRefinement.Sim.NarrowMem
 
 theorem narrowMemB_sound {i : Instr} (h : narrowMemB i = true) : S_narrowMem i := by
   simp only [narrowMemB, Bool.or_eq_true] at h
-  rcases h with ((((((((((h | h) | h) | h) | h) | h) | h) | h) | h) | h) | h) | h
+  rcases h with (((((((((((h | h) | h) | h) | h) | h) | h) | h) | h) | h) | h) | h) | h
   · refine .inl ?_
     unfold movStore8B at h; split at h <;> first | exact ⟨_, _, _, _, rfl⟩ | cases h
   · refine .inr (.inl ?_)
@@ -32,7 +32,13 @@ theorem narrowMemB_sound {i : Instr} (h : narrowMemB i = true) : S_narrowMem i :
     unfold xorMI8B at h; split at h <;> first | exact ⟨_, _, _, _, rfl⟩ | cases h
   · refine .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl ?_))))))))))
     unfold cmpMI8B at h; split at h <;> first | exact ⟨_, _, _, _, rfl⟩ | cases h
-  · refine .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr ?_))))))))))
+  · refine .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl ?_)))))))))))
     unfold lea32B at h; split at h <;> first | exact ⟨_, _, _, _, rfl⟩ | cases h
+  · refine .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr ?_)))))))))))
+    unfold movzx8HB at h
+    split at h <;> first
+      | exact ⟨_, _, .inl rfl, rfl⟩ | exact ⟨_, _, .inr (.inl rfl), rfl⟩
+      | exact ⟨_, _, .inr (.inr (.inl rfl)), rfl⟩ | exact ⟨_, _, .inr (.inr (.inr rfl)), rfl⟩
+      | cases h
 
 end KrakenRefinement.Sim.NarrowMem
