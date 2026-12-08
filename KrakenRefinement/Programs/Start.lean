@@ -21,6 +21,11 @@ and the data addresses are canonical. `start_R` then gives `∃ σ, R … start<
 `rTotal`, `six_encodable` and `six_codeConsistent`, for every choice source with an inhabited
 state type. `startMem_got_load`, `startMem_load_got` and `start_got` make the GOT obligation of
 the `CallGot` form explicit: Kraken's 8-byte load of either slot reads the slot's value.
+`start_gotSlot` and `start_gotLabel` tie the literals to `sixHost`: the slots are
+`Host.gotSlot "memcpy"`/`"memset"` and the words are the labels of memcpy and memset, and
+`start_got_host` states the loads in those terms. `start_ret` shows that the return address is
+the `_start` label, where a data array (not an instruction) of `sixHost` starts, and
+`startMem_args` that the pointer arguments and the 64 bytes after each lie in `startMem`.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out
@@ -35,6 +40,16 @@ theorem range_of_mem_At {bs : List UInt8} {base a : BitVec 64}
     base.toNat ≤ a.toNat ∧ a.toNat < base.toNat + bs.length := by
   obtain ⟨i, hi, rfl⟩ := (mem_At_iff bs base a).mp h
   rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := i) (by omega),
+    Nat.mod_eq_of_lt (by omega)]
+  omega
+
+/-- An address in a region's range lies in the region. -/
+theorem mem_At_of_range {bs : List UInt8} {base a : BitVec 64}
+    (hw : base.toNat + bs.length ≤ 2 ^ 64) (h₁ : base.toNat ≤ a.toNat)
+    (h₂ : a.toNat < base.toNat + bs.length) : a ∈ bs.At base := by
+  refine (mem_At_iff bs base a).mpr ⟨a.toNat - base.toNat, by omega, ?_⟩
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := a.toNat - base.toNat) (by omega),
     Nat.mod_eq_of_lt (by omega)]
   omega
 
@@ -54,6 +69,7 @@ theorem getElem?_At_of_not_range {bs : List UInt8} {base a : BitVec 64}
 
 /-! ## The data memory -/
 
+/-- The lowest address of the stack region. -/
 def stackBase : BitVec 64 := 0x7FFF_0000_0000
 
 /-- The initial stack pointer. -/
@@ -67,12 +83,15 @@ over a gap of `sixHost`) at `startRsp`. -/
 def stackBytes : List UInt8 :=
   List.replicate 0x7000 0 ++ retBytes ++ List.replicate 0xFF8 0
 
+/-- The address of the first GOT slot (memcpy's), `Host.gotSlot "memcpy"` under `sixHost`
+(`start_gotSlot`). -/
 def gotBase : BitVec 64 := 0x207b50
 
 /-- The GOT words: memcpy's address at `0x207b50`, memset's at `0x207b58`. -/
 def gotBytes : List UInt8 :=
   [0xe0, 0x15, 0x20, 0, 0, 0, 0, 0, 0x40, 0x16, 0x20, 0, 0, 0, 0, 0]
 
+/-- The lowest address of the argument buffer. -/
 def bufBase : BitVec 64 := 0x1000_0000
 
 /-- 8 KiB of argument buffer, zero. -/
@@ -113,6 +132,15 @@ theorem startMem_range {a : BitVec 64} (h : a ∈ startMem) :
 
 theorem startMem_canonical : ∀ a ∈ startMem, Canonical a := fun _ h =>
   canonical_of_lt (startMem_range h).2
+
+/-- Every address of the argument buffer `[0x1000_0000, 0x1000_2000)` is in the data memory. -/
+theorem startMem_buf {a : BitVec 64} (h₁ : 0x1000_0000 ≤ a.toNat)
+    (h₂ : a.toNat < 0x1000_2000) :
+    a ∈ startMem := by
+  simp only [startMem, Std.ExtHashMap.mem_union_iff]
+  exact Or.inr (mem_At_of_range (by rw [bufBytes_length]; decide) (by rw [bufBase_toNat]; omega)
+    (by rw [bufBytes_length, bufBase_toNat]; omega))
+
 
 /-- The GOT bytes in the data memory. -/
 theorem startMem_getElem?_got {a : BitVec 64} (h₁ : 0x207b50 ≤ a.toNat)
@@ -159,7 +187,8 @@ theorem startMem_getElem?_stack {a : BitVec 64} (h₁ : 0x7FFF_0000_0000 ≤ a.t
   simp only [startMem, Std.ExtHashMap.getElem?_union]
   rw [getElem?_At_of_not_range (by rw [bufBytes_length]; decide)
       (by rw [bufBytes_length, bufBase_toNat]; omega),
-    getElem?_At_of_not_range (bs := gotBytes) (by decide) (by rw [gotBytes_length, gotBase_toNat]; omega),
+    getElem?_At_of_not_range (bs := gotBytes) (by decide)
+      (by rw [gotBytes_length, gotBase_toNat]; omega),
     getElem?_At_of_range (by rw [stackBytes_length]; decide) (by rw [stackBase_toNat]; omega),
     stackBase_toNat, Option.none_or, Option.none_or]
 
@@ -216,8 +245,8 @@ theorem byteAddr_toNat_lt [Host] {E : Encoder} {hints : Nat → E.Hint}
   simp only at hs
   simp only [byteAddr, Host.addrOf, Kraken.Executable.addrOf, Int64.toBitVec_add,
     BitVec.toNat_add, Int64.toBitVec_ofNat', BitVec.toNat_ofNat]
-  rw [Nat.mod_eq_of_lt (a := Host.exe.sizeBefore k) (by omega), Nat.mod_eq_of_lt (a := j) (by omega),
-    Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]
+  rw [Nat.mod_eq_of_lt (a := Host.exe.sizeBefore k) (by omega),
+    Nat.mod_eq_of_lt (a := j) (by omega), Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]
   omega
 
 /-- Every code byte of `sixHost` (any hints) is below `0x205eb0`. -/
@@ -225,7 +254,8 @@ theorem six_byteAddr_lt (hints : Nat → Enc.enc.Hint) {k j : Nat}
     (hj : j < (@codeBytes sixHost Enc.enc hints k).length) :
     (@byteAddr sixHost k j).toNat < 0x205eb0 := by
   letI := sixHost
-  have htot : Host.exe.sizeBefore Host.exe.program.length = (sixImage.exeProg.map (·.size)).sum := by
+  have htot :
+      Host.exe.sizeBefore Host.exe.program.length = (sixImage.exeProg.map (·.size)).sum := by
     simp only [Kraken.Executable.sizeBefore, List.take_length]
     rw [show Host.exe.program = sixImage.exeProg from sixImage.apply_program]
   have hst : Host.exe.startAddr.toBitVec.toNat = sixImage.base := by
@@ -260,8 +290,19 @@ theorem startState_R [SailChoice] (h : Nonempty SailChoice.src.α) {pc rdi rsi r
       exact Nat.lt_of_le_of_lt (Nat.mod_le _ _) hpc))
     (startMem_codeDisjoint _)
 
+/-- The first argument buffer, the start of the buffer region. -/
 def buf : UInt64 := 0x1000_0000
+/-- The second argument buffer, 4 KiB above `buf`. -/
 def buf2 : UInt64 := 0x1000_1000
+
+/-- `buf` and `buf2`, and the 64 bytes from each, lie in the argument buffer, so every pointer
+argument of the six start states points into the data memory. -/
+theorem startMem_args (i : Nat) (hi : i < 64) :
+    BitVec.ofNat 64 (buf.toNat + i) ∈ startMem ∧
+      BitVec.ofNat 64 (buf2.toNat + i) ∈ startMem := by
+  have hb : buf.toNat = 0x1000_0000 := rfl
+  have hb2 : buf2.toNat = 0x1000_1000 := rfl
+  constructor <;> apply startMem_buf <;> simp only [BitVec.toNat_ofNat, hb, hb2] <;> omega
 
 /-- memcpy(dst = buf, src = buf2, n = 64). -/
 def startMemcpy : MachineState := startState 0x2015e0 buf buf2 64
@@ -279,6 +320,7 @@ def startLayerRead : MachineState := startState 0x205b00 buf buf2 64
 /-! Each pc is the entry: the address `sixHost`'s labels give the entry symbol, and the address of
 the entry label directive where the body starts in the host program (`six_<p>_infix`). -/
 
+/-- The labels `sixHost` derives are `sixImage.labels`. -/
 theorem sixHost_labels : (letI := sixHost; (inferInstance : Labels)) = sixImage.labels :=
   sixImage.host_labels six_noWrap
 
@@ -326,5 +368,50 @@ theorem start_got (s : MachineState)
     rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
   rw [this]
   exact startMem_got_load
+
+/-- The entry pcs over the labels instance `sixHost` itself derives. -/
+theorem start_pc_host :
+    letI := sixHost
+    startMemcpy.pc = label memcpyFn.entry ∧ startMemset.pc = label memsetFn.entry ∧
+      startKeccakF.pc = label keccakFFn.entry ∧ startUpdate.pc = label updateFn.entry ∧
+      startFinalize.pc = label finalizeFn.entry ∧
+      startLayerRead.pc = label layerReadFn.entry := by
+  rw [show @instLabelsOfHost sixHost = sixImage.labels from sixHost_labels]
+  exact start_pc
+
+/-- The GOT slots `sixHost` gives memcpy and memset: the addresses Kraken's `CallGot` operand
+resolves to. -/
+theorem start_gotSlot :
+    (letI := sixHost; Host.gotSlot memcpyFn.entry) = 0x207b50 ∧
+      (letI := sixHost; Host.gotSlot memsetFn.entry) = 0x207b58 := by
+  decide +kernel
+
+/-- The GOT words are the entry labels of memcpy and memset. -/
+theorem start_gotLabel :
+    sixImage.labels.label memcpyFn.entry = 0x2015e0 ∧
+      sixImage.labels.label memsetFn.entry = 0x201640 := by
+  decide +kernel
+
+/-- `start_got` with the addresses and values given by `sixHost`: in every start state, Kraken's
+8-byte load of `Host.gotSlot f` reads `label f`, for `f` memcpy and memset. -/
+theorem start_got_host (s : MachineState)
+    (hs : s ∈ [startMemcpy, startMemset, startKeccakF, startUpdate, startFinalize,
+      startLayerRead]) :
+    letI := sixHost
+    Mem.loadInt s.data.dmem (Host.gotSlot memcpyFn.entry).toBitVec 8 =
+        some (label memcpyFn.entry).toInt ∧
+      Mem.loadInt s.data.dmem (Host.gotSlot memsetFn.entry).toBitVec 8 =
+        some (label memsetFn.entry).toInt := by
+  rw [show @instLabelsOfHost sixHost = sixImage.labels from sixHost_labels, start_gotSlot.1,
+    start_gotSlot.2, start_gotLabel.1, start_gotLabel.2]
+  exact start_got s hs
+
+/-- The return address is the `_start` label, and directive 4 of `sixHost`, which starts there,
+is a 16-byte data array, not an instruction. -/
+theorem start_ret :
+    sixImage.labels.label "_start" = 0x2015c0 ∧ (letI := sixHost; Host.addrOf 4) = 0x2015c0 ∧
+      sixImage.prog[4]? = some (.byteArray (ByteArray.mk (Array.replicate 16 0))) := by
+  simp only [Image.host_addrOf]
+  decide +kernel
 
 end KrakenRefinement.Programs

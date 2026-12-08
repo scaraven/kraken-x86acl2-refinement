@@ -17,8 +17,13 @@ slots, and `R` holds for concrete start states of the six encodable programs on 
 | `startMem_got_load`, `start_got` | same | `Mem.loadInt dmem 0x207b50 8 = some 0x2015e0` and `Mem.loadInt dmem 0x207b58 8 = some 0x201640` in every start state |
 | `startMem_load_got` | same | `(d.load 0x207b50 .W64 ret).All P ↔ (ret 0x2015e0 d).All P` (and the same for `0x207b58`) when `d.dmem = startMem`, which is the Kraken side of the `CallGot` step |
 | `startMem_ret_load` | same | the return address `0x2015c0` is the 8-byte value at rsp |
+| `start_ret` | same | `sixImage.labels.label "_start" = 0x2015c0 = Host.addrOf 4` under `sixHost`, and directive 4 is a 16-byte `byteArray` (data, not an instruction) |
+| `start_gotSlot`, `start_gotLabel` | same | `Host.gotSlot` under `sixHost` is `0x207b50` for memcpy and `0x207b58` for memset; `sixImage.labels.label` is `0x2015e0` for memcpy and `0x201640` for memset (`decide +kernel`) |
+| `start_got_host` | same | in every start state, `Mem.loadInt dmem (Host.gotSlot f).toBitVec 8 = some (label f).toInt` under `sixHost`, for `f` memcpy and memset |
+| `start_pc_host` | same | `start_pc` over the `Labels` instance `sixHost` derives (through `sixHost_labels`) |
+| `startMem_buf`, `startMem_args` | same | the argument buffer `[0x1000_0000, 0x1000_2000)` is in `startMem`; so are `buf + i` and `buf2 + i` for `i < 64` |
 
-Axiom audit: `lake env lean test/d0-start/Axioms.lean` prints `[propext, Classical.choice, Quot.sound]` for all eleven
+Axiom audit: `lake env lean test/d0-start/Axioms.lean` prints `[propext, Classical.choice, Quot.sound]` for all twenty
 declarations above. That file also contains `example : ∀ E, RTotalStatement E := rTotal`, so the type of
 `rTotal` is checked against the definition in `Main.lean`, not against a copy.
 
@@ -34,7 +39,7 @@ declarations above. That file also contains `example : ∀ E, RTotalStatement E 
 * Memory: `insertAll (dataList l ++ codeList E hints)`, a fold of `insert`. `codeList` holds
   `(memKey (byteAddr k j), byte)` for every code byte, and `dataList l` holds `(memKey a, v)` for every pair of a list
   `l` that represents `dmem` (`exists_list_iff`). `Std.ExtHashMap` cannot be iterated, so `l` comes from a
-  representative of the quotient. This uses only `Quot.ind` through `ExtDHashMap.inductionOn`; the goal is a `Prop`.
+  representative of the quotient. This uses only `Quot.ind`, by `obtain ⟨d⟩ := m` and induction on the quotient `d`; the goal is a `Prop`.
 * Each key has one value (`modelList_functional`):
   * `memKey_inj`: `memKey` is injective on canonical addresses, because a canonical address is the sign extension of
     its low 48 bits. memKey is not injective in general.
@@ -75,17 +80,18 @@ is enumerated: the data-memory facts use `mem_At_iff` and `get?_At` from Kraken'
 
 ## 4. Costs
 
-Measured with `/usr/bin/time` on `lake env lean <file>`, on a shared 48-core host with other builds running:
+Measured after round 1 with `/usr/bin/time` on `lake env lean <file>`, on a shared 48-core host with other builds running:
 
 | File | Lines | user CPU-s | wall-s | max RSS |
 |---|---|---|---|---|
-| `KrakenRefinement/Statement/RTotal.lean` | 246 | 1.52 | 1.12 | 1.72 GB |
-| `KrakenRefinement/Programs/Start.lean` | 330 | 6.16 | 6.05 | 2.19 GB |
-| `test/d0-start/Axioms.lean` | 21 | 0.36 | 0.62 | 1.68 GB |
+| `KrakenRefinement/Statement/RTotal.lean` | 249 | 1.52 | 1.17 | 1.73 GB |
+| `KrakenRefinement/Programs/Start.lean` | 417 | 9.75 | 9.63 | 2.20 GB |
+| `test/d0-start/Axioms.lean` | 30 | 0.39 | 0.66 | 1.68 GB |
 
 Check: `timeout 3600 lake build KrakenRefinement.Statement.RTotal KrakenRefinement.Programs.Start` reports
-`Build completed successfully (252 jobs)`, with `Programs.Start` built in 6.1 s. Most of `Start.lean`'s time was not
-profiled per declaration. Its two `decide +kernel` proofs (`six_end`, `start_addrOf`) run over the same `exeProg` that
+`Build completed successfully (252 jobs)`, with `Programs.Start` built in 6.1 s at the first review and 11 s after
+round 1 added `start_gotSlot`, `start_gotLabel` and `start_ret` (three more `decide +kernel` over the same program). Most of `Start.lean`'s time was not
+profiled per declaration. Its first two `decide +kernel` proofs (`six_end`, `start_addrOf`) run over the same `exeProg` that
 `six_noWrap` already evaluates.
 
 ## 5. Modelling choices and limits
@@ -95,10 +101,17 @@ profiled per declaration. Its two `decide +kernel` proofs (`six_end`, `start_add
   argument values (whether rdx is a length or unused, which pointer is `self`/`out`) and the zeroed contents are
   assumptions read off the assembly prologues, not off leanVM's specifications. No run of any program from these states
   is claimed. For example, nothing here shows that the buffers are large enough for the programs' accesses.
-* The return address `0x2015c0` lies over a gap of `sixHost`, so after a `ret` to it Kraken has no step. This is
-  intended: the headline's postcondition is "returned to the caller".
-* The GOT values are the ELF symbol values of memcpy and memset (`LeanXmssElf.Llvm.symbols`). The bytes of the ELF's
-  `.got` section are not read or compared here.
+* The return address `0x2015c0` is the `_start` label, where directive 4, a 16-byte data array, starts (`start_ret`), so
+  after a `ret` to it Kraken has no step. This is intended: the headline's postcondition is "returned to the caller".
+* The GOT values are the ELF symbol values of memcpy and memset (`LeanXmssElf.Llvm.symbols`), which are the labels
+  `sixImage.labels` gives them (`start_gotLabel`), stored at the slots `sixHost`'s `gotSlot` gives (`start_gotSlot`).
+  If `LeanXmssElf.Llvm.gotSlots` or the symbols change, those two lemmas fail. The bytes of the ELF's `.got` section are
+  not read or compared here.
+* rdx is a length (64) or unused (0), not a pointer, and rsi is 0 for memset and keccak_f. `startMem_args` shows that
+  every pointer argument (`buf`, `buf2`) and the 64 bytes after it lie in `startMem`. The roles of the arguments of
+  update, finalize and layer_read are read off their prologues.
+* `byteAddr_toNat_lt` repeats, for a general `[Host]`, the argument of the private `codeBytes_span` in
+  `Programs/Layout.lean`. Merging them needs `Layout.lean`, outside this stage's file list.
 * The rflags word in σ sets IF (bit 9), as `userInitVal` does. `UserMode64` does not constrain bit 9.
 * `Statement.lean` (the aggregator) does not import `Statement/RTotal.lean`, and `Programs.lean` does not import
   `Start.lean`, because those files are outside this stage's file list. The check builds both modules by name.

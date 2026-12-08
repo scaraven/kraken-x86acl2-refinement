@@ -19,3 +19,12 @@ example : ∀ E, RTotalStatement E := rTotal
 #print axioms startState_R
 #print axioms start_R
 #print axioms startMem_ret_load
+#print axioms startMem_range
+#print axioms six_byteAddr_lt
+#print axioms startMem_buf
+#print axioms startMem_args
+#print axioms start_pc_host
+#print axioms start_gotSlot
+#print axioms start_gotLabel
+#print axioms start_got_host
+#print axioms start_ret

@@ -61,7 +61,8 @@ end Code
 
 /-- Every extensional hash map with lawful keys is listed by some list. -/
 theorem exists_list_iff {α β : Type} [BEq α] [Hashable α] [LawfulBEq α]
-    (m : Std.ExtHashMap α β) : ∃ l : List (α × β), ∀ a v, (a, v) ∈ l ↔ m[a]? = some v := by
+    (m : Std.ExtHashMap α β) :
+    ∃ l : List (α × β), ∀ a v, (a, v) ∈ l ↔ m[a]? = some v := by
   obtain ⟨d⟩ := m
   induction d with
   | mk d =>
@@ -157,7 +158,8 @@ theorem mem_codeList {n : Nat} {w : BitVec 8} :
   · rintro ⟨k, -, j, hj, rfl, rfl⟩
     exact ⟨k, j, hj, rfl, by simp [List.getElem?_eq_getElem hj]⟩
   · rintro ⟨k, j, hj, rfl, rfl⟩
-    exact ⟨k, lt_length_of_codeBytes E hints hj, j, hj, rfl, by simp [List.getElem?_eq_getElem hj]⟩
+    exact ⟨k, lt_length_of_codeBytes E hints hj, j, hj, rfl,
+      by simp [List.getElem?_eq_getElem hj]⟩
 
 variable {E hints}
 
@@ -218,7 +220,8 @@ theorem userMode64_modelState [Host] (E : Encoder) (hints : Nat → E.Hint) (s :
   have := flagWord_bits s.data.status.cf s.data.status.pf s.data.status.af s.data.status.zf
     s.data.status.sf s.data.df s.data.status.of
   have hb : regVal s .seg_hidden_bases = userInitVal .seg_hidden_bases := rfl
-  refine ⟨fun r hr => ?_, ⟨_, get?_regVal s .msrs, by rw [regVal_untracked s _ (by decide)]; decide⟩,
+  refine ⟨fun r hr => ?_,
+    ⟨_, get?_regVal s .msrs, by rw [regVal_untracked s _ (by decide)]; decide⟩,
     ⟨_, get?_regVal s .seg_hidden_bases, by rw [hb]; decide, by rw [hb]; decide,
       by rw [hb]; decide, by rw [hb]; decide⟩,
     ⟨_, get?_regVal s .rflags, this.2.2.2.2.2.2.2.1, this.2.2.2.2.2.2.2.2.1,
