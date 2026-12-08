@@ -8,12 +8,13 @@ what the SSE and VEX forms need on both sides of that equation:
 
 * `mmIdx`, `zmmVec_set512`, `getElem_zmmVec`: a Kraken register write `set512 r v` is the model's
   vector update at index `mmIdx r`, and a Kraken read `get512 r` is the model's element there;
-* `changeSlice_low`, `zeroHigh_changeSlice_low`: the model's partial writes of the low
-  `m` bits of a 512-bit register (`changeSlice_bits x 0 m v`, after `loghead_bits`/`zeroExtend`
-  for the VEX register types) are Kraken's `replaceLow` and `zeroExtend`;
-* `xmmi_size16_run`, `write_xmmi_size16_run`, `zmmi_size_run`, `write_zmmi_size_run`: the model's
-  register accessors at 16 bytes (legacy SSE, register type 1: the bits above 128 are kept) and
-  at 16 or 32 bytes for VEX (register types 2 and 3: the bits above are cleared).
+* `changeSlice_low`: the model's partial write of the low `m` bits of a register
+  (`changeSlice_bits x 0 m v`) is Kraken's `replaceLow`;
+* `xmmi_size16_run`, `write_xmmi_size16_run`: the model's legacy SSE register accessors at 16
+  bytes (register type 1: the bits above 128 are kept).
+
+The VEX accessors (register types 2 and 3, which clear the bits above 128 or 256) are not here
+yet; they come with the first VEX form.
 
 All bit-level statements are at abstract widths or are proved bitwise with `getLsbD`, never by
 evaluating a 512-bit literal (EXTEND-ABC §7, risk "512-bit `zmmVec` terms").
@@ -64,23 +65,8 @@ theorem changeSlice_low {n m : Nat} (hm : m ≤ n) (hm0 : 0 < m) (x : BitVec n) 
   · simp [him, show i - m < n - m by omega, show m + (i - m) = i by omega,
       BitVec.getLsbD_of_ge v i (by omega), hi]
 
-/-- Writing the low `m` bits after clearing everything above them (the VEX register types 2
-and 3) is the zero extension of the written value. -/
-theorem replaceLow_zeroExtend_loghead {n m : Nat} (x : BitVec n) (v : BitVec m) :
-    (Sail.BitVec.zeroExtend (loghead_bits m x) n).replaceLow v = v.setWidth n := by
-  apply BitVec.eq_of_getLsbD_eq; intro i hi
-  simp only [BitVec.replaceLow, BitVec.drop, append_eq_append]
-  simp [BitVec.getLsbD_append, hi, Sail.BitVec.zeroExtend, loghead_bits, sail_mask]
-  by_cases him : i < m
-  · simp [him]
-  · simp [him, BitVec.getLsbD_of_ge v i (by omega)]
-
 theorem bits_of_int_toNatInt {n : Nat} (v : BitVec n) :
     bits_of_int (((BitVec.toNatInt v).toNat : Nat) : Int) n = v := by
-  simp [bits_of_int_eq, Sail.BitVec.toNatInt]
-
-theorem bits_of_int_toNatInt' {n : Nat} (v : BitVec n) :
-    bits_of_int (BitVec.toNatInt v) n = v := by
   simp [bits_of_int_eq, Sail.BitVec.toNatInt]
 
 /-! ## The model's `zmms` vector -/

@@ -19,27 +19,57 @@ whatever lands: the model stores only 16 of their 32 bytes (issue I-7).
 * `ext_le_extX`: `S_ext ⊆ S_extX`;
 * `ext_not_vex`: no `S_ext` instruction is a VEX instruction (`Enc.IsVex`), so `Enc.encX` encodes
   every `S_ext` instruction as `Enc.enc` does. The proof unfolds every instruction predicate of
-  `S_ext` (`unfold_instr_preds`) and does not depend on which batches `S_A`/`S_B` hold, only on
-  each form being of the shape `∃ …, i = .regular …` (or `False`).
+  `S_ext`, including parameterised families such as `NarrowRR (o : BOp) (w : Width)`
+  (`unfold_instr_preds`), splits locals of enumeration or structure type
+  (`cases_finite_local`) and closes each case by computation. It names no batch; it needs each
+  form to be `∃ …, i = .regular …` (or `False`), with side conditions, where the operation is a
+  closed term once its enumeration parameters are split. A form whose operation depends on a
+  parameter of a recursive or indexed type, a Boolean classifier `f i = true`, or a `match` on
+  `i` would need its own lemma.
 -/
 
 namespace KrakenRefinement.Ext
 
 open Lean Elab Tactic Meta in
-/-- Unfold, in the goal, every definition in the `KrakenRefinement` namespace of type
-`Instr → Prop` (the instruction-set predicates and their batches), repeatedly. -/
+/-- Unfold, in the goal, every definition in the `KrakenRefinement` namespace whose type is a
+telescope `(x₁ : α₁) → … → Instr → Prop` (the instruction-set predicates, their batches and
+parameterised form families), repeatedly. -/
 elab "unfold_instr_preds" : tactic => withMainContext do
   let env ← getEnv
+  let rec endsInInstrPred : Expr → Bool
+    | .forallE _ d b _ => (d.isConstOf ``Instr && b.isProp) || endsInInstrPred b
+    | _ => false
   let instrPred : Name → Bool := fun n =>
     (`KrakenRefinement).isPrefixOf n &&
     match env.find? n with
-    | some (.defnInfo d) => d.type.isArrow && d.type.bindingBody!.isProp &&
-        d.type.bindingDomain!.isConstOf ``Instr
+    | some (.defnInfo d) => endsInInstrPred d.type
     | _ => false
   let g ← getMainGoal
   let t ← instantiateMVars (← g.getType)
   let t' ← deltaExpand t instrPred
   replaceMainGoal [← g.replaceTargetDefEq t']
+
+open Lean Elab Tactic Meta in
+/-- Case-split one local of a finite enumeration type (an inductive type whose constructors all
+take no arguments) or of a structure type (one constructor, no indices); fail if none. -/
+elab "cases_finite_local" : tactic => withMainContext do
+  for ld in ← getLCtx do
+    if ld.isImplementationDetail then continue
+    let ty ← whnfR (← instantiateMVars ld.type)
+    let .const c _ := ty.getAppFn | continue
+    let some (.inductInfo iv) := (← getEnv).find? c | continue
+    if iv.numIndices != 0 || iv.isRec then continue
+    if (← isProp ty) then continue
+    let ctors ← iv.ctors.mapM fun k => do
+      let some (.ctorInfo ci) := (← getEnv).find? k | throwError "not a constructor"
+      pure ci
+    let enum := iv.numParams == 0 && ctors.all (·.numFields == 0) && ctors.length > 1
+    let struct := ctors.length == 1 && ctors.all (·.numFields > 0)
+    if enum || struct then
+      let gs ← (← getMainGoal).cases ld.fvarId
+      replaceMainGoal (gs.map (·.mvarId)).toList
+      return
+  throwError "cases_finite_local: no local of finite or structure type"
 
 set_option linter.unusedVariables false in
 /-- Group C (EXTEND-ABC §1.5), the VEX forms: the disjunction of the landed C batches. -/
@@ -57,6 +87,9 @@ theorem ext_not_vex : ∀ i, S_ext i → ¬ Enc.IsVex i := by
   unfold_instr_preds
   simp only [or_imp, forall_and, forall_exists_index, forall_eq_apply_imp_iff, and_imp]
   and_intros
-  all_goals (intros; first | contradiction | (subst_vars; simp [Enc.isVexB]))
+  all_goals (intros; first | contradiction | (subst_vars; simp [Enc.isVexB]) | skip)
+  -- Forms over a parameter (`NarrowRR (o : BOp) w`): split the parameters, then compute.
+  all_goals (repeat' cases_finite_local)
+  all_goals (subst_vars; rfl)
 
 end KrakenRefinement.Ext

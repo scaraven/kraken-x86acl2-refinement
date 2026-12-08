@@ -1908,13 +1908,14 @@ rax, ecx` and of `jmp rax`) are in `KR/Ext/ExtMisc.lean` and `KR/Ext/ExtMiscWitn
 done: `bt` (4 forms, budget). Excluded: `bts` (4 forms), because the model writes a wrong value
 (I-8). There are 54 hardware vectors in `test/hw/extmisc/` (EXTEND-ABC, "Stage E4 as landed").
 *Stage E10 (partial).* `headline_extX : RefinementFor Enc.encX S_extX` with
-`S_extX := S_ext ∨ S_sse ∨ S_C` (`KR/Ext/SetX.lean`, `KR/HeadlineExtX.lean`). `S_sse` holds the
-eight legacy SSE register-register cells (`movups`, `movaps`, `movdqu`, `movdqa`, both opcodes);
+`S_extX := S_ext ∨ S_sse ∨ S_C` (`KR/Ext/SetX.lean`, `KR/HeadlineExtX.lean`). `S_sse` holds
+four of the 16 legacy SSE forms, the register-register moves (`movups`, `movaps`, `movdqu`,
+`movdqa`, each through both its opcodes);
 `S_C` (VEX) is empty. `instrSim_extX_scalar` carries `instrSim_ext` to `Enc.encX` through
 `ext_not_vex`; `headline_extX_step1X`, the `Enc.enc` headlines re-derived from `headline_extX`,
-and a witness through `movaps` (`KR/Ext/SseWitness.lean`) are proved. Not done: the SSE memory
-forms, `paddd`, `pshufd` and all of group C. There are 48 hardware vectors in `test/hw/sse/`
-(EXTEND-ABC, "Stage E10 as landed").
+and a witness through `add`, `movaps` and `movdqu` (`KR/Ext/SseWitness.lean`) are proved. Not done: the SSE memory
+forms, `paddd`, `pshufd` and all of group C. There are 48 hardware vectors in `test/hw/sse/`,
+CPU against Kraken executed (EXTEND-ABC, "Stage E10 as landed").
 *Stage E1.* `S_A` gains `S_aluCarry` (the ten `adc`/`sbb` forms of A-1) and `S_reg32` (the
 17 A-16 forms; EXTEND-ABC §5.1 lists them and what E1 did not test).
 `KR/Ext/E1/` holds the embeddings, a 31-instruction test program with `ProgIn S_ext` and

@@ -16,12 +16,15 @@ bytes `Enc.encX` emits under the default hint (`sseImage_checkX`, by kernel eval
 
 Every premise of `headline_extX` holds on it: `ProgIn S_extX` (`sseProg_progIn`, from the
 classifier `extXB`), `Encodable Enc.encX` (`sse_encodableX`), `R` for the start state (`rTotal`),
-and a Kraken run whose step is not `False`: `movaps_first_step`, from `startMovaps` (xmm2 = 7,
-pc = directive 1), one step of `movaps xmm1, xmm2` gives xmm1 = 7 (its low 128 bits) at
-directive 2. `headline_extX_movaps_witness` applies `headline_extX` to it: a model run of at
-least one step to a state `R`-related to a Kraken state with that value.
+and a Kraken run whose steps are not `False`: `sse_three_steps`, from `startSse` (rax = 5,
+rbx = 2, xmm2 = 7, pc = directive 0), runs `add`, `movaps` and `movdqu` and reaches rax = 7 and
+xmm3 = 7 (its low 128 bits) at directive 3. `headline_extX_sse_witness` applies `headline_extX`
+to it: a model run of at least one step to a state `R`-related to a Kraken state with those
+values. The run goes through the scalar `add` (an `S_ext` form, simulated under `Enc.encX` by
+`instrSim_extX_scalar`) and two SSE moves.
 
-No VEX form is in `S_extX` at E10 (`S_C` is empty), so the program has none.
+No VEX form is in `S_extX` at E10 (`S_C` is empty), so the program has none; the SSE forms are
+register-register, so no aligned memory operand is exercised either.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out
@@ -84,21 +87,45 @@ theorem sse_encodableX : Encodable Enc.encX (fun _ => hintX0) :=
 
 theorem sseHost_progIn : ProgIn S_extX Host.prog := sseProg_progIn
 
+private theorem sse_prog_0 :
+    Host.prog[0]? = some (.instr (.regular .W64 .W64 (.add (.reg (.low .rax .W64))
+      (.reg (.low .rbx .W64)))) : Directive) := rfl
+
 private theorem sse_prog_1 :
     Host.prog[1]? = some (.instr (.avx .W64 .W128 (.movaps (.avx (.xmm .mm1))
       (.avx (.xmm .mm2)))) : Directive) := rfl
 
-private theorem sse_next_1 :
-    Host.addrOf 1 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 1) = Host.addrOf 2 := by
-  simp only [Image.host_addrOf]; decide +kernel
+private theorem sse_prog_2 :
+    Host.prog[2]? = some (.instr (.avx .W64 .W128 (.movdqu (.avx (.xmm .mm3))
+      (.avx (.xmm .mm1)))) : Directive) := rfl
+
+private theorem sse_next (k : Nat) (hk : k ≤ 2) :
+    Host.addrOf k + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr k) =
+      Host.addrOf (k + 1) := by
+  simp only [Image.host_addrOf]
+  match k, hk with
+  | 0, _ | 1, _ | 2, _ => decide +kernel
 
 private theorem sse_canonical (k : Nat) (hk : k ≤ 4) : Canonical (Host.addrOf k).toBitVec := by
   simp only [Image.host_addrOf]
   match k, hk with
   | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ => decide +kernel
 
-/-- Kraken's start state for the `movaps` run: xmm2 = 7, at directive 1. -/
-def startMovaps : MachineState := ⟨{ zmms := { zmm2 := (7#512 : BitVec 512) } }, Host.addrOf 1⟩
+/-- The start vector registers: xmm2 = 7, all others 0. -/
+def sseZ0 : RegZmms := { zmm2 := (7#512 : BitVec 512) }
+
+/-- The vector registers after `movaps xmm1, xmm2`. -/
+def sseZ1 : RegZmms :=
+  sseZ0.set512 .mm1 ((sseZ0.get512 .mm1).replaceLow ((sseZ0.get512 .mm2).take 128))
+
+/-- The start general registers: rax = 5, rbx = 2, all others 0. -/
+def sseRegs0 : Reg64s := (({} : Reg64s).set64 .rax 5#64).set64 .rbx 2#64
+
+/-- The general registers after `add rax, rbx`. -/
+def sseRegs1 : Reg64s := sseRegs0.set64 .rax (sseRegs0.get64 .rbx + sseRegs0.get64 .rax)
+
+/-- Kraken's start state: rax = 5, rbx = 2, xmm2 = 7, at directive 0. -/
+def startSse : MachineState := ⟨{ regs := sseRegs0, zmms := sseZ0 }, Host.addrOf 0⟩
 
 /-- `R` holds for a start state with no data memory at a directive address. -/
 theorem sse_start_R [SailChoice] (hne : Nonempty SailChoice.src.α) (d : MachineData)
@@ -109,39 +136,62 @@ theorem sse_start_R [SailChoice] (hne : Nonempty SailChoice.src.α) (d : Machine
     (fun _ ha => absurd ha (by rw [hd]; exact Std.ExtHashMap.not_mem_empty))
     (sse_canonical k hk) (fun _ _ _ h => absurd h (by rw [hd]; exact Std.ExtHashMap.not_mem_empty))
 
-/-- Kraken: one step of `movaps xmm1, xmm2` from xmm2 = 7. -/
-theorem movaps_first_step :
-    Eventually step1C (fun s => (s.data.zmms.get512 .mm1).take 128 = 7#128 ∧
-      s.pc = Host.addrOf 2) startMovaps := by
-  refine .step _ (fun s => (s.data.zmms.get512 .mm1).take 128 = 7#128 ∧ s.pc = Host.addrOf 2)
-    ?_ fun s h => .done _ h
+/-- Kraken: from `startSse`, `add rax, rbx`, `movaps xmm1, xmm2`, `movdqu xmm3, xmm1` leave
+rax = 7 and xmm3 = 7 in its low 128 bits, at directive 3. -/
+theorem sse_three_steps :
+    Eventually step1C (fun s => s.data.regs.get64 .rax = 7#64 ∧
+      (s.data.zmms.get512 .mm3).take 128 = 7#128 ∧ s.pc = Host.addrOf 3) startSse := by
+  refine .step _ (fun s => s.data.regs = sseRegs1 ∧ s.data.zmms = sseZ0 ∧
+    s.pc = Host.addrOf 1) ?_ fun s ⟨hr1, hz1, hp1⟩ => ?_
+  · unfold step1C
+    rw [step1_eq_instrEffect sse_prog_0 rfl, add_instrEffect]
+    refine ⟨⟨rfl, rfl, sse_next 0 (by omega)⟩, ?_, ?_⟩
+    · rw [sse_next 0 (by omega)]; exact sse_canonical 1 (by omega)
+    · decide +kernel
+  refine .step _ (fun s => s.data.regs = sseRegs1 ∧ s.data.zmms = sseZ1 ∧
+    s.pc = Host.addrOf 2) ?_ fun s ⟨hr2, hz2, hp2⟩ => ?_
+  · unfold step1C
+    rw [step1_eq_instrEffect sse_prog_1 hp1,
+      Sse.sseMov_instrEffect _ _ .mm1 .mm2 _ (.inr (.inl rfl))]
+    refine ⟨⟨hr1, by rw [hz1]; rfl, sse_next 1 (by omega)⟩, ?_, ?_⟩
+    · rw [sse_next 1 (by omega)]; exact sse_canonical 2 (by omega)
+    · show Canonical (rspOf { s.data with zmms := _ })
+      rw [rspOf]; dsimp only; rw [hr1]
+      exact (by decide +kernel : Canonical (sseRegs1.get64 .rsp))
+  refine .step _ (fun s => s.data.regs.get64 .rax = 7#64 ∧
+    (s.data.zmms.get512 .mm3).take 128 = 7#128 ∧ s.pc = Host.addrOf 3) ?_ fun s h => .done _ h
   unfold step1C
-  rw [step1_eq_instrEffect sse_prog_1 rfl,
-    Sse.sseMov_instrEffect _ _ .mm1 .mm2 _ (.inr (.inl rfl))]
-  refine ⟨⟨?_, sse_next_1⟩, ?_, ?_⟩
-  · decide +kernel
-  · rw [sse_next_1]; exact sse_canonical 2 (by omega)
-  · decide +kernel
+  rw [step1_eq_instrEffect sse_prog_2 hp2,
+    Sse.sseMov_instrEffect _ _ .mm3 .mm1 _ (.inr (.inr (.inl rfl)))]
+  refine ⟨⟨by rw [hr2]; exact (by decide +kernel : sseRegs1.get64 .rax = 7#64),
+    by rw [hz2]; exact (by decide +kernel : ((sseZ1.set512 .mm3 ((sseZ1.get512 .mm3).replaceLow
+      ((sseZ1.get512 .mm1).take 128))).get512 .mm3).take 128 = 7#128),
+    sse_next 2 (by omega)⟩, ?_, ?_⟩
+  · rw [sse_next 2 (by omega)]; exact sse_canonical 3 (by omega)
+  · show Canonical (rspOf { s.data with zmms := _ })
+    rw [rspOf]; dsimp only; rw [hr2]
+    exact (by decide +kernel : Canonical (sseRegs1.get64 .rsp))
 
 end
 
-/-- `headline_extX` on `sseHost` from `startMovaps`: a model run of at least one step to a state
-`R`-related to a Kraken state whose xmm1 holds 7 in its low 128 bits, at directive 2. -/
-theorem headline_extX_movaps_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
+/-- `headline_extX` on `sseHost` from `startSse`: a model run of at least one step to a state
+`R`-related to a Kraken state with rax = 7 and xmm3 = 7 in its low 128 bits, at directive 3. -/
+theorem headline_extX_sse_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := sseHost
-    ∃ σ, R Enc.encX (fun _ => hintX0) startMovaps σ ∧
-      ∃ n σ' s', 0 < n ∧ runN n σ = some σ' ∧ (s'.data.zmms.get512 .mm1).take 128 = 7#128 ∧
-        s'.pc = Host.addrOf 2 ∧ R Enc.encX (fun _ => hintX0) s' σ' := by
+    ∃ σ, R Enc.encX (fun _ => hintX0) startSse σ ∧
+      ∃ n σ' s', 0 < n ∧ runN n σ = some σ' ∧ s'.data.regs.get64 .rax = 7#64 ∧
+        (s'.data.zmms.get512 .mm3).take 128 = 7#128 ∧ s'.pc = Host.addrOf 3 ∧
+        R Enc.encX (fun _ => hintX0) s' σ' := by
   letI := sseHost
-  obtain ⟨σ, hR⟩ := sse_start_R hne { zmms := { zmm2 := (7#512 : BitVec 512) } } rfl 1 (by omega)
-  obtain ⟨n, σ', s', hrun, ⟨hx, hpc⟩, hR', -, hd⟩ :=
-    headline_extX (hints := fun _ => hintX0) startMovaps σ _ sseHost_progIn sse_encodableX hR
-      movaps_first_step
-  refine ⟨σ, hR, n, σ', s', Nat.pos_of_ne_zero fun hn => ?_, hrun, hx, hpc, hR'⟩
+  obtain ⟨σ, hR⟩ := sse_start_R hne startSse.data rfl 0 (by omega)
+  obtain ⟨n, σ', s', hrun, ⟨hrax, hx, hpc⟩, hR', -, hd⟩ :=
+    headline_extX (hints := fun _ => hintX0) startSse σ _ sseHost_progIn sse_encodableX hR
+      sse_three_steps
+  refine ⟨σ, hR, n, σ', s', Nat.pos_of_ne_zero fun hn => ?_, hrun, hrax, hx, hpc, hR'⟩
   subst hn
   cases hrun
-  have := rDetermines Enc.encX (fun _ => hintX0) s' startMovaps σ hR' hR fun a => (hd a).symm
+  have := rDetermines Enc.encX (fun _ => hintX0) s' startSse σ hR' hR fun a => (hd a).symm
   subst this
-  exact absurd hx (by decide +kernel)
+  exact absurd hrax (by decide +kernel)
 
 end KrakenRefinement.Ext

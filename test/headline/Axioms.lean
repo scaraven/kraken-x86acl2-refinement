@@ -565,7 +565,9 @@ end ConcreteRot816
 #check_std_axioms KrakenRefinement.Sim.Sse.instrSim_sseMovRR
 #check_std_axioms KrakenRefinement.Sim.Sse.instrSim_sse
 #check_std_axioms KrakenRefinement.Ext.ext_not_vex
+#check_std_axioms KrakenRefinement.Ext.ext_le_extX
 #check_std_axioms KrakenRefinement.instrSim_extX_scalar
+#check_std_axioms KrakenRefinement.instrSim_C
 #check_std_axioms KrakenRefinement.instrSim_extX
 #check_std_axioms KrakenRefinement.headline_extX
 #check_std_axioms KrakenRefinement.headline_ext_of_extX
@@ -574,9 +576,9 @@ end ConcreteRot816
 #check_std_axioms KrakenRefinement.headline_extX_step1X
 #check_std_axioms KrakenRefinement.Ext.sseProg_progIn
 #check_std_axioms KrakenRefinement.Ext.sse_encodableX
-#check_std_axioms KrakenRefinement.Ext.headline_extX_movaps_witness
+#check_std_axioms KrakenRefinement.Ext.headline_extX_sse_witness
 section ConcreteSse
 open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
-example := KrakenRefinement.Ext.headline_extX_movaps_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_extX_sse_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteSse

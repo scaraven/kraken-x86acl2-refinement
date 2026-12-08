@@ -46,6 +46,6 @@ movdqa-x5-x5-ld      660f6fed   agree
 movdqa-x5-x5-st      660f7fed   agree
 movdqa-x0-x7-ld      660f6fc7   agree
 movdqa-x0-x7-st      660f7ff8   agree
-48 agree, 0 differ, 0 not run
+48 agree, 0 differ, 0 not run; CPU vs Kraken on bytes 0-63 of zmm0-15
 # self-test: the same results against the VEX.128 expectation (upper bytes cleared) must differ:
-0 agree, 48 differ, 0 not run
+0 agree, 48 differ, 0 not run; CPU vs Kraken on bytes 0-63 of zmm0-15
