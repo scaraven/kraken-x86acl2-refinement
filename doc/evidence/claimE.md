@@ -4,8 +4,11 @@
 is in `S_xmss` and which is `Encodable` (the encoder gives every instruction its layout size). A
 new assembly therefore changes nothing in the theorem. It changes only:
 
-1. Which instruction forms occur, and so whether the program is in `S_xmss`. At 3a2085219b one
-   form is new: `movl $imm32, disp(%rsp)` (`MovMI32`, 2 instructions in xmss_verify).
+1. Which instruction forms occur, and so whether the program is in `S_xmss`. At 3a2085219b two
+   instructions of xmss_verify, both `movl $imm32, disp(%rsp)` (`MovMI32`), are not accepted by
+   the classifier `xmssB` (sound for `S_xmss`, not complete). By inspection no `S_xmss` form is a
+   32-bit store of an immediate; that non-membership is not kernel-proved, and nothing proved
+   depends on it (`S_xmss3a20 = S_xmss ∨ MovMI32` is used either way).
 2. The layout (addresses and sizes) and the GOT, and so `Encodable` and issue I-2. Both are facts
    about one ELF and have to be re-established for each one.
 
@@ -35,7 +38,13 @@ paths:
 | rust-lld | same sysroot, LLD 23.1.1 | `07fedcbb37a5a0c0194812062f330230a080cea46fb30cc4eaa2bfe1f09b9a49` |
 
 leanVM's script takes `llvm-objcopy` from PATH, falling back to the rustc sysroot, and always takes
-`rust-lld` from the rustc sysroot of the default toolchain. That is what the script here does.
+`rust-lld` from the sysroot of the toolchain rustup selects in the directory the script is invoked
+from (only its `lake` commands cd to `formal/lean_sig_asm`). Invoked from leanVM's repository root
+that is the default toolchain, which is what the script here uses. From `formal/lean_sig_asm/rustc`
+rustup would select that directory's `rust-toolchain.toml` (1.99.1, whose sysroot has `rust-lld`
+but no `llvm-objcopy`). With `RUSTUP_TOOLCHAIN=1.99.1` and the nightly `llvm-objcopy` the ELF is
+byte-identical to the default-toolchain ELF built in the same directory (`6f34bdae…` both; both
+`rust-lld` are LLD 23.1.1 of llvm-project 1b9c0d5ff9bb).
 This machine has no clang on PATH. An attempt to download and run a separate LLVM release clang was
 refused by this environment's permission system, and nothing was done to get around that refusal.
 The clang used is the one that ships with the Lean toolchain. It is a real clang driver (so it is
@@ -51,14 +60,17 @@ Inputs and outputs (`vendor/leanxmss3a20/LeanXmss3a20Elf/ELF-PROVENANCE`):
 |---|---|
 | `formal/lean_sig_asm/rustc/asm/signatures-x86_64.s` at 3a2085219b | `1fcccc71a977358ace10649c503f72991f3065abd6e3303ec0bf947668499774` |
 | `main_xmss_x86_64.o` | `0b6baadd9dd8838da0108e2eb41acde735458765db0a24e3b31ff72434ec543c` |
-| `sig_xmss_x86_64.o` / `xmss_x86_64` (the ELF), as vendored | `229f7753…` / `04e6620d38aaafeba854a04c4b477c3669ef01875f38a7986e4c87d360e8f53c` |
+| `sig_xmss_x86_64.o` / `xmss_x86_64` (the ELF), built from the `lifecycle-close` scratch directory (not vendored) | `229f7753…` / `04e6620d38aaafeba854a04c4b477c3669ef01875f38a7986e4c87d360e8f53c` |
 | loadable image of the ELF (`llvm-objcopy -O binary`) | `05b8ff09ade816ec8db45127b2f620e069d185a959ec0563aff0e54799d6a322` |
 
 The `.o` and ELF hashes depend on the directory the script is run from, because clang writes it
 into the debug sections as `DW_AT_comp_dir`. The same command run from the scratch directory
-gives sig.o `2a18d331…` and ELF `b0729ccd…`. The loadable image (code, `.rodata`, GOT) is the
-same, `05b8ff09…`, in both cases. Compare the image hash, not the file hash. `leanvm-elf.sh` now
-prints the image hash in `tools.txt`.
+gives sig.o `2a18d331…` and ELF `b0729ccd…`, and from the worktree root ELF `90e87d87…`. The
+loadable image (code, `.rodata`, GOT) is the same, `05b8ff09…`, in every case. Compare the image
+hash, not the file hash. `leanvm-elf.sh` prints the image hash in `tools.txt`, and the generated
+`Elf.lean`, `Rodata.lean` and `LeanXmss3a20Elf/PROVENANCE` name the ELF by the image hash only, so
+`import-leanxmss.py --gen 3a20` regenerates them byte for byte from a build in any directory
+(checked on the builds from `lifecycle-close` and from another directory).
 
 **Stand-in vs recipe.** This project's earlier stand-in recipe (rustc's integrated assembler as
 `clang -c`, a `_start` written in assembly) gives a different ELF at 3a2085219b (`b56ac50b…`). At
@@ -127,11 +139,22 @@ python3 -I scripts/import-leanxmss.py <ELF> vendor/leanxmss3a20 [LLVM_OBJDUMP] -
 * The cross-check elaborates leanVM's own `ingest_x64` wrappers at 3a2085219b in Lean v4.36.0 and
   compares `repr` of each `code` with the vendored text. They agree for 6 programs (`repr`
   digest `21a33ee785a5e86d`).
-* Every input and output hash is in `vendor/leanxmss3a20/PROVENANCE`.
-* The ae850bda generation is unchanged. `scripts/import-leanxmss.sh --check` still reports it up
-  to date (8 programs, `8a4cce95…`), and `import-leanxmss.py` regenerates `vendor/leanxmss/LeanXmssElf`
-  byte for byte.
-* ELF facts: `LeanXmss3a20Elf/Elf.lean` (sha256 `2f463751…`, from the llvm-objdump JSON
+* Every input and output hash, and the exact command line, is in `vendor/leanxmss3a20/PROVENANCE`.
+* Up-to-date checks, both generations (`--check` excludes the `LeanXmss*Elf` directories, which
+  `import-leanxmss.py` writes):
+
+  ```
+  $ scripts/import-leanxmss.sh --check --commit 3a2085219b --ns NativeRustcX64At3a20 --out vendor/leanxmss3a20 --work W
+  cross-check: leanVM-elaborated and vendored programs agree (21a33ee785a5e86d, 6 programs)
+  vendor/leanxmss3a20 programs up to date
+  $ scripts/import-leanxmss.sh --check --work W'
+  cross-check: leanVM-elaborated and vendored programs agree (8a4cce950fc40eb4, 8 programs)
+  vendor/leanxmss programs up to date
+  ```
+
+  Both exit 0. The ae850bda generation is unchanged, and `import-leanxmss.py` regenerates
+  `vendor/leanxmss/LeanXmssElf` byte for byte.
+* ELF facts: `LeanXmss3a20Elf/Elf.lean` (sha256 `b16656f3…`, from the llvm-objdump JSON
   `8e5f39c9…`) holds each function's symbol, instructions and bytes, and the GOT slots.
   `Rodata.lean` holds `.rodata` (0x200190, 216 bytes, sha256 `ded706f0…`, the same bytes as the
   ae850bda ELF's, `rodata3a20_eq`).
@@ -174,7 +197,10 @@ All decisions are `decide +kernel`. No `native_decide`, `bv_decide`, `sorry`, `a
 * **Headline theorems** (`Headline990.lean`): `headline_990`, `headline_990_at`, `headline_990_verify`,
   `headline_990_<p>Host` (six), `headline_990_start` and `headline_990_layout`.
   `test/headline/Axioms.lean` audits each one with `#check_std_axioms`, which fails on any axiom
-  outside `[propext, Classical.choice, Quot.sound]`. Checked to fail on `sorryAx` and on a
+  outside `[propext, Classical.choice, Quot.sound]`. The census facts (`instrCount`, `xmssCount`,
+  `movMI32Count`, `xmss3a20Count`, `noPopToRsp`, `batchCount`, `batch_disjoint`) and
+  `movMI32B_sound` are pinned tighter with `#check_axioms_le … [propext]`, `callees_unchanged` and
+  `fns_progIn` with `[propext, Quot.sound]`, `rodata3a20_eq` with `[]`. Checked to fail on `sorryAx` and on a
   `native_decide` auxiliary axiom.
 
 Check:
@@ -190,6 +216,9 @@ Result: `Build completed successfully (775 jobs)`. Every `headline_990*` line an
 
 * That `scripts/leanvm-elf.sh` runs leanVM's recipe. It is the quoted lines with tool paths
   substituted, and clang is the Lean-bundled 23.1.1, not a separately installed LLVM.
+* That leanVM's `xmss-check.sh` is invoked from leanVM's repository root, so that its
+  `rustc --print sysroot` (run in the caller's directory) selects the default toolchain. From
+  `formal/lean_sig_asm/rustc` it would select 1.99.1; that gave the same ELF here (section 1).
 * llvm-objdump's instruction boundaries and bytes, and `import-leanxmss.py`'s transcription of
   them into `Elf.lean`. The GOT slot addresses and the `.rodata` bytes come from the ELF through
   the same script.

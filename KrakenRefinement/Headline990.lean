@@ -19,9 +19,11 @@ clang, llvm-objcopy and rust-lld; `vendor/leanxmss3a20/LeanXmss3a20Elf/`). That 
 project links by its own recipe, is the one these theorems are about (Claim E). What stays
 trusted is that `scripts/leanvm-elf.sh` runs leanVM's recipe (`doc/evidence/claimE.md`).
 
-At this head xmss_verify (with wots_leaf and LayerSignature::read inlined) has one instruction
-form outside `S_xmss`: `movl $imm32, disp(%rsp)` (`MovMI32`, two instructions). So for a host that
-contains xmss_verify the instruction set is `S_xmss3a20 = S_xmss ∨ MovMI32`
+At this head xmss_verify (with wots_leaf and LayerSignature::read inlined) has two instructions
+that the classifier `xmssB` (sound for `S_xmss`, not complete) does not accept, both of one form,
+`movl $imm32, disp(%rsp)` (`MovMI32`); by inspection no `S_xmss` form is a 32-bit store of an
+immediate, but that non-membership is not proved. So for a host that contains xmss_verify the
+instruction set used is `S_xmss3a20 = S_xmss ∨ MovMI32`
 (`Programs3a20/Set.lean`), whose refinement theorem `headline_990` comes from the same
 reductions as `headline`; the five callees are in `S_xmss`, and their hosts use `headline` itself.
 

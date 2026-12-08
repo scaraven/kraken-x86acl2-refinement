@@ -1,5 +1,5 @@
 leanVM commit: 3a2085219b3839771e76b206f88aafe3df2a9a18
-command: scripts/import-leanxmss.sh (repo /home/devops/leanEthereum/leanVM rev 3a2085219b)
+command: scripts/import-leanxmss.sh --commit 3a2085219b --ns NativeRustcX64At3a20 --out vendor/leanxmss3a20 (repo /home/devops/leanEthereum/leanVM rev 3a2085219b)
 generator: Ingest.filesForModule (formal/elf/RustcIngest/Command.lean) with the arguments of
   Ingest.elaborateModule x64 "x86_64" "NativeRustcX64" <module path> (with Arch.ns := "NativeRustcX64At3a20"), run by Dump.lean in
   scripts/import-leanxmss.sh against Kraken 6930e39c710ac5e5307612e985f97520858023ab
@@ -37,7 +37,7 @@ a3691c9392fde3c0c8633313690807f248c90a68fff569bb02df50b8dbc6162d  formal/lean_si
 32f8d4fd2ba9b1877d811b776a23bb1ed0c54841eff062feb825fdfa3ad956ac  formal/lean_sig_asm/NativeRustcX64/Code/XmssAlign.lean
 1fcccc71a977358ace10649c503f72991f3065abd6e3303ec0bf947668499774  formal/lean_sig_asm/rustc/asm/signatures-x86_64.s
 
-outputs (sha256, path under vendor/leanxmss):
+outputs (sha256, path under vendor/leanxmss3a20):
 febf3cc0d40a1748b6db72a0d1fdf370c624efb6e3b7ae88829c074a85951de6  Elf/Infix.lean
 02f07cff02287ba875b523d90d8869193f376fc20081086baf4fa80c668f71fa  NativeRustcX64At3a20/Code/Common/Finalize.lean
 447f6206aa212b9b1390986cd6916e35ec5ecf477618ff57ad4b154cffa28c29  NativeRustcX64At3a20/Code/Common/Finalize/Names.lean

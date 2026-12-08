@@ -14,8 +14,15 @@
 # `rust_lld="$rust_llvm_bin/rust-lld"`. The commands below are those lines, verbatim apart from
 # the tool paths. `clang` is the clang 23.1.1 that ships with this project's Lean toolchain
 # (`$CLANG`, default `~/.elan/toolchains/leanprover--lean4---v4.36.0/bin/clang`): this machine
-# has no other clang. `rustc` is the default rustup toolchain, as in leanVM's script, which runs
-# from formal/lean_sig_asm (no rust-toolchain file there).
+# has no other clang. `rustc` is whatever rustup selects in the caller's directory. In leanVM's
+# script only the `lake` commands cd to formal/lean_sig_asm; `rustc --print sysroot` runs in the
+# directory the script is invoked from. This reproduction assumes leanVM's script is invoked from
+# leanVM's repository root (as its usage line, `formal/lean_sig_asm/run/xmss-check.sh`, suggests),
+# where rustup selects the default toolchain. Invoked from formal/lean_sig_asm/rustc, rustup would
+# select that directory's rust-toolchain.toml (1.99.1), whose sysroot has rust-lld but no
+# llvm-objcopy. Measured here: with RUSTUP_TOOLCHAIN=1.99.1 (and the nightly llvm-objcopy) the
+# ELF is byte-identical to the default-toolchain ELF built in the same directory (both rust-lld
+# are LLD 23.1.1 of llvm-project 1b9c0d5ff9bb).
 #
 # Usage: leanvm-elf.sh SIGNATURES_X86_64_S OUTDIR
 #   -> OUTDIR/xmss_x86_64 (the ELF), OUTDIR/sig_xmss_x86_64.o, OUTDIR/main_xmss_x86_64.o,

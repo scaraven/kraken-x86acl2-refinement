@@ -3,7 +3,11 @@ The ELF the LeanXmss3a20Elf facts are read from: leanVM's own x86-64 link recipe
 run by scripts/leanvm-elf.sh <3a2085219b signatures-x86_64.s> <dir>. The ELF itself is not vendored.
 clang is the clang 23.1.1 shipped with this project's Lean toolchain (v4.36.0); see doc/evidence/claimE.md.
 The ELF's sha256 below depends on the directory the script ran from (clang's DW_AT_comp_dir in the
-debug sections); its loadable image (llvm-objcopy -O binary) does not:
+debug sections); its loadable image (llvm-objcopy -O binary) does not. The generated Elf.lean,
+Rodata.lean and PROVENANCE name the ELF by that image hash only, so they regenerate byte for byte
+from a build in any directory. The file hashes listed below are of the build run from the
+directory <this session's scratchpad>/lifecycle-close (its DW_AT_comp_dir); the build of
+lifecycle-close/elf gives xmss_x86_64 b0729ccd..., the worktree root 90e87d87...:
 05b8ff09ade816ec8db45127b2f620e069d185a959ec0563aff0e54799d6a322  loadable image of xmss_x86_64
 
 clang: ~/.elan/toolchains/leanprover--lean4---v4.36.0/bin/clang

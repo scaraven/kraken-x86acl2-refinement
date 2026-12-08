@@ -1,10 +1,11 @@
-ELF: xmss_x86_64, sha256 04e6620d38aaafeba854a04c4b477c3669ef01875f38a7986e4c87d360e8f53c
+ELF: xmss_x86_64, loadable image sha256 05b8ff09ade816ec8db45127b2f620e069d185a959ec0563aff0e54799d6a322 (llvm-objcopy -O binary; the file's own
+  sha256 depends on the build directory and is not recorded here)
   built by scripts/leanvm-elf.sh (leanVM 3a2085219b run/xmss-check.sh `link_xmss_elf x86_64
   -Wa,-mrelax-relocations=no`: clang 23.1.1, llvm-objcopy, rust-lld --no-relax) from leanVM
   3a2085219b signatures-x86_64.s; tool versions and hashes in ELF-PROVENANCE
 elf_insns.py JSON sha256: 8e5f39c92868903cc9db16b06c609e864ebfd40c3902a3af77665b95cecd7702
 llvm-objdump: LLVM version 23.1.1-rust-1.101.0-nightly
 command: scripts/import-leanxmss.py <ELF> vendor/leanxmss3a20 [LLVM_OBJDUMP] --gen 3a20
-Elf.lean sha256: 2f46375125accc52d98a2bb8fe25c12f29794ef12673c6e67c9091fd7dfe49ec
+Elf.lean sha256: b16656f369d11ec3c0126577fc758a08815f3404a0886dec9d4871c9f4d905b9
 .rodata: sh_addr 0x200190, 216 bytes, sha256 ded706f058d166d56eacbaae3d86d650ba7d4bfb84705b20792a616d40966cf5
-Rodata.lean sha256: f8f21f4771d5188b9d355241b321ca2d20b7d1c4013f4d3a7bdd6e29f4574c66
+Rodata.lean sha256: 272df5d9d9d343f0f7d01efa133926a2b7520ede3dc9eba91ec8d0d760d75cd3

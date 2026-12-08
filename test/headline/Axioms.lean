@@ -144,14 +144,17 @@ example : S_xmss3a20 = fun i => S_xmss i ∨ MovMI32.MovMI32 i := rfl
 #check_std_axioms KrakenRefinement.Programs3a20.verify_check
 #check_std_axioms KrakenRefinement.Programs3a20.xmssVerify_check_corrupt
 #check_std_axioms KrakenRefinement.Programs3a20.start_R
-#check_std_axioms KrakenRefinement.Programs3a20.rodata3a20_eq
-#check_std_axioms KrakenRefinement.Programs3a20.instrCount
-#check_std_axioms KrakenRefinement.Programs3a20.xmssCount
-#check_std_axioms KrakenRefinement.Programs3a20.movMI32Count
-#check_std_axioms KrakenRefinement.Programs3a20.xmss3a20Count
-#check_std_axioms KrakenRefinement.Programs3a20.batchCount
-#check_std_axioms KrakenRefinement.Programs3a20.callees_unchanged
-#check_std_axioms KrakenRefinement.Programs3a20.fns_progIn
+#check_axioms_le KrakenRefinement.Programs3a20.rodata3a20_eq []
+#check_axioms_le KrakenRefinement.Programs3a20.instrCount [propext]
+#check_axioms_le KrakenRefinement.Programs3a20.xmssCount [propext]
+#check_axioms_le KrakenRefinement.Programs3a20.movMI32Count [propext]
+#check_axioms_le KrakenRefinement.Programs3a20.xmss3a20Count [propext]
+#check_axioms_le KrakenRefinement.Programs3a20.noPopToRsp [propext]
+#check_axioms_le KrakenRefinement.Programs3a20.batchCount [propext]
+#check_axioms_le KrakenRefinement.Programs3a20.batch_disjoint [propext]
+#check_axioms_le KrakenRefinement.Programs3a20.MovMI32.movMI32B_sound [propext]
+#check_axioms_le KrakenRefinement.Programs3a20.callees_unchanged [propext, Quot.sound]
+#check_axioms_le KrakenRefinement.Programs3a20.fns_progIn [propext, Quot.sound]
 end H990
 
 section Concrete990

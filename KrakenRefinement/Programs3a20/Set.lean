@@ -5,12 +5,15 @@ import KrakenRefinement.Programs3a20.MovMI32.Sim
 /-!
 # `S_xmss3a20`: `S_xmss` and `mov dword [b + e], imm32`
 
-leanVM 3a2085219b's xmss_verify uses one instruction form that `S_xmss` (`Sim/Xmss.lean`) does
-not cover: `movl $imm32, disp(%rsp)` (`MovMI32`, twice; `Programs3a20/Census.lean`). `S_xmss3a20`
-adds it, and the headline's reductions give `RefinementFor Enc.enc S_xmss3a20`
+leanVM 3a2085219b's xmss_verify has two instructions, both `movl $imm32, disp(%rsp)`
+(`MovMI32`; `Programs3a20/Census.lean`), that the classifier `xmssB` (sound for `S_xmss`
+(`Sim/Xmss.lean`), not complete) does not accept. By inspection no `S_xmss` form is a 32-bit store
+of an immediate; that non-membership is not proved, and nothing depends on it. `S_xmss3a20`
+adds the form, and the headline's reductions give `RefinementFor Enc.enc S_xmss3a20`
 (`refinement_xmss3a20`) from `instrSim_xmss` and `instrSim_movMI32`, exactly as
 `refinement_xmss` is obtained. `S_xmss` itself, and every theorem about it, is unchanged; the
-three other programs of this generation's hosts that do not contain xmss_verify stay in `S_xmss`.
+five callees (memcpy, memset, keccak_f, Hasher::update, Hasher::finalize), each in its own host,
+stay in `S_xmss`.
 -/
 
 namespace KrakenRefinement.Programs3a20

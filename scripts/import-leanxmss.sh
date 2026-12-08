@@ -191,10 +191,21 @@ done
 cmp "$A/repr.txt" "$B/repr.txt"
 echo "cross-check: leanVM-elaborated and vendored programs agree ($(sha256sum < "$B/repr.txt" | cut -c1-16), $(grep -c '^[A-Za-z]*\.[A-Za-z]* [0-9]*$' "$B/repr.txt") programs)"
 
+# The output directory as written in PROVENANCE and messages: relative to this repo if inside it.
+OUTABS=$(realpath -m "$OUT")
+case $OUTABS in
+  "$repo"/*) OUTREL=${OUTABS#"$repo"/} ;;
+  *) OUTREL=$OUTABS ;;
+esac
+# The options that differ from the defaults, so that the recorded command reproduces this output.
+OPTS=
+[ "$REV" = ae850bda ] || [ -n "$FORMAL" ] || OPTS="$OPTS --commit $REV"
+[ "$NS" = NativeRustcX64 ] || OPTS="$OPTS --ns $NS"
+[ "$OUTREL" = vendor/leanxmss ] || OPTS="$OPTS --out $OUTREL"
 # PROVENANCE: the commit, the hashes of every input and output, the command.
 {
   echo "leanVM commit: $COMMIT"
-  echo "command: scripts/import-leanxmss.sh${FORMAL:+ --formal <dir>} (repo $([ -n "$FORMAL" ] || echo "$LEANVM") rev $REV)"
+  echo "command: scripts/import-leanxmss.sh${FORMAL:+ --formal <dir>}$OPTS (repo $([ -n "$FORMAL" ] || echo "$LEANVM") rev $REV)"
   echo "generator: Ingest.filesForModule (formal/elf/RustcIngest/Command.lean) with the arguments of"
   echo "  Ingest.elaborateModule x64 \"x86_64\" \"NativeRustcX64\" <module path>${NS:+$([ "$NS" = NativeRustcX64 ] || echo " (with Arch.ns := \"$NS\")")}, run by Dump.lean in"
   echo "  scripts/import-leanxmss.sh against Kraken $(git -C "$repo/.lake/packages/Kraken" rev-parse HEAD)"
@@ -203,15 +214,16 @@ echo "cross-check: leanVM-elaborated and vendored programs agree ($(sha256sum < 
   echo "inputs (sha256, path in leanVM):"
   (cd "$SRC" && find formal -type f | LC_ALL=C sort | xargs sha256sum)
   echo
-  echo "outputs (sha256, path under vendor/leanxmss):"
+  echo "outputs (sha256, path under $OUTREL):"
   (cd "$G" && find . -name '*.lean' -type f | sed 's|^\./||' | LC_ALL=C sort | xargs sha256sum)
 } > "$G/PROVENANCE"
 
 if [ "$CHECK" = 1 ]; then
-  # The PROVENANCE header names the command line, which may differ; compare the rest.
-  diff -r -x PROVENANCE -x LeanXmssElf "$G" "$OUT" && \
+  # The PROVENANCE header names the command line, which may differ; compare the rest. The ELF
+  # facts directories (LeanXmssElf, LeanXmss3a20Elf) come from import-leanxmss.py, not from here.
+  diff -r -x PROVENANCE -x 'LeanXmss*Elf' "$G" "$OUT" && \
     diff <(sed -n '/^inputs/,$p' "$G/PROVENANCE") <(sed -n '/^inputs/,$p' "$OUT/PROVENANCE") && \
-    echo "vendor/leanxmss programs up to date"
+    echo "$OUTREL programs up to date"
 else
   mkdir -p "$OUT"
   rm -rf "$OUT/$NS" "$OUT/${INFIX_OUT%%/*}"
