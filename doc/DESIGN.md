@@ -1899,6 +1899,15 @@ non-vacuity witness are in `KR/Ext/Shift2.lean` and `KR/Ext/Shift2Witness.lean`.
 applies `headline_ext` to one Kraken step of `sar rax, 4` and of `rcl rax, 1` on a laid-out
 program. The §3.2 count-0 obligation was proved, and no form was excluded. There are 1110
 hardware vectors in `test/hw/shift2/`, all agree (EXTEND-ABC, "Stage E3 as landed").
+*Stage E7.* `S_rot816` (`KR/Sim/Forms/Rot816.lean`): `rol`, `ror`, `rcl`, `rcr` on 8- and
+16-bit registers with a literal count whose masked value is at most the rotation width (8 or 16;
+9 or 17 for `rcl`/`rcr`); no `%cl` form (8 forms, I-6 option (i)). The batch is appended to
+`S_B`, and `instrSim_rot816` to `instrSim_B`. The embedding `rot816_le_ext` and a non-vacuity
+witness are in `KR/Ext/Rot816.lean` and `KR/Ext/Rot816Witness.lean`; the witness applies
+`headline_ext` to one Kraken step of `rcr bl, 2` and of `ror r10w, 3`. `Rot816/Excluded.lean`
+proves the count bound exact for the model's rotation primitive. There are 608 hardware vectors in
+`test/hw/rot816/`: all at admitted counts agree; at excluded counts the model is wrong for every
+form, `rcl`/`rcr` included (EXTEND-ABC, "Stage E7 as landed").
 
 ---
 
