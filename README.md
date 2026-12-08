@@ -159,8 +159,8 @@ What is *not* covered:
 The design, the open decisions (D-A to D-I) and the measured costs are in
 [doc/DESIGN.md](doc/DESIGN.md). The evidence for the ae850bda headline is in
 [doc/evidence/headline.md](doc/evidence/headline.md). A readable report is
-at [doc/report/headline-report.html](doc/report/headline-report.html) (as of 2026-12-08 it
-describes the state before stages ELF, LIFT, HW and COMPOSE, until it is regenerated).
+at [doc/report/headline-report.html](doc/report/headline-report.html) (regenerated
+after stages ELF, LIFT, HW and COMPOSE).
 
 ## Bugs found
 
