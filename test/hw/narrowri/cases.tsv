@@ -1,0 +1,47 @@
+# Stage E11 (S_narrowRI, EXTEND-ABC §1.2 A-12, register-immediate half): add or and sub xor cmp
+# test r,imm at 8 and 16 bits, encoded by Enc.enc under the default hint. W8: al takes the
+# accumulator form (04 0C 24 2C 34 3C A8 ib), every other register 80 /d ib (F6 /0 ib for test).
+# W16: an imm in [-128, 128) or [0xff80, 0x10000) takes 66 83 /d ib (sign-extended); otherwise ax
+# takes 66 05+8d iw (66 A9 iw) and the others 66 81 /d iw (66 F7 /0 iw); test has no 83 form.
+# Operands include ah ch dh bh, sil dil bpl (empty REX), r8b..r15w, and nonzero bits above the
+# operand (kept). Edges: carries/borrows out of bit 7/15, signed overflow, AF, zero results,
+# negative immediates. The logic ops leave AF undefined; hw.py compare masks the model's undefined bits.
+add8_al_acc	addb $0x81, %al	rax=0x1111111111111180	0000
+add8_ah	addb $0x01, %ah	rax=0x7f00	0000
+add8_sil	addb $-1, %sil	rsi=0xaaaaaaaaaaaaaa01	0000
+add8_r9b	addb $0x0f, %r9b	r9=0x01	0000
+add16_ax_s8	addw $-1, %ax	rax=0x123400000001	0000
+add16_ax_acc	addw $0x1234, %ax	rax=0xffffffffffff7000	0000
+add16_r11w_long	addw $0x8000, %r11w	r11=0x8000	0000
+add16_cx_s8	addw $0x7f, %cx	rcx=0x7f81	0000
+or8_al_acc	orb $0x0f, %al	rax=0xf0	0000
+or8_bh	orb $0x80, %bh	rbx=0x0000	1001
+or16_ax_acc	orw $0x0100, %ax	rax=0xdead0000	0000
+or16_r8w_s8	orw $-128, %r8w	r8=0xffffffff00000000	0000
+and8_al_acc	andb $0xf0, %al	rax=0x0f	1001
+and8_dh	andb $0x0f, %dh	rdx=0xff00	0000
+and8_dil	andb $0x80, %dil	rdi=0x180	0000
+and16_ax_acc	andw $0x00ff, %ax	rax=0x1234ff00	1000
+and16_r12w_long	andw $0x7fff, %r12w	r12=0xffffffffffffffff	0000
+sub8_al_acc	subb $0x01, %al	rax=0x0	0000
+sub8_ch	subb $0x80, %ch	rcx=0x7f00	0000
+sub8_r10b	subb $0xff, %r10b	r10=0x5500	0000
+sub16_ax_s8	subw $1, %ax	rax=0x8000	0000
+sub16_bp_long	subw $0x1001, %bp	rbp=0x1000	0000
+sub16_ax_acc	subw $0x0200, %ax	rax=0x7fff00000100	0000
+xor8_al_acc	xorb $0xff, %al	rax=0xff	0000
+xor8_ah	xorb $0x5a, %ah	rax=0x5a00	1111
+xor16_ax_acc	xorw $0x5555, %ax	rax=0xaaaa	0000
+xor16_r13w_s8	xorw $-1, %r13w	r13=0x123400ff	0000
+cmp8_al_acc	cmpb $0x80, %al	rax=0x7f	0000
+cmp8_bh	cmpb $0x01, %bh	rbx=0x0100	0000
+cmp8_bpl	cmpb $0x10, %bpl	rbp=0x0f	0000
+cmp16_ax_acc	cmpw $0x8000, %ax	rax=0x7fff	0000
+cmp16_r15w_s8	cmpw $0x7f, %r15w	r15=0xff80	0000
+cmp16_dx_long	cmpw $0x1234, %dx	rdx=0x1234	1000
+test8_al_acc	testb $0x80, %al	rax=0x80	0000
+test8_ch	testb $0x0f, %ch	rcx=0xf000	1001
+test8_r14b	testb $0xff, %r14b	r14=0x0	0000
+test16_ax_acc	testw $0x8001, %ax	rax=0x8001	1001
+test16_si	testw $0x0100, %si	rsi=0x01ff	0000
+test16_r9w	testw $0xffff, %r9w	r9=0xffff0000	0000

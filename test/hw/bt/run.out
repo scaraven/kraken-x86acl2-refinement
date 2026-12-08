@@ -1,0 +1,22 @@
+vectors: 19
+{"mutation": null, "classes": {"agree": 19}, "missing_results": 0, "model_frame_false": 0}
+bt64_reg_63 bt %rcx, %rax                      bytes 480fa3c8                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+bt64_reg_0 bt %rcx, %rax                      bytes 480fa3c8                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+bt64_reg_wrap bt %rcx, %rdx                      bytes 480fa3ca                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+bt64_reg_neg bt %rbx, %rsi                      bytes 480fa3de                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+bt64_reg_r8_r15 bt %r15, %r8                       bytes 4d0fa3f8                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+bt64_reg_same bt %rdi, %rdi                      bytes 480fa3ff                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+bt32_reg_31 bt %ecx, %eax                      bytes 0fa3c8                     hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+bt32_reg_wrap bt %ecx, %eax                      bytes 0fa3c8                     hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+bt32_reg_hi bt %edx, %ebx                      bytes 0fa3d3                     hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+bt32_reg_offhi bt %r9d, %r10d                     bytes 450fa3ca                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+bt32_reg_neg bt %esi, %edi                      bytes 0fa3f7                     hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+bt64_imm_5 bt $5, %rbx                        bytes 480fbae305                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+bt64_imm_63 bt $63, %r11                       bytes 490fbae33f                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+bt64_imm_wrap bt $200, %rax                      bytes 480fbae0c8                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+bt64_imm_0 bt $0, %r12                        bytes 490fbae400                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+bt32_imm_31 bt $31, %edx                       bytes 0fbae21f                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+bt32_imm_wrap bt $33, %eax                       bytes 0fbae021                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+bt32_imm_hi bt $0, %r13d                       bytes 410fbae500                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+bt32_imm_ff bt $255, %ecx                      bytes 0fbae1ff                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+exit 0

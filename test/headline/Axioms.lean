@@ -22,6 +22,8 @@ import KrakenRefinement.Ext.Rot816Witness
 import KrakenRefinement.Ext.EncXScalar
 import KrakenRefinement.Ext.Narrow
 import KrakenRefinement.Ext.NarrowWitness
+import KrakenRefinement.Ext.NarrowRI
+import KrakenRefinement.Ext.NarrowRIWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -581,3 +583,18 @@ local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_addAh_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 example := KrakenRefinement.Ext.headline_ext_negAx_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteNarrow
+#check_std_axioms KrakenRefinement.Sim.Narrow.instrSim_ri
+#check_std_axioms KrakenRefinement.Sim.Narrow.instrSim_narrowRI
+#check_axioms_le KrakenRefinement.Sim.Narrow.Classify.narrowRIB_sound [propext]
+#check_std_axioms KrakenRefinement.Ext.narrowRI_le_ext
+#check_std_axioms KrakenRefinement.Ext.narrowRIProg_progIn
+#check_axioms_le KrakenRefinement.Ext.narrowRIProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.narrowRIB_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.narrowRI_encodable
+#check_std_axioms KrakenRefinement.Ext.addAl_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_addAl_witness
+section ConcreteNarrowRI
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_addAl_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteNarrowRI

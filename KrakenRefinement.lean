@@ -129,3 +129,13 @@ import KrakenRefinement.Sim.Forms.Narrow.Classify
 import KrakenRefinement.Sim.Forms.Narrow.Sound
 import KrakenRefinement.Ext.Narrow
 import KrakenRefinement.Ext.NarrowWitness
+import KrakenRefinement.Model.Forms.NarrowRI.Exec
+import KrakenRefinement.Sim.Forms.NarrowRI.Kraken
+import KrakenRefinement.Sim.Forms.NarrowRI.Enc
+import KrakenRefinement.Sim.Forms.NarrowRI.Facts
+import KrakenRefinement.Sim.Forms.NarrowRI.RI
+import KrakenRefinement.Sim.Forms.NarrowRI
+import KrakenRefinement.Sim.Forms.NarrowRI.Classify
+import KrakenRefinement.Sim.Forms.NarrowRI.Sound
+import KrakenRefinement.Ext.NarrowRI
+import KrakenRefinement.Ext.NarrowRIWitness
