@@ -194,7 +194,14 @@ check is recorded for when a layout exists.
   (`startMem_ret_load`), which is canonical. `Axioms.lean`
   instantiates `start_lift_hyps` at Sail's `trivialChoiceSource`. What is left for
   `headline_step1`/`headline_ret` on these states is the Kraken run itself. No whole-function run
-  is proved here; leanVM's proofs would supply it.
+  is proved here; leanVM's proofs would supply it. (`start_lift_hyps` does not restate `ProgIn`
+  and `Encodable`; on `sixHost` they are `sixHost_progIn` and `six_encodable`.)
+* **Since stage COMPOSE (2026-12-08)**, for the 3a2085219b generation on `verifyHost`:
+  `start990_lift_hyps` (`Headline990/Step1.lean`) states the same facts, `ProgIn` and
+  `Encodable` included, for the six start states of `Programs3a20/Start.lean`, and leanVM's proofs
+  do supply the run: `memcpy_reached`, `memset_reached`, `keccakF_reached` and `verify_reached`
+  (`compose/Compose/Witness*.lean`) are model runs to the return from four of those states,
+  obtained by composing `headline_990_ret` with leanVM's contracts (`doc/evidence/compose.md` §3).
 
 ## 6. What is not done
 
@@ -203,6 +210,14 @@ check is recorded for when a layout exists.
   transcribed-`Spec` example). `Spec` quantifies over the leanVM
   `Host` and the start memory, and its precondition `P m` would have to imply `DomMargin`, a
   mapped rsp and a canonical return address; this is not checked here.
+  **Since stage COMPOSE (2026-12-08)** this is done for leanVM PR #990's head 3a2085219b
+  (`compose/`, a separate Lake package that imports leanVM's proofs from prebuilt `.olean` files;
+  `doc/evidence/compose.md`). Of the three conditions on `P m`: a mapped rsp is
+  discharged from leanVM's `StackOk` (`rsp_mem_of_stackOk`); `DomMargin` and a canonical return
+  address are not implied by leanVM's preconditions and stay hypotheses of the composed theorems
+  (`spec_refines`, `<f>_refines`, `verify_refines`); they are shown satisfiable jointly with
+  leanVM's preconditions on synthetic start states (`*_nonvacuous`). Nothing is composed for the
+  ae850bda programs.
 * The necessity of `CodeFits`, `StackNear` and `StackDiscipline` is argued in prose, not
   formalised. The lower margin bound and the defined-label clause are used by the proof and not
   shown necessary.

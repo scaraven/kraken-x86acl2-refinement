@@ -34,8 +34,13 @@ reductions as `headline`; the five callees are in `S_xmss`, and their hosts use 
 * `headline_990_<p>Host`: the same for each function in its own host.
 * `headline_990_start`: on six synthetic start states at the functions' entries on
   `verifyHost` (stack, GOT, argument buffers, `.rodata`), the remaining `R` premise is satisfiable.
-  No run of any function is proved; what is left is `Eventually step1C` (leanVM proves
-  `Eventually (step1 Host.exe)`; the gap is issue I-1, `Headline.lean`).
+  No run of any function is proved in this module; what is left here is `Eventually step1C`
+  (leanVM proves `Eventually (step1 Host.exe)`; the gap is issue I-1, `Headline.lean`). Later
+  stages close both: `headline_990_step1` and `headline_990_ret` (`Headline990/Step1.lean`) take
+  Kraken's plain `step1` premise, and `compose/` (`doc/evidence/compose.md`) composes
+  `headline_990_ret` with leanVM's `verify_correct` and callee contracts and proves model runs to
+  the return from four of these start states (`memcpy_reached`, `memset_reached`,
+  `keccakF_reached`, `verify_reached`).
 * `headline_990_layout`: issue I-2 does not arise at this head: every instruction of xmss_verify
   and of `verifyHost` has at least one ELF byte (no `.align` is empty at its ELF address), so the
   layouts above give every instruction its ELF size.

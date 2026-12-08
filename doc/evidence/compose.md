@@ -148,8 +148,8 @@ batteries, aesop, Qq, proofwidgets, importGraph, LeanSearchClient, plausible, Cl
 copies rather than links, because Lean writes `.olean` files in place and the source stays
 read-only. It makes `lean-sig-asm` a local git clone of the checkout with `origin` set to the
 manifest URL, copies the build directories of `formal/{lean_sig_asm,elf,Statement}`, and checks
-every git package's HEAD against the manifest. Run here against the read-only copy
-`lifecycle-close/compose/leanvm`, it took 9 s. After it, `lake build` in `compose/` built only the
+every git package's HEAD against the manifest. Run here against a read-only scratch copy of
+leanVM at 3a2085219b (built there), it took 9 s. After it, `lake build` in `compose/` built only the
 `Compose.*` modules and replayed every leanVM and mathlib module. Kraken's `.olean` files from
 leanVM's build and from this project's build are byte-identical (`cmp` on three modules, the same
 trace hashes), so the main project's modules are replayed, not rebuilt.
@@ -185,7 +185,7 @@ under those prefixes any more. A fresh build does not have them.
 * The Lean kernel, including its evaluation in `decide +kernel` (`Placed`, `entries`, the stack
   checks, `rodata_rcBytes`, `got_labels`).
 * The prebuilt `.olean` files of leanVM and mathlib. The reuse script copies them from a leanVM
-  checkout built elsewhere (here `lifecycle-close/compose/leanvm`), and `lake build` in `compose/`
+  checkout built elsewhere (here a scratch copy of leanVM at 3a2085219b), and `lake build` in `compose/`
   replays them (checking Lake's trace hashes against the sources) rather than compiling them;
   leanVM's theorems were kernel-checked when that checkout was built, not in this package's build.
   The axiom audit reads their axioms from those `.olean` files.

@@ -43,8 +43,9 @@ from (only its `lake` commands cd to `formal/lean_sig_asm`). Invoked from leanVM
 that is the default toolchain, which is what the script here uses. From `formal/lean_sig_asm/rustc`
 rustup would select that directory's `rust-toolchain.toml` (1.99.1, whose sysroot has `rust-lld`
 but no `llvm-objcopy`). With `RUSTUP_TOOLCHAIN=1.99.1` and the nightly `llvm-objcopy` the ELF is
-byte-identical to the default-toolchain ELF built in the same directory (`6f34bdae…` both; both
-`rust-lld` are LLD 23.1.1 of llvm-project 1b9c0d5ff9bb).
+byte-identical to the default-toolchain ELF built in the same directory (file hash `6f34bdae…`
+both, directory-dependent as explained below; both `rust-lld` are LLD 23.1.1 of llvm-project
+1b9c0d5ff9bb).
 This machine has no clang on PATH. An attempt to download and run a separate LLVM release clang was
 refused by this environment's permission system, and nothing was done to get around that refusal.
 The clang used is the one that ships with the Lean toolchain. It is a real clang driver (so it is
@@ -70,12 +71,14 @@ loadable image (code, `.rodata`, GOT) is the same, `05b8ff09…`, in every case.
 hash, not the file hash. `leanvm-elf.sh` prints the image hash in `tools.txt`, and the generated
 `Elf.lean`, `Rodata.lean` and `LeanXmss3a20Elf/PROVENANCE` name the ELF by the image hash only, so
 `import-leanxmss.py --gen 3a20` regenerates them byte for byte from a build in any directory
-(checked on the builds from `lifecycle-close` and from another directory).
+(checked on the builds from a scratch copy of leanVM at 3a2085219b and from another directory).
 
 **Stand-in vs recipe.** This project's earlier stand-in recipe (rustc's integrated assembler as
 `clang -c`, a `_start` written in assembly) gives a different ELF at 3a2085219b (`b56ac50b…`). At
 ae850bda the leanVM recipe gives `c853e66f…` (image `a2b2f9e4…`) against the stand-in's
-`7c2029d7…`. The C `_start` and the assembly one differ in size, so in the recipe ELF every
+`7c2029d7…`. The file hashes `6f34bdae…`, `b56ac50b…` and `c853e66f…` are directory-dependent like
+the ones above (a later rebuild of the ae850bda recipe ELF in another directory gave file
+`fe898941…`, image `a2b2f9e4…`); only image hashes are comparable across builds. The C `_start` and the assembly one differ in size, so in the recipe ELF every
 function starts 16 bytes lower (memcpy at 0x2015d0 against 0x2015e0). The theorems below are about the leanVM-recipe ELF only.
 
 ## 2. Per-directive address check; issue I-2 at 3a2085219b
@@ -211,7 +214,8 @@ Check:
 timeout 3600 lake build KrakenRefinement && timeout 1800 lake env lean test/headline/Axioms.lean
 ```
 
-Result: `Build completed successfully (775 jobs)`. Every `headline_990*` line and every
+Result (stage ELF, 2026-12-08): `Build completed successfully (775 jobs)`; later stages added
+modules (787 jobs at the merge of stage COMPOSE). Every `headline_990*` line and every
 `Programs3a20` line is `ok`. Exit 0.
 
 ## What stays trusted, and what is not shown
@@ -225,10 +229,21 @@ Result: `Build completed successfully (775 jobs)`. Every `headline_990*` line an
   them into `Elf.lean`. The GOT slot addresses and the `.rodata` bytes come from the ELF through
   the same script.
 * The `MovMI32` simulation proof relies on the translated x86isa model as `Model/` does elsewhere
-  (no new trust). Nothing was run against hardware.
-* Not shown:
-  * any run of any function: `Eventually step1C` stays a premise (issue I-1);
-  * leanVM's `Placed`/`verify_correct` statements are not linked to these hosts;
-  * the start states are synthetic, not leanVM's preconditions with a known result;
+  (no new trust). Nothing was run against hardware in this stage. (Since 2026-12-08:
+  `test/hw/movmi32/` runs 13 `MovMI32` vectors, among them the two xmss_verify instructions'
+  displacements and immediates, on this CPU with the model and Kraken, and `test/hw/RunXmss3a20.lean`
+  runs a bounded prefix of xmss_verify on `verifyHost` in lockstep and on the CPU;
+  `doc/evidence/hw-model.md`, "The 3a2085219b generation".)
+* Not shown (as of stage ELF; the first three were closed by later stages, as noted):
+  * any run of any function: `Eventually step1C` stays a premise (issue I-1). Closed for
+    `verifyHost`: stage LIFT's `headline_990_step1`/`headline_990_ret` take Kraken's plain `step1`
+    premise (`lift.md`), and stage COMPOSE's `memcpy_reached`, `memset_reached`, `keccakF_reached`
+    and `verify_reached` are model runs to the return (`compose.md` §3);
+  * leanVM's `Placed`/`verify_correct` statements are not linked to these hosts. Closed by stage
+    COMPOSE: `<f>_placed` and `verify_refines` on `verifyHost` (`compose.md` §1);
+  * the start states are synthetic, not leanVM's preconditions with a known result. Half closed by
+    stage COMPOSE: the start states satisfy leanVM's preconditions (`verify_nonvacuous` and the
+    callees' `*_nonvacuous`), but they are still synthetic (no loader, `_start` or process image),
+    the verdict on the zero inputs is not computed, and update and finalize have none;
   * the draft patch was not run inside leanVM's full `xmss-check.sh`;
   * any attestation or signature on the leanVM commit was not checked.

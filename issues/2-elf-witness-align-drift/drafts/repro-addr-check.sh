@@ -5,7 +5,8 @@
 #   LEANVM_REPO: a leanVM clone with commits 3a2085219b and ae850bda (only read, via git archive).
 #   WORKDIR:     scratch directory (created).
 # Needs: scripts/leanvm-elf.sh of this repo (clang, llvm-objcopy, rust-lld), llvm-objdump, python3
-# with cle (as elf_witness.py does). Runs elf_witness.py unpatched and patched, at both heads, on:
+# (no extra modules; elf_witness.py loads leanVM's check-linked-elf.py from the archived tree).
+# Runs elf_witness.py unpatched and patched, at both heads, on:
 #   * the 3a2085219b ELF of leanVM's recipe (good: expected OK both ways),
 #   * an I-2 case made from 3a2085219b by duplicating the `.p2align 4` at asm line 2457 (the
 #     second copy emits 0 bytes): unpatched fails on the count check, patched on directive 23,

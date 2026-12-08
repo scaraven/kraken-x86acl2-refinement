@@ -51,7 +51,11 @@ or on a symbolic invariant (guard G4a, DESIGN §5.1, not delivered; §8). A gene
 into `Eventually step1C` under a kernel-checked stack discipline on the program and address-space
 hypotheses on the start state, with no invariant from the caller, and `headline_step1` is the
 headline with Kraken's plain `step1` premise. What G4a still lacks is a leanVM proof composed with
-it. The `pop` into `rsp` exclusion and the rsp half of `CanonSucc` are model artefacts (I-1b, §7).
+it. (Since stage COMPOSE, 2026-12-08, that composition exists for leanVM PR #990's head
+3a2085219b, not for ae850bda: `compose/` applies `headline_990_ret`, the `S_xmss3a20` counterpart of
+`headline_ret`, to leanVM's `verify_correct` and its five callee contracts on `verifyHost`, the
+layout of the ELF leanVM's own recipe links; `doc/evidence/compose.md`, `doc/evidence/claimE.md`.)
+The `pop` into `rsp` exclusion and the rsp half of `CanonSucc` are model artefacts (I-1b, §7).
 
 `headline` assumes no signals: nothing overwrites the stack between two instructions. It therefore
 also holds for a Kraken proof that keeps live data below the 128-byte red zone, which a signal
@@ -204,7 +208,7 @@ theorem headline_memcpy_witness [SailChoice] (hne : Nonempty SailChoice.src.α) 
 | `ProgIn S_xmss Host.prog` | every instruction of the host program is in `S_xmss`, and none is a `pop` into `rsp` | all eight programs' code (`<p>_progIn`), each single-function host program (`<p>Host_progIn`), and `sixHost`'s program (`sixHost_progIn`) |
 | `Encodable Enc.enc hints` | the verified encoder, given the hints, produces for every instruction exactly as many bytes as the layout gives it, and all code addresses are canonical | hints `fun _ => {}` (the default): `six_encodable`, `<p>_encodable` for the six programs. FALSE for xmss_verify and wots_leaf at their ELF layout (`headline_i2`) |
 | `R Enc.enc hints s σ` | the model state agrees with the Kraken state: registers, flags, pc, data memory byte for byte, the encoder's bytes of every instruction in the model's memory, code disjoint from data, 64-bit user mode | left as a premise; satisfiable for the six synthetic start states on `sixHost` (stack, GOT words, zeroed buffer, `.rodata`; no run to `ret` claimed, §1) for every choice source with an inhabited state type (`headline_start`, from `start_R`; instantiated at `trivialChoiceSource` in `test/headline/Axioms.lean`). Not shown for the single-function hosts `<p>Host` |
-| `Eventually step1C post s` | Kraken proves that every run from `s` reaches a state satisfying `post`, with every intermediate pc and rsp canonical (`CanonSucc`, provisional decision D-A) | left as a premise; satisfiable at `startMemcpy` for one step (`memcpy_first_step`). leanVM proves `Eventually (step1 Host.exe)`; `eventually_step1C_of_inv_until` would lift it given a canonicity invariant, a route instantiated only on a concrete leaf run (`Headline/Lift.lean`), not on a leanVM proof (G4a not delivered). Since stage LIFT, `headline_step1` takes the plain `step1` premise directly under the hypotheses of `doc/evidence/lift.md`; no leanVM proof is composed with it |
+| `Eventually step1C post s` | Kraken proves that every run from `s` reaches a state satisfying `post`, with every intermediate pc and rsp canonical (`CanonSucc`, provisional decision D-A) | left as a premise; satisfiable at `startMemcpy` for one step (`memcpy_first_step`). leanVM proves `Eventually (step1 Host.exe)`; `eventually_step1C_of_inv_until` would lift it given a canonicity invariant, a route instantiated only on a concrete leaf run (`Headline/Lift.lean`), not on a leanVM proof (G4a not delivered). Since stage LIFT, `headline_step1` takes the plain `step1` premise directly under the hypotheses of `doc/evidence/lift.md`; no leanVM proof is composed with it at ae850bda. Since stage COMPOSE (2026-12-08) leanVM's proofs at 3a2085219b supply this premise on `verifyHost` (`doc/evidence/compose.md`) |
 
 `ProgIn` and `Encodable` are discharged for the vendored leanVM programs (`vendor/leanxmss`,
 cross-checked against leanVM's own elaboration, `doc/evidence/programs.md` §1) at the layout of the
@@ -380,6 +384,16 @@ What a reader must accept to read the headline as a statement about x86:
 
 ## 8. Not done
 
+(Since 2026-12-08 several items below are done for leanVM PR #990's head 3a2085219b, on
+`verifyHost`, the layout of the ELF leanVM's own recipe links, though not for the ae850bda programs
+this file is about. Stage ELF (`doc/evidence/claimE.md`): `ProgIn` and `Encodable` for all six
+3a2085219b functions, xmss_verify included, on the leanVM-recipe ELF, where I-2 does not arise.
+Stage LIFT (`doc/evidence/lift.md`): Kraken's plain `step1` premise. Stage COMPOSE
+(`doc/evidence/compose.md`): leanVM's `verify_correct` and its five callee contracts composed with
+the refinement (`verify_refines`, `verify_model`, `<f>_refines`), and model runs to the return
+from synthetic start states for memcpy, memset, keccak_f and xmss_verify (`*_reached`). Each item
+below says what stays open.)
+
 * An end-to-end run of a whole function on the Kraken side. `memcpy_first_step` covers one
   instruction (measured: about 1 CPU-s of kernel and elaboration time beyond imports, using
   `step1_eq_instrEffect` and the batch lemma `AluReg.mov64_instrEffect`). memcpy with n = 64 from
@@ -393,7 +407,10 @@ What a reader must accept to read the headline as a statement about x86:
   the first step.
 * A run of keccak_f, update, finalize or layer_read to its `ret` from the start states. Stage E1
   added `.rodata`, so the first round-constant load no longer gets stuck (`startKeccakF_rc0`), but
-  no whole-function run is proved and the buffers' adequacy is not checked (§1).
+  no whole-function run is proved and the buffers' adequacy is not checked (§1). Still open at
+  ae850bda; at 3a2085219b, `memcpy_reached`, `memset_reached` and `keccakF_reached` give model runs
+  to the return on `verifyHost` from leanVM's proofs; update and finalize have no start state
+  there either.
 * Guard G4a (DESIGN §5.1): `Eventually step1C` for a real function in leanVM's proof style, through
   `eventually_step1C_of_inv_until` with a symbolic invariant. The lemma has one instance, on a
   concrete three-instruction leaf whose invariant is the run itself (`Headline/Lift.lean`); no
@@ -402,11 +419,18 @@ What a reader must accept to read the headline as a statement about x86:
   any `Eventually (step1 Host.exe)` proof into `Eventually step1C` under a kernel-checked stack
   discipline on the program and address-space hypotheses on the start state, with no invariant from
   the caller, and `headline_step1` is the headline with Kraken's plain `step1` premise. What G4a
-  still lacks is a leanVM proof composed with it.
-* `Encodable` for xmss_verify and wots_leaf (I-2, decision D-B).
+  still lacks is a leanVM proof composed with it. At 3a2085219b that composition exists
+  (`compose/`). leanVM's proofs are used unchanged (no line of them changed); the cost G4a meant
+  to measure is now the lift's hypotheses (`DomMargin` and a canonical return address are kept as
+  hypotheses of the composed theorems, `compose.md` §2).
+* `Encodable` for xmss_verify and wots_leaf (I-2, decision D-B). Still false at ae850bda; at
+  3a2085219b wots_leaf is inlined into xmss_verify and `verify_encodable` holds.
 * Claim E for a binary leanVM produces: leanVM builds none; the layout here is that of a local
-  stand-in link (§1, §6 item 4).
-* Composing with leanVM's `verify_correct` (DESIGN §4.2).
+  stand-in link (§1, §6 item 4). At 3a2085219b the layout is that of the ELF leanVM's own link
+  recipe builds, run by `scripts/leanvm-elf.sh` with the Lean-bundled clang 23.1.1
+  (`claimE.md` §1); no process image is modelled.
+* Composing with leanVM's `verify_correct` (DESIGN §4.2). Done at 3a2085219b (`verify_refines`,
+  `compose.md`); the verdict on the zero inputs of `verify_reached` is not computed.
 
 ## 9. Stage E1 (answers to the final review)
 

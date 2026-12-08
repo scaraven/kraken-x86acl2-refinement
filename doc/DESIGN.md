@@ -105,8 +105,25 @@ has yet been carried through the lifting lemma (G4a; the generic lift `headline_
 `doc/evidence/lift.md`). The statements stay provisional on D-A,
 D-D, D-E and D-F.
 
+**Since 2026-12-08 (stages ELF, LIFT, HW, COMPOSE; §6.6).** The paragraph above describes leanVM
+PR #990 at ae850bda and stays true for it. At the PR's later head 3a2085219b (six functions, 1,624
+instructions; wots_leaf and LayerSignature::read inlined into xmss_verify) the same theorem shape
+holds over `S_xmss3a20 = S_xmss ∨ MovMI32` (`headline_990`), and `ProgIn` and `Encodable` are
+discharged for xmss_verify and its five callees together (`verifyHost`) at the layout of the ELF
+leanVM's own link recipe builds (`doc/evidence/claimE.md`); I-2 does not arise there. A leanVM
+proof has been carried through the lift: `compose/` composes leanVM's `verify_correct` and its five
+callee contracts with `headline_990_ret` (`verify_refines`, `verify_model`, `<f>_refines`) and
+proves model runs to the return from synthetic start states for memcpy, memset, keccak_f and
+xmss_verify (`*_reached`; `doc/evidence/compose.md`). `DomMargin` and a canonical return address
+stay hypotheses of the composed theorems. The model was also run against this machine's CPU
+(`doc/evidence/hw-model.md`): no common-mode error on the inputs run, and I-6 confirmed on
+hardware.
+
 **What it does not cover.**
-- **Bugs that Kraken and x86isa share.** Only hardware testing can catch these.
+- **Bugs that Kraken and x86isa share.** Only hardware testing can catch these. (Since stage HW,
+  `doc/evidence/hw-model.md` runs the model, Kraken and one AMD Zen 4 CPU on the same
+  one-instruction inputs; it found no shared bug on those inputs. That is testing evidence for
+  the inputs run, not a proof.)
 - **Places where Kraken is too cautious.** These are cases where Kraken says "fails" or
   "unknown" and x86 defines the outcome. That is later work (progress and precision).
 - **Instructions outside the shared slice.** Examples: PSHUFB, SSE floating point, AVX-512.
@@ -509,7 +526,7 @@ cannot exclude these cases, because the failure depends on data, not on the inst
 
 | Option | What | Cost | Consequence |
 |---|---|---|---|
-| (a) Side condition `CanonSucc` | Theorem over `step1C` (§2.1). | Not measured; G4a (M3) measures it. Lower bound, if G4a succeeds through `eventually_step1C_of_inv_until`: leanVM keeps its ~300 `Eventually (step1 …)` lemmas and proves one inductive canonicity invariant per function, re-established at every program point (which return-address slots hold canonical values, the frame offset at each pc, that no store overwrites them), plus canonical-stack, canonical-`retAddr` and canonical-code hypotheses on the top theorems. Upper bound, if it does not: about 300 statements and the fork's step tactics change. **Update (stage LIFT):** the generic lift `eventually_step1C_of_step1` (`doc/evidence/lift.md`) removes the per-function invariant. leanVM's `step1` lemmas stay as they are; what is left is the hypotheses of `headline_step1`: `ProgIn` and `Encodable` as before, a kernel-decided `stackCheck` per program, a start state with `rsp` within 4 KiB of mapped memory (`StackNear`) and an address-space margin (`DomMargin`), and a postcondition with a canonical pc and rsp (a canonical return address). Not yet measured on a leanVM proof. | Sound and honest. The obligation is visible. It does not fix Kraken. |
+| (a) Side condition `CanonSucc` | Theorem over `step1C` (§2.1). | Not measured; G4a (M3) measures it. Lower bound, if G4a succeeds through `eventually_step1C_of_inv_until`: leanVM keeps its ~300 `Eventually (step1 …)` lemmas and proves one inductive canonicity invariant per function, re-established at every program point (which return-address slots hold canonical values, the frame offset at each pc, that no store overwrites them), plus canonical-stack, canonical-`retAddr` and canonical-code hypotheses on the top theorems. Upper bound, if it does not: about 300 statements and the fork's step tactics change. **Update (stage LIFT):** the generic lift `eventually_step1C_of_step1` (`doc/evidence/lift.md`) removes the per-function invariant. leanVM's `step1` lemmas stay as they are; what is left is the hypotheses of `headline_step1`: `ProgIn` and `Encodable` as before, a kernel-decided `stackCheck` per program, a start state with `rsp` within 4 KiB of mapped memory (`StackNear`) and an address-space margin (`DomMargin`), and a postcondition with a canonical pc and rsp (a canonical return address). Not yet measured on a leanVM proof. **Update (stage COMPOSE, 2026-12-08):** measured on leanVM's proofs at 3a2085219b (`doc/evidence/compose.md`): no line of leanVM's proofs changed; `stackCheck` passes in the kernel on the six programs and on `verifyHost`; a mapped rsp follows from leanVM's `StackOk`; `DomMargin` and a canonical return address are not implied by leanVM's preconditions and stay hypotheses of the composed theorems, shown satisfiable on synthetic start states. | Sound and honest. The obligation is visible. It does not fix Kraken. |
 | (b) Weaker conclusion | Disjunction: "R-related good state, or x86isa raised a canonicity fault at a transfer or stack update". | None for leanVM. | Weak. It lets every leanVM result say "or it faulted". **Not recommended.** |
 | (c) Fix Kraken | Report to Kraken (fork and upstream): non-canonical targets and rsp go to `False`/`unimplemented`. State the theorem against the fixed revision with plain `step1`. | A Kraken PR and fork bump, plus the same canonicity facts in leanVM. If the old `step1` stays available next to the fixed one, the same lifting lemma applies and the leanVM cost equals (a)'s; if it is replaced in place, the facts go inside leanVM's existing proofs (*inferred*). | The principled fix. Kraken becomes sound here. Timing depends on others. |
 
@@ -598,6 +615,8 @@ Evidence so far:
    Stage LIFT did that generically (`leaf_eventually_step1C_generic`, `doc/evidence/lift.md`):
    the invariant is built once, for every program that passes `stackCheck`, so leanVM's
    `step1` proofs need no change. What remains is composing one of them with `headline_step1`.
+   Stage COMPOSE did that at leanVM 3a2085219b (`verify_refines`, `<f>_refines` through
+   `headline_990_ret`; `doc/evidence/compose.md`); nothing is composed for ae850bda.
 
 ### 2.6 What it catches and misses
 
@@ -608,7 +627,7 @@ Evidence so far:
 | Kraken fixes a value x86isa leaves undefined | AF after `and` | **Yes** (`∀ [SailChoice]`) |
 | Missing side-effect write | x86 writes 8 bytes, Kraken writes 4 | **Yes**, through `Frame` |
 | Kraken too cautious | `unimplemented` on a legal case | No (progress/precision) |
-| Shared bug with x86isa or the translator | both misread the SDM | No (hardware testing, gate GT-hw) |
+| Shared bug with x86isa or the translator | both misread the SDM | No (hardware testing, gate GT-hw; partly run since stage HW, `doc/evidence/hw-model.md`, no shared bug on its inputs) |
 | Kraken parser/printer maps text to the wrong AST | AT&T operand order in `sub`/`cmp`/`shld`; `imul` destination | **Never by step_sim**: the AST semantics and the encoder agree. Caught only by the per-binary byte check (Claim E) and the encoder differential test (§4.3, gate G-enc) |
 | Kraken omits an SSE alignment check | `movaps` from an unaligned address succeeds in Kraken | **No.** x86isa checks alignment only under AC (CR0.AM ∧ rflags.AC ∧ CPL 3), and R pins AC = 0, so the model does not fault either. Only GT-hw catches it. The corpus is built with SSE off, so leanVM's programs are not affected (§3.2). |
 | Kraken matches a feature the target CPU lacks | `rep bsf` read as TZCNT | **No**, because `feature_flag_fn = 1` (§4.4). Handled by keeping such forms out of `targetForms` |
@@ -1169,7 +1188,11 @@ within `Frame`. It follows from Claim G, `verify_correct`, and the per-binary ch
 | leanVM's statement | `verify_correct`'s own specification definitions. |
 
 **For `xmss_verify` and `wots_leaf`, Claim E is blocked until D-B** (I-2): `Encodable` fails at
-the true layout because of the empty aligns.
+the true layout because of the empty aligns. (Since stage ELF, 2026-12-08: this holds for
+ae850bda. At 3a2085219b wots_leaf is inlined, no `.align` of xmss_verify is empty at its address
+in the ELF leanVM's recipe links, and `verify_encodable` holds for `verifyHost`;
+`doc/evidence/claimE.md`. The composition glue row above is what stage COMPOSE built for that
+host; no image loader is modelled.)
 
 **Leaves the TCB once M7 exists:** rustc, the assembler, the linker, Kraken's parser and
 printer, `faithful.sh`/`compare.py`, `check-linked-elf.py` and `elf_witness.py`. **Until M7
@@ -1328,7 +1351,11 @@ re-checked against ACL2 or covered by GT-acl2 for that family's instructions.
   instruction streams covering every form in `S` × operand classes. Pass criterion: no mismatch
   in registers, flags, memory or fault kind over ≥ 10,000 cases per form.
 - **GT-hw (M6; round 1 called it T2):** the Lean model against hardware (native execution) on the same forms. Pass
-  criterion: no mismatch except values that x86isa leaves undefined.
+  criterion: no mismatch except values that x86isa leaves undefined. (Partly delivered by stage
+  HW, `doc/evidence/hw-model.md`: every census form of the ae850bda programs, the shift/rotate
+  count space and sampled leanXMSS states on one AMD Zen 4 CPU, by ptrace single-step rather than
+  native runs; the only semantic mismatch is I-6. Not run: ≥ 10,000 cases per form, other CPUs, fault kinds beyond a
+  few `mov` vectors.)
 
 ### 4.5 Layout ↔ ELF addresses, labels, relocations, load bias
 
@@ -1365,7 +1392,7 @@ re-checked against ACL2 or covered by GT-acl2 for that family's instructions.
 | G2a | **Synthetic Host.** `∃ s σ, XmssPre s ∧ R hints s σ ∧` hypotheses 1–4 of §3.6. The Host is built by us: layout sizes from our encoder (or GNU `as`), labels `Nodup`, `addr_determines_offset` via leanVM's `flatSecsOk_addr_determines_offset`, `Placed` by construction, and a region-built state (§5.2). `XmssPre` is defined by us as the conjunction of `verify_correct`'s inline hypotheses (`Xmss.lean:136-169`, including eight `Placed` facts): leanVM has no Lean `Host` instance and no Lean KAT state. Shows joint satisfiability independently of I-2. | M2 |
 | G2b | The same at the **real ELF layout** | after D-B |
 | G3 | `R hints (project σ₀) σ₀` for the loaded ELF image σ₀ | M7; prototyped on a Kraken example in M2 |
-| G4a | `Eventually step1C post s` for one corpus leaf with stack traffic and `ret` (`memcpy`), in leanVM's proof style, with the lines changed recorded (§2.5). **Not delivered** (E1): the lifting lemma has one instance, on the toy leaf with the concrete run as invariant (`Headline/Lift.lean`). Generic part delivered (stage LIFT, `doc/evidence/lift.md`): `eventually_step1C_of_step1` and `headline_step1` need no per-function invariant, only a kernel-checked stack discipline and start-state hypotheses; composition with a leanVM proof is open | M3 (before the freeze) |
+| G4a | `Eventually step1C post s` for one corpus leaf with stack traffic and `ret` (`memcpy`), in leanVM's proof style, with the lines changed recorded (§2.5). **Not delivered** (E1): the lifting lemma has one instance, on the toy leaf with the concrete run as invariant (`Headline/Lift.lean`). Generic part delivered (stage LIFT, `doc/evidence/lift.md`): `eventually_step1C_of_step1` and `headline_step1` need no per-function invariant, only a kernel-checked stack discipline and start-state hypotheses; composition with a leanVM proof is open. Since stage COMPOSE (2026-12-08): composed with leanVM's `verify_correct` and callee contracts at 3a2085219b, leanVM's proofs unchanged (`doc/evidence/compose.md`); not for ae850bda | M3 (before the freeze) |
 | G4 | `Eventually step1C post s` for the leanVM entry (the D-A obligation), or its replacement under D-A option (c) | M7 |
 
 `RTotalStatement` is the general lemma. Checking R at the single point `toX s` would only repeat it at
@@ -1791,7 +1818,11 @@ Each stage ran the implement / adversarial review / fix / re-review lifecycle an
 | D0 | `RTotalStatement` proved for every encoder (`rTotal`); six `sixHost` start states with GOT words and `R` for them (merge `f4ace96`) | `doc/evidence/start.md` |
 | C3 + D | `S_xmss` over all 1819 instructions (kernel census), `stepSim_xmss`, `refinement_xmss`; headline theorems; one-step memcpy witness (merge `e8d0f11`) | `doc/evidence/headline.md` |
 | E1 | Final-review answers: ELF `.rodata` vendored and in the start memory (round constants checked against FIPS 202), `headline_sig`, one instance of the lifting lemma, honest provenance and TCB wording (merge after `0eee6ca`) | `doc/evidence/headline.md` §9, `doc/evidence/start.md` |
-| lockstep | Three-way lockstep (Kraken `step1` leaves, Kraken `eval`/runner, x86isa under three choice sources) with Bool checkers proved sound against `R`/`Frame`/`SameDom` (`KrakenRefinement/Check`, `stepSim_at_of_checks`): 335,127 Kraken steps (167,793 of them on the leanXMSS programs), 0 failures, 0 mirror or block-eval differences, mutation self-test catches Kraken- and model-side perturbations. Not covered: 28 zero-count cells of the immediate shifts (none in the census), the KAT path of xmss_verify (merge `0eee6ca`) | `doc/evidence/lockstep3.md`, `test/lockstep3/` |
+| lockstep | Three-way lockstep (Kraken `step1` leaves, Kraken `eval`/runner, x86isa under three choice sources) with Bool checkers proved sound against `R`/`Frame`/`SameDom` (`KrakenRefinement/Check`, `stepSim_at_of_checks`): 335,127 Kraken steps (167,793 of them on the leanXMSS programs), 0 failures, 0 mirror or block-eval differences, mutation self-test catches Kraken- and model-side perturbations. Not covered: 28 zero-count cells of the immediate shifts (none in the census; since stage HW covered on the CPU, 512 vectors, all agree, `doc/evidence/hw-model.md`), the KAT path of xmss_verify (merge `0eee6ca`) | `doc/evidence/lockstep3.md`, `test/lockstep3/` |
+| ELF (2026-12-08) | leanVM PR #990's head 3a2085219b: six programs vendored (`vendor/leanxmss3a20`), the ELF built by leanVM's own link recipe (`scripts/leanvm-elf.sh`, Lean-bundled clang 23.1.1) transcribed; `S_xmss3a20 = S_xmss ∨ MovMI32` with `instrSim_movMI32`; `ProgIn` and `Encodable` for each function and for `verifyHost` (`headline_990*`); I-2 absent at this head (`headline_990_layout`); draft per-directive check for leanVM's `elf_witness.py` | `doc/evidence/claimE.md`, `issues/2-elf-witness-align-drift/drafts/` |
+| LIFT (2026-12-08) | Generic `step1 → step1C` lift `eventually_step1C_of_step1` under a kernel-checked stack discipline; `headline_step1`, `headline_ret` (leanVM's `Spec` postcondition verbatim); `stackCheck` on the vendored programs (merge `ffc9bf7`) | `doc/evidence/lift.md` |
+| HW (2026-12-08) | Model vs this machine's CPU with Kraken as third witness: 42,525 one-instruction vectors (ae850bda census forms, shift/rotate counts, sampled ae850bda leanXMSS states), no common-mode error, I-6 confirmed on hardware (`ror`, 16-bit, `%cl` too) (merge `b4f5e55`); later, 3a2085219b vectors (`MovMI32`, a bounded xmss_verify prefix on `verifyHost`) | `doc/evidence/hw-model.md`, `test/hw/`, `issues/6-model-narrow-rotate/` |
+| COMPOSE (2026-12-08) | `compose/` (separate package): leanVM's `verify_correct` and five callee contracts at 3a2085219b composed with `headline_990_ret` on `verifyHost` (`verify_refines`, `verify_model`, `<f>_refines`); `headline_990_step1`/`headline_990_ret`; joint satisfiability (`*_nonvacuous`) and model runs to the return for memcpy, memset, keccak_f, xmss_verify (`*_reached`) (merge `88d04e6`) | `doc/evidence/compose.md` |
 
 ### 6.7 Headline
 
@@ -1800,8 +1831,24 @@ hypotheses, trusted base, findings and what is not done, in `doc/evidence/headli
 RefinementFor Enc.enc S_xmss` and its signal variant `headline_sig`; `headline_six` and
 `headline_<p>Host` with `ProgIn` and `Encodable` discharged for six leanXMSS functions at the
 layout of a locally linked ELF; `headline_start` (`R` satisfiable for six synthetic entry states);
-`headline_i2` (nothing for xmss_verify and wots_leaf at the ELF layout). Not done: a whole-function
-Kraken run, G4a, I-2 (D-B), Claim E for a leanVM-produced binary.
+`headline_i2` (nothing for xmss_verify and wots_leaf at the ELF layout). Not done (as of the
+headline campaign, 2026-12-07): a whole-function Kraken run, G4a, I-2 (D-B), Claim E for a
+leanVM-produced binary.
+
+**Since 2026-12-08** (stages ELF, LIFT, HW, COMPOSE; rows above). For leanVM PR #990's head
+3a2085219b: Claim E's side conditions on the ELF leanVM's own recipe links (`claimE.md`);
+leanVM's `verify_correct` and callee contracts composed with the refinement (`compose.md`), which
+supplies the Kraken runs and G4a's composition; I-2 does not arise at that head. Not done:
+- for ae850bda, the four items above stay open, except G4a's generic part (`headline_step1`);
+- a start state from a real process image (loader, `_start`, kernel); the composed theorems'
+  start states are synthetic, and only one layout (`verifyHost`) is covered;
+- the verdict of `verify_reached` on its all-zero inputs (not computed), a start state with a
+  valid signature, and start states for Hasher::update and Hasher::finalize;
+- `DomMargin` and a canonical return address are hypotheses of the composed theorems, not
+  derived from leanVM's preconditions;
+- D-A, D-B (I-2 upstream), D-C and the M7 image loader (G3);
+- hardware and lockstep evidence for 3a2085219b beyond `MovMI32` vectors and a bounded
+  xmss_verify prefix (`hw-model.md`).
 
 ---
 
@@ -1906,6 +1953,13 @@ hardware probe in its `hw/` folder.
 - *Consequence for this project:* `Encodable` is unsatisfiable at the true layout for these two
   functions under `instrSize_pos`, and the witness layout fails the byte check from `0x204b40`.
   Decision D-B.
+- *Since stage ELF (2026-12-08):* I-2 does not arise at the PR's head 3a2085219b on the ELF
+  leanVM's own recipe links: no `.align` is empty at its ELF address (`headline_990_layout`, and
+  `scripts/check-layout.py` against leanVM's `elf_witness.py` layout: 0 of 6 functions drift), and
+  xmss_verify (wots_leaf inlined) is `Encodable` in `verifyHost`. leanVM's witness script at that
+  head has a count check that catches the I-2 pattern; a draft per-directive check is in
+  `issues/2-elf-witness-align-drift/drafts/` (`doc/evidence/claimE.md` §2). D-B stays open for
+  ae850bda and for any future empty align.
 
 **I-3. Reproducibility.** The translator and generated Sail are not under version control (§4.4).
 
@@ -1954,7 +2008,7 @@ checked to type-check on upstream.
 
 | ID | Question | Options (cost) | Recommendation | Default if no answer |
 |---|---|---|---|---|
-| **D-A** | Canonical-successor gap (I-1) — **DECISION NEEDED (user)** | (a) `step1C` side condition: leanVM proves `Eventually step1C`. Cost (§2.5): Not measured; G4a (M3) measures it. Lower bound, if G4a succeeds through `eventually_step1C_of_inv_until`: leanVM keeps its ~300 `Eventually (step1 …)` lemmas and proves one inductive canonicity invariant per function, re-established at every program point (which return-address slots hold canonical values, the frame offset at each pc, that no store overwrites them), plus canonical-stack, canonical-`retAddr` and canonical-code hypotheses on the top theorems. Upper bound, if it does not: about 300 statements and the fork's step tactics change. **Update (stage LIFT):** the generic lift `eventually_step1C_of_step1` (`doc/evidence/lift.md`) removes the per-function invariant. leanVM's `step1` lemmas stay as they are; what is left is the hypotheses of `headline_step1`: `ProgIn` and `Encodable` as before, a kernel-decided `stackCheck` per program, a start state with `rsp` within 4 KiB of mapped memory (`StackNear`) and an address-space margin (`DomMargin`), and a postcondition with a canonical pc and rsp (a canonical return address). Not yet measured on a leanVM proof. (b) Weaker disjunctive conclusion (no leanVM cost; weak result). (c) Fix Kraken and target the fixed fork: a Kraken PR plus the same canonicity facts in leanVM; equal to (a)'s cost if the old `step1` is kept alongside the fixed one (the lifting lemma applies), otherwise inside leanVM's proofs (*inferred*). | (a) as the provisional default (sound on either cost); report I-1a (branch targets only) to Kraken so that (c) can follow. (c) removes only the pc half: the rsp half is an x86isa artefact (§2.5). The choice between (a) and (c) rests on timing and ownership of the fix, not on cost. | (a) |
+| **D-A** | Canonical-successor gap (I-1) — **DECISION NEEDED (user)** | (a) `step1C` side condition: leanVM proves `Eventually step1C`. Cost (§2.5): Not measured; G4a (M3) measures it. Lower bound, if G4a succeeds through `eventually_step1C_of_inv_until`: leanVM keeps its ~300 `Eventually (step1 …)` lemmas and proves one inductive canonicity invariant per function, re-established at every program point (which return-address slots hold canonical values, the frame offset at each pc, that no store overwrites them), plus canonical-stack, canonical-`retAddr` and canonical-code hypotheses on the top theorems. Upper bound, if it does not: about 300 statements and the fork's step tactics change. **Update (stage LIFT):** the generic lift `eventually_step1C_of_step1` (`doc/evidence/lift.md`) removes the per-function invariant. leanVM's `step1` lemmas stay as they are; what is left is the hypotheses of `headline_step1`: `ProgIn` and `Encodable` as before, a kernel-decided `stackCheck` per program, a start state with `rsp` within 4 KiB of mapped memory (`StackNear`) and an address-space margin (`DomMargin`), and a postcondition with a canonical pc and rsp (a canonical return address). Not yet measured on a leanVM proof. **Update (stage COMPOSE, 2026-12-08):** measured on leanVM's proofs at 3a2085219b (`doc/evidence/compose.md`): no line of leanVM's proofs changed; `stackCheck` passes in the kernel on the six programs and on `verifyHost`; a mapped rsp follows from leanVM's `StackOk`; `DomMargin` and a canonical return address are not implied by leanVM's preconditions and stay hypotheses of the composed theorems, shown satisfiable on synthetic start states. (b) Weaker disjunctive conclusion (no leanVM cost; weak result). (c) Fix Kraken and target the fixed fork: a Kraken PR plus the same canonicity facts in leanVM; equal to (a)'s cost if the old `step1` is kept alongside the fixed one (the lifting lemma applies), otherwise inside leanVM's proofs (*inferred*). | (a) as the provisional default (sound on either cost); report I-1a (branch targets only) to Kraken so that (c) can follow. (c) removes only the pc half: the rsp half is an x86isa artefact (§2.5). The choice between (a) and (c) rests on timing and ownership of the fix, not on cost. | (a) |
 | **D-B** | Zero-byte alignment vs `instrSize_pos` (I-2) — **DECISION NEEDED (user)** | (i) leanVM re-ingests without empty aligns, plus a count check in the witness (leanVM tooling change; proofs re-run, generated). (ii) The fork allows size-0 `.nopalign`, or makes alignment a directive (Kraken change; leanVM rebuild; `inert_of_size_zero`-style lemmas need revisiting). (iii) Erase empty aligns in our theorem plus a transfer lemma: **not feasible as a pure transfer**, because erasing a size-1 directive shifts every later label address and every pushed return address, so `Eventually` at leanVM's (wrong) layout implies nothing at the ELF layout. (ISSUES.md's option 3, "erase empty aligns plus a `nopalign = next s` lemma", is the same idea; it would work only if leanVM's proofs were redone at the erased program's layout, which is option (i).) (iv) **New in round 2:** build with `-C llvm-args=-align-loops=1`, which removed all in-body aligns in a one-function rustc 1.99.1 test (ISSUES.md; not tried on the corpus). Cost: the pinned assembly changes, so leanVM re-pins and re-checks its proofs; codegen may slow slightly. | (i), plus the count check now (it turns silent drift into an error); (iv) as an alternative if leanVM prefers changing flags to changing ingest. Report I-2 to leanVM. | (i) |
 | **D-C** | Load bias — **DECISION NEEDED (user)** | (a) ∀ b via `encode_shift` + `PositionIndependent` (one lemma + one check). (b) ET_EXEC / one bias only (no cost; weaker Claim E). | (b) first, then (a) | (b) |
 | **D-D** | Freeze timing and the parametric statement — **DECISION NEEDED (user)** | (1) Freeze at M0 with `Supported` = the full target (no program result before M6; a dropped form breaks the frozen file). (2) `StepSimFor S`/`RefinementFor S` parametric; draft at M0, **freeze after M3 + the M5 pilot**; program results allowed for any proved `S`. | (2) | (2) |
@@ -1977,9 +2031,12 @@ checked to type-check on upstream.
 2. **Model/toolchain churn invalidating proofs.** Trigger: regeneration or a Lean bump → any →
    two-layer bridge; generated dispatch modules.
 3. **D-A unresolved; the per-function canonicity invariant is unmeasured** (cost range in §2.5) →
-   M3 → G4a, via `eventually_step1C_of_inv_until`.
+   M3 → G4a, via `eventually_step1C_of_inv_until`. (Since stages LIFT and COMPOSE: no per-function
+   invariant is needed, and the cost on leanVM 3a2085219b is two kept hypotheses, §2.5. D-A
+   itself is still unresolved.)
 4. **I-2 / D-B blocks G1/G2b on XMSS** (confirmed) → M2 → G1 starts on SPHINCS, G2a uses a
-   synthetic Host; D-B option (i) or (iv) is external.
+   synthetic Host; D-B option (i) or (iv) is external. (Since stage ELF: not at 3a2085219b, where
+   I-2 does not arise; still at ae850bda.)
 5. **Slice too small for the corpus.** CORPUS shows the signatures fully covered at mnemonic
    level, the verifier at 99.9%. The check is mnemonic-level only, so form gaps may remain →
    M2 → form-level `targetForms`. The verifier needs Kraken additions.

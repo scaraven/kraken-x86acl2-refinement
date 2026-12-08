@@ -27,7 +27,7 @@ Non-vacuity: `stackCheck` holds, by kernel evaluation, on the eight vendored fun
 on `sixHost`'s program and on the six single-function host programs (`stack_*`); all hypotheses
 hold on the leaf of `Statement/Witness.lean` (`leaf_eventually_step1C_generic` re-derives its
 `step1C` run from the plain `step1` run) and on the six start states of `Programs/Start.lean`
-(`start_lift_hyps`). Necessity, on the leaf: `lift_needs_canonPost` and `lift_needs_margin` are
+(`start_lift_hyps`, with `sixHost_progIn` and `six_encodable`). Necessity, on the leaf: `lift_needs_canonPost` and `lift_needs_margin` are
 runs Kraken proves under `step1` but not under `step1C` when the canonical postcondition or the
 margin is dropped and everything else holds. Evidence, and the necessity arguments for the other
 hypotheses: `doc/evidence/lift.md`.
@@ -307,10 +307,11 @@ theorem startRsp_mem : startRsp.toBitVec ∈ startMem := by
   exact Or.inl <| Or.inl <| Or.inl <| mem_At_of_range (by rw [stackBytes_length]; decide)
     (by rw [stackBase_toNat]; decide) (by rw [stackBytes_length, stackBase_toNat]; decide)
 
-/-- On `sixHost`, every hypothesis of `headline_step1` except the Kraken run holds at each of the
-six start states: `R` (for a choice source with an inhabited state type), the program condition,
-the margin and a mapped `rsp`; and the 8 bytes at `rsp` hold the canonical return address
-`0x2015c0`, as `headline_ret` needs. -/
+/-- On `sixHost`, at each of the six start states: `R` (for a choice source with an inhabited
+state type), the stack discipline, the margin, `StackNear` and a mapped `rsp`; and the 8 bytes at
+`rsp` hold the canonical return address `0x2015c0`, as `headline_ret` needs. With
+`sixHost_progIn` and `six_encodable` (not restated here) these give every hypothesis of
+`headline_ret` (with `r = 0x2015c0`) except the Kraken run. -/
 theorem start_lift_hyps [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := sixHost
     ∀ s ∈ [startMemcpy, startMemset, startKeccakF, startUpdate, startFinalize, startLayerRead],

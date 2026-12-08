@@ -1,7 +1,8 @@
 <!-- DRAFT, not posted. For leanVM PR #990 at 3a2085219b. Patch: elf-witness-addr-check-3a2085219b.patch;
-reproduction: repro-addr-check.sh. -->
+reproduction: repro-addr-check.sh. Stands alone: nothing about the ae850bda drift has been posted.
+If leanvm-990-comment-i2.md is posted first, the first paragraph can shrink to a link to it. -->
 
-Follow-up on the zero-byte `.p2align` drift reported earlier on this PR (at `ae850bda`).
+At `ae850bda` this PR's ELF witness drifted silently. Two in-body `.p2align 4` directives (in `xmss_verify` and `wots_leaf`) emit 0 bytes in the linked ELF, but the witness gives every directive at least one byte. From there on the witness places the directives at the wrong addresses (166 of 219 in `xmss_verify`, 140 of 588 in `wots_leaf`), and `elf_witness.py` still prints OK.
 
 **At `3a2085219b` the drift is gone.** No in-body `.p2align` of the six witnessed functions emits 0 bytes in the ELF that `run/xmss-check.sh`'s `link_xmss_elf x86_64 -Wa,-mrelax-relocations=no` builds. I compared every directive (labels, instructions, alignments; 1664 in all) of `memcpy`, `memset`, `xmss_verify`, `keccak_f`, `Hasher::update` and `Hasher::finalize`, at the address and size the witness gives it, with the ELF's instruction boundaries from `llvm-objdump`. None differs.
 
@@ -17,7 +18,7 @@ xmss_verify: 771 instruction sizes in the ELF, 772 instruction directives in ...
 |---|---|---|
 | `3a2085219b` ELF | OK | OK |
 | `3a2085219b` with the duplicated `.p2align` | count mismatch (above) | `xmss_verify: directive 23 '.p2align\t4' is at 0x2049f0/0 in the ELF, the witness has 0x2049f0/3` |
-| `ae850bda` ELF (the reported drift), same patch rebased | OK (silent) | `xmss_verify: directive 51 '.p2align\t4' is at 0x204b30/0 in the ELF, the witness has 0x204b30/8` |
+| `ae850bda` ELF (the drift above), same patch rebased | OK (silent) | `xmss_verify: directive 51 '.p2align\t4' is at 0x204b30/0 in the ELF, the witness has 0x204b30/8` |
 
 Directive numbers count `.instr` directives only (labels excluded).
 
