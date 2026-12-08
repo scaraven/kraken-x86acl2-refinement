@@ -11,8 +11,9 @@ boundaries, the Keccak round-constant label, the GOT slots of memcpy/memset), an
   OUTDIR/LeanXmssElf/Rodata.lean: the address and bytes of the ELF's `.rodata` section (read
     from the ELF's section headers here, not through llvm-objdump). The six programs of
     `sixHost` load from it only through the Keccak round-constant label.
-  OUTDIR/LeanXmssElf/PROVENANCE: sha256 of the ELF, of the JSON, of the two Lean files and of
-    the `.rodata` bytes, the llvm-objdump version, the command.
+  OUTDIR/LeanXmssElf/PROVENANCE: sha256 of the ELF (with `--gen 3a20`: of its loadable image,
+    `llvm-objcopy -O binary`, not of the file), of the JSON, of the two Lean files and of the
+    `.rodata` bytes, the llvm-objdump version, the command.
 
 Nothing here decides a layout: KrakenRefinement/Programs/Layout.lean walks each Kraken program
 over these instructions (as test/encoder-vs-elf/Check.lean does) inside the kernel.

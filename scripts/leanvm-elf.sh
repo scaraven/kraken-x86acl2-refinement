@@ -57,9 +57,9 @@ link_xmss_elf "$arch" -Wa,-mrelax-relocations=no
 {
   echo "clang: $clang"
   "$clang" --version | head -1
-  echo "rustc (default toolchain): $(rustc -V)"
+  echo "rustc (selected toolchain): $(rustc -V)"
   echo "llvm-objcopy: $llvm_objcopy"
-  "$llvm_objcopy" --version | head -2 | tr '\n' ' '; echo
+  "$llvm_objcopy" --version | head -3 | tr '\n' ' '; echo
   echo "rust-lld: $rust_lld"
   "$rust_lld" -flavor gnu --version
   echo

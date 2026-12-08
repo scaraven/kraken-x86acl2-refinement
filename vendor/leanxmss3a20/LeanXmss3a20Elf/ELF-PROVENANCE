@@ -5,16 +5,17 @@ clang is the clang 23.1.1 shipped with this project's Lean toolchain (v4.36.0); 
 The ELF's sha256 below depends on the directory the script ran from (clang's DW_AT_comp_dir in the
 debug sections); its loadable image (llvm-objcopy -O binary) does not. The generated Elf.lean,
 Rodata.lean and PROVENANCE name the ELF by that image hash only, so they regenerate byte for byte
-from a build in any directory. The file hashes listed below are of the build run from the
-directory <this session's scratchpad>/lifecycle-close (its DW_AT_comp_dir); the build of
-lifecycle-close/elf gives xmss_x86_64 b0729ccd..., the worktree root 90e87d87...:
+from a build in any directory. The hashes of sig_xmss_x86_64.o and xmss_x86_64 listed below are
+informational only: they belong to one build in a scratch directory that is not reproducible
+elsewhere (other directories give other file hashes, e.g. xmss_x86_64 b0729ccd... or 90e87d87...),
+and nothing generated depends on them. Compare the loadable-image hash:
 05b8ff09ade816ec8db45127b2f620e069d185a959ec0563aff0e54799d6a322  loadable image of xmss_x86_64
 
 clang: ~/.elan/toolchains/leanprover--lean4---v4.36.0/bin/clang
 clang version 23.1.1 (https://github.com/llvm/llvm-project 6dfe1677ab8dffbc6ec13d53a1e0215d75147689)
-rustc (default toolchain): rustc 1.101.0-nightly (0abfedbc7 2026-10-02)
+rustc (selected toolchain): rustc 1.101.0-nightly (0abfedbc7 2026-10-02)
 llvm-objcopy: ~/.rustup/toolchains/nightly-2026-10-03-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy
-llvm-objcopy, compatible with GNU objcopy LLVM (http://llvm.org/): 
+llvm-objcopy, compatible with GNU objcopy LLVM (http://llvm.org/):   LLVM version 23.1.1-rust-1.101.0-nightly 
 rust-lld: ~/.rustup/toolchains/nightly-2026-10-03-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld
 LLD 23.1.1 (/checkout/src/llvm-project/llvm 1b9c0d5ff9bbe7634aead059efe6b11a7eeba145) (compatible with GNU linkers)
 
@@ -22,6 +23,6 @@ df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2  ~/.elan/toolch
 5fb27da15eb47f828e9a0d1c750fdd9b2d8f354ade9541b83f4595f7121f7b54  ~/.rustup/toolchains/nightly-2026-10-03-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy
 07fedcbb37a5a0c0194812062f330230a080cea46fb30cc4eaa2bfe1f09b9a49  ~/.rustup/toolchains/nightly-2026-10-03-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld
 1fcccc71a977358ace10649c503f72991f3065abd6e3303ec0bf947668499774  formal/lean_sig_asm/rustc/asm/signatures-x86_64.s
-229f775334d7f87ac0eb30bc4fb2af4b1fada3636572b11028b680ca19cdc419  sig_xmss_x86_64.o
+229f775334d7f87ac0eb30bc4fb2af4b1fada3636572b11028b680ca19cdc419  sig_xmss_x86_64.o  (informational, directory-dependent)
 0b6baadd9dd8838da0108e2eb41acde735458765db0a24e3b31ff72434ec543c  main_xmss_x86_64.o
-04e6620d38aaafeba854a04c4b477c3669ef01875f38a7986e4c87d360e8f53c  xmss_x86_64
+04e6620d38aaafeba854a04c4b477c3669ef01875f38a7986e4c87d360e8f53c  xmss_x86_64  (informational, directory-dependent)

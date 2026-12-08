@@ -60,7 +60,7 @@ Inputs and outputs (`vendor/leanxmss3a20/LeanXmss3a20Elf/ELF-PROVENANCE`):
 |---|---|
 | `formal/lean_sig_asm/rustc/asm/signatures-x86_64.s` at 3a2085219b | `1fcccc71a977358ace10649c503f72991f3065abd6e3303ec0bf947668499774` |
 | `main_xmss_x86_64.o` | `0b6baadd9dd8838da0108e2eb41acde735458765db0a24e3b31ff72434ec543c` |
-| `sig_xmss_x86_64.o` / `xmss_x86_64` (the ELF), built from the `lifecycle-close` scratch directory (not vendored) | `229f7753…` / `04e6620d38aaafeba854a04c4b477c3669ef01875f38a7986e4c87d360e8f53c` |
+| `sig_xmss_x86_64.o` / `xmss_x86_64` (the ELF), from one scratch-directory build (not vendored; informational only, directory-dependent) | `229f7753…` / `04e6620d38aaafeba854a04c4b477c3669ef01875f38a7986e4c87d360e8f53c` |
 | loadable image of the ELF (`llvm-objcopy -O binary`) | `05b8ff09ade816ec8db45127b2f620e069d185a959ec0563aff0e54799d6a322` |
 
 The `.o` and ELF hashes depend on the directory the script is run from, because clang writes it
