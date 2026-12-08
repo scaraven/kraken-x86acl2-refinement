@@ -7,18 +7,15 @@ the repository root:
 
   HW_CASES=cases.tsv HW_OUT=v.jsonl timeout 900 lake env lean test/hw/RunCases.lean
 
-One case per line: `name<TAB>instruction (AT&T)<TAB>reg=hex,...<TAB>CZSO[<TAB>addr=hex,...]`
+One case per line: `name<TAB>instruction (AT&T)<TAB>reg=hex,...<TAB>CZSO[<TAB>FIFTH]`
 (start CF, ZF, SF, OF as four 0/1 digits). Every GPR other than rsp that the line does not name is
 0; rsp, the stack and heap are lockstep3's (`Forms.startState`); PF and AF are drawn by
-`startState`'s generator. The optional fifth column writes memory after the random stack and heap
-(`Needs.memVals`): `0xADDR=0xVALUE` stores VALUE little-endian in as many bytes as it has pairs of
-hex digits (`0x7ffe00001010=0x0000000000500000` writes 8 bytes).
-One case per line: `name<TAB>instruction (AT&T)<TAB>reg=hex,...<TAB>CZSO` (start CF, ZF, SF, OF
-as four 0/1 digits), and an optional fifth field `got`: map lockstep3's 8-byte GOT slot at
-`gotAddr` (0x600000, holding the address of `F`), the one data region below 2^32, which the
-address-size-32 memory cases (`addr32/`) access. Every GPR other than rsp that the line does not
-name is 0; rsp, the stack and heap are lockstep3's (`Forms.startState`); PF and AF are drawn by
-`startState`'s generator.
+`startState`'s generator. The optional fifth column is either
+- the word `got`: map lockstep3's 8-byte GOT slot at `gotAddr` (0x600000, holding the address of
+  `F`), the one data region below 2^32, which the address-size-32 memory cases (`addr32/`) access;
+- or memory writes after the random stack and heap (`Needs.memVals`, `extmisc/`):
+  `0xADDR=0xVALUE,...` stores VALUE little-endian in as many bytes as it has pairs of hex digits
+  (`0x7ffe00001010=0x0000000000500000` writes 8 bytes).
 -/
 
 open Lean KrakenRefinement KrakenRefinement.Check Lockstep3 Lockstep3.Forms
@@ -38,22 +35,19 @@ def casesMain : IO Unit := do
       | _ => throw (IO.userError s!"bad line: {l}")
     let hexv (v : String) : Nat :=
       String.foldl (fun n c => n * 16 + (if c.isDigit then c.toNat - 48 else c.toLower.toNat - 87)) 0 (v.drop 2).toString
-    let (name, text, regs, fl, opt) ← match l.splitOn "\t" with
-      | [name, text, regs, fl] => pure (name, text, regs, fl, "")
-      | [name, text, regs, fl, opt] => pure (name, text, regs, fl, opt)
-      | _ => throw (IO.userError s!"bad line: {l}")
     let given : List (String × Nat) := (regs.splitOn ",").filterMap fun kv =>
       match kv.splitOn "=" with
       | [k, v] => some (k, hexv v)
       | _ => none
-    let memVals : List (Nat × List UInt8) ← (mem.splitOn ",").filter (· != "") |>.mapM fun kv =>
+    let isGot := mem == "got"
+    let memVals : List (Nat × List UInt8) ←
+        ((if isGot then "" else mem).splitOn ",").filter (· != "") |>.mapM fun kv =>
       match kv.splitOn "=" with
       | [a, v] => pure (hexv a, le ((v.length - 2) / 2) (hexv v))
       | _ => throw (IO.userError s!"bad memory entry: {kv}")
     let rv := r64s.map fun r => (r, (given.lookup r).getD 0)
     let d (j : Nat) := (fl.toList.getD j '0') == '1'
-    let needs : Needs := { regVals := rv, memVals, flags := some (d 0, d 1, d 2, d 3) }
-    let needs : Needs := { regVals := rv, flags := some (d 0, d 1, d 2, d 3), got := opt == "got" }
+    let needs : Needs := { regVals := rv, memVals, flags := some (d 0, d 1, d 2, d 3), got := isGot }
     info.set (Json.mkObj [("suite", toJson "repro"), ("case", toJson name)])
     let src := s!"start:\n  {text}\nend:\n  nop\nF:\n  ret\n"
     let prog ← try Kraken.X64.Parser.parse src catch e => IO.eprintln s!"{name}: parse: {e}"; continue

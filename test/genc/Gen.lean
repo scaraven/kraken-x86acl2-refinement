@@ -1188,11 +1188,8 @@ def checkx (seed n : Nat) (dir : String) : IO Unit := do
 
 def main (args : List String) : IO UInt32 := do
   match args with
-  | ["gen", seed, n, out] => gen seed.toNat! n.toNat! out; return 0
-  | ["check", seed, n, dir] => check seed.toNat! n.toNat! dir; return 0
-  | ["genx", seed, n, out] => genx seed.toNat! n.toNat! out; return 0
-  | ["checkx", seed, n, dir] => checkx seed.toNat! n.toNat! dir; return 0
-  | _ => IO.eprintln "usage: genc gen|check|genx|checkx SEED N DIR"; return 2
   | ["gen", seed, n, out] => gen seed n.toNat! out; return 0
   | ["check", seed, n, dir] => check seed n.toNat! dir; return 0
-  | _ => IO.eprintln "usage: genc gen|check SEED N DIR"; return 2
+  | ["genx", seed, n, out] => genx seed.toNat! n.toNat! out; return 0
+  | ["checkx", seed, n, dir] => checkx seed.toNat! n.toNat! dir; return 0
+  | _ => IO.eprintln "usage: genc gen|check SET N DIR | genx|checkx SEED N DIR"; return 2
