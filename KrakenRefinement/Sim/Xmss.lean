@@ -26,14 +26,17 @@ def S_xmss (i : Instr) : Prop :=
     S_nopAlign i
 
 open AluReg AluImm MemAlu NarrowMem Control NopAlign in
+/-- Every instruction of `S_xmss` is simulated, from the eight disjuncts' theorems. -/
 theorem instrSim_xmss : InstrSimFor Enc.enc S_xmss :=
   instrSim_or instrSim_pilot <| instrSim_or instrSim_lib7 <| instrSim_or instrSim_aluReg <|
     instrSim_or instrSim_aluImm <| instrSim_or instrSim_memAlu <|
     instrSim_or instrSim_narrowMem <| instrSim_or instrSim_control instrSim_nopAlign
 
+/-- One Kraken step of a program over `S_xmss` is matched by the model. -/
 theorem stepSim_xmss : StepSimFor Enc.enc S_xmss :=
   stepSim_of_instrSim instrSim_xmss
 
+/-- Kraken's semantics refines the model on every program over `S_xmss`. -/
 theorem refinement_xmss : RefinementFor Enc.enc S_xmss :=
   refinement_of_stepSim Enc.enc S_xmss stepSim_xmss
 

@@ -12,8 +12,7 @@ import KrakenRefinement.Sim.Forms.NopAlign.Classify
 `xmssB` is the disjunction of the eight classifiers in the order of `S_xmss`
 (`Sim/Xmss.lean`): `pilotB`, `lib7B` and the six batch classifiers. Its soundness,
 `xmssB_sound : xmssB i = true → S_xmss i`, is in `Sim/Xmss/Sound.lean`. This module imports no
-model code, so kernel counts over the vendored programs can use it cheaply
-(`Programs/Census.lean`).
+model code. (Its user `Programs/Census.lean` does, through `Programs/Forms.lean`.)
 -/
 
 namespace KrakenRefinement.Sim.Classify

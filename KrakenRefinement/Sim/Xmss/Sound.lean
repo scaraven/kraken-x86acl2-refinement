@@ -17,6 +17,7 @@ soundness lemmas of the eight classifiers.
 
 namespace KrakenRefinement.Sim.Classify
 
+/-- An instruction `xmssB` accepts is in `S_xmss`. -/
 theorem xmssB_sound {i : Instr} (h : xmssB i = true) : S_xmss i := by
   simp only [xmssB, Bool.or_eq_true] at h
   rcases h with ((((((h | h) | h) | h) | h) | h) | h) | h

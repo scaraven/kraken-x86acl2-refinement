@@ -8,18 +8,28 @@ import KrakenRefinement.Sim.Xmss
 
 Kraken (the kevaundray fork the leanXMSS proofs use) and the x86isa model (regenerated through
 Sail) are two independent descriptions of the same 64-bit user-mode machine. The theorems below
-say: **whatever Kraken proves about a run of these programs also happens on the model.**
+say: **whatever Kraken proves a run of these programs eventually reaches, with every step's
+successor at a canonical pc and rsp, the model also reaches.**
 
 Concretely, `RefinementFor Enc.enc S_xmss` (`Statement/Main.lean`) reads: take a code layout
 (`Host`), a source of the model's nondeterministic choices (`SailChoice`), a Kraken state `s`
 and a model state `σ` related by `R` (same registers, flags, pc and data memory; the model's
 memory holds the verified encoder's bytes of every instruction; the model is in 64-bit user
-mode). If every instruction of the program is in `S_xmss` (`ProgIn`) and the encoder produces
-bytes of exactly the layout's sizes for every instruction (`Encodable`), then for every
-postcondition `post` that Kraken proves is eventually reached (`Eventually step1C post s`), the
-model runs `n` steps without fault to a state `σ'` that is again `R`-related to a Kraken state
-`s'` satisfying `post`; on the way the model changes only the data memory and the tracked
-registers and flags (`Frame`), and the data-memory domain is unchanged (`SameDom`).
+mode). If every instruction of the program is in `S_xmss` and none is a `pop` into `rsp`
+(`ProgIn`), and the encoder produces bytes of exactly the layout's sizes for every instruction
+(`Encodable`), then for every postcondition `post` that Kraken proves is eventually reached under
+`step1C` (`Eventually step1C post s`), the model runs `n` steps without fault to a state `σ'`
+that is again `R`-related to a Kraken state `s'` satisfying `post`; on the way the model changes
+only the data memory and the tracked registers and flags (`Frame`), and the data-memory domain is
+unchanged (`SameDom`).
+
+The premise is not Kraken's own `step1`: `step1C` is `step1` with every successor required to
+have a canonical pc and rsp (`CanonSucc`, provisional decision D-A). Kraken itself does not check
+this (issue I-1): it accepts a jump, call or return to a non-canonical target, where hardware
+faults. A leanVM proof `Eventually (step1 Host.exe) post s` reaches the headline through
+`eventually_step1C_of_inv_until` (`Statement/Main.lean`), given an invariant that implies
+canonical pc and rsp along the run. The `pop` into `rsp` exclusion and the rsp half of
+`CanonSucc` are model artefacts (x86isa checks rsp earlier than hardware, issue I-1b).
 
 * `headline`: that statement, for every host; `S_xmss` (`Sim/Xmss.lean`) is the union of the
   pilot set, the C1 library and the six C2 batches.
@@ -27,11 +37,13 @@ registers and flags (`Frame`), and the data-memory domain is unchanged (`SameDom
   the real vendored programs at their ELF layout: `sixHost` (memcpy, memset, keccak_f,
   Hasher::update, Hasher::finalize and LayerSignature::read in one host) and each function's own
   host. What is left is `R` at the start and Kraken's `Eventually`.
-* `headline_start`: on the six D0 start states the remaining `R` premise is satisfiable, for
-  every choice source with an inhabited state type, so the headline applies to the real entry
-  states.
+* `headline_start`: on the six D0 start states the remaining `R` premise is satisfiable on
+  `sixHost`, for every choice source with an inhabited state type, so the headline applies to
+  the real entry states. Satisfiability of `R` is shown on `sixHost` only, not on the
+  single-function hosts.
 * `headline_i2`: xmss_verify and wots_leaf are in `S_xmss`, but no host that places them at
-  their ELF addresses is `Encodable` (issue I-2), so the headline gives nothing for them.
+  their ELF addresses is `Encodable` (issue I-2), so the headline gives nothing for them at
+  that layout. They are 784 of the 1819 instructions, and xmss_verify is the entry point.
 
 Evidence, costs, the trusted base and the findings carried here: `doc/evidence/headline.md`.
 -/
@@ -153,7 +165,8 @@ theorem headline_start [SailChoice] (hne : Nonempty SailChoice.src.α) :
 address (directive 52 at `0x204b40`, directive 447 at `0x2067f0`): no `Layout` gives every
 instruction its ELF size, and no host that contains the program and puts that directive at its
 ELF address is `Encodable`, for any hints. `ElfFn.host` is such a host. So `headline` gives
-nothing for these two programs at their ELF layout. -/
+nothing for these two programs at their ELF layout. With the directive erased (not leanVM's
+program) both are `Encodable` (`xmssVerifyDropped_encodable`, `wotsLeafDropped_encodable`). -/
 theorem headline_i2 :
     ProgIn S_xmss xmssVerifyFn.code ∧ ProgIn S_xmss wotsLeafFn.code ∧
     (¬ ∃ L : Layout, ∀ k i, xmssVerifyFn.code[k]? = some (.instr i : Directive) →

@@ -64,6 +64,7 @@ theorem xmssCount :
     programs.map (countInstrs xmssB) = [27, 26, 214, 615, 103, 82, 182, 570] := by
   decide +kernel
 
+/-- `xmssB` accepts 1819 instructions in all. -/
 theorem xmss_total : (programs.map (countInstrs xmssB)).sum = 1819 := by
   rw [xmssCount]; rfl
 

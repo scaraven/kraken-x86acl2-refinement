@@ -8,7 +8,8 @@ Axiom audit for the headline (Stages C3 and D). Run:
 
 `#check_std_axioms n` fails (an error, so the run exits non-zero) unless the axioms of `n` are a
 subset of `[propext, Classical.choice, Quot.sound]`; `#check_axioms_le n [..]` checks against a
-given list. `#print axioms` lines show the footprints. The `example`s check that the headline
+given list (used to pin the classifier soundness and the kernel counts to `[propext]`).
+`#print axioms` lines show the footprints. The `example`s check that the headline
 theorems prove the project's statements as written, not a restatement.
 -/
 
@@ -61,7 +62,7 @@ example : S_xmss = fun i => S_pilot i ∨ S_lib7 i ∨ AluReg.S_aluReg i ∨ Alu
 #check_std_axioms instrSim_xmss
 #check_std_axioms stepSim_xmss
 #check_std_axioms refinement_xmss
-#check_std_axioms xmssB_sound
+#check_axioms_le xmssB_sound [propext]
 #check_std_axioms memcpy_progIn
 #check_std_axioms memset_progIn
 #check_std_axioms xmssVerify_progIn
@@ -79,12 +80,23 @@ example : S_xmss = fun i => S_pilot i ∨ S_lib7 i ∨ AluReg.S_aluReg i ∨ Alu
 #check_std_axioms sixHost_progIn
 
 /-! Census counts (kernel-checked over the vendored programs). -/
-#check_std_axioms xmssB_eq_any
-#check_std_axioms batchCount
-#check_std_axioms batchTotal
-#check_std_axioms batch_disjoint
-#check_std_axioms xmssCount
-#check_std_axioms xmss_total
+#check_axioms_le xmssB_eq_any [propext]
+#check_axioms_le batchCount [propext]
+#check_axioms_le batchTotal [propext]
+#check_axioms_le batch_disjoint [propext]
+#check_axioms_le xmssCount [propext]
+#check_axioms_le xmss_total [propext]
+
+/-! Non-vacuity at a concrete choice source: Sail's `trivialChoiceSource` (state type `Unit`)
+discharges the `[SailChoice]` and `Nonempty SailChoice.src.α` premises of `headline_start` and
+`headline_memcpy_witness`. -/
+section Concrete
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example : Nonempty SailChoice.src.α := ⟨()⟩
+example := headline_start (⟨()⟩ : Nonempty SailChoice.src.α)
+example := headline_memcpy_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end Concrete
 
 #print axioms KrakenRefinement.headline
 #print axioms KrakenRefinement.headline_six
