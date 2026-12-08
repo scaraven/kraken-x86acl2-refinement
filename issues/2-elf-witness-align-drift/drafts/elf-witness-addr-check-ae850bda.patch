@@ -1,0 +1,64 @@
+--- a/formal/lean_sig_asm/run/elf_witness.py
++++ b/formal/lean_sig_asm/run/elf_witness.py
+@@ -72,6 +72,50 @@
+     return sizes
+ 
+ 
++def check_x64_directive_addrs(elf_path, vaddr, rsize, objdump, asm_lines, name, sizes):
++    """Each `.instr` directive of `name`, at the address the witness gives it (`vaddr` plus the
++    sizes before it), is where the ELF has it, with the ELF's size: an instruction is the ELF
++    instruction starting there; a `.p2align n` is the ELF bytes up to the next multiple of 2^n
++    (none if the address is already one)."""
++    out = subprocess.check_output(
++        [objdump, "-d", f"--start-address={vaddr:#x}", f"--stop-address={vaddr + rsize:#x}", str(elf_path)],
++        text=True,
++    )
++    insns = []
++    for line in out.splitlines():
++        m = re.match(r"^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s)+)\s*(.*)$", line)
++        if m:
++            insns.append((int(m.group(1), 16), len(m.group(2).split())))
++    start = asm_lines.index(f"{name}:")
++    cur, i, j = vaddr, 0, 0
++    for line in asm_lines[start + 1 :]:
++        s = line.split("#", 1)[0].strip()
++        if s.startswith(".Lfunc_end"):
++            break
++        if not s or s.endswith(":") or (s.startswith(".") and not s.startswith(".p2align")):
++            continue
++        real = cur
++        if s.startswith(".p2align"):
++            need = (-cur) % (1 << int(s.split()[1].split(",")[0]))
++            while need > 0 and i < len(insns) and insns[i][0] == cur and insns[i][1] <= need:
++                cur, need, i = cur + insns[i][1], need - insns[i][1], i + 1
++            if need:
++                raise SystemExit(f"{name}: {s!r} at {real:#x}: the ELF does not fill it")
++        elif i < len(insns) and insns[i][0] == cur:
++            cur, i = cur + insns[i][1], i + 1
++        else:
++            raise SystemExit(f"{name}: {s!r}: no ELF instruction starts at {cur:#x}")
++        wit = vaddr + sum(sizes[:j])
++        if j >= len(sizes) or (wit, sizes[j]) != (real, cur - real):
++            got = f"{wit:#x}/{sizes[j]}" if j < len(sizes) else "no size"
++            raise SystemExit(
++                f"{name}: directive {j} {s!r} is at {real:#x}/{cur - real} in the ELF, the witness has {got}"
++            )
++        j += 1
++    if j != len(sizes) or i != len(insns):
++        raise SystemExit(f"{name}: {j} directives, {len(sizes)} witness sizes, {i} of {len(insns)} ELF instructions")
++
++
+ def inspect_elf(cle, arch, asm_path, elf_path, clang, objdump, scheme="sphincs"):
+     target = f"{arch}-unknown-linux-musl"
+     with tempfile.TemporaryDirectory() as tmp:
+@@ -178,8 +222,10 @@
+ 
+         fn_sizes = {}
+         if arch == "x86_64":
++            asm_lines = pathlib.Path(asm_path).read_text().splitlines()
+             for name, (vaddr, rsize) in funcs.items():
+                 fn_sizes[name] = extract_x64_instr_sizes(elf_path, vaddr, rsize, objdump)
++                check_x64_directive_addrs(elf_path, vaddr, rsize, objdump, asm_lines, name, fn_sizes[name])
+ 
+         return funcs, rodata, got_slots, fn_sizes
+ 
