@@ -1821,7 +1821,7 @@ Each stage ran the implement / adversarial review / fix / re-review lifecycle an
 | lockstep | Three-way lockstep (Kraken `step1` leaves, Kraken `eval`/runner, x86isa under three choice sources) with Bool checkers proved sound against `R`/`Frame`/`SameDom` (`KrakenRefinement/Check`, `stepSim_at_of_checks`): 335,127 Kraken steps (167,793 of them on the leanXMSS programs), 0 failures, 0 mirror or block-eval differences, mutation self-test catches Kraken- and model-side perturbations. Not covered: 28 zero-count cells of the immediate shifts (none in the census; since stage HW covered on the CPU, 512 vectors, all agree, `doc/evidence/hw-model.md`), the KAT path of xmss_verify (merge `0eee6ca`) | `doc/evidence/lockstep3.md`, `test/lockstep3/` |
 | ELF (2026-12-08) | leanVM PR #990's head 3a2085219b: six programs vendored (`vendor/leanxmss3a20`), the ELF built by leanVM's own link recipe (`scripts/leanvm-elf.sh`, Lean-bundled clang 23.1.1) transcribed; `S_xmss3a20 = S_xmss ∨ MovMI32` with `instrSim_movMI32`; `ProgIn` and `Encodable` for each function and for `verifyHost` (`headline_990*`); I-2 absent at this head (`headline_990_layout`); draft per-directive check for leanVM's `elf_witness.py` | `doc/evidence/claimE.md`, `issues/2-elf-witness-align-drift/drafts/` |
 | LIFT (2026-12-08) | Generic `step1 → step1C` lift `eventually_step1C_of_step1` under a kernel-checked stack discipline; `headline_step1`, `headline_ret` (leanVM's `Spec` postcondition verbatim); `stackCheck` on the vendored programs (merge `ffc9bf7`) | `doc/evidence/lift.md` |
-| HW (2026-12-08) | Model vs this machine's CPU with Kraken as third witness: 42,525 one-instruction vectors (ae850bda census forms, shift/rotate counts, sampled ae850bda leanXMSS states), no common-mode error, I-6 confirmed on hardware (`ror`, 16-bit, `%cl` too) (merge `b4f5e55`); later, 3a2085219b vectors (`MovMI32`, a bounded xmss_verify prefix on `verifyHost`) | `doc/evidence/hw-model.md`, `test/hw/`, `issues/6-model-narrow-rotate/` |
+| HW (2026-12-08) | Model vs this machine's CPU with Kraken as third witness: 42,525 one-instruction vectors (ae850bda census forms, shift/rotate counts, sampled ae850bda leanXMSS states), no common-mode error, I-6 confirmed on hardware (`ror`, 16-bit, `%cl` too) (merge `b4f5e55`); later, 3a2085219b vectors (`MovMI32`, xmss_verify's first 9,000 steps on `verifyHost`, all agree) | `doc/evidence/hw-model.md`, `test/hw/`, `issues/6-model-narrow-rotate/` |
 | COMPOSE (2026-12-08) | `compose/` (separate package): leanVM's `verify_correct` and five callee contracts at 3a2085219b composed with `headline_990_ret` on `verifyHost` (`verify_refines`, `verify_model`, `<f>_refines`); `headline_990_step1`/`headline_990_ret`; joint satisfiability (`*_nonvacuous`) and model runs to the return for memcpy, memset, keccak_f, xmss_verify (`*_reached`) (merge `88d04e6`) | `doc/evidence/compose.md` |
 
 ### 6.7 Headline
@@ -1847,8 +1847,8 @@ supplies the Kraken runs and G4a's composition; I-2 does not arise at that head.
 - `DomMargin` and a canonical return address are hypotheses of the composed theorems, not
   derived from leanVM's preconditions;
 - D-A, D-B (I-2 upstream), D-C and the M7 image loader (G3);
-- hardware and lockstep evidence for 3a2085219b beyond `MovMI32` vectors and a bounded
-  xmss_verify prefix (`hw-model.md`).
+- hardware and lockstep evidence for 3a2085219b beyond `MovMI32` vectors and xmss_verify's first
+  9,000 steps (`hw-model.md`).
 
 ---
 

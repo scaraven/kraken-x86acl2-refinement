@@ -8,6 +8,11 @@ evidence only: no file under `KrakenRefinement/` changed, and nothing the headli
 CPU: AMD EPYC 9254 24-Core Processor (Zen 4), microcode 0xa101148, Linux 7.0.0-42-generic. Run
 of 2026-12-08. Code: `test/hw/`. Stored results: `test/hw/results/`.
 
+**Generation.** Everything in this file up to "The 3a2085219b generation" is about leanVM PR #990
+at ae850bda: its census forms and its eight functions at the stand-in ELF layout. The composed
+theorems (`doc/evidence/compose.md`) are about the PR's head 3a2085219b. The evidence for that
+generation is the later, smaller run described in "The 3a2085219b generation".
+
 ## Result
 
 | suite | vectors | agree | MODEL WRONG | KRAKEN WRONG | COMMON-MODE | other | setup failure |
@@ -26,7 +31,9 @@ of 2026-12-08. Code: `test/hw/`. Stored results: `test/hw/results/`.
   extends to `ror`, to 16-bit operands and to `%cl` counts. Write-up:
   `issues/6-model-narrow-rotate/`.
 - No KRAKEN WRONG vector and no "other" vector. No 8/16-bit rotate is in the census or in
-  `S_xmss`, so I-6 does not reach the headline.
+  `S_xmss`, so I-6 does not reach the headline. Nor is one in `S_xmss3a20 = S_xmss ∨ MovMI32`
+  (`MovMI32` is a 32-bit store of an immediate), so I-6 does not reach `headline_990` or the
+  composed theorems either.
 - The CPU faulted on no vector of the run, so fault behaviour is not checked by it. Five
   separate fault-path vectors (`test/hw/repro/faults.tsv`, which also holds the COMMON-MODE
   reproducer) show that loads from an unmapped page fail in all three, and that stores to an
@@ -78,8 +85,10 @@ Build: `gcc -O2 -Wall -Wextra -o runner test/hw/runner.c` (gcc 13.3.0, PIE). For
    read is reported (`X`), and `hw.py` makes such a vector a setup failure.
 
 **Addresses.** The vectors use code at 0x401000 (generated programs) or 0x2015e0–0x205xxx
-(leanXMSS ELF layout), data at 0x2001c8 (round constants) and 0x600000 (GOT), the heap at
-0x7ffe00001000 and the stack at 0x7ffecafed9f8–0x7ffecafee2f8. No address is relocated. Instead,
+(the ae850bda stand-in ELF layout), data at 0x2001c8 (round constants) and 0x600000 (GOT), the
+heap at 0x7ffe00001000 and the stack at 0x7ffecafed9f8–0x7ffecafee2f8. The 3a2085219b runs on
+`verifyHost` use code at 0x2014b0–0x206803, `.rodata` at 0x200190, the GOT slots at 0x207808, an
+argument buffer at 0x10000000 and the stack at 0x7fff00005800–0x7fff00007008. No address is relocated. Instead,
 the runner re-executes itself once with `personality(ADDR_NO_RANDOMIZE)`, which needs no
 privilege. Its own mappings then sit at the kernel's fixed non-randomised places
 (`test/hw/results/runner-maps.txt`, from `runner -m`): the PIE image at 0x555555554000, libc, ld.so
@@ -245,6 +254,55 @@ That is 14,803 of the 55,931 steps of these runs. All agree.
 - The leanXMSS sample skips 41,128 steps by stride.
 - xmss_verify still runs on random inputs, not a KAT signature, as in lockstep3.
 
+## The 3a2085219b generation (added 2026-12-08)
+
+The run above is about the ae850bda programs. The composed theorems are about leanVM PR #990's head
+3a2085219b, whose xmss_verify differs (wots_leaf and LayerSignature::read inlined, 771
+instructions) and contains the one form added for it, `MovMI32` (`movl $imm32, disp(%rsp)`, twice;
+the five callees are the same Kraken programs as at ae850bda). This later, smaller run covers part
+of that gap, on the same CPU, with the same runner and comparison.
+
+**`MovMI32` vectors** (`test/hw/movmi32/`: `cases.tsv`, `run.sh`, `run.out`, `cmp.jsonl.gz`;
+through `RunCases.lean`). 13 one-instruction cases: the two xmss_verify instructions' displacement
+and immediate (`$33554432, 1780(...)`, `$201326592, 1340(...)`) with `%r12` as base (the same SIB
+encoding as `%rsp` plus REX.B; RunCases' tracked stack region does not reach `rsp + 1340`), `%rsp`
+with displacement 0, 8, -16 and -2040 (disp32), bases rbx, rbp, r13 (mod 0 needs a disp8), r15 and
+rax, immediates 0, -1 and 0x80000000, and two stores into an unmapped page (one crossing from the
+heap page). Result: the 11 non-fault cases agree; the two fault cases are MODEL WRONG with
+`model_frame_false` under all four sources, the same class and cause as `faults.tsv`'s
+`f-store`/`f-xstore` below (the CPU faults, Kraken reaches a failure leaf, the model writes the
+bytes outside `L`, so `Frame` fails).
+
+**xmss_verify, memcpy and memset on `verifyHost`** (`test/hw/RunXmss3a20.lean`,
+`test/hw/results3a20/`). The host is the composed theorems' `verifyHost` (the leanVM-recipe ELF
+layout, default hints). The start state is `small`: the registers, GOT slots, `.rodata` and return
+address of the composed witnesses' start states (`Programs3a20/Start.lean`), but 0x1808 stack
+bytes instead of 32 KiB and a 0x700-byte zero argument buffer with pk, msg and sig back to back
+(for memcpy, `buf2` moved to `buf + 0x400`). lockstep3's cost per step grows with the tracked
+memory; with the witnesses' 41,192 bytes it was about 1.2 s a step. So these are not the states
+`verify_reached` is about, only states of the same shape with zero inputs.
+
+`test/hw/results3a20/jobs.sh` (stored output: `summary.txt`, `lockstep-xmss_verify.jsonl`,
+`hw-rows.jsonl`, `cmp.jsonl.gz`, `jobs.out`):
+
+- **lockstep3, xmss_verify, first 9,000 Kraken steps**, under the trivial, all-ones and random
+  choice sources: `R` at the start, 9,000 model steps, 0 failures, every step's checks (a) and (b)
+  pass, 0 mirror and 0 block-eval differences (1,698 blocks), no `CanonSucc` failure. 43 forms
+  occur, `MovMI32` once (the instruction at 0x204e71, `movl $201326592, 1340(%rsp)`, at step
+  8,209). About 0.26 s per step per source.
+- **hardware vectors at every step** of the same prefix (9,000) and of memcpy (52) and memset (45)
+  to their return: all 9,097 agree, among them the `MovMI32` step at its ELF address with its ELF
+  bytes.
+- What the prefix executes: 533 steps in xmss_verify itself, 8,102 in memcpy (mostly two byte-wise
+  copies of 1 KiB and 512 bytes), 185 in memset and 180 in Hasher::update. It does not reach
+  keccak_f, Hasher::finalize or the second `MovMI32` instruction (0x20594c).
+
+**What remains untested for 3a2085219b.** keccak_f and Hasher::finalize at their `verifyHost`
+addresses, and Hasher::update beyond the prefix's 180 steps (their Kraken programs are the ae850bda
+ones, tested above at the stand-in layout); xmss_verify beyond its first 9,000 steps, in particular
+the second `MovMI32` instruction (0x20594c) in the real program (its form is covered by the vectors
+above); a valid or KAT signature; the composed witnesses' exact start states over a long run.
+
 ## Values of the flags the model leaves undefined (AMD Zen 4)
 
 In 15,504 vectors the model leaves at least one flag undefined. In every one of them, each
@@ -290,9 +348,11 @@ On the 48-core host, idle at the start:
 The model (Claim G's reference, DESIGN §4.1) is now hardware-checked on this CPU, for these
 inputs:
 
-- every census form;
+- every census form of the ae850bda programs;
 - the shift/rotate count space above;
-- 14,803 states of the leanXMSS functions.
+- 14,803 states of the ae850bda leanXMSS functions at the stand-in layout;
+- for 3a2085219b, the 13 `MovMI32` vectors and the `verifyHost` vectors of "The 3a2085219b
+  generation".
 
 On all of them where the CPU steps, the model's defined results equal the CPU's (GPRs, rip,
 seven flags, the bytes R names), apart from I-6 and the page-granularity vector (forms-3/300,

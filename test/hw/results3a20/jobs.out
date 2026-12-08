@@ -1,0 +1,8 @@
+mkinput: 9000 vectors
+runner: 9000 vectors, 0 malformed
+mkinput: 52 vectors
+runner: 52 vectors, 0 malformed
+mkinput: 45 vectors
+runner: 45 vectors, 0 malformed
+{"mutation": null, "classes": {"agree": 9097}, "missing_results": 0, "model_frame_false": 0}
+finished

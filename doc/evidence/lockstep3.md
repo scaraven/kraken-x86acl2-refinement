@@ -275,7 +275,11 @@ The programs are leanVM's own Kraken programs (PR #990 head ae850bda), elaborate
 from that project. Since the hardware stage (`doc/evidence/hw-model.md`) that project no longer
 builds next to `vendor/leanxmss`, and `RunXmss.lean` imports the vendored copies of the same
 programs and runs at the repository root (its docstring); on memcpy:0 it reproduced the three
-stored rows exactly, ignoring `ms`. Layout `elf6`:
+stored rows exactly, ignoring `ms`. Everything in this file is about the ae850bda programs and the
+stand-in ELF (`llvm.json`). The 3a2085219b programs, which the composed theorems use, were run in
+lockstep later and only in part: xmss_verify's first 9,000 steps on `verifyHost`
+(`test/hw/RunXmss3a20.lean`; `doc/evidence/hw-model.md`, "The 3a2085219b generation"). Layout
+`elf6`:
 
 - memcpy, memset, keccak_f, Hasher::update, Hasher::finalize and LayerSignature::read form one
   program, each at its address in the LLVM-built ELF (`llvm.json` from `test/encoder-vs-elf/run.sh`).

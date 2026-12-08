@@ -190,6 +190,19 @@ under those prefixes any more. A fresh build does not have them.
   leanVM's theorems were kernel-checked when that checkout was built, not in this package's build.
   The axiom audit reads their axioms from those `.olean` files.
 
+**Testing evidence, by generation.** The trusted model is tested against hardware and in lockstep
+with Kraken (`doc/evidence/hw-model.md`, `doc/evidence/lockstep3.md`), but almost all of that
+testing is about the ae850bda programs at the stand-in layout, not the 3a2085219b programs these
+theorems use. For 3a2085219b there is only a later, smaller run (hw-model.md, "The 3a2085219b
+generation"): 13 one-instruction `MovMI32` vectors on the CPU; xmss_verify's first 9,000 steps at
+`verifyHost` in lockstep3 (three choice sources) and on the CPU, which include one of its two
+`MovMI32` instructions, 185 steps of memset and 180 of Hasher::update; and memcpy and memset to
+their return on the CPU; all from reduced start states of the same shape as
+`Programs3a20/Start.lean`'s, all agreeing. keccak_f, Hasher::finalize, most of Hasher::update, the
+rest of xmss_verify and the witnesses' exact start states are untested on this generation; for them
+the model is trusted as translated, with no testing behind it beyond what the ae850bda run shows for
+the same instruction forms.
+
 No longer trusted for these theorems: that the vendored program text is what leanVM elaborates.
 `<f>_code_eq` proves leanVM's definitions equal to the vendored ones. Kraken's semantics occurs
 only between leanVM's proof and the refinement proof, and both are checked.

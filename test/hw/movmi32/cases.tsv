@@ -1,0 +1,20 @@
+# MovMI32 (`movl $imm32, disp(%reg)`, C7 /0 id without REX.W): the one instruction form of leanVM
+# 3a2085219b's xmss_verify outside S_xmss (doc/evidence/hw-model.md, "The 3a2085219b generation").
+# xmss_verify has `movl $33554432, 1780(%rsp)` and `movl $201326592, 1340(%rsp)`. RunCases' stack
+# region is rsp-0x800..rsp+0xff (rsp = 0x7ffecafee1f8), so those two displacements are tested with
+# r12 as base (same SIB encoding as rsp, plus REX.B) pointing at the heap 0x7ffe00001000..0x1fff;
+# rsp itself with displacements inside the stack region.
+xv1780r12	movl $33554432, 1780(%r12)	r12=0x7ffe00001000	0000
+xv1340r12	movl $201326592, 1340(%r12)	r12=0x7ffe00001000	1111
+rsp0	movl $305419896, (%rsp)	rax=0x0	0000
+rsp8	movl $16777216, 8(%rsp)	rax=0x0	1010
+rspneg	movl $-1, -16(%rsp)	rax=0x0	0101
+rspd32	movl $-2147483648, -2040(%rsp)	rax=0x0	0000
+rbx	movl $50331648, 3048(%rbx)	rbx=0x7ffe00001000	0000
+rbp	movl $67108864, 2028(%rbp)	rbp=0x7ffe00001000	1100
+r13	movl $117440512, (%r13)	r13=0x7ffe00001800	0011
+r15neg	movl $7, -4(%r15)	r15=0x7ffe00001100	0000
+rax	movl $0, (%rax)	rax=0x7ffe00001ff0	1111
+# Faults: an unmapped page, and a store crossing from the heap page into the unmapped page above.
+f-unmapped	movl $1, (%rbx)	rbx=0x10000000	0000
+f-cross	movl $1, (%rbx)	rbx=0x7ffe00001ffe	0000

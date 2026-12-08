@@ -98,7 +98,7 @@ These are the main features of the development.
   that Kraken and the model share, and it confirmed bug I-6 on hardware
   ([doc/evidence/hw-model.md](doc/evidence/hw-model.md)). Both runs cover the ae850bda programs.
   For 3a2085219b, the hardware and lockstep evidence is smaller: vectors for the new `MovMI32`
-  form and a bounded prefix of xmss_verify at `verifyHost` (hw-model.md, "The 3a2085219b
+  form and the first 9,000 steps of xmss_verify at `verifyHost` (hw-model.md, "The 3a2085219b
   generation").
 
 ## Status

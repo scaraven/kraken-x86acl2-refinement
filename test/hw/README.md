@@ -10,13 +10,20 @@ other.
 | `HwVec/Emit.lean` | lockstep3's `Opts.onStep` hook. It writes one JSON vector per step: the pre-state, the `Enc.enc` bytes, the model under four choice sources, the model's undefined bits, and Kraken's `step1` leaves (library `HwVec`, not a default target) |
 | `RunHw.lean` | vectors from lockstep3's random (`forms`) and directed (`directed`) programs, and the `sweep` (shift/rotate counts; the zero-count immediate-shift cells) |
 | `../lockstep3/RunXmss.lean` | leanXMSS vectors with `HW_VEC_OUT` (and `HW_STRIDE`) |
-| `RunCases.lean` | vectors for listed one-instruction cases (`repro/cases.tsv`) |
+| `RunCases.lean` | vectors for listed one-instruction cases (`repro/cases.tsv`, `movmi32/cases.tsv`) |
+| `RunXmss3a20.lean` | leanVM 3a2085219b's programs on `verifyHost`: lockstep3's three-way check, or hardware vectors with `HW_VEC_OUT` (see its header) |
+| `movmi32/` | the `MovMI32` cases (`movl $imm32, disp(%reg)`, the 3a2085219b form outside `S_xmss`), `run.sh`, `run.out`, `cmp.jsonl.gz` |
+| `results3a20/` | the 3a2085219b runs: `jobs.sh`, lockstep rows, comparison rows, `summary.txt` |
 | `runner.c` | runs vectors on the CPU: fork, `MAP_FIXED_NOREPLACE` pages, ptrace single-step, read back |
 | `hw.py` | `mkinput` (runner input), `compare` (classes; `--mutate flag\|store\|rip` for the self-test), `undef` (the CPU's values of model-undefined flags) |
 | `summarize.py` | the tables in `results/summary.md` |
 | `run.sh` | the whole run: `test/hw/run.sh W llvm.json 44` |
 | `repro/` | the I-6 reproducers (`cases.tsv`, `native.c` without ptrace), the COMMON-MODE reproducer and fault-path vectors (`faults.tsv`), `repro.sh`, `repro.out`; `singlestep-probe.in`/`.out` (runner input showing what single-stepping does to `pushfq` and `rep stosb`) |
 | `results/` | `cmp.jsonl.gz` (one row per vector), `hw-results.txt.gz` (raw runner output), `summary.md`, `undef.md`, `mut-*.json`, `classes.json`, `times.txt`, `jobs.txt`, `runner-maps.txt` |
+
+Everything above except `movmi32/`, `RunXmss3a20.lean` and `results3a20/` is about the ae850bda
+programs (`vendor/leanxmss`, the stand-in ELF layout); those three are about 3a2085219b
+(`doc/evidence/hw-model.md`, "The 3a2085219b generation").
 
 The vectors themselves (513 MB) are not stored. They are deterministic: rerunning the seeds and
 jobs of `results/jobs.txt` reproduces them. The leanXMSS jobs run at the repository root, because

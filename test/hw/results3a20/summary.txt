@@ -1,0 +1,16 @@
+leanVM 3a2085219b on verifyHost, `small` start states (test/hw/RunXmss3a20.lean); test/hw/results3a20/jobs.sh
+
+lockstep3, xmss_verify:
+  trivial stop='max_steps' R0=True kraken_steps=9000 model_steps=9000 failures=0 a_eval={'eval_error': 0, 'fail': 0, 'pass': 9000} b={'fail': 0, 'pass': 9000} block_eval_differ=0 mirror_differ=0+0 canonsucc_fail=0 forms=43 movMI32_steps=1 final_pc=0x204f08 ms=2322064
+  ones    stop='max_steps' R0=True kraken_steps=9000 model_steps=9000 failures=0 a_eval={'eval_error': 0, 'fail': 0, 'pass': 9000} b={'fail': 0, 'pass': 9000} block_eval_differ=0 mirror_differ=0+0 canonsucc_fail=0 forms=43 movMI32_steps=1 final_pc=0x204f08 ms=2301676
+  random  stop='max_steps' R0=True kraken_steps=9000 model_steps=9000 failures=0 a_eval={'eval_error': 0, 'fail': 0, 'pass': 9000} b={'fail': 0, 'pass': 9000} block_eval_differ=0 mirror_differ=0+0 canonsucc_fail=0 forms=43 movMI32_steps=1 final_pc=0x204f08 ms=2315253
+
+hardware vectors (model, Kraken, CPU), classes per suite:
+  x3-xmss_verify: {'agree': 9000}
+  x3-memcpy: {'agree': 52}
+  x3-memset: {'agree': 45}
+
+xmss_verify prefix by function (function, vectors, first step):
+  MovMI32 at step 8209: 0x204e71 movl $201326592, 1340(%rsp)
+  totals: {'xmss_verify': 533, 'memcpy': 8102, 'memset': 185, 'update': 180}
+  sequence: xmss_verify:498@0 memcpy:5133@498 xmss_verify:4@5631 memcpy:2573@5635 xmss_verify:8@8208 memset:185@8216 xmss_verify:4@8401 update:27@8405 memcpy:22@8432 update:18@8454 xmss_verify:4@8472 update:27@8476 memcpy:22@8503 update:18@8525 xmss_verify:5@8543 memcpy:227@8548 xmss_verify:4@8775 update:27@8779 memcpy:32@8806 update:18@8838 xmss_verify:4@8856 update:27@8860 memcpy:93@8887 update:18@8980 xmss_verify:2@8998

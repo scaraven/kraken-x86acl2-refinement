@@ -231,9 +231,9 @@ modules (787 jobs at the merge of stage COMPOSE). Every `headline_990*` line and
 * The `MovMI32` simulation proof relies on the translated x86isa model as `Model/` does elsewhere
   (no new trust). Nothing was run against hardware in this stage. (Since 2026-12-08:
   `test/hw/movmi32/` runs 13 `MovMI32` vectors, among them the two xmss_verify instructions'
-  displacements and immediates, on this CPU with the model and Kraken, and `test/hw/RunXmss3a20.lean`
-  runs a bounded prefix of xmss_verify on `verifyHost` in lockstep and on the CPU;
-  `doc/evidence/hw-model.md`, "The 3a2085219b generation".)
+  displacements and immediates, on this CPU with the model and Kraken, and
+  `test/hw/RunXmss3a20.lean` runs the first 9,000 steps of xmss_verify on `verifyHost` in
+  lockstep and on the CPU; `doc/evidence/hw-model.md`, "The 3a2085219b generation".)
 * Not shown (as of stage ELF; the first three were closed by later stages, as noted):
   * any run of any function: `Eventually step1C` stays a premise (issue I-1). Closed for
     `verifyHost`: stage LIFT's `headline_990_step1`/`headline_990_ret` take Kraken's plain `step1`

@@ -1,0 +1,15 @@
+vectors: 13
+{"mutation": null, "classes": {"agree": 11, "MODEL WRONG": 2}, "missing_results": 0, "model_frame_false": 2}
+xv1780r12  movl $33554432, 1780(%r12)         bytes 41c78424f406000000000002   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+xv1340r12  movl $201326592, 1340(%r12)        bytes 41c784243c0500000000000c   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+rsp0       movl $305419896, (%rsp)            bytes c7042478563412             hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+rsp8       movl $16777216, 8(%rsp)            bytes c744240800000001           hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+rspneg     movl $-1, -16(%rsp)                bytes c74424f0ffffffff           hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+rspd32     movl $-2147483648, -2040(%rsp)     bytes c7842408f8ffff00000080     hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+rbx        movl $50331648, 3048(%rbx)         bytes c783e80b000000000003       hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+rbp        movl $67108864, 2028(%rbp)         bytes c785ec07000000000004       hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+r13        movl $117440512, (%r13)            bytes 41c7450000000007           hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+r15neg     movl $7, -4(%r15)                  bytes 41c747fc07000000           hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+rax        movl $0, (%rax)                    bytes c70000000000               hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+f-unmapped movl $1, (%rbx)                    bytes c70301000000               hw: fault sig11 code1 addr0x10000000     model: ok    Kraken: fails class: MODEL WRONG model frameB false under: ['trivial', 'ones', 'random1', 'random2']
+f-cross    movl $1, (%rbx)                    bytes c70301000000               hw: fault sig11 code1 addr0x7ffe00002000 model: ok    Kraken: fails class: MODEL WRONG model frameB false under: ['trivial', 'ones', 'random1', 'random2']
