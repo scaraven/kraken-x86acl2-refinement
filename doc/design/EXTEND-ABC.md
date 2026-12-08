@@ -1200,15 +1200,16 @@ spellings). The model's `sbb` AF (`sbb_af_spec*`) is a Sail `while` loop (`logan
 the kernel does not reduce; `Model/Forms/AluCarry/Spec.lean` unfolds it with
 `Lean.Loop.forIn_eq_of_monadTail`. Files: `Model/Forms/AluCarry/`, `Model/Forms/Reg32/` (the
 size-4 runs of `not`, `inc`, `cmovcc`, `imul 0F AF` and `imul 69/6B`), `Sim/Forms/AluCarry/`,
-`Sim/Forms/Reg32/`, `KR/Ext/E1/`; 4,790 lines (`wc -l`, 26 files); every file under 12 CPU-s
+`Sim/Forms/Reg32/`, `KR/Ext/E1/`; 26 files, 4,790 lines (4,347 non-blank); every file under 12 CPU-s
 (`Model/Forms/AluCarry/Spec.lean` 11.8 s, `Sim/Forms/Reg32/Imul.lean` 11.7 s,
 `Sim/Forms/Reg32/Test.lean` 6.9 s, the others under 3 s). Hardware: `test/hw/e1/` (135 vectors,
 CF in {0, 1}, all agree); encoder bytes against GNU as: `test/genc/e1/` (53 texts, all agree).
 Not tested in E1: no `test/lockstep3` directed cells were added (§6 lockstep3), no rows were
 added to `test/genc/Gen.lean` or its LLVM comparison (only the GNU as check above), and only
-the default hint's bytes were checked, so the swapped register-register encodings (`11`/`13`,
-`19`/`1B`, `29`/`2B`, `21`/`23`, `39`/`3B` with the hint's `swap` bit) were not compared with
-hardware or an assembler; the proofs cover them, through `Enc.enc` under every hint.
+the default hint's bytes were checked, so the register-register encodings chosen by the hint's
+`swap` bit (`13`, `1B`, `2B`, `23`, `3B` /r in place of `11`, `19`, `29`, `21`, `39`) were not
+compared with hardware or an assembler; the proofs cover them, through `Enc.enc` under every
+hint.
 
 Total: 216 forms; lines 23,570-34,570 (the sum of the per-stage ranges); CPU 236-1,211 s, that
 is 4-21 CPU-min. **How the CPU and RSS columns were extrapolated:** CPU = lines / 100 × 1.0 s
