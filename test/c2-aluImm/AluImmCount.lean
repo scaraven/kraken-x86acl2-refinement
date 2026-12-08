@@ -22,12 +22,12 @@ def programs : List Program :=
 
 def total (f : Instr → Bool) : Nat := (programs.map (countInstrs f)).sum
 
--- per program, in the order of `programs` (sum 181)
+-- per program, in the order of `programs` (sum 187)
 theorem aluImm_count :
-    programs.map (countInstrs aluImmB) = [3, 3, 13, 111, 2, 3, 14, 32] := by
+    programs.map (countInstrs aluImmB) = [3, 3, 16, 111, 2, 3, 14, 35] := by
   decide +kernel
 
-theorem aluImm_total : total aluImmB = 181 := by decide +kernel
+theorem aluImm_total : total aluImmB = 187 := by decide +kernel
 
 -- per form, against the census rows (raw-llvm.tsv)
 theorem addRI64_total : total addRI64B = 26 := by decide +kernel
@@ -46,6 +46,8 @@ theorem orRI32_total : total orRI32B = 1 := by decide +kernel
 theorem testRI8_total : total testRI8B = 4 := by decide +kernel
 theorem andRI8_total : total andRI8B = 2 := by decide +kernel
 theorem inc8_total : total inc8B = 1 := by decide +kernel
+theorem shlI32_total : total shlI32B = 2 := by decide +kernel
+theorem shrI32_total : total shrI32B = 4 := by decide +kernel
 
 -- no instruction aluImmB accepts is in S_pilot ∨ S_lib7
 theorem aluImm_disjoint :
@@ -53,17 +55,15 @@ theorem aluImm_disjoint :
   decide +kernel
 
 /-! The B2 forms of the plan not proved (test-local classifiers):
-`ShiftI` at 32 bits {shr, shl} and at 8 bits {shl}, `Shrd64`. -/
+`ShiftI` at 8 bits {shl}, `Shrd64`. -/
 
 def unprovedB : Instr → Bool
-  | .regular _ .W32 (.shr (.reg (.low _ .W32)) (.imm8 _)) => true
-  | .regular _ .W32 (.shl (.reg (.low _ .W32)) (.imm8 _)) => true
   | .regular _ .W8 (.shl (.reg (.low _ .W8)) (.imm8 _)) => true
   | .regular _ .W64 (.shrd (.reg (.low _ .W64)) (.low _ .W64) .cl) => true
   | _ => false
 
 theorem unproved_count :
-    programs.map (countInstrs unprovedB) = [0, 0, 3, 0, 0, 0, 0, 6] := by
+    programs.map (countInstrs unprovedB) = [0, 0, 0, 0, 0, 0, 0, 3] := by
   decide +kernel
 
 theorem plan_total : total (fun i => aluImmB i || unprovedB i) = 190 := by decide +kernel
