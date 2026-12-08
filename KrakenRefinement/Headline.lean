@@ -27,21 +27,35 @@ unchanged (`SameDom`).
 The premise is not Kraken's own `step1`: `step1C` is `step1` with every successor required to
 have a canonical pc and rsp (`CanonSucc`, provisional decision D-A). Kraken itself does not check
 this (issue I-1): it accepts a jump, call or return to a non-canonical target, where hardware
-faults. A leanVM proof `Eventually (step1 Host.exe) post s` reaches the headline through
-`eventually_step1C_of_inv_until` (`Statement/Main.lean`), given an invariant that implies
-canonical pc and rsp along the run. The `pop` into `rsp` exclusion and the rsp half of
+faults. The intended route from a leanVM proof `Eventually (step1 Host.exe) post s` to the
+headline is `eventually_step1C_of_inv_until` (`Statement/Main.lean`), given an invariant that
+implies canonical pc and rsp along the run. That route is exercised only on a concrete
+three-instruction leaf (`Headline/Lift.lean`, the invariant being the run itself), not on a leanVM
+proof (DESIGN §5.1 guard G4a, not delivered). The `pop` into `rsp` exclusion and the rsp half of
 `CanonSucc` are model artefacts (x86isa checks rsp earlier than hardware, issue I-1b).
 
+`headline` assumes nothing interrupts the program: no signal handler overwrites the stack below
+the red zone between instructions, so it also covers a Kraken proof that keeps live data below
+`rsp - 128` (Kraken #92). `headline_sig` is the variant with such an adversarial environment
+(DESIGN §3.9), for every window size `W`, under the stronger Kraken premise `step1H W`.
+
 * `headline`: that statement, for every host; `S_xmss` (`Sim/Xmss.lean`) is the union of the
-  pilot set, the C1 library and the six C2 batches.
+  pilot set, the C1 library and the six C2 batches. `headline_sig`: the signal variant.
 * `headline_six` and `headline_<p>Host`: the same with `ProgIn` and `Encodable` discharged, on
-  the real vendored programs at their ELF layout: `sixHost` (memcpy, memset, keccak_f,
-  Hasher::update, Hasher::finalize and LayerSignature::read in one host) and each function's own
-  host. What is left is `R` at the start and `Eventually step1C`.
-* `headline_start`: on the six D0 start states the remaining `R` premise is satisfiable on
-  `sixHost`, for every choice source with an inhabited state type, so the headline applies to
-  the real entry states. Satisfiability of `R` is shown on `sixHost` only, not on the
-  single-function hosts.
+  the vendored leanVM programs at the layout of an ELF this project assembled and linked from
+  leanVM's assembly text (LLVM 23.1.1 MC through rustc's `global_asm!`, `rust-lld --no-relax`,
+  this project's own `_start` stub; `vendor/leanxmss/LeanXmssElf/PROVENANCE`). leanVM builds no
+  such binary; that ELF is a stand-in, and the claim for a leanVM-produced binary (Claim E) is not
+  made. Hosts: `sixHost` (memcpy, memset, keccak_f, Hasher::update, Hasher::finalize and
+  LayerSignature::read in one host) and each function's own host. What is left is `R` at the
+  start and `Eventually step1C`.
+* `headline_start`: on six start states at the functions' entry addresses in that layout, the
+  remaining `R` premise is satisfiable on `sixHost`, for every choice source with an inhabited
+  state type. The states are synthetic (`Programs/Start.lean`): a stack with a return address,
+  the two GOT words, a zeroed argument buffer and the ELF's `.rodata` (the Keccak round
+  constants). They are not leanVM's preconditions, and no run of any of the six functions to
+  its `ret` from them is proved; `memcpy_first_step` (`Headline/Witness.lean`) is one step.
+  Satisfiability of `R` is shown on `sixHost` only, not on the single-function hosts.
 * `headline_i2`: xmss_verify and wots_leaf are in `S_xmss`, but no host that places them at
   their ELF addresses is `Encodable` (issue I-2), so the headline gives nothing for them at
   that layout. They are 784 of the 1819 instructions, and xmss_verify is the entry point.
@@ -77,7 +91,7 @@ theorem headline_at (H : Host) {hints : Nat → Enc.enc.Hint}
         SameDom s s' :=
   fun s σ post hR hev => @headline H _ hints s σ post hp he hR hev
 
-/-! ## The real programs at their ELF layout -/
+/-! ## The vendored programs at the layout of the locally linked ELF -/
 
 /-- The six `Encodable` programs in one host at their ELF addresses, default hints. -/
 theorem headline_six :
@@ -143,11 +157,12 @@ theorem headline_layerReadHost :
         Frame s σ σ' ∧ SameDom s s' :=
   headline_at layerReadHost layerReadHost_progIn layerRead_encodable
 
-/-! ## Non-vacuity: the real entry states -/
+/-! ## Non-vacuity: synthetic start states at the entry addresses -/
 
-/-- On `sixHost`, each of the six D0 start states (`Programs/Start.lean`: the function's entry,
-a stack with a return address, the GOT words, an argument buffer) has an `R`-partner, and the
-headline applies to it. -/
+/-- On `sixHost`, each of the six start states (`Programs/Start.lean`: the function's entry,
+a stack with a return address, the GOT words, a zeroed argument buffer, `.rodata`) has an
+`R`-partner, and the headline applies to it. The states are synthetic; no whole-function run
+from them is proved here. -/
 theorem headline_start [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := sixHost
     ∀ s ∈ [startMemcpy, startMemset, startKeccakF, startUpdate, startFinalize, startLayerRead],
