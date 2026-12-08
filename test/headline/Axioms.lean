@@ -20,6 +20,8 @@ import KrakenRefinement.Sim.Forms.Rot816.Excluded
 import KrakenRefinement.Ext.Rot816
 import KrakenRefinement.Ext.Rot816Witness
 import KrakenRefinement.Ext.EncXScalar
+import KrakenRefinement.Ext.Lift.HeadlineX
+import KrakenRefinement.Ext.SseWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -560,3 +562,21 @@ end ConcreteRot816
 #check_std_axioms KrakenRefinement.Enc.encX_length
 #check_std_axioms KrakenRefinement.Ext.instrSim_ext_encX
 #check_std_axioms KrakenRefinement.Ext.headline_ext_encX
+#check_std_axioms KrakenRefinement.Sim.Sse.instrSim_sseMovRR
+#check_std_axioms KrakenRefinement.Sim.Sse.instrSim_sse
+#check_std_axioms KrakenRefinement.Ext.ext_not_vex
+#check_std_axioms KrakenRefinement.instrSim_extX_scalar
+#check_std_axioms KrakenRefinement.instrSim_extX
+#check_std_axioms KrakenRefinement.headline_extX
+#check_std_axioms KrakenRefinement.headline_ext_of_extX
+#check_std_axioms KrakenRefinement.headline_990_of_extX
+#check_std_axioms KrakenRefinement.headline_of_extX
+#check_std_axioms KrakenRefinement.headline_extX_step1X
+#check_std_axioms KrakenRefinement.Ext.sseProg_progIn
+#check_std_axioms KrakenRefinement.Ext.sse_encodableX
+#check_std_axioms KrakenRefinement.Ext.headline_extX_movaps_witness
+section ConcreteSse
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_extX_movaps_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteSse
