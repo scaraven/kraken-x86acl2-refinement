@@ -410,6 +410,11 @@ batch predicate must be a `def`, not an `abbrev`). `S_ext`, `xmss3a20_le_ext` (s
 proof), `instrSim_ext` and every statement of `KR/HeadlineExt.lean` then stay byte-identical in
 every stage. The protocol is in the header of `KR/Ext/Set.lean`.
 
+So the landed bodies keep the `False` disjunct for good: after E1-E8 they read
+`False ∨ S_aluCarry i ∨ S_reg32 i ∨ …` and `False ∨ S_string i ∨ …`, equivalent to the first
+block of this section without the `False`. A stage embeds its batch in `S_ext` with the tactic
+`ext_embed` (`KR/Ext/Set.lean`), which does not depend on the disjunct's position.
+
 ### 2.2 Monotonicity and the derived headlines
 
 ```lean
@@ -639,9 +644,13 @@ The output must be empty. `--diff-filter=MDR` lists only modified, deleted and r
 new files are allowed anywhere; the three exclusions are the root import file and the two
 locations that the shared-file rule of §5.1 lets every stage edit. (Round 1 listed new
 directories as exclusions instead, which made the check fail in E5, E6, E9 and E10, whose library
-files are new files in existing directories.) Then compare the `.olean.hash` files of `Headline`, `Headline990` and
-`Programs3a20.Set` before and after:
-`cat .lake/build/lib/lean/KrakenRefinement/Headline.olean.hash`.
+files are new files in existing directories.) Then compare the `.olean.hash` files of
+`Headline`, `Headline990` and `Programs3a20.Set` before and after:
+`cat .lake/build/lib/lean/KrakenRefinement/Headline.olean.hash`. Take both snapshots in the same
+worktree, the base build first: the hash of an unchanged module can differ between checkouts
+(`Statement/Defs.olean.hash` is `6cacb1dd9f428912` in the main checkout and `0fef301f84f142c3`
+in some worktrees, for the same source), so a comparison against the main checkout or a copied
+`.lake` can show a false difference.
 
 ### 2.5 Compile check of §2
 
@@ -1115,19 +1124,26 @@ review is clean, as in DESIGN §6.6.
 
 **Rules for every stage:**
 - Each file elaborates in under 60 CPU-s (`doc/evidence/stageC-plan.md`).
-- **Shared files.** Every stage E1-E8 also edits three files that E0 creates:
+- **Shared files.** Every stage E1-E8 also appends to files that E0 creates:
   `KR/Ext/Set.lean` (adds its batch predicate to `S_A` or `S_B`), `KR/HeadlineExt.lean`
-  (re-proves `headline_ext`) and `test/headline/Axioms.lean` (adds `instrSim_<batch>`). E10 does
-  the same with `KR/Ext/SetX.lean`. So the text `RefinementFor Enc.enc S_ext` stays, but
-  `S_ext` grows at every stage. Each change must be a **strengthening**: the stage proves, in
-  its defence's scratch file, `∀ i, S_ext_prev i → S_ext i` (one line: the new disjunction
-  contains the old one). Under the landed E0 shape (§2.1) `xmss3a20_le_ext` and its proof
-  `Or.inl h` are fixed from E0 and no stage edits them; a stage appends one disjunct line and
-  one `| exact instrSim_<b>` line (protocol in the header of `KR/Ext/Set.lean`). `headline_of_ext`, `headline_990_of_ext`, `headline_sig_of_ext`
-  and (from EL) `headline_step1_of_ext`, `headline_990_step1_of_ext` go through that lemma, so
-  their text compiles unchanged from E0 on. No stage removes or narrows a disjunct.
+  (appends to the proof of `instrSim_A` or `instrSim_B`; the text of `headline_ext` never
+  changes), `test/headline/Axioms.lean` (appends `#check_std_axioms` lines for its theorems; no
+  new import, since `KR/HeadlineExt.lean` imports every batch) and the root
+  `KrakenRefinement.lean` (appends its imports). E10 does the same with `KR/Ext/SetX.lean`. So
+  the text `RefinementFor Enc.enc S_ext` stays, but `S_ext` grows at every stage. Each change
+  must be a **strengthening**: the stage proves, in its defence's scratch file,
+  `∀ i, S_ext_prev i → S_ext i` (one line: the new disjunction contains the old one). Under the
+  landed E0 shape (§2.1) `xmss3a20_le_ext` and its proof `Or.inl h` are fixed from E0 and no
+  stage edits them; a stage appends one disjunct line and one `| exact instrSim_<b>` line per
+  batch (protocol in the header of `KR/Ext/Set.lean`). A stage proves the embedding of its
+  batch, `∀ i, S_<b> i → S_ext i` (for `progIn_mono` in §2.3 (1), (4)), with the tactic
+  `ext_embed` of `KR/Ext/Set.lean`, never with an `Or.inl`/`Or.inr` chain: the position of its
+  disjunct changes when another stage's line is merged, and a positional proof in the stage's
+  own file would then fail. `headline_of_ext`, `headline_990_of_ext`, `headline_sig_of_ext` and
+  (from EL) `headline_step1_of_ext`, `headline_990_step1_of_ext` go through `xmss3a20_le_ext`,
+  so their text compiles unchanged from E0 on. No stage removes or narrows a disjunct.
 - **EL and the shared files.** EL's headlines live in `KR/Ext/Lift/Headline.lean`, a file EL owns
-  (it imports `KR/HeadlineExt.lean` and is rebuilt when a stage re-proves `headline_ext`), so EL
+  (it imports `KR/HeadlineExt.lean` and is rebuilt when a stage appends to it), so EL
   does not edit `KR/HeadlineExt.lean` or `KR/Ext/Set.lean`. EL does edit
   `test/headline/Axioms.lean` (adds its names) and the root imports; when EL runs in parallel
   with another stage, the two edits to those two files are merged in landing order, each being

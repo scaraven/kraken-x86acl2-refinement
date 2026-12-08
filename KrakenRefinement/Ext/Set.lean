@@ -15,12 +15,20 @@ same theorem about `S_xmss3a20` says; it grows as stages land.
 **Extension protocol (stages E1-E8; they run in parallel and are merged in landing order).**
 A stage that lands batch `S_<b>` (a `def`, not an `abbrev`: the proof of `instrSim_A`/`instrSim_B`
 in `HeadlineExt.lean` splits `∨` at reducible transparency and must not unfold it) makes exactly
-these appends, each one line, and edits nothing else in the shared files:
+these appends, one line per batch at each place (a stage with two batches, such as E1, makes
+two), and edits nothing else in the shared files:
 1. here, an `import` of the module that defines `S_<b>`, at the end of the import block;
 2. here, `  ∨ <Ns>.S_<b> i` at the end of the body of `S_A` (E1-E4, E8) or `S_B` (E5-E7);
 3. in `HeadlineExt.lean`, an `import` of the module that proves `instrSim_<b>`, and
    `    | exact <Ns>.instrSim_<b>` at the end of the proof of `instrSim_A` or `instrSim_B`;
-4. in `test/headline/Axioms.lean`, `#check_std_axioms` lines for its new theorems.
+4. in `test/headline/Axioms.lean`, `#check_std_axioms` lines for its new theorems, at the end of
+   the file. It needs no new `import`: `Axioms.lean` imports `HeadlineExt.lean`, which imports
+   every batch;
+5. in the root `KrakenRefinement.lean`, an `import` of each new module, at the end of the file.
+A stage's own files never depend on where its disjunct sits in `S_A`/`S_B`: it proves its
+embedding `∀ i, S_<b> i → S_ext i` (for `progIn_mono`, EXTEND-ABC §2.3 (1), (4)) with the tactic
+`ext_embed` below, never with an `Or.inl`/`Or.inr` chain, which breaks when another stage's line
+is merged before or after its own.
 Two stages' appends to the same place conflict textually; the merge keeps both lines, in any
 order (a disjunction's order does not matter to any proof here). Every append adds a disjunct,
 so it is a strengthening: `S_ext` before the append implies `S_ext` after it. No stage removes
@@ -49,5 +57,10 @@ def S_ext (i : Instr) : Prop := S_xmss3a20 i ∨ S_A i ∨ S_B i
 
 /-- `S_xmss3a20` is contained in `S_ext`. Its statement and proof are fixed from E0. -/
 theorem xmss3a20_le_ext : ∀ i, S_xmss3a20 i → S_ext i := fun _ h => Or.inl h
+
+/-- Closes `∀ i, P i → S_ext i` (or `→ S_A i`, `→ S_B i`) when `P i` occurs as a disjunct of
+`S_ext`, `S_A` or `S_B`, wherever it sits: the shape-independent embedding for a batch `P`. -/
+macro "ext_embed" : tactic =>
+  `(tactic| (intro i h; simp only [S_ext, S_A, S_B, h, true_or, or_true]))
 
 end KrakenRefinement.Ext

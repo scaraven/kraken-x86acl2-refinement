@@ -316,6 +316,7 @@ example : RefinementFor Enc.enc S_xmss3a20 := headline_990_of_ext
 example (W : Nat) : RefinementSigFor W Enc.enc S_xmss := headline_sig_of_ext W
 example : S_ext = fun i => S_xmss3a20 i ∨ S_A i ∨ S_B i := rfl
 example : ∀ i, S_xmss3a20 i → S_ext i := xmss3a20_le_ext
+example : ∀ i, S_xmss3a20 i → S_ext i := by ext_embed
 #check_std_axioms KrakenRefinement.Ext.refinementFor_mono
 #check_std_axioms KrakenRefinement.Ext.refinementSigFor_mono
 #check_std_axioms KrakenRefinement.Ext.refinementStep1For_mono

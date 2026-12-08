@@ -19,15 +19,17 @@ ones through `refinementFor_mono`/`refinementSigFor_mono` (`Ext/Mono.lean`) and
 form (tier 1, EXTEND-ABC §2.6): it covers the `S_ext` programs that pass the existing
 `StackDiscipline`.
 
-**Extension point.** A stage that lands batch `S_<b>` appends one `import` line above and one
-`| exact <Ns>.instrSim_<b>` line at the end of `instrSim_A` or `instrSim_B` (protocol:
-`Ext/Set.lean`). Nothing else in this file changes: `instrSim_A`/`instrSim_B` split the `∨` of
-`S_A`/`S_B` whatever their length, and close each disjunct with the first alternative that fits.
+**Extension point.** A stage that lands batch `S_<b>` appends, per batch, one `import` line
+above and one `| exact <Ns>.instrSim_<b>` line at the end of `instrSim_A` or `instrSim_B`
+(protocol: `Ext/Set.lean`). Nothing else in this file changes: `instrSim_A`/`instrSim_B` split
+the `∨` of `S_A`/`S_B` whatever their length, and close each disjunct with the first alternative
+that fits.
 
 Non-vacuity at E0: `headline_ext_memcpy_witness` applies `headline_ext` on `sixHost` from
 `startMemcpy` with every premise discharged and a run of one Kraken step;
-`headline_ext_step1_hyps` discharges every premise of `headline_ext_step1` except the run on the
-six start states of `verifyHost`.
+`headline_ext_step1_hyps` discharges every premise of `headline_ext_step1` that does not depend
+on the postcondition (all but the run and `post ⊆ CanonSucc`) on the six start states of
+`verifyHost`.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out
@@ -110,8 +112,8 @@ theorem headline_ext_memcpy_witness [SailChoice] (hne : Nonempty SailChoice.src.
   subst this
   exact absurd hrax (by decide +kernel)
 
-/-- Every premise of `headline_ext_step1` other than the `step1` run holds on each of the six
-start states of `verifyHost` (`start990_lift_hyps`, with `ProgIn S_ext`). -/
+/-- Every premise of `headline_ext_step1` that does not depend on the postcondition holds on
+each of the six start states of `verifyHost` (`start990_lift_hyps`, with `ProgIn S_ext`). -/
 theorem headline_ext_step1_hyps [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := verifyHost
     ∀ s ∈ Programs3a20.starts,
