@@ -242,7 +242,9 @@ model is **generic over the choice source**, as settled decision 3 asked.
 
 **Errors are exceptions.** These all throw:
 - `x86_model_error` and `x86_fault` (`Out/Prelude.lean:48-56`);
-- `readByte` on a missing key, with `OutOfMemoryRange` (`ConcurrencyInterfaceV1.lean:218-222`);
+- `readByte` on a missing key, with `OutOfMemoryRange` (`ConcurrencyInterfaceV1.lean:218-222`).
+  `writeByte` does not throw: it inserts the key (`:194-196`), so a model store never fails, and
+  `Frame` is what excludes stores outside `L` (hardware check: doc/evidence/hw-model.md);
 - `readReg` on an absent register (`Unreachable`);
 - the 51 `assert`s (`Assertion`);
 - two `throw Error.Exit` (`Bit.lean:444`, `PushAndPop.lean:258`, per reviewer C);
@@ -1946,7 +1948,7 @@ checked to type-check on upstream.
 ---
 
 
-**I-6 (F1). x86isa model as translated to Lean: 8- and 16-bit rotates by a count above the width shift instead of rotating. CONFIRMED (Lean, both ends of the step).** `rotate_left_bits`/`rotate_right_bits` (`vendor/x86isa/Out/Prelude.lean:370-388`) use the unreduced count, so `x >>> (8 - 9)` is a shift by a negative amount. `rol al, 9` (`C0 C0 09`) on `al = 0x80`: Kraken gives `0x01`, CF = 1, as the Intel SDM specifies (not run on hardware); the model gives `0x00`, CF = 0 (`test/c2-aluImm/RolI8Finding.lean`). Attribution to the Sail translation rather than ACL2 x86isa is by inspection. No form of `S_xmss` uses an 8- or 16-bit rotate, so the headline is unaffected; `rol r8, imm8` is left out of `S_aluImm` (`doc/evidence/c2-aluImm.md`). It is a defect in the reference model that the refinement found because Kraken disagreed.
+**I-6 (F1). x86isa model as translated to Lean: 8- and 16-bit rotates by a count above the width shift instead of rotating. CONFIRMED (Lean, both ends of the step).** `rotate_left_bits`/`rotate_right_bits` (`vendor/x86isa/Out/Prelude.lean:370-388`) use the unreduced count, so `x >>> (8 - 9)` is a shift by a negative amount. `rol al, 9` (`C0 C0 09`) on `al = 0x80`: Kraken gives `0x01`, CF = 1, as the Intel SDM specifies and as an AMD EPYC 9254 does (`doc/evidence/hw-model.md`, `issues/6-model-narrow-rotate/`: all 436 MODEL WRONG vectors of that run are 8/16-bit `rol`/`ror` with masked count above the width; the run's one other model-vs-CPU difference is a page-granularity artefact); the model gives `0x00`, CF = 0 (`test/c2-aluImm/RolI8Finding.lean`). Attribution to the Sail translation rather than ACL2 x86isa is by inspection. No form of `S_xmss` uses an 8- or 16-bit rotate, so the headline is unaffected; `rol r8, imm8` is left out of `S_aluImm` (`doc/evidence/c2-aluImm.md`). It is a defect in the reference model that the refinement found because Kraken disagreed.
 
 ## 8. Decisions (one table; replaces round 0's Q1–Q4)
 

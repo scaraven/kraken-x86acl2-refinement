@@ -1,0 +1,128 @@
+forms 0 30
+forms 1 30
+forms 2 30
+forms 3 30
+forms 4 30
+forms 5 30
+forms 6 30
+forms 7 30
+forms 8 30
+forms 9 30
+forms 10 30
+forms 11 30
+forms 12 30
+forms 13 30
+forms 14 30
+forms 15 30
+forms 16 30
+forms 17 30
+forms 18 30
+forms 19 30
+forms 20 30
+forms 21 30
+forms 22 30
+forms 23 30
+forms 24 30
+forms 25 30
+forms 26 30
+forms 27 30
+forms 28 30
+forms 29 30
+directed 0 22
+directed 1 22
+directed 2 22
+directed 3 22
+directed 4 22
+directed 5 22
+directed 6 22
+directed 7 22
+directed 8 22
+directed 9 22
+directed 10 22
+directed 11 22
+directed 12 22
+directed 13 22
+directed 14 22
+directed 15 22
+directed 16 22
+directed 17 22
+directed 18 22
+directed 19 22
+directed 20 22
+directed 21 22
+sweep 0 40
+sweep 1 40
+sweep 2 40
+sweep 3 40
+sweep 4 40
+sweep 5 40
+sweep 6 40
+sweep 7 40
+sweep 8 40
+sweep 9 40
+sweep 10 40
+sweep 11 40
+sweep 12 40
+sweep 13 40
+sweep 14 40
+sweep 15 40
+sweep 16 40
+sweep 17 40
+sweep 18 40
+sweep 19 40
+sweep 20 40
+sweep 21 40
+sweep 22 40
+sweep 23 40
+sweep 24 40
+sweep 25 40
+sweep 26 40
+sweep 27 40
+sweep 28 40
+sweep 29 40
+sweep 30 40
+sweep 31 40
+sweep 32 40
+sweep 33 40
+sweep 34 40
+sweep 35 40
+sweep 36 40
+sweep 37 40
+sweep 38 40
+sweep 39 40
+xmss memcpy:0 3000 1
+xmss memset:0 3000 1
+xmss update:0 3000 1
+xmss layer_read:0 3000 4
+xmss update_absorb:0 3000 6
+xmss finalize:0 3000 6
+xmss keccak_f:0 3000 6
+xmss xmss_verify:0 1000 2
+xmss wots_leaf:0 1000 2
+xmss memcpy:1 3000 1
+xmss memset:1 3000 1
+xmss update:1 3000 1
+xmss layer_read:1 3000 4
+xmss update_absorb:1 3000 6
+xmss finalize:1 3000 6
+xmss keccak_f:1 3000 6
+xmss xmss_verify:1 1000 2
+xmss wots_leaf:1 1000 2
+xmss memcpy:2 3000 1
+xmss memset:2 3000 1
+xmss update:2 3000 1
+xmss layer_read:2 3000 4
+xmss update_absorb:2 3000 6
+xmss finalize:2 3000 6
+xmss keccak_f:2 3000 6
+xmss xmss_verify:2 1000 2
+xmss wots_leaf:2 1000 2
+xmss memcpy:3 3000 1
+xmss memset:3 3000 1
+xmss update:3 3000 1
+xmss layer_read:3 3000 4
+xmss update_absorb:3 3000 6
+xmss finalize:3 3000 6
+xmss keccak_f:3 3000 6
+xmss xmss_verify:3 1000 2
+xmss wots_leaf:3 1000 2

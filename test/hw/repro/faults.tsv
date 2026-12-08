@@ -1,0 +1,12 @@
+# Fault-path vectors and the COMMON-MODE reproducer (doc/evidence/hw-model.md).
+# Heap page: 0x7ffe00001000..0x7ffe00001fff (all of it in L); the page above is not mapped.
+# Stack L region: 0x7ffecafed9f8..0x7ffecafee2f7 (rsp = 0x7ffecafee1f8); its page runs to 0x7ffecafeefff.
+# cm-load: forms-3/300; the load ends 4 bytes past L's stack region, inside the mapped page.
+cm-load	movq (%rsp,%r13,1), %rcx	r13=0xfd	0000
+# Accesses to an unmapped page: all three should fault.
+f-load	movq (%rbx), %rax	rbx=0x10000000	0000
+f-store	movq %rax, (%rbx)	rax=0x1,rbx=0x10000000	0000
+# Accesses crossing from the heap page into the unmapped page above it: all three should fault.
+f-xload	movq (%rbx), %rax	rbx=0x7ffe00001ffc	0000
+f-xstore	movq %rax, (%rbx)	rax=0x1,rbx=0x7ffe00001ffc	0000
+f-xload32	movl (%rbx), %eax	rbx=0x7ffe00001ffe	0000

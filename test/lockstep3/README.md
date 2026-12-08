@@ -13,8 +13,12 @@ Results and their reading: `doc/evidence/lockstep3.md`.
 Files: `Lockstep3/Core.lean` (the step check), `Lockstep3/Runner.lean` (bridge to the runner's
 private `evalEffects`), `Lockstep3/Forms.lean` + `RunForms.lean` (random programs per census
 form), `Lockstep3/Directed.lean` + `RunDirected.lean` (flag forms with operands aimed at each
-CF/ZF/SF/OF class), `RunXmss.lean` + `setup.sh` (leanXMSS functions, in a Lake project with leanVM's
-`RustcIngest`), `run.py` (parallel driver), `summarize.py` (tables), `cccount.py` (steps per condition code of
+CF/ZF/SF/OF class), `RunXmss.lean` (leanXMSS functions; it now imports the vendored programs of `vendor/leanxmss`
+and `HwVec.Emit`, and runs at the repository root after `lake build Lockstep3 HwVec LeanXmss`:
+see its docstring. `setup.sh`, the older Lake project with leanVM's `RustcIngest`, no longer
+builds next to the vendored library; the stored `results/xmss.jsonl.gz` rows came from it, and
+the new way reproduced memcpy:0's three stored rows exactly, ignoring `ms`; the other jobs
+were not rerun row for row), `run.py` (parallel driver), `summarize.py` (tables), `cccount.py` (steps per condition code of
 the flag readers), `regen.sh` (regenerates every `results/*.md` from the stored
 `results/*.jsonl.gz`; `summarize.py` reads unpacked `forms.*.jsonl` / `xmss.*.jsonl`, which
 `regen.sh` writes), `cells-pass3.tsv` + `ClCount.lean` (ext-mode cells and the count of their `cl`
@@ -33,7 +37,10 @@ python3 test/lockstep3/run.py forms --directed --cells test/lockstep3/cells-pass
 python3 test/lockstep3/run.py forms --directed --cells test/lockstep3/cells-pass4.tsv --cnt0 --seed 2 --work W/forms --jobs 3 --perclass 12 --k 10
 # mutation self-test on one form (also mframe:add, merr:add for model-side perturbations)
 python3 test/lockstep3/run.py forms --work W/mut --jobs 1 --kmut flag:add --only "add a64 w64 r64,r64"
-# leanXMSS
+# leanXMSS: the stored rows came from the setup.sh project below, which no longer builds next to
+# vendor/leanxmss; run one job at the repository root instead (RunXmss.lean's docstring):
+#   L3_JOB=memcpy:0 L3_MAXSTEPS=3000 L3_ELFJSON=llvm.json L3_OUT=rows.jsonl \
+#     timeout 7200 lake env lean test/lockstep3/RunXmss.lean
 test/lockstep3/setup.sh LEANVM/formal W/proj
 python3 test/lockstep3/run.py xmss --work W/xmss --proj W/proj --elfjson llvm.json --maxsteps 3000
 python3 test/lockstep3/summarize.py xmss W/xmss

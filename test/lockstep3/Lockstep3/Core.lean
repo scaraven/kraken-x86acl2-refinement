@@ -426,6 +426,11 @@ structure Opts where
   /-- Check the block-level `Executable.eval` (expensive on long blocks). -/
   blockEval : Bool := true
   trace : Option IO.FS.Handle := none
+  /-- Called at every step before it is checked, with the hints, code list, `L`, the Kraken
+  state, the directive index and the model instruction count (`test/hw` writes its hardware
+  vectors from it). It does not change the run. -/
+  onStep : Option (∀ [Host], (Nat → Enc.Hint) → List (BitVec 64 × UInt8) → List (BitVec 64) →
+    MachineState → Nat → Nat → IO Unit) := none
 
 structure Stats where
   ksteps : Nat := 0
@@ -566,6 +571,7 @@ def lockstep [Host] [SailChoice] (name : String) (hints : Nat → Enc.Hint)
       | .ok _ => false
     -- the model
     let n := modelInstrCount d size (hints k)
+    if let some f := o.onStep then f hints cl L s k n
     let xr := runModel n σ
     let σ'? := match xr with | .ok τ => some τ | .error _ => none
     let σ'? := match o.kmut, σ'? with
