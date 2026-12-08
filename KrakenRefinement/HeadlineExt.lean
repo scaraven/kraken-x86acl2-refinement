@@ -3,6 +3,7 @@ import KrakenRefinement.Ext.Set
 import KrakenRefinement.Headline.Witness
 import KrakenRefinement.Headline990.Step1
 -- Batch proofs (EXTEND-ABC §5.1): each stage appends the `import` of its `instrSim_<b>` here.
+import KrakenRefinement.Sim.Forms.Shift2
 
 /-!
 # The extended headline: `RefinementFor Enc.enc S_ext`
@@ -47,6 +48,7 @@ theorem instrSim_A : InstrSimFor Enc.enc S_A := by
   repeat' first
     | with_reducible apply instrSim_or
     | exact instrSim_empty _
+    | exact Sim.Shift2.instrSim_shift2
 
 /-- Every landed B batch is simulated. -/
 theorem instrSim_B : InstrSimFor Enc.enc S_B := by

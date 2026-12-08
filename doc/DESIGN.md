@@ -1877,6 +1877,15 @@ batch lands; `S_ext := S_xmss3a20 ∨ S_A ∨ S_B`; `xmss3a20_le_ext`) and `KR/H
 yet; every existing module's `.olean.hash` is unchanged, except the root import file's. Stages E1-E8
 extend it by one-line appends (EXTEND-ABC §2.1).
 
+*Stage E3.* `S_shift2` (`KR/Sim/Forms/Shift2.lean`): `sar`, `ror`, `rcl`, `rcr` with an imm8 or
+cl count, `rol` with cl, `shld` with imm8 or cl, and `shrd` with imm8, all on 64-bit registers;
+the same on 32-bit registers, plus `shl`/`shr` with cl and `shrd` with cl (27 forms). The batch
+is appended to `S_A`, and `instrSim_shift2` to `instrSim_A`. The embedding `shift2_le_ext` and a
+non-vacuity witness are in `KR/Ext/Shift2.lean` and `KR/Ext/Shift2Witness.lean`. The witness
+applies `headline_ext` to one Kraken step of `sar rax, 4` and of `rcl rax, 1` on a laid-out
+program. The §3.2 count-0 obligation was proved, and no form was excluded. There are 938
+hardware vectors in `test/hw/shift2/`, all agree (EXTEND-ABC, "Stage E3 as landed").
+
 ---
 
 ## 7. Issues found so far

@@ -1,5 +1,6 @@
 import KrakenRefinement.Programs3a20.Set
 -- Batch predicates (EXTEND-ABC §5.1): each stage appends its batch's `import` line here.
+import KrakenRefinement.Sim.Forms.Shift2
 
 /-!
 # `S_ext`: the extended instruction set under the unchanged encoder `Enc.enc`
@@ -52,6 +53,7 @@ set_option linter.unusedVariables false in
 The 16 SSE forms of A (§1.3) need `Enc.encX` and are not here. -/
 def S_A (i : Instr) : Prop :=
   False
+  ∨ Sim.Shift2.S_shift2 i
 
 set_option linter.unusedVariables false in
 /-- Group B (EXTEND-ABC §1.4): the disjunction of the landed B batches (string operations,
