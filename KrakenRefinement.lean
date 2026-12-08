@@ -57,3 +57,17 @@ import KrakenRefinement.Sim.Forms.Shift2.Classify
 import KrakenRefinement.Sim.Forms.Shift2.Sound
 import KrakenRefinement.Ext.Shift2
 import KrakenRefinement.Ext.Shift2Witness
+import KrakenRefinement.Model.Forms.ExtMisc.Movsx
+import KrakenRefinement.Model.Forms.ExtMisc.Df
+import KrakenRefinement.Model.Forms.ExtMisc.Jmp
+import KrakenRefinement.Model.Forms.ExtMisc.Bswap
+import KrakenRefinement.Sim.Forms.ExtMisc.Movsx
+import KrakenRefinement.Sim.Forms.ExtMisc.Df
+import KrakenRefinement.Sim.Forms.ExtMisc.Nop
+import KrakenRefinement.Sim.Forms.ExtMisc.Jmp
+import KrakenRefinement.Sim.Forms.ExtMisc.Bswap
+import KrakenRefinement.Sim.Forms.ExtMisc
+import KrakenRefinement.Sim.Forms.ExtMisc.Classify
+import KrakenRefinement.Sim.Forms.ExtMisc.Sound
+import KrakenRefinement.Ext.ExtMisc
+import KrakenRefinement.Ext.ExtMiscWitness
