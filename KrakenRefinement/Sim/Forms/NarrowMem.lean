@@ -37,7 +37,8 @@ theorem instrSim_narrowMem : InstrSimFor Enc.enc S_narrowMem :=
 /-! ## Non-vacuity: encodable census instances
 
 `cmpb $1, 112(%rsp)` is `80 7c 24 70 01`; `movzbl (%rsi,%rcx,1), %edi` is `0f b6 3c 0e`;
-`movw %ax, 8(%rdi)` is `66 89 47 08`. -/
+`movw %ax, 8(%rdi)` is `66 89 47 08`. The two forms with no census instance also have encodable
+instances: `movzbl %ah, %eax` is `0f b6 c4`; `movzwl %r10w, %r9d` is `45 0f b7 ca`. -/
 
 example : S_narrowMem (.regular .W64 .W8 (.cmp (.mem ⟨some (.reg .rsp), none, .int64 112⟩)
       (.imm (.int64 1)))) ∧
@@ -60,5 +61,18 @@ example : S_narrowMem (.regular .W64 .W16 (.mov (.mem ⟨some (.reg .rdi), none,
       (.mov (.mem ⟨some (.reg .rdi), none, .int64 8⟩) (.regOrMem (.reg (.low .rax .W16))))) =
       some [0x66, 0x89, 0x47, 0x08] :=
   ⟨.inr (.inl ⟨_, _, _, _, rfl⟩), by decide +kernel⟩
+
+example : S_narrowMem (.regular .W64 .W32 (.movzx (.reg (.low .rax .W32)) (.reg .ah : RegOrMem .W8))) ∧
+    Enc.encode ⟨fun _ => 0, fun _ => 0⟩ 0x401000 3 {} (.regular .W64 .W32
+      (.movzx (.reg (.low .rax .W32)) (.reg .ah : RegOrMem .W8))) = some [0x0f, 0xb6, 0xc4] :=
+  ⟨.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr
+    ⟨_, _, .inl rfl, rfl⟩))))))))))), by decide +kernel⟩
+
+example : S_narrowMem (.regular .W64 .W32 (.movzx (.reg (.low .r9 .W32))
+      (.reg (.low .r10 .W16) : RegOrMem .W16))) ∧
+    Enc.encode ⟨fun _ => 0, fun _ => 0⟩ 0x401000 4 {} (.regular .W64 .W32 (.movzx
+      (.reg (.low .r9 .W32)) (.reg (.low .r10 .W16) : RegOrMem .W16))) =
+      some [0x45, 0x0f, 0xb7, 0xca] :=
+  ⟨.inr (.inr (.inr (.inr (.inr (.inr (.inl ⟨_, _, rfl⟩)))))), by decide +kernel⟩
 
 end KrakenRefinement.Sim.NarrowMem

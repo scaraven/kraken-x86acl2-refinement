@@ -37,7 +37,6 @@ theorem pf66_nxt (op n) : _get_prefixes_nxt (pf66 op n) = op := by pf66_field
 theorem pf66_adr (op n) : _get_prefixes_adr (pf66 op n) = 0 := by pf66_field
 theorem pf66_seg (op n) : _get_prefixes_seg (pf66 op n) = 0 := by pf66_field
 theorem pf66_opr (op n) : _get_prefixes_opr (pf66 op n) = 0x66#8 := by pf66_field
-theorem pf66_rep (op n) : _get_prefixes_rep (pf66 op n) = 0 := by pf66_field
 
 variable [SailChoice]
 

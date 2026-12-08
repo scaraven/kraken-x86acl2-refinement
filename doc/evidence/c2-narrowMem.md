@@ -199,6 +199,11 @@ Library pieces used from other batches, by import and unchanged: B2 `get_low8`,
 `dispatch_80_raw`, `grp1Chain_eq`; B6 `pre1_run`; the library's `write_user_rflags(_af)_run`,
 `sim_flags_rip`, `sim_gpr_rip`, `instrSim_or`.
 
+Depends on: B2 (as the plan says) and also B6, through
+`import KrakenRefinement.Model.Forms.NopAlign.Prefix` in `Model/Forms/NarrowMem/Decode.lean`.
+B6's `pre1_run` and `pf66` are the model's scan of one `66` prefix, which the `MovStore16` and
+`MovMI16` decodes need; B6 is in the base commit, so this adds a merge-order dependency only.
+
 ## Costs
 
 Measured with `/usr/bin/time -f "%U %S %M" timeout 900 lake env lean <file>`, with the
