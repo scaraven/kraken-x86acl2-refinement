@@ -94,7 +94,8 @@ theorem write_rgfi7_run (v : BitVec 64) {σ : XState}
 
 theorem write_rgfi_size8_run' (i : BitVec 4) (v : BitVec 64) (rex : BitVec 8) {σ : XState}
     (hlog : σ.regs.get? .log_register_writes = some false) :
-    (write_rgfi_size 8#4 i v rex).run σ = .ok () { σ with regs := gprSet σ.regs (regOfIdx i) v } :=
+    (write_rgfi_size 8#4 i v rex).run σ =
+      .ok () { σ with regs := gprSet σ.regs (regOfIdx i) v } :=
   write_rgfi_size8_run i v rex hlog
 
 omit [SailChoice] in
@@ -106,9 +107,11 @@ theorem canon_sext {v : BitVec 64} (hv : Canonical v) :
 
 theorem raxN_run (n : Nat) (hn : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8) {σ : XState} {va : BitVec 64}
     (hax : gprGet? σ.regs .rax = some va) :
-    (rgfi_size (bits_of_int (n : Int) 4) 0#4 0#8).run σ = .ok ((va.setWidth (8 * n)).setWidth 64) σ := by
+    (rgfi_size (bits_of_int (n : Int) 4) 0#4 0#8).run σ =
+      .ok ((va.setWidth (8 * n)).setWidth 64) σ := by
   rcases hn with rfl | rfl | rfl | rfl
-  · rw [natInt1, AluImm.rgfi_size1_low_run 0#4 0#8 σ (.inr (by decide))]; rw [show regOfIdx 0#4 = .rax from rfl, hax]
+  · rw [natInt1, AluImm.rgfi_size1_low_run 0#4 0#8 σ (.inr (by decide))]
+    rw [show regOfIdx 0#4 = .rax from rfl, hax]
   · rw [natInt2, rgfi_size2_run]; rw [show regOfIdx 0#4 = .rax from rfl, hax]
   · rw [natInt4, rgfi_size4_run]; rw [show regOfIdx 0#4 = .rax from rfl, hax]
   · rw [natInt8, rgfi_size8_run]; rw [show regOfIdx 0#4 = .rax from rfl, hax]; simp
@@ -158,52 +161,41 @@ theorem movs_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   have hwr := wme_sizeN_run h hrip n hn hcd 0 rfl
   have hn8 : (n : Int).toNat = n := rfl
   simp only [x86_movs, run_bind, hsel, rgfi_sizeA_run a ha 1#4 rex (σ := σ) hc, hcnt',
-    Bool.false_eq_true, ↓reduceIte, hsz, alignment_checking_enabled_p_run h, hseg3,
-    run_pure, hn8]
+    Bool.false_eq_true, ↓reduceIte, hsz, hn8]
   rcases ha with rfl | rfl
   · simp only [ptrOf, ↓reduceIte] at hcnt hcs hm hcd hsrc hwr ⊢
     simp only [show ((4 : Nat) : Int) = 4 from rfl, Int.reduceBEq, Bool.or_true, Bool.not_true,
       Bool.false_and, Bool.false_eq_true, ↓reduceIte, rgfi_size4_run, hs, hd, run_bind, run_pure,
-      canonical_address_p_run, alignment_checking_enabled_p_run h, trunc_zext65, hseg3,
-      regOfIdx_1, regOfIdx_6, regOfIdx_7, Int.toNat_natCast, hsrc, hwr, modrm0.1, modrm0.2,
-      write_rgfi_size4_run, hlog, get?_gprSet_rflags, get?_gprSet_log, readReg_run hfl,
-      df_beq, hrep, cnt4_dec, write_iptr_run hnext, get?_insert_ne]
+      canonical_address_p_run, alignment_checking_enabled_p_run h, trunc_zext65, hseg3, regOfIdx_6,
+      regOfIdx_7, hsrc, hwr, modrm0.1, modrm0.2, hrep]
     cases rep <;> cases hdf : fl[10] <;> rcases hn with rfl | rfl | rfl | rfl <;>
-    simp only [Bool.false_eq_true, ↓reduceIte, Bool.not_false, Bool.not_true, run_bind, run_pure,
-      ptr4_next, strDelta, val_setWidth, write_rgfi_size4_run, hlog, get?_gprSet_log,
-      write_rgfi_size4_run, regOfIdx_6, regOfIdx_7, BitVec.reduceBEq, natInt1, natInt2, natInt4, natInt8,
-      readReg_run hfl, get?_gprSet_rflags, get?_insert_ne, df_beq, hdf, Bool.cond_true, Bool.cond_false,
-      write_iptr_run hnext, readReg_run_with, hfl', hfl, hlog', write_rgfi_size4_run']
+    simp only [Bool.false_eq_true, ↓reduceIte, run_bind, run_pure, strDelta, write_rgfi_size4_run,
+      hlog, write_rgfi_size4_run, BitVec.reduceBEq, natInt1, natInt2, natInt4, natInt8,
+      write_iptr_run hnext]
     all_goals rw [readReg_run_with]
     all_goals simp only [hfl', hfl, get?_gprSet_rflags, df_beq, hdf, Bool.not_false, Bool.not_true,
-      ↓reduceIte, Bool.false_eq_true, ptr4_next, write_rgfi_size4_run', hlog', hlog, get?_gprSet_log,
-      run_bind, run_pure, val_setWidth, strDelta, regOfIdx_6, regOfIdx_7, BitVec.reduceBEq,
-      Nat.reduceLeDiff, sw_64_32, ptrStep, regOfIdx_1, cnt4_dec, natInt1, natInt2, natInt4, natInt8]
+      ↓reduceIte, Bool.false_eq_true, ptr4_next, write_rgfi_size4_run', hlog', hlog,
+      get?_gprSet_log, val_setWidth, regOfIdx_6, regOfIdx_7, Nat.reduceLeDiff, sw_64_32, ptrStep,
+      regOfIdx_1, cnt4_dec]
 
-  · have hcs0 : Canonical vs := by simpa [ptrOf] using hcs 0 (by rcases hn with rfl | rfl | rfl | rfl <;> decide)
-    have hcd0 : Canonical vd := by simpa [ptrOf] using hcd 0 (by rcases hn with rfl | rfl | rfl | rfl <;> decide)
-    simp only [ptrOf, Nat.reduceEqDiff, ↓reduceIte, Int.toNat_natCast] at hcnt hcs hm hcd hsrc hwr ⊢
+  · have h0 : 0 < n := by rcases hn with rfl | rfl | rfl | rfl <;> decide
+    have hcs0 : Canonical vs := by simpa [ptrOf] using hcs 0 h0
+    have hcd0 : Canonical vd := by simpa [ptrOf] using hcd 0 h0
+    simp only [ptrOf, Nat.reduceEqDiff, ↓reduceIte] at hcnt hcs hm hcd hsrc hwr ⊢
     simp only [natInt8, Int.reduceBEq, Bool.or_self, Bool.not_false, Bool.true_and,
-      Bool.false_eq_true, ↓reduceIte, rgfi_size8_run, hs, hd, run_bind, run_pure, rgfi6_run hs,
-      rgfi7_run hd, canonical_address_p_run, canon_sext hcs0, canon_sext hcd0, Bool.not_true,
-      alignment_checking_enabled_p_run h, trunc_sext65, hseg3,
-      regOfIdx_1, regOfIdx_6, regOfIdx_7, hsrc, hwr, modrm0.1, modrm0.2,
-      hlog, get?_gprSet_rflags, get?_gprSet_log,
-      df_beq, hrep, cnt8_dec, write_iptr_run hnext]
+      Bool.false_eq_true, ↓reduceIte, run_bind, run_pure, rgfi6_run hs, rgfi7_run hd,
+      canonical_address_p_run, canon_sext hcs0, canon_sext hcd0, Bool.not_true,
+      alignment_checking_enabled_p_run h, trunc_sext65, hseg3, hsrc, hwr, modrm0.1, modrm0.2, hrep,
+      cnt8_dec]
     cases rep <;> cases hdf : fl[10] <;> rcases hn with rfl | rfl | rfl | rfl <;>
-    simp only [Bool.false_eq_true, ↓reduceIte, Bool.not_false, Bool.not_true, run_bind, run_pure,
-      strDelta, val_setWidth, hlog, get?_gprSet_log, natInt8, write_rgfi_size8_run',
-      write_rgfi_size8_run,
-      regOfIdx_1, regOfIdx_6, regOfIdx_7, BitVec.reduceBEq, natInt1, natInt2, natInt4,
-      get?_gprSet_rflags, get?_insert_ne, df_beq, hdf, Bool.cond_true, Bool.cond_false,
-      write_iptr_run hnext, hfl', hfl, hlog', cnt8_dec]
+    simp only [Bool.false_eq_true, ↓reduceIte, run_bind, run_pure, strDelta, hlog, natInt8,
+      write_rgfi_size8_run, regOfIdx_1, BitVec.reduceBEq, natInt1, natInt2, natInt4,
+      write_iptr_run hnext]
     all_goals rw [readReg_run_with]
     all_goals simp only [hfl', hfl, get?_gprSet_rflags, df_beq, hdf, Bool.not_false, Bool.not_true,
       ↓reduceIte, Bool.false_eq_true, ptr8_next hcs0, ptr8_next hcd0, write_rgfi6_run,
-      write_rgfi7_run, hlog', hlog, get?_gprSet_log, Int.reduceLE, Int.reduceNeg,
-      run_bind, run_pure, val_setWidth, strDelta, regOfIdx_6, regOfIdx_7, BitVec.reduceBEq,
-      Nat.reduceLeDiff, ptrStep, regOfIdx_1, cnt8_dec, natInt1, natInt2, natInt4, natInt8,
-      Nat.reduceEqDiff]
+      write_rgfi7_run, hlog', hlog, get?_gprSet_log, Int.reduceLE, Int.reduceNeg, val_setWidth,
+      Nat.reduceLeDiff, ptrStep, Nat.reduceEqDiff]
 
 /-- `x86_stos` with a nonzero count or without `rep`. -/
 theorem stos_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
@@ -214,7 +206,8 @@ theorem stos_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (rep : Bool) (hrep : _get_prefixes_rep pf = if rep then 0xF3#8 else 0#8)
     (hsz : (select_operand_size .Mode_64bit (0xAA#8 == op) rex false pf false false false).run σ
       = .ok (n : Int) σ)
-    {va vc vd : BitVec 64} (hax : gprGet? σ.regs .rax = some va) (hc : gprGet? σ.regs .rcx = some vc)
+    {va vc vd : BitVec 64} (hax : gprGet? σ.regs .rax = some va)
+    (hc : gprGet? σ.regs .rcx = some vc)
     (hd : gprGet? σ.regs .rdi = some vd)
     (hcnt : rep = true → ptrOf a vc ≠ 0)
     (hcd : ∀ k < n, Canonical (ptrOf a vd + BitVec.ofNat 64 k))
@@ -239,52 +232,39 @@ theorem stos_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   have hwr := wme_sizeN_run h hrip n hn hcd 0 rfl
   have hn8 : (n : Int).toNat = n := rfl
   simp only [x86_stos, run_bind, hsel, rgfi_sizeA_run a ha 1#4 rex (σ := σ) hc, hcnt',
-    Bool.false_eq_true, ↓reduceIte, hsz, alignment_checking_enabled_p_run h, hseg3,
-    run_pure, hn8]
+    Bool.false_eq_true, ↓reduceIte, hsz, hn8]
   rcases ha with rfl | rfl
   · simp only [ptrOf, ↓reduceIte] at hcnt hcd hsrc hwr ⊢
     simp only [show ((4 : Nat) : Int) = 4 from rfl, Int.reduceBEq, Bool.or_true, Bool.not_true,
       Bool.false_and, Bool.false_eq_true, ↓reduceIte, rgfi_size4_run, hd, run_bind, run_pure,
-      canonical_address_p_run, alignment_checking_enabled_p_run h, trunc_zext65, hseg3,
-      regOfIdx_1, regOfIdx_6, regOfIdx_7, Int.toNat_natCast, hsrc, hwr, modrm0.1, modrm0.2,
-      write_rgfi_size4_run, hlog, get?_gprSet_rflags, get?_gprSet_log, readReg_run hfl,
-      df_beq, hrep, cnt4_dec, write_iptr_run hnext, get?_insert_ne]
+      canonical_address_p_run, alignment_checking_enabled_p_run h, trunc_zext65, regOfIdx_7, hsrc,
+      hwr, hrep]
     cases rep <;> cases hdf : fl[10] <;> rcases hn with rfl | rfl | rfl | rfl <;>
     simp only [natInt1, natInt2, natInt4, natInt8] at hsrc <;>
-    simp only [Bool.false_eq_true, ↓reduceIte, Bool.not_false, Bool.not_true, run_bind, run_pure,
-      ptr4_next, strDelta, stv, write_rgfi_size4_run, hlog, get?_gprSet_log,
-      write_rgfi_size4_run, regOfIdx_6, regOfIdx_7, BitVec.reduceBEq, natInt1, natInt2, natInt4, natInt8,
-      readReg_run hfl, get?_gprSet_rflags, get?_insert_ne, df_beq, hdf, Bool.cond_true, Bool.cond_false,
-      write_iptr_run hnext, readReg_run_with, hfl', hfl, hlog', write_rgfi_size4_run']
+    simp only [Bool.false_eq_true, ↓reduceIte, run_bind, run_pure, strDelta, write_rgfi_size4_run,
+      hlog, write_rgfi_size4_run, BitVec.reduceBEq, natInt1, natInt2, natInt4, natInt8,
+      write_iptr_run hnext]
     all_goals rw [readReg_run_with]
     all_goals simp only [hfl', hfl, get?_gprSet_rflags, df_beq, hdf, Bool.not_false, Bool.not_true,
-      ↓reduceIte, Bool.false_eq_true, ptr4_next, write_rgfi_size4_run', hlog', hlog, get?_gprSet_log,
-      run_bind, run_pure, stv, strDelta, regOfIdx_6, regOfIdx_7, BitVec.reduceBEq,
-      Nat.reduceLeDiff, sw_64_32, ptrStep, regOfIdx_1, cnt4_dec, natInt1, natInt2, natInt4, natInt8]
+      ↓reduceIte, Bool.false_eq_true, ptr4_next, write_rgfi_size4_run', hlog', hlog,
+      get?_gprSet_log, stv, regOfIdx_7, Nat.reduceLeDiff, sw_64_32, ptrStep, regOfIdx_1, cnt4_dec]
 
-  · have hcd0 : Canonical vd := by simpa [ptrOf] using hcd 0 (by rcases hn with rfl | rfl | rfl | rfl <;> decide)
-    simp only [ptrOf, Nat.reduceEqDiff, ↓reduceIte, Int.toNat_natCast] at hcnt hcd hsrc hwr ⊢
+  · have hcd0 : Canonical vd := by
+      simpa [ptrOf] using hcd 0 (by rcases hn with rfl | rfl | rfl | rfl <;> decide)
+    simp only [ptrOf, Nat.reduceEqDiff, ↓reduceIte] at hcnt hcd hsrc hwr ⊢
     simp only [natInt8, Int.reduceBEq, Bool.or_self, Bool.not_false, Bool.true_and,
-      Bool.false_eq_true, ↓reduceIte, rgfi_size8_run, hd, run_bind, run_pure, 
-      rgfi7_run hd, canonical_address_p_run, canon_sext hcd0, Bool.not_true,
-      alignment_checking_enabled_p_run h, trunc_sext65, hseg3,
-      regOfIdx_1, regOfIdx_6, regOfIdx_7, hsrc, hwr, modrm0.1, modrm0.2,
-      hlog, get?_gprSet_rflags, get?_gprSet_log,
-      df_beq, hrep, cnt8_dec, write_iptr_run hnext]
+      Bool.false_eq_true, ↓reduceIte, run_bind, run_pure, rgfi7_run hd, canonical_address_p_run,
+      canon_sext hcd0, Bool.not_true, alignment_checking_enabled_p_run h, trunc_sext65, hsrc, hwr,
+      hrep, cnt8_dec]
     cases rep <;> cases hdf : fl[10] <;> rcases hn with rfl | rfl | rfl | rfl <;>
     simp only [natInt1, natInt2, natInt4, natInt8] at hsrc <;>
-    simp only [Bool.false_eq_true, ↓reduceIte, Bool.not_false, Bool.not_true, run_bind, run_pure,
-      strDelta, stv, hlog, get?_gprSet_log, natInt8, write_rgfi_size8_run',
-      write_rgfi_size8_run,
-      regOfIdx_1, regOfIdx_6, regOfIdx_7, BitVec.reduceBEq, natInt1, natInt2, natInt4,
-      get?_gprSet_rflags, get?_insert_ne, df_beq, hdf, Bool.cond_true, Bool.cond_false,
-      write_iptr_run hnext, hfl', hfl, hlog', cnt8_dec]
+    simp only [Bool.false_eq_true, ↓reduceIte, run_bind, run_pure, strDelta, hlog, natInt8,
+      write_rgfi_size8_run, regOfIdx_1, BitVec.reduceBEq, natInt1, natInt2, natInt4,
+      write_iptr_run hnext]
     all_goals rw [readReg_run_with]
     all_goals simp only [hfl', hfl, get?_gprSet_rflags, df_beq, hdf, Bool.not_false, Bool.not_true,
-      ↓reduceIte, Bool.false_eq_true, ptr8_next hcd0, write_rgfi6_run,
-      write_rgfi7_run, hlog', hlog, get?_gprSet_log, Int.reduceLE, Int.reduceNeg,
-      run_bind, run_pure, stv, strDelta, regOfIdx_6, regOfIdx_7, BitVec.reduceBEq,
-      Nat.reduceLeDiff, ptrStep, regOfIdx_1, cnt8_dec, natInt1, natInt2, natInt4, natInt8,
+      ↓reduceIte, Bool.false_eq_true, ptr8_next hcd0, write_rgfi7_run, hlog', hlog,
+      get?_gprSet_log, Int.reduceLE, Int.reduceNeg, stv, Nat.reduceLeDiff, ptrStep,
       Nat.reduceEqDiff]
 
 

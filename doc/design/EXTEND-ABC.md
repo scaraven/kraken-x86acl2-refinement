@@ -1702,8 +1702,17 @@ directive 1. The encoder is unchanged.
   0x600000), `R` by `rTotal`, and `joint_run`, an `Eventually (step1 Host.exe)` run through all
   five instructions (`rep movsb` with count 2) that jumps back to 0x401000 with rsp restored and
   `11 22` copied. It then applies `headline_ext_step1X` (a model run of at least one step).
-  `headline_ext_retX_joint` does the same for `headline_ext_retX` on `mul rbx; ret` with the
-  return address 0x401000 at rsp (`mulRet_run`).
+  `headline_ext_retX_joint` gives the premises of `headline_ext_retX` on `mul rbx; ret` with the
+  return address 0x401000 at rsp (`mulRet_run`) and applies it, again with a model run of at
+  least one step. Its post is weak: with rax = 0x401000 and rbx = 1 the start state already has
+  the post's pc and rax, so only the rsp conjunct (8 above) separates the post from the start.
+- *Not tested.* As in E1-E5: no `test/lockstep3` directed cells for the new forms, no rep cells
+  that check the `count + 1` model steps, and no lockstep3 Kraken-side or model-side mutation
+  self-test for the family (§6 lockstep3; `test/lockstep3` is outside the stage's files). The
+  hardware vectors run only the default-hint encoding (`66 F3`); the `F3 66` order is proved and
+  checked against LLVM MC (G-enc) but not run on the CPU. The `test/hw` mutation self-test on the
+  181 rep vectors catches every applicable mutation: `hw.py compare --mutate flag` 181/181,
+  `store` 117/117 (64 vectors store nothing), `rip` 181/181.
 
 ## 6. Testing plan
 

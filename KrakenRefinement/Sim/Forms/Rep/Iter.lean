@@ -14,13 +14,12 @@ open KrakenRefinement.Sim.NarrowMem
 
 namespace KrakenRefinement.Sim.Rep
 
-set_option linter.unusedSimpArgs false
-
 variable [SailChoice]
 
 theorem bytes_map {σ : XState} {pc : BitVec 64} {bs : List UInt8} {L : List (BitVec 8)}
     (hmap : bs.map UInt8.toBitVec = L)
-    (hb : ∀ j (hj : j < bs.length), σ.mem[memKey (pc + BitVec.ofNat 64 j)]? = some (bs[j]).toBitVec) :
+    (hb : ∀ j (hj : j < bs.length),
+        σ.mem[memKey (pc + BitVec.ofNat 64 j)]? = some (bs[j]).toBitVec) :
     ∀ j (hj : j < L.length), σ.mem[memKey (pc + BitVec.ofNat 64 j)]? = some L[j] := by
   subst hmap; intro j hj
   rw [hb j (by simpa using hj)]; simp
@@ -29,13 +28,13 @@ theorem hsz_movs (w : Width) (pf : BitVec 52)
     (hopr : _get_prefixes_opr pf = (if w = .W16 then 0x66#8 else 0#8)) (σ : XState) :
     (select_operand_size .Mode_64bit (0xA4#8 == opB 0xA4#8 w) (if rxB w = [] then 0#8 else 0x48#8)
       false pf false false false).run σ = .ok (w.bytes : Int) σ := by
-  cases w <;> simp_all +decide [select_operand_size, in_64bit_mode, opB, rxB, logbitp_bits]
+  cases w <;> simp_all +decide [select_operand_size]
 
 theorem hsz_stos (w : Width) (pf : BitVec 52)
     (hopr : _get_prefixes_opr pf = (if w = .W16 then 0x66#8 else 0#8)) (σ : XState) :
     (select_operand_size .Mode_64bit (0xAA#8 == opB 0xAA#8 w) (if rxB w = [] then 0#8 else 0x48#8)
       false pf false false false).run σ = .ok (w.bytes : Int) σ := by
-  cases w <;> simp_all +decide [select_operand_size, in_64bit_mode, opB, rxB, logbitp_bits]
+  cases w <;> simp_all +decide [select_operand_size]
 
 section Post
 variable [Host] {hints : Nat → Enc.Hint}
@@ -100,7 +99,8 @@ theorem str_decode {k : Nat} {aw w : Width} {i : Instr} (haw : aw = .W64 ∨ aw 
     rw [hf, ← hl, hlen, toBitVec_add_ofNat]
 
 omit [SailChoice] [Host] in
-theorem opB_movs (w : Width) : opB (BitVec.ofNat 8 0xa4) w = 0xA4#8 ∨ opB (BitVec.ofNat 8 0xa4) w = 0xA5#8 := by
+theorem opB_movs (w : Width) :
+    opB (BitVec.ofNat 8 0xa4) w = 0xA4#8 ∨ opB (BitVec.ofNat 8 0xa4) w = 0xA5#8 := by
   cases w <;> decide
 
 omit [Host] in
@@ -129,7 +129,8 @@ theorem movs_iter {k : Nat} {aw w : Width} {rep : Bool} (haw : aw = .W64 ∨ aw 
     ∃ d₁ σ₁, (K d₁).All P ∧ runN 1 σ = some σ₁ ∧
       R Enc.enc hints ⟨if rep then @MachineData.stepString ⟨aw⟩ d₁ .rcx (-1) else d₁,
         if rep then Host.addrOf k else Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ σ₁ ∧
-      Frame ⟨d, Host.addrOf k⟩ σ σ₁ ∧ SameDom ⟨d, Host.addrOf k⟩ ⟨d₁, Host.addrOf k⟩ ∧
+      Frame ⟨d, Host.addrOf k⟩ σ σ₁ ∧
+      SameDom ⟨d, Host.addrOf k⟩ ⟨d₁, Host.addrOf k⟩ ∧
       d₁.regs.get64 .rcx = d.regs.get64 .rcx ∧ d₁.df = d.df := by
   -- Kraken
   simp only [movsStep, stringPtr_eq haw] at hK
@@ -150,13 +151,13 @@ theorem movs_iter {k : Nat} {aw w : Width} {rep : Bool} (haw : aw = .W64 ∨ aw 
   have hadr' : _get_prefixes_adr (pfStr (psB aw w rep rf) (opB 164#8 w)
       ((psB aw w rep rf).length + (rxB w).length)) = if aOf aw = 4 then 0x67#8 else 0#8 := by
     rw [pfStr_adr, hadr]; rcases haw with rfl | rfl <;> simp [aOf]
-  have hrun := movs_run hm hR.pc.1 (aOf aw) ha w.bytes (bytes_cases w) (by rw [pfStr_seg, hseg]; rfl)
+  have hrun := movs_run hm hR.pc.1 (aOf aw) ha w.bytes (bytes_cases w)
+    (by rw [pfStr_seg, hseg]; rfl)
     hadr' rep (by rw [pfStr_rep, hrep]) (hsz_movs w _ (by rw [pfStr_opr, hopr]) σ)
     (hR.regs.1 .rcx) (hR.regs.1 .rsi) (hR.regs.1 .rdi) hcnt hcs _ hms hcd hfl
     ((Host.addrOf k).toBitVec.setWidth 48) hnext
   rw [dispatch_movs] at hfde
-  simp only [run_bind, pfStr_lck, hlck, BitVec.reduceBEq, Bool.false_eq_true, ↓reduceIte,
-    run_pure, hrun] at hfde
+  simp only [pfStr_lck, hlck, BitVec.reduceBEq, Bool.false_eq_true, ↓reduceIte, hrun] at hfde
   rw [hdf] at hfde
   refine ⟨_, _, hK2, runN_one hfde, ?_⟩
   have hv : (BitVec.ofInt w.bits (Int.ofBytes bs1)).toInt =
@@ -171,8 +172,8 @@ theorem movs_iter {k : Nat} {aw w : Width} {rep : Bool} (haw : aw = .W64 ∨ aw 
     refine post_helper (sim_strpost hn8 hR he hwin (v := rbAcc w.bytes _ w.bytes) _ ?_ ?_ ?_ ?_ ?_
       hnext ?_ rfl rfl rfl) rfl (by simp [get64_set64_ne])
     · intro q
-      cases q <;> simp [gprGet?_gprSet_self, gprGet?_gprSet_ne, get64_set64_self,
-          get64_set64_ne, gprGet?_insert_rip, hR.regs.1 _]
+      cases q <;> simp [gprGet?_gprSet_self, gprGet?_gprSet_ne, get64_set64_self, get64_set64_ne,
+          gprGet?_insert_rip, hR.regs.1 _]
     · intro r hr
       rw [get?_gprSet_ne_gpr _ _ _ (gpr_ne_of_not_tracked hr _).symm,
         get?_gprSet_ne_gpr _ _ _ (gpr_ne_of_not_tracked hr _).symm,
@@ -186,8 +187,8 @@ theorem movs_iter {k : Nat} {aw w : Width} {rep : Bool} (haw : aw = .W64 ∨ aw 
     refine post_helper (sim_strpost hn8 hR he hwin (v := rbAcc w.bytes _ w.bytes) _ ?_ ?_ ?_ ?_ ?_
       hR.pc.2 ?_ rfl rfl rfl) rfl (by simp [get64_set64_ne])
     · intro q
-      cases q <;> simp [gprGet?_gprSet_self, gprGet?_gprSet_ne, get64_set64_self,
-          get64_set64_ne, hR.regs.1 _]
+      cases q <;> simp [gprGet?_gprSet_self, gprGet?_gprSet_ne, get64_set64_self, get64_set64_ne,
+          hR.regs.1 _]
     · intro r hr
       rw [get?_gprSet_ne_gpr _ _ _ (gpr_ne_of_not_tracked hr _).symm,
         get?_gprSet_ne_gpr _ _ _ (gpr_ne_of_not_tracked hr _).symm,
@@ -199,7 +200,8 @@ theorem movs_iter {k : Nat} {aw w : Width} {rep : Bool} (haw : aw = .W64 ∨ aw 
     · simp only [hv]
 
 omit [SailChoice] [Host] in
-theorem opB_stos (w : Width) : opB (BitVec.ofNat 8 0xaa) w = 0xAA#8 ∨ opB (BitVec.ofNat 8 0xaa) w = 0xAB#8 := by
+theorem opB_stos (w : Width) :
+    opB (BitVec.ofNat 8 0xaa) w = 0xAA#8 ∨ opB (BitVec.ofNat 8 0xaa) w = 0xAB#8 := by
   cases w <;> decide
 
 omit [Host] in
@@ -231,7 +233,8 @@ theorem stos_iter {k : Nat} {aw w : Width} {rep : Bool} (haw : aw = .W64 ∨ aw 
     ∃ d₁ σ₁, (K d₁).All P ∧ runN 1 σ = some σ₁ ∧
       R Enc.enc hints ⟨if rep then @MachineData.stepString ⟨aw⟩ d₁ .rcx (-1) else d₁,
         if rep then Host.addrOf k else Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ σ₁ ∧
-      Frame ⟨d, Host.addrOf k⟩ σ σ₁ ∧ SameDom ⟨d, Host.addrOf k⟩ ⟨d₁, Host.addrOf k⟩ ∧
+      Frame ⟨d, Host.addrOf k⟩ σ σ₁ ∧
+      SameDom ⟨d, Host.addrOf k⟩ ⟨d₁, Host.addrOf k⟩ ∧
       d₁.regs.get64 .rcx = d.regs.get64 .rcx ∧ d₁.df = d.df := by
   -- Kraken
   simp only [stosStep, stringPtr_eq haw] at hK
@@ -250,13 +253,13 @@ theorem stos_iter {k : Nat} {aw w : Width} {rep : Bool} (haw : aw = .W64 ∨ aw 
   have hadr' : _get_prefixes_adr (pfStr (psB aw w rep rf) (opB 170#8 w)
       ((psB aw w rep rf).length + (rxB w).length)) = if aOf aw = 4 then 0x67#8 else 0#8 := by
     rw [pfStr_adr, hadr]; rcases haw with rfl | rfl <;> simp [aOf]
-  have hrun := stos_run hm hR.pc.1 (aOf aw) ha w.bytes (bytes_cases w) (by rw [pfStr_seg, hseg]; rfl)
+  have hrun := stos_run hm hR.pc.1 (aOf aw) ha w.bytes (bytes_cases w)
+    (by rw [pfStr_seg, hseg]; rfl)
     hadr' rep (by rw [pfStr_rep, hrep]) (hsz_stos w _ (by rw [pfStr_opr, hopr]) σ)
     (hR.regs.1 .rax) (hR.regs.1 .rcx) (hR.regs.1 .rdi) hcnt hcd hfl
     ((Host.addrOf k).toBitVec.setWidth 48) hnext
   rw [dispatch_stos] at hfde
-  simp only [run_bind, pfStr_lck, hlck, BitVec.reduceBEq, Bool.false_eq_true, ↓reduceIte,
-    run_pure, hrun] at hfde
+  simp only [pfStr_lck, hlck, BitVec.reduceBEq, Bool.false_eq_true, ↓reduceIte, hrun] at hfde
   rw [hdf] at hfde
   refine ⟨_, _, hK2, runN_one hfde, ?_⟩
   have hv : (d.regs.get (.low .rax w)).toInt =
@@ -271,8 +274,8 @@ theorem stos_iter {k : Nat} {aw w : Width} {rep : Bool} (haw : aw = .W64 ∨ aw 
       (v := (d.regs.get64 .rax).setWidth (8 * w.bytes)) _ ?_ ?_ ?_ ?_ ?_
       hnext ?_ rfl rfl rfl) rfl (by simp [get64_set64_ne])
     · intro q
-      cases q <;> simp [gprGet?_gprSet_self, gprGet?_gprSet_ne, get64_set64_self,
-          get64_set64_ne, gprGet?_insert_rip, hR.regs.1 _]
+      cases q <;> simp [gprGet?_gprSet_self, gprGet?_gprSet_ne, get64_set64_self, get64_set64_ne,
+          gprGet?_insert_rip, hR.regs.1 _]
     · intro r hr
       rw [get?_gprSet_ne_gpr _ _ _ (gpr_ne_of_not_tracked hr _).symm,
         get?_insert_ne (Model.not_tracked_ne hr).2.symm]
@@ -285,8 +288,8 @@ theorem stos_iter {k : Nat} {aw w : Width} {rep : Bool} (haw : aw = .W64 ∨ aw 
       (v := (d.regs.get64 .rax).setWidth (8 * w.bytes)) _ ?_ ?_ ?_ ?_ ?_
       hR.pc.2 ?_ rfl rfl rfl) rfl (by simp [get64_set64_ne])
     · intro q
-      cases q <;> simp [gprGet?_gprSet_self, gprGet?_gprSet_ne, get64_set64_self,
-          get64_set64_ne, hR.regs.1 _]
+      cases q <;> simp [gprGet?_gprSet_self, gprGet?_gprSet_ne, get64_set64_self, get64_set64_ne,
+          hR.regs.1 _]
     · intro r hr
       rw [get?_gprSet_ne_gpr _ _ _ (gpr_ne_of_not_tracked hr _).symm,
         get?_gprSet_ne_gpr _ _ _ (gpr_ne_of_not_tracked hr _).symm]

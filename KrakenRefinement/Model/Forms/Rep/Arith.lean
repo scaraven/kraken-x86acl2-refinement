@@ -69,7 +69,8 @@ theorem ptr4_next (v : BitVec 64) (δ : Int) :
 theorem cnt8_dec (v : BitVec 64) :
     bits_of_int (BitVec.toNatInt v - 1) 64 = v + BitVec.ofInt 64 (-1) := by
   rw [bits_of_int_eq, BitVec.toNatInt, Int.ofNat_eq_natCast]
-  rw [Int.sub_eq_add_neg, BitVec.ofInt_add, BitVec.ofInt_natCast, BitVec.ofNat_toNat, BitVec.setWidth_eq]
+  rw [Int.sub_eq_add_neg, BitVec.ofInt_add, BitVec.ofInt_natCast, BitVec.ofNat_toNat,
+      BitVec.setWidth_eq]
 theorem setWidth32_ofInt64 (x : Int) : (BitVec.ofInt 64 x).setWidth 32 = BitVec.ofInt 32 x := by
   apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofInt]; omega
 theorem cnt4_dec (v : BitVec 64) :

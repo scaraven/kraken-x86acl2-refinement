@@ -17,12 +17,14 @@ the 32 bytes `jointMem` at 0x600000), and applies it: the run `joint_run` under 
 with rsp restored and `11 22` copied to 0x600002.
 
 `mulRetProg` (`mul %rbx; ret`) gives the same for `headline_ext_retX`, from `startJoint` with the
-return address 0x401000 in the 8 bytes at rsp (`headline_ext_retX_joint`).
+return address 0x401000 in the 8 bytes at rsp (`headline_ext_retX_joint`). Its post is weak:
+the start state already has its pc and rax (rbx = 1), so only the rsp conjunct (8 above) separates
+the post from the start, and that is what gives the model run at least one step.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out
 open KrakenRefinement.Sim KrakenRefinement.Programs KrakenRefinement.Lift
-open KrakenRefinement.Ext.Lift KrakenRefinement.Sim.Classify
+open KrakenRefinement.Ext.Lift KrakenRefinement.Sim.Classify KrakenRefinement.Sim.Rep
 
 namespace KrakenRefinement.Ext
 
@@ -122,13 +124,12 @@ theorem joint_encodable : Encodable Enc.enc (fun _ => {}) :=
   jointImage.encodable joint_noWrap jointImage_check
 
 theorem jointHost_progIn : ProgIn S_ext Host.prog :=
-  Programs3a20.progIn_mono (fun _ h => jointB_sound h) (progIn_of_all (fun _ h => h) jointProg_classified)
-
-theorem jointHost_stackX : stackCheckX Host.prog = true ∧ stackCheck Host.prog = false :=
-  ⟨stackCheckX_witness, stackCheck_witness_false⟩
+  Programs3a20.progIn_mono (fun _ h => jointB_sound h)
+    (progIn_of_all (fun _ h => h) jointProg_classified)
 
 private theorem joint_next (k : Nat) (hk : k < 4) :
-    Host.addrOf k + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr k) = Host.addrOf (k + 1) := by
+    Host.addrOf k + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr k) =
+      Host.addrOf (k + 1) := by
   simp only [Image.host_addrOf]
   revert k
   decide +kernel
@@ -136,37 +137,18 @@ private theorem joint_next (k : Nat) (hk : k < 4) :
 theorem joint_end : jointImage.base + (jointImage.exeProg.map (·.size)).sum = 0x401009 := by
   decide +kernel
 
-theorem joint_byteAddr_lt (hints : Nat → Enc.enc.Hint) {k j : Nat}
-    (hj : j < (codeBytes Enc.enc hints k).length) : (byteAddr k j).toNat < 0x401009 := by
-  have htot :
-      Host.exe.sizeBefore Host.exe.program.length = (jointImage.exeProg.map (·.size)).sum := by
-    simp only [Kraken.Executable.sizeBefore, List.take_length]
-    rw [show Host.exe.program = jointImage.exeProg from jointImage.apply_program]
-  have hst : Host.exe.startAddr.toBitVec.toNat = jointImage.base := by
-    show (Int64.ofNat jointImage.base).toBitVec.toNat = _
-    rw [Int64.toBitVec_ofNat', BitVec.toNat_ofNat]
-    exact Nat.mod_eq_of_lt (by have := joint_end; omega)
-  have hend := joint_end
-  have := byteAddr_toNat_lt (enc_codeBytes_le hints) (by rw [htot, hst]; omega) hj
-  rw [htot, hst] at this
-  omega
-
-theorem jointMem_codeDisjoint (hints : Nat → Enc.enc.Hint) : CodeDisjoint Enc.enc hints jointMem :=
+theorem jointMem_codeDisjoint (hints : Nat → Enc.enc.Hint) :
+    CodeDisjoint Enc.enc hints jointMem :=
   fun _ _ hj hm => by
-    have h1 := joint_byteAddr_lt hints hj
+    have h1 := image_byteAddr_lt joint_noWrap joint_end (by decide) hints hj
     have h2 := jointMem_range hm
     omega
 
 /-- The start state: `jointData` at directive 0. -/
 def startJoint : MachineState := ⟨jointData, Host.addrOf 0⟩
 
-/-- Evaluates a load from the stores into `jointMem` to a literal (see `RepWitness.lean`). -/
-local macro "mem_eval" : tactic => `(tactic| (
-  simp (disch := decide) only [startJoint, jointData, jointMem, MachineData.stepString, MachineData.stringPtr,
-    Mem.loadBytes,
-    Mem.storeInt, Mem.storeBytes, Std.ExtHashMap.union_eq, Std.ExtHashMap.getElem?_union,
-    Std.ExtHashMap.get?_eq_getElem?, get?_At, List.range_succ, List.range_zero]
-  decide +kernel))
+/-- `rep_mem_eval` (`RepWitness.lean`) on `startJoint`. -/
+local macro "mem_eval" : tactic => `(tactic| rep_mem_eval [startJoint, jointData, jointMem])
 
 theorem startJoint_R [SailChoice] (hne : Nonempty SailChoice.src.α) :
     ∃ σ, R Enc.enc (fun _ => {}) startJoint σ :=
@@ -220,7 +202,8 @@ theorem headline_ext_step1X_joint [SailChoice] (hne : Nonempty SailChoice.src.α
       DomMargin startJoint.data.dmem ∧ StackNear startJoint.data ∧
       Eventually (step1 Host.exe) jointPost startJoint ∧
       ∃ σ, R Enc.enc (fun _ => {}) startJoint σ ∧
-        ∃ n σ' s', 0 < n ∧ runN n σ = some σ' ∧ jointPost s' ∧ R Enc.enc (fun _ => {}) s' σ' := by
+        ∃ n σ' s',
+            0 < n ∧ runN n σ = some σ' ∧ jointPost s' ∧ R Enc.enc (fun _ => {}) s' σ' := by
   letI := jointHost
   have hst : StackDisciplineX Host.prog := stackDisciplineX_witness
   obtain ⟨σ, hR⟩ := startJoint_R hne
@@ -263,21 +246,6 @@ theorem mulRetHost_progIn : ProgIn S_ext Host.prog :=
 theorem mulRet_end : mulRetImage.base + (mulRetImage.exeProg.map (·.size)).sum = 0x401004 := by
   decide +kernel
 
-theorem mulRet_byteAddr_lt (hints : Nat → Enc.enc.Hint) {k j : Nat}
-    (hj : j < (codeBytes Enc.enc hints k).length) : (byteAddr k j).toNat < 0x401004 := by
-  have htot :
-      Host.exe.sizeBefore Host.exe.program.length = (mulRetImage.exeProg.map (·.size)).sum := by
-    simp only [Kraken.Executable.sizeBefore, List.take_length]
-    rw [show Host.exe.program = mulRetImage.exeProg from mulRetImage.apply_program]
-  have hst : Host.exe.startAddr.toBitVec.toNat = mulRetImage.base := by
-    show (Int64.ofNat mulRetImage.base).toBitVec.toNat = _
-    rw [Int64.toBitVec_ofNat', BitVec.toNat_ofNat]
-    exact Nat.mod_eq_of_lt (by have := mulRet_end; omega)
-  have hend := mulRet_end
-  have := byteAddr_toNat_lt (enc_codeBytes_le hints) (by rw [htot, hst]; omega) hj
-  rw [htot, hst] at this
-  omega
-
 /-- The start state of `mulRetProg`: `jointData` (the return address 0x401000 at rsp). -/
 def startMulRet : MachineState := ⟨jointData, Host.addrOf 0⟩
 
@@ -287,12 +255,13 @@ theorem startMulRet_R [SailChoice] (hne : Nonempty SailChoice.src.α) :
     (fun _ ha => canonical_of_lt (by have := jointMem_range ha; omega))
     (by simp only [startMulRet, Image.host_addrOf]; decide +kernel)
     (fun _ _ hj hm => by
-      have h1 := mulRet_byteAddr_lt _ hj
+      have h1 := image_byteAddr_lt mulRet_noWrap mulRet_end (by decide) _ hj
       have h2 := jointMem_range hm
       omega)
 
 /-- The post of `mulRetProg`'s run, in `headline_ext_retX`'s shape: returned to 0x401000, rsp 8
-above, and rax = 0x401000 · 1. -/
+above, and rax = 0x401000 (the product 0x401000 · 1). The start state already has the pc and rax
+of the post, so only the rsp conjunct separates the post from the start. -/
 def mulRetPost (st : MachineState) : Prop :=
   st.pc = 0x401000 ∧ rspOf st.data = rspOf startMulRet.data + 8#64 ∧
     st.data.regs.get64 .rax = 0x401000
@@ -318,7 +287,8 @@ theorem mulRet_run : Eventually (step1 Host.exe) mulRetPost startMulRet := by
 end
 
 /-- §2.3 (6) on `mulRetProg`: every premise of `headline_ext_retX` holds from `startMulRet`
-(`r` = 0x401000, `Q` = rax is 0x401000), and `headline_ext_retX` gives a model run to a state
+(`r` = 0x401000, `Q` = rax is 0x401000), and `headline_ext_retX` gives a model run of at least
+one step (`rDetermines`: the start state fails the rsp conjunct of the post) to a state
 `R`-related to a Kraken state that returned to 0x401000 with rsp 8 above. -/
 theorem headline_ext_retX_joint [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := mulRetHost
@@ -327,16 +297,23 @@ theorem headline_ext_retX_joint [SailChoice] (hne : Nonempty SailChoice.src.α) 
       rspOf startMulRet.data ∈ startMulRet.data.dmem ∧ Canonical (0x401000 : Int64).toBitVec ∧
       Eventually (step1 Host.exe) mulRetPost startMulRet ∧
       ∃ σ, R Enc.enc (fun _ => {}) startMulRet σ ∧
-        ∃ n σ' s', runN n σ = some σ' ∧ mulRetPost s' ∧ R Enc.enc (fun _ => {}) s' σ' := by
+        ∃ n σ' s', 0 < n ∧ runN n σ = some σ' ∧ mulRetPost s' ∧
+          R Enc.enc (fun _ => {}) s' σ' := by
   letI := mulRetHost
   have hst : StackDisciplineX Host.prog := stackDisciplineX_of_check stackCheckX_mulRetProg
   have hcan : Canonical (0x401000 : Int64).toBitVec := by decide
   obtain ⟨σ, hR⟩ := startMulRet_R hne
   refine ⟨mulRetHost_progIn, mulRet_encodable, hst, by decide +kernel, jointMem_domMargin,
     jointRsp_mem, hcan, mulRet_run, σ, hR, ?_⟩
-  obtain ⟨n, σ', s', hrun, hpost, hR', -⟩ :=
+  obtain ⟨n, σ', s', hrun, hpost, hR', -, hd⟩ :=
     headline_ext_retX (hints := fun _ => {}) (Q := fun d => d.regs.get64 .rax = 0x401000)
       mulRetHost_progIn mulRet_encodable hst jointMem_domMargin jointRsp_mem hcan hR mulRet_run
-  exact ⟨n, σ', s', hrun, hpost, hR'⟩
+  refine ⟨n, σ', s', Nat.pos_of_ne_zero fun hn => ?_, hrun, hpost, hR'⟩
+  subst hn
+  cases hrun
+  have := rDetermines Enc.enc (fun _ => {}) s' startMulRet σ hR' hR fun a => (hd a).symm
+  subst this
+  -- The start state already has pc = 0x401000 and rax = 0x401000; only rsp separates it.
+  exact absurd hpost.2.1 (by dsimp only [startMulRet, jointData, rspOf]; decide +kernel)
 
 end KrakenRefinement.Ext

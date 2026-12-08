@@ -6,7 +6,8 @@ import KrakenRefinement.Sim.Forms.Rep.Enc
 * `aOf aw`: the address size in bytes (4 at `W32`, 8 otherwise);
 * `stringPtr_eq`, `stepString_eq`, `count_eq`: Kraken's pointer read, pointer step and `rep`
   count, as the model-side `ptrOf`/`ptrStep`;
-* `loadW_all`, `storeW_all`: a load and a store under `Effects.All`, at any width;
+* `loadW_all`, `storeW_all`: a load and a store under `Effects.All`, at any width, and their
+  converses `load_intro`, `store_intro`;
 * `movsStep`, `stosStep`: one iteration; `movs_instrEffect`, `stos_instrEffect`: the instruction
   as `repString` of the iteration under `rep`, else the iteration.
 -/
@@ -64,19 +65,43 @@ theorem storeW_all {d : MachineData} {addr : BitVec 64} {w : Width} {v : w.type}
   | none => simp [hl, Effects.All] at h
   | some bs => exact ⟨⟨bs, rfl⟩, by simpa [hl] using h⟩
 
+/-- The converse of `loadW_all`: a load that succeeds with bytes `bs` continues with them. -/
+theorem load_intro {d : MachineData} {addr : BitVec 64} {w : Width}
+    {ret : w.type → MachineData → Effects} {P : MachineState → Prop} {bs : List UInt8}
+    (hl : Mem.loadBytes d.dmem addr w.bytes = some bs)
+    (h : (ret (BitVec.ofInt w.bits (Int.ofBytes bs)) d).All P) : (d.load addr w ret).All P := by
+  unfold MachineData.load
+  rw [Effects.All_require_read_access]
+  simp only [Mem.loadInt, hl]
+  exact h
+
+/-- The converse of `storeW_all`. -/
+theorem store_intro {d : MachineData} {addr : BitVec 64} {w : Width} {v : w.type}
+    {ret : MachineData → Effects} {P : MachineState → Prop} {bs : List UInt8}
+    (hl : Mem.loadBytes d.dmem addr w.bytes = some bs)
+    (h : (ret { d with dmem := Mem.storeInt d.dmem addr w.bytes v.toInt }).All P) :
+    (d.store addr (w := w) v ret).All P := by
+  unfold MachineData.store
+  rw [Effects.All_require_write_access]
+  simp only [Mem.loadInt, hl]
+  exact h
+
 /-- One `movs` iteration. -/
-def movsStep (aw w : Width) (δ : Int) (s : MachineData) (next : MachineData → Effects) : Effects :=
+def movsStep (aw w : Width) (δ : Int) (s : MachineData) (next : MachineData → Effects) :
+    Effects :=
   s.load (@MachineData.stringPtr ⟨aw⟩ s .rsi) w (fun v s =>
   s.store (@MachineData.stringPtr ⟨aw⟩ s .rdi) v (fun s =>
   next (@MachineData.stepString ⟨aw⟩ (@MachineData.stepString ⟨aw⟩ s .rsi δ) .rdi δ)))
 
 /-- One `stos` iteration. -/
-def stosStep (aw w : Width) (δ : Int) (s : MachineData) (next : MachineData → Effects) : Effects :=
+def stosStep (aw w : Width) (δ : Int) (s : MachineData) (next : MachineData → Effects) :
+    Effects :=
   s.store (@MachineData.stringPtr ⟨aw⟩ s .rdi) (s.regs.get (.low .rax w)) (fun s =>
   next (@MachineData.stepString ⟨aw⟩ s .rdi δ))
 
 section
-variable [Host] (k : Nat) (aw w : Width) (rep : Bool) (dat : MachineData) (P : MachineState → Prop)
+variable [Host] (k : Nat) (aw w : Width) (rep : Bool) (dat : MachineData)
+  (P : MachineState → Prop)
 
 /-- Kraken's successor continuation at directive `k`. -/
 def nextK (d' : MachineData) : Effects :=

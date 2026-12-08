@@ -40,6 +40,24 @@ open KrakenRefinement.Sim KrakenRefinement.Programs KrakenRefinement.Sim.Rep
 
 namespace KrakenRefinement.Ext
 
+/-- Every code byte of the host of `f` lies below `e`, the end of `f`'s laid-out program. -/
+theorem image_byteAddr_lt {f : Image} (hw : f.NoWrap) {e : Nat}
+    (hend : f.base + (f.exeProg.map (·.size)).sum = e) (he : e < 2 ^ 64)
+    (hints : Nat → Enc.enc.Hint) {k j : Nat}
+    (hj : j < (@codeBytes (f.host hw) Enc.enc hints k).length) :
+    (@byteAddr (f.host hw) k j).toNat < e := by
+  letI := f.host hw
+  have htot : Host.exe.sizeBefore Host.exe.program.length = (f.exeProg.map (·.size)).sum := by
+    simp only [Kraken.Executable.sizeBefore, List.take_length]
+    rw [show Host.exe.program = f.exeProg from f.apply_program]
+  have hst : Host.exe.startAddr.toBitVec.toNat = f.base := by
+    show (Int64.ofNat f.base).toBitVec.toNat = _
+    rw [Int64.toBitVec_ofNat', BitVec.toNat_ofNat]
+    exact Nat.mod_eq_of_lt (by omega)
+  have := byteAddr_toNat_lt (enc_codeBytes_le hints) (by rw [htot, hst]; omega) hj
+  rw [htot, hst] at this
+  omega
+
 /-- The bytes of each directive of `stringProg` under the default hint. -/
 def stringBytes : List (List Nat) :=
   [[0xF3, 0xA4], [0x66, 0xF3, 0xA5], [0xF3, 0xA5], [0xF3, 0x48, 0xA5], [0xA4], [0x66, 0xA5],
@@ -79,7 +97,8 @@ private theorem string_next_0 :
     Host.addrOf 0 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 0) = Host.addrOf 1 := by
   simp only [Image.host_addrOf]; decide +kernel
 
-private theorem string_canonical (k : Nat) (hk : k ≤ 32) : Canonical (Host.addrOf k).toBitVec := by
+private theorem string_canonical (k : Nat) (hk : k ≤ 32) :
+    Canonical (Host.addrOf k).toBitVec := by
   simp only [Image.host_addrOf]
   revert k
   decide +kernel
@@ -93,32 +112,17 @@ def repPost (s : MachineState) : Prop :=
   Mem.loadBytes s.data.dmem 0x600002 2 = some [0x11, 0x22] ∧ s.data.regs.get64 .rcx = 0 ∧
     s.pc = Host.addrOf 1
 
-theorem load_intro {d : MachineData} {addr : BitVec 64} {w : Width}
-    {ret : w.type → MachineData → Effects} {P : MachineState → Prop} {bs : List UInt8}
-    (hl : Mem.loadBytes d.dmem addr w.bytes = some bs)
-    (h : (ret (BitVec.ofInt w.bits (Int.ofBytes bs)) d).All P) : (d.load addr w ret).All P := by
-  unfold MachineData.load
-  rw [Effects.All_require_read_access]
-  simp only [Mem.loadInt, hl]
-  exact h
-
-theorem store_intro {d : MachineData} {addr : BitVec 64} {w : Width} {v : w.type}
-    {ret : MachineData → Effects} {P : MachineState → Prop} {bs : List UInt8}
-    (hl : Mem.loadBytes d.dmem addr w.bytes = some bs)
-    (h : (ret { d with dmem := Mem.storeInt d.dmem addr w.bytes v.toInt }).All P) :
-    (d.store addr (w := w) v ret).All P := by
-  unfold MachineData.store
-  rw [Effects.All_require_write_access]
-  simp only [Mem.loadInt, hl]
-  exact h
-
-/-- Evaluates a `Mem.loadBytes` of the stores into `repMem` to a literal: the lookups become
-list indexing (`get?_At`), then the kernel decides the closed goal. -/
-local macro "mem_eval" : tactic => `(tactic| (
-  simp (disch := decide) only [startRep, repMem, MachineData.stepString, Mem.loadBytes, Mem.storeInt, Mem.storeBytes,
-    Std.ExtHashMap.union_eq, Std.ExtHashMap.getElem?_union, Std.ExtHashMap.get?_eq_getElem?,
-    get?_At, List.range_succ, List.range_zero]
+/-- `rep_mem_eval [defs]` evaluates a `Mem.loadBytes` of string-instruction stores into a literal
+data memory to a literal: `defs` unfolds the start state and its memory, the lookups become list
+indexing (`get?_At`), then the kernel decides the closed goal. -/
+scoped macro "rep_mem_eval" "[" defs:Lean.Parser.Tactic.simpLemma,* "]" : tactic => `(tactic| (
+  simp (disch := decide) only [$defs,*, MachineData.stepString, MachineData.stringPtr,
+    Mem.loadBytes, Mem.storeInt, Mem.storeBytes, Std.ExtHashMap.union_eq,
+    Std.ExtHashMap.getElem?_union, Std.ExtHashMap.get?_eq_getElem?, get?_At, List.range_succ,
+    List.range_zero]
   decide +kernel))
+
+local macro "mem_eval" : tactic => `(tactic| rep_mem_eval [startRep, repMem])
 
 /-- Kraken: one step of `rep movsb` from `startRep` copies `11 22` from 0x600000 to 0x600002. -/
 theorem repMovsb_first_step : Eventually step1C repPost startRep := by
@@ -143,26 +147,10 @@ theorem repMovsb_first_step : Eventually step1C repPost startRep := by
 theorem string_end : stringImage.base + (stringImage.exeProg.map (·.size)).sum = 0x401050 := by
   decide +kernel
 
-/-- Every code byte of `stringHost` lies below `0x401050`, the end of `stringProg`. -/
-theorem string_byteAddr_lt (hints : Nat → Enc.enc.Hint) {k j : Nat}
-    (hj : j < (codeBytes Enc.enc hints k).length) : (byteAddr k j).toNat < 0x401050 := by
-  have htot :
-      Host.exe.sizeBefore Host.exe.program.length = (stringImage.exeProg.map (·.size)).sum := by
-    simp only [Kraken.Executable.sizeBefore, List.take_length]
-    rw [show Host.exe.program = stringImage.exeProg from stringImage.apply_program]
-  have hst : Host.exe.startAddr.toBitVec.toNat = stringImage.base := by
-    show (Int64.ofNat stringImage.base).toBitVec.toNat = _
-    rw [Int64.toBitVec_ofNat', BitVec.toNat_ofNat]
-    exact Nat.mod_eq_of_lt (by have := string_end; omega)
-  have hend := string_end
-  have := byteAddr_toNat_lt (enc_codeBytes_le hints) (by rw [htot, hst]; omega) hj
-  rw [htot, hst] at this
-  omega
-
 /-- No code byte is in `repMem` (0x600000-0x600003). -/
 theorem repMem_codeDisjoint (hints : Nat → Enc.enc.Hint) : CodeDisjoint Enc.enc hints repMem :=
   fun _ _ hj hm => by
-    have h1 := string_byteAddr_lt hints hj
+    have h1 := image_byteAddr_lt string_noWrap string_end (by decide) hints hj
     have h2 := range_of_mem_At (by decide) hm
     simp at h2
     omega
@@ -185,7 +173,8 @@ at directive 1. -/
 theorem headline_ext_repMovsb_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := stringHost
     ∃ σ, R Enc.enc (fun _ => {}) startRep σ ∧
-      ∃ n σ' s', 0 < n ∧ runN n σ = some σ' ∧ repPost s' ∧ R Enc.enc (fun _ => {}) s' σ' := by
+      ∃ n σ' s',
+          0 < n ∧ runN n σ = some σ' ∧ repPost s' ∧ R Enc.enc (fun _ => {}) s' σ' := by
   letI := stringHost
   obtain ⟨σ, hR⟩ := startRep_R hne
   obtain ⟨n, σ', s', hrun, hpost, hR', -, hd⟩ :=

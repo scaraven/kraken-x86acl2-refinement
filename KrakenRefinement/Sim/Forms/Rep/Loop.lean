@@ -15,8 +15,6 @@ open KrakenRefinement.Sim.NarrowMem
 
 namespace KrakenRefinement.Sim.Rep
 
-set_option linter.unusedSimpArgs false
-
 theorem dec64 (v : BitVec 64) (c : Nat) (h : v.toNat = c + 1) :
     (v + BitVec.ofInt 64 (-1)).toNat = c := by
   rw [BitVec.toNat_add, BitVec.toNat_ofInt]
@@ -47,7 +45,7 @@ theorem ptr_dec (a : Nat) (ha : a = 4 ∨ a = 8) (v : BitVec 64) (c : Nat)
 
 theorem runN_succ_of_one [SailChoice] {σ σ₁ : XState} (h : runN 1 σ = some σ₁) (n : Nat) :
     runN (n + 1) σ = runN n σ₁ := by
-  simp only [runN, Option.bind_eq_bind] at h ⊢
+  simp only [runN] at h ⊢
   cases hx : xstep σ with
   | none => simp [hx] at h
   | some σ' => simp [hx] at h ⊢; rw [h]
@@ -85,8 +83,7 @@ theorem movs_zero {k : Nat} {aw w : Width} (haw : aw = .W64 ∨ aw = .W32)
     (fun _ _ _ => rfl) (by rcases opB_movs w with h | h <;> simp [h]) hk he hR
   obtain ⟨hlck, -, hadr, hrep, -⟩ := psB_fold aw w true rf
   rw [dispatch_movs] at hfde
-  simp only [run_bind, pfStr_lck, hlck, BitVec.reduceBEq, Bool.false_eq_true, ↓reduceIte,
-    run_pure] at hfde
+  simp only [pfStr_lck, hlck, BitVec.reduceBEq, Bool.false_eq_true, ↓reduceIte] at hfde
   rw [movs_rep0_run hR.mode (aOf aw) (aOf_cases haw)
     (by rw [pfStr_adr, hadr]; rcases haw with rfl | rfl <;> simp [aOf])
     (by rw [pfStr_rep, hrep]; rfl) (hR.regs.1 .rcx) h0 _ hnext] at hfde
@@ -104,8 +101,7 @@ theorem stos_zero {k : Nat} {aw w : Width} (haw : aw = .W64 ∨ aw = .W32)
     (fun _ _ _ => rfl) (by rcases opB_stos w with h | h <;> simp [h]) hk he hR
   obtain ⟨hlck, -, hadr, hrep, -⟩ := psB_fold aw w true rf
   rw [dispatch_stos] at hfde
-  simp only [run_bind, pfStr_lck, hlck, BitVec.reduceBEq, Bool.false_eq_true, ↓reduceIte,
-    run_pure] at hfde
+  simp only [pfStr_lck, hlck, BitVec.reduceBEq, Bool.false_eq_true, ↓reduceIte] at hfde
   rw [stos_rep0_run hR.mode (aOf aw) (aOf_cases haw)
     (by rw [pfStr_adr, hadr]; rcases haw with rfl | rfl <;> simp [aOf])
     (by rw [pfStr_rep, hrep]; rfl) (hR.regs.1 .rcx) h0 _ hnext] at hfde
@@ -119,8 +115,10 @@ theorem rep_loop {k : Nat} {aw : Width} (haw : aw = .W64 ∨ aw = .W32)
       R Enc.enc hints ⟨d, Host.addrOf k⟩ σ → d.df = df0 →
       ptrOf (aOf aw) (d.regs.get64 .rcx) ≠ 0 → (step d K).All P →
       ∃ d₁ σ₁, (K d₁).All P ∧ runN 1 σ = some σ₁ ∧
-        R Enc.enc hints ⟨@MachineData.stepString ⟨aw⟩ d₁ .rcx (-1), Host.addrOf k⟩ σ₁ ∧
-        Frame ⟨d, Host.addrOf k⟩ σ σ₁ ∧ SameDom ⟨d, Host.addrOf k⟩ ⟨d₁, Host.addrOf k⟩ ∧
+        R Enc.enc hints ⟨@MachineData.stepString ⟨aw⟩ d₁ .rcx (-1), Host.addrOf k⟩
+          σ₁ ∧
+        Frame ⟨d, Host.addrOf k⟩ σ σ₁ ∧
+        SameDom ⟨d, Host.addrOf k⟩ ⟨d₁, Host.addrOf k⟩ ∧
         d₁.regs.get64 .rcx = d.regs.get64 .rcx ∧ d₁.df = d.df)
     (hzero : ∀ (d : MachineData) (σ : XState), R Enc.enc hints ⟨d, Host.addrOf k⟩ σ →
       ptrOf (aOf aw) (d.regs.get64 .rcx) = 0 →
@@ -143,9 +141,11 @@ theorem rep_loop {k : Nat} {aw : Width} (haw : aw = .W64 ∨ aw = .W32)
     intro d σ hR hdf hc hall
     have hne : ptrOf (aOf aw) (d.regs.get64 .rcx) ≠ 0 := by
       intro h; rw [h] at hc; simp at hc
-    obtain ⟨d₁, σ₁, hK, h1, hR₁, hF₁, hD₁, hrcx, hdf₁⟩ := hiter d σ _ hR hdf hne hall
-    have hc' : (ptrOf (aOf aw) ((@MachineData.stepString ⟨aw⟩ d₁ .rcx (-1)).regs.get64 .rcx)).toNat
-        = c := by
+    obtain ⟨d₁, σ₁, hK, h1, hR₁, hF₁, hD₁, hrcx, hdf₁⟩ :=
+      hiter d σ _ hR hdf hne hall
+    have hc' :
+        (ptrOf (aOf aw) ((@MachineData.stepString ⟨aw⟩ d₁ .rcx (-1)).regs.get64 .rcx)).toNat
+          = c := by
       rw [stepString_eq haw]
       simp only [get64_set64_self]
       rw [hrcx]; exact ptr_dec _ (aOf_cases haw) _ _ hc

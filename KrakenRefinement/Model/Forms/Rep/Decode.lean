@@ -37,7 +37,8 @@ macro "pf_field" : tactic => `(tactic| (
     _get_prefixes_seg, _get_prefixes_opr, _get_prefixes_rep, _update_prefixes_num,
     _update_prefixes_nxt, Sail.BitVec.updateSubrange, Sail.BitVec.updateSubrange',
     Sail.BitVec.extractLsb]
-  try (have : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 ∨ i = 7 := by omega
+  try (have : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 ∨ i = 7 := by
+         omega
        rcases this with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp_all <;> omega)))
 
 theorem pfStr_lck (ps op p) :
@@ -161,7 +162,8 @@ theorem str_fetch {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (x86_fetch_decode_execute ()).run σ =
       (one_byte_opcode_execute .Mode_64bit (pc.setWidth 48)
         ((pc + BitVec.ofNat 64 (ps ++ rx ++ [op]).length).setWidth 48)
-        (pfStr ps op (ps.length + rx.length)) (if rx = [] then 0#8 else 0x48#8) op 0#8 0#8).run σ := by
+        (pfStr ps op (ps.length + rx.length)) (if rx = [] then 0#8 else 0x48#8) op 0#8 0#8).run
+          σ := by
   obtain ⟨hcode, hnrex, hvex, hevex, hmp⟩ := strOp_facts hop
   have hlen : (ps ++ rx ++ [op]).length = ps.length + rx.length + 1 := by simp; omega
   simp only [hlen] at hc ⊢
