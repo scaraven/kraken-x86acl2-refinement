@@ -3,6 +3,7 @@ import KrakenRefinement.Glue.EncTransfer
 -- Batch predicates under `Enc.encX` (EXTEND-ABC §2.1): one `import` line per batch.
 import KrakenRefinement.Sim.Forms.Sse
 import KrakenRefinement.Sim.Forms.Vex
+import KrakenRefinement.Sim.Forms.VexPadd
 
 /-!
 # `S_extX`: the extended instruction set under the extended encoder `Enc.encX`
@@ -80,6 +81,7 @@ set_option linter.unusedVariables false in
 def S_C (i : Instr) : Prop :=
   False
   ∨ Sim.Vex.S_vex i
+  ∨ Sim.Vex.S_vexPadd i
 
 /-- Every proved instruction form under the extended encoder `Enc.encX`. -/
 def S_extX (i : Instr) : Prop := S_ext i ∨ Sim.Sse.S_sse i ∨ S_C i

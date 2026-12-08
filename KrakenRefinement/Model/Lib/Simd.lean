@@ -17,9 +17,10 @@ numbers:
   `(packedBinOp 32 (· + ·) a b).toNat`.
 
 This holds at every multiple of 32 up to 32736 bits, so it serves the legacy `paddd` (128 bits, by
-`simd_add_spec_packed (k := 4)`) as well as `vpaddd` (128 and 256 bits). `addLanes_comm` gives
-the sum with the operands exchanged (the encoder's `swap` hint exchanges the two sources). Nothing
-here evaluates a wide literal: all statements are by induction on the lane count.
+`simd_add_spec_packed (k := 4)`) as well as `vpaddd` (128 and 256 bits). `addLanes_comm` and
+`packedAdd_comm` give the sum with the operands exchanged (the encoder's `swap` hint exchanges
+the two sources). Nothing here evaluates a wide literal: all statements are by induction on the
+lane count.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
@@ -150,6 +151,13 @@ theorem packedAdd_toNat (k : Nat) : ∀ (w : Nat) (_ : w = 32 * k) (a b : BitVec
     generalize b.toNat = y at hb ⊢
     subst hw
     exact addLanes_succ k x y ha hb
+
+omit [SailChoice] in
+/-- Kraken's packed 32-bit add at a multiple of 32 bits is commutative. -/
+theorem packedAdd_comm {w k : Nat} (hw : w = 32 * k) (a b : BitVec w) :
+    BitVec.packedBinOp 32 (· + ·) a b = BitVec.packedBinOp 32 (· + ·) b a := by
+  apply BitVec.eq_of_toNat_eq
+  rw [packedAdd_toNat k w hw, packedAdd_toNat k w hw, addLanes_comm]
 
 /-! ## Both -/
 

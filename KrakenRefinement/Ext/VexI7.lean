@@ -16,8 +16,11 @@ theorem not_extX_ymm_store (aw : Width) (m : AddrExpr) (src : AvxRegOrMem .W256)
     ¬ S_extX (.avx aw .W256 (.vmovups (.mem m) src)) ∧
       ¬ S_extX (.avx aw .W256 (.vmovdqu (.mem m) src)) := by
   constructor <;>
-  · rintro (h | ⟨_, _, _, h | h | h | h⟩ | (h | ⟨_, _, _, h | h | h | h⟩ | ⟨_, _, h⟩))
+  · rintro (h | h | h)
     · exact ext_not_vex _ h rfl
-    all_goals first | exact h | cases h
+    all_goals
+      revert h
+      unfold_instr_preds
+      simp
 
 end KrakenRefinement.Ext

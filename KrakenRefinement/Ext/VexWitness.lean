@@ -40,7 +40,8 @@ theorem extXVB_sound {i : Instr} (h : extXVB i = true) : S_extX i := by
   rcases h with (h | h) | h
   · exact ext_le_extX i (xmss3a20_le_ext i (Or.inl (xmssB_sound h)))
   · exact Or.inr (Or.inl (Sse.sseB_sound h))
-  · exact Or.inr (Or.inr (Or.inr (Vex.vexB_sound h)))
+  · have h := Vex.vexB_sound h
+    simp only [S_extX, S_C, h, true_or, or_true]
 
 /-- A scalar `add`, a 256-bit VEX move, `vzeroupper` and `ret`. -/
 def vexProg : Program :=
