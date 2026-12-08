@@ -3,11 +3,13 @@
 
   run.py forms  --work DIR [--jobs N] [--nstates 12] [--k 10] [--kmut flag:add] [--only FORM]
   run.py forms  --directed --work DIR [--jobs N] [--perclass 12] [--k 10] [--only FORM]
+  run.py forms  --directed --cells FILE --work DIR [--jobs N] [--perclass 30]
   run.py xmss   --work DIR --proj PROJ [--jobs N] [--only NAME,NAME] [--nrandom R] [--maxsteps M] [--kmut ...]
 
 `forms` runs test/lockstep3/RunForms.lean from the repository root, sharded over N processes;
 with --directed it runs RunDirected.lean (flag forms only, operands aimed at each flag class),
-writing forms.d<i>.jsonl so that summarize.py reads both kinds from one directory.
+writing forms.d<i>.jsonl so that summarize.py reads both kinds from one directory; with --cells FILE
+it runs only the listed (form, class) cells in ext mode (RunDirected.lean, L3_CELLS) into forms.x<i>.jsonl.
 `xmss` runs RunXmss.lean inside the Lake project made by setup.sh (PROJ), one process per
 (program, start state) job. Every Lean process has a timeout (L3_TIMEOUT, default 5400 s).
 """
@@ -38,6 +40,7 @@ def main():
     ap.add_argument("--directed", action="store_true")
     ap.add_argument("--perclass", type=int, default=12)
     ap.add_argument("--only")
+    ap.add_argument("--cells")
     ap.add_argument("--proj")
     ap.add_argument("--nrandom", type=int, default=3)
     ap.add_argument("--maxsteps", type=int, default=20000)
@@ -48,12 +51,14 @@ def main():
     jobs = []
     if a.mode == "forms":
         tag, script = ("d", "RunDirected.lean") if a.directed else ("", "RunForms.lean")
+        if a.cells: tag = "x"
         for i in range(a.jobs):
             env = dict(os.environ, L3_OUT=f"{a.work}/forms.{tag}{i}.jsonl", L3_SHARD=f"{i}/{a.jobs}",
                        L3_NSTATES=str(a.nstates), L3_K=str(a.k), L3_SEED=str(a.seed),
                        L3_PERCLASS=str(a.perclass))
             if a.kmut: env["L3_KMUT"] = a.kmut
             if a.only: env["L3_ONLY"] = a.only
+            if a.cells: env["L3_CELLS"] = os.path.abspath(a.cells)
             jobs.append((["lake", "env", "lean", f"test/lockstep3/{script}"], env, REPO, f"{a.work}/forms.{tag}{i}.log"))
     else:
         proj = os.path.abspath(a.proj)

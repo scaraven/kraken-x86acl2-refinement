@@ -103,8 +103,35 @@ def hitsCls (f : Option Bool × Option Bool × Option Bool × Option Bool) (t : 
 
 def writes (mn : String) : Bool := !(mn == "cmp" || mn == "test")
 
-/-- An edge-biased value of width `w`. -/
-def pickVal (w : Nat) : Rng Nat := do
+/-- Values for the cells the default search misses (pass 3, `ext` mode): powers of two tied to
+the shift count `m` (a zero `shl` result with CF set needs `a = k·2^(w-m)`; a zero `shrd`
+result with CF set needs `a ∈ [2^(m-1), 2^m)` and `b ≡ 0 mod 2^m`), and values within `2^31`
+of `2^(w-1)` or of `2^w`, which with a negative 32-bit immediate give CF and OF together. -/
+def special (w m : Nat) : List Nat :=
+  let M := 2 ^ w
+  [0, 2 ^ ((w - m) % w), 2 ^ ((m + w - 1) % w), 2 ^ (m % w), (3 * 2 ^ ((w - m) % w)) % M,
+   2 ^ (w - 1), 2 ^ (w - 1) - 1, M - 1]
+
+/-- The extended value choice of `ext` mode (shift count `m`): the five cases of `pickVal`
+and four more aimed at `special` and at the windows near `2^(w-1)` and `2^w`. -/
+def pickValX (w m : Nat) : Rng Nat := do
+  let M := 2 ^ w
+  let win := 2 ^ (min 31 (w - 1))
+  match ← below 9 with
+  | 0 => pure ((← pickL edge) % M)
+  | 1 => pure (← bits w)
+  | 2 => pure (← below 64)
+  | 3 => pure (← bits ((← below w) + 1))
+  | 4 => pure ((2 ^ (w - 1) + (← below 64) + M - 32) % M)
+  | 5 => pickL (special w m)
+  | 6 => pure ((2 ^ (w - 1) + M - win + (← below (2 * win))) % M)
+  | 7 => pure (M - 1 - (← below win))
+  | _ => pure (((2 * (← below 4) + 1) <<< (← below w)) % M)
+
+/-- An edge-biased value of width `w`; `ext = some m` selects `pickValX w m`. With `ext = none`
+the random stream is that of passes 1 and 2. -/
+def pickVal (w : Nat) (ext : Option Nat := none) : Rng Nat := do
+  if let some m := ext then return ← pickValX w m
   let M := 2 ^ w
   match ← below 5 with
   | 0 => pure ((← pickL edge) % M)
@@ -114,7 +141,7 @@ def pickVal (w : Nat) : Rng Nat := do
   | _ => pure ((2 ^ (w - 1) + (← below 64) + M - 32) % M)
 
 /-- A value related to `x` (so that zero, equal, complementary and carrying results are found). -/
-def relVal (w x : Nat) : Rng Nat := do
+def relVal (w x : Nat) (ext : Option Nat := none) : Rng Nat := do
   let M := 2 ^ w
   match ← below 7 with
   | 0 => pure x
@@ -123,7 +150,7 @@ def relVal (w x : Nat) : Rng Nat := do
   | 3 => pure ((x + 1) % M)
   | 4 => pure ((x + M - 1) % M)
   | 5 => pure ((M - 1 - x + (← below 4)) % M)
-  | _ => pickVal w
+  | _ => pickVal w ext
 
 /-- An operand slot: a value already fixed (a written register or slot, or a register read
 before) or a free one, and whether it is an immediate of `immBits` bits sign-extended. -/
@@ -138,17 +165,17 @@ def immOk (w : Nat) (s : Slot) (v : Nat) : Bool :=
   | some k => let i := toInt w v; v != 0 && -(2 ^ (k - 1) : Int) ≤ i && i < 2 ^ (k - 1)
 
 /-- Search values for the destination `sa` and source `sb` hitting `t`; `none` if no try does. -/
-def solve (mn : String) (w cnt : Nat) (sa sb : Slot) (t : Cls) (tries : Nat := 400) :
-    Rng (Option (Nat × Nat)) := do
+def solve (mn : String) (w cnt : Nat) (sa sb : Slot) (t : Cls) (tries : Nat := 400)
+    (ext : Option Nat := none) : Rng (Option (Nat × Nat)) := do
   for _ in List.range tries do
     let aFirst ← coin
     let (a, b) ← if aFirst then do
-        let a ← match sa.fixed with | some v => pure v | none => pickVal w
-        let b ← match sb.fixed with | some v => pure v | none => relVal w a
+        let a ← match sa.fixed with | some v => pure v | none => pickVal w ext
+        let b ← match sb.fixed with | some v => pure v | none => relVal w a ext
         pure (a, b)
       else do
-        let b ← match sb.fixed with | some v => pure v | none => pickVal w
-        let a ← match sa.fixed with | some v => pure v | none => relVal w b
+        let b ← match sb.fixed with | some v => pure v | none => pickVal w ext
+        let a ← match sa.fixed with | some v => pure v | none => relVal w b ext
         pure (a, b)
     if !(immOk w sb b) then continue
     if hitsCls (flagsOf mn w a b cnt t).1 t then return some (a, b)
@@ -208,7 +235,8 @@ def memD (kind : String) (base idx : String) (idxVal : Nat) (useRsp : Bool) (i :
 def isReg (k : String) : Bool := k == "r64" || k == "r32" || k == "r16" || k == "r8"
 
 /-- One directed instance of a flag-writing form. Returns the new state. -/
-def instanceD (key : String) (i : Nat) (t : Cls) (cnt : Nat) (idxVal : Nat) (g : G) : Rng G := do
+def instanceD (key : String) (i : Nat) (t : Cls) (cnt : Nat) (idxVal : Nat) (g : G)
+    (ext : Bool := false) : Rng G := do
   let parts := key.splitOn " "
   let mn := parts.headD ""
   let w := ((parts.getD 2 "w64").drop 1).toString.toNat!
@@ -235,7 +263,8 @@ def instanceD (key : String) (i : Nat) (t : Cls) (cnt : Nat) (idxVal : Nat) (g :
   let cnt ← if k1 == "imm8:1" then pure 1
     else if k1 == "imm8:int" then do pure (2 + (← below (w - 2)))
     else pure cnt
-  let res ← solve mn w cnt sa sb t
+  let res ← if ext then solve mn w cnt sa sb t 4000 (some (cnt % (if w == 64 then 64 else 32)))
+    else solve mn w cnt sa sb t
   let (a, b, hit) ← match res with
     | some (a, b) => pure (a, b, true)
     | none => do
@@ -279,7 +308,8 @@ def instanceD (key : String) (i : Nat) (t : Cls) (cnt : Nat) (idxVal : Nat) (g :
 
 /-- A directed program of `K` instances of `key` aimed at class `t`, its needs, and the number
 of instances the search solved (out of the writer instances). -/
-def genDirected (key : String) (K : Nat) (t : Cls) : Rng (String × Needs × Nat × Nat) := do
+def genDirected (key : String) (K : Nat) (t : Cls) (ext : Bool := false) :
+    Rng (String × Needs × Nat × Nat) := do
   let parts := key.splitOn " "
   let mn := parts.headD ""
   let ops := (parts.getD 3 "").splitOn ","
@@ -300,10 +330,16 @@ def genDirected (key : String) (K : Nat) (t : Cls) : Rng (String × Needs × Nat
   let mut cnt := 0
   if usesCl then
     free := free.erase "rcx"
-    cnt ← do if (← below 3) == 0 then pure 1 else pure (2 + (← below 62))
+    cnt ← if ext then do
+        -- `ext` mode also draws counts 0 and 64 (count 0 mod 64: flags kept)
+        match ← below 4 with
+        | 0 => pickL [0, 64]
+        | 1 => pure 1
+        | _ => pure (2 + (← below 62))
+      else do if (← below 3) == 0 then pure 1 else pure (2 + (← below 62))
     needs := { needs with regVals := needs.regVals ++ [("rcx", cnt)] }
   let mut g : G := { needs, free }
-  for i in List.range K do g ← instanceD key i t cnt idxVal g
+  for i in List.range K do g ← instanceD key i t cnt idxVal g ext
   let body := "\n".intercalate (g.lines.toList.map ("  " ++ ·))
   pure (s!"start:\n{body}\nend:\n  nop\nF:\n  ret\n", g.needs, g.hits, g.solved)
 
@@ -320,16 +356,19 @@ def reachable (key : String) : List Cls :=
 
 /-- Directed runs of one form: `perClass` start states per reachable class, each under every
 choice source. Rows carry the target class and the search's hit count. -/
-def runFormD (key : String) (perClass K : Nat) (seed0 : Nat) (choices : List String) (opts : Opts) :
-    IO (Array Json) := do
-  let ts := reachable key
+def runFormD (key : String) (perClass K : Nat) (seed0 : Nat) (choices : List String) (opts : Opts)
+    (targets : Option (List Cls) := none) : IO (Array Json) := do
+  -- `targets` given: `ext` mode on exactly those classes (pass 3, short cells), own seed range
+  let ext := targets.isSome
+  let ts := targets.getD (reachable key)
   let mut out : Array Json := #[]
   for j in List.range (perClass * ts.length) do
     let t := ts[j % ts.length]!
-    let seed : UInt64 := mix (seed0.toUInt64 * 1000003 + j.toUInt64 + 7777 + (hash key))
-    let ((src, needs, hits, solved), _) := (genDirected key K t).run seed
-    let tag (o : Json) : Json := o.setObjVal! "target" (toJson (Cls.name t)) |>.setObjVal! "solved" (toJson s!"{hits}/{solved}")
+    let seed : UInt64 := mix (seed0.toUInt64 * 1000003 + j.toUInt64 + (if ext then 5555 else 7777) + (hash key))
+    let ((src, needs, hits, solved), _) := (genDirected key K t ext).run seed
+    let tag0 (o : Json) : Json := o.setObjVal! "target" (toJson (Cls.name t)) |>.setObjVal! "solved" (toJson s!"{hits}/{solved}")
       |>.setObjVal! "directed" (toJson true)
+    let tag (o : Json) : Json := if ext then (tag0 o).setObjVal! "ext" (toJson true) else tag0 o
     let prog ← try Kraken.X64.Parser.parse src catch e =>
       out := out.push (tag (Json.mkObj [("form", key), ("seed", toString seed), ("error", s!"parse: {e}"), ("src", src)])); continue
     let hintF : Nat → Enc.Hint := fun _ => {}
