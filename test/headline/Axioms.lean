@@ -361,6 +361,9 @@ end ConcreteExt
 #check_std_axioms KrakenRefinement.Sim.ExtMisc.instrSim_jmpReg
 #check_std_axioms KrakenRefinement.Sim.ExtMisc.instrSim_jmpMem
 #check_std_axioms KrakenRefinement.Sim.ExtMisc.instrSim_callMem
+#check_std_axioms KrakenRefinement.Sim.ExtMisc.instrSim_bswap64
+#check_std_axioms KrakenRefinement.Sim.ExtMisc.instrSim_bswap32
+#check_std_axioms KrakenRefinement.Model.ExtMisc.bswap_exec_run
 #check_std_axioms KrakenRefinement.Sim.ExtMisc.instrSim_extMisc
 #check_axioms_le KrakenRefinement.Sim.ExtMisc.Classify.extMiscB_sound [propext]
 #check_std_axioms KrakenRefinement.Ext.extMisc_le_ext

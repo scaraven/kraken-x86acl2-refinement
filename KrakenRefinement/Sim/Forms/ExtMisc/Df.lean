@@ -43,7 +43,8 @@ theorem FlagsAgree.df [SailChoice] {d d' : MachineData} {σ σ' : XState} (h : F
   obtain ⟨g, hg, h0, h2, h4, h6, h7, h11, -⟩ := h
   rw [hf] at hg; cases hg
   refine ⟨_, hf', ?_⟩
-  simp only [← BitVec.getLsbD_eq_getElem, _update_rflagsbits_df, hs, hdf] at h0 h2 h4 h6 h7 h11 ⊢
+  simp only [← BitVec.getLsbD_eq_getElem, _update_rflagsbits_df, hs, hdf]
+    at h0 h2 h4 h6 h7 h11 ⊢
   simp (disch := decide) only [getLsbD_update_bit_ne, getLsbD_update_bit_same,
     getLsbD_bool_to_bits]
   exact ⟨h0, h2, h4, h6, h7, h11, trivial⟩
@@ -62,7 +63,8 @@ theorem sim_df_rip (hR : R E hints s σ) {pc : BitVec 64} {f : BitVec 32}
     (hs : s'.data.status = s.data.status) (hdf : s'.data.df = b)
     (hdmem : s'.data.dmem = s.data.dmem) (hpc : pc = s'.pc.toBitVec)
     (hcan : Canonical s'.pc.toBitVec) :
-    ∃ n σ' s', runN n σ = some σ' ∧ Q s' ∧ R E hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s' := by
+    ∃ n σ' s', runN n σ = some σ' ∧ Q s' ∧ R E hints s' σ' ∧ Frame s σ σ' ∧
+      SameDom s s' := by
   have hfl' : ((σ.regs.insert .rflags (_update_rflagsbits_df f (bool_to_bits b))).insert
       .rip pc).get? .rflags = some (_update_rflagsbits_df f (bool_to_bits b)) := by
     rw [get?_insert_ne (by decide), Std.ExtDHashMap.get?_insert_self]

@@ -1245,6 +1245,55 @@ The total of about 23,600-34,600 lines and 4-21 CPU-min comes from §5.1's per-s
 Per form this is well under DESIGN's thresholds (D-G: ≤ 2 CPU-min, ≤ 8 GB, ≤ 300 lines per
 form). These figures cover the 216 planned forms only, not the §1.7 residue.
 
+### Stage E4 as landed (`S_extMisc`)
+
+`KR/Sim/Forms/ExtMisc.lean` defines `S_extMisc` (a `def`) with 16 forms, and proves
+`instrSim_extMisc : InstrSimFor Enc.enc S_extMisc`. The forms are:
+- A-6, `movsx`/`movsxd`: `Movsx8R32`, `Movsx16R32`, `Movsx8R64`, `Movsx16R64`, `Movsxd64R`
+  (register sources) and `Movsx8M64`, `Movsx16M64`, `Movsxd64M` (sources `[b + e]` and
+  `[b + x*s + e]`, address size 64);
+- A-7: `Bswap64`, `Bswap32`;
+- A-9: `Cld`, `Std`;
+- A-10: `NopN`;
+- A-11: `JmpReg` (`jmp r64`), `JmpMem` and `CallMem` (`[b + ix + e]`, base a GPR).
+
+The model runs are in `KR/Model/Forms/ExtMisc/`. The per-form proofs, and the classifier
+`extMiscB` with `extMiscB_sound`, are in `KR/Sim/Forms/ExtMisc/`. `KR/Ext/ExtMisc.lean` proves
+`extMisc_le_ext` (by `ext_embed`) and checks the classifier on a 16-instruction program and
+against nine neighbouring forms. `KR/Ext/ExtMiscWitness.lean` is the §2.3 (4) witness. It lays
+the program out at 0x401000 (`extMiscImage.check` by `decide +kernel`), gets `R` from `rTotal`,
+and applies `headline_ext` to one Kraken step of `movsxd rax, ecx` (rcx = 0x8000_0000) and one
+of `jmp rax` (`headline_ext_movsxd_witness`, `headline_ext_jmp_witness`). The encoder is
+unchanged: `movxOp`, `branchOp`, `withOpReg … 0xc8` and `nops` already emitted every form.
+G-enc's generator already draws `.movsx`, `.bswap`, `.cld/.std`, `.nop n` and `.jmp/.call` with
+memory targets (`test/genc/Gen.lean:191-247`), so no rows were added.
+
+- *Indirect targets.* `jmp`/`call` through a register or memory take the target's canonicity
+  from Kraken's `CanonSucc` (`hC.1`, I-1a), as `ret` does in `S_xmss`. The model faults on a
+  non-canonical target and Kraken steps, so that case has nothing to prove.
+- *`bswap`.* The model rebuilds the value with `logapp`/`logtail_int` over `toNatInt`
+  (`Out/Bit.lean:770`). `bswap64_val` and `bswap32_val` equate this with Kraken's byte
+  concatenation. The 32-bit form writes the result zero-extended in both.
+- *Not done (budget): `bt`* (4 forms: r64/r32 base × register/immediate offset). It agrees with
+  the CPU and Kraken on all 5 hardware vectors. CF is the selected bit, ZF is kept, and PF AF SF
+  OF are undefined in both.
+- *Excluded: `bts`* (4 forms), finding **I-8** (DESIGN §7). The model computes the new base with
+  `changeSlice_int x off 1 1` = `set_slice_int 1 x off 1#1`. That cuts `x` to one bit, so the
+  register gets 0 or −1. Three of the four hardware vectors are MODEL WRONG; the fourth agrees by
+  coincidence (base all ones). `btr`/`btc` (not planned) use the same code.
+- *Measured.* 2,048 lines in 16 files. Each file takes 0.4-2.8 CPU-s user and at most 1.87 GB
+  peak RSS (`/usr/bin/time … lake env lean FILE`).
+- *Hardware.* `test/hw/extmisc/` has 38 cases and 37 vectors: `nop3` yields none, because the
+  runner's hook records no vector for it. The cases cover:
+  - `movsx`/`movsxd` at the sign boundary, with nonzero upper bits, REX.B registers, and stack
+    and heap sources with and without SIB;
+  - `cld`/`std`, `jmp r64`, `bswap` (r64, r32, REX.B), `bt` and `bts`.
+
+  The results: 30 agree. 4 are KRAKEN WRONG: `jmp [m]` and `call [m]`, whose target comes from
+  random memory and is non-canonical, so the model and the CPU fault while Kraken steps. This is
+  the I-1 class, and the proofs take canonicity from `CanonSucc`. 3 are MODEL WRONG (`bts`,
+  I-8). PF AF SF OF are masked for `bt`/`bts` as model-undefined (`run.out`, `cmp.jsonl.gz`).
+
 ## 6. Testing plan
 
 **G-enc** (`test/genc/`, `doc/evidence/genc.md`): add one row per new form to `Gen.lean`, with

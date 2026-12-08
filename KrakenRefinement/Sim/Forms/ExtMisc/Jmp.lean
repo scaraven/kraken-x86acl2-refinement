@@ -67,10 +67,12 @@ variable [Host] [SailChoice] {E : Encoder} {hints : Nat → E.Hint} {s s' : Mach
 /-- One model step writing only `rip`, when Kraken's successor changes only the pc (as
 `Sim.AluReg.sim_rip`, restated here to keep the import cone small). -/
 theorem sim_jmp_rip (hR : R E hints s σ) {pc : BitVec 64}
-    (hrun : (x86_fetch_decode_execute ()).run σ = .ok () { σ with regs := σ.regs.insert .rip pc })
+    (hrun : (x86_fetch_decode_execute ()).run σ =
+      .ok () { σ with regs := σ.regs.insert .rip pc })
     (hQ : Q s') (hd : s'.data = s.data) (hpc : pc = s'.pc.toBitVec)
     (hcan : Canonical s'.pc.toBitVec) :
-    ∃ n σ' s', runN n σ = some σ' ∧ Q s' ∧ R E hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s' := by
+    ∃ n σ' s', runN n σ = some σ' ∧ Q s' ∧ R E hints s' σ' ∧ Frame s σ σ' ∧
+      SameDom s s' := by
   obtain ⟨f, hf, -⟩ := hR.flags
   refine ⟨1, _, _, runN_one hrun, hQ, ?_, ?_, fun _ => by rw [hd]⟩
   · refine R.of_regs hR (RegsAgree.keep hR.regs (by rw [hd]) (by rw [hd]) (fun q => ?_) ?_)

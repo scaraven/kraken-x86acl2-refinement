@@ -7,11 +7,11 @@ import KrakenRefinement.Sim.Forms.ExtMisc.Sound
 * `extMisc_le_ext`: `S_extMisc ⊆ S_ext`, by `ext_embed` (independent of where the batch's
   disjunct sits in `S_A`);
 * `progIn_ext_of_extMisc`: `ProgIn S_ext p` from the Boolean classifier `extMiscB`;
-* `extMiscProg`: one instruction of each of the 14 forms (the register `movsx` forms with and
+* `extMiscProg`: one instruction of each of the 16 forms (the register `movsx` forms with and
   without REX, memory operands with and without an index, `rsp` as base); `extMiscProg_classified`
   checks it by kernel evaluation and `extMiscB_rejects` checks that the classifier rejects
   neighbouring forms outside the batch (`ah` sources, a 16-bit `movsx` destination, address
-  size 32, `jmp`/`call` through `[rip + e]`, `jmp r64` at operand size 32, `bswap`, `bt`).
+  size 32, `jmp`/`call` through `[rip + e]`, `jmp r64` at operand size 32, `bswap r16`, `bt`).
 -/
 
 namespace KrakenRefinement.Ext
@@ -48,9 +48,12 @@ def extMiscProg : Program :=
    .instr (.regular .W64 .W64 .cld),
    .instr (.regular .W64 .W64 .std),
    .instr (.regular .W64 .W64 (.nop 3)),
-   .instr (.regular .W64 .W64 (.jmp (.mem ⟨some (.reg .rdi), some ⟨.rbx, .W64⟩, .int64 0⟩))),
+   .instr (.regular .W64 .W64
+     (.jmp (.mem ⟨some (.reg .rdi), some ⟨.rbx, .W64⟩, .int64 0⟩))),
    .instr (.regular .W64 .W64 (.call (.mem ⟨some (.reg .rax), none, .int64 8⟩))),
-   .instr (.regular .W64 .W64 (.jmp (.reg (.low .rax .W64))))]
+   .instr (.regular .W64 .W64 (.jmp (.reg (.low .rax .W64)))),
+   .instr (.regular .W64 .W64 (.bswap (.low .rax .W64))),
+   .instr (.regular .W64 .W32 (.bswap (.low .rcx .W32)))]
 
 /-- The classifier accepts every instruction of `extMiscProg` (and none is `pop rsp`). -/
 theorem extMiscProg_classified : allInstrs extMiscB extMiscProg = true := by decide +kernel
@@ -69,7 +72,7 @@ theorem extMiscB_rejects :
      .regular .W64 .W64 (.jmp (.mem ⟨some .rip, none, .int64 0⟩)),
      .regular .W64 .W64 (.call (.mem ⟨some .rip, none, .int64 0⟩)),
      .regular .W64 .W32 (.jmp (.reg (.low .rax .W64))),
-     .regular .W64 .W64 (.bswap (.low .rax .W64)),
+     .regular .W64 .W16 (.bswap (.low .rax .W16)),
      .regular .W64 .W64 (.bt (.low .rax .W64) (.imm (.int64 3)))].all
       (fun i => !extMiscB i) = true := by
   decide +kernel

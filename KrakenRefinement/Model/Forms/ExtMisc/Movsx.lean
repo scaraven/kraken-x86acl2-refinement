@@ -148,7 +148,8 @@ theorem movsx_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (L n :
 /-- `REX.W 63 /r` after decode (`movsxd r64, r/m32`): the operand read `hrd` at size 4 consumes
 `n` displacement bytes and yields `v`; the destination gets the low 32 bits of `v`,
 sign-extended to 64. -/
-theorem movsxd_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (L n : Nat) (hn : n ≤ 4)
+theorem movsxd_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (L n : Nat)
+    (hn : n ≤ 4)
     (hLn : L + n ≤ 15) (hc : ∀ k ≤ L + n, Canonical (pc + BitVec.ofNat 64 k)) {pf : BitVec 52}
     (hadr : _get_prefixes_adr pf = 0) (hseg : _get_prefixes_seg pf = 0)
     {rex modrm sib : BitVec 8} (hw : logbitp_bits 3 rex = true) {v : BitVec 512} {a : BitVec 64}

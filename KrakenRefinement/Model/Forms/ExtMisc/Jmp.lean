@@ -114,14 +114,16 @@ theorem call_ff_exec_run_pf {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   have hw : BitVec.setWidth 64
       (Sail.BitVec.signExtend (BitVec.setWidth 48 (pc + BitVec.ofNat 64 (L + n))) 128) =
       pc + BitVec.ofNat 64 (L + n) := by
-    conv => rhs; rw [← show Sail.BitVec.signExtend ((pc + BitVec.ofNat 64 (L + n)).setWidth 48) 64 =
-      pc + BitVec.ofNat 64 (L + n) from hcn]
+    conv =>
+      rhs
+      rw [← show Sail.BitVec.signExtend ((pc + BitVec.ofNat 64 (L + n)).setWidth 48) 64 =
+        pc + BitVec.ofNat 64 (L + n) from hcn]
     apply BitVec.eq_of_getLsbD_eq; intro i hi
     simp only [Sail.BitVec.signExtend, BitVec.getLsbD_setWidth, BitVec.getLsbD_signExtend]
     simp [hi, show i < 128 by omega]
   rw [hw, show Sail.BitVec.truncate tgt 48 = tgt.setWidth 48 from rfl]
-  rw [write_iptr_run (σ := { σ with mem := wr64 σ.mem (sp - 8#64) (pc + BitVec.ofNat 64 (L + n)) })
-    htgt hlog]
+  rw [write_iptr_run
+    (σ := { σ with mem := wr64 σ.mem (sp - 8#64) (pc + BitVec.ofNat 64 (L + n)) }) htgt hlog]
   dsimp only
   rw [write_sptr_run (by rw [get?_insert_ne (by decide)]; exact hlog)]
 

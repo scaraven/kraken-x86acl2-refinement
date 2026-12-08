@@ -43,13 +43,15 @@ def movsx8M64B : Instr → Bool
 
 /-- `movsx r64, word [b + ix + e]` (`Movsx16M64`). -/
 def movsx16M64B : Instr → Bool
-  | .regular .W64 .W64 (.movsx (w' := .W16) (.reg (.low _ .W64)) (.mem ⟨some (.reg _), _, _⟩)) =>
+  | .regular .W64 .W64
+      (.movsx (w' := .W16) (.reg (.low _ .W64)) (.mem ⟨some (.reg _), _, _⟩)) =>
     true
   | _ => false
 
 /-- `movsxd r64, dword [b + ix + e]` (`Movsxd64M`). -/
 def movsxd64MB : Instr → Bool
-  | .regular .W64 .W64 (.movsx (w' := .W32) (.reg (.low _ .W64)) (.mem ⟨some (.reg _), _, _⟩)) =>
+  | .regular .W64 .W64
+      (.movsx (w' := .W32) (.reg (.low _ .W64)) (.mem ⟨some (.reg _), _, _⟩)) =>
     true
   | _ => false
 
@@ -87,10 +89,20 @@ def callMemB : Instr → Bool
     | _ => false
   | _ => false
 
+/-- `bswap r64` (`Bswap64`). -/
+def bswap64B : Instr → Bool
+  | .regular _ .W64 (.bswap (.low _ .W64)) => true
+  | _ => false
+
+/-- `bswap r32` (`Bswap32`). -/
+def bswap32B : Instr → Bool
+  | .regular _ .W32 (.bswap (.low _ .W32)) => true
+  | _ => false
+
 /-- The Boolean mirror of `S_extMisc`. -/
 def extMiscB (i : Instr) : Bool :=
   movsx8R32B i || movsx16R32B i || movsx8R64B i || movsx16R64B i || movsxd64RB i ||
     movsx8M64B i || movsx16M64B i || movsxd64MB i || cldB i || stdB i || nopNB i ||
-    jmpRegB i || jmpMemB i || callMemB i
+    jmpRegB i || jmpMemB i || callMemB i || bswap64B i || bswap32B i
 
 end KrakenRefinement.Sim.ExtMisc.Classify

@@ -13,9 +13,9 @@ the bytes the encoder emits under the default hint (`extMiscImage_check`, by ker
 0x401006  49 0f be c1        movsx rax, r9b        0x401021  0f 1f 00        nop (3 bytes)
 0x40100a  4c 0f bf d3        movsx r10, bx         0x401024  ff 24 df        jmp [rdi + rbx*8]
 0x40100e  48 63 c1           movsxd rax, ecx       0x401027  ff 50 08        call [rax + 8]
-0x401011  48 0f be 56 08     movsx rdx, byte [rsi + 8]                   0x40102a  ff e0  jmp rax
-0x401016  48 0f bf 54 4e 04  movsx rdx, word [rsi + rcx*2 + 4]
-0x40101c  4c 63 44 24 10     movsxd r8, dword [rsp + 16]
+0x401011  48 0f be 56 08     movsx rdx, byte [rsi + 8]        0x40102a  ff e0     jmp rax
+0x401016  48 0f bf 54 4e 04  movsx rdx, word [rsi + rcx*2 + 4] 0x40102c  48 0f c8  bswap rax
+0x40101c  4c 63 44 24 10     movsxd r8, dword [rsp + 16]      0x40102f  0f c9     bswap ecx
 ```
 
 Every premise of `headline_ext` holds on it: `ProgIn S_ext` (`extMiscProg_progIn`, from the
@@ -39,7 +39,7 @@ def extMiscBytes : List (List Nat) :=
   [[0x0F, 0xBE, 0xC1], [0x0F, 0xBF, 0xCA], [0x49, 0x0F, 0xBE, 0xC1], [0x4C, 0x0F, 0xBF, 0xD3],
    [0x48, 0x63, 0xC1], [0x48, 0x0F, 0xBE, 0x56, 0x08], [0x48, 0x0F, 0xBF, 0x54, 0x4E, 0x04],
    [0x4C, 0x63, 0x44, 0x24, 0x10], [0xFC], [0xFD], [0x0F, 0x1F, 0x00], [0xFF, 0x24, 0xDF],
-   [0xFF, 0x50, 0x08], [0xFF, 0xE0]]
+   [0xFF, 0x50, 0x08], [0xFF, 0xE0], [0x48, 0x0F, 0xC8], [0x0F, 0xC9]]
 
 /-- `extMiscProg` at 0x401000, no GOT. -/
 def extMiscImage : Image := ⟨0x401000, extMiscProg, extMiscBytes, []⟩
@@ -130,7 +130,8 @@ state `R`-related to a Kraken state with rax = 0xFFFF_FFFF_8000_0000 at directiv
 theorem headline_ext_movsxd_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := extMiscHost
     ∃ σ, R Enc.enc (fun _ => {}) startMovsxd σ ∧
-      ∃ n σ' s', 0 < n ∧ runN n σ = some σ' ∧ s'.data.regs.get64 .rax = 0xFFFFFFFF80000000#64 ∧
+      ∃ n σ' s', 0 < n ∧ runN n σ = some σ' ∧
+        s'.data.regs.get64 .rax = 0xFFFFFFFF80000000#64 ∧
         s'.pc = Host.addrOf 5 ∧ R Enc.enc (fun _ => {}) s' σ' := by
   letI := extMiscHost
   obtain ⟨σ, hR⟩ := extMisc_start_R hne { rcx := 0x80000000 } 4 (by omega)

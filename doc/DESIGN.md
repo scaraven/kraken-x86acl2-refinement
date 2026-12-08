@@ -1877,6 +1877,15 @@ batch lands; `S_ext := S_xmss3a20 ∨ S_A ∨ S_B`; `xmss3a20_le_ext`) and `KR/H
 yet; every existing module's `.olean.hash` is unchanged, except the root import file's. Stages E1-E8
 extend it by one-line appends (EXTEND-ABC §2.1).
 
+*Stage E4.* `S_extMisc` (`KR/Sim/Forms/ExtMisc.lean`): 16 forms. They are `movsx`/`movsxd`
+(A-6, 8 forms), `bswap r64`/`r32` (A-7), `cld`/`std` (A-9), `nop n` (A-10), and `jmp r64`,
+`jmp [m]` and `call [m]` (A-11, the target's canonicity taken from Kraken's `CanonSucc`). The
+batch is appended to `S_A`, and `instrSim_extMisc` to `instrSim_A`. The embedding
+`extMisc_le_ext` and a non-vacuity witness (`headline_ext` applied to one Kraken step of `movsxd
+rax, ecx` and of `jmp rax`) are in `KR/Ext/ExtMisc.lean` and `KR/Ext/ExtMiscWitness.lean`. Not
+done: `bt` (4 forms, budget). Excluded: `bts` (4 forms), because the model writes a wrong value
+(I-8). There are 37 hardware vectors in `test/hw/extmisc/` (EXTEND-ABC, "Stage E4 as landed").
+
 ---
 
 ## 7. Issues found so far
@@ -2030,6 +2039,8 @@ checked to type-check on upstream.
 
 
 **I-6 (F1). x86isa model as translated to Lean: 8- and 16-bit rotates by a count above the width shift instead of rotating. CONFIRMED (Lean, both ends of the step).** `rotate_left_bits`/`rotate_right_bits` (`vendor/x86isa/Out/Prelude.lean:370-388`) use the unreduced count, so `x >>> (8 - 9)` is a shift by a negative amount. `rol al, 9` (`C0 C0 09`) on `al = 0x80`: Kraken gives `0x01`, CF = 1, as the Intel SDM specifies and as an AMD EPYC 9254 does (`doc/evidence/hw-model.md`, `issues/6-model-narrow-rotate/`: all 436 MODEL WRONG vectors of that run are 8/16-bit `rol`/`ror` with masked count above the width; the run's one other model-vs-CPU difference is a page-granularity artefact); the model gives `0x00`, CF = 0 (`test/c2-aluImm/RolI8Finding.lean`). Attribution to the Sail translation rather than ACL2 x86isa is by inspection. No form of `S_xmss` uses an 8- or 16-bit rotate, so the headline is unaffected; `rol r8, imm8` is left out of `S_aluImm` (`doc/evidence/c2-aluImm.md`). It is a defect in the reference model that the refinement found because Kraken disagreed.
+
+**I-8. x86isa model as translated to Lean: `bts` (and, by the same code, `btr`/`btc`) with a register base writes a wrong value. CONFIRMED (native hardware; cause by reading).** `x86_bts_0f_ab` (`vendor/x86isa/Out/Bit.lean:117-199`) and `x86_bt_bts_btr_btc_0f_ba` compute the new base as `changeSlice_int (toNatInt bitbase) bitoffset 1 1` (`Out/Prelude.lean:408-409`). That is `set_slice_int 1 x low …`, and lean-sail's `set_slice_int len n lo x` takes `len` as the width of the whole result (`vendor/lean-sail/Sail/Common.lean:255-256`). The value is therefore cut to one bit before the update, and the result is 0 or −1 instead of `x` with bit `low` set. On this machine's CPU, `bts %rcx, %rax`, `bts $63, %r8` and `bts %ecx, %eax` are MODEL WRONG, while Kraken and the CPU agree (`test/hw/extmisc/run.out`, vectors 33-35). Attribution to the Sail translation rather than ACL2 x86isa is by inspection. `bts` is left out of `S_extMisc` (EXTEND-ABC "Stage E4 as landed"); `bt`, which writes no register, agrees on all 5 vectors.
 
 ## 8. Decisions (one table; replaces round 0's Q1–Q4)
 

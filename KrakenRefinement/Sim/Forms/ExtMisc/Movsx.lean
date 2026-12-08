@@ -72,7 +72,8 @@ theorem movsxR32_instrEffect {m : Width} (r : Reg64) :
 theorem movsxR64_instrEffect {m : Width} (r : Reg64) :
     (instrEffect k (.regular .W64 .W64 (.movsx (.reg (.low d .W64))
         (.reg (.low r m) : RegOrMem m))) dat).All P ↔
-    P ⟨{ dat with regs := (dat.regs.set64 d (((dat.regs.get64 r).setWidth m.bits).signExtend 64)) },
+    P ⟨{ dat with
+        regs := (dat.regs.set64 d (((dat.regs.get64 r).setWidth m.bits).signExtend 64)) },
       Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)⟩ := by
   rw [← get_lowW]; exact Iff.rfl
 
@@ -457,7 +458,8 @@ theorem instrSim_movsxd64R : InstrSimFor Enc.enc Movsxd64R := by
     simp only [List.nil_append, List.length_append, List.length_cons, List.length_nil]
     rw [this]; simp [hbs']
   obtain ⟨pf, hfde, hlck, hadr, hseg, -⟩ := decode_one hm hrip (pre := []) (Or.inl rfl)
-    hrx ⟨[Enc.modrm 3 (Enc.regNum d) (Enc.regNum r)], by rw [hbs']; simp⟩ hbytes 0 (by simp; omega)
+    hrx ⟨[Enc.modrm 3 (Enc.regNum d) (Enc.regNum r)], by rw [hbs']; simp⟩ hbytes 0
+    (by simp; omega)
     (fun j hj => hcan j (by rw [hbs']; simp at hj ⊢; omega)) (by decide) (by decide) (by decide)
     (by decide) (by decide) hmb (Or.inl ⟨rfl, by simp [x86_decode_sib_p, hmd3], rfl⟩) M
     (by simp; omega)

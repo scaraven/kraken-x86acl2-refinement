@@ -1,0 +1,49 @@
+# Stage E4 (EXTEND-ABC §1.1 A-6..A-11): movsx/movsxd at the sign boundary (0x7f/0x80,
+# 0x7fff/0x8000, 0x7fffffff/0x80000000) with nonzero upper source bits, REX and REX.B registers;
+# memory sources on the stack and the heap (r12 = heap base 0x7ffe00001000), with and without SIB;
+# cld/std; nop n; jmp r64 to a target outside the program (the run stops after the one step).
+# jmp [m] / call [m] load their target from memory the start state fills with random bytes, so
+# the target is non-canonical: hardware and the model fault, Kraken steps (KRAKEN WRONG, the
+# known I-1 class; the proofs take the target's canonicity from Kraken's CanonSucc).
+# bswap (A-7) and bt/bts (A-8) are listed too. bt/bts leave PF AF SF OF undefined in Kraken; hw.py
+# compare masks the model's undefined bits. Three bts vectors show the model writing a wrong
+# value (MODEL WRONG, finding I-8 in DESIGN §7; bts is not in S_extMisc). bts32_imm agrees only
+# because its base is all ones, which is also the model's wrong result -1 cut to 32 bits.
+movsx8r32_7f	movsbl %cl, %eax	rcx=0xffffffffffffff7f,rax=0x1234567812345678	0000
+movsx8r32_80	movsbl %cl, %eax	rcx=0x80,rax=0xffffffffffffffff	0000
+movsx8r32_r9	movsbl %r9b, %r10d	r9=0xff,r10=0x5555555555555555	0000
+movsx16r32_7fff	movswl %dx, %ecx	rdx=0xffff7fff	0000
+movsx16r32_8000	movswl %dx, %ecx	rdx=0x8000	0000
+movsx8r64_80	movsbq %r9b, %rax	r9=0x1280	0000
+movsx8r64_7f	movsbq %bl, %r11	rbx=0xff7f	0000
+movsx16r64_8000	movswq %bx, %r10	rbx=0xabcd8000	0000
+movsx16r64_7fff	movswq %r15w, %rdx	r15=0x7fff	0000
+movsxd_80000000	movslq %ecx, %rax	rcx=0xffffffff80000000	0000
+movsxd_7fffffff	movslq %ecx, %rax	rcx=0x7fffffff	0000
+movsxd_r8	movslq %r8d, %r9	r8=0x00000001ffffffff	0000
+movsx8m64	movsbq 8(%r12), %rdx	r12=0x7ffe00001000	0000
+movsx16m64_ix	movswq 4(%r12,%rcx,2), %rdx	r12=0x7ffe00001000,rcx=0x10	0000
+movsxd_m	movslq 16(%rsp), %r8	r8=0x1	0000
+movsxd_m_ix	movslq -8(%r12,%rbx,8), %rsi	r12=0x7ffe00001000,rbx=0x3	0000
+cld	cld		0000
+std	std		1111
+nop3	nopl (%rax)		0000
+jmp_rax	jmp *%rax	rax=0x500000	0000
+jmp_r11	jmp *%r11	r11=0x7ffe00001800	0000
+jmp_m	jmp *(%r12,%rbx,8)	r12=0x7ffe00001000,rbx=0x2	0000
+jmp_m_rsp	jmp *16(%rsp)		0000
+call_m	call *8(%r12)	r12=0x7ffe00001000	0000
+call_m_ix	call *(%r12,%rcx,4)	r12=0x7ffe00001000,rcx=0x6	0000
+bswap64	bswapq %rax	rax=0x0102030405060708	0000
+bswap64_r13	bswapq %r13	r13=0x8000000000000001	0000
+bswap32	bswapl %ecx	rcx=0xffffffff11223344	0000
+bswap32_r9	bswapl %r9d	r9=0x80	0000
+bt64_reg	btq %rcx, %rax	rax=0x8000000000000000,rcx=0x3f	0101
+bt64_reg_wrap	btq %rcx, %rax	rax=0x2,rcx=0x41	0000
+bt64_imm	btq $5, %rbx	rbx=0x20	1010
+bt32_reg	btl %ecx, %eax	rax=0x80000000,rcx=0x3f	0000
+bt32_imm	btl $31, %edx	rdx=0x7fffffff	1111
+bts64_reg	btsq %rcx, %rax	rax=0x0,rcx=0x7f	0000
+bts64_imm	btsq $63, %r8	r8=0x1	0101
+bts32_reg	btsl %ecx, %eax	rax=0xffffffff00000000,rcx=0x21	0000
+bts32_imm	btsl $0, %r10d	r10=0xffffffffffffffff	1010
