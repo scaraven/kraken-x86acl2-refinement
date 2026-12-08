@@ -1245,6 +1245,39 @@ The total of about 23,600-34,600 lines and 4-21 CPU-min comes from §5.1's per-s
 Per form this is well under DESIGN's thresholds (D-G: ≤ 2 CPU-min, ≤ 8 GB, ≤ 300 lines per
 form). These figures cover the 216 planned forms only, not the §1.7 residue.
 
+### Stage E2 as landed (`S_unary2`)
+
+`KR/Sim/Forms/Unary2.lean` defines `S_unary2` (a `def`): `neg`, `dec`, `mul` and one-operand
+`imul` on a 64-bit and on a 32-bit register (`Neg64` … `Imul1_32`, 8 forms), and proves
+`instrSim_unary2 : InstrSimFor Enc.enc S_unary2`. The model runs are in `KR/Model/Forms/Unary2/`,
+the per-form proofs and the classifier `unary2B` with `unary2B_sound` in `KR/Sim/Forms/Unary2/`.
+`KR/Ext/Unary2.lean` proves `unary2_le_ext` (by `ext_embed`) and checks the classifier on an
+eight-instruction program and against six neighbouring forms. `KR/Ext/Unary2Witness.lean` is the
+§2.3 (4) witness: the program laid out at 0x401000 (`unary2Image.check` by `decide +kernel`),
+`R` by `rTotal`, and `headline_ext` applied to one Kraken step of `neg rax` and one of `mul rcx`
+(`headline_ext_neg_witness`, `headline_ext_mul_witness`). The encoder is unchanged: `unaryOp`
+already emitted all eight forms, and G-enc's generator already draws `.neg/.dec/.mul/.imul1` on
+register operands at every width.
+
+- *The A-3 imul1 obligation.* Read line by line (`Out/Multiply.lean:128-186`) and then proved:
+  the model writes the low half to rax and then the high half to rdx, with CF = OF =
+  "sign-extended low half ≠ product". The Sim proof equates this with Kraken's `take`/`drop`
+  of `ofInt (2w) (a.toInt * b.toInt)` and with CF = `product ≠ (ofInt w product).toInt`
+  (`krImulLo64` … `krImulCf32`). No form was excluded.
+- *Undefined flags.* For `mul`/`imul1` the simulated Kraken outcome takes the model's four
+  `undef_flg` draws (PF AF ZF SF) as the values of Kraken's universally quantified `undefined`
+  bits, as `instrSim_imul64` does.
+- *New library.* `sim_gpr2_flags_rip` (`KR/Sim/Forms/Unary2/Common.lean`): the post for two GPR
+  writes plus rflags and rip.
+- *Measured.* 1,819 lines in 12 files; every file 0.4-2.8 CPU-s user and at most 1.86 GB peak
+  RSS (`/usr/bin/time … lake env lean FILE`). That is below the §5.1 row's 900-1,300 lines ×
+  9-46 s estimate in CPU, and above it in lines. The extra lines are the shared model lemmas for
+  `mul`, about 445 lines.
+- *Hardware.* `test/hw/unary2/` has 29 one-instruction vectors (edges: zero, the signed
+  minimum, low-nibble borrows, CF kept by `dec`, 32-bit forms with nonzero upper bits, REX.B
+  registers, overflow and no overflow). All 29 agree among the model, Kraken and this machine's
+  CPU, with PF AF ZF SF masked as model-undefined for `mul`/`imul1` (`run.out`, `cmp.jsonl.gz`).
+
 ## 6. Testing plan
 
 **G-enc** (`test/genc/`, `doc/evidence/genc.md`): add one row per new form to `Gen.lean`, with

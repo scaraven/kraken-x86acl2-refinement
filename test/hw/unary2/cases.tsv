@@ -1,0 +1,34 @@
+# Stage E2 (S_unary2, EXTEND-ABC §1.1 A-2/A-3): neg, dec, mul, one-operand imul on 64- and 32-bit
+# registers. Edge inputs: zero, the signed minimum, low-nibble borrows (AF), CF set before dec
+# (dec keeps CF), 32-bit forms with nonzero upper source bits (the result is zero-extended), REX.B
+# registers, mul/imul with and without a nonzero high half / signed overflow. mul and imul leave
+# SF ZF AF PF undefined; hw.py compare masks the model-undefined bits.
+neg64_0	negq %rax	rax=0x0	0000
+neg64_5	negq %rax	rax=0x5	1111
+neg64_min	negq %rbx	rbx=0x8000000000000000	0000
+neg64_r9	negq %r9	r9=0x10	0000
+neg32_hi	negl %ecx	rcx=0xffffffff00000001	0000
+neg32_0	negl %edx	rdx=0xabcdef0100000000	1001
+neg32_min	negl %r9d	r9=0x80000000	0000
+dec64_0	decq %rax	rax=0x0	1000
+dec64_min	decq %rbx	rbx=0x8000000000000000	0000
+dec64_af	decq %r10	r10=0x10	1000
+dec64_1	decq %rsi	rsi=0x1	0000
+dec32_hi	decl %edx	rdx=0xffffffff00000000	1000
+dec32_min	decl %r11d	r11=0x80000000	0000
+dec32_1	decl %edi	rdi=0x1234567800000001	0001
+mul64_small	mulq %rcx	rax=0x3,rcx=0x7	1111
+mul64_hi	mulq %rcx	rax=0xffffffffffffffff,rcx=0xffffffffffffffff	0000
+mul64_r11	mulq %r11	rax=0x100000000,r11=0x100000000	0000
+mul64_rax	mulq %rax	rax=0x8000000000000000	0000
+mul32_small	mull %ecx	rax=0xdeadbeef00000003,rcx=0x1200000007,rdx=0x55	0000
+mul32_hi	mull %r11d	rax=0xffffffff,r11=0xffffffff	0000
+mul32_rdx	mull %edx	rax=0x10000,rdx=0x10000	1111
+imul1_64_neg	imulq %rdx	rax=0xffffffffffffffff,rdx=0xffffffffffffffff	1111
+imul1_64_ovf	imulq %rcx	rax=0x8000000000000000,rcx=0xffffffffffffffff	0000
+imul1_64_mix	imulq %r8	rax=0xfffffffffffffffd,r8=0x7	0000
+imul1_64_big	imulq %rbx	rax=0x4000000000000000,rbx=0x2	0000
+imul1_32_neg	imull %ecx	rax=0xffffffff,rcx=0x12ffffffff	0000
+imul1_32_ovf	imull %r9d	rax=0x7fffffff,r9=0x2	0000
+imul1_32_min	imull %ebx	rax=0x80000000,rbx=0xffffffff	0000
+imul1_32_edx	imull %edx	rax=0xfffffffd,rdx=0x7	1111

@@ -1877,6 +1877,14 @@ batch lands; `S_ext := S_xmss3a20 ∨ S_A ∨ S_B`; `xmss3a20_le_ext`) and `KR/H
 yet; every existing module's `.olean.hash` is unchanged, except the root import file's. Stages E1-E8
 extend it by one-line appends (EXTEND-ABC §2.1).
 
+*Stage E2.* `S_unary2` (`KR/Sim/Forms/Unary2.lean`): `neg`, `dec`, `mul` and one-operand `imul`
+on 64- and 32-bit registers (8 forms), appended to `S_A`, with `instrSim_unary2` appended to
+`instrSim_A`. The embedding `unary2_le_ext` and a non-vacuity witness are in
+`KR/Ext/Unary2.lean` and `KR/Ext/Unary2Witness.lean`. The witness applies `headline_ext` to one
+Kraken step of `neg rax` and of `mul rcx` on a laid-out program. The A-3 imul1 obligation was
+proved, and no form was excluded. There are 29 hardware vectors in `test/hw/unary2/`, all
+agree (EXTEND-ABC, "Stage E2 as landed").
+
 ---
 
 ## 7. Issues found so far

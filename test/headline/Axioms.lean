@@ -7,6 +7,8 @@ import KrakenRefinement.Headline990
 import KrakenRefinement.Headline.Step1
 import KrakenRefinement.Headline990.Step1
 import KrakenRefinement.HeadlineExt
+import KrakenRefinement.Ext.Unary2
+import KrakenRefinement.Ext.Unary2Witness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -343,3 +345,30 @@ end ConcreteExt
 
 #print axioms KrakenRefinement.headline_ext
 #print axioms KrakenRefinement.headline_ext_step1
+
+/-! Stage E2 (`S_unary2`): the batch, its embedding and classifier, the non-vacuity runs. -/
+#check_std_axioms KrakenRefinement.Sim.Unary2.instrSim_neg64
+#check_std_axioms KrakenRefinement.Sim.Unary2.instrSim_neg32
+#check_std_axioms KrakenRefinement.Sim.Unary2.instrSim_dec64
+#check_std_axioms KrakenRefinement.Sim.Unary2.instrSim_dec32
+#check_std_axioms KrakenRefinement.Sim.Unary2.instrSim_mul64
+#check_std_axioms KrakenRefinement.Sim.Unary2.instrSim_mul32
+#check_std_axioms KrakenRefinement.Sim.Unary2.instrSim_imul1_64
+#check_std_axioms KrakenRefinement.Sim.Unary2.instrSim_imul1_32
+#check_std_axioms KrakenRefinement.Sim.Unary2.instrSim_unary2
+#check_axioms_le KrakenRefinement.Sim.Unary2.Classify.unary2B_sound [propext]
+#check_std_axioms KrakenRefinement.Ext.unary2_le_ext
+#check_std_axioms KrakenRefinement.Ext.unary2Prog_progIn
+#check_axioms_le KrakenRefinement.Ext.unary2Prog_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.unary2B_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.unary2_encodable
+#check_std_axioms KrakenRefinement.Ext.neg_first_step
+#check_std_axioms KrakenRefinement.Ext.mul_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_neg_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_mul_witness
+section ConcreteUnary2
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_neg_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_mul_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteUnary2
