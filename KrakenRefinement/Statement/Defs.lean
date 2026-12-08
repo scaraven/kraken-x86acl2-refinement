@@ -3,19 +3,23 @@ import Kraken.X64.WP.Host
 import Out.Step
 
 /-!
-# Vocabulary of the refinement statement (draft, compiles; DESIGN.md §2.1, §3.1, §3.3)
+# Vocabulary of the refinement statement (DESIGN.md §2.1, §3.1, §3.3)
 
 Kraken (kevaundray fork 6930e39c) is the spec under test; the regenerated x86isa model
 (`vendor/x86isa`, generic over `Out.SailChoice`) is the reference. This file defines the
 relation `R` between a Kraken `MachineState` and a model `SequentialState`, the frame condition,
 and the provisional strengthening `step1C` of Kraken's `step1`.
 
-Provisional choices (round-1 defaults of DESIGN.md §8), each marked `PROVISIONAL` below:
+The statement is not frozen: it rests on these provisional choices (the defaults of DESIGN.md
+§8; D-A and D-D await a user decision), each marked `PROVISIONAL` below:
 * D-A (a): `step1C` adds `CanonSucc` (canonical pc and rsp in every successor).
 * D-E: `Frame` adopted.
 * D-F: `UserMode64` pins the literal `userInitVal` at CPL 3.
 * D-D (2): the statements are parametric in an instruction set `S` (see `Main.lean`).
-* The encoder is an abstract `Encoder` parameter until the verified encoder exists (§4.3).
+
+The encoder is an `Encoder` parameter of the statements; the headline (`Headline.lean`)
+instantiates it with the concrete encoder `Enc.enc` (`Encoder/Core.lean`, §4.3), whose bytes the
+step-simulation proofs check against the model.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out
@@ -98,8 +102,8 @@ structure EncCtx (Hint : Type) where
   size : Nat
   hint : Hint
 
-/-- PROVISIONAL: an abstract encoder (DESIGN §4.3). It is replaced by the verified encoder before
-the statement is frozen; `Hint` selects among equivalent encodings (LLVM MC's choices). -/
+/-- The encoder interface (DESIGN §4.3). The statements are parametric in it; the headline uses
+the concrete `Enc.enc`. `Hint` selects among equivalent encodings (LLVM MC's choices). -/
 structure Encoder where
   Hint : Type
   encode : Labels → EncCtx Hint → Instr → Option (List UInt8)

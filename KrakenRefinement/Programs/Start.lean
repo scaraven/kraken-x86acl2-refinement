@@ -1,4 +1,5 @@
 import KrakenRefinement.Programs.Six
+import KrakenRefinement.Programs.Rodata
 import KrakenRefinement.Statement.RTotal
 
 /-!
@@ -13,11 +14,17 @@ of the directive where the body starts, `start_addrOf`). All six share one data 
   address `0x2015c0` (`_start`) in the 8 bytes at rsp;
 * the two GOT slots `0x207b50` and `0x207b58`, holding the ELF symbol values of memcpy
   (`0x2015e0`) and memset (`0x201640`);
-* an argument buffer `[0x1000_0000, 0x1000_2000)`, zero; pointer arguments point into it.
+* an argument buffer `[0x1000_0000, 0x1000_2000)`, zero; pointer arguments point into it;
+* the ELF's `.rodata` section, 216 bytes at `0x2001c8` (`Programs/Rodata.lean`, read from the
+  ELF by `scripts/import-leanxmss.py`), whose first 192 bytes are the Keccak round constants
+  keccak_f loads through the label `.Lanon.d9de0f74e5092ce4fc2069d197adfd4c.5`.
 
-Every data address is in `[0x205eb0, 2^47)` (`startMem_range`), and every code byte of
-`sixHost` is below `0x205eb0` (`six_byteAddr_lt`), so `CodeDisjoint` holds by a range argument
-and the data addresses are canonical. `start_R` then gives `∃ σ, R … start<p> σ` from
+Every data address is in `[0x2001c8, 0x2002a0)` (`.rodata`) or in `[0x205eb0, 2^47)`
+(`startMem_range`), and every code byte of `sixHost` is in `[0x2015c0, 0x205eb0)`
+(`six_byteAddr_ge`, `six_byteAddr_lt`), so `CodeDisjoint` holds by a range argument per region
+and the data addresses are canonical. `startMem_rc_load` and `startMem_load_rc` show that
+Kraken's 8-byte load of the `i`-th round constant reads `keccakRC[i]` (`rodata_label` ties
+`0x2001c8` to the label under `sixHost`). `start_R` then gives `∃ σ, R … start<p> σ` from
 `rTotal`, `six_encodable` and `six_codeConsistent`, for every choice source with an inhabited
 state type. `startMem_got_load`, `startMem_load_got` and `start_got` make the GOT obligation of
 the `CallGot` form explicit: Kraken's 8-byte load of either slot reads the slot's value.
@@ -97,8 +104,12 @@ def bufBase : BitVec 64 := 0x1000_0000
 /-- 8 KiB of argument buffer, zero. -/
 def bufBytes : List UInt8 := List.replicate 0x2000 0
 
+/-- The address of `.rodata` (`LeanXmssElf.Rodata.start`, `rodata_start`). -/
+def rodataBase : BitVec 64 := 0x2001c8
+
 /-- The data memory of every start state. -/
-def startMem : DataMem := stackBytes.At stackBase ∪ gotBytes.At gotBase ∪ bufBytes.At bufBase
+def startMem : DataMem :=
+  stackBytes.At stackBase ∪ gotBytes.At gotBase ∪ bufBytes.At bufBase ∪ rodataBytes.At rodataBase
 
 theorem stackBytes_length : stackBytes.length = 0x8000 := by
   simp only [stackBytes, retBytes, List.length_append, List.length_replicate, List.length_cons,
@@ -111,12 +122,14 @@ theorem bufBytes_length : bufBytes.length = 0x2000 := List.length_replicate
 theorem stackBase_toNat : stackBase.toNat = 0x7FFF_0000_0000 := rfl
 theorem gotBase_toNat : gotBase.toNat = 0x207b50 := rfl
 theorem bufBase_toNat : bufBase.toNat = 0x1000_0000 := rfl
+theorem rodataBase_toNat : rodataBase.toNat = 0x2001c8 := rfl
 
-/-- Every data address is above the code of `sixHost` and below `2^47`. -/
+/-- Every data address is in `.rodata`, below the code of `sixHost`, or above that code and
+below `2^47`. -/
 theorem startMem_range {a : BitVec 64} (h : a ∈ startMem) :
-    0x205eb0 ≤ a.toNat ∧ a.toNat < 2 ^ 47 := by
+    (0x2001c8 ≤ a.toNat ∧ a.toNat < 0x2002a0) ∨ (0x205eb0 ≤ a.toNat ∧ a.toNat < 2 ^ 47) := by
   simp only [startMem, Std.ExtHashMap.mem_union_iff] at h
-  rcases h with (h | h) | h
+  rcases h with ((h | h) | h) | h
   · have := range_of_mem_At (by rw [stackBytes_length]; decide) h
     rw [stackBytes_length] at this
     rw [stackBase_toNat] at this
@@ -129,16 +142,22 @@ theorem startMem_range {a : BitVec 64} (h : a ∈ startMem) :
     rw [bufBytes_length] at this
     rw [bufBase_toNat] at this
     omega
+  · have := range_of_mem_At (by rw [rodataBytes_length]; decide) h
+    rw [rodataBytes_length, rodataBase_toNat] at this
+    omega
+
+theorem startMem_lt {a : BitVec 64} (h : a ∈ startMem) : a.toNat < 2 ^ 47 := by
+  rcases startMem_range h with h | h <;> omega
 
 theorem startMem_canonical : ∀ a ∈ startMem, Canonical a := fun _ h =>
-  canonical_of_lt (startMem_range h).2
+  canonical_of_lt (startMem_lt h)
 
 /-- Every address of the argument buffer `[0x1000_0000, 0x1000_2000)` is in the data memory. -/
 theorem startMem_buf {a : BitVec 64} (h₁ : 0x1000_0000 ≤ a.toNat)
     (h₂ : a.toNat < 0x1000_2000) :
     a ∈ startMem := by
   simp only [startMem, Std.ExtHashMap.mem_union_iff]
-  exact Or.inr (mem_At_of_range (by rw [bufBytes_length]; decide) (by rw [bufBase_toNat]; omega)
+  exact Or.inl <| Or.inr (mem_At_of_range (by rw [bufBytes_length]; decide) (by rw [bufBase_toNat]; omega)
     (by rw [bufBytes_length, bufBase_toNat]; omega))
 
 
@@ -146,7 +165,9 @@ theorem startMem_buf {a : BitVec 64} (h₁ : 0x1000_0000 ≤ a.toNat)
 theorem startMem_getElem?_got {a : BitVec 64} (h₁ : 0x207b50 ≤ a.toNat)
     (h₂ : a.toNat < 0x207b60) : startMem[a]? = gotBytes[a.toNat - 0x207b50]? := by
   simp only [startMem, Std.ExtHashMap.getElem?_union]
-  rw [getElem?_At_of_not_range (by rw [bufBytes_length]; decide)
+  rw [getElem?_At_of_not_range (by rw [rodataBytes_length]; decide)
+      (by rw [rodataBytes_length, rodataBase_toNat]; omega), Option.none_or,
+    getElem?_At_of_not_range (by rw [bufBytes_length]; decide)
       (by rw [bufBytes_length, bufBase_toNat]; omega),
     getElem?_At_of_range (bs := gotBytes) (by decide) (by rw [gotBase_toNat]; omega),
     getElem?_At_of_not_range (by rw [stackBytes_length]; decide)
@@ -185,7 +206,9 @@ theorem startMem_getElem?_stack {a : BitVec 64} (h₁ : 0x7FFF_0000_0000 ≤ a.t
     (h₂ : a.toNat < 0x7FFF_0000_8000) :
     startMem[a]? = stackBytes[a.toNat - 0x7FFF_0000_0000]? := by
   simp only [startMem, Std.ExtHashMap.getElem?_union]
-  rw [getElem?_At_of_not_range (by rw [bufBytes_length]; decide)
+  rw [getElem?_At_of_not_range (by rw [rodataBytes_length]; decide)
+      (by rw [rodataBytes_length, rodataBase_toNat]; omega), Option.none_or,
+    getElem?_At_of_not_range (by rw [bufBytes_length]; decide)
       (by rw [bufBytes_length, bufBase_toNat]; omega),
     getElem?_At_of_not_range (bs := gotBytes) (by decide)
       (by rw [gotBytes_length, gotBase_toNat]; omega),
@@ -267,9 +290,142 @@ theorem six_byteAddr_lt (hints : Nat → Enc.enc.Hint) {k j : Nat}
   rw [htot, hst] at this
   omega
 
+/-- A code byte of directive `k` lies at or above the address of directive `m ≤ k`, if the end of
+the program does not wrap. -/
+theorem byteAddr_toNat_ge [Host] {E : Encoder} {hints : Nat → E.Hint}
+    (hE : ∀ k, (codeBytes E hints k).length ≤ Host.layout.instrSize k)
+    (hw : Host.exe.startAddr.toBitVec.toNat + Host.exe.sizeBefore Host.exe.program.length < 2 ^ 64)
+    {m k j : Nat} (hm : m ≤ k) (hj : j < (codeBytes E hints k).length) :
+    Host.exe.startAddr.toBitVec.toNat + Host.exe.sizeBefore m ≤ (byteAddr k j).toNat := by
+  have hmono := Kraken.Executable.sizeBefore_mono Host.exe hm
+  have hne : codeBytes E hints k ≠ [] := List.ne_nil_of_length_pos (by omega)
+  obtain ⟨i, hi⟩ : ∃ i, Host.prog[k]? = some (.instr i : Directive) := by
+    unfold codeBytes at hne
+    split at hne
+    · exact ⟨_, by assumption⟩
+    · exact absurd rfl hne
+  have hle := hE k
+  have hs := Kraken.Executable.sizeBefore_succ Host.exe (exe_getElem?_instr hi)
+  have ht := Exec.sizeBefore_le_total Host.exe (k + 1)
+  simp only at hs
+  simp only [byteAddr, Host.addrOf, Kraken.Executable.addrOf, Int64.toBitVec_add,
+    BitVec.toNat_add, Int64.toBitVec_ofNat', BitVec.toNat_ofNat]
+  rw [Nat.mod_eq_of_lt (a := Host.exe.sizeBefore k) (by omega),
+    Nat.mod_eq_of_lt (a := j) (by omega), Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]
+  omega
+
+/-- `sixHost`'s program starts at `.rodata` (`0x2001c8`), and its first four directives (data
+arrays and labels over `.rodata` and the gap before `.text`) take `0x2015c0 - 0x2001c8` bytes. -/
+theorem six_base : sixImage.base = 0x2001c8 ∧
+    ((sixImage.exeProg.take 4).map (·.size)).sum = 0x2015c0 - 0x2001c8 := by
+  decide +kernel
+
+/-- Whether a directive is an instruction. -/
+private def isInstrD : Directive → Bool
+  | .instr _ => true
+  | _ => false
+
+/-- None of the first four directives of `sixHost`'s program is an instruction. -/
+theorem six_head_noInstr : ∀ k < 4, sixImage.prog[k]?.map isInstrD = some false := by
+  decide +kernel
+
+/-- Every code byte of `sixHost` (any hints) is at or above `0x2015c0`, the start of `.text`. -/
+theorem six_byteAddr_ge (hints : Nat → Enc.enc.Hint) {k j : Nat}
+    (hj : j < (@codeBytes sixHost Enc.enc hints k).length) :
+    0x2015c0 ≤ (@byteAddr sixHost k j).toNat := by
+  letI := sixHost
+  have hk : 4 ≤ k := by
+    refine Nat.le_of_not_lt fun hk => ?_
+    have hne : codeBytes Enc.enc hints k ≠ [] := List.ne_nil_of_length_pos (by omega)
+    obtain ⟨i, hi⟩ : ∃ i, Host.prog[k]? = some (.instr i : Directive) := by
+      unfold codeBytes at hne
+      split at hne
+      · exact ⟨_, by assumption⟩
+      · exact absurd rfl hne
+    have h := six_head_noInstr k hk
+    rw [show sixImage.prog = Host.prog from rfl, hi] at h
+    cases h
+  have h4 : Host.exe.sizeBefore 4 = 0x2015c0 - 0x2001c8 := by
+    simp only [Kraken.Executable.sizeBefore]
+    rw [show Host.exe.program = sixImage.exeProg from sixImage.apply_program]
+    exact six_base.2
+  have htot :
+      Host.exe.sizeBefore Host.exe.program.length = (sixImage.exeProg.map (·.size)).sum := by
+    simp only [Kraken.Executable.sizeBefore, List.take_length]
+    rw [show Host.exe.program = sixImage.exeProg from sixImage.apply_program]
+  have hst : Host.exe.startAddr.toBitVec.toNat = sixImage.base := by
+    show (Int64.ofNat sixImage.base).toBitVec.toNat = _
+    rw [Int64.toBitVec_ofNat', BitVec.toNat_ofNat]
+    exact Nat.mod_eq_of_lt (by have := six_end; omega)
+  have hend := six_end
+  have := byteAddr_toNat_ge (enc_codeBytes_le hints) (by rw [htot, hst]; omega) hk hj
+  rw [hst, six_base.1, h4] at this
+  omega
+
+/-- No code byte of `sixHost` is at an address of `startMem`: `.rodata` ends below `.text`, the
+other regions start above its end. -/
 theorem startMem_codeDisjoint (hints : Nat → Enc.enc.Hint) :
-    @CodeDisjoint sixHost Enc.enc hints startMem := fun _ _ hj hm =>
-  absurd (six_byteAddr_lt hints hj) (Nat.not_lt.mpr (startMem_range hm).1)
+    @CodeDisjoint sixHost Enc.enc hints startMem := fun _ _ hj hm => by
+  have h1 := six_byteAddr_ge hints hj
+  have h2 := six_byteAddr_lt hints hj
+  rcases startMem_range hm with h | h <;> omega
+
+/-! ## `.rodata` in the data memory: the round-constant loads -/
+
+/-- The `.rodata` bytes in the data memory. -/
+theorem startMem_getElem?_rodata {a : BitVec 64} (h₁ : 0x2001c8 ≤ a.toNat)
+    (h₂ : a.toNat < 0x2002a0) : startMem[a]? = rodataBytes[a.toNat - 0x2001c8]? := by
+  have hl : a.toNat - 0x2001c8 < rodataBytes.length := by rw [rodataBytes_length]; omega
+  simp only [startMem, Std.ExtHashMap.getElem?_union]
+  rw [getElem?_At_of_range (by rw [rodataBytes_length]; decide) (by rw [rodataBase_toNat]; omega),
+    rodataBase_toNat, List.getElem?_eq_getElem hl, Option.some_or]
+
+/-- The 8 bytes of the `i`-th word of `.rodata`, looked up one by one, as `Mem.loadBytes` does. -/
+theorem rodata_words_load : ∀ i < 24,
+    (((List.range 8).map fun j => rodataBytes[8 * i + j]?).mapM id).map Int.ofBytes =
+      some (rodataWord i : Int) := by
+  decide +kernel
+
+/-- Kraken's 8-byte load of the `i`-th round constant, from a start memory, reads it. -/
+theorem startMem_rc_load (i : Nat) (hi : i < 24) :
+    Mem.loadInt startMem (rodataBase + .ofNat 64 (8 * i)) 8 =
+      some ((keccakRC[i]'(keccakRC_length ▸ hi)).toNat
+        : Int) := by
+  have key : ∀ j ∈ List.range 8,
+      startMem.get? (rodataBase + .ofNat 64 (8 * i) + .ofNat 64 j) = rodataBytes[8 * i + j]? := by
+    intro j hj
+    have hj := List.mem_range.mp hj
+    have ht : (rodataBase + BitVec.ofNat 64 (8 * i) + BitVec.ofNat 64 j).toNat =
+        0x2001c8 + 8 * i + j := by
+      simp only [BitVec.toNat_add, BitVec.toNat_ofNat, rodataBase_toNat]
+      omega
+    rw [Std.ExtHashMap.get?_eq_getElem?, startMem_getElem?_rodata (by omega) (by omega), ht,
+      show 0x2001c8 + 8 * i + j - 0x2001c8 = 8 * i + j by omega]
+  have hw : rodataWord i = (keccakRC[i]'(keccakRC_length ▸ hi)).toNat := by
+    have := congrArg (·[i]?) rodata_rc
+    simp only [List.getElem?_map, List.getElem?_range hi, Option.map_some,
+      List.getElem?_eq_getElem (keccakRC_length ▸ hi : i < keccakRC.length)] at this
+    exact Option.some.inj this
+  simp only [Mem.loadInt, Mem.loadBytes]
+  rw [List.map_congr_left key, rodata_words_load i hi, hw]
+
+/-- The negation of "Kraken gets stuck at the first round-constant load": from a start memory,
+Kraken's 8-byte load of the `i`-th round constant continues with `keccakRC[i]`. -/
+theorem startMem_load_rc (d : MachineData) (hd : d.dmem = startMem)
+    (ret : BitVec 64 → MachineData → Effects) (P : MachineState → Prop) (i : Nat) (hi : i < 24) :
+    (d.load (rodataBase + .ofNat 64 (8 * i)) .W64 ret).All P ↔
+      (ret (keccakRC[i]'(keccakRC_length ▸ hi)).toBitVec
+        d).All P := by
+  simp only [MachineData.load, Effects.All_require_read_access, Width.bytes, hd,
+    startMem_rc_load i hi]
+  rw [BitVec.ofInt_natCast, UInt64.toNat, BitVec.ofNat_toNat, BitVec.setWidth_eq]
+
+/-- The label keccak_f loads the round constants through is `0x2001c8` under `sixHost`, the
+address of `.rodata` in the ELF. -/
+theorem rodata_label :
+    sixImage.labels.label ".Lanon.d9de0f74e5092ce4fc2069d197adfd4c.5" = 0x2001c8 ∧
+      rodataBase.toNat = LeanXmssElf.Rodata.start := by
+  refine ⟨by decide +kernel, rfl⟩
 
 /-! ## The start states -/
 
@@ -413,5 +569,10 @@ theorem start_ret :
       sixImage.prog[4]? = some (.byteArray (ByteArray.mk (Array.replicate 16 0))) := by
   simp only [Image.host_addrOf]
   decide +kernel
+
+/-- In `startKeccakF`, Kraken's load of the first round constant (`0x2001c8`) reads 1. -/
+theorem startKeccakF_rc0 (ret : BitVec 64 → MachineData → Effects) (P : MachineState → Prop) :
+    (startKeccakF.data.load 0x2001c8 .W64 ret).All P ↔ (ret 1 startKeccakF.data).All P :=
+  startMem_load_rc startKeccakF.data rfl ret P 0 (by decide)
 
 end KrakenRefinement.Programs

@@ -1,7 +1,7 @@
 import KrakenRefinement.Statement.Defs
 
 /-!
-# The refinement statements (draft, compiles; DESIGN.md §2.2) and the cheap proofs
+# The refinement statements (DESIGN.md §2.2) and the cheap proofs
 
 Statements are `Prop`-valued definitions, so nothing here needs `sorry`:
 * `StepSimFor E S`: one Kraken step (strengthened by `CanonSucc`, PROVISIONAL D-A) from an
@@ -10,8 +10,10 @@ Statements are `Prop`-valued definitions, so nothing here needs `sorry`:
 * `RDeterminesStatement`, `Step1ConjStatement`, `RTotalStatement`.
 
 Proved here: `refinement_of_stepSim` (`StepSimFor E S → RefinementFor E S`), `rDetermines`,
-`step1_conj`, and `eventually_step1C_of_inv` (lifting a Kraken `Eventually step1` proof to
-`step1C` from a per-step invariant). `StepSimFor` is open here; `RTotalStatement` is proved in `Statement/RTotal.lean` (`rTotal`).
+`step1_conj`, and `eventually_step1C_of_inv` / `eventually_step1C_of_inv_until` (lifting a Kraken
+`Eventually step1` proof to `step1C` from a per-step invariant). `StepSimFor` is not proved here
+for a general `S`; for `S_xmss` it is `stepSim_xmss` (`Sim/Xmss.lean`), and `Headline.lean`
+states the result. `RTotalStatement` is proved in `Statement/RTotal.lean` (`rTotal`).
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out

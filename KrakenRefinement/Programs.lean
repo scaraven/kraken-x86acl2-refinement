@@ -10,6 +10,7 @@ import KrakenRefinement.Programs.I2
 import KrakenRefinement.Programs.Forms
 import KrakenRefinement.Programs.ProgInHost
 import KrakenRefinement.Programs.Six
+import KrakenRefinement.Programs.Rodata
 import KrakenRefinement.Programs.Start
 import KrakenRefinement.Programs.Census
 import KrakenRefinement.Programs.ProgInXmss
@@ -18,8 +19,8 @@ import KrakenRefinement.Programs.ProgInXmss
 # The eight leanXMSS programs (Stage C3-prep, `doc/evidence/programs.md`)
 
 * `Defs`: leanVM's eight programs (vendored, `vendor/leanxmss/`) with the facts of the LLVM ELF.
-* `Layout`: the real layout and host of each (`Image`, `ElfFn`), and the checker for `Encodable`.
-* `Enc*`: `Encodable Enc.enc (fun _ => {})` at the real layout for memcpy, memset, keccak_f,
+* `Layout`: the layout in the locally linked ELF and the host of each (`Image`, `ElfFn`), and the checker for `Encodable`.
+* `Enc*`: `Encodable Enc.enc (fun _ => {})` at the layout of the locally linked ELF for memcpy, memset, keccak_f,
   Hasher::update, Hasher::finalize and LayerSignature::read.
 * `I2`: xmss_verify and wots_leaf are not `Encodable` at their ELF layout (issue I-2).
 * `Six`: one host with the six bodies at their ELF addresses (`sixHost`), `Encodable`, so that a
@@ -30,5 +31,8 @@ import KrakenRefinement.Programs.ProgInXmss
   (report by mnemonic: `scripts/leanxmss-report.lean`).
 * `ProgInXmss`: `ProgIn S_xmss` for the eight programs, each single-function host and `sixHost`.
 * `ProgInHost`: `ProgIn S f.code → ProgIn S f.prog` (the host program adds no instruction).
-* `Start`: the six start states on `sixHost` and `R` for them (stage D0).
+* `Rodata`: the ELF's `.rodata` bytes; its first 24 words are the FIPS 202 Keccak round
+  constants (checked against the LFSR definition).
+* `Start`: the six start states on `sixHost` (stack, GOT, argument buffer, `.rodata`) and `R` for
+  them (stages D0, E1).
 -/

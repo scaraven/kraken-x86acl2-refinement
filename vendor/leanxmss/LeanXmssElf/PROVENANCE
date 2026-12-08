@@ -5,3 +5,5 @@ elf_insns.py JSON sha256: 94b017bd902ee4c25e026736371657274c48dde194c9f310f587a5
 llvm-objdump: LLVM version 23.1.1-rust-1.101.0-nightly
 command: scripts/import-leanxmss.py <ELF> vendor/leanxmss [LLVM_OBJDUMP]
 Llvm.lean sha256: 72039e1e0b61e755fc0977dfecfa9df0caacb84c3c433e851d89178730a97e9e
+.rodata: sh_addr 0x2001c8, 216 bytes, sha256 ded706f058d166d56eacbaae3d86d650ba7d4bfb84705b20792a616d40966cf5
+Rodata.lean sha256: d9a585444992d2964b8a96716a2a91cfb653e22f689d7a4818294e1569f0704c

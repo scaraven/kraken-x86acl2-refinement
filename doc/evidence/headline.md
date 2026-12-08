@@ -1,8 +1,8 @@
-# The headline theorem (Stages C3 and D)
+# The headline theorem (Stages C3, D and E1)
 
 Modules: `KrakenRefinement/Sim/Xmss.lean`, `Sim/Xmss/{Classify,Sound}.lean`,
-`Programs/{Census,ProgInXmss}.lean`, `Headline.lean`, `Headline/Witness.lean`. All are imported by
-the default target (`lake build`). Axiom audit: `test/headline/Axioms.lean`.
+`Programs/{Census,ProgInXmss,Rodata,Start}.lean`, `Headline.lean`, `Headline/{Witness,Lift}.lean`.
+All are imported by the default target (`lake build`). Axiom audit: `test/headline/Axioms.lean`.
 
 ## 1. In plain language
 
@@ -11,28 +11,78 @@ x86isa model (ACL2 x86isa, regenerated through Sail into Lean, `vendor/x86isa`) 
 descriptions of 64-bit user-mode x86. The headline says:
 
 > For every program whose instructions are all in `S_xmss` and which has no `pop` into `rsp`,
-> and every code layout under which the verified encoder produces bytes of exactly the layout's
-> sizes: whatever Kraken proves that a run eventually reaches, under Kraken's step strengthened so
-> that every successor has a canonical pc and rsp (`step1C`), the model also reaches, without a
-> fault, from any model state that agrees with the Kraken state. On the way the model changes only
-> the memory at addresses of Kraken's data memory, the general-purpose, vector, rip and rflags
-> registers, and within rflags only the bits CF, PF, AF, ZF, SF, DF and OF.
+> and every code layout and choice of encoder hints under which this project's encoder `Enc.enc`
+> produces bytes of exactly the layout's sizes and every code address (up to one past each
+> instruction) is canonical: whatever Kraken proves that a run eventually reaches, under Kraken's
+> step strengthened so that every successor has a canonical pc and rsp (`step1C`), the model also
+> reaches, without a fault, from any model state that agrees with the Kraken state. On the way the
+> model changes only the memory at addresses of Kraken's data memory, the general-purpose, vector,
+> rip and rflags registers, and within rflags only the bits CF, PF, AF, ZF, SF, DF and OF.
+
+"The encoder" is not trusted and not separately verified: the step simulation is proved against
+its bytes, so a wrong encoding makes a proof fail rather than the theorem false, and for the 1035
+instructions of the six programs below its bytes equal those of the locally linked ELF
+(`Image.encode_eq_bytes`). "Without a fault" means: `runN n σ = some σ'`, so every model step
+returned `.ok`, and `R` at the end pins the model's fault flag `fault_reg` and model-state flag
+`ms_reg` to false in `σ'`. The model runs in the app view (§6 item 2): no paging, no page
+permissions, no page faults, no interrupts or signals. So "no fault" rules out what the
+app-view model raises (for example a non-canonical address or an instruction it cannot decode), not
+a page fault; a store to `.text` or a load from an address no process would map does not fault in
+the model (Kraken's data memory is the only guard: Kraken gets stuck on an address outside it). Since stage
+E1 the start states put `.rodata` (and, as before, the GOT) in that data memory, where Kraken has
+no permissions, so a store into `.rodata` succeeds in Kraken and in the model while a process
+would fault (`doc/evidence/start.md` §5).
+
+The statement is provisional: it rests on the defaults of decisions D-A (`CanonSucc`), D-D
+(parametric statements), D-E (`Frame`) and D-F (the literal user-mode control state), and D-A and
+D-D still await a user decision (DESIGN §8).
 
 The premise is not Kraken's own `step1`. `step1C` adds `CanonSucc` (canonical pc and rsp after
 every step, provisional decision D-A), which Kraken does not check (issue I-1): Kraken accepts a
 jump, call or return to a non-canonical target, where hardware faults, so a Kraken proof through
-such a branch is not covered. A leanVM theorem is an `Eventually (step1 Host.exe) post s` proof; it
-reaches the headline through `eventually_step1C_of_inv_until` (`Statement/Main.lean`), given an
-invariant that implies a canonical pc and rsp at every step. The `pop` into `rsp` exclusion and the
-rsp half of `CanonSucc` are model artefacts (I-1b, §7).
+such a branch is not covered. A leanVM theorem is an `Eventually (step1 Host.exe) post s` proof.
+The intended route from it to the headline is `eventually_step1C_of_inv_until`
+(`Statement/Main.lean`), given an invariant that implies a canonical pc and rsp at every step.
+That route has one instance, on the three-instruction leaf `push %rbx; pop %rbx; ret` with an
+invariant that is the concrete run itself (`leaf_eventually_step1C_lifted`, `Headline/Lift.lean`):
+it shows the lemma's hypotheses can be met at a `ret`. It has not been exercised on a leanVM proof
+or on a symbolic invariant (guard G4a, DESIGN §5.1, not delivered; §8). The `pop` into `rsp`
+exclusion and the rsp half of `CanonSucc` are model artefacts (I-1b, §7).
 
-For the six leanXMSS functions that the ELF layout allows (memcpy, memset, keccak_f,
-Hasher::update, Hasher::finalize, LayerSignature::read), the two conditions on the program and the
-layout are discharged at their real ELF layout. What a user still has to supply is the agreement of
-the start states (`R`, shown satisfiable for the six real entry states on `sixHost`) and a Kraken proof under
-`step1C` (`Eventually step1C post s`, shown satisfiable for one step of memcpy). For xmss_verify and
-wots_leaf the encoder condition is false at the ELF layout (issue I-2), so the headline says
-nothing about them; this is stated as a theorem (`headline_i2`).
+`headline` assumes no signals: nothing overwrites the stack between two instructions. It therefore
+also holds for a Kraken proof that keeps live data below the 128-byte red zone, which a signal
+handler on Linux may overwrite (Kraken #92). `headline_sig W` (DESIGN §3.9) is the variant for
+`S_xmss` with an adversarial environment that may overwrite the `W` bytes below `rsp - 128` before
+every Kraken step and after the last one; its Kraken premise is the stronger
+`Eventually (step1H W) (PostH W post)`, and it holds for every `W`.
+
+For the six leanXMSS functions that the layout allows (memcpy, memset, keccak_f, Hasher::update,
+Hasher::finalize, LayerSignature::read), the two conditions on the program and the layout are
+discharged at the layout of `xmss_llvm`. That is an ELF this project assembled and linked from
+leanVM's assembly text (`signatures-x86_64.s` at leanVM `ae850bda`, through LLVM 23.1.1 MC via
+rustc's `global_asm!`, `rust-lld --no-relax`, and this project's own `_start` stub; `encoder.md`).
+leanVM builds or ships no such binary, so these addresses are those of a stand-in link, and the
+per-binary claim for a leanVM-produced binary (Claim E, DESIGN §4.2) is not made. What a user still
+has to supply is the agreement of the start states (`R`) and a Kraken proof under `step1C`
+(`Eventually step1C post s`). `R` is shown satisfiable on `sixHost` for six synthetic start states
+at the functions' entry addresses: a stack with a return address, the two GOT words, a zeroed
+argument buffer, and the ELF's `.rodata` (the Keccak round constants). `Eventually step1C` is shown
+satisfiable from `startMemcpy` for one step. For xmss_verify and wots_leaf the encoder condition is
+false at the ELF layout (issue I-2), so the headline says nothing about them; this is stated as a
+theorem (`headline_i2`).
+
+What the start states can and cannot support (`Programs/Start.lean`, `start.md`):
+* Present: every rip-relative address the six programs form (by inspection of the vendored code:
+  the round-constant label in keccak_f, the GOT slots of memcpy and memset in update, finalize and
+  layer_read) is in the data memory, and Kraken's loads there read the ELF's values
+  (`startMem_rc_load`, `startMem_load_rc`, `startKeccakF_rc0`, `start_got_host`). The return
+  address and the argument buffers are present.
+* Not shown: that any of the six functions runs to its `ret` from these states. The argument
+  values and the zeroed buffer contents are read off the prologues, not off leanVM's
+  preconditions; whether the buffers are large enough, and whether every pointer a function loads
+  from memory (zero here) lands in the data memory, is not checked. Kraken gets stuck at any access
+  outside the data memory, so for such a path no `Eventually` proof exists and the headline gives
+  nothing.
 
 ## 2. The statements (copied from the code)
 
@@ -110,6 +160,23 @@ theorem headline_i2 :
     (∀ hints, ¬ @Encodable (wotsLeafFn.host wotsLeaf_noWrap) Enc.enc hints)
 ```
 
+The signal variant (`Headline.lean`; `RefinementSigFor` in `Statement/RedZone.lean`):
+
+```lean
+theorem headline_sig (W : Nat) : RefinementSigFor W Enc.enc S_xmss :=
+  refinementSig_of_stepSim W Enc.enc S_xmss stepSim_xmss
+```
+
+The one instance of the lifting lemma (`Headline/Lift.lean`, under `leafHost`):
+
+```lean
+theorem leaf_eventually_step1 : Eventually (step1 Host.exe) leafPost ⟨d0, 0x401000⟩
+theorem leaf_hinv : ∀ s Q, leafInv s → ¬ leafPost s → step1 Host.exe s Q →
+    step1 Host.exe s (fun s' => leafInv s' ∧ CanonSucc s')
+theorem leaf_eventually_step1C_lifted : Eventually step1C leafPost ⟨d0, 0x401000⟩ :=
+  eventually_step1C_of_inv_until leafInv leaf_hinv leaf_eventually_step1 (Or.inl rfl)
+```
+
 The end-to-end instance (`Headline/Witness.lean`):
 
 ```lean
@@ -128,16 +195,17 @@ theorem headline_memcpy_witness [SailChoice] (hne : Nonempty SailChoice.src.α) 
 
 | hypothesis | plain meaning | discharged for |
 |---|---|---|
-| `[Host]` | the program, its layout (address and size of every directive), its labels and GOT slots | fixed: `sixHost` (six bodies at their ELF addresses, `Programs/Six.lean`) and each `<p>Host` (`Programs/Enc<P>.lean`) |
-| `[SailChoice]` | where the model draws its undefined values from (flags it leaves undefined, etc.) | left universal: the theorems hold for every choice source |
+| `[Host]` | the program, its layout (address and size of every directive), its labels and GOT slots | fixed: `sixHost` (six bodies at their addresses in the locally linked `xmss_llvm`, `Programs/Six.lean`) and each `<p>Host` (`Programs/Enc<P>.lean`) |
+| `[SailChoice]` | where the model draws its undefined values from (flags it leaves undefined, etc.) | left universal: the theorems hold for every choice source. This buys: where the model leaves a value undefined and Kraken fixes one, some choice source disagrees with Kraken, so a proof could not succeed (Kraken's own `undefined` quantifies over every value, `Effects.All`). It does not catch a flag that the model defines and hardware leaves undefined, if Kraken defines it the same way: that is a bug shared with the model |
 | `ProgIn S_xmss Host.prog` | every instruction of the host program is in `S_xmss`, and none is a `pop` into `rsp` | all eight programs' code (`<p>_progIn`), each single-function host program (`<p>Host_progIn`), and `sixHost`'s program (`sixHost_progIn`) |
 | `Encodable Enc.enc hints` | the verified encoder, given the hints, produces for every instruction exactly as many bytes as the layout gives it, and all code addresses are canonical | hints `fun _ => {}` (the default): `six_encodable`, `<p>_encodable` for the six programs. FALSE for xmss_verify and wots_leaf at their ELF layout (`headline_i2`) |
-| `R Enc.enc hints s σ` | the model state agrees with the Kraken state: registers, flags, pc, data memory byte for byte, the encoder's bytes of every instruction in the model's memory, code disjoint from data, 64-bit user mode | left as a premise; satisfiable for the six D0 start states on `sixHost` for every choice source with an inhabited state type (`headline_start`, from `start_R`; instantiated at `trivialChoiceSource` in `test/headline/Axioms.lean`). Not shown for the single-function hosts `<p>Host` |
-| `Eventually step1C post s` | Kraken proves that every run from `s` reaches a state satisfying `post`, with every intermediate pc and rsp canonical (`CanonSucc`, provisional decision D-A) | left as a premise (leanVM proves `Eventually (step1 Host.exe)`; `eventually_step1C_of_inv_until` lifts it given a canonicity invariant); satisfiable at `startMemcpy` for one step (`memcpy_first_step`) |
+| `R Enc.enc hints s σ` | the model state agrees with the Kraken state: registers, flags, pc, data memory byte for byte, the encoder's bytes of every instruction in the model's memory, code disjoint from data, 64-bit user mode | left as a premise; satisfiable for the six synthetic start states on `sixHost` (stack, GOT words, zeroed buffer, `.rodata`; no run to `ret` claimed, §1) for every choice source with an inhabited state type (`headline_start`, from `start_R`; instantiated at `trivialChoiceSource` in `test/headline/Axioms.lean`). Not shown for the single-function hosts `<p>Host` |
+| `Eventually step1C post s` | Kraken proves that every run from `s` reaches a state satisfying `post`, with every intermediate pc and rsp canonical (`CanonSucc`, provisional decision D-A) | left as a premise; satisfiable at `startMemcpy` for one step (`memcpy_first_step`). leanVM proves `Eventually (step1 Host.exe)`; `eventually_step1C_of_inv_until` would lift it given a canonicity invariant, a route instantiated only on a concrete leaf run (`Headline/Lift.lean`), not on a leanVM proof (G4a not delivered) |
 
-`ProgIn` and `Encodable` are discharged for the real vendored programs (`vendor/leanxmss`,
-cross-checked against leanVM's own elaboration, `doc/evidence/programs.md` §1) at the real ELF
-layout (`vendor/leanxmss/LeanXmssElf/Llvm.lean`), not for toy programs. The single-function hosts
+`ProgIn` and `Encodable` are discharged for the vendored leanVM programs (`vendor/leanxmss`,
+cross-checked against leanVM's own elaboration, `doc/evidence/programs.md` §1) at the layout of the
+locally linked ELF (`vendor/leanxmss/LeanXmssElf/Llvm.lean`; §1 for how it was built), not for toy
+programs. The single-function hosts
 of update, finalize and layer_read cover a run only up to its first call (Kraken has no step at
 the gap a call lands on, `programs.md` §2); `sixHost` covers update's and finalize's direct calls
 to keccak_f. Calls through the GOT land on memcpy/memset only if the data memory holds their
@@ -185,12 +253,14 @@ on the shared 48-core host (load average about 6 to 20):
 | `Programs/Forms.lean` | 66 | 2.97 | 2.36 GB |
 | `Programs/Census.lean` | 71 | 22.41 | 4.34 GB |
 | `Programs/ProgInXmss.lean` | 99 | 4.73 | 2.18 GB |
-| `Headline.lean` | 189 | 0.8 (Lake build line, `c3d/build-clean.log:273`) | |
-| `Headline/Witness.lean` | 78 | 4.6 (Lake build line, `c3d/build-clean.log:274`) | |
+| `Headline.lean` | 189 | 0.8 (Lake build time, from a build log not kept in the repository) | |
+| `Headline/Witness.lean` | 78 | 4.6 (Lake build time, same log) | |
 | `test/headline/Axioms.lean` | 105 | | |
 
-Line counts are after the round-1 edits, which added docstrings and test lines only; the CPU-s
-and RSS columns were measured before them.
+Line counts are after the round-1 edits of stage D, which added docstrings and test lines only;
+the CPU-s and RSS columns were measured before them. Stage E1 changed `Headline.lean`,
+`Programs/Start.lean` and the audit file and added `Programs/Rodata.lean` and `Headline/Lift.lean`;
+its measurements are in §9.
 
 Every file is under the plan's 60 CPU-s limit; the largest is `Census.lean` (its three
 kernel-decided count theorems `batchCount`, `batch_disjoint` and `xmssCount`, each one pass of up
@@ -224,16 +294,34 @@ What a reader must accept to read the headline as a statement about x86:
 2. **The statement definitions** of `Statement/Defs.lean` and `Statement/Main.lean` (`R`,
    `Frame`, `SameDom`, `ProgIn`, `Encodable`, `CodeFits`, `step1C`, `CanonSucc`, `runN`, ...), used
    unmodified. Too weak an `R` or too strong an `Encodable` would weaken the claim silently.
+   **The process idealisation** is part of them. `R` requires `UserMode64`, which pins every
+   register outside the tracked ones, `msrs` and the hidden segment bases to the literal
+   `userInitVal` of `Statement/UserInit.lean` (among them the control registers `ctrs`,
+   `app_view = true`, and the model's fault flag `fault_reg` and model-state flag `ms_reg`, both
+   false), and sets `msrs[0]` (EFER) to `0xD01`. This control state is a fixed literal (decision
+   D-F), not read from a Linux process. In the app view the
+   model's memory accessors check only that an address is canonical and index memory by its low
+   48 bits: there is no paging, no page permission (a write to `.text` succeeds), no page fault.
+   The model has no interrupts and no signals between instructions; `headline` assumes none
+   (`headline_sig` is the variant with signal-frame clobbers below the red zone, §1). DESIGN §0
+   and §4.2 list this idealisation; a reader must accept that a real process behaves like it for
+   these programs.
 3. **Kraken's definitions.** They are the subject of the claim, not trusted for its truth. But a
    reader who wants "the machine reaches `post`" reads `post`, `Host`, `Layout`, the label and GOT
    resolution and `Eventually` in Kraken's terms; `ProgIn` and `Encodable` are stated over
    Kraken's `Instr` AST.
-4. **The encoder's role.** `Enc.enc` is in the statement and checked by the proof (step simulation
-   is proved against its bytes), so it is not trusted for soundness. What ties the model's code
-   bytes to the real binary is `Image.encode_eq_bytes`/`<p>_check` (`decide +kernel`): every
-   instruction of the six programs encodes to exactly its ELF bytes. The ELF facts themselves
-   (`LeanXmssElf/Llvm.lean`) come from llvm-objdump through `scripts/import-leanxmss.py`
-   (trusted transcription, `programs.md` §1).
+4. **The encoder's role, and the stand-in ELF.** `Enc.enc` is in the statement and checked by the
+   proof (step simulation is proved against its bytes), so it is not trusted for soundness. What
+   ties the model's code bytes to a binary is `Image.encode_eq_bytes`/`<p>_check`
+   (`decide +kernel`): every instruction of the six programs encodes to exactly its bytes in
+   `xmss_llvm`. That ELF is this project's build, not leanVM's: `test/encoder-vs-elf/run.sh`
+   assembles leanVM's `signatures-x86_64.s` with rustc 1.99.1's `global_asm!` (LLVM 23.1.1 MC)
+   and links it with `rust-lld --no-relax` and this project's `_start` stub
+   (`issues/2-elf-witness-align-drift/main.s`). The recipe is trusted to stand for what leanVM's
+   build would produce; leanVM ships no binary, so Claim E for a leanVM-produced binary is not
+   done (§8). The ELF facts (`LeanXmssElf/Llvm.lean`, `LeanXmssElf/Rodata.lean`) come from
+   llvm-objdump and from the ELF's section headers through `scripts/import-leanxmss.py` (trusted
+   transcription, `programs.md` §1; sha256 of the ELF and of the outputs in `PROVENANCE`).
 5. **The vendored programs** are the output of leanVM's generator on PR #990 head `ae850bda`,
    cross-checked against leanVM's elaboration by `repr` (`programs.md` §1).
 6. **Mirror fidelity** (`exec-link.md`): the headline does not use Kraken's `eval` or the fuzz
@@ -243,7 +331,8 @@ What a reader must accept to read the headline as a statement about x86:
    which `rTotal` shows possible whenever the choice source's state type is inhabited and
    `Encodable`, `CodeConsistent`, canonical data addresses, canonical pc and `CodeDisjoint` hold), and `Eventually step1C post s` (leanVM's proof, plus the
    `CanonSucc` side condition of decision D-A; `eventually_step1C_of_inv_until` turns an
-   `Eventually step1` proof into it given a canonicity invariant).
+   `Eventually step1` proof into it given a canonicity invariant, so far instantiated only on a
+   concrete leaf run, §1).
 8. **Lean's kernel and the three standard axioms.** `test/headline/Axioms.lean` fails (exit 1)
    if any listed theorem uses another axiom; a negative control (a `sorry` and a `native_decide`
    theorem) makes it fail with `unexpected axioms [sorryAx]` and
@@ -269,11 +358,20 @@ What a reader must accept to read the headline as a statement about x86:
   (all 16 are accepted by `nopAlignB`, `batchCount`).
 * **I-5** (Kraken's Intel printer drops `OFFSET` on a symbolic shift count): printer only, not on
   the path of any statement here.
-* **F1** (`c2-aluImm.md`): the model's `rol_spec_8` shifts instead of rotating for counts 9..31,
-  a defect of the translation to Sail, not of ACL2 x86isa. `rol r8, imm8` is left out of
-  `S_aluImm`, hence of `S_xmss`; the corpus has none (`rolI8_total` in
-  `test/c2-aluImm/AluImmCount.lean`, a test outside the default build). The same shape affects
-  16-bit rotates for counts 17..31 (by inspection); no form in `S_xmss` uses them.
+* **F1** (`c2-aluImm.md`): the model's 8- and 16-bit `rol` and `ror` shift instead of rotating
+  when the count exceeds the width: counts 9..31 at 8 bits, 17..31 at 16 bits. The Lean
+  model's `rotate_left_bits` and `rotate_right_bits` (`vendor/x86isa/Out/Prelude.lean`, lines
+  370-388) compute `(x <<< places) ||| (x >>> (width - places))` without reducing `places`, and
+  `rol_spec_8/16` and `ror_spec_8/16` use them. ACL2 x86isa at `78cd95e` does not have this
+  defect: `rol-spec-gen`/`ror-spec-gen` (`machine/instructions/rotates-spec.lisp`) call
+  `fast-rotate-left`/`fast-rotate-right`, whose logic definition is bitops' `rotate-left`/
+  `rotate-right`, which reduce the count `(mod places width)` (`books/centaur/bitops/rotate.lisp`,
+  `fast-rotate.lisp`; checked by reading the ACL2 source at that commit, not by running ACL2). So
+  it is a defect of the translation to Sail. Only the 8-bit `rol r8, imm8` was seen through a
+  failing proof; the 16-bit and `ror` cases are by inspection of the same functions. `rol r8, imm8`
+  is left out of `S_aluImm`, hence of `S_xmss`; the corpus has none (`rolI8_total` in
+  `test/c2-aluImm/AluImmCount.lean`, a test outside the default build). No 8- or 16-bit rotate is
+  in `S_xmss` (its rotate forms are `RolI64` and `RolI32`).
 * Batches B1, B3, B4, B5, B6 report no new finding.
 
 ## 8. Not done
@@ -289,5 +387,47 @@ What a reader must accept to read the headline as a statement about x86:
   Evaluating that memory in the kernel is not an option at this size (`startMem` is built from
   about 40 000 hash-map inserts). This did not fit the two-hour box and was not attempted beyond
   the first step.
+* A run of keccak_f, update, finalize or layer_read to its `ret` from the start states. Stage E1
+  added `.rodata`, so the first round-constant load no longer gets stuck (`startKeccakF_rc0`), but
+  no whole-function run is proved and the buffers' adequacy is not checked (§1).
+* Guard G4a (DESIGN §5.1): `Eventually step1C` for a real function in leanVM's proof style, through
+  `eventually_step1C_of_inv_until` with a symbolic invariant. The lemma has one instance, on a
+  concrete three-instruction leaf whose invariant is the run itself (`Headline/Lift.lean`); no
+  instance on a leanVM proof exists, so the cost of the D-A side condition for leanVM is not
+  measured.
 * `Encodable` for xmss_verify and wots_leaf (I-2, decision D-B).
-* Composing with leanVM's `verify_correct` (Claim E, DESIGN §4.2).
+* Claim E for a binary leanVM produces: leanVM builds none; the layout here is that of a local
+  stand-in link (§1, §6 item 4).
+* Composing with leanVM's `verify_correct` (DESIGN §4.2).
+
+## 9. Stage E1 (answers to the final review)
+
+What changed in the code:
+* `.rodata` (F-1): `scripts/import-leanxmss.py` also writes `vendor/leanxmss/LeanXmssElf/Rodata.lean`
+  (216 bytes at `0x2001c8`, read from the ELF's section headers; `PROVENANCE` gives the bytes'
+  sha256 `ded706f0…` and the file's). It was run on the ELF with sha256 `7c2029d7…` (the one
+  `PROVENANCE` names; `Llvm.lean` came out byte-identical). `Programs/Rodata.lean` checks the
+  first 24 words against FIPS 202 (`keccakRC_eq_lfsr`, `rodata_rc`). `startMem` gains the region;
+  `startMem_range` is restated (the `.rodata` range or the old range; `startMem_lt` keeps the
+  `< 2^47` bound); `startMem_codeDisjoint` and the GOT and stack lookup lemmas are re-proved;
+  `start_R`, `headline_start` and `headline_memcpy_witness` build unchanged in statement.
+  `startMem_rc_load`, `startMem_load_rc` and `startKeccakF_rc0` are the positive counterpart of
+  the review's `rc_load_stuck`.
+* `headline_sig` (F-5) in `Headline.lean` and in the audit.
+* `Headline/Lift.lean` (F-3): one instance of `eventually_step1C_of_inv_until`, on the leaf of
+  `Statement/Witness.lean`, from a plain `step1` proof (`leaf_eventually_step1`).
+* Docstrings only in `Statement/Defs.lean` and `Statement/Main.lean` (F-6).
+
+Costs, `/usr/bin/time -f "%U user %e wall %M KB" timeout 600 lake env lean <file>` after the
+build, load average about 1:
+
+| file | lines | CPU-s | peak RSS |
+|---|---|---|---|
+| `Programs/Rodata.lean` | 80 (78 when measured; a docstring grew) | 0.28 | 0.52 GB |
+| `Programs/Start.lean` | 578 | 12.46 | 2.22 GB |
+| `Headline.lean` | 213 | 0.48 | 1.82 GB |
+| `Headline/Lift.lean` | 76 | 0.46 | 1.68 GB |
+| `test/headline/Axioms.lean` | 118 | 0.46 | 1.82 GB |
+| `test/d0-start/Axioms.lean` | 44 | 0.36 | 1.68 GB |
+
+`lake build` is 697 jobs after E1.

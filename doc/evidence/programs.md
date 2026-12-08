@@ -1,8 +1,8 @@
 # The eight leanXMSS programs in this repository (Stage C3-prep)
 
 leanVM's eight leanXMSS x86-64 Kraken programs (PR #990 head `ae850bda`) and the facts of the
-LLVM-built ELF are now part of this repository's build, with no leanVM dependency at build time.
-`KrakenRefinement/Programs/` proves `Encodable Enc.enc (fun _ => {})` at the real layout for the
+ELF this project linked from leanVM's assembly text with LLVM (not a leanVM-built binary) are now part of this repository's build, with no leanVM dependency at build time.
+`KrakenRefinement/Programs/` proves `Encodable Enc.enc (fun _ => {})` at that ELF's layout for the
 six programs issue I-2 does not affect (each in its own host, and all six in one host), proves
 that I-2 makes it false for the other two, and gives the `ProgIn` scaffold that C3 completes with
 the batch classifiers.
@@ -82,6 +82,18 @@ ELF sha256 `7c2029d7…` (the ELF of `doc/evidence/encoder.md`), the JSON sha256
 census input), the llvm-objdump version and the output sha256. Rerunning the script on
 `i2-branches/run990/xmss_llvm` reproduces the file exactly (`diff -r`). The script decides no
 layout: the layout is computed in Lean, inside the kernel (section 2).
+
+Stage E1 extended the script: it also writes `LeanXmssElf/Rodata.lean`, the 216 bytes of the
+ELF's `.rodata` section at `0x2001c8`, read from the ELF's section headers in Python (not through
+llvm-objdump), and adds to `PROVENANCE` the sha256 of those bytes (`ded706f0…`) and of
+`Rodata.lean`. Rerunning it on the same ELF (sha256 `7c2029d7…`, checked) left `Llvm.lean`
+byte-identical. `KrakenRefinement/Programs/Rodata.lean` checks the first 192 bytes against the
+FIPS 202 round constants, and `Programs/Start.lean` puts the section into the start memory
+(`doc/evidence/start.md`).
+
+`xmss_llvm` is an ELF this project linked from leanVM's assembly text (rustc `global_asm!`, LLVM
+23.1.1 MC, `rust-lld --no-relax`, this project's `_start` stub; `encoder.md`), not a binary
+leanVM builds. Every address in the theorems is that link's layout.
 
 ## 2. The layouts (`KrakenRefinement/Programs/Layout.lean`, `Defs.lean`)
 
