@@ -124,3 +124,11 @@ Each class is split by feature tags. The tags are computed from the AST and name
 `causes.py` maps every non-agreeing case to a cause (printer bug, assembler or linker
 difference, out of scope); a case none of them explains, such as an encoder bug, stays
 `UNMAPPED`; `doc/evidence/genc.md` explains each cause.
+
+## Stage E1
+
+`e1/as_check.py` assembles each distinct instruction text of `test/hw/e1/run.out` with GNU as
+and compares the bytes with the `Enc.enc` bytes the hardware run used (default hint):
+`python3 -I test/genc/e1/as_check.py test/hw/e1/run.out WORK > test/genc/e1/as_check.out`
+(38 texts, all agree). `Gen.lean` already generates `adc`/`sbb` and the other E1 operations; it
+was not rerun for E1, and LLVM MC was not run on the E1 texts.

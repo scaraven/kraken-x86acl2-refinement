@@ -1877,6 +1877,13 @@ batch lands; `S_ext := S_xmss3a20 ∨ S_A ∨ S_B`; `xmss3a20_le_ext`) and `KR/H
 yet; every existing module's `.olean.hash` is unchanged, except the root import file's. Stages E1-E8
 extend it by one-line appends (EXTEND-ABC §2.1).
 
+*Stage E1 (in part).* `S_A` gains `S_aluCarry` (the ten `adc`/`sbb` forms of A-1) and
+`S_reg32` (9 of the 17 A-16 forms; the other 8 are listed in EXTEND-ABC §5.1 as not landed).
+`KR/Ext/E1/` holds the embeddings, a 19-instruction test program with `ProgIn S_ext` and
+`Encodable` by `decide +kernel`, and `headline_ext_e1_witness` (a two-step Kraken run through
+`adc` and `sub r32` from an `rTotal` start). The `.olean.hash` of `Headline`, `Headline990` and
+`Programs3a20.Set` is unchanged.
+
 ---
 
 ## 7. Issues found so far

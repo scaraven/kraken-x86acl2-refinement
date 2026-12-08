@@ -1189,6 +1189,22 @@ review is clean, as in DESIGN §6.6.
 | EL | the step1 route, tier 2 (§2.6, D-R (a)): `RspKindX`, `rspKindX`, `StackDisciplineX`, `stackDisciplineX_of`, the `safe_*` lemmas of the new kinds (incl. the `rep` induction and `safe_avx`), `eventually_step1C_of_step1X` (a copy of `KR/Lift/Step1.lean`'s proof with the `jmpInd` case), `stackCheckX` and its soundness, `RefinementStep1XFor`, `headline_ext_step1X`, `headline_ext_retX`, `headline_step1_of_ext`, `headline_990_step1_of_ext`, `headline_ret_of_ext`, `headline_990_ret_of_ext`, the `stackCheckX` witness of §2.3 (6) (the joint witness after E6); in E10 also `headline_extX_step1X`. Runs after E0, in parallel with any later stage (shared files: `test/headline/Axioms.lean`, root imports; see the rule above) | `KR/Ext/Lift/Kinds.lean`, `KR/Ext/Lift/Step1.lean`, `KR/Ext/Lift/Check.lean`, `KR/Ext/Lift/Headline.lean` | 0 | 1,000-1,500 | 10-53 s | 1.9-2.5 GB |
 | — | optional D-K (b), a statement change | `Statement/Defs.lean` (edit), `Model/Mode.lean` (edit) | 0 | not estimated | — | — |
 
+
+**Status of E1 (landed in part).** `S_aluCarry` has all ten A-1 forms (`adc`/`sbb` r64,r64 ·
+r64,imm · r32,r32 · r32,imm · r64,m64 with base+disp and base+index). `S_reg32` has 9 of the 17
+A-16 forms: `add`/`sub`/`and`/`xor` r32,imm, `sub`/`and`/`cmp` r32,r32, `or`/`xor` r64,imm. Not
+landed (not found false; they need new model runs): `test` r64,imm and r32,imm (`F7 /0`, `A9`),
+`inc r32`, `not r32`, `cmovcc r32` (the model zero-extends the destination when the condition
+fails, `Out/Conditional.lean:312`), `imul r32,r32`, `imul` r64,r64,imm and r32,r32,imm (`69`,
+`6B`). The model's `sbb` AF (`sbb_af_spec*`) is a Sail `while` loop (`logand_int`) that the
+kernel does not reduce; `Model/Forms/AluCarry/Spec.lean` unfolds it with
+`Lean.Loop.forIn_eq_of_monadTail`. Files: `Model/Forms/AluCarry/`, `Sim/Forms/AluCarry/`,
+`Sim/Forms/Reg32/` (the Reg32 forms reuse the existing size-4 model runs, so there is no
+`Model/Forms/Reg32/`), `KR/Ext/E1/`; 2,732 counted lines; every file under 12 CPU-s
+(`Model/Forms/AluCarry/Spec.lean` 11.3 s, the others under 3 s). Hardware: `test/hw/e1/`
+(98 vectors, CF in {0, 1}, all agree); encoder bytes against GNU as: `test/genc/e1/` (38 texts,
+all agree).
+
 Total: 216 forms; lines 23,570-34,570 (the sum of the per-stage ranges); CPU 236-1,211 s, that
 is 4-21 CPU-min. **How the CPU and RSS columns were extrapolated:** CPU = lines / 100 × 1.0 s
 (the pilot: 155 lines, 1.6 CPU-s) to lines / 100 × 3.5 s (the existing library: 1,106 lines,
