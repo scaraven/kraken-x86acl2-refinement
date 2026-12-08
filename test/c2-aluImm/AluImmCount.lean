@@ -8,8 +8,8 @@ import KrakenRefinement.Sim.Forms.AluImm.Classify
 Kernel-checked (`decide +kernel`, no `native_decide`) counts of the instructions of leanVM's
 eight elaborated x86-64 programs that `aluImmB` accepts. The census rows the plan assigns to B2
 (`doc/evidence/stageC-plan.md` section 2) total 190; `aluImmB` covers the forms proved
-(`aluImm_total`). The forms not proved are classified here only (`unprovedB`, test-local, not a
-claim): together with `aluImmB` they account for all 190, which checks the plan's census rows.
+(`aluImm_total`), which since pass 3 are all of them: it accounts for all 190, which checks the
+plan's census rows.
 `aluImm_disjoint` checks that no accepted instruction is already in `S_pilot ∨ S_lib7`.
 -/
 
@@ -22,12 +22,12 @@ def programs : List Program :=
 
 def total (f : Instr → Bool) : Nat := (programs.map (countInstrs f)).sum
 
--- per program, in the order of `programs` (sum 188)
+-- per program, in the order of `programs` (sum 190)
 theorem aluImm_count :
-    programs.map (countInstrs aluImmB) = [3, 3, 16, 111, 2, 3, 14, 36] := by
+    programs.map (countInstrs aluImmB) = [3, 3, 16, 111, 2, 3, 14, 38] := by
   decide +kernel
 
-theorem aluImm_total : total aluImmB = 188 := by decide +kernel
+theorem aluImm_total : total aluImmB = 190 := by decide +kernel
 
 -- per form, against the census rows (raw-llvm.tsv)
 theorem addRI64_total : total addRI64B = 26 := by decide +kernel
@@ -49,26 +49,13 @@ theorem inc8_total : total inc8B = 1 := by decide +kernel
 theorem shlI32_total : total shlI32B = 2 := by decide +kernel
 theorem shrI32_total : total shrI32B = 4 := by decide +kernel
 theorem shlI8_total : total shlI8B = 1 := by decide +kernel
+theorem shrd64_total : total shrd64B = 2 := by decide +kernel
 
 -- no instruction aluImmB accepts is in S_pilot ∨ S_lib7
 theorem aluImm_disjoint :
     programs.all (allInstrs fun i => !(aluImmB i && (pilotB i || lib7B i))) = true := by
   decide +kernel
 
-/-! The B2 forms of the plan not proved (test-local classifiers):
-`Shrd64`. -/
-
-def unprovedB : Instr → Bool
-  | .regular _ .W64 (.shrd (.reg (.low _ .W64)) (.low _ .W64) .cl) => true
-  | _ => false
-
-theorem unproved_count :
-    programs.map (countInstrs unprovedB) = [0, 0, 0, 0, 0, 0, 0, 2] := by
-  decide +kernel
-
-theorem plan_total : total (fun i => aluImmB i || unprovedB i) = 190 := by decide +kernel
-
 #print axioms aluImm_count
 #print axioms aluImm_total
 #print axioms aluImm_disjoint
-#print axioms plan_total
