@@ -2,6 +2,7 @@ import KrakenRefinement.Ext.Set
 import KrakenRefinement.Glue.EncTransfer
 -- Batch predicates under `Enc.encX` (EXTEND-ABC §2.1): one `import` line per batch.
 import KrakenRefinement.Sim.Forms.Sse
+import KrakenRefinement.Sim.Forms.Vex
 
 /-!
 # `S_extX`: the extended instruction set under the extended encoder `Enc.encX`
@@ -10,10 +11,11 @@ import KrakenRefinement.Sim.Forms.Sse
 (`Ext/Set.lean`), the legacy SSE batch A-SSE (`Sim.Sse.S_sse`, §1.3) and group C, the VEX forms
 (§1.5).
 
-**State at E10.** `S_sse` holds the legacy SSE moves between xmm registers. `S_C` is the empty
-disjunction `False`: no VEX form has landed (none of `vmovups`/`vmovdqu`/`vpaddd`/`vzeroupper`/
-`mulx`). When one lands, its batch predicate is appended to the body of `S_C` (as `S_A`/`S_B`
-grow in `Ext/Set.lean`). The VEX.256 stores `vmovups`/`vmovdqu [m], ymm` stay out of `S_C`
+**State at E12.** `S_sse` holds the legacy SSE moves between xmm registers. `S_C` holds
+`Sim.Vex.S_vex`: `vmovups`/`vmovdqu` between xmm or ymm registers and `vzeroupper`; `vpaddd`,
+`mulx` and the VEX memory forms have not landed. A new C batch predicate is appended to the body
+of `S_C` (as `S_A`/`S_B` grow in `Ext/Set.lean`). The VEX.256 stores
+`vmovups`/`vmovdqu [m], ymm` stay out of `S_C`
 whatever lands: the model stores only 16 of their 32 bytes (issue I-7).
 
 * `ext_le_extX`: `S_ext ⊆ S_extX`;
@@ -77,6 +79,7 @@ set_option linter.unusedVariables false in
 /-- Group C (EXTEND-ABC §1.5), the VEX forms: the disjunction of the landed C batches. -/
 def S_C (i : Instr) : Prop :=
   False
+  ∨ Sim.Vex.S_vex i
 
 /-- Every proved instruction form under the extended encoder `Enc.encX`. -/
 def S_extX (i : Instr) : Prop := S_ext i ∨ Sim.Sse.S_sse i ∨ S_C i

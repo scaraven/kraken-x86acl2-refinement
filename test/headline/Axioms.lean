@@ -33,6 +33,9 @@ import KrakenRefinement.Ext.BtWitness
 import KrakenRefinement.Ext.Rep
 import KrakenRefinement.Ext.RepWitness
 import KrakenRefinement.Ext.RepJointWitness
+import KrakenRefinement.Ext.VexWitness
+import KrakenRefinement.Model.Forms.Vex.StoreI7
+import KrakenRefinement.Ext.VexI7
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -710,3 +713,25 @@ example := KrakenRefinement.Ext.headline_ext_repMovsb_witness (⟨()⟩ : Nonemp
 example := KrakenRefinement.Ext.headline_ext_step1X_joint (⟨()⟩ : Nonempty SailChoice.src.α)
 example := KrakenRefinement.Ext.headline_ext_retX_joint (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteString
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_vexMovRR
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_vzeroupper
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_vex
+#check_std_axioms KrakenRefinement.Ext.not_extX_ymm_store
+#check_std_axioms KrakenRefinement.Model.Vex.logand_int_nat
+#check_std_axioms KrakenRefinement.Model.Vex.i7_store_step
+#check_std_axioms KrakenRefinement.Model.Vex.i7_kraken_bytes
+#check_std_axioms KrakenRefinement.Ext.vexProg_progIn
+#check_axioms_le KrakenRefinement.Ext.vexProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.extXVB_cases [propext]
+#check_std_axioms KrakenRefinement.Ext.vex_encodableX
+#check_std_axioms KrakenRefinement.Ext.vex_three_steps
+#check_std_axioms KrakenRefinement.Ext.headline_extX_vex_witness
+#check_std_axioms KrakenRefinement.Ext.vex_two_steps
+#check_std_axioms KrakenRefinement.Ext.headline_extX_vex_witness_move
+section ConcreteVex
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_extX_vex_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_extX_vex_witness_move
+  (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteVex

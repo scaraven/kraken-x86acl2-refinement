@@ -196,3 +196,14 @@ import KrakenRefinement.Sim.Forms.Rep.Sound
 import KrakenRefinement.Ext.Rep
 import KrakenRefinement.Ext.RepWitness
 import KrakenRefinement.Ext.RepJointWitness
+import KrakenRefinement.Model.Lib.Vex
+import KrakenRefinement.Model.Forms.Vex.Move
+import KrakenRefinement.Model.Forms.Vex.Zero
+import KrakenRefinement.Model.Forms.Vex.StoreI7
+import KrakenRefinement.Sim.Forms.Vex.Fields
+import KrakenRefinement.Sim.Forms.Vex.Decode
+import KrakenRefinement.Sim.Forms.Vex.Move
+import KrakenRefinement.Sim.Forms.Vex.Zero
+import KrakenRefinement.Sim.Forms.Vex
+import KrakenRefinement.Ext.VexWitness
+import KrakenRefinement.Ext.VexI7

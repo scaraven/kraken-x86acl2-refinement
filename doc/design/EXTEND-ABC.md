@@ -1845,6 +1845,103 @@ directive 1. The encoder is unchanged.
   181 rep vectors catches every applicable mutation: `hw.py compare --mutate flag` 181/181,
   `store` 117/117 (64 vectors store nothing), `rip` 181/181.
 
+### Stage E12 as landed (group C, partial: `S_vex`)
+
+Landed (all under `Enc.encX`, proved, axioms `propext`, `Classical.choice`, `Quot.sound`):
+- The model-side VEX decode as reusable run lemmas (`KR/Model/Lib/Vex.lean`), stated for an
+  abstract prefix record `VexDec` (R, X, B, W, vvvv, L, pp) with `VexDec.Holds d vp` (the
+  monadic `vex_get_*` getters return `d`'s fields) and instantiated for the two prefix vectors
+  `vp2 b1` (`C5`) and `vp3 b1 b2` (`C4`): `fde_vex_run` (`x86_fetch_decode_execute` to
+  `vex_decode_and_execute`), `vex2_decode_run`/`vex3_decode_run` (to `vex_0f_execute`, or for
+  `C4` with m-mmmm = 2 to `vex_0f38_execute`) and the no-ModRM forms
+  `vex2_decode_plain_run`/`vex3_decode_plain_run`. The `vex_0f_execute` opcode chain is
+  dispatched by `simp +decide` over the getter equalities (about 1 s per lemma). No 512-bit
+  literal is evaluated. `KR/Sim/Forms/Vex/Decode.lean` composes them from the bytes of
+  `Enc.vexPrefix` (`decode_vex`, `decode_vex_plain`), with the field values computed once per
+  byte layout by `decide` (`KR/Sim/Forms/Vex/Fields.lean`).
+- C-1, 4 of its cells: `vmovups` and `vmovdqu` between xmm registers and between ymm registers
+  (`VexMovRR`, `KR/Sim/Forms/Vex/Move.lean`), each through the load opcode (`10`/`6F`) and,
+  with the hint's `swap`, the store opcode (`11`/`7F`), and both `C5` and `C4` prefixes (forced
+  by a source or destination register above 7 in ModRM.rm, or by the hint's `vex3`). One
+  generic proof `instrSim_vmovRow` is instantiated per mnemonic and width. Model handlers:
+  `vmov_a_rr_run`/`vmov_b_rr_run` (register types 2/3: bits from 128 or 256 up cleared, as
+  Kraken's `setAvx`).
+- C-5 `vzeroupper` (`VZeroUpper`, at every `AvxWidth` tag, `KR/Sim/Forms/Vex/Zero.lean`). The
+  model's `logand_int` loop is evaluated on natural numbers once and for all (`logand_int_nat`,
+  `KR/Model/Forms/Vex/Zero.lean`), so the 16 register writes need no concrete values.
+- `S_vex := VexMovRR ∨ VZeroUpper` (`KR/Sim/Forms/Vex.lean`) with classifier `vexB`
+  (`vexB_sound`), appended to `S_C` (`False ∨ Sim.Vex.S_vex`) and `Vex.instrSim_vex` appended to
+  `instrSim_C`, per the extension protocol. `ext_not_vex` is unchanged and still checks.
+- I-7: `Ext.not_extX_ymm_store` (`KR/Ext/VexI7.lean`: no `vmovups`/`vmovdqu` with a memory
+  destination at W256 is in `S_extX`, so a later batch that admits one breaks it). On the model
+  side (`KR/Model/Forms/Vex/StoreI7.lean`), `store_ignores_upper`: with a memory operand,
+  `x86_operand_to_zmm_mem` on a 256-bit value is the same computation as on its low 128 bits, at
+  every operand size (the cause of I-7; harmless at size 16); `i7_store_step`, its instance at
+  size 32 for the ymm values 2^200 + 5 and 5; `i7_kraken_bytes`, the bytes Kraken's `storeAvx`
+  writes for the same two values differ (byte 25). This is not a Lean counterexample to
+  `InstrSimFor`: that the handler reaches the step with the full ymm value at size 32, and that
+  `wme_size … 32` then writes 16 zero bytes, is by reading (see Not done).
+- Witness (§2.3 (5)): `KR/Ext/VexWitness.lean`, the program `add rax, rbx; vmovdqu ymm1, ymm2;
+  vzeroupper; ret` (bytes `48 01 d8`, `c5 fe 6f ca`, `c5 f8 77`, `c3`), with `ProgIn S_extX`
+  (classifier `extXVB`), `Encodable Enc.encX`, `R` by `rTotal`, a three-step `Eventually step1C`
+  run from zmm2 = 2^200 + 7 to zmm1 = 7, applied through `headline_extX`
+  (`headline_extX_vex_witness`), and a second run stopped after the move at
+  zmm1 = 2^200 + 7 (`vex_two_steps`, `headline_extX_vex_witness_move`): together they observe
+  bit 200 moved by the 256-bit move and cleared by `vzeroupper`. `extXVB_cases`
+  checks by `decide +kernel` that the classifier accepts the landed forms (including registers
+  above 7) and rejects the VEX memory forms, `vpaddd` and `mulx`.
+
+- Hardware: `test/hw/vex/` (`Emit.lean`, `check.py`, `run.sh`, `run.out`) runs every
+  `VexMovRR` row (both mnemonics, xmm and ymm, load and store opcode, `C5` and `C4`, six
+  register pairs including registers above 7 and dst = src) and `vzeroupper` (`C5`/`C4`, both
+  width tags) on the E10 harness `test/hw/sse/sse_hw.c`, which sets and reads back all 512 bits
+  of zmm0-15. Of the 100 combinations 82 have distinct bytes (ModRM.rm ≥ 8 forces `C4`, and the
+  two `vzeroupper` width tags share their bytes); `Emit.lean` runs each distinct encoding once,
+  named by the prefix byte emitted (33 `c5`, 49 `c4`): 82 of 82 agree, CPU (AMD EPYC 9254,
+  AVX-512F) against Kraken executed; the self-test against the legacy-SSE expectation differs on
+  all 82. The model is not executed
+  (it agrees with Kraken by proof).
+
+Not done, with the blocker and a cost estimate each. Costs are in units of this stage's landed
+work, "1 row" being about the size of `vmovups`/`vmovdqu` r,r (`Sim/Forms/Vex/Move.lean` plus
+its model handler, about 400 lines).
+- **16- and 32-byte memory run lemmas (shared blocker).** The model's memory lemmas exist at 1,
+  2, 4 and 8 bytes (`rme_size1/2/4/8_run`, `wme_size1/2/4/8_run`); `rme_size`/`wme_size` at 16
+  and 32 bytes, related to Kraken's `loadAvx`/`storeAvx`, are needed by every memory form
+  below. Cost: about 1 row.
+- **C-1 memory forms** (xmm/ymm loads, xmm stores). Also need `decode_vex` for mod ≠ 11 with
+  SIB/displacement (the landed decode lemmas cover mod = 11 and no ModRM), composing E9's
+  address bridge. Cost: 1 row for the decode, 1 for the forms, after the memory lemmas.
+- **Full I-7 counterexample** (a run of `x86_vmovups_vmovupd_vmovdqu_vex_b` with L = 1,
+  mod ≠ 11 to the memory it leaves, against `storeAvx`). Needs the C-1 memory decode and
+  `wme_size … 32`. Cost: about half a row after those.
+- **A-SSE memory forms (8 cells)**, with the `gp_unaligned` argument for `movaps`/`movdqa`
+  (the model's alignment check and Kraken's `checkAlign` both pass on an aligned address).
+  Legacy decode with memory ModRM exists (E9); needs the 16-byte memory lemmas. Cost: about
+  1.5 rows.
+- **`vpaddd` (C-3) and `paddd`**: an induction lemma for the model's `simd_add_spec_fuel` (fuel
+  1024, recursion on `total_size` with `loghead_int`/`logtail_int`/`logapp`) against Kraken's
+  `packedBinOp 32 (+)`, shaped like `logand_int_nat`, then VEX.vvvv as a first source
+  (`vpaddd`) and the legacy decode (`paddd`). Cost: about 1 row for the lemma and `vpaddd`,
+  half a row for `paddd`.
+- **`pshufd`**: `x86_pshufd` (`vendor/x86isa/Out/Pshuf.lean:72`) reads the source through
+  `x86_operand_from_modr_m_and_sib_bytes` with `inst_ac? = true`, fetches imm8 with `rme_size 1`
+  (an existing lemma), and writes `pshufd src imm` with `write_xmmi_size 16` (E10's accessor);
+  `pshufd` must be proved equal to Kraken's shuffle for every imm8, by dword selection. Cost:
+  about 1 row.
+- **`mulx` (C-4)**: map `0F38` is reached by `vex3_decode_run`; needs the model's GPR handler
+  (two writes, the hi = lo case, W selecting 32/64 bits) against Kraken's. Cost: about 1 row.
+- **§2.3 (5) with an aligned SSE memory form**: after the A-SSE memory forms; then a small
+  witness edit.
+- **Hardware, model executed, and the I-7 vector**: ymm state in `runner.c`, `RunCases.lean`
+  and `HwVec/Emit.lean` so the model runs on vector vectors, plus a memory read-back for the
+  I-7 store cell. Cost: about 1 row. The encoder is unchanged, so there are no new G-enc rows.
+
+Order: the task put the C memory forms before `vzeroupper` and the witness. They were taken in
+the other order because the memory forms need the two missing pieces above (memory ModRM under
+VEX, 16/32-byte memory lemmas), while `vzeroupper` and the witness reuse the register decode
+that had just landed.
+
 ## 6. Testing plan
 
 **G-enc** (`test/genc/`, `doc/evidence/genc.md`): add one row per new form to `Gen.lean`, with
