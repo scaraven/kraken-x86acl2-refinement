@@ -419,7 +419,7 @@ build, load average about 1:
 
 | file | lines | CPU-s | peak RSS |
 |---|---|---|---|
-| `Programs/Rodata.lean` | 78 | 0.28 | 0.52 GB |
+| `Programs/Rodata.lean` | 80 (78 when measured; a docstring grew) | 0.28 | 0.52 GB |
 | `Programs/Start.lean` | 578 | 12.46 | 2.22 GB |
 | `Headline.lean` | 213 | 0.48 | 1.82 GB |
 | `Headline/Lift.lean` | 76 | 0.46 | 1.68 GB |
