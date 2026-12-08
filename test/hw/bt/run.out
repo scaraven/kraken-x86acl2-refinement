@@ -19,4 +19,3 @@ bt32_imm_31 bt $31, %edx                       bytes 0fbae21f                   
 bt32_imm_wrap bt $33, %eax                       bytes 0fbae021                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 bt32_imm_hi bt $0, %r13d                       bytes 410fbae500                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 bt32_imm_ff bt $255, %ecx                      bytes 0fbae1ff                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
-exit 0

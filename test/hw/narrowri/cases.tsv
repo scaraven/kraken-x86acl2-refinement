@@ -45,3 +45,7 @@ test8_r14b	testb $0xff, %r14b	r14=0x0	0000
 test16_ax_acc	testw $0x8001, %ax	rax=0x8001	1001
 test16_si	testw $0x0100, %si	rsi=0x01ff	0000
 test16_r9w	testw $0xffff, %r9w	r9=0xffff0000	0000
+xor16_dx_ff	xorw $0xfff0, %dx	rdx=0x1234	0000
+and16_cx_ff80	andw $0xff80, %cx	rcx=0xabcdef	0000
+or16_r9w_long	orw $0x1234, %r9w	r9=0x8000	0000
+xor16_bx_long	xorw $0x1234, %bx	rbx=0xffff	0000

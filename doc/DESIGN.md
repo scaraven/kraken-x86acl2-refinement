@@ -1905,8 +1905,9 @@ hardware vectors in `test/hw/shift2/`, all agree (EXTEND-ABC, "Stage E3 as lande
 batch is appended to `S_A`, and `instrSim_extMisc` to `instrSim_A`. The embedding
 `extMisc_le_ext` and a non-vacuity witness (`headline_ext` applied to one Kraken step of `movsxd
 rax, ecx` and of `jmp rax`) are in `KR/Ext/ExtMisc.lean` and `KR/Ext/ExtMiscWitness.lean`. Not
-done: `bt` (4 forms, budget; E11 hardware-checked but did not prove it). Excluded: `bts` (4 forms), because the model writes a wrong value
-(I-8). There are 54 hardware vectors in `test/hw/extmisc/` (EXTEND-ABC, "Stage E4 as landed").
+done: `bt` (4 forms, budget; stage E11 proved them as `S_bt`). Excluded: `bts` (4 forms),
+because the model writes a wrong value (I-8). There are 54 hardware vectors in
+`test/hw/extmisc/` (EXTEND-ABC, "Stage E4 as landed").
 *Stage E1.* `S_A` gains `S_aluCarry` (the ten `adc`/`sbb` forms of A-1) and `S_reg32` (the
 17 A-16 forms; EXTEND-ABC §5.1 lists them and what E1 did not test).
 `KR/Ext/E1/` holds the embeddings, a 31-instruction test program with `ProgIn S_ext` and
@@ -1935,16 +1936,20 @@ and `inc dec not neg r` on 8-bit (including `ah ch dh bh`) and 16-bit registers 
 appended to `S_A`, with `instrSim_narrow` appended to `instrSim_A`. The embedding `narrow_le_ext`
 and a non-vacuity witness are in `KR/Ext/Narrow.lean` and `KR/Ext/NarrowWitness.lean`; the witness
 applies `headline_ext` to one Kraken step of `add ah, bl` and of `neg ax`. The 12 `op r, imm`
-cells of A-12 were not done at E8 (stage E11 did them). There are 44 hardware vectors in `test/hw/narrow/`, all agree
-(EXTEND-ABC, "Stage E8 as landed").
+cells of A-12 were not done at E8 (stage E11 did them). There are 44 hardware vectors in
+`test/hw/narrow/`, all agree (EXTEND-ABC, "Stage E8 as landed").
 *Stage E11 (mop-up).* `S_narrowRI` (`KR/Sim/Forms/NarrowRI.lean`): `add or and sub xor cmp test
 r, imm` on 8-bit (including `ah ch dh bh`) and 16-bit registers (14 forms, every encoding the
 encoder emits: accumulator, `80/81/F6/F7`, `66 83 ib`), appended to `S_A`, with
 `instrSim_narrowRI` appended to `instrSim_A`; A-12 is now complete. The embedding
 `narrowRI_le_ext` and a non-vacuity witness (`headline_ext` applied to one Kraken step of `add al,
-5`) are in `KR/Ext/NarrowRI.lean` and `KR/Ext/NarrowRIWitness.lean`. There are 39 hardware vectors
-in `test/hw/narrowri/`, all agree. Not done: `bt` (4 forms, budget); its 19 hardware vectors in
-`test/hw/bt/` agree, so no finding (EXTEND-ABC, "Stage E11 as landed").
+5`) are in `KR/Ext/NarrowRI.lean` and `KR/Ext/NarrowRIWitness.lean`. There are 43 hardware vectors
+in `test/hw/narrowri/`, all agree. E11 also adds `S_bt` (`KR/Sim/Forms/Bt.lean`): `bt r, r` and
+`bt r, imm8` with a 64- or 32-bit base (4 forms, A-8 without `bts`), appended to `S_A`, with
+`instrSim_bt` appended to `instrSim_A`; the embedding `bt_le_ext` and a non-vacuity witness
+(`headline_ext` applied to one Kraken step of `bt rax, rcx` that sets CF) are in `KR/Ext/Bt.lean`
+and `KR/Ext/BtWitness.lean`. Its 19 hardware vectors in `test/hw/bt/`, run before the proof, all
+agree (EXTEND-ABC, "Stage E11 as landed").
 
 ---
 

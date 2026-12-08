@@ -283,7 +283,7 @@ counted separately under "Addressing modes" after the table.
 | `setcc` (`r8 · [m8]`) | 2 | 1 (`SetccR`) | 0 | 1 | `setcc [m8]` | a store form; rare |
 | `push` (`imm · r · [m]` × W16/W64), `pop` (`r · [m]` × W16/W64) | 10 | 2 (`PushR`, `PopR`) | 0 | 8 | push imm, push [m], pop [m] at W64; every W16 form | `push imm`/`push [m]`: rare in leanVM code; W16 stack operations: never emitted |
 | `lea` (W16/W32/W64) | 3 | 2 | 0 | 1 | `lea r16` | never emitted |
-| `bt bts` (base reg W16/W32/W64 × offset reg/imm; W8 `unimplemented`) | 12 | 0 | 8 (A-8) | 4 | W16 | rare. Stage E4 landed none of the 8 planned cells ("Stage E4 as landed"): `bt` (4) is left out and recorded here under D-P; `bts` (4) is excluded for I-8. Stage E11 hardware-checked `bt` (19 vectors, all agree) but did not prove it, so it stays here ("Stage E11 as landed"). The counts in this table and in §0 are the plan's and are not changed |
+| `bt bts` (base reg W16/W32/W64 × offset reg/imm; W8 `unimplemented`) | 12 | 0 | 8 (A-8) | 4 | W16 | rare. Stage E4 landed none of the 8 planned cells ("Stage E4 as landed"): `bt` (4) is left out and recorded here under D-P; `bts` (4) is excluded for I-8. Stage E11 proved the 4 `bt` cells as `S_bt` ("Stage E11 as landed"), so of this row only `bts` (excluded, I-8) and W16 remain. The counts in this table and in §0 are the plan's and are not changed |
 | `bswap` (r32, r64; r16 `undefined` in Kraken) | 3 | 0 | 2 (A-7) | 1 | r16 | Kraken `undefined`, encoder none (§1.1) |
 | `movs stos` (rep × w × aw) | 32 | 0 | 32 (B-1) | 0 | — | — |
 | `mulx` | 4 | 0 | 4 (C-4) | 0 | — | — |
@@ -1190,14 +1190,14 @@ review is clean, as in DESIGN §6.6.
 | E1 | A-1 `S_aluCarry`, A-16 `S_reg32` | `Sim/Forms/AluCarry/`, `Model/Forms/AluCarry/`, `Sim/Forms/Reg32/`, `Model/Forms/Reg32/` | 27 | 2,700-4,000 | 27-140 s | 1.8-2.5 GB |
 | E2 | A-2, A-3 `S_unary2` (incl. the pilot's `neg64`) | `Sim/Forms/Unary2/`, `Model/Forms/Unary2/` | 8 | 900-1,300 | 9-46 s | 1.8-2.5 GB |
 | E3 | A-4, A-5 `S_shift2` | `Sim/Forms/Shift2/`, `Model/Forms/Shift2/` | 27 | 2,700-4,000 | 27-140 s | 1.8-2.5 GB |
-| E4 | A-6 … A-11 `S_extMisc` | `Sim/Forms/ExtMisc/`, `Model/Forms/ExtMisc/` | 24 planned; 16 landed (`bt` 4 left out and recorded in §1.7, `bts` 4 excluded, I-8; "Stage E4 as landed"); E11 did not land `bt` either | 2,400-3,600 | 24-126 s | 1.8-2.5 GB |
+| E4 | A-6 … A-11 `S_extMisc` | `Sim/Forms/ExtMisc/`, `Model/Forms/ExtMisc/` | 24 planned; 16 landed (`bt` 4 left out, `bts` 4 excluded, I-8; "Stage E4 as landed"); E11 landed the 4 `bt` cells as `S_bt` | 2,400-3,600 | 24-126 s | 1.8-2.5 GB |
 | E5 | B-3 `S_addr32` (D-H re-opened) plus the `…AW` register variants | `Sim/Forms/Addr32/`, `Model/Lib/Addr32.lean` | 22 | 1,600-2,200 | 16-77 s | 1.8-2.5 GB |
 | E6 | B-1 `S_string` | `Sim/Forms/String/`, `Model/Lib/String.lean`, `Sim/Lib/String.lean` | 32 | 3,500-5,000 | 35-175 s | 1.8-4 GB (the loop induction is unmeasured) |
 | E7 | B-2 `S_rot816` (I-6 option (i)) | `Sim/Forms/Rot816/`, `Model/Forms/Rot816/` | 8 | 900-1,300 | 9-46 s | 1.8-2.5 GB |
-| E8 | tier 2, A-12/A-13 `S_narrow` | `Sim/Forms/Narrow/`, `Model/Forms/Narrow/` | 33 planned; 21 landed (the A-12 r,r cells and A-13; the 12 r,imm cells moved to E11, "Stage E8 as landed") | 2,650-3,950 | 27-138 s | 1.8-2.5 GB |
+| E8 | tier 2, A-12/A-13 `S_narrow` | `Sim/Forms/Narrow/`, `Model/Forms/Narrow/` | 33 planned; 21 landed (the A-12 r,r cells and A-13; the 12 r,imm cells moved to E11, which landed them, "Stage E8 as landed") | 2,650-3,950 | 27-138 s | 1.8-2.5 GB |
 | E9 | encoder `Enc.encX`, `encExtX`, `instrSim_transfer` (first: its proof, §2.4), `refinementFor_enc_restrict`, G-enc rows (D-N) | `KR/Encoder/Vex.lean`, `KR/Glue/EncTransfer.lean`, `test/genc/` rows | 0 | 800-1,400 | 8-49 s | 1.8-2.5 GB |
 | E10 | A-SSE `S_sse` and C `S_C` (zmm library) | `KR/Ext/SetX.lean`, `Sim/Forms/Sse/`, `Sim/Forms/Vex/`, `Model/Lib/Zmm.lean` | 35 | 4,300-6,200 | 43-217 s | 1.8-8 GB (512-bit terms unmeasured; 8 GB is D-G's limit) |
-| E11 | mop-up (added after E8): A-12 r,imm `S_narrowRI`; A-8 `bt` (not landed) | `Sim/Forms/NarrowRI/`, `Model/Forms/NarrowRI/`, `KR/Ext/NarrowRI*.lean`, `test/hw/narrowri/`, `test/hw/bt/` | 16 planned (12 r,imm cells, 4 `bt`); 12 landed (all 14 r,imm cells, 2 of them overlapping `TestRI8`/`AndRI8`); `bt` hardware-checked, not proved ("Stage E11 as landed") | 1,113 (measured) | under 3 CPU-s per file (measured) | not measured |
+| E11 | mop-up (added after E8): A-12 r,imm `S_narrowRI`; A-8 `bt` `S_bt` | `Sim/Forms/NarrowRI/`, `Model/Forms/NarrowRI/`, `Sim/Forms/Bt/`, `Model/Forms/Bt/`, `KR/Ext/NarrowRI*.lean`, `KR/Ext/Bt*.lean`, `test/hw/narrowri/`, `test/hw/bt/` | 16 planned (12 r,imm cells, 4 `bt`); 16 landed (all 14 r,imm cells, 2 of them overlapping `TestRI8`/`AndRI8`, and the 4 `bt` cells; "Stage E11 as landed") | 1,969 (measured) | under 4 CPU-s per file (measured) | not measured |
 | EL | the step1 route, tier 2 (§2.6, D-R (a)): `RspKindX`, `rspKindX`, `StackDisciplineX`, `stackDisciplineX_of`, the `safe_*` lemmas of the new kinds (incl. the `rep` induction and `safe_avx`), `eventually_step1C_of_step1X` (a copy of `KR/Lift/Step1.lean`'s proof with the `jmpInd` case), `stackCheckX` and its soundness, `RefinementStep1XFor`, `headline_ext_step1X`, `headline_ext_retX`, `headline_step1_of_ext`, `headline_990_step1_of_ext`, `headline_ret_of_ext`, `headline_990_ret_of_ext`, the `stackCheckX` witness of §2.3 (6) (the joint witness after E6); in E10 also `headline_extX_step1X`. Runs after E0, in parallel with any later stage (shared files: `test/headline/Axioms.lean`, root imports; see the rule above) | `KR/Ext/Lift/Kinds.lean`, `KR/Ext/Lift/Step1.lean`, `KR/Ext/Lift/Check.lean`, `KR/Ext/Lift/Headline.lean` | 0 | 1,000-1,500 | 10-53 s | 1.9-2.5 GB |
 | — | optional D-K (b), a statement change | `Statement/Defs.lean` (edit), `Model/Mode.lean` (edit) | 0 | not estimated | — | — |
 
@@ -1385,8 +1385,9 @@ memory targets (`test/genc/Gen.lean:191-247`), so no rows were added.
   OF are undefined in both. No later stage of §5.1 takes it: it is left out of this campaign and
   recorded in the §1.7 residue under D-P. Taking it up is a follow-up of E4 in
   `Sim/Forms/ExtMisc/` (four forms; the `bswap` register pattern plus CF and the undefined flags).
-  *Update (E11).* Stage E11 took `bt` up: 19 hardware vectors (`test/hw/bt/`) agree, but it did
-  not prove the forms within its budget, so `bt` stays in the residue ("Stage E11 as landed").
+  *Update (E11).* Stage E11 proved the four `bt` forms as `S_bt`, in its own files
+  (`Sim/Forms/Bt/`, `Model/Forms/Bt/`), after 19 hardware vectors (`test/hw/bt/`) agreed; `bt`
+  is no longer in the residue ("Stage E11 as landed").
 - *Excluded: `bts`* (4 forms), finding **I-8** (DESIGN §7). The model computes the new base with
   `changeSlice_int x off 1 1` = `set_slice_int 1 x off 1#1`. That cuts `x` to one bit, so the
   register gets 0 or −1. Three of the four hardware vectors are MODEL WRONG; the fourth agrees by
@@ -1557,7 +1558,7 @@ GNU `as` output), and `headline_ext` applied to one Kraken step of `add ah, bl` 
   encodings (`02/03 … 3A/3B`, and `84/85` with the fields exchanged, chosen by `swap := true`)
   are covered by the proof of `enc_bop_rr` (all hints) but by no hardware vector.
 
-### Stage E11 as landed (`S_narrowRI`; `bt` not landed)
+### Stage E11 as landed (`S_narrowRI` and `S_bt`)
 
 `KR/Sim/Forms/NarrowRI.lean` defines `S_narrowRI` (a `def`): `NarrowRI o w`, that is `op r, imm`
 for `o` in `add or and sub xor cmp test`, `w` = W8 or W16, every register of the width (`al`..
@@ -1575,8 +1576,8 @@ tag. `instrSim_narrowRI : InstrSimFor Enc.enc S_narrowRI` comes from the generic
   operand size 1 or 2 (`nalu_ei_exec_run`), the accumulator handler (`nalu_acc_exec_run`) and
   its dispatch for the 14 accumulator opcodes (`dispatch_accN`), and the 16-bit sign extension
   and truncation of the immediate (`logext16`, `bits_loghead16`). The `83 ib` form at W16 is the
-  byte sign-extended to 16 bits, which equals the encoder's value modulo 2^16 for exactly the
-  values the encoder admits (`imm_short`).
+  byte sign-extended to 16 bits, which equals the encoder's value modulo 2^16 for every value
+  the encoder admits (`imm_short`).
 - *Reuse.* Registers, flags and the final step are stage E8's (`NCorr`, `ncorr_enc`, `bop_spec`,
   `rr_finish`); AF of `and or xor test` is Kraken's `undefined`, instantiated with the model's
   draw. E8's removed groundwork (`immK`, `bop_imm_instrEffect`, the accumulator dispatch) was
@@ -1590,23 +1591,36 @@ tag. `instrSim_narrowRI : InstrSimFor Enc.enc S_narrowRI` comes from the generic
   bytes equal GNU `as` output) and `headline_ext` applied to one Kraken step of `add al, 5` from
   rax = 0x1_0000_00FE (`headline_ext_addAl_witness`: rax = 0x1_0000_0003). The encoder is
   unchanged.
-- *Measured.* 1,113 lines in 10 new files; every file under 3 CPU-s user (`/usr/bin/time …
-  lake env lean FILE`; the largest is `Enc.lean`, 2.5 s).
-- *Hardware.* `test/hw/narrowri/` has 39 one-instruction vectors over all 14 forms and all
-  three encoding shapes (accumulator, general, `66 83` with byte values -128, -1, 1 and 127; the
-  encoder's other `66 83` range, values in `[0xFF80, 0xFFFF]`, occurs in the witness program but
-  in no hardware vector),
+- *Hardware.* `test/hw/narrowri/` has 43 one-instruction vectors over all 14 forms and all
+  three encoding shapes (accumulator, general, `66 83` with byte values -128, -1, 1 and 127 and
+  with the values 0xFF80 and 0xFFF0 from the encoder's positive range),
   with `ah ch dh bh`, `sil dil bpl` (empty REX), r8-r15, nonzero bits above the operand, carries,
-  borrows and signed overflow. All 39 agree among the model, Kraken and this machine's CPU, with
+  borrows and signed overflow. All 43 agree among the model, Kraken and this machine's CPU, with
   AF masked as model-undefined for the logic operations. No G-enc row was added; the bytes of
   the witness program were compared with GNU `as` by hand (`objdump -d` of the same 15 lines).
-- *Not done (budget): `bt`* (4 forms, r64/r32 base × register/imm8 offset). It was run on the
-  CPU before any proof: `test/hw/bt/` has 19 vectors (offsets below, at and above the width, the
-  imm8 taken modulo the width, REX.B/REX.R registers), all agree with PF AF SF OF masked as
-  undefined, so no finding and no exclusion. The proof needs the model's two handlers
-  (`x86_bt_0f_a3`, `x86_bt_bts_btr_btc_0f_ba` with reg = 4) with their CF write and four
-  `undef_flg` draws (the pattern of `mul_flags_tail`), the two-byte decode of E4's `movsx`, and
-  Kraken's `undefined` status with ZF kept. It stays in the §1.7 residue.
+- *`bt`, `S_bt`.* `KR/Sim/Forms/Bt.lean` defines `S_bt` (a `def`), the disjunction of `BtRR64`,
+  `BtRR32` (`bt r, r`, `[REX] 0F A3 /r`) and `BtRI64`, `BtRI32` (`bt r, imm8`, `[REX] 0F BA /4
+  ib`), every base and offset register and every address-size tag; `instrSim_bt` is appended to
+  `instrSim_A`. It was run on the CPU before the proof: `test/hw/bt/` has 19 vectors (offsets
+  below, at and above the width, the imm8 taken modulo the width, REX.B/REX.R registers), all
+  agree with PF AF SF OF masked as undefined, so no finding and no exclusion. The model side
+  (`KR/Model/Forms/Bt/Exec.lean`) runs `x86_bt_0f_a3` and `x86_bt_bts_btr_btc_0f_ba` (dispatched
+  on reg = 4, `dispatch_BA4`) at operand size 8 and 4: CF := bit `offset mod width` of the base
+  (`logbit_zext`, `mod_natCast`), then four `undef_flg` draws for PF AF SF OF; ZF is not
+  written, and `btFlags_eq` restates the update as `updFlags` with ZF kept. Kraken's effect is
+  unfolded by `Iff.rfl` (`btRR64_instrEffect` …), for every status value; the simulation takes
+  the one with the model's four drawn bits, as the `mul` forms do. The encoder's bytes come from
+  `enc_rr` (E4) and `enc_rr_imm8` (new, the same with an imm8 tail), the decode from E4's
+  `decode_two`. `KR/Ext/Bt.lean` proves `bt_le_ext` (by `ext_embed`) and checks the classifier
+  `btB` on a 7-instruction program (every form, with and without REX, imm8 63, 31, 70 and 0) and
+  against seven neighbours (`bts` in its four forms, `bt` at W16 and W8). `KR/Ext/BtWitness.lean`
+  is the §2.3 (4) witness: the program at 0x401000 (`btImage.check` by `decide +kernel`; the 30
+  bytes equal GNU `as` output) and `headline_ext` applied to one Kraken step of `bt rax, rcx`
+  from rax = 2, rcx = 65, which sets CF (`headline_ext_btRax_witness`). `bts` stays excluded
+  (I-8).
+- *Measured.* 1,969 lines in 17 new Lean files (`S_narrowRI` 1,113 in 10, `S_bt` 856 in 7);
+  every file under 4 CPU-s user (`/usr/bin/time … lake env lean FILE`; the largest are
+  `NarrowRI/Enc.lean`, 2.5 s, and `Bt/Exec.lean`, 3.2 s).
 
 ## 6. Testing plan
 

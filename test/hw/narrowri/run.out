@@ -1,5 +1,5 @@
-vectors: 39
-{"mutation": null, "classes": {"agree": 39}, "missing_results": 0, "model_frame_false": 0}
+vectors: 43
+{"mutation": null, "classes": {"agree": 43}, "missing_results": 0, "model_frame_false": 0}
 add8_al_acc addb $129, %al                     bytes 0481                       hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 add8_ah    addb $1, %ah                       bytes 80c401                     hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 add8_sil   addb $-1, %sil                     bytes 4080c6ff                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
@@ -39,4 +39,7 @@ test8_r14b testb $255, %r14b                  bytes 41f6c6ff                   h
 test16_ax_acc testw $32769, %ax                  bytes 66a90180                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 test16_si  testw $256, %si                    bytes 66f7c60001                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 test16_r9w testw $65535, %r9w                 bytes 6641f7c1ffff               hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
-exit 0
+xor16_dx_ff xorw $65520, %dx                   bytes 6683f2f0                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+and16_cx_ff80 andw $65408, %cx                   bytes 6683e180                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+or16_r9w_long orw $4660, %r9w                    bytes 664181c93412               hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+xor16_bx_long xorw $4660, %bx                    bytes 6681f33412                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
