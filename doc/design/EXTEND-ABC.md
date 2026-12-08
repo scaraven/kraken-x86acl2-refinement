@@ -1322,6 +1322,67 @@ count per form, default hint) equal to GNU `as`; it does not cover other registe
   ZF, SF and OF set (rotates at counts 0, 1, 2, 7 and 33, and every form at count 0). All 1110
   agree among the model, Kraken and this machine's CPU (`run.out`, `cmp.jsonl.gz`).
 
+### Stage E5 as landed (`S_addr32`)
+
+`KR/Sim/Forms/Addr32.lean` defines `S_addr32` (a `def`) with 18 forms at address size 32 (the
+`67` prefix, `Instr.regular .W32 ..`, a base register and an optional index register) and proves
+`instrSim_addr32 : InstrSimFor Enc.enc S_addr32`. The forms are `Lea64A`, `Lea32A`,
+`MovLoad64A`, `MovLoad32A`, `MovStore64A`, `MovStore32A`, `MovStore16A`, `MovStore8A`,
+`MovMI64A` … `MovMI8A`, `Movzx8MA`, `Movzx16MA`, `XorMI8A`, `CmpMI8A`, `XorRM64A` and `XorMR64A`.
+They cover the 22 B-3 predicates of §1.4: each base+disp/base+index pair (`MovLoad`/`MovLoadIdx`,
+`MovStore`/`MovStoreIdx`, `XorRM64BD`/`XorRM64BI`, `Lea64BD`/`Lea64BI`) is one predicate with
+`ix : Option AddrIndex`. Every form takes an optional index. The address-64 predicates
+`MovLoad32`, `MovStore32`, `MovMI64` … `MovMI8` and `XorMR64` take none, so at address size 32
+those forms admit more addressing modes than at 64. `S_addr32` is appended to `S_B` and
+`instrSim_addr32` to `instrSim_B`. `KR/Ext/Addr32.lean` proves `addr32_le_ext` (by `ext_embed`)
+and checks the classifier `addr32B` (`addr32B_sound`) on a 20-instruction program and against
+eleven neighbouring forms (address size 64 and 16, a `rip` or absent base, a 16-bit `lea`
+destination, an `ah` source, `movzx` to a 64-bit register, `xor` at width 32, `add`).
+`KR/Ext/Addr32Witness.lean` is the §2.3 (4) witness. It lays the program out at 0x401000
+(`addr32Image_check` by `decide +kernel`), gets `R` by `rTotal`, and applies `headline_ext` to
+one Kraken step of `lea rax, [ebx + 8]` from rbx = 2^32 − 4, which gives rax = 4
+(`lea_first_step`, `headline_ext_lea_witness`). The encoder is unchanged: `memMod` already
+emitted `67`.
+
+- *The address (§3.4 `ea32_eq`).* Read and then proved, as two lemmas. Model side:
+  `effaddr_p4_run` (`KR/Model/Lib/Addr32.lean`). At `p4 = true` the model's effective address is
+  the 64-bit sum truncated to 32 bits and zero-extended, through `bits_of_int_32_eq`. Kraken side:
+  `krAddrIx32_eq` (`KR/Sim/Forms/Addr32/Enc.lean`). Kraken's
+  `(AddrExpr.interp ⟨.W32⟩ …).zeroExtend 64` is the address-64 `krAddrIx` truncated the same
+  way. Both use the displacement `dispE` that the encoder emits (`dispVal .W32`: v mod 2^32,
+  read as signed 32-bit). The substitution changes nothing mod 2^32 (`krAddrIx_dispE`). So the
+  address-64 operand lemmas (`operand_ix`) are reused unchanged, followed by `opAt_p4`.
+- *Shared library for stage E6.* `KR/Model/Lib/Addr32.lean` has the decode with `adr = 67`
+  (`get_prefixes_67_run`, `pre67_run` …, `fde_pre67_modrm_run`, `twobyte67_modrm_run`),
+  `select_address_size_67` and `select_segment_register_pf67`. `KR/Sim/Forms/Addr32/Decode.lean`
+  has `decode_one32`, `decode_two32` and `opAt_p4`. E6's address-32 string forms have no ModRM.
+  They need `select_address_size_67`, the prefix lemmas, and a `krAddrIx32`-style fact for
+  `rsi`/`rdi`.
+- *Model side reused.* The model runs in `KR/Model/Forms/Addr32/` are the address-64 runs with
+  `adr = 67` and `p4 = true`. `alu67_ge_mem_run`/`alu67_eg_mem_run` generalise
+  `alu_ge_mem_run`/`alu_eg_mem_run` from `pfOf op 1#4` to any prefix word with `adr = 67`,
+  `seg = 0`, and take REX.W as `logbitp_bits 3 rex = true`.
+- *Not done: the `…AW` register variants (§1.4).* No register-only predicate with `aw` free was
+  added. For such an instruction the encoder emits the same bytes as at `aw = .W64` and Kraken's
+  effect is the same. But `InstrSimFor` is stated over a `Host` whose program holds that exact
+  instruction, so reusing the address-64 proofs needs a transfer lemma across hosts (E9's
+  `instrSim_transfer` kind) or a copy of each proof. The register forms with `.regular .W32 ..`
+  stay outside `S_ext`.
+- *Measured.* 3,459 lines in 22 new files. Every file takes 0.4-5.6 CPU-s user and at most
+  1.90 GB peak RSS (`/usr/bin/time … lake env lean FILE`). That is inside the §5.1 row's
+  16-77 s, and above its 1,600-2,200 lines.
+- *Hardware.* `test/hw/addr32/` has 30 one-instruction vectors. They cover `lea` with the 32-bit
+  sum wrapping at 2^32, and nonzero upper base bits that address size 32 discards. The memory
+  forms run at lockstep3's GOT slot (0x600000, the one mapped data region below 2^32; a fifth
+  field `got` in `RunCases.lean`), reached directly, through an index, and through a 32-bit wrap
+  (base 0xfffffff0 plus 0x600010). All 30 agree among the model, Kraken and this machine's CPU,
+  with AF masked for `xor` as model-undefined (`run.out`, `cmp.jsonl.gz`).
+- *G-enc.* `Gen.lean` has a row set `addr32` (`drive.py WORK addr32 0`): the 18 forms × 16 base
+  registers × 4 displacements (0, −8, 0x12345678, 0xfffffff0) × with and without an index, 2304
+  rows. All 2304 agree with GNU as and LLVM MC under the default hint in all six (assembler,
+  printer) variants (`test/genc/results-addr32.txt`). The seeded sets are unchanged: the
+  cases.json hashes of seeds 1 and 2 are those in `test/genc/README.md`.
+
 ## 6. Testing plan
 
 **G-enc** (`test/genc/`, `doc/evidence/genc.md`): add one row per new form to `Gen.lean`, with

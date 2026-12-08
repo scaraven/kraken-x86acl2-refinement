@@ -1899,6 +1899,16 @@ non-vacuity witness are in `KR/Ext/Shift2.lean` and `KR/Ext/Shift2Witness.lean`.
 applies `headline_ext` to one Kraken step of `sar rax, 4` and of `rcl rax, 1` on a laid-out
 program. The §3.2 count-0 obligation was proved, and no form was excluded. There are 1110
 hardware vectors in `test/hw/shift2/`, all agree (EXTEND-ABC, "Stage E3 as landed").
+*Stage E5.* `S_addr32` (`KR/Sim/Forms/Addr32.lean`): address size 32 (the `67` prefix) for
+`lea`, `mov` loads and stores, `mov` with an immediate, `movzx` from memory, and `xor`/`cmp` with a
+memory operand (18 forms covering the 22 B-3 predicates, each with an optional index register).
+The batch is appended to `S_B`, and `instrSim_addr32` to `instrSim_B`. The embedding
+`addr32_le_ext` and a non-vacuity witness are in `KR/Ext/Addr32.lean` and
+`KR/Ext/Addr32Witness.lean`. The witness applies `headline_ext` to one Kraken step of
+`lea rax, [ebx + 8]` whose 32-bit sum wraps. The address lemmas `effaddr_p4_run` and
+`krAddrIx32_eq` prove the §3.4 reading. The `…AW` register variants were not added. There are
+30 hardware vectors in `test/hw/addr32/` and 2304 G-enc rows (`test/genc/results-addr32.txt`),
+all agree (EXTEND-ABC, "Stage E5 as landed").
 
 ---
 
