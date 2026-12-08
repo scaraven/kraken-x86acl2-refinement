@@ -1873,8 +1873,9 @@ old step1 headlines stay derivable. Decisions D-K to D-R are not yet in §8.
 batch lands; `S_ext := S_xmss3a20 ∨ S_A ∨ S_B`; `xmss3a20_le_ext`) and `KR/HeadlineExt.lean`
 (`headline_ext`, `headline_ext_sig`, `headline_ext_step1`, the derivations `headline_of_ext`,
 `headline_990_of_ext`, `headline_sig_of_ext`, and the guards `headline_ext_memcpy_witness`,
-`headline_ext_step1_hyps`). At E0 `S_ext` is equivalent to `S_xmss3a20`, so nothing new is claimed yet;
-every existing module's `.olean.hash` is unchanged, except the root import file's. Stages E1-E8 extend it by one-line appends (EXTEND-ABC §2.1).
+`headline_ext_step1_hyps`). At E0 `S_ext` is equivalent to `S_xmss3a20`, so nothing new is claimed
+yet; every existing module's `.olean.hash` is unchanged, except the root import file's. Stages E1-E8
+extend it by one-line appends (EXTEND-ABC §2.1).
 
 ---
 

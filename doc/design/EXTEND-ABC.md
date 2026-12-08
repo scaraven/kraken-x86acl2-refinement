@@ -1127,8 +1127,10 @@ review is clean, as in DESIGN §6.6.
 - **Shared files.** Every stage E1-E8 also appends to files that E0 creates:
   `KR/Ext/Set.lean` (adds its batch predicate to `S_A` or `S_B`), `KR/HeadlineExt.lean`
   (appends to the proof of `instrSim_A` or `instrSim_B`; the text of `headline_ext` never
-  changes), `test/headline/Axioms.lean` (appends `#check_std_axioms` lines for its theorems; no
-  new import, since `KR/HeadlineExt.lean` imports every batch) and the root
+  changes), `test/headline/Axioms.lean` (appends an import of each of its modules that
+  `KR/HeadlineExt.lean` does not import, at least its embedding module, which imports
+  `KR/Ext/Set.lean`, and its §2.3 (4) witness module, which imports `KR/HeadlineExt.lean`, and
+  `#check_std_axioms` lines for its theorems) and the root
   `KrakenRefinement.lean` (appends its imports). E10 does the same with `KR/Ext/SetX.lean`. So
   the text `RefinementFor Enc.enc S_ext` stays, but `S_ext` grows at every stage. Each change
   must be a **strengthening**: the stage proves, in its defence's scratch file,
