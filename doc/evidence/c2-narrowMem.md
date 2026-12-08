@@ -221,6 +221,6 @@ dependencies built:
 | `Sim/Forms/NarrowMem/OperandIx.lean` | 0.80 | 0.37 | 1,732,892 | 127 |
 | `Sim/Forms/NarrowMem/Sound.lean` | 1.71 | 0.41 | 1,801,600 | 44 |
 | `Sim/Forms/NarrowMem/TwoByte.lean` | 1.08 | 0.36 | 1,754,536 | 142 |
-| `test/c2-narrowMem/NarrowMemCount.lean` (census project) | 7.42 | 0.46 | 2,400,236 | 109 |
+| `test/c2-narrowMem/NarrowMemCount.lean` (census project) | 7.42 | 0.46 | 2,400,236 | 97 |
 
 Every file is under 60 CPU-s; the largest is 4.3 s user.
