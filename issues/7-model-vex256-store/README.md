@@ -1,0 +1,29 @@
+# Issue 7 (I-7): the x86isa model's VEX.256 store writes 128 bits and zeroes the rest
+
+Status: FOUND BY READING (`doc/design/EXTEND-ABC.md` §3.5, round-1 review). Not confirmed in
+Lean or on hardware. Not filed anywhere.
+
+## The defect
+
+`vmovups [m256], ymm` (VEX 0F 11, L = 1) and `vmovdqu [m256], ymm` (VEX F3 0F 7F, L = 1) run
+`x86_vmovups_vmovupd_vmovdqu_vex_b` (`vendor/x86isa/Out/MoveVex.lean:76`), which stores through
+`x86_operand_to_zmm_mem` (`Out/DecodingAndSpecUtils.lean:599-610`). Its memory branch calls
+`wme_size … (bits_of_int operand 128)`: `wme_size` takes a `BitVec 128`
+(`Out/TopLevelMemory.lean:534`), and `wml_size 32` writes `bits_of_int sailval 256`
+(`Out/LinearMemory.lean:1182-1192`). So 32 bytes are written: the low 16 bytes of the register
+and 16 zero bytes. The architecture (and Kraken's `storeAvx`, `Semantics.lean:457-464`) stores
+all 32 bytes.
+
+## Counterexample (stated, not run)
+
+Any state with ymm0[255:128] ≠ 0, e.g. ymm0 = 2^200 + 5, rdi a writable data address:
+`vmovdqu %ymm0, (%rdi)` (`c5 fe 7f 07`). Kraken (and the CPU) store bytes 16-31 of ymm0 at
+rdi+16..rdi+31; the model stores zeros there, for every choice source. The two successor
+memories differ, so the per-instruction simulation `InstrSimFor` is false for the two forms.
+
+## Handling (decision D-Q (i))
+
+Static exclusion: no predicate of group C (`S_C`, `KrakenRefinement/Ext/SetX.lean`) admits a
+VEX.256 store. At stage E10 `S_C` is empty (no VEX form landed), so the exclusion has nothing
+to exclude yet. To do when C-1 lands: the hardware cell "ymm store with a non-zero upper half"
+(EXTEND-ABC §6) and, if wanted, a Lean statement of the counterexample.

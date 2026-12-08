@@ -1635,6 +1635,68 @@ emitted `67`.
   so it parses to the `aw = .W64` instruction, and those 576 rows are outside the parser image
   (the same limit as the hardware vectors). The seeded sets are unchanged: the cases.json hashes
   of seeds 1 and 2 are those in `test/genc/README.md`.
+### Stage E10 as landed (`S_extX`, `headline_extX`; partial)
+
+Landed (all under `Enc.encX`, proved, axioms `propext`, `Classical.choice`, `Quot.sound`):
+- A-SSE, 4 of the 16 forms (each through both of its encodings, 8 encodings): `movups`,
+  `movaps`, `movdqu`, `movdqa` with an xmm destination and an xmm source (`SseMovRR`, `KR/Sim/Forms/Sse/Move.lean`), each through both opcodes the encoder
+  can emit (the load opcode, and with the hint's `swap` the store opcode). One generic proof
+  (`instrSim_sseMovRow`) is instantiated per mnemonic. The model side
+  (`KR/Model/Forms/Sse/`): the `F3` prefix scan, the decode of `[pre] [REX] 0F op ModRM` at
+  mod = 11, the legacy exception check (`chk_exc_legacy_run`: CR0.TS = CR0.EM = 0,
+  CR4.OSFXSR = 1 under `UserMode64`), dispatch lemmas by `rfl` for the eight opcode/prefix
+  pairs, and run lemmas for the six handlers (register type 1: bits 128-511 kept). Kraken's
+  `setLegacy` does the same (`replaceLow`), so no form needed a side condition.
+- `KR/Model/Lib/Zmm.lean`: `zmmVec_set512`, `getElem_zmmVec`, `changeSlice_low`
+  (`changeSlice_bits x 0 m v = x.replaceLow v` at abstract widths) and the 16-byte
+  `xmmi_size`/`write_xmmi_size` run lemmas. No concrete 512-bit term is evaluated.
+- `KR/Ext/SetX.lean`: `S_C` (the VEX extension point, `False`), `S_extX := S_ext ∨ S_sse ∨ S_C`,
+  `ext_le_extX`, and `ext_not_vex : ∀ i, S_ext i → ¬ Enc.IsVex i`, proved once for the whole
+  set (not per batch): the tactic `unfold_instr_preds` delta-expands every `KrakenRefinement`
+  definition whose type is a telescope ending in `Instr → Prop` (so parameterised families such
+  as E8's `NarrowRR (o : BOp) (w : Width)` too), `cases_finite_local` splits locals of
+  enumeration or structure type (`o`, `p : BOp × Width`) one at a time, stopping as soon as the
+  case closes by computation (`isVexB = false` by `rfl`). It holds as long as every form is `∃ …, i = .regular …`
+  whose operation is a closed term once its enumeration parameters are split; a Boolean
+  classifier, a `match` on `i`, or an operation over a parameter of recursive or indexed type
+  would need its own lemma. Checked against the `S_ext` of stages E5/E8 and E11 as well as
+  E10's own.
+- `KR/HeadlineExtX.lean`: `instrSim_extX_scalar : InstrSimFor Enc.encX S_ext` (the planned name
+  and statement, `instrSim_transfer Enc.encExtX ext_not_vex instrSim_ext`), `instrSim_C`,
+  `instrSim_extX`, `headline_extX : RefinementFor Enc.encX S_extX`, and `headline_ext_of_extX`,
+  `headline_990_of_extX`, `headline_of_extX` (the `Enc.enc` statements, through
+  `refinementFor_enc_restrict`). `KR/Ext/Lift/HeadlineX.lean`: `headline_extX_step1X` (a new
+  file rather than an append to `Ext/Lift/Headline.lean`, which would need a new import).
+- Witness (§2.3 (5)): `KR/Ext/SseWitness.lean`, the program `add rax, rbx; movaps xmm1, xmm2;
+  movdqu xmm3, xmm1; ret` with `ProgIn S_extX` (classifier `extXB`), `Encodable Enc.encX`
+  (`KR/Ext/LayoutX.lean`, the layout checker repeated for `encodeX`), `R` by `rTotal`, and a
+  three-step `Eventually step1C` run from directive 0 through `add`, `movaps` and `movdqu`
+  (`sse_three_steps`), applied through `headline_extX` (`headline_extX_sse_witness`). It has no
+  VEX form, since none landed, and no memory operand, so the aligned case of §2.3 (5)
+  (`movaps xmm1, [rsi]` with a 16-byte-aligned address) is not shown.
+- Hardware: `test/hw/sse/`, 48 cases (the four mnemonics, both opcodes, six register pairs
+  including REX.R, REX.B and dst = src), bytes from `Enc.encodeAtX`, run on this machine's CPU
+  (AVX-512F) with zmm0-15 seeded and read back (all 512 bits; 256 on a CPU without AVX-512F),
+  compared with Kraken's result for the same start state, computed by executing `Instr.interp`
+  (`Emit.lean`); `check.py` also asserts that Kraken's result is the restated effect. All 48
+  agree; the mutated expectation (bytes 16-31 of the destination cleared) fails on all 48. The
+  model is not executed; it agrees with Kraken on these forms by `instrSim_sseMovRR`. Only
+  address size 64 is emitted, although `SseMovRR` admits any address size.
+- G-enc: no new rows; E9's mode-x rows already cover the four `x r,r` forms
+  (`test/genc/results-x.txt`, `movups/movaps/movdqu/movdqa x r,r`).
+
+Not done (budget): the A-SSE memory forms (`movups`/`movaps`/`movdqu`/`movdqa` with a memory
+operand, 8 cells) and `paddd`/`pshufd` (4 cells); all of group C (`vmovups`/`vmovdqu` at xmm and
+ymm, `vzeroupper`, `vpaddd`, `mulx`), which needs a model-side VEX decode
+(`vex_decode_and_execute`, `vex_0f_execute`, `vex_0f38_execute`) not started here. `S_C` is
+`False`; I-7 stays a static exclusion to be applied when C-1 lands (no VEX.256 store in any C
+predicate). The ymm support of the general vector pipeline (`runner.c`, `RunCases.lean`,
+`HwVec/Emit.lean`) was not added: `test/hw/sse/` runs its own small runner, compared with
+Kraken executed (not the model). No lockstep3 directed cells (§6) were added for the SSE forms.
+The §2.3 (5) witness lacks the VEX form and the aligned SSE memory form. I-7 is prose only:
+with `S_C = False` there is no predicate to exclude it from, and its counterexample is neither a
+Lean fact nor a hardware vector yet. Status: E10 is unfinished; the rest (SSE memory forms,
+A-15, the model-side VEX decode, group C, the I-7 vector) is a follow-up stage.
 
 ## 6. Testing plan
 
