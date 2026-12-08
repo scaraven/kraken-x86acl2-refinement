@@ -1,7 +1,7 @@
 # Issue 7 (I-7): the x86isa model's VEX.256 store writes 128 bits and zeroes the rest
 
-Status: FOUND BY READING (`doc/design/EXTEND-ABC.md` §3.5, round-1 review). Not confirmed in
-Lean or on hardware. Not filed anywhere.
+Status: FOUND BY READING (`doc/design/EXTEND-ABC.md` §3.5, round-1 review). The store step is
+confirmed in Lean at stage E12 (below); not run on hardware. Not filed anywhere.
 
 ## The defect
 
@@ -27,3 +27,13 @@ Static exclusion: no predicate of group C (`S_C`, `KrakenRefinement/Ext/SetX.lea
 VEX.256 store. At stage E10 `S_C` is empty (no VEX form landed), so the exclusion has nothing
 to exclude yet. To do when C-1 lands: the hardware cell "ymm store with a non-zero upper half"
 (EXTEND-ABC §6) and, if wanted, a Lean statement of the counterexample.
+
+## Stage E12
+
+`KrakenRefinement/Model/Forms/Vex/StoreI7.lean`: `store_ignores_upper` (with mod ≠ 11,
+`x86_operand_to_zmm_mem … v.toNat …` equals the same call on `v`'s low 128 bits, for any
+`v : BitVec 256`) and `i7_counterexample` (the ymm values 2^200 + 5 and 5 differ, and the model's
+store step is the same computation for both). It is a statement about the store step, not a run
+of the whole `vmovdqu [m], ymm` instruction. The exclusion is checked by
+`Sim.Vex.not_vex_ymm_store`: no W256 `vmovups`/`vmovdqu` with a memory destination is in
+`S_vex`, the only C batch. The hardware cell is still to do.

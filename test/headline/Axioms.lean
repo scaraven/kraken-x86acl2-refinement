@@ -648,6 +648,7 @@ end ConcreteSse
 #check_std_axioms KrakenRefinement.Sim.Vex.instrSim_vexMovRR
 #check_std_axioms KrakenRefinement.Sim.Vex.instrSim_vzeroupper
 #check_std_axioms KrakenRefinement.Sim.Vex.instrSim_vex
+#check_axioms_le KrakenRefinement.Sim.Vex.not_vex_ymm_store [propext]
 #check_std_axioms KrakenRefinement.instrSim_C
 #check_std_axioms KrakenRefinement.Model.Vex.logand_int_nat
 #check_std_axioms KrakenRefinement.Model.Vex.i7_counterexample

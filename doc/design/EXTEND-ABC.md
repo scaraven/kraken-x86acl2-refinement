@@ -1698,6 +1698,54 @@ with `S_C = False` there is no predicate to exclude it from, and its counterexam
 Lean fact nor a hardware vector yet. Status: E10 is unfinished; the rest (SSE memory forms,
 A-15, the model-side VEX decode, group C, the I-7 vector) is a follow-up stage.
 
+### Stage E12 as landed (group C, partial: `S_vex`)
+
+Landed (all under `Enc.encX`, proved, axioms `propext`, `Classical.choice`, `Quot.sound`):
+- The model-side VEX decode as reusable run lemmas (`KR/Model/Lib/Vex.lean`), stated for an
+  abstract prefix record `VexDec` (R, X, B, W, vvvv, L, pp) with `VexDec.Holds d vp` (the
+  monadic `vex_get_*` getters return `d`'s fields) and instantiated for the two prefix vectors
+  `vp2 b1` (`C5`) and `vp3 b1 b2` (`C4`): `fde_vex_run` (`x86_fetch_decode_execute` to
+  `vex_decode_and_execute`), `vex2_decode_run`/`vex3_decode_run` (to `vex_0f_execute`, or for
+  `C4` with m-mmmm = 2 to `vex_0f38_execute`) and the no-ModRM forms
+  `vex2_decode_plain_run`/`vex3_decode_plain_run`. The `vex_0f_execute` opcode chain is
+  dispatched by `simp +decide` over the getter equalities (about 1 s per lemma). No 512-bit
+  literal is evaluated. `KR/Sim/Forms/Vex/Decode.lean` composes them from the bytes of
+  `Enc.vexPrefix` (`decode_vex`, `decode_vex_plain`), with the field values computed once per
+  byte layout by `decide` (`KR/Sim/Forms/Vex/Fields.lean`).
+- C-1, 4 of its cells: `vmovups` and `vmovdqu` between xmm registers and between ymm registers
+  (`VexMovRR`, `KR/Sim/Forms/Vex/Move.lean`), each through the load opcode (`10`/`6F`) and,
+  with the hint's `swap`, the store opcode (`11`/`7F`), and both `C5` and `C4` prefixes (forced
+  by a source or destination register above 7 in ModRM.rm, or by the hint's `vex3`). One
+  generic proof `instrSim_vmovRow` is instantiated per mnemonic and width. Model handlers:
+  `vmov_a_rr_run`/`vmov_b_rr_run` (register types 2/3: bits from 128 or 256 up cleared, as
+  Kraken's `setAvx`).
+- C-5 `vzeroupper` (`VZeroUpper`, at every `AvxWidth` tag, `KR/Sim/Forms/Vex/Zero.lean`). The
+  model's `logand_int` loop is evaluated on natural numbers once and for all (`logand_int_nat`,
+  `KR/Model/Forms/Vex/Zero.lean`), so the 16 register writes need no concrete values.
+- `S_vex := VexMovRR ∨ VZeroUpper` (`KR/Sim/Forms/Vex.lean`) with classifier `vexB`
+  (`vexB_sound`), appended to `S_C` (`False ∨ Sim.Vex.S_vex`) and `Vex.instrSim_vex` appended to
+  `instrSim_C`, per the extension protocol. `ext_not_vex` is unchanged and still checks.
+- I-7: `not_vex_ymm_store` (no `vmovups`/`vmovdqu` with a memory destination at W256 is in
+  `S_vex`) and the Lean counterexample `i7_counterexample` (`KR/Model/Forms/Vex/StoreI7.lean`):
+  with a memory operand, the model's `x86_operand_to_zmm_mem` is the same computation for the
+  ymm values 2^200 + 5 and 5 (`store_ignores_upper`), whose 32-byte stores differ in Kraken.
+  This is a statement about the model's store step, not a run of the whole instruction.
+- Witness (§2.3 (5)): `KR/Ext/VexWitness.lean`, the program `add rax, rbx; vmovdqu ymm1, ymm2;
+  vzeroupper; ret` (bytes `48 01 d8`, `c5 fe 6f ca`, `c5 f8 77`, `c3`), with `ProgIn S_extX`
+  (classifier `extXVB`), `Encodable Enc.encX`, `R` by `rTotal`, a three-step `Eventually step1C`
+  run from zmm2 = 2^200 + 7 to zmm1 = 7 (bit 200 moved by the ymm move and cleared by
+  `vzeroupper`), applied through `headline_extX` (`headline_extX_vex_witness`). `extXVB_cases`
+  checks by `decide +kernel` that the classifier accepts the landed forms (including registers
+  above 7) and rejects the VEX memory forms, `vpaddd` and `mulx`.
+
+Not done (budget): `vpaddd` (C-3: the model's `simd_add_spec_fuel` recursion against Kraken's
+`packedBinOp`, and VEX.vvvv as a source), `mulx` (C-4, map `0F38`, F2), the C-1 memory forms
+(the loads and the xmm stores; the ymm stores stay excluded, I-7), the A-SSE memory forms
+(8 cells, including the `gp_unaligned` argument for `movaps`/`movdqa`), `paddd` and `pshufd`.
+The §2.3 (5) witness has no aligned SSE memory form, since none landed. No hardware work: the
+ymm support of `runner.c`, `RunCases.lean` and `HwVec/Emit.lean` and the I-7 hardware vector
+were not added; the encoder is unchanged, so there are no new G-enc rows.
+
 ## 6. Testing plan
 
 **G-enc** (`test/genc/`, `doc/evidence/genc.md`): add one row per new form to `Gen.lean`, with
