@@ -1,0 +1,50 @@
+# Stage E8 (S_narrow, EXTEND-ABC §1.2 A-12/A-13): add or and sub xor cmp test r,r and inc dec not
+# neg r at 8 and 16 bits. Operands include ah ch dh bh (no REX), REX-only byte registers (sil dil
+# with an empty REX), extended registers (r8b..r15w), the 0x66 prefix, and in many vectors nonzero
+# bits above the operand (they must be kept). Edge inputs: carries/borrows out of bit 7/15,
+# signed overflow, low-nibble carries (AF), zero results, CF set before inc/dec (kept). The logic
+# ops leave AF undefined; hw.py compare masks the model-undefined bits.
+add8_ah_bl	addb %bl, %ah	rax=0x1111111111118f22,rbx=0x2222222222222271	0000
+add8_al_ah	addb %ah, %al	rax=0x7f01	0000
+add8_bh_ch	addb %ch, %bh	rbx=0xff00,rcx=0x100	0000
+add8_r10b_sil	addb %sil, %r10b	r10=0xaaaaaaaaaaaaaa08,rsi=0x5555555555555508	0000
+add16_cx_r9w	addw %r9w, %cx	rcx=0x123456789abcffff,r9=0x1	0000
+add16_ax_dx	addw %dx, %ax	rax=0x7fff,rdx=0x1	0000
+or8_al_ch	orb %ch, %al	rax=0xf0,rcx=0x0f00	0001
+or8_dh_dh	orb %dh, %dh	rdx=0xffffffffffff00ff	1001
+or16_r8w_bx	orw %bx, %r8w	r8=0xffffffff00000000,rbx=0x8000	1000
+and8_ah_bh	andb %bh, %ah	rax=0xf0f0,rbx=0x0f00	1001
+and8_dil_r12b	andb %r12b, %dil	rdi=0xff,r12=0x80	0000
+and16_r8w_dx	andw %dx, %r8w	r8=0x1234,rdx=0xff00	0000
+sub8_ah_al	subb %al, %ah	rax=0x0001	0000
+sub8_ch_dh	subb %dh, %ch	rcx=0x8000,rdx=0x0100	0000
+sub8_r9b_bpl	subb %bpl, %r9b	r9=0x10,rbp=0x1	0000
+sub16_cx_r9w	subw %r9w, %cx	rcx=0x0,r9=0x1	0000
+sub16_si_di	subw %di, %si	rsi=0xffffffff80000000,rdi=0x1	0000
+xor8_sil_r10b	xorb %r10b, %sil	rsi=0x5a,r10=0x5a	1001
+xor8_bh_ah	xorb %ah, %bh	rax=0x8000,rbx=0x0100	0000
+xor16_ax_ax	xorw %ax, %ax	rax=0xdeadbeefcafe1234	1111
+cmp8_bh_ah	cmpb %ah, %bh	rax=0x0100,rbx=0x0000	0000
+cmp8_al_dh	cmpb %dh, %al	rax=0x80,rdx=0x0100	0000
+cmp16_r11w_cx	cmpw %cx, %r11w	r11=0x8000,rcx=0x1	0000
+test8_dh_ch	testb %ch, %dh	rcx=0x0f00,rdx=0xf000	1001
+test8_ah_ah	testb %ah, %ah	rax=0x8000	0000
+test16_r13w_bx	testw %bx, %r13w	r13=0x8001,rbx=0x8001	1001
+inc8_bh	incb %bh	rbx=0xffffffffffffffff	1000
+inc8_al	incb %al	rax=0x7f	0000
+inc8_r15b	incb %r15b	r15=0x0f	1000
+inc16_ax	incw %ax	rax=0x1234ffff	1000
+inc16_r14w	incw %r14w	r14=0x7fff	0000
+dec8_ah	decb %ah	rax=0x0000	1000
+dec8_dil	decb %dil	rdi=0x80	0000
+dec16_cx	decw %cx	rcx=0x10000	0000
+dec16_r9w	decw %r9w	r9=0x10	1000
+not8_ch	notb %ch	rcx=0x123456789abc5a00	1111
+not8_r8b	notb %r8b	r8=0xff	0000
+not16_r12w	notw %r12w	r12=0xffff0000ffff1234	1001
+not16_dx	notw %dx	rdx=0x0	0000
+neg8_dh	negb %dh	rdx=0x8000	0000
+neg8_al	negb %al	rax=0x0	1111
+neg8_sil	negb %sil	rsi=0x10	0000
+neg16_ax	negw %ax	rax=0x100000005	0000
+neg16_r10w	negw %r10w	r10=0x8000	0000

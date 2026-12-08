@@ -1930,6 +1930,13 @@ in `KR/Glue/EncTransfer.lean`, `EncExt`, `Enc.encExtX : EncExt Enc.enc Enc.encX 
 `KR/Ext/EncXScalar.lean` instantiates them: `instrSim_ext_encX` and `headline_ext_encX` for the
 `S_ext` forms outside `IsVex`. Decision D-N stays (a); `KR/Encoder/Core.lean` is unchanged. Gate
 G-enc mode x checks the new encodings against GNU as and LLVM MC (`doc/evidence/genc.md`).
+*Stage E8 (partial).* `S_narrow` (`KR/Sim/Forms/Narrow.lean`): `add or and sub xor cmp test r, r`
+and `inc dec not neg r` on 8-bit (including `ah ch dh bh`) and 16-bit registers (22 forms),
+appended to `S_A`, with `instrSim_narrow` appended to `instrSim_A`. The embedding `narrow_le_ext`
+and a non-vacuity witness are in `KR/Ext/Narrow.lean` and `KR/Ext/NarrowWitness.lean`; the witness
+applies `headline_ext` to one Kraken step of `add ah, bl` and of `neg ax`. The 12 `op r, imm`
+cells of A-12 are not done. There are 44 hardware vectors in `test/hw/narrow/`, all agree
+(EXTEND-ABC, "Stage E8 as landed").
 
 ---
 
