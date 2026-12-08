@@ -22,6 +22,8 @@ import KrakenRefinement.Ext.Rot816Witness
 import KrakenRefinement.Ext.EncXScalar
 import KrakenRefinement.Ext.Narrow
 import KrakenRefinement.Ext.NarrowWitness
+import KrakenRefinement.Ext.Addr32
+import KrakenRefinement.Ext.Addr32Witness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -581,3 +583,41 @@ local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_addAh_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 example := KrakenRefinement.Ext.headline_ext_negAx_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteNarrow
+/-! Stage E5 (`S_addr32`): the batch, its embedding and classifier, the non-vacuity run. -/
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_lea64A
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_lea32A
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_movLoad64A
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_movLoad32A
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_movStore64A
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_movStore32A
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_movStore16A
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_movStore8A
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_movMI64A
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_movMI32A
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_movMI16A
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_movMI8A
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_movzx8MA
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_movzx16MA
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_xorMI8A
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_cmpMI8A
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_xorRM64A
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_xorMR64A
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_movzx8RAW
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_movzx8HAW
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_movzx16RAW
+#check_std_axioms KrakenRefinement.Sim.Addr32.instrSim_addr32
+#check_axioms_le KrakenRefinement.Sim.Addr32.Classify.addr32B_sound [propext]
+#check_std_axioms KrakenRefinement.Model.Addr32.effaddr_p4_run
+#check_std_axioms KrakenRefinement.Sim.Addr32.krAddrIx32_eq
+#check_std_axioms KrakenRefinement.Ext.addr32_le_ext
+#check_std_axioms KrakenRefinement.Ext.addr32Prog_progIn
+#check_axioms_le KrakenRefinement.Ext.addr32Prog_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.addr32B_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.addr32_encodable
+#check_std_axioms KrakenRefinement.Ext.lea_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_lea_witness
+section ConcreteAddr32
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_lea_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteAddr32

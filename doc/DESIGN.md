@@ -1937,6 +1937,17 @@ and a non-vacuity witness are in `KR/Ext/Narrow.lean` and `KR/Ext/NarrowWitness.
 applies `headline_ext` to one Kraken step of `add ah, bl` and of `neg ax`. The 12 `op r, imm`
 cells of A-12 are not done. There are 44 hardware vectors in `test/hw/narrow/`, all agree
 (EXTEND-ABC, "Stage E8 as landed").
+*Stage E5.* `S_addr32` (`KR/Sim/Forms/Addr32.lean`): address size 32 (the `67` prefix) for
+`lea`, `mov` loads and stores, `mov` with an immediate, `movzx` from memory, and `xor`/`cmp` with a
+memory operand (18 forms covering the 22 B-3 predicates, each with an optional index register).
+The batch is appended to `S_B`, and `instrSim_addr32` to `instrSim_B`. The embedding
+`addr32_le_ext` and a non-vacuity witness are in `KR/Ext/Addr32.lean` and
+`KR/Ext/Addr32Witness.lean`. The witness applies `headline_ext` to one Kraken step of
+`lea rax, [ebx + 8]` whose 32-bit sum wraps. The address lemmas `effaddr_p4_run` and
+`krAddrIx32_eq` prove the §3.4 reading. The `…AW` register variants (`movzx r32, r8/ah..bh/r16`
+with `aw` free) are in `KR/Sim/Forms/Addr32/RegAW.lean` and in `S_addr32`. There are 37 hardware
+vectors in `test/hw/addr32/`, all agree, and 2880 G-enc rows (`test/genc/results-addr32.txt`),
+2848 agree and 32 rejected by encoder and assemblers alike (EXTEND-ABC, "Stage E5 as landed").
 
 ---
 

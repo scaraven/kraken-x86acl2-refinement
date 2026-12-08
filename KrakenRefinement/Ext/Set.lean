@@ -7,6 +7,7 @@ import KrakenRefinement.Sim.Forms.AluCarry
 import KrakenRefinement.Sim.Forms.Reg32
 import KrakenRefinement.Sim.Forms.Rot816
 import KrakenRefinement.Sim.Forms.Narrow
+import KrakenRefinement.Sim.Forms.Addr32
 
 /-!
 # `S_ext`: the extended instruction set under the unchanged encoder `Enc.enc`
@@ -72,6 +73,7 @@ narrow rotates at safe literal counts, address size 32). -/
 def S_B (i : Instr) : Prop :=
   False
   ∨ Sim.Rot816.S_rot816 i
+  ∨ Sim.Addr32.S_addr32 i
 
 /-- Every proved scalar form, under the unchanged encoder `Enc.enc`. -/
 def S_ext (i : Instr) : Prop := S_xmss3a20 i ∨ S_A i ∨ S_B i
