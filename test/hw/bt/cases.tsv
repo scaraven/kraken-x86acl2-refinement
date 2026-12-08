@@ -1,0 +1,24 @@
+# Stage E11 (S_bt, EXTEND-ABC §1.1 A-8): bt r64/r32 base with a register offset (0F A3 /r) or an
+# imm8 offset (0F BA /4 ib), encoded by Enc.enc. The offset is taken modulo the operand width
+# (register: the low 32/64 bits; imm8: the byte). CF = the selected bit, ZF kept, PF AF SF OF
+# undefined in Kraken and drawn by the model; hw.py compare masks the model's undefined bits. Start
+# flags vary so that ZF (kept) is checked at 0 and 1. No register is written.
+bt64_reg_63	btq %rcx, %rax	rax=0x8000000000000000,rcx=0x3f	0101
+bt64_reg_0	btq %rcx, %rax	rax=0xfffffffffffffffe,rcx=0x0	1100
+bt64_reg_wrap	btq %rcx, %rdx	rdx=0x2,rcx=0x41	0000
+bt64_reg_neg	btq %rbx, %rsi	rsi=0x8000000000000000,rbx=0xffffffffffffffff	0100
+bt64_reg_r8_r15	btq %r15, %r8	r8=0x10000,r15=0x10	0000
+bt64_reg_same	btq %rdi, %rdi	rdi=0x5	1000
+bt32_reg_31	btl %ecx, %eax	rax=0x80000000,rcx=0x1f	0000
+bt32_reg_wrap	btl %ecx, %eax	rax=0x2,rcx=0x21	0101
+bt32_reg_hi	btl %edx, %ebx	rbx=0xffffffff00000000,rdx=0x20	1111
+bt32_reg_offhi	btl %r9d, %r10d	r10=0x1,r9=0xffffffff00000040	0000
+bt32_reg_neg	btl %esi, %edi	rdi=0x80000000,rsi=0xffffffff	0100
+bt64_imm_5	btq $5, %rbx	rbx=0x20	1010
+bt64_imm_63	btq $63, %r11	r11=0x7fffffffffffffff	0101
+bt64_imm_wrap	btq $200, %rax	rax=0x100	0000
+bt64_imm_0	btq $0, %r12	r12=0x1	0100
+bt32_imm_31	btl $31, %edx	rdx=0x7fffffff	1111
+bt32_imm_wrap	btl $33, %eax	rax=0x2	0000
+bt32_imm_hi	btl $0, %r13d	r13=0xffffffff00000000	0100
+bt32_imm_ff	btl $255, %ecx	rcx=0x80000000	0000

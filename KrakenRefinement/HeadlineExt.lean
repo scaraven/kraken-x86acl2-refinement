@@ -11,6 +11,8 @@ import KrakenRefinement.Sim.Forms.Reg32
 import KrakenRefinement.Sim.Forms.Rot816
 import KrakenRefinement.Sim.Forms.Narrow
 import KrakenRefinement.Sim.Forms.Addr32
+import KrakenRefinement.Sim.Forms.NarrowRI
+import KrakenRefinement.Sim.Forms.Bt
 
 /-!
 # The extended headline: `RefinementFor Enc.enc S_ext`
@@ -61,6 +63,8 @@ theorem instrSim_A : InstrSimFor Enc.enc S_A := by
     | exact AluCarry.instrSim_aluCarry
     | exact Reg32.instrSim_reg32
     | exact Sim.Narrow.instrSim_narrow
+    | exact Sim.Narrow.instrSim_narrowRI
+    | exact Sim.Bt.instrSim_bt
 
 /-- Every landed B batch is simulated. -/
 theorem instrSim_B : InstrSimFor Enc.enc S_B := by
