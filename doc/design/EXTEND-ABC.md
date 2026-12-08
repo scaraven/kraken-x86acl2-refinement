@@ -1147,7 +1147,8 @@ review is clean, as in DESIGN §6.6.
 - **EL and the shared files.** EL's headlines live in `KR/Ext/Lift/Headline.lean`, a file EL owns
   (it imports `KR/HeadlineExt.lean` and is rebuilt when a stage appends to it), so EL
   does not edit `KR/HeadlineExt.lean` or `KR/Ext/Set.lean`. EL does edit
-  `test/headline/Axioms.lean` (adds its names) and the root imports; when EL runs in parallel
+  `test/headline/Axioms.lean` (adds an import of `KR/Ext/Lift/Headline.lean`, which is outside
+  `HeadlineExt.lean`'s import cone, and its names) and the root imports; when EL runs in parallel
   with another stage, the two edits to those two files are merged in landing order, each being
   an append. A later widening of `extraKind` (for example adding `movs`/`stos` or `.avx` after
   tier 2 has landed, §7) changes `StackDisciplineX`, a constituent of `headline_ext_step1X` and

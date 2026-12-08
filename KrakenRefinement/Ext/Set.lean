@@ -26,8 +26,9 @@ two), and edits nothing else in the shared files:
    import block, and `#check_std_axioms` lines for its new theorems, at the end of the file;
 5. in the root `KrakenRefinement.lean`, an `import` of each new module, at the end of the file.
 Where a stage's theorems go (import cycles forbid other placements):
-- `S_<b>` and the `instrSim_<b>` proof: modules that import neither `Ext/Set.lean` nor
-  `HeadlineExt.lean` (both of these import them);
+- `S_<b>`: a module that imports neither `Ext/Set.lean` nor `HeadlineExt.lean` (`Ext/Set.lean`
+  imports it, and `HeadlineExt.lean` imports `Ext/Set.lean`);
+- the `instrSim_<b>` proof: a module that does not import `HeadlineExt.lean` (which imports it);
 - the embedding `∀ i, S_<b> i → S_ext i` (for `progIn_mono`, EXTEND-ABC §2.3 (1), (4)): a module
   that imports `Ext/Set.lean`, never the module defining `S_<b>`;
 - the §2.3 (4) witness, which applies `headline_ext`: a module that imports `HeadlineExt.lean`.
