@@ -30,6 +30,7 @@ theorem instrSim_C : InstrSimFor Enc.encX S_C := by
   repeat' first
     | with_reducible apply instrSim_or
     | exact instrSim_empty _
+    | exact Vex.instrSim_vex
 
 /-- Every `S_extX` form is simulated under `Enc.encX`. -/
 theorem instrSim_extX : InstrSimFor Enc.encX S_extX :=
