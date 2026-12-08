@@ -11,6 +11,8 @@ import KrakenRefinement.Programs.Forms
 import KrakenRefinement.Programs.ProgInHost
 import KrakenRefinement.Programs.Six
 import KrakenRefinement.Programs.Start
+import KrakenRefinement.Programs.Census
+import KrakenRefinement.Programs.ProgInXmss
 
 /-!
 # The eight leanXMSS programs (Stage C3-prep, `doc/evidence/programs.md`)
@@ -22,6 +24,11 @@ import KrakenRefinement.Programs.Start
 * `I2`: xmss_verify and wots_leaf are not `Encodable` at their ELF layout (issue I-2).
 * `Six`: one host with the six bodies at their ELF addresses (`sixHost`), `Encodable`, so that a
   call from one of them to another lands on code rather than on a gap.
-* `Forms`: the `ProgIn` scaffold and the per-batch tables (report: `scripts/leanxmss-report.lean`).
+* `Forms`: the `ProgIn` scaffold (`programs`, `nowB`, instruction counts).
+* `Census`: kernel counts of each `S_xmss` classifier over the eight programs (plan §2 table),
+  pairwise disjointness, and that `xmssB` accepts every instruction
+  (report by mnemonic: `scripts/leanxmss-report.lean`).
+* `ProgInXmss`: `ProgIn S_xmss` for the eight programs, each single-function host and `sixHost`.
 * `ProgInHost`: `ProgIn S f.code → ProgIn S f.prog` (the host program adds no instruction).
+* `Start`: the six start states on `sixHost` and `R` for them (stage D0).
 -/
