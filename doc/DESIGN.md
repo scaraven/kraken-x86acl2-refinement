@@ -1877,6 +1877,12 @@ batch lands; `S_ext := S_xmss3a20 ∨ S_A ∨ S_B`; `xmss3a20_le_ext`) and `KR/H
 yet; every existing module's `.olean.hash` is unchanged, except the root import file's. Stages E1-E8
 extend it by one-line appends (EXTEND-ABC §2.1).
 
+*Stage EL.* `KR/Ext/Lift/{Kinds,Step1,Check,Headline}.lean`: the classifier `rspKindX` (the 85
+forms `rspKind` calls `other`, with an indirect `jmp` as the new class `jmpInd`),
+`StackDisciplineX`, `stackDisciplineX_of`, the lift `eventually_step1C_of_step1X`, the checker
+`stackCheckX` with its soundness, `headline_ext_step1X`, `headline_ext_retX` and the old step1
+and ret headlines re-derived from them. `KR/Lift/` is unchanged (`doc/evidence/lift.md` §8).
+
 ---
 
 ## 7. Issues found so far

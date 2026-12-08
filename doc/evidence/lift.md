@@ -247,3 +247,36 @@ an access at `4096(%rsp)`), and that it accepts the stack-probe pattern. The old
 `add` followed by a `sub` also violates the `sub` clause, so it does not pin the `add` clause
 alone; the `add`-then-`mov` example does. No `sorry`, `axiom`, `native_decide`,
 `bv_decide`, `implemented_by` or `extern` in the new modules.
+
+## 8. Extension: `StackDisciplineX` (stage EL, 2026-12-08)
+
+Modules: `KrakenRefinement/Ext/Lift/{Kinds,Step1,Check,Headline}.lean` (`doc/design/EXTEND-ABC.md`
+§2.6, decision D-R (a)). The modules of §1-7 are unchanged (byte-identical, same `.olean.hash`).
+
+* `rspKindX` keeps `rspKind`'s class wherever it is not `other` and classifies, through
+  `extraKind`, `mul`, `imul1`, `mulx` (neither destination `rsp`-based), `rcl`, `rcr` (destination
+  not `rsp`-based), `movs`, `stos` (with and without `rep`) and the ten AVX operations of `avxKeep`
+  as `keep`, and an indirect `jmp` through a register or memory (operand size 64) as the new class
+  `jmpInd` (`rsp` and the domain kept, pc unconstrained). `safe_kindX` proves each class's
+  guarantee from Kraken's `Operation.interp`/`AvxOperation.interp`; for `rep` strings by induction
+  over `repeatString` (`safe_repeatString`) and the address-size-32 count-0 case of `repString`.
+* `StackDisciplineX` is `StackDiscipline` over `rspKindX` plus one clause: an indirect `jmp`
+  directly follows an `Establishes` instruction. `stackDisciplineX_of : StackDiscipline p →
+  StackDisciplineX p`. `eventually_step1C_of_step1X` is the lift of §1 with `StackDisciplineX`;
+  its invariant asks for `StackNear` at every `sub` and every indirect `jmp` (`AtNeed`).
+* `stackCheckX` decides it (`stackDisciplineX_of_check`). It accepts
+  `push %rbx; mul %rbx; rep movsb; pop %rbx; jmp *%rax` (`stackCheckX_witness`), which `stackCheck`
+  rejects, and `mul %rbx; ret`. Kernel-decided guards pin the rejections: a jump-table `jmp` after
+  a `mov`, `push; add $8,%rsp; jmp *%rax`, an indirect `jmp` at directive 0 or after a label, an
+  indirect `jmp` at operand size 32, `mulx` and `rcl` into `rsp`, and `addps` (not `avxKeep`).
+* `headline_ext_step1X : RefinementStep1XFor Enc.enc S_ext` and `headline_ext_retX`; the old
+  `headline_step1`, `headline_990_step1`, `headline_ret` and `headline_990_ret` statements are
+  re-derived from it (`headline_step1_of_ext`, `headline_990_step1_of_ext`, `headline_ret_of_ext`,
+  `headline_990_ret_of_ext`; `test/headline/Axioms.lean` checks by `rfl` that the last two have
+  the old theorems' types). `headline_ext_step1X_hyps` discharges its program and start-state
+  premises on the six start states of `verifyHost`.
+
+Not done: the joint witness of EXTEND-ABC §2.3 (6) (every premise of `headline_ext_step1X` on the
+witness program, with an `Eventually (step1 Host.exe)` run through `mul` and `rep movsb`) needs
+`mul`, `rep movsb` and `jmp r64` in `S_ext` (stages E2, E6, E4); only its `stackCheckX` part is
+here. Jump-table `jmp`s and `add $n,%rsp; jmp *%reg` tail calls stay outside the step1 route.

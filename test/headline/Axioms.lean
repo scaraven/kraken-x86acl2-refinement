@@ -7,6 +7,7 @@ import KrakenRefinement.Headline990
 import KrakenRefinement.Headline.Step1
 import KrakenRefinement.Headline990.Step1
 import KrakenRefinement.HeadlineExt
+import KrakenRefinement.Ext.Lift.Headline
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -343,3 +344,35 @@ end ConcreteExt
 
 #print axioms KrakenRefinement.headline_ext
 #print axioms KrakenRefinement.headline_ext_step1
+
+/-! Stage EL (`doc/design/EXTEND-ABC.md` §2.6): the step1 route over `StackDisciplineX`. -/
+section ExtLift
+open KrakenRefinement.Lift KrakenRefinement.Ext KrakenRefinement.Ext.Lift
+open KrakenRefinement.Programs3a20 (S_xmss3a20)
+example : RefinementStep1XFor Enc.enc S_ext := headline_ext_step1X
+example : RefinementStep1For Enc.enc S_xmss := headline_step1_of_ext
+example : RefinementStep1For Enc.enc S_xmss3a20 := headline_990_step1_of_ext
+-- The derivations prove the old statements verbatim (the two sides have the same type).
+example : @headline_ret_of_ext = @headline_ret := rfl
+example : @headline_990_ret_of_ext = @headline_990_ret := rfl
+example (p) : StackDiscipline p → StackDisciplineX p := stackDisciplineX_of
+example : stackCheckX witnessProg = true ∧ stackCheck witnessProg = false :=
+  ⟨stackCheckX_witness, stackCheck_witness_false⟩
+#check_std_axioms KrakenRefinement.Ext.Lift.stackDisciplineX_of
+#check_std_axioms KrakenRefinement.Ext.Lift.safe_kindX
+#check_std_axioms KrakenRefinement.Ext.Lift.eventually_step1C_of_step1X
+#check_std_axioms KrakenRefinement.Ext.Lift.stackDisciplineX_of_check
+#check_std_axioms KrakenRefinement.Ext.Lift.stackCheckX_witness
+#check_std_axioms KrakenRefinement.Ext.Lift.stackCheck_witness_false
+#check_std_axioms KrakenRefinement.Ext.Lift.stackDisciplineX_witness
+#check_std_axioms KrakenRefinement.Ext.Lift.stackCheckX_mulRet
+#check_std_axioms KrakenRefinement.refinementStep1X_of_refinement
+#check_std_axioms KrakenRefinement.refinementStep1_of_step1X
+#check_std_axioms KrakenRefinement.headline_ext_step1X
+#check_std_axioms KrakenRefinement.headline_ext_retX
+#check_std_axioms KrakenRefinement.headline_step1_of_ext
+#check_std_axioms KrakenRefinement.headline_990_step1_of_ext
+#check_std_axioms KrakenRefinement.headline_ret_of_ext
+#check_std_axioms KrakenRefinement.headline_990_ret_of_ext
+#check_std_axioms KrakenRefinement.headline_ext_step1X_hyps
+end ExtLift

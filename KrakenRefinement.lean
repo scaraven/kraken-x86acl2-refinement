@@ -22,3 +22,7 @@ import KrakenRefinement.Headline990.Step1
 import KrakenRefinement.Ext.Mono
 import KrakenRefinement.Ext.Set
 import KrakenRefinement.HeadlineExt
+import KrakenRefinement.Ext.Lift.Kinds
+import KrakenRefinement.Ext.Lift.Step1
+import KrakenRefinement.Ext.Lift.Check
+import KrakenRefinement.Ext.Lift.Headline

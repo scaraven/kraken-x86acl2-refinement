@@ -813,6 +813,11 @@ cd wt-brief && /usr/bin/time -f "user %U s, sys %S s, wall %e s, maxrss %M KB" \
 → user 0.66 s, sys 0.36 s, wall 0.84 s, maxrss 1843504 KB; exit 0
 ```
 
+**Landed (stage EL).** Every declaration above is in `KR/Ext/Lift/` as stated, with
+`eventually_step1C_of_step1X` proved (all classes, including the `rep` induction and `safe_avx`)
+and the `stackCheckX` part of §2.3 (6) (`stackCheckX_witness`, `stackCheck_witness_false`,
+`stackCheckX_mulRet`); evidence in `doc/evidence/lift.md` §8.
+
 In E10, `headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX` follows the same way from
 `headline_extX`; it is the step1 result for SSE and VEX programs.
 
