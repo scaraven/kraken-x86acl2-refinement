@@ -47,6 +47,17 @@ def sseProg : Program :=
 
 theorem sseProg_classified : allInstrs extXB sseProg = true := by decide +kernel
 
+/-- The classifier rejects the neighbouring forms that are not in `S_extX` at E10: SSE moves with
+a memory operand, `paddd`, `pshufd`, VEX moves and `vzeroupper`. -/
+theorem extXB_rejects :
+    [Instr.avx .W64 .W128 (.movups (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)),
+     .avx .W64 .W128 (.movdqa (.mem ⟨some (.reg .rdi), none, .int64 0⟩) (.avx (.xmm .mm1))),
+     .avx .W64 .W128 (.paddd (.avx (.xmm .mm1)) (.avx (.xmm .mm2))),
+     .avx .W64 .W128 (.pshufd (.avx (.xmm .mm1)) (.avx (.xmm .mm2)) (.int64 0)),
+     .avx .W64 .W128 (.vmovdqu (.avx (.xmm .mm1)) (.avx (.xmm .mm2))),
+     .avx .W64 .W256 (.vmovups (.avx (.ymm .mm1)) (.avx (.ymm .mm2))),
+     .avx .W64 .W128 .vzeroupper].all (fun i => !extXB i) = true := by decide +kernel
+
 theorem sseProg_progIn : ProgIn S_extX sseProg :=
   progIn_of_all (fun _ => extXB_sound) sseProg_classified
 
