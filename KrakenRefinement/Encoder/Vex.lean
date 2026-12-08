@@ -130,7 +130,8 @@ def vexMove (pp : Nat) (load store : UInt8) {w} (aw : Width) (h : HintX) (d s : 
   | .avx a, .avx b =>
     if h.1.swap then some (vexForms h.2 1 false 0 l pp store (← vecNum b) (vecMod (← vecNum a)))
     else some (vexForms h.2 1 false 0 l pp load (← vecNum a) (vecMod (← vecNum b)))
-  | .avx a, .mem m => some (vexForms h.2 1 false 0 l pp load (← vecNum a) (← memMod aw h.1.disp m))
+  | .avx a, .mem m =>
+    some (vexForms h.2 1 false 0 l pp load (← vecNum a) (← memMod aw h.1.disp m))
   | .mem m, .avx b =>
     some (vexForms h.2 1 false 0 l pp store (← vecNum b) (← memMod aw h.1.disp m))
   | .mem _, .mem _ => none
@@ -161,7 +162,8 @@ def avxForms {w} (aw : Width) (h : HintX) : AvxOperation w → Option (List (Lis
     | .avx x, .avx y, .avx z => do
       -- `swap`: the two sources exchanged (LLVM MC does this to reach the `c5` prefix)
       let (v, r) := if h.1.swap then (z, y) else (y, z)
-      some (vexForms h.2 1 false (← vecNum v) (← vexL w) 1 0xfe (← vecNum x) (vecMod (← vecNum r)))
+      some (vexForms h.2 1 false (← vecNum v) (← vexL w) 1 0xfe (← vecNum x)
+        (vecMod (← vecNum r)))
     | .avx x, .avx y, .mem m => do
       some (vexForms h.2 1 false (← vecNum y) (← vexL w) 1 0xfe (← vecNum x)
         (← memMod aw h.1.disp m))
@@ -169,12 +171,13 @@ def avxForms {w} (aw : Width) (h : HintX) : AvxOperation w → Option (List (Lis
   | .vzeroupper => some [lits (vexPrefix h.2.vex3 false false false 1 false 0 false 0 ++ [0x77])]
   | _ => none
 
-/-- Candidate forms of `mulx hi, lo, src` (Intel order): 32- and 64-bit only. -/
+/-- Candidate forms of `mulx hi, lo, src` (Intel order): 32- and 64-bit only. At these widths
+`regCode` and `rmMod` never set `needRex`/`noRex` (they concern 8-bit registers only), so VEX,
+which has no REX byte, loses nothing. -/
 def mulxForms {w} (aw : Width) (h : HintX) (hi lo : Reg w) (src : RegOrMem w) :
     Option (List (List Piece)) := do
   let W ← match w with | .W32 => some false | .W64 => some true | _ => none
   let m ← rmMod aw h.1 src
-  if m.needRex || m.noRex || (regCode hi).needRex || (regCode lo).needRex then none
   some (vexForms h.2 2 W (regCode lo).num false 3 0xf6 (regCode hi).num m)
 
 /-! ## The encoder -/
@@ -189,19 +192,16 @@ def encodeAtVex (L : Labels) (addr : Int64) (h : HintX) : Instr → Option (List
 def encodeAtX (L : Labels) (addr : Int64) (h : HintX) (i : Instr) : Option (List UInt8) :=
   if isVexB i then encodeAtVex L addr h i else encodeAt L addr h.1 i
 
-/-- The extended encoder: `encode` outside `isVexB`; on `isVexB`, `encodeAtVex`, then the
-length must equal the layout size `size`. -/
+/-- The extended encoder: `encodeAtX`, then the length must equal the layout size `size`. -/
 def encodeX (L : Labels) (addr : Int64) (size : Nat) (h : HintX) (i : Instr) :
     Option (List UInt8) :=
-  if isVexB i then
-    match encodeAtVex L addr h i with
-    | some bs => if bs.length = size then some bs else none
-    | none => none
-  else encode L addr size h.1 i
+  match encodeAtX L addr h i with
+  | some bs => if bs.length = size then some bs else none
+  | none => none
 
 /-- Outside `isVexB`, `encodeX` is `encode` with the scalar component of the hint. -/
 theorem encodeX_of_not_isVexB {L : Labels} {addr : Int64} {size : Nat} {h : HintX} {i : Instr}
     (hi : isVexB i = false) : encodeX L addr size h i = encode L addr size h.1 i := by
-  simp [encodeX, hi]
+  simp only [encodeX, encodeAtX, hi, Bool.false_eq_true, ite_false]; rfl
 
 end KrakenRefinement.Enc

@@ -29,9 +29,6 @@ only instruction is `i`, which `E` encodes as `E'` does (`EncExt.agree`), so `En
 conclusion carries back: the registers, flags, pc, data memory and mode clauses of `R` do not
 mention the program, and the code bytes of the original program are outside the data memory,
 so `Frame` keeps them and `SameDom` keeps them disjoint from it.
-
-The design text replaces only the `V` instructions; replacing every instruction other than `k`
-needs no decision procedure for `V` and the same size argument, so this file does that.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out
@@ -58,23 +55,23 @@ variable [Host] (E' : Encoder) (hints : Nat → E'.Hint) (k : Nat)
 
 /-- Directive `j` of the substituted program: unchanged at `k` and for non-instructions, the
 `E'` bytes as a byte array for every other instruction. -/
-def substDir (j : Nat) (d : Directive) : Directive :=
+private def substDir (j : Nat) (d : Directive) : Directive :=
   if j = k then d else
     match d with
     | .instr _ => .byteArray ⟨(codeBytes E' hints j).toArray⟩
     | d => d
 
 /-- The substituted program. -/
-def substProg : Program := Host.prog.mapIdx (substDir E' hints k)
+private def substProg : Program := Host.prog.mapIdx (substDir E' hints k)
 
-theorem substProg_getElem? (j : Nat) :
+private theorem substProg_getElem? (j : Nat) :
     (substProg E' hints k)[j]? = Host.prog[j]?.map (substDir E' hints k j) := by
   simp [substProg, List.getElem?_mapIdx]
 
 variable {E' hints}
 
 /-- A substituted directive has its original size. -/
-theorem size_substDir (he : Encodable E' hints) {j : Nat} {d : Directive}
+private theorem size_substDir (he : Encodable E' hints) {j : Nat} {d : Directive}
     (hd : Host.prog[j]? = some d) :
     Host.layout.size (substDir E' hints k j d) j = Host.layout.size d j := by
   unfold substDir
@@ -86,7 +83,7 @@ theorem size_substDir (he : Encodable E' hints) {j : Nat} {d : Directive}
       simp [Kraken.Layout.size, ByteArray.size, codeBytes, hd, hbs, hl]
     · rfl
 
-theorem map_size_substProg (he : Encodable E' hints) :
+private theorem map_size_substProg (he : Encodable E' hints) :
     (Host.layout.apply (substProg E' hints k)).program.map (·.size) =
       Host.exe.program.map (·.size) := by
   apply List.ext_getElem?
@@ -97,18 +94,18 @@ theorem map_size_substProg (he : Encodable E' hints) :
   | none => rfl
   | some d => simp [size_substDir k he hd]
 
-theorem sizeBefore_substProg (he : Encodable E' hints) (n : Nat) :
+private theorem sizeBefore_substProg (he : Encodable E' hints) (n : Nat) :
     (Host.layout.apply (substProg E' hints k)).sizeBefore n = Host.exe.sizeBefore n := by
   simp only [Kraken.Executable.sizeBefore, List.map_take, map_size_substProg k he]
 
-theorem addrOf_substProg (he : Encodable E' hints) (j : Nat) :
+private theorem addrOf_substProg (he : Encodable E' hints) (j : Nat) :
     (Host.layout.apply (substProg E' hints k)).addrOf j = Host.addrOf j := by
   simp only [Host.addrOf, Kraken.Executable.addrOf, sizeBefore_substProg k he]
   rfl
 
 /-- The substituted host: same layout and GOT slots, program `substProg`. -/
 @[instance_reducible]
-def substHost (he : Encodable E' hints) : Host where
+private def substHost (he : Encodable E' hints) : Host where
   prog := substProg E' hints k
   layout := Host.layout
   gotSlot := Host.gotSlot
@@ -119,33 +116,33 @@ def substHost (he : Encodable E' hints) : Host where
 
 variable (he : Encodable E' hints)
 
-theorem substDir_eq_label {j : Nat} {d : Directive} {l : Label} :
+private theorem substDir_eq_label {j : Nat} {d : Directive} {l : Label} :
     substDir E' hints k j d = .label l ↔ d = .label l := by
   unfold substDir
   split
   · rfl
   · split <;> simp
 
-theorem substDir_eq_instr {j : Nat} {d : Directive} {i : Instr}
+private theorem substDir_eq_instr {j : Nat} {d : Directive} {i : Instr}
     (h : substDir E' hints k j d = .instr i) : j = k ∧ d = .instr i := by
   unfold substDir at h
   split at h
   · exact ⟨by assumption, h⟩
   · split at h <;> simp_all
 
-theorem addrOf_substHost (j : Nat) : @Host.addrOf (substHost k he) j = Host.addrOf j :=
+private theorem addrOf_substHost (j : Nat) : @Host.addrOf (substHost k he) j = Host.addrOf j :=
   addrOf_substProg k he j
 
-theorem byteAddr_substHost (j b : Nat) : @byteAddr (substHost k he) j b = byteAddr j b := by
+private theorem byteAddr_substHost (j b : Nat) : @byteAddr (substHost k he) j b = byteAddr j b := by
   simp only [byteAddr, addrOf_substHost]
 
 omit [Host] in
-theorem findSome?_eq_of_map_eq {α β : Type} {l₁ l₂ : List α} (f : α → Option β)
+private theorem findSome?_eq_of_map_eq {α β : Type} {l₁ l₂ : List α} (f : α → Option β)
     (h : l₁.map f = l₂.map f) : l₁.findSome? f = l₂.findSome? f := by
   have := congrArg (List.findSome? id) h
   simpa [List.findSome?_map] using this
 
-theorem labels_substHost :
+private theorem labels_substHost :
     @instLabelsOfHost (substHost k he) = (instLabelsOfHost : Labels) := by
   show Executable.labels (Host.layout.apply (substProg E' hints k)) Host.gotSlot =
     Executable.labels Host.exe Host.gotSlot
@@ -165,25 +162,26 @@ theorem labels_substHost :
   | some d =>
     simp [Function.comp, substDir_eq_label]
 
-theorem instrEffect_substHost (j : Nat) (i : Instr) (d : MachineData) :
+private theorem instrEffect_substHost (j : Nat) (i : Instr) (d : MachineData) :
     @instrEffect (substHost k he) j i d = instrEffect j i d := by
   unfold instrEffect
   rw [labels_substHost k he, addrOf_substHost k he]
 
-theorem substHost_prog_getElem? (j : Nat) :
+private theorem substHost_prog_getElem? (j : Nat) :
     (@Host.prog (substHost k he))[j]? = Host.prog[j]?.map (substDir E' hints k j) :=
   substProg_getElem? E' hints k j
 
 /-- Under the substituted host, `E` encodes an instruction outside `V` as `E'` does under the
 original host. -/
-theorem encode_substHost {E : Encoder} {V : Instr → Prop} (X : EncExt E E' V) {j : Nat}
+private theorem encode_substHost {E : Encoder} {V : Instr → Prop} (X : EncExt E E' V) {j : Nat}
     {i : Instr} (hV : ¬ V i) :
     E.encode (@instLabelsOfHost (substHost k he)) (@ctxAt (substHost k he) E (X.down ∘ hints) j) i
       = E'.encode instLabelsOfHost (ctxAt E' hints j) i := by
   rw [X.agree _ _ _ hV, labels_substHost k he]
   simp only [ctxAt, addrOf_substHost k he, Function.comp]
 
-theorem codeBytes_substHost_ne {E : Encoder} (h' : Nat → E.Hint) {j : Nat} (hj : j ≠ k) :
+private theorem codeBytes_substHost_ne {E : Encoder} (h' : Nat → E.Hint) {j : Nat}
+    (hj : j ≠ k) :
     @codeBytes (substHost k he) E h' j = [] := by
   unfold codeBytes
   rw [substHost_prog_getElem? k he]
@@ -200,7 +198,7 @@ variable {E : Encoder} {V : Instr → Prop} (X : EncExt E E' V) {i : Instr}
   (hk : Host.prog[k]? = some (.instr i : Directive)) (hV : ¬ V i)
 include X hk hV
 
-theorem codeBytes_substHost_self :
+private theorem codeBytes_substHost_self :
     @codeBytes (substHost k he) E (X.down ∘ hints) k = codeBytes E' hints k := by
   have hk' : (@Host.prog (substHost k he))[k]? = some (.instr i : Directive) := by
     rw [substHost_prog_getElem? k he, hk]
@@ -208,7 +206,7 @@ theorem codeBytes_substHost_self :
   unfold codeBytes
   simp only [hk', hk, encode_substHost k he X hV]
 
-theorem codeBytes_substHost (j : Nat) :
+private theorem codeBytes_substHost (j : Nat) :
     @codeBytes (substHost k he) E (X.down ∘ hints) j = codeBytes E' hints j ∨
       @codeBytes (substHost k he) E (X.down ∘ hints) j = [] := by
   by_cases hjk : j = k
@@ -216,7 +214,7 @@ theorem codeBytes_substHost (j : Nat) :
     exact .inl (codeBytes_substHost_self _ he X hk hV)
   · exact .inr (codeBytes_substHost_ne k he _ hjk)
 
-theorem encodable_substHost : @Encodable (substHost k he) E (X.down ∘ hints) := by
+private theorem encodable_substHost : @Encodable (substHost k he) E (X.down ∘ hints) := by
   refine ⟨fun j i' hj => ?_, fun j i' hj b hb => ?_⟩ <;>
   · rw [substHost_prog_getElem? k he] at hj
     obtain ⟨d, hd, hdi⟩ := Option.map_eq_some_iff.mp hj
@@ -227,7 +225,7 @@ theorem encodable_substHost : @Encodable (substHost k he) E (X.down ∘ hints) :
     | (rw [encode_substHost j he X hV]; exact he.1 j i' hd)
     | (rw [byteAddr_substHost j he]; exact he.2 j i' hd b hb)
 
-theorem R_substHost [SailChoice] {s : MachineState} {σ : XState} (hR : R E' hints s σ) :
+private theorem R_substHost [SailChoice] {s : MachineState} {σ : XState} (hR : R E' hints s σ) :
     @R _ (substHost k he) E (X.down ∘ hints) s σ := by
   refine @R.mk _ (substHost k he) E (X.down ∘ hints) s σ hR.regs hR.flags hR.pc hR.dmem
     (fun j b hb => ?_) (fun j b hb => ?_) hR.mode <;>
@@ -336,10 +334,8 @@ theorem encX_length {L : Labels} {c : EncCtx encX.Hint} {i : Instr} {bs : List U
     (h : encX.encode L c i = some bs) : bs.length = c.size := by
   simp only [encX, encodeX] at h
   split at h
-  · split at h
-    · split at h <;> simp_all
-    · simp at h
-  · exact enc_length (c := ⟨c.addr, c.size, c.hint.1⟩) h
+  · split at h <;> simp_all
+  · simp at h
 
 end Enc
 

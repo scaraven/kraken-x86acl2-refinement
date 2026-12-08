@@ -1174,9 +1174,12 @@ review is clean, as in DESIGN §6.6.
     imports and neither target builds (E4: `KrakenRefinement.Ext.ExtMisc
     KrakenRefinement.Ext.ExtMiscWitness`).
   - **E9:** `timeout 1800 lake build KrakenRefinement.Encoder.Vex KrakenRefinement.Glue.EncTransfer
-    && timeout 1200 lake env lean test/headline/Axioms.lean`, then G-enc as documented
-    (`test/genc/README.md:9-10`): `(cd WORK && timeout 2400 lake build genc)` and
-    `timeout 1800 python3 -I test/genc/drive.py WORK 1 3000`, with the VEX/SSE rows added.
+    KrakenRefinement.Ext.EncXScalar && timeout 1200 lake env lean test/headline/Axioms.lean`
+    (`Ext.EncXScalar` is imported by `Axioms.lean` and built by neither other target), then G-enc
+    as documented (`test/genc/README.md:9-10`): `(cd WORK && timeout 2400 lake build genc)` and
+    `timeout 1800 python3 -I test/genc/drive.py WORK 1 3000`, with the VEX/SSE rows added (as
+    landed: mode `x`, `drive.py WORK 1 3000 x` and seed 2, and the fixed rows
+    `python3 -I test/genc/x/vex3_check.py WORK2`; README "Mode x").
   - **EL:** `timeout 1800 lake build KrakenRefinement.Ext.Lift.Check
     KrakenRefinement.Ext.Lift.Headline && timeout 1200 lake env lean test/headline/Axioms.lean`, plus the byte-identity check of
     §2.4 (it covers `compose/`) and the witness `stackCheckX … = true` of §2.3 (6).
@@ -1407,12 +1410,16 @@ memory targets (`test/genc/Gen.lean:191-247`), so no rows were added.
 
 ### Stage E9 as landed (encoder `Enc.encX`, transfer lemmas)
 
-D-N stays (a): `KR/Encoder/Core.lean` and `KR/Encoder.lean` are unchanged, and no existing file
-other than the root import list and `test/headline/Axioms.lean` (appends) changed in
-`KrakenRefinement/`.
+D-N stays (a): `KR/Encoder/Core.lean` and `KR/Encoder.lean` are unchanged. The existing files
+that changed are the root import list `KrakenRefinement.lean` and `test/headline/Axioms.lean`
+(appends only), the G-enc driver files `test/genc/Gen.lean`, `drive.py`, `setup.sh`,
+`causes.py`, `README.md` and the scalar cause tables `causes.txt`/`causes-seed2.txt` (one legend
+line), and the docs; no other file under `KrakenRefinement/` changed.
 - `KR/Encoder/Vex.lean` (imports only `Encoder/Core.lean`, so G-enc can run it): `VexHint`
   (`vex3`), `HintX := Hint × VexHint`, `isVexB` (every `.avx` instruction and `mulx`),
-  `encodeAtX`, `encodeX` (`encode` when `isVexB i = false`, `encodeX_of_not_isVexB`). Covered:
+  `encodeAtX`, `encodeX` (`encodeAtX` then the size check, as `encode` is `encodeAt` then the
+  size check; it is `encode` when `isVexB i = false`, `encodeX_of_not_isVexB`), so G-enc (which
+  calls `encodeAtX`) and `Enc.encX` (which wraps `encodeX`) run the same function. Covered:
   the A-SSE forms of §1.3 (xmm, address size 64 and 32), `vmovups`/`vmovdqu` at xmm and ymm (the
   ymm stores included; I-7 is a matter for `S_C`, not for the encoder), `vpaddd` at xmm and ymm
   (memory only as the second source), `vzeroupper` and `mulx` r32/r64. Registers 16-31 and zmm
@@ -1429,15 +1436,22 @@ other than the root import list and `test/headline/Axioms.lean` (appends) change
   procedure for `V` and the same size argument). Addresses, labels and `instrEffect` are equal
   under both hosts; `Encodable E` and `R E` hold under the substituted host for `X.down ∘
   hints`; the code bytes come back through `Frame` (`codeAt_of_frame`: code is outside `dmem`,
-  `memKey` is injective on canonical addresses) and `CodeDisjoint` through `SameDom`. 234
-  counted lines (module docstring included) up to `instrSim_transfer`, under the 1,400-line budget.
+  `memKey` is injective on canonical addresses) and `CodeDisjoint` through `SameDom`. Up to the
+  end of `instrSim_transfer` the file has 273 lines, 233 of them non-blank (module docstring
+  included; `awk 'NR<=273 && NF'`), under the 1,400-line budget. The proof helpers are `private`
+  except `codeAt_of_frame`.
 - `KR/Ext/EncXScalar.lean`: `instrSim_ext_encX : InstrSimFor Enc.encX (fun i => S_ext i ∧ ¬
   Enc.IsVex i)` and `headline_ext_encX`, the inhabitant of the transfer's hypotheses with the
-  concrete encoders. E10 still owes `∀ i, S_ext i → ¬ Enc.IsVex i` (per batch) to drop the
-  conjunct in `S_extX`.
+  concrete encoders. It is the planned `instrSim_extX_scalar` of §2.4 with the side condition
+  `hScalar` kept as a conjunct of the set; E10 owes the planned name and statement, by proving
+  `∀ i, S_ext i → ¬ Enc.IsVex i` (per batch). A `decide` example in the same file shows that
+  `Enc.encX` encodes an `IsVex` instruction (`vmovdqu (%rdi), %ymm0` is `c5 fe 6f 07`), so
+  `Encodable Enc.encX` holds for programs `Enc.enc` cannot encode.
 - G-enc mode x (`test/genc/README.md`, `doc/evidence/genc.md`): 3000 cases per seed, seeds 1 and
   2, both assemblers, three printers each; every non-agreeing row has a cause, 0 unmapped. The
-  scalar mode's cases and output are unchanged.
+  `vex3` hint and negative `pshufd` immediates, which the random gate never reaches, are 12 fixed
+  rows in `test/genc/x/` (both assemblers, all agree). The scalar mode's cases and output are
+  unchanged; its cause tables gain one legend line (`evex`).
 
 ## 6. Testing plan
 

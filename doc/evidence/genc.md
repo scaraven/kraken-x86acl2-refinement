@@ -265,9 +265,13 @@ directed and 2958 random (README, "Mode x").
   which `encodeX` does not cover). 0 unmapped.
 * LLVM MC swaps the two sources of a register-register `vpaddd` to reach the two-byte VEX
   prefix; `encodeX` has that encoding under the `swap` hint (the sum is the same).
-* The scalar mode was rerun after E9 (seed 1): its `cases.json` is unchanged (sha256
-  `c4c20598…388c7215`) and its output equals `results.txt` except for the work-directory path in
-  two linker messages.
+* The scalar mode was rerun after E9 (seeds 1 and 2): its `cases.json` is unchanged (sha256
+  `c4c20598…388c7215` for seed 1) and its output equals `results.txt`/`results-seed2.txt` except
+  for the work-directory path in linker messages. `causes.txt`/`causes-seed2.txt` were
+  regenerated: the counts are unchanged, the legend gained the `evex` line.
+* Fixed rows (`test/genc/x/`, `vex3_check.out`): the `vex3` hint, which no assembler picks on
+  its own, on ten `{vex3}` texts (maps `0f`/`0f38`, VEX.R/X/B, SIB, `mulx`), and two negative
+  `pshufd` immediates: `encodeAtX` equals GNU as and LLVM MC on all 12.
 
 ## Caveats
 
