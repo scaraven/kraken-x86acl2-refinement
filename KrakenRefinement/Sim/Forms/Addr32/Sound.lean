@@ -16,8 +16,60 @@ local macro "classify_sound" f:ident h:ident : tactic => `(tactic| (
 
 theorem addr32B_sound {i : Instr} (h : addr32B i = true) : S_addr32 i := by
   simp only [addr32B, Bool.or_eq_true] at h
-  rcases h with h | h
-  · exact .inl (by classify_sound lea64AB h)
-  · exact .inr (by classify_sound lea32AB h)
+  rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h | h
+  · unfold S_addr32
+    left
+    classify_sound lea64AB h
+  · unfold S_addr32
+    iterate 1 right
+    left
+    classify_sound lea32AB h
+  · unfold S_addr32
+    iterate 2 right
+    left
+    classify_sound movLoad64AB h
+  · unfold S_addr32
+    iterate 3 right
+    left
+    classify_sound movLoad32AB h
+  · unfold S_addr32
+    iterate 4 right
+    left
+    classify_sound movStore64AB h
+  · unfold S_addr32
+    iterate 5 right
+    left
+    classify_sound movStore32AB h
+  · unfold S_addr32
+    iterate 6 right
+    left
+    classify_sound movStore16AB h
+  · unfold S_addr32
+    iterate 7 right
+    left
+    classify_sound movStore8AB h
+  · unfold S_addr32
+    iterate 8 right
+    left
+    classify_sound movMI64AB h
+  · unfold S_addr32
+    iterate 9 right
+    left
+    classify_sound movMI32AB h
+  · unfold S_addr32
+    iterate 10 right
+    left
+    classify_sound movMI16AB h
+  · unfold S_addr32
+    iterate 11 right
+    left
+    classify_sound movMI8AB h
+  · unfold S_addr32
+    iterate 12 right
+    left
+    classify_sound movzx8MAB h
+  · unfold S_addr32
+    iterate 13 right
+    classify_sound movzx16MAB h
 
 end KrakenRefinement.Sim.Addr32.Classify

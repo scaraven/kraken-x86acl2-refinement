@@ -1,20 +1,28 @@
 import KrakenRefinement.Sim.Forms.Addr32.Lea
+import KrakenRefinement.Sim.Forms.Addr32.Load
+import KrakenRefinement.Sim.Forms.Addr32.Store
+import KrakenRefinement.Sim.Forms.Addr32.MovMI
+import KrakenRefinement.Sim.Forms.Addr32.Movzx
 
 /-!
 # Stage E5 (`Addr32`): the batch `S_addr32` (EXTEND-ABC §3.4, B-3)
 
-The disjunction of the address-size-32 forms (the `67` prefix) and `instrSim_addr32`, the one-step
-simulation for all of them, assembled with `instrSim_or`. The batch enters `S_ext` through `S_B`
+The disjunction of the address-size-32 forms (the `67` prefix, `Instr.regular .W32 ..`, a
+base register and an optional index register) and `instrSim_addr32`, the one-step simulation for
+all of them, assembled with `instrSim_or`. The batch enters `S_ext` through `S_B`
 (`KR/Ext/Set.lean`).
+
+`lea` (`Lea64A`, `Lea32A`), loads (`MovLoad64A`, `MovLoad32A`, `Movzx8MA`, `Movzx16MA`), stores
+(`MovStore64A` .. `MovStore8A`) and immediate stores (`MovMI64A` .. `MovMI8A`).
 -/
 
 namespace KrakenRefinement.Sim.Addr32
 
 /-- The instructions of batch E5. -/
 def S_addr32 (i : Instr) : Prop :=
-  Lea64A i ∨ Lea32A i
+  Lea64A i ∨ Lea32A i ∨ MovLoad64A i ∨ MovLoad32A i ∨ MovStore64A i ∨ MovStore32A i ∨ MovStore16A i ∨ MovStore8A i ∨ MovMI64A i ∨ MovMI32A i ∨ MovMI16A i ∨ MovMI8A i ∨ Movzx8MA i ∨ Movzx16MA i
 
 theorem instrSim_addr32 : InstrSimFor Enc.enc S_addr32 :=
-  instrSim_or instrSim_lea64A instrSim_lea32A
+  instrSim_or instrSim_lea64A <| instrSim_or instrSim_lea32A <| instrSim_or instrSim_movLoad64A <| instrSim_or instrSim_movLoad32A <| instrSim_or instrSim_movStore64A <| instrSim_or instrSim_movStore32A <| instrSim_or instrSim_movStore16A <| instrSim_or instrSim_movStore8A <| instrSim_or instrSim_movMI64A <| instrSim_or instrSim_movMI32A <| instrSim_or instrSim_movMI16A <| instrSim_or instrSim_movMI8A <| instrSim_or instrSim_movzx8MA <| instrSim_movzx16MA
 
 end KrakenRefinement.Sim.Addr32

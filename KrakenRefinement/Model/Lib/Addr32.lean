@@ -29,8 +29,7 @@ size 4, so the SIB decision is the same as at size 8):
   library produces one) gives the run at `p4 = true`, with the address truncated to 32 bits and
   zero-extended; displacement length and state are unchanged;
 * `select_segment_register_pf67`: `select_segment_register` under a prefix vector with `adr = 67`
-  and no segment override, the same value as at `adr = 0`;
-* `operand_mem67_run`: `x86_operand_from_modr_m_and_sib_bytes` at `p4 = true` on a memory operand.
+  and no segment override, the same value as at `adr = 0`.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
@@ -348,5 +347,20 @@ theorem effaddr_p4_run {σ σ' : XState} {tr : BitVec 48} {rex : BitVec 8} {rm :
     subst h2 h3 h4
     rw [bits_of_int_32_eq]
   · intro h; cases h
+
+/-- `select_segment_register` under a prefix vector with `adr = 67` and no segment override: the
+same value as at `adr = 0` (the address size matters to it only when it is 2). -/
+theorem select_segment_register_pf67 {pf : BitVec 52} (hseg : _get_prefixes_seg pf = 0)
+    (hadr : _get_prefixes_adr pf = 0x67#8) (md : BitVec 2) (rm : BitVec 3) (sib : BitVec 8)
+    (σ : XState) :
+    (select_segment_register .Mode_64bit pf md rm sib).run σ =
+      .ok (if ((md == 1#2 || md == 2#2) && rm == 5#3 ||
+          (!md == 3#2 && (rm == 4#3 && _get_sib_base sib == 4#3) ||
+            (md == 1#2 || md == 2#2) && (rm == 4#3 && _get_sib_base sib == 5#3))) = true
+        then 2 else 3) σ := by
+  simp only [select_segment_register, hseg, select_address_size, hadr, in_64bit_mode,
+    eq_bits_nat]
+  simp +decide only [↓reduceIte, run_bind, run_pure]
+  split <;> rfl
 
 end KrakenRefinement.Model.Addr32

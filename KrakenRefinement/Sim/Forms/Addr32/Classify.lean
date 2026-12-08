@@ -20,8 +20,68 @@ def lea32AB : Instr → Bool
   | .regular .W32 .W32 (.lea (.low _ .W32) ⟨some (.reg _), _, _⟩) => true
   | _ => false
 
+/-- `mov r64, [b + ix + e]` at address size 32 (`MovLoad64A`). -/
+def movLoad64AB : Instr → Bool
+  | .regular .W32 .W64 (.mov (.reg (.low _ .W64)) (.regOrMem (.mem ⟨some (.reg _), _, _⟩))) => true
+  | _ => false
+
+/-- `mov r32, [b + ix + e]` at address size 32 (`MovLoad32A`). -/
+def movLoad32AB : Instr → Bool
+  | .regular .W32 .W32 (.mov (.reg (.low _ .W32)) (.regOrMem (.mem ⟨some (.reg _), _, _⟩))) => true
+  | _ => false
+
+/-- `mov [b + ix + e], r64` at address size 32 (`MovStore64A`). -/
+def movStore64AB : Instr → Bool
+  | .regular .W32 .W64 (.mov (.mem ⟨some (.reg _), _, _⟩) (.regOrMem (.reg (.low _ .W64)))) => true
+  | _ => false
+
+/-- `mov [b + ix + e], r32` at address size 32 (`MovStore32A`). -/
+def movStore32AB : Instr → Bool
+  | .regular .W32 .W32 (.mov (.mem ⟨some (.reg _), _, _⟩) (.regOrMem (.reg (.low _ .W32)))) => true
+  | _ => false
+
+/-- `mov [b + ix + e], r16` at address size 32 (`MovStore16A`). -/
+def movStore16AB : Instr → Bool
+  | .regular .W32 .W16 (.mov (.mem ⟨some (.reg _), _, _⟩) (.regOrMem (.reg (.low _ .W16)))) => true
+  | _ => false
+
+/-- `mov [b + ix + e], r8` (not `ah`..`bh`) at address size 32 (`MovStore8A`). -/
+def movStore8AB : Instr → Bool
+  | .regular .W32 .W8 (.mov (.mem ⟨some (.reg _), _, _⟩) (.regOrMem (.reg (.low _ .W8)))) => true
+  | _ => false
+
+/-- `mov qword [b + ix + e], imm32` at address size 32 (`MovMI64A`). -/
+def movMI64AB : Instr → Bool
+  | .regular .W32 .W64 (.mov (.mem ⟨some (.reg _), _, _⟩) (.imm _)) => true
+  | _ => false
+
+/-- `mov dword [b + ix + e], imm32` at address size 32 (`MovMI32A`). -/
+def movMI32AB : Instr → Bool
+  | .regular .W32 .W32 (.mov (.mem ⟨some (.reg _), _, _⟩) (.imm _)) => true
+  | _ => false
+
+/-- `mov word [b + ix + e], imm16` at address size 32 (`MovMI16A`). -/
+def movMI16AB : Instr → Bool
+  | .regular .W32 .W16 (.mov (.mem ⟨some (.reg _), _, _⟩) (.imm _)) => true
+  | _ => false
+
+/-- `mov byte [b + ix + e], imm8` at address size 32 (`MovMI8A`). -/
+def movMI8AB : Instr → Bool
+  | .regular .W32 .W8 (.mov (.mem ⟨some (.reg _), _, _⟩) (.imm _)) => true
+  | _ => false
+
+/-- `movzx r32, byte [b + ix + e]` at address size 32 (`Movzx8MA`). -/
+def movzx8MAB : Instr → Bool
+  | .regular .W32 .W32 (.movzx (.reg (.low _ .W32)) (.mem ⟨some (.reg _), _, _⟩ : RegOrMem .W8)) => true
+  | _ => false
+
+/-- `movzx r32, word [b + ix + e]` at address size 32 (`Movzx16MA`). -/
+def movzx16MAB : Instr → Bool
+  | .regular .W32 .W32 (.movzx (.reg (.low _ .W32)) (.mem ⟨some (.reg _), _, _⟩ : RegOrMem .W16)) => true
+  | _ => false
+
 /-- The Boolean mirror of `S_addr32`. -/
 def addr32B (i : Instr) : Bool :=
-  lea64AB i || lea32AB i
+  lea64AB i || (lea32AB i || (movLoad64AB i || (movLoad32AB i || (movStore64AB i || (movStore32AB i || (movStore16AB i || (movStore8AB i || (movMI64AB i || (movMI32AB i || (movMI16AB i || (movMI8AB i || (movzx8MAB i || (movzx16MAB i)))))))))))))
 
 end KrakenRefinement.Sim.Addr32.Classify

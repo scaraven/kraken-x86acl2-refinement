@@ -1,0 +1,202 @@
+import KrakenRefinement.Model.Lib.Addr32
+import KrakenRefinement.Model.Forms.NarrowMem.MovMI
+import KrakenRefinement.Programs3a20.MovMI32.Model
+
+/-!
+# Address size 32, model side: `mov m, imm` (`67 [66] [REX] C6/C7 /0 imm`)
+
+`x86_mov_op_en_mi` with a memory operand, after the decode with `adr = 67`, with the
+effective-address run at `p4 = true` as a hypothesis (`effaddr_p4_run`); the address-64 lemmas
+(`movmi8_exec_run`, ..., `movmi32_exec_run`) with `adr = 67`:
+
+* `movmi67_8_exec_run` (`C6 /0 ib`), `movmi67_16_exec_run` (`66 C7 /0 iw`),
+  `movmi67_32_exec_run` (`C7 /0 id`), `movmi67_64_exec_run` (`REX.W C7 /0 id`, sign-extended).
+-/
+
+open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
+open KrakenRefinement.Model KrakenRefinement.Model.NarrowMem
+
+namespace KrakenRefinement.Model.Addr32
+
+variable [SailChoice]
+
+theorem movmi67_8_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
+    (hrip : σ.regs.get? .rip = some pc) (L n : Nat) (hn : n ≤ 4) (hLn : L + n + 1 ≤ 15)
+    (hc : ∀ k ≤ L + n + 1, Canonical (pc + BitVec.ofNat 64 k)) {pf : BitVec 52}
+    (hlck : _get_prefixes_lck pf = 0) (hadr : _get_prefixes_adr pf = 0x67#8)
+    (hseg : _get_prefixes_seg pf = 0) {rex modrm sib : BitVec 8}
+    (hmod3 : _get_modr_m_mod modrm ≠ 3#2) (hreg : _get_modr_m_reg modrm = 0#3)
+    (hnr : _get_modr_m_mod modrm = 0#2 → _get_modr_m_r_m modrm ≠ 5#3) {ea : BitVec 64}
+    (hea : (x86_effective_addr .Mode_64bit true ((pc + BitVec.ofNat 64 L).setWidth 48) rex
+      (_get_modr_m_r_m modrm) (_get_modr_m_mod modrm) sib 0#3).run σ = .ok (ea, (n : Int)) σ)
+    (hcea : Canonical ea) (f : Nat → BitVec 8)
+    (himm : σ.mem[memKey (pc + BitVec.ofNat 64 (L + n))]? = some (f 0)) :
+    (one_byte_opcode_execute .Mode_64bit (pc.setWidth 48) ((pc + BitVec.ofNat 64 L).setWidth 48)
+        pf rex 0xC6#8 modrm sib).run σ = .ok ()
+      { σ with regs := σ.regs.insert .rip (pc + BitVec.ofNat 64 (L + n + 1)),
+               mem := wrN 1 σ.mem ea (rbAcc 1 f 1) } := by
+  rw [dispatch_C6_raw]
+  have hm3 : (_get_modr_m_mod modrm == 3#2) = false := by simpa using hmod3
+  have hc0 : Canonical pc := canonical_of_offsets hc
+  have hcL : Canonical (pc + BitVec.ofNat 64 L) := hc L (by omega)
+  have hcn : Canonical (pc + BitVec.ofNat 64 (L + n)) := hc (L + n) (by omega)
+  have hcn1 : Canonical (pc + BitVec.ofNat 64 (L + n + 1)) := hc (L + n + 1) (Nat.le_refl _)
+  have en := zeroExtend_bits_of_int_3 (show n < 8 by omega)
+  have ev : (Sail.BitVec.truncate (Sail.BitVec.zeroExtend (rbAcc 1 f 1) 256) 128).setWidth 8 =
+      rbAcc 1 f 1 := by
+    apply BitVec.eq_of_toNat_eq; simp [Sail.BitVec.zeroExtend, Sail.BitVec.truncate]
+  simp only [hreg, BitVec.reduceBEq, ↓reduceIte, run_bind, hlck, Bool.false_eq_true, run_pure,
+    x86_mov_op_en_mi, hm3, select_operand_size, Bool.false_and,
+    effaddr_imm_irrel true _ rex _ _ sib (bits_of_int 1 3) hnr, hea,
+    select_segment_register_pf67 hseg hadr, hadr]
+  simp only [en, add_to_iptr_off σ pc L n hcL (by omega) hcn,
+    show Sail.BitVec.signExtend ((pc + BitVec.ofNat 64 (L + n)).setWidth 48) 64 =
+      pc + BitVec.ofNat 64 (L + n) from hcn, show Int.toNat 1 = 1 from rfl,
+    rme_size1_run h hrip hcn f himm 1 (by decide), show bits_of_int 1 48 = BitVec.ofNat 48 1 from rfl,
+    add_to_iptr_off σ pc (L + n) 1 hcn (by decide) hcn1,
+    check_instruction_length_ok (L + n + 1) hLn hc0 hcn1, is_some, Bool.false_eq_true, ↓reduceIte,
+    run_bind, x86_operand_to_reg_mem, hm3, alignment_checking_enabled_p_run h, Bool.and_false,
+    run_pure, Int.reduceBEq, wme_size1_run h hrip hcea _ (seg_ok _), ev]
+  rw [write_iptr_run (σ := { σ with mem := wrN 1 σ.mem ea (rbAcc 1 f 1) }) hcn1
+    h.log_register_writes]
+
+
+theorem movmi67_16_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
+    (hrip : σ.regs.get? .rip = some pc) (L n : Nat) (hn : n ≤ 4) (hLn : L + n + 2 ≤ 15)
+    (hc : ∀ k ≤ L + n + 2, Canonical (pc + BitVec.ofNat 64 k)) {pf : BitVec 52}
+    (hlck : _get_prefixes_lck pf = 0) (hadr : _get_prefixes_adr pf = 0x67#8)
+    (hseg : _get_prefixes_seg pf = 0) (hopr : _get_prefixes_opr pf = 0x66#8)
+    {rex modrm sib : BitVec 8} (hw : logbitp_bits 3 rex = false)
+    (hmod3 : _get_modr_m_mod modrm ≠ 3#2) (hreg : _get_modr_m_reg modrm = 0#3)
+    (hnr : _get_modr_m_mod modrm = 0#2 → _get_modr_m_r_m modrm ≠ 5#3) {ea : BitVec 64}
+    (hea : (x86_effective_addr .Mode_64bit true ((pc + BitVec.ofNat 64 L).setWidth 48) rex
+      (_get_modr_m_r_m modrm) (_get_modr_m_mod modrm) sib 0#3).run σ = .ok (ea, (n : Int)) σ)
+    (hcea : ∀ k ≤ 1, Canonical (ea + BitVec.ofNat 64 k)) (f : Nat → BitVec 8)
+    (himm : ∀ k < 2, σ.mem[memKey (pc + BitVec.ofNat 64 (L + n) + BitVec.ofNat 64 k)]? =
+      some (f k)) :
+    (one_byte_opcode_execute .Mode_64bit (pc.setWidth 48) ((pc + BitVec.ofNat 64 L).setWidth 48)
+        pf rex 0xC7#8 modrm sib).run σ = .ok ()
+      { σ with regs := σ.regs.insert .rip (pc + BitVec.ofNat 64 (L + n + 2)),
+               mem := wrN 2 σ.mem ea (rbAcc 2 f 2) } := by
+  rw [dispatch_C7_raw]
+  have hm3 : (_get_modr_m_mod modrm == 3#2) = false := by simpa using hmod3
+  have hc0 : Canonical pc := canonical_of_offsets hc
+  have hcL : Canonical (pc + BitVec.ofNat 64 L) := hc L (by omega)
+  have hcn : Canonical (pc + BitVec.ofNat 64 (L + n)) := hc (L + n) (by omega)
+  have hcn2 : Canonical (pc + BitVec.ofNat 64 (L + n + 2)) := hc (L + n + 2) (Nat.le_refl _)
+  have hci : ∀ k ≤ 1, Canonical (pc + BitVec.ofNat 64 (L + n) + BitVec.ofNat 64 k) := fun k hk => by
+    rw [BitVec.add_assoc, ← BitVec.ofNat_add]; exact hc (L + n + k) (by omega)
+  have en := zeroExtend_bits_of_int_3 (show n < 8 by omega)
+  have ev : (Sail.BitVec.truncate (Sail.BitVec.zeroExtend (rbAcc 2 f 2) 256) 128).setWidth 16 =
+      rbAcc 2 f 2 := by
+    apply BitVec.eq_of_toNat_eq; simp [Sail.BitVec.zeroExtend, Sail.BitVec.truncate]
+  simp only [hreg, BitVec.reduceBEq, ↓reduceIte, run_bind, hlck, Bool.false_eq_true, run_pure,
+    x86_mov_op_en_mi, hm3, select_operand_size, in_64bit_mode, hw, hopr, Bool.false_and,
+    Bool.not_false, Bool.and_self, Bool.and_false,
+    effaddr_imm_irrel true _ rex _ _ sib (bits_of_int 2 3) hnr, hea,
+    select_segment_register_pf67 hseg hadr, hadr]
+  simp only [en, add_to_iptr_off σ pc L n hcL (by omega) hcn,
+    show Sail.BitVec.signExtend ((pc + BitVec.ofNat 64 (L + n)).setWidth 48) 64 =
+      pc + BitVec.ofNat 64 (L + n) from hcn, show Int.toNat 2 = 2 from rfl,
+    rme_size2_run h hrip hci f himm 1 (by decide), show bits_of_int 2 48 = BitVec.ofNat 48 2 from rfl,
+    add_to_iptr_off σ pc (L + n) 2 hcn (by decide) hcn2,
+    check_instruction_length_ok (L + n + 2) hLn hc0 hcn2, is_some, Bool.false_eq_true, ↓reduceIte,
+    run_bind, x86_operand_to_reg_mem, hm3, alignment_checking_enabled_p_run h, Bool.and_false,
+    run_pure, Int.reduceBEq, wme_size2_run h hrip hcea _ (seg_ok _), ev]
+  rw [write_iptr_run (σ := { σ with mem := wrN 2 σ.mem ea (rbAcc 2 f 2) }) hcn2
+    h.log_register_writes]
+
+
+theorem movmi67_64_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
+    (hrip : σ.regs.get? .rip = some pc) (L n : Nat) (hn : n ≤ 4) (hLn : L + n + 4 ≤ 15)
+    (hc : ∀ k ≤ L + n + 4, Canonical (pc + BitVec.ofNat 64 k)) {pf : BitVec 52}
+    (hlck : _get_prefixes_lck pf = 0) (hadr : _get_prefixes_adr pf = 0x67#8)
+    (hseg : _get_prefixes_seg pf = 0) {rex modrm sib : BitVec 8} (hw : logbitp_bits 3 rex = true)
+    (hmod3 : _get_modr_m_mod modrm ≠ 3#2) (hreg : _get_modr_m_reg modrm = 0#3)
+    (hnr : _get_modr_m_mod modrm = 0#2 → _get_modr_m_r_m modrm ≠ 5#3) {ea : BitVec 64}
+    (hea : (x86_effective_addr .Mode_64bit true ((pc + BitVec.ofNat 64 L).setWidth 48) rex
+      (_get_modr_m_r_m modrm) (_get_modr_m_mod modrm) sib 0#3).run σ = .ok (ea, (n : Int)) σ)
+    (hcea : ∀ k ≤ 7, Canonical (ea + BitVec.ofNat 64 k)) (f : Nat → BitVec 8)
+    (himm : ∀ k < 4, σ.mem[memKey (pc + BitVec.ofNat 64 (L + n) + BitVec.ofNat 64 k)]? =
+      some (f k)) :
+    (one_byte_opcode_execute .Mode_64bit (pc.setWidth 48) ((pc + BitVec.ofNat 64 L).setWidth 48)
+        pf rex 0xC7#8 modrm sib).run σ = .ok ()
+      { σ with regs := σ.regs.insert .rip (pc + BitVec.ofNat 64 (L + n + 4)),
+               mem := wr64 σ.mem ea ((rbAcc 4 f 4).signExtend 64) } := by
+  rw [dispatch_C7_raw]
+  have hm3 : (_get_modr_m_mod modrm == 3#2) = false := by simpa using hmod3
+  have hc0 : Canonical pc := canonical_of_offsets hc
+  have hcL : Canonical (pc + BitVec.ofNat 64 L) := hc L (by omega)
+  have hcn : Canonical (pc + BitVec.ofNat 64 (L + n)) := hc (L + n) (by omega)
+  have hcn4 : Canonical (pc + BitVec.ofNat 64 (L + n + 4)) := hc (L + n + 4) (Nat.le_refl _)
+  have hci : ∀ k ≤ 3, Canonical (pc + BitVec.ofNat 64 (L + n) + BitVec.ofNat 64 k) := fun k hk => by
+    rw [BitVec.add_assoc, ← BitVec.ofNat_add]; exact hc (L + n + k) (by omega)
+  have en := zeroExtend_bits_of_int_3 (show n < 8 by omega)
+  have ev : (Sail.BitVec.truncate (Sail.BitVec.zeroExtend (Sail.BitVec.signExtend
+      (Sail.BitVec.truncate (Sail.BitVec.zeroExtend (rbAcc 4 f 4) 256) 32) 64) 256) 128).setWidth 64
+      = (rbAcc 4 f 4).signExtend 64 := by
+    apply BitVec.eq_of_getLsbD_eq; intro i hi
+    simp [Sail.BitVec.truncate, Sail.BitVec.zeroExtend, Sail.BitVec.signExtend, hi]
+  simp only [hreg, BitVec.reduceBEq, ↓reduceIte, run_bind, hlck, Bool.false_eq_true, run_pure,
+    x86_mov_op_en_mi, hm3, select_operand_size, in_64bit_mode, hw, Bool.and_true,
+    Bool.not_false, effaddr_imm_irrel true _ rex _ _ sib (bits_of_int 4 3) hnr, hea,
+    select_segment_register_pf67 hseg hadr, hadr]
+  simp only [en, add_to_iptr_off σ pc L n hcL (by omega) hcn,
+    show Sail.BitVec.signExtend ((pc + BitVec.ofNat 64 (L + n)).setWidth 48) 64 =
+      pc + BitVec.ofNat 64 (L + n) from hcn, show Int.toNat 4 = 4 from rfl,
+    rme_size4_run h hrip hci f himm 1 (by decide), show bits_of_int 4 48 = BitVec.ofNat 48 4 from rfl,
+    add_to_iptr_off σ pc (L + n) 4 hcn (by decide) hcn4,
+    check_instruction_length_ok (L + n + 4) hLn hc0 hcn4, is_some, Bool.false_eq_true, ↓reduceIte,
+    run_bind, x86_operand_to_reg_mem, hm3, alignment_checking_enabled_p_run h, Bool.and_false,
+    run_pure, Int.reduceBEq, show Int.toNat 8 = 8 from rfl,
+    wme_size8_run h hrip hcea _ (seg_ok _), ev]
+  rw [write_iptr_run (σ := { σ with mem := wr64 σ.mem ea ((rbAcc 4 f 4).signExtend 64) }) hcn4
+    h.log_register_writes]
+
+
+theorem movmi67_32_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
+    (hrip : σ.regs.get? .rip = some pc) (L n : Nat) (hn : n ≤ 4) (hLn : L + n + 4 ≤ 15)
+    (hc : ∀ k ≤ L + n + 4, Canonical (pc + BitVec.ofNat 64 k)) {pf : BitVec 52}
+    (hlck : _get_prefixes_lck pf = 0) (hadr : _get_prefixes_adr pf = 0x67#8)
+    (hseg : _get_prefixes_seg pf = 0) (hopr : _get_prefixes_opr pf = 0)
+    {rex modrm sib : BitVec 8} (hw : logbitp_bits 3 rex = false)
+    (hmod3 : _get_modr_m_mod modrm ≠ 3#2) (hreg : _get_modr_m_reg modrm = 0#3)
+    (hnr : _get_modr_m_mod modrm = 0#2 → _get_modr_m_r_m modrm ≠ 5#3) {ea : BitVec 64}
+    (hea : (x86_effective_addr .Mode_64bit true ((pc + BitVec.ofNat 64 L).setWidth 48) rex
+      (_get_modr_m_r_m modrm) (_get_modr_m_mod modrm) sib 0#3).run σ = .ok (ea, (n : Int)) σ)
+    (hcea : ∀ k ≤ 3, Canonical (ea + BitVec.ofNat 64 k)) (f : Nat → BitVec 8)
+    (himm : ∀ k < 4, σ.mem[memKey (pc + BitVec.ofNat 64 (L + n) + BitVec.ofNat 64 k)]? =
+      some (f k)) :
+    (one_byte_opcode_execute .Mode_64bit (pc.setWidth 48) ((pc + BitVec.ofNat 64 L).setWidth 48)
+        pf rex 0xC7#8 modrm sib).run σ = .ok ()
+      { σ with regs := σ.regs.insert .rip (pc + BitVec.ofNat 64 (L + n + 4)),
+               mem := wr32 σ.mem ea (rbAcc 4 f 4) } := by
+  rw [dispatch_C7_raw]
+  have hm3 : (_get_modr_m_mod modrm == 3#2) = false := by simpa using hmod3
+  have hc0 : Canonical pc := canonical_of_offsets hc
+  have hcL : Canonical (pc + BitVec.ofNat 64 L) := hc L (by omega)
+  have hcn : Canonical (pc + BitVec.ofNat 64 (L + n)) := hc (L + n) (by omega)
+  have hcn4 : Canonical (pc + BitVec.ofNat 64 (L + n + 4)) := hc (L + n + 4) (Nat.le_refl _)
+  have hci : ∀ k ≤ 3, Canonical (pc + BitVec.ofNat 64 (L + n) + BitVec.ofNat 64 k) := fun k hk => by
+    rw [BitVec.add_assoc, ← BitVec.ofNat_add]; exact hc (L + n + k) (by omega)
+  have en := zeroExtend_bits_of_int_3 (show n < 8 by omega)
+  have ev : (Sail.BitVec.truncate (Sail.BitVec.zeroExtend (rbAcc 4 f 4) 256) 128).setWidth 32 =
+      rbAcc 4 f 4 := by
+    apply BitVec.eq_of_toNat_eq; simp [Sail.BitVec.zeroExtend, Sail.BitVec.truncate]
+  simp only [hreg, BitVec.reduceBEq, ↓reduceIte, run_bind, hlck, Bool.false_eq_true,
+    x86_mov_op_en_mi, hm3, Programs3a20.MovMI32.select_operand_size_imm_norexw hw hopr, hw,
+    effaddr_imm_irrel true _ rex _ _ sib (bits_of_int 4 3) hnr, hea,
+    select_segment_register_pf67 hseg hadr, hadr]
+  simp only [en, add_to_iptr_off σ pc L n hcL (by omega) hcn,
+    show Sail.BitVec.signExtend ((pc + BitVec.ofNat 64 (L + n)).setWidth 48) 64 =
+      pc + BitVec.ofNat 64 (L + n) from hcn, show Int.toNat 4 = 4 from rfl,
+    rme_size4_run h hrip hci f himm 1 (by decide), show bits_of_int 4 48 = BitVec.ofNat 48 4 from rfl,
+    add_to_iptr_off σ pc (L + n) 4 hcn (by decide) hcn4,
+    check_instruction_length_ok (L + n + 4) hLn hc0 hcn4, is_some, Bool.false_eq_true, ↓reduceIte,
+    run_bind, x86_operand_to_reg_mem, hm3, alignment_checking_enabled_p_run h, Bool.and_false,
+    run_pure, Int.reduceBEq, Bool.and_false, wme_size4_run h hrip hcea _ (seg_ok _), ev]
+  rw [write_iptr_run (σ := { σ with mem := wr32 σ.mem ea (rbAcc 4 f 4) }) hcn4
+    h.log_register_writes]
+
+
+end KrakenRefinement.Model.Addr32
