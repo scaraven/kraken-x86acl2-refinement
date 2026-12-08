@@ -8,7 +8,7 @@ set -euo pipefail
 W=$(mkdir -p "$1" && cd "$1" && pwd)
 d=test/hw
 gcc -O2 -Wall -Wextra -o "$W/runner" $d/runner.c
-HW_CASES=$d/extmisc/cases.tsv HW_OUT=$W/extmisc.jsonl timeout 900 lake env lean $d/RunCases.lean 2>&1 | tail -1
+HW_CASES=$d/extmisc/cases.tsv HW_OUT=$W/extmisc.jsonl timeout 900 lake env lean $d/RunCases.lean 2>&1
 python3 -I $d/hw.py mkinput extmisc "$W/extmisc.jsonl" 2>/dev/null | "$W/runner" > "$W/extmisc-res.txt" 2>/dev/null
 python3 -I $d/hw.py compare "$W/extmisc-cmp.jsonl" extmisc "$W/extmisc.jsonl" "$W/extmisc-res.txt"
 python3 -I - "$W/extmisc.jsonl" "$W/extmisc-cmp.jsonl" <<'PY'

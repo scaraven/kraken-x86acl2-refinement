@@ -11,7 +11,8 @@ import KrakenRefinement.Sim.Forms.ExtMisc.Sound
   without REX, memory operands with and without an index, `rsp` as base); `extMiscProg_classified`
   checks it by kernel evaluation and `extMiscB_rejects` checks that the classifier rejects
   neighbouring forms outside the batch (`ah` sources, a 16-bit `movsx` destination, address
-  size 32, `jmp`/`call` through `[rip + e]`, `jmp r64` at operand size 32, `bswap r16`, `bt`).
+  size 32, `jmp`/`call` through `[rip + e]`, `jmp r64` at operand size 32, `bswap r16`, `bt`, and
+  `bts` at r64/r32 with register and immediate offsets, excluded for finding I-8).
 -/
 
 namespace KrakenRefinement.Ext
@@ -73,7 +74,11 @@ theorem extMiscB_rejects :
      .regular .W64 .W64 (.call (.mem ⟨some .rip, none, .int64 0⟩)),
      .regular .W64 .W32 (.jmp (.reg (.low .rax .W64))),
      .regular .W64 .W16 (.bswap (.low .rax .W16)),
-     .regular .W64 .W64 (.bt (.low .rax .W64) (.imm (.int64 3)))].all
+     .regular .W64 .W64 (.bt (.low .rax .W64) (.imm (.int64 3))),
+     .regular .W64 .W64 (.bts (.low .rax .W64) (.imm (.int64 3))),
+     .regular .W64 .W64 (.bts (.low .rax .W64) (.reg (.low .rcx .W64))),
+     .regular .W64 .W32 (.bts (.low .rax .W32) (.imm (.int64 3))),
+     .regular .W64 .W32 (.bts (.low .rax .W32) (.reg (.low .rcx .W32)))].all
       (fun i => !extMiscB i) = true := by
   decide +kernel
 

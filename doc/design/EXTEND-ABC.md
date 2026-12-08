@@ -283,7 +283,7 @@ counted separately under "Addressing modes" after the table.
 | `setcc` (`r8 · [m8]`) | 2 | 1 (`SetccR`) | 0 | 1 | `setcc [m8]` | a store form; rare |
 | `push` (`imm · r · [m]` × W16/W64), `pop` (`r · [m]` × W16/W64) | 10 | 2 (`PushR`, `PopR`) | 0 | 8 | push imm, push [m], pop [m] at W64; every W16 form | `push imm`/`push [m]`: rare in leanVM code; W16 stack operations: never emitted |
 | `lea` (W16/W32/W64) | 3 | 2 | 0 | 1 | `lea r16` | never emitted |
-| `bt bts` (base reg W16/W32/W64 × offset reg/imm; W8 `unimplemented`) | 12 | 0 | 8 (A-8) | 4 | W16 | rare |
+| `bt bts` (base reg W16/W32/W64 × offset reg/imm; W8 `unimplemented`) | 12 | 0 | 8 (A-8) | 4 | W16 | rare. Stage E4 landed none of the 8 planned cells ("Stage E4 as landed"): `bt` (4) is left out and recorded here under D-P; `bts` (4) is excluded for I-8. The counts in this table and in §0 are the plan's and are not changed |
 | `bswap` (r32, r64; r16 `undefined` in Kraken) | 3 | 0 | 2 (A-7) | 1 | r16 | Kraken `undefined`, encoder none (§1.1) |
 | `movs stos` (rep × w × aw) | 32 | 0 | 32 (B-1) | 0 | — | — |
 | `mulx` | 4 | 0 | 4 (C-4) | 0 | — | — |
@@ -1164,7 +1164,10 @@ review is clean, as in DESIGN §6.6.
     the `.olean.hash` comparison of §2.4.
   - **E1-E8, E10:** `timeout 3600 lake build KrakenRefinement.Sim.Forms.<X>
     KrakenRefinement.HeadlineExt && timeout 1200 lake env lean test/headline/Axioms.lean`, plus
-    the byte-identity check of §2.4 and the batch's classifier `decide +kernel` test.
+    the byte-identity check of §2.4 and the batch's classifier `decide +kernel` test. The build
+    also names the stage's embedding and witness modules under `KR/Ext/`, which `Axioms.lean`
+    imports and neither target builds (E4: `KrakenRefinement.Ext.ExtMisc
+    KrakenRefinement.Ext.ExtMiscWitness`).
   - **E9:** `timeout 1800 lake build KrakenRefinement.Encoder.Vex KrakenRefinement.Glue.EncTransfer
     && timeout 1200 lake env lean test/headline/Axioms.lean`, then G-enc as documented
     (`test/genc/README.md:9-10`): `(cd WORK && timeout 2400 lake build genc)` and
@@ -1179,7 +1182,7 @@ review is clean, as in DESIGN §6.6.
 | E1 | A-1 `S_aluCarry`, A-16 `S_reg32` | `Sim/Forms/AluCarry/`, `Model/Forms/AluCarry/`, `Sim/Forms/Reg32/`, `Model/Forms/Reg32/` | 27 | 2,700-4,000 | 27-140 s | 1.8-2.5 GB |
 | E2 | A-2, A-3 `S_unary2` (incl. the pilot's `neg64`) | `Sim/Forms/Unary2/`, `Model/Forms/Unary2/` | 8 | 900-1,300 | 9-46 s | 1.8-2.5 GB |
 | E3 | A-4, A-5 `S_shift2` | `Sim/Forms/Shift2/`, `Model/Forms/Shift2/` | 27 | 2,700-4,000 | 27-140 s | 1.8-2.5 GB |
-| E4 | A-6 … A-11 `S_extMisc` | `Sim/Forms/ExtMisc/`, `Model/Forms/ExtMisc/` | 24 | 2,400-3,600 | 24-126 s | 1.8-2.5 GB |
+| E4 | A-6 … A-11 `S_extMisc` | `Sim/Forms/ExtMisc/`, `Model/Forms/ExtMisc/` | 24 planned; 16 landed (`bt` 4 left out and recorded in §1.7, `bts` 4 excluded, I-8; "Stage E4 as landed") | 2,400-3,600 | 24-126 s | 1.8-2.5 GB |
 | E5 | B-3 `S_addr32` (D-H re-opened) plus the `…AW` register variants | `Sim/Forms/Addr32/`, `Model/Lib/Addr32.lean` | 22 | 1,600-2,200 | 16-77 s | 1.8-2.5 GB |
 | E6 | B-1 `S_string` | `Sim/Forms/String/`, `Model/Lib/String.lean`, `Sim/Lib/String.lean` | 32 | 3,500-5,000 | 35-175 s | 1.8-4 GB (the loop induction is unmeasured) |
 | E7 | B-2 `S_rot816` (I-6 option (i)) | `Sim/Forms/Rot816/`, `Model/Forms/Rot816/` | 8 | 900-1,300 | 9-46 s | 1.8-2.5 GB |
@@ -1260,7 +1263,7 @@ form). These figures cover the 216 planned forms only, not the §1.7 residue.
 The model runs are in `KR/Model/Forms/ExtMisc/`. The per-form proofs, and the classifier
 `extMiscB` with `extMiscB_sound`, are in `KR/Sim/Forms/ExtMisc/`. `KR/Ext/ExtMisc.lean` proves
 `extMisc_le_ext` (by `ext_embed`) and checks the classifier on a 16-instruction program and
-against nine neighbouring forms. `KR/Ext/ExtMiscWitness.lean` is the §2.3 (4) witness. It lays
+against thirteen neighbouring forms (four of them `bts`). `KR/Ext/ExtMiscWitness.lean` is the §2.3 (4) witness. It lays
 the program out at 0x401000 (`extMiscImage.check` by `decide +kernel`), gets `R` from `rTotal`,
 and applies `headline_ext` to one Kraken step of `movsxd rax, ecx` (rcx = 0x8000_0000) and one
 of `jmp rax` (`headline_ext_movsxd_witness`, `headline_ext_jmp_witness`). The encoder is
@@ -1276,23 +1279,32 @@ memory targets (`test/genc/Gen.lean:191-247`), so no rows were added.
   concatenation. The 32-bit form writes the result zero-extended in both.
 - *Not done (budget): `bt`* (4 forms: r64/r32 base × register/immediate offset). It agrees with
   the CPU and Kraken on all 5 hardware vectors. CF is the selected bit, ZF is kept, and PF AF SF
-  OF are undefined in both.
+  OF are undefined in both. No later stage of §5.1 takes it: it is left out of this campaign and
+  recorded in the §1.7 residue under D-P. Taking it up is a follow-up of E4 in
+  `Sim/Forms/ExtMisc/` (four forms; the `bswap` register pattern plus CF and the undefined flags).
 - *Excluded: `bts`* (4 forms), finding **I-8** (DESIGN §7). The model computes the new base with
   `changeSlice_int x off 1 1` = `set_slice_int 1 x off 1#1`. That cuts `x` to one bit, so the
   register gets 0 or −1. Three of the four hardware vectors are MODEL WRONG; the fourth agrees by
   coincidence (base all ones). `btr`/`btc` (not planned) use the same code.
-- *Measured.* 2,048 lines in 16 files. Each file takes 0.4-2.8 CPU-s user and at most 1.87 GB
+- *Measured.* 2,070 lines in 14 new Lean files. Each file takes 0.4-2.8 CPU-s user and at most 1.87 GB
   peak RSS (`/usr/bin/time … lake env lean FILE`).
-- *Hardware.* `test/hw/extmisc/` has 38 cases and 37 vectors: `nop3` yields none, because the
-  runner's hook records no vector for it. The cases cover:
+- *Hardware.* `test/hw/extmisc/` has 54 cases and 54 vectors. `RunCases.lean` takes an optional
+  fifth column that writes memory bytes (`Needs.memVals`). The cases cover:
   - `movsx`/`movsxd` at the sign boundary, with nonzero upper bits, REX.B registers, and stack
-    and heap sources with and without SIB;
-  - `cld`/`std`, `jmp r64`, `bswap` (r64, r32, REX.B), `bt` and `bts`.
+    and heap sources with and without SIB, from random memory and with 0x7f/0x80,
+    0x7fff/0x8000, 0x7fffffff/0x80000000 written into the slot;
+  - `cld`/`std`, `nop N` (N = 1, 2, 3, 9, 12, 15), `jmp r64`, `bswap` (r64, r32, REX.B), `bt`
+    and `bts`;
+  - `jmp [m]` and `call [m]` with a canonical target written into the slot (`*_canon`; `call`
+    also pushes the return address, which is compared), and with a target from random memory.
 
-  The results: 30 agree. 4 are KRAKEN WRONG: `jmp [m]` and `call [m]`, whose target comes from
+  The results: 47 agree. 4 are KRAKEN WRONG: `jmp [m]` and `call [m]` whose target comes from
   random memory and is non-canonical, so the model and the CPU fault while Kraken steps. This is
   the I-1 class, and the proofs take canonicity from `CanonSucc`. 3 are MODEL WRONG (`bts`,
   I-8). PF AF SF OF are masked for `bt`/`bts` as model-undefined (`run.out`, `cmp.jsonl.gz`).
+  Kraken's syntax for `nop n` is `nop N`. An earlier case written `nopl (%rax)` did not parse and
+  gave no vector (`run.sh` now shows `RunCases.lean`'s whole stderr, so such errors appear in
+  `run.out`).
 
 ## 6. Testing plan
 
