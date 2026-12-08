@@ -1882,6 +1882,8 @@ forms `rspKind` calls `other`, with an indirect `jmp` as the new class `jmpInd`)
 `StackDisciplineX`, `stackDisciplineX_of`, the lift `eventually_step1C_of_step1X`, the checker
 `stackCheckX` with its soundness, `headline_ext_step1X`, `headline_ext_retX` and the old step1
 and ret headlines re-derived from them. `KR/Lift/` is unchanged (`doc/evidence/lift.md` §8).
+The joint witness of EXTEND-ABC §2.3 (6) (an `Eventually` run through `mul`, `rep movsb` and
+`jmp *%rax`) is open until E2, E4 and E6 land; only its `stackCheckX` part is proved.
 
 ---
 

@@ -366,6 +366,7 @@ example : stackCheckX witnessProg = true ∧ stackCheck witnessProg = false :=
 #check_std_axioms KrakenRefinement.Ext.Lift.stackCheck_witness_false
 #check_std_axioms KrakenRefinement.Ext.Lift.stackDisciplineX_witness
 #check_std_axioms KrakenRefinement.Ext.Lift.stackCheckX_mulRet
+#check_std_axioms KrakenRefinement.Ext.Lift.stackCheck_mulRet_false
 #check_std_axioms KrakenRefinement.refinementStep1X_of_refinement
 #check_std_axioms KrakenRefinement.refinementStep1_of_step1X
 #check_std_axioms KrakenRefinement.headline_ext_step1X

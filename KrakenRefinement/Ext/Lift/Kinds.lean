@@ -32,7 +32,8 @@ inductive RspKindX
   | jmpInd
   deriving DecidableEq
 
-/-- The AVX operations of `S_sse` and `S_C`: they write only vector registers or memory. -/
+/-- The AVX operations of the planned sets `S_sse` and `S_C` (EXTEND-ABC §3, §4): they write only
+vector registers or memory. -/
 def avxKeep {w : AvxWidth} : AvxOperation w → Bool
   | .movups .. | .movaps .. | .movdqu .. | .movdqa .. | .paddd .. | .pshufd ..
   | .vmovups .. | .vmovdqu .. | .vpaddd .. | .vzeroupper => true
@@ -66,7 +67,7 @@ def KindPostX (k : Nat) (d : MachineData) : RspKindX → MachineState → Prop
 
 end Post
 
-/-! ## Proof helpers -/
+/-! ## How `rspKindX` relates to `rspKind` -/
 
 /-- `rspKindX` is `rspKind` where `rspKind` is not `other`. -/
 theorem rspKindX_of_ne {i : Instr} (h : rspKind i ≠ .other) : rspKindX i = .old (rspKind i) := by
@@ -85,12 +86,16 @@ theorem extraKind_cases (i : Instr) :
 section Keep
 variable [Labels] [AddressSize] {P : MachineState → Prop} {d₀ : MachineData}
 
+/-! ### Private helpers -/
+
 omit [Labels] [AddressSize] in
 private theorem ne_rsp_of_bne {r : Reg64} (h : (r != .rsp) = true) : r ≠ .rsp := by
   rintro rfl; exact absurd h (by decide)
 
 omit [Labels] [AddressSize] in
 private theorem low_ne_rsp {q : Reg64} (h : q ≠ .rsp) (w : Width) : (Reg.low q w).base ≠ .rsp := h
+
+/-! ## The safe lemmas of the new operations -/
 
 /-- `mul`: writes `rax`/`rdx` (or `ax`) and the flags. -/
 theorem safe_mul {w : Width} (src : RegOrMem w) {p : Std.Rco Int64} {d : MachineData}

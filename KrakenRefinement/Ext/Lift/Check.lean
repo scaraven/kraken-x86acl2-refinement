@@ -12,8 +12,9 @@ by `decide +kernel`; `stackDisciplineX_of_check` is its soundness. It is `stackC
 `push rbx; mul rbx; rep movsb; pop rbx; jmp *%rax`, which `stackCheckX` accepts and `stackCheck`
 rejects. The guards below it pin the rejections: a jump-table `jmp` after a non-establishing
 instruction, the `add $n, %rsp; jmp *%rax` tail call, an indirect `jmp` at directive 0 or after a
-label, and the `other` forms that stay `other` (`mulx` and `rcl` into `rsp`, a non-`avxKeep` AVX
-operation).
+label, a `keep` instruction between the establishing one and the `jmp`, and the `other` forms that
+stay `other` (`mulx` and `rcl`/`rcr` into `rsp`, a non-`avxKeep` AVX operation). The accepting
+guards pin each new `keep` arm and the indirect `jmp` through memory.
 -/
 
 namespace KrakenRefinement.Ext.Lift
@@ -123,6 +124,8 @@ theorem stackDisciplineX_witness : StackDisciplineX witnessProg :=
 
 /-- The ret-shaped program of §2.3 (6): `mul %rbx; ret`. -/
 theorem stackCheckX_mulRet : stackCheckX [mulRbx, retI] = true := by decide +kernel
+
+/-- The old checker rejects `mul %rbx; ret`. -/
 theorem stackCheck_mulRet_false : stackCheck [mulRbx, retI] = false := by decide +kernel
 
 private def movRaxRbx : Directive :=
@@ -153,6 +156,51 @@ example : stackCheckX [mulxRsp, retI] = false := by decide +kernel
 example : stackCheckX [rclRsp, retI] = false := by decide +kernel
 example : stackCheckX [addps, retI] = false := by decide +kernel
 example : stackCheckX [movupsI, retI] = true := by decide +kernel
+
+private def jmpMemRax : Directive :=
+  .instr (.regular .W64 .W64 (.jmp (.mem ⟨some (.reg .rax), none, .int64 0⟩)))
+private def imul1Bl : Directive := .instr (.regular .W64 .W8 (.imul1 (.reg (.low .rbx .W8))))
+private def mulxOk : Directive :=
+  .instr (.regular .W64 .W64 (.mulx (.low .rdx .W64) (.low .rax .W64) (.reg (.low .rbx .W64))))
+private def mulxLoRsp : Directive :=
+  .instr (.regular .W64 .W32 (.mulx (.low .rax .W32) (.low .rsp .W32) (.reg (.low .rbx .W32))))
+private def rclRbx : Directive := .instr (.regular .W64 .W64 (.rcl (.reg (.low .rbx .W64)) .cl))
+private def rcrRbx : Directive := .instr (.regular .W64 .W64 (.rcr (.reg (.low .rbx .W64)) .cl))
+private def rcrRsp : Directive := .instr (.regular .W64 .W64 (.rcr (.reg (.low .rsp .W64)) .cl))
+private def repStosb : Directive := .instr (.regular .W64 .W8 (.stos true))
+private def stosq : Directive := .instr (.regular .W64 .W64 (.stos false))
+private def movsAw32 : Directive := .instr (.regular .W32 .W64 (.movs true))
+private def vzu : Directive := .instr (.avx .W64 .W256 .vzeroupper)
+private def subRsp8 : Directive :=
+  .instr (.regular .W64 .W64 (.sub (.reg (.low .rsp .W64)) (.imm (.int64 8))))
+
+-- Each new `keep` arm, accepted before a `ret`.
+example : stackCheckX [imul1Bl, retI] = true := by decide +kernel
+example : stackCheckX [mulxOk, retI] = true := by decide +kernel
+example : stackCheckX [rclRbx, rcrRbx, retI] = true := by decide +kernel
+example : stackCheckX [repStosb, stosq, movsAw32, retI] = true := by decide +kernel
+example : stackCheckX [vzu, retI] = true := by decide +kernel
+-- `mulx` with `lo` into `rsp`, and `rcr` into `rsp`, stay `other`.
+example : stackCheckX [mulxLoRsp, retI] = false := by decide +kernel
+example : stackCheckX [rcrRsp, retI] = false := by decide +kernel
+-- An indirect `jmp` through memory right after a `pop` is accepted, as is one after `jmp`.
+example : stackCheckX [pushRbx, popRbx, jmpMemRax] = true := by decide +kernel
+example : stackCheckX [popRbx, jmpRax, retI] = true := by decide +kernel
+-- A `keep` instruction between the establishing one and the `jmp` is rejected, as are a `jmp`
+-- right after an indirect `jmp` and a `sub` after one.
+example : stackCheckX [popRbx, mulRbx, jmpRax] = false := by decide +kernel
+example : stackCheckX [popRbx, jmpRax, jmpRax] = false := by decide +kernel
+example : stackCheckX [popRbx, jmpRax, subRsp8, retI] = false := by decide +kernel
+-- The classes `rspKindX` gives, one per new arm.
+example : rspKindX (.regular .W64 .W64 (.jmp (.mem ⟨some (.reg .rax), none, .int64 0⟩))) =
+    .jmpInd := by decide +kernel
+example : rspKindX (.regular .W64 .W8 (.imul1 (.reg (.low .rbx .W8)))) = .old .keep := by
+  decide +kernel
+example : rspKindX (.regular .W64 .W32
+    (.mulx (.low .rax .W32) (.low .rsp .W32) (.reg (.low .rbx .W32)))) = .old .other := by
+  decide +kernel
+example : rspKindX (.regular .W64 .W8 (.stos true)) = .old .keep := by decide +kernel
+example : rspKindX (.avx .W64 .W256 .vzeroupper) = .old .keep := by decide +kernel
 
 end Guards
 

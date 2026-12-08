@@ -40,6 +40,7 @@ def RefinementStep1XFor (E : Encoder) (S : Instr → Prop) : Prop :=
     R E hints s σ → Eventually (step1 Host.exe) post s →
     ∃ n σ' s', runN n σ = some σ' ∧ post s' ∧ R E hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s'
 
+/-- The step1 refinement over the extended discipline follows from the plain refinement. -/
 theorem refinementStep1X_of_refinement {E : Encoder} {S : Instr → Prop}
     (h : RefinementFor E S) : RefinementStep1XFor E S :=
   fun hints s σ post hp he hst hpost hm hn hR hev =>
