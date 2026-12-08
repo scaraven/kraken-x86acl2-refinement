@@ -23,22 +23,24 @@ path = "vendor/x86isa"
 name = "KrakenRefinement"
 
 # leanVM's eight leanXMSS x86-64 programs (PR #990 head ae850bda), the source text leanVM's
-# `ingest_x64` generates, vendored by scripts/import-leanxmss.sh (vendor/leanxmss/PROVENANCE).
+# `ingest_x64` generates, vendored by `scripts/import-leanxmss.sh --ns NativeRustcX64AtAe85
+# --infix NativeRustcX64AtAe85.Infix` (vendor/leanxmss/PROVENANCE). The prefix differs from leanVM's
+# `NativeRustcX64` so that compose/ can build these modules beside leanVM's own lean_sig_asm.
 # Not a default target; KrakenRefinement.Programs imports it. No leanVM dependency at build time.
 [[lean_lib]]
 name = "LeanXmss"
 srcDir = "vendor/leanxmss"
-globs = ["NativeRustcArm.Code.Infix", "NativeRustcX64.Code.+", "LeanXmssElf.+"]
+globs = ["NativeRustcX64AtAe85.+", "LeanXmssElf.+"]
 
 # The second generation: leanVM PR #990's head 3a2085219b, six programs (xmss_verify and its five
-# callees) vendored by `scripts/import-leanxmss.sh --commit 3a2085219b --ns NativeRustcX64At3a20`
-# (vendor/leanxmss3a20/PROVENANCE), and the facts of the ELF built by leanVM's own link recipe
+# callees) vendored by `scripts/import-leanxmss.sh --commit 3a2085219b --ns NativeRustcX64At3a20
+# --infix NativeRustcX64At3a20.Infix` (vendor/leanxmss3a20/PROVENANCE), and the facts of the ELF built by leanVM's own link recipe
 # (`scripts/leanvm-elf.sh`, `scripts/import-leanxmss.py --gen 3a20`). KrakenRefinement.Programs3a20
 # imports it.
 [[lean_lib]]
 name = "LeanXmss3a20"
 srcDir = "vendor/leanxmss3a20"
-globs = ["Elf.Infix", "NativeRustcX64At3a20.Code.+", "LeanXmss3a20Elf.+"]
+globs = ["NativeRustcX64At3a20.+", "LeanXmss3a20Elf.+"]
 
 # Regression check (not a default target): the ported model gives the same results as the
 # v4.29 build on sail-x86-from-acl2/lean/Smoke.lean. Run: lake build ModelSmoke

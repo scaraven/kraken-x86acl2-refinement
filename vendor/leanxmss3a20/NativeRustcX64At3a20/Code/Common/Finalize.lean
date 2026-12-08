@@ -2,7 +2,7 @@ module
 
 public import NativeRustcX64At3a20.Code.Common.Finalize.Names
 public import Kraken.X64.Syntax
-public import Elf.Infix
+public import NativeRustcX64At3a20.Infix
 
 /-!
 # `_RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher8finalize` as rustc compiles it

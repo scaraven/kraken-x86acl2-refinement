@@ -1,26 +1,27 @@
 import KrakenRefinement.Programs.Layout
-import NativeRustcX64.Code.Common.Memcpy
-import NativeRustcX64.Code.Common.Memset
-import NativeRustcX64.Code.Xmss.XmssVerify
-import NativeRustcX64.Code.Common.KeccakF
-import NativeRustcX64.Code.Common.Update
-import NativeRustcX64.Code.Common.Finalize
-import NativeRustcX64.Code.Xmss.LayerRead
-import NativeRustcX64.Code.Xmss.WotsLeaf
+import NativeRustcX64AtAe85.Code.Common.Memcpy
+import NativeRustcX64AtAe85.Code.Common.Memset
+import NativeRustcX64AtAe85.Code.Xmss.XmssVerify
+import NativeRustcX64AtAe85.Code.Common.KeccakF
+import NativeRustcX64AtAe85.Code.Common.Update
+import NativeRustcX64AtAe85.Code.Common.Finalize
+import NativeRustcX64AtAe85.Code.Xmss.LayerRead
+import NativeRustcX64AtAe85.Code.Xmss.WotsLeaf
 import LeanXmssElf.Llvm
 
 /-!
 # The eight leanXMSS programs with their ELF facts
 
-Each `ElfFn` pairs leanVM's program (`NativeRustcX64.*.code`, vendored by
-`scripts/import-leanxmss.sh`, `vendor/leanxmss/PROVENANCE`) with the ELF facts of its function in
+Each `ElfFn` pairs leanVM's program (`NativeRustcX64AtAe85.*.code`: leanVM's `NativeRustcX64.*.code`
+under a renamed prefix, vendored by `scripts/import-leanxmss.sh --ns NativeRustcX64AtAe85 --infix
+NativeRustcX64AtAe85.Infix`, `vendor/leanxmss/PROVENANCE`) with the ELF facts of its function in
 the LLVM-built ELF (`LeanXmssElf.Llvm`, vendored by `scripts/import-leanxmss.py`,
 `vendor/leanxmss/LeanXmssElf/PROVENANCE`). The programs are leanVM's, unchanged.
 -/
 
 namespace KrakenRefinement.Programs
 
-open NativeRustcX64 LeanXmssElf
+open NativeRustcX64AtAe85 LeanXmssElf
 
 /-- An `ElfFn` from a program whose first directive is its entry label. -/
 def mkFn (code : Program) (entry : String) (start : Nat) (insns : List (Nat × List Nat)) : ElfFn :=

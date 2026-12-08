@@ -1,30 +1,43 @@
 #!/usr/bin/env bash
 # Vendor leanVM's leanXMSS x86-64 Kraken programs into vendor/leanxmss/ (eight functions at PR #990's
-# ae850bda) or, with --ns, beside them under another namespace (six functions at 3a2085219b).
+# ae850bda, under the prefix NativeRustcX64AtAe85) or, with --commit/--ns/--out, another generation
+# under another prefix (vendor/leanxmss3a20: six functions at 3a2085219b, NativeRustcX64At3a20).
 #
 # leanVM elaborates them with `ingest_x64` (formal/elf/RustcIngest): during elaboration it parses
 # formal/lean_sig_asm/rustc/asm/signatures-x86_64.s, generates Lean source text for each function
 # module (`Ingest.filesForModule`) and elaborates that text. This script runs the same generator
-# (`Ingest.filesForModule` with the arguments `Ingest.elaborateModule` passes) outside
-# elaboration and writes the generated text to files, so the vendored modules are the text leanVM
-# elaborates, byte for byte. It also copies the infix module the generated modules import
-# verbatim: `NativeRustcArm/Code/Infix.lean` (ae850bda) or `formal/elf/Elf/Infix.lean` (as `Elf/Infix.lean`,
-# 3a2085219b), whichever the commit has. The function modules are the commit's
-# `NativeRustcX64/Code/<dir>/<F>.lean` other than `Names`, `Offsets`, `Labels` and `Common/Program`
-# (the modules `Ingest.filesForModule` generates one function for).
+# (`Ingest.filesForModule` with the arguments `Ingest.elaborateModule` passes, except the module
+# prefix `Arch.ns` and infix module `Arch.infixModule`, see --ns and --infix) outside elaboration
+# and writes the generated text to files. With `--ns NativeRustcX64` the vendored modules are the
+# text leanVM elaborates, byte for byte; with any other prefix they differ from it in the prefix and
+# the infix import only. It also copies the infix module the generated modules import
+# verbatim: `NativeRustcArm/Code/Infix.lean` (ae850bda) or `formal/elf/Elf/Infix.lean`
+# (3a2085219b), whichever the commit has, to the --infix module's path. The function modules are
+# the commit's `NativeRustcX64/Code/<dir>/<F>.lean` other than `Names`, `Offsets`, `Labels` and
+# `Common/Program` (the modules `Ingest.filesForModule` generates one function for).
+#
+# The defaults reproduce vendor/leanxmss. The 3a2085219b generation is
+#   import-leanxmss.sh --commit 3a2085219b --ns NativeRustcX64At3a20 --out vendor/leanxmss3a20
 #
 # Usage: import-leanxmss.sh [--repo LEANVM_GIT_CHECKOUT] [--commit REV] [--formal FORMAL_DIR]
-#                           [--ns NS] [--out DIR] [--work DIR] [--check]
+#                           [--ns NS] [--infix MOD] [--out DIR] [--work DIR] [--check]
 #   --repo/--commit (default: the environment variable LEANVM, else
 #     /home/devops/leanEthereum/leanVM; commit ae850bda): read the sources with `git archive`
 #     (the checkout is not modified). --formal: use a plain copy of formal/ instead (the commit
 #     is then unverified; the PROVENANCE file says so).
-#   --ns (default NativeRustcX64): the generator's `Arch.ns`, the namespace and module prefix of the
-#     generated code. leanVM uses NativeRustcX64; a second generation needs another prefix so that
-#     both can be built in one workspace (the generated text then differs from leanVM's in that
-#     prefix only; the cross-check below compares the programs, which do not mention it).
+#   --ns (default NativeRustcX64AtAe85): the generator's `Arch.ns`, the namespace and module prefix
+#     of the generated code. leanVM uses NativeRustcX64; the vendored generations use other
+#     prefixes so that they can be built in one workspace with each other and with leanVM's
+#     lean_sig_asm package (compose/). The cross-check below compares the programs, which do not
+#     mention the prefix.
+#   --infix MOD (default NS.Infix; with --ns NativeRustcX64, leanVM's own infix module at that
+#     commit): the generator's `Arch.infixModule`, the module the generated code imports for its
+#     `List.IsInfixAt` lemmas; the infix file is copied verbatim to MOD's path under --out.
+#     leanVM's lean_sig_asm package claims the names `NativeRustcArm.Code.Infix` (its
+#     `NativeRustcArm.Code.*` glob) and `Elf.Infix` (package elf).
 #   --out (default vendor/leanxmss of this repo). --check: generate into a temporary directory and
-#     diff against --out instead of writing it.
+#     diff against --out instead of writing it. Without --check the script refuses to write into an
+#     --out that has a top-level directory other than the ones it generates and LeanXmss*Elf.
 # Needs: this repo's built .lake/packages/Kraken, elan with Lean v4.36.0.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -35,19 +48,22 @@ FORMAL=
 OUT=$repo/vendor/leanxmss
 WORK=
 CHECK=0
-NS=NativeRustcX64
+NS=NativeRustcX64AtAe85
+INFIXMOD=
 while [ $# -gt 0 ]; do
   case $1 in
     --repo) LEANVM=$2; shift 2 ;;
     --commit) REV=$2; shift 2 ;;
     --formal) FORMAL=$2; shift 2 ;;
     --ns) NS=$2; shift 2 ;;
+    --infix) INFIXMOD=$2; shift 2 ;;
     --out) OUT=$2; shift 2 ;;
     --work) WORK=$2; shift 2 ;;
     --check) CHECK=1; shift ;;
-    *) echo "usage: $0 [--repo DIR] [--commit REV] [--formal DIR] [--ns NS] [--out DIR] [--work DIR] [--check]" >&2; exit 2 ;;
+    *) echo "usage: $0 [--repo DIR] [--commit REV] [--formal DIR] [--ns NS] [--infix MOD] [--out DIR] [--work DIR] [--check]" >&2; exit 2 ;;
   esac
 done
+if [ -z "$INFIXMOD" ] && [ "$NS" != NativeRustcX64 ]; then INFIXMOD=$NS.Infix; fi
 if [ -z "$WORK" ]; then WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT; fi
 mkdir -p "$WORK"
 W=$(cd "$WORK" && pwd)
@@ -73,7 +89,10 @@ else
   # shellcheck disable=SC2086
   git -C "$LEANVM" archive "$COMMIT" $FILES | tar -x -C "$SRC"
 fi
-if [ "$INFIX" = "$OLD_INFIX" ]; then INFIX_OUT=NativeRustcArm/Code/Infix.lean; else INFIX_OUT=Elf/Infix.lean; fi
+# leanVM's infix module (path under formal/lean_sig_asm or formal/elf, and name), and the vendored one.
+if [ "$INFIX" = "$OLD_INFIX" ]; then LV_INFIX_OUT=NativeRustcArm/Code/Infix.lean; else LV_INFIX_OUT=Elf/Infix.lean; fi
+LV_INFIX_MOD=$(echo "${LV_INFIX_OUT%.lean}" | tr / .)
+if [ -n "$INFIXMOD" ]; then INFIX_OUT=$(echo "$INFIXMOD" | tr . /).lean; else INFIX_OUT=$LV_INFIX_OUT; fi
 INFIX_MOD=$(echo "${INFIX_OUT%.lean}" | tr / .)
 # The function modules (paths relative to formal/lean_sig_asm), and their module names.
 MODULES=$(cd "$SRC/formal/lean_sig_asm" && find NativeRustcX64/Code -mindepth 2 -maxdepth 2 -name '*.lean' |
@@ -114,6 +133,11 @@ echo
 echo "def modulePaths : List String :="
 echo "  [$(echo "$MODULES" | sed 's/.*/"&"/' | paste -sd, - | sed 's/,/, /g')]"
 echo "def ns : String := \"$NS\""
+if [ -n "$INFIXMOD" ]; then
+  echo "def infixField : Option String := some \"$INFIXMOD\""
+else
+  echo "def infixField : Option String := none"
+fi
 cat <<'LEAN'
 
 def main (args : List String) : IO UInt32 := do
@@ -121,6 +145,7 @@ def main (args : List String) : IO UInt32 := do
   initSearchPath (← findSysroot)
   let env ← importModules #[{ module := `Kraken.X64.Syntax }] {}
   let arch := { x64 with ns := ns, labels := true }
+  let arch := { arch with infixModule := infixField.getD arch.infixModule }
   let assembly ← IO.FS.readFile "rustc/asm/signatures-x86_64.s"
   let inputs := #[("xmss", assembly), ("sphincs", assembly)]
   for path in modulePaths do
@@ -151,7 +176,7 @@ mkrepr() {
     echo "  IO.println (repr $1.$d.$f.code).pretty"
   done
 }
-mkproj() {  # $1 project dir; $2 source dir of the NativeRustc* modules; $3 extra lib; $4 prefix
+mkproj() {  # $1 project dir; $2 source dir of the NativeRustc* modules; $3 extra lib; $4 prefix; $5 infix module
   mkdir -p "$1"
   cp "$repo/lean-toolchain" "$1/"
   cat > "$1/lakefile.toml" <<TOML
@@ -165,23 +190,23 @@ path = "$repo/.lake/packages/Kraken"
 [[lean_lib]]
 name = "Code"
 srcDir = "$2"
-roots = ["$INFIX_MOD", $(echo "$MODULES" | while read -r m; do echo "\"$(modname "$4${m#NativeRustcX64}")\""; done | paste -sd, -)]
+roots = ["$5", $(echo "$MODULES" | while read -r m; do echo "\"$(modname "$4${m#NativeRustcX64}")\""; done | paste -sd, -)]
 $3
 TOML
   mkrepr "$4" > "$1/Repr.lean"
 }
 A=$W/viaLeanVM
-rm -rf "$A"; mkdir -p "$A/src/rustc/asm" "$A/src/NativeRustcX64" "$A/src/$(dirname "$INFIX_OUT")"
+rm -rf "$A"; mkdir -p "$A/src/rustc/asm" "$A/src/NativeRustcX64" "$A/src/$(dirname "$LV_INFIX_OUT")"
 cp -R "$SRC/formal/elf/RustcIngest" "$A/src/"
 cp "$SRC/formal/lean_sig_asm/rustc/asm/signatures-x86_64.s" "$A/src/rustc/asm/"
-cp "$SRC/$INFIX" "$A/src/$INFIX_OUT"
+cp "$SRC/$INFIX" "$A/src/$LV_INFIX_OUT"
 cp -R "$SRC/formal/lean_sig_asm/NativeRustcX64/Code" "$A/src/NativeRustcX64/"
 mkproj "$A" "src" '[[lean_lib]]
 name = "RustcIngest"
 srcDir = "src"
-globs = ["RustcIngest.+"]' NativeRustcX64
+globs = ["RustcIngest.+"]' NativeRustcX64 "$LV_INFIX_MOD"
 B=$W/viaVendor
-rm -rf "$B"; mkproj "$B" "$G" "" "$NS"
+rm -rf "$B"; mkproj "$B" "$G" "" "$NS" "$INFIX_MOD"
 # ingest_x64 reads rustc/asm/... relative to the working directory of the Lean process.
 ln -sfn "$A/src/rustc" "$A/rustc"
 for X in "$A" "$B"; do
@@ -197,17 +222,19 @@ case $OUTABS in
   "$repo"/*) OUTREL=${OUTABS#"$repo"/} ;;
   *) OUTREL=$OUTABS ;;
 esac
-# The options that differ from the defaults, so that the recorded command reproduces this output.
+# The options (--ns and --infix always, the others when not the default), so that the recorded
+# command reproduces this output.
 OPTS=
 [ "$REV" = ae850bda ] || [ -n "$FORMAL" ] || OPTS="$OPTS --commit $REV"
-[ "$NS" = NativeRustcX64 ] || OPTS="$OPTS --ns $NS"
+OPTS="$OPTS --ns $NS"
+[ -z "$INFIXMOD" ] || OPTS="$OPTS --infix $INFIXMOD"
 [ "$OUTREL" = vendor/leanxmss ] || OPTS="$OPTS --out $OUTREL"
 # PROVENANCE: the commit, the hashes of every input and output, the command.
 {
   echo "leanVM commit: $COMMIT"
   echo "command: scripts/import-leanxmss.sh${FORMAL:+ --formal <dir>}$OPTS (repo $([ -n "$FORMAL" ] || echo "$LEANVM") rev $REV)"
   echo "generator: Ingest.filesForModule (formal/elf/RustcIngest/Command.lean) with the arguments of"
-  echo "  Ingest.elaborateModule x64 \"x86_64\" \"NativeRustcX64\" <module path>${NS:+$([ "$NS" = NativeRustcX64 ] || echo " (with Arch.ns := \"$NS\")")}, run by Dump.lean in"
+  echo "  Ingest.elaborateModule x64 \"x86_64\" \"NativeRustcX64\" <module path>${NS:+$([ "$NS" = NativeRustcX64 ] || echo " (with Arch.ns := \"$NS\")")}${INFIXMOD:+ (with Arch.infixModule := \"$INFIXMOD\")}, run by Dump.lean in"
   echo "  scripts/import-leanxmss.sh against Kraken $(git -C "$repo/.lake/packages/Kraken" rev-parse HEAD)"
   echo "Lean: $(cat "$repo/lean-toolchain")"
   echo
@@ -225,8 +252,21 @@ if [ "$CHECK" = 1 ]; then
     diff <(sed -n '/^inputs/,$p' "$G/PROVENANCE") <(sed -n '/^inputs/,$p' "$OUT/PROVENANCE") && \
     echo "$OUTREL programs up to date"
 else
+  TOPS=$(printf '%s\n' "$NS" "${INFIX_OUT%%/*}" | LC_ALL=C sort -u)
+  if [ -d "$OUT" ]; then
+    for d in "$OUT"/*/; do
+      [ -d "$d" ] || continue
+      b=$(basename "$d")
+      case $b in LeanXmss*Elf) continue ;; esac
+      if ! printf '%s\n' $TOPS | grep -qx "$b"; then
+        echo "refusing to write: $OUT/$b is not generated by these options (--ns $NS); pass the" >&2
+        echo "options the existing tree was made with (see $OUT/PROVENANCE) or another --out" >&2
+        exit 1
+      fi
+    done
+  fi
   mkdir -p "$OUT"
-  rm -rf "$OUT/$NS" "$OUT/${INFIX_OUT%%/*}"
-  cp -R "$G/$NS" "$G/${INFIX_OUT%%/*}" "$G/PROVENANCE" "$OUT/"
+  for t in $TOPS; do rm -rf "${OUT:?}/$t"; cp -R "$G/$t" "$OUT/"; done
+  cp "$G/PROVENANCE" "$OUT/"
   echo "wrote $(wc -l < "$W/modules.txt") generated modules and Infix.lean to $OUT"
 fi

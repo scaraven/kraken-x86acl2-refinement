@@ -30,7 +30,8 @@ build. That assembly adds one pattern absent from the vendored code, stack probe
 movq $0,(%rsp)` repeated, then a smaller `subq`, and a large `addq` before the epilogue pops).
 `stackCheck` accepts that pattern on a small model program (a pinned test in
 `test/headline/Axioms.lean`), so the check is expected to pass. That is an expectation, not a
-result.
+result. (Stage COMPOSE has since run it in the kernel on the six 3a2085219b programs, on leanVM's
+own definitions of them and on `verifyHost`'s program; all pass: `doc/evidence/compose.md`.)
 
 Supporting evidence, also not the kernel check: a text scan of the 3a2085219b assembly
 (`signatures-x86_64.s`, sha256 `1fcccc71a977…`) for every instruction that writes `%rsp`. It finds

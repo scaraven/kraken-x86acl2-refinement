@@ -12,7 +12,8 @@ import LeanXmss3a20Elf.Elf
 
 Each `ElfFn` pairs leanVM's program at 3a2085219b (`NativeRustcX64At3a20.*.code`: the text leanVM's
 `ingest_x64` generates, under a renamed namespace, vendored by
-`scripts/import-leanxmss.sh --commit 3a2085219b --ns NativeRustcX64At3a20`,
+`scripts/import-leanxmss.sh --commit 3a2085219b --ns NativeRustcX64At3a20 --out vendor/leanxmss3a20`
+(infix module `NativeRustcX64At3a20.Infix`),
 `vendor/leanxmss3a20/PROVENANCE`) with the ELF facts of its function in the ELF that leanVM's own
 link recipe builds (`LeanXmss3a20Elf.Elf`, `scripts/leanvm-elf.sh` and
 `scripts/import-leanxmss.py --gen 3a20`, `vendor/leanxmss3a20/LeanXmss3a20Elf/PROVENANCE`). At

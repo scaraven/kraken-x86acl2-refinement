@@ -1,0 +1,26 @@
+name = "kraken-compose"
+version = "0.1.0"
+defaultTargets = ["Compose"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+weak.linter.concreteInstances = false
+
+[[require]]
+name = "kraken-refinement"
+path = ".."
+
+[[require]]
+name = "lean-sig-asm"
+git = "https://github.com/leanEthereum/leanVM"
+rev = "3a2085219b3839771e76b206f88aafe3df2a9a18"
+subDir = "formal/lean_sig_asm"
+
+[[require]]
+name = "Kraken"
+git = "https://github.com/kevaundray/kraken"
+rev = "6930e39c710ac5e5307612e985f97520858023ab"
+
+[[lean_lib]]
+name = "Compose"

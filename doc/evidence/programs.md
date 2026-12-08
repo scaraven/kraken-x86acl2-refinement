@@ -9,7 +9,16 @@ the batch classifiers.
 
 ## 1. What is vendored, and how
 
-### Programs: `vendor/leanxmss/NativeRustcX64/`, `vendor/leanxmss/NativeRustcArm/Code/Infix.lean`
+### Programs: `vendor/leanxmss/NativeRustcX64AtAe85/`
+
+(Since stage COMPOSE the generation is vendored under the prefix `NativeRustcX64AtAe85` instead of
+leanVM's `NativeRustcX64`, and leanVM's `NativeRustcArm/Code/Infix.lean` is copied verbatim to
+`NativeRustcX64AtAe85/Infix.lean`: `--ns NativeRustcX64AtAe85 --infix NativeRustcX64AtAe85.Infix`.
+The generator's `Arch.ns` and `Arch.infixModule` are set accordingly. The text differs from the
+earlier `NativeRustcX64` vendoring only in those two names, and the cross-check digest is
+unchanged. The rename lets `compose/` build these modules in one workspace with leanVM's own
+`lean_sig_asm`, which provides modules of the same names; see `doc/evidence/compose.md`. The
+paragraphs below describe the generator as it was first run, with leanVM's names.)
 
 leanVM does not commit the program text. Its wrapper modules (`ingest_x64 "NativeRustcX64"
 "<path>"`) run `Ingest.elaborateModule` while they elaborate. That function parses
@@ -36,10 +45,15 @@ their `Names` modules, and the `Part<i>` modules of keccak_f and wots_leaf. `Inf
 copied verbatim because the generated modules import it.
 
 ```sh
-scripts/import-leanxmss.sh                 # rewrite vendor/leanxmss/{NativeRustc*,PROVENANCE}
+scripts/import-leanxmss.sh                 # rewrite vendor/leanxmss/{NativeRustcX64AtAe85,PROVENANCE}
 scripts/import-leanxmss.sh --check         # regenerate in a temp dir and diff (exit 1 on drift)
 scripts/import-leanxmss.sh --formal DIR    # from a plain copy of formal/ (commit unverified)
 ```
+
+The defaults are `--ns NativeRustcX64AtAe85 --infix NativeRustcX64AtAe85.Infix` (the module
+prefix and infix module of the vendored text; leanVM's own prefix is `NativeRustcX64`, which
+leanVM's lean_sig_asm package provides in the compose/ workspace). The script refuses to write
+into an `--out` holding a top-level directory it does not generate.
 
 By default the sources come from `git archive ae850bda` of the checkout named by the environment
 variable `LEANVM` (else `/home/devops/leanEthereum/leanVM`, or `--repo DIR`), which leaves the
@@ -67,8 +81,9 @@ Elaboration cost: the 23 vendored modules take 12.0 CPU-s in total (each module 
 leanVM's own `b<k>_in_code`/`*_at` lemmas, all proved by `decide +kernel`.
 
 Lake: one new library `LeanXmss` (`srcDir = "vendor/leanxmss"`, globs
-`NativeRustcArm.Code.Infix`, `NativeRustcX64.Code.+`, `LeanXmssElf.+`). It is not a default
-target, and `KrakenRefinement.Programs` imports it. This is the only lakefile change. It is
+`NativeRustcArm.Code.Infix`, `NativeRustcX64.Code.+`, `LeanXmssElf.+` when this stage landed; since
+the compose stage `NativeRustcX64AtAe85.+`, `LeanXmssElf.+`). It is not a default
+target, and `KrakenRefinement.Programs` imports it. This was the only lakefile change of this stage. It is
 needed because Lake resolves an import only to a module of a declared library.
 
 ### ELF facts: `vendor/leanxmss/LeanXmssElf/Llvm.lean`

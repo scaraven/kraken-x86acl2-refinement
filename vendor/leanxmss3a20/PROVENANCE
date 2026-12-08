@@ -1,7 +1,7 @@
 leanVM commit: 3a2085219b3839771e76b206f88aafe3df2a9a18
-command: scripts/import-leanxmss.sh --commit 3a2085219b --ns NativeRustcX64At3a20 --out vendor/leanxmss3a20 (repo /home/devops/leanEthereum/leanVM rev 3a2085219b)
+command: scripts/import-leanxmss.sh --commit 3a2085219b --ns NativeRustcX64At3a20 --infix NativeRustcX64At3a20.Infix --out vendor/leanxmss3a20 (repo /home/devops/leanEthereum/leanVM rev 3a2085219b)
 generator: Ingest.filesForModule (formal/elf/RustcIngest/Command.lean) with the arguments of
-  Ingest.elaborateModule x64 "x86_64" "NativeRustcX64" <module path> (with Arch.ns := "NativeRustcX64At3a20"), run by Dump.lean in
+  Ingest.elaborateModule x64 "x86_64" "NativeRustcX64" <module path> (with Arch.ns := "NativeRustcX64At3a20") (with Arch.infixModule := "NativeRustcX64At3a20.Infix"), run by Dump.lean in
   scripts/import-leanxmss.sh against Kraken 6930e39c710ac5e5307612e985f97520858023ab
 Lean: leanprover/lean4:v4.36.0
 
@@ -38,21 +38,21 @@ a3691c9392fde3c0c8633313690807f248c90a68fff569bb02df50b8dbc6162d  formal/lean_si
 1fcccc71a977358ace10649c503f72991f3065abd6e3303ec0bf947668499774  formal/lean_sig_asm/rustc/asm/signatures-x86_64.s
 
 outputs (sha256, path under vendor/leanxmss3a20):
-febf3cc0d40a1748b6db72a0d1fdf370c624efb6e3b7ae88829c074a85951de6  Elf/Infix.lean
-02f07cff02287ba875b523d90d8869193f376fc20081086baf4fa80c668f71fa  NativeRustcX64At3a20/Code/Common/Finalize.lean
+29b48308c4fe7cd9dc17e858a512ef6b4910d088ec363237c0dfd8435fcb783e  NativeRustcX64At3a20/Code/Common/Finalize.lean
 447f6206aa212b9b1390986cd6916e35ec5ecf477618ff57ad4b154cffa28c29  NativeRustcX64At3a20/Code/Common/Finalize/Names.lean
-ff91ed64e8b34759be420d06b4705d558fec5e85db695dd80d4bf62907a78f8f  NativeRustcX64At3a20/Code/Common/KeccakF.lean
+da79e2851fd692703d701b6501a7f26096c6667ef58771fce3c74d6d5d8c333a  NativeRustcX64At3a20/Code/Common/KeccakF.lean
 24d0933f30fe849efa9a0fb29050343df8cbbc487c5aac1dc0561da3251cf371  NativeRustcX64At3a20/Code/Common/KeccakF/Names.lean
 e906aed5af6008f746a94826e0372eb22a272d5c970786bf531cc15b98a492f4  NativeRustcX64At3a20/Code/Common/KeccakF/Part0.lean
 602abcee1b974e0b196ef881e044c93b9020acd6689f8cb34b27c1544d1fb491  NativeRustcX64At3a20/Code/Common/KeccakF/Part1.lean
 f223c3a91bf130bc8d28371bfcc3889d201969f845ca2f35be3b7fa039e3402e  NativeRustcX64At3a20/Code/Common/KeccakF/Part2.lean
-8599f124e2b0cbdfdabfa44c486a557e3e82225e989b14df6d6ab2e87ea7b7bd  NativeRustcX64At3a20/Code/Common/Memcpy.lean
+2b9f82effb8ddf1957df306d81f96a080543b6aa173fe4dab1f44792d173a31f  NativeRustcX64At3a20/Code/Common/Memcpy.lean
 14051ecacfee9c61109956aa4d86c1858c06da59bfa5022466badc8867ecd03f  NativeRustcX64At3a20/Code/Common/Memcpy/Names.lean
-337a8eb15a0ab5b05bd09023d34c20b02e44b6e5212d3b082ed608812544b1e7  NativeRustcX64At3a20/Code/Common/Memset.lean
+2125744bca251152015a2eb5eec0cea15905d3385008497ffc5d03a32ddbe8d4  NativeRustcX64At3a20/Code/Common/Memset.lean
 149e0d4214aa7e8a8b0892350cd07a4f1f7ae2c3cbdcc97201b36b6d18d8fd33  NativeRustcX64At3a20/Code/Common/Memset/Names.lean
-63b1aa76f72842e12e063e4e7ec43b80ba43a629cd6bc00c315e3d6b388bfbd6  NativeRustcX64At3a20/Code/Common/Update.lean
+eecd6fd2f315c3906e06174b4c34b175f884674216f6325bad6feb2ae8c2166a  NativeRustcX64At3a20/Code/Common/Update.lean
 d8e06d7dde8a4fd2f332b046b18a7fb8fcffb6332272579705c8353ff08f2def  NativeRustcX64At3a20/Code/Common/Update/Names.lean
-abbf6fbd822166a52b16cbeae54902cca6edbd46e71afbcb8734c553f5768fe0  NativeRustcX64At3a20/Code/Xmss/XmssVerify.lean
+e325ccbd0b9502639151e7dd384c38d6c949d8845dfe4251312d3a25a37dcf75  NativeRustcX64At3a20/Code/Xmss/XmssVerify.lean
 9cb4d869fcb84fa1022ff73db3ba050c00f42e545b0d28677479ad9d8e5cddd1  NativeRustcX64At3a20/Code/Xmss/XmssVerify/Names.lean
 6b0be9643f74458901fdcbe420bb2e99898dbb5ab21acd0bc61ce18e8efcf6e8  NativeRustcX64At3a20/Code/Xmss/XmssVerify/Part0.lean
 9cdf1bca789c4e454de0822418f9cfd4cac0da4472b53720eb48c9c94ea9b054  NativeRustcX64At3a20/Code/Xmss/XmssVerify/Part1.lean
+febf3cc0d40a1748b6db72a0d1fdf370c624efb6e3b7ae88829c074a85951de6  NativeRustcX64At3a20/Infix.lean

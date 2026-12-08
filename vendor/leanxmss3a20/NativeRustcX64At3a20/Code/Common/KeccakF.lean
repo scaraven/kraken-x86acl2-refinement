@@ -4,7 +4,7 @@ public import NativeRustcX64At3a20.Code.Common.KeccakF.Names
 public import NativeRustcX64At3a20.Code.Common.KeccakF.Part0
 public import NativeRustcX64At3a20.Code.Common.KeccakF.Part1
 public import NativeRustcX64At3a20.Code.Common.KeccakF.Part2
-public import Elf.Infix
+public import NativeRustcX64At3a20.Infix
 
 /-!
 # `_RNvCsndc0WgnAaH_9keccak2568keccak_f` as rustc compiles it

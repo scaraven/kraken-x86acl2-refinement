@@ -2,7 +2,7 @@ module
 
 public import NativeRustcX64At3a20.Code.Common.Memcpy.Names
 public import Kraken.X64.Syntax
-public import Elf.Infix
+public import NativeRustcX64At3a20.Infix
 
 /-!
 # `memcpy` as rustc compiles it
