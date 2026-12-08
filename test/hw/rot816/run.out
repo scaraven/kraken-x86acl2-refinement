@@ -1,0 +1,53 @@
+vectors: 608
+{"mutation": null, "classes": {"agree": 416, "MODEL WRONG": 192}, "missing_results": 0, "model_frame_false": 0}
+rcl16  in   {'agree': 54}
+rcl16  out  {'agree': 4, 'MODEL WRONG': 16}
+rcl8   in   {'agree': 54}
+rcl8   out  {'agree': 4, 'MODEL WRONG': 20}
+rcr16  in   {'agree': 54}
+rcr16  out  {'MODEL WRONG': 20}
+rcr8   in   {'agree': 54}
+rcr8   out  {'MODEL WRONG': 22, 'agree': 2}
+rol16  in   {'agree': 42}
+rol16  out  {'MODEL WRONG': 32}
+rol8   in   {'agree': 42}
+rol8   out  {'agree': 14, 'MODEL WRONG': 22}
+ror16  in   {'agree': 42}
+ror16  out  {'MODEL WRONG': 32}
+ror8   in   {'agree': 42}
+ror8   out  {'MODEL WRONG': 28, 'agree': 8}
+admitted (-in) vectors not agreeing: 0
+
+excluded (-out) vectors agreeing (by coincidence of values): 32
+  rol8-0-9-0-out           rolb $9, %al          
+  rol8-0-9-1-out           rolb $9, %al          
+  rol8-0-10-0-out          rolb $10, %al         
+  rol8-0-10-1-out          rolb $10, %al         
+  rcl8-0-10-0-out          rclb $10, %al         
+  rcl8-0-16-0-out          rclb $16, %al         
+  rcl8-0-17-0-out          rclb $17, %al         
+  rol8-0-41-0-out          rolb $41, %al         
+  rol8-0-41-1-out          rolb $41, %al         
+  rol8-1-9-0-out           rolb $9, %al          
+  rol8-1-9-1-out           rolb $9, %al          
+  ror8-1-9-0-out           rorb $9, %al          
+  ror8-1-9-1-out           rorb $9, %al          
+  rcl8-1-10-0-out          rclb $10, %al         
+  rcr8-1-10-0-out          rcrb $10, %al         
+  rcr8-1-10-1-out          rcrb $10, %al         
+  rol8-1-41-0-out          rolb $41, %al         
+  rol8-1-41-1-out          rolb $41, %al         
+  ror8-1-41-0-out          rorb $41, %al         
+  ror8-1-41-1-out          rorb $41, %al         
+  rol8-sil-9-1-out         rolb $9, %sil         
+  ror8-sil-9-1-out         rorb $9, %sil         
+  rol8-r9b-9-1-out         rolb $9, %r9b         
+  ror8-r9b-9-1-out         rorb $9, %r9b         
+  rol8-f0111-9-out         rolb $9, %al          
+  ror8-f0111-9-out         rorb $9, %al          
+  rol8-f1111-9-out         rolb $9, %al          
+  ror8-f1111-9-out         rorb $9, %al          
+  rcl16-0-18-0-out         rclw $18, %ax         
+  rcl16-0-50-0-out         rclw $50, %ax         
+  rcl16-1-18-0-out         rclw $18, %ax         
+  rcl16-1-50-0-out         rclw $50, %ax         
