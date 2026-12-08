@@ -53,6 +53,13 @@ theorem shlI8_total : total shlI8B = 1 := by decide +kernel
 theorem shrI8_total : total shrI8B = 0 := by decide +kernel
 theorem shrd64_total : total shrd64B = 2 := by decide +kernel
 
+-- `rol r8, imm8` (left out of S_aluImm on FINDING F1) occurs in none of the programs
+def rolI8B : Instr → Bool
+  | .regular _ .W8 (.rol (.reg (.low _ .W8)) (.imm8 _)) => true
+  | _ => false
+
+theorem rolI8_total : total rolI8B = 0 := by decide +kernel
+
 -- no instruction aluImmB accepts is in S_pilot ∨ S_lib7
 theorem aluImm_disjoint :
     programs.all (allInstrs fun i => !(aluImmB i && (pilotB i || lib7B i))) = true := by
