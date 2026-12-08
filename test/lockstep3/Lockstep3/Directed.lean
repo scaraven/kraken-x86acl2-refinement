@@ -134,7 +134,8 @@ structure Slot where
 def immOk (w : Nat) (s : Slot) (v : Nat) : Bool :=
   match s.immBits with
   | none => true
-  | some k => let i := toInt w v; -(2 ^ (k - 1) : Int) ≤ i && i < 2 ^ (k - 1)
+  -- `$0` is another census key (`imm:0`), so the immediate is never 0
+  | some k => let i := toInt w v; v != 0 && -(2 ^ (k - 1) : Int) ≤ i && i < 2 ^ (k - 1)
 
 /-- Search values for the destination `sa` and source `sb` hitting `t`; `none` if no try does. -/
 def solve (mn : String) (w cnt : Nat) (sa sb : Slot) (t : Cls) (tries : Nat := 400) :
@@ -241,7 +242,7 @@ def instanceD (key : String) (i : Nat) (t : Cls) (cnt : Nat) (idxVal : Nat) (g :
       let a ← match sa.fixed with | some v => pure v | none => pickVal w
       let b ← match sb.fixed with | some v => pure v | none => pickVal w
       let small ← below 64
-      let b := if immOk w sb b then b else small
+      let b := if immOk w sb b then b else small + 1
       pure (a, b, false)
   -- bind operand values in the start state and write the operand text
   let mut g := { g with solved := g.solved + 1, hits := g.hits + (if hit then 1 else 0) }
