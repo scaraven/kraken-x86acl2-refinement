@@ -13,3 +13,4 @@ import KrakenRefinement.Exec
 import KrakenRefinement.Sim
 import KrakenRefinement.Programs
 import KrakenRefinement.Headline
+import KrakenRefinement.Headline.Witness

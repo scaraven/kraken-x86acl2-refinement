@@ -1,4 +1,5 @@
 import KrakenRefinement.Headline
+import KrakenRefinement.Headline.Witness
 import KrakenRefinement.Programs.Census
 
 /-!
@@ -53,6 +54,8 @@ example : S_xmss = fun i => S_pilot i ∨ S_lib7 i ∨ AluReg.S_aluReg i ∨ Alu
 #check_std_axioms KrakenRefinement.headline_layerReadHost
 #check_std_axioms KrakenRefinement.headline_start
 #check_std_axioms KrakenRefinement.headline_i2
+#check_std_axioms KrakenRefinement.memcpy_first_step
+#check_std_axioms KrakenRefinement.headline_memcpy_witness
 
 /-! Assembly and membership. -/
 #check_std_axioms instrSim_xmss
@@ -87,3 +90,4 @@ example : S_xmss = fun i => S_pilot i ∨ S_lib7 i ∨ AluReg.S_aluReg i ∨ Alu
 #print axioms KrakenRefinement.headline_six
 #print axioms KrakenRefinement.headline_start
 #print axioms KrakenRefinement.headline_i2
+#print axioms KrakenRefinement.headline_memcpy_witness
