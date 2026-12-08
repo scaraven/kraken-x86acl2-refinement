@@ -1258,7 +1258,10 @@ checks the classifier on a 27-instruction program and against seven neighbouring
 `rTotal`, and `headline_ext` applied to one Kraken step of `sar rax, 4` (A-4) and one of
 `rcl rax, 1` (A-5) (`headline_ext_sar_witness`, `headline_ext_rcl_witness`). The encoder is
 unchanged: `shiftOp` and `shxdOp` already emitted all 27 forms, and G-enc's generator already
-draws these operations on register operands.
+draws these operations on register operands. Deviation from §6: E3 added no G-enc row and did
+not run G-enc. The substitute evidence is the witness's 87 bytes (one register choice and one
+count per form, default hint) equal to GNU `as`; it does not cover other registers or the
+`D1 /k` against `C1 /k ib 1` choice under the other hint.
 
 - *The §3.2 count-0 obligation (r32, and rcl/rcr).* Read and then proved. At count 0 the model's
   group-2 and `shld`/`shrd` runs write the 32-bit result through `write_rgfi_size` at size 4,
@@ -1273,13 +1276,14 @@ draws these operations on register operands.
 - *Reuse.* `rol`/`shl`/`shr r32, cl` and `rol r64, cl` go through `rol32_sim`, `shl32_sim`,
   `shr32_sim` and `rol64_sim` of stage C2. The generic group-2 spec `shiftSpecX` is rewritten
   to C2's `shiftSpec` for digits 0, 4 and 5 (`shiftSpecX_eq`).
-- *Measured.* 4,325 lines in 19 new files. Every file takes 0.4-4.9 CPU-s user and at most
+- *Measured.* 4,329 lines in 19 new files. Every file takes 0.4-4.9 CPU-s user and at most
   1.88 GB peak RSS (`/usr/bin/time … lake env lean FILE`). That is inside the §5.1 row in CPU and
   memory, and above its 2,700-4,000 lines.
-- *Hardware.* `test/hw/shift2/` has 938 one-instruction vectors. They cover every form at counts
+- *Hardware.* `test/hw/shift2/` has 1110 one-instruction vectors. They cover every form at counts
   0, 1, 2, 7, 31, 32, 33, 63, 64 and 255, with two destination values (two source values for
-  `shld`/`shrd`), CF 0 and 1 for `rcl`/`rcr`, and REX.B/REX.R registers. All 938 agree among
-  the model, Kraken and this machine's CPU (`run.out`, `cmp.jsonl.gz`).
+  `shld`/`shrd`), CF 0 and 1 for `rcl`/`rcr`, and REX.B/REX.R registers; 172 of them start with
+  ZF, SF and OF set (rotates at counts 0, 1, 2, 7 and 33, and every form at count 0). All 1110
+  agree among the model, Kraken and this machine's CPU (`run.out`, `cmp.jsonl.gz`).
 
 ## 6. Testing plan
 

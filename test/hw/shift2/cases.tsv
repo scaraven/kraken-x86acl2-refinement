@@ -937,3 +937,175 @@ shld32i-r9-5	shldl $5, %r10d, %r9d	r9=0xdeadbeef80000001,r10=0xfedcba9876543210	
 shld32cl-r9-5	shldl %cl, %r10d, %r9d	r9=0xdeadbeef80000001,r10=0xfedcba9876543210,rcx=0x5	0000
 shrd32i-r9-5	shrdl $5, %r10d, %r9d	r9=0xdeadbeef80000001,r10=0xfedcba9876543210	0000
 shrd32cl-r9-5	shrdl %cl, %r10d, %r9d	r9=0xdeadbeef80000001,r10=0xfedcba9876543210,rcx=0x5	0000
+ror64i-f0111-0	rorq $0, %rax	rax=0x123456789abcdef	0111
+ror64cl-f0111-0	rorq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd00	0111
+rol64cl-f0111-0	rolq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd00	0111
+rcl64i-f0111-0	rclq $0, %rax	rax=0x123456789abcdef	0111
+rcl64cl-f0111-0	rclq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd00	0111
+rcr64i-f0111-0	rcrq $0, %rax	rax=0x123456789abcdef	0111
+rcr64cl-f0111-0	rcrq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd00	0111
+sar64i-f0111-0	sarq $0, %rax	rax=0x123456789abcdef	0111
+sar64cl-f0111-0	sarq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd00	0111
+shl64cl-f0111-0	shlq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd00	0111
+shr64cl-f0111-0	shrq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd00	0111
+shld64i-f0111-0	shldq $0, %rbx, %rax	rax=0x123456789abcdef,rbx=0xfedcba9876543210	0111
+shld64cl-f0111-0	shldq %cl, %rbx, %rax	rax=0x123456789abcdef,rbx=0xfedcba9876543210,rcx=0x1200	0111
+shrd64i-f0111-0	shrdq $0, %rbx, %rax	rax=0x123456789abcdef,rbx=0xfedcba9876543210	0111
+shrd64cl-f0111-0	shrdq %cl, %rbx, %rax	rax=0x123456789abcdef,rbx=0xfedcba9876543210,rcx=0x1200	0111
+ror64i-f0111-1	rorq $1, %rax	rax=0x123456789abcdef	0111
+ror64cl-f0111-1	rorq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd01	0111
+rol64cl-f0111-1	rolq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd01	0111
+rcl64i-f0111-1	rclq $1, %rax	rax=0x123456789abcdef	0111
+rcl64cl-f0111-1	rclq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd01	0111
+rcr64i-f0111-1	rcrq $1, %rax	rax=0x123456789abcdef	0111
+rcr64cl-f0111-1	rcrq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd01	0111
+ror64i-f0111-2	rorq $2, %rax	rax=0x123456789abcdef	0111
+ror64cl-f0111-2	rorq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd02	0111
+rol64cl-f0111-2	rolq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd02	0111
+rcl64i-f0111-2	rclq $2, %rax	rax=0x123456789abcdef	0111
+rcl64cl-f0111-2	rclq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd02	0111
+rcr64i-f0111-2	rcrq $2, %rax	rax=0x123456789abcdef	0111
+rcr64cl-f0111-2	rcrq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd02	0111
+ror64i-f0111-7	rorq $7, %rax	rax=0x123456789abcdef	0111
+ror64cl-f0111-7	rorq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd07	0111
+rol64cl-f0111-7	rolq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd07	0111
+rcl64i-f0111-7	rclq $7, %rax	rax=0x123456789abcdef	0111
+rcl64cl-f0111-7	rclq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd07	0111
+rcr64i-f0111-7	rcrq $7, %rax	rax=0x123456789abcdef	0111
+rcr64cl-f0111-7	rcrq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd07	0111
+ror64i-f0111-33	rorq $33, %rax	rax=0x123456789abcdef	0111
+ror64cl-f0111-33	rorq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd21	0111
+rol64cl-f0111-33	rolq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd21	0111
+rcl64i-f0111-33	rclq $33, %rax	rax=0x123456789abcdef	0111
+rcl64cl-f0111-33	rclq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd21	0111
+rcr64i-f0111-33	rcrq $33, %rax	rax=0x123456789abcdef	0111
+rcr64cl-f0111-33	rcrq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd21	0111
+ror64i-f1111-0	rorq $0, %rax	rax=0x123456789abcdef	1111
+ror64cl-f1111-0	rorq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd00	1111
+rol64cl-f1111-0	rolq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd00	1111
+rcl64i-f1111-0	rclq $0, %rax	rax=0x123456789abcdef	1111
+rcl64cl-f1111-0	rclq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd00	1111
+rcr64i-f1111-0	rcrq $0, %rax	rax=0x123456789abcdef	1111
+rcr64cl-f1111-0	rcrq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd00	1111
+sar64i-f1111-0	sarq $0, %rax	rax=0x123456789abcdef	1111
+sar64cl-f1111-0	sarq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd00	1111
+shl64cl-f1111-0	shlq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd00	1111
+shr64cl-f1111-0	shrq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd00	1111
+shld64i-f1111-0	shldq $0, %rbx, %rax	rax=0x123456789abcdef,rbx=0xfedcba9876543210	1111
+shld64cl-f1111-0	shldq %cl, %rbx, %rax	rax=0x123456789abcdef,rbx=0xfedcba9876543210,rcx=0x1200	1111
+shrd64i-f1111-0	shrdq $0, %rbx, %rax	rax=0x123456789abcdef,rbx=0xfedcba9876543210	1111
+shrd64cl-f1111-0	shrdq %cl, %rbx, %rax	rax=0x123456789abcdef,rbx=0xfedcba9876543210,rcx=0x1200	1111
+ror64i-f1111-1	rorq $1, %rax	rax=0x123456789abcdef	1111
+ror64cl-f1111-1	rorq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd01	1111
+rol64cl-f1111-1	rolq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd01	1111
+rcl64i-f1111-1	rclq $1, %rax	rax=0x123456789abcdef	1111
+rcl64cl-f1111-1	rclq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd01	1111
+rcr64i-f1111-1	rcrq $1, %rax	rax=0x123456789abcdef	1111
+rcr64cl-f1111-1	rcrq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd01	1111
+ror64i-f1111-2	rorq $2, %rax	rax=0x123456789abcdef	1111
+ror64cl-f1111-2	rorq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd02	1111
+rol64cl-f1111-2	rolq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd02	1111
+rcl64i-f1111-2	rclq $2, %rax	rax=0x123456789abcdef	1111
+rcl64cl-f1111-2	rclq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd02	1111
+rcr64i-f1111-2	rcrq $2, %rax	rax=0x123456789abcdef	1111
+rcr64cl-f1111-2	rcrq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd02	1111
+ror64i-f1111-7	rorq $7, %rax	rax=0x123456789abcdef	1111
+ror64cl-f1111-7	rorq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd07	1111
+rol64cl-f1111-7	rolq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd07	1111
+rcl64i-f1111-7	rclq $7, %rax	rax=0x123456789abcdef	1111
+rcl64cl-f1111-7	rclq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd07	1111
+rcr64i-f1111-7	rcrq $7, %rax	rax=0x123456789abcdef	1111
+rcr64cl-f1111-7	rcrq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd07	1111
+ror64i-f1111-33	rorq $33, %rax	rax=0x123456789abcdef	1111
+ror64cl-f1111-33	rorq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd21	1111
+rol64cl-f1111-33	rolq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd21	1111
+rcl64i-f1111-33	rclq $33, %rax	rax=0x123456789abcdef	1111
+rcl64cl-f1111-33	rclq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd21	1111
+rcr64i-f1111-33	rcrq $33, %rax	rax=0x123456789abcdef	1111
+rcr64cl-f1111-33	rcrq %cl, %rax	rax=0x123456789abcdef,rcx=0xabcd21	1111
+ror32i-f0111-0	rorl $0, %eax	rax=0xffffffff7654321f	0111
+ror32cl-f0111-0	rorl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd00	0111
+rol32cl-f0111-0	roll %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd00	0111
+rcl32i-f0111-0	rcll $0, %eax	rax=0xffffffff7654321f	0111
+rcl32cl-f0111-0	rcll %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd00	0111
+rcr32i-f0111-0	rcrl $0, %eax	rax=0xffffffff7654321f	0111
+rcr32cl-f0111-0	rcrl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd00	0111
+sar32i-f0111-0	sarl $0, %eax	rax=0xffffffff7654321f	0111
+sar32cl-f0111-0	sarl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd00	0111
+shl32cl-f0111-0	shll %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd00	0111
+shr32cl-f0111-0	shrl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd00	0111
+shld32i-f0111-0	shldl $0, %ebx, %eax	rax=0xffffffff7654321f,rbx=0xfedcba9876543210	0111
+shld32cl-f0111-0	shldl %cl, %ebx, %eax	rax=0xffffffff7654321f,rbx=0xfedcba9876543210,rcx=0x1200	0111
+shrd32i-f0111-0	shrdl $0, %ebx, %eax	rax=0xffffffff7654321f,rbx=0xfedcba9876543210	0111
+shrd32cl-f0111-0	shrdl %cl, %ebx, %eax	rax=0xffffffff7654321f,rbx=0xfedcba9876543210,rcx=0x1200	0111
+ror32i-f0111-1	rorl $1, %eax	rax=0xffffffff7654321f	0111
+ror32cl-f0111-1	rorl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd01	0111
+rol32cl-f0111-1	roll %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd01	0111
+rcl32i-f0111-1	rcll $1, %eax	rax=0xffffffff7654321f	0111
+rcl32cl-f0111-1	rcll %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd01	0111
+rcr32i-f0111-1	rcrl $1, %eax	rax=0xffffffff7654321f	0111
+rcr32cl-f0111-1	rcrl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd01	0111
+ror32i-f0111-2	rorl $2, %eax	rax=0xffffffff7654321f	0111
+ror32cl-f0111-2	rorl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd02	0111
+rol32cl-f0111-2	roll %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd02	0111
+rcl32i-f0111-2	rcll $2, %eax	rax=0xffffffff7654321f	0111
+rcl32cl-f0111-2	rcll %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd02	0111
+rcr32i-f0111-2	rcrl $2, %eax	rax=0xffffffff7654321f	0111
+rcr32cl-f0111-2	rcrl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd02	0111
+ror32i-f0111-7	rorl $7, %eax	rax=0xffffffff7654321f	0111
+ror32cl-f0111-7	rorl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd07	0111
+rol32cl-f0111-7	roll %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd07	0111
+rcl32i-f0111-7	rcll $7, %eax	rax=0xffffffff7654321f	0111
+rcl32cl-f0111-7	rcll %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd07	0111
+rcr32i-f0111-7	rcrl $7, %eax	rax=0xffffffff7654321f	0111
+rcr32cl-f0111-7	rcrl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd07	0111
+ror32i-f0111-33	rorl $33, %eax	rax=0xffffffff7654321f	0111
+ror32cl-f0111-33	rorl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd21	0111
+rol32cl-f0111-33	roll %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd21	0111
+rcl32i-f0111-33	rcll $33, %eax	rax=0xffffffff7654321f	0111
+rcl32cl-f0111-33	rcll %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd21	0111
+rcr32i-f0111-33	rcrl $33, %eax	rax=0xffffffff7654321f	0111
+rcr32cl-f0111-33	rcrl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd21	0111
+ror32i-f1111-0	rorl $0, %eax	rax=0xffffffff7654321f	1111
+ror32cl-f1111-0	rorl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd00	1111
+rol32cl-f1111-0	roll %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd00	1111
+rcl32i-f1111-0	rcll $0, %eax	rax=0xffffffff7654321f	1111
+rcl32cl-f1111-0	rcll %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd00	1111
+rcr32i-f1111-0	rcrl $0, %eax	rax=0xffffffff7654321f	1111
+rcr32cl-f1111-0	rcrl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd00	1111
+sar32i-f1111-0	sarl $0, %eax	rax=0xffffffff7654321f	1111
+sar32cl-f1111-0	sarl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd00	1111
+shl32cl-f1111-0	shll %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd00	1111
+shr32cl-f1111-0	shrl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd00	1111
+shld32i-f1111-0	shldl $0, %ebx, %eax	rax=0xffffffff7654321f,rbx=0xfedcba9876543210	1111
+shld32cl-f1111-0	shldl %cl, %ebx, %eax	rax=0xffffffff7654321f,rbx=0xfedcba9876543210,rcx=0x1200	1111
+shrd32i-f1111-0	shrdl $0, %ebx, %eax	rax=0xffffffff7654321f,rbx=0xfedcba9876543210	1111
+shrd32cl-f1111-0	shrdl %cl, %ebx, %eax	rax=0xffffffff7654321f,rbx=0xfedcba9876543210,rcx=0x1200	1111
+ror32i-f1111-1	rorl $1, %eax	rax=0xffffffff7654321f	1111
+ror32cl-f1111-1	rorl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd01	1111
+rol32cl-f1111-1	roll %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd01	1111
+rcl32i-f1111-1	rcll $1, %eax	rax=0xffffffff7654321f	1111
+rcl32cl-f1111-1	rcll %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd01	1111
+rcr32i-f1111-1	rcrl $1, %eax	rax=0xffffffff7654321f	1111
+rcr32cl-f1111-1	rcrl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd01	1111
+ror32i-f1111-2	rorl $2, %eax	rax=0xffffffff7654321f	1111
+ror32cl-f1111-2	rorl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd02	1111
+rol32cl-f1111-2	roll %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd02	1111
+rcl32i-f1111-2	rcll $2, %eax	rax=0xffffffff7654321f	1111
+rcl32cl-f1111-2	rcll %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd02	1111
+rcr32i-f1111-2	rcrl $2, %eax	rax=0xffffffff7654321f	1111
+rcr32cl-f1111-2	rcrl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd02	1111
+ror32i-f1111-7	rorl $7, %eax	rax=0xffffffff7654321f	1111
+ror32cl-f1111-7	rorl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd07	1111
+rol32cl-f1111-7	roll %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd07	1111
+rcl32i-f1111-7	rcll $7, %eax	rax=0xffffffff7654321f	1111
+rcl32cl-f1111-7	rcll %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd07	1111
+rcr32i-f1111-7	rcrl $7, %eax	rax=0xffffffff7654321f	1111
+rcr32cl-f1111-7	rcrl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd07	1111
+ror32i-f1111-33	rorl $33, %eax	rax=0xffffffff7654321f	1111
+ror32cl-f1111-33	rorl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd21	1111
+rol32cl-f1111-33	roll %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd21	1111
+rcl32i-f1111-33	rcll $33, %eax	rax=0xffffffff7654321f	1111
+rcl32cl-f1111-33	rcll %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd21	1111
+rcr32i-f1111-33	rcrl $33, %eax	rax=0xffffffff7654321f	1111
+rcr32cl-f1111-33	rcrl %cl, %eax	rax=0xffffffff7654321f,rcx=0xabcd21	1111

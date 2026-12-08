@@ -48,7 +48,11 @@ theorem shrdRes_zero (a b : BitVec 64) : shrdRes a b 0 = a := by
   rw [BitVec.getLsbD_append]
   simp [hi]
 
-/-! ## Kraken's effect, per count class -/
+/-! ## Kraken's effect, per count class
+
+`shrdX_eff_zero`, `shrdX_eff_one` and `shrdX_eff_ge2` generalise stage C2's `shrd_eff_zero`,
+`shrd_eff_one` and `shrd_eff_ge2` (`Sim/Forms/AluImm/Shrd64.lean`) from the count `.cl` to any
+count expression `c`, so the imm8 form uses them too. C2's lemmas are not edited (§2.4). -/
 
 section Kraken
 variable [Host] (k : Nat) (aw : Width) (d r : Reg64) (c : ShiftCountExpr) (dat : MachineData)
