@@ -174,6 +174,13 @@ theorem instrSim_vmovRow (I : Width → RegMm → RegMm → Instr) (B : Nat) (l 
     rw [hx, hpc]; generalize (Enc.vexPrefix (ctxAt Enc.encX hints k).hint.2.vex3 (decide (8 ≤ reg)) false
       (decide (8 ≤ n)) 1 false 0 l pp ++ [opc, Enc.modrm 3 reg n]).length = L; simp) hC.1
 
+/-- Kraken's effect of `vmovdqu ymm a, ymm b`: `b`'s low 256 bits, zero-extended, into `a`. -/
+theorem vmovdquY_instrEffect [Host] (k : Nat) (aw : Width) (a b : RegMm) (dat : MachineData)
+    (P : MachineState → Prop) :
+    (instrEffect k (.avx aw .W256 (.vmovdqu (.avx (.ymm a)) (.avx (.ymm b)))) dat).All P ↔
+      P ⟨{ dat with zmms := dat.zmms.set512 a (((dat.zmms.get512 b).take 256).zeroExtend 512) },
+        Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ := Iff.rfl
+
 /-! ## The four rows -/
 
 /-- The bytes of a VEX move between registers of one width (`vmovups` or `vmovdqu`). -/
@@ -227,7 +234,7 @@ theorem instrSim_vmovdquY : InstrSimFor Enc.encX (fun i => ∃ (aw : Width) (a b
   instrSim_vmovRow _ 256 true 2 0x6F 0x7F (.inr ⟨rfl, rfl⟩) (.inr ⟨rfl, rfl, rfl⟩)
     (encX_vmov rfl 2 0x6F 0x7F AvxReg.ymm (fun _ _ => vecNum_ymm) _
       (fun _ _ _ _ => rfl))
-    (fun _ _ _ _ _ _ => Iff.rfl)
+    vmovdquY_instrEffect
 
 /-- `vmovups`/`vmovdqu` between xmm or ymm registers. -/
 theorem instrSim_vexMovRR : InstrSimFor Enc.encX VexMovRR := by

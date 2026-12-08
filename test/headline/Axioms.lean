@@ -26,6 +26,8 @@ import KrakenRefinement.Ext.Addr32
 import KrakenRefinement.Ext.Addr32Witness
 import KrakenRefinement.Ext.Lift.HeadlineX
 import KrakenRefinement.Ext.SseWitness
+import KrakenRefinement.Ext.VexWitness
+import KrakenRefinement.Model.Forms.Vex.StoreI7
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -643,3 +645,20 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_extX_sse_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteSse
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_vexMovRR
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_vzeroupper
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_vex
+#check_std_axioms KrakenRefinement.instrSim_C
+#check_std_axioms KrakenRefinement.Model.Vex.logand_int_nat
+#check_std_axioms KrakenRefinement.Model.Vex.i7_counterexample
+#check_std_axioms KrakenRefinement.Ext.vexProg_progIn
+#check_axioms_le KrakenRefinement.Ext.vexProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.extXVB_cases [propext]
+#check_std_axioms KrakenRefinement.Ext.vex_encodableX
+#check_std_axioms KrakenRefinement.Ext.vex_three_steps
+#check_std_axioms KrakenRefinement.Ext.headline_extX_vex_witness
+section ConcreteVex
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_extX_vex_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteVex

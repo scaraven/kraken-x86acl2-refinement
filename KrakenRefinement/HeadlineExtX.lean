@@ -5,8 +5,8 @@ import KrakenRefinement.HeadlineExt
 # The headline under the extended encoder `Enc.encX` (EXTEND-ABC §2.2)
 
 `headline_extX` is the refinement theorem for `S_extX` (`Ext/SetX.lean`): every `S_ext`
-instruction, the landed legacy SSE forms (`S_sse`) and the landed VEX forms (`S_C`, empty at
-E10), under `Enc.encX`, which encodes the vector instructions and is `Enc.enc` elsewhere.
+instruction, the landed legacy SSE forms (`S_sse`) and the landed VEX forms (`S_C`, `S_vex` at
+E12), under `Enc.encX`, which encodes the vector instructions and is `Enc.enc` elsewhere.
 
 * `instrSim_extX_scalar`: the scalar simulation `instrSim_ext` carried to `Enc.encX` by
   `instrSim_transfer`, since no `S_ext` instruction is a VEX instruction (`ext_not_vex`);
@@ -24,7 +24,7 @@ namespace KrakenRefinement
 theorem instrSim_extX_scalar : InstrSimFor Enc.encX S_ext :=
   instrSim_transfer Enc.encExtX ext_not_vex instrSim_ext
 
-/-- Every landed C batch is simulated (none at E10). -/
+/-- Every landed C batch is simulated. -/
 theorem instrSim_C : InstrSimFor Enc.encX S_C := by
   delta S_C
   repeat' first
