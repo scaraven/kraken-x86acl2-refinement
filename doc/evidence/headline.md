@@ -388,8 +388,9 @@ What a reader must accept to read the headline as a statement about x86:
 `verifyHost`, the layout of the ELF leanVM's own recipe links, though not for the ae850bda programs
 this file is about. Stage ELF (`doc/evidence/claimE.md`): `ProgIn` and `Encodable` for all six
 3a2085219b functions, xmss_verify included, on the leanVM-recipe ELF, where I-2 does not arise.
-Stage LIFT (`doc/evidence/lift.md`): Kraken's plain `step1` premise. Stage COMPOSE
-(`doc/evidence/compose.md`): leanVM's `verify_correct` and its five callee contracts composed with
+Stage LIFT (`doc/evidence/lift.md`): the generic lift from Kraken's plain `step1` premise,
+instantiated for `S_xmss3a20` by stage COMPOSE's `headline_990_step1`/`headline_990_ret`. Stage
+COMPOSE (`doc/evidence/compose.md`): leanVM's `verify_correct` and its five callee contracts composed with
 the refinement (`verify_refines`, `verify_model`, `<f>_refines`), and model runs to the return
 from synthetic start states for memcpy, memset, keccak_f and xmss_verify (`*_reached`). Each item
 below says what stays open.)
@@ -409,8 +410,9 @@ below says what stays open.)
   added `.rodata`, so the first round-constant load no longer gets stuck (`startKeccakF_rc0`), but
   no whole-function run is proved and the buffers' adequacy is not checked (§1). Still open at
   ae850bda; at 3a2085219b, `memcpy_reached`, `memset_reached` and `keccakF_reached` give model runs
-  to the return on `verifyHost` from leanVM's proofs; update and finalize have no start state
-  there either.
+  to the return on `verifyHost` from leanVM's proofs; update and finalize have start states
+  there (`startUpdate`, `startFinalize`) but none shown to meet leanVM's preconditions, so no run
+  to the return.
 * Guard G4a (DESIGN §5.1): `Eventually step1C` for a real function in leanVM's proof style, through
   `eventually_step1C_of_inv_until` with a symbolic invariant. The lemma has one instance, on a
   concrete three-instruction leaf whose invariant is the run itself (`Headline/Lift.lean`); no

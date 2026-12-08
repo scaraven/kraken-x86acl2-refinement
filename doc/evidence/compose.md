@@ -194,11 +194,13 @@ under those prefixes any more. A fresh build does not have them.
 with Kraken (`doc/evidence/hw-model.md`, `doc/evidence/lockstep3.md`), but almost all of that
 testing is about the ae850bda programs at the stand-in layout, not the 3a2085219b programs these
 theorems use. For 3a2085219b there is only a later, smaller run (hw-model.md, "The 3a2085219b
-generation"): 13 one-instruction `MovMI32` vectors on the CPU; xmss_verify's first 9,000 steps at
-`verifyHost` in lockstep3 (three choice sources) and on the CPU, which include one of its two
-`MovMI32` instructions, 185 steps of memset and 180 of Hasher::update; and memcpy and memset to
-their return on the CPU; all from reduced start states of the same shape as
-`Programs3a20/Start.lean`'s, all agreeing. keccak_f, Hasher::finalize, most of Hasher::update, the
+generation"): 13 one-instruction `MovMI32` vectors on the CPU, from lockstep3's generic start
+state (`RunCases.lean`), of which 11 agree and the two fault cases (stores into an unmapped page)
+are MODEL WRONG in the known no-paging class (the model writes where the CPU faults; hw-model.md);
+and, on `verifyHost` from reduced start states of the same shape as `Programs3a20/Start.lean`'s,
+xmss_verify's first 9,000 steps in lockstep3 (three choice sources) and on the CPU, which include
+one of its two `MovMI32` instructions, 185 steps of memset and 180 of Hasher::update, and memcpy
+and memset to their return on the CPU, all agreeing. keccak_f, Hasher::finalize, most of Hasher::update, the
 rest of xmss_verify and the witnesses' exact start states are untested on this generation; for them
 the model is trusted as translated, with no testing behind it beyond what the ae850bda run shows for
 the same instruction forms.

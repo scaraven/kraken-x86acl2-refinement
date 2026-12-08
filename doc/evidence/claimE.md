@@ -236,8 +236,9 @@ modules (787 jobs at the merge of stage COMPOSE). Every `headline_990*` line and
   lockstep and on the CPU; `doc/evidence/hw-model.md`, "The 3a2085219b generation".)
 * Not shown (as of stage ELF; the first three were closed by later stages, as noted):
   * any run of any function: `Eventually step1C` stays a premise (issue I-1). Closed for
-    `verifyHost`: stage LIFT's `headline_990_step1`/`headline_990_ret` take Kraken's plain `step1`
-    premise (`lift.md`), and stage COMPOSE's `memcpy_reached`, `memset_reached`, `keccakF_reached`
+    `verifyHost`: stage LIFT's generic lift (`lift.md`), instantiated for `S_xmss3a20` by stage
+    COMPOSE's `headline_990_step1`/`headline_990_ret` (`compose.md` §1), takes Kraken's plain
+    `step1` premise, and stage COMPOSE's `memcpy_reached`, `memset_reached`, `keccakF_reached`
     and `verify_reached` are model runs to the return (`compose.md` §3);
   * leanVM's `Placed`/`verify_correct` statements are not linked to these hosts. Closed by stage
     COMPOSE: `<f>_placed` and `verify_refines` on `verifyHost` (`compose.md` §1);

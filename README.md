@@ -87,7 +87,8 @@ These are the main features of the development.
   (`Encodable`), so Kraken stays layout-agnostic and the theorem still says
   something about a concrete ELF.
 - **Proof by instruction.** A per-instruction simulation (`InstrSimFor`) lifts
-  to a step simulation, then to refinement. The 73 instruction forms are proved
+  to a step simulation, then to refinement. The 73 instruction forms of `S_xmss`
+  (ae850bda), and `MovMI32` for 3a2085219b (`instrSim_movMI32`), are proved
   in small, separately built batches. This keeps the model's large dispatch
   functions out of any single elaboration.
 - **Testing alongside proving.** A three-way lockstep harness runs Kraken's
@@ -158,7 +159,8 @@ What is *not* covered:
 The design, the open decisions (D-A to D-I) and the measured costs are in
 [doc/DESIGN.md](doc/DESIGN.md). The evidence for the ae850bda headline is in
 [doc/evidence/headline.md](doc/evidence/headline.md). A readable report is
-at [doc/report/headline-report.html](doc/report/headline-report.html).
+at [doc/report/headline-report.html](doc/report/headline-report.html) (as of 2026-12-08 it
+describes the state before stages ELF, LIFT, HW and COMPOSE, until it is regenerated).
 
 ## Bugs found
 
@@ -222,7 +224,7 @@ Requires `elan`. The toolchain is pinned in `lean-toolchain` (Lean v4.36.0).
 ```sh
 lake build                                   # default target: KrakenRefinement
 lake env lean test/headline/Axioms.lean      # axiom audit of every headline theorem
-lake build Lockstep3                         # three-way lockstep harness (test/lockstep3/README.md)
+lake build Lockstep3 HwVec                   # lockstep harness (test/lockstep3/README.md), hw vectors
 compose/reuse-leanvm-build.sh LEANVM         # once: reuse a built leanVM checkout at 3a2085219b
 (cd compose && lake build)                   # leanVM's theorems on the model, with axiom audit
 test/hw/movmi32/run.sh W                     # model, Kraken and CPU on MovMI32 (test/hw/README.md)

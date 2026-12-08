@@ -7,8 +7,11 @@
 # 5 steps a byte); its first MovMI32 instruction (0x204e71) runs at step 8,209 (summary.txt).
 # From the repository root, after `lake build Lockstep3 HwVec`:
 #   test/hw/results3a20/jobs.sh WORKDIR
+# It writes, in WORKDIR, the five stored files: jobs.out, lockstep-xmss_verify.jsonl, hw-rows.jsonl,
+# cmp.jsonl.gz, and (with summarize.py) summary.txt.
 set -u
 W=$(mkdir -p "$1" && cd "$1" && pwd)
+exec > "$W/jobs.out" 2>&1
 d=test/hw
 run() { local tag=$1; shift; env "$@" timeout 7200 lake env lean $d/RunXmss3a20.lean > "$W/$tag.log" 2>&1; echo "$tag exit $?" >> "$W/done.txt"; }
 for c in trivial ones random; do
@@ -25,3 +28,6 @@ for f in xmss_verify memcpy memset; do
   args+=("x3-$f" "$W/vec-$f.jsonl" "$W/res-$f.txt")
 done
 python3 -I $d/hw.py compare "$W/cmp.jsonl.gz" "${args[@]}"
+cat "$W"/ls-xv-{trivial,ones,random}.jsonl > "$W/lockstep-xmss_verify.jsonl"
+cat "$W"/hw-{xmss_verify,memcpy,memset}.rows.jsonl > "$W/hw-rows.jsonl"
+echo finished
