@@ -1,0 +1,53 @@
+import KrakenRefinement.Programs3a20.Set
+-- Batch predicates (EXTEND-ABC §5.1): each stage appends its batch's `import` line here.
+
+/-!
+# `S_ext`: the extended instruction set under the unchanged encoder `Enc.enc`
+
+`S_ext := S_xmss3a20 ∨ S_A ∨ S_B` (`doc/design/EXTEND-ABC.md` §2.1). `S_A` collects the scalar
+forms of group A (§1.1-1.2) and `S_B` those of group B (§1.4); each is a disjunction of batch
+predicates (`S_aluCarry`, `S_string`, …), one per stage E1-E8.
+
+**State at E0.** No batch has landed, so `S_A` and `S_B` are the empty disjunction `False`,
+and `S_ext i ↔ S_xmss3a20 i`. A theorem about `S_ext` therefore says, at E0, exactly what the
+same theorem about `S_xmss3a20` says; it grows as stages land.
+
+**Extension protocol (stages E1-E8; they run in parallel and are merged in landing order).**
+A stage that lands batch `S_<b>` (a `def`, not an `abbrev`: the proof of `instrSim_A`/`instrSim_B`
+in `HeadlineExt.lean` splits `∨` at reducible transparency and must not unfold it) makes exactly
+these appends, each one line, and edits nothing else in the shared files:
+1. here, an `import` of the module that defines `S_<b>`, at the end of the import block;
+2. here, `  ∨ <Ns>.S_<b> i` at the end of the body of `S_A` (E1-E4, E8) or `S_B` (E5-E7);
+3. in `HeadlineExt.lean`, an `import` of the module that proves `instrSim_<b>`, and
+   `    | exact <Ns>.instrSim_<b>` at the end of the proof of `instrSim_A` or `instrSim_B`;
+4. in `test/headline/Axioms.lean`, `#check_std_axioms` lines for its new theorems.
+Two stages' appends to the same place conflict textually; the merge keeps both lines, in any
+order (a disjunction's order does not matter to any proof here). Every append adds a disjunct,
+so it is a strengthening: `S_ext` before the append implies `S_ext` after it. No stage removes
+or narrows a disjunct, and no stage edits `S_ext`, `xmss3a20_le_ext` or any statement of
+`HeadlineExt.lean`: `xmss3a20_le_ext`'s proof `Or.inl h` holds in every shape.
+-/
+
+namespace KrakenRefinement.Ext
+
+open KrakenRefinement.Sim KrakenRefinement.Programs3a20
+
+set_option linter.unusedVariables false in
+/-- Group A, scalar forms (EXTEND-ABC §1.1-1.2): the disjunction of the landed A batches.
+The 16 SSE forms of A (§1.3) need `Enc.encX` and are not here. -/
+def S_A (i : Instr) : Prop :=
+  False
+
+set_option linter.unusedVariables false in
+/-- Group B (EXTEND-ABC §1.4): the disjunction of the landed B batches (string operations,
+narrow rotates at safe literal counts, address size 32). -/
+def S_B (i : Instr) : Prop :=
+  False
+
+/-- Every proved scalar form, under the unchanged encoder `Enc.enc`. -/
+def S_ext (i : Instr) : Prop := S_xmss3a20 i ∨ S_A i ∨ S_B i
+
+/-- `S_xmss3a20` is contained in `S_ext`. Its statement and proof are fixed from E0. -/
+theorem xmss3a20_le_ext : ∀ i, S_xmss3a20 i → S_ext i := fun _ h => Or.inl h
+
+end KrakenRefinement.Ext

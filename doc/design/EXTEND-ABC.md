@@ -382,24 +382,33 @@ def S_extX (i : Instr) : Prop := S_ext i ∨ S_sse i ∨ S_C i
 InstrSimFor E (fun i => S i ∨ T i)` (`KR/Glue/Reduction.lean:152`).
 
 A batch may land before all of its forms are proved. Until then its predicate is the disjunction
-of the forms proved so far. `S_A`, `S_B` and `S_C` are defined only from the batch predicates that
-have landed, and the absent ones are left out of the disjunction. They are not written as
-`False`, so no placeholder enters a statement.
+of the forms proved so far; a batch predicate never contains a `False` placeholder for an unproved
+form.
 
-**The E0 shape and the fixed embedding (round 2).** At E0 no batch has landed, so
-`S_ext i := S_xmss3a20 i`. E1 adds `∨ S_A i` and E5 adds `∨ S_B i`; the definition above is
-the shape from E5 on. So that the
-derivations of §2.2 have the same text in every stage, E0 also adds an embedding lemma whose
-statement never changes and whose proof each stage updates:
+**The E0 shape as landed (stage E0, superseding rounds 2-3).** Rounds 2-3 planned
+`S_ext i := S_xmss3a20 i` at E0, with E1 creating `S_A` and E5 creating `S_B`. That does not
+survive parallel stages: E1-E4 and E8 all add to `S_A`, and whichever lands first would have to
+create it. E0 therefore lands the final three-way shape at once, with `S_A` and `S_B` as the
+empty disjunction:
 
 ```lean
--- KR/Ext/Set.lean
-/-- `S_xmss3a20` is contained in `S_ext`. The statement is fixed from E0; the proof changes as
-disjuncts are added (`fun _ h => h` at E0, `fun _ h => Or.inl h` from E1). -/
-theorem xmss3a20_le_ext : ∀ i, S_xmss3a20 i → S_ext i
+-- KR/Ext/Set.lean (E0)
+def S_A (i : Instr) : Prop :=
+  False
+def S_B (i : Instr) : Prop :=
+  False
+def S_ext (i : Instr) : Prop := S_xmss3a20 i ∨ S_A i ∨ S_B i
+theorem xmss3a20_le_ext : ∀ i, S_xmss3a20 i → S_ext i := fun _ h => Or.inl h
 ```
 
-This E0 shape was compiled (§2.5, `Stmt2.lean`).
+The `False` is the value of an empty disjunction, not a placeholder for an unproved form: at E0,
+`S_ext i ↔ S_xmss3a20 i`, so `headline_ext` says exactly what `headline_990` says. A stage that
+lands batch `S_<b>` appends one line `  ∨ <Ns>.S_<b> i` to the body of `S_A` or `S_B`, and one
+line `    | exact <Ns>.instrSim_<b>` to the proof of `instrSim_A` or `instrSim_B`
+(`KR/HeadlineExt.lean`), which splits `∨` at reducible transparency whatever the length (so a
+batch predicate must be a `def`, not an `abbrev`). `S_ext`, `xmss3a20_le_ext` (statement and
+proof), `instrSim_ext` and every statement of `KR/HeadlineExt.lean` then stay byte-identical in
+every stage. The protocol is in the header of `KR/Ext/Set.lean`.
 
 ### 2.2 Monotonicity and the derived headlines
 
@@ -654,8 +663,9 @@ cd wt-brief && /usr/bin/time -f "user %U s, sys %S s, wall %e s, maxrss %M KB" \
 `S_C`'s batch predicates and `Enc.encX` do not exist yet, so `S_extX` and `headline_extX` were
 not compiled; their shape is the same as `S_ext`/`headline_ext` with `Enc.encX`.
 
-The `False` placeholders for `S_A`/`S_B` are **scratch-only**: no stage writes them (§2.1). The
-E0 shape differs (`S_ext := S_xmss3a20` plus `xmss3a20_le_ext`), and was compiled in a second
+(Round 2 text; superseded by the landed E0 shape of §2.1, which writes `S_A`/`S_B` as the empty
+disjunction `False`.) The `False` placeholders for `S_A`/`S_B` were scratch-only here. The planned
+E0 shape differed (`S_ext := S_xmss3a20` plus `xmss3a20_le_ext`), and was compiled in a second
 scratch file in round 2, `brief/round2/Stmt2.lean` (150 lines, sha256 `d9b0a971…ea4e65`). It
 imports `KrakenRefinement.Headline990` and `KrakenRefinement.Headline990.Step1` and contains the
 E0 `S_ext`, `xmss3a20_le_ext`, `headline_ext`, `headline_of_ext`, `headline_990_of_ext` in their
@@ -1111,8 +1121,9 @@ review is clean, as in DESIGN §6.6.
   the same with `KR/Ext/SetX.lean`. So the text `RefinementFor Enc.enc S_ext` stays, but
   `S_ext` grows at every stage. Each change must be a **strengthening**: the stage proves, in
   its defence's scratch file, `∀ i, S_ext_prev i → S_ext i` (one line: the new disjunction
-  contains the old one), and updates only the proof of `xmss3a20_le_ext` (§2.1), whose
-  statement is fixed from E0. `headline_of_ext`, `headline_990_of_ext`, `headline_sig_of_ext`
+  contains the old one). Under the landed E0 shape (§2.1) `xmss3a20_le_ext` and its proof
+  `Or.inl h` are fixed from E0 and no stage edits them; a stage appends one disjunct line and
+  one `| exact instrSim_<b>` line (protocol in the header of `KR/Ext/Set.lean`). `headline_of_ext`, `headline_990_of_ext`, `headline_sig_of_ext`
   and (from EL) `headline_step1_of_ext`, `headline_990_step1_of_ext` go through that lemma, so
   their text compiles unchanged from E0 on. No stage removes or narrows a disjunct.
 - **EL and the shared files.** EL's headlines live in `KR/Ext/Lift/Headline.lean`, a file EL owns
@@ -1145,7 +1156,7 @@ review is clean, as in DESIGN §6.6.
 
 | # | stage | files owned (new unless marked; shared files above not repeated) | forms | lines (extrapolated) | CPU (extrapolated) | peak RSS per file (extrapolated) |
 |---|---|---|---|---|---|---|
-| E0 | scaffolding: `refinementFor_mono`, `refinementSigFor_mono`, `refinementStep1For_mono`, `S_ext := S_xmss3a20` (no new forms yet), `xmss3a20_le_ext`, `headline_ext`, `headline_ext_sig`, `headline_ext_step1` (tier 1, §2.6), `headline_of_ext`, `headline_990_of_ext`, `headline_sig_of_ext`, guard theorem | `KR/Ext/Mono.lean`, `KR/Ext/Set.lean`, `KR/HeadlineExt.lean`, root imports (edit), `test/headline/Axioms.lean` (edit) | 0 | ~120 | < 10 s (§2.5 measured 0.9 CPU-s for the same content) | 1.8 GB (§2.5, measured) |
+| E0 | scaffolding: `refinementFor_mono`, `refinementSigFor_mono`, `refinementStep1For_mono`, `S_A`, `S_B` (empty), `S_ext := S_xmss3a20 ∨ S_A ∨ S_B` (no new forms yet, §2.1 as landed), `xmss3a20_le_ext`, `instrSim_A`/`instrSim_B` (the extension point), `headline_ext`, `headline_ext_sig`, `headline_ext_step1` (tier 1, §2.6), `headline_of_ext`, `headline_990_of_ext`, `headline_sig_of_ext`, guard theorems `headline_ext_memcpy_witness`, `headline_ext_step1_hyps` | `KR/Ext/Mono.lean`, `KR/Ext/Set.lean`, `KR/HeadlineExt.lean`, root imports (edit), `test/headline/Axioms.lean` (edit) | 0 | ~120 | < 10 s (§2.5 measured 0.9 CPU-s for the same content) | 1.8 GB (§2.5, measured) |
 | E1 | A-1 `S_aluCarry`, A-16 `S_reg32` | `Sim/Forms/AluCarry/`, `Model/Forms/AluCarry/`, `Sim/Forms/Reg32/`, `Model/Forms/Reg32/` | 27 | 2,700-4,000 | 27-140 s | 1.8-2.5 GB |
 | E2 | A-2, A-3 `S_unary2` (incl. the pilot's `neg64`) | `Sim/Forms/Unary2/`, `Model/Forms/Unary2/` | 8 | 900-1,300 | 9-46 s | 1.8-2.5 GB |
 | E3 | A-4, A-5 `S_shift2` | `Sim/Forms/Shift2/`, `Model/Forms/Shift2/` | 27 | 2,700-4,000 | 27-140 s | 1.8-2.5 GB |

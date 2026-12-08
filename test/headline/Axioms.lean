@@ -6,6 +6,7 @@ import KrakenRefinement.Headline990
 
 import KrakenRefinement.Headline.Step1
 import KrakenRefinement.Headline990.Step1
+import KrakenRefinement.HeadlineExt
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -299,3 +300,45 @@ example : stackCheck [pushI, subI 4096, probeI, subI 4096, probeI, subI 1096, ad
     true := by decide +kernel
 
 end StackCheckMutations
+
+/-! The extension to groups A and B (`doc/design/EXTEND-ABC.md`, stage E0 onward):
+`headline_ext : RefinementFor Enc.enc S_ext`, the mono lemmas, the existing headlines' statements
+re-derived from it, and the guards. Each stage E1-E8 appends its `#check_std_axioms` lines (fully
+qualified names) at the end of this file. -/
+section Ext
+open KrakenRefinement.Ext
+open KrakenRefinement.Programs3a20 (S_xmss3a20)
+example : RefinementFor Enc.enc S_ext := headline_ext
+example (W : Nat) : RefinementSigFor W Enc.enc S_ext := headline_ext_sig W
+example : RefinementStep1For Enc.enc S_ext := headline_ext_step1
+example : RefinementFor Enc.enc S_xmss := headline_of_ext
+example : RefinementFor Enc.enc S_xmss3a20 := headline_990_of_ext
+example (W : Nat) : RefinementSigFor W Enc.enc S_xmss := headline_sig_of_ext W
+example : S_ext = fun i => S_xmss3a20 i ∨ S_A i ∨ S_B i := rfl
+example : ∀ i, S_xmss3a20 i → S_ext i := xmss3a20_le_ext
+#check_std_axioms KrakenRefinement.Ext.refinementFor_mono
+#check_std_axioms KrakenRefinement.Ext.refinementSigFor_mono
+#check_std_axioms KrakenRefinement.Ext.refinementStep1For_mono
+#check_std_axioms KrakenRefinement.Ext.xmss3a20_le_ext
+#check_std_axioms KrakenRefinement.instrSim_A
+#check_std_axioms KrakenRefinement.instrSim_B
+#check_std_axioms KrakenRefinement.instrSim_ext
+#check_std_axioms KrakenRefinement.headline_ext
+#check_std_axioms KrakenRefinement.headline_ext_sig
+#check_std_axioms KrakenRefinement.headline_ext_step1
+#check_std_axioms KrakenRefinement.headline_of_ext
+#check_std_axioms KrakenRefinement.headline_990_of_ext
+#check_std_axioms KrakenRefinement.headline_sig_of_ext
+#check_std_axioms KrakenRefinement.headline_ext_memcpy_witness
+#check_std_axioms KrakenRefinement.headline_ext_step1_hyps
+end Ext
+
+section ConcreteExt
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := headline_ext_memcpy_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := headline_ext_step1_hyps (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteExt
+
+#print axioms KrakenRefinement.headline_ext
+#print axioms KrakenRefinement.headline_ext_step1

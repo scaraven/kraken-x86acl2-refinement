@@ -1868,6 +1868,14 @@ under `rspKind`; a parallel classifier `rspKindX`/`StackDisciplineX` in new file
 D-R) covers them, with `StackDiscipline p → StackDisciplineX p` proved in a scratch file so the
 old step1 headlines stay derivable. Decisions D-K to D-R are not yet in §8.
 
+*Stage E0 (landed).* `KR/Ext/Mono.lean` (`refinementFor_mono`, `refinementSigFor_mono`,
+`refinementStep1For_mono`), `KR/Ext/Set.lean` (`S_A`, `S_B`, both the empty disjunction until a
+batch lands; `S_ext := S_xmss3a20 ∨ S_A ∨ S_B`; `xmss3a20_le_ext`) and `KR/HeadlineExt.lean`
+(`headline_ext`, `headline_ext_sig`, `headline_ext_step1`, the derivations `headline_of_ext`,
+`headline_990_of_ext`, `headline_sig_of_ext`, and the guards `headline_ext_memcpy_witness`,
+`headline_ext_step1_hyps`). At E0 `S_ext` is `S_xmss3a20`, so nothing new is claimed yet; every
+existing `.olean.hash` is unchanged. Stages E1-E8 extend it by one-line appends (EXTEND-ABC §2.1).
+
 ---
 
 ## 7. Issues found so far
