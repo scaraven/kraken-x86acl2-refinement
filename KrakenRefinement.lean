@@ -109,3 +109,6 @@ import KrakenRefinement.Sim.Forms.Rot816.Sound
 import KrakenRefinement.Sim.Forms.Rot816.Excluded
 import KrakenRefinement.Ext.Rot816
 import KrakenRefinement.Ext.Rot816Witness
+import KrakenRefinement.Encoder.Vex
+import KrakenRefinement.Glue.EncTransfer
+import KrakenRefinement.Ext.EncXScalar

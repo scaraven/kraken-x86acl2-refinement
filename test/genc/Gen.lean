@@ -1,5 +1,6 @@
 import Lean.Data.Json
 import KrakenRefinement.Encoder.Hints
+import KrakenRefinement.Encoder.Vex
 import Kraken.X64.PrintATT
 import Kraken.X64.Parser
 
@@ -863,8 +864,266 @@ def check (seed n : Nat) (dir : String) : IO Unit := do
   -- One row per case that neither agrees nor is rejected by both sides.
   IO.FS.writeFile s!"{dir}/classes.tsv" ("\n".intercalate (rows ++ drows).toList ++ "\n")
 
+
+/-! ## Mode `x`: legacy SSE, VEX and `mulx` under the extended encoder `encodeX` (stage E9)
+
+`genc genx SEED N OUT` / `genc checkx SEED N OUT` do what `gen`/`check` do, for cases built by
+`genCasesX` (directed cases, then seeded random ones) and against `encodeX`
+(`Encoder/Vex.lean`), with the hints `hintsToTryX` (every scalar hint, with and without
+`vex3`). The scalar stream of `gen` is not touched, so the committed seed-1/seed-2 results stay
+reproducible. There are no data cases in this mode.
+-/
+
+instance : Inhabited RegMm := ⟨.mm0⟩
+
+def mmsLow : List RegMm :=
+  [.mm0, .mm1, .mm2, .mm3, .mm4, .mm5, .mm6, .mm7, .mm8, .mm9, .mm10, .mm11, .mm12, .mm13,
+   .mm14, .mm15]
+
+/-- A vector register number: 0-15, and 16-31 in 4% of cases (EVEX only: no SSE/VEX form). -/
+def genMm : G RegMm := do
+  if ← chance 4 then pick [.mm16, .mm17, .mm23, .mm31] else pick mmsLow
+
+def genXmm : G (AvxReg .W128) := do pure (.xmm (← genMm))
+def genYmm : G (AvxReg .W256) := do pure (.ymm (← genMm))
+
+/-- Register or memory (55% register), at width `w`. -/
+def genAvxRM {w} (n : Nat) (reg : G (AvxReg w)) : G (AvxRegOrMem w) := do
+  if ← chance 55 then pure (.avx (← reg)) else pure (.mem (← genMem n false))
+
+/-- A move: register ← register/memory, or memory ← register. -/
+def genAvxMove {w} (n : Nat) (reg : G (AvxReg w)) : G (AvxRegOrMem w × AvxRegOrMem w) := do
+  match ← rand 3 with
+  | 0 => pure (.avx (← reg), .avx (← reg))
+  | 1 => pure (.avx (← reg), .mem (← genMem n false))
+  | _ => pure (.mem (← genMem n false), .avx (← reg))
+
+def genPshufImm : G ConstExpr := do pick [i64 0, i64 0x1b, i64 0xe4, i64 0x4e, i64 255, i64 (← rand 256)]
+
+/-- A random SSE/VEX/`mulx` instruction for case `n`. -/
+def genInstrX (n : Nat) : G Instr := do
+  let aw ← if ← chance 8 then pure Width.W32 else pure Width.W64
+  let x := Instr.avx aw .W128
+  let y := Instr.avx aw .W256
+  match ← rand 14 with
+  | 0 => let (d, s) ← genAvxMove n genXmm; pure (x (.movups d s))
+  | 1 => let (d, s) ← genAvxMove n genXmm; pure (x (.movaps d s))
+  | 2 => let (d, s) ← genAvxMove n genXmm; pure (x (.movdqu d s))
+  | 3 => let (d, s) ← genAvxMove n genXmm; pure (x (.movdqa d s))
+  | 4 => pure (x (.paddd (.avx (← genXmm)) (← genAvxRM n genXmm)))
+  | 5 => pure (x (.pshufd (.avx (← genXmm)) (← genAvxRM n genXmm) (← genPshufImm)))
+  | 6 => let (d, s) ← genAvxMove n genXmm; pure (x (.vmovups d s))
+  | 7 => let (d, s) ← genAvxMove n genYmm; pure (y (.vmovups d s))
+  | 8 => let (d, s) ← genAvxMove n genXmm; pure (x (.vmovdqu d s))
+  | 9 => let (d, s) ← genAvxMove n genYmm; pure (y (.vmovdqu d s))
+  | 10 => pure (x (.vpaddd (.avx (← genXmm)) (.avx (← genXmm)) (← genAvxRM n genXmm)))
+  | 11 => pure (y (.vpaddd (.avx (← genYmm)) (.avx (← genYmm)) (← genAvxRM n genYmm)))
+  | 12 => pure (x .vzeroupper)
+  | _ =>
+    if ← chance 50 then
+      pure (.regular aw .W64 (.mulx (← genReg .W64) (← genReg .W64) (← genRM n false .W64)))
+    else
+      pure (.regular aw .W32 (.mulx (← genReg .W32) (← genReg .W32) (← genRM n false .W32)))
+
+/-- Directed cases: each form with low and high registers (VEX.R/X/B, so `c5` vs `c4`), SIB,
+rip, disp8/disp32, address size 32, and the forms both sides must reject. -/
+def directedX : List Instr :=
+  let x := Instr.avx .W64 .W128
+  let y := Instr.avx .W64 .W256
+  let x0 : AvxReg .W128 := .xmm .mm0
+  let x9 : AvxReg .W128 := .xmm .mm9
+  let y3 : AvxReg .W256 := .ymm .mm3
+  let y12 : AvxReg .W256 := .ymm .mm12
+  let mR8 : AddrExpr := ⟨some (.reg .r8), none, i64 0x40⟩
+  let mSib : AddrExpr := ⟨some (.reg .rax), some ⟨.r11, .W32⟩, i64 (-0x1000)⟩
+  let mRip : AddrExpr := ⟨some .rip, none, .sub (.label farL) .after_current_instruction⟩
+  let mRsp : AddrExpr := ⟨some (.reg .rsp), none, i64 8⟩
+  let mRbp : AddrExpr := ⟨some (.reg .rbp), none, i64 0⟩
+  [ x (.movups (.avx x0) (.avx x9)), x (.movups (.avx x9) (.mem mR8)), x (.movups (.mem mSib) (.avx x0)),
+    x (.movaps (.avx x9) (.avx x0)), x (.movaps (.avx x0) (.mem mRip)), x (.movaps (.mem mRsp) (.avx x9)),
+    x (.movdqu (.avx x9) (.avx x9)), x (.movdqu (.avx x0) (.mem mRbp)), x (.movdqu (.mem mR8) (.avx x9)),
+    x (.movdqa (.avx x0) (.avx x0)), x (.movdqa (.avx x9) (.mem mSib)), x (.movdqa (.mem mRip) (.avx x0)),
+    x (.paddd (.avx x9) (.avx x0)), x (.paddd (.avx x0) (.mem mR8)),
+    x (.pshufd (.avx x0) (.avx x9) (i64 0x1b)), x (.pshufd (.avx x9) (.mem mRip) (i64 0xff)),
+    x (.vmovups (.avx x0) (.avx x9)), x (.vmovups (.avx x9) (.mem mSib)), x (.vmovups (.mem mR8) (.avx x0)),
+    y (.vmovups (.avx y3) (.avx y12)), y (.vmovups (.avx y12) (.mem mRip)), y (.vmovups (.mem mRsp) (.avx y3)),
+    x (.vmovdqu (.avx x9) (.avx x0)), x (.vmovdqu (.avx x0) (.mem mR8)), x (.vmovdqu (.mem mRbp) (.avx x9)),
+    y (.vmovdqu (.avx y3) (.avx y3)), y (.vmovdqu (.avx y12) (.mem mSib)), y (.vmovdqu (.mem mR8) (.avx y12)),
+    x (.vpaddd (.avx x0) (.avx x9) (.avx x0)), x (.vpaddd (.avx x9) (.avx x0) (.mem mR8)),
+    y (.vpaddd (.avx y12) (.avx y3) (.avx y12)), y (.vpaddd (.avx y3) (.avx y12) (.mem mRip)),
+    x .vzeroupper,
+    .regular .W64 .W64 (.mulx (.low .rdx .W64) (.low .rax .W64) (.reg (.low .rcx .W64))),
+    .regular .W64 .W64 (.mulx (.low .r9 .W64) (.low .r12 .W64) (.mem mSib)),
+    .regular .W64 .W32 (.mulx (.low .rbx .W32) (.low .r8 .W32) (.reg (.low .r15 .W32))),
+    .regular .W64 .W32 (.mulx (.low .rsi .W32) (.low .rdi .W32) (.mem mRip)),
+    -- address size 32
+    .avx .W32 .W128 (.movdqu (.avx x0) (.mem ⟨some (.reg .rdi), none, i64 4⟩)),
+    .avx .W32 .W256 (.vmovdqu (.mem ⟨some (.reg .r9), some ⟨.rcx, .W64⟩, i64 0⟩) (.avx y3)),
+    -- both must reject: legacy SSE at ymm, memory-memory, a memory first source of vpaddd
+    y (.movups (.avx y3) (.avx y12)), x (.movdqu (.mem mR8) (.mem mSib)),
+    x (.vpaddd (.avx x0) (.mem mR8) (.avx x9)) ]
+
+def genCasesX (seed n : Nat) : List Case :=
+  let d := directedX
+  let (cs, _) := (do
+    let mut out : Array Case := #[]
+    for j in [0:n] do
+      let k ← rand 16
+      if h : j < d.length then out := out.push ⟨j, k, d[j]⟩
+      else out := out.push ⟨j, k, ← genInstrX j⟩
+    pure out : G (Array Case)).run ((UInt64.ofNat seed * 0x9E3779B97F4A7C15) ||| 1)
+  cs.toList
+
+/-- The reference text: constants rewritten as in `refText`. -/
+def refAvxRM {w} (n : Nat) : AvxRegOrMem w → Option (AvxRegOrMem w)
+  | .avx r => some (.avx r)
+  | .mem a => (refAddr n a).map .mem
+
+def refTextX (n : Nat) : Instr → Option String
+  | .avx aw w op =>
+    let op' : Option (AvxOperation w) := match op with
+      | .movups d s => return .movups (← refAvxRM n d) (← refAvxRM n s)
+      | .movaps d s => return .movaps (← refAvxRM n d) (← refAvxRM n s)
+      | .movdqu d s => return .movdqu (← refAvxRM n d) (← refAvxRM n s)
+      | .movdqa d s => return .movdqa (← refAvxRM n d) (← refAvxRM n s)
+      | .paddd d s => return .paddd (← refAvxRM n d) (← refAvxRM n s)
+      | .pshufd d s i => return .pshufd (← refAvxRM n d) (← refAvxRM n s) (← refV n i)
+      | .vmovups d s => return .vmovups (← refAvxRM n d) (← refAvxRM n s)
+      | .vmovdqu d s => return .vmovdqu (← refAvxRM n d) (← refAvxRM n s)
+      | .vpaddd d a b => return .vpaddd (← refAvxRM n d) (← refAvxRM n a) (← refAvxRM n b)
+      | o => some o
+    op'.map fun o => Kraken.X64.ATT.instr (.avx aw w o)
+  | .regular aw w (.mulx hi lo s) =>
+    (refRM n s).map fun s' => Kraken.X64.ATT.instr (.regular aw w (.mulx hi lo s'))
+  | i => refText n i
+
+/-- Hints of mode `x`: every scalar hint, first with the two-byte VEX prefix allowed, then with
+`vex3`. -/
+def hintsToTryX (style : NopStyle) : List HintX :=
+  (hintsToTry style).flatMap fun h => [(h, {}), (h, { vex3 := true })]
+
+def hintNameX (h : HintX) : String :=
+  let b := hintName h.1
+  if h.2.vex3 then (if b == "default" then "vex3" else b ++ ",vex3") else b
+
+def encMatchX (v : Variant) (c : Case) (a : Asm) : Option String :=
+  let L := labelsOf v
+  (hintsToTryX v.style).findSome? fun h =>
+    if encodeX L (Int64.ofNat a.s) a.bytes.length h c.instr == some a.bytes then some (hintNameX h)
+    else none
+
+def classifyX (v : Variant) (ref : Option Variant) (c : Case) : String × String := Id.run do
+  let some a := v.res[c.id]? | return ("missing", "")
+  let (L, addr) := if a.ok then (labelsOf v, a.s) else fakeLabels v c.id c.k
+  let encAny := (hintsToTryX v.style).any fun h => (encodeAtX L (Int64.ofNat addr) h c.instr).isSome
+  let refAgrees := match ref with
+    | some r => match r.res[c.id]? with
+      | some ra => ra.ok && (encMatchX r c ra).isSome
+      | none => false
+    | none => false
+  if a.ok then
+    match encMatchX v c a with
+    | some h => (if h == "default" then "agree" else "agree(hint)", h)
+    | none =>
+      let enc := encodeAtX L (Int64.ofNat a.s) ({ nops := v.style }, {}) c.instr
+      let detail := s!"asm [{hex a.bytes}] enc [{(enc.map hex).getD "none"}]"
+      if refAgrees then ("printer", detail)
+      else if !encAny then ("enc-none,asm-accepts", detail)
+      else ("disagree", detail)
+  else
+    if !encAny then ("both-reject", a.msg)
+    else if refAgrees then ("printer(rejected)", a.msg) else ("asm-rejects", a.msg)
+
+/-- Feature tags of a mode-`x` case: those of a scalar stand-in with the same memory operands
+(`lea` per address) and immediates, so that `aw32`, `rip-noncanonical`, `disp-oversize`, ... are
+computed by the same rules as in `features`. -/
+def featuresX (i : Instr) : List String :=
+  let addrs {w} : AvxRegOrMem w → List AddrExpr | .avx _ => [] | .mem a => [a]
+  let (aw, as, imms) : Width × List AddrExpr × List ConstExpr := match i with
+    | .avx aw _ op => match op with
+      | .movups d s | .movaps d s | .movdqu d s | .movdqa d s | .paddd d s
+      | .vmovups d s | .vmovdqu d s => (aw, addrs d ++ addrs s, [])
+      | .pshufd d s e => (aw, addrs d ++ addrs s, [e])
+      | .vpaddd d a b => (aw, addrs d ++ addrs a ++ addrs b, [])
+      | _ => (aw, [], [])
+    | .regular aw _ (.mulx _ _ (.mem a)) => (aw, [a], [])
+    | .regular aw _ _ => (aw, [], [])
+  let fs := as.flatMap (fun a => features (.regular aw .W64 (.lea (.low .rax .W64) a))) ++
+    imms.flatMap (fun e => features (.regular .W64 .W8 (.shl (.reg (.low .rax .W8)) (.imm8 e))))
+  fs.foldl (fun acc f => if acc.contains f then acc else acc ++ [f]) []
+
+def caseJsonX (c : Case) (rt : Option Bool) : Json :=
+  Json.mkObj [("id", c.id), ("k", c.k), ("att", Kraken.X64.ATT.instr c.instr),
+    ("intel", intelText c.instr),
+    ("ref", match refTextX c.id c.instr with | some t => Json.str t | none => Json.null),
+    ("roundtrip", match rt with | some b => Json.bool b | none => Json.null),
+    ("features", Json.arr ((featuresX c.instr).toArray.map Json.str))]
+
+def genx (seed n : Nat) (out : String) : IO Unit := do
+  let mut arr : Array Json := #[]
+  for c in genCasesX seed n do arr := arr.push (caseJsonX c (← roundtrip c.instr))
+  IO.FS.writeFile s!"{out}/cases.json" (Json.arr arr).compress
+
+/-- Short form of an instruction for the per-form table: its mnemonic and operand kinds. -/
+def formOf (i : Instr) : String :=
+  let att := Kraken.X64.ATT.instr i
+  let mn := (att.splitOn " ").head!
+  let kinds := match i with
+    | .avx _ w op =>
+      let k {w'} : AvxRegOrMem w' → String | .avx _ => "r" | .mem _ => "m"
+      let wn := match w with | .W128 => "x" | .W256 => "y" | .W512 => "z"
+      match op with
+      | .movups d s | .movaps d s | .movdqu d s | .movdqa d s | .paddd d s | .pshufd d s _
+      | .vmovups d s | .vmovdqu d s => s!"{wn} {k d},{k s}"
+      | .vpaddd d a b => s!"{wn} {k d},{k a},{k b}"
+      | _ => wn
+    | .regular _ w (.mulx _ _ s) =>
+      s!"{w.bits} {match s with | .reg _ => "r" | .mem _ => "m"}"
+    | _ => ""
+  s!"{mn} {kinds}"
+
+def checkx (seed n : Nat) (dir : String) : IO Unit := do
+  let cs := genCasesX seed n
+  let gRef ← loadVariant dir "gnu_ref" .gnu
+  let lRef ← loadVariant dir "llvm_ref" .llvm
+  let vs : List (Variant × Option Variant) :=
+    [(gRef, none), (lRef, none),
+     (← loadVariant dir "gnu_att" .gnu, some gRef), (← loadVariant dir "llvm_att" .llvm, some lRef),
+     (← loadVariant dir "gnu_intel" .gnu, some gRef), (← loadVariant dir "llvm_intel" .llvm, some lRef)]
+  let mut rows : Array String := #[]
+  for (v, ref) in vs do
+    let mut hist : Std.HashMap String Nat := {}
+    let mut forms : Std.HashMap String (Nat × Nat) := {}
+    let mut ex : Std.HashMap String (Array String) := {}
+    for c in cs do
+      let (cat, detail) := classifyX v ref c
+      let key := if cat == "agree" || cat == "agree(hint)" || cat == "both-reject" then cat
+        else s!"{cat} [{", ".intercalate (featuresX c.instr)}]"
+      hist := hist.insert key (hist.getD key 0 + 1)
+      let f := formOf c.instr
+      let (t, ag) := forms.getD f (0, 0)
+      forms := forms.insert f (t + 1, ag + (if cat == "agree" || cat == "agree(hint)" then 1 else 0))
+      if cat != "agree" && cat != "agree(hint)" && cat != "both-reject" then
+        rows := rows.push s!"{v.name}\t{c.id}\t{key}\t{detail}"
+      let line := s!"  #{c.id} att `{Kraken.X64.ATT.instr c.instr}` intel `{intelText c.instr}` ref `{(refTextX c.id c.instr).getD "-"}`: {detail}"
+      let arr := ex.getD key #[]
+      if arr.size < 6 then ex := ex.insert key (arr.push line)
+    IO.println s!"== {v.name}: {cs.length} cases"
+    for (k, cnt) in hist.toList.mergeSort (fun a b => a.1 ≤ b.1) do
+      IO.println s!"{k}: {cnt}"
+    IO.println "per form (cases, agree):"
+    for (f, (t, ag)) in forms.toList.mergeSort (fun a b => a.1 ≤ b.1) do
+      IO.println s!"  {f}: {t} {ag}"
+    for (k, arr) in ex.toList.mergeSort (fun a b => a.1 ≤ b.1) do
+      if k != "agree" && k != "agree(hint)" then
+        IO.println s!"-- {k}"
+        for l in arr do IO.println l
+  IO.FS.writeFile s!"{dir}/classes.tsv" ("\n".intercalate rows.toList ++ "\n")
+
 def main (args : List String) : IO UInt32 := do
   match args with
   | ["gen", seed, n, out] => gen seed.toNat! n.toNat! out; return 0
   | ["check", seed, n, dir] => check seed.toNat! n.toNat! dir; return 0
-  | _ => IO.eprintln "usage: genc gen|check SEED N DIR"; return 2
+  | ["genx", seed, n, out] => genx seed.toNat! n.toNat! out; return 0
+  | ["checkx", seed, n, dir] => checkx seed.toNat! n.toNat! dir; return 0
+  | _ => IO.eprintln "usage: genc gen|check|genx|checkx SEED N DIR"; return 2

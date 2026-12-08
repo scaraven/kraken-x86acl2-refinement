@@ -132,3 +132,37 @@ and compares the bytes with the `Enc.enc` bytes the hardware run used (default h
 `python3 -I test/genc/e1/as_check.py test/hw/e1/run.out WORK > test/genc/e1/as_check.out`
 (61 texts, all agree). `Gen.lean` already generates `adc`/`sbb` and the other E1 operations; it
 was not rerun for E1, and LLVM MC was not run on the E1 texts.
+
+## Mode x (stage E9): SSE, VEX and `mulx` against `encodeX`
+
+```
+test/genc/setup.sh WORK                 # links Encoder/Vex.lean too
+(cd WORK && timeout 2400 lake build genc)
+timeout 1800 python3 -I test/genc/drive.py WORK 1 3000 x   # results in WORK/outx
+cp WORK/outx/check.txt test/genc/results-x.txt
+python3 -I test/genc/causes.py WORK/outx > test/genc/causes-x.txt
+```
+
+`genc genx`/`checkx` (driven by `drive.py ... x`) build their own cases (`genCasesX`: 42
+directed, then random) and compare with `encodeX` (`KrakenRefinement/Encoder/Vex.lean`) under
+`hintsToTryX` (every scalar hint, without and with `vex3`). The scalar mode is unchanged: its
+cases, seeds and outputs are the same as before E9. Its cause tables (`causes.txt`,
+`causes-seed2.txt`) gain one legend line, `evex`, because `causes.py` prints every cause's legend;
+the counts are unchanged.
+* Forms: `movups`, `movaps`, `movdqu`, `movdqa` (xmm; r,r · r,m · m,r), `paddd`, `pshufd`
+  (xmm; r,r · r,m), `vmovups`, `vmovdqu` (xmm and ymm; r,r · r,m · m,r, the ymm stores
+  included), `vpaddd` (xmm and ymm; r,r,r · r,r,m), `vzeroupper`, `mulx` (32 and 64 bits; r · m).
+* Registers 0-15 (VEX.R/X/B, so `c5` and `c4`); each vector register is drawn from 16-31 with
+  probability 4% (`genMm`), so about 6% of the random cases contain one (seed 1: 176 of 2958;
+  seed 2: 158). Those have no SSE or VEX encoding, the assemblers emit EVEX, `encodeX` gives `none` (cause `evex`). Memory
+  operands use the scalar `genMem` (rip, SIB at every scale, absolute, disp classes); 8% of the
+  cases use address size 32. No "weird" constants; no data words.
+* `checkx` prints, per variant, the class counts and a per-form table (cases, agreeing cases).
+* Results: `results-x.txt`/`causes-x.txt` (seed 1, cases.json sha256 `10142b4b…34ad8cf3`) and
+  `results-x-seed2.txt`/`causes-x-seed2.txt` (seed 2, `a6313f54…5341d9de8`).
+* Assemblers never choose `c4` where `c5` would do, so the random rows never select `vex3`, and
+  `genPshufImm` draws 0..255 only. `x/Vex3.lean` has 12 fixed rows for both: ten `{vex3}` texts
+  (map `0f` and `0f38`, VEX.R/X/B set, SIB, `mulx` 32 and 64 with memory) and two negative
+  `pshufd` immediates. `python3 -I test/genc/x/vex3_check.py WORK2 > test/genc/x/vex3_check.out`
+  (repo root, after `lake build KrakenRefinement.Encoder.Vex KrakenRefinement.Encoder.Hints`)
+  assembles each text alone with GNU as and LLVM MC and compares: 12 of 12 agree.

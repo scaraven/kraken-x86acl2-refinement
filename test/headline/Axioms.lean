@@ -19,6 +19,7 @@ import KrakenRefinement.Ext.E1.Witness
 import KrakenRefinement.Sim.Forms.Rot816.Excluded
 import KrakenRefinement.Ext.Rot816
 import KrakenRefinement.Ext.Rot816Witness
+import KrakenRefinement.Ext.EncXScalar
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -553,3 +554,9 @@ local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_rcr8_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 example := KrakenRefinement.Ext.headline_ext_ror16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteRot816
+#check_std_axioms KrakenRefinement.instrSim_transfer
+#check_std_axioms KrakenRefinement.refinementFor_enc_restrict
+#check_std_axioms KrakenRefinement.Enc.encExtX
+#check_std_axioms KrakenRefinement.Enc.encX_length
+#check_std_axioms KrakenRefinement.Ext.instrSim_ext_encX
+#check_std_axioms KrakenRefinement.Ext.headline_ext_encX

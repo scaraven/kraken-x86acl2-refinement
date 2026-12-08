@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Gate G-enc driver: assemble the generated cases with GNU as and LLVM MC, link, extract.
 
-Usage: drive.py WORKDIR SEED N
+Usage: drive.py WORKDIR SEED N [x]
   WORKDIR: the Lake project made by setup.sh (exe `genc` built); results go to WORKDIR/out.
+  x: mode `x` (SSE/VEX/mulx cases against the extended encoder, `genc genx`/`checkx`); results
+  go to WORKDIR/outx.
 
 For each (assembler, printer) in {gnu, llvm} x {att, intel, ref} it writes one assembly file
 in which every case has its own section:
@@ -19,7 +21,10 @@ Output: WORKDIR/out/res_<asm>_<printer>.json, read by `genc check`.
 import json, os, re, struct, subprocess, sys
 
 W, SEED, N = sys.argv[1], sys.argv[2], sys.argv[3]
-OUT = os.path.join(W, "out")
+MODE = sys.argv[4] if len(sys.argv) > 4 else ""
+if MODE not in ("", "x"):
+    raise SystemExit(f"unknown mode {MODE!r}")
+OUT = os.path.join(W, "out" + MODE)
 os.makedirs(OUT, exist_ok=True)
 HERE = os.path.dirname(os.path.abspath(__file__))
 RUSTC_AS = os.path.join(HERE, "rustc_as.sh")
@@ -29,7 +34,7 @@ def sh(args, **kw):
     return subprocess.run(args, capture_output=True, text=True, **kw)
 
 
-r = sh(["lake", "env", ".lake/build/bin/genc", "gen", SEED, N, OUT], cwd=W, timeout=3600)
+r = sh(["lake", "env", ".lake/build/bin/genc", "gen" + MODE, SEED, N, OUT], cwd=W, timeout=3600)
 if r.returncode:
     raise SystemExit(r.stderr)
 cases = json.load(open(os.path.join(OUT, "cases.json")))
@@ -172,7 +177,7 @@ def variant(asm, printer):
 for asm in ("gnu", "llvm"):
     for printer in ("att", "intel", "ref"):
         variant(asm, printer)
-r = sh(["lake", "env", ".lake/build/bin/genc", "check", SEED, N, OUT], cwd=W, timeout=3600)
+r = sh(["lake", "env", ".lake/build/bin/genc", "check" + MODE, SEED, N, OUT], cwd=W, timeout=3600)
 open(os.path.join(OUT, "check.txt"), "w").write(r.stdout)
 if r.returncode:
     raise SystemExit(r.stderr)

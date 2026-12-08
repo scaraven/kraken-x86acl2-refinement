@@ -250,10 +250,33 @@ maps to a cause; no row is unmapped.
     where labels cancel (Known risk, as #1869 in seed 1).
 * F1 shows again (#1069, `pushw $c1069_f-c1069_b` → Intel `push OFFSET (…)` → `68 00 01 00 00`).
 
+## Mode x: SSE, VEX and `mulx` (stage E9)
+
+`test/genc/results-x.txt` and `causes-x.txt` (seed 1), `results-x-seed2.txt` and
+`causes-x-seed2.txt` (seed 2): 3000 cases each against `encodeX` (`Encoder/Vex.lean`), 42
+directed and 2958 random (README, "Mode x").
+* Every form the encoder covers agrees with both assemblers on its assembled cases (per-form
+  table in the results); no case is `disagree` except the known F4 rows (aw32 lost by the
+  printer; `causes.py` checks that `encodeX`'s bytes are the assembler's with `67` in front).
+* Seed 1, `gnu_ref`: 2558 agree, 57 agree(hint), 276 both-reject; `llvm_ref`: 2509, 106, 258.
+  Seed 2, `gnu_ref`: 2594, 64, 254; `llvm_ref`: 2537, 121, 239.
+* Causes of the other rows (both seeds, every variant): F4, `relocAw32`, `trunc`, `aw32rip`, as
+  in the scalar runs, and the new `evex` (a vector register 16-31: the assemblers emit EVEX,
+  which `encodeX` does not cover). 0 unmapped.
+* LLVM MC swaps the two sources of a register-register `vpaddd` to reach the two-byte VEX
+  prefix; `encodeX` has that encoding under the `swap` hint (the sum is the same).
+* The scalar mode was rerun after E9 (seeds 1 and 2): its `cases.json` is unchanged (sha256
+  `c4c20598…388c7215` for seed 1) and its output equals `results.txt`/`results-seed2.txt` except
+  for the work-directory path in linker messages. `causes.txt`/`causes-seed2.txt` were
+  regenerated: the counts are unchanged, the legend gained the `evex` line.
+* Fixed rows (`test/genc/x/`, `vex3_check.out`): the `vex3` hint, which no assembler picks on
+  its own, on ten `{vex3}` texts (maps `0f`/`0f38`, VEX.R/X/B, SIB, `mulx`), and two negative
+  `pshufd` immediates: `encodeAtX` equals GNU as and LLVM MC on all 12.
+
 ## Caveats
 
 * Two seeds (1 and 2), 3000 instructions and 600 data words each. Shapes outside the generator
-  are not tested: AVX, `mulx`, every operand form of every operation, scales and indexes
+  are not tested in the scalar mode: AVX and `mulx` (see mode x), every operand form of every operation, scales and indexes
   combined with every base, and `byteArray` directives.
 * `nop n` goes up to n = 40 and `.nopalign` up to 64, so GNU's padding of 88 bytes or more,
   which starts with a jump (`Encoder/Nops.lean`), is not exercised; `nops .gnu` does not model it.

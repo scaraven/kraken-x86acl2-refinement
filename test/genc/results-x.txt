@@ -1,0 +1,504 @@
+== gnu_ref: 3000 cases
+agree: 2558
+agree(hint): 57
+asm-rejects [aw32, disp-oversize]: 2
+both-reject: 276
+disagree [aw32]: 14
+enc-none,asm-accepts []: 64
+enc-none,asm-accepts [aw32]: 29
+per form (cases, agree):
+  movaps x m,r: 66 58
+  movaps x r,m: 82 69
+  movaps x r,r: 63 57
+  movdqa x m,r: 81 62
+  movdqa x r,m: 73 61
+  movdqa x r,r: 63 61
+  movdqu x m,m: 1 0
+  movdqu x m,r: 67 59
+  movdqu x r,m: 64 50
+  movdqu x r,r: 66 58
+  movups x m,r: 71 61
+  movups x r,m: 54 47
+  movups x r,r: 75 62
+  movups y r,r: 1 0
+  mulx 32 m: 48 42
+  mulx 32 r: 56 56
+  mulx 64 m: 57 52
+  mulx 64 r: 60 60
+  paddd x r,m: 104 82
+  paddd x r,r: 107 92
+  pshufd x r,m: 98 81
+  pshufd x r,r: 123 115
+  vmovdqu x m,r: 78 63
+  vmovdqu x r,m: 83 68
+  vmovdqu x r,r: 82 78
+  vmovdqu y m,r: 71 60
+  vmovdqu y r,m: 71 57
+  vmovdqu y r,r: 53 47
+  vmovups x m,r: 86 76
+  vmovups x r,m: 63 54
+  vmovups x r,r: 78 73
+  vmovups y m,r: 72 59
+  vmovups y r,m: 69 59
+  vmovups y r,r: 70 61
+  vpaddd x r,m,r: 1 0
+  vpaddd x r,r,m: 100 76
+  vpaddd x r,r,r: 100 87
+  vpaddd y r,r,m: 92 78
+  vpaddd y r,r,r: 119 102
+  vzeroupper x: 232 232
+-- asm-rejects [aw32, disp-oversize]
+  #1701 att `vpaddd 8166744422601945459, %ymm15, %ymm11` intel `vpaddd ymm11, ymm15, YMMWORD PTR [8166744422601945459]` ref `vpaddd 8166744422601945459, %ymm15, %ymm11`: asm: operand type mismatch for `vpaddd'
+  #1722 att `vmovdqu %xmm7, -208403387134659880` intel `vmovdqu XMMWORD PTR [-208403387134659880], xmm7` ref `vmovdqu %xmm7, -208403387134659880`: asm: operand type mismatch for `vmovdqu'
+-- both-reject
+  #39 att `movups %ymm12, %ymm3` intel `movups ymm3, ymm12` ref `movups %ymm12, %ymm3`: asm: operand size mismatch for `movups'
+  #40 att `movdqu -4096(%rax,%r11,4), 64(%r8)` intel `movdqu XMMWORD PTR [r8+64], XMMWORD PTR [rax+r11*4+-4096]` ref `movdqu -4096(%rax,%r11,4), 64(%r8)`: asm: operand size mismatch for `movdqu'
+  #41 att `vpaddd %xmm9, 64(%r8), %xmm0` intel `vpaddd xmm0, XMMWORD PTR [r8+64], xmm9` ref `vpaddd %xmm9, 64(%r8), %xmm0`: asm: operand size mismatch for `vpaddd'
+  #45 att `paddd (%r8,%rsp,8), %xmm5` intel `paddd xmm5, XMMWORD PTR [r8+rsp*8+0]` ref `paddd (%r8,%rsp,8), %xmm5`: asm: `(%r8,%rsp,8)' is not a valid base/index expression
+  #60 att `paddd 221562377704736039(%rax,%rdi,1), %xmm5` intel `paddd xmm5, XMMWORD PTR [rax+rdi*1+221562377704736039]` ref `paddd 221562377704736039(%rax,%rdi,1), %xmm5`: asm: 0x31325cf02ae8527 out of range of signed 32bit displacement
+  #65 att `paddd 4762053990575066494(%rcx), %xmm9` intel `paddd xmm9, XMMWORD PTR [rcx+4762053990575066494]` ref `paddd 4762053990575066494(%rcx), %xmm9`: asm: 0x421636dfbd754d7e out of range of signed 32bit displacement
+-- disagree [aw32]
+  #47 att `movdqa %xmm0, 45` intel `movdqa XMMWORD PTR [45], xmm0` ref `movdqa %xmm0, 45`: asm [66 0f 7f 04 25 2d 00 00 00] enc [67 66 0f 7f 04 25 2d 00 00 00]
+  #141 att `vmovdqu -256, %xmm14` intel `vmovdqu xmm14, XMMWORD PTR [-256]` ref `vmovdqu -256, %xmm14`: asm [c5 7a 6f 34 25 00 ff ff ff] enc [67 c5 7a 6f 34 25 00 ff ff ff]
+  #333 att `movups %xmm11, 3` intel `movups XMMWORD PTR [3], xmm11` ref `movups %xmm11, 3`: asm [44 0f 11 1c 25 03 00 00 00] enc [67 44 0f 11 1c 25 03 00 00 00]
+  #415 att `vpaddd 0, %xmm15, %xmm6` intel `vpaddd xmm6, xmm15, XMMWORD PTR [0]` ref `vpaddd 0, %xmm15, %xmm6`: asm [c5 81 fe 34 25 00 00 00 00] enc [67 c5 81 fe 34 25 00 00 00 00]
+  #594 att `vmovdqu 0, %ymm0` intel `vmovdqu ymm0, YMMWORD PTR [0]` ref `vmovdqu 0, %ymm0`: asm [c5 fe 6f 04 25 00 00 00 00] enc [67 c5 fe 6f 04 25 00 00 00 00]
+  #1091 att `vmovups -110, %xmm4` intel `vmovups xmm4, XMMWORD PTR [-110]` ref `vmovups -110, %xmm4`: asm [c5 f8 10 24 25 92 ff ff ff] enc [67 c5 f8 10 24 25 92 ff ff ff]
+-- enc-none,asm-accepts []
+  #58 att `vmovups %ymm10, %ymm23` intel `vmovups ymm23, ymm10` ref `vmovups %ymm10, %ymm23`: asm [62 c1 7c 28 10 fa] enc [none]
+  #128 att `vmovups %ymm0, %ymm16` intel `vmovups ymm16, ymm0` ref `vmovups %ymm0, %ymm16`: asm [62 e1 7c 28 10 c0] enc [none]
+  #212 att `vpaddd %xmm1, %xmm23, %xmm1` intel `vpaddd xmm1, xmm23, xmm1` ref `vpaddd %xmm1, %xmm23, %xmm1`: asm [62 f1 45 00 fe c9] enc [none]
+  #234 att `vpaddd %xmm15, %xmm23, %xmm2` intel `vpaddd xmm2, xmm23, xmm15` ref `vpaddd %xmm15, %xmm23, %xmm2`: asm [62 d1 45 00 fe d7] enc [none]
+  #275 att `vpaddd %ymm4, %ymm8, %ymm16` intel `vpaddd ymm16, ymm8, ymm4` ref `vpaddd %ymm4, %ymm8, %ymm16`: asm [62 e1 3d 28 fe c4] enc [none]
+  #388 att `vpaddd %ymm12, %ymm1, %ymm31` intel `vpaddd ymm31, ymm1, ymm12` ref `vpaddd %ymm12, %ymm1, %ymm31`: asm [62 41 75 28 fe fc] enc [none]
+-- enc-none,asm-accepts [aw32]
+  #129 att `vpaddd -38(,%r14d,8), %xmm23, %xmm9` intel `vpaddd xmm9, xmm23, XMMWORD PTR [r14d*8+-38]` ref `vpaddd -38(,%r14d,8), %xmm23, %xmm9`: asm [67 62 31 45 00 fe 0c f5 da ff ff ff] enc [none]
+  #196 att `vmovups %ymm31, -119(%rip)` intel `vmovups YMMWORD PTR [rip+-119], ymm31` ref `vmovups %ymm31, -119(%rip)`: asm [62 61 7c 28 11 3d 89 ff ff ff] enc [none]
+  #257 att `vmovups %ymm5, c257_f(%rip)` intel `vmovups YMMWORD PTR [rip+c257_f], ymm5` ref `vmovups %ymm5, c257_f(%rip)`: asm [c5 fc 11 2d 6b 00 00 00] enc [none]
+  #288 att `movups 58(%rip), %xmm15` intel `movups xmm15, XMMWORD PTR [rip+58]` ref `movups 58(%rip), %xmm15`: asm [44 0f 10 3d 3a 00 00 00] enc [none]
+  #671 att `movaps farL+-2(%rip), %xmm9` intel `movaps xmm9, XMMWORD PTR [rip+(farL + -2)]` ref `movaps -2+farL(%rip), %xmm9`: asm [44 0f 28 0d b3 5d 0a 00] enc [none]
+  #704 att `vmovups farL(%ebp), %ymm16` intel `vmovups ymm16, YMMWORD PTR [ebp+farL]` ref `vmovups farL(%ebp), %ymm16`: asm [67 62 e1 7c 28 10 85 00 50 4d 00] enc [none]
+== llvm_ref: 3000 cases
+agree: 2509
+agree(hint): 106
+both-reject: 258
+disagree [aw32, disp-oversize]: 2
+disagree [aw32]: 14
+enc-none,asm-accepts []: 64
+enc-none,asm-accepts [aw32]: 29
+enc-none,asm-accepts [disp-oversize]: 18
+per form (cases, agree):
+  movaps x m,r: 66 58
+  movaps x r,m: 82 69
+  movaps x r,r: 63 57
+  movdqa x m,r: 81 62
+  movdqa x r,m: 73 61
+  movdqa x r,r: 63 61
+  movdqu x m,m: 1 0
+  movdqu x m,r: 67 59
+  movdqu x r,m: 64 50
+  movdqu x r,r: 66 58
+  movups x m,r: 71 61
+  movups x r,m: 54 47
+  movups x r,r: 75 62
+  movups y r,r: 1 0
+  mulx 32 m: 48 42
+  mulx 32 r: 56 56
+  mulx 64 m: 57 52
+  mulx 64 r: 60 60
+  paddd x r,m: 104 82
+  paddd x r,r: 107 92
+  pshufd x r,m: 98 81
+  pshufd x r,r: 123 115
+  vmovdqu x m,r: 78 63
+  vmovdqu x r,m: 83 68
+  vmovdqu x r,r: 82 78
+  vmovdqu y m,r: 71 60
+  vmovdqu y r,m: 71 57
+  vmovdqu y r,r: 53 47
+  vmovups x m,r: 86 76
+  vmovups x r,m: 63 54
+  vmovups x r,r: 78 73
+  vmovups y m,r: 72 59
+  vmovups y r,m: 69 59
+  vmovups y r,r: 70 61
+  vpaddd x r,m,r: 1 0
+  vpaddd x r,r,m: 100 76
+  vpaddd x r,r,r: 100 87
+  vpaddd y r,r,m: 92 78
+  vpaddd y r,r,r: 119 102
+  vzeroupper x: 232 232
+-- both-reject
+  #39 att `movups %ymm12, %ymm3` intel `movups ymm3, ymm12` ref `movups %ymm12, %ymm3`: asm: invalid operand for instruction
+  #40 att `movdqu -4096(%rax,%r11,4), 64(%r8)` intel `movdqu XMMWORD PTR [r8+64], XMMWORD PTR [rax+r11*4+-4096]` ref `movdqu -4096(%rax,%r11,4), 64(%r8)`: asm: invalid operand for instruction
+  #41 att `vpaddd %xmm9, 64(%r8), %xmm0` intel `vpaddd xmm0, XMMWORD PTR [r8+64], xmm9` ref `vpaddd %xmm9, 64(%r8), %xmm0`: asm: invalid operand for instruction
+  #45 att `paddd (%r8,%rsp,8), %xmm5` intel `paddd xmm5, XMMWORD PTR [r8+rsp*8+0]` ref `paddd (%r8,%rsp,8), %xmm5`: asm: invalid base+index expression
+  #60 att `paddd 221562377704736039(%rax,%rdi,1), %xmm5` intel `paddd xmm5, XMMWORD PTR [rax+rdi*1+221562377704736039]` ref `paddd 221562377704736039(%rax,%rdi,1), %xmm5`: asm: displacement 221562377704736039 is not within [-2147483648, 2147483647]
+  #65 att `paddd 4762053990575066494(%rcx), %xmm9` intel `paddd xmm9, XMMWORD PTR [rcx+4762053990575066494]` ref `paddd 4762053990575066494(%rcx), %xmm9`: asm: displacement 4762053990575066494 is not within [-2147483648, 2147483647]
+-- disagree [aw32, disp-oversize]
+  #1701 att `vpaddd 8166744422601945459, %ymm15, %ymm11` intel `vpaddd ymm11, ymm15, YMMWORD PTR [8166744422601945459]` ref `vpaddd 8166744422601945459, %ymm15, %ymm11`: asm [c5 05 fe 1c 25 73 71 97 78] enc [67 c5 05 fe 1c 25 73 71 97 78]
+  #1722 att `vmovdqu %xmm7, -208403387134659880` intel `vmovdqu XMMWORD PTR [-208403387134659880], xmm7` ref `vmovdqu %xmm7, -208403387134659880`: asm [c5 fa 7f 3c 25 d8 b2 d9 3b] enc [67 c5 fa 7f 3c 25 d8 b2 d9 3b]
+-- disagree [aw32]
+  #47 att `movdqa %xmm0, 45` intel `movdqa XMMWORD PTR [45], xmm0` ref `movdqa %xmm0, 45`: asm [66 0f 7f 04 25 2d 00 00 00] enc [67 66 0f 7f 04 25 2d 00 00 00]
+  #141 att `vmovdqu -256, %xmm14` intel `vmovdqu xmm14, XMMWORD PTR [-256]` ref `vmovdqu -256, %xmm14`: asm [c5 7a 6f 34 25 00 ff ff ff] enc [67 c5 7a 6f 34 25 00 ff ff ff]
+  #333 att `movups %xmm11, 3` intel `movups XMMWORD PTR [3], xmm11` ref `movups %xmm11, 3`: asm [44 0f 11 1c 25 03 00 00 00] enc [67 44 0f 11 1c 25 03 00 00 00]
+  #415 att `vpaddd 0, %xmm15, %xmm6` intel `vpaddd xmm6, xmm15, XMMWORD PTR [0]` ref `vpaddd 0, %xmm15, %xmm6`: asm [c5 81 fe 34 25 00 00 00 00] enc [67 c5 81 fe 34 25 00 00 00 00]
+  #594 att `vmovdqu 0, %ymm0` intel `vmovdqu ymm0, YMMWORD PTR [0]` ref `vmovdqu 0, %ymm0`: asm [c5 fe 6f 04 25 00 00 00 00] enc [67 c5 fe 6f 04 25 00 00 00 00]
+  #1091 att `vmovups -110, %xmm4` intel `vmovups xmm4, XMMWORD PTR [-110]` ref `vmovups -110, %xmm4`: asm [c5 f8 10 24 25 92 ff ff ff] enc [67 c5 f8 10 24 25 92 ff ff ff]
+-- enc-none,asm-accepts []
+  #58 att `vmovups %ymm10, %ymm23` intel `vmovups ymm23, ymm10` ref `vmovups %ymm10, %ymm23`: asm [62 c1 7c 28 10 fa] enc [none]
+  #128 att `vmovups %ymm0, %ymm16` intel `vmovups ymm16, ymm0` ref `vmovups %ymm0, %ymm16`: asm [62 e1 7c 28 10 c0] enc [none]
+  #212 att `vpaddd %xmm1, %xmm23, %xmm1` intel `vpaddd xmm1, xmm23, xmm1` ref `vpaddd %xmm1, %xmm23, %xmm1`: asm [62 f1 45 00 fe c9] enc [none]
+  #234 att `vpaddd %xmm15, %xmm23, %xmm2` intel `vpaddd xmm2, xmm23, xmm15` ref `vpaddd %xmm15, %xmm23, %xmm2`: asm [62 d1 45 00 fe d7] enc [none]
+  #275 att `vpaddd %ymm4, %ymm8, %ymm16` intel `vpaddd ymm16, ymm8, ymm4` ref `vpaddd %ymm4, %ymm8, %ymm16`: asm [62 e1 3d 28 fe c4] enc [none]
+  #388 att `vpaddd %ymm12, %ymm1, %ymm31` intel `vpaddd ymm31, ymm1, ymm12` ref `vpaddd %ymm12, %ymm1, %ymm31`: asm [62 41 75 28 fe fc] enc [none]
+-- enc-none,asm-accepts [aw32]
+  #129 att `vpaddd -38(,%r14d,8), %xmm23, %xmm9` intel `vpaddd xmm9, xmm23, XMMWORD PTR [r14d*8+-38]` ref `vpaddd -38(,%r14d,8), %xmm23, %xmm9`: asm [67 62 31 45 00 fe 0c f5 da ff ff ff] enc [none]
+  #196 att `vmovups %ymm31, -119(%rip)` intel `vmovups YMMWORD PTR [rip+-119], ymm31` ref `vmovups %ymm31, -119(%rip)`: asm [62 61 7c 28 11 3d 89 ff ff ff] enc [none]
+  #257 att `vmovups %ymm5, c257_f(%rip)` intel `vmovups YMMWORD PTR [rip+c257_f], ymm5` ref `vmovups %ymm5, c257_f(%rip)`: asm [c5 fc 11 2d 6b 00 00 00] enc [none]
+  #288 att `movups 58(%rip), %xmm15` intel `movups xmm15, XMMWORD PTR [rip+58]` ref `movups 58(%rip), %xmm15`: asm [44 0f 10 3d 3a 00 00 00] enc [none]
+  #671 att `movaps farL+-2(%rip), %xmm9` intel `movaps xmm9, XMMWORD PTR [rip+(farL + -2)]` ref `movaps -2+farL(%rip), %xmm9`: asm [44 0f 28 0d 73 77 0a 00] enc [none]
+  #704 att `vmovups farL(%ebp), %ymm16` intel `vmovups ymm16, YMMWORD PTR [ebp+farL]` ref `vmovups farL(%ebp), %ymm16`: asm [67 62 e1 7c 28 10 85 00 70 4d 00] enc [none]
+-- enc-none,asm-accepts [disp-oversize]
+  #80 att `movdqu -9223372036854775808, %xmm3` intel `movdqu xmm3, XMMWORD PTR [-9223372036854775808]` ref `movdqu -9223372036854775808, %xmm3`: asm [f3 0f 6f 1c 25 00 00 00 00] enc [none]
+  #169 att `movdqu 2147483648, %xmm14` intel `movdqu xmm14, XMMWORD PTR [2147483648]` ref `movdqu 2147483648, %xmm14`: asm [f3 44 0f 6f 34 25 00 00 00 80] enc [none]
+  #225 att `pshufd $0, -9082475050045825050, %xmm3` intel `pshufd xmm3, XMMWORD PTR [-9082475050045825050], 0` ref `pshufd $0, -9082475050045825050, %xmm3`: asm [66 0f 70 1c 25 e6 9f ab 20 00] enc [none]
+  #269 att `mulx -1722306174274875730, %r15, %rsi` intel `mulx rsi, r15, QWORD PTR [-1722306174274875730]` ref `mulx -1722306174274875730, %r15, %rsi`: asm [c4 e2 83 f6 34 25 ae 4e e2 df] enc [none]
+  #337 att `vpaddd -1482625463867265478, %xmm12, %xmm14` intel `vpaddd xmm14, xmm12, XMMWORD PTR [-1482625463867265478]` ref `vpaddd -1482625463867265478, %xmm12, %xmm14`: asm [c5 19 fe 34 25 3a 2e 3e f3] enc [none]
+  #719 att `vpaddd 9223372036854775807, %ymm10, %ymm6` intel `vpaddd ymm6, ymm10, YMMWORD PTR [9223372036854775807]` ref `vpaddd 9223372036854775807, %ymm10, %ymm6`: asm [c5 ad fe 34 25 ff ff ff ff] enc [none]
+== gnu_att: 3000 cases
+agree: 2558
+agree(hint): 57
+asm-rejects [aw32, disp-oversize]: 2
+both-reject: 276
+disagree [aw32]: 14
+enc-none,asm-accepts []: 64
+enc-none,asm-accepts [aw32]: 29
+per form (cases, agree):
+  movaps x m,r: 66 58
+  movaps x r,m: 82 69
+  movaps x r,r: 63 57
+  movdqa x m,r: 81 62
+  movdqa x r,m: 73 61
+  movdqa x r,r: 63 61
+  movdqu x m,m: 1 0
+  movdqu x m,r: 67 59
+  movdqu x r,m: 64 50
+  movdqu x r,r: 66 58
+  movups x m,r: 71 61
+  movups x r,m: 54 47
+  movups x r,r: 75 62
+  movups y r,r: 1 0
+  mulx 32 m: 48 42
+  mulx 32 r: 56 56
+  mulx 64 m: 57 52
+  mulx 64 r: 60 60
+  paddd x r,m: 104 82
+  paddd x r,r: 107 92
+  pshufd x r,m: 98 81
+  pshufd x r,r: 123 115
+  vmovdqu x m,r: 78 63
+  vmovdqu x r,m: 83 68
+  vmovdqu x r,r: 82 78
+  vmovdqu y m,r: 71 60
+  vmovdqu y r,m: 71 57
+  vmovdqu y r,r: 53 47
+  vmovups x m,r: 86 76
+  vmovups x r,m: 63 54
+  vmovups x r,r: 78 73
+  vmovups y m,r: 72 59
+  vmovups y r,m: 69 59
+  vmovups y r,r: 70 61
+  vpaddd x r,m,r: 1 0
+  vpaddd x r,r,m: 100 76
+  vpaddd x r,r,r: 100 87
+  vpaddd y r,r,m: 92 78
+  vpaddd y r,r,r: 119 102
+  vzeroupper x: 232 232
+-- asm-rejects [aw32, disp-oversize]
+  #1701 att `vpaddd 8166744422601945459, %ymm15, %ymm11` intel `vpaddd ymm11, ymm15, YMMWORD PTR [8166744422601945459]` ref `vpaddd 8166744422601945459, %ymm15, %ymm11`: asm: operand type mismatch for `vpaddd'
+  #1722 att `vmovdqu %xmm7, -208403387134659880` intel `vmovdqu XMMWORD PTR [-208403387134659880], xmm7` ref `vmovdqu %xmm7, -208403387134659880`: asm: operand type mismatch for `vmovdqu'
+-- both-reject
+  #39 att `movups %ymm12, %ymm3` intel `movups ymm3, ymm12` ref `movups %ymm12, %ymm3`: asm: operand size mismatch for `movups'
+  #40 att `movdqu -4096(%rax,%r11,4), 64(%r8)` intel `movdqu XMMWORD PTR [r8+64], XMMWORD PTR [rax+r11*4+-4096]` ref `movdqu -4096(%rax,%r11,4), 64(%r8)`: asm: operand size mismatch for `movdqu'
+  #41 att `vpaddd %xmm9, 64(%r8), %xmm0` intel `vpaddd xmm0, XMMWORD PTR [r8+64], xmm9` ref `vpaddd %xmm9, 64(%r8), %xmm0`: asm: operand size mismatch for `vpaddd'
+  #45 att `paddd (%r8,%rsp,8), %xmm5` intel `paddd xmm5, XMMWORD PTR [r8+rsp*8+0]` ref `paddd (%r8,%rsp,8), %xmm5`: asm: `(%r8,%rsp,8)' is not a valid base/index expression
+  #60 att `paddd 221562377704736039(%rax,%rdi,1), %xmm5` intel `paddd xmm5, XMMWORD PTR [rax+rdi*1+221562377704736039]` ref `paddd 221562377704736039(%rax,%rdi,1), %xmm5`: asm: 0x31325cf02ae8527 out of range of signed 32bit displacement
+  #65 att `paddd 4762053990575066494(%rcx), %xmm9` intel `paddd xmm9, XMMWORD PTR [rcx+4762053990575066494]` ref `paddd 4762053990575066494(%rcx), %xmm9`: asm: 0x421636dfbd754d7e out of range of signed 32bit displacement
+-- disagree [aw32]
+  #47 att `movdqa %xmm0, 45` intel `movdqa XMMWORD PTR [45], xmm0` ref `movdqa %xmm0, 45`: asm [66 0f 7f 04 25 2d 00 00 00] enc [67 66 0f 7f 04 25 2d 00 00 00]
+  #141 att `vmovdqu -256, %xmm14` intel `vmovdqu xmm14, XMMWORD PTR [-256]` ref `vmovdqu -256, %xmm14`: asm [c5 7a 6f 34 25 00 ff ff ff] enc [67 c5 7a 6f 34 25 00 ff ff ff]
+  #333 att `movups %xmm11, 3` intel `movups XMMWORD PTR [3], xmm11` ref `movups %xmm11, 3`: asm [44 0f 11 1c 25 03 00 00 00] enc [67 44 0f 11 1c 25 03 00 00 00]
+  #415 att `vpaddd 0, %xmm15, %xmm6` intel `vpaddd xmm6, xmm15, XMMWORD PTR [0]` ref `vpaddd 0, %xmm15, %xmm6`: asm [c5 81 fe 34 25 00 00 00 00] enc [67 c5 81 fe 34 25 00 00 00 00]
+  #594 att `vmovdqu 0, %ymm0` intel `vmovdqu ymm0, YMMWORD PTR [0]` ref `vmovdqu 0, %ymm0`: asm [c5 fe 6f 04 25 00 00 00 00] enc [67 c5 fe 6f 04 25 00 00 00 00]
+  #1091 att `vmovups -110, %xmm4` intel `vmovups xmm4, XMMWORD PTR [-110]` ref `vmovups -110, %xmm4`: asm [c5 f8 10 24 25 92 ff ff ff] enc [67 c5 f8 10 24 25 92 ff ff ff]
+-- enc-none,asm-accepts []
+  #58 att `vmovups %ymm10, %ymm23` intel `vmovups ymm23, ymm10` ref `vmovups %ymm10, %ymm23`: asm [62 c1 7c 28 10 fa] enc [none]
+  #128 att `vmovups %ymm0, %ymm16` intel `vmovups ymm16, ymm0` ref `vmovups %ymm0, %ymm16`: asm [62 e1 7c 28 10 c0] enc [none]
+  #212 att `vpaddd %xmm1, %xmm23, %xmm1` intel `vpaddd xmm1, xmm23, xmm1` ref `vpaddd %xmm1, %xmm23, %xmm1`: asm [62 f1 45 00 fe c9] enc [none]
+  #234 att `vpaddd %xmm15, %xmm23, %xmm2` intel `vpaddd xmm2, xmm23, xmm15` ref `vpaddd %xmm15, %xmm23, %xmm2`: asm [62 d1 45 00 fe d7] enc [none]
+  #275 att `vpaddd %ymm4, %ymm8, %ymm16` intel `vpaddd ymm16, ymm8, ymm4` ref `vpaddd %ymm4, %ymm8, %ymm16`: asm [62 e1 3d 28 fe c4] enc [none]
+  #388 att `vpaddd %ymm12, %ymm1, %ymm31` intel `vpaddd ymm31, ymm1, ymm12` ref `vpaddd %ymm12, %ymm1, %ymm31`: asm [62 41 75 28 fe fc] enc [none]
+-- enc-none,asm-accepts [aw32]
+  #129 att `vpaddd -38(,%r14d,8), %xmm23, %xmm9` intel `vpaddd xmm9, xmm23, XMMWORD PTR [r14d*8+-38]` ref `vpaddd -38(,%r14d,8), %xmm23, %xmm9`: asm [67 62 31 45 00 fe 0c f5 da ff ff ff] enc [none]
+  #196 att `vmovups %ymm31, -119(%rip)` intel `vmovups YMMWORD PTR [rip+-119], ymm31` ref `vmovups %ymm31, -119(%rip)`: asm [62 61 7c 28 11 3d 89 ff ff ff] enc [none]
+  #257 att `vmovups %ymm5, c257_f(%rip)` intel `vmovups YMMWORD PTR [rip+c257_f], ymm5` ref `vmovups %ymm5, c257_f(%rip)`: asm [c5 fc 11 2d 6b 00 00 00] enc [none]
+  #288 att `movups 58(%rip), %xmm15` intel `movups xmm15, XMMWORD PTR [rip+58]` ref `movups 58(%rip), %xmm15`: asm [44 0f 10 3d 3a 00 00 00] enc [none]
+  #671 att `movaps farL+-2(%rip), %xmm9` intel `movaps xmm9, XMMWORD PTR [rip+(farL + -2)]` ref `movaps -2+farL(%rip), %xmm9`: asm [44 0f 28 0d b3 5d 0a 00] enc [none]
+  #704 att `vmovups farL(%ebp), %ymm16` intel `vmovups ymm16, YMMWORD PTR [ebp+farL]` ref `vmovups farL(%ebp), %ymm16`: asm [67 62 e1 7c 28 10 85 00 50 4d 00] enc [none]
+== llvm_att: 3000 cases
+agree: 2509
+agree(hint): 106
+both-reject: 258
+disagree [aw32, disp-oversize]: 2
+disagree [aw32]: 14
+enc-none,asm-accepts []: 64
+enc-none,asm-accepts [aw32]: 29
+enc-none,asm-accepts [disp-oversize]: 18
+per form (cases, agree):
+  movaps x m,r: 66 58
+  movaps x r,m: 82 69
+  movaps x r,r: 63 57
+  movdqa x m,r: 81 62
+  movdqa x r,m: 73 61
+  movdqa x r,r: 63 61
+  movdqu x m,m: 1 0
+  movdqu x m,r: 67 59
+  movdqu x r,m: 64 50
+  movdqu x r,r: 66 58
+  movups x m,r: 71 61
+  movups x r,m: 54 47
+  movups x r,r: 75 62
+  movups y r,r: 1 0
+  mulx 32 m: 48 42
+  mulx 32 r: 56 56
+  mulx 64 m: 57 52
+  mulx 64 r: 60 60
+  paddd x r,m: 104 82
+  paddd x r,r: 107 92
+  pshufd x r,m: 98 81
+  pshufd x r,r: 123 115
+  vmovdqu x m,r: 78 63
+  vmovdqu x r,m: 83 68
+  vmovdqu x r,r: 82 78
+  vmovdqu y m,r: 71 60
+  vmovdqu y r,m: 71 57
+  vmovdqu y r,r: 53 47
+  vmovups x m,r: 86 76
+  vmovups x r,m: 63 54
+  vmovups x r,r: 78 73
+  vmovups y m,r: 72 59
+  vmovups y r,m: 69 59
+  vmovups y r,r: 70 61
+  vpaddd x r,m,r: 1 0
+  vpaddd x r,r,m: 100 76
+  vpaddd x r,r,r: 100 87
+  vpaddd y r,r,m: 92 78
+  vpaddd y r,r,r: 119 102
+  vzeroupper x: 232 232
+-- both-reject
+  #39 att `movups %ymm12, %ymm3` intel `movups ymm3, ymm12` ref `movups %ymm12, %ymm3`: asm: invalid operand for instruction
+  #40 att `movdqu -4096(%rax,%r11,4), 64(%r8)` intel `movdqu XMMWORD PTR [r8+64], XMMWORD PTR [rax+r11*4+-4096]` ref `movdqu -4096(%rax,%r11,4), 64(%r8)`: asm: invalid operand for instruction
+  #41 att `vpaddd %xmm9, 64(%r8), %xmm0` intel `vpaddd xmm0, XMMWORD PTR [r8+64], xmm9` ref `vpaddd %xmm9, 64(%r8), %xmm0`: asm: invalid operand for instruction
+  #45 att `paddd (%r8,%rsp,8), %xmm5` intel `paddd xmm5, XMMWORD PTR [r8+rsp*8+0]` ref `paddd (%r8,%rsp,8), %xmm5`: asm: invalid base+index expression
+  #60 att `paddd 221562377704736039(%rax,%rdi,1), %xmm5` intel `paddd xmm5, XMMWORD PTR [rax+rdi*1+221562377704736039]` ref `paddd 221562377704736039(%rax,%rdi,1), %xmm5`: asm: displacement 221562377704736039 is not within [-2147483648, 2147483647]
+  #65 att `paddd 4762053990575066494(%rcx), %xmm9` intel `paddd xmm9, XMMWORD PTR [rcx+4762053990575066494]` ref `paddd 4762053990575066494(%rcx), %xmm9`: asm: displacement 4762053990575066494 is not within [-2147483648, 2147483647]
+-- disagree [aw32, disp-oversize]
+  #1701 att `vpaddd 8166744422601945459, %ymm15, %ymm11` intel `vpaddd ymm11, ymm15, YMMWORD PTR [8166744422601945459]` ref `vpaddd 8166744422601945459, %ymm15, %ymm11`: asm [c5 05 fe 1c 25 73 71 97 78] enc [67 c5 05 fe 1c 25 73 71 97 78]
+  #1722 att `vmovdqu %xmm7, -208403387134659880` intel `vmovdqu XMMWORD PTR [-208403387134659880], xmm7` ref `vmovdqu %xmm7, -208403387134659880`: asm [c5 fa 7f 3c 25 d8 b2 d9 3b] enc [67 c5 fa 7f 3c 25 d8 b2 d9 3b]
+-- disagree [aw32]
+  #47 att `movdqa %xmm0, 45` intel `movdqa XMMWORD PTR [45], xmm0` ref `movdqa %xmm0, 45`: asm [66 0f 7f 04 25 2d 00 00 00] enc [67 66 0f 7f 04 25 2d 00 00 00]
+  #141 att `vmovdqu -256, %xmm14` intel `vmovdqu xmm14, XMMWORD PTR [-256]` ref `vmovdqu -256, %xmm14`: asm [c5 7a 6f 34 25 00 ff ff ff] enc [67 c5 7a 6f 34 25 00 ff ff ff]
+  #333 att `movups %xmm11, 3` intel `movups XMMWORD PTR [3], xmm11` ref `movups %xmm11, 3`: asm [44 0f 11 1c 25 03 00 00 00] enc [67 44 0f 11 1c 25 03 00 00 00]
+  #415 att `vpaddd 0, %xmm15, %xmm6` intel `vpaddd xmm6, xmm15, XMMWORD PTR [0]` ref `vpaddd 0, %xmm15, %xmm6`: asm [c5 81 fe 34 25 00 00 00 00] enc [67 c5 81 fe 34 25 00 00 00 00]
+  #594 att `vmovdqu 0, %ymm0` intel `vmovdqu ymm0, YMMWORD PTR [0]` ref `vmovdqu 0, %ymm0`: asm [c5 fe 6f 04 25 00 00 00 00] enc [67 c5 fe 6f 04 25 00 00 00 00]
+  #1091 att `vmovups -110, %xmm4` intel `vmovups xmm4, XMMWORD PTR [-110]` ref `vmovups -110, %xmm4`: asm [c5 f8 10 24 25 92 ff ff ff] enc [67 c5 f8 10 24 25 92 ff ff ff]
+-- enc-none,asm-accepts []
+  #58 att `vmovups %ymm10, %ymm23` intel `vmovups ymm23, ymm10` ref `vmovups %ymm10, %ymm23`: asm [62 c1 7c 28 10 fa] enc [none]
+  #128 att `vmovups %ymm0, %ymm16` intel `vmovups ymm16, ymm0` ref `vmovups %ymm0, %ymm16`: asm [62 e1 7c 28 10 c0] enc [none]
+  #212 att `vpaddd %xmm1, %xmm23, %xmm1` intel `vpaddd xmm1, xmm23, xmm1` ref `vpaddd %xmm1, %xmm23, %xmm1`: asm [62 f1 45 00 fe c9] enc [none]
+  #234 att `vpaddd %xmm15, %xmm23, %xmm2` intel `vpaddd xmm2, xmm23, xmm15` ref `vpaddd %xmm15, %xmm23, %xmm2`: asm [62 d1 45 00 fe d7] enc [none]
+  #275 att `vpaddd %ymm4, %ymm8, %ymm16` intel `vpaddd ymm16, ymm8, ymm4` ref `vpaddd %ymm4, %ymm8, %ymm16`: asm [62 e1 3d 28 fe c4] enc [none]
+  #388 att `vpaddd %ymm12, %ymm1, %ymm31` intel `vpaddd ymm31, ymm1, ymm12` ref `vpaddd %ymm12, %ymm1, %ymm31`: asm [62 41 75 28 fe fc] enc [none]
+-- enc-none,asm-accepts [aw32]
+  #129 att `vpaddd -38(,%r14d,8), %xmm23, %xmm9` intel `vpaddd xmm9, xmm23, XMMWORD PTR [r14d*8+-38]` ref `vpaddd -38(,%r14d,8), %xmm23, %xmm9`: asm [67 62 31 45 00 fe 0c f5 da ff ff ff] enc [none]
+  #196 att `vmovups %ymm31, -119(%rip)` intel `vmovups YMMWORD PTR [rip+-119], ymm31` ref `vmovups %ymm31, -119(%rip)`: asm [62 61 7c 28 11 3d 89 ff ff ff] enc [none]
+  #257 att `vmovups %ymm5, c257_f(%rip)` intel `vmovups YMMWORD PTR [rip+c257_f], ymm5` ref `vmovups %ymm5, c257_f(%rip)`: asm [c5 fc 11 2d 6b 00 00 00] enc [none]
+  #288 att `movups 58(%rip), %xmm15` intel `movups xmm15, XMMWORD PTR [rip+58]` ref `movups 58(%rip), %xmm15`: asm [44 0f 10 3d 3a 00 00 00] enc [none]
+  #671 att `movaps farL+-2(%rip), %xmm9` intel `movaps xmm9, XMMWORD PTR [rip+(farL + -2)]` ref `movaps -2+farL(%rip), %xmm9`: asm [44 0f 28 0d 73 77 0a 00] enc [none]
+  #704 att `vmovups farL(%ebp), %ymm16` intel `vmovups ymm16, YMMWORD PTR [ebp+farL]` ref `vmovups farL(%ebp), %ymm16`: asm [67 62 e1 7c 28 10 85 00 70 4d 00] enc [none]
+-- enc-none,asm-accepts [disp-oversize]
+  #80 att `movdqu -9223372036854775808, %xmm3` intel `movdqu xmm3, XMMWORD PTR [-9223372036854775808]` ref `movdqu -9223372036854775808, %xmm3`: asm [f3 0f 6f 1c 25 00 00 00 00] enc [none]
+  #169 att `movdqu 2147483648, %xmm14` intel `movdqu xmm14, XMMWORD PTR [2147483648]` ref `movdqu 2147483648, %xmm14`: asm [f3 44 0f 6f 34 25 00 00 00 80] enc [none]
+  #225 att `pshufd $0, -9082475050045825050, %xmm3` intel `pshufd xmm3, XMMWORD PTR [-9082475050045825050], 0` ref `pshufd $0, -9082475050045825050, %xmm3`: asm [66 0f 70 1c 25 e6 9f ab 20 00] enc [none]
+  #269 att `mulx -1722306174274875730, %r15, %rsi` intel `mulx rsi, r15, QWORD PTR [-1722306174274875730]` ref `mulx -1722306174274875730, %r15, %rsi`: asm [c4 e2 83 f6 34 25 ae 4e e2 df] enc [none]
+  #337 att `vpaddd -1482625463867265478, %xmm12, %xmm14` intel `vpaddd xmm14, xmm12, XMMWORD PTR [-1482625463867265478]` ref `vpaddd -1482625463867265478, %xmm12, %xmm14`: asm [c5 19 fe 34 25 3a 2e 3e f3] enc [none]
+  #719 att `vpaddd 9223372036854775807, %ymm10, %ymm6` intel `vpaddd ymm6, ymm10, YMMWORD PTR [9223372036854775807]` ref `vpaddd 9223372036854775807, %ymm10, %ymm6`: asm [c5 ad fe 34 25 ff ff ff ff] enc [none]
+== gnu_intel: 3000 cases
+agree: 2558
+agree(hint): 57
+asm-rejects [aw32, disp-oversize]: 2
+both-reject: 276
+disagree [aw32]: 14
+enc-none,asm-accepts []: 64
+enc-none,asm-accepts [aw32]: 29
+per form (cases, agree):
+  movaps x m,r: 66 58
+  movaps x r,m: 82 69
+  movaps x r,r: 63 57
+  movdqa x m,r: 81 62
+  movdqa x r,m: 73 61
+  movdqa x r,r: 63 61
+  movdqu x m,m: 1 0
+  movdqu x m,r: 67 59
+  movdqu x r,m: 64 50
+  movdqu x r,r: 66 58
+  movups x m,r: 71 61
+  movups x r,m: 54 47
+  movups x r,r: 75 62
+  movups y r,r: 1 0
+  mulx 32 m: 48 42
+  mulx 32 r: 56 56
+  mulx 64 m: 57 52
+  mulx 64 r: 60 60
+  paddd x r,m: 104 82
+  paddd x r,r: 107 92
+  pshufd x r,m: 98 81
+  pshufd x r,r: 123 115
+  vmovdqu x m,r: 78 63
+  vmovdqu x r,m: 83 68
+  vmovdqu x r,r: 82 78
+  vmovdqu y m,r: 71 60
+  vmovdqu y r,m: 71 57
+  vmovdqu y r,r: 53 47
+  vmovups x m,r: 86 76
+  vmovups x r,m: 63 54
+  vmovups x r,r: 78 73
+  vmovups y m,r: 72 59
+  vmovups y r,m: 69 59
+  vmovups y r,r: 70 61
+  vpaddd x r,m,r: 1 0
+  vpaddd x r,r,m: 100 76
+  vpaddd x r,r,r: 100 87
+  vpaddd y r,r,m: 92 78
+  vpaddd y r,r,r: 119 102
+  vzeroupper x: 232 232
+-- asm-rejects [aw32, disp-oversize]
+  #1701 att `vpaddd 8166744422601945459, %ymm15, %ymm11` intel `vpaddd ymm11, ymm15, YMMWORD PTR [8166744422601945459]` ref `vpaddd 8166744422601945459, %ymm15, %ymm11`: asm: operand type mismatch for `vpaddd'
+  #1722 att `vmovdqu %xmm7, -208403387134659880` intel `vmovdqu XMMWORD PTR [-208403387134659880], xmm7` ref `vmovdqu %xmm7, -208403387134659880`: asm: operand type mismatch for `vmovdqu'
+-- both-reject
+  #39 att `movups %ymm12, %ymm3` intel `movups ymm3, ymm12` ref `movups %ymm12, %ymm3`: asm: operand size mismatch for `movups'
+  #40 att `movdqu -4096(%rax,%r11,4), 64(%r8)` intel `movdqu XMMWORD PTR [r8+64], XMMWORD PTR [rax+r11*4+-4096]` ref `movdqu -4096(%rax,%r11,4), 64(%r8)`: asm: operand type mismatch for `movdqu'
+  #41 att `vpaddd %xmm9, 64(%r8), %xmm0` intel `vpaddd xmm0, XMMWORD PTR [r8+64], xmm9` ref `vpaddd %xmm9, 64(%r8), %xmm0`: asm: operand type mismatch for `vpaddd'
+  #45 att `paddd (%r8,%rsp,8), %xmm5` intel `paddd xmm5, XMMWORD PTR [r8+rsp*8+0]` ref `paddd (%r8,%rsp,8), %xmm5`: asm: `XMMWORD PTR [r8+rsp*8+0]' is not a valid base/index expression
+  #60 att `paddd 221562377704736039(%rax,%rdi,1), %xmm5` intel `paddd xmm5, XMMWORD PTR [rax+rdi*1+221562377704736039]` ref `paddd 221562377704736039(%rax,%rdi,1), %xmm5`: asm: 0x31325cf02ae8527 out of range of signed 32bit displacement
+  #65 att `paddd 4762053990575066494(%rcx), %xmm9` intel `paddd xmm9, XMMWORD PTR [rcx+4762053990575066494]` ref `paddd 4762053990575066494(%rcx), %xmm9`: asm: 0x421636dfbd754d7e out of range of signed 32bit displacement
+-- disagree [aw32]
+  #47 att `movdqa %xmm0, 45` intel `movdqa XMMWORD PTR [45], xmm0` ref `movdqa %xmm0, 45`: asm [66 0f 7f 04 25 2d 00 00 00] enc [67 66 0f 7f 04 25 2d 00 00 00]
+  #141 att `vmovdqu -256, %xmm14` intel `vmovdqu xmm14, XMMWORD PTR [-256]` ref `vmovdqu -256, %xmm14`: asm [c5 7a 6f 34 25 00 ff ff ff] enc [67 c5 7a 6f 34 25 00 ff ff ff]
+  #333 att `movups %xmm11, 3` intel `movups XMMWORD PTR [3], xmm11` ref `movups %xmm11, 3`: asm [44 0f 11 1c 25 03 00 00 00] enc [67 44 0f 11 1c 25 03 00 00 00]
+  #415 att `vpaddd 0, %xmm15, %xmm6` intel `vpaddd xmm6, xmm15, XMMWORD PTR [0]` ref `vpaddd 0, %xmm15, %xmm6`: asm [c5 81 fe 34 25 00 00 00 00] enc [67 c5 81 fe 34 25 00 00 00 00]
+  #594 att `vmovdqu 0, %ymm0` intel `vmovdqu ymm0, YMMWORD PTR [0]` ref `vmovdqu 0, %ymm0`: asm [c5 fe 6f 04 25 00 00 00 00] enc [67 c5 fe 6f 04 25 00 00 00 00]
+  #1091 att `vmovups -110, %xmm4` intel `vmovups xmm4, XMMWORD PTR [-110]` ref `vmovups -110, %xmm4`: asm [c5 f8 10 24 25 92 ff ff ff] enc [67 c5 f8 10 24 25 92 ff ff ff]
+-- enc-none,asm-accepts []
+  #58 att `vmovups %ymm10, %ymm23` intel `vmovups ymm23, ymm10` ref `vmovups %ymm10, %ymm23`: asm [62 c1 7c 28 10 fa] enc [none]
+  #128 att `vmovups %ymm0, %ymm16` intel `vmovups ymm16, ymm0` ref `vmovups %ymm0, %ymm16`: asm [62 e1 7c 28 10 c0] enc [none]
+  #212 att `vpaddd %xmm1, %xmm23, %xmm1` intel `vpaddd xmm1, xmm23, xmm1` ref `vpaddd %xmm1, %xmm23, %xmm1`: asm [62 f1 45 00 fe c9] enc [none]
+  #234 att `vpaddd %xmm15, %xmm23, %xmm2` intel `vpaddd xmm2, xmm23, xmm15` ref `vpaddd %xmm15, %xmm23, %xmm2`: asm [62 d1 45 00 fe d7] enc [none]
+  #275 att `vpaddd %ymm4, %ymm8, %ymm16` intel `vpaddd ymm16, ymm8, ymm4` ref `vpaddd %ymm4, %ymm8, %ymm16`: asm [62 e1 3d 28 fe c4] enc [none]
+  #388 att `vpaddd %ymm12, %ymm1, %ymm31` intel `vpaddd ymm31, ymm1, ymm12` ref `vpaddd %ymm12, %ymm1, %ymm31`: asm [62 41 75 28 fe fc] enc [none]
+-- enc-none,asm-accepts [aw32]
+  #129 att `vpaddd -38(,%r14d,8), %xmm23, %xmm9` intel `vpaddd xmm9, xmm23, XMMWORD PTR [r14d*8+-38]` ref `vpaddd -38(,%r14d,8), %xmm23, %xmm9`: asm [67 62 31 45 00 fe 0c f5 da ff ff ff] enc [none]
+  #196 att `vmovups %ymm31, -119(%rip)` intel `vmovups YMMWORD PTR [rip+-119], ymm31` ref `vmovups %ymm31, -119(%rip)`: asm [62 61 7c 28 11 3d 89 ff ff ff] enc [none]
+  #257 att `vmovups %ymm5, c257_f(%rip)` intel `vmovups YMMWORD PTR [rip+c257_f], ymm5` ref `vmovups %ymm5, c257_f(%rip)`: asm [c5 fc 11 2d 6b 00 00 00] enc [none]
+  #288 att `movups 58(%rip), %xmm15` intel `movups xmm15, XMMWORD PTR [rip+58]` ref `movups 58(%rip), %xmm15`: asm [44 0f 10 3d 3a 00 00 00] enc [none]
+  #671 att `movaps farL+-2(%rip), %xmm9` intel `movaps xmm9, XMMWORD PTR [rip+(farL + -2)]` ref `movaps -2+farL(%rip), %xmm9`: asm [44 0f 28 0d b3 5d 0a 00] enc [none]
+  #704 att `vmovups farL(%ebp), %ymm16` intel `vmovups ymm16, YMMWORD PTR [ebp+farL]` ref `vmovups farL(%ebp), %ymm16`: asm [67 62 e1 7c 28 10 85 00 50 4d 00] enc [none]
+== llvm_intel: 3000 cases
+agree: 2509
+agree(hint): 106
+both-reject: 258
+disagree [aw32, disp-oversize]: 2
+disagree [aw32]: 14
+enc-none,asm-accepts []: 64
+enc-none,asm-accepts [aw32]: 29
+enc-none,asm-accepts [disp-oversize]: 18
+per form (cases, agree):
+  movaps x m,r: 66 58
+  movaps x r,m: 82 69
+  movaps x r,r: 63 57
+  movdqa x m,r: 81 62
+  movdqa x r,m: 73 61
+  movdqa x r,r: 63 61
+  movdqu x m,m: 1 0
+  movdqu x m,r: 67 59
+  movdqu x r,m: 64 50
+  movdqu x r,r: 66 58
+  movups x m,r: 71 61
+  movups x r,m: 54 47
+  movups x r,r: 75 62
+  movups y r,r: 1 0
+  mulx 32 m: 48 42
+  mulx 32 r: 56 56
+  mulx 64 m: 57 52
+  mulx 64 r: 60 60
+  paddd x r,m: 104 82
+  paddd x r,r: 107 92
+  pshufd x r,m: 98 81
+  pshufd x r,r: 123 115
+  vmovdqu x m,r: 78 63
+  vmovdqu x r,m: 83 68
+  vmovdqu x r,r: 82 78
+  vmovdqu y m,r: 71 60
+  vmovdqu y r,m: 71 57
+  vmovdqu y r,r: 53 47
+  vmovups x m,r: 86 76
+  vmovups x r,m: 63 54
+  vmovups x r,r: 78 73
+  vmovups y m,r: 72 59
+  vmovups y r,m: 69 59
+  vmovups y r,r: 70 61
+  vpaddd x r,m,r: 1 0
+  vpaddd x r,r,m: 100 76
+  vpaddd x r,r,r: 100 87
+  vpaddd y r,r,m: 92 78
+  vpaddd y r,r,r: 119 102
+  vzeroupper x: 232 232
+-- both-reject
+  #39 att `movups %ymm12, %ymm3` intel `movups ymm3, ymm12` ref `movups %ymm12, %ymm3`: asm: invalid operand for instruction
+  #40 att `movdqu -4096(%rax,%r11,4), 64(%r8)` intel `movdqu XMMWORD PTR [r8+64], XMMWORD PTR [rax+r11*4+-4096]` ref `movdqu -4096(%rax,%r11,4), 64(%r8)`: asm: invalid operand for instruction
+  #41 att `vpaddd %xmm9, 64(%r8), %xmm0` intel `vpaddd xmm0, XMMWORD PTR [r8+64], xmm9` ref `vpaddd %xmm9, 64(%r8), %xmm0`: asm: invalid operand for instruction
+  #45 att `paddd (%r8,%rsp,8), %xmm5` intel `paddd xmm5, XMMWORD PTR [r8+rsp*8+0]` ref `paddd (%r8,%rsp,8), %xmm5`: asm: invalid base+index expression
+  #60 att `paddd 221562377704736039(%rax,%rdi,1), %xmm5` intel `paddd xmm5, XMMWORD PTR [rax+rdi*1+221562377704736039]` ref `paddd 221562377704736039(%rax,%rdi,1), %xmm5`: asm: displacement 221562377704736039 is not within [-2147483648, 2147483647]
+  #65 att `paddd 4762053990575066494(%rcx), %xmm9` intel `paddd xmm9, XMMWORD PTR [rcx+4762053990575066494]` ref `paddd 4762053990575066494(%rcx), %xmm9`: asm: displacement 4762053990575066494 is not within [-2147483648, 2147483647]
+-- disagree [aw32, disp-oversize]
+  #1701 att `vpaddd 8166744422601945459, %ymm15, %ymm11` intel `vpaddd ymm11, ymm15, YMMWORD PTR [8166744422601945459]` ref `vpaddd 8166744422601945459, %ymm15, %ymm11`: asm [c5 05 fe 1c 25 73 71 97 78] enc [67 c5 05 fe 1c 25 73 71 97 78]
+  #1722 att `vmovdqu %xmm7, -208403387134659880` intel `vmovdqu XMMWORD PTR [-208403387134659880], xmm7` ref `vmovdqu %xmm7, -208403387134659880`: asm [c5 fa 7f 3c 25 d8 b2 d9 3b] enc [67 c5 fa 7f 3c 25 d8 b2 d9 3b]
+-- disagree [aw32]
+  #47 att `movdqa %xmm0, 45` intel `movdqa XMMWORD PTR [45], xmm0` ref `movdqa %xmm0, 45`: asm [66 0f 7f 04 25 2d 00 00 00] enc [67 66 0f 7f 04 25 2d 00 00 00]
+  #141 att `vmovdqu -256, %xmm14` intel `vmovdqu xmm14, XMMWORD PTR [-256]` ref `vmovdqu -256, %xmm14`: asm [c5 7a 6f 34 25 00 ff ff ff] enc [67 c5 7a 6f 34 25 00 ff ff ff]
+  #333 att `movups %xmm11, 3` intel `movups XMMWORD PTR [3], xmm11` ref `movups %xmm11, 3`: asm [44 0f 11 1c 25 03 00 00 00] enc [67 44 0f 11 1c 25 03 00 00 00]
+  #415 att `vpaddd 0, %xmm15, %xmm6` intel `vpaddd xmm6, xmm15, XMMWORD PTR [0]` ref `vpaddd 0, %xmm15, %xmm6`: asm [c5 81 fe 34 25 00 00 00 00] enc [67 c5 81 fe 34 25 00 00 00 00]
+  #594 att `vmovdqu 0, %ymm0` intel `vmovdqu ymm0, YMMWORD PTR [0]` ref `vmovdqu 0, %ymm0`: asm [c5 fe 6f 04 25 00 00 00 00] enc [67 c5 fe 6f 04 25 00 00 00 00]
+  #1091 att `vmovups -110, %xmm4` intel `vmovups xmm4, XMMWORD PTR [-110]` ref `vmovups -110, %xmm4`: asm [c5 f8 10 24 25 92 ff ff ff] enc [67 c5 f8 10 24 25 92 ff ff ff]
+-- enc-none,asm-accepts []
+  #58 att `vmovups %ymm10, %ymm23` intel `vmovups ymm23, ymm10` ref `vmovups %ymm10, %ymm23`: asm [62 c1 7c 28 10 fa] enc [none]
+  #128 att `vmovups %ymm0, %ymm16` intel `vmovups ymm16, ymm0` ref `vmovups %ymm0, %ymm16`: asm [62 e1 7c 28 10 c0] enc [none]
+  #212 att `vpaddd %xmm1, %xmm23, %xmm1` intel `vpaddd xmm1, xmm23, xmm1` ref `vpaddd %xmm1, %xmm23, %xmm1`: asm [62 f1 45 00 fe c9] enc [none]
+  #234 att `vpaddd %xmm15, %xmm23, %xmm2` intel `vpaddd xmm2, xmm23, xmm15` ref `vpaddd %xmm15, %xmm23, %xmm2`: asm [62 d1 45 00 fe d7] enc [none]
+  #275 att `vpaddd %ymm4, %ymm8, %ymm16` intel `vpaddd ymm16, ymm8, ymm4` ref `vpaddd %ymm4, %ymm8, %ymm16`: asm [62 e1 3d 28 fe c4] enc [none]
+  #388 att `vpaddd %ymm12, %ymm1, %ymm31` intel `vpaddd ymm31, ymm1, ymm12` ref `vpaddd %ymm12, %ymm1, %ymm31`: asm [62 41 75 28 fe fc] enc [none]
+-- enc-none,asm-accepts [aw32]
+  #129 att `vpaddd -38(,%r14d,8), %xmm23, %xmm9` intel `vpaddd xmm9, xmm23, XMMWORD PTR [r14d*8+-38]` ref `vpaddd -38(,%r14d,8), %xmm23, %xmm9`: asm [67 62 31 45 00 fe 0c f5 da ff ff ff] enc [none]
+  #196 att `vmovups %ymm31, -119(%rip)` intel `vmovups YMMWORD PTR [rip+-119], ymm31` ref `vmovups %ymm31, -119(%rip)`: asm [62 61 7c 28 11 3d 89 ff ff ff] enc [none]
+  #257 att `vmovups %ymm5, c257_f(%rip)` intel `vmovups YMMWORD PTR [rip+c257_f], ymm5` ref `vmovups %ymm5, c257_f(%rip)`: asm [c5 fc 11 2d 6b 00 00 00] enc [none]
+  #288 att `movups 58(%rip), %xmm15` intel `movups xmm15, XMMWORD PTR [rip+58]` ref `movups 58(%rip), %xmm15`: asm [44 0f 10 3d 3a 00 00 00] enc [none]
+  #671 att `movaps farL+-2(%rip), %xmm9` intel `movaps xmm9, XMMWORD PTR [rip+(farL + -2)]` ref `movaps -2+farL(%rip), %xmm9`: asm [44 0f 28 0d 73 77 0a 00] enc [none]
+  #704 att `vmovups farL(%ebp), %ymm16` intel `vmovups ymm16, YMMWORD PTR [ebp+farL]` ref `vmovups farL(%ebp), %ymm16`: asm [67 62 e1 7c 28 10 85 00 70 4d 00] enc [none]
+-- enc-none,asm-accepts [disp-oversize]
+  #80 att `movdqu -9223372036854775808, %xmm3` intel `movdqu xmm3, XMMWORD PTR [-9223372036854775808]` ref `movdqu -9223372036854775808, %xmm3`: asm [f3 0f 6f 1c 25 00 00 00 00] enc [none]
+  #169 att `movdqu 2147483648, %xmm14` intel `movdqu xmm14, XMMWORD PTR [2147483648]` ref `movdqu 2147483648, %xmm14`: asm [f3 44 0f 6f 34 25 00 00 00 80] enc [none]
+  #225 att `pshufd $0, -9082475050045825050, %xmm3` intel `pshufd xmm3, XMMWORD PTR [-9082475050045825050], 0` ref `pshufd $0, -9082475050045825050, %xmm3`: asm [66 0f 70 1c 25 e6 9f ab 20 00] enc [none]
+  #269 att `mulx -1722306174274875730, %r15, %rsi` intel `mulx rsi, r15, QWORD PTR [-1722306174274875730]` ref `mulx -1722306174274875730, %r15, %rsi`: asm [c4 e2 83 f6 34 25 ae 4e e2 df] enc [none]
+  #337 att `vpaddd -1482625463867265478, %xmm12, %xmm14` intel `vpaddd xmm14, xmm12, XMMWORD PTR [-1482625463867265478]` ref `vpaddd -1482625463867265478, %xmm12, %xmm14`: asm [c5 19 fe 34 25 3a 2e 3e f3] enc [none]
+  #719 att `vpaddd 9223372036854775807, %ymm10, %ymm6` intel `vpaddd ymm6, ymm10, YMMWORD PTR [9223372036854775807]` ref `vpaddd 9223372036854775807, %ymm10, %ymm6`: asm [c5 ad fe 34 25 ff ff ff ff] enc [none]

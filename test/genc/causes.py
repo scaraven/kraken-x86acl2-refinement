@@ -2,7 +2,7 @@
 """Map every G-enc case that neither agrees nor is rejected by both sides to a cause.
 
 Usage: causes.py WORKDIR/out      (reads out/classes.tsv and out/cases.json, written by
-                                   `genc check` and `genc gen`)
+                                   `genc check` and `genc gen`; WORKDIR/outx for mode x)
 
 Each row of classes.tsv is (variant, case id, class [tags], detail). The rules below look at
 the class, the tags, the variant, the case's texts and the assembler message, and name one
@@ -41,6 +41,7 @@ CAUSES = {
     "dataBig": "data value too large for its width: assembler rejects",
     "isaWidth": "out of scope: width the ISA lacks",
     "aw32rip": "out of scope: aw32 rip-relative not covered by encode",
+    "evex": "out of scope (mode x): vector register 16-31, the assembler emits EVEX (62 ...)",
 }
 
 
@@ -144,6 +145,8 @@ def cause(variant, cid, key, detail):
             return "llvmIntel"
         if "relocation truncated" in msg or "relocation overflows" in msg:
             return "relocAw32" if "aw32" in t else "reloc32"
+        if {"aw32", "disp-oversize"} <= t and asm == "gnu" and "operand type mismatch" in msg:
+            return "relocAw32"
         if "too large for field of 4 bytes" in msg:
             if "aw32" in t:
                 return "relocAw32"
@@ -170,6 +173,9 @@ def cause(variant, cid, key, detail):
             return "trunc"
         if "aw32" in t and "(%rip)" in cases[cid]["att"]:
             return "aw32rip"
+        if re.search(r"%[xyz]mm(1[6-9]|2[0-9]|3[01])\b", cases[cid]["att"]) and (
+                re.match(r"^asm \[(67 )?62 ", msg)):
+            return "evex"
         if printer == "intel" and shift:
             return "F5"
         return "truncTag" if t <= {"after(#290)", "nested(#291)"} else None

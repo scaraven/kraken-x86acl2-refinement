@@ -1922,6 +1922,14 @@ witness are in `KR/Ext/Rot816.lean` and `KR/Ext/Rot816Witness.lean`; the witness
 proves the count bound exact for the model's rotation primitive. There are 728 hardware vectors in
 `test/hw/rot816/`: all at admitted counts agree; at excluded counts the model is wrong for every
 form, `rcl`/`rcr` included (EXTEND-ABC, "Stage E7 as landed").
+*Stage E9.* The extended encoder `Enc.encX` (`KR/Encoder/Vex.lean`: legacy SSE for the A-SSE
+forms, VEX for `vmovups`, `vmovdqu`, `vpaddd`, `vzeroupper`, and `mulx`; `Enc.enc` otherwise) and,
+in `KR/Glue/EncTransfer.lean`, `EncExt`, `Enc.encExtX : EncExt Enc.enc Enc.encX Enc.IsVex`,
+`instrSim_transfer` (proved by Host substitution, so a scalar result over `Enc.enc` holds over
+`Enc.encX` in programs that also contain VEX instructions) and `refinementFor_enc_restrict`.
+`KR/Ext/EncXScalar.lean` instantiates them: `instrSim_ext_encX` and `headline_ext_encX` for the
+`S_ext` forms outside `IsVex`. Decision D-N stays (a); `KR/Encoder/Core.lean` is unchanged. Gate
+G-enc mode x checks the new encodings against GNU as and LLVM MC (`doc/evidence/genc.md`).
 
 ---
 

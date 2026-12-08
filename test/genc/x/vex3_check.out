@@ -1,0 +1,13 @@
+agree  {vex3} vmovdqu (%rdi),%ymm0                encodeAtX c4 e1 7e 6f 07           gnu c4 e1 7e 6f 07           llvm c4 e1 7e 6f 07
+agree  {vex3} vpaddd %ymm2,%ymm1,%ymm0            encodeAtX c4 e1 75 fe c2           gnu c4 e1 75 fe c2           llvm c4 e1 75 fe c2
+agree  {vex3} vzeroupper                          encodeAtX c4 e1 78 77              gnu c4 e1 78 77              llvm c4 e1 78 77
+agree  {vex3} vmovups %xmm1,%xmm0                 encodeAtX c4 e1 78 10 c1           gnu c4 e1 78 10 c1           llvm c4 e1 78 10 c1
+agree  {vex3} vmovdqu %xmm3,16(%rsp)              encodeAtX c4 e1 7a 7f 5c 24 10     gnu c4 e1 7a 7f 5c 24 10     llvm c4 e1 7a 7f 5c 24 10
+agree  {vex3} vpaddd (%rbp),%ymm15,%ymm8          encodeAtX c4 61 05 fe 45 00        gnu c4 61 05 fe 45 00        llvm c4 61 05 fe 45 00
+agree  {vex3} vmovdqu %ymm15,8(%r13,%r12,4)       encodeAtX c4 01 7e 7f 7c a5 08     gnu c4 01 7e 7f 7c a5 08     llvm c4 01 7e 7f 7c a5 08
+agree  {vex3} vmovups %xmm9,%xmm14                encodeAtX c4 41 78 10 f1           gnu c4 41 78 10 f1           llvm c4 41 78 10 f1
+agree  {vex3} mulx %r11d,%r10d,%r9d               encodeAtX c4 42 2b f6 cb           gnu c4 42 2b f6 cb           llvm c4 42 2b f6 cb
+agree  {vex3} mulx -64(%rax,%r8,2),%rbx,%r12      encodeAtX c4 22 e3 f6 64 40 c0     gnu c4 22 e3 f6 64 40 c0     llvm c4 22 e3 f6 64 40 c0
+agree  pshufd $-1,%xmm1,%xmm0                     encodeAtX 66 0f 70 c1 ff           gnu 66 0f 70 c1 ff           llvm 66 0f 70 c1 ff
+agree  pshufd $-128,(%rsi),%xmm12                 encodeAtX 66 44 0f 70 26 80        gnu 66 44 0f 70 26 80        llvm 66 44 0f 70 26 80
+rows: 12 agree (both assemblers): 12 differ: 0

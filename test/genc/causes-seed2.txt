@@ -45,3 +45,4 @@ truncTag: out of scope: oversized value the AST tag misses (labels cancel), F2
 dataBig: data value too large for its width: assembler rejects
 isaWidth: out of scope: width the ISA lacks
 aw32rip: out of scope: aw32 rip-relative not covered by encode
+evex: out of scope (mode x): vector register 16-31, the assembler emits EVEX (62 ...)
