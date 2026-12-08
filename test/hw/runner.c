@@ -23,7 +23,7 @@
  * mapping, and such a vector is reported as a setup failure, never run.
  *
  * Input (hex numbers without 0x):
- *   V <id> <n>
+ *   V <id> <n>              (n < 0: single-step until rip leaves the start rip, at most -n steps)
  *   G <rax> <rcx> <rdx> <rbx> <rsp> <rbp> <rsi> <rdi> <r8> .. <r15> <rip> <rflags>
  *   M <addr> <bytes>        data bytes (any number of lines)
  *   C <addr> <bytes>        instruction bytes
@@ -255,7 +255,9 @@ static void runvec(struct vec *v, FILE *out) {
   const char *status = "ok";
   int signo = 0, code = 0, steps = 0;
   uint64_t addr = 0;
-  for (int i = 0; i < v->n; i++) {
+  /* n < 0: step until rip leaves the instruction's address, at most -n steps (rep strings) */
+  int nmax = v->n < 0 ? -v->n : v->n;
+  for (int i = 0; i < nmax; i++) {
     if (ptrace(PTRACE_SINGLESTEP, pid, 0, 0) != 0) { ptracefail(out, v, pid, "singlestep"); return; }
     if (waitpid(pid, &st, 0) != pid) { perror("waitpid"); exit(2); }
     if (!WIFSTOPPED(st)) {
@@ -265,7 +267,14 @@ static void runvec(struct vec *v, FILE *out) {
     siginfo_t si;
     memset(&si, 0, sizeof si);
     if (ptrace(PTRACE_GETSIGINFO, pid, 0, &si) != 0) { ptracefail(out, v, pid, "getsiginfo"); return; }
-    if (WSTOPSIG(st) == SIGTRAP && si.si_code == TRAP_TRACE) { steps++; continue; }
+    if (WSTOPSIG(st) == SIGTRAP && si.si_code == TRAP_TRACE) {
+      steps++;
+      if (v->n < 0) {
+        if (ptrace(PTRACE_GETREGS, pid, 0, &u) != 0) { ptracefail(out, v, pid, "getregs"); return; }
+        if (u.rip != v->g[16]) break;
+      }
+      continue;
+    }
     status = "fault";
     signo = WSTOPSIG(st);
     code = si.si_code;
