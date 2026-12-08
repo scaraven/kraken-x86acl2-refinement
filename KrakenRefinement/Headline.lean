@@ -75,8 +75,8 @@ theorem headline : RefinementFor Enc.enc S_xmss := refinement_xmss
 
 /-- The signal variant (DESIGN §3.9, Kraken #92): `headline` assumes nothing interrupts the
 program, so it also holds for a Kraken proof that keeps live data below the red zone. Here an
-adversarial environment may overwrite the `W` bytes below `rsp - 128` between any two Kraken
-steps and after the last one; under the stronger Kraken premise
+adversarial environment may overwrite the `W` bytes below `rsp - 128` before every Kraken step
+(the first included) and after the last one; under the stronger Kraken premise
 `Eventually (step1H W) (PostH W post)` the model reaches `post` for every such environment. -/
 theorem headline_sig (W : Nat) : RefinementSigFor W Enc.enc S_xmss :=
   refinementSig_of_stepSim W Enc.enc S_xmss stepSim_xmss

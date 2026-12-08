@@ -19,8 +19,8 @@ import KrakenRefinement.Programs.ProgInXmss
 # The eight leanXMSS programs (Stage C3-prep, `doc/evidence/programs.md`)
 
 * `Defs`: leanVM's eight programs (vendored, `vendor/leanxmss/`) with the facts of the LLVM ELF.
-* `Layout`: the real layout and host of each (`Image`, `ElfFn`), and the checker for `Encodable`.
-* `Enc*`: `Encodable Enc.enc (fun _ => {})` at the real layout for memcpy, memset, keccak_f,
+* `Layout`: the layout in the locally linked ELF and the host of each (`Image`, `ElfFn`), and the checker for `Encodable`.
+* `Enc*`: `Encodable Enc.enc (fun _ => {})` at the layout of the locally linked ELF for memcpy, memset, keccak_f,
   Hasher::update, Hasher::finalize and LayerSignature::read.
 * `I2`: xmss_verify and wots_leaf are not `Encodable` at their ELF layout (issue I-2).
 * `Six`: one host with the six bodies at their ELF addresses (`sixHost`), `Encodable`, so that a

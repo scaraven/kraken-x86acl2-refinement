@@ -69,6 +69,8 @@ example : S_xmss = fun i => S_pilot i ∨ S_lib7 i ∨ AluReg.S_aluReg i ∨ Alu
 #check_std_axioms KrakenRefinement.Programs.startMem_codeDisjoint
 #check_axioms_le KrakenRefinement.Programs.keccakRC_eq_lfsr [propext]
 #check_axioms_le KrakenRefinement.Programs.rodata_rc [propext]
+#check_axioms_le KrakenRefinement.Programs.rodata_bytes_lt [propext]
+#check_std_axioms KrakenRefinement.Programs.rodata_label
 
 /-! Assembly and membership. -/
 #check_std_axioms instrSim_xmss

@@ -72,7 +72,7 @@ mode.
 
 **Extension: signals and the red zone (§3.9).** `RefinementSigFor W` is a variant of the theorem
 in which an asynchronous environment (a signal handler) may overwrite the `W` bytes below the
-128-byte red zone between any two Kraken steps. The implication from `step_sim` is proved
+128-byte red zone before every Kraken step and after the last one. The implication from `step_sim` is proved
 (`refinementSig_of_stepSim`; with `step_sim` proved for the leanXMSS set, `headline_sig` gives
 the variant for `S_xmss`, §6.7), and two
 small witnesses show that it separates red-zone-safe code from code that keeps live data below
@@ -1047,7 +1047,8 @@ either, and `RefinementFor` runs both machines without interference. Kraken issu
 exactly this to be ruled out.
 
 **The idea.** Let an adversary, the *environment*, overwrite the `W` bytes just below the red
-zone, `rsp-128-W … rsp-129` (wrapping modulo 2^64), between any two Kraken steps. Then:
+zone, `rsp-128-W … rsp-129` (wrapping modulo 2^64), before every Kraken step (the first
+included) and after the last one. Then:
 - Kraken side: `step1H W s Q` asks that `Q` hold after one step from **every** clobbered version
   of `s` (`Clobber W s t`: same `dmem` domain, same bytes outside the window, anything inside).
   `Eventually (step1H W) (PostH W post)` is the clobber-tolerant analogue of

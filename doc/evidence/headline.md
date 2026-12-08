@@ -28,7 +28,10 @@ returned `.ok`, and `R` at the end pins the model's fault flag `fault_reg` and m
 permissions, no page faults, no interrupts or signals. So "no fault" rules out what the
 app-view model raises (for example a non-canonical address or an instruction it cannot decode), not
 a page fault; a store to `.text` or a load from an address no process would map does not fault in
-the model (Kraken's data memory is the only guard: Kraken gets stuck on an address outside it).
+the model (Kraken's data memory is the only guard: Kraken gets stuck on an address outside it). Since stage
+E1 the start states put `.rodata` (and, as before, the GOT) in that data memory, where Kraken has
+no permissions, so a store into `.rodata` succeeds in Kraken and in the model while a process
+would fault (`doc/evidence/start.md` §5).
 
 The statement is provisional: it rests on the defaults of decisions D-A (`CanonSucc`), D-D
 (parametric statements), D-E (`Frame`) and D-F (the literal user-mode control state), and D-A and
@@ -356,7 +359,7 @@ What a reader must accept to read the headline as a statement about x86:
 * **I-5** (Kraken's Intel printer drops `OFFSET` on a symbolic shift count): printer only, not on
   the path of any statement here.
 * **F1** (`c2-aluImm.md`): the model's 8- and 16-bit `rol` and `ror` shift instead of rotating
-  when the count is at least the width: counts 9..31 at 8 bits, 17..31 at 16 bits. The Lean
+  when the count exceeds the width: counts 9..31 at 8 bits, 17..31 at 16 bits. The Lean
   model's `rotate_left_bits` and `rotate_right_bits` (`vendor/x86isa/Out/Prelude.lean`, lines
   370-388) compute `(x <<< places) ||| (x >>> (width - places))` without reducing `places`, and
   `rol_spec_8/16` and `ror_spec_8/16` use them. ACL2 x86isa at `78cd95e` does not have this
@@ -405,7 +408,8 @@ What changed in the code:
   sha256 `ded706f0…` and the file's). It was run on the ELF with sha256 `7c2029d7…` (the one
   `PROVENANCE` names; `Llvm.lean` came out byte-identical). `Programs/Rodata.lean` checks the
   first 24 words against FIPS 202 (`keccakRC_eq_lfsr`, `rodata_rc`). `startMem` gains the region;
-  `startMem_range`, `startMem_codeDisjoint` and the GOT and stack lookup lemmas are re-proved;
+  `startMem_range` is restated (the `.rodata` range or the old range; `startMem_lt` keeps the
+  `< 2^47` bound); `startMem_codeDisjoint` and the GOT and stack lookup lemmas are re-proved;
   `start_R`, `headline_start` and `headline_memcpy_witness` build unchanged in statement.
   `startMem_rc_load`, `startMem_load_rc` and `startKeccakF_rc0` are the positive counterpart of
   the review's `rc_load_stuck`.
