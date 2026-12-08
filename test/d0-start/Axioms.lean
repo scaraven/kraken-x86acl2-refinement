@@ -28,3 +28,17 @@ example : ∀ E, RTotalStatement E := rTotal
 #print axioms start_gotLabel
 #print axioms start_got_host
 #print axioms start_ret
+
+/-! Stage E1: `.rodata` in the start memory. -/
+#print axioms keccakRC_eq_lfsr
+#print axioms rodata_bytes_lt
+#print axioms rodata_rc
+#print axioms six_base
+#print axioms six_head_noInstr
+#print axioms six_byteAddr_ge
+#print axioms startMem_lt
+#print axioms startMem_getElem?_rodata
+#print axioms startMem_rc_load
+#print axioms startMem_load_rc
+#print axioms rodata_label
+#print axioms startKeccakF_rc0
