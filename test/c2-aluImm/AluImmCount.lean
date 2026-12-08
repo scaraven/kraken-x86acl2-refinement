@@ -1,0 +1,70 @@
+import NativeRustcX64.Code.Xmss
+import KrakenRefinement.Sim.Lib.Classify
+import KrakenRefinement.Sim.Forms.AluImm.Classify
+
+/-!
+# Batch B2 (`AluImm`): census count of `aluImmB` on the concrete leanXMSS programs
+
+Kernel-checked (`decide +kernel`, no `native_decide`) counts of the instructions of leanVM's
+eight elaborated x86-64 programs that `aluImmB` accepts. The census rows the plan assigns to B2
+(`doc/evidence/stageC-plan.md` section 2) total 190, and `aluImmB` accepts exactly 190
+(`aluImm_total`). The per-form counts match the census rows; `rol r32`, `shr r8` (proved) and
+`rol r8` (left out on a FINDING) occur in none of the eight programs.
+`aluImm_disjoint` checks that no accepted instruction is already in `S_pilot ∨ S_lib7`.
+-/
+
+open KrakenRefinement.Sim.Classify NativeRustcX64
+open KrakenRefinement.Sim.AluImm.Classify
+
+def programs : List Program :=
+  [Common.Memcpy.code, Common.Memset.code, Xmss.XmssVerify.code, Common.KeccakF.code,
+   Common.Update.code, Common.Finalize.code, Xmss.LayerRead.code, Xmss.WotsLeaf.code]
+
+def total (f : Instr → Bool) : Nat := (programs.map (countInstrs f)).sum
+
+-- per program, in the order of `programs` (sum 190)
+theorem aluImm_count :
+    programs.map (countInstrs aluImmB) = [3, 3, 16, 111, 2, 3, 14, 38] := by
+  decide +kernel
+
+theorem aluImm_total : total aluImmB = 190 := by decide +kernel
+
+-- per form, against the census rows (raw-llvm.tsv)
+theorem addRI64_total : total addRI64B = 26 := by decide +kernel
+theorem subRI64_total : total subRI64B = 6 := by decide +kernel
+theorem andRI64_total : total andRI64B = 2 := by decide +kernel
+theorem cmpRaxImm_total : total cmpRaxImmB = 1 := by decide +kernel
+theorem not64_total : total not64B = 50 := by decide +kernel
+theorem inc64_total : total inc64B = 6 := by decide +kernel
+theorem rolI64_total : total rolI64B = 58 := by decide +kernel
+theorem shlI64_total : total shlI64B = 1 := by decide +kernel
+theorem shrI64_total : total shrI64B = 16 := by decide +kernel
+theorem shlCL64_total : total shlCL64B = 2 := by decide +kernel
+theorem shrCL64_total : total shrCL64B = 4 := by decide +kernel
+theorem cmpRI32_total : total cmpRI32B = 1 := by decide +kernel
+theorem orRI32_total : total orRI32B = 1 := by decide +kernel
+theorem testRI8_total : total testRI8B = 4 := by decide +kernel
+theorem andRI8_total : total andRI8B = 2 := by decide +kernel
+theorem inc8_total : total inc8B = 1 := by decide +kernel
+theorem rolI32_total : total rolI32B = 0 := by decide +kernel
+theorem shlI32_total : total shlI32B = 2 := by decide +kernel
+theorem shrI32_total : total shrI32B = 4 := by decide +kernel
+theorem shlI8_total : total shlI8B = 1 := by decide +kernel
+theorem shrI8_total : total shrI8B = 0 := by decide +kernel
+theorem shrd64_total : total shrd64B = 2 := by decide +kernel
+
+-- `rol r8, imm8` (left out of S_aluImm on FINDING F1) occurs in none of the programs
+def rolI8B : Instr → Bool
+  | .regular _ .W8 (.rol (.reg (.low _ .W8)) (.imm8 _)) => true
+  | _ => false
+
+theorem rolI8_total : total rolI8B = 0 := by decide +kernel
+
+-- no instruction aluImmB accepts is in S_pilot ∨ S_lib7
+theorem aluImm_disjoint :
+    programs.all (allInstrs fun i => !(aluImmB i && (pilotB i || lib7B i))) = true := by
+  decide +kernel
+
+#print axioms aluImm_count
+#print axioms aluImm_total
+#print axioms aluImm_disjoint
