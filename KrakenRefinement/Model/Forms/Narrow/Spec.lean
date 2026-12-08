@@ -187,7 +187,8 @@ theorem logic16_run (r : BitVec 16) (f : BitVec 32) (σ : XState) :
       let pf ← (( do (pf_spec16 r) ) : SailM (BitVec 1) )
       pure (r, _update_rflagsbits_of (_update_rflagsbits_sf (_update_rflagsbits_zf
         (_update_rflagsbits_pf (_update_rflagsbits_cf f (bits_of_int 0 1)) pf)
-          (zf_spec (BitVec.toNatInt r))) (sf_spec16 r)) (bits_of_int 0 1), afMask) : SailM _).run σ =
+          (zf_spec (BitVec.toNatInt r))) (sf_spec16 r)) (bits_of_int 0 1), afMask) :
+        SailM _).run σ =
       .ok (r, logicFlags16 r f, afMask) σ := by
   simp only [pf_spec16, logbitp_int, run_bind, run_pure]
   simp only [logicFlags16, sf_spec16_eq, zf_spec16_eq]

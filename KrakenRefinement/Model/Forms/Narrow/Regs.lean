@@ -38,8 +38,8 @@ theorem write_rgfi_size1_high_run (i : BitVec 4) (v : BitVec 64) {σ : XState}
     (hlog : σ.regs.get? .log_register_writes = some false) (h4 : 4 ≤ i.toNat)
     {old : BitVec 64} (hold : gprGet? σ.regs (regOfIdx (i - 4#4)) = some old) :
     (write_rgfi_size (bits_of_int 1 4) i v 0#8).run σ =
-      .ok () { σ with regs := gprSet σ.regs (regOfIdx (i - 4#4)) (mergeHigh8 old (v.setWidth 8)) } :=
-    by
+      .ok () { σ with
+        regs := gprSet σ.regs (regOfIdx (i - 4#4)) (mergeHigh8 old (v.setWidth 8)) } := by
   have hc : ((!((0#8 : BitVec 8) == 0#8)) || ((BitVec.toNatInt i).toNat <b 4)) = false := by
     have : ¬ ((BitVec.toNatInt i).toNat < 4) := by simp [BitVec.toNatInt]; omega
     simp [this]

@@ -73,10 +73,12 @@ theorem uop_instrEffect (k : Nat) (aw : Width) {w : Width} (u : UOp) (d : Reg w)
 
 end Kraken
 
-theorem one_setWidth {w : Width} (hw : Narrow w) : (1#64 : BitVec 64) = (1 : BitVec w.bits).setWidth 64 := by
+theorem one_setWidth {w : Width} (hw : Narrow w) :
+    (1#64 : BitVec 64) = (1 : BitVec w.bits).setWidth 64 := by
   rcases hw with rfl | rfl <;> rfl
 
-theorem zero_setWidth {w : Width} (hw : Narrow w) : (0#64 : BitVec 64) = (0 : BitVec w.bits).setWidth 64 := by
+theorem zero_setWidth {w : Width} (hw : Narrow w) :
+    (0#64 : BitVec 64) = (0 : BitVec w.bits).setWidth 64 := by
   rcases hw with rfl | rfl <;> rfl
 
 theorem stUpd_cf (f : BitVec 32) (st : StatusFlags) (c : Bool) :
@@ -84,7 +86,8 @@ theorem stUpd_cf (f : BitVec 32) (st : StatusFlags) (c : Bool) :
   simp only [stUpd, update_cf_updFlags]
 
 theorem from_result_cf {k : Nat} (v : BitVec k) (r : StatusFlags.from_result.Remaining) (c : Bool) :
-    { StatusFlags.from_result v r with cf := c } = StatusFlags.from_result v { r with cf := c } := rfl
+    { StatusFlags.from_result v r with cf := c } =
+      StatusFlags.from_result v { r with cf := c } := rfl
 
 theorem inc_kst {w : Width} (hw : Narrow w) (x : BitVec w.bits) (st : StatusFlags) :
     UOp.inc.kst x st = { BOp.add.kst x 1 false with cf := st.cf } := by

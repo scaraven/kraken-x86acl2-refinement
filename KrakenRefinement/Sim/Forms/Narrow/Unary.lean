@@ -162,7 +162,8 @@ theorem un_finish_not {E : Encoder} {hints : Nat → E.Hint} [Host] {s : Machine
   have hA : ∀ q, gprGet? σ.regs q = some (s.data.regs.get64 q) := hR.regs.1
   have hrun2 : (x86_fetch_decode_execute ()).run σ = .ok ()
       { σ with
-        regs := (gprSet σ.regs d.base (nmerge s.data.regs d (UOp.not.res (s.data.regs.get d)))).insert
+        regs := (gprSet σ.regs d.base
+          (nmerge s.data.regs d (UOp.not.res (s.data.regs.get d)))).insert
           .rip (s.pc.toBitVec + BitVec.ofNat 64 (Host.layout.instrSize k)) } := by
     rw [hrun, run_bind, hc.write _ s.data.regs v hlog (hA _), hv]
     dsimp only
@@ -245,7 +246,8 @@ theorem instrSim_un (u : UOp) {w : Width} (hw : Narrow w) : InstrSimFor Enc.enc 
       hf hrd)
     rw [hlen] at hrun
     exact un_finish_not hR hw k d hce hrun (not_res hw _) hcanL hpc hstep
-  · have hrun := hfde.trans (nneg_exec_run hm bs.length hL hcan hseg hadr (wsz w) hsz hmod (by rw [hreg]; rfl)
+  · have hrun := hfde.trans (nneg_exec_run hm bs.length hL hcan hseg hadr (wsz w) hsz hmod
+        (by rw [hreg]; rfl)
         (fun sr tr => dispatch_notneg _ _ _ _ _ _ _ (hnn (.inr rfl)) (by rw [hreg]; decide) hlck)
         hf hrd (fun σ' => by
           rw [zero_setWidth hw]

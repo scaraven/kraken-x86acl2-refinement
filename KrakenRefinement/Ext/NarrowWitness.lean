@@ -5,16 +5,24 @@ import KrakenRefinement.Ext.Narrow
 # Stage E8 (`Narrow`): non-vacuity of `headline_ext` through the new forms (EXTEND-ABC §2.3 (4))
 
 `narrowHost` lays out `narrowProg` at 0x401000 with the bytes the encoder emits under the default
-hint (`narrowImage_check`, by kernel evaluation):
+hint (`narrowImage_check`, by kernel evaluation; the 63 bytes equal GNU `as` output):
 
 ```
-0x401000  00 dc           add ah, bl        0x401011  66 41 f7 d4   not r12w
-0x401002  66 44 29 c9     sub cx, r9w       0x401015  40 fe cf      dec dil
-0x401006  84 ee           test dh, ch       0x401018  08 e8         or al, ch
-0x401008  44 30 d6        xor sil, r10b     0x40101a  66 41 21 d0   and r8w, dx
-0x40100b  fe c7           inc bh            0x40101e  38 e7         cmp bh, ah
-0x40100d  66 f7 d8        neg ax
+0x401000  00 dc         add ah,bl         0x40101f  66 01 d0      add ax,dx
+0x401002  66 44 29 c9   sub cx,r9w        0x401022  28 f5         sub ch,dh
+0x401006  84 ee         test dh,ch        0x401024  66 41 85 dd   test r13w,bx
+0x401008  44 30 d6      xor sil,r10b      0x401028  66 31 c0      xor ax,ax
+0x40100b  fe c7         inc bh            0x40102b  66 41 09 d8   or r8w,bx
+0x40100d  66 f7 d8      neg ax            0x40102f  20 fc         and ah,bh
+0x401010  66 41 f7 d4   not r12w          0x401031  66 41 39 cb   cmp r11w,cx
+0x401014  40 fe cf      dec dil           0x401035  66 ff c0      inc ax
+0x401017  08 e8         or al,ch          0x401038  f6 de         neg dh
+0x401019  66 41 21 d0   and r8w,dx        0x40103a  f6 d5         not ch
+0x40101d  38 e7         cmp bh,ah         0x40103c  66 ff c9      dec cx
 ```
+
+The 22 directives are one per (operation, width) form of the batch, so `narrowImage_check` also
+shows that the encoder accepts every form.
 
 Every premise of `headline_ext` holds on it: `ProgIn S_ext` (`narrowProg_progIn`, from the
 classifier), `Encodable` (`narrow_encodable`), `R` for the start states (`rTotal`), and a Kraken
@@ -35,7 +43,10 @@ namespace KrakenRefinement.Ext
 def narrowBytes : List (List Nat) :=
   [[0x00, 0xDC], [0x66, 0x44, 0x29, 0xC9], [0x84, 0xEE], [0x44, 0x30, 0xD6], [0xFE, 0xC7],
    [0x66, 0xF7, 0xD8], [0x66, 0x41, 0xF7, 0xD4], [0x40, 0xFE, 0xCF], [0x08, 0xE8],
-   [0x66, 0x41, 0x21, 0xD0], [0x38, 0xE7]]
+   [0x66, 0x41, 0x21, 0xD0], [0x38, 0xE7],
+   [0x66, 0x01, 0xD0], [0x28, 0xF5], [0x66, 0x41, 0x85, 0xDD], [0x66, 0x31, 0xC0],
+   [0x66, 0x41, 0x09, 0xD8], [0x20, 0xFC], [0x66, 0x41, 0x39, 0xCB], [0x66, 0xFF, 0xC0],
+   [0xF6, 0xDE], [0xF6, 0xD5], [0x66, 0xFF, 0xC9]]
 
 /-- `narrowProg` at 0x401000, no GOT. -/
 def narrowImage : Image := ⟨0x401000, narrowProg, narrowBytes, []⟩
@@ -72,11 +83,14 @@ private theorem narrow_next_5 :
     Host.addrOf 5 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 5) = Host.addrOf 6 := by
   simp only [Image.host_addrOf]; decide +kernel
 
-private theorem narrow_canonical (k : Nat) (hk : k ≤ 11) : Canonical (Host.addrOf k).toBitVec := by
+private theorem narrow_canonical (k : Nat) (hk : k ≤ 22) :
+    Canonical (Host.addrOf k).toBitVec := by
   simp only [Image.host_addrOf]
   match k, hk with
-  | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _ | 7, _ | 8, _ | 9, _ | 10, _ | 11, _ =>
+  | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _ | 7, _ | 8, _ | 9, _ | 10, _ | 11, _
+  | 12, _ | 13, _ | 14, _ | 15, _ | 16, _ | 17, _ | 18, _ | 19, _ | 20, _ | 21, _ | 22, _ =>
     decide +kernel
+  | _ + 23, h => exact absurd h (by omega)
 
 /-- Kraken's start state for the `add ah, bl` run: rax = 0x0102, rbx = 5, at directive 0. -/
 def startAddAh : MachineState := ⟨{ regs := { rax := 0x0102, rbx := 5 } }, Host.addrOf 0⟩
@@ -86,7 +100,7 @@ def startNegAx : MachineState := ⟨{ regs := { rax := 0x100000005 } }, Host.add
 
 /-- `R` holds for a start state with no data memory at a directive address. -/
 theorem narrow_start_R [SailChoice] (hne : Nonempty SailChoice.src.α) (d : Reg64s) (k : Nat)
-    (hk : k ≤ 11) :
+    (hk : k ≤ 22) :
     ∃ σ, R Enc.enc (fun _ => {}) ⟨{ regs := d }, Host.addrOf k⟩ σ :=
   rTotal Enc.enc (fun _ => {}) _ hne narrow_encodable (narrowImage.codeConsistent narrow_noWrap _)
     (fun _ ha => absurd ha (Std.ExtHashMap.not_mem_empty))

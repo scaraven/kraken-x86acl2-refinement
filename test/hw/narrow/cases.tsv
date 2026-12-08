@@ -1,7 +1,7 @@
 # Stage E8 (S_narrow, EXTEND-ABC §1.2 A-12/A-13): add or and sub xor cmp test r,r and inc dec not
 # neg r at 8 and 16 bits. Operands include ah ch dh bh (no REX), REX-only byte registers (sil dil
-# with an empty REX), extended registers (r8b..r15w), the 0x66 prefix, and nonzero bits above the
-# operand in every register (they must be kept). Edge inputs: carries/borrows out of bit 7/15,
+# with an empty REX), extended registers (r8b..r15w), the 0x66 prefix, and in many vectors nonzero
+# bits above the operand (they must be kept). Edge inputs: carries/borrows out of bit 7/15,
 # signed overflow, low-nibble carries (AF), zero results, CF set before inc/dec (kept). The logic
 # ops leave AF undefined; hw.py compare masks the model-undefined bits.
 add8_ah_bl	addb %bl, %ah	rax=0x1111111111118f22,rbx=0x2222222222222271	0000

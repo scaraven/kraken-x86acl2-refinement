@@ -6,12 +6,11 @@ import KrakenRefinement.Model.Forms.Narrow.Regs
 # Stage E8 (`Narrow`): Kraken's side of the 8- and 16-bit register forms
 
 * `BOp`: the seven binary operations of the batch (`add or and sub xor cmp test`), with their
-  Kraken syntax (`BOp.mk`), the model's operation number (`BOp.n`), the encoder's `/digit`
-  (`BOp.digit`), whether the destination is written (`BOp.writes`), the result (`BOp.res`) and
-  Kraken's status flags (`BOp.kst`), all as functions of the destination value `x` and the source
-  value `y`. `bop_reg_instrEffect` and `bop_imm_instrEffect` state Kraken's step for every
-  operation at once: for each value `af` of the undefined AF (logical operations; the others do
-  not depend on it), the next state.
+  Kraken syntax (`BOp.mk`), the model's operation number (`BOp.n`), whether the destination is
+  written (`BOp.writes`), the result (`BOp.res`) and Kraken's status flags (`BOp.kst`), all as
+  functions of the destination value `x` and the source value `y`. `bop_reg_instrEffect` states
+  Kraken's step of the register-register form for every operation at once: for each value `af`
+  of the undefined AF (logical operations; the others do not depend on it), the next state.
 * Narrow registers: Kraken's read of `r : Reg w` at `w = W8, W16` is bits `offset ..` of the
   base register (`get_narrow`, the model's reads `rgfi_size 1/2`), and Kraken's write replaces
   those bits of the base register (`set_narrow`: `Reg64s.set` is `set64` of the base register
@@ -41,11 +40,6 @@ def BOp.mk {w : Width} : BOp → RegOrMem w → Operand w → Operation w
 /-- The model's operation number (`gpr_arith_logic_spec`). -/
 def BOp.n : BOp → Nat
   | .add => 0 | .or => 1 | .and => 3 | .sub => 4 | .xor => 5 | .cmp => 8 | .test => 7
-
-/-- The ModRM `/digit` of the operation in the immediate group 1 (`80 81 83`), and the base
-opcode `8 * digit` of the register forms. `test` has its own opcodes. -/
-def BOp.digit : BOp → Nat
-  | .add => 0 | .or => 1 | .and => 4 | .sub => 5 | .xor => 6 | .cmp => 7 | .test => 0
 
 /-- The destination is written (not for `cmp`, `test`). -/
 def BOp.writes : BOp → Bool
@@ -98,17 +92,6 @@ theorem bop_reg_instrEffect (k : Nat) (aw : Width) {w : Width} (o : BOp) (d r : 
     (dat : MachineData) (P : MachineState → Prop) :
     (instrEffect k (.regular aw w (o.mk (.reg d) (.regOrMem (.reg r)))) dat).All P ↔
       ∀ af : Bool, P (bopNext k o d (dat.regs.get r) af dat) := by
-  cases o
-  all_goals first | exact Iff.rfl | exact ⟨fun h _ => h, fun h => h false⟩
-
-/-- Kraken's immediate operand of instruction `k`, truncated to `n` bits. -/
-abbrev immK (k : Nat) (n : Nat) (e : ConstExpr) : BitVec n :=
-  (e.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate n
-
-theorem bop_imm_instrEffect (k : Nat) (aw : Width) {w : Width} (o : BOp) (d : Reg w)
-    (e : ConstExpr) (dat : MachineData) (P : MachineState → Prop) :
-    (instrEffect k (.regular aw w (o.mk (.reg d) (.imm e))) dat).All P ↔
-      ∀ af : Bool, P (bopNext k o d (immK k w.bits e) af dat) := by
   cases o
   all_goals first | exact Iff.rfl | exact ⟨fun h _ => h, fun h => h false⟩
 

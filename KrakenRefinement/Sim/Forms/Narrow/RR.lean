@@ -119,13 +119,15 @@ theorem rr_finish {E : Encoder} {hints : Nat → E.Hint} [Host] {s : MachineStat
     obtain ⟨af, cs, hfl⟩ := hflags _ hfW
     have hrun2 : (x86_fetch_decode_execute ()).run σ = .ok ()
         { σ with
-          regs := ((gprSet σ.regs d.base (nmerge s.data.regs d (o.res (s.data.regs.get d) y))).insert
+          regs := ((gprSet σ.regs d.base
+            (nmerge s.data.regs d (o.res (s.data.regs.get d) y))).insert
             .rflags (stUpd f (o.kst (s.data.regs.get d) y af))).insert .rip
             (s.pc.toBitVec + BitVec.ofNat 64 (Host.layout.instrSize k))
           choiceState := cs } := by
       rw [hrun, run_bind, hfl]
       exact write_iptr_run hcan (by
-        rw [get?_insert_ne (by decide), get?_gprSet_of_not_gpr _ _ _ (fun q => by cases q <;> decide)]
+        rw [get?_insert_ne (by decide),
+          get?_gprSet_of_not_gpr _ _ _ (fun q => by cases q <;> decide)]
         exact hlog)
     obtain ⟨hQ, hC⟩ := hstep af
     exact sim_gpr_flags_rip hR d.base hf _ _ _ _ _ _ cs hrun2 hQ
@@ -226,7 +228,8 @@ theorem instrSim_rr (o : BOp) {w : Width} (hw : Narrow w) : InstrSimFor Enc.enc 
         (fun σ hσ => by simpa only [kst_test_comm] using hflags σ hσ) ?_ hcanL hpc hstep
       rw [hfde, ← hlen]
       exact nalu_eg_exec_run hm bs.length hL hcan hseg hadr (wsz w) (select_size hw hbf hW hopr)
-        hmod BOp.test.n (n_ne_38 _) (fun sr tr => by rw [dispatch_eg _ _ _ _ _ _ _ hisEG hlck, hnum])
+        hmod BOp.test.n (n_ne_38 _)
+        (fun sr tr => by rw [dispatch_eg _ _ _ _ _ _ _ hisEG hlck, hnum])
         hf (hce.read σ s.data.regs (hA _)) (hcg.read σ s.data.regs (hA _)) hspec rfl
     · -- G-E: `d` in `reg`, `r` in `rm`
       simp only [ht, ↓reduceIte] at hbsq

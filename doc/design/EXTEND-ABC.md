@@ -1330,17 +1330,21 @@ count per form, default hint) equal to GNU `as`; it does not cover other registe
 every address-size tag. It proves `instrSim_narrow : InstrSimFor Enc.enc S_narrow` from two
 generic theorems, `instrSim_rr` (14 forms, `KR/Sim/Forms/Narrow/RR.lean`) and `instrSim_un`
 (8 forms, `KR/Sim/Forms/Narrow/Unary.lean`). That is the 14 r,r cells of A-12 and all 8 cells of
-A-13; `inc r8` and the low-register cases overlap the existing `Inc8` (harmless in a
-disjunction). The model runs are in `KR/Model/Forms/Narrow/`. `KR/Ext/Narrow.lean` proves
-`narrow_le_ext` (by `ext_embed`) and checks the classifier `narrowB` on an 11-instruction program
-and against eight neighbouring forms. `KR/Ext/NarrowWitness.lean` is the §2.3 (4) witness: the
-program at 0x401000 (`narrowImage.check` by `decide +kernel`; the 31 bytes equal GNU `as`
-output), and `headline_ext` applied to one Kraken step of `add ah, bl` and one of `neg ax`
+A-13. Of the existing predicates only `Inc8` (`inc` on a low byte register) overlaps: `S_narrow`
+contains it and adds `inc ah`..`inc bh` (harmless in a disjunction). `S_narrow` has no
+register-immediate member, so it does not overlap `TestRI8`/`AndRI8`. The model runs are in `KR/Model/Forms/Narrow/`. `KR/Ext/Narrow.lean` proves
+`narrow_le_ext` (by `ext_embed`) and checks the classifier `narrowB` on a 22-instruction program,
+one instruction per (operation, width) form, and against eight neighbouring forms.
+`KR/Ext/NarrowWitness.lean` is the §2.3 (4) witness: the program at 0x401000
+(`narrowImage.check` by `decide +kernel`, so the encoder accepts every form; the 63 bytes equal
+GNU `as` output), and `headline_ext` applied to one Kraken step of `add ah, bl` and one of `neg ax`
 (`headline_ext_addAh_witness`, `headline_ext_negAx_witness`). The encoder is unchanged.
 
-- *Not done: the 12 r,imm cells of A-12* (`op r8/r16, imm` for the seven operations, minus
-  `TestRI8`/`AndRI8`). They need the E-I and accumulator handlers at sizes 1 and 2, a two-byte
-  immediate read, and the `83 /k ib` sign extension at W16; `dispatch_acc8` is proved but unused.
+- *Residue, not done: the 12 r,imm cells of A-12* (`op r8/r16, imm` for the seven operations,
+  minus `TestRI8`/`AndRI8`). E8 therefore delivers 21 of the 33 new forms of its table row. The
+  r,imm cells need the E-I and accumulator handlers at sizes 1 and 2, a two-byte immediate read,
+  and the `83 /k ib` sign extension at W16; they are left for a follow-up stage, to be scheduled
+  by the coordinator. No groundwork for them is in the repository.
 - *Registers.* `NCorr` (`KR/Sim/Forms/Narrow/Regs.lean`) relates the model's `rgfi_size` read and
   `write_rgfi_size` write at sizes 1 and 2 to Kraken's `Reg64s.get`/`set` for a low byte, a high
   byte (no REX: index 4-7 means `ah`..`bh`, `write_rgfi_size1_high_run`) and a 16-bit register.
@@ -1358,6 +1362,9 @@ output), and `headline_ext` applied to one Kraken step of `add ah, bl` and one o
   as model-undefined for the logic operations (`run.out`, `cmp.jsonl.gz`). Deviation from §6: no
   G-enc row was added and G-enc was not run; its generator already draws these operations at W8
   and W16 with `ah`..`dh` (`test/genc/Gen.lean:54`).
+- *Encoder hint.* The hardware vectors use the default hint only, so the alternative G-E
+  encodings (`02/03 … 3A/3B`, and `84/85` with the fields exchanged, chosen by `swap := true`)
+  are covered by the proof of `enc_bop_rr` (all hints) but by no hardware vector.
 
 ## 6. Testing plan
 

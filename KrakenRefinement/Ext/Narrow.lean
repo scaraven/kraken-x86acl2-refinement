@@ -6,9 +6,10 @@ import KrakenRefinement.Sim.Forms.Narrow.Sound
 
 * `narrow_le_ext`: `S_narrow ⊆ S_ext`, by `ext_embed`;
 * `progIn_ext_of_narrow`: `ProgIn S_ext p` from the Boolean classifier `narrowB`;
-* `narrowProg`: eleven instructions covering the seven binary operations and the four unary ones,
-  at both widths, with high-byte registers (`ah ch dh bh`), REX-only byte registers (`sil`, `dil`)
-  and extended registers (`r8w`, `r9w`, `r10b`, `r12w`); `narrowProg_classified` checks it by
+* `narrowProg`: 22 instructions, one for each (operation, width) form of the batch (the seven
+  binary operations in their register-register form and the four unary ones, at W8 and W16),
+  with high-byte registers (`ah ch dh bh`), REX-only byte registers (`sil`, `dil`) and extended
+  registers (`r8w`, `r9w`, `r10b`, `r11w`, `r12w`, `r13w`); `narrowProg_classified` checks it by
   kernel evaluation and `narrowB_rejects` checks that the classifier rejects neighbouring forms
   outside the batch (memory operands, immediates, 32/64-bit widths, `adc`, `mul`).
 -/
@@ -25,7 +26,7 @@ theorem narrow_le_ext : ∀ i, S_narrow i → S_ext i := by ext_embed
 theorem progIn_ext_of_narrow {p : Program} (h : allInstrs narrowB p = true) : ProgIn S_ext p :=
   Programs3a20.progIn_mono narrow_le_ext (progIn_of_all (fun _ => narrowB_sound) h)
 
-/-- Eleven instructions of `S_narrow`. -/
+/-- 22 instructions of `S_narrow`, one per (operation, width). -/
 def narrowProg : Program :=
   [.instr (.regular .W64 .W8 (.add (.reg .ah) (.regOrMem (.reg (.low .rbx .W8))))),
    .instr (.regular .W64 .W16 (.sub (.reg (.low .rcx .W16)) (.regOrMem (.reg (.low .r9 .W16))))),
@@ -37,7 +38,19 @@ def narrowProg : Program :=
    .instr (.regular .W64 .W8 (.dec (.reg (.low .rdi .W8)))),
    .instr (.regular .W64 .W8 (.or (.reg (.low .rax .W8)) (.regOrMem (.reg .ch)))),
    .instr (.regular .W64 .W16 (.and (.reg (.low .r8 .W16)) (.regOrMem (.reg (.low .rdx .W16))))),
-   .instr (.regular .W64 .W8 (.cmp (.reg .bh) (.regOrMem (.reg .ah))))]
+   .instr (.regular .W64 .W8 (.cmp (.reg .bh) (.regOrMem (.reg .ah)))),
+   .instr (.regular .W64 .W16 (.add (.reg (.low .rax .W16)) (.regOrMem (.reg (.low .rdx .W16))))),
+   .instr (.regular .W64 .W8 (.sub (.reg .ch) (.regOrMem (.reg .dh)))),
+   .instr (.regular .W64 .W16
+     (.test (.reg (.low .r13 .W16)) (.regOrMem (.reg (.low .rbx .W16))))),
+   .instr (.regular .W64 .W16 (.xor (.reg (.low .rax .W16)) (.regOrMem (.reg (.low .rax .W16))))),
+   .instr (.regular .W64 .W16 (.or (.reg (.low .r8 .W16)) (.regOrMem (.reg (.low .rbx .W16))))),
+   .instr (.regular .W64 .W8 (.and (.reg .ah) (.regOrMem (.reg .bh)))),
+   .instr (.regular .W64 .W16 (.cmp (.reg (.low .r11 .W16)) (.regOrMem (.reg (.low .rcx .W16))))),
+   .instr (.regular .W64 .W16 (.inc (.reg (.low .rax .W16)))),
+   .instr (.regular .W64 .W8 (.neg (.reg .dh))),
+   .instr (.regular .W64 .W8 (.not (.reg .ch))),
+   .instr (.regular .W64 .W16 (.dec (.reg (.low .rcx .W16))))]
 
 /-- The classifier accepts every instruction of `narrowProg` (and none is `pop rsp`). -/
 theorem narrowProg_classified : allInstrs narrowB narrowProg = true := by decide +kernel

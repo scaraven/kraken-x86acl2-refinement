@@ -26,7 +26,8 @@ def stUpd (f : BitVec 32) (st : StatusFlags) : BitVec 32 :=
   updFlags f (bool_to_bits st.cf) (bool_to_bits st.pf) (bool_to_bits st.af) (bool_to_bits st.zf)
     (bool_to_bits st.sf) (bool_to_bits st.of)
 
-theorem take4_unsigned {k : Nat} (x : BitVec k) : (x.take 4).unsigned = ((x.toNat % 16 : Nat) : Int) := by
+theorem take4_unsigned {k : Nat} (x : BitVec k) :
+    (x.take 4).unsigned = ((x.toNat % 16 : Nat) : Int) := by
   simp [BitVec.unsigned, BitVec.take, BitVec.extractLsb'_toNat]
 
 theorem add_cf_bool {k : Nat} (x y : BitVec k) :
@@ -87,8 +88,9 @@ theorem kst_sub {w : Width} (hw : Narrow w) (o : BOp) (ho : o = .sub ∨ o = .cm
     rw [sub_af_bool]
     rfl
 
-theorem kst_logic {w : Width} (hw : Narrow w) (o : BOp) (ho : o = .and ∨ o = .or ∨ o = .xor ∨ o = .test)
-    (x y : BitVec w.bits) (f : BitVec 32) (af : Bool) :
+theorem kst_logic {w : Width} (hw : Narrow w) (o : BOp)
+    (ho : o = .and ∨ o = .or ∨ o = .xor ∨ o = .test) (x y : BitVec w.bits) (f : BitVec 32)
+    (af : Bool) :
     stUpd f (o.kst x y af) = updFlags f 0#1
       (bool_to_bits (bitCount ((o.res x y).toNat % 256) % 2 == 0)) (bool_to_bits af)
       (bool_to_bits (o.res x y == 0)) (bool_to_bits (o.res x y).msb) 0#1 := by
