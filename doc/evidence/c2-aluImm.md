@@ -199,29 +199,26 @@ instructions (`rolI8_total : total rolI8B = 0` in `test/c2-aluImm/AluImmCount.le
 ## Census test
 
 `test/c2-aluImm/run.sh LEANVM_FORMAL_DIR WORKDIR` builds the `test/census` project with `aluImmB`
-added and checks `test/c2-aluImm/AluImmCount.lean` with `decide +kernel`. That file holds:
-* per-program counts of `aluImmB`: `[3, 3, 16, 111, 2, 3, 14, 38]`, total 190 (pass 3 with
-  `Shrd64`; 188 before it, 181 in pass 2), which is the plan's 190 exactly;
+added and checks `test/c2-aluImm/AluImmCount.lean` with `decide +kernel`.
+
+Current run (fix round 1, `RolI32`, `ShrI8` and `rolI8_total` added; same project as below,
+`lake build KrakenRefinement.Sim.Forms.AluImm.Classify` then `lake env lean AluImmCount.lean`):
+no errors, the three `#print axioms` lines print `[propext]`, 18.22 s user, 0.81 s sys,
+2 616 924 KB peak RSS.
+
+That file holds:
+* per-program counts of `aluImmB`: `[3, 3, 16, 111, 2, 3, 14, 38]`, total 190, which is the
+  plan's 190 exactly;
 * per-form totals equal to the census rows of `test/census/results/raw-llvm.tsv`, and 0 for the
   two proved forms without census rows (`rolI32_total`, `shrI8_total`) and for `rol r8`
   (`rolI8_total`, a test-local classifier; the form is left out on FINDING F1);
-* `aluImm_disjoint`: no accepted instruction is in `S_pilot ∨ S_lib7`;
-* until `Shrd64` was proved, a test-local classifier `unprovedB` and `plan_total` (`aluImmB ∨
-  unprovedB` accepts 190); both were removed once `aluImmB` alone accepts 190.
+* `aluImm_disjoint`: no accepted instruction is in `S_pilot ∨ S_lib7`.
 
-Run (from the worktree, `test/c2-aluImm/run.sh ../../i2-branches/src990/formal
-../c2-aluImm/census-proj`): the four `#print axioms` lines print `[propext]`, and the check of
-`AluImmCount.lean` took 18.60 s user, 0.86 s sys and 2 363 752 KB peak RSS (pass 1). Pass 2
-reran the check in the same project (its `Classify.lean` and `AluImmCount.lean` are links to the
-worktree; `lake build KrakenRefinement.Sim.Forms.AluImm.Classify` there, then
-`lake env lean AluImmCount.lean`): `[propext]` four times, 13.29 s user, 0.56 s sys, 2 465 796 KB.
-Pass 3 reran `run.sh` with the same arguments (log `c2-aluImm/census-run-pass3.log`): `[propext]`
-four times, 13.72 s user, 0.65 s sys, 2 534 220 KB. After `Shrd64` (log
-`c2-aluImm/census-run-pass3b.log`): `[propext]` three times (`plan_total` removed), 19.69 s user,
-0.77 s sys, 2 573 528 KB. Fix round 1 (`RolI32`, `ShrI8` added; same project,
-`lake build KrakenRefinement.Sim.Forms.AluImm.Classify` then `lake env lean AluImmCount.lean`):
-`[propext]` three times, 13.06 s user, 0.60 s sys, 2 622 700 KB; with `rolI8_total` added,
-no errors, `[propext]` three times, 18.22 s user, 0.81 s sys, 2 616 924 KB.
+The project was first set up with `test/c2-aluImm/run.sh ../../i2-branches/src990/formal
+../c2-aluImm/census-proj` from the worktree; its `Classify.lean` and `AluImmCount.lean` are links
+to the worktree. Earlier passes (181 accepted in pass 2, 188 then 190 in pass 3) ran in 13 to
+20 s user and 2.4 to 2.6 GB; logs `c2-aluImm/census-run-pass3.log` and
+`c2-aluImm/census-run-pass3b.log`.
 
 ## Cost per file
 
@@ -275,8 +272,14 @@ takes about 9 to 14 s depending on load (its encoder lemma `enc_alu_ri32` splits
 
 ### F1: `rol r8, imm8` — the model's `rol_spec_8` shifts instead of rotating for counts 9..31
 
-Counterexample (checked in Lean, `test/c2-aluImm/RolI8Finding.lean`, run with
-`lake env lean test/c2-aluImm/RolI8Finding.lean` in the worktree; axioms: the standard three):
+Counterexample (the two ends are checked in Lean, `test/c2-aluImm/RolI8Finding.lean`, run with
+`lake env lean test/c2-aluImm/RolI8Finding.lean` in the worktree; axioms: the standard three).
+Lean checks the model's count mask (`model_count_9`), the model's spec value `shiftSpec 0 1` at
+count 9 (`model_rol8_9`), and Kraken's count, effect and value. Two links are by inspection, not
+checked in Lean: that the model's step for `C0 C0 09` reaches `rol_spec` at size 1 with the
+unreduced count 9 (the group-2 handler, `vendor/x86isa/Out/RotateAndShift.lean:100-120`, masks
+with 31 and passes `shift_rotate_by` to `rol_spec` for digit 0; `shift8_ib_exec_run` admits only
+digits 4 and 5), and hence that `InstrSimFor Enc.enc RolI8` is false (no theorem states it):
 `rol al, 9`, bytes `C0 C0 09` (what `enc_shift8_imm` gives for k = 0, d = rax, value 9), in any
 state with `al = 0x80`.
 * Count: the model's handler masks the count byte with 31 at operand size 1 (`countmask`, no
@@ -293,15 +296,25 @@ state with `al = 0x80`.
   .ok (0#64, _update_rflagsbits_cf f 0#1, ofMask) σ`).
 * The low bytes differ (`results_differ`: `0x00 ≠ 0x01`) and so does CF; the model's only
   undefined flag here is OF, so no choice of the model's draws makes the two successors agree, and
-  `InstrSimFor Enc.enc RolI8` is false for this state.
+  (with the handler link above, by inspection) `InstrSimFor Enc.enc RolI8` is false for this
+  state.
 
 In general the model's result for 9 ≤ c ≤ 15 is `x <<< (c − 8)` and for 16 ≤ c ≤ 31 it is 0;
 the rotation is right only for c ≤ 8. The same shape (`rotate_left_bits x 16 c` with c up to 31)
 affects `rol_spec_16` for counts 17..31 (by inspection, not checked in Lean; no B2 form uses
 16-bit rotates). `rol_spec_32`/`rol_spec_64` are unaffected because the count is below the
-width. Kraken agrees with the hardware here, so this is a defect of the vendored model (whether it
-comes from ACL2 x86isa itself or from its translation to Sail is not established). The form is
-left out of `S_aluImm`; nothing is weakened.
+width. Kraken agrees with the hardware here, so this is a defect of the vendored model, and it is
+a defect of the translation to Sail, not of ACL2 x86isa: x86isa's `rol` spec calls
+`(fast-rotate-left dst size src)` (`acl2/books/projects/x86isa/machine/instructions/rotates-spec.lisp:277-279`),
+which is logically `rotate-left` (`acl2/books/centaur/bitops/fast-rotate.lisp:51-53,217`), and
+`rotate-left` reduces the places modulo the width (`(mod places width)`,
+`acl2/books/centaur/bitops/rotate.lisp:73-92`). The generated `rotate_left_bits`
+(`vendor/x86isa/Out/Prelude.lean:370-373`) has no reduction, while its sibling `rotate_left_int`
+(`Prelude.lean:376-382`) has one. The same shape reaches, by inspection, every caller whose count
+can reach the width: besides `rol_spec_16` (17..31), the 8- and 16-bit `rcl` specs
+(`rotate_left_bits new_dst 9` and `rotate_left_bits new_dst 17` with counts up to 31,
+`vendor/x86isa/Out/RotatesSpec.lean:39,67`). None of these is in B2. The form is left out of
+`S_aluImm`; nothing is weakened.
 
 Apart from F1, model and Kraken agree on every flag and result in the forms proved, for all counts
 and values (see "Flags per operation" and "Immediates").

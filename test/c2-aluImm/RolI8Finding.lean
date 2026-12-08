@@ -13,8 +13,12 @@ Counterexample: `rol al, 9` (`C0 C0 09`) with `al = 0x80`.
 * The model's `rol_spec_8` computes `rotate_left_bits x 8 9 = (x <<< 9) ||| (x >>> (8 - 9))`;
   a right shift by the negative amount `-1` is a left shift, so the result is `x <<< 1 = 0x00`,
   CF = 0 (`model_rol8_9`).
-So the model's step writes `al = 0x00`, Kraken's writes `al = 0x01`; no choice of the model's
-undefined flags (OF only) closes the gap, and `InstrSimFor Enc.enc RolI8` is false.
+So the model's spec value is `al = 0x00` and Kraken's step writes `al = 0x01`; no choice of the
+model's undefined flags (OF only) closes the gap.
+Checked here: the two ends (the model's count and `shiftSpec 0 1` value; Kraken's count, effect
+and value). By inspection only, not stated here: that the model's step for `C0 C0 09` reaches
+`rol_spec` at size 1 with the unreduced count (`vendor/x86isa/Out/RotateAndShift.lean:100-120`;
+`shift8_ib_exec_run` admits only digits 4 and 5), hence that `InstrSimFor Enc.enc RolI8` is false.
 Check: `lake env lean test/c2-aluImm/RolI8Finding.lean` in the worktree.
 -/
 
