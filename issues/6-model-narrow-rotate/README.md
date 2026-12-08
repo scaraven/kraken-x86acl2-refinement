@@ -12,7 +12,7 @@ rotation. The architecture (Intel SDM, ROL/ROR: `tempCOUNT := (COUNT & COUNTMASK
 rotates by `m mod w`. Attribution to the Sail translation rather than ACL2 x86isa is by
 inspection only.
 
-## Reproducers (one instruction each; every other GPR 0; start flags clear)
+## Reproducers (one instruction each; every other GPR 0; start CF, ZF, SF, OF clear, PF and AF drawn by lockstep3's start-state generator)
 
 | instruction | input | CPU (and Kraken) | model, every choice source |
 |---|---|---|---|
@@ -27,13 +27,15 @@ Files (in `test/hw/repro/`):
 
 | file | what |
 |---|---|
-| `cases.tsv` | the six reproducers |
+| `cases.tsv` | the six reproducers (`faults.tsv` beside it holds the fault-path vectors, not I-6) |
 | `native.c` | runs each one directly on the CPU (no ptrace) and checks the values above |
 | `repro.sh` | runs model, Kraken and the CPU through the vector pipeline, then `native.c` |
-| `repro.out` | the output: all 6 MODEL WRONG; native exit status 0 |
+| `repro.out` | the output: all 6 MODEL WRONG; native exit status 0; then the `faults.tsv` vectors |
 
-In the full run, all 436 vectors where the model disagrees with the CPU are of this kind
-(8/16-bit `rol`/`ror` with masked count > width), and Kraken equals the CPU in all of them.
+In the full run, all 436 MODEL WRONG vectors are of this kind (8/16-bit `rol`/`ror` with masked
+count > width), and Kraken equals the CPU in all of them. The run's one other vector where the
+model differs from the CPU is the COMMON-MODE page-granularity artefact of
+`doc/evidence/hw-model.md`, not a rotate.
 
 ## Effect
 

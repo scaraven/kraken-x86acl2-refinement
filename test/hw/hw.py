@@ -18,6 +18,9 @@ Comparison of one vector (pre-state s, instruction at rip, n instructions):
 * Kraken: step1's leaves (all of them unless the tree has a word-valued undefined) or a
   reachable failure. Kraken == hardware iff some leaf equals the hardware result on the 16 GPRs,
   rip, the seven flags and L (or both fail).
+* Marks, not part of the class: `model_frame_false` (lockstep3's frameB of a source's result is
+  false: the model wrote a byte outside L), `hw_writes_outside_L`, `rflags_other_changed`. A
+  vector with an unreadable page (runner `X` line) is a setup failure.
 Classes: agree; MODEL WRONG (model != hw, Kraken == hw); KRAKEN WRONG (Kraken != hw,
 model == hw); COMMON-MODE (model != hw, Kraken != hw, model == Kraken for some choice and
 leaf); other.
@@ -149,34 +152,40 @@ def diffs(x, y, L, skip_regs=(), skip_flags=0, skip_mem=()):
 
 # ---------------------------------------------------------------- mutation self-test
 
-def mutate(kind, v, pre, posts, und_flags, und_mem):
-    """Perturb every model post-state; returns False if the mutation does not apply."""
+def mutate(kind, v, pre, posts, und_flags, und_mem, k=0):
+    """Perturb every model post-state; returns the perturbed item's name, or None if the
+    mutation does not apply. `k` (the vector's index) picks which defined flag is flipped, so
+    that every one of the seven flags is flipped on some vectors."""
     oks = [p for p in posts.values() if p is not None]
     if not oks:
-        return False
+        return None
     if kind == "flag":
         defined = [b for b in sorted(FLAGS.values()) if not (und_flags >> b & 1)]
         if not defined:
-            return False
+            return None
+        b = defined[k % len(defined)]
         for p in oks:
-            p["rflags"] ^= 1 << defined[0]
+            p["rflags"] ^= 1 << b
+        return flagnames(1 << b)[0]
     elif kind == "rip":
         for p in oks:
             p["rip"] = (p["rip"] + 1) % 2 ** 64
+        return "rip"
     elif kind == "store":
         written = [hx(a) for a, _ in v["model"]["trivial"].get("mem", []) if hx(a) not in und_mem]
         if not written:
-            return False
+            return None
         a = written[0]
         for p in oks:
             if p["mem"].get(a) is not None:
                 p["mem"][a] ^= 1
-    return True
+        return "store"
+    return None
 
 
 # ---------------------------------------------------------------- comparison
 
-def compare_one(v, r, mut=None):
+def compare_one(v, r, mut=None, idx=0):
     pre = pre_state(v)
     L = sorted(pre["mem"])
     Lset = set(L)
@@ -193,16 +202,23 @@ def compare_one(v, r, mut=None):
               "kind", "count", "value", "flags_in"):
         if k in v:
             row[k] = v[k]
+    # lockstep3's frameB of each source's result: False means the model wrote outside L
+    frame_false = [c for c in SOURCES if v["model"][c].get("ok") and v["model"][c].get("frame") is False]
+    if frame_false:
+        row["model_frame_false"] = frame_false
     if mut is not None:
-        if not mutate(mut, v, pre, posts, und_flags, und_mem):
+        what = mutate(mut, v, pre, posts, und_flags, und_mem, idx)
+        if what is None:
             row["class"] = "mutation-not-applicable"
             return row
+        row["mutated"] = what
     model_faults = [c for c in SOURCES if posts[c] is None]
     hw_fault = r["status"] == "fault"
     row["hw"] = r["status"] if r["status"] != "fault" else f"fault sig{r['signo']} code{r['si_code']} addr{r['si_addr']:#x}"
-    if r["status"] == "setup":
+    if r["status"] == "setup" or r["unreadable"]:
+        # an unreadable page would otherwise compare as unchanged
         row["class"] = "setup-failure"
-        row["detail"] = r["detail"]
+        row["detail"] = r["detail"] if r["status"] == "setup" else f"unreadable pages {[hex(a) for a in r['unreadable']]}"
         return row
     hw = None if hw_fault else hw_state(pre, r)
     if hw is not None:
@@ -296,6 +312,11 @@ def compare(argv):
     out = gzip.open(outp, "wt") if outp.endswith(".gz") else open(outp, "w")
     classes = Counter()
     missing = 0
+    frame_false = 0
+    # mutation passes: how many of the vectors that agree without mutation the mutation turns
+    # into a non-agree class, per mutated item
+    base_agree, caught = Counter(), Counter()
+    idx = 0
     for tag, vpath, rpath in triples:
         res = read_results(rpath)
         for line in opener(vpath):
@@ -305,12 +326,22 @@ def compare(argv):
             if r is None:
                 missing += 1
                 continue
-            row = compare_one(v, r, mut)
+            row = compare_one(v, r, mut, idx)
+            idx += 1
             row["tag"] = tag
             classes[row["class"]] += 1
+            frame_false += "model_frame_false" in row
+            if mut is not None and "mutated" in row and compare_one(v, r)["class"] == "agree":
+                base_agree[row["mutated"]] += 1
+                caught[row["mutated"]] += row["class"] != "agree"
             out.write(json.dumps(row) + "\n")
     out.close()
-    print(json.dumps({"mutation": mut, "classes": classes, "missing_results": missing}))
+    summary = {"mutation": mut, "classes": classes, "missing_results": missing,
+               "model_frame_false": frame_false}
+    if mut is not None:
+        summary["baseline_agree"] = base_agree
+        summary["caught_among_baseline_agree"] = caught
+    print(json.dumps(summary))
 
 
 # ---------------------------------------------------------------- AMD values of undefined flags

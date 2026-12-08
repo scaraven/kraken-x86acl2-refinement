@@ -221,6 +221,7 @@ CPU keeps the flags. 'classes' counts the distinct CF/ZF/SF/OF classes the CPU p
 | model leaves a flag undefined | 15504 |
 |   every undefined bit's CPU value given by some source | 15504 |
 |   the CPU's undefined bits jointly given by one source | 11901 |
+| model fault (every source) | 1 |
 | Kraken failure leaf reachable | 1 |
 
 ## Mutation self-test
@@ -230,3 +231,17 @@ CPU keeps the flags. 'classes' counts the distinct CF/ZF/SF/OF classes the CPU p
 | flag | 42524 | 42524 | {'MODEL WRONG': 42524, 'mutation-not-applicable': 1} |
 | store | 5722 | 5722 | {'mutation-not-applicable': 36803, 'MODEL WRONG': 5722} |
 | rip | 42524 | 42524 | {'MODEL WRONG': 42524, 'mutation-not-applicable': 1} |
+
+Among the vectors that agree without mutation (the informative count), per mutated item:
+
+| mutation | mutated item | baseline-agree vectors | caught |
+|---|---|---|---|
+| flag | AF | 4224 | 4224 |
+| flag | CF | 6466 | 6466 |
+| flag | DF | 6595 | 6595 |
+| flag | OF | 5208 | 5208 |
+| flag | PF | 6596 | 6596 |
+| flag | SF | 6494 | 6494 |
+| flag | ZF | 6505 | 6505 |
+| store | store | 5722 | 5722 |
+| rip | rip | 42088 | 42088 |

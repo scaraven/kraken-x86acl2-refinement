@@ -1,1 +1,1 @@
-{"mutation": "flag", "classes": {"MODEL WRONG": 42524, "mutation-not-applicable": 1}, "missing_results": 0}
+{"mutation": "flag", "classes": {"MODEL WRONG": 42524, "mutation-not-applicable": 1}, "missing_results": 0, "model_frame_false": 0, "baseline_agree": {"CF": 6466, "PF": 6596, "AF": 4224, "ZF": 6505, "SF": 6494, "DF": 6595, "OF": 5208}, "caught_among_baseline_agree": {"CF": 6466, "PF": 6596, "AF": 4224, "ZF": 6505, "SF": 6494, "DF": 6595, "OF": 5208}}

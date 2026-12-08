@@ -7,7 +7,9 @@
  * (MAP_FIXED_NOREPLACE), writes the page images (code bytes at rip, data bytes, 0xCC elsewhere),
  * sets the page protections and stops itself (PTRACE_TRACEME + raise(SIGSTOP)). The parent sets
  * the 16 GPRs, rip and rflags with PTRACE_SETREGS (orig_rax = -1, so the kernel does not treat
- * the stop as an interrupted system call and rewind rip), single-steps `n` instructions, reads
+ * the stop as an interrupted system call and rewind rip), checks that the GPRs and rip read
+ * back as set (every ptrace request is checked; a failure is a setup failure), single-steps
+ * `n` instructions, reads
  * back the registers and every mapped page (process_vm_readv), and kills the child. A signal
  * other than the single-step SIGTRAP is recorded as a fault (signal number, si_code, si_addr),
  * with the registers at the fault.
@@ -192,6 +194,14 @@ static void getgprs(const struct user_regs_struct *u, uint64_t *g) {
   g[16] = u->rip; g[17] = u->eflags;
 }
 
+/* A failed ptrace request: report the vector as a setup failure and kill the child. */
+static void setupfail(FILE *out, struct vec *v, pid_t pid, const char *what) {
+  int st;
+  fprintf(out, "R %s setup 0 0 0 0 0 ptrace-%s-errno-%d\nE\n", v->id, what, errno);
+  kill(pid, SIGKILL);
+  waitpid(pid, &st, 0);
+}
+
 static void runvec(struct vec *v, FILE *out) {
   static struct page pg[MAXP];
   static uint8_t post[PAGE];
@@ -216,17 +226,24 @@ static void runvec(struct vec *v, FILE *out) {
     return;
   }
   struct user_regs_struct u;
-  ptrace(PTRACE_GETREGS, pid, 0, &u);
+  uint64_t g[18];
+  setgprs(&u, v->g); /* only to have a defined struct if GETREGS fails */
+  if (ptrace(PTRACE_GETREGS, pid, 0, &u) != 0) { setupfail(out, v, pid, "getregs"); return; }
   setgprs(&u, v->g);
   u.orig_rax = (unsigned long long)-1;
-  ptrace(PTRACE_SETREGS, pid, 0, &u);
-  ptrace(PTRACE_GETREGS, pid, 0, &u);
+  if (ptrace(PTRACE_SETREGS, pid, 0, &u) != 0) { setupfail(out, v, pid, "setregs"); return; }
+  if (ptrace(PTRACE_GETREGS, pid, 0, &u) != 0) { setupfail(out, v, pid, "getregs"); return; }
+  getgprs(&u, g);
+  /* The 16 GPRs and rip must read back as requested; rflags is reported (the kernel may adjust
+   * bits it does not let user space set). */
+  for (int i = 0; i < 17; i++)
+    if (g[i] != v->g[i]) { setupfail(out, v, pid, "regs-readback-differs"); return; }
   uint64_t asSet = u.eflags;
   const char *status = "ok";
   int signo = 0, code = 0, steps = 0;
   uint64_t addr = 0;
   for (int i = 0; i < v->n; i++) {
-    ptrace(PTRACE_SINGLESTEP, pid, 0, 0);
+    if (ptrace(PTRACE_SINGLESTEP, pid, 0, 0) != 0) { setupfail(out, v, pid, "singlestep"); return; }
     if (waitpid(pid, &st, 0) != pid) { perror("waitpid"); exit(2); }
     if (!WIFSTOPPED(st)) {
       fprintf(out, "R %s setup 0 0 0 %d %llx child-gone-%x\nE\n", v->id, steps, (unsigned long long)asSet, st);
@@ -234,7 +251,7 @@ static void runvec(struct vec *v, FILE *out) {
     }
     siginfo_t si;
     memset(&si, 0, sizeof si);
-    ptrace(PTRACE_GETSIGINFO, pid, 0, &si);
+    if (ptrace(PTRACE_GETSIGINFO, pid, 0, &si) != 0) { setupfail(out, v, pid, "getsiginfo"); return; }
     if (WSTOPSIG(st) == SIGTRAP && si.si_code == TRAP_TRACE) { steps++; continue; }
     status = "fault";
     signo = WSTOPSIG(st);
@@ -242,8 +259,7 @@ static void runvec(struct vec *v, FILE *out) {
     addr = (uint64_t)si.si_addr;
     break;
   }
-  ptrace(PTRACE_GETREGS, pid, 0, &u);
-  uint64_t g[18];
+  if (ptrace(PTRACE_GETREGS, pid, 0, &u) != 0) { setupfail(out, v, pid, "getregs"); return; }
   getgprs(&u, g);
   fprintf(out, "R %s %s %d %d %llx %d %llx -\nG", v->id, status, signo, code, (unsigned long long)addr, steps,
           (unsigned long long)asSet);

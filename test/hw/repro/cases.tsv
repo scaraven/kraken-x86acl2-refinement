@@ -1,4 +1,4 @@
-# I-6 reproducers (rotates of 8/16-bit operands by a masked count >= the width)
+# I-6 reproducers (rotates of 8/16-bit operands by a masked count > the width; count == width agrees)
 rolb9	rolb $9, %al	rax=0x80	0000
 rorb9	rorb $9, %al	rax=0x1	0000
 rolw17	rolw $17, %ax	rax=0x8000	0000

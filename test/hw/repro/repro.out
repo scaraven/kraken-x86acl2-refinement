@@ -1,5 +1,5 @@
 vectors: 6
-{"mutation": null, "classes": {"MODEL WRONG": 6}, "missing_results": 0}
+{"mutation": null, "classes": {"MODEL WRONG": 6}, "missing_results": 0, "model_frame_false": 0}
 rolb9    rolb $9, %al     model (rax, rflags) per source: {'ones': ('0x0', '0xa16'), 'random1': ('0x0', '0x216'), 'random2': ('0x0', '0xa16'), 'trivial': ('0x0', '0x216')}  Kraken (rax, CF): [('0x1', 1)]  class: MODEL WRONG  model differs on: ['rax', 'flag.CF']
 rorb9    rorb $9, %al     model (rax, rflags) per source: {'ones': ('0x0', '0xa12'), 'random1': ('0x0', '0x212'), 'random2': ('0x0', '0xa12'), 'trivial': ('0x0', '0x212')}  Kraken (rax, CF): [('0x80', 1)]  class: MODEL WRONG  model differs on: ['rax', 'flag.CF']
 rolw17   rolw $17, %ax    model (rax, rflags) per source: {'ones': ('0x0', '0xa16'), 'random1': ('0x0', '0x216'), 'random2': ('0x0', '0xa16'), 'trivial': ('0x0', '0x216')}  Kraken (rax, CF): [('0x1', 1)]  class: MODEL WRONG  model differs on: ['rax', 'flag.CF']
@@ -13,3 +13,12 @@ rorw $255, %ax   ax=0x0001         CPU: 0x0002 CF=0 flags=00000 | expected CPU 0
 rolb %cl, %al    al=0x80 cl=9      CPU: 0x0001 CF=1 flags=0x801 | expected CPU 0x0001 CF=1 | model 000000 CF=0 | Kraken 0x0001  ok
 rorw %cl, %ax    ax=0x0001 cl=31   CPU: 0x0002 CF=0 flags=00000 | expected CPU 0x0002 CF=0 | model 000000 CF=0 | Kraken 0x0002  ok
 native exit status: 0
+--- faults.tsv
+vectors: 6
+{"mutation": null, "classes": {"COMMON-MODE": 1, "agree": 3, "MODEL WRONG": 2}, "missing_results": 0, "model_frame_false": 2}
+cm-load   movq (%rsp,%r13,1), %rcx   hw: ok                                   model: fault Kraken: fails class: COMMON-MODE model frameB false under: []
+f-load    movq (%rbx), %rax          hw: fault sig11 code1 addr0x10000000     model: fault Kraken: fails class: agree       model frameB false under: []
+f-store   movq %rax, (%rbx)          hw: fault sig11 code1 addr0x10000000     model: ok    Kraken: fails class: MODEL WRONG model frameB false under: ['trivial', 'ones', 'random1', 'random2']
+f-xload   movq (%rbx), %rax          hw: fault sig11 code1 addr0x7ffe00002000 model: fault Kraken: fails class: agree       model frameB false under: []
+f-xstore  movq %rax, (%rbx)          hw: fault sig11 code1 addr0x7ffe00002000 model: ok    Kraken: fails class: MODEL WRONG model frameB false under: ['trivial', 'ones', 'random1', 'random2']
+f-xload32 movl (%rbx), %eax          hw: fault sig11 code1 addr0x7ffe00002000 model: fault Kraken: fails class: agree       model frameB false under: []

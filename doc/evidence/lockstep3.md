@@ -271,7 +271,11 @@ reported.
 ### (i) Six Encodable leanXMSS functions at the real ELF layout (`elf6`)
 
 The programs are leanVM's own Kraken programs (PR #990 head ae850bda), elaborated with leanVM's
-`RustcIngest` in the Lake project made by `test/lockstep3/setup.sh`. Layout `elf6`:
+`RustcIngest` in the Lake project made by `test/lockstep3/setup.sh`. The stored rows below came
+from that project. Since the hardware stage (`doc/evidence/hw-model.md`) that project no longer
+builds next to `vendor/leanxmss`, and `RunXmss.lean` imports the vendored copies of the same
+programs and runs at the repository root (its docstring); on memcpy:0 it reproduced the three
+stored rows exactly, ignoring `ms`. Layout `elf6`:
 
 - memcpy, memset, keccak_f, Hasher::update, Hasher::finalize and LayerSignature::read form one
   program, each at its address in the LLVM-built ELF (`llvm.json` from `test/encoder-vs-elf/run.sh`).
@@ -450,6 +454,8 @@ python3 test/lockstep3/run.py forms --directed --cells test/lockstep3/cells-pass
 python3 test/lockstep3/summarize.py forms W/forms   # all three row sets
 python3 test/lockstep3/run.py forms --directed --cells test/lockstep3/cells-pass4.tsv --cnt0 --seed 2 --work W/forms --jobs 3 --perclass 12 --k 10
 test/lockstep3/regen.sh W/regen   # every results/*.md from the stored rows
+# the stored xmss rows came from the setup.sh project, which no longer builds next to
+# vendor/leanxmss; to rerun a job, use RunXmss.lean at the repository root (its docstring)
 test/lockstep3/setup.sh <leanVM>/formal W/proj
 python3 test/lockstep3/run.py xmss --work W/x6 --proj W/proj --elfjson llvm.json --maxsteps 3000 \
   --only memcpy,memset,keccak_f,update,update_absorb,finalize,layer_read

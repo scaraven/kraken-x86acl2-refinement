@@ -120,9 +120,12 @@ def main():
     p("\n## Annotations\n")
     ann = Counter()
     for r in rows:
-        for k in ("hw_writes_outside_L", "rflags_other_changed", "kraken_word_undef", "undef_regs_mem"):
+        for k in ("hw_writes_outside_L", "rflags_other_changed", "kraken_word_undef", "undef_regs_mem",
+                  "model_frame_false"):
             if k in r:
                 ann[k] += 1
+        if r.get("model") == "fault":
+            ann["model fault (every source)"] += 1
         if r.get("model") == "choice-dependent fault":
             ann["model choice-dependent fault"] += 1
         if r.get("hw", "").startswith("fault"):
@@ -146,6 +149,13 @@ def main():
             c = Counter(j["classes"])
             app = sum(v for k, v in c.items() if k != "mutation-not-applicable")
             p(f"| {j['mutation']} | {app} | {app - c['agree']} | {dict(c)} |")
+        p("\nAmong the vectors that agree without mutation (the informative count), per mutated item:\n")
+        p("| mutation | mutated item | baseline-agree vectors | caught |")
+        p("|---|---|---|---|")
+        for m in muts:
+            j = json.load(open(m))
+            for item, n in sorted(j.get("baseline_agree", {}).items()):
+                p(f"| {j['mutation']} | {item} | {n} | {j['caught_among_baseline_agree'].get(item, 0)} |")
 
 
 if __name__ == "__main__":

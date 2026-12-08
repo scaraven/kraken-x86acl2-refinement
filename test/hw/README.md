@@ -15,7 +15,7 @@ other.
 | `hw.py` | `mkinput` (runner input), `compare` (classes; `--mutate flag\|store\|rip` for the self-test), `undef` (the CPU's values of model-undefined flags) |
 | `summarize.py` | the tables in `results/summary.md` |
 | `run.sh` | the whole run: `test/hw/run.sh W llvm.json 44` |
-| `repro/` | the I-6 reproducers: `cases.tsv`, `native.c` (no ptrace), `repro.sh`, `repro.out` |
+| `repro/` | the I-6 reproducers (`cases.tsv`, `native.c` without ptrace), the COMMON-MODE reproducer and fault-path vectors (`faults.tsv`), `repro.sh`, `repro.out`; `singlestep-probe.in`/`.out` (runner input showing what single-stepping does to `pushfq` and `rep stosb`) |
 | `results/` | `cmp.jsonl.gz` (one row per vector), `hw-results.txt.gz` (raw runner output), `summary.md`, `undef.md`, `mut-*.json`, `classes.json`, `times.txt`, `jobs.txt`, `runner-maps.txt` |
 
 The vectors themselves (513 MB) are not stored. They are deterministic: rerunning the seeds and
