@@ -92,8 +92,12 @@ covered:
   check (issue I-1a). `headline_step1` closes the gap generically: it takes
   Kraken's plain `Eventually (step1 Host.exe)` premise, for every program that
   passes a kernel-checked stack-discipline check (all eight vendored functions
-  do) and every start state with a mapped stack and an address-space margin
-  (`doc/evidence/lift.md`). No leanVM proof has been composed with it yet.
+  do), every start state with a mapped stack and an address-space margin, and
+  every postcondition whose states have a canonical pc and rsp (for leanVM's
+  `Spec`, a canonical return address) (`doc/evidence/lift.md`). It keeps the
+  headline's `ProgIn` and `Encodable`, so far discharged only for six vendored
+  functions at their linked layout. No leanVM proof has been composed with it
+  yet.
 - **The ELF is a stand-in.** It is assembled and linked by this project from
   leanVM's assembly text, because leanVM ships no binary.
 - **No whole-function run is proved.** The start states are synthetic, not

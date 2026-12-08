@@ -127,7 +127,8 @@ open KrakenRefinement.Lift in
 example : ∀ [Host] (_ : CodeFits) (_ : StackDiscipline Host.prog) {post : MachineState → Prop}
     (_ : ∀ s, post s → CanonSucc s) {s : MachineState} (_ : DomMargin s.data.dmem)
     (_ : StackNear s.data) (_ : Eventually (step1 Host.exe) post s), Eventually step1C post s :=
-  fun hc hp _ hpost _ hm hn hev => KrakenRefinement.Lift.eventually_step1C_of_step1 hc hp hpost hm hn hev
+  fun hc hp _ hpost _ hm hn hev =>
+    KrakenRefinement.Lift.eventually_step1C_of_step1 hc hp hpost hm hn hev
 example : RefinementStep1For Enc.enc S_xmss := headline_step1
 #check_std_axioms KrakenRefinement.Lift.eventually_step1C_of_step1
 #check_std_axioms KrakenRefinement.Lift.stackDiscipline_of_check
@@ -175,7 +176,8 @@ def specRetOf (m : MachineData) : Int64 :=
 def Spec' [Host] (entry : Int64) (P : MachineData → Prop)
     (Q : MachineData → MachineData → Prop) : Prop :=
   ∀ m, P m → Eventually (step1 Host.exe)
-    (fun st ↦ st.pc = specRetOf m ∧ rspOf st.data = rspOf m + 8#64 ∧ Q m st.data) ⟨m, entry⟩
+    (fun st ↦ st.pc = specRetOf m ∧ rspOf st.data = rspOf m + 8#64 ∧ Q m st.data)
+    ⟨m, entry⟩
 
 example [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {entry : Int64}
     {P : MachineData → Prop} {Q : MachineData → MachineData → Prop} (hspec : Spec' entry P Q)
@@ -203,8 +205,13 @@ private def pushI : Directive := .instr (.regular .W64 .W64 (.push (.reg (.low .
 private def retI : Directive := .instr (.regular .W64 .W64 .ret)
 private def movRsp : Directive :=
   .instr (.regular .W64 .W64 (.mov (.reg (.low .rsp .W64)) (.reg (.low .rax .W64))))
-private def probeI : Directive :=
-  .instr (.regular .W64 .W64 (.mov (.mem ⟨some (.reg .rsp), none, .int64 0⟩) (.imm (.int64 0))))
+private def probeJ (j : Int64) : Directive :=
+  .instr (.regular .W64 .W64 (.mov (.mem ⟨some (.reg .rsp), none, .int64 j⟩) (.imm (.int64 0))))
+private def probeI : Directive := probeJ 0
+private def keepI : Directive :=
+  .instr (.regular .W64 .W64 (.mov (.reg (.low .rax .W64)) (.reg (.low .rbx .W64))))
+private def jmpI (l : String) : Directive :=
+  .instr (.regular .W64 .W64 (.jmp (.rel (.sub (.label l) .after_current_instruction))))
 
 example : stackCheck [subI 8, retI] = false := by decide +kernel
 example : stackCheck [pushI, subI 4097, retI] = false := by decide +kernel
@@ -213,6 +220,11 @@ example : stackCheck [pushI, addI 8, subI 8, retI] = false := by decide +kernel
 example : stackCheck [pushI, subI (-8), retI] = false := by decide +kernel
 example : stackCheck [pushI, .label "x", subI 8, retI] = false := by decide +kernel
 example : stackCheck [movRsp, retI] = false := by decide +kernel
+example : stackCheck [pushI, addI 8, keepI, retI] = false := by decide +kernel
+example : stackCheck [jmpI "nowhere", retI] = false := by decide +kernel
+example : stackCheck [.label "x", jmpI "x", retI] = true := by decide +kernel
+example : stackCheck [probeJ 4097, subI 8, retI] = false := by decide +kernel
+example : stackCheck [probeJ 4096, subI 8, retI] = true := by decide +kernel
 example : stackCheck [pushI, subI 4096, probeI, subI 4096, probeI, subI 1096, addI 9288, retI] =
     true := by decide +kernel
 

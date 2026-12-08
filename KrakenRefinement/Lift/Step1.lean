@@ -69,8 +69,8 @@ def StackDiscipline (p : Program) : Prop :=
 
 section Helpers
 
-/- A copy of `Programs.canonical_of_lt` (`Programs/Layout.lean`), which imports the encoder:
-the generic lift does not depend on the program layer. -/
+/- A copy of `Programs.canonical_of_lt` (`Programs/Layout.lean`): the generic lift does not
+import the `Programs` layer. -/
 private theorem canonical_of_lt' {x : BitVec 64} (h : x.toNat < 2 ^ 47) : Canonical x := by
   unfold Canonical
   have hmsb : (x.setWidth 48).msb = false := by

@@ -19,14 +19,27 @@ pc and rsp. leanVM proves runs under Kraken's own `step1`. `eventually_step1C_of
 > and (5) the start `rsp` is within 4 KiB of a mapped byte (`StackNear`).
 
 The lift is generic: it is one theorem for every program and every postcondition, and it does not
-look at the leanVM proof. A change to the x86-64 assembly changes only whether hypothesis (2)
-holds. That is a kernel-decided Boolean check (`stackCheck`) that is re-run on the new program.
-Nothing about the run has to be proved again. The check has **not** been run on the assembly at
-leanVM 3a2085219b: its Kraken programs are not in this build. That assembly adds one pattern
-absent from the vendored code, stack probes (`subq $4096,%rsp; movq $0,(%rsp)` repeated, then a
-smaller `subq`, and a large `addq` before the epilogue pops). `stackCheck` accepts that pattern
-on a small model program (a pinned test in `test/headline/Axioms.lean`), so the check is
-expected to pass. That is an expectation, not a result.
+look at the leanVM proof. A change to the x86-64 assembly changes only the program-dependent side
+conditions: (1) and (2) of the lift (`CodeFits` is about `Host.addrOf`, so it depends on the program
+and its layout too), plus `ProgIn` and `Encodable` for `headline_step1` (`Encodable` needs a linked
+layout of the new program). Each is a fact about the concrete program and its layout, not about a
+run (`stackCheck` for (2), the census for `ProgIn`, the layout proof for `Encodable`, whose second
+half is (1)), and is re-established for the new program. No proof about a run changes. The stack
+check has **not** been run on the assembly at leanVM 3a2085219b: its Kraken programs are not in this
+build. That assembly adds one pattern absent from the vendored code, stack probes (`subq $4096,%rsp;
+movq $0,(%rsp)` repeated, then a smaller `subq`, and a large `addq` before the epilogue pops).
+`stackCheck` accepts that pattern on a small model program (a pinned test in
+`test/headline/Axioms.lean`), so the check is expected to pass. That is an expectation, not a
+result.
+
+Supporting evidence, also not the kernel check: a text scan of the 3a2085219b assembly
+(`signatures-x86_64.s`, sha256 `1fcccc71a977…`) for every instruction that writes `%rsp`. It finds
+11 `subq $n,%rsp`, all with `0 ≤ n ≤ 4096`, each directly after a `pushq` or a `movq $0, (%rsp)`
+with no label in between; 5 `addq $n,%rsp`, each directly followed by `popq`; no other instruction
+with `%rsp` as its destination operand; no `leave` or `enter`. So the `sub` and `add` clauses would
+pass, and there is no frame-pointer prologue. The scan does not classify the remaining instructions,
+so an instruction that `rspKind` puts in class `other` would not show up in it, and it does not
+check that branch labels are defined.
 
 `headline_step1 : RefinementStep1For Enc.enc S_xmss` (`Headline/Step1.lean`) is the headline
 with that premise. `RefinementStep1For` is `RefinementFor` (`Statement/Main.lean`) with
@@ -209,8 +222,12 @@ unless the axioms are within `propext`, `Classical.choice`, `Quot.sound`):
 `headline_step1`, `headline_ret`, the fifteen `stack_*` checks, `leaf_eventually_step1C_generic`,
 `start_lift_hyps`, `lift_needs_canonPost` and `lift_needs_margin`. Three `example`s pin the stated
 types of `eventually_step1C_of_step1` and `headline_step1`, and that `headline_ret` accepts a
-transcribed leanVM `Spec`. Eight `stackCheck` examples, decided by the kernel, pin that the check
-rejects a violation of each clause (a `sub` with no access before it, `sub $4097`, two `sub`s in
-a row, an `add` followed by a `sub`, a negative `sub`, a label at a `sub`, a `mov` into rsp), and
-that it accepts the stack-probe pattern. No `sorry`, `axiom`, `native_decide`,
+transcribed leanVM `Spec`. Thirteen `stackCheck` examples, decided by the kernel, pin that the
+check rejects a violation of each clause, each in isolation (a `sub` with no access before it,
+`sub $4097`, two `sub`s in a row, a negative `sub`, a label at a `sub`, a `mov` into rsp, an
+`add` followed by neither an access nor `ret`, a `jmp` to an undefined label, a `sub` after an
+access at `4097(%rsp)`), the accepting neighbours of the last two (a `jmp` to a defined label,
+an access at `4096(%rsp)`), and that it accepts the stack-probe pattern. The older example of an
+`add` followed by a `sub` also violates the `sub` clause, so it does not pin the `add` clause
+alone; the `add`-then-`mov` example does. No `sorry`, `axiom`, `native_decide`,
 `bv_decide`, `implemented_by` or `extern` in the new modules.
