@@ -1,24 +1,24 @@
-vectors: 608
-{"mutation": null, "classes": {"agree": 416, "MODEL WRONG": 192}, "missing_results": 0, "model_frame_false": 0}
+vectors: 728
+{"mutation": null, "classes": {"agree": 481, "MODEL WRONG": 247}, "missing_results": 0, "model_frame_false": 0}
 rcl16  in   {'agree': 54}
 rcl16  out  {'agree': 4, 'MODEL WRONG': 16}
-rcl8   in   {'agree': 54}
-rcl8   out  {'agree': 4, 'MODEL WRONG': 20}
+rcl8   in   {'agree': 72}
+rcl8   out  {'agree': 5, 'MODEL WRONG': 31}
 rcr16  in   {'agree': 54}
 rcr16  out  {'MODEL WRONG': 20}
-rcr8   in   {'agree': 54}
-rcr8   out  {'MODEL WRONG': 22, 'agree': 2}
+rcr8   in   {'agree': 72}
+rcr8   out  {'MODEL WRONG': 34, 'agree': 2}
 rol16  in   {'agree': 42}
 rol16  out  {'MODEL WRONG': 32}
-rol8   in   {'agree': 42}
-rol8   out  {'agree': 14, 'MODEL WRONG': 22}
+rol8   in   {'agree': 56}
+rol8   out  {'agree': 14, 'MODEL WRONG': 38}
 ror16  in   {'agree': 42}
 ror16  out  {'MODEL WRONG': 32}
-ror8   in   {'agree': 42}
-ror8   out  {'MODEL WRONG': 28, 'agree': 8}
+ror8   in   {'agree': 56}
+ror8   out  {'MODEL WRONG': 44, 'agree': 8}
 admitted (-in) vectors not agreeing: 0
 
-excluded (-out) vectors agreeing (by coincidence of values): 32
+excluded (-out) vectors agreeing (by coincidence of values): 33
   rol8-0-9-0-out           rolb $9, %al          
   rol8-0-9-1-out           rolb $9, %al          
   rol8-0-10-0-out          rolb $10, %al         
@@ -39,6 +39,7 @@ excluded (-out) vectors agreeing (by coincidence of values): 32
   rol8-1-41-1-out          rolb $41, %al         
   ror8-1-41-0-out          rorb $41, %al         
   ror8-1-41-1-out          rorb $41, %al         
+  rcl8-2-10-0-out          rclb $10, %al         
   rol8-sil-9-1-out         rolb $9, %sil         
   ror8-sil-9-1-out         rorb $9, %sil         
   rol8-r9b-9-1-out         rolb $9, %r9b         

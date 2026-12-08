@@ -1905,7 +1905,7 @@ hardware vectors in `test/hw/shift2/`, all agree (EXTEND-ABC, "Stage E3 as lande
 `S_B`, and `instrSim_rot816` to `instrSim_B`. The embedding `rot816_le_ext` and a non-vacuity
 witness are in `KR/Ext/Rot816.lean` and `KR/Ext/Rot816Witness.lean`; the witness applies
 `headline_ext` to one Kraken step of `rcr bl, 2` and of `ror r10w, 3`. `Rot816/Excluded.lean`
-proves the count bound exact for the model's rotation primitive. There are 608 hardware vectors in
+proves the count bound exact for the model's rotation primitive. There are 728 hardware vectors in
 `test/hw/rot816/`: all at admitted counts agree; at excluded counts the model is wrong for every
 form, `rcl`/`rcr` included (EXTEND-ABC, "Stage E7 as landed").
 

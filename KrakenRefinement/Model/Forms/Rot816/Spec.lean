@@ -12,7 +12,7 @@ bits.
 The count bound is where issue I-6 is avoided: `rotate_left_bits`/`rotate_right_bits`
 (`vendor/x86isa/Out/Prelude.lean:370-388`) are rotations only for `places ≤ width`
 (`rotate_left_bits_eqLe`, `rotate_right_bits_eqLe`); above it they shift by a negative amount
-and are not rotations (`Model/Forms/Rot816/Excluded.lean`).
+and are not rotations (`Sim/Forms/Rot816/Excluded.lean`).
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions

@@ -47,7 +47,7 @@ model that the refinement proof and the hardware test both exposed, because Krak
 
 `test/hw/rot816/` (EXTEND-ABC "Stage E7 as landed") runs `rol`, `ror`, `rcl`, `rcr` at 8 and 16
 bits with literal counts on both sides of the bound. `rcl`/`rcr`, until then wrong by reading
-only, are wrong on the CPU too: e.g. `rcr8 out` 22 MODEL WRONG of 24, `rcr16 out` 20 of 20, with
+only, are wrong on the CPU too: e.g. `rcr8 out` 34 MODEL WRONG of 36, `rcr16 out` 20 of 20, with
 Kraken equal to the CPU in all of them. Every vector at a masked count at most the rotation width
 (8, 16; 9, 17 for `rcl`/`rcr`) agrees. The batch `S_rot816` admits only those counts
 (`KR/Sim/Forms/Rot816.lean`), and `KR/Sim/Forms/Rot816/Excluded.lean` proves that the model's

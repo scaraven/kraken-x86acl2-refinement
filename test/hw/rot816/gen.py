@@ -8,13 +8,15 @@ folds (33 -> 1, 40/48 -> 8/16, 41/49 -> 9/17, 255 -> 31). The batch admits a cou
 masked count is at most the rotation width (8 or 16 for rol/ror, 9 or 17 for rcl/rcr); the
 others are here to confirm the exclusion (expected MODEL WRONG, issue I-6), including rcl/rcr,
 never hardware-tested before. Each case's name ends in `-in` (admitted) or `-out` (excluded).
-Values: two destination values, upper bits of the 64-bit register nonzero (the merge keeps
-them), CF 0 and 1 for every op; registers al/ax, sil (REX 40), r9b/r9w (REX.B); a block with ZF,
-SF and OF set at the start.
+Values: two destination values (three at 8 bits: the third, low byte 0xc3, has bit 7 set, so
+`rol r8` at the smallest excluded count 9 differs from the model's x << 1), upper bits of the
+64-bit register nonzero (the merge keeps them), CF 0 and 1 for every op; registers al/ax, sil
+(REX 40), r9b/r9w (REX.B); a block with ZF, SF and OF set at the start.
 """
 CNT8 = [0, 1, 2, 7, 8, 9, 10, 16, 17, 18, 31, 33, 40, 41, 255]
 CNT16 = [0, 1, 2, 15, 16, 17, 18, 19, 31, 33, 48, 49, 50, 255]
-V = {8: [0xDEADBEEFCAFE8001, 0x0123456789ABCD5A], 16: [0xDEADBEEFCAFE8001, 0x01234567893CA5A5]}
+V = {8: [0xDEADBEEFCAFE8001, 0x0123456789ABCD5A, 0xFEDCBA98765432C3],
+     16: [0xDEADBEEFCAFE8001, 0x01234567893CA5A5]}
 BOUND = {("rol", 8): 8, ("ror", 8): 8, ("rcl", 8): 9, ("rcr", 8): 9,
          ("rol", 16): 16, ("ror", 16): 16, ("rcl", 16): 17, ("rcr", 16): 17}
 REG = {8: ["al", "sil", "r9b"], 16: ["ax", "si", "r9w"]}

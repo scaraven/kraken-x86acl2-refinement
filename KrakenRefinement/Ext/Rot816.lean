@@ -8,8 +8,9 @@ import KrakenRefinement.Sim.Forms.Rot816.Sound
   sits in `S_B`);
 * `progIn_ext_of_rot816`: `ProgIn S_ext p` from the Boolean classifier `rot816B`;
 * `rot816Prog`: one instruction of each of the 8 forms, with registers that need no REX, an
-  empty REX (`sil`) or REX.B (`r9b`, `r10w`), counts 1 (`D0`/`D1`) and the largest admitted
-  count of each form (8, 9, 16, 17); `rot816Prog_classified` checks it by kernel evaluation;
+  empty REX (`sil`) or REX.B (`r9b`, `r10w`), counts 1 (`D0`/`D1`), 2 and 3, and the bound
+  of `rol`/`rcl` (8, 9, 16, 17; `ror`/`rcr` appear only below theirs);
+  `rot816Prog_classified` checks it by kernel evaluation;
 * `rot816B_rejects`: the classifier rejects the smallest excluded literal count of each form
   (9, 10, 17, 18), a literal whose low byte masks to an excluded count (`0x2a`: 10), the `%cl`
   forms, a memory destination and the 32-bit forms (in `S_xmss` or `S_shift2`).

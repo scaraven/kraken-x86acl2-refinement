@@ -1335,14 +1335,17 @@ with `rotCount c = (c.toBitVec.take 8).toNat &&& 0x1f` (Kraken's masked count, b
 the decode, the simulations and the per-form proofs are in `KR/Sim/Forms/Rot816/`, with the
 classifier `rot816B` (which checks the count bound) and `rot816B_sound`. `KR/Ext/Rot816.lean`
 proves `rot816_le_ext` (by `ext_embed`), checks the classifier on an 8-instruction program (counts
-1 and each form's bound) and its rejection of 14 neighbours (each form's smallest excluded count,
-a literal 0x2a, `%cl`, memory, 32 bits). `KR/Ext/Rot816Witness.lean` is the §2.3 (4) witness:
-the program at 0x401000 (`rot816Image.check` by `decide +kernel`; the 29 bytes also equal GNU
-`as` output), `R` by `rTotal`, and `headline_ext` applied to one Kraken step of `rcr bl, 2` (rbx's
-upper 56 bits kept) and one of `ror r10w, 3` (`headline_ext_rcr8_witness`,
-`headline_ext_ror16_witness`). The encoder is unchanged (`shiftOp` already emitted the forms;
-G-enc's generator already draws rotates at W8/W16). Deviation from §6, as in E3: no G-enc row,
-G-enc not run; the substitute is the witness's 29 bytes against GNU `as`.
+1, 2, 3 and the bound of `rol`/`rcl`; `ror`/`rcr` only below theirs) and its rejection of 14
+neighbours (each form's smallest excluded count, a literal 0x2a, `%cl`, memory, 32 bits).
+`KR/Ext/Rot816Witness.lean` is the §2.3 (4) witness: the program at 0x401000 (`rot816Image.check` by
+`decide +kernel`; the 29 bytes also equal GNU `as` output), `R` by `rTotal`, and `headline_ext`
+applied to one Kraken step of `rcr bl, 2` (rbx's upper 56 bits kept) and one of `ror r10w, 3`
+(`headline_ext_rcr8_witness`, `headline_ext_ror16_witness`). The encoder is unchanged (`shiftOp`
+already emitted the forms; G-enc's generator already draws rotates at W8/W16). Deviation from §6, as
+in E3: no G-enc row, G-enc not run; the substitute is the witness's 29 bytes against GNU `as`. Also
+as in E2 and E3: no lockstep3 directed cells or mutation self-test for the family (§6), and the
+count restriction is recorded in the docstrings of `S_rot816` and its forms but not in
+`doc/evidence` (§2.3).
 
 - *The bound is exact.* `KR/Sim/Forms/Rot816/Excluded.lean`: for each form,
   `*_exact_iff` states that the model's primitive (`rotate_left_bits`/`rotate_right_bits` at
@@ -1361,15 +1364,18 @@ G-enc not run; the substitute is the witness's 29 bytes against GNU `as`.
   (`rotateLeft_one_lsbN`, `rotateRight_one_pen`, `rclK_one_msbN`, `rcrK_one_penN`). At count 0
   nothing changes; the register write is the merge of the low 8 or 16 bits (`mergeLow8`,
   `mergeLow16` = Kraken's `replaceLow`).
-- *Measured.* 2,713 lines in 14 new files (mostly generated per op and width; the §5.1 row's
+- *Measured.* 2,713 lines in 12 new Lean files (mostly generated per op and width; the §5.1 row's
   900-1,300 is exceeded). Every file takes 0.4-3.9 CPU-s user and at most 1.88 GB peak RSS
   (`/usr/bin/time … lake env lean FILE`).
-- *Hardware.* `test/hw/rot816/` has 608 one-instruction vectors: the 8 forms at counts 0, 1, 2,
+- *Hardware.* `test/hw/rot816/` has 728 one-instruction vectors: the 8 forms at counts 0, 1, 2,
   w-1, w, w+1, w+2 and up to 255 (8 bits: 0, 1, 2, 7, 8, 9, 10, 16, 17, 18, 31, 33, 40, 41, 255;
-  16 bits: 0, 1, 2, 15, 16, 17, 18, 19, 31, 33, 48, 49, 50, 255), two operand values, CF 0 and 1,
-  `sil`/`si` and `r9b`/`r9w`, and ZF/SF/OF set. The 384 vectors at admitted counts (`-in`) all
-  agree among the model, Kraken and the CPU; of the 224 at excluded counts (`-out`), 192 are
-  MODEL WRONG (for each of the 8 forms) and 32 agree by coincidence of values (`run.out`).
+  16 bits: 0, 1, 2, 15, 16, 17, 18, 19, 31, 33, 48, 49, 50, 255), two operand values (three at
+  8 bits, the third with bit 7 set so that `rol r8, 9` differs from the model's `x << 1`), CF 0
+  and 1,
+  `sil`/`si` and `r9b`/`r9w`, and ZF/SF/OF set. The 448 vectors at admitted counts (`-in`) all
+  agree among the model, Kraken and the CPU; of the 280 at excluded counts (`-out`), 247 are
+  MODEL WRONG (for each of the 8 forms, each at its smallest excluded count) and 33 agree by
+  coincidence of values (`run.out`).
 
 ## 6. Testing plan
 
