@@ -16,7 +16,7 @@ macro "classify_sound" f:ident h:ident : tactic => `(tactic| (
 
 theorem aluImmB_sound {i : Instr} (h : aluImmB i = true) : S_aluImm i := by
   simp only [aluImmB, Bool.or_eq_true] at h
-  rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+  rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
   · refine .inl ?_
     classify_sound addRI64B h
   · iterate 1 refine .inr ?_
@@ -68,6 +68,9 @@ theorem aluImmB_sound {i : Instr} (h : aluImmB i = true) : S_aluImm i := by
     refine .inl ?_
     classify_sound shlI32B h
   · iterate 17 refine .inr ?_
+    refine .inl ?_
     classify_sound shrI32B h
+  · iterate 18 refine .inr ?_
+    classify_sound shlI8B h
 
 end KrakenRefinement.Sim.AluImm.Classify

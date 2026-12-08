@@ -9,6 +9,7 @@ import KrakenRefinement.Model.Forms.AluImm.Rr08
 import KrakenRefinement.Model.Forms.AluImm.Shift
 import KrakenRefinement.Model.Forms.AluImm.ShiftSpec
 import KrakenRefinement.Model.Forms.AluImm.Shift32
+import KrakenRefinement.Model.Forms.AluImm.Shift8
 import KrakenRefinement.Model.Forms.AluImm.ShiftSpec32
 import KrakenRefinement.Model.Forms.AluImm.Unary
 
@@ -22,5 +23,5 @@ operand size 1 (`AluRI8`); `inc r8` with the 8-bit add flags (`Inc8`); the 8-bit
 `write_user_rflags` for any undefined mask (`Rflags`); the 8-bit register read `rr08` (`Rr08`,
 also for B4); group-2 dispatch and runs (`Shift`) with the 64-bit `rol`/`shl`/`shr` specs per count
 (`ShiftSpec`); group 2 on a 32-bit register (`Shift32`) with the 32-bit `shl`/`shr` specs
-(`ShiftSpec32`); groups 3/4/5 with `not`/`inc` (`Unary`).
+(`ShiftSpec32`); `shl` on a low-byte register with the 8-bit `shl` specs (`Shift8`); groups 3/4/5 with `not`/`inc` (`Unary`).
 -/

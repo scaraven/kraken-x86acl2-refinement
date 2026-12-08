@@ -100,10 +100,16 @@ def shrI32B : Instr → Bool
   | .regular _ .W32 (.shr (.reg (.low _ .W32)) (.imm8 _)) => true
   | _ => false
 
+/-- `shl r8, imm8` (`ShlI8`). -/
+def shlI8B : Instr → Bool
+  | .regular _ .W8 (.shl (.reg (.low _ .W8)) (.imm8 _)) => true
+  | _ => false
+
 /-- The Boolean mirror of `S_aluImm`. -/
 def aluImmB (i : Instr) : Bool :=
   addRI64B i || (subRI64B i || (andRI64B i || (cmpRaxImmB i || (not64B i || (inc64B i ||
     (rolI64B i || (shlI64B i || (shrI64B i || (shlCL64B i || (shrCL64B i || (cmpRI32B i ||
-    (orRI32B i || (testRI8B i || (andRI8B i || (inc8B i || (shlI32B i || shrI32B i))))))))))))))))
+    (orRI32B i || (testRI8B i || (andRI8B i || (inc8B i || (shlI32B i ||
+    (shrI32B i || shlI8B i)))))))))))))))))
 
 end KrakenRefinement.Sim.AluImm.Classify
