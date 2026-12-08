@@ -83,6 +83,18 @@ census input), the llvm-objdump version and the output sha256. Rerunning the scr
 `i2-branches/run990/xmss_llvm` reproduces the file exactly (`diff -r`). The script decides no
 layout: the layout is computed in Lean, inside the kernel (section 2).
 
+Stage E1 extended the script: it also writes `LeanXmssElf/Rodata.lean`, the 216 bytes of the
+ELF's `.rodata` section at `0x2001c8`, read from the ELF's section headers in Python (not through
+llvm-objdump), and adds to `PROVENANCE` the sha256 of those bytes (`ded706f0…`) and of
+`Rodata.lean`. Rerunning it on the same ELF (sha256 `7c2029d7…`, checked) left `Llvm.lean`
+byte-identical. `KrakenRefinement/Programs/Rodata.lean` checks the first 192 bytes against the
+FIPS 202 round constants, and `Programs/Start.lean` puts the section into the start memory
+(`doc/evidence/start.md`).
+
+`xmss_llvm` is an ELF this project linked from leanVM's assembly text (rustc `global_asm!`, LLVM
+23.1.1 MC, `rust-lld --no-relax`, this project's `_start` stub; `encoder.md`), not a binary
+leanVM builds. Every address in the theorems is that link's layout.
+
 ## 2. The layouts (`KrakenRefinement/Programs/Layout.lean`, `Defs.lean`)
 
 An `ElfFn` pairs a vendored program with its function's ELF facts. The eight are `memcpyFn` …

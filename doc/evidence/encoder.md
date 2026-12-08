@@ -1,4 +1,12 @@
-# The concrete encoder `Enc.enc` and its check against the real leanXMSS ELF
+# The concrete encoder `Enc.enc` and its check against ELFs linked from leanVM's leanXMSS assembly
+
+The ELFs below are not binaries that leanVM builds or ships (leanVM at `ae850bda` contains no
+ELF). This project assembled and linked them from leanVM's assembly text
+`formal/lean_sig_asm/rustc/asm/signatures-x86_64.s` with `test/encoder-vs-elf/run.sh`:
+`xmss_llvm` through rustc's `global_asm!` (LLVM 23.1.1 MC) and `rust-lld --no-relax`, `xmss_gnu`
+through GNU as 2.42, each with this project's own `_start` stub
+(`issues/2-elf-witness-align-drift/main.s`: `_start: xorl ..; call xmss_verify; hlt`). Their
+addresses are the layout of that stand-in link.
 
 Code: `KrakenRefinement/Encoder/{Nops,Core}.lean`, `KrakenRefinement/Encoder.lean`.
 Tool and raw results: `test/encoder-vs-elf/` (README there).
