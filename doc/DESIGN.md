@@ -73,7 +73,8 @@ mode.
 **Extension: signals and the red zone (§3.9).** `RefinementSigFor W` is a variant of the theorem
 in which an asynchronous environment (a signal handler) may overwrite the `W` bytes below the
 128-byte red zone between any two Kraken steps. The implication from `step_sim` is proved
-(`refinementSig_of_stepSim`; `step_sim` itself is open), and two
+(`refinementSig_of_stepSim`; with `step_sim` proved for the leanXMSS set, `headline_sig` gives
+the variant for `S_xmss`, §6.7), and two
 small witnesses show that it separates red-zone-safe code from code that keeps live data below
 the red zone (Kraken #92).
 
@@ -91,8 +92,17 @@ Three further deliberate tests (I-1 ×2, C-10) behaved as predicted. These are r
 The bytes came from GNU `as`. The checker is a hand transcription of R in the harness, checked
 by mutation but not yet linked to the compiled `Statement/` (§5.6). §5.1 lists which hypotheses
 are kernel-proved, which tested, and which missing. Every instruction in the leanXMSS,
-leanSPHINCS and DA verifiers is in the shared slice at mnemonic level (§5.4). The draft
-statements compile, and the cheap theorems are proved (§2.2).
+leanSPHINCS and DA verifiers is in the shared slice at mnemonic level (§5.4).
+
+**Proved since (§6.6, §6.7).** `step_sim` is proved for `S_xmss`, a set that covers all 1819
+instructions of the eight leanXMSS functions, so the refinement theorem holds for every program
+over it (`headline`, `KrakenRefinement/Headline.lean`; `doc/evidence/headline.md`). For six of the
+eight functions its program and layout conditions are discharged at the layout of an ELF this
+project linked from leanVM's assembly text (not a leanVM-built binary); for xmss_verify and
+wots_leaf the layout condition is false (I-2). What remains for a user is a matching start state
+(shown possible for six synthetic entry states) and a Kraken proof under `step1C`; no leanVM proof
+has yet been carried through the lifting lemma (G4a). The statements stay provisional on D-A,
+D-D, D-E and D-F.
 
 **What it does not cover.**
 - **Bugs that Kraken and x86isa share.** Only hardware testing can catch these.
@@ -1341,7 +1351,7 @@ re-checked against ACL2 or covered by GT-acl2 for that family's instructions.
 | G2a | **Synthetic Host.** `∃ s σ, XmssPre s ∧ R hints s σ ∧` hypotheses 1–4 of §3.6. The Host is built by us: layout sizes from our encoder (or GNU `as`), labels `Nodup`, `addr_determines_offset` via leanVM's `flatSecsOk_addr_determines_offset`, `Placed` by construction, and a region-built state (§5.2). `XmssPre` is defined by us as the conjunction of `verify_correct`'s inline hypotheses (`Xmss.lean:136-169`, including eight `Placed` facts): leanVM has no Lean `Host` instance and no Lean KAT state. Shows joint satisfiability independently of I-2. | M2 |
 | G2b | The same at the **real ELF layout** | after D-B |
 | G3 | `R hints (project σ₀) σ₀` for the loaded ELF image σ₀ | M7; prototyped on a Kraken example in M2 |
-| G4a | `Eventually step1C post s` for one corpus leaf with stack traffic and `ret` (`memcpy`), in leanVM's proof style, with the lines changed recorded (§2.5) | M3 (before the freeze) |
+| G4a | `Eventually step1C post s` for one corpus leaf with stack traffic and `ret` (`memcpy`), in leanVM's proof style, with the lines changed recorded (§2.5). **Not delivered** (E1): the lifting lemma has one instance, on the toy leaf with the concrete run as invariant (`Headline/Lift.lean`) | M3 (before the freeze) |
 | G4 | `Eventually step1C post s` for the leanVM entry (the D-A obligation), or its replacement under D-A option (c) | M7 |
 
 `RTotalStatement` is the general lemma. Checking R at the single point `toX s` would only repeat it at
@@ -1756,7 +1766,28 @@ Each stage ran the implement / adversarial review / fix / re-review lifecycle an
 | M (M5) | Model-side step lemmas for the pilot forms, semantic flags incl. PF, little-endian memory, `UserMode64` preservation; **GO**: worst form 1.4 CPU-s, 1.73 GB, 121 lines | `doc/evidence/pilot-model.md` |
 | EV | Kraken's `eval` / runner linked to `step1`: total mirrors, leaf soundness, straight-line = iterated steps, uniqueness for undefined-free fuzz steps; mirror fidelity by differential test (TCB) | `doc/evidence/exec-link.md`, `test/exec-diff/` |
 | B2 | `stepSim_pilot : StepSimFor Enc.enc S_pilot`, `refinement_pilot`, concrete non-vacuity witness; no Statement definition was in the way | `doc/evidence/pilot-bridge.md` |
-| C1 | (running) census of leanXMSS forms, shared bridge library, batch plan | `doc/evidence/census.md`, `doc/evidence/stageC-plan.md` |
+| C1 | Census of leanXMSS forms, shared bridge library, batch plan (merge `9d12214`) | `doc/evidence/census.md`, `doc/evidence/stageC-plan.md` |
+| C2 B1 | `S_aluReg`: register-register test, 32-bit ALU, moves, cmovcc, imul; 213/213 of the census (merge `67e94fc`) | `doc/evidence/c2-aluReg.md` |
+| C2 B2 | `S_aluImm`: 22 predicates, 190/190; finding F1 (`rol r8` in the model) (merge `2d63cbd`) | `doc/evidence/c2-aluImm.md` |
+| C2 B3 | `S_memAlu`: 64-bit memory xor both directions, 64-bit lea; 202/202 (merge `277436f`) | `doc/evidence/c2-memAlu.md` |
+| C2 B4 | `S_narrowMem`: 13 predicates, 46/46 (merge `b0eb621`) | `doc/evidence/c2-narrowMem.md` |
+| C2 B5 | `S_control`: `jmp rel`, indirect call via register and GOT; 35/35 (merge `77e9169`) | `doc/evidence/c2-control.md` |
+| C2 B6 | `S_nopAlign`: alignment padding (pad = none) as k model NOPs, both NOP styles; 16/16 (merge `992d297`) | `doc/evidence/c2-nopAlign.md` |
+| C3-prep | Vendored leanXMSS programs and ELF facts; `Encodable Enc.enc` for six programs and `sixHost`; I-2 non-encodability theorems (merge `dc6f861`) | `doc/evidence/programs.md` |
+| D0 | `RTotalStatement` proved for every encoder (`rTotal`); six `sixHost` start states with GOT words and `R` for them (merge `f4ace96`) | `doc/evidence/start.md` |
+| C3 + D | `S_xmss` over all 1819 instructions (kernel census), `stepSim_xmss`, `refinement_xmss`; headline theorems; one-step memcpy witness (merge `e8d0f11`) | `doc/evidence/headline.md` |
+| E1 | Final-review answers: ELF `.rodata` vendored and in the start memory (round constants checked against FIPS 202), `headline_sig`, one instance of the lifting lemma, honest provenance and TCB wording (this stage) | `doc/evidence/headline.md` §9, `doc/evidence/start.md` |
+| lockstep | (running) | |
+
+### 6.7 Headline
+
+The result of the campaign is stated in `KrakenRefinement/Headline.lean` and explained, with its
+hypotheses, trusted base, findings and what is not done, in `doc/evidence/headline.md`: `headline :
+RefinementFor Enc.enc S_xmss` and its signal variant `headline_sig`; `headline_six` and
+`headline_<p>Host` with `ProgIn` and `Encodable` discharged for six leanXMSS functions at the
+layout of a locally linked ELF; `headline_start` (`R` satisfiable for six synthetic entry states);
+`headline_i2` (nothing for xmss_verify and wots_leaf at the ELF layout). Not done: a whole-function
+Kraken run, G4a, I-2 (D-B), Claim E for a leanVM-produced binary.
 
 ---
 
