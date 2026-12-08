@@ -1370,15 +1370,17 @@ emitted `67`.
 - *The `…AW` register variants (§1.4), added in review round 1.* `KR/Sim/Forms/Addr32/RegAW.lean`
   defines `Movzx8RAW`, `Movzx8HAW` and `Movzx16RAW` (`∃ aw …, i = .regular aw .W32 (.movzx …)`,
   `aw` free) and proves their `InstrSimFor`. These are all of the register-only predicates that
-  fixed `aw = .W64`: of the predicates `def X (i : Instr) : Prop` under `KR/Sim/Forms/`, 22 fix
-  `.regular .W64`, and the 19 others have a memory operand (B-3 above); every other register-only
-  predicate already has `aw` free (e.g. `AddRR`, `MovRR64`, `CmpRI32`, the `Shift2` forms). The
-  proofs are the address-64 proofs of `KR/Sim/Forms/NarrowMem/Movzx.lean` with `aw` generalised;
-  they elaborate unchanged, because `Enc.rmMod` ignores `aw` for a register operand and Kraken's
-  effect of these forms does not read it. No host-transfer lemma is needed. (The defence of the
-  first round claimed one was; that was wrong: E9's `instrSim_transfer` moves a proof across
-  encoders for the same `S`, not across the `aw` of an instruction, and the copy cost one 1.2
-  CPU-s file.) `Movzx8R`, `Movzx8H` and `Movzx16R` are unchanged.
+  fixed `aw = .W64`: of the 106 predicates `def X (i : Instr) : Prop` under `KR/Sim/Forms/` at the
+  base commit, 23 fix `.regular .W64`. Besides these three, 19 have a memory or address operand
+  (the B-3 forms above, three of them `lea`) and one is `CallGot` (rip-relative, which stays at
+  address size 64 by D-H); every other register-only predicate already has `aw` free (e.g.
+  `AddRR`, `MovRR64`, `CmpRI32`, the `Shift2` forms). The proofs are the address-64 proofs of
+  `KR/Sim/Forms/NarrowMem/Movzx.lean` with `aw` generalised; they elaborate unchanged, because
+  `Enc.rmMod` ignores `aw` for a register operand and Kraken's effect of these forms does not read
+  it. No host-transfer lemma is needed. (The defence of the first round claimed one was; that was
+  wrong: E9's `instrSim_transfer` moves a proof across encoders for the same `S`, not across the
+  `aw` of an instruction, and the copy cost one 1.2 CPU-s file.) `Movzx8R`, `Movzx8H` and `Movzx16R`
+  are unchanged.
 - *Measured.* 3,459 lines in 22 new files (round 0); round 1 adds `RegAW.lean` (192 lines,
   1.2 CPU-s, 1.76 GB). Every file takes 0.4-5.6 CPU-s user and at most
   1.90 GB peak RSS (`/usr/bin/time … lake env lean FILE`). That is inside the §5.1 row's
@@ -1398,8 +1400,11 @@ emitted `67`.
   1, 2, 4, 8 occurs in 288 indexed rows), then the `…AW` forms at address size 32 for every
   destination and source (576 rows). 2848 of the 2880 agree with GNU as and LLVM MC under the
   default hint in all six (assembler, printer) variants; the other 32 (`movzx r8d..r15d,
-  ah..bh`) are rejected by the encoder and both assemblers (`test/genc/results-addr32.txt`). The seeded sets are unchanged: the
-  cases.json hashes of seeds 1 and 2 are those in `test/genc/README.md`.
+  ah..bh`) are rejected by the encoder and both assemblers (`test/genc/results-addr32.txt`).
+  The "parser-image" count there is 2304: the AT&T text of an `…AW` row names no address size,
+  so it parses to the `aw = .W64` instruction, and those 576 rows are outside the parser image
+  (the same limit as the hardware vectors). The seeded sets are unchanged: the cases.json hashes
+  of seeds 1 and 2 are those in `test/genc/README.md`.
 
 ## 6. Testing plan
 

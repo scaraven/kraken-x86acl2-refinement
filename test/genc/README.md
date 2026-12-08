@@ -50,7 +50,10 @@ Tools:
   destination and source (576 cases): 2880 cases, no data cases. 2848 agree under the default
   hint in all six variants; the other 32 (`movzx r8d..r15d, ah..bh`, which need REX and so
   cannot name `ah`..`bh`) are rejected by the encoder and both assemblers (`both-reject`).
-  `classes.tsv` is empty and there is no cause table. Selecting the row set does
+  `classes.tsv` is empty and there is no cause table. The result file's "parser-image cases"
+  count is 2304, not 2880: the AT&T text of an `…AW` row names no address size, so it parses to
+  the `aw = .W64` instruction with the same bytes, and those 576 rows are outside the parser
+  image. Selecting the row set does
   not change the seeded sets: `genc gen 1 3000` and `genc gen 2 3000` still give the two
   cases.json hashes above.
 * `classes.tsv` is not committed (about 420 KB per seed); the runs are deterministic, so
