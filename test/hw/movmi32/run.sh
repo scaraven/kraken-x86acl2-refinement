@@ -3,6 +3,7 @@
 # (RunCases.lean, runner.c, hw.py), as repro/repro.sh does for the I-6 reproducers.
 # From the repository root, after `lake build Lockstep3 HwVec`:
 #   test/hw/movmi32/run.sh WORKDIR > test/hw/movmi32/run.out
+# It also writes WORKDIR/cmp.jsonl.gz, the stored test/hw/movmi32/cmp.jsonl.gz.
 set -euo pipefail
 W=$(mkdir -p "$1" && cd "$1" && pwd)
 d=test/hw
@@ -19,3 +20,4 @@ for l in open(sys.argv[2]):
     print(f"{r['case']:10} {r['text']:34} bytes {v['code'][1]:26} hw: {r['hw']:36} model: {r['model']:5} "
           f"Kraken: {r['kraken']:5} class: {r['class']:11} model frameB false under: {r.get('model_frame_false', [])}")
 PY
+gzip -nc "$W/movmi32-cmp.jsonl" > "$W/cmp.jsonl.gz"

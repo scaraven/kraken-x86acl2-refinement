@@ -1,0 +1,6 @@
+hw-memset exit 0
+hw-memcpy exit 0
+ls-xv-ones exit 0
+ls-xv-random exit 0
+ls-xv-trivial exit 0
+hw-xmss_verify exit 0

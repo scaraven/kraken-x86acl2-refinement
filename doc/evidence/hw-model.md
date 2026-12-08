@@ -283,7 +283,7 @@ memory; with the witnesses' 41,192 bytes it was about 1.2 s a step. So these are
 `verify_reached` is about, only states of the same shape with zero inputs.
 
 `test/hw/results3a20/jobs.sh` (stored output: `summary.txt`, `lockstep-xmss_verify.jsonl`,
-`hw-rows.jsonl`, `cmp.jsonl.gz`, `jobs.out`):
+`hw-rows.jsonl`, `cmp.jsonl.gz`, `jobs.out`, `done.txt`; how each was made: test/hw/README.md):
 
 - **lockstep3, xmss_verify, first 9,000 Kraken steps**, under the trivial, all-ones and random
   choice sources: `R` at the start, 9,000 model steps, 0 failures, every step's checks (a) and (b)
