@@ -13,9 +13,15 @@ Kraken refines x86isa. Kraken's semantics then becomes something you can check
 against a model, not something you have to trust.
 
 The target programs are leanVM's leanXMSS signature verifier
-([leanVM PR #990](https://github.com/leanEthereum/leanVM/pull/990)): eight x86-64
-functions, 1,819 instructions, 50 mnemonics. These are the programs whose
-Kraken proofs we want to carry over to the real machine.
+([leanVM PR #990](https://github.com/leanEthereum/leanVM/pull/990)), in two generations:
+
+- at commit ae850bda: eight x86-64 functions, 1,819 instructions, 50 mnemonics. The headline
+  theorem below was first established for these.
+- at the PR's later head 3a2085219b: six functions, 1,624 instructions. wots_leaf and
+  LayerSignature::read are inlined into xmss_verify, and the five callees are unchanged. This is
+  the generation whose leanVM proofs are composed with the refinement (Status).
+
+These are the programs whose Kraken proofs we want to carry over to the real machine.
 
 ## The theorem
 
@@ -38,15 +44,24 @@ encoder's bytes for every instruction). Suppose Kraken proves that a run from
 without a fault to a state that agrees with a Kraken state satisfying `post`.
 Along the way it touches only data memory and the tracked registers and flags.
 
-- `S_xmss` covers every instruction form in the leanXMSS programs. A
-  kernel-checked census confirms this in the default build.
+- `S_xmss` covers every instruction form in the ae850bda programs. A
+  kernel-checked census confirms this in the default build. At 3a2085219b two xmss_verify
+  instructions (`movl $imm32, disp(%rsp)`, the form `MovMI32`) are not accepted by `S_xmss`'s
+  classifier. `headline_990 : RefinementFor Enc.enc S_xmss3a20`, with
+  `S_xmss3a20 = S_xmss ∨ MovMI32`, is the same theorem for that set
+  (`KrakenRefinement/Headline990.lean`). The composition uses it.
 - The encoder `Enc.enc` is verified: it is part of the statement and is not
   trusted.
-- `headline_six` discharges the program and encoder premises for memcpy, memset,
-  keccak_f, Hasher::update, Hasher::finalize and LayerSignature::read at their
-  ELF addresses.
-- `headline_start` shows the start relation is satisfiable on six start states
-  that include a stack, the GOT and `.rodata`.
+- `headline_six` discharges the program and encoder premises for the six ae850bda functions
+  memcpy, memset, keccak_f, Hasher::update, Hasher::finalize and LayerSignature::read at their
+  addresses in the stand-in ELF. `headline_990_verify` discharges them at 3a2085219b for
+  `verifyHost`, which holds xmss_verify and its five callees at their addresses in the ELF that
+  leanVM's own recipe links.
+- `headline_start` and `headline_990_start` show the start relation is satisfiable on six start
+  states for each generation. The states include a stack, the GOT and `.rodata`.
+- `headline_step1` and `headline_990_step1` (with their `Spec`-shaped corollaries
+  `headline_ret` and `headline_990_ret`) take Kraken's own `step1` in place of `step1C`
+  (see Status).
 - Every headline theorem depends only on `propext`, `Classical.choice` and
   `Quot.sound`. There is no `sorry`, `native_decide`, `bv_decide`,
   `implemented_by` or new axiom.
@@ -77,21 +92,39 @@ These are the main features of the development.
   functions out of any single elaboration.
 - **Testing alongside proving.** A three-way lockstep harness runs Kraken's
   interpreter, the x86isa model and its executable form side by side. Over
-  about 335,000 steps it found 0 disagreements.
+  about 335,000 steps it found 0 disagreements
+  ([doc/evidence/lockstep3.md](doc/evidence/lockstep3.md)). A hardware run compares the model,
+  Kraken and this machine's CPU (AMD Zen 4) on 42,525 one-instruction inputs. It found no error
+  that Kraken and the model share, and it confirmed bug I-6 on hardware
+  ([doc/evidence/hw-model.md](doc/evidence/hw-model.md)). Both runs cover the ae850bda programs.
+  For 3a2085219b, the hardware and lockstep evidence is smaller: vectors for the new `MovMI32`
+  form and a bounded prefix of xmss_verify at `verifyHost` (hw-model.md, "The 3a2085219b
+  generation").
 
 ## Status
 
 The headline theorem is proved and builds in the default target.
 
-**Composition with leanVM** (`compose/`, a separate Lake package, `doc/evidence/compose.md`):
-at leanVM PR #990's head 3a2085219b, leanVM's `verify_correct` and its five callee contracts
-are composed with the refinement on `verifyHost` (the layout of the ELF leanVM's own recipe
-links). Their conclusions hold on the x86isa model, given leanVM's preconditions, the lift's
-address-space margin and canonical return address, and `R` at the entry. All hypotheses of
-the composed memcpy, memset, keccak_f and `verify_correct` theorems are shown jointly
-satisfiable on synthetic start states, and from those states the model runs each of the four
-functions to its return (`memcpy_reached`, `memset_reached`, `keccakF_reached`,
-`verify_reached`).
+**Composition with leanVM** (`compose/`, a separate Lake package,
+[doc/evidence/compose.md](doc/evidence/compose.md)). At leanVM PR #990's head 3a2085219b,
+leanVM's `verify_correct` and its five callee contracts are composed with `headline_990_ret` on
+`verifyHost`:
+
+- `verify_refines`: leanVM's `verify_correct` on the x86isa model. Given its preconditions, the
+  lift's address-space margin and canonical return address, and `R` at xmss_verify's entry, the
+  model runs without a fault to a state related to one that meets `verify_correct`'s
+  postcondition. `verify_model` reads that off the model state: RIP is the return address, RAX is
+  `LeanXmss.verifyWithKeccak`'s verdict, RSP is 8 higher, the callee-saved registers and memory
+  outside the stack frame are unchanged.
+- `memcpy_refines`, `memset_refines`, `keccakF_refines`, `update_refines`, `finalize_refines`:
+  the same for each callee contract, from the generic `spec_refines`.
+- `memcpy_reached`, `memset_reached`, `keccakF_reached`, `verify_reached`: all hypotheses of the
+  memcpy, memset, keccak_f and `verify_correct` theorems are shown jointly satisfiable on synthetic
+  start states, and from those states the model runs each of the four functions to its return.
+
+The side conditions at 3a2085219b, on the ELF leanVM's recipe links, are in
+[doc/evidence/claimE.md](doc/evidence/claimE.md). The lift from `step1` to `step1C` is in
+[doc/evidence/lift.md](doc/evidence/lift.md).
 
 What is *not* covered:
 
@@ -103,22 +136,28 @@ What is *not* covered:
   requires every successor to have a canonical pc and rsp, which Kraken does not
   check (issue I-1a). `headline_step1` closes the gap generically: it takes
   Kraken's plain `Eventually (step1 Host.exe)` premise, for every program that
-  passes a kernel-checked stack-discipline check (all eight vendored functions
-  do), every start state with a mapped stack and an address-space margin, and
+  passes a kernel-checked stack-discipline check (all eight ae850bda and all six 3a2085219b
+  functions do), every start state with a mapped stack and an address-space margin, and
   every postcondition whose states have a canonical pc and rsp (for leanVM's
-  `Spec`, a canonical return address) (`doc/evidence/lift.md`). It keeps the
-  headline's `ProgIn` and `Encodable`, so far discharged for six ae850bda functions at
-  their linked layout and for `verifyHost` at 3a2085219b.
-- **The ELF is a stand-in.** It is assembled and linked by this project from
-  leanVM's assembly text, because leanVM ships no binary.
+  `Spec`, a canonical return address). It keeps the headline's `ProgIn` and `Encodable`, so far
+  discharged for six ae850bda functions at their stand-in layout and for `verifyHost` at
+  3a2085219b. The margin and the canonical return address are not implied by leanVM's
+  preconditions, so they remain hypotheses of the composed theorems.
+- **Two ELFs, one per generation.** The ae850bda results use a stand-in ELF that this project
+  assembled and linked from leanVM's assembly text (rustc's integrated assembler in place of
+  `clang -c`, an assembly `_start`), because leanVM ships no binary. The 3a2085219b results,
+  including the composition, use the ELF that leanVM's own link recipe (`run/xmss-check.sh`)
+  builds. This project ran that recipe (`scripts/leanvm-elf.sh`) with the clang 23.1.1 bundled
+  with Lean v4.36.0. Whether leanVM's CI uses another clang build is not known.
 - **No run from a real process image.** The start states of the model runs above
   satisfy leanVM's preconditions but are synthetic (a hand-placed stack and argument
   buffer, no loader or `_start`), and only one layout (`verifyHost`) is covered. No
-  start state is given for Hasher::update and Hasher::finalize.
+  start state is given for Hasher::update and Hasher::finalize, and the verdict that
+  `verify_reached` computes on its all-zero inputs is not evaluated.
 
 The design, the open decisions (D-A to D-I) and the measured costs are in
-[doc/DESIGN.md](doc/DESIGN.md). The evidence for the headline is in
-[doc/evidence/headline.md](doc/evidence/headline.md), and a readable report is
+[doc/DESIGN.md](doc/DESIGN.md). The evidence for the ae850bda headline is in
+[doc/evidence/headline.md](doc/evidence/headline.md). A readable report is
 at [doc/report/headline-report.html](doc/report/headline-report.html).
 
 ## Bugs found
@@ -131,7 +170,7 @@ at [doc/report/headline-report.html](doc/report/headline-report.html).
 | — | Kraken | printer bugs on Lean-built ASTs | [#290](https://github.com/AeneasVerif/kraken/issues/290), [#291](https://github.com/AeneasVerif/kraken/issues/291) |
 | I-2 | leanVM | ELF witness drifts after a zero-byte `.p2align` | [issues/2-…](issues/2-elf-witness-align-drift) |
 | I-1b | x86isa | faults on a non-canonical rsp earlier than hardware | DESIGN §7 |
-| I-6 | x86isa (as translated) | 8- and 16-bit rotates by more than the width (confirmed on hardware) | DESIGN §7, `issues/6-model-narrow-rotate/` |
+| I-6 | x86isa (as translated) | 8- and 16-bit `rol`/`ror` by a masked count above the width, by immediate or `%cl` (confirmed on hardware) | DESIGN §7, `issues/6-model-narrow-rotate/` |
 
 ## Model scope
 
@@ -142,12 +181,13 @@ Included
 - General-purpose registers with partial-register access, and status flags
 - Data memory, including the red zone, and an adversarial-signal variant
   (`headline_sig`) for code that keeps live data below `rsp - 128`
-- Every instruction form used by leanXMSS, including `.align` padding
+- Every instruction form used by leanXMSS (`S_xmss` at ae850bda, `S_xmss3a20` at
+  3a2085219b), including `.align` padding
 
 Excluded
 - Paging, page permissions and virtual memory
 - Interrupts and signals (except in `headline_sig`), and system state
-- Instructions outside `S_xmss`
+- Instructions outside `S_xmss` (or `S_xmss3a20`)
 - Completeness: places where Kraken is stricter than the hardware
 
 ## Trusted base
@@ -155,12 +195,25 @@ Excluded
 - **The model translation.** The ACL2 → Sail → Lean translation of x86isa is
   trusted. Bug I-6 shows it can be wrong.
 - **The statement.** The definitions in `KrakenRefinement/Statement/` are
-  trusted: `R`, `Frame`, `step1C`, `runN` and the idealised process.
-- **The stand-in ELF.** Its build recipe (`vendor/leanxmss/LeanXmssElf/PROVENANCE`)
-  is trusted for the per-function hosts.
-- **The Lean kernel.**
+  trusted: `R`, `Frame`, `step1C`, `runN`, `Canonical` and the idealised process. So is
+  `DomMargin` (`KrakenRefinement/Lift/Step1.lean`), the margin hypothesis that the composed
+  theorems keep next to a canonical return address.
+- **leanVM's statements**, for the composed theorems: `Spec`, the `Pre`/`Post` predicates,
+  `verify_correct`'s hypotheses and `LeanXmss.verifyWithKeccak`, read as leanVM states them.
+- **The ELF facts.** For the ae850bda hosts, the stand-in ELF's build recipe
+  (`vendor/leanxmss/LeanXmssElf/PROVENANCE`). For `verifyHost` at 3a2085219b, the claim that
+  `scripts/leanvm-elf.sh` runs leanVM's link recipe (with the Lean-bundled clang),
+  llvm-objdump's instruction bytes and boundaries, and `scripts/import-leanxmss.py --gen 3a20`'s
+  transcription of them (`vendor/leanxmss3a20/LeanXmss3a20Elf/ELF-PROVENANCE`,
+  [doc/evidence/claimE.md](doc/evidence/claimE.md)).
+- **leanVM's and mathlib's prebuilt `.olean` files.** `compose/` imports leanVM's proofs from a
+  leanVM checkout built elsewhere (`compose/reuse-leanvm-build.sh`). Its build replays those
+  files and does not re-check leanVM's or mathlib's proofs in the kernel; they were checked when
+  that checkout was built. The axiom audit reads their axioms from the same files.
+- **The Lean kernel**, including its evaluation in `decide +kernel`.
 
-Kraken's interpreters, the encoder and all proofs are checked, not trusted.
+Kraken's interpreters, the encoder and this project's proofs are checked, not trusted. leanVM's
+proofs are checked by the leanVM build that produced the `.olean` files above.
 
 ## Building
 
@@ -172,6 +225,7 @@ lake env lean test/headline/Axioms.lean      # axiom audit of every headline the
 lake build Lockstep3                         # three-way lockstep harness (test/lockstep3/README.md)
 compose/reuse-leanvm-build.sh LEANVM         # once: reuse a built leanVM checkout at 3a2085219b
 (cd compose && lake build)                   # leanVM's theorems on the model, with axiom audit
+test/hw/movmi32/run.sh W                     # model, Kraken and CPU on MovMI32 (test/hw/README.md)
 ```
 
 The vendored model (`vendor/x86isa`) is large and takes a while to build the
@@ -186,12 +240,17 @@ without one (Lake cloning the pinned revisions) is untested and needs mathlib's 
 | `KrakenRefinement/Statement/` | the statements: `R`, `StepSimFor`, `RefinementFor` and the start relation |
 | `KrakenRefinement/Encoder/` | the verified encoder |
 | `KrakenRefinement/Sim/` | per-instruction simulation proofs, in batches |
-| `KrakenRefinement/Programs/` | the leanXMSS programs at their ELF layout: census, start states |
-| `KrakenRefinement/Headline*` | the headline theorems |
+| `KrakenRefinement/Programs/` | the ae850bda programs at their stand-in ELF layout: census, start states |
+| `KrakenRefinement/Programs3a20/` | the 3a2085219b programs at the leanVM-recipe ELF layout: census, `MovMI32`, `S_xmss3a20`, `verifyHost`, start states |
+| `KrakenRefinement/Lift/` | the stack-discipline check and the `step1 → step1C` lift |
+| `KrakenRefinement/Headline*` | the headline theorems (`Headline.lean`, `Headline/`: ae850bda and generic; `Headline990*`: 3a2085219b) |
 | `vendor/x86isa/` | the regenerated x86isa model (Sail → Lean), with `PROVENANCE` |
-| `vendor/leanxmss/` | leanVM's leanXMSS programs and the stand-in ELF data |
+| `vendor/leanxmss/` | leanVM's leanXMSS programs at ae850bda and the stand-in ELF data |
+| `vendor/leanxmss3a20/` | leanVM's programs at 3a2085219b and the leanVM-recipe ELF data |
 | `compose/` | separate package: leanVM's x86-64 theorems composed with the refinement |
+| `scripts/` | importers, the model post-processor, `leanvm-elf.sh`, `check-layout.py` |
 | `test/` | axiom audits, census, lockstep and differential tests |
+| `test/hw/` | the model, Kraken and the CPU on the same inputs |
 | `doc/` | design, evidence, reviews and reports |
 | `issues/` | bug write-ups and drafts for upstream |
 

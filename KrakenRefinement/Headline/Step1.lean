@@ -27,10 +27,10 @@ Non-vacuity: `stackCheck` holds, by kernel evaluation, on the eight vendored fun
 on `sixHost`'s program and on the six single-function host programs (`stack_*`); all hypotheses
 hold on the leaf of `Statement/Witness.lean` (`leaf_eventually_step1C_generic` re-derives its
 `step1C` run from the plain `step1` run) and on the six start states of `Programs/Start.lean`
-(`start_lift_hyps`, with `sixHost_progIn` and `six_encodable`). Necessity, on the leaf: `lift_needs_canonPost` and `lift_needs_margin` are
-runs Kraken proves under `step1` but not under `step1C` when the canonical postcondition or the
-margin is dropped and everything else holds. Evidence, and the necessity arguments for the other
-hypotheses: `doc/evidence/lift.md`.
+(`start_lift_hyps`, with `sixHost_progIn` and `six_encodable`). Necessity, on the leaf:
+`lift_needs_canonPost` and `lift_needs_margin` are runs Kraken proves under `step1` but not under
+`step1C` when the canonical postcondition or the margin is dropped and everything else holds.
+Evidence, and the necessity arguments for the other hypotheses: `doc/evidence/lift.md`.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out
