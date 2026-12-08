@@ -96,8 +96,14 @@ covered:
   every postcondition whose states have a canonical pc and rsp (for leanVM's
   `Spec`, a canonical return address) (`doc/evidence/lift.md`). It keeps the
   headline's `ProgIn` and `Encodable`, so far discharged only for six vendored
-  functions at their linked layout. No leanVM proof has been composed with it
-  yet.
+  functions at their linked layout.
+- **Composition with leanVM** (`compose/`, a separate Lake package, `doc/evidence/compose.md`):
+  at leanVM PR #990's head 3a2085219b, leanVM's `verify_correct` and its five callee contracts
+  are composed with the refinement on `verifyHost` (the layout of the ELF leanVM's own recipe
+  links). Their conclusions hold on the x86isa model, given leanVM's preconditions, the lift's
+  address-space margin and canonical return address, and `R` at the entry. All hypotheses of
+  the composed memcpy, memset, keccak_f and `verify_correct` theorems are shown jointly
+  satisfiable on synthetic start states.
 - **The ELF is a stand-in.** It is assembled and linked by this project from
   leanVM's assembly text, because leanVM ships no binary.
 - **No whole-function run is proved.** The start states are synthetic, not
@@ -157,6 +163,8 @@ Requires `elan`. The toolchain is pinned in `lean-toolchain` (Lean v4.36.0).
 lake build                                   # default target: KrakenRefinement
 lake env lean test/headline/Axioms.lean      # axiom audit of every headline theorem
 lake build Lockstep3                         # three-way lockstep harness (test/lockstep3/README.md)
+compose/reuse-leanvm-build.sh LEANVM         # once: reuse a built leanVM checkout at 3a2085219b
+(cd compose && lake build)                   # leanVM's theorems on the model, with axiom audit
 ```
 
 The vendored model (`vendor/x86isa`) is large and takes a while to build the
@@ -173,6 +181,7 @@ first time. Later builds reuse it.
 | `KrakenRefinement/Headline*` | the headline theorems |
 | `vendor/x86isa/` | the regenerated x86isa model (Sail → Lean), with `PROVENANCE` |
 | `vendor/leanxmss/` | leanVM's leanXMSS programs and the stand-in ELF data |
+| `compose/` | separate package: leanVM's x86-64 theorems composed with the refinement |
 | `test/` | axiom audits, census, lockstep and differential tests |
 | `doc/` | design, evidence, reviews and reports |
 | `issues/` | bug write-ups and drafts for upstream |

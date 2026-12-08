@@ -95,3 +95,14 @@ open KrakenCompose
 #check_std_axioms keccakF_nonvacuous
 #check_std_axioms verify_nonvacuous
 #check_std_axioms verify_reached
+
+/-! The non-vacuity theorems take a choice source with an inhabited state type; Sail's
+`trivialChoiceSource` is one. -/
+section Concrete
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := memcpy_reached (⟨()⟩ : Nonempty SailChoice.src.α)
+example := memset_reached (⟨()⟩ : Nonempty SailChoice.src.α)
+example := keccakF_nonvacuous (⟨()⟩ : Nonempty SailChoice.src.α)
+example := verify_reached (⟨()⟩ : Nonempty SailChoice.src.α)
+end Concrete

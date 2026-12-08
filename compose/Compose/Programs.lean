@@ -17,8 +17,9 @@ the vendored copies, `NativeRustcX64At3a20.*.code` (`vendor/leanxmss3a20`), plac
 * `<f>_placed`: leanVM's `Placed` for each of the six programs in `verifyHost`, at the directive
   offsets where `KrakenRefinement` put them (`verify_<f>_infix`), decided by the kernel. These are
   the `Placed` hypotheses of `verify_correct` and of the `*_spec` theorems.
-* `stackLV_<f>`: the lift's program condition on leanVM's own definitions (the kernel-checked
-  `stack3a20_<f>`, through the equality).
+* `stackLV_<f>`: the lift's program condition, `stackCheck` decided by the kernel on leanVM's own
+  definitions (as `stack3a20_<f>` decides it on the vendored ones, and `stack_verifyHost` on the
+  host program, which is what the composed theorems use).
 * `entries`: the entry labels leanVM's statements start from are, under `verifyHost`, the ELF
   symbol addresses of the six functions.
 -/
@@ -95,14 +96,18 @@ end
 
 /-! ## The lift's program condition on leanVM's definitions -/
 
-theorem stackLV_memcpy : StackDiscipline NativeRustcX64.Common.Memcpy.code := stack3a20_memcpy
-theorem stackLV_memset : StackDiscipline NativeRustcX64.Common.Memset.code := stack3a20_memset
+theorem stackLV_memcpy : StackDiscipline NativeRustcX64.Common.Memcpy.code :=
+  stackDiscipline_of_check (by decide +kernel)
+theorem stackLV_memset : StackDiscipline NativeRustcX64.Common.Memset.code :=
+  stackDiscipline_of_check (by decide +kernel)
 theorem stackLV_xmssVerify : StackDiscipline NativeRustcX64.Xmss.XmssVerify.code :=
-  stack3a20_xmssVerify
-theorem stackLV_keccakF : StackDiscipline NativeRustcX64.Common.KeccakF.code := stack3a20_keccakF
-theorem stackLV_update : StackDiscipline NativeRustcX64.Common.Update.code := stack3a20_update
+  stackDiscipline_of_check (by decide +kernel)
+theorem stackLV_keccakF : StackDiscipline NativeRustcX64.Common.KeccakF.code :=
+  stackDiscipline_of_check (by decide +kernel)
+theorem stackLV_update : StackDiscipline NativeRustcX64.Common.Update.code :=
+  stackDiscipline_of_check (by decide +kernel)
 theorem stackLV_finalize : StackDiscipline NativeRustcX64.Common.Finalize.code :=
-  stack3a20_finalize
+  stackDiscipline_of_check (by decide +kernel)
 
 /-- `ProgIn S_xmss3a20` on leanVM's six definitions (the census of `KrakenRefinement`, through
 the equalities). -/
