@@ -5,6 +5,7 @@ import KrakenRefinement.Programs.Census
 import KrakenRefinement.Headline990
 
 import KrakenRefinement.Headline.Step1
+import KrakenRefinement.Headline990.Step1
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -209,6 +210,26 @@ example := start_lift_hyps (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteLift
 #print axioms KrakenRefinement.headline_step1
 #print axioms KrakenRefinement.Lift.eventually_step1C_of_step1
+
+/-! The lift at 3a2085219b (`Headline990/Step1.lean`): `headline_990` from Kraken's `step1`, the
+program condition on that head's six programs and on `verifyHost`, and the start states. -/
+example : RefinementStep1For Enc.enc Programs3a20.S_xmss3a20 := headline_990_step1
+#check_std_axioms KrakenRefinement.headline_990_step1
+#check_std_axioms KrakenRefinement.headline_990_ret
+#check_std_axioms KrakenRefinement.stack3a20_memcpy
+#check_std_axioms KrakenRefinement.stack3a20_memset
+#check_std_axioms KrakenRefinement.stack3a20_xmssVerify
+#check_std_axioms KrakenRefinement.stack3a20_keccakF
+#check_std_axioms KrakenRefinement.stack3a20_update
+#check_std_axioms KrakenRefinement.stack3a20_finalize
+#check_std_axioms KrakenRefinement.stack_verifyHost
+#check_std_axioms KrakenRefinement.startMem990_domMargin
+#check_std_axioms KrakenRefinement.start990_lift_hyps
+section ConcreteLift990
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := start990_lift_hyps (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteLift990
 
 /-! `headline_ret` takes a leanVM `Spec` proof as it stands: `specRetOf` and `Spec'` transcribe
 `retOf` and `Spec` of leanVM's `formal/elf/Elf/X64/Basic.lean` at 3a2085219b (its `rspOf` is
