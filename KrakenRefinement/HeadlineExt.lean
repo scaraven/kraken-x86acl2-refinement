@@ -5,6 +5,7 @@ import KrakenRefinement.Headline990.Step1
 -- Batch proofs (EXTEND-ABC §5.1): each stage appends the `import` of its `instrSim_<b>` here.
 import KrakenRefinement.Sim.Forms.Unary2
 import KrakenRefinement.Sim.Forms.Shift2
+import KrakenRefinement.Sim.Forms.Rot816
 
 /-!
 # The extended headline: `RefinementFor Enc.enc S_ext`
@@ -58,6 +59,7 @@ theorem instrSim_B : InstrSimFor Enc.enc S_B := by
   repeat' first
     | with_reducible apply instrSim_or
     | exact instrSim_empty _
+    | exact Sim.Rot816.instrSim_rot816
 
 /-- Every `S_ext` form is simulated. Fixed from E0: the batches enter through `instrSim_A` and
 `instrSim_B`. -/
