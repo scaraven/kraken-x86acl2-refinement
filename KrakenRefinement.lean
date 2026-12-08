@@ -97,3 +97,15 @@ import KrakenRefinement.Sim.Forms.Reg32.Classify
 import KrakenRefinement.Sim.Forms.Reg32.Sound
 import KrakenRefinement.Ext.E1.Embed
 import KrakenRefinement.Ext.E1.Witness
+import KrakenRefinement.Model.Forms.Rot816.Grp2
+import KrakenRefinement.Model.Forms.Rot816.Spec
+import KrakenRefinement.Sim.Forms.Rot816.Classify
+import KrakenRefinement.Sim.Forms.Rot816.Kraken
+import KrakenRefinement.Sim.Forms.Rot816.Start
+import KrakenRefinement.Sim.Forms.Rot816.Sim
+import KrakenRefinement.Sim.Forms.Rot816.Forms
+import KrakenRefinement.Sim.Forms.Rot816
+import KrakenRefinement.Sim.Forms.Rot816.Sound
+import KrakenRefinement.Sim.Forms.Rot816.Excluded
+import KrakenRefinement.Ext.Rot816
+import KrakenRefinement.Ext.Rot816Witness

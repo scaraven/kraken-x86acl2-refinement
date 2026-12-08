@@ -16,6 +16,9 @@ import KrakenRefinement.Ext.ExtMisc
 import KrakenRefinement.Ext.ExtMiscWitness
 import KrakenRefinement.Ext.E1.Embed
 import KrakenRefinement.Ext.E1.Witness
+import KrakenRefinement.Sim.Forms.Rot816.Excluded
+import KrakenRefinement.Ext.Rot816
+import KrakenRefinement.Ext.Rot816Witness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -509,3 +512,44 @@ end ConcreteExtMisc
 #check_std_axioms KrakenRefinement.Ext.e1_encodable
 #check_std_axioms KrakenRefinement.e1_two_steps
 #check_std_axioms KrakenRefinement.headline_ext_e1_witness
+#check_std_axioms KrakenRefinement.Sim.Rot816.instrSim_rolI8
+#check_std_axioms KrakenRefinement.Sim.Rot816.instrSim_rorI8
+#check_std_axioms KrakenRefinement.Sim.Rot816.instrSim_rclI8
+#check_std_axioms KrakenRefinement.Sim.Rot816.instrSim_rcrI8
+#check_std_axioms KrakenRefinement.Sim.Rot816.instrSim_rolI16
+#check_std_axioms KrakenRefinement.Sim.Rot816.instrSim_rorI16
+#check_std_axioms KrakenRefinement.Sim.Rot816.instrSim_rclI16
+#check_std_axioms KrakenRefinement.Sim.Rot816.instrSim_rcrI16
+#check_std_axioms KrakenRefinement.Sim.Rot816.instrSim_rot816
+#check_axioms_le KrakenRefinement.Sim.Rot816.Classify.rot816B_sound [propext]
+#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.rol8_exact_iff
+#check_axioms_le KrakenRefinement.Sim.Rot816.Excluded.rol8_count_test [propext]
+#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.ror8_exact_iff
+#check_axioms_le KrakenRefinement.Sim.Rot816.Excluded.ror8_count_test [propext]
+#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.rcl8_exact_iff
+#check_axioms_le KrakenRefinement.Sim.Rot816.Excluded.rcl8_count_test [propext]
+#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.rcr8_exact_iff
+#check_axioms_le KrakenRefinement.Sim.Rot816.Excluded.rcr8_count_test [propext]
+#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.rol16_exact_iff
+#check_axioms_le KrakenRefinement.Sim.Rot816.Excluded.rol16_count_test [propext]
+#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.ror16_exact_iff
+#check_axioms_le KrakenRefinement.Sim.Rot816.Excluded.ror16_count_test [propext]
+#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.rcl16_exact_iff
+#check_axioms_le KrakenRefinement.Sim.Rot816.Excluded.rcl16_count_test [propext]
+#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.rcr16_exact_iff
+#check_axioms_le KrakenRefinement.Sim.Rot816.Excluded.rcr16_count_test [propext]
+#check_std_axioms KrakenRefinement.Ext.rot816_le_ext
+#check_std_axioms KrakenRefinement.Ext.rot816Prog_progIn
+#check_axioms_le KrakenRefinement.Ext.rot816Prog_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.rot816B_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.rot816_encodable
+#check_std_axioms KrakenRefinement.Ext.rcr8_first_step
+#check_std_axioms KrakenRefinement.Ext.ror16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_rcr8_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_ror16_witness
+section ConcreteRot816
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_rcr8_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_ror16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteRot816

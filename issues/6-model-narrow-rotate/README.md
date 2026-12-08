@@ -42,3 +42,13 @@ model differs from the CPU is the COMMON-MODE page-granularity artefact of
 None on the headline: no 8- or 16-bit rotate is in the census or in `S_xmss`. `rol r8, imm8` is
 also excluded from `S_aluImm` (`doc/evidence/c2-aluImm.md`). It is a defect of the reference
 model that the refinement proof and the hardware test both exposed, because Kraken disagreed.
+
+## Stage E7: rcl/rcr on hardware, and the static exclusion (2026-12-08)
+
+`test/hw/rot816/` (EXTEND-ABC "Stage E7 as landed") runs `rol`, `ror`, `rcl`, `rcr` at 8 and 16
+bits with literal counts on both sides of the bound. `rcl`/`rcr`, until then wrong by reading
+only, are wrong on the CPU too: e.g. `rcr8 out` 34 MODEL WRONG of 36, `rcr16 out` 20 of 20, with
+Kraken equal to the CPU in all of them. Every vector at a masked count at most the rotation width
+(8, 16; 9, 17 for `rcl`/`rcr`) agrees. The batch `S_rot816` admits only those counts
+(`KR/Sim/Forms/Rot816.lean`), and `KR/Sim/Forms/Rot816/Excluded.lean` proves that the model's
+rotation primitive equals Kraken's on every operand exactly at them.

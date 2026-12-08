@@ -1913,6 +1913,15 @@ done: `bt` (4 forms, budget). Excluded: `bts` (4 forms), because the model write
 `Encodable` by `decide +kernel`, and `headline_ext_e1_witness` (a two-step Kraken run through
 `adc` and `sub r32` from an `rTotal` start). The `.olean.hash` of `Headline`, `Headline990` and
 `Programs3a20.Set` is unchanged.
+*Stage E7.* `S_rot816` (`KR/Sim/Forms/Rot816.lean`): `rol`, `ror`, `rcl`, `rcr` on 8- and
+16-bit registers with a literal count whose masked value is at most the rotation width (8 or 16;
+9 or 17 for `rcl`/`rcr`); no `%cl` form (8 forms, I-6 option (i)). The batch is appended to
+`S_B`, and `instrSim_rot816` to `instrSim_B`. The embedding `rot816_le_ext` and a non-vacuity
+witness are in `KR/Ext/Rot816.lean` and `KR/Ext/Rot816Witness.lean`; the witness applies
+`headline_ext` to one Kraken step of `rcr bl, 2` and of `ror r10w, 3`. `Rot816/Excluded.lean`
+proves the count bound exact for the model's rotation primitive. There are 728 hardware vectors in
+`test/hw/rot816/`: all at admitted counts agree; at excluded counts the model is wrong for every
+form, `rcl`/`rcr` included (EXTEND-ABC, "Stage E7 as landed").
 
 ---
 
