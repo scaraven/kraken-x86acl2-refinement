@@ -1,0 +1,97 @@
+import Compose.Programs
+import Compose.Spec
+import Compose.Callees
+import Compose.Verify
+import Compose.Witness
+import Compose.WitnessVerify
+
+/-!
+# Axiom audit of the composed theorems
+
+Built with the package (`Compose.lean` imports it), so `lake build` fails if any theorem below
+depends on an axiom outside `[propext, Classical.choice, Quot.sound]`: `#check_std_axioms n` is an
+error in that case. Each passing line logs the axioms it found.
+-/
+
+namespace KrakenCompose.Audit
+
+open Lean Elab Command in
+/-- Error unless every axiom of the constant is in the given list. -/
+def checkAxiomsLe (n : Name) (allowed : List Name) : CommandElabM Unit := do
+  let axs ← liftCoreM (collectAxioms n)
+  let bad := axs.filter (!allowed.contains ·)
+  unless bad.isEmpty do
+    throwError "{n}: unexpected axioms {bad.toList}"
+  logInfo m!"{n}: ok {axs.toList}"
+
+open Lean Elab Command in
+/-- `#check_std_axioms n`: error unless `n`'s axioms are within the standard three. -/
+elab "#check_std_axioms " id:ident : command => do
+  let n ← liftCoreM (realizeGlobalConstNoOverloadWithInfo id)
+  checkAxiomsLe n [``propext, ``Classical.choice, ``Quot.sound]
+
+end KrakenCompose.Audit
+
+open KrakenCompose
+
+-- leanVM's theorems, as composed here.
+#check_std_axioms NativeRustcX64.XmssVerifier.verify_correct
+#check_std_axioms NativeRustcX64.Mem.Memcpy.memcpy_spec
+#check_std_axioms NativeRustcX64.Mem.Memset.memset_spec
+#check_std_axioms NativeRustcX64.keccakF_spec
+#check_std_axioms NativeRustcX64.Hasher.Update.update_spec
+#check_std_axioms NativeRustcX64.Hasher.Finalize.finalize_spec
+
+-- Programs.
+#check_std_axioms memcpy_code_eq
+#check_std_axioms memset_code_eq
+#check_std_axioms xmssVerify_code_eq
+#check_std_axioms keccakF_code_eq
+#check_std_axioms update_code_eq
+#check_std_axioms finalize_code_eq
+#check_std_axioms fns_code_eq
+#check_std_axioms memcpy_placed
+#check_std_axioms memset_placed
+#check_std_axioms xmssVerify_placed
+#check_std_axioms keccakF_placed
+#check_std_axioms update_placed
+#check_std_axioms finalize_placed
+#check_std_axioms verifyHost_labels'
+#check_std_axioms entries
+#check_std_axioms entries_starts
+#check_std_axioms stackLV_memcpy
+#check_std_axioms stackLV_memset
+#check_std_axioms stackLV_xmssVerify
+#check_std_axioms stackLV_keccakF
+#check_std_axioms stackLV_update
+#check_std_axioms stackLV_finalize
+#check_std_axioms progInLV
+
+-- The composed theorems.
+#check_std_axioms rsp_mem_of_stackOk
+#check_std_axioms spec_refines
+#check_std_axioms update_spec'
+#check_std_axioms finalize_spec'
+#check_std_axioms memcpy_refines
+#check_std_axioms memset_refines
+#check_std_axioms keccakF_refines
+#check_std_axioms update_refines
+#check_std_axioms finalize_refines
+#check_std_axioms verify_refines
+#check_std_axioms verify_model
+
+-- Non-vacuity.
+#check_std_axioms startMemcpy_pre
+#check_std_axioms startMemset_pre
+#check_std_axioms memcpy_nonvacuous
+#check_std_axioms memset_nonvacuous
+#check_std_axioms memcpy_reached
+#check_std_axioms memset_reached
+#check_std_axioms rodata_rcBytes
+#check_std_axioms rcAddr_eq
+#check_std_axioms got_labels
+#check_std_axioms start_gotSlotsOk
+#check_std_axioms startKeccakF_pre
+#check_std_axioms keccakF_nonvacuous
+#check_std_axioms verify_nonvacuous
+#check_std_axioms verify_reached
