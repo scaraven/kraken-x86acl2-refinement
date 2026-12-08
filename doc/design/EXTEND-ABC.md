@@ -1202,8 +1202,9 @@ the kernel does not reduce; `Model/Forms/AluCarry/Spec.lean` unfolds it with
 size-4 runs of `not`, `inc`, `cmovcc`, `imul 0F AF` and `imul 69/6B`), `Sim/Forms/AluCarry/`,
 `Sim/Forms/Reg32/`, `KR/Ext/E1/`; 26 files, 4,790 lines (4,347 non-blank); every file under 12 CPU-s
 (`Model/Forms/AluCarry/Spec.lean` 11.8 s, `Sim/Forms/Reg32/Imul.lean` 11.7 s,
-`Sim/Forms/Reg32/Test.lean` 6.9 s, the others under 3 s). Hardware: `test/hw/e1/` (135 vectors,
-CF in {0, 1}, all agree); encoder bytes against GNU as: `test/genc/e1/` (53 texts, all agree).
+`Sim/Forms/Reg32/Test.lean` 6.9 s, the others under 3 s). Hardware: `test/hw/e1/` (151 vectors,
+CF in {0, 1}, `cmov` r32 taken and skipped for nine condition codes, all agree); encoder bytes
+against GNU as: `test/genc/e1/` (61 texts, all agree).
 Not tested in E1: no `test/lockstep3` directed cells were added (§6 lockstep3), no rows were
 added to `test/genc/Gen.lean` or its LLVM comparison (only the GNU as check above), and only
 the default hint's bytes were checked, so the register-register encodings chosen by the hint's

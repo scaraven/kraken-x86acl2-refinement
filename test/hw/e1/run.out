@@ -1,5 +1,5 @@
-vectors: 135
-{"mutation": null, "classes": {"agree": 135}, "missing_results": 0, "model_frame_false": 0}
+vectors: 151
+{"mutation": null, "classes": {"agree": 151}, "missing_results": 0, "model_frame_false": 0}
 adcrr64-a-cf0 adcq %rbx, %rax                    bytes 4811d8                     hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 adcrr64-a-cf1 adcq %rbx, %rax                    bytes 4811d8                     hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 adcrr64-max-cf0 adcq %rbx, %rax                    bytes 4811d8                     hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
@@ -123,6 +123,22 @@ not32-cf1  notl %esi                          bytes f7d6                       h
 cmovl32-take-cf0 cmovl %ecx, %r8d                   bytes 440f4cc1                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 cmovl32-take-cf1 cmovl %ecx, %r8d                   bytes 440f4cc1                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 cmovl32-skip-cf0 cmovl %ecx, %r8d                   bytes 440f4cc1                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+cmovb32-take-1000 cmovb %ecx, %r8d                   bytes 440f42c1                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+cmovb32-skip-0000 cmovb %ecx, %r8d                   bytes 440f42c1                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+cmove32-take-0100 cmove %ecx, %r8d                   bytes 440f44c1                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+cmove32-skip-0000 cmove %ecx, %r8d                   bytes 440f44c1                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+cmovs32-take-0010 cmovs %ecx, %r8d                   bytes 440f48c1                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+cmovs32-skip-0000 cmovs %ecx, %r8d                   bytes 440f48c1                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+cmovo32-take-0001 cmovo %ecx, %r8d                   bytes 440f40c1                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+cmovo32-skip-0000 cmovo %ecx, %r8d                   bytes 440f40c1                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+cmovle32-take-0010 cmovle %ecx, %r8d                  bytes 440f4ec1                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+cmovle32-skip-0011 cmovle %ecx, %r8d                  bytes 440f4ec1                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+cmova32-take-0000 cmova %ecx, %r8d                   bytes 440f47c1                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+cmova32-skip-1000 cmova %ecx, %r8d                   bytes 440f47c1                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+cmovge32-take-0011 cmovge %ecx, %r8d                  bytes 440f4dc1                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+cmovge32-skip-0010 cmovge %ecx, %r8d                  bytes 440f4dc1                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+cmovne32-take-0000 cmovne %ecx, %r8d                  bytes 440f45c1                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+cmovne32-skip-0100 cmovne %ecx, %r8d                  bytes 440f45c1                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 imul32-cf0 imull %ebx, %edx                   bytes 0fafd3                     hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 imul32-cf1 imull %ebx, %edx                   bytes 0fafd3                     hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 imul32-small-cf0 imull %ebx, %edx                   bytes 0fafd3                     hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []

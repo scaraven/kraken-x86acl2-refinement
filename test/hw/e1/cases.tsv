@@ -1,7 +1,8 @@
 # Stage E1 (EXTEND-ABC §6): adc/sbb (A-1) and the seventeen Reg32 forms (A-16), each with start
 # CF = 0 and CF = 1 (the last column is CZSO), at carry/borrow, overflow, AF and zero boundaries,
 # including the accumulator encodings (REX.W 15/1D/35/A9 id; 1D, 0D, 35, 2D, 05, 25, A9 id), the
-# signed-overflow edges of imul and a taken and a skipped cmovl, and both memory
+# signed-overflow edges of imul, a taken and a skipped cmov for l, b, e, s, o, le, a, ge and ne
+# (r8's upper half nonzero; PF is drawn, so p/np are not listed), and both memory
 # shapes of adc/sbb r64, m64 (base+disp with rsp, rbx; base+index with rbp, rcx, scales 8 and 4,
 # heap 0x7ffe00001000..0x1fff). Kraken leaves AF undefined for and/or/xor; hw.py masks the model's
 # undefined bits (README.md).
@@ -128,6 +129,22 @@ not32-cf1	notl %esi	rsi=0xffffffff0000ffff	1000
 cmovl32-take-cf0	cmovll %ecx, %r8d	rcx=0xffffffff00000005,r8=0x1234567812345678	0010
 cmovl32-take-cf1	cmovll %ecx, %r8d	rcx=0xffffffff00000005,r8=0x1234567812345678	1010
 cmovl32-skip-cf0	cmovll %ecx, %r8d	rcx=0xffffffff00000005,r8=0x1234567812345678	0000
+cmovb32-take-1000	cmovbl %ecx, %r8d	rcx=0xffffffff00000005,r8=0x1234567812345678	1000
+cmovb32-skip-0000	cmovbl %ecx, %r8d	rcx=0xffffffff00000005,r8=0x1234567812345678	0000
+cmove32-take-0100	cmovel %ecx, %r8d	rcx=0xffffffff00000005,r8=0x1234567812345678	0100
+cmove32-skip-0000	cmovel %ecx, %r8d	rcx=0xffffffff00000005,r8=0x1234567812345678	0000
+cmovs32-take-0010	cmovsl %ecx, %r8d	rcx=0xffffffff00000005,r8=0x1234567812345678	0010
+cmovs32-skip-0000	cmovsl %ecx, %r8d	rcx=0xffffffff00000005,r8=0x1234567812345678	0000
+cmovo32-take-0001	cmovol %ecx, %r8d	rcx=0xffffffff00000005,r8=0x1234567812345678	0001
+cmovo32-skip-0000	cmovol %ecx, %r8d	rcx=0xffffffff00000005,r8=0x1234567812345678	0000
+cmovle32-take-0010	cmovlel %ecx, %r8d	rcx=0xffffffff00000005,r8=0x1234567812345678	0010
+cmovle32-skip-0011	cmovlel %ecx, %r8d	rcx=0xffffffff00000005,r8=0x1234567812345678	0011
+cmova32-take-0000	cmoval %ecx, %r8d	rcx=0xffffffff00000005,r8=0x1234567812345678	0000
+cmova32-skip-1000	cmoval %ecx, %r8d	rcx=0xffffffff00000005,r8=0x1234567812345678	1000
+cmovge32-take-0011	cmovgel %ecx, %r8d	rcx=0xffffffff00000005,r8=0x1234567812345678	0011
+cmovge32-skip-0010	cmovgel %ecx, %r8d	rcx=0xffffffff00000005,r8=0x1234567812345678	0010
+cmovne32-take-0000	cmovnel %ecx, %r8d	rcx=0xffffffff00000005,r8=0x1234567812345678	0000
+cmovne32-skip-0100	cmovnel %ecx, %r8d	rcx=0xffffffff00000005,r8=0x1234567812345678	0100
 imul32-cf0	imull %ebx, %edx	rdx=0xffffffff00010000,rbx=0x10000	0000
 imul32-cf1	imull %ebx, %edx	rdx=0xffffffff00010000,rbx=0x10000	1000
 imul32-small-cf0	imull %ebx, %edx	rdx=0x3,rbx=0xfffffffffffffffe	0000

@@ -46,9 +46,17 @@ agree  testl $2147483648, %eax            Enc.enc a900000080               gas a
 agree  incl %r9d                          Enc.enc 41ffc1                   gas 41ffc1
 agree  notl %esi                          Enc.enc f7d6                     gas f7d6
 agree  cmovl %ecx, %r8d                   Enc.enc 440f4cc1                 gas 440f4cc1
+agree  cmovb %ecx, %r8d                   Enc.enc 440f42c1                 gas 440f42c1
+agree  cmove %ecx, %r8d                   Enc.enc 440f44c1                 gas 440f44c1
+agree  cmovs %ecx, %r8d                   Enc.enc 440f48c1                 gas 440f48c1
+agree  cmovo %ecx, %r8d                   Enc.enc 440f40c1                 gas 440f40c1
+agree  cmovle %ecx, %r8d                  Enc.enc 440f4ec1                 gas 440f4ec1
+agree  cmova %ecx, %r8d                   Enc.enc 440f47c1                 gas 440f47c1
+agree  cmovge %ecx, %r8d                  Enc.enc 440f4dc1                 gas 440f4dc1
+agree  cmovne %ecx, %r8d                  Enc.enc 440f45c1                 gas 440f45c1
 agree  imull %ebx, %edx                   Enc.enc 0fafd3                   gas 0fafd3
 agree  imulq $10, %rbx, %rax              Enc.enc 486bc30a                 gas 486bc30a
 agree  imulq $1000, %r12                  Enc.enc 4d69e4e8030000           gas 4d69e4e8030000
 agree  imull $-5, %ecx, %r8d              Enc.enc 446bc1fb                 gas 446bc1fb
 agree  imull $100000, %eax                Enc.enc 69c0a0860100             gas 69c0a0860100
-forms texts: 53 agree: 53 differ: 0
+forms texts: 61 agree: 61 differ: 0
