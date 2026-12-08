@@ -1521,19 +1521,18 @@ Landed (all under `Enc.encX`, proved, axioms `propext`, `Classical.choice`, `Quo
   `setLegacy` does the same (`replaceLow`), so no form needed a side condition.
 - `KR/Model/Lib/Zmm.lean`: `zmmVec_set512`, `getElem_zmmVec`, `changeSlice_low`
   (`changeSlice_bits x 0 m v = x.replaceLow v` at abstract widths) and the 16-byte
-  `xmmi_size`/`write_xmmi_size` run lemmas (amended in round 1: the VEX-type lemma
-  `replaceLow_zeroExtend_loghead`, then unused, was removed). No concrete 512-bit term is evaluated.
+  `xmmi_size`/`write_xmmi_size` run lemmas. No concrete 512-bit term is evaluated.
 - `KR/Ext/SetX.lean`: `S_C` (the VEX extension point, `False`), `S_extX := S_ext ∨ S_sse ∨ S_C`,
   `ext_le_extX`, and `ext_not_vex : ∀ i, S_ext i → ¬ Enc.IsVex i`, proved once for the whole
   set (not per batch): the tactic `unfold_instr_preds` delta-expands every `KrakenRefinement`
   definition whose type is a telescope ending in `Instr → Prop` (so parameterised families such
   as E8's `NarrowRR (o : BOp) (w : Width)` too), `cases_finite_local` splits locals of
-  enumeration or structure type (`o`, `p : BOp × Width`), and each case is closed by `rfl`
-  (`isVexB = false` by computation). It holds as long as every form is `∃ …, i = .regular …`
+  enumeration or structure type (`o`, `p : BOp × Width`) one at a time, stopping as soon as the
+  case closes by computation (`isVexB = false` by `rfl`). It holds as long as every form is `∃ …, i = .regular …`
   whose operation is a closed term once its enumeration parameters are split; a Boolean
   classifier, a `match` on `i`, or an operation over a parameter of recursive or indexed type
-  would need its own lemma. Checked (round 1) against the stage-E5/E8 head (`wt-E6`) and the
-  E11 head as well as E10's own `S_ext`.
+  would need its own lemma. Checked against the `S_ext` of stages E5/E8 and E11 as well as
+  E10's own.
 - `KR/HeadlineExtX.lean`: `instrSim_extX_scalar : InstrSimFor Enc.encX S_ext` (the planned name
   and statement, `instrSim_transfer Enc.encExtX ext_not_vex instrSim_ext`), `instrSim_C`,
   `instrSim_extX`, `headline_extX : RefinementFor Enc.encX S_extX`, and `headline_ext_of_extX`,
@@ -1553,7 +1552,8 @@ Landed (all under `Enc.encX`, proved, axioms `propext`, `Classical.choice`, `Quo
   compared with Kraken's result for the same start state, computed by executing `Instr.interp`
   (`Emit.lean`); `check.py` also asserts that Kraken's result is the restated effect. All 48
   agree; the mutated expectation (bytes 16-31 of the destination cleared) fails on all 48. The
-  model is not executed; it agrees with Kraken on these forms by `instrSim_sseMovRR`.
+  model is not executed; it agrees with Kraken on these forms by `instrSim_sseMovRR`. Only
+  address size 64 is emitted, although `SseMovRR` admits any address size.
 - G-enc: no new rows; E9's mode-x rows already cover the four `x r,r` forms
   (`test/genc/results-x.txt`, `movups/movaps/movdqu/movdqa x r,r`).
 

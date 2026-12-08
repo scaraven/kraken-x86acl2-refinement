@@ -4,7 +4,8 @@ step). The model agrees with Kraken on these forms by `instrSim_sseMovRR`; it is
 here. The CPU reports 64 bytes per register on AVX-512F hardware (all of bits 0-511 compared)
 and 32 bytes otherwise (bits 0-255 compared, the rest untested). As a check on the comparison
 itself, Kraken's result must also equal the restated effect: the low 16 bytes of the destination
-become the source's, every other byte unchanged.
+become the source's, every other byte unchanged. Emit.lean emits address size 64 only, though
+`SseMovRR` admits any address size.
 Usage: check.py cases.tsv results.txt [--mutate]; with --mutate the expectation clears bytes 16-31
 of the destination (the VEX.128 behaviour), a self-test that must fail."""
 import sys

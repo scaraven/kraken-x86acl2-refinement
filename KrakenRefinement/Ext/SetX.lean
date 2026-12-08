@@ -50,8 +50,10 @@ elab "unfold_instr_preds" : tactic => withMainContext do
   replaceMainGoal [← g.replaceTargetDefEq t']
 
 open Lean Elab Tactic Meta in
-/-- Case-split one local of a finite enumeration type (an inductive type whose constructors all
-take no arguments) or of a structure type (one constructor, no indices); fail if none. -/
+/-- Case-split the first local of a finite enumeration type (an inductive type whose constructors
+all take no arguments) or of a structure type (one constructor, no indices); fail if none. It does
+not look at which locals the goal uses, so callers should retry their closer between splits: each
+split multiplies the goals by the constructor count. -/
 elab "cases_finite_local" : tactic => withMainContext do
   for ld in ← getLCtx do
     if ld.isImplementationDetail then continue
@@ -87,9 +89,9 @@ theorem ext_not_vex : ∀ i, S_ext i → ¬ Enc.IsVex i := by
   unfold_instr_preds
   simp only [or_imp, forall_and, forall_exists_index, forall_eq_apply_imp_iff, and_imp]
   and_intros
-  all_goals (intros; first | contradiction | (subst_vars; simp [Enc.isVexB]) | skip)
-  -- Forms over a parameter (`NarrowRR (o : BOp) w`): split the parameters, then compute.
-  all_goals (repeat' cases_finite_local)
-  all_goals (subst_vars; rfl)
+  all_goals (intros; first | contradiction | (subst_vars; simp [Enc.isVexB]; done) | skip)
+  -- Forms over a parameter (`NarrowRR (o : BOp) w`): split one parameter at a time, stopping as
+  -- soon as `isVexB` of the instruction computes to `false`.
+  all_goals (repeat' (first | (subst_vars; exact Bool.eq_false_iff.mp rfl) | cases_finite_local))
 
 end KrakenRefinement.Ext
