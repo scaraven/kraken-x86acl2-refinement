@@ -13,7 +13,7 @@ other.
 | `RunCases.lean` | vectors for listed one-instruction cases (`repro/cases.tsv`, `movmi32/cases.tsv`) |
 | `RunXmss3a20.lean` | leanVM 3a2085219b's programs on `verifyHost`: lockstep3's three-way check, or hardware vectors with `HW_VEC_OUT` (see its header) |
 | `movmi32/` | the `MovMI32` cases (`movl $imm32, disp(%reg)`, the 3a2085219b form outside `S_xmss`), `run.sh`, `run.out`, `cmp.jsonl.gz` |
-| `results3a20/` | the 3a2085219b runs: `jobs.sh`, lockstep rows, comparison rows, `summary.txt` |
+| `results3a20/` | the 3a2085219b runs: `jobs.sh`, lockstep rows, comparison rows, `summary.txt` (from `summarize.py WORKDIR`) |
 | `runner.c` | runs vectors on the CPU: fork, `MAP_FIXED_NOREPLACE` pages, ptrace single-step, read back |
 | `hw.py` | `mkinput` (runner input), `compare` (classes; `--mutate flag\|store\|rip` for the self-test), `undef` (the CPU's values of model-undefined flags) |
 | `summarize.py` | the tables in `results/summary.md` |
