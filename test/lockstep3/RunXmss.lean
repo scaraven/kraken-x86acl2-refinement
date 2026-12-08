@@ -1,14 +1,26 @@
 import Lockstep3.Core
-import NativeRustcX64.Code.Xmss
+import NativeRustcX64.Code.Common.Memcpy
+import NativeRustcX64.Code.Common.Memset
+import NativeRustcX64.Code.Xmss.XmssVerify
+import NativeRustcX64.Code.Common.KeccakF
+import NativeRustcX64.Code.Common.Update
+import NativeRustcX64.Code.Common.Finalize
+import NativeRustcX64.Code.Xmss.LayerRead
+import NativeRustcX64.Code.Xmss.WotsLeaf
 import KrakenRefinement.Encoder.Hints
+import HwVec.Emit
 
 /-!
 # leanXMSS functions through the three-way lockstep check (Stage D item 2 (i), (ii))
 
-Run inside the Lake project made by `setup.sh` (it elaborates leanVM's eight Kraken programs with
-leanVM's own `RustcIngest`), through `run.py xmss`. Environment: `L3_ELFJSON` (the `llvm.json` of
-`test/encoder-vs-elf/run.sh`), `L3_LIST=1` (print the jobs), `L3_JOB=name:idx`, `L3_NRANDOM`,
-`L3_MAXSTEPS`, `L3_OUT`, `L3_KMUT`.
+The eight programs are the vendored copies (`vendor/leanxmss`, the `LeanXmss` library: leanVM's
+`RustcIngest` output at ae850bda), so this runs at the repository root
+(`lake build Lockstep3 HwVec LeanXmss`, then `lake env lean test/lockstep3/RunXmss.lean`). The
+`setup.sh` project, which elaborates them with leanVM's own `RustcIngest`, no longer builds next to
+the vendored library (both provide the same module names). Environment: `L3_ELFJSON` (the
+`llvm.json` of `test/encoder-vs-elf/run.sh`), `L3_LIST=1` (print the jobs), `L3_JOB=name:idx`,
+`L3_NRANDOM`, `L3_MAXSTEPS`, `L3_OUT`, `L3_KMUT`; `HW_VEC_OUT=<file>` [`HW_STRIDE=k`] writes
+hardware vectors (`test/hw`) from the trivial-source run instead of the three-source rows.
 
 Layouts.
 * `elf6` (part (i)): memcpy, memset, keccak_f, Hasher::update, Hasher::finalize and
@@ -369,7 +381,8 @@ def startState (sp : Spec) (rand : Bool) (lbl : String → Nat) (gotAddr : Strin
 /-! ## Jobs -/
 
 def runJob [Host] (sp : Spec) (idx : Nat) (hintF : Nat → Enc.Hint) (got : List (String × Nat))
-    (opts : Opts) (layoutInfo : Json) : IO (Array Json) := do
+    (opts : Opts) (layoutInfo : Json) (choices : List String := ["trivial", "ones", "random"]) :
+    IO (Array Json) := do
   let enc := encodableB Enc.enc hintF
   let code : List (BitVec 64 × UInt8) := codeList Enc.enc hintF
   let labels : Labels := inferInstance
@@ -381,7 +394,7 @@ def runJob [Host] (sp : Spec) (idx : Nat) (hintF : Nat → Enc.Hint) (got : List
   let seed : UInt64 := mix (1000003 * (hash sp.name) + idx.toUInt64)
   let ((s0, L), _) := (startState sp (idx != 0) lbl gotAddr).run seed
   let mut out := #[]
-  for ch in ["trivial", "ones", "random"] do
+  for ch in choices do
     let t0 ← IO.monoMsNow
     let j ← runChoice ch seed fun c => lockstep sp.name hintF code L s0 c { opts with stopPcs := [ra] }
     let t1 ← IO.monoMsNow
@@ -444,7 +457,17 @@ def xmssMain : IO Unit := do
   let info := info.setObjVal! "elf_bytes" elfCheck
   let out := (← IO.getEnv "L3_OUT").getD s!"xmss.{name}.{idx}.jsonl"
   let hdl ← IO.FS.Handle.mk out .write
-  let rs ← @runJob h sp idx hintF got { maxSteps, kmut, blockEval := kmut.isNone } info
+  -- HW_VEC_OUT (test/hw): write a hardware vector at every HW_STRIDE-th step, one choice source
+  let rs ← match ← IO.getEnv "HW_VEC_OUT" with
+    | none =>
+      @runJob h sp idx hintF got { maxSteps, kmut, blockEval := kmut.isNone } info ["trivial", "ones", "random"]
+    | some vf => do
+      let stride := ((← IO.getEnv "HW_STRIDE").getD "1").toNat!
+      let out ← IO.FS.Handle.mk vf .write
+      let tags ← IO.mkRef (Json.mkObj [("suite", toJson "xmss"), ("spec", toJson sp.name),
+        ("start_state", toJson idx)])
+      let cx : HwVec.Ctx := { out, info := tags, step := ← IO.mkRef 0, stride, count := ← IO.mkRef 0 }
+      @runJob h sp idx hintF got { maxSteps, blockEval := false, onStep := some (HwVec.hook cx) } info ["trivial"]
   let tagK (r : Json) : Json := match kmutS with | some m => r.setObjVal! "kmut" (toJson m) | none => r
   for r in rs do hdl.putStrLn (tagK r).compress
 

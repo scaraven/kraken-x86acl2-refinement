@@ -52,3 +52,11 @@ roots = ["KrakenRunnerX64"]
 name = "Lockstep3"
 srcDir = "test/lockstep3"
 globs = ["Lockstep3.+"]
+
+# Hardware vectors (test/hw/, doc/evidence/hw-model.md): `HwVec.Emit`, the lockstep3 per-step hook
+# that writes the vectors the C runner test/hw/runner.c executes. Not a default target; nothing
+# in KrakenRefinement imports it. Build: lake build HwVec
+[[lean_lib]]
+name = "HwVec"
+srcDir = "test/hw"
+globs = ["HwVec.+"]
