@@ -16,6 +16,7 @@ import KrakenRefinement.Ext.ExtMisc
 import KrakenRefinement.Ext.ExtMiscWitness
 import KrakenRefinement.Ext.E1.Embed
 import KrakenRefinement.Ext.E1.Witness
+import KrakenRefinement.Ext.EncXScalar
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -509,3 +510,9 @@ end ConcreteExtMisc
 #check_std_axioms KrakenRefinement.Ext.e1_encodable
 #check_std_axioms KrakenRefinement.e1_two_steps
 #check_std_axioms KrakenRefinement.headline_ext_e1_witness
+#check_std_axioms KrakenRefinement.instrSim_transfer
+#check_std_axioms KrakenRefinement.refinementFor_enc_restrict
+#check_std_axioms KrakenRefinement.Enc.encExtX
+#check_std_axioms KrakenRefinement.Enc.encX_length
+#check_std_axioms KrakenRefinement.Ext.instrSim_ext_encX
+#check_std_axioms KrakenRefinement.Ext.headline_ext_encX

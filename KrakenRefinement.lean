@@ -97,3 +97,6 @@ import KrakenRefinement.Sim.Forms.Reg32.Classify
 import KrakenRefinement.Sim.Forms.Reg32.Sound
 import KrakenRefinement.Ext.E1.Embed
 import KrakenRefinement.Ext.E1.Witness
+import KrakenRefinement.Encoder.Vex
+import KrakenRefinement.Glue.EncTransfer
+import KrakenRefinement.Ext.EncXScalar

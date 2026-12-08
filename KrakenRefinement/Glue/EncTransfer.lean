@@ -1,18 +1,22 @@
 import KrakenRefinement.Glue.Reduction
 import KrakenRefinement.Statement.RTotal
+import KrakenRefinement.Encoder
+import KrakenRefinement.Encoder.Vex
 
 /-!
 # Moving results between two encoders (EXTEND-ABC §2.4, decision D-N (a))
 
 `EncExt E E' V` says that the encoder `E'` emits the bytes of `E` on every instruction outside
 `V`, up to a map of hints with a section. The concrete instance is `Enc.encExtX`
-(`Encoder/Vex.lean`), with `E = Enc.enc`, `E' = Enc.encX` and `V` the VEX instructions.
+(end of this file), with `E = Enc.enc`, `E' = Enc.encX` and `V` the VEX instructions.
 
 * `instrSim_transfer`: a per-instruction result `InstrSimFor E S` for `S` outside `V` gives
   `InstrSimFor E' S`. The point is that `InstrSimFor E' S` quantifies over every program,
   including programs with `V` instructions, which `E` cannot encode, so `Encodable E` fails for
   them and the result over `E` does not apply directly.
 * `refinementFor_enc_restrict`: a refinement over `E'` restricts to `V`-free programs over `E`.
+* `Enc.encX`, the extended encoder of `Encoder/Vex.lean` as an `Encoder`, and
+  `Enc.encExtX : EncExt Enc.enc Enc.encX Enc.IsVex`.
 
 **How `instrSim_transfer` is proved (Host substitution).** Fix a program, hints `hints` for
 `E'` with `Encodable E' hints`, and the instruction `i ∉ V` at directive `k`. Build a second
@@ -306,5 +310,37 @@ theorem refinementFor_enc_restrict {E E' : Encoder} {V S T : Instr → Prop} (X 
     h (X.up ∘ hints) s σ post (fun k i hk => ⟨hST i (hp k i hk).1, (hp k i hk).2⟩) he'
       ((hRiff s σ).2 hR) hev
   exact ⟨n, σ', s', hrun, hpost, (hRiff s' σ').1 hR', hF, hD⟩
+
+/-! ## The extended encoder -/
+
+namespace Enc
+
+/-- The extended encoder: `Enc.enc` plus legacy SSE and VEX (`Encoder/Vex.lean`). -/
+def encX : Encoder where
+  Hint := HintX
+  encode L c i := encodeX L c.addr c.size c.hint i
+
+/-- The instructions `encX` encodes differently from `enc`: every `.avx` instruction and
+`mulx`. -/
+def IsVex (i : Instr) : Prop := isVexB i = true
+
+/-- `encX` extends `enc` outside `IsVex`; the scalar hint is the first component. -/
+def encExtX : EncExt enc encX IsVex where
+  down := Prod.fst
+  up h := (h, {})
+  down_up _ := rfl
+  agree _ _ _ hV := encodeX_of_not_isVexB (by simpa [IsVex] using hV)
+
+/-- `encX` only returns bytes of the layout size. -/
+theorem encX_length {L : Labels} {c : EncCtx encX.Hint} {i : Instr} {bs : List UInt8}
+    (h : encX.encode L c i = some bs) : bs.length = c.size := by
+  simp only [encX, encodeX] at h
+  split at h
+  · split at h
+    · split at h <;> simp_all
+    · simp at h
+  · exact enc_length (c := ⟨c.addr, c.size, c.hint.1⟩) h
+
+end Enc
 
 end KrakenRefinement
