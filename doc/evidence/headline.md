@@ -240,8 +240,9 @@ What a reader must accept to read the headline as a statement about x86:
   are in `S_xmss`, but `Encodable` is false at any host that puts the directive at its ELF address,
   so the headline gives nothing for them. Resolving it is decision D-B.
 * **I-4** (`.align a, p` with a non-NOP fill byte: Kraken skips bytes the CPU executes): `S_xmss`
-  contains only `.nopalign a none` (B6), so it is disjoint from `NopAlignFill`; the corpus has no
-  fill byte.
+  contains only `.nopalign a none` (B6), so it is disjoint from `NopAlignFill` (by inspection of
+  the predicates; not a theorem here); every alignment directive of the corpus has no fill byte
+  (all 16 are accepted by `nopAlignB`, `batchCount`).
 * **I-5** (Kraken's Intel printer drops `OFFSET` on a symbolic shift count): printer only, not on
   the path of any statement here.
 * **F1** (`c2-aluImm.md`): the model's `rol_spec_8` shifts instead of rotating for counts 9..31,
