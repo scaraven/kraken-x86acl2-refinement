@@ -13,6 +13,8 @@ L3_LIST=1 prints each such form with the classes the generator's search reaches.
 L3_CELLS=<file> (pass 3) runs only the (form, class) cells listed in the file, one
 `form<TAB>class` line each (class as `C1Z0S0O1`), in `ext` mode (`Directed.pickValX`, counts 0
 and 64 for `cl` forms, 4000 search tries), with its own seed range. Shards split the forms.
+L3_CNT0=1 (pass 4, with L3_CELLS) draws every `cl` count as 0 or 64 (flags kept), for the
+classes only a zero count reaches; the rows carry `"cnt0": true`. Use L3_SEED=2 for its seeds.
 -/
 
 open Lean Lockstep3 Lockstep3.Directed
@@ -31,6 +33,7 @@ def directedMain : IO Unit := do
   let K := ((← IO.getEnv "L3_K").getD "10").toNat!
   let seed0 := ((← IO.getEnv "L3_SEED").getD "1").toNat!
   let only ← IO.getEnv "L3_ONLY"
+  let cnt0 := (← IO.getEnv "L3_CNT0").isSome
   let tsv ← IO.FS.readFile "test/census/results/forms-llvm.tsv"
   let forms := ((tsv.splitOn "\n").drop 1).filterMap fun l =>
     match l.splitOn "\t" with
@@ -54,7 +57,7 @@ def directedMain : IO Unit := do
   let h ← IO.FS.Handle.mk out .write
   for f in mine do
     let targets := cells.map fun cs => cs.filterMap fun (k, c) => if k == f then some c else none
-    let rs ← runFormD f perClass K seed0 ["trivial", "ones", "random"] { blockEval := true } targets
+    let rs ← runFormD f perClass K seed0 ["trivial", "ones", "random"] { blockEval := true } targets cnt0
     for r in rs do h.putStrLn r.compress
     h.flush
     IO.eprintln s!"done {f}: {rs.size} runs"

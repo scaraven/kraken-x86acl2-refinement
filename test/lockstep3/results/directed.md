@@ -25,6 +25,8 @@
 | block_skipped | 0 |
 | failures | 0 |
 | runs | 11196 |
+| bad_runs | 0 |
+| encodable_not_true | 0 |
 | programs_not_run | 0 |
 | forms | 44 |
 

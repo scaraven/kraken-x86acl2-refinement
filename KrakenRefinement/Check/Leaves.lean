@@ -5,9 +5,9 @@ import KrakenRefinement.Exec.Tree
 
 Kraken's `undefined` is demonic: `step1` holds only if every resolution works. A lockstep test
 therefore resolves `undefined` by search, not by Kraken's hash (DESIGN §5.3). Booleans and status
-flags are enumerated completely; a word is tried at each value of a candidate list (the harness
-passes 0, all-ones, every register value of the model's successor state, and the hashes Kraken's
-interpreters use).
+flags are enumerated completely; a word is tried at each value of a candidate list (the lockstep
+harness passes 0, all-ones and every register value of the model's successor state; for check (a)
+and for the failure search `anyFail` it adds the hashes Kraken's interpreters use).
 
 `findLeaf ws p es` returns the first leaf accepted by `p`, `anyFail ws es` reports a reachable
 failure constructor, and `leafList ws es` lists the leaves, all under the same candidate values.

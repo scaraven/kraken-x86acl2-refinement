@@ -390,11 +390,7 @@ def runJob [Host] (sp : Spec) (idx : Nat) (hintF : Nat → Enc.Hint) (got : List
     IO.eprintln s!"{sp.name} {idx} {ch}: {(j.getObjValD "stop")} ({t1 - t0} ms)"
   return out
 
-def parseKMut (s : String) : Option KMut :=
-  match s.splitOn ":" with
-  | ["flag", p] => some (.flag p) | ["store", p] => some (.store p) | ["jump", p] => some (.jump p)
-  | ["succ", p] => some (.succ p)
-  | _ => none
+def parseKMut (s : String) : Option KMut := KMut.parse s
 
 def xmssMain : IO Unit := do
   let some path ← IO.getEnv "L3_ELFJSON" | throw (IO.userError "L3_ELFJSON not set")
@@ -411,7 +407,8 @@ def xmssMain : IO Unit := do
   let (name, idx) := match job.splitOn ":" with | [n, i] => (n, i.toNat!) | _ => ("", 0)
   let some sp := specs.find? (·.name == name) | throw (IO.userError s!"unknown spec {name}")
   let maxSteps := ((← IO.getEnv "L3_MAXSTEPS").getD "200000").toNat!
-  let kmut := (← IO.getEnv "L3_KMUT").bind parseKMut
+  let kmutS ← IO.getEnv "L3_KMUT"
+  let kmut := kmutS.bind parseKMut
   let pr ← IO.ofExcept (prepare funcs ext got)
   let (dirs, start, sizes, info) ← if sp.layout == "elf6" then do
       let (dirs, start) ← IO.ofExcept (elf6 pr)
@@ -448,7 +445,8 @@ def xmssMain : IO Unit := do
   let out := (← IO.getEnv "L3_OUT").getD s!"xmss.{name}.{idx}.jsonl"
   let hdl ← IO.FS.Handle.mk out .write
   let rs ← @runJob h sp idx hintF got { maxSteps, kmut, blockEval := kmut.isNone } info
-  for r in rs do hdl.putStrLn r.compress
+  let tagK (r : Json) : Json := match kmutS with | some m => r.setObjVal! "kmut" (toJson m) | none => r
+  for r in rs do hdl.putStrLn (tagK r).compress
 
 end Lockstep3.Xmss
 

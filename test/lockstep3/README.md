@@ -14,9 +14,12 @@ Files: `Lockstep3/Core.lean` (the step check), `Lockstep3/Runner.lean` (bridge t
 private `evalEffects`), `Lockstep3/Forms.lean` + `RunForms.lean` (random programs per census
 form), `Lockstep3/Directed.lean` + `RunDirected.lean` (flag forms with operands aimed at each
 CF/ZF/SF/OF class), `RunXmss.lean` + `setup.sh` (leanXMSS functions, in a Lake project with leanVM's
-`RustcIngest`), `run.py` (parallel driver), `summarize.py` (tables), `cells-pass3.tsv` + `ClCount.lean` (ext-mode cells and the count of their `cl`
-programs), `Axioms.lean` (axiom audit
-of the checkers' soundness lemmas).
+`RustcIngest`), `run.py` (parallel driver), `summarize.py` (tables), `cccount.py` (steps per condition code of
+the flag readers), `regen.sh` (regenerates every `results/*.md` from the stored
+`results/*.jsonl.gz`; `summarize.py` reads unpacked `forms.*.jsonl` / `xmss.*.jsonl`, which
+`regen.sh` writes), `cells-pass3.tsv` + `ClCount.lean` (ext-mode cells and the count of their `cl`
+programs, stored in `results/clcounts.tsv`), `cells-pass4.tsv` (the zero-count-only cells, run
+with `--cnt0`), `Axioms.lean` (axiom audit of the checkers' soundness lemmas).
 
 ```
 # from the repository root, after `lake build Lockstep3`
@@ -26,7 +29,9 @@ python3 test/lockstep3/summarize.py forms W/forms
 python3 test/lockstep3/run.py forms --directed --work W/forms --jobs 44 --perclass 12 --k 10
 # ext mode on the cells the directed search misses (pass 3)
 python3 test/lockstep3/run.py forms --directed --cells test/lockstep3/cells-pass3.tsv --work W/forms --jobs 7 --perclass 30 --k 10
-# mutation self-test on one form
+# the zero-count-only cells (round 1)
+python3 test/lockstep3/run.py forms --directed --cells test/lockstep3/cells-pass4.tsv --cnt0 --seed 2 --work W/forms --jobs 3 --perclass 12 --k 10
+# mutation self-test on one form (also mframe:add, merr:add for model-side perturbations)
 python3 test/lockstep3/run.py forms --work W/mut --jobs 1 --kmut flag:add --only "add a64 w64 r64,r64"
 # leanXMSS
 test/lockstep3/setup.sh LEANVM/formal W/proj

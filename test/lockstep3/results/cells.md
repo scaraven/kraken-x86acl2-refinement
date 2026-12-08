@@ -25,6 +25,8 @@
 | block_skipped | 0 |
 | failures | 0 |
 | runs | 1170 |
+| bad_runs | 0 |
+| encodable_not_true | 0 |
 | programs_not_run | 0 |
 | forms | 7 |
 
@@ -79,12 +81,13 @@ Cells below the target only by the number of choice sources: 4; of these, missin
 | `shrd a64 w64 r64,r64,cl` | 749 | 1800 | 41 |
 | `sub a64 w64 r64,imm:int` | 900 | 900 | 100 |
 
-### Pass 3: the eight short cells (`cells-pass3.tsv`, ext mode, perclass 30, K = 10)
+### Pass 3: the eight short cells (cells-pass3.tsv, ext mode, perclass 30, K = 10)
 
-Steps of the form landing in the cell, start states (seeds) and choice sources. "Before" = random
-rows (`forms.jsonl.gz`) + directed rows (`directed.jsonl.gz`); "ext" = the rows of this file.
+Steps of the form landing in the cell, start states (seeds) and choice sources. "before" =
+random rows (forms.jsonl.gz) + directed rows (directed.jsonl.gz); "new rows" = ext rows (cells.jsonl.gz).
+Second table: the ext rows of the `cl` forms split by the program's count (results/clcounts.tsv).
 
-| form | class | before: steps / states / sources | pass-3 ext rows: steps / states / sources |
+| form | class | before: steps / states / sources | new rows: steps / states / sources |
 |---|---|---|---|
 | `add a64 w64 r64,imm:int` | C1Z0S0O1 | 3 / 1 / ones,random,trivial | 900 / 30 / ones,random,trivial |
 | `cmp a64 w64 r64,imm:int` | C1Z0S1O1 | 6 / 2 / ones,random,trivial | 897 / 30 / ones,random,trivial |
@@ -95,16 +98,8 @@ rows (`forms.jsonl.gz`) + directed rows (`directed.jsonl.gz`); "ext" = the rows 
 | `shr a64 w64 r64,cl` | C0Z1S1O1 | 30 / 1 / ones,random,trivial | 1290 / 43 / ones,random,trivial |
 | `shrd a64 w64 r64,r64,cl` | C1Z1S0O1 | 45 / 3 / ones,random,trivial | 749 / 44 / ones,random,trivial |
 
-`cl` forms, split by the program's count (recomputed from each row's seed with
-`genDirected … true`; the regenerated source text matches the stored one in all 240 programs):
-
-| form | class | count ≡ 0 mod 64 (flags kept): steps / states | count ≢ 0: steps / states |
+| form | class | count = 0 mod 64 (flags kept): steps / states | count != 0 mod 64: steps / states |
 |---|---|---|---|
 | `shl a64 w64 r64,cl` | C1Z1S0O0 | 150 / 5 | 550 / 36 |
 | `shr a64 w64 r64,cl` | C0Z1S1O1 | 1290 / 43 | 0 / 0 |
 | `shrd a64 w64 r64,r64,cl` | C1Z1S0O1 | 450 / 15 | 299 / 29 |
-
-`shr r64,cl` C0Z1S1O1 can only arise from a zero count (a nonzero count gives ZF=1 only with SF=0).
-For `shl r64,cl` C1Z1S0O0 and `shrd` C1Z1S0O1 the third choice source comes only from count-0
-programs; the nonzero-count steps alone meet steps and states, and their OF is architecturally
-undefined, so they are choice-limited like the 81 cells of pass 2.

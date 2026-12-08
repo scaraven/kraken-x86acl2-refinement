@@ -12,13 +12,7 @@ Forms come from `test/census/results/forms-llvm.tsv` (column 1). One JSON line p
 
 open Lean Lockstep3 Lockstep3.Forms
 
-def parseKMut (s : String) : Option KMut :=
-  match s.splitOn ":" with
-  | ["flag", p] => some (.flag p)
-  | ["store", p] => some (.store p)
-  | ["jump", p] => some (.jump p)
-  | ["succ", p] => some (.succ p)
-  | _ => none
+def parseKMut (s : String) : Option KMut := KMut.parse s
 
 def formsMain : IO Unit := do
   let out := (← IO.getEnv "L3_OUT").getD "test/lockstep3/forms.jsonl"
@@ -28,7 +22,8 @@ def formsMain : IO Unit := do
   let nStates := ((← IO.getEnv "L3_NSTATES").getD "12").toNat!
   let K := ((← IO.getEnv "L3_K").getD "10").toNat!
   let seed0 := ((← IO.getEnv "L3_SEED").getD "1").toNat!
-  let kmut := (← IO.getEnv "L3_KMUT").bind parseKMut
+  let kmutS ← IO.getEnv "L3_KMUT"
+  let kmut := kmutS.bind parseKMut
   let only ← IO.getEnv "L3_ONLY"
   let tsv ← IO.FS.readFile "test/census/results/forms-llvm.tsv"
   let forms := ((tsv.splitOn "\n").drop 1).filterMap fun l =>
@@ -40,7 +35,8 @@ def formsMain : IO Unit := do
   let h ← IO.FS.Handle.mk out .write
   for f in mine do
     let rs ← runForm f nStates K seed0 ["trivial", "ones", "random"] { kmut, blockEval := kmut.isNone }
-    for r in rs do h.putStrLn r.compress
+    let tagK (r : Json) : Json := match kmutS with | some m => r.setObjVal! "kmut" (toJson m) | none => r
+    for r in rs do h.putStrLn (tagK r).compress
     h.flush
     IO.eprintln s!"done {f}: {rs.size} runs"
 

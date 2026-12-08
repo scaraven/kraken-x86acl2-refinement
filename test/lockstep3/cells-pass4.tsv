@@ -1,0 +1,15 @@
+shl a64 w64 r64,cl	C0Z1S1O0
+shl a64 w64 r64,cl	C0Z1S1O1
+shl a64 w64 r64,cl	C1Z1S1O0
+shl a64 w64 r64,cl	C1Z1S1O1
+shr a64 w64 r64,cl	C0Z0S1O0
+shr a64 w64 r64,cl	C0Z0S1O1
+shr a64 w64 r64,cl	C0Z1S1O0
+shr a64 w64 r64,cl	C1Z0S1O0
+shr a64 w64 r64,cl	C1Z0S1O1
+shr a64 w64 r64,cl	C1Z1S1O0
+shr a64 w64 r64,cl	C1Z1S1O1
+shrd a64 w64 r64,r64,cl	C0Z1S1O0
+shrd a64 w64 r64,r64,cl	C0Z1S1O1
+shrd a64 w64 r64,r64,cl	C1Z1S1O0
+shrd a64 w64 r64,r64,cl	C1Z1S1O1

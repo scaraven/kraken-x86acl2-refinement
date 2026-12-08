@@ -376,12 +376,35 @@ def modelInstrCount (d : Directive) (size : Nat) (h : Enc.Hint) : Nat :=
 /-- A Kraken mutation (self-test): `flag p` flips CF in every leaf of an instruction whose form
 starts with `p`; `store p` flips bit 0 of the first data byte the leaf changed; `jump p` adds 1
 to the successor pc when it is not the fall-through address; `succ p` adds 1 to the successor pc
-in every leaf (for `ret` to the next instruction, where `jump` changes nothing). -/
+in every leaf (for `ret` to the next instruction, where `jump` changes nothing).
+Model-side mutations leave Kraken's leaves alone and perturb the model's successor σ':
+`mframe p` changes the byte at address 8 (outside `L` and the code), which `Frame` forbids;
+`merr p` discards σ', as if the model had faulted. -/
 inductive KMut
   | flag (p : String) | store (p : String) | jump (p : String) | succ (p : String)
+  | mframe (p : String) | merr (p : String)
 
 def KMut.pre : KMut → String
-  | .flag p | .store p | .jump p | .succ p => p
+  | .flag p | .store p | .jump p | .succ p | .mframe p | .merr p => p
+
+def KMut.isModel : KMut → Bool
+  | .mframe _ | .merr _ => true
+  | _ => false
+
+def KMut.parse (s : String) : Option KMut :=
+  match s.splitOn ":" with
+  | ["flag", p] => some (.flag p) | ["store", p] => some (.store p) | ["jump", p] => some (.jump p)
+  | ["succ", p] => some (.succ p) | ["mframe", p] => some (.mframe p) | ["merr", p] => some (.merr p)
+  | _ => none
+
+/-- The model-side mutations on σ' (the identity for the others). -/
+def KMut.model [SailChoice] (km : KMut) (σ' : XState) : Option XState :=
+  match km with
+  | .mframe _ =>
+    let k := memKey 8
+    some { σ' with mem := σ'.mem.insert k (match σ'.mem[k]? with | some b => b ^^^ 1 | none => 0x5a) }
+  | .merr _ => none
+  | _ => some σ'
 
 def KMut.apply (km : KMut) (L : List (BitVec 64)) (s : MachineState) (fall : Int64)
     (x : MachineState) : MachineState :=
@@ -394,6 +417,7 @@ def KMut.apply (km : KMut) (L : List (BitVec 64)) (s : MachineState) (fall : Int
     | none => x
   | .jump _ => if x.pc != fall then { x with pc := x.pc + 1 } else x
   | .succ _ => { x with pc := x.pc + 1 }
+  | .mframe _ | .merr _ => x
 
 structure Opts where
   maxSteps : Nat := 100000
@@ -422,6 +446,9 @@ structure Stats where
   blockEvalEq : Nat := 0
   blockEvalNe : Nat := 0
   blockEvalSkipped : Nat := 0
+  /-- Steps where eval's handler takes a jump whose target is the fall-through address (eval
+  starts a new block there too). -/
+  jumpsToFall : Nat := 0
   bPass : Nat := 0
   bFail : Nat := 0
   cDemonic : Nat := 0
@@ -444,7 +471,7 @@ def Stats.json (st : Stats) : Json :=
     ("mirror_handleEffects", Json.mkObj [("equal", st.mirrorHandleEq), ("differ", st.mirrorHandleNe)]),
     ("mirror_evalEffects", Json.mkObj [("equal", st.mirrorRunnerEq), ("differ", st.mirrorRunnerNe)]),
     ("block_eval", Json.mkObj [("blocks", st.blocks), ("equal", st.blockEvalEq), ("differ", st.blockEvalNe),
-      ("skipped", st.blockEvalSkipped)]),
+      ("skipped", st.blockEvalSkipped), ("jumps_to_fall", st.jumpsToFall)]),
     ("b", Json.mkObj [("pass", st.bPass), ("fail", st.bFail)]),
     ("c_demonic", st.cDemonic), ("canonsucc_fail", st.canonFail),
     ("failures", Json.arr st.failures),
@@ -526,13 +553,24 @@ def lockstep [Host] [SailChoice] (name : String) (hints : Nat → Enc.Hint)
     let lo := Host.addrOf k
     let fall := lo + Int64.ofNat size
     let es0 := Executable.step Host.exe s .done labels
+    let mutHere := match o.kmut with | some km => form.startsWith km.pre | none => false
     let es := match o.kmut with
-      | some km => if form.startsWith km.pre then mapLeaves (km.apply L s fall) es0 else es0
+      | some km => if mutHere && !km.isModel then mapLeaves (km.apply L s fall) es0 else es0
       | none => es0
+    -- does eval's handler (resolving with `hash bs.data.regs`) take a jump here? Eval starts a
+    -- new block after every taken jump, also one to the fall-through address
+    let jumped : Bool :=
+      match Executable.eval.handleEffects Host.exe bs (fun _ => true) (some labels)
+          (d.interp s.data ⟨lo, fall⟩ (fun x => .done ⟨x, fall⟩) (fun _ _ => .unimplemented "\x00JUMP")) with
+      | .error e => e.startsWith "\x00JUMP"
+      | .ok _ => false
     -- the model
     let n := modelInstrCount d size (hints k)
     let xr := runModel n σ
     let σ'? := match xr with | .ok τ => some τ | .error _ => none
+    let σ'? := match o.kmut, σ'? with
+      | some km, some τ => if mutHere then km.model τ else some τ
+      | _, x => x
     let regW : List Nat := match σ'? with
       | some τ => (allReg64.filterMap fun r => (xgpr τ r).map (·.toNat)) ++
           ((τ.regs.get? .zmms).map fun (z : Vector (BitVec 512) 32) => z.toList.map (·.toNat)).getD []
@@ -602,7 +640,12 @@ def lockstep [Host] [SailChoice] (name : String) (hints : Nat → Enc.Hint)
         stop := if cs then "model error where Kraken steps (soundness-bug candidate)"
           else "model error and CanonSucc fails (excluded by step1C)"
         detail := Json.mkObj [("step", st.ksteps), ("pc", hex lo.toBitVec.toNat), ("instr", text),
-          ("model", match xr with | .error e => e | .ok _ => ""), ("canonsucc_all_leaves", cs)]
+          ("model", match xr with | .error e => e | .ok _ => "(model result discarded by a mutation)"),
+          ("canonsucc_all_leaves", cs)]
+        -- no successor model state at all: a (b) failure (no R-related leaf can exist)
+        if cs then
+          st := ({ st with bFail := st.bFail + 1 }).fail (Json.mkObj [("kind", "(b) model error where Kraken steps"),
+            ("step", st.ksteps), ("pc", hex lo.toBitVec.toNat), ("instr", text), ("form", form), ("model_n", n)])
         break
     -- (b) a leaf related to σ' by the proved checkers
     let frame := frameB L s σ σ'
@@ -626,7 +669,8 @@ def lockstep [Host] [SailChoice] (name : String) (hints : Nat → Enc.Hint)
       if let some h := o.trace then
         h.putStrLn (Json.mkObj [("step", st.ksteps), ("pc", hex lo.toBitVec.toNat), ("instr", text), ("n", n),
           ("undef", undef)]).compress
-      atBlockStart := s'.pc != fall
+      if jumped && s'.pc == fall then st := { st with jumpsToFall := st.jumpsToFall + 1 }
+      atBlockStart := jumped || s'.pc != fall
       if atBlockStart then bs := s'
       s := s'
       σ := σ'

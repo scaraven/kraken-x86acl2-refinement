@@ -307,8 +307,9 @@ def instanceD (key : String) (i : Nat) (t : Cls) (cnt : Nat) (idxVal : Nat) (g :
   return g
 
 /-- A directed program of `K` instances of `key` aimed at class `t`, its needs, and the number
-of instances the search solved (out of the writer instances). -/
-def genDirected (key : String) (K : Nat) (t : Cls) (ext : Bool := false) :
+of instances the search solved (out of the writer instances). `cnt0` (pass 4, `cl` forms only):
+the count is 0 or 64, so every instance keeps the start flags, which are the target. -/
+def genDirected (key : String) (K : Nat) (t : Cls) (ext : Bool := false) (cnt0 : Bool := false) :
     Rng (String × Needs × Nat × Nat) := do
   let parts := key.splitOn " "
   let mn := parts.headD ""
@@ -330,7 +331,7 @@ def genDirected (key : String) (K : Nat) (t : Cls) (ext : Bool := false) :
   let mut cnt := 0
   if usesCl then
     free := free.erase "rcx"
-    cnt ← if ext then do
+    cnt ← if cnt0 then pickL [0, 64] else if ext then do
         -- `ext` mode also draws counts 0 and 64 (count 0 mod 64: flags kept)
         match ← below 4 with
         | 0 => pickL [0, 64]
@@ -357,7 +358,7 @@ def reachable (key : String) : List Cls :=
 /-- Directed runs of one form: `perClass` start states per reachable class, each under every
 choice source. Rows carry the target class and the search's hit count. -/
 def runFormD (key : String) (perClass K : Nat) (seed0 : Nat) (choices : List String) (opts : Opts)
-    (targets : Option (List Cls) := none) : IO (Array Json) := do
+    (targets : Option (List Cls) := none) (cnt0 : Bool := false) : IO (Array Json) := do
   -- `targets` given: `ext` mode on exactly those classes (pass 3, short cells), own seed range
   let ext := targets.isSome
   let ts := targets.getD (reachable key)
@@ -365,10 +366,11 @@ def runFormD (key : String) (perClass K : Nat) (seed0 : Nat) (choices : List Str
   for j in List.range (perClass * ts.length) do
     let t := ts[j % ts.length]!
     let seed : UInt64 := mix (seed0.toUInt64 * 1000003 + j.toUInt64 + (if ext then 5555 else 7777) + (hash key))
-    let ((src, needs, hits, solved), _) := (genDirected key K t ext).run seed
+    let ((src, needs, hits, solved), _) := (genDirected key K t ext cnt0).run seed
     let tag0 (o : Json) : Json := o.setObjVal! "target" (toJson (Cls.name t)) |>.setObjVal! "solved" (toJson s!"{hits}/{solved}")
       |>.setObjVal! "directed" (toJson true)
-    let tag (o : Json) : Json := if ext then (tag0 o).setObjVal! "ext" (toJson true) else tag0 o
+    let tag1 (o : Json) : Json := if ext then (tag0 o).setObjVal! "ext" (toJson true) else tag0 o
+    let tag (o : Json) : Json := if cnt0 then (tag1 o).setObjVal! "cnt0" (toJson true) else tag1 o
     let prog ← try Kraken.X64.Parser.parse src catch e =>
       out := out.push (tag (Json.mkObj [("form", key), ("seed", toString seed), ("error", s!"parse: {e}"), ("src", src)])); continue
     let hintF : Nat → Enc.Hint := fun _ => {}
