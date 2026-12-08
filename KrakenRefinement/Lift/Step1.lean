@@ -164,6 +164,7 @@ theorem eq_of_addrOf_eq_instr {j k : Nat} {i i' : Instr}
     simp only at h1 h2
     omega
 
+omit [Host] in
 theorem exists_least {P : Nat → Prop} {n : Nat} (h : P n) :
     ∃ j, j ≤ n ∧ P j ∧ ∀ k < j, ¬ P k := by
   induction n using Nat.strongRecOn with
@@ -213,6 +214,7 @@ theorem kindPost_domEq {k : Nat} {d : MachineData} {κ : RspKind} {s' : MachineS
   | call | ret => exact h.1
   | other => exact absurd rfl hκ
 
+omit [Host] in
 theorem StackTop.of_keep {d d' : MachineData} (h : StackTop d) (hk : Keep d d') : StackTop d' := by
   obtain ⟨a, ha, h1⟩ := h
   exact ⟨a, (hk.2 a).mpr ha, by rw [rspOf, hk.1]; exact h1⟩
@@ -241,6 +243,7 @@ theorem not_atSub_label (hp : StackDiscipline Host.prog) {j : Nat} {l : Kraken.L
   rw [hj] at hk'
   cases hk'
 
+omit [Host] in
 theorem not_establishes {i : Instr} {κ : RspKind} (hκ : rspKind i = κ)
     (h1 : κ ≠ .push) (h2 : κ ≠ .pop) (h3 : ∀ j, κ ≠ .access j) : ¬ Establishes i := by
   rintro (h | h | ⟨j, h, -⟩) <;> rw [hκ] at h
@@ -248,6 +251,7 @@ theorem not_establishes {i : Instr} {κ : RspKind} (hκ : rspKind i = κ)
   · exact h2 h
   · exact h3 j h
 
+omit [Host] in
 /-- `rsp + 8` from a mapped `rsp` is near it. -/
 theorem stackNear_add8 {d d' : MachineData} (hm : DomMargin d.dmem) (hmem : rspOf d ∈ d.dmem)
     (hdom : DomEq d d') (hr : rspOf d' = rspOf d + 8) : StackNear d' := by
@@ -259,6 +263,7 @@ theorem stackNear_add8 {d d' : MachineData} (hm : DomMargin d.dmem) (hmem : rspO
     omega
   exact ⟨_, (hdom _).mpr hmem, by omega, by omega⟩
 
+omit [Host] in
 /-- `rsp + j` mapped, with `j ≤ 2^12`: `rsp` is near it. -/
 theorem stackNear_of_add_mem {d : MachineData} (hm : DomMargin d.dmem) {j : BitVec 64}
     (hj : j.toNat ≤ 2 ^ 12) (hmem : rspOf d + j ∈ d.dmem) : StackNear d := by
@@ -272,6 +277,7 @@ theorem stackNear_of_add_mem {d : MachineData} (hm : DomMargin d.dmem) {j : BitV
       omega
   exact ⟨_, hmem, by omega, by omega⟩
 
+omit [Host] in
 /-- `rsp - 8` mapped: `rsp` is near it. -/
 theorem stackNear_of_sub8_mem {d : MachineData} (hm : DomMargin d.dmem)
     (hmem : rspOf d - 8 ∈ d.dmem) : StackNear d := by

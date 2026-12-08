@@ -116,13 +116,16 @@ end Post
 section Keep
 variable [Labels] [AddressSize] {P : MachineState → Prop} {d₀ : MachineData}
 
+omit [Labels] [AddressSize] in
 theorem ne_of_bne {r : Reg64} (h : (r != .rsp) = true) : r ≠ .rsp := by
   rintro rfl; exact absurd h (by decide)
 
+omit [Labels] [AddressSize] in
 theorem safe_reg {w : Width} (r : Reg w) {d : MachineData} (hk : Keep d₀ d) {q : Std.Rco Int64}
     {ret : w.type → MachineData → Effects} (h : ∀ v d', Keep d₀ d' → Safe P (ret v d')) :
     Safe P (r.interp d q ret) := h _ d hk
 
+omit [AddressSize] in
 theorem safe_bitOffset {w : Width} (o : BitOffset w) {d : MachineData} {q : Std.Rco Int64}
     {ret : Nat → Effects} (h : ∀ n, Safe P (ret n)) : Safe P (o.interp d q ret) := by
   cases o <;> exact h _
@@ -164,13 +167,16 @@ end Keep
 section Kinds
 variable [Host] {k : Nat} {d : MachineData}
 
+omit [Host] in
 theorem get64_set64_self' (m : Reg64s) (r : Reg64) (v : BitVec 64) :
     (m.set64 r v).get64 r = v := by
   cases r <;> simp [Reg64s.set64, Reg64s.get64]
 
+omit [Host] in
 theorem get_low64' (m : Reg64s) (r : Reg64) : m.get (.low r .W64) = m.get64 r := by
   simp [Reg64s.get, Reg.base, Reg.offset, BitVec.take, BitVec.drop]
 
+omit [Host] in
 theorem int64_add_sub_cancel (a b : Int64) : a + (b - a) = b := by
   apply Int64.toBitVec_inj.mp
   simp only [Int64.toBitVec_add, Int64.toBitVec_sub]
@@ -271,6 +277,7 @@ theorem safe_kind_addRsp (a : Width) (n : Int64) :
   rw [BitVec.add_comm]
   rfl
 
+omit [Host] in
 theorem pos_bytes (w : Width) : 0 < w.bytes := by cases w <;> decide
 
 theorem safe_kind_accessSt (w : Width) (j : Int64) (src : Operand w) :

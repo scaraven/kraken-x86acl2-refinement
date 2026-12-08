@@ -2,6 +2,7 @@ import KrakenRefinement.Headline
 import KrakenRefinement.Headline.Witness
 import KrakenRefinement.Headline.Lift
 import KrakenRefinement.Programs.Census
+import KrakenRefinement.Headline.Step1
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -118,3 +119,44 @@ end Concrete
 #print axioms KrakenRefinement.headline_start
 #print axioms KrakenRefinement.headline_i2
 #print axioms KrakenRefinement.headline_memcpy_witness
+
+/-! The generic lift from Kraken's `step1` (`Lift/Step1.lean`, `Headline/Step1.lean`): the lift
+itself, the corollary of `headline`, the program condition on the vendored programs, and the
+non-vacuity and necessity witnesses. -/
+open KrakenRefinement.Lift in
+example : ∀ [Host] (_ : CodeFits) (_ : StackDiscipline Host.prog) {post : MachineState → Prop}
+    (_ : ∀ s, post s → CanonSucc s) {s : MachineState} (_ : DomMargin s.data.dmem)
+    (_ : StackNear s.data) (_ : Eventually (step1 Host.exe) post s), Eventually step1C post s :=
+  fun hc hp _ hpost _ hm hn hev => KrakenRefinement.Lift.eventually_step1C_of_step1 hc hp hpost hm hn hev
+example : RefinementStep1For Enc.enc S_xmss := headline_step1
+#check_std_axioms KrakenRefinement.Lift.eventually_step1C_of_step1
+#check_std_axioms KrakenRefinement.Lift.stackDiscipline_of_check
+#check_std_axioms KrakenRefinement.refinementStep1_of_refinement
+#check_std_axioms KrakenRefinement.headline_step1
+#check_std_axioms KrakenRefinement.headline_ret
+#check_std_axioms KrakenRefinement.stack_memcpy
+#check_std_axioms KrakenRefinement.stack_memset
+#check_std_axioms KrakenRefinement.stack_keccakF
+#check_std_axioms KrakenRefinement.stack_update
+#check_std_axioms KrakenRefinement.stack_finalize
+#check_std_axioms KrakenRefinement.stack_layerRead
+#check_std_axioms KrakenRefinement.stack_xmssVerify
+#check_std_axioms KrakenRefinement.stack_wotsLeaf
+#check_std_axioms KrakenRefinement.stack_sixHost
+#check_std_axioms KrakenRefinement.stack_memcpyHost
+#check_std_axioms KrakenRefinement.stack_memsetHost
+#check_std_axioms KrakenRefinement.stack_keccakFHost
+#check_std_axioms KrakenRefinement.stack_updateHost
+#check_std_axioms KrakenRefinement.stack_finalizeHost
+#check_std_axioms KrakenRefinement.stack_layerReadHost
+#check_std_axioms KrakenRefinement.Witness.leaf_eventually_step1C_generic
+#check_std_axioms KrakenRefinement.start_lift_hyps
+#check_std_axioms KrakenRefinement.Witness.lift_needs_canonPost
+#check_std_axioms KrakenRefinement.Witness.lift_needs_margin
+section ConcreteLift
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := start_lift_hyps (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteLift
+#print axioms KrakenRefinement.headline_step1
+#print axioms KrakenRefinement.Lift.eventually_step1C_of_step1
