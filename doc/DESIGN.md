@@ -101,7 +101,8 @@ eight functions its program and layout conditions are discharged at the layout o
 project linked from leanVM's assembly text (not a leanVM-built binary); for xmss_verify and
 wots_leaf the layout condition is false (I-2). What remains for a user is a matching start state
 (shown possible for six synthetic entry states) and a Kraken proof under `step1C`; no leanVM proof
-has yet been carried through the lifting lemma (G4a). The statements stay provisional on D-A,
+has yet been carried through the lifting lemma (G4a; the generic lift `headline_step1` exists,
+`doc/evidence/lift.md`). The statements stay provisional on D-A,
 D-D, D-E and D-F.
 
 **What it does not cover.**
@@ -506,7 +507,7 @@ cannot exclude these cases, because the failure depends on data, not on the inst
 
 | Option | What | Cost | Consequence |
 |---|---|---|---|
-| (a) Side condition `CanonSucc` | Theorem over `step1C` (§2.1). | Not measured; G4a (M3) measures it. Lower bound, if G4a succeeds through `eventually_step1C_of_inv_until`: leanVM keeps its ~300 `Eventually (step1 …)` lemmas and proves one inductive canonicity invariant per function, re-established at every program point (which return-address slots hold canonical values, the frame offset at each pc, that no store overwrites them), plus canonical-stack, canonical-`retAddr` and canonical-code hypotheses on the top theorems. Upper bound, if it does not: about 300 statements and the fork's step tactics change. | Sound and honest. The obligation is visible. It does not fix Kraken. |
+| (a) Side condition `CanonSucc` | Theorem over `step1C` (§2.1). | Not measured; G4a (M3) measures it. Lower bound, if G4a succeeds through `eventually_step1C_of_inv_until`: leanVM keeps its ~300 `Eventually (step1 …)` lemmas and proves one inductive canonicity invariant per function, re-established at every program point (which return-address slots hold canonical values, the frame offset at each pc, that no store overwrites them), plus canonical-stack, canonical-`retAddr` and canonical-code hypotheses on the top theorems. Upper bound, if it does not: about 300 statements and the fork's step tactics change. **Update (stage LIFT):** the generic lift `eventually_step1C_of_step1` (`doc/evidence/lift.md`) removes the per-function invariant. leanVM's `step1` lemmas stay as they are; what is left is the hypotheses of `headline_step1`: `ProgIn` and `Encodable` as before, a kernel-decided `stackCheck` per program, a start state with `rsp` within 4 KiB of mapped memory (`StackNear`) and an address-space margin (`DomMargin`), and a postcondition with a canonical pc and rsp (a canonical return address). Not yet measured on a leanVM proof. | Sound and honest. The obligation is visible. It does not fix Kraken. |
 | (b) Weaker conclusion | Disjunction: "R-related good state, or x86isa raised a canonicity fault at a transfer or stack update". | None for leanVM. | Weak. It lets every leanVM result say "or it faulted". **Not recommended.** |
 | (c) Fix Kraken | Report to Kraken (fork and upstream): non-canonical targets and rsp go to `False`/`unimplemented`. State the theorem against the fixed revision with plain `step1`. | A Kraken PR and fork bump, plus the same canonicity facts in leanVM. If the old `step1` stays available next to the fixed one, the same lifting lemma applies and the leanVM cost equals (a)'s; if it is replaced in place, the facts go inside leanVM's existing proofs (*inferred*). | The principled fix. Kraken becomes sound here. Timing depends on others. |
 
@@ -547,6 +548,11 @@ rustc does not emit. More generally, *`CanonSucc` suffices for form F* is a per-
 checked when F enters `targetForms` and recorded in `Supported.lean`.
 
 **The cost of (a) and (c)** (reviews E-2, G-1, H-3, H-11). **Not measured; G4a measures it.**
+**Update (stage LIFT):** the lower bound below is superseded. The generic lift
+(`eventually_step1C_of_step1`, `doc/evidence/lift.md`) needs no per-function invariant; it
+leaves the hypotheses of `headline_step1` (item 2 below and the D-A decision row). The text
+below is the cost as estimated before stage LIFT.
+
 - `step1C` is a different transition relation. leanVM has about 300 `Eventually (step1 …)`
   statements (304 by reviewer E's grep over leanVM `formal`), and the fork's step tactics are
   keyed on `step1`. leanVM's top theorems also gain hypotheses (a canonical stack range, a
@@ -570,6 +576,8 @@ checked when F enters `targetForms` and recorded in `Supported.lean`.
 - **Range:**
   - lower bound (G4a succeeds through the `_until` lemma): one such invariant per function, plus
     the top-level hypotheses, with the ~300 lemmas untouched;
+    stage LIFT came in below this bound: the invariant is built once, generically, and leanVM
+    owes only the top-level hypotheses of `headline_step1` (`doc/evidence/lift.md`);
   - upper bound (it does not): about 300 statements and the step tactics change.
 - **(c)** costs the same facts. It equals (a) if the old `step1` stays available next to the fixed
   one, because the same lifting lemma then applies. If the fixed `step1` replaces it in place, the
@@ -585,6 +593,9 @@ Evidence so far:
    corpus leaf (`memcpy`) from a plain `Eventually (step1 Host.exe)` proof **via
    `eventually_step1C_of_inv_until`**, records the lines changed, and so gives D-A a measured cost.
    Re-deriving `leaf_eventually_step1C` through the `_until` lemma is its first step.
+   Stage LIFT did that generically (`leaf_eventually_step1C_generic`, `doc/evidence/lift.md`):
+   the invariant is built once, for every program that passes `stackCheck`, so leanVM's
+   `step1` proofs need no change. What remains is composing one of them with `headline_step1`.
 
 ### 2.6 What it catches and misses
 
@@ -1352,7 +1363,7 @@ re-checked against ACL2 or covered by GT-acl2 for that family's instructions.
 | G2a | **Synthetic Host.** `∃ s σ, XmssPre s ∧ R hints s σ ∧` hypotheses 1–4 of §3.6. The Host is built by us: layout sizes from our encoder (or GNU `as`), labels `Nodup`, `addr_determines_offset` via leanVM's `flatSecsOk_addr_determines_offset`, `Placed` by construction, and a region-built state (§5.2). `XmssPre` is defined by us as the conjunction of `verify_correct`'s inline hypotheses (`Xmss.lean:136-169`, including eight `Placed` facts): leanVM has no Lean `Host` instance and no Lean KAT state. Shows joint satisfiability independently of I-2. | M2 |
 | G2b | The same at the **real ELF layout** | after D-B |
 | G3 | `R hints (project σ₀) σ₀` for the loaded ELF image σ₀ | M7; prototyped on a Kraken example in M2 |
-| G4a | `Eventually step1C post s` for one corpus leaf with stack traffic and `ret` (`memcpy`), in leanVM's proof style, with the lines changed recorded (§2.5). **Not delivered** (E1): the lifting lemma has one instance, on the toy leaf with the concrete run as invariant (`Headline/Lift.lean`) | M3 (before the freeze) |
+| G4a | `Eventually step1C post s` for one corpus leaf with stack traffic and `ret` (`memcpy`), in leanVM's proof style, with the lines changed recorded (§2.5). **Not delivered** (E1): the lifting lemma has one instance, on the toy leaf with the concrete run as invariant (`Headline/Lift.lean`). Generic part delivered (stage LIFT, `doc/evidence/lift.md`): `eventually_step1C_of_step1` and `headline_step1` need no per-function invariant, only a kernel-checked stack discipline and start-state hypotheses; composition with a leanVM proof is open | M3 (before the freeze) |
 | G4 | `Eventually step1C post s` for the leanVM entry (the D-A obligation), or its replacement under D-A option (c) | M7 |
 
 `RTotalStatement` is the general lemma. Checking R at the single point `toX s` would only repeat it at
@@ -1941,7 +1952,7 @@ checked to type-check on upstream.
 
 | ID | Question | Options (cost) | Recommendation | Default if no answer |
 |---|---|---|---|---|
-| **D-A** | Canonical-successor gap (I-1) — **DECISION NEEDED (user)** | (a) `step1C` side condition: leanVM proves `Eventually step1C`. Cost (§2.5): Not measured; G4a (M3) measures it. Lower bound, if G4a succeeds through `eventually_step1C_of_inv_until`: leanVM keeps its ~300 `Eventually (step1 …)` lemmas and proves one inductive canonicity invariant per function, re-established at every program point (which return-address slots hold canonical values, the frame offset at each pc, that no store overwrites them), plus canonical-stack, canonical-`retAddr` and canonical-code hypotheses on the top theorems. Upper bound, if it does not: about 300 statements and the fork's step tactics change. (b) Weaker disjunctive conclusion (no leanVM cost; weak result). (c) Fix Kraken and target the fixed fork: a Kraken PR plus the same canonicity facts in leanVM; equal to (a)'s cost if the old `step1` is kept alongside the fixed one (the lifting lemma applies), otherwise inside leanVM's proofs (*inferred*). | (a) as the provisional default (sound on either cost); report I-1a (branch targets only) to Kraken so that (c) can follow. (c) removes only the pc half: the rsp half is an x86isa artefact (§2.5). The choice between (a) and (c) rests on timing and ownership of the fix, not on cost. | (a) |
+| **D-A** | Canonical-successor gap (I-1) — **DECISION NEEDED (user)** | (a) `step1C` side condition: leanVM proves `Eventually step1C`. Cost (§2.5): Not measured; G4a (M3) measures it. Lower bound, if G4a succeeds through `eventually_step1C_of_inv_until`: leanVM keeps its ~300 `Eventually (step1 …)` lemmas and proves one inductive canonicity invariant per function, re-established at every program point (which return-address slots hold canonical values, the frame offset at each pc, that no store overwrites them), plus canonical-stack, canonical-`retAddr` and canonical-code hypotheses on the top theorems. Upper bound, if it does not: about 300 statements and the fork's step tactics change. **Update (stage LIFT):** the generic lift `eventually_step1C_of_step1` (`doc/evidence/lift.md`) removes the per-function invariant. leanVM's `step1` lemmas stay as they are; what is left is the hypotheses of `headline_step1`: `ProgIn` and `Encodable` as before, a kernel-decided `stackCheck` per program, a start state with `rsp` within 4 KiB of mapped memory (`StackNear`) and an address-space margin (`DomMargin`), and a postcondition with a canonical pc and rsp (a canonical return address). Not yet measured on a leanVM proof. (b) Weaker disjunctive conclusion (no leanVM cost; weak result). (c) Fix Kraken and target the fixed fork: a Kraken PR plus the same canonicity facts in leanVM; equal to (a)'s cost if the old `step1` is kept alongside the fixed one (the lifting lemma applies), otherwise inside leanVM's proofs (*inferred*). | (a) as the provisional default (sound on either cost); report I-1a (branch targets only) to Kraken so that (c) can follow. (c) removes only the pc half: the rsp half is an x86isa artefact (§2.5). The choice between (a) and (c) rests on timing and ownership of the fix, not on cost. | (a) |
 | **D-B** | Zero-byte alignment vs `instrSize_pos` (I-2) — **DECISION NEEDED (user)** | (i) leanVM re-ingests without empty aligns, plus a count check in the witness (leanVM tooling change; proofs re-run, generated). (ii) The fork allows size-0 `.nopalign`, or makes alignment a directive (Kraken change; leanVM rebuild; `inert_of_size_zero`-style lemmas need revisiting). (iii) Erase empty aligns in our theorem plus a transfer lemma: **not feasible as a pure transfer**, because erasing a size-1 directive shifts every later label address and every pushed return address, so `Eventually` at leanVM's (wrong) layout implies nothing at the ELF layout. (ISSUES.md's option 3, "erase empty aligns plus a `nopalign = next s` lemma", is the same idea; it would work only if leanVM's proofs were redone at the erased program's layout, which is option (i).) (iv) **New in round 2:** build with `-C llvm-args=-align-loops=1`, which removed all in-body aligns in a one-function rustc 1.99.1 test (ISSUES.md; not tried on the corpus). Cost: the pinned assembly changes, so leanVM re-pins and re-checks its proofs; codegen may slow slightly. | (i), plus the count check now (it turns silent drift into an error); (iv) as an alternative if leanVM prefers changing flags to changing ingest. Report I-2 to leanVM. | (i) |
 | **D-C** | Load bias — **DECISION NEEDED (user)** | (a) ∀ b via `encode_shift` + `PositionIndependent` (one lemma + one check). (b) ET_EXEC / one bias only (no cost; weaker Claim E). | (b) first, then (a) | (b) |
 | **D-D** | Freeze timing and the parametric statement — **DECISION NEEDED (user)** | (1) Freeze at M0 with `Supported` = the full target (no program result before M6; a dropped form breaks the frozen file). (2) `StepSimFor S`/`RefinementFor S` parametric; draft at M0, **freeze after M3 + the M5 pilot**; program results allowed for any proved `S`. | (2) | (2) |

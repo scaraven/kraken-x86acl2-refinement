@@ -4,6 +4,8 @@ import KrakenRefinement.Headline.Lift
 import KrakenRefinement.Programs.Census
 import KrakenRefinement.Headline990
 
+import KrakenRefinement.Headline.Step1
+
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
 `timeout 1200 lake env lean test/headline/Axioms.lean`.
@@ -165,3 +167,113 @@ end Concrete990
 
 #print axioms KrakenRefinement.headline_990_verify
 #print axioms KrakenRefinement.headline_990_start
+
+/-! The generic lift from Kraken's `step1` (`Lift/Step1.lean`, `Headline/Step1.lean`): the lift
+itself, the corollary of `headline`, the program condition on the vendored programs, and the
+non-vacuity and necessity witnesses. -/
+open KrakenRefinement.Lift in
+example : ∀ [Host] (_ : CodeFits) (_ : StackDiscipline Host.prog) {post : MachineState → Prop}
+    (_ : ∀ s, post s → CanonSucc s) {s : MachineState} (_ : DomMargin s.data.dmem)
+    (_ : StackNear s.data) (_ : Eventually (step1 Host.exe) post s), Eventually step1C post s :=
+  fun hc hp _ hpost _ hm hn hev =>
+    KrakenRefinement.Lift.eventually_step1C_of_step1 hc hp hpost hm hn hev
+example : RefinementStep1For Enc.enc S_xmss := headline_step1
+#check_std_axioms KrakenRefinement.Lift.eventually_step1C_of_step1
+#check_std_axioms KrakenRefinement.Lift.stackDiscipline_of_check
+#check_std_axioms KrakenRefinement.refinementStep1_of_refinement
+#check_std_axioms KrakenRefinement.headline_step1
+#check_std_axioms KrakenRefinement.headline_ret
+#check_std_axioms KrakenRefinement.stack_memcpy
+#check_std_axioms KrakenRefinement.stack_memset
+#check_std_axioms KrakenRefinement.stack_keccakF
+#check_std_axioms KrakenRefinement.stack_update
+#check_std_axioms KrakenRefinement.stack_finalize
+#check_std_axioms KrakenRefinement.stack_layerRead
+#check_std_axioms KrakenRefinement.stack_xmssVerify
+#check_std_axioms KrakenRefinement.stack_wotsLeaf
+#check_std_axioms KrakenRefinement.stack_sixHost
+#check_std_axioms KrakenRefinement.stack_memcpyHost
+#check_std_axioms KrakenRefinement.stack_memsetHost
+#check_std_axioms KrakenRefinement.stack_keccakFHost
+#check_std_axioms KrakenRefinement.stack_updateHost
+#check_std_axioms KrakenRefinement.stack_finalizeHost
+#check_std_axioms KrakenRefinement.stack_layerReadHost
+#check_std_axioms KrakenRefinement.Witness.leaf_eventually_step1C_generic
+#check_std_axioms KrakenRefinement.start_lift_hyps
+#check_std_axioms KrakenRefinement.Witness.lift_needs_canonPost
+#check_std_axioms KrakenRefinement.Witness.lift_needs_margin
+section ConcreteLift
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := start_lift_hyps (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteLift
+#print axioms KrakenRefinement.headline_step1
+#print axioms KrakenRefinement.Lift.eventually_step1C_of_step1
+
+/-! `headline_ret` takes a leanVM `Spec` proof as it stands: `specRetOf` and `Spec'` transcribe
+`retOf` and `Spec` of leanVM's `formal/elf/Elf/X64/Basic.lean` at 3a2085219b (its `rspOf` is
+`KrakenRefinement.rspOf`, `d.regs.get64 .rsp`). -/
+section SpecShape
+open Sail Sail.ConcurrencyInterfaceV1 Out KrakenRefinement.Lift
+
+/-- leanVM's `retOf`. -/
+def specRetOf (m : MachineData) : Int64 :=
+  Int64.ofBitVec (BitVec.ofInt 64 ((Mem.loadInt m.dmem (rspOf m) 8).getD 0))
+
+/-- leanVM's `Spec`. -/
+def Spec' [Host] (entry : Int64) (P : MachineData → Prop)
+    (Q : MachineData → MachineData → Prop) : Prop :=
+  ∀ m, P m → Eventually (step1 Host.exe)
+    (fun st ↦ st.pc = specRetOf m ∧ rspOf st.data = rspOf m + 8#64 ∧ Q m st.data)
+    ⟨m, entry⟩
+
+example [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {entry : Int64}
+    {P : MachineData → Prop} {Q : MachineData → MachineData → Prop} (hspec : Spec' entry P Q)
+    {m : MachineData} (hP : P m) {σ : XState}
+    (hp : ProgIn S_xmss Host.prog) (he : Encodable Enc.enc hints)
+    (hst : StackDiscipline Host.prog) (hm : DomMargin m.dmem) (hrsp : rspOf m ∈ m.dmem)
+    (hr : Canonical (specRetOf m).toBitVec) (hR : R Enc.enc hints ⟨m, entry⟩ σ) :
+    ∃ n σ' s', runN n σ = some σ' ∧
+      (s'.pc = specRetOf m ∧ rspOf s'.data = rspOf m + 8#64 ∧ Q m s'.data) ∧
+      R Enc.enc hints s' σ' ∧ Frame ⟨m, entry⟩ σ σ' ∧ SameDom ⟨m, entry⟩ s' :=
+  headline_ret hp he hst hm hrsp hr hR (hspec m hP)
+
+end SpecShape
+
+/-! `stackCheck` rejects each clause's violation and accepts stack probes (the pattern of the
+3a2085219b assembly's large frames). -/
+section StackCheckMutations
+open Sail Sail.ConcurrencyInterfaceV1 Out KrakenRefinement.Lift
+
+private def subI (n : Int64) : Directive :=
+  .instr (.regular .W64 .W64 (.sub (.reg (.low .rsp .W64)) (.imm (.int64 n))))
+private def addI (n : Int64) : Directive :=
+  .instr (.regular .W64 .W64 (.add (.reg (.low .rsp .W64)) (.imm (.int64 n))))
+private def pushI : Directive := .instr (.regular .W64 .W64 (.push (.reg (.low .rbx .W64))))
+private def retI : Directive := .instr (.regular .W64 .W64 .ret)
+private def movRsp : Directive :=
+  .instr (.regular .W64 .W64 (.mov (.reg (.low .rsp .W64)) (.reg (.low .rax .W64))))
+private def probeJ (j : Int64) : Directive :=
+  .instr (.regular .W64 .W64 (.mov (.mem ⟨some (.reg .rsp), none, .int64 j⟩) (.imm (.int64 0))))
+private def probeI : Directive := probeJ 0
+private def keepI : Directive :=
+  .instr (.regular .W64 .W64 (.mov (.reg (.low .rax .W64)) (.reg (.low .rbx .W64))))
+private def jmpI (l : String) : Directive :=
+  .instr (.regular .W64 .W64 (.jmp (.rel (.sub (.label l) .after_current_instruction))))
+
+example : stackCheck [subI 8, retI] = false := by decide +kernel
+example : stackCheck [pushI, subI 4097, retI] = false := by decide +kernel
+example : stackCheck [pushI, subI 8, subI 8, retI] = false := by decide +kernel
+example : stackCheck [pushI, addI 8, subI 8, retI] = false := by decide +kernel
+example : stackCheck [pushI, subI (-8), retI] = false := by decide +kernel
+example : stackCheck [pushI, .label "x", subI 8, retI] = false := by decide +kernel
+example : stackCheck [movRsp, retI] = false := by decide +kernel
+example : stackCheck [pushI, addI 8, keepI, retI] = false := by decide +kernel
+example : stackCheck [jmpI "nowhere", retI] = false := by decide +kernel
+example : stackCheck [.label "x", jmpI "x", retI] = true := by decide +kernel
+example : stackCheck [probeJ 4097, subI 8, retI] = false := by decide +kernel
+example : stackCheck [probeJ 4096, subI 8, retI] = true := by decide +kernel
+example : stackCheck [pushI, subI 4096, probeI, subI 4096, probeI, subI 1096, addI 9288, retI] =
+    true := by decide +kernel
+
+end StackCheckMutations
