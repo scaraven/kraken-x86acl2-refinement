@@ -2,6 +2,7 @@ import KrakenRefinement.Headline
 import KrakenRefinement.Headline.Witness
 import KrakenRefinement.Headline.Lift
 import KrakenRefinement.Programs.Census
+import KrakenRefinement.Headline990
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -118,3 +119,46 @@ end Concrete
 #print axioms KrakenRefinement.headline_start
 #print axioms KrakenRefinement.headline_i2
 #print axioms KrakenRefinement.headline_memcpy_witness
+
+/-! leanVM PR #990 at 3a2085219b, on the ELF of leanVM's own link recipe (`Headline990.lean`). -/
+section H990
+open KrakenRefinement.Programs3a20 in
+example : RefinementFor Enc.enc S_xmss3a20 := headline_990
+open KrakenRefinement.Programs3a20 in
+example : S_xmss3a20 = fun i => S_xmss i ∨ MovMI32.MovMI32 i := rfl
+#check_std_axioms KrakenRefinement.headline_990
+#check_std_axioms KrakenRefinement.headline_990_at
+#check_std_axioms KrakenRefinement.headline_990_verify
+#check_std_axioms KrakenRefinement.headline_990_xmssVerifyHost
+#check_std_axioms KrakenRefinement.headline_990_memcpyHost
+#check_std_axioms KrakenRefinement.headline_990_memsetHost
+#check_std_axioms KrakenRefinement.headline_990_keccakFHost
+#check_std_axioms KrakenRefinement.headline_990_updateHost
+#check_std_axioms KrakenRefinement.headline_990_finalizeHost
+#check_std_axioms KrakenRefinement.headline_990_start
+#check_std_axioms KrakenRefinement.headline_990_layout
+#check_std_axioms KrakenRefinement.Programs3a20.MovMI32.instrSim_movMI32
+#check_std_axioms KrakenRefinement.Programs3a20.refinement_xmss3a20
+#check_std_axioms KrakenRefinement.Programs3a20.verifyHost_progIn
+#check_std_axioms KrakenRefinement.Programs3a20.verify_encodable
+#check_std_axioms KrakenRefinement.Programs3a20.verify_check
+#check_std_axioms KrakenRefinement.Programs3a20.xmssVerify_check_corrupt
+#check_std_axioms KrakenRefinement.Programs3a20.start_R
+#check_std_axioms KrakenRefinement.Programs3a20.rodata3a20_eq
+#check_std_axioms KrakenRefinement.Programs3a20.instrCount
+#check_std_axioms KrakenRefinement.Programs3a20.xmssCount
+#check_std_axioms KrakenRefinement.Programs3a20.movMI32Count
+#check_std_axioms KrakenRefinement.Programs3a20.xmss3a20Count
+#check_std_axioms KrakenRefinement.Programs3a20.batchCount
+#check_std_axioms KrakenRefinement.Programs3a20.callees_unchanged
+#check_std_axioms KrakenRefinement.Programs3a20.fns_progIn
+end H990
+
+section Concrete990
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := headline_990_start (⟨()⟩ : Nonempty SailChoice.src.α)
+end Concrete990
+
+#print axioms KrakenRefinement.headline_990_verify
+#print axioms KrakenRefinement.headline_990_start
