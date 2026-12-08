@@ -63,6 +63,9 @@ theorem vp3_byte2 (b1 b2 : BitVec 8) : _get_vex_prefixes_byte2 (vp3 b1 b2) = b2 
 
 /-! ## The decoded fields -/
 
+theorem l_cases (l : BitVec 1) : l = 0#1 ∨ l = 1#1 := by
+  have := l.isLt; rcases l with ⟨⟨_ | _ | n, h⟩⟩ <;> simp_all <;> omega
+
 /-- The fields of a VEX prefix as the model's getters return them (`r`, `x`, `b`, `vvvv` are
 stored inverted; `w` is 0 for the two-byte form). -/
 structure VexDec where

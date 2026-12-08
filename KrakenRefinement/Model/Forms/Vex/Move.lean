@@ -16,9 +16,6 @@ open KrakenRefinement.Model KrakenRefinement.Model.NarrowMem
 
 namespace KrakenRefinement.Model.Vex
 
-theorem l_cases (l : BitVec 1) : l = 0#1 ∨ l = 1#1 := by
-  have := l.isLt; rcases l with ⟨⟨_ | _ | n, h⟩⟩ <;> simp_all <;> omega
-
 variable [SailChoice]
 
 /-! ## Dispatch -/
