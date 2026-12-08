@@ -66,7 +66,18 @@ def forms(a):
     failing = []
     errors = defaultdict(int)
     cells = defaultdict(lambda: {"steps": 0, "states": set(), "choices": set()})
+    # directed runs (RunDirected.lean): steps of the form landing in the run's target class
+    aim = defaultdict(lambda: [0, 0])
     for r in rows:
+        if "target" in r and "stats" in r.get("result", {}):
+            fs = r["result"]["stats"]["forms"].get(r["form"])
+            if fs:
+                aim[r["form"]][0] += fs["classes"].get(r["target"], 0)
+                aim[r["form"]][1] += fs["steps"]
+    for r in rows:
+        if "result" in r and "stats" not in r["result"]:
+            errors[(r["form"], "start state not R-related: " + ",".join(r["result"].get("R0_violations", [])))] += 1
+            continue
         if "result" not in r:
             errors[(r["form"], r["error"].split(":")[0] + ": " + r["error"].split("is ")[-1])] += 1
             continue
@@ -121,12 +132,26 @@ def forms(a):
         for r in failing[:50]:
             print("```\n" + json.dumps({k: r[k] for k in ("form", "choice", "seed", "src")}) + "\n"
                   + json.dumps(r["result"]["stats"]["failures"])[:4000] + "\n" + str(r["result"].get("detail")) + "\n```")
+    # cells that meet the step and state counts but are seen under fewer choice sources: the
+    # class differs in a bit x86isa leaves undefined, which the trivial source sets to 0 and the
+    # all-ones source to 1 (so one of them can never produce the cell)
+    conly = [k for k, c in cells.items() if k not in cmet and c["steps"] >= a.min_steps
+             and len(c["states"]) >= a.min_states]
+    print(f"Cells below the target only by the number of choice sources: {len(conly)}; "
+          f"of these, missing exactly `trivial` or exactly `ones`: "
+          f"{sum(1 for k in conly if sorted(cells[k]['choices']) in (['ones', 'random'], ['random', 'trivial']))}\n")
     print("\n### (form x flag class) cells below the target\n")
     print("| form | class | steps | start states | choices |\n|---|---|---|---|---|")
     for k in sorted(cells):
         c = cells[k]
         if k not in cmet:
-            print(f"| `{k[0]}` | {k[1]} | {c['steps']} | {len(c['states'])} | {len(c['choices'])} |")
+            print(f"| `{k[0]}` | {k[1]} | {c['steps']} | {len(c['states'])} | {','.join(sorted(c['choices']))} |")
+    if aim:
+        print("\n### Directed runs: steps of the form in the run's target class\n")
+        print("| form | in target | steps | % |\n|---|---|---|---|")
+        for f in sorted(aim):
+            h, n = aim[f]
+            print(f"| `{f}` | {h} | {n} | {100 * h // max(n, 1)} |")
     not_met = [f for f in per if f not in met]
     if not_met:
         print("\n### Forms below the coverage target\n")

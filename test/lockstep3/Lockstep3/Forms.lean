@@ -55,6 +55,11 @@ structure Needs where
   target : Option String := none -- register holding `F`
   rets : Nat := 0                -- return addresses (labels `.Lret_i`) at the stack top
   got : Bool := false            -- GOT slot of `F`
+  /-- Directed mode (`Lockstep3/Directed.lean`): GPR values set after the random ones (64-bit
+  names), memory bytes written after the random heap and stack, and CF, ZF, SF, OF. -/
+  regVals : List (String × Nat) := []
+  memVals : List (Nat × List UInt8) := []
+  flags : Option (Bool × Bool × Bool × Bool) := none
 
 structure Gen where
   lines : Array String := #[]
@@ -183,6 +188,7 @@ def startState (needs : Needs) (lbl : String → Nat) : Rng (MachineState × Lis
   if let some b := needs.base then regs := regs.set64 (regOf b) (BitVec.ofNat 64 (heap + 0x800))
   if let some x := needs.idx then regs := regs.set64 (regOf x) (BitVec.ofNat 64 (← below 0x100))
   if let some t := needs.target then regs := regs.set64 (regOf t) (BitVec.ofNat 64 (lbl "F"))
+  for (r, v) in needs.regVals do regs := regs.set64 (regOf r) (BitVec.ofNat 64 v)
   let mut z : RegZmms := {}
   for i in List.range 32 do
     z := z.set512 (match i with
@@ -193,9 +199,13 @@ def startState (needs : Needs) (lbl : String → Nat) : Rng (MachineState × Lis
       | 29 => .mm29 | 30 => .mm30 | _ => .mm31) (BitVec.ofNat 512 (← bits 512))
   let fl ← (List.range 6).mapM fun _ => coin
   let status : StatusFlags := ⟨fl[0]!, fl[1]!, fl[2]!, fl[3]!, fl[4]!, fl[5]!⟩
+  let status := match needs.flags with
+    | some (c, z, s, o) => { status with cf := c, zf := z, sf := s, of := o }
+    | none => status
   let mut dm : DataMem := ∅
   dm := putBytes dm stackLo (← bytes stackLen)
   dm := putBytes dm heap (← bytes heapLen)
+  for (a, bs) in needs.memVals do dm := putBytes dm a bs
   for i in List.range needs.rets do dm := putBytes dm (rsp0 + 8 * i) (le 8 (lbl s!".Lret_{i}"))
   let mut L := (List.range stackLen).map (fun i => BitVec.ofNat 64 (stackLo + i)) ++
     (List.range heapLen).map (fun i => BitVec.ofNat 64 (heap + i))

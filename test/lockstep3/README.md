@@ -12,7 +12,8 @@ Results and their reading: `doc/evidence/lockstep3.md`.
 
 Files: `Lockstep3/Core.lean` (the step check), `Lockstep3/Runner.lean` (bridge to the runner's
 private `evalEffects`), `Lockstep3/Forms.lean` + `RunForms.lean` (random programs per census
-form), `RunXmss.lean` + `setup.sh` (leanXMSS functions, in a Lake project with leanVM's
+form), `Lockstep3/Directed.lean` + `RunDirected.lean` (flag forms with operands aimed at each
+CF/ZF/SF/OF class), `RunXmss.lean` + `setup.sh` (leanXMSS functions, in a Lake project with leanVM's
 `RustcIngest`), `run.py` (parallel driver), `summarize.py` (tables), `Axioms.lean` (axiom audit
 of the checkers' soundness lemmas).
 
@@ -20,6 +21,8 @@ of the checkers' soundness lemmas).
 # from the repository root, after `lake build Lockstep3`
 python3 test/lockstep3/run.py forms --work W/forms --jobs 14 --nstates 12 --k 10
 python3 test/lockstep3/summarize.py forms W/forms
+# directed (form x flag class) runs; summarize.py reads random and directed rows from one directory
+python3 test/lockstep3/run.py forms --directed --work W/forms --jobs 44 --perclass 12 --k 10
 # mutation self-test on one form
 python3 test/lockstep3/run.py forms --work W/mut --jobs 1 --kmut flag:add --only "add a64 w64 r64,r64"
 # leanXMSS
