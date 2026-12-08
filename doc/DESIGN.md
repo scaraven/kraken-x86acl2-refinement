@@ -1899,6 +1899,13 @@ non-vacuity witness are in `KR/Ext/Shift2.lean` and `KR/Ext/Shift2Witness.lean`.
 applies `headline_ext` to one Kraken step of `sar rax, 4` and of `rcl rax, 1` on a laid-out
 program. The §3.2 count-0 obligation was proved, and no form was excluded. There are 1110
 hardware vectors in `test/hw/shift2/`, all agree (EXTEND-ABC, "Stage E3 as landed").
+*Stage E8 (partial).* `S_narrow` (`KR/Sim/Forms/Narrow.lean`): `add or and sub xor cmp test r, r`
+and `inc dec not neg r` on 8-bit (including `ah ch dh bh`) and 16-bit registers (22 forms),
+appended to `S_A`, with `instrSim_narrow` appended to `instrSim_A`. The embedding `narrow_le_ext`
+and a non-vacuity witness are in `KR/Ext/Narrow.lean` and `KR/Ext/NarrowWitness.lean`; the witness
+applies `headline_ext` to one Kraken step of `add ah, bl` and of `neg ax`. The 12 `op r, imm`
+cells of A-12 are not done. There are 44 hardware vectors in `test/hw/narrow/`, all agree
+(EXTEND-ABC, "Stage E8 as landed").
 
 ---
 

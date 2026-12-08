@@ -1322,6 +1322,43 @@ count per form, default hint) equal to GNU `as`; it does not cover other registe
   ZF, SF and OF set (rotates at counts 0, 1, 2, 7 and 33, and every form at count 0). All 1110
   agree among the model, Kraken and this machine's CPU (`run.out`, `cmp.jsonl.gz`).
 
+### Stage E8 as landed (`S_narrow`, partial: register-register and unary forms)
+
+`KR/Sim/Forms/Narrow.lean` defines `S_narrow` (a `def`) as two families: `NarrowRR o w`
+(`op r, r` for `o` in `add or and sub xor cmp test`) and `NarrowUn u w` (`inc dec not neg r`), at
+`w` = W8 or W16, every register of the width (`al`..`r15b`, `ah ch dh bh`, `ax`..`r15w`) and
+every address-size tag. It proves `instrSim_narrow : InstrSimFor Enc.enc S_narrow` from two
+generic theorems, `instrSim_rr` (14 forms, `KR/Sim/Forms/Narrow/RR.lean`) and `instrSim_un`
+(8 forms, `KR/Sim/Forms/Narrow/Unary.lean`). That is the 14 r,r cells of A-12 and all 8 cells of
+A-13; `inc r8` and the low-register cases overlap the existing `Inc8` (harmless in a
+disjunction). The model runs are in `KR/Model/Forms/Narrow/`. `KR/Ext/Narrow.lean` proves
+`narrow_le_ext` (by `ext_embed`) and checks the classifier `narrowB` on an 11-instruction program
+and against eight neighbouring forms. `KR/Ext/NarrowWitness.lean` is the §2.3 (4) witness: the
+program at 0x401000 (`narrowImage.check` by `decide +kernel`; the 31 bytes equal GNU `as`
+output), and `headline_ext` applied to one Kraken step of `add ah, bl` and one of `neg ax`
+(`headline_ext_addAh_witness`, `headline_ext_negAx_witness`). The encoder is unchanged.
+
+- *Not done: the 12 r,imm cells of A-12* (`op r8/r16, imm` for the seven operations, minus
+  `TestRI8`/`AndRI8`). They need the E-I and accumulator handlers at sizes 1 and 2, a two-byte
+  immediate read, and the `83 /k ib` sign extension at W16; `dispatch_acc8` is proved but unused.
+- *Registers.* `NCorr` (`KR/Sim/Forms/Narrow/Regs.lean`) relates the model's `rgfi_size` read and
+  `write_rgfi_size` write at sizes 1 and 2 to Kraken's `Reg64s.get`/`set` for a low byte, a high
+  byte (no REX: index 4-7 means `ah`..`bh`, `write_rgfi_size1_high_run`) and a 16-bit register.
+  The encoder emits no REX byte for a high-byte operand and an empty REX (`40`) for
+  `spl bpl sil dil`; `ncorr_enc` derives the right case from the encoder's REX bits.
+- *Flags.* AF of `and or xor test` is `undefined` in Kraken; the simulation picks the model's
+  `undef_flg` draw for it. `inc`/`dec` keep CF; `neg` sets CF = (src ≠ 0); `not` writes no flag.
+  No form was excluded.
+- *Measured.* 2,361 lines in 17 new files; every file 0.4-2.3 CPU-s user and at most 1.88 GB
+  peak RSS (`/usr/bin/time … lake env lean FILE`).
+- *Hardware.* `test/hw/narrow/` has 44 one-instruction vectors over all 22 forms, with `ah ch dh
+  bh` as source and destination, `sil dil bpl` (empty REX), r8-r15, the 0x66 prefix, nonzero bits
+  above the operand, carries and borrows out of bit 7/15, signed overflow, AF edges and CF set
+  before `inc`/`dec`. All 44 agree among the model, Kraken and this machine's CPU, with AF masked
+  as model-undefined for the logic operations (`run.out`, `cmp.jsonl.gz`). Deviation from §6: no
+  G-enc row was added and G-enc was not run; its generator already draws these operations at W8
+  and W16 with `ah`..`dh` (`test/genc/Gen.lean:54`).
+
 ## 6. Testing plan
 
 **G-enc** (`test/genc/`, `doc/evidence/genc.md`): add one row per new form to `Gen.lean`, with
