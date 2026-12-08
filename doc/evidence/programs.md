@@ -9,7 +9,16 @@ the batch classifiers.
 
 ## 1. What is vendored, and how
 
-### Programs: `vendor/leanxmss/NativeRustcX64/`, `vendor/leanxmss/NativeRustcArm/Code/Infix.lean`
+### Programs: `vendor/leanxmss/NativeRustcX64AtAe85/`
+
+(Since stage COMPOSE the generation is vendored under the prefix `NativeRustcX64AtAe85` instead of
+leanVM's `NativeRustcX64`, and leanVM's `NativeRustcArm/Code/Infix.lean` is copied verbatim to
+`NativeRustcX64AtAe85/Infix.lean`: `--ns NativeRustcX64AtAe85 --infix NativeRustcX64AtAe85.Infix`.
+The generator's `Arch.ns` and `Arch.infixModule` are set accordingly. The text differs from the
+earlier `NativeRustcX64` vendoring only in those two names, and the cross-check digest is
+unchanged. The rename lets `compose/` build these modules in one workspace with leanVM's own
+`lean_sig_asm`, which provides modules of the same names; see `doc/evidence/compose.md`. The
+paragraphs below describe the generator as it was first run, with leanVM's names.)
 
 leanVM does not commit the program text. Its wrapper modules (`ingest_x64 "NativeRustcX64"
 "<path>"`) run `Ingest.elaborateModule` while they elaborate. That function parses
@@ -36,8 +45,9 @@ their `Names` modules, and the `Part<i>` modules of keccak_f and wots_leaf. `Inf
 copied verbatim because the generated modules import it.
 
 ```sh
-scripts/import-leanxmss.sh                 # rewrite vendor/leanxmss/{NativeRustc*,PROVENANCE}
-scripts/import-leanxmss.sh --check         # regenerate in a temp dir and diff (exit 1 on drift)
+A='--ns NativeRustcX64AtAe85 --infix NativeRustcX64AtAe85.Infix'
+scripts/import-leanxmss.sh $A              # rewrite vendor/leanxmss/{NativeRustcX64AtAe85,PROVENANCE}
+scripts/import-leanxmss.sh $A --check      # regenerate in a temp dir and diff (exit 1 on drift)
 scripts/import-leanxmss.sh --formal DIR    # from a plain copy of formal/ (commit unverified)
 ```
 

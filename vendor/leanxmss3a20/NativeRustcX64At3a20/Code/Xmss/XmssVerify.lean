@@ -3,7 +3,7 @@ module
 public import NativeRustcX64At3a20.Code.Xmss.XmssVerify.Names
 public import NativeRustcX64At3a20.Code.Xmss.XmssVerify.Part0
 public import NativeRustcX64At3a20.Code.Xmss.XmssVerify.Part1
-public import Elf.Infix
+public import NativeRustcX64At3a20.Infix
 
 /-!
 # `xmss_verify` as rustc compiles it

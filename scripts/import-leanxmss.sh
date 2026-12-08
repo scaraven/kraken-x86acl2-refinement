@@ -14,7 +14,7 @@
 # (the modules `Ingest.filesForModule` generates one function for).
 #
 # Usage: import-leanxmss.sh [--repo LEANVM_GIT_CHECKOUT] [--commit REV] [--formal FORMAL_DIR]
-#                           [--ns NS] [--out DIR] [--work DIR] [--check]
+#                           [--ns NS] [--infix MOD] [--out DIR] [--work DIR] [--check]
 #   --repo/--commit (default: the environment variable LEANVM, else
 #     /home/devops/leanEthereum/leanVM; commit ae850bda): read the sources with `git archive`
 #     (the checkout is not modified). --formal: use a plain copy of formal/ instead (the commit
@@ -23,6 +23,11 @@
 #     generated code. leanVM uses NativeRustcX64; a second generation needs another prefix so that
 #     both can be built in one workspace (the generated text then differs from leanVM's in that
 #     prefix only; the cross-check below compares the programs, which do not mention it).
+#   --infix MOD (default: leanVM's own infix module at that commit): the generator's
+#     `Arch.infixModule`, the module the generated code imports for its `List.IsInfixAt` lemmas;
+#     the infix file is copied verbatim to MOD's path under --out. Needed when the generation is
+#     built in one workspace with leanVM's lean_sig_asm package (compose/), which claims the
+#     module name `NativeRustcArm.Code.Infix` (its `NativeRustcArm.Code.*` glob).
 #   --out (default vendor/leanxmss of this repo). --check: generate into a temporary directory and
 #     diff against --out instead of writing it.
 # Needs: this repo's built .lake/packages/Kraken, elan with Lean v4.36.0.
@@ -36,16 +41,18 @@ OUT=$repo/vendor/leanxmss
 WORK=
 CHECK=0
 NS=NativeRustcX64
+INFIXMOD=
 while [ $# -gt 0 ]; do
   case $1 in
     --repo) LEANVM=$2; shift 2 ;;
     --commit) REV=$2; shift 2 ;;
     --formal) FORMAL=$2; shift 2 ;;
     --ns) NS=$2; shift 2 ;;
+    --infix) INFIXMOD=$2; shift 2 ;;
     --out) OUT=$2; shift 2 ;;
     --work) WORK=$2; shift 2 ;;
     --check) CHECK=1; shift ;;
-    *) echo "usage: $0 [--repo DIR] [--commit REV] [--formal DIR] [--ns NS] [--out DIR] [--work DIR] [--check]" >&2; exit 2 ;;
+    *) echo "usage: $0 [--repo DIR] [--commit REV] [--formal DIR] [--ns NS] [--infix MOD] [--out DIR] [--work DIR] [--check]" >&2; exit 2 ;;
   esac
 done
 if [ -z "$WORK" ]; then WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT; fi
@@ -73,7 +80,10 @@ else
   # shellcheck disable=SC2086
   git -C "$LEANVM" archive "$COMMIT" $FILES | tar -x -C "$SRC"
 fi
-if [ "$INFIX" = "$OLD_INFIX" ]; then INFIX_OUT=NativeRustcArm/Code/Infix.lean; else INFIX_OUT=Elf/Infix.lean; fi
+# leanVM's infix module (path under formal/lean_sig_asm or formal/elf, and name), and the vendored one.
+if [ "$INFIX" = "$OLD_INFIX" ]; then LV_INFIX_OUT=NativeRustcArm/Code/Infix.lean; else LV_INFIX_OUT=Elf/Infix.lean; fi
+LV_INFIX_MOD=$(echo "${LV_INFIX_OUT%.lean}" | tr / .)
+if [ -n "$INFIXMOD" ]; then INFIX_OUT=$(echo "$INFIXMOD" | tr . /).lean; else INFIX_OUT=$LV_INFIX_OUT; fi
 INFIX_MOD=$(echo "${INFIX_OUT%.lean}" | tr / .)
 # The function modules (paths relative to formal/lean_sig_asm), and their module names.
 MODULES=$(cd "$SRC/formal/lean_sig_asm" && find NativeRustcX64/Code -mindepth 2 -maxdepth 2 -name '*.lean' |
@@ -114,6 +124,11 @@ echo
 echo "def modulePaths : List String :="
 echo "  [$(echo "$MODULES" | sed 's/.*/"&"/' | paste -sd, - | sed 's/,/, /g')]"
 echo "def ns : String := \"$NS\""
+if [ -n "$INFIXMOD" ]; then
+  echo "def infixField : Option String := some \"$INFIXMOD\""
+else
+  echo "def infixField : Option String := none"
+fi
 cat <<'LEAN'
 
 def main (args : List String) : IO UInt32 := do
@@ -121,6 +136,7 @@ def main (args : List String) : IO UInt32 := do
   initSearchPath (← findSysroot)
   let env ← importModules #[{ module := `Kraken.X64.Syntax }] {}
   let arch := { x64 with ns := ns, labels := true }
+  let arch := { arch with infixModule := infixField.getD arch.infixModule }
   let assembly ← IO.FS.readFile "rustc/asm/signatures-x86_64.s"
   let inputs := #[("xmss", assembly), ("sphincs", assembly)]
   for path in modulePaths do
@@ -151,7 +167,7 @@ mkrepr() {
     echo "  IO.println (repr $1.$d.$f.code).pretty"
   done
 }
-mkproj() {  # $1 project dir; $2 source dir of the NativeRustc* modules; $3 extra lib; $4 prefix
+mkproj() {  # $1 project dir; $2 source dir of the NativeRustc* modules; $3 extra lib; $4 prefix; $5 infix module
   mkdir -p "$1"
   cp "$repo/lean-toolchain" "$1/"
   cat > "$1/lakefile.toml" <<TOML
@@ -165,23 +181,23 @@ path = "$repo/.lake/packages/Kraken"
 [[lean_lib]]
 name = "Code"
 srcDir = "$2"
-roots = ["$INFIX_MOD", $(echo "$MODULES" | while read -r m; do echo "\"$(modname "$4${m#NativeRustcX64}")\""; done | paste -sd, -)]
+roots = ["$5", $(echo "$MODULES" | while read -r m; do echo "\"$(modname "$4${m#NativeRustcX64}")\""; done | paste -sd, -)]
 $3
 TOML
   mkrepr "$4" > "$1/Repr.lean"
 }
 A=$W/viaLeanVM
-rm -rf "$A"; mkdir -p "$A/src/rustc/asm" "$A/src/NativeRustcX64" "$A/src/$(dirname "$INFIX_OUT")"
+rm -rf "$A"; mkdir -p "$A/src/rustc/asm" "$A/src/NativeRustcX64" "$A/src/$(dirname "$LV_INFIX_OUT")"
 cp -R "$SRC/formal/elf/RustcIngest" "$A/src/"
 cp "$SRC/formal/lean_sig_asm/rustc/asm/signatures-x86_64.s" "$A/src/rustc/asm/"
-cp "$SRC/$INFIX" "$A/src/$INFIX_OUT"
+cp "$SRC/$INFIX" "$A/src/$LV_INFIX_OUT"
 cp -R "$SRC/formal/lean_sig_asm/NativeRustcX64/Code" "$A/src/NativeRustcX64/"
 mkproj "$A" "src" '[[lean_lib]]
 name = "RustcIngest"
 srcDir = "src"
-globs = ["RustcIngest.+"]' NativeRustcX64
+globs = ["RustcIngest.+"]' NativeRustcX64 "$LV_INFIX_MOD"
 B=$W/viaVendor
-rm -rf "$B"; mkproj "$B" "$G" "" "$NS"
+rm -rf "$B"; mkproj "$B" "$G" "" "$NS" "$INFIX_MOD"
 # ingest_x64 reads rustc/asm/... relative to the working directory of the Lean process.
 ln -sfn "$A/src/rustc" "$A/rustc"
 for X in "$A" "$B"; do
@@ -201,13 +217,14 @@ esac
 OPTS=
 [ "$REV" = ae850bda ] || [ -n "$FORMAL" ] || OPTS="$OPTS --commit $REV"
 [ "$NS" = NativeRustcX64 ] || OPTS="$OPTS --ns $NS"
+[ -z "$INFIXMOD" ] || OPTS="$OPTS --infix $INFIXMOD"
 [ "$OUTREL" = vendor/leanxmss ] || OPTS="$OPTS --out $OUTREL"
 # PROVENANCE: the commit, the hashes of every input and output, the command.
 {
   echo "leanVM commit: $COMMIT"
   echo "command: scripts/import-leanxmss.sh${FORMAL:+ --formal <dir>}$OPTS (repo $([ -n "$FORMAL" ] || echo "$LEANVM") rev $REV)"
   echo "generator: Ingest.filesForModule (formal/elf/RustcIngest/Command.lean) with the arguments of"
-  echo "  Ingest.elaborateModule x64 \"x86_64\" \"NativeRustcX64\" <module path>${NS:+$([ "$NS" = NativeRustcX64 ] || echo " (with Arch.ns := \"$NS\")")}, run by Dump.lean in"
+  echo "  Ingest.elaborateModule x64 \"x86_64\" \"NativeRustcX64\" <module path>${NS:+$([ "$NS" = NativeRustcX64 ] || echo " (with Arch.ns := \"$NS\")")}${INFIXMOD:+ (with Arch.infixModule := \"$INFIXMOD\")}, run by Dump.lean in"
   echo "  scripts/import-leanxmss.sh against Kraken $(git -C "$repo/.lake/packages/Kraken" rev-parse HEAD)"
   echo "Lean: $(cat "$repo/lean-toolchain")"
   echo
@@ -226,7 +243,8 @@ if [ "$CHECK" = 1 ]; then
     echo "$OUTREL programs up to date"
 else
   mkdir -p "$OUT"
-  rm -rf "$OUT/$NS" "$OUT/${INFIX_OUT%%/*}"
-  cp -R "$G/$NS" "$G/${INFIX_OUT%%/*}" "$G/PROVENANCE" "$OUT/"
+  TOPS=$(printf '%s\n' "$NS" "${INFIX_OUT%%/*}" | LC_ALL=C sort -u)
+  for t in $TOPS; do rm -rf "${OUT:?}/$t"; cp -R "$G/$t" "$OUT/"; done
+  cp "$G/PROVENANCE" "$OUT/"
   echo "wrote $(wc -l < "$W/modules.txt") generated modules and Infix.lean to $OUT"
 fi

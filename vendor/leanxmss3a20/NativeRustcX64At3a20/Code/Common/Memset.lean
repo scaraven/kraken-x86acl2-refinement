@@ -2,7 +2,7 @@ module
 
 public import NativeRustcX64At3a20.Code.Common.Memset.Names
 public import Kraken.X64.Syntax
-public import Elf.Infix
+public import NativeRustcX64At3a20.Infix
 
 /-!
 # `memset` as rustc compiles it
