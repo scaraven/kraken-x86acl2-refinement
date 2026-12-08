@@ -1507,6 +1507,52 @@ line), and the docs; no other file under `KrakenRefinement/` changed.
   rows in `test/genc/x/` (both assemblers, all agree). The scalar mode's cases and output are
   unchanged; its cause tables gain one legend line (`evex`).
 
+### Stage E10 as landed (`S_extX`, `headline_extX`; partial)
+
+Landed (all under `Enc.encX`, proved, axioms `propext`, `Classical.choice`, `Quot.sound`):
+- A-SSE, 8 of the 16 cells: `movups`, `movaps`, `movdqu`, `movdqa` with an xmm destination and
+  an xmm source (`SseMovRR`, `KR/Sim/Forms/Sse/Move.lean`), each through both opcodes the encoder
+  can emit (the load opcode, and with the hint's `swap` the store opcode). One generic proof
+  (`instrSim_sseMovRow`) is instantiated per mnemonic. The model side
+  (`KR/Model/Forms/Sse/`): the `F3` prefix scan, the decode of `[pre] [REX] 0F op ModRM` at
+  mod = 11, the legacy exception check (`chk_exc_legacy_run`: CR0.TS = CR0.EM = 0,
+  CR4.OSFXSR = 1 under `UserMode64`), dispatch lemmas by `rfl` for the eight opcode/prefix
+  pairs, and run lemmas for the six handlers (register type 1: bits 128-511 kept). Kraken's
+  `setLegacy` does the same (`replaceLow`), so no form needed a side condition.
+- `KR/Model/Lib/Zmm.lean`: `zmmVec_set512`, `getElem_zmmVec`, `changeSlice_low`
+  (`changeSlice_bits x 0 m v = x.replaceLow v` at abstract widths), `replaceLow_zeroExtend_loghead`
+  (for the VEX register types, unused so far), and the 16-byte `xmmi_size`/`write_xmmi_size` run
+  lemmas. No concrete 512-bit term is evaluated.
+- `KR/Ext/SetX.lean`: `S_C` (the VEX extension point, `False`), `S_extX := S_ext ∨ S_sse ∨ S_C`,
+  `ext_le_extX`, and `ext_not_vex : ∀ i, S_ext i → ¬ Enc.IsVex i`, proved once for the whole
+  set (not per batch): the tactic `unfold_instr_preds` delta-expands every `KrakenRefinement`
+  definition of type `Instr → Prop`, and each form `∃ …, i = .regular …` then has
+  `isVexB = false`. It holds as long as every batch has that shape.
+- `KR/HeadlineExtX.lean`: `instrSim_extX_scalar : InstrSimFor Enc.encX S_ext` (the planned name
+  and statement, `instrSim_transfer Enc.encExtX ext_not_vex instrSim_ext`), `instrSim_C`,
+  `instrSim_extX`, `headline_extX : RefinementFor Enc.encX S_extX`, and `headline_ext_of_extX`,
+  `headline_990_of_extX`, `headline_of_extX` (the `Enc.enc` statements, through
+  `refinementFor_enc_restrict`). `KR/Ext/Lift/HeadlineX.lean`: `headline_extX_step1X` (a new
+  file rather than an append to `Ext/Lift/Headline.lean`, which would need a new import).
+- Witness (§2.3 (5)): `KR/Ext/SseWitness.lean`, the program `add rax, rbx; movaps xmm1, xmm2;
+  movdqu xmm3, xmm1; ret` with `ProgIn S_extX` (classifier `extXB`), `Encodable Enc.encX`
+  (`KR/Ext/LayoutX.lean`, the layout checker repeated for `encodeX`), `R` by `rTotal`, and one
+  `Eventually step1C` step of `movaps`, applied through `headline_extX`. It has no VEX form,
+  since none landed.
+- Hardware: `test/hw/sse/`, 48 cases (the four mnemonics, both opcodes, six register pairs
+  including REX.R, REX.B and dst = src), bytes from `Enc.encodeAtX`, run on this machine's CPU
+  (AVX2) with all 16 ymm registers seeded: all agree with the stated effect, and the mutated
+  expectation (upper half cleared) fails on all 48.
+
+Not done (budget): the A-SSE memory forms (`movups`/`movaps`/`movdqu`/`movdqa` with a memory
+operand, 8 cells) and `paddd`/`pshufd` (4 cells); all of group C (`vmovups`/`vmovdqu` at xmm and
+ymm, `vzeroupper`, `vpaddd`, `mulx`), which needs a model-side VEX decode
+(`vex_decode_and_execute`, `vex_0f_execute`, `vex_0f38_execute`) not started here. `S_C` is
+`False`; I-7 stays a static exclusion to be applied when C-1 lands (no VEX.256 store in any C
+predicate). The ymm support of the general vector pipeline (`runner.c`, `RunCases.lean`,
+`HwVec/Emit.lean`) was not added: `test/hw/sse/` runs its own small runner instead and does not
+run the model or Kraken.
+
 ## 6. Testing plan
 
 **G-enc** (`test/genc/`, `doc/evidence/genc.md`): add one row per new form to `Gen.lean`, with
