@@ -1862,7 +1862,7 @@ model's VEX.256 store writes only 128 bits; the two ymm store forms are excluded
 excluding I-6 and I-7 statically inside `S` with no new hypothesis, re-opening D-H for address
 size 32, and adding VEX through a separate encoder `Enc.encX` with two transfer lemmas (one
 proved in a scratch file, one stated; D-N). `headline_ext` implies `headline`, `headline_990` and
-`headline_sig` through `refinementFor_mono`. Decisions D-K to D-Q are not yet in §8.
+`headline_sig` through `refinementFor_mono` and `refinementSigFor_mono`. Decisions D-K to D-Q are not yet in §8.
 
 ---
 
