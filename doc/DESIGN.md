@@ -241,7 +241,9 @@ model is **generic over the choice source**, as settled decision 3 asked.
 
 **Errors are exceptions.** These all throw:
 - `x86_model_error` and `x86_fault` (`Out/Prelude.lean:48-56`);
-- `readByte` on a missing key, with `OutOfMemoryRange` (`ConcurrencyInterfaceV1.lean:218-222`);
+- `readByte` on a missing key, with `OutOfMemoryRange` (`ConcurrencyInterfaceV1.lean:218-222`).
+  `writeByte` does not throw: it inserts the key (`:194-196`), so a model store never fails, and
+  `Frame` is what excludes stores outside `L` (hardware check: doc/evidence/hw-model.md);
 - `readReg` on an absent register (`Unreachable`);
 - the 51 `assert`s (`Assertion`);
 - two `throw Error.Exit` (`Bit.lean:444`, `PushAndPop.lean:258`, per reviewer C);

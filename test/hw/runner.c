@@ -194,12 +194,19 @@ static void getgprs(const struct user_regs_struct *u, uint64_t *g) {
   g[16] = u->rip; g[17] = u->eflags;
 }
 
-/* A failed ptrace request: report the vector as a setup failure and kill the child. */
-static void setupfail(FILE *out, struct vec *v, pid_t pid, const char *what) {
+/* Report the vector as a setup failure (detail: one token) and kill the child. */
+static void setupfail(FILE *out, struct vec *v, pid_t pid, const char *detail) {
   int st;
-  fprintf(out, "R %s setup 0 0 0 0 0 ptrace-%s-errno-%d\nE\n", v->id, what, errno);
+  fprintf(out, "R %s setup 0 0 0 0 0 %s\nE\n", v->id, detail);
   kill(pid, SIGKILL);
   waitpid(pid, &st, 0);
+}
+
+/* A failed ptrace request; errno is read before anything else can change it. */
+static void ptracefail(FILE *out, struct vec *v, pid_t pid, const char *req) {
+  char d[64];
+  snprintf(d, sizeof d, "ptrace-%s-errno-%d", req, errno);
+  setupfail(out, v, pid, d);
 }
 
 static void runvec(struct vec *v, FILE *out) {
@@ -228,22 +235,28 @@ static void runvec(struct vec *v, FILE *out) {
   struct user_regs_struct u;
   uint64_t g[18];
   setgprs(&u, v->g); /* only to have a defined struct if GETREGS fails */
-  if (ptrace(PTRACE_GETREGS, pid, 0, &u) != 0) { setupfail(out, v, pid, "getregs"); return; }
+  if (ptrace(PTRACE_GETREGS, pid, 0, &u) != 0) { ptracefail(out, v, pid, "getregs"); return; }
   setgprs(&u, v->g);
   u.orig_rax = (unsigned long long)-1;
-  if (ptrace(PTRACE_SETREGS, pid, 0, &u) != 0) { setupfail(out, v, pid, "setregs"); return; }
-  if (ptrace(PTRACE_GETREGS, pid, 0, &u) != 0) { setupfail(out, v, pid, "getregs"); return; }
+  if (ptrace(PTRACE_SETREGS, pid, 0, &u) != 0) { ptracefail(out, v, pid, "setregs"); return; }
+  if (ptrace(PTRACE_GETREGS, pid, 0, &u) != 0) { ptracefail(out, v, pid, "getregs"); return; }
   getgprs(&u, g);
   /* The 16 GPRs and rip must read back as requested; rflags is reported (the kernel may adjust
    * bits it does not let user space set). */
   for (int i = 0; i < 17; i++)
-    if (g[i] != v->g[i]) { setupfail(out, v, pid, "regs-readback-differs"); return; }
+    if (g[i] != v->g[i]) {
+      char d[96];
+      snprintf(d, sizeof d, "regs-readback-differs-%d-%llx-%llx", i, (unsigned long long)v->g[i],
+               (unsigned long long)g[i]);
+      setupfail(out, v, pid, d);
+      return;
+    }
   uint64_t asSet = u.eflags;
   const char *status = "ok";
   int signo = 0, code = 0, steps = 0;
   uint64_t addr = 0;
   for (int i = 0; i < v->n; i++) {
-    if (ptrace(PTRACE_SINGLESTEP, pid, 0, 0) != 0) { setupfail(out, v, pid, "singlestep"); return; }
+    if (ptrace(PTRACE_SINGLESTEP, pid, 0, 0) != 0) { ptracefail(out, v, pid, "singlestep"); return; }
     if (waitpid(pid, &st, 0) != pid) { perror("waitpid"); exit(2); }
     if (!WIFSTOPPED(st)) {
       fprintf(out, "R %s setup 0 0 0 %d %llx child-gone-%x\nE\n", v->id, steps, (unsigned long long)asSet, st);
@@ -251,7 +264,7 @@ static void runvec(struct vec *v, FILE *out) {
     }
     siginfo_t si;
     memset(&si, 0, sizeof si);
-    if (ptrace(PTRACE_GETSIGINFO, pid, 0, &si) != 0) { setupfail(out, v, pid, "getsiginfo"); return; }
+    if (ptrace(PTRACE_GETSIGINFO, pid, 0, &si) != 0) { ptracefail(out, v, pid, "getsiginfo"); return; }
     if (WSTOPSIG(st) == SIGTRAP && si.si_code == TRAP_TRACE) { steps++; continue; }
     status = "fault";
     signo = WSTOPSIG(st);
@@ -259,7 +272,7 @@ static void runvec(struct vec *v, FILE *out) {
     addr = (uint64_t)si.si_addr;
     break;
   }
-  if (ptrace(PTRACE_GETREGS, pid, 0, &u) != 0) { setupfail(out, v, pid, "getregs"); return; }
+  if (ptrace(PTRACE_GETREGS, pid, 0, &u) != 0) { ptracefail(out, v, pid, "getregs"); return; }
   getgprs(&u, g);
   fprintf(out, "R %s %s %d %d %llx %d %llx -\nG", v->id, status, signo, code, (unsigned long long)addr, steps,
           (unsigned long long)asSet);

@@ -232,6 +232,8 @@ CPU keeps the flags. 'classes' counts the distinct CF/ZF/SF/OF classes the CPU p
 | store | 5722 | 5722 | {'mutation-not-applicable': 36803, 'MODEL WRONG': 5722} |
 | rip | 42524 | 42524 | {'MODEL WRONG': 42524, 'mutation-not-applicable': 1} |
 
+The counts above include the vectors that already differ without mutation (the 436 MODEL WRONG ones), and a catch on those is no evidence; the table below counts only vectors that agree without mutation.
+
 Among the vectors that agree without mutation (the informative count), per mutated item:
 
 | mutation | mutated item | baseline-agree vectors | caught |

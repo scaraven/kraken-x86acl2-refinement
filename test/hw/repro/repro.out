@@ -22,3 +22,7 @@ f-store   movq %rax, (%rbx)          hw: fault sig11 code1 addr0x10000000     mo
 f-xload   movq (%rbx), %rax          hw: fault sig11 code1 addr0x7ffe00002000 model: fault Kraken: fails class: agree       model frameB false under: []
 f-xstore  movq %rax, (%rbx)          hw: fault sig11 code1 addr0x7ffe00002000 model: ok    Kraken: fails class: MODEL WRONG model frameB false under: ['trivial', 'ones', 'random1', 'random2']
 f-xload32 movl (%rbx), %eax          hw: fault sig11 code1 addr0x7ffe00002000 model: fault Kraken: fails class: agree       model frameB false under: []
+--- hw.py self-check on synthetic inputs (derived from the faults.tsv files above)
+faults/0  class: setup-failure  detail: unreadable pages ['0x7ffecafed000']
+faults/1  class: setup-failure  detail: ptrace-setregs-errno-3
+missing frame field: rejected: ValueError: faults/2: model result under ones has no boolean frame field

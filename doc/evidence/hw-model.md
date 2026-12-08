@@ -27,10 +27,11 @@ of 2026-12-08. Code: `test/hw/`. Stored results: `test/hw/results/`.
   `issues/6-model-narrow-rotate/`.
 - No KRAKEN WRONG vector and no "other" vector. No 8/16-bit rotate is in the census or in
   `S_xmss`, so I-6 does not reach the headline.
-- The CPU faulted on no vector of the run, so fault behaviour is not checked by it. Six separate
-  fault-path vectors (`test/hw/repro/faults.tsv`) show that loads outside the state's memory
-  fail in all three, and that out-of-range stores succeed in the model while the CPU faults (see
-  "Consequence for the trusted base").
+- The CPU faulted on no vector of the run, so fault behaviour is not checked by it. Five
+  separate fault-path vectors (`test/hw/repro/faults.tsv`, which also holds the COMMON-MODE
+  reproducer) show that loads from an unmapped page fail in all three, and that stores to an
+  unmapped page succeed in the model while the CPU faults (see "Consequence for the trusted
+  base"). They are 64- and 32-bit `mov` only (#PF): no push/pop/call/ret, no #GP, no code fetch.
 
 ## What one vector is
 
@@ -86,6 +87,11 @@ and the vDSO at 0x7ffff7c00000–0x7ffff7fff000, the stack at 0x7ffffffde000–0
 vsyscall. The nearest of these to a vector page is libc, about 4.7 GiB above the stack pages.
 `MAP_FIXED_NOREPLACE` fails with EEXIST instead of replacing a mapping, and the runner reports
 such a vector as a setup failure. There were 0 setup failures.
+No real vector reaches the setup-failure paths (a non-canonical rip, for example, is accepted by
+`PTRACE_SETREGS` and faults on the step). `hw.py`'s handling of them is shown on synthetic input
+at the end of `repro.out`: an `X` line and a runner `setup` line each give class setup-failure,
+and a model result without lockstep3's `frame` field is rejected. The runner's own detection
+(a failed ptrace request, a register that does not read back) is not shown to fire.
 
 **What single-stepping perturbs, and the mask.** During the step the kernel sets TF (rflags bit
 8) and clears it again afterwards. A fault frame carries RF (bit 16): for example, a hand-written
@@ -289,15 +295,18 @@ inputs:
 - 14,803 states of the leanXMSS functions.
 
 On all of them where the CPU steps, the model's defined results equal the CPU's (GPRs, rip,
-seven flags, the bytes R names), apart from I-6. Kraken agrees with the CPU on every vector
+seven flags, the bytes R names), apart from I-6 and the page-granularity vector (forms-3/300,
+where the CPU steps and the model has no result). Kraken agrees with the CPU on every vector
 except the page-granularity one. So no common-mode error exists on these inputs, and none of the
 model's undefined bits is wrong (they are free).
 
 **Fault behaviour is not hardware-checked by the run.** The CPU faulted on none of the 42,525
 vectors. The model failed on one (and Kraken reached a failure leaf on the same one), the
-page-granularity vector, where the CPU did not fault. The six vectors of
-`test/hw/repro/faults.tsv` (`repro.out`) exercise the fault path directly, with accesses to an
-unmapped page and accesses that cross from the last heap page into an unmapped one:
+page-granularity vector, where the CPU did not fault. Five vectors of
+`test/hw/repro/faults.tsv` (`repro.out`; its sixth line, `cm-load`, is the COMMON-MODE
+reproducer) exercise the fault path directly, with accesses to an unmapped page and accesses
+that cross from the last heap page into an unmapped one. All five are 64- or 32-bit `mov` (#PF,
+SEGV_MAPERR); push/pop/call/ret, #GP and code fetch are not exercised:
 
 - loads (3 vectors): the CPU raises SIGSEGV at the first unmapped byte, the model fails with
   "Out of Memory Range", Kraken reaches a failure leaf: agree;

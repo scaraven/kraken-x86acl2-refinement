@@ -149,6 +149,8 @@ def main():
             c = Counter(j["classes"])
             app = sum(v for k, v in c.items() if k != "mutation-not-applicable")
             p(f"| {j['mutation']} | {app} | {app - c['agree']} | {dict(c)} |")
+        p("\nThe counts above include the vectors that already differ without mutation (the 436 "
+          "MODEL WRONG ones), and a catch on those is no evidence; the table below counts only vectors that agree without mutation.")
         p("\nAmong the vectors that agree without mutation (the informative count), per mutated item:\n")
         p("| mutation | mutated item | baseline-agree vectors | caught |")
         p("|---|---|---|---|")

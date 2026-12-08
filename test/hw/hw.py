@@ -19,7 +19,8 @@ Comparison of one vector (pre-state s, instruction at rip, n instructions):
   reachable failure. Kraken == hardware iff some leaf equals the hardware result on the 16 GPRs,
   rip, the seven flags and L (or both fail).
 * Marks, not part of the class: `model_frame_false` (lockstep3's frameB of a source's result is
-  false: the model wrote a byte outside L), `hw_writes_outside_L`, `rflags_other_changed`. A
+  false: the model wrote a byte outside L; a model result without the field is an error),
+  `hw_writes_outside_L`, `rflags_other_changed`. A
   vector with an unreadable page (runner `X` line) is a setup failure.
 Classes: agree; MODEL WRONG (model != hw, Kraken == hw); KRAKEN WRONG (Kraken != hw,
 model == hw); COMMON-MODE (model != hw, Kraken != hw, model == Kraken for some choice and
@@ -203,7 +204,10 @@ def compare_one(v, r, mut=None, idx=0):
         if k in v:
             row[k] = v[k]
     # lockstep3's frameB of each source's result: False means the model wrote outside L
-    frame_false = [c for c in SOURCES if v["model"][c].get("ok") and v["model"][c].get("frame") is False]
+    for c in SOURCES:
+        if v["model"][c].get("ok") and not isinstance(v["model"][c].get("frame"), bool):
+            raise ValueError(f"{r['id']}: model result under {c} has no boolean frame field")
+    frame_false = [c for c in SOURCES if v["model"][c].get("ok") and v["model"][c]["frame"] is False]
     if frame_false:
         row["model_frame_false"] = frame_false
     if mut is not None:
