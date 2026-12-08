@@ -2,6 +2,7 @@ import KrakenRefinement.Programs.ProgInXmss
 import KrakenRefinement.Programs.Start
 import KrakenRefinement.Programs.I2
 import KrakenRefinement.Sim.Xmss
+import KrakenRefinement.Statement.RedZone
 
 /-!
 # The headline: Kraken's x86-64 semantics is sound for the leanXMSS programs
@@ -57,6 +58,14 @@ namespace KrakenRefinement
 
 /-- Kraken's semantics refines the x86isa model on every program over `S_xmss`. -/
 theorem headline : RefinementFor Enc.enc S_xmss := refinement_xmss
+
+/-- The signal variant (DESIGN §3.9, Kraken #92): `headline` assumes nothing interrupts the
+program, so it also holds for a Kraken proof that keeps live data below the red zone. Here an
+adversarial environment may overwrite the `W` bytes below `rsp - 128` between any two Kraken
+steps and after the last one; under the stronger Kraken premise
+`Eventually (step1H W) (PostH W post)` the model reaches `post` for every such environment. -/
+theorem headline_sig (W : Nat) : RefinementSigFor W Enc.enc S_xmss :=
+  refinementSig_of_stepSim W Enc.enc S_xmss stepSim_xmss
 
 /-- `headline` at one host whose program is in `S_xmss` and which is `Encodable`. -/
 theorem headline_at (H : Host) {hints : Nat → Enc.enc.Hint}

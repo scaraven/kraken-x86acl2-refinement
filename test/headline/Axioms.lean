@@ -37,6 +37,7 @@ open KrakenRefinement KrakenRefinement.Sim KrakenRefinement.Sim.Classify KrakenR
 
 /-! The headline proves the frozen statements for `S_xmss`, which is the plan's disjunction. -/
 example : RefinementFor Enc.enc S_xmss := headline
+example (W : Nat) : RefinementSigFor W Enc.enc S_xmss := headline_sig W
 example : StepSimFor Enc.enc S_xmss := stepSim_xmss
 example : InstrSimFor Enc.enc S_xmss := instrSim_xmss
 example : S_xmss = fun i => S_pilot i ∨ S_lib7 i ∨ AluReg.S_aluReg i ∨ AluImm.S_aluImm i ∨
@@ -45,6 +46,7 @@ example : S_xmss = fun i => S_pilot i ∨ S_lib7 i ∨ AluReg.S_aluReg i ∨ Alu
 
 /-! Headline theorems: standard axioms only. -/
 #check_std_axioms KrakenRefinement.headline
+#check_std_axioms KrakenRefinement.headline_sig
 #check_std_axioms KrakenRefinement.headline_at
 #check_std_axioms KrakenRefinement.headline_six
 #check_std_axioms KrakenRefinement.headline_memcpyHost
@@ -99,6 +101,7 @@ example := headline_memcpy_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end Concrete
 
 #print axioms KrakenRefinement.headline
+#print axioms KrakenRefinement.headline_sig
 #print axioms KrakenRefinement.headline_six
 #print axioms KrakenRefinement.headline_start
 #print axioms KrakenRefinement.headline_i2
