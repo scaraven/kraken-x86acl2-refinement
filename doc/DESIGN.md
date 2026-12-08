@@ -1884,6 +1884,13 @@ forms `rspKind` calls `other`, with an indirect `jmp` as the new class `jmpInd`)
 and ret headlines re-derived from them. `KR/Lift/` is unchanged (`doc/evidence/lift.md` §8).
 The joint witness of EXTEND-ABC §2.3 (6) (an `Eventually` run through `mul`, `rep movsb` and
 `jmp *%rax`) is open until E2, E4 and E6 land; only its `stackCheckX` part is proved.
+*Stage E2.* `S_unary2` (`KR/Sim/Forms/Unary2.lean`): `neg`, `dec`, `mul` and one-operand `imul`
+on 64- and 32-bit registers (8 forms), appended to `S_A`, with `instrSim_unary2` appended to
+`instrSim_A`. The embedding `unary2_le_ext` and a non-vacuity witness are in
+`KR/Ext/Unary2.lean` and `KR/Ext/Unary2Witness.lean`. The witness applies `headline_ext` to one
+Kraken step of `neg rax` and of `mul rcx` on a laid-out program. The A-3 imul1 obligation was
+proved, and no form was excluded. There are 29 hardware vectors in `test/hw/unary2/`, all
+agree (EXTEND-ABC, "Stage E2 as landed").
 
 ---
 
