@@ -1282,6 +1282,45 @@ register operands at every width.
   minimum, low-nibble borrows, CF kept by `dec`, 32-bit forms with nonzero upper bits, REX.B
   registers, overflow and no overflow). All 29 agree among the model, Kraken and this machine's
   CPU, with PF AF ZF SF masked as model-undefined for `mul`/`imul1` (`run.out`, `cmp.jsonl.gz`).
+### Stage E3 as landed (`S_shift2`)
+
+`KR/Sim/Forms/Shift2.lean` defines `S_shift2` (a `def`) with the 27 register forms of A-4 and A-5
+(`SarI64` … `RcrCL32`) and proves `instrSim_shift2 : InstrSimFor Enc.enc S_shift2`. The model
+runs and the model-side specs per count class are in `KR/Model/Forms/Shift2/`. The Kraken effects,
+the simulations and the per-form proofs are in `KR/Sim/Forms/Shift2/`, with the classifier
+`shift2B` and `shift2B_sound`. `KR/Ext/Shift2.lean` proves `shift2_le_ext` (by `ext_embed`) and
+checks the classifier on a 27-instruction program and against seven neighbouring forms.
+`KR/Ext/Shift2Witness.lean` is the §2.3 (4) witness: the program laid out at 0x401000
+(`shift2Image.check` by `decide +kernel`; the 87 bytes also equal GNU `as` output), `R` by
+`rTotal`, and `headline_ext` applied to one Kraken step of `sar rax, 4` (A-4) and one of
+`rcl rax, 1` (A-5) (`headline_ext_sar_witness`, `headline_ext_rcl_witness`). The encoder is
+unchanged: `shiftOp` and `shxdOp` already emitted all 27 forms, and G-enc's generator already
+draws these operations on register operands. Deviation from §6: E3 added no G-enc row and did
+not run G-enc. The substitute evidence is the witness's 87 bytes (one register choice and one
+count per form, default hint) equal to GNU `as`; it does not cover other registers or the
+`D1 /k` against `C1 /k ib 1` choice under the other hint.
+
+- *The §3.2 count-0 obligation (r32, and rcl/rcr).* Read and then proved. At count 0 the model's
+  group-2 and `shld`/`shrd` runs write the 32-bit result through `write_rgfi_size` at size 4,
+  which zero-extends (`write_rgfi_size4_eq8`), and keep every flag. Kraken's `s.set dst a` also
+  zero-extends. The proofs cover count 0 for every form. The hardware vectors start the 32-bit
+  forms with nonzero upper halves at count 0, and agree. No form was excluded.
+- *Flag differences, proved equal.* For `sar` at count ≥ 2, Kraken's CF is bit 0 of
+  `a.sshiftRight (n-1)` and the model's is bit n-1 of `a`. For `ror` at count 1, Kraken's OF is
+  `r.msb != a.msb` and the model's is `r.msb != r[w-2]`. `rcl`/`rcr` use Kraken's CF and the
+  model's `rflags` bit 0, which agree by `R`. For `shld`/`shrd` Kraken's `count > w` branch is
+  unreachable at W64/W32 after masking.
+- *Reuse.* `rol`/`shl`/`shr r32, cl` and `rol r64, cl` go through `rol32_sim`, `shl32_sim`,
+  `shr32_sim` and `rol64_sim` of stage C2. The generic group-2 spec `shiftSpecX` is rewritten
+  to C2's `shiftSpec` for digits 0, 4 and 5 (`shiftSpecX_eq`).
+- *Measured.* 4,329 lines in 19 new files. Every file takes 0.4-4.9 CPU-s user and at most
+  1.88 GB peak RSS (`/usr/bin/time … lake env lean FILE`). That is inside the §5.1 row in CPU and
+  memory, and above its 2,700-4,000 lines.
+- *Hardware.* `test/hw/shift2/` has 1110 one-instruction vectors. They cover every form at counts
+  0, 1, 2, 7, 31, 32, 33, 63, 64 and 255, with two destination values (two source values for
+  `shld`/`shrd`), CF 0 and 1 for `rcl`/`rcr`, and REX.B/REX.R registers; 172 of them start with
+  ZF, SF and OF set (rotates at counts 0, 1, 2, 7 and 33, and every form at count 0). All 1110
+  agree among the model, Kraken and this machine's CPU (`run.out`, `cmp.jsonl.gz`).
 
 ## 6. Testing plan
 

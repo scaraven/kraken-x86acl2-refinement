@@ -10,6 +10,8 @@ import KrakenRefinement.HeadlineExt
 import KrakenRefinement.Ext.Lift.Headline
 import KrakenRefinement.Ext.Unary2
 import KrakenRefinement.Ext.Unary2Witness
+import KrakenRefinement.Ext.Shift2
+import KrakenRefinement.Ext.Shift2Witness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -405,3 +407,48 @@ local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_neg_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 example := KrakenRefinement.Ext.headline_ext_mul_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteUnary2
+/-! Stage E3 (`S_shift2`): the batch, its embedding and classifier, the non-vacuity runs. -/
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_sarI64
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_sarCL64
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_rorI64
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_rorCL64
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_rolCL64
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_shldI64
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_shldCL64
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_shrdI64
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_sarI32
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_sarCL32
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_rorI32
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_rorCL32
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_rolCL32
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_shlCL32
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_shrCL32
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_shldI32
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_shldCL32
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_shrdI32
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_shrdCL32
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_rclI64
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_rclCL64
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_rcrI64
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_rcrCL64
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_rclI32
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_rclCL32
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_rcrI32
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_rcrCL32
+#check_std_axioms KrakenRefinement.Sim.Shift2.instrSim_shift2
+#check_axioms_le KrakenRefinement.Sim.Shift2.Classify.shift2B_sound [propext]
+#check_std_axioms KrakenRefinement.Ext.shift2_le_ext
+#check_std_axioms KrakenRefinement.Ext.shift2Prog_progIn
+#check_axioms_le KrakenRefinement.Ext.shift2Prog_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.shift2B_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.shift2_encodable
+#check_std_axioms KrakenRefinement.Ext.sar_first_step
+#check_std_axioms KrakenRefinement.Ext.rcl_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_sar_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_rcl_witness
+section ConcreteShift2
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_sar_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_rcl_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteShift2

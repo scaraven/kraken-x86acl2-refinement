@@ -1891,6 +1891,14 @@ on 64- and 32-bit registers (8 forms), appended to `S_A`, with `instrSim_unary2`
 Kraken step of `neg rax` and of `mul rcx` on a laid-out program. The A-3 imul1 obligation was
 proved, and no form was excluded. There are 29 hardware vectors in `test/hw/unary2/`, all
 agree (EXTEND-ABC, "Stage E2 as landed").
+*Stage E3.* `S_shift2` (`KR/Sim/Forms/Shift2.lean`): `sar`, `ror`, `rcl`, `rcr` with an imm8 or
+cl count, `rol` with cl, `shld` with imm8 or cl, and `shrd` with imm8, all on 64-bit registers;
+the same on 32-bit registers, plus `shl`/`shr` with cl and `shrd` with cl (27 forms). The batch
+is appended to `S_A`, and `instrSim_shift2` to `instrSim_A`. The embedding `shift2_le_ext` and a
+non-vacuity witness are in `KR/Ext/Shift2.lean` and `KR/Ext/Shift2Witness.lean`. The witness
+applies `headline_ext` to one Kraken step of `sar rax, 4` and of `rcl rax, 1` on a laid-out
+program. The §3.2 count-0 obligation was proved, and no form was excluded. There are 1110
+hardware vectors in `test/hw/shift2/`, all agree (EXTEND-ABC, "Stage E3 as landed").
 
 ---
 

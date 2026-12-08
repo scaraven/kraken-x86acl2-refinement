@@ -1,0 +1,34 @@
+vectors: 1110
+{"mutation": null, "classes": {"agree": 1110}, "missing_results": 0, "model_frame_false": 0}
+rcl32cl    {'agree': 52}
+rcl32i     {'agree': 52}
+rcl64cl    {'agree': 52}
+rcl64i     {'agree': 52}
+rcr32cl    {'agree': 52}
+rcr32i     {'agree': 52}
+rcr64cl    {'agree': 52}
+rcr64i     {'agree': 52}
+rol32cl    {'agree': 32}
+rol64cl    {'agree': 32}
+ror32cl    {'agree': 32}
+ror32i     {'agree': 32}
+ror64cl    {'agree': 32}
+ror64i     {'agree': 32}
+sar32cl    {'agree': 24}
+sar32i     {'agree': 24}
+sar64cl    {'agree': 24}
+sar64i     {'agree': 24}
+shl32cl    {'agree': 24}
+shl64cl    {'agree': 24}
+shld32cl   {'agree': 44}
+shld32i    {'agree': 44}
+shld64cl   {'agree': 44}
+shld64i    {'agree': 44}
+shr32cl    {'agree': 24}
+shr64cl    {'agree': 24}
+shrd32cl   {'agree': 44}
+shrd32i    {'agree': 44}
+shrd64cl   {'agree': 2}
+shrd64i    {'agree': 44}
+non-agree vectors: 0
+
