@@ -1332,9 +1332,10 @@ generic theorems, `instrSim_rr` (14 forms, `KR/Sim/Forms/Narrow/RR.lean`) and `i
 (8 forms, `KR/Sim/Forms/Narrow/Unary.lean`). That is the 14 r,r cells of A-12 and all 8 cells of
 A-13. Of the existing predicates only `Inc8` (`inc` on a low byte register) overlaps: `S_narrow`
 contains it and adds `inc ah`..`inc bh` (harmless in a disjunction). `S_narrow` has no
-register-immediate member, so it does not overlap `TestRI8`/`AndRI8`. The model runs are in `KR/Model/Forms/Narrow/`. `KR/Ext/Narrow.lean` proves
-`narrow_le_ext` (by `ext_embed`) and checks the classifier `narrowB` on a 22-instruction program,
-one instruction per (operation, width) form, and against eight neighbouring forms.
+register-immediate member, so it does not overlap `TestRI8`/`AndRI8`. The model runs are in
+`KR/Model/Forms/Narrow/`. `KR/Ext/Narrow.lean` proves `narrow_le_ext` (by `ext_embed`) and
+checks the classifier `narrowB` on a 22-instruction program, one instruction per (operation,
+width) form, and against eight neighbouring forms.
 `KR/Ext/NarrowWitness.lean` is the §2.3 (4) witness: the program at 0x401000
 (`narrowImage.check` by `decide +kernel`, so the encoder accepts every form; the 63 bytes equal
 GNU `as` output), and `headline_ext` applied to one Kraken step of `add ah, bl` and one of `neg ax`
@@ -1353,7 +1354,7 @@ GNU `as` output), and `headline_ext` applied to one Kraken step of `add ah, bl` 
 - *Flags.* AF of `and or xor test` is `undefined` in Kraken; the simulation picks the model's
   `undef_flg` draw for it. `inc`/`dec` keep CF; `neg` sets CF = (src ≠ 0); `not` writes no flag.
   No form was excluded.
-- *Measured.* 2,357 lines in 17 new files (after review round 1); every file 0.4-2.3 CPU-s user and at most 1.88 GB
+- *Measured.* 2,357 lines in 17 new files; every file 0.4-2.3 CPU-s user and at most 1.88 GB
   peak RSS (`/usr/bin/time … lake env lean FILE`).
 - *Hardware.* `test/hw/narrow/` has 44 one-instruction vectors over all 22 forms, with `ah ch dh
   bh` as source and destination, `sil dil bpl` (empty REX), r8-r15, the 0x66 prefix, nonzero bits

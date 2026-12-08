@@ -8,8 +8,8 @@ For a symbolic opcode in each list, with no `lock` prefix, `one_byte_opcode_exec
   (add or and sub xor cmp test, byte and full width), operation number `egNum op`;
 * `dispatch_ge`: the G-E handler (`op reg, r/m`) for `02 03 0A 0B 22 23 2A 2B 32 33 3A 3B`,
   operation number `geNum op`.
-Each is proved per opcode by unfolding the dispatch chain (`rfl`). The unfolding needs
-`maxRecDepth 4000`: with the default limit `simp` hits "maximum recursion depth" on this chain.
+Each is proved by case split on the opcode and `simp`, which needs `maxRecDepth 4000`: with the
+default limit `simp` hits "maximum recursion depth" on this dispatch chain.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
