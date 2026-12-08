@@ -89,4 +89,53 @@ theorem decode_vex {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     simp only [this]
     rfl
 
+/-- `decode_vex` for `77` in map 1 (`vzeroupper`, no ModRM), with VEX.R/X/B/W clear. -/
+theorem decode_vex_plain {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
+    (hrip : σ.regs.get? .rip = some pc) {vex3 : Bool} {vvvv : Nat} {l : Bool} {pp : Nat}
+    (hv : vvvv < 16) (hp : pp < 4) {bs : List UInt8}
+    (hbs : bs = Enc.vexPrefix vex3 false false false 1 false vvvv l pp ++ [0x77])
+    (hb : ∀ j (hj : j < bs.length),
+      σ.mem[memKey (pc + BitVec.ofNat 64 j)]? = some (bs[j]).toBitVec)
+    (hc : ∀ j ≤ bs.length, Canonical (pc + BitVec.ofNat 64 j)) :
+    ∃ pf vp d, _get_prefixes_adr pf = 0 ∧ _get_prefixes_seg pf = 0 ∧ _get_prefixes_lck pf = 0 ∧
+      d.Holds vp ∧ DecOf d false false false false vvvv l pp ∧
+      (x86_fetch_decode_execute ()).run σ =
+        (vex_0f_execute .Mode_64bit (pc.setWidth 48)
+          ((pc + BitVec.ofNat 64 bs.length).setWidth 48) pf 0#8 vp 0x77#8 0#8 0#8).run σ := by
+  rw [vexPrefix_eq] at hbs
+  split at hbs
+  · subst hbs
+    obtain ⟨f1, f2, f3, f4, f5, f6, f7⟩ := vex2b_fields false l vvvv pp hv hp
+    have hpre := pre_none_run h hrip (op := 0xC5#8) (by simpa using hb 0 (by simp)) (by decide)
+      (by decide)
+    have hfde := fde_vex_run h hrip 0 (by omega) (fun k hk => hc k (by simp; omega)) hpre
+      (pfOf_num _ _) (pfOf_nxt _ _) (by decide) (b1 := (vex2b false vvvv l pp).toBitVec)
+      (by simpa using hb 1 (by simp))
+    have hdec := vex2_decode_plain_run h hrip 2 (fun k hk => hc k (by simp; omega))
+      (pfOf_lck 0xC5#8 0#4) (pfOf_rep _ _) (pfOf_opr _ _) (pfOf_adr _ _)
+      (b1 := (vex2b false vvvv l pp).toBitVec) (by simpa using hb 2 (by simp))
+      (by simp [vex_opcode_modr_m_p, vex_prefixes_map_p, vp2_byte0]; decide) (pc.setWidth 48)
+    refine ⟨pfOf 0xC5#8 0#4, _, _, pfOf_adr _ _, pfOf_seg _ _, pfOf_lck _ _, dec2_holds _,
+      ⟨f1, f2, f3, f4, f5, f6, f7⟩, ?_⟩
+    rw [hfde]
+    exact hdec
+  · subst hbs
+    obtain ⟨g0, g1, g2, g3, g4, g5, g6, g7⟩ :=
+      vex3b_fields false false false false l 1 vvvv pp (.inl rfl) hv hp
+    have hpre := pre_none_run h hrip (op := 0xC4#8) (by simpa using hb 0 (by simp)) (by decide)
+      (by decide)
+    have hfde := fde_vex_run h hrip 0 (by omega) (fun k hk => hc k (by simp; omega)) hpre
+      (pfOf_num _ _) (pfOf_nxt _ _) (by decide) (b1 := (vex3b1 false false false 1).toBitVec)
+      (by simpa using hb 1 (by simp))
+    have hdec := vex3_decode_plain_run h hrip 2 (fun k hk => hc k (by simp; omega))
+      (pfOf_lck 0xC4#8 0#4) (pfOf_rep _ _) (pfOf_opr _ _) (pfOf_adr _ _) (by rw [g0])
+      (b2 := (vex3b2 false vvvv l pp).toBitVec)
+      (by simpa using hb 2 (by simp)) (by simpa using hb 3 (by simp))
+      (by simp [vex_opcode_modr_m_p, vex_prefixes_map_p, vp3_byte0, vp3_byte1, Mk_vex3_byte1, g0]; decide)
+      (pc.setWidth 48)
+    refine ⟨pfOf 0xC4#8 0#4, _, _, pfOf_adr _ _, pfOf_seg _ _, pfOf_lck _ _, dec3_holds _ _,
+      ⟨g1, g2, g3, g4, g5, g6, g7⟩, ?_⟩
+    rw [hfde]
+    exact hdec
+
 end KrakenRefinement.Sim.Vex
