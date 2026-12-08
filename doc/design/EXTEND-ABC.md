@@ -1353,7 +1353,7 @@ GNU `as` output), and `headline_ext` applied to one Kraken step of `add ah, bl` 
 - *Flags.* AF of `and or xor test` is `undefined` in Kraken; the simulation picks the model's
   `undef_flg` draw for it. `inc`/`dec` keep CF; `neg` sets CF = (src ≠ 0); `not` writes no flag.
   No form was excluded.
-- *Measured.* 2,361 lines in 17 new files; every file 0.4-2.3 CPU-s user and at most 1.88 GB
+- *Measured.* 2,357 lines in 17 new files (after review round 1); every file 0.4-2.3 CPU-s user and at most 1.88 GB
   peak RSS (`/usr/bin/time … lake env lean FILE`).
 - *Hardware.* `test/hw/narrow/` has 44 one-instruction vectors over all 22 forms, with `ah ch dh
   bh` as source and destination, `sil dil bpl` (empty REX), r8-r15, the 0x66 prefix, nonzero bits
