@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kraken Refinement Report</title>
-<meta name="claude:search" content="A technical report on a Lean 4 proof that the Kraken x86-64 semantics is sound against the x86isa reference model for the leanXMSS signature-verification programs. It explains the headline theorem, the bugs found, the trusted base and the classes of bugs the method cannot see, with a coverage chart and a diagram of the proof's commuting square. Also known as a formal verification status report or audit summary.">
+<meta name="claude:search" content="A technical report on a Lean 4 proof that the Kraken x86-64 semantics is sound against the x86isa reference model for the leanXMSS signature-verification programs, and that leanVM's own verify_correct theorem therefore holds on that model at the layout leanVM's recipe links. It explains the headline and composed theorems, the lift from Kraken's plain step, the hardware test of the model, the bugs found, the trusted base and the bug classes the method cannot see, with coverage strips for two leanVM commits and a diagram of the proof's commuting square. Also known as a formal verification status report or audit summary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: a technical write-up for engineers who will act on it; conclusion first, calm text
    IDEA an annual-report cover: one giant flat coverage mass in vermilion carrying the finding
-   PICTURE the 1,819 instructions as a full-width strip, split by program, with the I-2 gap cut out; beside it the commuting square
+   PICTURE the 1,624 instructions at leanVM 3a2085219b as a full-width strip, all covered; under it the older 1,819 at ae850bda with the I-2 gap cut out; beside it the commuting square
    COLOUR white / near-black, vermilion #ff4a1c for what the headline covers, grey for what it does not; night on #120d0b
    TYPE Sofia Sans Condensed 800 for titles and figures + Instrument Sans for text
    LAYOUT title across the top, strip full width under it, square and key figures side by side; stacks below 600px */
@@ -37,6 +37,7 @@ nav.scroll a{color:var(--ink);text-decoration:none;flex:none}nav.scroll a:hover{
 .seg{position:relative;border-right:2px solid var(--bg);display:flex;align-items:flex-end;padding:8px;color:#fff;font-weight:600;font-size:14px;overflow:hidden}
 .seg.cov{background:var(--hot)}.seg.gap{background:var(--cold);color:var(--ink)}
 .seg span{white-space:nowrap}
+.gen{font-size:14px;color:var(--mute);margin:18px 0 -14px;font-weight:600}
 .seglab{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mute);flex-wrap:wrap}
 .top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start;margin-top:18px}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:18px 24px;margin:6px 0 18px}
@@ -67,33 +68,37 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
 
 <header class="band" style="padding-bottom:16px">
 <div class="wrap">
-<h1>Kraken's x86 semantics is proved sound for six of the eight leanXMSS functions</h1>
-<p class="lede">A Lean 4 theorem, checked by the kernel with only the three standard axioms, says that whatever Kraken proves about these programs also happens in an independent x86 reference model (ACL2 x86isa, translated to Lean through Sail). The two functions left out, xmss_verify and wots_leaf, are blocked by a layout bug in leanVM's ELF witness (I-2), which is itself one of seven bugs the work found.</p>
+<h1>leanVM's verify_correct now holds on an independent x86 model, at the layout leanVM itself links</h1>
+<p class="lede">A Lean 4 theorem, checked by the kernel with only the three standard axioms, says that whatever Kraken proves about a program built from the leanXMSS instructions also happens in the ACL2 x86isa reference model (translated to Lean through Sail). At leanVM PR #990's head <code>3a2085219b</code> this now covers all six functions of the signature verifier, at the addresses of the ELF that leanVM's own recipe builds. leanVM's own <code>verify_correct</code>, proved against Kraken's plain step, is composed with it, so the verifier's verdict holds on the model. Seven bugs were found along the way. A hardware run of the model found no case where Kraken and the model agree but the CPU differs.</p>
 
-<div class="strip" id="strip" role="img" aria-label="The 1,819 instructions of the eight leanXMSS functions. 1,035 instructions in six functions are covered by the headline at their ELF layout; 784 in xmss_verify and wots_leaf are not."></div>
-<div class="seglab"><span><b class="k">■</b> covered by <code>headline_six</code> at the ELF layout: 1,035 instructions</span><span><b class="m">■</b> step-simulated, but blocked at their layout by I-2: 784</span></div>
+<div class="gen">leanVM <code>3a2085219b</code> (current PR head), layout from leanVM's link recipe</div>
+<div class="strip" id="strip990" role="img" aria-label="The 1,624 instructions of xmss_verify and its five callees at leanVM 3a2085219b. All 1,624 are covered by headline_990 at the layout leanVM's recipe links."></div>
+<div class="seglab"><span><b class="k">■</b> covered by <code>headline_990</code> and composed with leanVM's theorems: 1,624 of 1,624 instructions</span><span>2 of them are the new form <code>MovMI32</code>, proved for this generation</span></div>
+<div class="gen">leanVM <code>ae850bda</code> (earlier head), stand-in ELF</div>
+<div class="strip" id="stripAe" style="height:clamp(48px,6vw,64px)" role="img" aria-label="The 1,819 instructions of the eight leanXMSS functions at ae850bda. 1,035 instructions in six functions are covered by headline_six; 784 in xmss_verify and wots_leaf are blocked at their layout by I-2."></div>
+<div class="seglab"><span><b class="k">■</b> covered by <code>headline_six</code>: 1,035</span><span><b class="m">■</b> blocked at their layout by leanVM bug I-2: 784 (I-2 does not occur at <code>3a2085219b</code>)</span></div>
 
 <div class="top">
 <div>
 <div class="figs">
-<div class="fig1"><b>1,819</b><small>of 1,819 instructions in the proved instruction set <code>S_xmss</code></small></div>
+<div class="fig1"><b>1,624</b><small>of 1,624 instructions at <code>3a2085219b</code> covered at leanVM's own layout</small></div>
 <div class="fig1"><b>7</b><small>bugs found: 4 in Kraken, 1 in leanVM, 2 in the reference model</small></div>
-<div class="fig1"><b>335k</b><small>lockstep steps, three-way, 0 disagreements</small></div>
+<div class="fig1"><b>51.6k</b><small>vectors run on the CPU against the model and Kraken: 0 where Kraken is wrong, 0 where both are wrong</small></div>
 <div class="fig1"><b>0</b><small><code>sorry</code>, new axioms or <code>native_decide</code></small></div>
 </div>
-<p>Repository: <code>kraken-refinement</code>, branch <code>main</code>, commit <code>f3677a1</code>. The default <code>lake build</code> checks everything (707 jobs, about 95 s wall from a clean project library). Lean v4.36.0; Kraken fork <code>6930e39c</code>; leanVM PR #990 head <code>ae850bda</code>.</p>
+<p>Repository: <a href="https://github.com/scaraven/kraken-x86acl2-refinement"><code>kraken-x86acl2-refinement</code></a>, branch <code>main</code>, code at commit <code>b6ffb53</code>. The default <code>lake build</code> checks the refinement (787 jobs). The separate <code>compose/</code> package checks the composition with leanVM (3,184 jobs, reusing a built leanVM). Lean v4.36.0; Kraken fork <code>6930e39c</code>; leanVM PR #990 at <code>3a2085219b</code> and, earlier, <code>ae850bda</code>.</p>
 </div>
 <figure>
-<svg class="sq" viewBox="0 0 460 300" role="img" aria-label="The commuting square: if R relates a Kraken state s to a model state sigma and Kraken steps to a state satisfying post, then the model runs n steps to sigma prime, which R relates to some s prime satisfying post.">
+<svg class="sq" viewBox="0 0 460 300" role="img" aria-label="The commuting square: leanVM proves that Kraken's plain step from s eventually reaches a state satisfying post. If R relates s to a model state sigma, the model runs n steps to sigma prime, which R relates to some s prime satisfying post.">
 <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker>
 <marker id="ahh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#ff4a1c"/></marker></defs>
-<text x="20" y="24" font-size="13" fill="currentColor" opacity=".7">Kraken (the semantics under test)</text>
+<text x="20" y="24" font-size="13" fill="currentColor" opacity=".7">Kraken (leanVM's proofs live here)</text>
 <rect x="20" y="40" width="120" height="56" fill="none" stroke="currentColor" stroke-width="2"/>
 <text x="80" y="74" font-size="17" text-anchor="middle" fill="currentColor">s</text>
 <rect x="320" y="40" width="120" height="56" fill="none" stroke="currentColor" stroke-width="2"/>
 <text x="380" y="74" font-size="17" text-anchor="middle" fill="currentColor">s′ ⊨ post</text>
 <line x1="142" y1="68" x2="316" y2="68" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/>
-<text x="229" y="58" font-size="13" text-anchor="middle" fill="currentColor">Eventually step1C post</text>
+<text x="229" y="58" font-size="13" text-anchor="middle" fill="currentColor">Eventually (step1 exe) post</text>
 <text x="20" y="290" font-size="13" fill="currentColor" opacity=".7">x86isa model (the reference)</text>
 <rect x="20" y="204" width="120" height="56" fill="none" stroke="currentColor" stroke-width="2"/>
 <text x="80" y="238" font-size="17" text-anchor="middle" fill="currentColor">σ</text>
@@ -108,143 +113,153 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
 <text x="229" y="150" font-size="12.5" text-anchor="middle" fill="currentColor" opacity=".75">given: dashed left, top</text>
 <text x="229" y="168" font-size="12.5" text-anchor="middle" fill="#ff4a1c">proved: bottom, dashed right</text>
 </svg>
-<figcaption>The theorem completes this square. <code>R</code> pins the 16 GPRs, vector registers, rip, seven flag bits, every data byte, the code bytes and 64-bit user mode.</figcaption>
+<figcaption>The theorem completes this square. <code>R</code> pins the 16 GPRs, vector registers, rip, seven flag bits, every data byte, the code bytes and 64-bit user mode. The top arrow is now Kraken's own step, as leanVM proves it.</figcaption>
 </figure>
 </div>
 </div>
 </header>
 
-<nav class="scroll" aria-label="Sections"><a href="#theorem">The theorem</a><a href="#supply">What you still supply</a><a href="#bugs">Bugs found</a><a href="#tcb">What you must trust</a><a href="#missed">What it cannot see</a><a href="#evidence">Other evidence</a><a href="#next">Not done</a><a href="#files">Files</a></nav>
+<nav class="scroll" aria-label="Sections"><a href="#theorem">The theorems</a><a href="#supply">What you still supply</a><a href="#bugs">Bugs found</a><a href="#tcb">What you must trust</a><a href="#missed">Bug classes</a><a href="#evidence">Testing</a><a href="#next">Not done</a><a href="#files">Files</a></nav>
 
 <section class="band" id="theorem"><div class="wrap two">
 <div>
-<h2>The headline says Kraken never proves something the machine model cannot do</h2>
-<p>Kraken is the Lean x86-64 semantics that leanVM's leanXMSS proofs are written against. If Kraken is too generous (allows an outcome a real CPU never produces), those proofs can be about a machine that does not exist. The headline rules that out, for every program built from the instructions leanXMSS uses.</p>
-<p>In words: take any code layout under which the encoder's bytes fit, a Kraken state <code>s</code> and a model state <code>σ</code> that agree (<code>R</code>). If Kraken proves that every run from <code>s</code> eventually reaches a state satisfying <code>post</code>, then the model runs some number of steps without a fault to a state <code>σ′</code> that agrees with a Kraken state <code>s′</code> satisfying <code>post</code>. On the way the model changes only Kraken's data memory, the tracked registers and seven flag bits (<code>Frame</code>), and the data memory's domain stays the same.</p>
-<p>The proof works one instruction at a time: each instruction form that appears in leanXMSS (73 forms, grouped into a pilot set, a shared library and six batches) has its own simulation theorem, and the eight sets are joined into <code>S_xmss</code>. A kernel check confirms that the sets partition all 1,819 instructions, with no instruction in two of them.</p>
+<h2>Four layers: the refinement, the lift, the ELF, and leanVM's own theorem</h2>
+<p>Kraken is the Lean x86-64 semantics that leanVM's leanXMSS proofs are written against. If Kraken allows an outcome a real CPU never produces, those proofs can be about a machine that does not exist. The headline rules that out for every program built from the instructions leanXMSS uses. It is generic: a new assembly changes nothing in it, only the side conditions that its program is in the instruction set (<code>ProgIn</code>) and its layout encodes (<code>Encodable</code>).</p>
+<p><b>Refinement.</b> Take any code layout under which the encoder's bytes fit, and a Kraken state <code>s</code> and a model state <code>σ</code> that agree (<code>R</code>). If Kraken proves that every run from <code>s</code> eventually reaches <code>post</code>, the model runs some number of steps without a fault to a state that agrees with a Kraken state satisfying <code>post</code>. On the way it changes only data memory, the tracked registers and seven flag bits. The proof goes one instruction form at a time: 73 forms for <code>ae850bda</code>, plus <code>MovMI32</code> (<code>movl $imm32, disp(%rsp)</code>) for <code>3a2085219b</code>.</p>
+<p><b>Lift.</b> The headline needs every Kraken step to land at a canonical pc and rsp (<code>step1C</code>); Kraken does not check this (I-1a). <code>headline_step1</code> removes that premise once, for every program that passes a kernel-decided stack-discipline check, every start state with an address-space margin and a mapped stack, and every postcondition with a canonical pc and rsp. <code>headline_ret</code> takes leanVM's <code>Spec</code> postcondition verbatim.</p>
+<p><b>ELF and composition.</b> At <code>3a2085219b</code> the ELF is built by leanVM's own link recipe, and <code>verifyHost</code> holds xmss_verify and its five callees at its addresses. The <code>compose/</code> package imports leanVM's proofs and composes <code>verify_correct</code> and the five callee contracts with the refinement.</p>
 </div>
 <div>
-<pre>theorem headline : RefinementFor Enc.enc S_xmss
-
-def RefinementFor (E : Encoder) (S : Instr → Prop) :=
-  ∀ [Host] [SailChoice] hints s σ post,
-    ProgIn S Host.prog → Encodable E hints →
-    R E hints s σ → Eventually step1C post s →
-    ∃ n σ' s', runN n σ = some σ' ∧ post s' ∧
-      R E hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s'</pre>
+<pre>theorem verify_model … (hStackOk …) (hRetAddr …)
+    (hRoundConsts …) (hPkBuf …) (hMsgBuf …) (hSigBuf …)
+    (hGotSlots …)                       -- leanVM's own
+    (hm : DomMargin initState.dmem)     -- added by the lift
+    (hr : Canonical retAddr.toBitVec)   -- added by the lift
+    (hR : R Enc.enc _ ⟨initState, entry⟩ σ) :
+  ∃ n σ', runN n σ = some σ' ∧
+    σ'.rip = retAddr ∧
+    σ'.rax = if LeanXmss.verifyWithKeccak pk msg sig
+             then 1 else 0 ∧
+    σ'.rsp = rsp + 8 ∧ callee-saved kept ∧
+    memory outside the 5,456 stack bytes kept</pre>
 <div class="scrollt"><table>
-<thead><tr><th>Theorem</th><th>What it adds</th></tr></thead>
+<thead><tr><th>Theorem</th><th>What it says</th></tr></thead>
 <tbody>
-<tr><td><code>headline_six</code></td><td><code>ProgIn</code> and <code>Encodable</code> proved for one host holding memcpy, memset, keccak_f, Hasher::update, Hasher::finalize and LayerSignature::read at their ELF addresses</td></tr>
-<tr><td><code>headline_start</code></td><td><code>R</code> is satisfiable at six start states on that host, at the functions' entry addresses</td></tr>
-<tr><td><code>headline_sig W</code></td><td>The same with signal handlers allowed to overwrite the stack below the red zone</td></tr>
-<tr><td><code>headline_i2</code></td><td>xmss_verify and wots_leaf are in <code>S_xmss</code>, but no host at their ELF layout is <code>Encodable</code>, so the headline gives nothing for them</td></tr>
-<tr><td><code>headline_memcpy_witness</code></td><td>The model provably follows Kraken's first step of memcpy, with <code>n &gt; 0</code></td></tr>
+<tr><td><code>headline</code>, <code>refinement_xmss3a20</code></td><td>The refinement for <code>S_xmss</code> and for <code>S_xmss3a20 = S_xmss ∨ MovMI32</code>, for every host</td></tr>
+<tr><td><code>headline_step1</code>, <code>headline_ret</code>, <code>headline_990_ret</code></td><td>The same from Kraken's plain <code>step1</code>; <code>_ret</code> takes leanVM's <code>Spec</code> post unchanged</td></tr>
+<tr><td><code>headline_990</code>, <code>_verify</code>, <code>_layout</code>, <code>_start</code></td><td><code>ProgIn</code> and <code>Encodable</code> at the leanVM-recipe ELF; every instruction has an ELF byte (no I-2); <code>R</code> satisfiable at six entries</td></tr>
+<tr><td><code>verify_refines</code>, <code>verify_model</code></td><td>leanVM's <code>verify_correct</code>, its hypotheses verbatim, holds on the model; read off the model's registers and memory</td></tr>
+<tr><td><code>memcpy/memset/keccakF/update/finalize_refines</code></td><td>leanVM's five callee contracts hold on the model</td></tr>
+<tr><td><code>*_reached</code></td><td>All hypotheses are jointly satisfiable, and the model runs memcpy, memset, keccak_f and xmss_verify to their return</td></tr>
+<tr><td><code>&lt;f&gt;_code_eq</code></td><td>leanVM's program definitions equal the vendored ones (<code>rfl</code>), so the vendored text is not trusted</td></tr>
+<tr><td><code>headline_six</code>, <code>headline_i2</code></td><td>At <code>ae850bda</code>: six functions covered; xmss_verify and wots_leaf blocked by I-2</td></tr>
 </tbody></table></div>
 </div>
 </div></section>
 
 <section class="band" id="supply" style="background:var(--panel)"><div class="wrap">
-<h2>Two premises are still left for a user to supply</h2>
+<h2>Beyond leanVM's own preconditions, a caller supplies three facts</h2>
 <div class="two">
 <div>
-<p><b>The start states must agree (<code>R</code>).</b> This is proved satisfiable in general (<code>rTotal</code>: any Kraken state whose data lies at canonical addresses outside the code has a matching model state). It is also satisfied by six concrete start states, each with a stack and return address, the two GOT words, an argument buffer, and the ELF's <code>.rodata</code> (the Keccak round constants, checked against FIPS 202). No run of a whole function from these states is proved yet.</p>
-<p><b>Kraken's own proof, slightly strengthened.</b> The premise is <code>Eventually step1C</code>, which is Kraken's step plus the condition that every next pc and rsp is canonical. Kraken does not check this itself (bug I-1a below). A leanVM proof uses Kraken's plain step, so it reaches the headline only through a lifting lemma that needs a proof that pc and rsp stay canonical. That lemma has one instance, on a three-instruction leaf; it has not been applied to a leanVM proof.</p>
+<p><b>An address-space margin and a canonical return address.</b> Every mapped byte lies in [2<sup>13</sup>, 2<sup>47</sup> − 2<sup>12</sup>), and the return address is canonical. A Linux user process meets both. leanVM's preconditions do not imply them, so the lift adds them as hypotheses. Without them, a Kraken proof can reach a state the CPU cannot. A mapped stack is not needed as an extra hypothesis: it follows from leanVM's <code>StackOk</code>.</p>
+<p><b>Agreement at the entry (<code>R</code>).</b> The model state must hold the same registers, data bytes and code bytes. It is proved satisfiable in general (<code>rTotal</code>) and on concrete start states with a stack, the GOT words, <code>.rodata</code> and argument buffers. From those states the model is proved to return from memcpy, memset, keccak_f and xmss_verify.</p>
 </div>
 <div class="call">
-<p><b>How to read the guarantee.</b> "Without a fault" means every model step returned <code>.ok</code>, in the model's application view: memory checks canonicity only, with no paging, permissions, page faults, interrupts or signals. The statement also rests on four design defaults (D-A, D-D, D-E, D-F); two of them (D-A, the canonicity condition, and D-D) still await your decision. The layout addresses come from an ELF this project linked from leanVM's assembly text, because leanVM ships no binary.</p>
+<p><b>How to read the guarantee.</b> "Without a fault" means every model step returned <code>.ok</code>, in the model's application view: memory checks canonicity only, with no paging, page permissions, interrupts or signals. The hardware run confirms what this costs. A store to an unmapped page succeeds in the model and faults on the CPU, so the theorem says nothing about page faults. The start states are synthetic: a hand-placed stack and zero inputs, with no loader and no <code>_start</code>. Which verdict xmss_verify returns on them is not computed. Hasher::update and Hasher::finalize have no start state shown to meet leanVM's preconditions.</p>
 </div>
 </div>
 </div></section>
 
 <section class="band" id="bugs"><div class="wrap">
-<h2>Seven bugs found, all confirmed, none of them silent in the theorem</h2>
-<p>Each one either breaks a proof obligation (so the theorem's hypotheses exclude it explicitly) or sits outside the theorem's path. Hardware results are from one AMD Zen 4 machine.</p>
+<h2>Seven bugs found, none of them silent in the theorem</h2>
+<p>Each one either breaks a proof obligation, so the theorem's hypotheses exclude it explicitly, or sits outside the theorem's path. Hardware results come from one AMD Zen 4 machine.</p>
 <div class="scrollt"><table class="stack">
-<thead><tr><th>Id</th><th>Where</th><th>What goes wrong</th><th>How confirmed</th><th>Effect on the headline</th><th>Status</th></tr></thead>
+<thead><tr><th>Id</th><th>Where</th><th>What goes wrong</th><th>How confirmed</th><th>Effect on the theorems</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td>I-1a</td><td>Kraken</td><td>A jump, call or return to a non-canonical address is accepted; the CPU raises #GP at the branch. So Kraken can prove a run reaches a pc the machine never reaches.</td><td>Lean proof (fork and upstream), model run, native hardware</td><td>Excluded by the canonicity condition in <code>step1C</code></td><td>Write-up in <code>issues/1-…</code>; not yet filed</td></tr>
-<tr><td>I-4</td><td>Kraken</td><td><code>.align a, p</code> with a non-NOP fill byte is a no-op in Kraken, but the assembler emits the byte, which the CPU executes (<code>.align 16, 0</code> becomes <code>add %al,(%rax)</code>).</td><td>Lean proof, model run, hardware</td><td><code>S_xmss</code> admits only fill-free padding; leanXMSS has none with a fill byte</td><td>Filed: AeneasVerif/kraken#303</td></tr>
-<tr><td>I-5</td><td>Kraken</td><td>The Intel-syntax printer prints a symbolic shift count without <code>OFFSET</code>, so the assembler reads it as a memory load.</td><td>Reproduced on fork and upstream; a one-line fix type-checks</td><td>Printer only, not on the theorem's path</td><td>Issue drafted for you to post</td></tr>
-<tr><td>#290, #291</td><td>Kraken</td><td>Printers: <code>after_current_instruction</code> printed as <code>.</code>; the AT&amp;T printer drops parentheses in nested constant expressions.</td><td>Printer gate on generated syntax trees</td><td>Printer only</td><td>Filed upstream</td></tr>
-<tr><td>I-2</td><td>leanVM</td><td>A zero-byte <code>.p2align</code> shifts the ELF witness: 166 of 219 directives of xmss_verify and 140 of 588 of wots_leaf get wrong addresses, while the check prints "byte-identical".</td><td>LLVM and GNU builds, the script run unmodified</td><td>Blocks the headline for those two functions (<code>headline_i2</code>)</td><td>Comment drafted for leanVM PR #990</td></tr>
+<tr><td>I-1a</td><td>Kraken</td><td>A jump, call or return to a non-canonical address is accepted; the CPU raises #GP at the branch. So Kraken can prove a run reaches a pc the machine never reaches.</td><td>Lean proof (fork and upstream), model run, native hardware</td><td>Excluded by <code>step1C</code>. The lift discharges it for stack-disciplined programs, given the margin and a canonical return address.</td><td>Write-up and draft comments in <code>issues/1-…</code>; not posted</td></tr>
+<tr><td>I-4</td><td>Kraken</td><td><code>.align a, p</code> with a non-NOP fill byte is a no-op in Kraken, but the assembler emits the byte and the CPU executes it (<code>.align 16, 0</code> becomes <code>add %al,(%rax)</code>).</td><td>Lean proof, model run, hardware</td><td><code>S_xmss</code> admits only fill-free padding</td><td>Filed: AeneasVerif/kraken#303</td></tr>
+<tr><td>I-5</td><td>Kraken</td><td>The Intel-syntax printer omits <code>OFFSET</code> on a symbolic shift count, so the assembler reads the count as a memory load.</td><td>Reproduced on fork and upstream; a one-line fix type-checks</td><td>Printer only</td><td>Issue drafted</td></tr>
+<tr><td>#290, #291</td><td>Kraken</td><td>Printers: <code>after_current_instruction</code> is printed as <code>.</code>; the AT&amp;T printer drops parentheses in nested constant expressions.</td><td>Printer gate on generated syntax trees</td><td>Printer only</td><td>Filed upstream</td></tr>
+<tr><td>I-2</td><td>leanVM</td><td>At <code>ae850bda</code> a zero-byte <code>.p2align</code> shifts the ELF witness: 166 of 219 directives of xmss_verify and 140 of 588 of wots_leaf get wrong addresses, while the check prints "byte-identical".</td><td>LLVM, GNU and leanVM-recipe builds; a new per-directive checker</td><td>Blocks two functions at <code>ae850bda</code>. Absent at <code>3a2085219b</code>, kernel-confirmed (<code>headline_990_layout</code>).</td><td>A 45-line address-check patch for leanVM's witness script is drafted, with a reproducer; not posted</td></tr>
 <tr><td>I-1b</td><td>x86isa model</td><td>Faults on a non-canonical rsp at the update; the CPU faults only at the next stack access. Kraken is right here.</td><td>Model run, hardware, Intel SDM text</td><td>Narrows the claim: rsp canonicity and no <code>pop</code> into rsp</td><td>Recorded (DESIGN §7)</td></tr>
-<tr><td>I-6 (F1)</td><td>x86isa as translated to Lean</td><td>8- and 16-bit rotates by more than the width shift instead of rotating: <code>rol al, 9</code> on <code>0x80</code> gives <code>0x00</code> instead of <code>0x01</code>.</td><td>Lean, both ends of the step; attribution to the translation by inspection</td><td>None: no such rotate in <code>S_xmss</code></td><td>Recorded (DESIGN §7)</td></tr>
+<tr><td>I-6</td><td>x86isa as translated to Lean</td><td>8- and 16-bit <code>rol</code> and <code>ror</code> by more than the width shift instead of rotating, with an immediate or a <code>%cl</code> count: <code>rolb $9,%al</code> on <code>0x80</code> gives <code>0x00</code>, not <code>0x01</code>.</td><td>Now on hardware: 436 vectors, all MODEL WRONG, Kraken equal to the CPU in every one; 6 minimal reproducers, also run natively</td><td>None: no such rotate in <code>S_xmss</code> or <code>S_xmss3a20</code></td><td>Write-up in <code>issues/6-model-narrow-rotate/</code></td></tr>
 </tbody></table></div>
-<p class="m">Smaller leanVM points found on the way: the witness script's NOP merge misses GNU objdump's spellings, and its default assembly path does not exist on PR #990. A reproducibility gap of this project: the ACL2-to-Sail translator and the generated Sail are not under version control (I-3).</p>
+<p class="m">Smaller leanVM points found along the way: the witness script's NOP merge misses GNU objdump's spellings, and at <code>3a2085219b</code> its new count check catches the I-2 pattern but not drift that leaves the count unchanged. A reproducibility gap in this project: the ACL2-to-Sail translator and the generated Sail are not under version control (I-3).</p>
 </div></section>
 
 <section class="band" id="tcb" style="background:var(--panel)"><div class="wrap">
-<h2>What you must trust is the reference model and the statement, not the proof</h2>
+<h2>You must trust the reference model and the statements, not the proofs</h2>
 <div class="two">
 <ol class="tight">
-<li><b>The model translation</b>: ACL2 x86isa <code>78cd95e</code> → Python translator → Sail 0.20.3 → Lean, plus four logged post-processing steps. A translation error that matches a Kraken error would be a false agreement. I-6 shows such errors exist; this one was found because Kraken disagreed.</li>
-<li><b>The statement's definitions</b> (<code>R</code>, <code>Frame</code>, <code>ProgIn</code>, <code>Encodable</code>, <code>step1C</code>), including the idealised process: application-view memory, no interrupts or signals, a literal user-mode control state.</li>
-<li><b>Kraken's own vocabulary</b>, insofar as <code>post</code>, layouts and labels are read in Kraken's terms. Kraken's semantics itself is the thing under test, not trusted.</li>
-<li><b>The stand-in ELF</b>: the build recipe this project used (LLVM 23.1.1 via rustc <code>global_asm!</code>, <code>rust-lld</code>, our <code>_start</code> stub) stands for what leanVM would build.</li>
+<li><b>The model translation</b>: ACL2 x86isa <code>78cd95e</code> → Python translator → Sail 0.20.3 → Lean, plus four logged post-processing steps. I-6 shows that translation errors exist. The hardware run is evidence against the dangerous kind, where the model and Kraken agree and both are wrong: it found none.</li>
+<li><b>This project's statement definitions</b>: <code>R</code>, <code>Frame</code>, <code>SameDom</code>, <code>ProgIn</code>, <code>Encodable</code>, <code>step1C</code>, <code>runN</code> and the idealised process, plus the lift's <code>DomMargin</code> and <code>Canonical</code>.</li>
+<li><b>leanVM's statement definitions</b>, read as leanVM states them: <code>Spec</code>, the <code>Pre</code>/<code>Post</code> predicates, <code>verify_correct</code>'s hypotheses and <code>LeanXmss.verifyWithKeccak</code>.</li>
+<li><b>The ELF facts</b>: llvm-objdump's instruction bytes and boundaries, this project's transcription of them, and the claim that <code>scripts/leanvm-elf.sh</code> runs leanVM's recipe, with the Lean-bundled clang 23.1.1. At <code>ae850bda</code> the ELF is a stand-in this project linked.</li>
 </ol>
 <ol class="tight" start="5">
-<li><b>The vendored programs</b>: leanVM's generator output at <code>ae850bda</code>, cross-checked against leanVM's own elaboration; sha256 hashes in <code>PROVENANCE</code>.</li>
-<li><b>Lean's kernel</b> and the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>. The audit file fails on anything else; negative controls with <code>sorry</code> and <code>native_decide</code> make it fail.</li>
-<li><b>Not trusted</b>: the encoder (the proof checks its bytes, and they equal the ELF's for all 1,035 instructions of the six functions); Kraken's <code>eval</code> and fuzz runner (not used by the headline; linked to Kraken's step by proof plus a differential test, which matters only for reading Kraken's hardware fuzzing as evidence).</li>
+<li><b>The prebuilt <code>.olean</code> files</b> of leanVM and mathlib. <code>compose/</code> replays them rather than recompiling them. leanVM's theorems were kernel-checked when that leanVM checkout was built, not in this package's build.</li>
+<li><b>Lean's kernel</b>, including <code>decide +kernel</code>, and the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>. Both audits fail on anything else. Negative controls with <code>sorry</code> and <code>native_decide</code> make them fail.</li>
+<li><b>No longer trusted</b>: the vendored program text, since <code>&lt;f&gt;_code_eq</code> proves it equal to leanVM's definitions; the encoder, whose bytes are proved equal to the ELF's; and Kraken's semantics, which sits only between two checked proofs.</li>
 </ol>
 </div>
 </div></section>
 
 <section class="band" id="missed"><div class="wrap">
-<h2>Bug classes the method cannot see, and which are worth closing</h2>
-<p>A refinement proof catches every case where Kraken allows more than the reference model. It is blind where the two agree and both are wrong, where the property lives outside one instruction step, and outside the instructions and environment it covers.</p>
+<h2>The three bug classes worth closing are closed; four remain out of reach by design</h2>
+<p>A refinement proof catches every case where Kraken allows more than the reference model. It is blind where the two agree and both are wrong, where the property lives outside one instruction step, and outside the instructions and environment it covers. The last report marked three of these classes as worth closing. All three have since been worked through.</p>
 <div class="scrollt"><table class="stack">
-<thead><tr><th>Class</th><th>Why it is missed</th><th>Example</th><th>Worth closing?</th></tr></thead>
+<thead><tr><th>Class</th><th>Why it is missed</th><th>Then</th><th>Now</th></tr></thead>
 <tbody>
-<tr><td>Layout and toolchain gaps between proof and binary</td><td>The theorem is about the layout it is given. I-2 surfaced only because <code>Encodable</code> failed.</td><td>I-2; I-4's fill byte</td><td><span class="worth yes">Yes, cheap.</span> A per-instruction address check in leanVM's witness script, plus <code>Encodable</code> against a leanVM-built ELF (Claim E).</td></tr>
-<tr><td>How leanVM states its theorems</td><td>The headline is not yet composed with <code>verify_correct</code>, so a false assumption there (no canonicity of <code>retAddr</code>, <code>StackOk</code> bounding only by 2^64) is found only by reading.</td><td>I-1's effect on <code>verify_correct</code></td><td><span class="worth yes">Yes, highest value.</span> Composition (G4a, then Claim E) is the step that turns this into a guarantee about leanVM's result.</td></tr>
-<tr><td>Common-mode errors: Kraken and model agree, hardware differs</td><td>Agreement is all the proof checks.</td><td>A flag the model defines where the CPU leaves it undefined, defined the same way in Kraken</td><td><span class="worth yes">Yes, moderately.</span> Run the model, not just Kraken, against hardware on the 73 forms; the lockstep harness already produces the states.</td></tr>
-<tr><td>Instructions outside <code>S_xmss</code></td><td>Proved per form; only the forms leanXMSS uses.</td><td>8- and 16-bit rotates, string instructions, SIMD</td><td><span class="worth no">Only when another program needs them.</span> The batch recipe costs a known amount per form.</td></tr>
-<tr><td>The process environment</td><td>The model has no paging, page permissions, signals or system calls.</td><td>A store to <code>.rodata</code> succeeds in both; a red-zone clobber</td><td><span class="worth no">Mostly no.</span> Signals are covered by <code>headline_sig</code>; paging would need a different model mode for little gain on these programs.</td></tr>
-<tr><td>Printers and parsers</td><td>The statement is over Kraken's syntax tree; text is not on its path.</td><td>I-5, #290, #291</td><td><span class="worth no">Already handled.</span> The encoder-vs-ELF byte check closes the path from text to bytes for the proved programs.</td></tr>
-<tr><td>Completeness (Kraken too strict)</td><td>Refinement is one direction only.</td><td>Kraken unable to prove a true property</td><td><span class="worth no">No.</span> It cannot make leanVM's theorems false.</td></tr>
+<tr><td>Layout and toolchain gaps between proof and binary</td><td>The theorem is about the layout it is given.</td><td><span class="worth yes">Worth closing.</span> I-2 surfaced only because <code>Encodable</code> failed.</td><td><b>Closed for <code>3a2085219b</code>.</b> The ELF is built by leanVM's recipe. A per-directive checker passes on all 1,664 directives, and the kernel confirms that every instruction has an ELF byte. Encoder bytes equal ELF bytes for all 1,624 instructions. A changed byte makes the check fail. A patch to catch this class in leanVM's own script is drafted.</td></tr>
+<tr><td>How leanVM states its theorems</td><td>The headline was not composed with <code>verify_correct</code>.</td><td><span class="worth yes">Highest value.</span></td><td><b>Closed.</b> <code>verify_refines</code> takes leanVM's hypotheses verbatim. The composition found two facts that leanVM's preconditions do not supply: the address-space margin and a canonical return address. They are now explicit hypotheses, shown satisfiable together with leanVM's own.</td></tr>
+<tr><td>Common-mode errors: Kraken and the model agree, the hardware differs</td><td>Agreement is all the proof checks.</td><td><span class="worth yes">Worth closing, moderately.</span></td><td><b>Tested.</b> 42,525 vectors at <code>ae850bda</code> and 9,110 at <code>3a2085219b</code> were run on the CPU. Common-mode errors: 0 (one vector is an artefact of page granularity). Kraken wrong: 0. Model wrong: 436, all I-6, plus two stores into an unmapped page, which is the known no-paging class.</td></tr>
+<tr><td>Instructions outside the set</td><td>Proved per form; only the forms leanXMSS uses.</td><td colspan="2"><span class="worth no">Only when another program needs them.</span> <code>MovMI32</code> shows the cost: one form, added for <code>3a2085219b</code> with the existing recipe.</td></tr>
+<tr><td>The process environment</td><td>The model has no paging, page permissions, signals or system calls.</td><td colspan="2"><span class="worth no">Mostly no.</span> Signals are covered by <code>headline_sig</code>. The hardware run confirms the paging gap: the model writes where the CPU faults.</td></tr>
+<tr><td>Printers and parsers</td><td>The statement is over Kraken's syntax tree.</td><td colspan="2"><span class="worth no">Already handled.</span> The check that encoder bytes equal ELF bytes closes the path from text to bytes.</td></tr>
+<tr><td>Completeness (Kraken too strict)</td><td>Refinement is one direction only.</td><td colspan="2"><span class="worth no">No.</span> It cannot make leanVM's theorems false. One instance: the stack check rejects frame-pointer prologues, which the leanXMSS code does not use.</td></tr>
 </tbody></table></div>
 </div></section>
 
 <section class="band" id="evidence" style="background:var(--panel)"><div class="wrap two">
 <div>
-<h2>Testing backs the proof on the parts proof does not reach</h2>
-<p><b>Three-way lockstep.</b> Each step compares Kraken's step relation, Kraken's interpreters (<code>eval</code> and the fuzz runner) and the model under three sources for undefined values, using checkers proved sound against <code>R</code>, <code>Frame</code> and <code>SameDom</code>. That is 335,127 Kraken steps, 167,793 of them in the leanXMSS programs (including a 1,000-step prefix of xmss_verify), with 0 failures. A mutation self-test confirms that perturbations on either side are caught. Not covered: 28 zero-count immediate-shift cells (no such shift occurs in leanXMSS) and the known-answer path of xmss_verify.</p>
+<h2>Testing backs the proof where proof does not reach</h2>
+<p><b>The model against the CPU.</b> Lean emits the start state of each vector from the lockstep harness. A C runner executes the instruction under ptrace on this machine's CPU, and the result is compared with the model and with Kraken. Over 42,525 vectors (random programs over 90 census forms, flag-class programs, a sweep of shift and rotate counts, and sampled leanXMSS states), 42,088 agree, 436 are I-6, and 1 is a page-granularity artefact. A mutation self-test shows that perturbations are caught. Fault paths are tested separately: loads from an unmapped page fail in all three, and stores to one succeed only in the model.</p>
+<p><b>The <code>3a2085219b</code> generation.</b> 13 <code>MovMI32</code> vectors were run, including the two xmss_verify instructions' displacements and immediates: 11 agree, and the 2 fault cases are the known store class. On <code>verifyHost</code>, the first 9,000 steps of xmss_verify ran in lockstep under three choice sources with 0 failures and agree on the CPU at every step. memcpy and memset also agree on the CPU up to their return. Not tested at this layout: keccak_f, Hasher::finalize, most of Hasher::update, and the rest of xmss_verify, including its second <code>MovMI32</code>.</p>
 </div>
 <div>
-<p style="margin-top:2.4em"><b>Encoder against binaries.</b> 1,817 of 1,819 instructions encode to exactly the bytes of both an LLVM-built and a GNU-built ELF; the 2 misses are the zero-byte alignments of I-2.</p>
-<p><b>Review.</b> Every stage went through implement, adversarial review by a different model, fix and re-review, and merged only when clean. The final whole-project review found no proof defect and five overstatements in the documentation, all corrected before this report (for example, the start states now include <code>.rodata</code>, so keccak_f's round-constant load succeeds).</p>
+<p style="margin-top:2.4em"><b>Three-way lockstep.</b> Kraken's step relation, Kraken's interpreters and the model ran under three sources for undefined values: 335,127 Kraken steps at <code>ae850bda</code> with 0 failures, plus the 9,000 steps above.</p>
+<p><b>Encoder against binaries.</b> At <code>ae850bda</code>, 1,817 of 1,819 instructions encode to exactly the ELF's bytes; the 2 misses are I-2's zero-byte alignments. At <code>3a2085219b</code>, all 1,624 do, proved in the kernel.</p>
+<p><b>Review.</b> Each of the four stages went through implementation, adversarial review by a different model, fixes and re-review, and was merged only when clean. Two final whole-project reviews followed. They found no proof defect, and 18 documentation findings were all fixed: a stale trusted-base list, results labelled with the wrong leanVM commit, and an overstated "all agree" for the <code>MovMI32</code> vectors.</p>
 </div>
 </div></section>
 
 <section class="band" id="next"><div class="wrap">
 <h2>Not done, in order of value</h2>
 <ul class="tight">
-<li><b>Compose with leanVM's <code>verify_correct</code></b> through the lifting lemma with a symbolic canonicity invariant (guard G4a), then Claim E for a binary leanVM actually builds.</li>
-<li><b>Resolve I-2</b> (decision D-B): drop zero-byte alignments in leanVM's ingestion, which this project has already shown makes both functions encodable (<code>xmssVerifyDropped_encodable</code>). That brings the remaining 784 instructions under the headline.</li>
-<li><b>A whole-function run</b> on the Kraken side (memcpy, about 52 steps, needs a loop invariant and memory reasoning); only the first step is proved.</li>
-<li><b>Decide D-A and D-D</b>, which the statement currently takes at their defaults.</li>
+<li><b>A run from a real process image.</b> No loader or <code>_start</code>, and no valid or known-answer signature yet. This would turn the synthetic start states into the deployed one and pin down which verdict comes back.</li>
+<li><b>Post the drafts</b>: the I-1a comments for Kraken and leanVM, the I-2 address-check patch for leanVM PR #990, and the I-5 issue for Kraken. Nothing has been posted.</li>
+<li><b>Test the rest of <code>3a2085219b</code> on hardware</b> at <code>verifyHost</code>: keccak_f, Hasher::finalize, and xmss_verify past 9,000 steps.</li>
+<li><b>Start states for Hasher::update and Hasher::finalize</b> that meet leanVM's <code>HasherHolds</code>, and <code>verify_confined</code>, which composes the same way.</li>
+<li><b>Decide D-A and D-D</b>, which the statement currently takes at their defaults. Building <code>compose/</code> from scratch, without a prebuilt leanVM, is untested.</li>
 </ul>
 </div></section>
 
 <footer class="band" id="files"><div class="wrap">
 <h3>Files</h3>
 <ul class="tight">
-<li>Headline: <code>KrakenRefinement/Headline.lean</code>; full evidence: <code>doc/evidence/headline.md</code>; status table: <code>doc/DESIGN.md</code> §6.6, issues §7.</li>
-<li>Lockstep: <code>doc/evidence/lockstep3.md</code>, <code>test/lockstep3/</code>. Axiom audit: <code>test/headline/Axioms.lean</code>.</li>
-<li>Kraken issue draft for I-5 (for you to post): <code>issues/4-intel-shift-count-offset/drafts/kraken-issue.md</code>.</li>
-<li>leanVM comment draft for I-2: <code>issues/2-elf-witness-align-drift/drafts/leanvm-990-comment-i2.md</code>.</li>
+<li>Overview: <code>README.md</code>; status and decisions: <code>doc/DESIGN.md</code> §6.6–6.7, issues §7.</li>
+<li>Evidence: <code>doc/evidence/headline.md</code> (the refinement), <code>lift.md</code> (step1 to step1C), <code>claimE.md</code> (leanVM-recipe ELF), <code>compose.md</code> (leanVM's theorems on the model), <code>hw-model.md</code> (the model against the CPU), <code>lockstep3.md</code>.</li>
+<li>Audits: <code>test/headline/Axioms.lean</code>; <code>compose/Compose/Audit.lean</code>.</li>
+<li>Drafts to post: <code>issues/4-intel-shift-count-offset/drafts/kraken-issue.md</code>; <code>issues/2-elf-witness-align-drift/drafts/</code> (patch, reproducer, comment); <code>issues/1-noncanonical-control-transfer/drafts/</code>.</li>
 </ul>
-<p>Written by Claude Code (Claude Opus 5.5) from the repository at commit <code>f3677a1</code>.</p>
+<p>Written by Claude Code (Claude Opus 5.5) from the repository at commit <code>b6ffb53</code>.</p>
 </div></footer>
 
 <script>
 {
-const progs=[["memcpy",27,1],["memset",26,1],["keccak_f",615,1],["update",103,1],["finalize",82,1],["layer_read",182,1],["xmss_verify",214,0],["wots_leaf",570,0]];
-const total=progs.reduce((a,p)=>a+p[1],0);
-const strip=document.getElementById('strip');
-strip.innerHTML=progs.map(p=>{const w=(100*p[1]/total).toFixed(3);const lab=p[1]>=80?`<span>${p[0]} ${p[1]}</span>`:'';return `<div class="seg ${p[2]?'cov':'gap'}" style="width:${w}%" title="${p[0]}: ${p[1]} instructions">${lab}</div>`}).join('');
+const fill=(id,progs,minLab)=>{const total=progs.reduce((a,p)=>a+p[1],0);document.getElementById(id).innerHTML=progs.map(p=>{const w=(100*p[1]/total).toFixed(3);const lab=p[1]>=minLab?`<span>${p[0]} ${p[1]}</span>`:'';return `<div class="seg ${p[2]?'cov':'gap'}" style="width:${w}%" title="${p[0]}: ${p[1]} instructions">${lab}</div>`}).join('')};
+fill('strip990',[["memcpy",27,1],["memset",26,1],["xmss_verify",771,1],["keccak_f",615,1],["update",103,1],["finalize",82,1]],80);
+fill('stripAe',[["memcpy",27,1],["memset",26,1],["keccak_f",615,1],["update",103,1],["finalize",82,1],["layer_read",182,1],["xmss_verify",214,0],["wots_leaf",570,0]],180);
 }
 </script>
 </body>
