@@ -1,43 +1,43 @@
-## Forms: 14428 runs, 90 forms
+## Forms: 15598 runs, 90 forms
 
 | quantity | count |
 |---|---|
-| kraken_steps | 150234 |
-| model_steps | 150324 |
-| undef_steps | 70314 |
-| leaves | 322458 |
-| a_eval_pass | 150234 |
-| a_runner_pass | 432657 |
-| b_pass | 150234 |
+| kraken_steps | 161934 |
+| model_steps | 162024 |
+| undef_steps | 77424 |
+| leaves | 352068 |
+| a_eval_pass | 161934 |
+| a_runner_pass | 467757 |
+| b_pass | 161934 |
 | a_eval_fail | 0 |
 | a_runner_fail | 0 |
 | b_fail | 0 |
 | a_eval_error | 0 |
 | a_runner_none | 18045 |
-| c_demonic | 38099 |
+| c_demonic | 42144 |
 | canonsucc_fail | 0 |
 | mirror_handle_differ | 0 |
 | mirror_eval_differ | 0 |
-| mirror_handle_equal | 150234 |
-| mirror_eval_equal | 450702 |
-| block_equal | 19653 |
+| mirror_handle_equal | 161934 |
+| mirror_eval_equal | 485802 |
+| block_equal | 20823 |
 | block_differ | 0 |
 | block_skipped | 0 |
 | failures | 0 |
-| runs | 14424 |
+| runs | 15594 |
 | programs_not_run | 4 |
 | forms | 90 |
 
 Forms meeting >= 100 steps of the form, >= 10 start states, all 3 choice sources: 89 / 90
 
-(form x flag class) cells meeting the same target: 271 / 361 (class `-` = form neither writes nor reads flags; a form's operand size is part of its key)
+(form x flag class) cells meeting the same target: 277 / 361 (class `-` = form neither writes nor reads flags; a form's operand size is part of its key)
 
-Stop reasons: kraken step1 false (a failure leaf is reachable): 3, stop pc reached: 14421
+Stop reasons: kraken step1 false (a failure leaf is reachable): 3, stop pc reached: 15591
 
 | form | runs | steps of form | start states | choices | flag classes | bad runs | ms |
 |---|---|---|---|---|---|---|---|
 | `add a64 w32 r32,r32` | 360 | 3600 | 120 | 3 | 9 | 0 | 1327775 |
-| `add a64 w64 r64,imm:int` | 252 | 2520 | 84 | 3 | 7 | 0 | 508556 |
+| `add a64 w64 r64,imm:int` | 342 | 3420 | 114 | 3 | 7 | 0 | 703798 |
 | `add a64 w64 r64,r64` | 360 | 3600 | 120 | 3 | 9 | 0 | 1378030 |
 | `and a64 w64 r64,imm:int` | 144 | 1440 | 48 | 3 | 3 | 0 | 260319 |
 | `and a64 w64 r64,r64` | 144 | 1440 | 48 | 3 | 3 | 0 | 495893 |
@@ -47,7 +47,7 @@ Stop reasons: kraken step1 false (a failure leaf is reachable): 3, stop pc reach
 | `call a64 w64 rel:label-after` | 36 | 360 | 12 | 3 | 0 | 0 | 203834 |
 | `cmovcc a64 w64 r64,r64` | 612 | 6120 | 204 | 3 | 16 | 0 | 1934351 |
 | `cmp a64 w32 r32,imm:int` | 288 | 2880 | 96 | 3 | 7 | 0 | 586903 |
-| `cmp a64 w64 r64,imm:int` | 252 | 2520 | 84 | 3 | 7 | 0 | 519032 |
+| `cmp a64 w64 r64,imm:int` | 342 | 3420 | 114 | 3 | 7 | 0 | 712847 |
 | `cmp a64 w64 r64,r64` | 288 | 2880 | 96 | 3 | 7 | 0 | 1085722 |
 | `cmp a64 w8 m[reg+int],imm:int` | 288 | 2880 | 96 | 3 | 7 | 0 | 592808 |
 | `imul a64 w64 r64,r64` | 324 | 3240 | 108 | 3 | 8 | 0 | 1031151 |
@@ -104,15 +104,15 @@ Stop reasons: kraken step1 false (a failure leaf is reachable): 3, stop pc reach
 | `rol a64 w64 r64,imm8:int` | 612 | 6120 | 204 | 3 | 16 | 0 | 1819814 |
 | `setcc a64 w8 r8` | 612 | 6120 | 204 | 3 | 16 | 0 | 1927798 |
 | `shl a64 w32 r32,imm8:int` | 468 | 4680 | 156 | 3 | 12 | 0 | 1461014 |
-| `shl a64 w64 r64,cl` | 468 | 4680 | 156 | 3 | 12 | 0 | 1586099 |
-| `shl a64 w64 r64,imm8:int` | 468 | 4680 | 156 | 3 | 12 | 0 | 1460995 |
+| `shl a64 w64 r64,cl` | 648 | 6480 | 216 | 3 | 12 | 0 | 1918396 |
+| `shl a64 w64 r64,imm8:int` | 648 | 6480 | 216 | 3 | 12 | 0 | 1836978 |
 | `shl a64 w8 r8,imm8:int` | 468 | 4680 | 156 | 3 | 12 | 0 | 1519956 |
 | `shr a64 w32 r32,imm8:int` | 324 | 3240 | 108 | 3 | 8 | 0 | 1030533 |
-| `shr a64 w64 r64,cl` | 324 | 3240 | 108 | 3 | 9 | 0 | 1055218 |
+| `shr a64 w64 r64,cl` | 684 | 6840 | 228 | 3 | 9 | 0 | 1836161 |
 | `shr a64 w64 r64,imm8:1` | 252 | 2520 | 84 | 3 | 6 | 0 | 921499 |
 | `shr a64 w64 r64,imm8:int` | 324 | 3240 | 108 | 3 | 8 | 0 | 1066390 |
-| `shrd a64 w64 r64,r64,cl` | 468 | 4680 | 156 | 3 | 12 | 0 | 1477429 |
-| `sub a64 w64 r64,imm:int` | 252 | 2520 | 84 | 3 | 7 | 0 | 516922 |
+| `shrd a64 w64 r64,r64,cl` | 648 | 6480 | 216 | 3 | 12 | 0 | 1847174 |
+| `sub a64 w64 r64,imm:int` | 342 | 3420 | 114 | 3 | 7 | 0 | 712377 |
 | `sub a64 w64 r64,r64` | 288 | 2880 | 96 | 3 | 7 | 0 | 1040902 |
 | `test a64 w32 r32,r32` | 144 | 1440 | 48 | 3 | 3 | 0 | 506462 |
 | `test a64 w64 r64,r64` | 144 | 1440 | 48 | 3 | 3 | 0 | 511605 |
@@ -130,15 +130,13 @@ Stop reasons: kraken step1 false (a failure leaf is reachable): 3, stop pc reach
 ### Generated programs not run
 
 - `nopalign a64 w64 16,none`: 4 x host: an instruction of size 0 (issue I-2)
-Cells below the target only by the number of choice sources: 81; of these, missing exactly `trivial` or exactly `ones`: 77
+Cells below the target only by the number of choice sources: 83; of these, missing exactly `trivial` or exactly `ones`: 79
 
 
 ### (form x flag class) cells below the target
 
 | form | class | steps | start states | choices |
 |---|---|---|---|---|
-| `add a64 w64 r64,imm:int` | C1Z0S0O1 | 3 | 1 | ones,random,trivial |
-| `cmp a64 w64 r64,imm:int` | C1Z0S1O1 | 6 | 2 | ones,random,trivial |
 | `imul a64 w64 r64,r64` | C0Z0S0O0 | 632 | 65 | random,trivial |
 | `imul a64 w64 r64,r64` | C0Z0S1O0 | 131 | 50 | random |
 | `imul a64 w64 r64,r64` | C0Z1S0O0 | 129 | 57 | random |
@@ -180,7 +178,6 @@ Cells below the target only by the number of choice sources: 81; of these, missi
 | `shl a64 w64 r64,cl` | C0Z0S1O0 | 296 | 30 | random,trivial |
 | `shl a64 w64 r64,cl` | C0Z1S0O1 | 218 | 22 | ones,random |
 | `shl a64 w64 r64,cl` | C1Z0S1O1 | 334 | 34 | ones,random |
-| `shl a64 w64 r64,cl` | C1Z1S0O0 | 58 | 6 | random,trivial |
 | `shl a64 w64 r64,imm8:int` | C0Z0S0O0 | 594 | 60 | random,trivial |
 | `shl a64 w64 r64,imm8:int` | C0Z0S0O1 | 582 | 60 | ones,random |
 | `shl a64 w64 r64,imm8:int` | C0Z0S1O0 | 391 | 39 | random,trivial |
@@ -191,8 +188,8 @@ Cells below the target only by the number of choice sources: 81; of these, missi
 | `shl a64 w64 r64,imm8:int` | C1Z0S0O1 | 395 | 44 | ones,random |
 | `shl a64 w64 r64,imm8:int` | C1Z0S1O0 | 480 | 62 | random,trivial |
 | `shl a64 w64 r64,imm8:int` | C1Z0S1O1 | 471 | 62 | ones,random |
-| `shl a64 w64 r64,imm8:int` | C1Z1S0O0 | 59 | 21 | random,trivial |
-| `shl a64 w64 r64,imm8:int` | C1Z1S0O1 | 67 | 21 | ones,random |
+| `shl a64 w64 r64,imm8:int` | C1Z1S0O0 | 949 | 81 | random,trivial |
+| `shl a64 w64 r64,imm8:int` | C1Z1S0O1 | 977 | 81 | ones,random |
 | `shl a64 w8 r8,imm8:int` | C0Z0S0O0 | 296 | 36 | random,trivial |
 | `shl a64 w8 r8,imm8:int` | C0Z0S0O1 | 307 | 36 | ones,random |
 | `shl a64 w8 r8,imm8:int` | C0Z0S1O0 | 427 | 54 | random,trivial |
@@ -213,9 +210,8 @@ Cells below the target only by the number of choice sources: 81; of these, missi
 | `shr a64 w32 r32,imm8:int` | C1Z0S0O1 | 427 | 39 | ones,random |
 | `shr a64 w32 r32,imm8:int` | C1Z1S0O0 | 341 | 26 | random,trivial |
 | `shr a64 w32 r32,imm8:int` | C1Z1S0O1 | 349 | 26 | ones,random |
-| `shr a64 w64 r64,cl` | C0Z1S0O1 | 282 | 26 | ones,random |
-| `shr a64 w64 r64,cl` | C0Z1S1O1 | 30 | 1 | ones,random,trivial |
-| `shr a64 w64 r64,cl` | C1Z1S0O1 | 175 | 15 | ones,random |
+| `shr a64 w64 r64,cl` | C0Z1S0O1 | 592 | 74 | ones,random |
+| `shr a64 w64 r64,cl` | C1Z1S0O1 | 183 | 20 | ones,random |
 | `shr a64 w64 r64,imm8:int` | C0Z0S0O0 | 408 | 45 | random,trivial |
 | `shr a64 w64 r64,imm8:int` | C0Z0S0O1 | 420 | 45 | ones,random |
 | `shr a64 w64 r64,imm8:int` | C0Z1S0O0 | 494 | 54 | random,trivial |
@@ -224,23 +220,21 @@ Cells below the target only by the number of choice sources: 81; of these, missi
 | `shr a64 w64 r64,imm8:int` | C1Z0S0O1 | 446 | 52 | ones,random |
 | `shr a64 w64 r64,imm8:int` | C1Z1S0O0 | 274 | 26 | random,trivial |
 | `shr a64 w64 r64,imm8:int` | C1Z1S0O1 | 272 | 26 | ones,random |
-| `shrd a64 w64 r64,r64,cl` | C0Z1S0O1 | 183 | 19 | ones,random |
-| `shrd a64 w64 r64,r64,cl` | C1Z1S0O1 | 45 | 3 | ones,random,trivial |
-| `sub a64 w64 r64,imm:int` | C1Z0S1O1 | 3 | 1 | ones,random,trivial |
+| `shrd a64 w64 r64,r64,cl` | C0Z1S0O1 | 248 | 46 | ones,random |
 
 ### Directed runs: steps of the form in the run's target class
 
 | form | in target | steps | % |
 |---|---|---|---|
 | `add a64 w32 r32,r32` | 2715 | 3240 | 83 |
-| `add a64 w64 r64,imm:int` | 2100 | 2160 | 97 |
+| `add a64 w64 r64,imm:int` | 3000 | 3060 | 98 |
 | `add a64 w64 r64,r64` | 2691 | 3240 | 83 |
 | `and a64 w64 r64,imm:int` | 1077 | 1080 | 99 |
 | `and a64 w64 r64,r64` | 1050 | 1080 | 97 |
 | `and a64 w8 r8,imm:int` | 1080 | 1080 | 100 |
 | `cmovcc a64 w64 r64,r64` | 5760 | 5760 | 100 |
 | `cmp a64 w32 r32,imm:int` | 2520 | 2520 | 100 |
-| `cmp a64 w64 r64,imm:int` | 2121 | 2160 | 98 |
+| `cmp a64 w64 r64,imm:int` | 3018 | 3060 | 98 |
 | `cmp a64 w64 r64,r64` | 2094 | 2520 | 83 |
 | `cmp a64 w8 m[reg+int],imm:int` | 2520 | 2520 | 100 |
 | `imul a64 w64 r64,r64` | 719 | 2880 | 24 |
@@ -254,15 +248,15 @@ Cells below the target only by the number of choice sources: 81; of these, missi
 | `rol a64 w64 r64,imm8:int` | 2864 | 5760 | 49 |
 | `setcc a64 w8 r8` | 5760 | 5760 | 100 |
 | `shl a64 w32 r32,imm8:int` | 1915 | 4320 | 44 |
-| `shl a64 w64 r64,cl` | 1995 | 4320 | 46 |
-| `shl a64 w64 r64,imm8:int` | 1832 | 4320 | 42 |
+| `shl a64 w64 r64,cl` | 2695 | 6120 | 44 |
+| `shl a64 w64 r64,imm8:int` | 2736 | 6120 | 44 |
 | `shl a64 w8 r8,imm8:int` | 1989 | 4320 | 46 |
 | `shr a64 w32 r32,imm8:int` | 1434 | 2880 | 49 |
-| `shr a64 w64 r64,cl` | 1803 | 2880 | 62 |
+| `shr a64 w64 r64,cl` | 3093 | 6480 | 47 |
 | `shr a64 w64 r64,imm8:1` | 2160 | 2160 | 100 |
 | `shr a64 w64 r64,imm8:int` | 1351 | 2880 | 46 |
-| `shrd a64 w64 r64,r64,cl` | 1929 | 4320 | 44 |
-| `sub a64 w64 r64,imm:int` | 2118 | 2160 | 98 |
+| `shrd a64 w64 r64,r64,cl` | 2678 | 6120 | 43 |
+| `sub a64 w64 r64,imm:int` | 3018 | 3060 | 98 |
 | `sub a64 w64 r64,r64` | 2088 | 2520 | 82 |
 | `test a64 w32 r32,r32` | 1035 | 1080 | 95 |
 | `test a64 w64 r64,r64` | 1032 | 1080 | 95 |

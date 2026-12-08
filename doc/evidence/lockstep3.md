@@ -81,6 +81,7 @@ All tables are produced by `test/lockstep3/summarize.py` from the JSON lines in
 |---|---|---|---|---|---|---|---|---|---|
 | census forms | 3,228 | 35,424 | 35,514 | 10,194 | 35,424 / 96,957 pass, 0 fail | 35,424 pass, 0 fail | 5,378 | **0** | 0 / 0 (5,808 blocks) |
 | directed flag forms (pass 2) | 11,196 | 114,810 | 114,810 | 60,120 | 114,810 / 335,700 pass, 0 fail | 114,810 pass, 0 fail | 32,721 | **0** | 0 / 0 (13,845 blocks) |
+| short cells, ext mode (pass 3) | 1,170 | 11,700 | 11,700 | 7,110 | 11,700 / 35,100 pass, 0 fail | 11,700 pass, 0 fail | 4,045 | **0** | 0 / 0 (1,170 blocks) |
 | leanXMSS | 108 | 167,793 | 167,805 | 50,928 | 167,793 / 474,327 pass, 0 fail | 167,793 pass, 0 fail | 25,463 | **0** | 0 / 0 (9,744 blocks) |
 
 `CanonSucc` failed on 0 found leaves. The runner returned `none` on 9,315 (forms) and 29,052
@@ -163,6 +164,43 @@ steps, ≥ 10 start states and 3 choice sources. Together with the random runs o
   replaced their rows. The rows of the other 25 forms come from the first batch: they depend on
   neither fix, and a rerun of `shl r64,cl` reproduces its stored rows exactly (36/36; also
   18/18 and 9/9 for one rerun form of each fix).
+
+### (iii-c) The eight short cells, ext mode (pass 3)
+
+`Directed.pickValX`, `RunDirected.lean` with `L3_CELLS`;
+`run.py forms --directed --cells test/lockstep3/cells-pass3.tsv --jobs 7 --perclass 30 --k 10`.
+The search of (iii-b) did not reach eight of the nine short cells (all but `nopalign`). The ext
+mode runs only the listed (form, class) cells and changes the generator in three ways:
+- `pickValX` adds four value cases to `pickVal`'s five: values tied to the shift count `m`
+  (`2^(w-m)`, `2^(m-1)`, `2^m`, …; a zero `shl` result with CF set needs `a = k·2^(w-m)`, a zero
+  `shrd` result with CF set needs `a ∈ [2^(m-1), 2^m)` and `b ≡ 0 mod 2^m`), values within `2^31`
+  of `2^63`, values in the negative 32-bit immediate range, and small odd multiples of powers of two.
+  With a negative immediate, a value just above `2^63` gives `add`'s C1·O1 and one just below
+  `2^63` gives `sub`/`cmp`'s.
+- The `cl` count is also drawn as 0 or 64 (a count of 0 mod 64 keeps the start flags, which are
+  the target).
+- The search makes 4000 tries instead of 400.
+Default-mode runs are unchanged: `ext` is a parameter that defaults to off. A rerun of
+`shl r64,cl` in default mode with `L3_PERCLASS=1` reproduces its 36 stored rows (source text
+and stats). Ext rows use their own seed range (offset 5555, not 7777) and carry `"ext": true`.
+A cell listed n times in the file gets n × perclass start states: `shl r64,cl` twice,
+`shr r64,cl` four times, `shrd` twice.
+
+Results (`results/cells.md`, rows in `results/cells.jsonl.gz`): 1,170 runs and 11,700 steps,
+all passing (a) and (b), with 0 mirror or block differences and 4,045 demonic (c) steps. **0 steps had no
+R-related leaf.** With all three row sets in one directory (`results/forms-combined.md`), **277
+of 361 cells** meet ≥ 100 steps, ≥ 10 states and 3 sources. Of the other 84:
+- 83 fall short only by choice source (the 81 of (iii-b), plus the two `shl r64,imm8:int` C1Z1
+  cells, which now have 890 and 910 steps and 60 states, and whose OF is undefined).
+  `choicecheck.py` on the combined rows: all consistent (imul 8, rol 16, shl 40, shr 18, shrd 1).
+- `nopalign` (I-2).
+- The other six cells meet the full target from the ext rows alone (table in `results/cells.md`).
+  How each cell is reached matters. `shr r64,cl` C0Z1S1O1 is reachable only with a zero count, so
+  all its 1,290 steps are flag-keeping steps.
+  For `shl r64,cl` C1Z1S0O0 (550 of 700 steps with a nonzero count) and `shrd` C1Z1S0O1 (299 of
+  749), the third choice source comes from count-0 programs. Their nonzero-count steps alone are
+  choice-limited, because OF is undefined. `ClCount.lean` recomputes each program's count
+  from its seed. The regenerated source matches the stored text for all 240 `cl` programs.
 
 ### (i) Six Encodable leanXMSS functions at the real ELF layout (`elf6`)
 
@@ -279,6 +317,8 @@ runner bridge imports, declares `main`.
   checks are linear in it), 1,047 s wall on 8 processes.
 - directed flag forms (pass 2): 35,165 s summed, 114,810 steps (≈ 306 ms per step), 2,363 s
   wall on 44 processes for the first batch, plus about 20 minutes for the reruns of 19 forms.
+- ext cells (pass 3): 2,443 s summed, 11,700 steps (≈ 209 ms per step), 828 s wall on 7
+  processes (one per form).
 - mutation runs: under 1 minute each.
 - Check (a) and the block-level `eval` add cost. With a mutation set (`kmut`), both are off.
 
@@ -289,7 +329,7 @@ runner bridge imports, declares `main`.
 | compiled, never the kernel | yes (`#eval`) |
 | undefined resolved by search (Bool enumeration, words from the model) | yes: Bools/flags enumerated. Words are tried at 0, all-ones and every model GPR/zmm value after the step. Hash values are used only to test check (a) |
 | three choice sources varying `undefined_nat` | yes: trivial, all-ones, seeded random (`runChoice`) |
-| ≥ 100 steps × ≥ 10 states × 3 sources per (form × size × flag class) | per form (size in the key): 89/90. Per (form × flag class): random runs alone 88/316 cells; with the directed runs (pass 2) 271/361. 81 of the remaining 90 meet steps and states, and miss a choice source that cannot produce an architecturally undefined flag value. 9 are genuinely short (listed in (iii-b)) |
+| ≥ 100 steps × ≥ 10 states × 3 sources per (form × size × flag class) | per form (size in the key): 89/90. Per (form × flag class): random runs alone 88/316 cells; with the directed runs (pass 2) 271/361; with the ext runs (pass 3) 277/361. 83 of the remaining 84 meet steps and states, and miss a choice source that cannot produce an architecturally undefined flag value. The only genuinely short cell is `nopalign` (I-2), see (iii-c) |
 | full XMSS KAT run or a bounded prefix of stated length | KAT not run. xmss_verify: 1,000-step prefix on random inputs, at `shift8` |
 | mutation self-test | yes, by perturbing the leaf set: flag, store, jump, successor. The `ret` row is vacuous for `jump` (see above) |
 | σ loads only the bytes R names | yes: `buildσ` loads R's registers, the instruction bytes and `dmem` at `L`. No data-directive bytes, unless they are in `dmem` (the round constants) |
@@ -304,7 +344,7 @@ runner bridge imports, declares `main`.
   harness's own search and state construction are not trusted for a pass: a pass is a checker
   returning `true` on the states the harness built. A weak search could only cause false
   alarms, or miss a demonic choice in check (c).
-- **What the evidence covers.** On every executed step (203,217 steps; 318,027 with the directed runs of pass 2), Kraken's `eval` handler
+- **What the evidence covers.** On every executed step (203,217 steps; 318,027 with the directed runs of pass 2; 329,727 with the ext runs of pass 3), Kraken's `eval` handler
   and the fuzz runner's `evalEffects` produced leaves of `step1`'s tree. Their total mirrors
   agree with them. Kraken's hardware-differential testing, which runs those interpreters, is
   therefore evidence about `step1`, the semantics the refinement is stated over, on these
@@ -322,6 +362,8 @@ python3 test/lockstep3/run.py forms --work W/forms --jobs 14 --nstates 12 --k 10
 python3 test/lockstep3/summarize.py forms W/forms
 python3 test/lockstep3/run.py forms --directed --work W/forms --jobs 44 --perclass 12 --k 10
 python3 test/lockstep3/summarize.py forms W/forms   # random and directed rows together
+python3 test/lockstep3/run.py forms --directed --cells test/lockstep3/cells-pass3.tsv --work W/forms --jobs 7 --perclass 30 --k 10
+python3 test/lockstep3/summarize.py forms W/forms   # all three row sets
 test/lockstep3/setup.sh <leanVM>/formal W/proj
 python3 test/lockstep3/run.py xmss --work W/x6 --proj W/proj --elfjson llvm.json --maxsteps 3000 \
   --only memcpy,memset,keccak_f,update,update_absorb,finalize,layer_read
