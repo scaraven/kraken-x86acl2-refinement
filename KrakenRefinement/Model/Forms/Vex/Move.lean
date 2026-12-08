@@ -41,10 +41,6 @@ theorem dispatch_vmov (pm sr tr pf rex vp modrm sib) {d : VexDec} (hd : d.Holds 
 /-- The operand width in bits selected by VEX.L. -/
 def lBits (l : BitVec 1) : Nat := if l = 1#1 then 256 else 128
 
-omit [SailChoice] in
-theorem lBits_cases (l : BitVec 1) : lBits l = 128 ∨ lBits l = 256 := by
-  unfold lBits; split <;> simp
-
 /-- The model state after a VEX move of the low `B` bits from `zmm[s]` to `zmm[d]` (the bits
 above cleared) and `rip := x`. -/
 def vecMove (σ : XState) (Z : Vector (BitVec 512) 32) (d s : BitVec 4) (B : Nat) (x : BitVec 64) :
@@ -96,7 +92,8 @@ theorem vmov_a_rr_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (L : Na
       lBits]
     simp +decide only [x86_operand_from_modr_m_and_sib_bytes, ↓reduceIte, run_bind, run_pure,
       hM, hR, b16, b32, c16, c32,
-      zmmi_size_run hz iM 16#7 128 (.inl ⟨rfl, rfl⟩), zmmi_size_run hz iM 32#7 256 (.inr ⟨rfl, rfl⟩),
+      zmmi_size_run hz iM 16#7 128 (.inl ⟨rfl, rfl⟩),
+      zmmi_size_run hz iM 32#7 256 (.inr ⟨rfl, rfl⟩),
       e0, hip0, check_instruction_length_ok L hL hc0 hcL, is_some, Bool.false_eq_true,
       write_zmmi_size_run hz iR _ 16#7 2 128 (.inl ⟨rfl, rfl, rfl⟩),
       write_zmmi_size_run hz iR _ 32#7 3 256 (.inr ⟨rfl, rfl, rfl⟩)]
@@ -137,10 +134,13 @@ theorem vmov_b_rr_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (L : Na
   · simp only [x86_vmovups_vmovupd_vmovdqu_vex_b, run_bind, select_segment_register_pf hseg hadr,
       rex_byte_from_vex_eq hd, run_pure, operand_size_vex hd, hadr, BitVec.reduceBEq, hmod, hl,
       lBits]
-    simp +decide only [x86_operand_from_modr_m_and_sib_bytes, x86_operand_to_zmm_mem, ↓reduceIte,
+    simp +decide only [x86_operand_from_modr_m_and_sib_bytes, x86_operand_to_zmm_mem,
+      ↓reduceIte,
       run_bind, run_pure, hM, hR, c16, c32, t16, t32, d16, d32, r2, r3,
-      zmmi_size_run hz iM 16#7 128 (.inl ⟨rfl, rfl⟩), zmmi_size_run hz iM 32#7 256 (.inr ⟨rfl, rfl⟩),
-      zmmi_size_run hz iR 16#7 128 (.inl ⟨rfl, rfl⟩), zmmi_size_run hz iR 32#7 256 (.inr ⟨rfl, rfl⟩),
+      zmmi_size_run hz iM 16#7 128 (.inl ⟨rfl, rfl⟩),
+      zmmi_size_run hz iM 32#7 256 (.inr ⟨rfl, rfl⟩),
+      zmmi_size_run hz iR 16#7 128 (.inl ⟨rfl, rfl⟩),
+      zmmi_size_run hz iR 32#7 256 (.inr ⟨rfl, rfl⟩),
       e0, hip0, check_instruction_length_ok L hL hc0 hcL, is_some, Bool.false_eq_true,
       write_zmmi_size_run hz iM _ 16#7 2 128 (.inl ⟨rfl, rfl, rfl⟩),
       write_zmmi_size_run hz iM _ 32#7 3 256 (.inr ⟨rfl, rfl, rfl⟩)]

@@ -174,3 +174,4 @@ import KrakenRefinement.Sim.Forms.Vex.Move
 import KrakenRefinement.Sim.Forms.Vex.Zero
 import KrakenRefinement.Sim.Forms.Vex
 import KrakenRefinement.Ext.VexWitness
+import KrakenRefinement.Ext.VexI7

@@ -79,7 +79,6 @@ theorem enc_vexMove {L : Labels} {ad : Int64} {pp : Nat} {ld st : UInt8} {w : Av
 /-! ## Model-side facts -/
 
 theorem vbit_not_beq (c : Bool) : (vbit (!c) == 0#1) = c := by cases c <;> rfl
-theorem vbit_beq_one (c : Bool) : (vbit c == 1#1) = c := by cases c <;> rfl
 
 /-- The register numbers the model computes from the decoded prefix and ModRM. -/
 theorem vex_regIdx {d : VexDec} {r b : Bool} (hr : d.r = vbit (!r)) (hb : d.b = vbit (!b))
@@ -146,33 +145,40 @@ theorem instrSim_vmovRow (I : Width → RegMm → RegMm → Instr) (B : Nat) (l 
   obtain ⟨pf, vp, d, hadr, hseg, hlck, hd, hdo, hfde⟩ := decode_vex hm hrip (.inl rfl)
     (by decide) hpp4 rfl hbytes hcan (by rw [hmd3]) hop77
   obtain ⟨iR, iB⟩ := vex_regIdx hdo.r hdo.b hreg16 hn16 rfl rfl
-  have hL : (Enc.vexPrefix (ctxAt Enc.encX hints k).hint.2.vex3 (decide (8 ≤ reg)) false (decide (8 ≤ n)) 1 false 0 l
-      pp ++ [opc, Enc.modrm 3 reg n]).length ≤ 15 := by
+  have hL : (Enc.vexPrefix (ctxAt Enc.encX hints k).hint.2.vex3 (decide (8 ≤ reg)) false
+      (decide (8 ≤ n)) 1 false 0 l pp ++ [opc, Enc.modrm 3 reg n]).length ≤ 15 := by
     rw [vexPrefix_eq]; split <;> simp
   have hdisp := dispatch_vmov .Mode_64bit (s.pc.toBitVec.setWidth 48)
-    ((s.pc.toBitVec + BitVec.ofNat 64 (Enc.vexPrefix (ctxAt Enc.encX hints k).hint.2.vex3 (decide (8 ≤ reg)) false
-      (decide (8 ≤ n)) 1 false 0 l pp ++ [opc, Enc.modrm 3 reg n]).length).setWidth 48) pf 0#8 vp
+    ((s.pc.toBitVec + BitVec.ofNat 64 (Enc.vexPrefix (ctxAt Enc.encX hints k).hint.2.vex3
+      (decide (8 ≤ reg)) false (decide (8 ≤ n)) 1 false 0 l pp ++
+        [opc, Enc.modrm 3 reg n]).length).setWidth 48) pf 0#8 vp
     (Enc.modrm 3 reg n).toBitVec 0#8 hd hdo.vvvv opc.toBitVec (BitVec.ofNat 2 pp) (by
       rcases hsel with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> rcases hop with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
         simp) hdo.pp
   obtain ⟨z', hz'⟩ : ∃ z', z' = s.data.zmms.set512 a
       (((s.data.zmms.get512 b).take B).zeroExtend 512) := ⟨_, rfl⟩
-  obtain ⟨x, hx⟩ : ∃ x, x = s.pc.toBitVec + BitVec.ofNat 64 (Enc.vexPrefix (ctxAt Enc.encX hints k).hint.2.vex3
+  obtain ⟨x, hx⟩ : ∃ x, x = s.pc.toBitVec + BitVec.ofNat 64
+      (Enc.vexPrefix (ctxAt Enc.encX hints k).hint.2.vex3
       (decide (8 ≤ reg)) false (decide (8 ≤ n)) 1 false 0 l pp ++
         [opc, Enc.modrm 3 reg n]).length := ⟨_, rfl⟩
   have hpost : (x86_fetch_decode_execute ()).run σ =
       .ok () { σ with regs := (σ.regs.insert .zmms (zmmVec z')).insert .rip x } := by
-    rw [hfde, ite_eq_left_of_eq_true _ _ (eq_self 1), hdisp, run_bind, Model.Sse.chk_exc_legacy_run hm _ (by decide) _ hlck]
+    rw [hfde, ite_eq_left_of_eq_true _ _ (eq_self 1), hdisp, run_bind,
+      Model.Sse.chk_exc_legacy_run hm _ (by decide) _ hlck]
     simp only
     rw [hz', hx, ← vecMove_zmmVec σ _ a b ha hb, ← lBits_bit l B hB, ← hdo.l]
     rcases hsel with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-    · rw [ite_eq_left_of_eq_true _ _ (by rcases hop with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> simp),
+    · rw [ite_eq_left_of_eq_true _ _
+          (by rcases hop with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> simp),
         vmov_a_rr_run hm _ hL hcan hadr hseg hd (by rw [hmd3]) hz, hregf, hrmf, iR, iB]
-    · rw [ite_eq_right_of_eq_false _ _ (by rcases hop with ⟨rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩ <;> decide),
+    · rw [ite_eq_right_of_eq_false _ _
+          (by rcases hop with ⟨rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩ <;> decide),
         vmov_b_rr_run hm _ hL hcan hadr hseg hd (by rw [hmd3]) hz, hregf, hrmf, iR, iB]
   exact sim_zmm_rip hR hpost hQ rfl hz'.symm rfl rfl rfl (by
-    rw [hx, hpc]; generalize (Enc.vexPrefix (ctxAt Enc.encX hints k).hint.2.vex3 (decide (8 ≤ reg)) false
-      (decide (8 ≤ n)) 1 false 0 l pp ++ [opc, Enc.modrm 3 reg n]).length = L; simp) hC.1
+    rw [hx, hpc]
+    generalize (Enc.vexPrefix (ctxAt Enc.encX hints k).hint.2.vex3 (decide (8 ≤ reg)) false
+      (decide (8 ≤ n)) 1 false 0 l pp ++ [opc, Enc.modrm 3 reg n]).length = L
+    simp) hC.1
 
 /-- Kraken's effect of `vmovdqu ymm a, ymm b`: `b`'s low 256 bits, zero-extended, into `a`. -/
 theorem vmovdquY_instrEffect [Host] (k : Nat) (aw : Width) (a b : RegMm) (dat : MachineData)

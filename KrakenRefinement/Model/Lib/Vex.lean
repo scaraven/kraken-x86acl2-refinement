@@ -18,10 +18,11 @@ both encodings.
 * `fde_vex_run`: fetch and prefix scan up to `vex_decode_and_execute`;
 * `vex2_decode_run`, `vex3_decode_run`, `vex2_decode_plain_run`, `vex3_decode_plain_run`: the
   rest of the prefix, the opcode and ModRM (mod = 11, or no ModRM) up to the map executor;
-* `VexDec`, `VexDec.Holds`, `rex_byte_from_vex_run`: the decoded fields and the REX value the
-  handlers compute from them;
-* `write_zmm16_vex_run`, `write_zmm32_vex_run`, `zmm16_run`, `zmm32_run`: VEX register accessors
-  (register types 2 and 3: the bits above the operand are cleared).
+* `VexDec`, `VexDec.Holds`, `VexDec.rex`, `rex_byte_from_vex_eq`: the decoded fields and the
+  REX value the handlers compute from them.
+
+The VEX register accessors (register types 2 and 3: the bits above the operand are cleared) are
+`zmmi_size_run` and `write_zmmi_size_run` in `Model/Lib/Zmm.lean`.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions

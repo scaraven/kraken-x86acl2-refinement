@@ -59,7 +59,8 @@ private theorem landLoop : ∀ n (a b : Nat), a + b ≤ n → ∀ p r : Int, ∃
       exact ⟨p, by simp [landBody]; rfl⟩
     · have hc : (!(((a : Int) == 0 || (a : Int) == -1) && ((b : Int) == 0 || (b : Int) == -1))) =
           true := by
-        simp only [Bool.not_eq_true', Bool.and_eq_false_iff, Bool.or_eq_false_iff, beq_eq_false_iff_ne]
+        simp only [Bool.not_eq_true', Bool.and_eq_false_iff, Bool.or_eq_false_iff,
+          beq_eq_false_iff_ne]
         omega
       obtain ⟨p', hp'⟩ := ih (a / 2) (b / 2) (by omega) (2 * p)
         (if (!isEven (a : Int) && !isEven (b : Int)) = true then r + p else r)
@@ -79,7 +80,8 @@ private theorem landLoop : ∀ n (a b : Nat), a + b ≤ n → ∀ p r : Int, ∃
           omega
       rw [hab, hm]
       rcases Nat.mod_two_eq_zero_or_one a with ha | ha <;>
-        rcases Nat.mod_two_eq_zero_or_one b with hb | hb <;> simp [ha, hb] <;> generalize ((a / 2 &&& b / 2 : Nat) : Int) = X <;>
+        rcases Nat.mod_two_eq_zero_or_one b with hb | hb <;> simp [ha, hb] <;>
+          generalize ((a / 2 &&& b / 2 : Nat) : Int) = X <;>
           simp [Int.mul_add, Int.mul_comm, Int.mul_left_comm,
             Int.add_assoc, Int.add_comm, Int.add_left_comm]
 

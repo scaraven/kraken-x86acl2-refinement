@@ -59,7 +59,8 @@ theorem decode_vex {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
       (pfOf_num _ _) (pfOf_nxt _ _) (by decide) (b1 := (vex2b r vvvv l pp).toBitVec)
       (by simpa using hb 1 (by simp))
     have hdec := vex2_decode_run h hrip 2 (fun k hk => hc k (by simp; omega))
-      (pfOf_lck 0xC5#8 0#4) (pfOf_rep _ _) (pfOf_opr _ _) (pfOf_adr _ _) (b1 := (vex2b r vvvv l pp).toBitVec)
+      (pfOf_lck 0xC5#8 0#4) (pfOf_rep _ _) (pfOf_opr _ _) (pfOf_adr _ _)
+      (b1 := (vex2b r vvvv l pp).toBitVec)
       (by simpa using hb 2 (by simp)) (by simpa using hb 3 (by simp)) (hmp _) hns
       (pc.setWidth 48)
     refine ⟨pfOf 0xC5#8 0#4, _, _, pfOf_adr _ _, pfOf_seg _ _, pfOf_lck _ _, dec2_holds _,
@@ -131,7 +132,8 @@ theorem decode_vex_plain {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
       (pfOf_lck 0xC4#8 0#4) (pfOf_rep _ _) (pfOf_opr _ _) (pfOf_adr _ _) (by rw [g0])
       (b2 := (vex3b2 false vvvv l pp).toBitVec)
       (by simpa using hb 2 (by simp)) (by simpa using hb 3 (by simp))
-      (by simp [vex_opcode_modr_m_p, vex_prefixes_map_p, vp3_byte0, vp3_byte1, Mk_vex3_byte1, g0]; decide)
+      (by simp [vex_opcode_modr_m_p, vex_prefixes_map_p, vp3_byte0, vp3_byte1, Mk_vex3_byte1, g0]
+          decide)
       (pc.setWidth 48)
     refine ⟨pfOf 0xC4#8 0#4, _, _, pfOf_adr _ _, pfOf_seg _ _, pfOf_lck _ _, dec3_holds _ _,
       ⟨g1, g2, g3, g4, g5, g6, g7⟩, ?_⟩

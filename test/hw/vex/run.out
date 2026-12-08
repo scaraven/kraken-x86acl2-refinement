@@ -99,5 +99,5 @@ vzeroupper-256-c5        c5f877       agree
 vzeroupper-128-c4        c4e17877     agree
 vzeroupper-256-c4        c4e17877     agree
 100 agree, 0 differ, 0 not run; CPU vs Kraken on bytes 0-63 of zmm0-15
-# self-test: the same results against the legacy-SSE expectation (upper bytes kept) must differ:
+# self-test: against the legacy-SSE expectation (upper bytes kept) every case must differ:
 0 agree, 100 differ, 0 not run; CPU vs Kraken on bytes 0-63 of zmm0-15

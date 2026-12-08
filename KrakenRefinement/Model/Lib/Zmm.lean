@@ -13,8 +13,9 @@ what the SSE and VEX forms need on both sides of that equation:
 * `xmmi_size16_run`, `write_xmmi_size16_run`: the model's legacy SSE register accessors at 16
   bytes (register type 1: the bits above 128 are kept).
 
-The VEX accessors (register types 2 and 3, which clear the bits above 128 or 256) are not here
-yet; they come with the first VEX form.
+* `zmmi_size_run`, `write_zmmi_size_run`: the model's VEX register accessors at 16 and 32 bytes
+  (register types 2 and 3: the bits above 128 or 256 are cleared), with `changeSlice_loghead`
+  and `bits_of_int_toNatInt_setWidth` for their values.
 
 All bit-level statements are at abstract widths or are proved bitwise with `getLsbD`, never by
 evaluating a 512-bit literal (EXTEND-ABC §7, risk "512-bit `zmmVec` terms").
@@ -134,14 +135,6 @@ theorem bits_of_int_toNatInt_setWidth {k : Nat} (v : BitVec k) (m : Nat) :
     bits_of_int (((BitVec.toNatInt v).toNat : Nat) : Int) m = v.setWidth m := by
   apply BitVec.eq_of_toNat_eq
   simp [bits_of_int_eq, BitVec.toNatInt, BitVec.toNat_setWidth]
-
-omit [SailChoice] in
-theorem toNatInt_zeroExtend5' (idx : BitVec 4) :
-    BitVec.toNatInt (Sail.BitVec.zeroExtend idx 5) = (idx.toNat : Int) := by
-  have := toNatInt_zeroExtend5 idx
-  have h0 : 0 ≤ BitVec.toNatInt (Sail.BitVec.zeroExtend idx 5) := by
-    simp [BitVec.toNatInt]
-  omega
 
 /-- VEX read of `xmm[idx]` (`nb = 16`, `B = 128`) or `ymm[idx]` (`nb = 32`, `B = 256`),
 zero-extended to 512 bits. -/

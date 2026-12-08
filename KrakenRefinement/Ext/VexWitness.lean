@@ -18,7 +18,10 @@ classifier `extXVB`), `Encodable Enc.encX` (`vex_encodableX`), `R` for the start
 and a Kraken run whose steps are not `False`: `vex_three_steps`, from `startVex` (rax = 5,
 rbx = 2, zmm2 = 2^200 + 7, pc = directive 0), runs `add`, `vmovdqu` and `vzeroupper` and reaches
 rax = 7 and zmm1 = 7 at directive 3 (bit 200 is copied by the 256-bit move and cleared by
-`vzeroupper`). `headline_extX_vex_witness` applies `headline_extX` to it.
+`vzeroupper`). `headline_extX_vex_witness` applies `headline_extX` to it. The final value alone
+would also follow from a 128-bit move, so `vex_two_steps` and `headline_extX_vex_witness_move`
+stop after the move, at zmm1 = 2^200 + 7: together the two witnesses observe the 256-bit width of
+the move and the clearing by `vzeroupper`.
 
 The aligned legacy SSE memory form of §2.3 (5) is not in `S_extX` (no A-SSE memory form has
 landed), so the program has none.
@@ -131,6 +134,31 @@ theorem vex_start_R [SailChoice] (hne : Nonempty SailChoice.src.α) (d : Machine
     (fun _ ha => absurd ha (by rw [hd]; exact Std.ExtHashMap.not_mem_empty))
     (vex_canonical k hk) (fun _ _ _ h => absurd h (by rw [hd]; exact Std.ExtHashMap.not_mem_empty))
 
+/-- Kraken: from `startVex`, `add rax, rbx` and `vmovdqu ymm1, ymm2` leave rax = 7 and
+zmm1 = 2^200 + 7 (bit 200 copied: the move is 256 bits wide), at directive 2. -/
+theorem vex_two_steps :
+    Eventually step1C (fun s => s.data.regs.get64 .rax = 7#64 ∧
+      s.data.zmms.get512 .mm1 = (1#512 <<< 200) + 7#512 ∧ s.pc = Host.addrOf 2) startVex := by
+  refine .step _ (fun s => s.data.regs = sseRegs1 ∧ s.data.zmms = vexZ0 ∧
+    s.pc = Host.addrOf 1) ?_ fun s ⟨hr1, hz1, hp1⟩ => ?_
+  · unfold step1C
+    rw [step1_eq_instrEffect vex_prog_0 rfl, add_instrEffect]
+    refine ⟨⟨rfl, rfl, vex_next 0 (by omega)⟩, ?_, ?_⟩
+    · rw [vex_next 0 (by omega)]; exact vex_canonical 1 (by omega)
+    · decide +kernel
+  refine .step _ (fun s => s.data.regs.get64 .rax = 7#64 ∧
+    s.data.zmms.get512 .mm1 = (1#512 <<< 200) + 7#512 ∧ s.pc = Host.addrOf 2) ?_
+    fun s h => .done _ h
+  unfold step1C
+  rw [step1_eq_instrEffect vex_prog_1 hp1, Vex.vmovdquY_instrEffect]
+  refine ⟨⟨by rw [hr1]; exact (by decide +kernel : sseRegs1.get64 .rax = 7#64),
+    by rw [hz1]; exact (by decide +kernel : vexZ1.get512 .mm1 = (1#512 <<< 200) + 7#512),
+    vex_next 1 (by omega)⟩, ?_, ?_⟩
+  · rw [vex_next 1 (by omega)]; exact vex_canonical 2 (by omega)
+  · show Canonical (rspOf { s.data with zmms := _ })
+    rw [rspOf]; dsimp only; rw [hr1]
+    exact (by decide +kernel : Canonical (sseRegs1.get64 .rsp))
+
 /-- Kraken: from `startVex`, `add rax, rbx`, `vmovdqu ymm1, ymm2`, `vzeroupper` leave rax = 7 and
 zmm1 = 7 (all 512 bits), at directive 3. -/
 theorem vex_three_steps :
@@ -179,6 +207,27 @@ theorem headline_extX_vex_witness [SailChoice] (hne : Nonempty SailChoice.src.α
   obtain ⟨n, σ', s', hrun, ⟨hrax, hx, hpc⟩, hR', -, hd⟩ :=
     headline_extX (hints := fun _ => hintX0) startVex σ _ vexHost_progIn vex_encodableX hR
       vex_three_steps
+  refine ⟨σ, hR, n, σ', s', Nat.pos_of_ne_zero fun hn => ?_, hrun, hrax, hx, hpc, hR'⟩
+  subst hn
+  cases hrun
+  have := rDetermines Enc.encX (fun _ => hintX0) s' startVex σ hR' hR fun a => (hd a).symm
+  subst this
+  exact absurd hrax (by decide +kernel)
+
+/-- `headline_extX` on `vexHost` from `startVex`, stopped after the ymm move: a model run of at
+least one step to a state `R`-related to a Kraken state with zmm1 = 2^200 + 7, at directive 2.
+With `headline_extX_vex_witness` it observes both VEX steps: bit 200 set, then cleared. -/
+theorem headline_extX_vex_witness_move [SailChoice] (hne : Nonempty SailChoice.src.α) :
+    letI := vexHost
+    ∃ σ, R Enc.encX (fun _ => hintX0) startVex σ ∧
+      ∃ n σ' s', 0 < n ∧ runN n σ = some σ' ∧ s'.data.regs.get64 .rax = 7#64 ∧
+        s'.data.zmms.get512 .mm1 = (1#512 <<< 200) + 7#512 ∧ s'.pc = Host.addrOf 2 ∧
+        R Enc.encX (fun _ => hintX0) s' σ' := by
+  letI := vexHost
+  obtain ⟨σ, hR⟩ := vex_start_R hne startVex.data rfl 0 (by omega)
+  obtain ⟨n, σ', s', hrun, ⟨hrax, hx, hpc⟩, hR', -, hd⟩ :=
+    headline_extX (hints := fun _ => hintX0) startVex σ _ vexHost_progIn vex_encodableX hR
+      vex_two_steps
   refine ⟨σ, hR, n, σ', s', Nat.pos_of_ne_zero fun hn => ?_, hrun, hrax, hx, hpc, hR'⟩
   subst hn
   cases hrun

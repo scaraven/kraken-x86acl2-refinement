@@ -11,5 +11,5 @@ gcc -O2 -mavx -Wall -Wextra -o "$W/sse_hw" test/hw/sse/sse_hw.c
 timeout 600 lake env lean --run test/hw/vex/Emit.lean > "$W/cases.tsv"
 "$W/sse_hw" < "$W/cases.tsv" > "$W/results.txt"
 python3 -I test/hw/vex/check.py "$W/cases.tsv" "$W/results.txt"
-echo "# self-test: the same results against the legacy-SSE expectation (upper bytes kept) must differ:"
+echo "# self-test: against the legacy-SSE expectation (upper bytes kept) every case must differ:"
 python3 -I test/hw/vex/check.py "$W/cases.tsv" "$W/results.txt" --mutate | tail -1 || true

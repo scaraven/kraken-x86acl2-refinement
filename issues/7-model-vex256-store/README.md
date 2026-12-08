@@ -1,7 +1,8 @@
 # Issue 7 (I-7): the x86isa model's VEX.256 store writes 128 bits and zeroes the rest
 
-Status: FOUND BY READING (`doc/design/EXTEND-ABC.md` §3.5, round-1 review). The store step is
-confirmed in Lean at stage E12 (below); not run on hardware. Not filed anywhere.
+Status: FOUND BY READING (`doc/design/EXTEND-ABC.md` §3.5, round-1 review). Its cause, the
+store step, is stated in Lean at stage E12 (below); the whole-instruction counterexample is by
+reading; not run on hardware. Not filed anywhere.
 
 ## The defect
 
@@ -32,8 +33,11 @@ to exclude yet. To do when C-1 lands: the hardware cell "ymm store with a non-ze
 
 `KrakenRefinement/Model/Forms/Vex/StoreI7.lean`: `store_ignores_upper` (with mod ≠ 11,
 `x86_operand_to_zmm_mem … v.toNat …` equals the same call on `v`'s low 128 bits, for any
-`v : BitVec 256`) and `i7_counterexample` (the ymm values 2^200 + 5 and 5 differ, and the model's
-store step is the same computation for both). It is a statement about the store step, not a run
-of the whole `vmovdqu [m], ymm` instruction. The exclusion is checked by
-`Sim.Vex.not_vex_ymm_store`: no W256 `vmovups`/`vmovdqu` with a memory destination is in
-`S_vex`, the only C batch. The hardware cell is still to do.
+`v : BitVec 256`, at every operand size), `i7_store_step` (its instance at operand size 32 for
+the ymm values 2^200 + 5 and 5) and `i7_kraken_bytes` (the bytes Kraken's `storeAvx` writes for
+those two values differ at byte 25). These state the cause, not the defect: that the handler
+reaches the step with the full ymm value at operand size 32, and that `wme_size … 32` then writes
+16 zero bytes, is by reading. The exclusion is checked by `Ext.not_extX_ymm_store`
+(`KrakenRefinement/Ext/VexI7.lean`): no W256 `vmovups`/`vmovdqu` with a memory destination is in
+`S_extX`. The hardware cell is still to do (it needs the model executed on ymm state and a
+memory read-back; EXTEND-ABC "Stage E12 as landed").

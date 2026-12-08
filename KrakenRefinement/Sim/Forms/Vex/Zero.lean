@@ -40,7 +40,8 @@ theorem zmmVec_zeroUpper (z : RegZmms) : zmmVec z.zeroUpper = zeroUpperVec (zmmV
   rcases this with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl <;>
-  simp [zeroUpperVec, zmmVec, RegZmms.zeroUpper, RegZmms.set512, RegZmms.get512, take_eq_setWidth] <;>
+  simp [zeroUpperVec, zmmVec, RegZmms.zeroUpper, RegZmms.set512, RegZmms.get512,
+    take_eq_setWidth] <;>
     rfl
 
 theorem vzeroupper_effect [Host] (k : Nat) (aw : Width) (w : AvxWidth) (dat : MachineData)
