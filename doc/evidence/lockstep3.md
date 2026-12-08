@@ -252,11 +252,9 @@ Results (`results/cells-cnt0.md`, rows in `results/cells-cnt0.jsonl.gz`): 540 ru
 all passing (a) and (b), 0 mirror or block differences, 0 `undefined` steps, and 0 demonic steps.
 Each of the 15 cells has 360 steps over 12 states under all three sources. All three row sets
 plus these (`results/forms-combined.md`): **292 of 376 observed cells** meet the target. The
-other 84 are the 83 choice-limited cells and `nopalign`. For the other forms, the reviewer
-derived the reachable class sets and found them equal to the observed sets: add 9, add imm 7,
-sub/cmp 7, logic 3, or imm 2, inc 8, imul 8, shr $1 6, shr imm 8, shl imm 12, rol and readers 16.
-I did not derive them again independently. With that derivation and the 15 new cells, the
-observed cells are all the reachable cells.
+other 84 are the 83 choice-limited cells and `nopalign`.
+
+**Not covered: 28 reachable zero-count cells of the immediate shifts** (re-review R2, R1-2 carried). The same flag-keeping argument applies to the five `imm8:int` shift forms: an immediate that is 0 modulo the count mask (64, 128, 192 at 64 bits; a multiple of 32 at 32 and 8 bits) keeps the start flags, so all 16 classes are reachable, while 12 (`shl`) or 8 (`shr`) are observed. That leaves 4 + 8 + 8 + 4 + 4 = 28 reachable cells (`shl r64`, `shr r64`, `shr r32`, `shl r32`, `shl r8`, each `, imm8`) with 0 steps; the directed generator never draws such an immediate. The leanXMSS census has no shift by an immediate that is 0 mod the mask, and the step simulation for these forms is proved for every count (batch B2, `doc/evidence/c2-aluImm.md`), so this is a gap in the test evidence only. An earlier version of this paragraph said the observed cells were all the reachable cells; that was wrong for these forms.
 
 ### Condition codes of the flag readers
 
@@ -415,7 +413,7 @@ runner bridge imports, declares `main`.
 | compiled, never the kernel | yes (`#eval`) |
 | undefined resolved by search (Bool enumeration, words from the model) | yes: Bools/flags enumerated. Words are tried at 0, all-ones and every model GPR/zmm value after the step. The interpreters' hash values are added only for check (a) and the failure search `anyFail`, never for check (b) |
 | three choice sources varying `undefined_nat` | yes: trivial, all-ones, seeded random (`runChoice`) |
-| ≥ 100 steps × ≥ 10 states × 3 sources per (form × size × flag class) | per form (size in the key): 89/90. Per (form × flag class), out of the **observed** cells: random runs alone 88/316; with the directed runs (pass 2) 271/361; with the ext runs (pass 3) 277/361; with the zero-count runs (round 1) 292/376. 83 of the remaining 84 meet steps and states, and miss a choice source that cannot produce an architecturally undefined flag value. The other one is `nopalign` (I-2). The 361 of pass 3 left out 15 reachable zero-count cells of the `cl` forms. Round 1 added them (iii-d). For the other forms, observed equals reachable by the reviewer's derivation. Condition codes of the readers: see "Condition codes" |
+| ≥ 100 steps × ≥ 10 states × 3 sources per (form × size × flag class) | per form (size in the key): 89/90. Per (form × flag class), out of the **observed** cells: random runs alone 88/316; with the directed runs (pass 2) 271/361; with the ext runs (pass 3) 277/361; with the zero-count runs (round 1) 292/376. 83 of the remaining 84 meet steps and states, and miss a choice source that cannot produce an architecturally undefined flag value. The other one is `nopalign` (I-2). The 361 of pass 3 left out 15 reachable zero-count cells of the `cl` forms. Round 1 added them (iii-d). 28 reachable zero-count cells of the five `imm8:int` shift forms are not observed (iii-d); for the other forms observed equals reachable by the reviewer's derivation. Condition codes of the readers: see "Condition codes" |
 | full XMSS KAT run or a bounded prefix of stated length | KAT not run. xmss_verify: 1,000-step prefix on random inputs, at `shift8` |
 | mutation self-test | yes, by perturbing the leaf set (flag, store, jump, successor) and the model result (`mframe`, `merr`). The `ret` row is vacuous for `jump` (see above) |
 | σ loads only the bytes R names | yes: `buildσ` loads R's registers, the instruction bytes and `dmem` at `L`. No data-directive bytes, unless they are in `dmem` (the round constants) |
