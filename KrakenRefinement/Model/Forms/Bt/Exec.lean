@@ -61,6 +61,12 @@ theorem logbit_zext {n : Nat} (b : BitVec n) (j : Nat) (hj : j < n) (k : Nat) (h
     Bool.true_and]
   cases b.getLsbD j <;> simp [bool_to_bits]
 
+theorem logbit_zext32 (b : BitVec 64) (j : Nat) (hj : j < 32) (k : Nat) (hk : 64 ≤ k) :
+    logbit_bits (j : Int) (Sail.BitVec.zeroExtend ((b.setWidth 32).setWidth 64) k) =
+      bool_to_bits (b.getLsbD j) := by
+  rw [logbit_zext _ j (by omega) k hk]
+  simp [hj, show j < 64 by omega]
+
 variable [SailChoice]
 
 set_option maxRecDepth 4000 in
@@ -68,7 +74,6 @@ theorem dispatch_A3 (pm sr tr pf mp rex modrm sib) :
     two_byte_opcode_execute pm sr tr pf mp rex 0xA3#8 modrm sib =
       (do if ((0xF0#8 == (_get_prefixes_lck pf)) : Bool) then x86_fault "(:UD)" else pure ()
           x86_bt_0f_a3 pm sr tr pf rex 0xA3#8 modrm sib) := rfl
-
 
 /-- The `0F BA` group dispatch (`TwoByte:9384-9416`), as written there. -/
 def baChain (pm : proc_mode) (sr tr : BitVec 48) (pf : BitVec 52) (rex op modrm sib : BitVec 8) :
@@ -140,7 +145,6 @@ theorem bt_a3_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (L : N
   rw [write_iptr_run hcL (by rw [get?_insert_ne (by decide)]; exact hlog)]
   exact ⟨_, _, _, _, _, rfl⟩
 
-
 /-- `REX.W 0F BA /4 ib` on a register (mod = 11), after the two-byte decode (`L` bytes up to and
 including the ModRM byte; the imm8 at `pc + L`). -/
 theorem bt_ba_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
@@ -184,14 +188,6 @@ theorem bt_ba_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     Std.ExtDHashMap.get?_insert_self, insert_insert_same]
   rw [write_iptr_run hcL1 (by rw [get?_insert_ne (by decide)]; exact hlog)]
   exact ⟨_, _, _, _, _, rfl⟩
-
-
-omit [SailChoice] in
-theorem logbit_zext32 (b : BitVec 64) (j : Nat) (hj : j < 32) (k : Nat) (hk : 64 ≤ k) :
-    logbit_bits (j : Int) (Sail.BitVec.zeroExtend ((b.setWidth 32).setWidth 64) k) =
-      bool_to_bits (b.getLsbD j) := by
-  rw [logbit_zext _ j (by omega) k hk]
-  simp [hj, show j < 64 by omega]
 
 /-- `0F A3 /r` without REX.W on a register (mod = 11), after the two-byte decode. -/
 theorem bt32_a3_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (L : Nat) (hL : L ≤ 15)

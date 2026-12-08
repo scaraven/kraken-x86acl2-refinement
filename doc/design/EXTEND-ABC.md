@@ -1197,7 +1197,7 @@ review is clean, as in DESIGN §6.6.
 | E8 | tier 2, A-12/A-13 `S_narrow` | `Sim/Forms/Narrow/`, `Model/Forms/Narrow/` | 33 planned; 21 landed (the A-12 r,r cells and A-13; the 12 r,imm cells moved to E11, which landed them, "Stage E8 as landed") | 2,650-3,950 | 27-138 s | 1.8-2.5 GB |
 | E9 | encoder `Enc.encX`, `encExtX`, `instrSim_transfer` (first: its proof, §2.4), `refinementFor_enc_restrict`, G-enc rows (D-N) | `KR/Encoder/Vex.lean`, `KR/Glue/EncTransfer.lean`, `test/genc/` rows | 0 | 800-1,400 | 8-49 s | 1.8-2.5 GB |
 | E10 | A-SSE `S_sse` and C `S_C` (zmm library) | `KR/Ext/SetX.lean`, `Sim/Forms/Sse/`, `Sim/Forms/Vex/`, `Model/Lib/Zmm.lean` | 35 | 4,300-6,200 | 43-217 s | 1.8-8 GB (512-bit terms unmeasured; 8 GB is D-G's limit) |
-| E11 | mop-up (added after E8): A-12 r,imm `S_narrowRI`; A-8 `bt` `S_bt` | `Sim/Forms/NarrowRI/`, `Model/Forms/NarrowRI/`, `Sim/Forms/Bt/`, `Model/Forms/Bt/`, `KR/Ext/NarrowRI*.lean`, `KR/Ext/Bt*.lean`, `test/hw/narrowri/`, `test/hw/bt/` | 16 planned (12 r,imm cells, 4 `bt`); 16 landed (all 14 r,imm cells, 2 of them overlapping `TestRI8`/`AndRI8`, and the 4 `bt` cells; "Stage E11 as landed") | 1,969 (measured) | under 4 CPU-s per file (measured) | not measured |
+| E11 | mop-up (added after E8): A-12 r,imm `S_narrowRI`; A-8 `bt` `S_bt` | `Sim/Forms/NarrowRI/`, `Model/Forms/NarrowRI/`, `Sim/Forms/Bt/`, `Model/Forms/Bt/`, `KR/Ext/NarrowRI*.lean`, `KR/Ext/Bt*.lean`, `test/hw/narrowri/`, `test/hw/bt/` | 16 planned (12 r,imm cells, 4 `bt`); 16 landed (all 14 r,imm cells, 2 of them overlapping `TestRI8`/`AndRI8`, and the 4 `bt` cells; "Stage E11 as landed") | 1,896 (measured) | under 4 CPU-s per file (measured) | not measured |
 | EL | the step1 route, tier 2 (§2.6, D-R (a)): `RspKindX`, `rspKindX`, `StackDisciplineX`, `stackDisciplineX_of`, the `safe_*` lemmas of the new kinds (incl. the `rep` induction and `safe_avx`), `eventually_step1C_of_step1X` (a copy of `KR/Lift/Step1.lean`'s proof with the `jmpInd` case), `stackCheckX` and its soundness, `RefinementStep1XFor`, `headline_ext_step1X`, `headline_ext_retX`, `headline_step1_of_ext`, `headline_990_step1_of_ext`, `headline_ret_of_ext`, `headline_990_ret_of_ext`, the `stackCheckX` witness of §2.3 (6) (the joint witness after E6); in E10 also `headline_extX_step1X`. Runs after E0, in parallel with any later stage (shared files: `test/headline/Axioms.lean`, root imports; see the rule above) | `KR/Ext/Lift/Kinds.lean`, `KR/Ext/Lift/Step1.lean`, `KR/Ext/Lift/Check.lean`, `KR/Ext/Lift/Headline.lean` | 0 | 1,000-1,500 | 10-53 s | 1.9-2.5 GB |
 | — | optional D-K (b), a statement change | `Statement/Defs.lean` (edit), `Model/Mode.lean` (edit) | 0 | not estimated | — | — |
 
@@ -1618,9 +1618,9 @@ tag. `instrSim_narrowRI : InstrSimFor Enc.enc S_narrowRI` comes from the generic
   bytes equal GNU `as` output) and `headline_ext` applied to one Kraken step of `bt rax, rcx`
   from rax = 2, rcx = 65, which sets CF (`headline_ext_btRax_witness`). `bts` stays excluded
   (I-8).
-- *Measured.* 1,969 lines in 17 new Lean files (`S_narrowRI` 1,113 in 10, `S_bt` 856 in 7);
+- *Measured.* 1,896 lines in 17 new Lean files (`S_narrowRI` 1,113 in 10, `S_bt` 783 in 7);
   every file under 4 CPU-s user (`/usr/bin/time … lake env lean FILE`; the largest are
-  `NarrowRI/Enc.lean`, 2.5 s, and `Bt/Exec.lean`, 3.2 s).
+  `NarrowRI/Enc.lean`, 2.5 s, and `Bt/Exec.lean`, 3.4 s).
 
 ## 6. Testing plan
 

@@ -7,9 +7,9 @@ import KrakenRefinement.Sim.Forms.Bt.Sound
 * `bt_le_ext`: `S_bt ⊆ S_ext`, by `ext_embed`;
 * `progIn_ext_of_bt`: `ProgIn S_ext p` from the Boolean classifier `btB`;
 * `btProg`: 7 instructions covering the four forms, with and without a REX prefix, an offset
-  register and base among `r8`-`r15`, and immediates below, at and above the width;
+  register and base among `r8`-`r15`, and immediates below and above the width;
   `btProg_classified` checks it by kernel evaluation and `btB_rejects` checks that the
-  classifier rejects neighbouring forms outside the batch (`bts`, width 16, mixed widths).
+  classifier rejects neighbouring forms outside the batch (`bts`, widths 16 and 8).
 -/
 
 namespace KrakenRefinement.Ext

@@ -141,18 +141,21 @@ theorem dispatch_bt_ba {pm sr tr pn mp rex modrm sib} (hreg : _get_modr_m_reg mo
 
 end Dispatch
 
-theorem instrSim_btRR64 : InstrSimFor Enc.enc BtRR64 := by
+set_option hygiene false in
+/-- The register-offset proof (`0F A3 /r`) at one width: `W` is REX.W, `w` the width, `eff` the
+Kraken effect lemma, `ex` the model's exec lemma. -/
+local macro "bt_rr_sim" W:term:max w:term:max eff:ident ex:ident : tactic => `(tactic| (
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨aw, b, r, rfl⟩ := hS
   obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
   dsimp only [Enc.enc] at hbs
-  obtain ⟨rx, hrex, hbs'⟩ := enc_rr (pre := []) (W := true) (opc := [0x0f, 0xa3])
-    (rc := Enc.regCode (.low r .W64)) (r := Reg.low b .W64)
+  obtain ⟨rx, hrex, hbs'⟩ := enc_rr (pre := []) (W := $W) (opc := [0x0f, 0xa3])
+    (rc := Enc.regCode (.low r $w)) (r := Reg.low b $w)
     (by simp only [Enc.encodeAt, Enc.operationForms, Enc.btOp, Enc.opsz]; rfl) hbs
   change bs = [] ++ rx ++ [0x0f, 0xa3] ++ [Enc.modrm 3 (Enc.regNum r) (Enc.regNum b)] at hbs'
   have hrxl := rx_len hrex
   obtain ⟨hW, hRb, -, hB, -, hrx⟩ := rex_rxv hrex
-  rw [btRR64_instrEffect, ← hlen] at hstep
+  rw [$eff:ident, ← hlen] at hstep
   have hm := hR.mode
   have hrip := hR.pc.1
   obtain ⟨f, hf, -⟩ := hR.flags
@@ -171,7 +174,7 @@ theorem instrSim_btRR64 : InstrSimFor Enc.enc BtRR64 := by
     (by decide) hmb (Or.inl ⟨rfl, by simp [x86_decode_sib_p, hmd3], rfl⟩) M (by simp; omega)
   have hbi := regIdx_bit (k := 0#2) b hB
   have hri := regIdx_bit (k := 2#2) r hRb
-  obtain ⟨p, a, sg, o, cs, hexec⟩ := bt_a3_exec_run (sib := 0#8) hm M (by omega)
+  obtain ⟨p, a, sg, o, cs, hexec⟩ := $ex:ident (sib := 0#8) hm M (by omega)
     (fun j hj => hcan j (by omega)) pn hW hmd3 hf (by rw [hrm, hbi.1]; exact hR.regs.1 b)
     (by rw [hreg, hri.1]; exact hR.regs.1 r)
   have hrun := hfde.trans ((dispatch_bt_a3 σ).trans hexec)
@@ -180,156 +183,75 @@ theorem instrSim_btRR64 : InstrSimFor Enc.enc BtRR64 := by
     ← bool_to_bits_getLsbD sg, ← bool_to_bits_getLsbD o, ← hl'] at hrun
   obtain ⟨hQ, hC⟩ := hstep ⟨false, p.getLsbD 0, a.getLsbD 0, false, sg.getLsbD 0, o.getLsbD 0⟩
   exact sim_flags_rip hR hf _ _ _ _ _ _ cs hrun hQ rfl rfl rfl rfl rfl (by simp [hlen, ← hpc])
-    hC.1
+    hC.1))
+
+set_option hygiene false in
+/-- The imm8-offset proof (`0F BA /4 ib`) at one width `n` (64 or 32); arguments as `bt_rr_sim`. -/
+local macro "bt_ri_sim" W:term:max w:term:max n:term:max eff:ident ex:ident : tactic =>
+    `(tactic| (
+  intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
+  obtain ⟨aw, b, e, rfl⟩ := hS
+  obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
+  dsimp only [Enc.enc] at hbs
+  obtain ⟨rx, hrex, hbs'⟩ := enc_rr_imm8 (pre := []) (W := $W) (opc := [0x0f, 0xba])
+    (rc := Enc.digit 4) (r := Reg.low b $w) (e := e)
+    (by simp only [Enc.encodeAt, Enc.operationForms, Enc.btOp, Enc.opsz]; rfl) hbs
+  generalize hvv : Narrow.immV _ _ bs e = v at hbs'
+  change bs = [] ++ rx ++ [0x0f, 0xba] ++ [Enc.modrm 3 4 (Enc.regNum b)] ++ Enc.leBytes v 1
+    at hbs'
+  have hrxl := rx_len hrex
+  obtain ⟨hW, -, -, hB, -, hrx⟩ := rex_rxv hrex
+  rw [$eff:ident, ← hlen] at hstep
+  have hm := hR.mode
+  have hrip := hR.pc.1
+  obtain ⟨f, hf, -⟩ := hR.flags
+  obtain ⟨-, -, -, hfz, -, -⟩ := flagsAgree_bits hR.flags hf
+  obtain ⟨hmd3, hreg, hrm⟩ := modrm_fields_any 3 4 (Enc.regNum b) (by decide)
+  obtain ⟨M, hM⟩ : ∃ M, M = rx.length + 3 := ⟨_, rfl⟩
+  have hl' : bs.length = M + 1 := by rw [hbs']; simp [Enc.leBytes]; omega
+  have hmb : σ.mem[memKey (s.pc.toBitVec + BitVec.ofNat 64
+      ([] ++ rx ++ [(0x0f : UInt8), 0xba]).length)]? =
+      some (Enc.modrm 3 4 (Enc.regNum b)).toBitVec := by
+    have := hbytes (rx.length + 2) (by rw [hbs']; simp [Enc.leBytes])
+    simp only [List.nil_append, List.length_append, List.length_cons, List.length_nil]
+    rw [this]; simp [hbs']
+  have hib : σ.mem[memKey (s.pc.toBitVec + BitVec.ofNat 64 M)]? =
+      some (BitVec.ofInt 8 v) := by
+    have := hbytes M (by omega)
+    rw [this, ← leBytes_one]
+    congr 2
+    simp [hbs', hM, Enc.leBytes]
+  obtain ⟨pn, hfde⟩ := decode_two hm hrip hrx
+    ⟨[Enc.modrm 3 4 (Enc.regNum b)] ++ Enc.leBytes v 1, by rw [hbs']; simp⟩ hbytes 0
+    (by simp; omega)
+    (fun j hj => hcan j (by simp at hj ⊢; omega)) (fun pn => by revert pn; decide)
+    (by decide) hmb (Or.inl ⟨rfl, by simp [x86_decode_sib_p, hmd3], rfl⟩) M (by simp; omega)
+  have hbi := regIdx_bit (k := 0#2) b hB
+  have hreg4 : _get_modr_m_reg (Enc.modrm 3 4 (Enc.regNum b)).toBitVec = 4#3 := hreg
+  obtain ⟨p, a, sg, o, cs, hexec⟩ := $ex:ident (sib := 0#8) hm hrip M (by omega)
+    (fun j hj => hcan j (by omega)) pn hW hmd3 hreg4 hib hf
+    (by rw [hrm, hbi.1]; exact hR.regs.1 b)
+  have hrun := hfde.trans ((dispatch_bt_ba hreg4 σ).trans hexec)
+  have hbit : (BitVec.ofInt 8 v).toNat % $n = immBit k e $n := by
+    rw [← hvv, Narrow.immV, Int64.toInt, ofInt8_toInt, hlen]
+    rfl
+  simp only [btPost, btFlags_eq, hbit] at hrun
+  rw [hfz, ← bool_to_bits_getLsbD p, ← bool_to_bits_getLsbD a,
+    ← bool_to_bits_getLsbD sg, ← bool_to_bits_getLsbD o, ← hl'] at hrun
+  obtain ⟨hQ, hC⟩ := hstep ⟨false, p.getLsbD 0, a.getLsbD 0, false, sg.getLsbD 0, o.getLsbD 0⟩
+  exact sim_flags_rip hR hf _ _ _ _ _ _ cs hrun hQ rfl rfl rfl rfl rfl (by simp [hlen, ← hpc])
+    hC.1))
+
+theorem instrSim_btRR64 : InstrSimFor Enc.enc BtRR64 := by
+  bt_rr_sim true .W64 btRR64_instrEffect bt_a3_exec_run
 
 theorem instrSim_btRR32 : InstrSimFor Enc.enc BtRR32 := by
-  intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
-  obtain ⟨aw, b, r, rfl⟩ := hS
-  obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
-  dsimp only [Enc.enc] at hbs
-  obtain ⟨rx, hrex, hbs'⟩ := enc_rr (pre := []) (W := false) (opc := [0x0f, 0xa3])
-    (rc := Enc.regCode (.low r .W32)) (r := Reg.low b .W32)
-    (by simp only [Enc.encodeAt, Enc.operationForms, Enc.btOp, Enc.opsz]; rfl) hbs
-  change bs = [] ++ rx ++ [0x0f, 0xa3] ++ [Enc.modrm 3 (Enc.regNum r) (Enc.regNum b)] at hbs'
-  have hrxl := rx_len hrex
-  obtain ⟨hW, hRb, -, hB, -, hrx⟩ := rex_rxv hrex
-  rw [btRR32_instrEffect, ← hlen] at hstep
-  have hm := hR.mode
-  have hrip := hR.pc.1
-  obtain ⟨f, hf, -⟩ := hR.flags
-  obtain ⟨-, -, -, hfz, -, -⟩ := flagsAgree_bits hR.flags hf
-  obtain ⟨hmd3, hreg, hrm⟩ := modrm_fields_any 3 (Enc.regNum r) (Enc.regNum b) (by decide)
-  obtain ⟨M, hM⟩ : ∃ M, M = rx.length + 3 := ⟨_, rfl⟩
-  have hl' : bs.length = M := by rw [hbs']; simp; omega
-  have hmb : σ.mem[memKey (s.pc.toBitVec + BitVec.ofNat 64
-      ([] ++ rx ++ [(0x0f : UInt8), 0xa3]).length)]? =
-      some (Enc.modrm 3 (Enc.regNum r) (Enc.regNum b)).toBitVec := by
-    have := hbytes (rx.length + 2) (by rw [hbs']; simp)
-    simp only [List.nil_append, List.length_append, List.length_cons, List.length_nil]
-    rw [this]; simp [hbs']
-  obtain ⟨pn, hfde⟩ := decode_two hm hrip hrx ⟨_, hbs'⟩ hbytes 0 (by simp; omega)
-    (fun j hj => hcan j (by rw [hbs']; simp at hj ⊢; omega)) (fun pn => by revert pn; decide)
-    (by decide) hmb (Or.inl ⟨rfl, by simp [x86_decode_sib_p, hmd3], rfl⟩) M (by simp; omega)
-  have hbi := regIdx_bit (k := 0#2) b hB
-  have hri := regIdx_bit (k := 2#2) r hRb
-  obtain ⟨p, a, sg, o, cs, hexec⟩ := bt32_a3_exec_run (sib := 0#8) hm M (by omega)
-    (fun j hj => hcan j (by omega)) pn hW hmd3 hf (by rw [hrm, hbi.1]; exact hR.regs.1 b)
-    (by rw [hreg, hri.1]; exact hR.regs.1 r)
-  have hrun := hfde.trans ((dispatch_bt_a3 σ).trans hexec)
-  simp only [btPost, btFlags_eq] at hrun
-  rw [hfz, ← bool_to_bits_getLsbD p, ← bool_to_bits_getLsbD a,
-    ← bool_to_bits_getLsbD sg, ← bool_to_bits_getLsbD o, ← hl'] at hrun
-  obtain ⟨hQ, hC⟩ := hstep ⟨false, p.getLsbD 0, a.getLsbD 0, false, sg.getLsbD 0, o.getLsbD 0⟩
-  exact sim_flags_rip hR hf _ _ _ _ _ _ cs hrun hQ rfl rfl rfl rfl rfl (by simp [hlen, ← hpc])
-    hC.1
-
+  bt_rr_sim false .W32 btRR32_instrEffect bt32_a3_exec_run
 
 theorem instrSim_btRI64 : InstrSimFor Enc.enc BtRI64 := by
-  intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
-  obtain ⟨aw, b, e, rfl⟩ := hS
-  obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
-  dsimp only [Enc.enc] at hbs
-  obtain ⟨rx, hrex, hbs'⟩ := enc_rr_imm8 (pre := []) (W := true) (opc := [0x0f, 0xba])
-    (rc := Enc.digit 4) (r := Reg.low b .W64) (e := e)
-    (by simp only [Enc.encodeAt, Enc.operationForms, Enc.btOp, Enc.opsz]; rfl) hbs
-  generalize hvv : Narrow.immV _ _ bs e = v at hbs'
-  change bs = [] ++ rx ++ [0x0f, 0xba] ++ [Enc.modrm 3 4 (Enc.regNum b)] ++ Enc.leBytes v 1
-    at hbs'
-  have hrxl := rx_len hrex
-  obtain ⟨hW, -, -, hB, -, hrx⟩ := rex_rxv hrex
-  rw [btRI64_instrEffect, ← hlen] at hstep
-  have hm := hR.mode
-  have hrip := hR.pc.1
-  obtain ⟨f, hf, -⟩ := hR.flags
-  obtain ⟨-, -, -, hfz, -, -⟩ := flagsAgree_bits hR.flags hf
-  obtain ⟨hmd3, hreg, hrm⟩ := modrm_fields_any 3 4 (Enc.regNum b) (by decide)
-  obtain ⟨M, hM⟩ : ∃ M, M = rx.length + 3 := ⟨_, rfl⟩
-  have hl' : bs.length = M + 1 := by rw [hbs']; simp [Enc.leBytes]; omega
-  have hmb : σ.mem[memKey (s.pc.toBitVec + BitVec.ofNat 64
-      ([] ++ rx ++ [(0x0f : UInt8), 0xba]).length)]? =
-      some (Enc.modrm 3 4 (Enc.regNum b)).toBitVec := by
-    have := hbytes (rx.length + 2) (by rw [hbs']; simp [Enc.leBytes])
-    simp only [List.nil_append, List.length_append, List.length_cons, List.length_nil]
-    rw [this]; simp [hbs']
-  have hib : σ.mem[memKey (s.pc.toBitVec + BitVec.ofNat 64 M)]? =
-      some (BitVec.ofInt 8 v) := by
-    have := hbytes M (by omega)
-    rw [this, ← leBytes_one]
-    congr 2
-    simp [hbs', hM, Enc.leBytes]
-  obtain ⟨pn, hfde⟩ := decode_two hm hrip hrx
-    ⟨[Enc.modrm 3 4 (Enc.regNum b)] ++ Enc.leBytes v 1, by rw [hbs']; simp⟩ hbytes 0
-    (by simp; omega)
-    (fun j hj => hcan j (by simp at hj ⊢; omega)) (fun pn => by revert pn; decide)
-    (by decide) hmb (Or.inl ⟨rfl, by simp [x86_decode_sib_p, hmd3], rfl⟩) M (by simp; omega)
-  have hbi := regIdx_bit (k := 0#2) b hB
-  have hreg4 : _get_modr_m_reg (Enc.modrm 3 4 (Enc.regNum b)).toBitVec = 4#3 := hreg
-  obtain ⟨p, a, sg, o, cs, hexec⟩ := bt_ba_exec_run (sib := 0#8) hm hrip M (by omega)
-    (fun j hj => hcan j (by omega)) pn hW hmd3 hreg4 hib hf
-    (by rw [hrm, hbi.1]; exact hR.regs.1 b)
-  have hrun := hfde.trans ((dispatch_bt_ba hreg4 σ).trans hexec)
-  have hbit : (BitVec.ofInt 8 v).toNat % 64 = immBit k e 64 := by
-    rw [← hvv, Narrow.immV, Int64.toInt, ofInt8_toInt, hlen]
-    rfl
-  simp only [btPost, btFlags_eq, hbit] at hrun
-  rw [hfz, ← bool_to_bits_getLsbD p, ← bool_to_bits_getLsbD a,
-    ← bool_to_bits_getLsbD sg, ← bool_to_bits_getLsbD o, ← hl'] at hrun
-  obtain ⟨hQ, hC⟩ := hstep ⟨false, p.getLsbD 0, a.getLsbD 0, false, sg.getLsbD 0, o.getLsbD 0⟩
-  exact sim_flags_rip hR hf _ _ _ _ _ _ cs hrun hQ rfl rfl rfl rfl rfl (by simp [hlen, ← hpc])
-    hC.1
+  bt_ri_sim true .W64 64 btRI64_instrEffect bt_ba_exec_run
 
 theorem instrSim_btRI32 : InstrSimFor Enc.enc BtRI32 := by
-  intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
-  obtain ⟨aw, b, e, rfl⟩ := hS
-  obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
-  dsimp only [Enc.enc] at hbs
-  obtain ⟨rx, hrex, hbs'⟩ := enc_rr_imm8 (pre := []) (W := false) (opc := [0x0f, 0xba])
-    (rc := Enc.digit 4) (r := Reg.low b .W32) (e := e)
-    (by simp only [Enc.encodeAt, Enc.operationForms, Enc.btOp, Enc.opsz]; rfl) hbs
-  generalize hvv : Narrow.immV _ _ bs e = v at hbs'
-  change bs = [] ++ rx ++ [0x0f, 0xba] ++ [Enc.modrm 3 4 (Enc.regNum b)] ++ Enc.leBytes v 1
-    at hbs'
-  have hrxl := rx_len hrex
-  obtain ⟨hW, -, -, hB, -, hrx⟩ := rex_rxv hrex
-  rw [btRI32_instrEffect, ← hlen] at hstep
-  have hm := hR.mode
-  have hrip := hR.pc.1
-  obtain ⟨f, hf, -⟩ := hR.flags
-  obtain ⟨-, -, -, hfz, -, -⟩ := flagsAgree_bits hR.flags hf
-  obtain ⟨hmd3, hreg, hrm⟩ := modrm_fields_any 3 4 (Enc.regNum b) (by decide)
-  obtain ⟨M, hM⟩ : ∃ M, M = rx.length + 3 := ⟨_, rfl⟩
-  have hl' : bs.length = M + 1 := by rw [hbs']; simp [Enc.leBytes]; omega
-  have hmb : σ.mem[memKey (s.pc.toBitVec + BitVec.ofNat 64
-      ([] ++ rx ++ [(0x0f : UInt8), 0xba]).length)]? =
-      some (Enc.modrm 3 4 (Enc.regNum b)).toBitVec := by
-    have := hbytes (rx.length + 2) (by rw [hbs']; simp [Enc.leBytes])
-    simp only [List.nil_append, List.length_append, List.length_cons, List.length_nil]
-    rw [this]; simp [hbs']
-  have hib : σ.mem[memKey (s.pc.toBitVec + BitVec.ofNat 64 M)]? =
-      some (BitVec.ofInt 8 v) := by
-    have := hbytes M (by omega)
-    rw [this, ← leBytes_one]
-    congr 2
-    simp [hbs', hM, Enc.leBytes]
-  obtain ⟨pn, hfde⟩ := decode_two hm hrip hrx
-    ⟨[Enc.modrm 3 4 (Enc.regNum b)] ++ Enc.leBytes v 1, by rw [hbs']; simp⟩ hbytes 0
-    (by simp; omega)
-    (fun j hj => hcan j (by simp at hj ⊢; omega)) (fun pn => by revert pn; decide)
-    (by decide) hmb (Or.inl ⟨rfl, by simp [x86_decode_sib_p, hmd3], rfl⟩) M (by simp; omega)
-  have hbi := regIdx_bit (k := 0#2) b hB
-  have hreg4 : _get_modr_m_reg (Enc.modrm 3 4 (Enc.regNum b)).toBitVec = 4#3 := hreg
-  obtain ⟨p, a, sg, o, cs, hexec⟩ := bt32_ba_exec_run (sib := 0#8) hm hrip M (by omega)
-    (fun j hj => hcan j (by omega)) pn hW hmd3 hreg4 hib hf
-    (by rw [hrm, hbi.1]; exact hR.regs.1 b)
-  have hrun := hfde.trans ((dispatch_bt_ba hreg4 σ).trans hexec)
-  have hbit : (BitVec.ofInt 8 v).toNat % 32 = immBit k e 32 := by
-    rw [← hvv, Narrow.immV, Int64.toInt, ofInt8_toInt, hlen]
-    rfl
-  simp only [btPost, btFlags_eq, hbit] at hrun
-  rw [hfz, ← bool_to_bits_getLsbD p, ← bool_to_bits_getLsbD a,
-    ← bool_to_bits_getLsbD sg, ← bool_to_bits_getLsbD o, ← hl'] at hrun
-  obtain ⟨hQ, hC⟩ := hstep ⟨false, p.getLsbD 0, a.getLsbD 0, false, sg.getLsbD 0, o.getLsbD 0⟩
-  exact sim_flags_rip hR hf _ _ _ _ _ _ cs hrun hQ rfl rfl rfl rfl rfl (by simp [hlen, ← hpc])
-    hC.1
+  bt_ri_sim false .W32 32 btRI32_instrEffect bt32_ba_exec_run
 
 end KrakenRefinement.Sim.Bt
