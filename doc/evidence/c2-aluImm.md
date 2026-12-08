@@ -1,11 +1,10 @@
 # Stage C2, batch B2 `AluImm`: register-immediate ALU, unary, shifts
 
-Batch B2 of `doc/evidence/stageC-plan.md` section 2. Sixteen form predicates are proved as
-`InstrSimFor Enc.enc F` (eleven in pass 1, five in pass 2). Each holds for every hint, every
-address width `aw`, every register and every immediate or count value. Together they cover 181 of
-the 190 census instructions assigned to B2. The plan's `ShiftI 32` {shr, shl}, `ShiftI 8 shl` and
-`Shrd64` are not proved; they cover the other 9 instructions (see "Forms not proved"). There are
-no findings.
+Batch B2 of `doc/evidence/stageC-plan.md` section 2. Nineteen form predicates are proved as
+`InstrSimFor Enc.enc F` (eleven in pass 1, five in pass 2, three in pass 3). Each holds for every
+hint, every address width `aw`, every register and every immediate or count value. Together they
+cover 188 of the 190 census instructions assigned to B2. The plan's `Shrd64` is not proved; it
+covers the other 2 instructions (see "Forms not proved"). There are no findings.
 
 ## Result
 
@@ -14,7 +13,8 @@ no findings.
 ```lean
 def S_aluImm (i : Instr) : Prop :=
   AddRI64 i ∨ SubRI64 i ∨ AndRI64 i ∨ CmpRaxImm i ∨ Not64 i ∨ Inc64 i ∨ RolI64 i ∨ ShlI64 i ∨
-    ShrI64 i ∨ ShlCL64 i ∨ ShrCL64 i ∨ CmpRI32 i ∨ OrRI32 i ∨ TestRI8 i ∨ AndRI8 i ∨ Inc8 i
+    ShrI64 i ∨ ShlCL64 i ∨ ShrCL64 i ∨ CmpRI32 i ∨ OrRI32 i ∨ TestRI8 i ∨ AndRI8 i ∨ Inc8 i ∨
+      ShlI32 i ∨ ShrI32 i ∨ ShlI8 i
 
 theorem instrSim_aluImm : InstrSimFor Enc.enc S_aluImm
 ```
@@ -44,11 +44,15 @@ on `[propext]` only.
 | `TestRI8` | `∃ aw d e, i = .regular aw .W8 (.test (.reg (.low d .W8)) (.imm e))` | `AluRI8.lean` | 4 |
 | `AndRI8` | `∃ aw d e, i = .regular aw .W8 (.and (.reg (.low d .W8)) (.imm e))` | `AluRI8.lean` | 2 |
 | `Inc8` | `∃ aw d, i = .regular aw .W8 (.inc (.reg (.low d .W8)))` | `Inc8.lean` | 1 |
-| total | | | 181 |
+| `ShlI32` | `∃ aw d e, i = .regular aw .W32 (.shl (.reg (.low d .W32)) (.imm8 e))` | `Shift32.lean` | 2 |
+| `ShrI32` | `∃ aw d e, i = .regular aw .W32 (.shr (.reg (.low d .W32)) (.imm8 e))` | `Shift32.lean` | 4 |
+| `ShlI8` | `∃ aw d e, i = .regular aw .W8 (.shl (.reg (.low d .W8)) (.imm8 e))` | `Shift8.lean` | 1 |
+| total | | | 188 |
 
 These are the plan's `AluRI64 op` for op ∈ {add, sub, and}, `CmpRaxImm`, `Not64`, `Inc64`,
 `ShiftI 64 op` for op ∈ {rol, shl, shr}, `ShiftCL64 op` for op ∈ {shl, shr}, `AluRI32 op` for
-op ∈ {cmp, or}, `AluRI8 op` for op ∈ {test, and}, and `Inc8`. In `TestRI8`, `.reg` is the
+op ∈ {cmp, or}, `AluRI8 op` for op ∈ {test, and}, `Inc8`, `ShiftI 32 op` for op ∈ {shl, shr}
+and `ShiftI 8 shl`. In `TestRI8`, `.reg` is the
 `RegOrMem` constructor (the plan's note); `.low d .W8` ranges over al..dil and r8b..r15b, so ah..bh
 are excluded by the shape, as the plan's `R8` notation says. Each operation
 has its own predicate (`AddRI64` rather than `AluRI64 .add`), as in B1's `OrRR32`/`AddRR32`.
@@ -66,9 +70,29 @@ The encodings covered are all those `Enc.enc` can emit for these shapes under an
 * `AluRI8`: `[40|41] F6 /0 ib`, `A8 ib` (al), `[40|41] 80 /4 ib`, `24 ib` (al); REX `40` for
   spl..dil, `41` for r8b..r15b (`setccRex`). The imm8 holds a value in `[-128, 256)`.
 * `Inc8`: `[40|41] FE /0`.
+* `ShiftI 32`: `[41] D1 /k` (count value 1, under `imm := auto` or `short`) and `[41] C1 /k ib`
+  (`enc_shift32_imm`).
+* `ShiftI 8 shl`: `[40|41] D0 /4` and `[40|41] C0 /4 ib` (`enc_shl8_imm`).
+
+### Shifts at 32 and 8 bits (pass 3)
+* Count: without REX.W both sides mask the count byte to 5 bits (Kraken `interpMasked` at
+  `.W32`/`.W8`, the model `countmask = 31`, `count_mask31`, `count_and31`).
+* 32 bits: count classes 0, 1, 2..31. Both sides write the zero-extended 32-bit result, also for
+  count 0 (Kraken's comment in `Operation.interp`; the model's `wr32`). Flags as at 64 bits:
+  count 0 keeps all six; count 1: AF undefined on both sides, OF defined; 2..31: AF and OF
+  undefined on both sides (`ShiftSpec32.lean`, `Sim/Forms/AluImm/Shift32.lean` `shl32_eff_*`,
+  `shr32_eff_*`).
+* 8 bits (`shl`): count classes 0, 1, 2..7 and 8..31. For 8..31 Kraken leaves CF undefined
+  (`count < w.bits` fails), and AF, OF; the model (`sal_shl_spec_8`, branch `8 ≤ src`) leaves CF,
+  AF and OF undefined too (`cfAfOfMask`), and both write PF/ZF/SF of the result, which is 0. Both
+  replace only the low byte (`mergeLow8`, Kraken's `replaceLow`).
+* The model's size-4 write is restated as the size-8 write of the zero-extended low half
+  (`write_rgfi_size4_eq8`), the size-1 write after `write_user_rflags` as the size-8 write of the
+  merged register (`wur_write1_run`), so the 64-bit post lemma `sim_wur_gpr` serves all widths.
 
 The encoder lemmas are `enc_alu_ri64`, `enc_not64`, `enc_inc64`, `enc_shift64_imm`,
-`enc_shift64_cl`, `enc_alu_ri32`, `enc_and_ri8`, `enc_test_ri8` and `enc_inc8`.
+`enc_shift64_cl`, `enc_alu_ri32`, `enc_and_ri8`, `enc_test_ri8`, `enc_inc8`, `enc_shift32_imm`
+and `enc_shl8_imm`.
 
 ### Immediates (pass 2)
 
@@ -142,14 +166,15 @@ the full-width fields, `ofInt32_toInt`/`ofInt8_toInt` Kraken's side.
 
 | plan predicate | census instr. | missing pieces |
 |---|---|---|
-| `ShiftI 32 op`, op ∈ {shr, shl} | 4+2 | group 2 at size 4 (`C1`/`D1` without REX.W), the 32-bit `shr`/`shl` specs per count, Kraken's 32-bit shift with zero-extension |
-| `ShiftI 8 shl` | 1 | group 2 at size 1 (`C0`/`D0`), 8-bit `shl` spec, 8-bit write |
-| `Shrd64` | 2 | the two-byte handler for `REX.W 0F AD /r` (after `setcc_exec_run`), the model's `shrd` flags against Kraken's |
-| total | 9 | |
+| `Shrd64` | 2 | the two-byte handler for `REX.W 0F AD /r` (after `setcc_exec_run`), the `shrd_spec_64` runs per count |
+| total | 2 | |
 
-Reason: these forms were not reached (pass 1 reached none of the seven, pass 2 proved four of
-them). None was attempted, so there is no measurement
-showing that any of them is too expensive. Nothing found suggests that any of them is false. The
+Reason: not reached (pass 3 proved the other three forms of the pass-2 list). Not attempted, so
+there is no measurement showing it is too expensive. Reading `shrd_spec_64`
+(`vendor/x86isa/Out/ShiftsSpec.lean:1133`) against Kraken's `.shrd` (`Semantics.lean`, the `.shrd`
+case of `Operation.interp`) for counts 0..63 shows the same result (`(src ++ dst) >>> c`, low 64
+bits), CF = `dst` bit `c - 1`, OF defined only for count 1 as `msb dst != msb result`, AF
+undefined, PF/ZF/SF of the result; nothing suggests the form is false (reading only, not proved). The
 plan's `ShiftI w op` also names `rol` at 32 and 8 bits and `shr` at 8 bits; these have no census
 instructions and are not proved either.
 
@@ -157,13 +182,14 @@ instructions and are not proved either.
 
 `test/c2-aluImm/run.sh LEANVM_FORMAL_DIR WORKDIR` builds the `test/census` project with `aluImmB`
 added and checks `test/c2-aluImm/AluImmCount.lean` with `decide +kernel`. That file holds:
-* per-program counts of `aluImmB`: `[3, 3, 13, 111, 2, 3, 14, 32]`, total 181;
+* per-program counts of `aluImmB`: `[3, 3, 16, 111, 2, 3, 14, 36]`, total 188 (pass 3; 181 in
+  pass 2);
 * per-form totals equal to the census rows of `test/census/results/raw-llvm.tsv`;
 * `aluImm_disjoint`: no accepted instruction is in `S_pilot ∨ S_lib7`;
-* a test-local classifier `unprovedB` for the three forms not proved, with counts
-  `[0, 0, 3, 0, 0, 0, 0, 6]`;
+* a test-local classifier `unprovedB` for the form not proved (`Shrd64`), with counts
+  `[0, 0, 0, 0, 0, 0, 0, 2]`;
 * `plan_total`: `aluImmB ∨ unprovedB` accepts 190, so the plan's 190 is exact and the difference
-  of 9 is exactly the forms not proved.
+  of 2 is exactly the form not proved.
 
 Run (from the worktree, `test/c2-aluImm/run.sh ../../i2-branches/src990/formal
 ../c2-aluImm/census-proj`): the four `#print axioms` lines print `[propext]`, and the check of
@@ -171,6 +197,8 @@ Run (from the worktree, `test/c2-aluImm/run.sh ../../i2-branches/src990/formal
 reran the check in the same project (its `Classify.lean` and `AluImmCount.lean` are links to the
 worktree; `lake build KrakenRefinement.Sim.Forms.AluImm.Classify` there, then
 `lake env lean AluImmCount.lean`): `[propext]` four times, 13.29 s user, 0.56 s sys, 2 465 796 KB.
+Pass 3 reran `run.sh` with the same arguments (log `c2-aluImm/census-run-pass3.log`): `[propext]`
+four times, 13.72 s user, 0.65 s sys, 2 534 220 KB.
 
 ## Cost per file
 
@@ -214,6 +242,16 @@ Pass 2 files (and the pass-1 files pass 2 changed), same command, load average a
 | Sim/Forms/AluImm/Inc8.lean | 1.46 | 0.38 | 1762228 | 91 |
 | Sim/Forms/AluImm/Classify.lean | 0.55 | 0.34 | 1626512 | 99 |
 | Sim/Forms/AluImm/Sound.lean | 1.79 | 0.37 | 1768104 | 67 |
+
+Pass 3 (new files):
+
+| file | user s | sys s | peak RSS KB | lines |
+|---|---|---|---|---|
+| Model/Forms/AluImm/ShiftSpec32.lean | 1.15 | 0.37 | 1737812 | 198 |
+| Model/Forms/AluImm/Shift32.lean | 1.12 | 0.36 | 1723156 | 129 |
+| Model/Forms/AluImm/Shift8.lean | 1.70 | 0.37 | 1754340 | 284 |
+| Sim/Forms/AluImm/Shift32.lean | 3.95 | 0.38 | 1806840 | 427 |
+| Sim/Forms/AluImm/Shift8.lean | 4.30 | 0.38 | 1833140 | 294 |
 
 Every file is under 10 CPU-s. The largest is `Sim/Forms/AluImm/AluRI32.lean` (9.38 s), whose
 encoder lemma `enc_alu_ri32` splits on the hint, `noAcc` and the fit of the value at each length.
