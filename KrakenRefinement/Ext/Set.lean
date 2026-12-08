@@ -8,6 +8,7 @@ import KrakenRefinement.Sim.Forms.Reg32
 import KrakenRefinement.Sim.Forms.Rot816
 import KrakenRefinement.Sim.Forms.Narrow
 import KrakenRefinement.Sim.Forms.NarrowRI
+import KrakenRefinement.Sim.Forms.Bt
 
 /-!
 # `S_ext`: the extended instruction set under the unchanged encoder `Enc.enc`
@@ -67,6 +68,7 @@ def S_A (i : Instr) : Prop :=
   ∨ Reg32.S_reg32 i
   ∨ Sim.Narrow.S_narrow i
   ∨ Sim.Narrow.S_narrowRI i
+  ∨ Sim.Bt.S_bt i
 
 set_option linter.unusedVariables false in
 /-- Group B (EXTEND-ABC §1.4): the disjunction of the landed B batches (string operations,
