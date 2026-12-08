@@ -22,12 +22,12 @@ def programs : List Program :=
 
 def total (f : Instr → Bool) : Nat := (programs.map (countInstrs f)).sum
 
--- per program, in the order of `programs` (sum 174)
+-- per program, in the order of `programs` (sum 180)
 theorem aluImm_count :
-    programs.map (countInstrs aluImmB) = [2, 2, 13, 111, 2, 3, 14, 27] := by
+    programs.map (countInstrs aluImmB) = [3, 3, 13, 111, 2, 3, 14, 31] := by
   decide +kernel
 
-theorem aluImm_total : total aluImmB = 174 := by decide +kernel
+theorem aluImm_total : total aluImmB = 180 := by decide +kernel
 
 -- per form, against the census rows (raw-llvm.tsv)
 theorem addRI64_total : total addRI64B = 26 := by decide +kernel
@@ -43,17 +43,18 @@ theorem shlCL64_total : total shlCL64B = 2 := by decide +kernel
 theorem shrCL64_total : total shrCL64B = 4 := by decide +kernel
 theorem cmpRI32_total : total cmpRI32B = 1 := by decide +kernel
 theorem orRI32_total : total orRI32B = 1 := by decide +kernel
+theorem testRI8_total : total testRI8B = 4 := by decide +kernel
+theorem andRI8_total : total andRI8B = 2 := by decide +kernel
 
 -- no instruction aluImmB accepts is in S_pilot ∨ S_lib7
 theorem aluImm_disjoint :
     programs.all (allInstrs fun i => !(aluImmB i && (pilotB i || lib7B i))) = true := by
   decide +kernel
 
-/-! The B2 forms of the plan not proved (test-local classifiers): `AluRI8` {test, and}, `Inc8`, `ShiftI` at 32 bits {shr, shl} and at 8 bits {shl}, `Shrd64`. -/
+/-! The B2 forms of the plan not proved (test-local classifiers): `Inc8`,
+`ShiftI` at 32 bits {shr, shl} and at 8 bits {shl}, `Shrd64`. -/
 
 def unprovedB : Instr → Bool
-  | .regular _ .W8 (.test (.reg (.low _ .W8)) (.imm _)) => true
-  | .regular _ .W8 (.and (.reg (.low _ .W8)) (.imm _)) => true
   | .regular _ .W8 (.inc (.reg (.low _ .W8))) => true
   | .regular _ .W32 (.shr (.reg (.low _ .W32)) (.imm8 _)) => true
   | .regular _ .W32 (.shl (.reg (.low _ .W32)) (.imm8 _)) => true
@@ -62,7 +63,7 @@ def unprovedB : Instr → Bool
   | _ => false
 
 theorem unproved_count :
-    programs.map (countInstrs unprovedB) = [1, 1, 3, 0, 0, 0, 0, 11] := by
+    programs.map (countInstrs unprovedB) = [0, 0, 3, 0, 0, 0, 0, 7] := by
   decide +kernel
 
 theorem plan_total : total (fun i => aluImmB i || unprovedB i) = 190 := by decide +kernel

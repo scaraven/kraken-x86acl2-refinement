@@ -2,15 +2,16 @@ import KrakenRefinement.Sim.Forms.AluImm.AluRI64
 import KrakenRefinement.Sim.Forms.AluImm.Unary64
 import KrakenRefinement.Sim.Forms.AluImm.Shift64
 import KrakenRefinement.Sim.Forms.AluImm.AluRI32
+import KrakenRefinement.Sim.Forms.AluImm.AluRI8
 
 /-!
 # Batch B2 (`AluImm`): the instruction set `S_aluImm`
 
 The disjunction of the B2 form predicates of `doc/evidence/stageC-plan.md` section 2 proved so far:
 `add`/`sub`/`and r64, imm` (`AluRI64`), `cmp rax, imm`, `not r64`, `inc r64`, `rol`/`shl`/`shr
-r64, imm8` (`ShiftI 64`), `shl`/`shr r64, cl` (`ShiftCL64`) and `cmp`/`or r32, imm`
-(`AluRI32`). `instrSim_aluImm` is the
-one-step simulation for all of them, assembled with `instrSim_or`.
+r64, imm8` (`ShiftI 64`), `shl`/`shr r64, cl` (`ShiftCL64`), `cmp`/`or r32, imm` (`AluRI32`) and
+`test`/`and r8, imm8` (`AluRI8`). `instrSim_aluImm` is the one-step simulation for all of them,
+assembled with `instrSim_or`.
 -/
 
 namespace KrakenRefinement.Sim.AluImm
@@ -18,13 +19,14 @@ namespace KrakenRefinement.Sim.AluImm
 /-- The instructions of batch B2 (the forms proved). -/
 def S_aluImm (i : Instr) : Prop :=
   AddRI64 i ∨ SubRI64 i ∨ AndRI64 i ∨ CmpRaxImm i ∨ Not64 i ∨ Inc64 i ∨ RolI64 i ∨ ShlI64 i ∨
-    ShrI64 i ∨ ShlCL64 i ∨ ShrCL64 i ∨ CmpRI32 i ∨ OrRI32 i
+    ShrI64 i ∨ ShlCL64 i ∨ ShrCL64 i ∨ CmpRI32 i ∨ OrRI32 i ∨ TestRI8 i ∨ AndRI8 i
 
 theorem instrSim_aluImm : InstrSimFor Enc.enc S_aluImm :=
   instrSim_or instrSim_addRI64 <| instrSim_or instrSim_subRI64 <| instrSim_or instrSim_andRI64 <|
     instrSim_or instrSim_cmpRaxImm <| instrSim_or instrSim_not64 <| instrSim_or instrSim_inc64 <|
     instrSim_or instrSim_rolI64 <| instrSim_or instrSim_shlI64 <| instrSim_or instrSim_shrI64 <|
     instrSim_or instrSim_shlCL64 <| instrSim_or instrSim_shrCL64 <|
-    instrSim_or instrSim_cmpRI32 instrSim_orRI32
+    instrSim_or instrSim_cmpRI32 <| instrSim_or instrSim_orRI32 <|
+    instrSim_or instrSim_testRI8 instrSim_andRI8
 
 end KrakenRefinement.Sim.AluImm
