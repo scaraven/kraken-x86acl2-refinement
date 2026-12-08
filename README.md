@@ -89,9 +89,11 @@ covered:
   leanVM's ELF witness (issue I-2). `headline_i2` states the gap as a theorem.
 - **The premise is `step1C`, not Kraken's `step1`.** `step1C` additionally
   requires every successor to have a canonical pc and rsp, which Kraken does not
-  check (issue I-1a). `eventually_step1C_of_inv_until` lifts a `step1` proof
-  given a canonicity invariant. It is exercised only on a three-instruction leaf,
-  not yet on a leanVM proof.
+  check (issue I-1a). `headline_step1` closes the gap generically: it takes
+  Kraken's plain `Eventually (step1 Host.exe)` premise, for every program that
+  passes a kernel-checked stack-discipline check (all eight vendored functions
+  do) and every start state with a mapped stack and an address-space margin
+  (`doc/evidence/lift.md`). No leanVM proof has been composed with it yet.
 - **The ELF is a stand-in.** It is assembled and linked by this project from
   leanVM's assembly text, because leanVM ships no binary.
 - **No whole-function run is proved.** The start states are synthetic, not

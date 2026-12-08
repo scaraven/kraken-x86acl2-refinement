@@ -46,7 +46,7 @@ The intended route from it to the headline is `eventually_step1C_of_inv_until`
 That route has one instance, on the three-instruction leaf `push %rbx; pop %rbx; ret` with an
 invariant that is the concrete run itself (`leaf_eventually_step1C_lifted`, `Headline/Lift.lean`):
 it shows the lemma's hypotheses can be met at a `ret`. It has not been exercised on a leanVM proof
-or on a symbolic invariant (guard G4a, DESIGN §5.1, not delivered; §8). The `pop` into `rsp`
+or on a symbolic invariant (guard G4a, DESIGN §5.1, not delivered; §8). A generic lift now exists (`doc/evidence/lift.md`): `eventually_step1C_of_step1` turns any `Eventually (step1 Host.exe)` proof into `Eventually step1C` under a kernel-checked stack discipline on the program and address-space hypotheses on the start state, with no invariant from the caller, and `headline_step1` is the headline with Kraken's plain `step1` premise. What G4a still lacks is a leanVM proof composed with it. The `pop` into `rsp`
 exclusion and the rsp half of `CanonSucc` are model artefacts (I-1b, §7).
 
 `headline` assumes no signals: nothing overwrites the stack between two instructions. It therefore
@@ -200,7 +200,7 @@ theorem headline_memcpy_witness [SailChoice] (hne : Nonempty SailChoice.src.α) 
 | `ProgIn S_xmss Host.prog` | every instruction of the host program is in `S_xmss`, and none is a `pop` into `rsp` | all eight programs' code (`<p>_progIn`), each single-function host program (`<p>Host_progIn`), and `sixHost`'s program (`sixHost_progIn`) |
 | `Encodable Enc.enc hints` | the verified encoder, given the hints, produces for every instruction exactly as many bytes as the layout gives it, and all code addresses are canonical | hints `fun _ => {}` (the default): `six_encodable`, `<p>_encodable` for the six programs. FALSE for xmss_verify and wots_leaf at their ELF layout (`headline_i2`) |
 | `R Enc.enc hints s σ` | the model state agrees with the Kraken state: registers, flags, pc, data memory byte for byte, the encoder's bytes of every instruction in the model's memory, code disjoint from data, 64-bit user mode | left as a premise; satisfiable for the six synthetic start states on `sixHost` (stack, GOT words, zeroed buffer, `.rodata`; no run to `ret` claimed, §1) for every choice source with an inhabited state type (`headline_start`, from `start_R`; instantiated at `trivialChoiceSource` in `test/headline/Axioms.lean`). Not shown for the single-function hosts `<p>Host` |
-| `Eventually step1C post s` | Kraken proves that every run from `s` reaches a state satisfying `post`, with every intermediate pc and rsp canonical (`CanonSucc`, provisional decision D-A) | left as a premise; satisfiable at `startMemcpy` for one step (`memcpy_first_step`). leanVM proves `Eventually (step1 Host.exe)`; `eventually_step1C_of_inv_until` would lift it given a canonicity invariant, a route instantiated only on a concrete leaf run (`Headline/Lift.lean`), not on a leanVM proof (G4a not delivered) |
+| `Eventually step1C post s` | Kraken proves that every run from `s` reaches a state satisfying `post`, with every intermediate pc and rsp canonical (`CanonSucc`, provisional decision D-A) | left as a premise; satisfiable at `startMemcpy` for one step (`memcpy_first_step`). leanVM proves `Eventually (step1 Host.exe)`; `eventually_step1C_of_inv_until` would lift it given a canonicity invariant, a route instantiated only on a concrete leaf run (`Headline/Lift.lean`), not on a leanVM proof (G4a not delivered). Since stage LIFT, `headline_step1` takes the plain `step1` premise directly under the hypotheses of `doc/evidence/lift.md`; no leanVM proof is composed with it |
 
 `ProgIn` and `Encodable` are discharged for the vendored leanVM programs (`vendor/leanxmss`,
 cross-checked against leanVM's own elaboration, `doc/evidence/programs.md` §1) at the layout of the
@@ -394,7 +394,7 @@ What a reader must accept to read the headline as a statement about x86:
   `eventually_step1C_of_inv_until` with a symbolic invariant. The lemma has one instance, on a
   concrete three-instruction leaf whose invariant is the run itself (`Headline/Lift.lean`); no
   instance on a leanVM proof exists, so the cost of the D-A side condition for leanVM is not
-  measured.
+  measured. A generic lift now exists (`doc/evidence/lift.md`): `eventually_step1C_of_step1` turns any `Eventually (step1 Host.exe)` proof into `Eventually step1C` under a kernel-checked stack discipline on the program and address-space hypotheses on the start state, with no invariant from the caller, and `headline_step1` is the headline with Kraken's plain `step1` premise. What G4a still lacks is a leanVM proof composed with it.
 * `Encodable` for xmss_verify and wots_leaf (I-2, decision D-B).
 * Claim E for a binary leanVM produces: leanVM builds none; the layout here is that of a local
   stand-in link (§1, §6 item 4).

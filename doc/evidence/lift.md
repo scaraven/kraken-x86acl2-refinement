@@ -21,16 +21,24 @@ pc and rsp. leanVM proves runs under Kraken's own `step1`. `eventually_step1C_of
 The lift is generic: it is one theorem for every program and every postcondition, and it does not
 look at the leanVM proof. A change to the x86-64 assembly changes only whether hypothesis (2)
 holds. That is a kernel-decided Boolean check (`stackCheck`) that is re-run on the new program.
-Nothing about the run has to be proved again.
+Nothing about the run has to be proved again. The check has **not** been run on the assembly at
+leanVM 3a2085219b: its Kraken programs are not in this build. That assembly adds one pattern
+absent from the vendored code, stack probes (`subq $4096,%rsp; movq $0,(%rsp)` repeated, then a
+smaller `subq`, and a large `addq` before the epilogue pops). `stackCheck` accepts that pattern
+on a small model program (a pinned test in `test/headline/Axioms.lean`), so the check is
+expected to pass. That is an expectation, not a result.
 
 `headline_step1 : RefinementStep1For Enc.enc S_xmss` (`Headline/Step1.lean`) is the headline
 with that premise. `RefinementStep1For` is `RefinementFor` (`Statement/Main.lean`) with
 `Eventually step1C post s` replaced by `Eventually (step1 Host.exe) post s`, plus hypotheses
 (2) to (5). Hypothesis (1) needs no new premise, because it is the second half of `Encodable`,
 which the headline already assumes. The corollary is `refinementStep1_of_refinement headline`.
-`headline_ret` is the same theorem for a postcondition of the shape of leanVM's `Spec`:
-`s'.pc = r ∧ rspOf s'.data = rspOf s.data + 8 ∧ Q s'`. Here (3) and (5) are discharged from
-`Canonical r` and `rspOf s.data ∈ s.data.dmem`.
+`headline_ret` is the same theorem for the postcondition of leanVM's `Spec`, written as `Spec`
+writes it: `st.pc = r ∧ rspOf st.data = rspOf s.data + 8#64 ∧ Q st.data` with `r : Int64` and
+`Q : MachineData → Prop`. Here (3) and (5) are discharged from `Canonical r.toBitVec` and
+`rspOf s.data ∈ s.data.dmem`. `test/headline/Axioms.lean` pins this: an `example` transcribes
+leanVM's `retOf` and `Spec` (Basic.lean at 3a2085219b) and passes `hspec m hP`, for
+`hspec : Spec entry P Q`, to `headline_ret` unchanged.
 
 The existing `eventually_step1C_of_inv_until` and `Headline/Lift.lean` are unchanged. The new
 lift is proved through `eventually_step1C_of_inv_until`, with the invariant `LiftInv`. No existing
@@ -72,11 +80,11 @@ statement changed (`Statement/*`, `Headline.lean`, `Headline/Lift.lean` are unto
 
 | Hypothesis | Holds for a Linux process because | Needed because |
 |---|---|---|
-| `CodeFits` | the text segment is in the lower canonical half; it is already a conjunct of `Encodable` | a jump into code that sits at a non-canonical address: Kraken steps there, hardware faults (I-1a). Argument only, see below |
+| `CodeFits` | the text segment is in the lower canonical half; it is already a conjunct of `Encodable` | argument below |
 | `post → CanonSucc` | a function returns to a canonical return address (the caller's), and rsp_entry + 8 is canonical under (4) and (5) | **Lean counterexample** `lift_needs_canonPost` |
 | `DomMargin` | `vm.mmap_min_addr` (65536 by default ≥ 2^13) keeps the bottom unmapped; x86-64 `TASK_SIZE` is `2^47 − 4096`, so the top page below 2^47 is never mapped | **Lean counterexample** `lift_needs_margin` (upper part); lower part: see below |
-| `StackNear` | at a function entry rsp points at the return address, which is mapped (leanVM's `retOf m` reads it) | argument below |
-| `StackDiscipline` | compiler-generated code moves rsp by push/pop/call/ret and immediate `sub`/`add` in prologues and epilogues; checked per program (§4) | argument below |
+| `StackNear` | at a function entry rsp points at the return address, which `call` wrote, so it is mapped. A run of a `Spec` that ends with the function's `ret` also shows it: that `ret` reads the 8 bytes at the entry rsp, and Kraken's read fails on unmapped bytes (`retOf` itself uses `getD 0` and does not require them mapped) | argument below |
+| `StackDiscipline` | frame-pointer-free compiler output moves rsp by push/pop/call/ret and immediate `sub`/`add` in prologues and epilogues; checked per program (§4). Frame-pointer code fails the check (§6) | argument below |
 
 **`lift_needs_canonPost`** (`Headline/Step1.lean`, on the leaf of `Statement/Witness.lean` at its
 `ret`): rsp = `0x7FFF_0000_1000` and the 8 bytes there hold `2^47`. The leaf passes the program
@@ -100,6 +108,13 @@ below 0 lands in the canonical upper half, so the lower bound may not be necessa
 statement. It was not shown necessary, and a more careful proof could drop it. It costs nothing
 on Linux (`mmap_min_addr`).
 
+**`CodeFits`** (argument). Take a `Host` whose layout puts a one-byte `nop` at `2^47 − 1` and a
+`ret` at `2^47`, with the 8 bytes at a lower-half rsp mapped and holding a canonical return
+address. The program passes the check, the domain satisfies the margin, rsp is mapped, and the
+post "pc at the return address" is canonical. Kraken's `step1` proves `nop` then `ret`. `step1C`
+fails at the `nop`, whose successor pc `2^47` is not canonical. This is the pc half of I-1a: on
+hardware the fetch at `2^47` faults.
+
 **`StackNear`** (argument). Take the program `push %rbx; sub $4096,%rsp; add $4096,%rsp; ret`,
 which passes the check. Start at the `sub` with an empty data memory (so `DomMargin` holds
 vacuously) and rsp = `2^64 − 2^47 + 8`, a canonical value. `sub` moves rsp into the
@@ -112,8 +127,11 @@ non-canonical gap and `add` moves it back. The postcondition "pc at the `ret`, r
   memory, the end state is canonical, and the intermediate rsp is not canonical.
 * `add $8192,%rsp; sub $8192,%rsp` near the top of the stack region. This breaks the `add`
   lookahead and the `sub` lookbehind.
-* A loop `L: sub $4096,%rsp; dec %rcx; jnz L` run 2^35 times. This puts a label at the `sub` and
-  breaks the lookbehind.
+* A loop `L: sub $4096,%rsp; dec %rcx; jnz L` with rcx = 2^52 on entry. It touches no memory.
+  After 2^52 iterations rsp has moved by 2^52 · 2^12 = 2^64, so it is back at its start value and
+  the end state is canonical. On the way it passes through the non-canonical gap: from a
+  lower-half rsp_0, rsp is in `[2^47, 2^64 − 2^47)` once the iteration count exceeds
+  `(rsp_0 + 2^47) / 4096`. The label at the `sub` breaks only the lookbehind.
 * The last clause, that every jump target is a defined label, is different. It is used by the
   proof but not shown necessary. Kraken resolves an undefined label to address `-1`
   (`getD (-1)` in `Executable.labels`). The proof needs to know that a jump never lands on a
@@ -158,7 +176,8 @@ check is recorded for when a layout exists.
   `Programs/Start.lean` has an `R` partner (for every choice source with an inhabited state
   type). Each also satisfies the program condition, `DomMargin` (`startMem_domMargin`, every
   mapped byte is in `[0x2001c8, 0x7FFF_0000_8000)`) and a mapped rsp (so `StackNear`, and the
-  `headline_ret` premise). Their return address `0x2015c0` is canonical. `Axioms.lean`
+  `headline_ret` premise). The 8 bytes at rsp hold the return address `0x2015c0`
+  (`startMem_ret_load`), which is canonical. `Axioms.lean`
   instantiates `start_lift_hyps` at Sail's `trivialChoiceSource`. What is left for
   `headline_step1`/`headline_ret` on these states is the Kraken run itself. No whole-function run
   is proved here; leanVM's proofs would supply it.
@@ -166,7 +185,8 @@ check is recorded for when a layout exists.
 ## 6. What is not done
 
 * No leanVM proof is composed with `headline_step1`. leanVM's `Spec` proofs are not in this
-  repository's build. `headline_ret` is shaped to take them. `Spec` quantifies over the leanVM
+  repository's build. `headline_ret` takes their postcondition verbatim (pinned by the
+  transcribed-`Spec` example). `Spec` quantifies over the leanVM
   `Host` and the start memory, and its precondition `P m` would have to imply `DomMargin`, a
   mapped rsp and a canonical return address; this is not checked here.
 * The necessity of `CodeFits`, `StackNear` and `StackDiscipline` is argued in prose, not
@@ -174,14 +194,23 @@ check is recorded for when a layout exists.
   shown necessary.
 * The discipline is syntactic and conservative. A program that moves rsp in any other way
   (`lea`/`mov` into rsp, `and $-16,%rsp`, `sub` after a label, `sub` of more than 4 KiB without
-  probes) fails the check, even if it is harmless. None of the eight vendored functions does.
+  probes) fails the check, even if it is harmless. The most common such program is a
+  frame-pointer build: the prologue `push %rbp; mov %rsp,%rbp; sub $N,%rsp` fails, because the
+  instruction before the `sub` is a `mov` (class `keep`, not an access), and the epilogue's
+  `leave` or `mov %rbp,%rsp` is class `other`. Neither the vendored code nor the 3a2085219b
+  assembly uses a frame pointer. Accepting such code would need the `sub` lookbehind to skip
+  label-free `keep` instructions and a rule for restoring rsp from rbp.
 
 ## 7. Axioms
 
 `timeout 1800 lake env lean test/headline/Axioms.lean` checks with `#check_std_axioms` (an error
 unless the axioms are within `propext`, `Classical.choice`, `Quot.sound`):
 `eventually_step1C_of_step1`, `stackDiscipline_of_check`, `refinementStep1_of_refinement`,
-`headline_step1`, `headline_ret`, the fourteen `stack_*` checks, `leaf_eventually_step1C_generic`,
-`start_lift_hyps`, `lift_needs_canonPost` and `lift_needs_margin`. Two `example`s pin the stated
-types of `eventually_step1C_of_step1` and `headline_step1`. No `sorry`, `axiom`, `native_decide`,
+`headline_step1`, `headline_ret`, the fifteen `stack_*` checks, `leaf_eventually_step1C_generic`,
+`start_lift_hyps`, `lift_needs_canonPost` and `lift_needs_margin`. Three `example`s pin the stated
+types of `eventually_step1C_of_step1` and `headline_step1`, and that `headline_ret` accepts a
+transcribed leanVM `Spec`. Eight `stackCheck` examples, decided by the kernel, pin that the check
+rejects a violation of each clause (a `sub` with no access before it, `sub $4097`, two `sub`s in
+a row, an `add` followed by a `sub`, a negative `sub`, a label at a `sub`, a `mov` into rsp), and
+that it accepts the stack-probe pattern. No `sorry`, `axiom`, `native_decide`,
 `bv_decide`, `implemented_by` or `extern` in the new modules.

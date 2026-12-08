@@ -101,7 +101,8 @@ eight functions its program and layout conditions are discharged at the layout o
 project linked from leanVM's assembly text (not a leanVM-built binary); for xmss_verify and
 wots_leaf the layout condition is false (I-2). What remains for a user is a matching start state
 (shown possible for six synthetic entry states) and a Kraken proof under `step1C`; no leanVM proof
-has yet been carried through the lifting lemma (G4a). The statements stay provisional on D-A,
+has yet been carried through the lifting lemma (G4a; the generic lift `headline_step1` exists,
+`doc/evidence/lift.md`). The statements stay provisional on D-A,
 D-D, D-E and D-F.
 
 **What it does not cover.**
@@ -585,6 +586,9 @@ Evidence so far:
    corpus leaf (`memcpy`) from a plain `Eventually (step1 Host.exe)` proof **via
    `eventually_step1C_of_inv_until`**, records the lines changed, and so gives D-A a measured cost.
    Re-deriving `leaf_eventually_step1C` through the `_until` lemma is its first step.
+   Stage LIFT did that generically (`leaf_eventually_step1C_generic`, `doc/evidence/lift.md`):
+   the invariant is built once, for every program that passes `stackCheck`, so leanVM's
+   `step1` proofs need no change. What remains is composing one of them with `headline_step1`.
 
 ### 2.6 What it catches and misses
 
@@ -1352,7 +1356,7 @@ re-checked against ACL2 or covered by GT-acl2 for that family's instructions.
 | G2a | **Synthetic Host.** `∃ s σ, XmssPre s ∧ R hints s σ ∧` hypotheses 1–4 of §3.6. The Host is built by us: layout sizes from our encoder (or GNU `as`), labels `Nodup`, `addr_determines_offset` via leanVM's `flatSecsOk_addr_determines_offset`, `Placed` by construction, and a region-built state (§5.2). `XmssPre` is defined by us as the conjunction of `verify_correct`'s inline hypotheses (`Xmss.lean:136-169`, including eight `Placed` facts): leanVM has no Lean `Host` instance and no Lean KAT state. Shows joint satisfiability independently of I-2. | M2 |
 | G2b | The same at the **real ELF layout** | after D-B |
 | G3 | `R hints (project σ₀) σ₀` for the loaded ELF image σ₀ | M7; prototyped on a Kraken example in M2 |
-| G4a | `Eventually step1C post s` for one corpus leaf with stack traffic and `ret` (`memcpy`), in leanVM's proof style, with the lines changed recorded (§2.5). **Not delivered** (E1): the lifting lemma has one instance, on the toy leaf with the concrete run as invariant (`Headline/Lift.lean`) | M3 (before the freeze) |
+| G4a | `Eventually step1C post s` for one corpus leaf with stack traffic and `ret` (`memcpy`), in leanVM's proof style, with the lines changed recorded (§2.5). **Not delivered** (E1): the lifting lemma has one instance, on the toy leaf with the concrete run as invariant (`Headline/Lift.lean`). Generic part delivered (stage LIFT, `doc/evidence/lift.md`): `eventually_step1C_of_step1` and `headline_step1` need no per-function invariant, only a kernel-checked stack discipline and start-state hypotheses; composition with a leanVM proof is open | M3 (before the freeze) |
 | G4 | `Eventually step1C post s` for the leanVM entry (the D-A obligation), or its replacement under D-A option (c) | M7 |
 
 `RTotalStatement` is the general lemma. Checking R at the single point `toX s` would only repeat it at
