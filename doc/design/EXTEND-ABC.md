@@ -1748,8 +1748,11 @@ Landed (all under `Enc.encX`, proved, axioms `propext`, `Classical.choice`, `Quo
   `VexMovRR` row (both mnemonics, xmm and ymm, load and store opcode, `C5` and `C4`, six
   register pairs including registers above 7 and dst = src) and `vzeroupper` (`C5`/`C4`, both
   width tags) on the E10 harness `test/hw/sse/sse_hw.c`, which sets and reads back all 512 bits
-  of zmm0-15: 100 of 100 agree, CPU (AMD EPYC 9254, AVX-512F) against Kraken executed; the
-  self-test against the legacy-SSE expectation differs on all 100. The model is not executed
+  of zmm0-15. Of the 100 combinations 82 have distinct bytes (ModRM.rm ≥ 8 forces `C4`, and the
+  two `vzeroupper` width tags share their bytes); `Emit.lean` runs each distinct encoding once,
+  named by the prefix byte emitted (33 `c5`, 49 `c4`): 82 of 82 agree, CPU (AMD EPYC 9254,
+  AVX-512F) against Kraken executed; the self-test against the legacy-SSE expectation differs on
+  all 82. The model is not executed
   (it agrees with Kraken by proof).
 
 Not done, with the blocker and a cost estimate each. Costs are in units of this stage's landed

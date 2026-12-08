@@ -134,18 +134,22 @@ theorem vex_start_R [SailChoice] (hne : Nonempty SailChoice.src.α) (d : Machine
     (fun _ ha => absurd ha (by rw [hd]; exact Std.ExtHashMap.not_mem_empty))
     (vex_canonical k hk) (fun _ _ _ h => absurd h (by rw [hd]; exact Std.ExtHashMap.not_mem_empty))
 
+/-- Kraken: the first step of `startVex` (`add rax, rbx`), shared by both runs below. -/
+private theorem vex_step_add :
+    step1C startVex (fun s => s.data.regs = sseRegs1 ∧ s.data.zmms = vexZ0 ∧
+      s.pc = Host.addrOf 1) := by
+  unfold step1C
+  rw [step1_eq_instrEffect vex_prog_0 rfl, add_instrEffect]
+  refine ⟨⟨rfl, rfl, vex_next 0 (by omega)⟩, ?_, ?_⟩
+  · rw [vex_next 0 (by omega)]; exact vex_canonical 1 (by omega)
+  · decide +kernel
+
 /-- Kraken: from `startVex`, `add rax, rbx` and `vmovdqu ymm1, ymm2` leave rax = 7 and
 zmm1 = 2^200 + 7 (bit 200 copied: the move is 256 bits wide), at directive 2. -/
 theorem vex_two_steps :
     Eventually step1C (fun s => s.data.regs.get64 .rax = 7#64 ∧
       s.data.zmms.get512 .mm1 = (1#512 <<< 200) + 7#512 ∧ s.pc = Host.addrOf 2) startVex := by
-  refine .step _ (fun s => s.data.regs = sseRegs1 ∧ s.data.zmms = vexZ0 ∧
-    s.pc = Host.addrOf 1) ?_ fun s ⟨hr1, hz1, hp1⟩ => ?_
-  · unfold step1C
-    rw [step1_eq_instrEffect vex_prog_0 rfl, add_instrEffect]
-    refine ⟨⟨rfl, rfl, vex_next 0 (by omega)⟩, ?_, ?_⟩
-    · rw [vex_next 0 (by omega)]; exact vex_canonical 1 (by omega)
-    · decide +kernel
+  refine .step _ _ vex_step_add fun s ⟨hr1, hz1, hp1⟩ => ?_
   refine .step _ (fun s => s.data.regs.get64 .rax = 7#64 ∧
     s.data.zmms.get512 .mm1 = (1#512 <<< 200) + 7#512 ∧ s.pc = Host.addrOf 2) ?_
     fun s h => .done _ h
@@ -164,13 +168,7 @@ zmm1 = 7 (all 512 bits), at directive 3. -/
 theorem vex_three_steps :
     Eventually step1C (fun s => s.data.regs.get64 .rax = 7#64 ∧
       s.data.zmms.get512 .mm1 = 7#512 ∧ s.pc = Host.addrOf 3) startVex := by
-  refine .step _ (fun s => s.data.regs = sseRegs1 ∧ s.data.zmms = vexZ0 ∧
-    s.pc = Host.addrOf 1) ?_ fun s ⟨hr1, hz1, hp1⟩ => ?_
-  · unfold step1C
-    rw [step1_eq_instrEffect vex_prog_0 rfl, add_instrEffect]
-    refine ⟨⟨rfl, rfl, vex_next 0 (by omega)⟩, ?_, ?_⟩
-    · rw [vex_next 0 (by omega)]; exact vex_canonical 1 (by omega)
-    · decide +kernel
+  refine .step _ _ vex_step_add fun s ⟨hr1, hz1, hp1⟩ => ?_
   refine .step _ (fun s => s.data.regs = sseRegs1 ∧ s.data.zmms = vexZ1 ∧
     s.pc = Host.addrOf 2) ?_ fun s ⟨hr2, hz2, hp2⟩ => ?_
   · unfold step1C
@@ -194,6 +192,27 @@ theorem vex_three_steps :
 
 end
 
+/-- `headline_extX` on `vexHost` from `startVex` for a Kraken run whose end states have rax = 7:
+the model run has at least one step, since `startVex` has rax = 5 and `R` pins the Kraken state
+(`rDetermines`). Shared by the two witnesses below. -/
+private theorem vex_witness_of [SailChoice] (hne : Nonempty SailChoice.src.α)
+    (post : MachineState → Prop) (hpost : ∀ s, post s → s.data.regs.get64 .rax = 7#64)
+    (hev : letI := vexHost; Eventually step1C post startVex) :
+    letI := vexHost
+    ∃ σ, R Enc.encX (fun _ => hintX0) startVex σ ∧
+      ∃ n σ' s', 0 < n ∧ runN n σ = some σ' ∧ post s' ∧
+        R Enc.encX (fun _ => hintX0) s' σ' := by
+  letI := vexHost
+  obtain ⟨σ, hR⟩ := vex_start_R hne startVex.data rfl 0 (by omega)
+  obtain ⟨n, σ', s', hrun, hp, hR', -, hd⟩ :=
+    headline_extX (hints := fun _ => hintX0) startVex σ _ vexHost_progIn vex_encodableX hR hev
+  refine ⟨σ, hR, n, σ', s', Nat.pos_of_ne_zero fun hn => ?_, hrun, hp, hR'⟩
+  subst hn
+  cases hrun
+  have := rDetermines Enc.encX (fun _ => hintX0) s' startVex σ hR' hR fun a => (hd a).symm
+  subst this
+  exact absurd (hpost _ hp) (by decide +kernel)
+
 /-- `headline_extX` on `vexHost` from `startVex`: a model run of at least one step to a state
 `R`-related to a Kraken state with rax = 7 and zmm1 = 7, at directive 3. -/
 theorem headline_extX_vex_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
@@ -202,17 +221,9 @@ theorem headline_extX_vex_witness [SailChoice] (hne : Nonempty SailChoice.src.α
       ∃ n σ' s', 0 < n ∧ runN n σ = some σ' ∧ s'.data.regs.get64 .rax = 7#64 ∧
         s'.data.zmms.get512 .mm1 = 7#512 ∧ s'.pc = Host.addrOf 3 ∧
         R Enc.encX (fun _ => hintX0) s' σ' := by
-  letI := vexHost
-  obtain ⟨σ, hR⟩ := vex_start_R hne startVex.data rfl 0 (by omega)
-  obtain ⟨n, σ', s', hrun, ⟨hrax, hx, hpc⟩, hR', -, hd⟩ :=
-    headline_extX (hints := fun _ => hintX0) startVex σ _ vexHost_progIn vex_encodableX hR
-      vex_three_steps
-  refine ⟨σ, hR, n, σ', s', Nat.pos_of_ne_zero fun hn => ?_, hrun, hrax, hx, hpc, hR'⟩
-  subst hn
-  cases hrun
-  have := rDetermines Enc.encX (fun _ => hintX0) s' startVex σ hR' hR fun a => (hd a).symm
-  subst this
-  exact absurd hrax (by decide +kernel)
+  obtain ⟨σ, hR, n, σ', s', hn, hrun, ⟨hrax, hx, hpc⟩, hR'⟩ :=
+    vex_witness_of hne _ (fun _ h => h.1) vex_three_steps
+  exact ⟨σ, hR, n, σ', s', hn, hrun, hrax, hx, hpc, hR'⟩
 
 /-- `headline_extX` on `vexHost` from `startVex`, stopped after the ymm move: a model run of at
 least one step to a state `R`-related to a Kraken state with zmm1 = 2^200 + 7, at directive 2.
@@ -223,16 +234,8 @@ theorem headline_extX_vex_witness_move [SailChoice] (hne : Nonempty SailChoice.s
       ∃ n σ' s', 0 < n ∧ runN n σ = some σ' ∧ s'.data.regs.get64 .rax = 7#64 ∧
         s'.data.zmms.get512 .mm1 = (1#512 <<< 200) + 7#512 ∧ s'.pc = Host.addrOf 2 ∧
         R Enc.encX (fun _ => hintX0) s' σ' := by
-  letI := vexHost
-  obtain ⟨σ, hR⟩ := vex_start_R hne startVex.data rfl 0 (by omega)
-  obtain ⟨n, σ', s', hrun, ⟨hrax, hx, hpc⟩, hR', -, hd⟩ :=
-    headline_extX (hints := fun _ => hintX0) startVex σ _ vexHost_progIn vex_encodableX hR
-      vex_two_steps
-  refine ⟨σ, hR, n, σ', s', Nat.pos_of_ne_zero fun hn => ?_, hrun, hrax, hx, hpc, hR'⟩
-  subst hn
-  cases hrun
-  have := rDetermines Enc.encX (fun _ => hintX0) s' startVex σ hR' hR fun a => (hd a).symm
-  subst this
-  exact absurd hrax (by decide +kernel)
+  obtain ⟨σ, hR, n, σ', s', hn, hrun, ⟨hrax, hx, hpc⟩, hR'⟩ :=
+    vex_witness_of hne _ (fun _ h => h.1) vex_two_steps
+  exact ⟨σ, hR, n, σ', s', hn, hrun, hrax, hx, hpc, hR'⟩
 
 end KrakenRefinement.Ext

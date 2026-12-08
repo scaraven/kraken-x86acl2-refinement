@@ -4,7 +4,9 @@ import KrakenRefinement.Ext.LayoutX
 Stage E12 hardware cases: the bytes `Enc.encodeAtX` emits for every `VexMovRR` row (`vmovups`
 and `vmovdqu`, xmm and ymm) with the load and the store opcode (`swap`) and the `C5` and `C4`
 prefixes (`vex3`), on a few register pairs (low, VEX.R, VEX.B, both, destination = source), and
-for `vzeroupper` (`C5` and `C4`). One line per case: name, hex bytes, destination, source, width
+for `vzeroupper` (`C5` and `C4`). A case whose bytes repeat an earlier case is skipped
+(ModRM.rm ≥ 8 forces `C4`; the two `vzeroupper` width tags share their bytes), and each case is
+named by the prefix byte emitted. One line per case: name, hex bytes, destination, source, width
 in bytes of the move (0 for `vzeroupper`), then Kraken's result: zmm0..zmm15 (64 bytes each,
 byte 0 first) after one step of the instruction (`Instr.interp`, executed) from the start
 registers `seed` that `test/hw/sse/sse_hw.c` also loads.
@@ -58,25 +60,34 @@ partial def drive : Effects → Except String MachineState
 /-- Kraken's vector registers after one step of `i` from `seed`, or an error message. -/
 def krakenAfter (i : Instr) : Except String RegZmms :=
   letI : Labels := ⟨fun _ => 0, fun _ => 0⟩
-  (·.data.zmms) <$> drive (i.interp { zmms := seed } ⟨0, 4⟩ (fun d' => Effects.done ⟨d', 4⟩)
+  (·.data.zmms) <$> drive (i.interp { zmms := seed } ⟨0, 4⟩
+    (fun d' => Effects.done ⟨d', 4⟩)
     (fun pc d' => Effects.done ⟨d', pc⟩))
 
-def emit (nm : String) (h : Enc.HintX) (i : Instr) (d s w : Nat) : IO Unit :=
+/-- Print one case, named by the prefix byte actually emitted (`c5` or `c4`; ModRM.rm ≥ 8 forces
+`c4`), unless its bytes were already printed (`seen`). -/
+def emit (seen : IO.Ref (List (List UInt8))) (nm : String) (h : Enc.HintX) (i : Instr)
+    (d s w : Nat) : IO Unit :=
   match Enc.encodeAtX ⟨fun _ => 0, fun _ => 0⟩ 0 h i, krakenAfter i with
-  | some bs, .ok z =>
+  | some bs, .ok z => do
+    if (← seen.get).contains bs then return
+    seen.modify (bs :: ·)
     let zs := String.intercalate "\t" (regs.map fun r => bytesHex (z.get512 r))
-    IO.println s!"{nm}\t{String.join (bs.map hex)}\t{d}\t{s}\t{w}\t{zs}"
+    let pre := hex (bs.headD 0)
+    IO.println s!"{nm}-{pre}\t{String.join (bs.map hex)}\t{d}\t{s}\t{w}\t{zs}"
   | none, _ => IO.eprintln s!"no encoding: {nm}"
   | _, .error e => IO.eprintln s!"{nm}: {e}"
 
+/-- Every case of `moves` × `pairs` × both opcodes × both prefix hints, then `vzeroupper` under
+both prefix hints and both width tags; byte strings already printed are skipped. -/
 def main : IO Unit := do
+  let seen ← IO.mkRef []
   for (nm, w, mk) in moves do
     for (d, s) in pairs do
       for sw in [false, true] do
         for v3 in [false, true] do
-          emit s!"{nm}{d}-{s}-{if sw then "st" else "ld"}-{if v3 then "c4" else "c5"}"
+          emit seen s!"{nm}{d}-{s}-{if sw then "st" else "ld"}"
             ({ swap := sw }, { vex3 := v3 }) (mk d s) d s w
   for v3 in [false, true] do
     for aw in [AvxWidth.W128, .W256] do
-      emit s!"vzeroupper-{if aw == .W128 then "128" else "256"}-{if v3 then "c4" else "c5"}"
-        ({}, { vex3 := v3 }) (.avx .W64 aw .vzeroupper) 0 0 0
+      emit seen "vzeroupper" ({}, { vex3 := v3 }) (.avx .W64 aw .vzeroupper) 0 0 0
