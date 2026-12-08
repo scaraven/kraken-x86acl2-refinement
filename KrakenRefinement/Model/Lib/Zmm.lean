@@ -110,4 +110,64 @@ theorem write_xmmi_size16_run {σ : XState} {Z : Vector (BitVec 512) 32}
   rw [writeReg_run, toNatInt_zeroExtend5, changeSlice_low (by omega) (by omega),
     bits_of_int_toNatInt, vectorUpdate_eq_set _ _ (by omega)]
 
+
+/-! ## VEX register accessors (register types 2 and 3) -/
+
+omit [SailChoice] in
+/-- A VEX write of the low `m` bits after `loghead m` (register types 2/3) is a zero extension. -/
+theorem changeSlice_loghead {n m : Nat} (hm : m ≤ n) (hm0 : 0 < m) (x : BitVec n)
+    (v : BitVec m) :
+    changeSlice_bits (Sail.BitVec.zeroExtend (loghead_bits m x) n) 0 m v =
+      Sail.BitVec.zeroExtend v n := by
+  rw [changeSlice_low hm hm0]
+  apply BitVec.eq_of_getLsbD_eq; intro i hi
+  simp only [BitVec.replaceLow, loghead_bits, sail_mask, Sail.BitVec.length,
+    show (m ≤b n) = true from by simp [hm], ↓reduceIte, Sail.BitVec.truncate,
+    Sail.BitVec.zeroExtend, BitVec.drop, append_eq_append]
+  simp [BitVec.getLsbD_append, hi]
+  by_cases him : i < m
+  · simp [him]
+  · simp [him, BitVec.getLsbD_of_ge v i (by omega)]
+
+omit [SailChoice] in
+theorem bits_of_int_toNatInt_setWidth {k : Nat} (v : BitVec k) (m : Nat) :
+    bits_of_int (((BitVec.toNatInt v).toNat : Nat) : Int) m = v.setWidth m := by
+  apply BitVec.eq_of_toNat_eq
+  simp [bits_of_int_eq, BitVec.toNatInt, BitVec.toNat_setWidth]
+
+omit [SailChoice] in
+theorem toNatInt_zeroExtend5' (idx : BitVec 4) :
+    BitVec.toNatInt (Sail.BitVec.zeroExtend idx 5) = (idx.toNat : Int) := by
+  have := toNatInt_zeroExtend5 idx
+  have h0 : 0 ≤ BitVec.toNatInt (Sail.BitVec.zeroExtend idx 5) := by
+    simp [BitVec.toNatInt]
+  omega
+
+/-- VEX read of `xmm[idx]` (`nb = 16`, `B = 128`) or `ymm[idx]` (`nb = 32`, `B = 256`),
+zero-extended to 512 bits. -/
+theorem zmmi_size_run {σ : XState} {Z : Vector (BitVec 512) 32}
+    (hz : σ.regs.get? .zmms = some Z) (idx : BitVec 4) (nb : BitVec 7) (B : Nat)
+    (hB : nb = 16#7 ∧ B = 128 ∨ nb = 32#7 ∧ B = 256) :
+    (zmmi_size nb (Sail.BitVec.zeroExtend idx 5)).run σ =
+      .ok (Sail.BitVec.zeroExtend ((Z[idx.toNat]'(by omega)).setWidth B) 512) σ := by
+  rcases hB with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+  · simp +decide only [zmmi_size, rz128, rz256, ↓reduceIte, run_bind, readReg_run hz, run_pure,
+      zmm_read]
+    simp [Sail.BitVec.truncate]
+
+/-- VEX write of `xmm[idx]` (`nb = 16`, register type 2) or `ymm[idx]` (`nb = 32`, register type
+3): the low `B` bits of `v`, and every bit from `B` up cleared. -/
+theorem write_zmmi_size_run {σ : XState} {Z : Vector (BitVec 512) 32}
+    (hz : σ.regs.get? .zmms = some Z) (idx : BitVec 4) {k : Nat} (v : BitVec k) (nb : BitVec 7)
+    (rt : Int) (B : Nat) (hB : nb = 16#7 ∧ rt = 2 ∧ B = 128 ∨ nb = 32#7 ∧ rt = 3 ∧ B = 256) :
+    (write_zmmi_size nb (Sail.BitVec.zeroExtend idx 5) (BitVec.toNatInt v).toNat
+        { regtype := rt }).run σ = .ok ()
+      { σ with regs := σ.regs.insert .zmms (Z.set idx.toNat
+          (Sail.BitVec.zeroExtend (v.setWidth B) 512) (by omega)) } := by
+  rcases hB with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
+  · simp +decide only [write_zmmi_size, wz128, wz256, ↓reduceIte, run_bind, readReg_run hz,
+      run_pure, zmm_read]
+    rw [writeReg_run, toNatInt_zeroExtend5, changeSlice_loghead (by omega) (by omega),
+      bits_of_int_toNatInt_setWidth, vectorUpdate_eq_set _ _ (by omega)]
+
 end KrakenRefinement.Model
