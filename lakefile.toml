@@ -30,6 +30,16 @@ name = "LeanXmss"
 srcDir = "vendor/leanxmss"
 globs = ["NativeRustcArm.Code.Infix", "NativeRustcX64.Code.+", "LeanXmssElf.+"]
 
+# The second generation: leanVM PR #990's head 3a2085219b, six programs (xmss_verify and its five
+# callees) vendored by `scripts/import-leanxmss.sh --commit 3a2085219b --ns NativeRustcX64At3a20`
+# (vendor/leanxmss3a20/PROVENANCE), and the facts of the ELF built by leanVM's own link recipe
+# (`scripts/leanvm-elf.sh`, `scripts/import-leanxmss.py --gen 3a20`). KrakenRefinement.Programs3a20
+# imports it.
+[[lean_lib]]
+name = "LeanXmss3a20"
+srcDir = "vendor/leanxmss3a20"
+globs = ["Elf.Infix", "NativeRustcX64At3a20.Code.+", "LeanXmss3a20Elf.+"]
+
 # Regression check (not a default target): the ported model gives the same results as the
 # v4.29 build on sail-x86-from-acl2/lean/Smoke.lean. Run: lake build ModelSmoke
 [[lean_lib]]
