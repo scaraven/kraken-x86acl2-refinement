@@ -7,6 +7,8 @@ import KrakenRefinement.Headline990
 import KrakenRefinement.Headline.Step1
 import KrakenRefinement.Headline990.Step1
 import KrakenRefinement.HeadlineExt
+import KrakenRefinement.Ext.ExtMisc
+import KrakenRefinement.Ext.ExtMiscWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -343,3 +345,36 @@ end ConcreteExt
 
 #print axioms KrakenRefinement.headline_ext
 #print axioms KrakenRefinement.headline_ext_step1
+
+/-! Stage E4 (`S_extMisc`): the batch, its embedding and classifier, the non-vacuity runs. -/
+#check_std_axioms KrakenRefinement.Sim.ExtMisc.instrSim_movsx8R32
+#check_std_axioms KrakenRefinement.Sim.ExtMisc.instrSim_movsx16R32
+#check_std_axioms KrakenRefinement.Sim.ExtMisc.instrSim_movsx8R64
+#check_std_axioms KrakenRefinement.Sim.ExtMisc.instrSim_movsx16R64
+#check_std_axioms KrakenRefinement.Sim.ExtMisc.instrSim_movsxd64R
+#check_std_axioms KrakenRefinement.Sim.ExtMisc.instrSim_movsx8M64
+#check_std_axioms KrakenRefinement.Sim.ExtMisc.instrSim_movsx16M64
+#check_std_axioms KrakenRefinement.Sim.ExtMisc.instrSim_movsxd64M
+#check_std_axioms KrakenRefinement.Sim.ExtMisc.instrSim_cld
+#check_std_axioms KrakenRefinement.Sim.ExtMisc.instrSim_std
+#check_std_axioms KrakenRefinement.Sim.ExtMisc.instrSim_nopN
+#check_std_axioms KrakenRefinement.Sim.ExtMisc.instrSim_jmpReg
+#check_std_axioms KrakenRefinement.Sim.ExtMisc.instrSim_jmpMem
+#check_std_axioms KrakenRefinement.Sim.ExtMisc.instrSim_callMem
+#check_std_axioms KrakenRefinement.Sim.ExtMisc.instrSim_extMisc
+#check_axioms_le KrakenRefinement.Sim.ExtMisc.Classify.extMiscB_sound [propext]
+#check_std_axioms KrakenRefinement.Ext.extMisc_le_ext
+#check_std_axioms KrakenRefinement.Ext.extMiscProg_progIn
+#check_axioms_le KrakenRefinement.Ext.extMiscProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.extMiscB_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.extMisc_encodable
+#check_std_axioms KrakenRefinement.Ext.movsxd_first_step
+#check_std_axioms KrakenRefinement.Ext.jmpReg_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movsxd_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_jmp_witness
+section ConcreteExtMisc
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_movsxd_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_jmp_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteExtMisc
