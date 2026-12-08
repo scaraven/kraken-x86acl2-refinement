@@ -7,6 +7,8 @@ import KrakenRefinement.Headline990
 import KrakenRefinement.Headline.Step1
 import KrakenRefinement.Headline990.Step1
 import KrakenRefinement.HeadlineExt
+import KrakenRefinement.Ext.E1.Embed
+import KrakenRefinement.Ext.E1.Witness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -343,3 +345,13 @@ end ConcreteExt
 
 #print axioms KrakenRefinement.headline_ext
 #print axioms KrakenRefinement.headline_ext_step1
+#check_std_axioms KrakenRefinement.Sim.AluCarry.instrSim_aluCarry
+#check_std_axioms KrakenRefinement.Sim.Reg32.instrSim_reg32
+#check_std_axioms KrakenRefinement.Sim.AluCarry.aluCarryB_sound
+#check_std_axioms KrakenRefinement.Sim.Reg32.reg32B_sound
+#check_std_axioms KrakenRefinement.Ext.aluCarry_le_ext
+#check_std_axioms KrakenRefinement.Ext.reg32_le_ext
+#check_std_axioms KrakenRefinement.Ext.e1_progIn
+#check_std_axioms KrakenRefinement.Ext.e1_encodable
+#check_std_axioms KrakenRefinement.e1_two_steps
+#check_std_axioms KrakenRefinement.headline_ext_e1_witness
