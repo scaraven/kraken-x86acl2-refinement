@@ -4,6 +4,7 @@
   hw.py mkinput TAG VECTORS.jsonl[.gz] > in.txt          runner input; ids are TAG/<id>
   hw.py compare [--mutate flag|store|rip] OUT.jsonl (TAG VECTORS RESULTS)...
                                                          one row per vector, summary on stdout
+  hw.py undef (TAG VECTORS RESULTS)...                   the CPU's values of model-undefined flags
 
 Comparison of one vector (pre-state s, instruction at rip, n instructions):
 * hardware (runner.c): fault (a signal) or the GPRs, rip, rflags and every changed byte of the
@@ -188,7 +189,8 @@ def compare_one(v, r, mut=None):
         m = v["model"][c]
         posts[c] = apply_diff(pre, m) if m["ok"] else None
     row = {"id": r["id"], "form": v["form"], "text": v["text"], "n": v["n"]}
-    for k in ("suite", "spec", "start_state", "sweep", "target"):
+    for k in ("suite", "spec", "start_state", "sweep", "target", "census_form", "case", "mn", "w",
+              "kind", "count", "value", "flags_in"):
         if k in v:
             row[k] = v[k]
     if mut is not None:
@@ -203,6 +205,9 @@ def compare_one(v, r, mut=None):
         row["detail"] = r["detail"]
         return row
     hw = None if hw_fault else hw_state(pre, r)
+    if hw is not None:
+        f = hw["rflags"]
+        row["hw_class"] = "C%dZ%dS%dO%d" % (f & 1, f >> 6 & 1, f >> 7 & 1, f >> 11 & 1)
     # hardware writes outside L (bytes of the mapped pages that R does not name)
     outside = [a for a in r["w"] if a not in Lset]
     if outside:
@@ -308,11 +313,96 @@ def compare(argv):
     print(json.dumps({"mutation": mut, "classes": classes, "missing_results": missing}))
 
 
+# ---------------------------------------------------------------- AMD values of undefined flags
+
+def _regnames():
+    legacy = {"rax": ("eax", "ax", "al"), "rbx": ("ebx", "bx", "bl"), "rcx": ("ecx", "cx", "cl"),
+              "rdx": ("edx", "dx", "dl"), "rsi": ("esi", "si", "sil"), "rdi": ("edi", "di", "dil"),
+              "rbp": ("ebp", "bp", "bpl"), "rsp": ("esp", "sp", "spl")}
+    t = {}
+    for r in GPR_ORDER:
+        e, x, l = legacy.get(r, (r + "d", r + "w", r + "b"))
+        t[r], t[e], t[x], t[l] = (r, 64), (r, 32), (r, 16), (r, 8)
+    return t
+
+
+REGNAMES = _regnames()
+
+
+def parity(b):
+    return 1 - bin(b & 0xff).count("1") % 2
+
+
+def undef_values(argv):
+    """For every vector whose model result leaves a flag undefined and where the CPU steps:
+    group by (mnemonic, width, masked count class, flag) and list the rules that hold for the
+    CPU's value in every case of the group."""
+    groups = defaultdict(lambda: {"n": 0, "ones": 0, "rules": None})
+    for tag, vpath, rpath in [argv[i:i + 3] for i in range(0, len(argv), 3)]:
+        res = read_results(rpath)
+        for line in opener(vpath):
+            v = json.loads(line)
+            r = res.get(f"{tag}/{v['id']}")
+            if r is None or r["status"] != "ok":
+                continue
+            und = hx(v["model_undef"]["flags_mask"]) & MASK7
+            if not und:
+                continue
+            parts = v["text"].split(None, 1)
+            ops = [o.strip() for o in parts[1].split(",")] if len(parts) > 1 else []
+            dest = REGNAMES.get(ops[-1].lstrip("%")) if ops and ops[-1].startswith("%") else None
+            if dest is None:
+                continue
+            reg, w = dest
+            pre = pre_state(v)
+            m = (1 << w) - 1
+            a, res_ = pre["regs"][reg] & m, r["regs"][reg] & m
+            mn = v["form"].split()[0]
+            cnt = "-"
+            if mn in ("shl", "shr", "sar", "rol", "ror", "shrd", "shld"):
+                c = pre["regs"]["rcx"] & 0xff if ops[0] == "%cl" else int(ops[0].lstrip("$"), 0)
+                c &= 0x3f if w == 64 else 0x1f
+                if mn in ("rol", "ror") and c and w < 32:
+                    cnt = "rot>w" if c >= w else ("1" if c == 1 else "2..w-1")
+                    c %= w
+                else:
+                    cnt = "0" if c == 0 else "1" if c == 1 else ">1"
+            fl = r["rflags"]
+            msb = lambda x: x >> (w - 1) & 1
+            cf = fl & 1
+            hyp = {
+                "0": lambda: 0, "1": lambda: 1,
+                "unchanged": lambda n: pre["rflags"] >> FLAGS[n] & 1,
+                "msb(result)": lambda: msb(res_), "result==0": lambda: int(res_ == 0),
+                "parity(result)": lambda: parity(res_),
+                "msb(result)^CF": lambda: msb(res_) ^ cf,
+                "msb(result)^msb-1(result)": lambda: msb(res_) ^ (res_ >> (w - 2) & 1),
+                "msb(input)": lambda: msb(a),
+                "msb(input)^msb(result)": lambda: msb(a) ^ msb(res_),
+            }
+            for n in flagnames(und):
+                bit = fl >> FLAGS[n] & 1
+                g = groups[(mn, w, cnt, n)]
+                g["n"] += 1
+                g["ones"] += bit
+                ok = {k for k, f in hyp.items() if (f(n) if k == "unchanged" else f()) == bit}
+                g["rules"] = ok if g["rules"] is None else g["rules"] & ok
+    order = ["0", "1", "unchanged", "msb(result)", "result==0", "parity(result)", "msb(result)^CF",
+             "msb(result)^msb-1(result)", "msb(input)", "msb(input)^msb(result)"]
+    print("| mnemonic | width | masked count | flag | cases | CPU value 1 | rules that hold in every case |")
+    print("|---|---|---|---|---|---|---|")
+    for (mn, w, cnt, n), g in sorted(groups.items()):
+        rules = [k for k in order if k in g["rules"]]
+        print(f"| {mn} | {w} | {cnt} | {n} | {g['n']} | {g['ones']} | {', '.join(rules) or '(none of the listed)'} |")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "mkinput":
         mkinput(sys.argv[2], sys.argv[3])
     elif cmd == "compare":
         compare(sys.argv[2:])
+    elif cmd == "undef":
+        undef_values(sys.argv[2:])
     else:
         sys.exit(__doc__)

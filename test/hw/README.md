@@ -1,0 +1,24 @@
+# Model vs CPU (doc/evidence/hw-model.md)
+
+Runs the x86isa model, Kraken and this machine's CPU on the same one-instruction inputs. The
+inputs are the states lockstep3 visits plus a shift/rotate sweep. Each vector is classified as
+agree, MODEL WRONG, KRAKEN WRONG, COMMON-MODE (the model and Kraken agree, the CPU differs) or
+other.
+
+| file | what |
+|---|---|
+| `HwVec/Emit.lean` | lockstep3's `Opts.onStep` hook. It writes one JSON vector per step: the pre-state, the `Enc.enc` bytes, the model under four choice sources, the model's undefined bits, and Kraken's `step1` leaves (library `HwVec`, not a default target) |
+| `RunHw.lean` | vectors from lockstep3's random (`forms`) and directed (`directed`) programs, and the `sweep` (shift/rotate counts; the zero-count immediate-shift cells) |
+| `../lockstep3/RunXmss.lean` | leanXMSS vectors with `HW_VEC_OUT` (and `HW_STRIDE`) |
+| `RunCases.lean` | vectors for listed one-instruction cases (`repro/cases.tsv`) |
+| `runner.c` | runs vectors on the CPU: fork, `MAP_FIXED_NOREPLACE` pages, ptrace single-step, read back |
+| `hw.py` | `mkinput` (runner input), `compare` (classes; `--mutate flag\|store\|rip` for the self-test), `undef` (the CPU's values of model-undefined flags) |
+| `summarize.py` | the tables in `results/summary.md` |
+| `run.sh` | the whole run: `test/hw/run.sh W llvm.json 44` |
+| `repro/` | the I-6 reproducers: `cases.tsv`, `native.c` (no ptrace), `repro.sh`, `repro.out` |
+| `results/` | `cmp.jsonl.gz` (one row per vector), `hw-results.txt.gz` (raw runner output), `summary.md`, `undef.md`, `mut-*.json`, `classes.json`, `times.txt`, `jobs.txt`, `runner-maps.txt` |
+
+The vectors themselves (513 MB) are not stored. They are deterministic: rerunning the seeds and
+jobs of `results/jobs.txt` reproduces them. The leanXMSS jobs run at the repository root, because
+`RunXmss.lean` now imports the vendored programs (`vendor/leanxmss`). `test/lockstep3/setup.sh`'s
+separate project no longer builds next to that library: both provide the same module names.

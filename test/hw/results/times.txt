@@ -1,0 +1,1 @@
+vectors (Lean, 44 jobs): 889 s; runner: 20 s; compare: 734 s

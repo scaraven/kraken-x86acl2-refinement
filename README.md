@@ -112,7 +112,7 @@ at [doc/report/headline-report.html](doc/report/headline-report.html).
 | — | Kraken | printer bugs on Lean-built ASTs | [#290](https://github.com/AeneasVerif/kraken/issues/290), [#291](https://github.com/AeneasVerif/kraken/issues/291) |
 | I-2 | leanVM | ELF witness drifts after a zero-byte `.p2align` | [issues/2-…](issues/2-elf-witness-align-drift) |
 | I-1b | x86isa | faults on a non-canonical rsp earlier than hardware | DESIGN §7 |
-| I-6 | x86isa (as translated) | 8- and 16-bit rotates by more than the width | DESIGN §7 |
+| I-6 | x86isa (as translated) | 8- and 16-bit rotates by more than the width (confirmed on hardware) | DESIGN §7, `issues/6-model-narrow-rotate/` |
 
 ## Model scope
 
