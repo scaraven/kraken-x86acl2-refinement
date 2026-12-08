@@ -76,7 +76,8 @@ becomes a proof obligation in the stage that owns the form (§5).
      `stackDisciplineX_of : StackDiscipline p → StackDisciplineX p` (proved in scratch) and
      `headline_ext_step1X`/`headline_ext_retX`; the old step1 headlines stay derivable. An
      indirect `jmp` is admitted only directly after a push, pop or small `rsp` access (the
-     tail-call shape); jump-table `jmp`s stay outside the step1 route. Open decision **D-R**.
+     `pop; jmp *%reg` tail-call shape), the cheapest sound rule; jump-table `jmp`s and the
+     `add $n, %rsp; jmp *%reg` tail call stay outside the step1 route. Open decision **D-R**.
    - Add no new hypothesis to `RefinementFor`. The I-6 and I-7 restrictions are part of
      `S_B`/`S_C`, not hypotheses (§2, §3.3, §3.5). `StackDisciplineX` replaces, and is implied
      by, the existing `StackDiscipline` premise (§2.6).
@@ -488,10 +489,19 @@ form, decided statically by the classifier, and not a hypothesis. Under lean-spe
   exists for it, which is the point), `R Enc.encX` by `rTotal`, and an `Eventually step1C` run
   through the VEX form and the SSE form. The `movaps` address is 16-byte aligned in the start
   state, so Kraken's step is not `gp_unaligned` (= `False`).
-- (6) **Step1 route (stage EL, §2.6).** `stackCheckX p = true` by `decide +kernel` on a program
-  with new forms for which `stackCheck p = false`, for example
-  `[push rbx; mul rbx; rep movsb; pop rbx; jmp rax]`; and the start-state hypotheses
-  (`DomMargin`, `StackNear`) as in `start_lift_hyps` (`KR/Headline/Step1.lean:26-33`).
+- (6) **Step1 route (§2.6), a joint witness on one program.** Take
+  `p := [push rbx; mul rbx; rep movsb; pop rbx; jmp rax]` (it needs `mul` from E2, `rep movsb`
+  from E6 and `jmp r64` from E4 in `S_ext`). The witness gives every premise of
+  `headline_ext_step1X` on `p` at once: `ProgIn S_ext p` and `Encodable Enc.enc hints` by
+  `decide +kernel`, `stackCheckX p = true` (hence `StackDisciplineX p`) by `decide +kernel`
+  together with `stackCheck p = false` (so `p` is outside the old discipline), `R` by `rTotal`,
+  `DomMargin` and `StackNear` from a start state with `rsp` mapped, as in `start_lift_hyps`
+  (`KR/Headline/Step1.lean:315`), and an `Eventually (step1 Host.exe)` run through `mul` and
+  `rep movsb` (count 2) to the `jmp`, whose post is `CanonSucc`. A second program,
+  `[mul rbx; ret]`, gives the same for `headline_ext_retX` with the ret-shaped post (`pc = r`,
+  `rsp` 8 above). **Where it lands:** the `stackCheckX`-only part (`decide +kernel` on `p` as a
+  `Program`, which needs no `S_ext` membership) lands in EL; the joint witness lands in the
+  later of EL and E6 (E2 and E4 precede E6 in the stage order, §5.1).
 
 ### 2.4 Byte-identity of existing files
 
@@ -677,8 +687,11 @@ std nop` and every `imul`, `cmovcc` and `lea` shape. It returns `other` for `mul
 `mulx`, `rcl`, `rcr`, `movs`, `stos`, a `jmp` that is not to a label, and every `.avx`
 instruction (`:82`). The planned forms in that set are A-3 (4), A-5 (8), A-11 `jmp r64` and
 `jmp [m]` (2), B-1 (32), B-2 `rcl`/`rcr` (4), A-14/A-15 (16) and C (19): **85 of 216**. The
-other 131 pass the existing `stackCheck` (the B-3 address-size-32 forms included: the `mov`
-patterns of `rspKind` that require `.W64` fall through to `keepOp`).
+other 131 are classified by `keepOp` or the existing patterns of `rspKind`, rsp destinations
+excepted: an instance such as `neg %rsp`, `adc $1, %rsp` or `bswap %rsp` is `other` (`keepOp`'s
+`NoRsp` condition, `KR/Lift/Kinds.lean:46-54`), as for the existing `S_xmss` forms, and the
+program-level clauses of `StackDiscipline` still apply (the B-3 address-size-32 forms included:
+the `mov` patterns of `rspKind` that require `.W64` fall through to `keepOp`).
 
 **Tier 1 (E0, one line, no new premise).**
 
@@ -688,8 +701,8 @@ theorem headline_ext_step1 : RefinementStep1For Enc.enc S_ext :=
   refinementStep1_of_refinement headline_ext
 ```
 
-It covers every `S_ext` program that passes the existing `stackCheck`, that is, every program
-whose new forms are among the 131.
+It covers every `S_ext` program that passes the existing `stackCheck`; such a program uses only
+instances of the 131 forms that `keepOp` classifies (no rsp destination).
 
 **Tier 2 (stage EL): a parallel classifier.** In new files `KR/Ext/Lift/{Kinds,Step1,Check}.lean`:
 
@@ -698,6 +711,7 @@ whose new forms are among the 131.
 inductive RspKindX
   | old (κ : RspKind)
   | jmpInd
+  deriving DecidableEq
 
 /-- The AVX operations of `S_sse` and `S_C`: they write only vector registers or memory. -/
 def avxKeep {w : AvxWidth} : AvxOperation w → Bool
@@ -757,8 +771,27 @@ theorem headline_ext_step1X : RefinementStep1XFor Enc.enc S_ext :=
 theorem headline_step1_of_ext : RefinementStep1For Enc.enc S_xmss :=
   refinementStep1For_mono (fun i h => xmss3a20_le_ext i (Or.inl h))
     (refinementStep1_of_step1X headline_ext_step1X)
+theorem headline_990_step1_of_ext : RefinementStep1For Enc.enc S_xmss3a20 :=
+  refinementStep1For_mono xmss3a20_le_ext (refinementStep1_of_step1X headline_ext_step1X)
 /-- `headline_ret`'s text with `S_ext` and `StackDisciplineX`. -/
 theorem headline_ext_retX … (hst : StackDisciplineX Host.prog) … := …
+/-- `headline_ret`'s and `headline_990_ret`'s texts (`KR/Headline/Step1.lean:76-88`,
+`KR/Headline990/Step1.lean:34-46`), proved by their own proof terms with
+`headline_step1_of_ext` / `headline_990_step1_of_ext` in place of the old step1 headline. -/
+theorem headline_ret_of_ext … (hst : StackDiscipline Host.prog) … := …
+theorem headline_990_ret_of_ext … (hst : StackDiscipline Host.prog) … := …
+```
+
+All of these live in `KR/Ext/Lift/Headline.lean`, a file EL owns (§5.1). The three round-3
+derivations (`headline_990_step1_of_ext`, `headline_ret_of_ext`, `headline_990_ret_of_ext`) were
+compiled in `brief/round3/Stmt3.lean` (185 lines, sha256 `ca4a37b1…cdc7d08`, `Stmt2.lean` plus
+the three theorems in full text):
+
+```
+cd wt-brief && /usr/bin/time -f "user %U s, sys %S s, wall %e s, maxrss %M KB" \
+  timeout 900 lake env lean ../brief/round3/Stmt3.lean
+→ ../brief/round3/Stmt3.lean:94:8: warning: declaration uses `sorry`   (eventually_step1C_of_step1X only)
+→ user 0.66 s, sys 0.36 s, wall 0.84 s, maxrss 1843504 KB; exit 0
 ```
 
 In E10, `headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX` follows the same way from
@@ -785,12 +818,22 @@ In E10, `headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX` follows the
   (as `not_atSub_label`, `:242-250`); reached by `call`, `ret`, `push`, `pop` or another
   indirect `jmp`, `StackNear` holds already.
 
-**The restriction, and what it leaves out.** The tail-call shape `pop %rbx; jmp *%rax` passes.
-A jump-table `jmp *%rax` after `movslq (%rcx,%rax,4), %rax; add %rcx, %rax` does not (its
-predecessor does not establish), so programs with jump tables stay outside the step1 route. They
-are still covered by `headline_ext` (whose `Eventually step1C` premise the caller supplies
-directly). Removing the restriction needs a state-dependent fact (the target is a label of the
-program, or `StackNear` at the jump), which is a hypothesis of the kind §3.3 (ii) rejects.
+**The restriction, and what it leaves out.** The rule "an indirect `jmp` directly follows an
+`Establishes` instruction" is the cheapest sound rule, not the only one. The tail-call shape
+`pop %rbx; jmp *%rax` passes. Two shapes fail: a jump-table `jmp *%rax` after
+`movslq (%rcx,%rax,4), %rax; add %rcx, %rax` (its predecessor does not establish), and the tail
+call that releases its frame without a pop, `add $n, %rsp; jmp *%rax` (rejected twice: the
+`addRsp` clause wants an `Establishes` or `ret` successor, and the `jmpInd` clause an
+`Establishes` predecessor). Such programs stay outside the step1 route; they are still covered
+by `headline_ext` (whose `Eventually step1C` premise the caller supplies directly). Two ways to
+widen it: a state-dependent fact (the target is a label of the program, or `StackNear` at the
+jump), a hypothesis of the kind §3.3 (ii) rejects; or, not claimed and unproved, a static
+forward analysis in `stackCheckX`: a "possibly not near" bit set after `subRsp`/`addRsp`, cleared
+by an `Establishes` instruction (and by `push`, `pop`, `call`, `ret`), kept by `keep`, `branch`,
+`jmp`, `access` and `jmpInd` (which keep `rsp` and the domain, `KR/Lift/Step1.lean`'s `lift_step`
+uses only `hst.1.of_keep` for them), propagated along fall-through and label targets, admitting
+an indirect `jmp` wherever the bit is clear. That would need no new hypothesis; it is a follow-up
+under D-R, not part of EL.
 
 **Byte-identity.** Every declaration above is in new files. `rspKind`, `StackDiscipline`,
 `RefinementStep1For`, `headline_step1`, `headline_ret`, `headline_990_step1`, `headline_990_ret`
@@ -1070,8 +1113,20 @@ review is clean, as in DESIGN §6.6.
   its defence's scratch file, `∀ i, S_ext_prev i → S_ext i` (one line: the new disjunction
   contains the old one), and updates only the proof of `xmss3a20_le_ext` (§2.1), whose
   statement is fixed from E0. `headline_of_ext`, `headline_990_of_ext`, `headline_sig_of_ext`
-  and (from EL) `headline_step1_of_ext` go through that lemma, so their text compiles unchanged
-  from E0 on. No stage removes or narrows a disjunct.
+  and (from EL) `headline_step1_of_ext`, `headline_990_step1_of_ext` go through that lemma, so
+  their text compiles unchanged from E0 on. No stage removes or narrows a disjunct.
+- **EL and the shared files.** EL's headlines live in `KR/Ext/Lift/Headline.lean`, a file EL owns
+  (it imports `KR/HeadlineExt.lean` and is rebuilt when a stage re-proves `headline_ext`), so EL
+  does not edit `KR/HeadlineExt.lean` or `KR/Ext/Set.lean`. EL does edit
+  `test/headline/Axioms.lean` (adds its names) and the root imports; when EL runs in parallel
+  with another stage, the two edits to those two files are merged in landing order, each being
+  an append. A later widening of `extraKind` (for example adding `movs`/`stos` or `.avx` after
+  tier 2 has landed, §7) changes `StackDisciplineX`, a constituent of `headline_ext_step1X` and
+  `headline_ext_retX`. Like an `S_ext` growth it must be a strengthening: the stage proves in its
+  defence's scratch file `∀ p, StackDisciplineX_prev p → StackDisciplineX p` (each widened
+  `extraKind` sends a former `.old .other` to a kind, and the other clauses only constrain
+  `subRsp`, `addRsp`, `branch`, `jmp` and `jmpInd`, which a widening does not produce from
+  another kind), and `stackDisciplineX_of` keeps its statement.
 - Check commands (every lake/lean call under `timeout`; `Axioms.lean` under the 1200 s its
   header documents, `test/headline/Axioms.lean:12`):
   - **E0:** `timeout 1800 lake build KrakenRefinement.Ext.Mono KrakenRefinement.Ext.Set
@@ -1084,8 +1139,8 @@ review is clean, as in DESIGN §6.6.
     && timeout 1200 lake env lean test/headline/Axioms.lean`, then G-enc as documented
     (`test/genc/README.md:9-10`): `(cd WORK && timeout 2400 lake build genc)` and
     `timeout 1800 python3 -I test/genc/drive.py WORK 1 3000`, with the VEX/SSE rows added.
-  - **EL:** `timeout 1800 lake build KrakenRefinement.Ext.Lift.Check KrakenRefinement.HeadlineExt
-    && timeout 1200 lake env lean test/headline/Axioms.lean`, plus the byte-identity check of
+  - **EL:** `timeout 1800 lake build KrakenRefinement.Ext.Lift.Check
+    KrakenRefinement.Ext.Lift.Headline && timeout 1200 lake env lean test/headline/Axioms.lean`, plus the byte-identity check of
     §2.4 (it covers `compose/`) and the witness `stackCheckX … = true` of §2.3 (6).
 
 | # | stage | files owned (new unless marked; shared files above not repeated) | forms | lines (extrapolated) | CPU (extrapolated) | peak RSS per file (extrapolated) |
@@ -1101,7 +1156,7 @@ review is clean, as in DESIGN §6.6.
 | E8 | tier 2, A-12/A-13 `S_narrow` | `Sim/Forms/Narrow/`, `Model/Forms/Narrow/` | 33 | 2,650-3,950 | 27-138 s | 1.8-2.5 GB |
 | E9 | encoder `Enc.encX`, `encExtX`, `instrSim_transfer` (first: its proof, §2.4), `refinementFor_enc_restrict`, G-enc rows (D-N) | `KR/Encoder/Vex.lean`, `KR/Glue/EncTransfer.lean`, `test/genc/` rows | 0 | 800-1,400 | 8-49 s | 1.8-2.5 GB |
 | E10 | A-SSE `S_sse` and C `S_C` (zmm library) | `KR/Ext/SetX.lean`, `Sim/Forms/Sse/`, `Sim/Forms/Vex/`, `Model/Lib/Zmm.lean` | 35 | 4,300-6,200 | 43-217 s | 1.8-8 GB (512-bit terms unmeasured; 8 GB is D-G's limit) |
-| EL | the step1 route, tier 2 (§2.6, D-R (a)): `RspKindX`, `rspKindX`, `StackDisciplineX`, `stackDisciplineX_of`, the `safe_*` lemmas of the new kinds (incl. the `rep` induction and `safe_avx`), `eventually_step1C_of_step1X` (a copy of `KR/Lift/Step1.lean`'s proof with the `jmpInd` case), `stackCheckX` and its soundness, `RefinementStep1XFor`, `headline_ext_step1X`, `headline_ext_retX`, `headline_step1_of_ext`; in E10 also `headline_extX_step1X`. Runs after E0, in parallel with any later stage | `KR/Ext/Lift/Kinds.lean`, `KR/Ext/Lift/Step1.lean`, `KR/Ext/Lift/Check.lean` | 0 | 1,000-1,500 | 10-53 s | 1.9-2.5 GB |
+| EL | the step1 route, tier 2 (§2.6, D-R (a)): `RspKindX`, `rspKindX`, `StackDisciplineX`, `stackDisciplineX_of`, the `safe_*` lemmas of the new kinds (incl. the `rep` induction and `safe_avx`), `eventually_step1C_of_step1X` (a copy of `KR/Lift/Step1.lean`'s proof with the `jmpInd` case), `stackCheckX` and its soundness, `RefinementStep1XFor`, `headline_ext_step1X`, `headline_ext_retX`, `headline_step1_of_ext`, `headline_990_step1_of_ext`, `headline_ret_of_ext`, `headline_990_ret_of_ext`, the `stackCheckX` witness of §2.3 (6) (the joint witness after E6); in E10 also `headline_extX_step1X`. Runs after E0, in parallel with any later stage (shared files: `test/headline/Axioms.lean`, root imports; see the rule above) | `KR/Ext/Lift/Kinds.lean`, `KR/Ext/Lift/Step1.lean`, `KR/Ext/Lift/Check.lean`, `KR/Ext/Lift/Headline.lean` | 0 | 1,000-1,500 | 10-53 s | 1.9-2.5 GB |
 | — | optional D-K (b), a statement change | `Statement/Defs.lean` (edit), `Model/Mode.lean` (edit) | 0 | not estimated | — | — |
 
 Total: 216 forms; lines 23,570-34,570 (the sum of the per-stage ranges); CPU 236-1,211 s, that
@@ -1220,7 +1275,8 @@ form, through the proved-sound Bool checkers (`KrakenRefinement/Check`, `stepSim
   `headline_990_of_ext`, `headline_sig_of_ext`, `xmss3a20_le_ext`, `refinementFor_mono`,
   `refinementSigFor_mono`, `refinementStep1For_mono`, every `instrSim_<batch>`; in EL
   `stackDisciplineX_of`, `eventually_step1C_of_step1X`, `headline_ext_step1X`,
-  `headline_ext_retX`, `headline_step1_of_ext`; and in E9/E10 `instrSim_transfer`,
+  `headline_ext_retX`, `headline_step1_of_ext`, `headline_990_step1_of_ext`,
+  `headline_ret_of_ext`, `headline_990_ret_of_ext`; and in E9/E10 `instrSim_transfer`,
   `refinementFor_enc_restrict`, `headline_extX`, `headline_extX_step1X` and the derivations of
   the old headlines from them.
 - Expected footprint: `[propext, Classical.choice, Quot.sound]` or a subset.
@@ -1241,10 +1297,10 @@ form, through the proved-sound Bool checkers (`KrakenRefinement/Check`, `stepSim
 | another model defect on a VEX/SSE path (as I-7) | hw vectors of §6 show MODEL WRONG | static exclusion of the form, as with I-7 |
 | imul1 or count-0 r32 write-back differs | §1.1 A-3 and §3.2 stage obligations | read before proving; if the refinement is false, it becomes a finding plus an exclusion |
 | byte-identity broken by the root import edits | `.olean.hash` of old modules changes | imports only in the root file; old modules do not import new ones |
-| the step1 lift over `rspKindX` harder than a copy (EL) | the `rep` induction or `safe_avx` over budget | land tier 2 without the hard classes first (e.g. `mul`/`rcl`/`mulx`/`jmpInd`), adding `movs`/`stos` and `.avx` to `extraKind` later; each addition only widens `StackDisciplineX` |
+| the step1 lift over `rspKindX` harder than a copy (EL) | the `rep` induction or `safe_avx` over budget | land tier 2 without the hard classes first (e.g. `mul`/`rcl`/`mulx`/`jmpInd`), adding `movs`/`stos` and `.avx` to `extraKind` later; each addition widens `StackDisciplineX`, and the adding stage proves `StackDisciplineX_prev p → StackDisciplineX p` in scratch (§5.1) |
 | programs with jump tables outside the step1 route (§2.6) | a leanVM build emits `jmp *%reg` after a non-establishing instruction | they keep `headline_ext` with a caller-supplied `Eventually step1C`; record the shape, and decide whether a target-set fact is worth a hypothesis (it is a state-dependent one) |
 
-### Open decisions (next free ID D-K; recommended defaults in bold)
+### Open decisions (IDs D-K to D-R are new; recommended defaults in bold)
 
 | ID | question | options | default |
 |---|---|---|---|
@@ -1254,7 +1310,7 @@ form, through the proved-sound Bool checkers (`KrakenRefinement/Check`, `stepSim
 | D-M | tier-2 widths (A-12/13) in this campaign | **yes, as E8, after B**; defer | **yes** |
 | D-N | how SSE/VEX enter the encoder | **(a) a separate `Enc.encX` plus `instrSim_transfer` (Host substitution) and `refinementFor_enc_restrict` (§2.4)**; (b) edit `Enc.encodeAt` in place: the statement texts stay, but `Enc.enc`, a constituent of every existing statement, changes meaning (statement-change profile, old-vs-new relation, recompilation) | **(a)**, switching to (b) only if E9 exceeds its budget |
 | D-P | the residue of §1.7: 269 cells at address size 64 (mostly memory operands) and 94 addressing-mode variants of proved or planned memory cells (7 base+index, 42 rip-relative, 45 base-less) | **leave it out of this campaign and record it**; add the memory-operand family as a stage E11 after E10 (one read-modify-write library, then thin forms); add selected cells to existing stages: `movsx r32←[m8]/[m16]` and `movzx r64←r8/r16` to E4, the 7 base+index variants (`mov (%rdi,%rcx,4), %eax`) to E5, rip-relative A-14 loads to E10 | **leave out, record**; if any of it is taken up, the 7 base+index variants first (cheapest, most used) |
-| D-R | the step1 route (`RefinementStep1For`) for the 85 forms `rspKind` calls `other` (§2.6) | **(a) a parallel classifier `rspKindX`/`StackDisciplineX` in new files (stage EL), with `stackDisciplineX_of` keeping the old step1 headlines derivable**; (b) an in-place edit of `KR/Lift/Kinds.lean`, which changes `StackDiscipline`, a constituent of `headline_step1`, `headline_ret`, the 990 versions and the compose theorems (statement-change profile, `compose/` rebuild, byte-identity dropped for `Lift/` and `Headline/Step1`); (c) leave out: only tier 1 (`headline_ext_step1`, 131 forms) | **(a)** |
+| D-R | the step1 route (`RefinementStep1For`) for the 85 forms `rspKind` calls `other` (§2.6) | **(a) a parallel classifier `rspKindX`/`StackDisciplineX` in new files (stage EL), with `stackDisciplineX_of` keeping the old step1 headlines derivable**; its price is a second copy of the lift (EL's `KR/Ext/Lift/` repeats `KR/Lift/{Kinds,Step1,Check}.lean`, 758 counted lines, §5.1, with the new kinds and the `jmpInd` case); a later statement-preserving clean-up can re-prove `eventually_step1C_of_step1` from the X version through `stackDisciplineX_of`, removing the duplicate without changing any statement; (b) an in-place edit of `KR/Lift/Kinds.lean`, which changes `StackDiscipline`, a constituent of `headline_step1`, `headline_ret`, the 990 versions and the compose theorems (statement-change profile, `compose/` rebuild, byte-identity dropped for `Lift/` and `Headline/Step1`); (c) leave out: only tier 1 (`headline_ext_step1`, 131 forms) | **(a)** |
 | D-Q | I-7 policy (model's ymm store) | **(i) static exclusion**; (ii) a guarded statement; (iii) a postprocess patch | **(i)** |
 | D-O | literal-only counts for narrow rotates | **literal only**; also label-valued counts with a kernel-decided value at the layout | **literal only** |
 
