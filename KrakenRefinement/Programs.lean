@@ -10,6 +10,7 @@ import KrakenRefinement.Programs.I2
 import KrakenRefinement.Programs.Forms
 import KrakenRefinement.Programs.ProgInHost
 import KrakenRefinement.Programs.Six
+import KrakenRefinement.Programs.Start
 
 /-!
 # The eight leanXMSS programs (Stage C3-prep, `doc/evidence/programs.md`)

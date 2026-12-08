@@ -11,7 +11,7 @@ Statements are `Prop`-valued definitions, so nothing here needs `sorry`:
 
 Proved here: `refinement_of_stepSim` (`StepSimFor E S → RefinementFor E S`), `rDetermines`,
 `step1_conj`, and `eventually_step1C_of_inv` (lifting a Kraken `Eventually step1` proof to
-`step1C` from a per-step invariant). `StepSimFor` and `RTotalStatement` are open.
+`step1C` from a per-step invariant). `StepSimFor` is open here; `RTotalStatement` is proved in `Statement/RTotal.lean` (`rTotal`).
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out

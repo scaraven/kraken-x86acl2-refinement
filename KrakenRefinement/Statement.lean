@@ -8,3 +8,4 @@ import KrakenRefinement.Statement.Main
 import KrakenRefinement.Statement.RedZone
 import KrakenRefinement.Statement.UserInit
 import KrakenRefinement.Statement.Witness
+import KrakenRefinement.Statement.RTotal

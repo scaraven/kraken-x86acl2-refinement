@@ -435,7 +435,7 @@ def RTotalStatement (E : Encoder) : Prop :=
 | `redzone_safe`, `redzone_unsafe_step1C`, `redzone_unsafe_small`, `redzone_unsafe_not_step1H`, `redzone_unsafe_not_postH` | non-vacuity of `step1H W`: red-zone code is safe for every `W < 2^64 - 127` (tight: at `W = 2^64 - 127` the window reaches `rsp - 1`); code using `rsp-200` is safe under `step1C` and for `W < 65`, unsafe for every `W ≥ 65` (§3.9) | `Witness.lean:493-591` |
 | `alignPad_length`, `alignGap_lt` | the `.align` padding convention has the requested length (§4.3) | `Align.lean` |
 
-**Open:** `StepSimFor` (M5/M6) and `RTotalStatement`.
+**Open:** `StepSimFor` (M5/M6). `RTotalStatement` is proved (`rTotal`, stage D0).
 
 The final target is `StepSimFor SupportedTarget`. `SupportedTarget` is a decidable
 enumeration of encoding forms in a reviewed file (§3.8), and it is frozen with the statement.
@@ -964,7 +964,7 @@ no FS/GS override is ever encoded.
 
 ### 3.7 `RTotalStatement` and the projection lemma
 
-- `RTotalStatement` (§2.2; open) builds σ from `userInitVal` plus the R-named values. Compared
+- `RTotalStatement` (§2.2; proved for every encoder, `rTotal` in `Statement/RTotal.lean`, doc/evidence/start.md) builds σ from `userInitVal` plus the R-named values. Compared
   with round 1 it has two more hypotheses:
   - `CodeConsistent E hints` (review E-5): code bytes agree wherever two instructions share an
     address. That can only fail when the layout wraps at 2^64 (a large `.word` directive can make
@@ -1356,7 +1356,7 @@ round 3). The hypotheses are witnessed one at a time, never together. G0 closes 
 | `[Host]` | the leaf Host (`Witness.lean`, hand layout, `addr_determines_offset` proved) | 25 programs, layouts from GNU `as` (§5.6) | an ELF-derived Host (G2b, G3) |
 | `ProgIn S` | — | — (no fixed S) | `targetForms` (M2), G0/G1 |
 | `Encodable E hints` | — (no `Encoder` value exists) | `CodeFits` half only, 25 programs | the encoder (M2), G0/G1 |
-| `R E hints s σ` | parts: `UserMode64 (userState c)` for every source; `MemAgree` for region-built memories | a hand transcription of R, 25 programs, 524 runs (§5.6) | any `∃ σ, R …` theorem (`RTotalStatement` open), G0, G2a |
+| `R E hints s σ` | parts: `UserMode64 (userState c)` for every source; `MemAgree` for region-built memories | a hand transcription of R, 25 programs, 524 runs (§5.6) | any `∃ σ, R …` theorem (`RTotalStatement` proved: `rTotal`; sixHost start states: `Programs/Start.lean`), G0, G2a |
 | `step1C s Q` / `Eventually step1C post s` | the 3-instruction leaf (`leaf_eventually_step1C`), direct proof | `CanonSucc` at every step of the 25 programs | through a lifting lemma (G4a), the leanVM entry (G4) |
 | all jointly | — | the 25 programs (tested, transcription) | **G0** |
 
