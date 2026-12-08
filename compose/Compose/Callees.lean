@@ -55,9 +55,11 @@ theorem memcpy_refines [SailChoice] {m : MachineData} {σ : XState}
         NativeRustcX64.rspOf s'.data = NativeRustcX64.rspOf m + 8#64 ∧
         NativeRustcX64.MemcpyPost m s'.data) ∧
       R Enc.enc (fun _ => {}) s' σ' ∧
-      Frame ⟨m, label NativeRustcX64.Common.Memcpy.entryLabel⟩ σ σ' ∧ SameDom ⟨m, label NativeRustcX64.Common.Memcpy.entryLabel⟩ s' :=
-  spec_refines (NativeRustcX64.Mem.Memcpy.memcpy_spec memcpy_placed) verifyHost_progIn verify_encodable stack_verifyHost hP
-    (rsp_mem_of_stackOk hP.1) hm hr hR
+      Frame ⟨m, label NativeRustcX64.Common.Memcpy.entryLabel⟩ σ σ' ∧
+      SameDom ⟨m, label NativeRustcX64.Common.Memcpy.entryLabel⟩ s' :=
+  spec_refines (NativeRustcX64.Mem.Memcpy.memcpy_spec memcpy_placed)
+    verifyHost_progIn verify_encodable
+    stack_verifyHost hP (rsp_mem_of_stackOk hP.1) hm hr hR
 
 /-- **memset(dst, c, n) on the model** (`verifyHost`, from leanVM's `memset_spec`). -/
 theorem memset_refines [SailChoice] {m : MachineData} {σ : XState}
@@ -69,9 +71,11 @@ theorem memset_refines [SailChoice] {m : MachineData} {σ : XState}
         NativeRustcX64.rspOf s'.data = NativeRustcX64.rspOf m + 8#64 ∧
         NativeRustcX64.MemsetPost m s'.data) ∧
       R Enc.enc (fun _ => {}) s' σ' ∧
-      Frame ⟨m, label NativeRustcX64.Common.Memset.entryLabel⟩ σ σ' ∧ SameDom ⟨m, label NativeRustcX64.Common.Memset.entryLabel⟩ s' :=
-  spec_refines (NativeRustcX64.Mem.Memset.memset_spec memset_placed) verifyHost_progIn verify_encodable stack_verifyHost hP
-    (rsp_mem_of_stackOk hP.1) hm hr hR
+      Frame ⟨m, label NativeRustcX64.Common.Memset.entryLabel⟩ σ σ' ∧
+      SameDom ⟨m, label NativeRustcX64.Common.Memset.entryLabel⟩ s' :=
+  spec_refines (NativeRustcX64.Mem.Memset.memset_spec memset_placed)
+    verifyHost_progIn verify_encodable
+    stack_verifyHost hP (rsp_mem_of_stackOk hP.1) hm hr hR
 
 /-- **keccak_f(a) on the model** (`verifyHost`, from leanVM's `keccakF_spec`). -/
 theorem keccakF_refines [SailChoice] {m : MachineData} {σ : XState}
@@ -83,9 +87,10 @@ theorem keccakF_refines [SailChoice] {m : MachineData} {σ : XState}
         NativeRustcX64.rspOf s'.data = NativeRustcX64.rspOf m + 8#64 ∧
         NativeRustcX64.KeccakFPost m s'.data) ∧
       R Enc.enc (fun _ => {}) s' σ' ∧
-      Frame ⟨m, label NativeRustcX64.Common.KeccakF.entryLabel⟩ σ σ' ∧ SameDom ⟨m, label NativeRustcX64.Common.KeccakF.entryLabel⟩ s' :=
-  spec_refines (NativeRustcX64.keccakF_spec keccakF_placed) verifyHost_progIn verify_encodable stack_verifyHost hP
-    (rsp_mem_of_stackOk hP.1) hm hr hR
+      Frame ⟨m, label NativeRustcX64.Common.KeccakF.entryLabel⟩ σ σ' ∧
+      SameDom ⟨m, label NativeRustcX64.Common.KeccakF.entryLabel⟩ s' :=
+  spec_refines (NativeRustcX64.keccakF_spec keccakF_placed) verifyHost_progIn verify_encodable
+    stack_verifyHost hP (rsp_mem_of_stackOk hP.1) hm hr hR
 
 /-- **Hasher::update(h, data, n) on the model** (`verifyHost`, from leanVM's `update_spec`). -/
 theorem update_refines [SailChoice] {m : MachineData} {σ : XState}
@@ -97,9 +102,10 @@ theorem update_refines [SailChoice] {m : MachineData} {σ : XState}
         NativeRustcX64.rspOf s'.data = NativeRustcX64.rspOf m + 8#64 ∧
         NativeRustcX64.UpdatePost m s'.data) ∧
       R Enc.enc (fun _ => {}) s' σ' ∧
-      Frame ⟨m, label NativeRustcX64.Common.Update.entryLabel⟩ σ σ' ∧ SameDom ⟨m, label NativeRustcX64.Common.Update.entryLabel⟩ s' :=
-  spec_refines (update_spec') verifyHost_progIn verify_encodable stack_verifyHost hP
-    (rsp_mem_of_stackOk hP.1) hm hr hR
+      Frame ⟨m, label NativeRustcX64.Common.Update.entryLabel⟩ σ σ' ∧
+      SameDom ⟨m, label NativeRustcX64.Common.Update.entryLabel⟩ s' :=
+  spec_refines (update_spec') verifyHost_progIn verify_encodable
+    stack_verifyHost hP (rsp_mem_of_stackOk hP.1) hm hr hR
 
 /-- **Hasher::finalize(out, h) on the model** (`verifyHost`, from leanVM's `finalize_spec`). -/
 theorem finalize_refines [SailChoice] {m : MachineData} {σ : XState}
@@ -111,9 +117,10 @@ theorem finalize_refines [SailChoice] {m : MachineData} {σ : XState}
         NativeRustcX64.rspOf s'.data = NativeRustcX64.rspOf m + 8#64 ∧
         NativeRustcX64.FinalizePost m s'.data) ∧
       R Enc.enc (fun _ => {}) s' σ' ∧
-      Frame ⟨m, label NativeRustcX64.Common.Finalize.entryLabel⟩ σ σ' ∧ SameDom ⟨m, label NativeRustcX64.Common.Finalize.entryLabel⟩ s' :=
-  spec_refines (finalize_spec') verifyHost_progIn verify_encodable stack_verifyHost hP
-    (rsp_mem_of_stackOk hP.1) hm hr hR
+      Frame ⟨m, label NativeRustcX64.Common.Finalize.entryLabel⟩ σ σ' ∧
+      SameDom ⟨m, label NativeRustcX64.Common.Finalize.entryLabel⟩ s' :=
+  spec_refines (finalize_spec') verifyHost_progIn verify_encodable
+    stack_verifyHost hP (rsp_mem_of_stackOk hP.1) hm hr hR
 
 end
 

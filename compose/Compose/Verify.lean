@@ -65,7 +65,8 @@ theorem verify_refines [SailChoice]
     (hm : DomMargin initState.dmem) (hr : Canonical retAddr.toBitVec)
     -- The model state, `R`-related to Kraken's at `xmss_verify`'s entry.
     {σ : XState}
-    (hR : R Enc.enc (fun _ => {}) ⟨initState, label NativeRustcX64.Xmss.XmssVerify.entryLabel⟩ σ) :
+    (hR : R Enc.enc (fun _ => {})
+      ⟨initState, label NativeRustcX64.Xmss.XmssVerify.entryLabel⟩ σ) :
     ∃ n σ' s', runN n σ = some σ' ∧
       (s'.pc = retAddr ∧
         NativeRustcX64.rspOf s'.data = NativeRustcX64.rspOf initState + 8#64 ∧
@@ -93,7 +94,8 @@ theorem verify_refines [SailChoice]
 /-- `verify_refines` read off the model's state: RIP is the return address, RAX is leanXMSS's
 verdict, RSP is 8 above the entry RSP, the callee-saved registers keep their entry values, and the
 model's byte at every mapped address outside the `xmssStackSize` bytes below the entry RSP is
-unchanged. -/
+unchanged. Unmapped addresses, the other registers and the flags are not stated here; they are in
+`verify_refines` (`Frame`, `SameDom`). -/
 theorem verify_model [SailChoice]
     (pkBytes : Vector UInt8 pkSize) (msgBytes : Vector UInt8 msgSize)
     (sigBytes : Vector UInt8 sigSize) (initState : MachineData) (retAddr : Int64)
@@ -110,7 +112,8 @@ theorem verify_model [SailChoice]
       initState (xmssStackSize + retAddrSize))
     (hGotSlots : GotSlotsOk initState xmssStackSize ["memcpy", "memset"])
     (hm : DomMargin initState.dmem) (hr : Canonical retAddr.toBitVec) {σ : XState}
-    (hR : R Enc.enc (fun _ => {}) ⟨initState, label NativeRustcX64.Xmss.XmssVerify.entryLabel⟩ σ) :
+    (hR : R Enc.enc (fun _ => {})
+      ⟨initState, label NativeRustcX64.Xmss.XmssVerify.entryLabel⟩ σ) :
     ∃ n σ', runN n σ = some σ' ∧
       σ'.regs.get? .rip = some retAddr.toBitVec ∧
       gprGet? σ'.regs .rax =
@@ -131,7 +134,8 @@ theorem verify_model [SailChoice]
     exact congrArg some hsp
   · rw [hR'.regs.1 r, hR.regs.1 r]
     exact congrArg some (hsaved r hr)
-  · obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp (Std.ExtHashMap.mem_iff_isSome_getElem?.mp ha)
+  · obtain ⟨v, hv⟩ :=
+      Option.isSome_iff_exists.mp (Std.ExtHashMap.mem_iff_isSome_getElem?.mp ha)
     have hv' : s'.data.dmem[a]? = some v := by
       have := hsame a hout
       rw [Std.ExtHashMap.get?_eq_getElem?, Std.ExtHashMap.get?_eq_getElem?] at this

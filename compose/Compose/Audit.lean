@@ -10,7 +10,8 @@ import Compose.WitnessVerify
 
 Built with the package (`Compose.lean` imports it), so `lake build` fails if any theorem below
 depends on an axiom outside `[propext, Classical.choice, Quot.sound]`: `#check_std_axioms n` is an
-error in that case. Each passing line logs the axioms it found.
+error in that case. Each passing line logs the axioms it found. `#check_std_axioms_of_modules
+Compose` does the same for every theorem of the package's modules, helper lemmas included.
 -/
 
 namespace KrakenCompose.Audit
@@ -29,6 +30,25 @@ open Lean Elab Command in
 elab "#check_std_axioms " id:ident : command => do
   let n ← liftCoreM (realizeGlobalConstNoOverloadWithInfo id)
   checkAxiomsLe n [``propext, ``Classical.choice, ``Quot.sound]
+
+open Lean Elab Command in
+/-- `#check_std_axioms_of_modules p`: `#check_std_axioms` for every theorem declared in an imported
+module whose name has the prefix `p`, and the count. -/
+elab "#check_std_axioms_of_modules " id:ident : command => do
+  let env ← getEnv
+  let p := id.getId
+  let mut names : Array Name := #[]
+  for (n, ci) in env.constants.map₁.toList do
+    if let .thmInfo _ := ci then
+      if let some i := env.getModuleIdxFor? n then
+        if p.isPrefixOf env.header.moduleNames[i.toNat]! then names := names.push n
+  let sorted := names.qsort (·.toString < ·.toString)
+  let std := [``propext, ``Classical.choice, ``Quot.sound]
+  for n in sorted do
+    let axs ← liftCoreM (collectAxioms n)
+    let bad := axs.filter (!std.contains ·)
+    unless bad.isEmpty do throwError "{n}: unexpected axioms {bad.toList}"
+  logInfo m!"{sorted.size} theorems of the modules {p}.*: ok"
 
 end KrakenCompose.Audit
 
@@ -93,8 +113,12 @@ open KrakenCompose
 #check_std_axioms start_gotSlotsOk
 #check_std_axioms startKeccakF_pre
 #check_std_axioms keccakF_nonvacuous
+#check_std_axioms keccakF_reached
 #check_std_axioms verify_nonvacuous
 #check_std_axioms verify_reached
+
+-- Every theorem of this package, helpers included (the lines above name the stated results).
+#check_std_axioms_of_modules Compose
 
 /-! The non-vacuity theorems take a choice source with an inhabited state type; Sail's
 `trivialChoiceSource` is one. -/
@@ -103,6 +127,6 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := memcpy_reached (⟨()⟩ : Nonempty SailChoice.src.α)
 example := memset_reached (⟨()⟩ : Nonempty SailChoice.src.α)
-example := keccakF_nonvacuous (⟨()⟩ : Nonempty SailChoice.src.α)
+example := keccakF_reached (⟨()⟩ : Nonempty SailChoice.src.α)
 example := verify_reached (⟨()⟩ : Nonempty SailChoice.src.α)
 end Concrete

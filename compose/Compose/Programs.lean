@@ -67,7 +67,9 @@ theorem update_placed : NativeRustcX64.Placed NativeRustcX64.Common.Update.code 
 theorem finalize_placed : NativeRustcX64.Placed NativeRustcX64.Common.Finalize.code 1597 := by
   decide +kernel
 
-/-- The labels `verifyHost` derives are `verifyImage.labels` (`verifyHost_labels`). -/
+/-- The labels `verifyHost` derives are `verifyImage.labels`: `verifyHost_labels` with the instance
+written as it occurs in goals, so that `rw` finds it (it does not find `verifyHost_labels`'s
+`letI … inferInstance` form). -/
 theorem verifyHost_labels' : @instLabelsOfHost verifyHost = verifyImage.labels := verifyHost_labels
 
 /-- The entry labels of leanVM's statements, under `verifyHost`: the ELF symbols of memcpy,

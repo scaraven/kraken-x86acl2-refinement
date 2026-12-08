@@ -72,7 +72,8 @@ theorem start_stackOk (m : MachineData) (hm : m.dmem = startMem) (hsp : m.regs.r
 
 /-! ## memcpy and memset -/
 
-theorem noWrap {a : BitVec 64} {n : Nat} (h : a.toNat + n ≤ 2 ^ 64) : NativeRustcX64.NoWrap a n := h
+theorem noWrap {a : BitVec 64} {n : Nat} (h : a.toNat + n ≤ 2 ^ 64) :
+    NativeRustcX64.NoWrap a n := h
 
 theorem startMemcpy_pre : NativeRustcX64.MemcpyPre startMemcpy.data := by
   refine ⟨start_stackOk _ rfl rfl (by decide), mapped_buf (by decide) (by decide),
@@ -104,7 +105,8 @@ theorem memset_start_eq :
 /-- Every hypothesis of `memcpy_refines` holds, jointly, at `startMemcpy` (copy 64 bytes from
 `buf2` to `buf`), for some model state `σ`. -/
 theorem memcpy_nonvacuous [SailChoice] (hne : Nonempty SailChoice.src.α) :
-    ∃ (m : MachineData) (σ : XState), m = startMemcpy.data ∧ (NativeRustcX64.reg m .rdx).toNat = 64 ∧
+    ∃ (m : MachineData) (σ : XState), m = startMemcpy.data ∧
+      (NativeRustcX64.reg m .rdx).toNat = 64 ∧
       NativeRustcX64.MemcpyPre m ∧ DomMargin m.dmem ∧
       Canonical (NativeRustcX64.retOf m).toBitVec ∧
       R Enc.enc (fun _ => {}) ⟨m, label NativeRustcX64.Common.Memcpy.entryLabel⟩ σ := by
@@ -115,7 +117,8 @@ theorem memcpy_nonvacuous [SailChoice] (hne : Nonempty SailChoice.src.α) :
 /-- Every hypothesis of `memset_refines` holds, jointly, at `startMemset` (set 64 bytes at `buf`
 to 0), for some model state `σ`. -/
 theorem memset_nonvacuous [SailChoice] (hne : Nonempty SailChoice.src.α) :
-    ∃ (m : MachineData) (σ : XState), m = startMemset.data ∧ (NativeRustcX64.reg m .rdx).toNat = 64 ∧
+    ∃ (m : MachineData) (σ : XState), m = startMemset.data ∧
+      (NativeRustcX64.reg m .rdx).toNat = 64 ∧
       NativeRustcX64.MemsetPre m ∧ DomMargin m.dmem ∧
       Canonical (NativeRustcX64.retOf m).toBitVec ∧
       R Enc.enc (fun _ => {}) ⟨m, label NativeRustcX64.Common.Memset.entryLabel⟩ σ := by

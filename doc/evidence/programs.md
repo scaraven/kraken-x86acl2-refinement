@@ -45,11 +45,15 @@ their `Names` modules, and the `Part<i>` modules of keccak_f and wots_leaf. `Inf
 copied verbatim because the generated modules import it.
 
 ```sh
-A='--ns NativeRustcX64AtAe85 --infix NativeRustcX64AtAe85.Infix'
-scripts/import-leanxmss.sh $A              # rewrite vendor/leanxmss/{NativeRustcX64AtAe85,PROVENANCE}
-scripts/import-leanxmss.sh $A --check      # regenerate in a temp dir and diff (exit 1 on drift)
+scripts/import-leanxmss.sh                 # rewrite vendor/leanxmss/{NativeRustcX64AtAe85,PROVENANCE}
+scripts/import-leanxmss.sh --check         # regenerate in a temp dir and diff (exit 1 on drift)
 scripts/import-leanxmss.sh --formal DIR    # from a plain copy of formal/ (commit unverified)
 ```
+
+The defaults are `--ns NativeRustcX64AtAe85 --infix NativeRustcX64AtAe85.Infix` (the module
+prefix and infix module of the vendored text; leanVM's own prefix is `NativeRustcX64`, which
+leanVM's lean_sig_asm package provides in the compose/ workspace). The script refuses to write
+into an `--out` holding a top-level directory it does not generate.
 
 By default the sources come from `git archive ae850bda` of the checkout named by the environment
 variable `LEANVM` (else `/home/devops/leanEthereum/leanVM`, or `--repo DIR`), which leaves the
@@ -77,8 +81,9 @@ Elaboration cost: the 23 vendored modules take 12.0 CPU-s in total (each module 
 leanVM's own `b<k>_in_code`/`*_at` lemmas, all proved by `decide +kernel`.
 
 Lake: one new library `LeanXmss` (`srcDir = "vendor/leanxmss"`, globs
-`NativeRustcArm.Code.Infix`, `NativeRustcX64.Code.+`, `LeanXmssElf.+`). It is not a default
-target, and `KrakenRefinement.Programs` imports it. This is the only lakefile change. It is
+`NativeRustcArm.Code.Infix`, `NativeRustcX64.Code.+`, `LeanXmssElf.+` when this stage landed; since
+the compose stage `NativeRustcX64AtAe85.+`, `LeanXmssElf.+`). It is not a default
+target, and `KrakenRefinement.Programs` imports it. This was the only lakefile change of this stage. It is
 needed because Lake resolves an import only to a module of a declared library.
 
 ### ELF facts: `vendor/leanxmss/LeanXmssElf/Llvm.lean`

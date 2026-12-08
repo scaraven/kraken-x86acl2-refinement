@@ -75,7 +75,8 @@ theorem startMem_rc : BytesAt startMem 0x200190 NativeRustcX64.rcBytes := by
 
 /-- The 8 bytes at the start rsp are the return address `0x2014b0`, as leanVM writes it. -/
 theorem start_retBytes (m : MachineData) (hm : m.dmem = startMem) (hsp : m.regs.rsp = startRsp) :
-    BytesAt m.dmem (NativeRustcX64.rspOf m) (wordBytes (UInt64.ofBitVec (0x2014b0 : Int64).toBitVec)) := by
+    BytesAt m.dmem (NativeRustcX64.rspOf m)
+      (wordBytes (UInt64.ofBitVec (0x2014b0 : Int64).toBitVec)) := by
   have hw : wordBytes (UInt64.ofBitVec (0x2014b0 : Int64).toBitVec) = retBytes := by decide
   have hr : NativeRustcX64.rspOf m = (0x7FFF_0000_7000 : BitVec 64) := by
     simp [NativeRustcX64.rspOf, Reg64s.get64, hsp, startRsp]
@@ -124,7 +125,8 @@ theorem start_rcAt (m : MachineData) (hm : m.dmem = startMem) (hsp : m.regs.rsp 
 /-- The GOT slots of `verifyHost` and the entry addresses of memcpy and memset. -/
 theorem got_labels :
     NativeRustcX64.gotAddr "memcpy" = 0x207808 ∧ NativeRustcX64.gotAddr "memset" = 0x207810 ∧
-      (label "memcpy").toBitVec.toInt = 0x2014e0 ∧ (label "memset").toBitVec.toInt = 0x201540 := by
+      (label "memcpy").toBitVec.toInt = 0x2014e0 ∧
+      (label "memset").toBitVec.toInt = 0x201540 := by
   rw [verifyHost_labels']
   decide +kernel
 
@@ -199,6 +201,19 @@ theorem keccakF_nonvacuous [SailChoice] (hne : Nonempty SailChoice.src.α) :
   exact ⟨_, σ, rfl, startKeccakF_pre, startMem990_domMargin,
     start_retOf_canonical _ rfl rfl, keccakF_start_eq ▸ hR⟩
 
+/-- `keccakF_refines`'s conclusion, reached from `startKeccakF`. -/
+theorem keccakF_reached [SailChoice] (hne : Nonempty SailChoice.src.α) :
+    ∃ σ, R Enc.enc (fun _ => {}) startKeccakF σ ∧
+      ∃ n σ' s', runN n σ = some σ' ∧
+        (s'.pc = 0x2014b0 ∧
+          NativeRustcX64.rspOf s'.data = NativeRustcX64.rspOf startKeccakF.data + 8#64 ∧
+          NativeRustcX64.KeccakFPost startKeccakF.data s'.data) ∧
+        R Enc.enc (fun _ => {}) s' σ' := by
+  obtain ⟨m, σ, rfl, hP, hm, hr, hR⟩ := keccakF_nonvacuous hne
+  obtain ⟨n, σ', s', hrun, ⟨hpc, hsp, hQ⟩, hR', -, -⟩ := keccakF_refines hP hm hr hR
+  refine ⟨σ, keccakF_start_eq ▸ hR, n, σ', s', hrun, ⟨?_, hsp, hQ⟩, hR'⟩
+  rw [hpc, start_retOf _ rfl rfl]
+
 /-! ## xmss_verify -/
 
 /-- The all-zero inputs. -/
@@ -246,12 +261,14 @@ theorem verify_nonvacuous [SailChoice] (hne : Nonempty SailChoice.src.α) :
   obtain ⟨σ, hR⟩ := start_R hne startXmssVerify (by simp [starts])
   have hb := start_stackBelow startXmssVerify.data rfl (n := xmssStackSize) (by decide)
   refine ⟨σ, start_stackOk _ rfl rfl (by decide), start_retBytes _ rfl rfl, ?_,
-    start_zeroBuf _ rfl rfl (by decide) (by decide), start_zeroBuf _ rfl rfl (by decide) (by decide),
+    start_zeroBuf _ rfl rfl (by decide) (by decide),
+    start_zeroBuf _ rfl rfl (by decide) (by decide),
     start_zeroBuf _ rfl rfl (by decide) (by decide), start_gotSlotsOk _ rfl rfl,
     startMem990_domMargin, by decide, xmssVerify_start_eq ▸ hR⟩
   have hrc := NativeRustcX64.rcTable_eq
   refine ⟨?_, ?_, Or.inl ?_⟩ <;>
-    simp only [NativeRustcX64.XmssVerifier.roundConstsBytes, NativeRustcX64.XmssVerifier.roundConstsAddr, hrc, rcBytes_length, rcAddr_eq]
+    simp only [NativeRustcX64.XmssVerifier.roundConstsBytes,
+      NativeRustcX64.XmssVerifier.roundConstsAddr, hrc, rcBytes_length, rcAddr_eq]
   · exact startMem_rc
   · exact noWrap (by decide)
   · show 0x200190 + 192 ≤ (NativeRustcX64.stackBelow startXmssVerify.data xmssStackSize).toNat

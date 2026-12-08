@@ -81,12 +81,24 @@ These are the main features of the development.
 
 ## Status
 
-The headline theorem is proved and builds in the default target. What is *not*
-covered:
+The headline theorem is proved and builds in the default target.
 
-- **xmss_verify and wots_leaf** (784 instructions) are in `S_xmss`, but no layout
+**Composition with leanVM** (`compose/`, a separate Lake package, `doc/evidence/compose.md`):
+at leanVM PR #990's head 3a2085219b, leanVM's `verify_correct` and its five callee contracts
+are composed with the refinement on `verifyHost` (the layout of the ELF leanVM's own recipe
+links). Their conclusions hold on the x86isa model, given leanVM's preconditions, the lift's
+address-space margin and canonical return address, and `R` at the entry. All hypotheses of
+the composed memcpy, memset, keccak_f and `verify_correct` theorems are shown jointly
+satisfiable on synthetic start states, and from those states the model runs each of the four
+functions to its return (`memcpy_reached`, `memset_reached`, `keccakF_reached`,
+`verify_reached`).
+
+What is *not* covered:
+
+- **xmss_verify and wots_leaf at ae850bda** (784 instructions) are in `S_xmss`, but no layout
   at their ELF addresses is `Encodable`. This is because of an alignment drift in
-  leanVM's ELF witness (issue I-2). `headline_i2` states the gap as a theorem.
+  leanVM's ELF witness (issue I-2). `headline_i2` states the gap as a theorem. I-2 does not
+  arise at 3a2085219b, where `verifyHost` (xmss_verify and its five callees) is `Encodable`.
 - **The premise is `step1C`, not Kraken's `step1`.** `step1C` additionally
   requires every successor to have a canonical pc and rsp, which Kraken does not
   check (issue I-1a). `headline_step1` closes the gap generically: it takes
@@ -95,19 +107,14 @@ covered:
   do), every start state with a mapped stack and an address-space margin, and
   every postcondition whose states have a canonical pc and rsp (for leanVM's
   `Spec`, a canonical return address) (`doc/evidence/lift.md`). It keeps the
-  headline's `ProgIn` and `Encodable`, so far discharged only for six vendored
-  functions at their linked layout.
-- **Composition with leanVM** (`compose/`, a separate Lake package, `doc/evidence/compose.md`):
-  at leanVM PR #990's head 3a2085219b, leanVM's `verify_correct` and its five callee contracts
-  are composed with the refinement on `verifyHost` (the layout of the ELF leanVM's own recipe
-  links). Their conclusions hold on the x86isa model, given leanVM's preconditions, the lift's
-  address-space margin and canonical return address, and `R` at the entry. All hypotheses of
-  the composed memcpy, memset, keccak_f and `verify_correct` theorems are shown jointly
-  satisfiable on synthetic start states.
+  headline's `ProgIn` and `Encodable`, so far discharged for six ae850bda functions at
+  their linked layout and for `verifyHost` at 3a2085219b.
 - **The ELF is a stand-in.** It is assembled and linked by this project from
   leanVM's assembly text, because leanVM ships no binary.
-- **No whole-function run is proved.** The start states are synthetic, not
-  leanVM's preconditions.
+- **No run from a real process image.** The start states of the model runs above
+  satisfy leanVM's preconditions but are synthetic (a hand-placed stack and argument
+  buffer, no loader or `_start`), and only one layout (`verifyHost`) is covered. No
+  start state is given for Hasher::update and Hasher::finalize.
 
 The design, the open decisions (D-A to D-I) and the measured costs are in
 [doc/DESIGN.md](doc/DESIGN.md). The evidence for the headline is in
@@ -168,7 +175,9 @@ compose/reuse-leanvm-build.sh LEANVM         # once: reuse a built leanVM checko
 ```
 
 The vendored model (`vendor/x86isa`) is large and takes a while to build the
-first time. Later builds reuse it.
+first time. Later builds reuse it. `compose/` was built only after the reuse script; building it
+without one (Lake cloning the pinned revisions) is untested and needs mathlib's cache
+(`lake exe cache get`) to avoid compiling mathlib (`doc/evidence/compose.md` §4).
 
 ## Layout
 

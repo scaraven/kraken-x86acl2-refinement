@@ -39,8 +39,9 @@ with every other symbol a label over unmodelled bytes, and the ELF's GOT slots (
 * **`verify_model`**. This reads the same conclusion off the model's own state through `R`. In
   `σ'`, RIP is the return address, RAX is `if LeanXmss.verifyWithKeccak pk msg sig then 1 else 0`,
   and RSP is the entry RSP + 8. RBX, RBP and R12–R15 have their values in `σ`. At every mapped
-  address outside the 5456 bytes below the entry RSP, the model's byte is the one in `σ`. At
-  unmapped addresses the model's bytes are unchanged by `Frame` (part of `verify_refines`).
+  address outside the 5456 bytes below the entry RSP, the model's byte is the one in `σ`. That
+  is all `verify_model` states. Unmapped addresses (unchanged by `Frame`), the untracked
+  registers, the flags outside `flagMask`, `zmms` and `df` are in `verify_refines` only.
 * **Program facts** (`Compose/Programs.lean`). There are three kinds. `<f>_code_eq`: leanVM's
   definitions `NativeRustcX64.Common.<F>.code` and `NativeRustcX64.Xmss.XmssVerify.code` are
   equal, by `rfl`, to the vendored `NativeRustcX64At3a20.*.code` that `ProgIn`, `Encodable` and
@@ -105,12 +106,12 @@ address `0x2014b0` at rsp, the two GOT words, an 8 KiB zero argument buffer and 
 |---|---|---|
 | `memcpy_nonvacuous`, `memcpy_reached` | `startMemcpy`: copy 64 bytes `buf2 → buf` | all: `MemcpyPre`, `DomMargin`, canonical `retOf`, `R` |
 | `memset_nonvacuous`, `memset_reached` | `startMemset`: set 64 bytes at `buf` | all |
-| `keccakF_nonvacuous` | `startKeccakF`: the 200 zero bytes at `buf` | all, including `RcAt` (the round constants at leanVM's label, which `rcAddr_eq` puts at `0x200190`, are the ELF's `.rodata` bytes, `rodata_rcBytes`) |
+| `keccakF_nonvacuous`, `keccakF_reached` | `startKeccakF`: the 200 zero bytes at `buf` | all, including `RcAt` (the round constants at leanVM's label, which `rcAddr_eq` puts at `0x200190`, are the ELF's `.rodata` bytes, `rodata_rcBytes`) |
 | `verify_nonvacuous`, `verify_reached` | `startXmssVerify` with the all-zero pk (32 B at `buf`), msg (32 B at `buf2`), sig (1556 B at `buf3`), return address `0x2014b0` | all of `verify_refines`'s: `StackOk` (5456), the return-address bytes, `ReadOnlyBuf` for the round constants and the three inputs, `GotSlotsOk` (`start_gotSlotsOk`: the slots `0x207808` and `0x207810` hold memcpy's and memset's ELF addresses, apart from each other and from the stack), `DomMargin`, canonical return address, `R` |
 | none | `Hasher::update`, `Hasher::finalize` | not shown: their preconditions ask for a buffer that `Keccak.HasherHolds` some absorbed input, and the zero buffer is not shown to be one |
 
 `R` is shown for every choice source whose state type is inhabited (`start_R`, from `rTotal`).
-`Compose/Audit.lean` instantiates the `*_reached` theorems and `keccakF_nonvacuous` at Sail's
+`Compose/Audit.lean` instantiates the four `*_reached` theorems at Sail's
 `trivialChoiceSource`. `verify_reached` says that from this configuration the model returns to
 `0x2014b0` with `if LeanXmss.verifyWithKeccak 0 0 0 then 1 else 0` in RAX. Which value that is
 was not computed. The start states are synthetic. They are not taken from a real process image
@@ -133,7 +134,13 @@ was not computed. The start states are synthetic. They are not taken from a real
   (`fc4f59e5`, v4.36.0) and its dependencies are inherited from leanVM's manifest.
 
 The manifest was written by hand from leanVM's manifest and the main project's manifest, not by
-`lake update`. Lake accepts it (`lake build` resolves every package without fetching).
+`lake update`. Lake accepts it (`lake build` resolves every package without fetching). It was
+not compared with `lake update`'s output.
+
+**Untested route.** Without the reuse script, Lake would clone the pinned revisions itself and
+build them. That route was not run: no fresh clone-and-build of `compose/` has been done. It would
+also compile mathlib from source unless mathlib's cache is fetched first (`lake exe cache get` in
+`compose/.lake/packages/mathlib` after the clone). The only tested route is the one below.
 
 **Reusing the built leanVM.** `compose/reuse-leanvm-build.sh LEANVM_CHECKOUT` copies the built
 dependency packages of a leanVM checkout at 3a2085219b into `compose/.lake/packages`: mathlib,
@@ -160,8 +167,10 @@ are unchanged (`8a4cce950fc40eb4`, 8 programs; `21a33ee785a5e86d`, 6 programs), 
 passes for both generations. Only `Programs/Defs.lean` (imports and one `open`) and the lakefile
 globs had to follow. A build directory made before the rename still holds `.olean` files under the
 old names (`.lake/build/lib/lean/{NativeRustcX64,NativeRustcArm,Elf}`). `lake build` ignores them,
-but `lake env lean` (search-path lookup) can pick them up in place of leanVM's modules. Delete
-them once. A fresh build does not have them.
+but `lake env lean` (search-path lookup) can pick them up in place of leanVM's modules.
+`reuse-leanvm-build.sh` deletes them (`../.lake/build/{lib/lean,ir}/{NativeRustcX64,NativeRustcArm,Elf}`
+and their `.olean`/`.ilean`/`.c` siblings), on every run; the main project declares no module
+under those prefixes any more. A fresh build does not have them.
 
 ## 5. What remains trusted
 
@@ -175,6 +184,11 @@ them once. A fresh build does not have them.
   not leanVM's own `Host` for any ELF, because leanVM states its theorems for every `Host`.
 * The Lean kernel, including its evaluation in `decide +kernel` (`Placed`, `entries`, the stack
   checks, `rodata_rcBytes`, `got_labels`).
+* The prebuilt `.olean` files of leanVM and mathlib. The reuse script copies them from a leanVM
+  checkout built elsewhere (here `lifecycle-close/compose/leanvm`), and `lake build` in `compose/`
+  replays them (checking Lake's trace hashes against the sources) rather than compiling them;
+  leanVM's theorems were kernel-checked when that checkout was built, not in this package's build.
+  The axiom audit reads their axioms from those `.olean` files.
 
 No longer trusted for these theorems: that the vendored program text is what leanVM elaborates.
 `<f>_code_eq` proves leanVM's definitions equal to the vendored ones. Kraken's semantics occurs
@@ -205,8 +219,9 @@ of the check run in about 1 min 10 s in total, and `lake env lean test/headline/
 
 `compose/Compose/Audit.lean` is part of the package's default target. `#check_std_axioms n` is an
 error unless `n`'s axioms are within `propext`, `Classical.choice`, `Quot.sound`, so `lake build`
-fails on any other axiom. It audits leanVM's six theorems and every theorem of this stage (54
-lines, all `ok`). Checked to fail on `sorryAx` and on a `native_decide` auxiliary axiom
+fails on any other axiom. It audits leanVM's six theorems and every stated result of this stage by
+name (55 lines, all `ok`), and every theorem of the package's `Compose.*` modules, helper lemmas
+included, with one `#check_std_axioms_of_modules Compose` line (it reports the count). Checked to fail on `sorryAx` and on a `native_decide` auxiliary axiom
 (`lake env lean` on a scratch file that imports `Compose.Audit`). The main project's new theorems
 are audited in `test/headline/Axioms.lean`. No `sorry`, `axiom`, `native_decide`, `bv_decide` or
 `implemented_by` occurs in the new code.

@@ -224,6 +224,7 @@ example : RefinementStep1For Enc.enc Programs3a20.S_xmss3a20 := headline_990_ste
 #check_std_axioms KrakenRefinement.stack3a20_finalize
 #check_std_axioms KrakenRefinement.stack_verifyHost
 #check_std_axioms KrakenRefinement.startMem990_domMargin
+#check_std_axioms KrakenRefinement.startRsp990_mem
 #check_std_axioms KrakenRefinement.start990_lift_hyps
 section ConcreteLift990
 open Sail Sail.ConcurrencyInterfaceV1 Out
