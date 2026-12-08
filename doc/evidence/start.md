@@ -107,7 +107,7 @@ profiled per declaration. Its first two `decide +kernel` proofs (`six_end`, `sta
 ## 5. Modelling choices and limits
 
 * `RTotalStatement` and `R` are universally quantified over start states. The six witnesses show only that the start
-  relation is not vacuous for the real entry points. They are not leanVM's preconditions: the buffer sizes, the
+  relation is not vacuous at the functions' entry addresses (in the layout of the locally linked ELF). They are not leanVM's preconditions: the buffer sizes, the
   argument values (whether rdx is a length or unused, which pointer is `self`/`out`) and the zeroed contents are
   assumptions read off the assembly prologues, not off leanVM's specifications. No run of any program from these states
   is claimed. For example, nothing here shows that the buffers are large enough for the programs' accesses, or that a

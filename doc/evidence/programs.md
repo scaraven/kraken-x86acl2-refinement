@@ -1,8 +1,8 @@
 # The eight leanXMSS programs in this repository (Stage C3-prep)
 
 leanVM's eight leanXMSS x86-64 Kraken programs (PR #990 head `ae850bda`) and the facts of the
-LLVM-built ELF are now part of this repository's build, with no leanVM dependency at build time.
-`KrakenRefinement/Programs/` proves `Encodable Enc.enc (fun _ => {})` at the real layout for the
+ELF this project linked from leanVM's assembly text with LLVM (not a leanVM-built binary) are now part of this repository's build, with no leanVM dependency at build time.
+`KrakenRefinement/Programs/` proves `Encodable Enc.enc (fun _ => {})` at that ELF's layout for the
 six programs issue I-2 does not affect (each in its own host, and all six in one host), proves
 that I-2 makes it false for the other two, and gives the `ProgIn` scaffold that C3 completes with
 the batch classifiers.

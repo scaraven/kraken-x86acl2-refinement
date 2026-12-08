@@ -4,10 +4,10 @@ import KrakenRefinement.Sim.Forms.AluReg.Mov
 /-!
 # An end-to-end instance of the headline on memcpy (one Kraken step)
 
-`memcpy_first_step`: from the real start state `startMemcpy` on `sixHost`, Kraken proves that
+`memcpy_first_step`: from the synthetic start state `startMemcpy` on `sixHost`, Kraken proves that
 after one step (`movq %rdi, %rax`, directive 8 of the host program) rax holds the destination
 `buf` and the pc is the next directive's address. This is an `Eventually step1C` fact about a
-real program at its ELF layout, so `headline_start` turns it into a model run:
+leanVM program at the layout of the locally linked ELF, so `headline_start` turns it into a model run:
 `headline_memcpy_witness` gives, for every choice source with an inhabited state type, a model
 state `R`-related to `startMemcpy` and a fault-free model run of at least one step to a state
 `R`-related to a Kraken state with rax = `buf`.
