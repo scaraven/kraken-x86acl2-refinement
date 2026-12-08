@@ -36,7 +36,7 @@ canonical pc and rsp along the run. The `pop` into `rsp` exclusion and the rsp h
 * `headline_six` and `headline_<p>Host`: the same with `ProgIn` and `Encodable` discharged, on
   the real vendored programs at their ELF layout: `sixHost` (memcpy, memset, keccak_f,
   Hasher::update, Hasher::finalize and LayerSignature::read in one host) and each function's own
-  host. What is left is `R` at the start and Kraken's `Eventually`.
+  host. What is left is `R` at the start and `Eventually step1C`.
 * `headline_start`: on the six D0 start states the remaining `R` premise is satisfiable on
   `sixHost`, for every choice source with an inhabited state type, so the headline applies to
   the real entry states. Satisfiability of `R` is shown on `sixHost` only, not on the

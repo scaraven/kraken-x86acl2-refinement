@@ -133,7 +133,7 @@ theorem headline_memcpy_witness [SailChoice] (hne : Nonempty SailChoice.src.α) 
 | `ProgIn S_xmss Host.prog` | every instruction of the host program is in `S_xmss`, and none is a `pop` into `rsp` | all eight programs' code (`<p>_progIn`), each single-function host program (`<p>Host_progIn`), and `sixHost`'s program (`sixHost_progIn`) |
 | `Encodable Enc.enc hints` | the verified encoder, given the hints, produces for every instruction exactly as many bytes as the layout gives it, and all code addresses are canonical | hints `fun _ => {}` (the default): `six_encodable`, `<p>_encodable` for the six programs. FALSE for xmss_verify and wots_leaf at their ELF layout (`headline_i2`) |
 | `R Enc.enc hints s σ` | the model state agrees with the Kraken state: registers, flags, pc, data memory byte for byte, the encoder's bytes of every instruction in the model's memory, code disjoint from data, 64-bit user mode | left as a premise; satisfiable for the six D0 start states on `sixHost` for every choice source with an inhabited state type (`headline_start`, from `start_R`; instantiated at `trivialChoiceSource` in `test/headline/Axioms.lean`). Not shown for the single-function hosts `<p>Host` |
-| `Eventually step1C post s` | Kraken proves that every run from `s` reaches a state satisfying `post`, with every intermediate pc and rsp canonical (`CanonSucc`, provisional decision D-A) | left as a premise (it is what leanVM proves); satisfiable at `startMemcpy` for one step (`memcpy_first_step`) |
+| `Eventually step1C post s` | Kraken proves that every run from `s` reaches a state satisfying `post`, with every intermediate pc and rsp canonical (`CanonSucc`, provisional decision D-A) | left as a premise (leanVM proves `Eventually (step1 Host.exe)`; `eventually_step1C_of_inv_until` lifts it given a canonicity invariant); satisfiable at `startMemcpy` for one step (`memcpy_first_step`) |
 
 `ProgIn` and `Encodable` are discharged for the real vendored programs (`vendor/leanxmss`,
 cross-checked against leanVM's own elaboration, `doc/evidence/programs.md` §1) at the real ELF
@@ -185,8 +185,8 @@ on the shared 48-core host (load average about 6 to 20):
 | `Programs/Forms.lean` | 66 | 2.97 | 2.36 GB |
 | `Programs/Census.lean` | 71 | 22.41 | 4.34 GB |
 | `Programs/ProgInXmss.lean` | 99 | 4.73 | 2.18 GB |
-| `Headline.lean` | 189 | 0.7 (Lake build line) | |
-| `Headline/Witness.lean` | 78 | 4.3 (Lake build line) | |
+| `Headline.lean` | 189 | 0.8 (Lake build line, `c3d/build-clean.log:273`) | |
+| `Headline/Witness.lean` | 78 | 4.6 (Lake build line, `c3d/build-clean.log:274`) | |
 | `test/headline/Axioms.lean` | 105 | | |
 
 Line counts are after the round-1 edits, which added docstrings and test lines only; the CPU-s
