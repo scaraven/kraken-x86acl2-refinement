@@ -42,8 +42,8 @@ theorem dispatch_mulx (pm sr tr pf rex vp modrm sib) {d : VexDec} (hd : d.Holds 
       (do chk_exc_fn ":LEGACY" ":TYPE-13" [":BMI2"] pm pf rex 0xF6#8 modrm sib
           x86_mulx pm sr tr pf rex vp 0xF6#8 modrm sib) := by
   rcases l_cases d.w with hw | hw <;>
-  simp +decide only [vex_0f38_execute, ext_vex_0f38_execute, Bool.false_eq_true, ↓reduceIte, hd.pp, hd.l, hd.w, hpp,
-    hl, hw, pure_bind]
+  simp +decide only [vex_0f38_execute, ext_vex_0f38_execute, Bool.false_eq_true, ↓reduceIte,
+    hd.pp, hd.l, hd.w, hpp, hl, hw, pure_bind]
 
 /-- The handler at mod = 11, 64 bits (VEX.W = 1): `vvvv := rdx * rm` (low half), then
 `reg := ` the high half. -/

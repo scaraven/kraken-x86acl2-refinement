@@ -141,3 +141,6 @@ mulxd-2-2-2-v273         c4e26bf6d2   agree
 140 agree, 0 differ, 0 not run; CPU vs Kraken vs restated on the 15 GPRs other than rsp
 # self-test: with hi and lo exchanged every case whose halves differ must differ:
 46 agree, 94 differ, 0 not run; CPU vs Kraken vs restated on the 15 GPRs other than rsp
+# the model on the same cases (ModelMulx.lean), then its self-test (expects no change):
+model = Kraken: 140 agree, 0 differ
+model = Kraken: 0 agree, 140 differ

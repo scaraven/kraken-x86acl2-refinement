@@ -78,7 +78,8 @@ theorem mulx64_instrEffect :
     P ⟨{ dat with
         regs := (dat.regs.set64 lo (BitVec.ofInt 64
             ((dat.regs.get64 r).unsigned * (dat.regs.get64 .rdx).unsigned))).set64 hi
-          (BitVec.ofInt 64 (((dat.regs.get64 r).unsigned * (dat.regs.get64 .rdx).unsigned) >>> 64)) },
+          (BitVec.ofInt 64
+            (((dat.regs.get64 r).unsigned * (dat.regs.get64 .rdx).unsigned) >>> 64)) },
        Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ := by
   rw [← get_low64, ← get_low64]
   exact Iff.rfl
@@ -130,7 +131,8 @@ theorem mulx_fetch [SailChoice] {σ : XState} (h : UserMode64 σ) {pc : BitVec 6
     (hb : ∀ j (hj : j < bs.length),
       σ.mem[memKey (pc + BitVec.ofNat 64 j)]? = some (bs[j]).toBitVec)
     (hc : ∀ j ≤ bs.length, Canonical (pc + BitVec.ofNat 64 j)) :
-    ∃ (pf : BitVec 52) (vp : BitVec 24) (d : VexDec), _get_prefixes_adr pf = 0 ∧ _get_prefixes_seg pf = 0 ∧ d.Holds vp ∧
+    ∃ (pf : BitVec 52) (vp : BitVec 24) (d : VexDec),
+      _get_prefixes_adr pf = 0 ∧ _get_prefixes_seg pf = 0 ∧ d.Holds vp ∧
       d.w = vbit W ∧
       vex_vvvv_reg_index d.vvvv = BitVec.ofNat 4 (Enc.regNum lo) ∧
       reg_index (_get_modr_m_reg (Enc.modrm 3 (Enc.regNum hi) (Enc.regNum r)).toBitVec)

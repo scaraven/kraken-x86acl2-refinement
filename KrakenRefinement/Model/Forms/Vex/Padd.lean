@@ -95,7 +95,8 @@ theorem vpaddd_rr_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (L : Na
       e0, hip0, check_instruction_length_ok L hL hc0 hcL, is_some, Bool.false_eq_true]
     try simp only [toNatInt_toNat, truncate_zeroExtend_toNat _ (by decide : 128 ≤ 256),
       truncate_zeroExtend_toNat _ (by decide : 256 ≤ 256),
-      zeroExtend_toNat _ 512 (by decide : 128 ≤ 512), zeroExtend_toNat _ 512 (by decide : 256 ≤ 512)]
+      zeroExtend_toNat _ 512 (by decide : 128 ≤ 512),
+      zeroExtend_toNat _ 512 (by decide : 256 ≤ 512)]
   case inl =>
     rw [show (8 * 16 : Int) = ((128 : Nat) : Int) from rfl, nat_of_int_natCast]
     simp only [run_pure]

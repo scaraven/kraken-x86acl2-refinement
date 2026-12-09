@@ -57,3 +57,6 @@ vpaddd-y0-15-7-sw-c4         c4c145fec7   agree
 56 agree, 0 differ, 0 not run; CPU vs Kraken on bytes 0-63 of zmm0-15
 # self-test: against an expectation keeping the destination's upper bytes every case must differ:
 0 agree, 56 differ, 0 not run; CPU vs Kraken on bytes 0-63 of zmm0-15
+# the model on the same cases (ModelPadd.lean), then its self-test (expects no change):
+model = Kraken: 56 agree, 0 differ
+model = Kraken: 0 agree, 56 differ

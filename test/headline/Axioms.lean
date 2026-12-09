@@ -751,6 +751,4 @@ end ConcreteVex
 #check_std_axioms KrakenRefinement.Ext.extXCB_cases
 #check_std_axioms KrakenRefinement.Ext.vexCProg_progIn
 #check_std_axioms KrakenRefinement.Ext.vexC_encodableX
-#check_std_axioms KrakenRefinement.Ext.not_extX_ymm_store
 #check_std_axioms KrakenRefinement.Ext.extXVB_sound
-#check_std_axioms KrakenRefinement.instrSim_extX

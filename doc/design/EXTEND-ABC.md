@@ -1988,8 +1988,16 @@ Landed (all under `Enc.encX`, proved, axioms `propext`, `Classical.choice`, `Quo
   including `hi = lo`, `src = rdx` and registers above 7, seven operand pairs at the edges):
   140 agree, CPU against Kraken executed and against the product restated in Python; the
   self-test (halves exchanged) differs on 94 and agrees on the 46 where exchanging changes
-  nothing (`hi = lo`, or equal halves). The model is not executed (it agrees with Kraken by
-  proof).
+  nothing (`hi = lo`, or equal halves). The x86isa model is executed on the same bytes and start
+  registers by `ModelPadd.lean` and `ModelMulx.lean` (lockstep3's `buildσ` and `runModel`, one
+  step, trivial choice source; run by the two scripts): 56 and 140 agree with Kraken's executed
+  result in every compared register (zmm0-15, or the 15 GPRs other than `rsp`, which must stay
+  unchanged), with rflags unchanged and rip at the next instruction; their self-test (expect the
+  start registers) differs on all 56 and all 140. Cells of `MulxRR` with no vector, resting on the
+  proof alone: `rsp` as `hi`, `lo` or `src` (`vex_gpr_hw.c` does not seed or read `rsp`), and any
+  address size other than 64 (`Enc.encodeAtX` emits the same five bytes for address sizes 64,
+  32, 16 and 8 on a register form, so the CPU cannot see the field; Kraken's and the model's
+  results at those sizes are covered by `instrSim_mulxRR` only).
 - The encoder is unchanged, so there are no new G-enc rows. No new model defect was found.
 
 Not done, with the blocker and a cost estimate each (units as in "Stage E12 as landed"):
