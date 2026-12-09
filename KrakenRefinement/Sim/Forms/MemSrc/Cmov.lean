@@ -23,11 +23,13 @@ namespace KrakenRefinement.Sim.MemSrc
 
 /-- `cmovcc r64, qword [b + ix + e]`. -/
 def CmovM64 (i : Instr) : Prop :=
-  ∃ cc d b ix e, i = .regular .W64 .W64 (.cmovcc cc (.low d .W64) (.mem ⟨some (.reg b), ix, e⟩))
+  ∃ cc d b ix e, i = .regular .W64 .W64 (.cmovcc cc (.low d .W64)
+    (.mem ⟨some (.reg b), ix, e⟩))
 
 /-- `cmovcc r32, dword [b + ix + e]`. -/
 def CmovM32 (i : Instr) : Prop :=
-  ∃ cc d b ix e, i = .regular .W64 .W32 (.cmovcc cc (.low d .W32) (.mem ⟨some (.reg b), ix, e⟩))
+  ∃ cc d b ix e, i = .regular .W64 .W32 (.cmovcc cc (.low d .W32)
+    (.mem ⟨some (.reg b), ix, e⟩))
 
 section Kraken
 variable [Host] (k : Nat) (cc : CondCode) (d b : Reg64) (ix : Option AddrIndex) (e : ConstExpr)

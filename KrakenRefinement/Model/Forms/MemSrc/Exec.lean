@@ -63,7 +63,8 @@ theorem movzx64_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (L n
     (hn : n ≤ 4) (hLn : L + n ≤ 15) (hc : ∀ k ≤ L + n, Canonical (pc + BitVec.ofNat 64 k))
     {pf : BitVec 52} (hadr : _get_prefixes_adr pf = 0) (hseg : _get_prefixes_seg pf = 0)
     {rex modrm sib : BitVec 8} (hw : logbitp_bits 3 rex = true)
-    (op : BitVec 8) (rms : Nat) (hrms : (if (op == 0xB6#8) = true then (1 : Int) else 2).toNat = rms)
+    (op : BitVec 8) (rms : Nat)
+    (hrms : (if (op == 0xB6#8) = true then (1 : Int) else 2).toNat = rms)
     {v : BitVec 512} {a : BitVec 64} (hrd : OperandRead σ pc L rms rex modrm sib v n a) :
     (x86_movzx .Mode_64bit (pc.setWidth 48) ((pc + BitVec.ofNat 64 L).setWidth 48) pf rex op modrm
         sib).run σ = .ok ()

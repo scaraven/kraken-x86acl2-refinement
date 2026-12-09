@@ -44,7 +44,8 @@ variable [Host] (k : Nat) (b : Reg64) (ix : Option AddrIndex) (e : ConstExpr)
 
 /-- The address of the operand, at Kraken's instruction range. -/
 abbrev addrM : BitVec 64 :=
-  krAddrIx dat.regs b ix e ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)⟩
+  krAddrIx dat.regs b ix e
+    ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)⟩
 
 /-- The pc after the instruction. -/
 abbrev nextPc : Int64 := Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)
@@ -153,7 +154,8 @@ theorem instrSim_mulM64 : InstrSimFor Enc.enc MulM64 := by
     (fun j hj => hcan j (by simp at hj; omega)) (by decide) (by decide) (by decide)
     (by decide) (by decide) hmbm hsib M (by simp; omega)
   simp only [↓reduceIte] at hopr
-  obtain ⟨p, a, z, sg, cs, hexec⟩ := mul64_exec_run' hm M n hn (by omega) (fun j hj => hcan j (by omega))
+  obtain ⟨p, a, z, sg, cs, hexec⟩ := mul64_exec_run' hm M n hn (by omega)
+    (fun j hj => hcan j (by omega))
     hlck hadr hseg hW hreg hf (hR.regs.1 .rax)
     (fun seg hs => operand_mem_run hm 8 seg true _ hmod3 (hea M (by simp; omega))
       (rme_size8_run hm hrip (fun j hj => hcw j (by omega))
@@ -173,7 +175,8 @@ theorem instrSim_mulM32 : InstrSimFor Enc.enc MulM32 := by
   obtain ⟨b, ix, e, rfl⟩ := hS
   obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
   dsimp only [Enc.enc] at hbs
-  obtain ⟨hok, -, rx, T, hrex, hT, hsh⟩ := enc_ashape_ix (pre := []) (W := false) (opc := [0xf7])
+  obtain ⟨hok, -, rx, T, hrex, hT, hsh⟩ := enc_ashape_ix (pre := []) (W := false)
+    (opc := [0xf7])
     (rc := Enc.digit 4) (tl := [])
     (by simp only [Enc.encodeAt, Enc.operationForms, Enc.unaryOp, Enc.opsz, Enc.rmMod]; rfl) hbs
   change AShape _ _ ([] ++ rx ++ [0xf7]) 4 b ix e T bs at hsh
@@ -200,7 +203,8 @@ theorem instrSim_mulM32 : InstrSimFor Enc.enc MulM32 := by
     (fun j hj => hcan j (by simp at hj; omega)) (by decide) (by decide) (by decide)
     (by decide) (by decide) hmbm hsib M (by simp; omega)
   simp only [↓reduceIte] at hopr
-  obtain ⟨p, a, z, sg, cs, hexec⟩ := mul32_exec_run' hm M n hn (by omega) (fun j hj => hcan j (by omega))
+  obtain ⟨p, a, z, sg, cs, hexec⟩ := mul32_exec_run' hm M n hn (by omega)
+    (fun j hj => hcan j (by omega))
     hlck hadr hseg hopr hW hreg hf (hR.regs.1 .rax)
     (fun seg hs => operand_mem_run hm 4 seg true _ hmod3 (hea M (by simp; omega))
       (rme_size4_run hm hrip (fun j hj => hcw j (by omega))
@@ -247,7 +251,8 @@ theorem instrSim_imul1M64 : InstrSimFor Enc.enc Imul1M64 := by
     (fun j hj => hcan j (by simp at hj; omega)) (by decide) (by decide) (by decide)
     (by decide) (by decide) hmbm hsib M (by simp; omega)
   simp only [↓reduceIte] at hopr
-  obtain ⟨p, a, z, sg, cs, hexec⟩ := imul1_64_exec_run' hm M n hn (by omega) (fun j hj => hcan j (by omega))
+  obtain ⟨p, a, z, sg, cs, hexec⟩ := imul1_64_exec_run' hm M n hn (by omega)
+    (fun j hj => hcan j (by omega))
     hlck hadr hseg hW hreg hf (hR.regs.1 .rax)
     (fun seg hs => operand_mem_run hm 8 seg true _ hmod3 (hea M (by simp; omega))
       (rme_size8_run hm hrip (fun j hj => hcw j (by omega))
@@ -267,7 +272,8 @@ theorem instrSim_imul1M32 : InstrSimFor Enc.enc Imul1M32 := by
   obtain ⟨b, ix, e, rfl⟩ := hS
   obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
   dsimp only [Enc.enc] at hbs
-  obtain ⟨hok, -, rx, T, hrex, hT, hsh⟩ := enc_ashape_ix (pre := []) (W := false) (opc := [0xf7])
+  obtain ⟨hok, -, rx, T, hrex, hT, hsh⟩ := enc_ashape_ix (pre := []) (W := false)
+    (opc := [0xf7])
     (rc := Enc.digit 5) (tl := [])
     (by simp only [Enc.encodeAt, Enc.operationForms, Enc.unaryOp, Enc.opsz, Enc.rmMod]; rfl) hbs
   change AShape _ _ ([] ++ rx ++ [0xf7]) 5 b ix e T bs at hsh
@@ -294,7 +300,8 @@ theorem instrSim_imul1M32 : InstrSimFor Enc.enc Imul1M32 := by
     (fun j hj => hcan j (by simp at hj; omega)) (by decide) (by decide) (by decide)
     (by decide) (by decide) hmbm hsib M (by simp; omega)
   simp only [↓reduceIte] at hopr
-  obtain ⟨p, a, z, sg, cs, hexec⟩ := imul1_32_exec_run' hm M n hn (by omega) (fun j hj => hcan j (by omega))
+  obtain ⟨p, a, z, sg, cs, hexec⟩ := imul1_32_exec_run' hm M n hn (by omega)
+    (fun j hj => hcan j (by omega))
     hlck hadr hseg hopr hW hreg hf (hR.regs.1 .rax)
     (fun seg hs => operand_mem_run hm 4 seg true _ hmod3 (hea M (by simp; omega))
       (rme_size4_run hm hrip (fun j hj => hcw j (by omega))
