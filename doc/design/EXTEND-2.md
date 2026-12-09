@@ -910,8 +910,6 @@ the audit covers them through the witness theorems that use them.
 
 **New issues.** None. No disagreement was found between the CPU, Kraken and the model on any S5
 vector (58 + 216 + 324).
-One section per stage of round 2 (stages S1-S7), in the format of `EXTEND-ABC.md` §5.3. Each
-stage writes only its own section.
 
 ## Stage S6 as landed (`S_narrowShift`, `S_narrowCarry`, `S_narrowMul`, `S_narrowImul`)
 
@@ -1634,6 +1632,8 @@ read-modify-write form, `operand_any32` gives the one address used for the load 
   the aligned SSE moves (see review round 1); the other 11 bit counts rest on
   `addrAnyProg_classified`, `addrAnyProg_encodes` and the vectors.
 - `test/hw/s7/tools/p3_mkcarry.py` reads `p3_carry_hdr.txt` from its own directory.
+
+**Integration note (S4 and S7 merges).** The `maxHeartbeats 400000` that S7 passes 3 and 4 put on `extX_not_upstreamOp` was removed when S7 was merged on top of S4: the guard is now one lemma per batch (`KR/Ext/UpstreamOps/{Guard,A,BC}.lean`), and no heartbeat option is raised in those files.
 
 ## Round 2 summary
 
