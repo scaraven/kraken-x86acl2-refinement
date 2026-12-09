@@ -23,7 +23,7 @@ where `until_` is tested) and leaves `incq` unexecuted.
 `unimplemented` error, and `evalT_error_host` gives a reachable state where `step1` is `False`.
 
 `u_step`: the fuzz runner's step on `leaq 41, %rax` (index 1 of `wProg`) meets no `undefined`, so
-`fuzzStep_unique` gives `step1 Host.exe s0 Q ↔ Q ⟨rax = 41, 0x401004⟩`.
+`fuzzStep_unique` gives `step1 Host.exe Host.gotSlot s0 Q ↔ Q ⟨rax = 41, 0x401004⟩`.
 
 **Programs laid out by the runner** (`Program.fakeLayout`, opaque hash, so the start address and
 the instruction sizes stay symbolic), under `fakeHost`:
@@ -151,7 +151,7 @@ attribute [local instance] dHost
 
 /-- `evalT_error_host`, instantiated: a reachable state where `step1` is `False`. -/
 theorem d_fails :
-    ∃ t, Steps (Step1Leaf Host.exe inferInstance) s0 t ∧ ∀ Q, ¬ step1 Host.exe t Q := by
+    ∃ t, Steps (Step1Leaf Host.exe inferInstance) s0 t ∧ ∀ Q, ¬ step1 Host.exe Host.gotSlot t Q := by
   obtain ⟨msg, h, hne⟩ := d_error
   exact evalT_error_host (fuel := 1) (until_ := fun _ => false) h hne
 
@@ -178,7 +178,7 @@ theorem u_eval (h : UInt64) : evalEffectsT h false
 /-- `fuzzStep_unique`, instantiated: `step1` from `s0` holds for `Q` exactly when `Q` holds at the
 state the runner computed. -/
 theorem u_step (Q : MachineState → Prop) :
-    step1 Host.exe s0 Q ↔
+    step1 Host.exe Host.gotSlot s0 Q ↔
       Q ⟨({} : MachineData).setReg (.low .rax .W64) 41, 0x401000 + .ofNat 4⟩ := by
   have hc : Host.exe.program[1]? = some { directive := .instr (.regular .W64 .W64
       (.lea (.low .rax .W64) (.mk .none .none (.int64 41)))), size := 4 } := by
@@ -264,7 +264,7 @@ theorem f_none_steps : Steps (Step1Leaf Host.exe inferInstance) f0 f1 :=
 
 /-- `fuzzStep_unique`, instantiated on a `fakeLayout` program. -/
 theorem f_step (Q : MachineState → Prop) :
-    step1 Host.exe ⟨{}, Host.addrOf 1⟩ Q ↔
+    step1 Host.exe Host.gotSlot ⟨{}, Host.addrOf 1⟩ Q ↔
       Q ⟨({} : MachineData).setReg (.low .rax .W64) 41, Host.addrOf 1 + .ofNat fSz⟩ :=
   fuzzStep_unique (c := { directive := .instr leaInstr, size := fSz }) rfl
     ((fakeLayoutOf fProg).instrSize_pos 1) {} 0 (lea_effects 0 _) Q

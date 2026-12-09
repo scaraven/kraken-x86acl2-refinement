@@ -38,7 +38,7 @@ interpretation. -/
 theorem step1_eq_directive {k : Nat} {c : Kraken.Sized Directive}
     (hc : Host.exe.program[k]? = some c) (hpos : 0 < c.size) {s : MachineState}
     (hpc : s.pc = Host.addrOf k) (P : MachineState → Prop) :
-    step1 Host.exe s P =
+    step1 Host.exe Host.gotSlot s P =
       (c.directive.interp s.data ⟨s.pc, s.pc + .ofNat c.size⟩
         (fun d => .done ⟨d, s.pc + .ofNat c.size⟩) (fun pc d => .done ⟨d, pc⟩)).All P := by
   rw [step1, Glue.step_eq_directive hc hpos s hpc]
@@ -47,7 +47,7 @@ theorem step1_eq_directive {k : Nat} {c : Kraken.Sized Directive}
 theorem step1_eq_instrEffect {k : Nat} {i : Instr}
     (hk : Host.prog[k]? = some (.instr i : Directive)) {s : MachineState}
     (hpc : s.pc = Host.addrOf k) (P : MachineState → Prop) :
-    step1 Host.exe s P = (instrEffect k i s.data).All P := by
+    step1 Host.exe Host.gotSlot s P = (instrEffect k i s.data).All P := by
   have hc : Host.exe.program[k]? =
       some ⟨.instr i, Host.layout.instrSize k⟩ := by
     rw [Host.exe_getElem?, hk]; rfl
@@ -57,7 +57,7 @@ theorem step1_eq_instrEffect {k : Nat} {i : Instr}
 /-- Where no directive of positive size starts, `step1` is the no-op step. -/
 theorem step1_eq_of_forall_size_eq_zero {s : MachineState}
     (h : ∀ c ∈ Host.exe.directivesAtAddress s.pc, c.size = 0) (P : MachineState → Prop) :
-    step1 Host.exe s P = P s := by
+    step1 Host.exe Host.gotSlot s P = P s := by
   rw [step1, Glue.step_eq_ret_of_forall_size_eq_zero s _ h]
   rfl
 

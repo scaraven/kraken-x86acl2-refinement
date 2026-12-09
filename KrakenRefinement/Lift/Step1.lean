@@ -4,7 +4,7 @@ import KrakenRefinement.Lift.Kinds
 # From Kraken's `step1` to `step1C`, for every program that keeps a stack discipline
 
 The headline's premise is `Eventually step1C post s`: Kraken's step with every successor at a
-canonical pc and rsp (`CanonSucc`). leanVM proves `Eventually (step1 Host.exe) post s`.
+canonical pc and rsp (`CanonSucc`). leanVM proves `Eventually (step1 Host.exe Host.gotSlot) post s`.
 `eventually_step1C_of_step1` turns the second into the first, for every `Host`, under:
 
 * `CodeFits` (half of `Encodable`, already a headline hypothesis): every instruction address is
@@ -105,15 +105,15 @@ variable [Host]
 
 /-- `Eventually` is stable under `step1` from a state that has not reached `post`. -/
 theorem eventually_inv {post : MachineState → Prop} {s : MachineState}
-    (h : Eventually (step1 Host.exe) post s) (hn : ¬ post s) :
-    ∃ mid, step1 Host.exe s mid ∧ ∀ x, mid x → Eventually (step1 Host.exe) post x := by
+    (h : Eventually (step1 Host.exe Host.gotSlot) post s) (hn : ¬ post s) :
+    ∃ mid, step1 Host.exe Host.gotSlot s mid ∧ ∀ x, mid x → Eventually (step1 Host.exe Host.gotSlot) post x := by
   cases h with
   | done _ hp => exact absurd hp hn
   | step _ mid hs hm => exact ⟨mid, hs, hm⟩
 
 /-- A state that has not reached `post` but eventually does sits at an instruction. -/
 theorem pc_of_eventually {post : MachineState → Prop} {s : MachineState}
-    (h : Eventually (step1 Host.exe) post s) (hn : ¬ post s) :
+    (h : Eventually (step1 Host.exe Host.gotSlot) post s) (hn : ¬ post s) :
     ∃ k i, Host.prog[k]? = some (.instr i : Directive) ∧ s.pc = Host.addrOf k := by
   induction h with
   | done _ hp => exact absurd hp hn
@@ -208,7 +208,7 @@ def AtSub (s : MachineState) : Prop :=
 
 /-- The invariant of the lift, relative to the start domain `m₀`. -/
 def LiftInv (post : MachineState → Prop) (m₀ : DataMem) (s : MachineState) : Prop :=
-  Eventually (step1 Host.exe) post s ∧ (∀ a, a ∈ s.data.dmem ↔ a ∈ m₀) ∧
+  Eventually (step1 Host.exe Host.gotSlot) post s ∧ (∀ a, a ∈ s.data.dmem ↔ a ∈ m₀) ∧
     (post s ∨ (StackTop s.data ∧ (AtSub s → StackNear s.data)))
 
 theorem kindPost_domEq {k : Nat} {d : MachineData} {κ : RspKind} {s' : MachineState}
@@ -310,8 +310,8 @@ theorem stackNear_of_kind {k : Nat} {i : Instr} {d : MachineData} (hm : DomMargi
 /-- One step of the lift: every successor keeps the invariant and has a canonical pc and rsp. -/
 theorem lift_step (hc : CodeFits) (hp : StackDiscipline Host.prog) {post : MachineState → Prop}
     (hpost : ∀ s, post s → CanonSucc s) {m₀ : DataMem} (hm : DomMargin m₀) :
-    ∀ s Q, LiftInv post m₀ s → ¬ post s → step1 Host.exe s Q →
-      step1 Host.exe s (fun s' => LiftInv post m₀ s' ∧ CanonSucc s') := by
+    ∀ s Q, LiftInv post m₀ s → ¬ post s → step1 Host.exe Host.gotSlot s Q →
+      step1 Host.exe Host.gotSlot s (fun s' => LiftInv post m₀ s' ∧ CanonSucc s') := by
   intro s Q ⟨hev, hdom, hst⟩ hn _
   have hst := hst.resolve_left hn
   have hms : DomMargin s.data.dmem := hm.of_domEq hdom
@@ -385,14 +385,14 @@ theorem lift_step (hc : CodeFits) (hp : StackDiscipline Host.prog) {post : Machi
       exact ⟨a, (hkind.2.1.2 a).mpr ha, by rw [hr]; exact h1, by rw [hr]; exact h2⟩
   | other => exact absurd rfl hother
 
-/-- **The lift.** Kraken's own `Eventually (step1 Host.exe) post s` gives the headline's premise
+/-- **The lift.** Kraken's own `Eventually (step1 Host.exe Host.gotSlot) post s` gives the headline's premise
 `Eventually step1C post s`, for every host whose code is canonical and whose program keeps the
 stack discipline, from a start state whose `rsp` is near a mapped byte of a domain with the
 Linux margins, when `post` states have a canonical pc and rsp. -/
 theorem eventually_step1C_of_step1 (hc : CodeFits) (hp : StackDiscipline Host.prog)
     {post : MachineState → Prop} (hpost : ∀ s, post s → CanonSucc s) {s : MachineState}
     (hm : DomMargin s.data.dmem) (hnear : StackNear s.data)
-    (hev : Eventually (step1 Host.exe) post s) : Eventually step1C post s :=
+    (hev : Eventually (step1 Host.exe Host.gotSlot) post s) : Eventually step1C post s :=
   eventually_step1C_of_inv_until (LiftInv post s.data.dmem) (lift_step hc hp hpost hm) hev
     ⟨hev, fun _ => Iff.rfl, Or.inr ⟨hnear.top, fun _ => hnear⟩⟩
 

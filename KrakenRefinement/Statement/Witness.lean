@@ -21,6 +21,7 @@ import KrakenRefinement.Statement.RedZone
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out
+open Kraken (Labels Layout WellFormedLayout)
 
 namespace KrakenRefinement.Witness
 
@@ -31,7 +32,7 @@ def leafProg : Program :=
    .instr (.regular .W64 .W64 .ret)]
 
 /-- Every instruction is one byte (53, 5b, c3); the leaf starts at 0x401000. -/
-@[instance_reducible] def leafLayout : Layout where
+@[instance_reducible] def leafLayout (p : Program) : Layout p where
   start := 0x401000
   instrSize _ := 1
   instrSize_pos _ := Nat.one_pos
@@ -44,29 +45,13 @@ def leafExe : Executable where
      { directive := .instr (.regular .W64 .W64 (.pop (.reg (.low .rbx .W64)))), size := 1 },
      { directive := .instr (.regular .W64 .W64 .ret), size := 1 }]
 
-theorem leaf_apply : leafLayout.apply leafProg = leafExe := rfl
-
-theorem leaf_sizeBefore (j : Nat) : (leafLayout.apply leafProg).sizeBefore j = min j 3 := by
-  rw [leaf_apply]
-  match j with
-  | 0 => rfl
-  | 1 => rfl
-  | 2 => rfl
-  | n + 3 => simp [Kraken.Executable.sizeBefore, leafExe, List.take_of_length_le]
+theorem leaf_apply : (leafLayout leafProg).apply leafProg = leafExe := rfl
 
 /-- The leaf's `Host`. -/
 @[instance_reducible] def leafHost : Host where
   prog := leafProg
-  layout := leafLayout
-  gotSlot _ := 0
-  addr_determines_offset j k h := by
-    simp only [Kraken.Executable.addrOf, leaf_sizeBefore] at h ⊢
-    have : (leafLayout.apply leafProg).startAddr = 0x401000 := rfl
-    rw [this] at h
-    obtain h1 | h1 | h1 | h1 : min j 3 = 0 ∨ min j 3 = 1 ∨ min j 3 = 2 ∨ min j 3 = 3 := by omega
-    all_goals obtain h2 | h2 | h2 | h2 : min k 3 = 0 ∨ min k 3 = 1 ∨ min k 3 = 2 ∨ min k 3 = 3 := by omega
-    all_goals rw [h1, h2] at h ⊢
-    all_goals first | rfl | (revert h; decide)
+  layout := { leafLayout leafProg with no_overflow := by decide, unique_labels := by decide }
+  gotSlot _ := some 0
 
 section Leaf
 attribute [local instance] leafHost
@@ -81,7 +66,7 @@ local macro "leaf_unfold" : tactic => `(tactic| (
     List.map_cons, List.map_nil, Directives.interp, ↓reduceIte]))
 
 theorem push_step_eq (s : MachineData) (post : MachineState → Prop) :
-    step1 Host.exe ⟨s, 0x401000⟩ post =
+    step1 Host.exe Host.gotSlot ⟨s, 0x401000⟩ post =
     (({ s with regs := s.regs.set64 .rsp (s.regs.get64 .rsp - 8) } : MachineData).store
       (s.regs.get64 .rsp - 8) (w := .W64) (s.regs.get (.low .rbx .W64))
       (fun s => .done ⟨s, 0x401001⟩)).All post := by
@@ -89,7 +74,7 @@ theorem push_step_eq (s : MachineData) (post : MachineState → Prop) :
   rfl
 
 theorem pop_step_eq (s : MachineData) (post : MachineState → Prop) :
-    step1 Host.exe ⟨s, 0x401001⟩ post =
+    step1 Host.exe Host.gotSlot ⟨s, 0x401001⟩ post =
     (s.load (s.regs.get64 .rsp) .W64 (fun v s' =>
       .done ⟨{ s' with regs := (s'.regs.set64 .rsp (s.regs.get64 .rsp + 8)).set64 .rbx v },
         0x401002⟩)).All post := by
@@ -97,7 +82,7 @@ theorem pop_step_eq (s : MachineData) (post : MachineState → Prop) :
   rfl
 
 theorem ret_step_eq (s : MachineData) (post : MachineState → Prop) :
-    step1 Host.exe ⟨s, 0x401002⟩ post =
+    step1 Host.exe Host.gotSlot ⟨s, 0x401002⟩ post =
     (s.load (s.regs.get64 .rsp) .W64 (fun ra s' =>
       .done ⟨{ s' with regs := s'.regs.set64 .rsp (s.regs.get64 .rsp + 8) }, .ofBitVec ra⟩)).All
       post := by
@@ -183,30 +168,14 @@ def popExe : Executable where
   startAddr := 0x401000
   program := [{ directive := .instr (.regular .W64 .W64 (.pop (.reg (.low .rsp .W64)))), size := 1 }]
 
-/-- One-byte layout at 0x401000. -/
-@[instance_reducible] def popLayout : Layout where
-  start := 0x401000
-  instrSize _ := 1
-  instrSize_pos _ := Nat.one_pos
+/-- `pop %rsp`. -/
+def popProg : Program := [.instr (.regular .W64 .W64 (.pop (.reg (.low .rsp .W64))))]
 
 /-- The `Host` of the one-instruction program `pop %rsp`. -/
 @[instance_reducible] def popHost : Host where
-  prog := [.instr (.regular .W64 .W64 (.pop (.reg (.low .rsp .W64))))]
-  layout := popLayout
-  gotSlot _ := 0
-  addr_determines_offset j k h := by
-    have hs : ∀ j, (popLayout.apply
-        [.instr (.regular .W64 .W64 (.pop (.reg (.low .rsp .W64))))]).sizeBefore j = min j 1 := by
-      intro j
-      match j with
-      | 0 => rfl
-      | n + 1 => simp [Kraken.Executable.sizeBefore, Kraken.Layout.apply, List.take_of_length_le,
-          Kraken.Layout.size]; rfl
-    simp only [Kraken.Executable.addrOf, hs] at h ⊢
-    obtain h1 | h1 : min j 1 = 0 ∨ min j 1 = 1 := by omega
-    all_goals obtain h2 | h2 : min k 1 = 0 ∨ min k 1 = 1 := by omega
-    all_goals rw [h1, h2] at h ⊢
-    all_goals first | rfl | (revert h; decide)
+  prog := popProg
+  layout := { leafLayout popProg with no_overflow := by decide, unique_labels := by decide }
+  gotSlot _ := some 0
 
 section PopRsp
 attribute [local instance] popHost
@@ -264,29 +233,18 @@ def rzExe (D : Int64) : Executable where
      { directive := .instr (.regular .W64 .W64 (.mov (.reg (.low .rbx .W64)) (.mem (rzSlot D)))),
        size := 1 }]
 
-theorem rz_apply (D : Int64) : leafLayout.apply (rzProg D) = rzExe D := rfl
-
-theorem rz_sizeBefore (D : Int64) (j : Nat) :
-    (leafLayout.apply (rzProg D)).sizeBefore j = min j 2 := by
-  match j with
-  | 0 => rfl
-  | 1 => rfl
-  | n + 2 => rw [rz_apply]; simp [Kraken.Executable.sizeBefore, rzExe, List.take_of_length_le]
+theorem rz_apply (D : Int64) : (leafLayout (rzProg D)).apply (rzProg D) = rzExe D := rfl
 
 /-- The two-instruction program at 0x401000, one byte per instruction (as for the leaf, sizes
 do not matter to Kraken's semantics). -/
 @[instance_reducible] def rzHost (D : Int64) : Host where
   prog := rzProg D
-  layout := leafLayout
-  gotSlot _ := 0
-  addr_determines_offset j k h := by
-    simp only [Kraken.Executable.addrOf, rz_sizeBefore] at h ⊢
-    have : (leafLayout.apply (rzProg D)).startAddr = 0x401000 := rfl
-    rw [this] at h
-    obtain h1 | h1 | h1 : min j 2 = 0 ∨ min j 2 = 1 ∨ min j 2 = 2 := by omega
-    all_goals obtain h2 | h2 | h2 : min k 2 = 0 ∨ min k 2 = 1 ∨ min k 2 = 2 := by omega
-    all_goals rw [h1, h2] at h ⊢
-    all_goals first | rfl | (revert h; decide)
+  layout := { leafLayout (rzProg D) with
+    no_overflow := by
+      simp only [Kraken.Program.size, rzProg, Kraken.Layout.size]
+      exact (by decide : 1 + 1 < 2 ^ 64)
+    unique_labels := by simp [rzProg, Kraken.Program.labels] }
+  gotSlot _ := some 0
 
 /-- Entry state: rax = 0x1122334455667788, rsp = 0x7FFF_0000_1000; the 256 bytes below rsp are
 mapped (zero). -/
@@ -303,11 +261,11 @@ def rzAddr [Labels] (r : Reg64s) (D : Int64) (p : Std.Rco Int64) : BitVec 64 :=
   (@AddrExpr.interp _ ⟨.W64⟩ (rzSlot D) r p).zeroExtend 64
 
 theorem rzAddr_8 [Labels] (p : Std.Rco Int64) : rzAddr rzD0.regs (-8) p = 0x7FFF00000FF8 := by
-  simp only [rzAddr, AddrExpr.interp, rzSlot, ConstExpr.interp]
+  simp only [rzAddr, AddrExpr.interp, rzSlot, ConstExpr.interp!]
   decide
 
 theorem rzAddr_200 [Labels] (p : Std.Rco Int64) : rzAddr rzD0.regs (-200) p = 0x7FFF00000F38 := by
-  simp only [rzAddr, AddrExpr.interp, rzSlot, ConstExpr.interp]
+  simp only [rzAddr, AddrExpr.interp, rzSlot, ConstExpr.interp!]
   decide
 
 /-! ### Memory helpers -/
@@ -362,7 +320,7 @@ theorem zeroAt_getElem? (n : Nat) (hn : n ≤ 2 ^ 64) (base a : BitVec 64) :
 end MemHelpers
 
 /-- Unfold Kraken's step on `rzExe` at a concrete pc, given
-`hexe : Host.exe = leafLayout.apply (rzProg D)`. -/
+`hexe : Host.exe = (leafLayout (rzProg D)).apply (rzProg D)`. -/
 local macro "rz_step " hexe:term : tactic => `(tactic| (
   simp only [step1, Executable.step, $hexe:term, rz_apply, rzExe,
     Kraken.Executable.directivesAtAddress, Kraken.Executable.withAddresses.eq_1,
@@ -373,26 +331,26 @@ local macro "rz_step " hexe:term : tactic => `(tactic| (
   rfl))
 
 section RZ
-variable [Host] (D : Int64) (hexe : Host.exe = leafLayout.apply (rzProg D))
+variable [Host] (D : Int64) (hexe : Host.exe = (leafLayout (rzProg D)).apply (rzProg D))
 include hexe
 
 /-- Kraken's step at the store, unfolded. -/
 theorem rz_store_eq (d : MachineData) (post : MachineState → Prop) :
-    step1 Host.exe ⟨d, 0x401000⟩ post =
+    step1 Host.exe Host.gotSlot ⟨d, 0x401000⟩ post =
     (d.store (rzAddr d.regs D (0x401000...0x401000 + Int64.ofNat 1)) (d.regs.get (.low .rax .W64))
       (fun s => .done ⟨s, 0x401001⟩)).All post := by
   rz_step hexe
 
 /-- Kraken's step at the load, unfolded. -/
 theorem rz_load_eq (d : MachineData) (post : MachineState → Prop) :
-    step1 Host.exe ⟨d, 0x401001⟩ post =
+    step1 Host.exe Host.gotSlot ⟨d, 0x401001⟩ post =
     (d.load (rzAddr d.regs D (0x401001...0x401001 + Int64.ofNat 1)) .W64
       (fun v s => .done ⟨s.setReg (.low .rbx .W64) v, 0x401002⟩)).All post := by
   rz_step hexe
 
 /-- Past the program Kraken's step is the identity. -/
 theorem rz_end_eq (d : MachineData) (post : MachineState → Prop) :
-    step1 Host.exe ⟨d, 0x401002⟩ post = post ⟨d, 0x401002⟩ := by
+    step1 Host.exe Host.gotSlot ⟨d, 0x401002⟩ post = post ⟨d, 0x401002⟩ := by
   rz_step hexe
 
 /-- Generic run: if the 8 bytes at `D(%rsp)` are mapped and outside the signal window, the
@@ -525,7 +483,7 @@ theorem reach_store : Reach ⟨rzD0, 0x401000⟩ ⟨{ rzD0 with dmem := rzM1 }, 
   · exact fun h => h rfl
 
 /-- With no memory mapped, the store fails (`nonmem_store`): Kraken's step is stuck. -/
-theorem rz_stuck : ¬ step1 Host.exe ⟨{ rzD0 with dmem := {} }, 0x401000⟩ (fun _ => True) := by
+theorem rz_stuck : ¬ step1 Host.exe Host.gotSlot ⟨{ rzD0 with dmem := {} }, 0x401000⟩ (fun _ => True) := by
   rw [rz_store_eq (-200) rfl]
   have h : ∀ a, Mem.loadInt ({} : DataMem) a 8 = none := by
     intro a; simp [Mem.loadInt, Mem.loadBytes, List.range_succ]

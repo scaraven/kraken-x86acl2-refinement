@@ -7,7 +7,7 @@ import KrakenRefinement.Check.Clauses
 # The headline from Kraken's own `step1`
 
 `headline` takes `Eventually step1C post s`, Kraken's `step1` with every successor required to
-have a canonical pc and rsp. leanVM's proofs give `Eventually (step1 Host.exe) post s`.
+have a canonical pc and rsp. leanVM's proofs give `Eventually (step1 Host.exe Host.gotSlot) post s`.
 `eventually_step1C_of_step1` (`Lift/Step1.lean`) lifts the second to the first for every program
 that passes a syntactic check and every start state that a Linux process can be in:
 
@@ -47,7 +47,7 @@ def RefinementStep1For (E : Encoder) (S : Instr → Prop) : Prop :=
     (post : MachineState → Prop),
     ProgIn S Host.prog → Encodable E hints → StackDiscipline Host.prog →
     (∀ s', post s' → CanonSucc s') → DomMargin s.data.dmem → StackNear s.data →
-    R E hints s σ → Eventually (step1 Host.exe) post s →
+    R E hints s σ → Eventually (step1 Host.exe Host.gotSlot) post s →
     ∃ n σ' s', runN n σ = some σ' ∧ post s' ∧ R E hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s'
 
 theorem refinementStep1_of_refinement {E : Encoder} {S : Instr → Prop}
@@ -55,7 +55,7 @@ theorem refinementStep1_of_refinement {E : Encoder} {S : Instr → Prop}
   fun hints s σ post hp he hst hpost hm hn hR hev =>
     h hints s σ post hp he hR (eventually_step1C_of_step1 he.2 hst hpost hm hn hev)
 
-/-- The headline, from Kraken's own `Eventually (step1 Host.exe) post s`. -/
+/-- The headline, from Kraken's own `Eventually (step1 Host.exe Host.gotSlot) post s`. -/
 theorem headline_step1 : RefinementStep1For Enc.enc S_xmss :=
   refinementStep1_of_refinement headline
 
@@ -78,7 +78,7 @@ theorem headline_ret [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {s : Mac
     (hp : ProgIn S_xmss Host.prog) (he : Encodable Enc.enc hints)
     (hst : StackDiscipline Host.prog) (hm : DomMargin s.data.dmem)
     (hrsp : rspOf s.data ∈ s.data.dmem) (hr : Canonical r.toBitVec) (hR : R Enc.enc hints s σ)
-    (hev : Eventually (step1 Host.exe)
+    (hev : Eventually (step1 Host.exe Host.gotSlot)
       (fun st => st.pc = r ∧ rspOf st.data = rspOf s.data + 8#64 ∧ Q st.data) s) :
     ∃ n σ' s', runN n σ = some σ' ∧
       (s'.pc = r ∧ rspOf s'.data = rspOf s.data + 8#64 ∧ Q s'.data) ∧
@@ -191,7 +191,7 @@ def postR (s : MachineState) : Prop := s.pc.toBitVec = 0x800000000000
 /-- Without `post → CanonSucc`: a `ret` to `2^47`. -/
 theorem lift_needs_canonPost :
     StackDiscipline Host.prog ∧ DomMargin dR.dmem ∧ StackNear dR ∧
-    Eventually (step1 Host.exe) postR ⟨dR, 0x401002⟩ ∧
+    Eventually (step1 Host.exe Host.gotSlot) postR ⟨dR, 0x401002⟩ ∧
     ¬ Eventually step1C postR ⟨dR, 0x401002⟩ := by
   refine ⟨leaf_stack, fun a h => ?_,
     stackNear_of_mem ((mem_At_iff _ _ _).mpr ⟨0, by decide, by decide⟩),
@@ -249,7 +249,7 @@ def postM (s : MachineState) : Prop := s.pc = 0x401002 ∧ rspOf s.data = 0xFFFF
 moves it back. -/
 theorem lift_needs_margin :
     StackDiscipline Host.prog ∧ (∀ s', postM s' → CanonSucc s') ∧ StackNear dM ∧
-    ¬ DomMargin dM.dmem ∧ Eventually (step1 Host.exe) postM ⟨dM, 0x401000⟩ ∧
+    ¬ DomMargin dM.dmem ∧ Eventually (step1 Host.exe Host.gotSlot) postM ⟨dM, 0x401000⟩ ∧
     ¬ Eventually step1C postM ⟨dM, 0x401000⟩ := by
   refine ⟨leaf_stack, ?_, stackNear_of_mem ((mem_At_iff _ _ _).mpr ⟨8, by decide, by decide⟩),
     fun h => absurd (h _ ((mem_At_iff _ _ _).mpr ⟨0, by decide, rfl⟩)).2 (by decide),

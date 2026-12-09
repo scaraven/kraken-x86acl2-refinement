@@ -22,7 +22,7 @@ open KrakenRefinement.Exec
 
 /-- `step1` under `Host` is `Effects.All` of the tree `Executable.step` builds with `Host`'s labels. -/
 theorem step1_eq_all [Host] (s : MachineState) (P : MachineState → Prop) :
-    step1 Host.exe s P = (Executable.step Host.exe s .done inferInstance).All P := rfl
+    step1 Host.exe Host.gotSlot s P = (Executable.step Host.exe s .done inferInstance).All P := rfl
 
 /-- A found leaf satisfies every postcondition `step1C` guarantees, and `CanonSucc`. -/
 theorem post_of_findLeaf [Host] {ws : List Nat} {p : MachineState → Bool} {s s' : MachineState}

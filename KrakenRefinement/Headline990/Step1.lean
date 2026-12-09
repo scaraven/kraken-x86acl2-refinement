@@ -5,7 +5,7 @@ import KrakenRefinement.Headline.Step1
 # The 3a2085219b headline from Kraken's own `step1`
 
 `Headline/Step1.lean` turns `headline` (`S_xmss`) into `headline_step1`, which takes leanVM's
-`Eventually (step1 Host.exe) post s`. This module does the same for `S_xmss3a20`, the instruction
+`Eventually (step1 Host.exe Host.gotSlot) post s`. This module does the same for `S_xmss3a20`, the instruction
 set of leanVM PR #990's head 3a2085219b (`headline_990`), and checks the program condition of the
 lift on that head's programs:
 
@@ -25,7 +25,7 @@ namespace KrakenRefinement
 
 /-! ## Statement -/
 
-/-- `headline_990` from Kraken's own `Eventually (step1 Host.exe) post s`. -/
+/-- `headline_990` from Kraken's own `Eventually (step1 Host.exe Host.gotSlot) post s`. -/
 theorem headline_990_step1 : RefinementStep1For Enc.enc S_xmss3a20 :=
   refinementStep1_of_refinement refinement_xmss3a20
 
@@ -36,7 +36,7 @@ theorem headline_990_ret [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {s :
     (hp : ProgIn S_xmss3a20 Host.prog) (he : Encodable Enc.enc hints)
     (hst : StackDiscipline Host.prog) (hm : DomMargin s.data.dmem)
     (hrsp : rspOf s.data ∈ s.data.dmem) (hr : Canonical r.toBitVec) (hR : R Enc.enc hints s σ)
-    (hev : Eventually (step1 Host.exe)
+    (hev : Eventually (step1 Host.exe Host.gotSlot)
       (fun st => st.pc = r ∧ rspOf st.data = rspOf s.data + 8#64 ∧ Q st.data) s) :
     ∃ n σ' s', runN n σ = some σ' ∧
       (s'.pc = r ∧ rspOf s'.data = rspOf s.data + 8#64 ∧ Q s'.data) ∧

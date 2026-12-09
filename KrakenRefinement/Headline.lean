@@ -27,7 +27,7 @@ unchanged (`SameDom`).
 The premise is not Kraken's own `step1`: `step1C` is `step1` with every successor required to
 have a canonical pc and rsp (`CanonSucc`, provisional decision D-A). Kraken itself does not check
 this (issue I-1): it accepts a jump, call or return to a non-canonical target, where hardware
-faults. The intended route from a leanVM proof `Eventually (step1 Host.exe) post s` to the
+faults. The intended route from a leanVM proof `Eventually (step1 Host.exe Host.gotSlot) post s` to the
 headline is `eventually_step1C_of_inv_until` (`Statement/Main.lean`), given an invariant that
 implies canonical pc and rsp along the run. That route is exercised only on a concrete
 three-instruction leaf (`Headline/Lift.lean`, the invariant being the run itself), not on a leanVM

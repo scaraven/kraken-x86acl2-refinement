@@ -35,7 +35,7 @@ reductions as `headline`; the five callees are in `S_xmss`, and their hosts use 
 * `headline_990_start`: on six synthetic start states at the functions' entries on
   `verifyHost` (stack, GOT, argument buffers, `.rodata`), the remaining `R` premise is satisfiable.
   No run of any function is proved in this module; what is left here is `Eventually step1C`
-  (leanVM proves `Eventually (step1 Host.exe)`; the gap is issue I-1, `Headline.lean`). Later
+  (leanVM proves `Eventually (step1 Host.exe Host.gotSlot)`; the gap is issue I-1, `Headline.lean`). Later
   stages close both: `headline_990_step1` and `headline_990_ret` (`Headline990/Step1.lean`) take
   Kraken's plain `step1` premise, and `compose/` (`doc/evidence/compose.md`) composes
   `headline_990_ret` with leanVM's `verify_correct` and callee contracts and proves model runs to

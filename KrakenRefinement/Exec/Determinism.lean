@@ -96,7 +96,7 @@ variable [Host]
 
 /-- **A fuzz step that met no `undefined` determines `step1`.** If the runner's per-directive
 step (`fuzzConfig.parseSteps`, `KrakenRunnerX64.lean`) at index `k` returns `some (d', false)`,
-then `step1 Host.exe ⟨d, addrOf k⟩ Q` holds exactly when `Q ⟨d', addrOf k + size⟩` holds. -/
+then `step1 Host.exe Host.gotSlot ⟨d, addrOf k⟩ Q` holds exactly when `Q ⟨d', addrOf k + size⟩` holds. -/
 theorem fuzzStep_unique {k : Nat} {c : Kraken.Sized Directive}
     (hc : Host.exe.program[k]? = some c) (hpos : 0 < c.size) (d : MachineData) (h : UInt64)
     {d' : MachineData}
@@ -104,7 +104,7 @@ theorem fuzzStep_unique {k : Nat} {c : Kraken.Sized Directive}
       (fun s => .done ⟨s, (⟨Host.addrOf k, Host.addrOf k + .ofNat c.size⟩ : Std.Rco Int64).upper⟩)
       (fun _ _ => .unimplemented "jump")) = some (d', false))
     (Q : MachineState → Prop) :
-    step1 Host.exe ⟨d, Host.addrOf k⟩ Q ↔ Q ⟨d', Host.addrOf k + .ofNat c.size⟩ := by
+    step1 Host.exe Host.gotSlot ⟨d, Host.addrOf k⟩ Q ↔ Q ⟨d', Host.addrOf k + .ofNat c.size⟩ := by
   obtain ⟨hdata, hnf⟩ := evalEffectsT_unique he
   have hleaf := fuzzStep_leaf hc hpos d h false he
   have hrel := fuzzStep_rel hc hpos d

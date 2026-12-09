@@ -73,7 +73,7 @@ def step1H (W : Nat) (s : MachineState) (Q : MachineState → Prop) : Prop :=
 branch), and some branch (some choice of `undefined`) ends in `s'`. False from a stuck `t`, and
 false if a choice type of `undefined` were empty (Kraken's are inhabited), so it adds no case. -/
 def Reach (t s' : MachineState) : Prop :=
-  step1 Host.exe t (fun _ => True) ∧ ¬ step1 Host.exe t (· ≠ s')
+  step1 Host.exe Host.gotSlot t (fun _ => True) ∧ ¬ step1 Host.exe Host.gotSlot t (· ≠ s')
 
 end HostSection
 
@@ -203,7 +203,7 @@ theorem envFF_at [SailChoice] (W : Nat) (dom : DataMem) (j : Nat) (σ : XState) 
   simp [hv, hk]
 
 /-- Kraken's step cannot be stuck towards a `Reach`-successor. -/
-theorem not_reach_of_stuck [Host] {t : MachineState} (h : ¬ step1 Host.exe t (fun _ => True))
+theorem not_reach_of_stuck [Host] {t : MachineState} (h : ¬ step1 Host.exe Host.gotSlot t (fun _ => True))
     (s' : MachineState) : ¬ Reach t s' :=
   fun hr => h hr.1
 

@@ -6,12 +6,13 @@ defaultTargets = ["KrakenRefinement"]
 autoImplicit = false
 relaxedAutoImplicit = false
 
-# Kraken: the kevaundray fork that leanVM's formal/lean_sig_asm proofs are written against
-# (Host, gotSlot, bt/bts). Same rev as leanVM formal/lean_sig_asm/lakefile.toml.
+# Kraken: upstream AeneasVerif/kraken main 5b3a3cbd plus PR #274 (bt/bts, GOTPCREL slots,
+# base-less addresses, indirect branch targets), branch refinement/main-plus-274 of scaraven/kraken.
+# leanVM still pins the kevaundray fork 6930e39c; compose/ keeps that pin (see doc/PORT-KRAKEN-MAIN.md).
 [[require]]
 name = "Kraken"
-git = "https://github.com/kevaundray/kraken"
-rev = "6930e39c710ac5e5307612e985f97520858023ab"
+git = "https://github.com/scaraven/kraken"
+rev = "f714b538699bffc53d9952dba293f700835dab68"
 
 # Regenerated x86isa model (Sail -> Lean), post-processed by scripts/postprocess_model.py.
 # It requires lean-sail v6 from vendor/lean-sail (patched for v4.36).

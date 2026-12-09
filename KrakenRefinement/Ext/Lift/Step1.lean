@@ -66,7 +66,7 @@ def AtNeed (s : MachineState) : Prop :=
 
 /-- The invariant of the lift, relative to the start domain `m₀`. -/
 def LiftInvX (post : MachineState → Prop) (m₀ : DataMem) (s : MachineState) : Prop :=
-  Eventually (step1 Host.exe) post s ∧ (∀ a, a ∈ s.data.dmem ↔ a ∈ m₀) ∧
+  Eventually (step1 Host.exe Host.gotSlot) post s ∧ (∀ a, a ∈ s.data.dmem ↔ a ∈ m₀) ∧
     (post s ∨ (StackTop s.data ∧ (AtNeed s → StackNear s.data)))
 
 /-- A `NeedsNear` instruction at directive `k` follows an `Establishes` instruction. -/
@@ -142,8 +142,8 @@ theorem kindPostX_domEq {k : Nat} {d : MachineData} {κ : RspKindX} {s' : Machin
 theorem lift_stepX (hc : CodeFits) (hp : StackDisciplineX Host.prog)
     {post : MachineState → Prop} (hpost : ∀ s, post s → CanonSucc s) {m₀ : DataMem}
     (hm : DomMargin m₀) :
-    ∀ s Q, LiftInvX post m₀ s → ¬ post s → step1 Host.exe s Q →
-      step1 Host.exe s (fun s' => LiftInvX post m₀ s' ∧ CanonSucc s') := by
+    ∀ s Q, LiftInvX post m₀ s → ¬ post s → step1 Host.exe Host.gotSlot s Q →
+      step1 Host.exe Host.gotSlot s (fun s' => LiftInvX post m₀ s' ∧ CanonSucc s') := by
   intro s Q ⟨hev, hdom, hst⟩ hn _
   have hst := hst.resolve_left hn
   have hms : DomMargin s.data.dmem := hm.of_domEq hdom
@@ -229,7 +229,7 @@ theorem lift_stepX (hc : CodeFits) (hp : StackDisciplineX Host.prog)
 theorem eventually_step1C_of_step1X (hc : CodeFits) (hp : StackDisciplineX Host.prog)
     {post : MachineState → Prop} (hpost : ∀ s, post s → CanonSucc s) {s : MachineState}
     (hm : DomMargin s.data.dmem) (hnear : StackNear s.data)
-    (hev : Eventually (step1 Host.exe) post s) : Eventually step1C post s :=
+    (hev : Eventually (step1 Host.exe Host.gotSlot) post s) : Eventually step1C post s :=
   eventually_step1C_of_inv_until (LiftInvX post s.data.dmem) (lift_stepX hc hp hpost hm) hev
     ⟨hev, fun _ => Iff.rfl, Or.inr ⟨hnear.top, fun _ => hnear⟩⟩
 

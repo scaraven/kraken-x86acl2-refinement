@@ -37,7 +37,7 @@ def RefinementStep1XFor (E : Encoder) (S : Instr → Prop) : Prop :=
     (post : MachineState → Prop),
     ProgIn S Host.prog → Encodable E hints → StackDisciplineX Host.prog →
     (∀ s', post s' → CanonSucc s') → DomMargin s.data.dmem → StackNear s.data →
-    R E hints s σ → Eventually (step1 Host.exe) post s →
+    R E hints s σ → Eventually (step1 Host.exe Host.gotSlot) post s →
     ∃ n σ' s', runN n σ = some σ' ∧ post s' ∧ R E hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s'
 
 /-- The step1 refinement over the extended discipline follows from the plain refinement. -/
@@ -63,7 +63,7 @@ theorem headline_ext_retX [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {s 
     (hp : ProgIn S_ext Host.prog) (he : Encodable Enc.enc hints)
     (hst : StackDisciplineX Host.prog) (hm : DomMargin s.data.dmem)
     (hrsp : rspOf s.data ∈ s.data.dmem) (hr : Canonical r.toBitVec) (hR : R Enc.enc hints s σ)
-    (hev : Eventually (step1 Host.exe)
+    (hev : Eventually (step1 Host.exe Host.gotSlot)
       (fun st => st.pc = r ∧ rspOf st.data = rspOf s.data + 8#64 ∧ Q st.data) s) :
     ∃ n σ' s', runN n σ = some σ' ∧
       (s'.pc = r ∧ rspOf s'.data = rspOf s.data + 8#64 ∧ Q s'.data) ∧
@@ -89,7 +89,7 @@ theorem headline_ret_of_ext [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {
     (hp : ProgIn S_xmss Host.prog) (he : Encodable Enc.enc hints)
     (hst : StackDiscipline Host.prog) (hm : DomMargin s.data.dmem)
     (hrsp : rspOf s.data ∈ s.data.dmem) (hr : Canonical r.toBitVec) (hR : R Enc.enc hints s σ)
-    (hev : Eventually (step1 Host.exe)
+    (hev : Eventually (step1 Host.exe Host.gotSlot)
       (fun st => st.pc = r ∧ rspOf st.data = rspOf s.data + 8#64 ∧ Q st.data) s) :
     ∃ n σ' s', runN n σ = some σ' ∧
       (s'.pc = r ∧ rspOf s'.data = rspOf s.data + 8#64 ∧ Q s'.data) ∧
@@ -105,7 +105,7 @@ theorem headline_990_ret_of_ext [Host] [SailChoice] {hints : Nat → Enc.enc.Hin
     (hp : ProgIn S_xmss3a20 Host.prog) (he : Encodable Enc.enc hints)
     (hst : StackDiscipline Host.prog) (hm : DomMargin s.data.dmem)
     (hrsp : rspOf s.data ∈ s.data.dmem) (hr : Canonical r.toBitVec) (hR : R Enc.enc hints s σ)
-    (hev : Eventually (step1 Host.exe)
+    (hev : Eventually (step1 Host.exe Host.gotSlot)
       (fun st => st.pc = r ∧ rspOf st.data = rspOf s.data + 8#64 ∧ Q st.data) s) :
     ∃ n σ' s', runN n σ = some σ' ∧
       (s'.pc = r ∧ rspOf s'.data = rspOf s.data + 8#64 ∧ Q s'.data) ∧

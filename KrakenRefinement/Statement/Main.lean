@@ -43,8 +43,9 @@ def RDeterminesStatement (E : Encoder) : Prop :=
 
 /-- Kraken's `step1` is conjunctive in its postcondition (review r2-E E-2 (3)). -/
 def Step1ConjStatement : Prop :=
-  ∀ [Layout] [Labels] (e : Executable) (s : MachineState) (Q Q' : MachineState → Prop),
-    step1 e s Q → step1 e s Q' → step1 e s (fun x => Q x ∧ Q' x)
+  ∀ (e : Executable) (gotSlot : Label → Option Int64) (s : MachineState)
+    (Q Q' : MachineState → Prop),
+    step1 e gotSlot s Q → step1 e gotSlot s Q' → step1 e gotSlot s (fun x => Q x ∧ Q' x)
 
 /-- Non-vacuity of `R`: every reasonable Kraken state has a model partner. `CodeConsistent`
 is review r2-E E-5's fix; `Nonempty` is needed because a choice source may have an empty
@@ -84,16 +85,16 @@ theorem Effects.all_imp {Q Q' : MachineState → Prop} (hQ : ∀ x, Q x → Q' x
   | .require_exec_access _ k, h => Effects.all_imp hQ (k ()) h
 
 theorem step1_conj : Step1ConjStatement :=
-  fun _ _ _ _ h h' => Effects.all_and _ h h'
+  fun _ _ _ _ _ h h' => Effects.all_and _ h h'
 
 /-- Lift a Kraken `Eventually step1` proof to `step1C`, given an invariant that every
 successful step from it re-establishes, together with `CanonSucc`. This is how a leanVM proof
 can supply `CanonSucc` as a separate per-step fact instead of restating every postcondition. -/
 theorem eventually_step1C_of_inv [Host] (Inv : MachineState → Prop)
-    (hinv : ∀ s Q, Inv s → step1 Host.exe s Q →
-      step1 Host.exe s (fun s' => Inv s' ∧ CanonSucc s'))
+    (hinv : ∀ s Q, Inv s → step1 Host.exe Host.gotSlot s Q →
+      step1 Host.exe Host.gotSlot s (fun s' => Inv s' ∧ CanonSucc s'))
     {post : MachineState → Prop} {s : MachineState}
-    (hev : Eventually (step1 Host.exe) post s) (hs : Inv s) :
+    (hev : Eventually (step1 Host.exe Host.gotSlot) post s) (hs : Inv s) :
     Eventually step1C post s := by
   induction hev with
   | done s hp => exact .done s hp
@@ -108,10 +109,10 @@ lemma can use, since after `post` (e.g. `pc = retAddr`) the run continues in cod
 nothing about (review r3-G G-1; proof from the reviewer's `revG-work/Lift.lean`). -/
 theorem eventually_step1C_of_inv_until [Host] (Inv : MachineState → Prop)
     {post : MachineState → Prop}
-    (hinv : ∀ s Q, Inv s → ¬ post s → step1 Host.exe s Q →
-      step1 Host.exe s (fun s' => Inv s' ∧ CanonSucc s'))
+    (hinv : ∀ s Q, Inv s → ¬ post s → step1 Host.exe Host.gotSlot s Q →
+      step1 Host.exe Host.gotSlot s (fun s' => Inv s' ∧ CanonSucc s'))
     {s : MachineState}
-    (hev : Eventually (step1 Host.exe) post s) (hs : Inv s) :
+    (hev : Eventually (step1 Host.exe Host.gotSlot) post s) (hs : Inv s) :
     Eventually step1C post s := by
   induction hev with
   | done s hp => exact .done s hp

@@ -5,8 +5,9 @@ import Out.Step
 /-!
 # Vocabulary of the refinement statement (DESIGN.md §2.1, §3.1, §3.3)
 
-Kraken (kevaundray fork 6930e39c) is the spec under test; the regenerated x86isa model
-(`vendor/x86isa`, generic over `Out.SailChoice`) is the reference. This file defines the
+Kraken (`scaraven/kraken@f714b538`: upstream main 5b3a3cbd plus PR #274) is the spec under
+test; the regenerated x86isa model (`vendor/x86isa`, generic over `Out.SailChoice`) is the
+reference. This file defines the
 relation `R` between a Kraken `MachineState` and a model `SequentialState`, the frame condition,
 and the provisional strengthening `step1C` of Kraken's `step1`.
 
@@ -23,6 +24,7 @@ step-simulation proofs check against the model.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out
+open Kraken (Labels)
 
 namespace KrakenRefinement
 
@@ -89,7 +91,7 @@ variable [Host]
 
 /-- PROVISIONAL (D-A (a)): Kraken's step under `Host`, strengthened by `CanonSucc`. -/
 def step1C (s : MachineState) (Q : MachineState → Prop) : Prop :=
-  step1 Host.exe s (fun s' => Q s' ∧ CanonSucc s')
+  step1 Host.exe Host.gotSlot s (fun s' => Q s' ∧ CanonSucc s')
 
 end HostSection
 

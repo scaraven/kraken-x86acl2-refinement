@@ -22,7 +22,7 @@ holds; `evalT_ok` therefore says nothing about intermediate states, only that th
 reachable and satisfies `until_`.
 
 Consequences for properties proved with `step1` under `Host`: invariants transfer to the result
-(`evalT_inv`); an `Eventually (step1 Host.exe) post` fact either was met on the way or still holds
+(`evalT_inv`); an `Eventually (step1 Host.exe Host.gotSlot) post` fact either was met on the way or still holds
 at the result (`evalT_eventually`). The fuzz runner's per-directive step (`evalEffects` with a
 failing jump continuation) returns data of a `step1` leaf (`fuzzStep_leaf`).
 -/
@@ -156,7 +156,7 @@ theorem evalT_ok_host {fuel : Nat} {s s' : MachineState}
 `False` for every postcondition. -/
 theorem evalT_error_host {fuel : Nat} {s : MachineState} {msg : String}
     (h : evalT fuel Host.exe s until_ (some inferInstance) = .error msg) (hne : msg ≠ outOfFuel) :
-    ∃ t, Steps (Step1Leaf Host.exe inferInstance) s t ∧ ∀ Q, ¬ step1 Host.exe t Q := by
+    ∃ t, Steps (Step1Leaf Host.exe inferInstance) s t ∧ ∀ Q, ¬ step1 Host.exe Host.gotSlot t Q := by
   obtain ⟨t, ht, hf⟩ := evalT_error host_addrDeterminesOffset _ fuel s msg h hne
   exact ⟨t, ht, fun Q => hf.not_all Q⟩
 
@@ -179,25 +179,25 @@ theorem evalT_none_ok_host (hg : Host.gotSlot = panicSlots) {fuel : Nat} {s s' :
 theorem evalT_none_error_host (hg : Host.gotSlot = panicSlots) {fuel : Nat} {s : MachineState}
     {msg : String} (h : evalT (fuel + 1) Host.exe s until_ none = .error msg)
     (hne : msg ≠ outOfFuel) (hgot : msg ≠ "No GOT slot address mapping supplied") :
-    ∃ t, Steps (Step1Leaf Host.exe inferInstance) s t ∧ ∀ Q, ¬ step1 Host.exe t Q := by
+    ∃ t, Steps (Step1Leaf Host.exe inferInstance) s t ∧ ∀ Q, ¬ step1 Host.exe Host.gotSlot t Q := by
   have h' := evalT_none h (by intro hc; cases hc; exact hgot rfl)
   rw [← host_labels_eq hg] at h'
   exact evalT_error_host h' hne
 
 /-- Invariants proved with `step1` hold at every result of `eval`. -/
-theorem evalT_inv {Inv : MachineState → Prop} (hinv : ∀ t, Inv t → step1 Host.exe t Inv)
+theorem evalT_inv {Inv : MachineState → Prop} (hinv : ∀ t, Inv t → step1 Host.exe Host.gotSlot t Inv)
     {fuel : Nat} {s s' : MachineState}
     (h : evalT fuel Host.exe s until_ (some inferInstance) = .ok s') (hs : Inv s) : Inv s' :=
   (evalT_ok_host h).1.inv hinv hs
 
-/-- An `Eventually (step1 Host.exe) post` fact at the start: on the way to `eval`'s result some
+/-- An `Eventually (step1 Host.exe Host.gotSlot) post` fact at the start: on the way to `eval`'s result some
 reachable state satisfies `post`, or the fact still holds at the result. -/
 theorem evalT_eventually {post : MachineState → Prop} {fuel : Nat} {s s' : MachineState}
     (h : evalT fuel Host.exe s until_ (some inferInstance) = .ok s')
-    (hs : Eventually (step1 Host.exe) post s) :
+    (hs : Eventually (step1 Host.exe Host.gotSlot) post s) :
     (∃ t, post t ∧ Steps (Step1Leaf Host.exe inferInstance) s t ∧
       Steps (Step1Leaf Host.exe inferInstance) t s') ∨
-    Eventually (step1 Host.exe) post s' := by
+    Eventually (step1 Host.exe Host.gotSlot) post s' := by
   rcases (evalT_ok_host h).1.split_post post with h' | ⟨t, ht, h1, h2⟩
   · exact .inr (h'.eventually hs)
   · exact .inl ⟨t, ht, h1.mono fun _ _ hab => hab.2, h2⟩
@@ -205,7 +205,7 @@ theorem evalT_eventually {post : MachineState → Prop} {fuel : Nat} {s s' : Mac
 /-- `Step1Leaf` and the existing `Reach` (`Statement/RedZone.lean`): `Reach t s'` is "the step
 from `t` cannot fail, and `s'` is one of its outcomes". -/
 theorem reach_iff (t s' : MachineState) :
-    Reach t s' ↔ step1 Host.exe t (fun _ => True) ∧ Step1Leaf Host.exe inferInstance t s' := by
+    Reach t s' ↔ step1 Host.exe Host.gotSlot t (fun _ => True) ∧ Step1Leaf Host.exe inferInstance t s' := by
   unfold Reach step1 Step1Leaf
   rw [all_iff, all_iff]
   constructor

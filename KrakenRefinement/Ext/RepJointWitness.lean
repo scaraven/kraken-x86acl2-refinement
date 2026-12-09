@@ -162,7 +162,7 @@ local macro "reg_eval" : tactic => `(tactic| (
   decide +kernel))
 
 /-- Kraken, plain `step1`: the five instructions, `rep movsb` with count 2, back to 0x401000. -/
-theorem joint_run : Eventually (step1 Host.exe) jointPost startJoint := by
+theorem joint_run : Eventually (step1 Host.exe Host.gotSlot) jointPost startJoint := by
   -- push %rbx
   refine .step _ _ ?_ fun _ h => h
   rw [step1_eq_instrEffect (k := 0) rfl rfl, push_instrEffect]
@@ -200,7 +200,7 @@ theorem headline_ext_step1X_joint [SailChoice] (hne : Nonempty SailChoice.src.α
     ProgIn S_ext Host.prog ∧ Encodable Enc.enc (fun _ => {}) ∧ StackDisciplineX Host.prog ∧
       stackCheck Host.prog = false ∧ (∀ s', jointPost s' → CanonSucc s') ∧
       DomMargin startJoint.data.dmem ∧ StackNear startJoint.data ∧
-      Eventually (step1 Host.exe) jointPost startJoint ∧
+      Eventually (step1 Host.exe Host.gotSlot) jointPost startJoint ∧
       ∃ σ, R Enc.enc (fun _ => {}) startJoint σ ∧
         ∃ n σ' s',
             0 < n ∧ runN n σ = some σ' ∧ jointPost s' ∧ R Enc.enc (fun _ => {}) s' σ' := by
@@ -267,7 +267,7 @@ def mulRetPost (st : MachineState) : Prop :=
     st.data.regs.get64 .rax = 0x401000
 
 /-- Kraken, plain `step1`: `mul %rbx`, then `ret` to the address at rsp. -/
-theorem mulRet_run : Eventually (step1 Host.exe) mulRetPost startMulRet := by
+theorem mulRet_run : Eventually (step1 Host.exe Host.gotSlot) mulRetPost startMulRet := by
   -- mul %rbx
   refine .step _ _ ?_ fun _ h => h
   rw [step1_eq_instrEffect (k := 0) rfl rfl, Unary2.mul64_instrEffect]
@@ -295,7 +295,7 @@ theorem headline_ext_retX_joint [SailChoice] (hne : Nonempty SailChoice.src.α) 
     ProgIn S_ext Host.prog ∧ Encodable Enc.enc (fun _ => {}) ∧ StackDisciplineX Host.prog ∧
       stackCheck Host.prog = false ∧ DomMargin startMulRet.data.dmem ∧
       rspOf startMulRet.data ∈ startMulRet.data.dmem ∧ Canonical (0x401000 : Int64).toBitVec ∧
-      Eventually (step1 Host.exe) mulRetPost startMulRet ∧
+      Eventually (step1 Host.exe Host.gotSlot) mulRetPost startMulRet ∧
       ∃ σ, R Enc.enc (fun _ => {}) startMulRet σ ∧
         ∃ n σ' s', 0 < n ∧ runN n σ = some σ' ∧ mulRetPost s' ∧
           R Enc.enc (fun _ => {}) s' σ' := by
