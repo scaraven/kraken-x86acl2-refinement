@@ -185,10 +185,16 @@ The encoder is unchanged, so no G-enc rows were added.
 
 That sweep runs the encoder's default hint only, so it executes the E-G opcodes `10 11 18 19`
 and, on `al`/`ax`, only the accumulator forms. The proofs cover every hint. `test/hw/s6/hint/`
-runs the remaining encodings, through `RunCases.lean` with `HW_HINT`: 224 vectors under `swap`
-(the G-E opcodes `12 13 1A 1B`, with `ah`/`bh`, `sil`/`dil`, REX registers and both CF values)
-and 260 under `noAcc` (`80`, `66 81` and `66 83` on `al`/`ax`). `run.out` tallies the opcode
-bytes actually run; all 484 agree.
+runs the `swap`, `noAcc` and `imm := .long` encodings of the proved cells, through
+`RunCases.lean` with `HW_HINT`: 224 vectors under `swap` (the G-E opcodes `12 13 1A 1B`, with
+`ah`/`bh`, `sil`/`dil`, REX registers and both CF values), 260 under `noAcc` (`80`, `66 81` and
+`66 83` on `al`/`ax`) and 530 under `immLong` (`imm := .long`: 78 shifts by 1 as `C0`/`C1 /k 01`
+for `sar` W8/W16 and `shl`/`shr` W16 imm, plus counts 0 and 3; 320 `adc`/`sbb` W16 with a
+byte-fitting immediate as `66 [REX] 81 /2|/3 iw`, or `66 15`/`66 1D iw` on `ax`; 84 `imul` W16
+r,r,imm with a byte-fitting immediate as `66 [REX] 69 /r iw`). `run.out` tallies the opcode
+bytes actually run, recomputable from the committed `codes.tsv.gz` with `tally.py`; all 1,014
+agree. The remaining `Enc.Hint` fields (`disp`, `rel`, `repFirst`, `nops`) select no encoding of
+a register-only cell of S6.
 
 ### `S_narrowMul` (one-operand `mul`/`imul`, 4 cells)
 
