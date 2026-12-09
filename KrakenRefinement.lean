@@ -13,6 +13,7 @@ import KrakenRefinement.Exec
 import KrakenRefinement.Sim
 import KrakenRefinement.Programs
 import KrakenRefinement.Programs.Resolved
+import KrakenRefinement.Programs.ResolvedFns
 import KrakenRefinement.Headline
 import KrakenRefinement.Headline.Witness
 import KrakenRefinement.Check

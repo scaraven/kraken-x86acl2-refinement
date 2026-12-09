@@ -4,6 +4,7 @@ import KrakenRefinement.Headline.Lift
 import KrakenRefinement.Programs.Census
 import KrakenRefinement.Headline990
 import KrakenRefinement.Programs.Resolved
+import KrakenRefinement.Programs.ResolvedFns
 
 import KrakenRefinement.Headline.Step1
 import KrakenRefinement.Headline990.Step1
@@ -117,6 +118,11 @@ example : S_xmss = fun i => S_pilot i ∨ S_lib7 i ∨ AluReg.S_aluReg i ∨ Alu
 #check_std_axioms KrakenRefinement.Programs.step_labels_irrelevant
 #check_std_axioms KrakenRefinement.Programs.sixHost_step_labels_irrelevant
 #check_std_axioms KrakenRefinement.Programs.verifyHost_step_labels_irrelevant
+#check_std_axioms KrakenRefinement.Programs.ElfFn.labels_resolved
+#check_std_axioms KrakenRefinement.Programs.ElfFn.step_labels_irrelevant
+#check_std_axioms KrakenRefinement.Programs.ae85Hosts_labels_resolved
+#check_std_axioms KrakenRefinement.Programs.a3a20Hosts_labels_resolved
+#check_std_axioms KrakenRefinement.Programs.fnHosts_usedLabels_count
 
 /-! Assembly and membership. -/
 #check_std_axioms instrSim_xmss
