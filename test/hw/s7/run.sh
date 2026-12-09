@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stage S2 (round 2, base+index addressing) vectors (cases.tsv): model, Kraken and this machine's CPU through the ptrace runner
+# Stage S7 (round 2, addressing modes: rip-relative, base-less, address size 32) vectors (cases.tsv): model, Kraken and this machine's CPU through the ptrace runner
 # (RunCases.lean, runner.c, hw.py), as repro/repro.sh does for the I-6 reproducers.
 # From the repository root, after `lake build Lockstep3 HwVec`:
 #   test/hw/s7/run.sh WORKDIR > test/hw/s7/run.out

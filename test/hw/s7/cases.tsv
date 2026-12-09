@@ -1,4 +1,4 @@
-# Stage S7 (round 2): addressing-mode vectors, address size 64. Writes cases.tsv.
+# Stage S7 (round 2): addressing-mode vectors. Writes cases.tsv.
 # 
 # Every scalar memory form of the stage, each with five operands that are not base+disp:
 #   rip   F@GOTPCREL(%rip)   rip-relative; the disp32 is the GOT slot (0x600000) minus the end of
@@ -9,6 +9,9 @@
 #   ix1   0x10(,%rcx,1)      base-less with an index: rcx = heap (0x7ffe00001000)
 #   ix8x  -0x8(,%r13,8)      base-less, REX.X index, scale 8: r13 = heap/8 + 4 -> heap + 0x18
 #   ix2x  0x7f0(,%r12,2)     base-less, REX.X index r12 (index field 100 with REX.X), scale 2
+# The four movsx forms also run at address size 32 (prefix 67), on the GOT slot:
+#   a32b  0x3(%edi)          rdi = 0xffffffff00600000: the upper half of the base is dropped
+#   a32i  -0x4(%esi,%r8d,4)  rsi = 0x5ffff0, r8 = 0xffffffff00000005: REX.X index, upper half dropped
 # The GOT slot holds the address of F (lockstep3's `got`); the heap is random. jmp/call targets:
 # the slot or heap word read is a canonical address (the GOT's F; the heap word is written to
 # 0x500000). Usage: python3 -I gen.py > cases.tsv
@@ -37,21 +40,29 @@ movsx8_r32_abs	movsbl 0x600000, %ecx		0000	got
 movsx8_r32_ix1	movsbl 0x10(,%rcx,1), %ecx	rcx=0x7ffe00001000	0000
 movsx8_r32_ix8x	movsbl -0x8(,%r13,8), %ecx	r13=0xfffc0000204	0000
 movsx8_r32_ix2x	movsbl 0x7f0(,%r12,2), %ecx	r12=0x3fff00000800	0000
+movsx8_r32_a32b	movsbl 0x3(%edi), %ecx	rdi=0xffffffff00600000	0000	got
+movsx8_r32_a32i	movsbl -0x4(%esi,%r8d,4), %ecx	rsi=0x5ffff0,r8=0xffffffff00000005	0000	got
 movsx16_r32_rip	movswl F@GOTPCREL(%rip), %r11d	r11=0xffffffffffffffff	0000	got
 movsx16_r32_abs	movswl 0x600000, %r11d	r11=0xffffffffffffffff	0000	got
 movsx16_r32_ix1	movswl 0x10(,%rcx,1), %r11d	r11=0xffffffffffffffff,rcx=0x7ffe00001000	0000
 movsx16_r32_ix8x	movswl -0x8(,%r13,8), %r11d	r11=0xffffffffffffffff,r13=0xfffc0000204	0000
 movsx16_r32_ix2x	movswl 0x7f0(,%r12,2), %r11d	r11=0xffffffffffffffff,r12=0x3fff00000800	0000
+movsx16_r32_a32b	movswl 0x3(%edi), %r11d	r11=0xffffffffffffffff,rdi=0xffffffff00600000	0000	got
+movsx16_r32_a32i	movswl -0x4(%esi,%r8d,4), %r11d	r11=0xffffffffffffffff,rsi=0x5ffff0,r8=0xffffffff00000005	0000	got
 movsx8_r64_rip	movsbq F@GOTPCREL(%rip), %rdx		1111	got
 movsx8_r64_abs	movsbq 0x600000, %rdx		1111	got
 movsx8_r64_ix1	movsbq 0x10(,%rcx,1), %rdx	rcx=0x7ffe00001000	1111
 movsx8_r64_ix8x	movsbq -0x8(,%r13,8), %rdx	r13=0xfffc0000204	1111
 movsx8_r64_ix2x	movsbq 0x7f0(,%r12,2), %rdx	r12=0x3fff00000800	1111
+movsx8_r64_a32b	movsbq 0x3(%edi), %rdx	rdi=0xffffffff00600000	1111	got
+movsx8_r64_a32i	movsbq -0x4(%esi,%r8d,4), %rdx	rsi=0x5ffff0,r8=0xffffffff00000005	1111	got
 movsx16_r64_rip	movswq F@GOTPCREL(%rip), %r8		0000	got
 movsx16_r64_abs	movswq 0x600000, %r8		0000	got
 movsx16_r64_ix1	movswq 0x10(,%rcx,1), %r8	rcx=0x7ffe00001000	0000
 movsx16_r64_ix8x	movswq -0x8(,%r13,8), %r8	r13=0xfffc0000204	0000
 movsx16_r64_ix2x	movswq 0x7f0(,%r12,2), %r8	r12=0x3fff00000800	0000
+movsx16_r64_a32b	movswq 0x3(%edi), %r8	rdi=0xffffffff00600000	0000	got
+movsx16_r64_a32i	movswq -0x4(%esi,%r8d,4), %r8	rsi=0x5ffff0,r8=0xffffffff00000005	0000	got
 movsxd_r64_rip	movslq F@GOTPCREL(%rip), %r15		0101	got
 movsxd_r64_abs	movslq 0x600000, %r15		0101	got
 movsxd_r64_ix1	movslq 0x10(,%rcx,1), %r15	rcx=0x7ffe00001000	0101

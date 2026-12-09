@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage S7 (round 2): addressing-mode vectors, address size 64. Writes cases.tsv.
+"""Stage S7 (round 2): addressing-mode vectors. Writes cases.tsv.
 
 Every scalar memory form of the stage, each with five operands that are not base+disp:
   rip   F@GOTPCREL(%rip)   rip-relative; the disp32 is the GOT slot (0x600000) minus the end of
@@ -10,6 +10,9 @@ Every scalar memory form of the stage, each with five operands that are not base
   ix1   0x10(,%rcx,1)      base-less with an index: rcx = heap (0x7ffe00001000)
   ix8x  -0x8(,%r13,8)      base-less, REX.X index, scale 8: r13 = heap/8 + 4 -> heap + 0x18
   ix2x  0x7f0(,%r12,2)     base-less, REX.X index r12 (index field 100 with REX.X), scale 2
+The four movsx forms also run at address size 32 (prefix 67), on the GOT slot:
+  a32b  0x3(%edi)          rdi = 0xffffffff00600000: the upper half of the base is dropped
+  a32i  -0x4(%esi,%r8d,4)  rsi = 0x5ffff0, r8 = 0xffffffff00000005: REX.X index, upper half dropped
 The GOT slot holds the address of F (lockstep3's `got`); the heap is random. jmp/call targets:
 the slot or heap word read is a canonical address (the GOT's F; the heap word is written to
 0x500000). Usage: python3 -I gen.py > cases.tsv
@@ -22,6 +25,11 @@ MODES = [
     ("ix8x", "-0x8(,%r13,8)", f"r13={HEAP // 8 + 4:#x}", ""),
     ("ix2x", "0x7f0(,%r12,2)", f"r12={HEAP // 2:#x}", ""),
 ]
+MODES32 = [
+    ("a32b", "0x3(%edi)", "rdi=0xffffffff00600000", "got"),
+    ("a32i", "-0x4(%esi,%r8d,4)", "rsi=0x5ffff0,r8=0xffffffff00000005", "got"),
+]
+A32 = {"movsx8_r32", "movsx16_r32", "movsx8_r64", "movsx16_r64"}
 # heap address each base-less mode reads (for jmp/call targets)
 SLOT = {"ix1": HEAP + 0x10, "ix8x": HEAP + 0x18, "ix2x": HEAP + 0x7f0}
 
@@ -88,7 +96,7 @@ FORMS = [
 def main():
     print(__doc__.strip().replace("\n", "\n# ").join(["# ", ""]))
     for name, tmpl, regs, fl, kind in FORMS:
-        for mname, m, mregs, fifth in MODES:
+        for mname, m, mregs, fifth in MODES + (MODES32 if name in A32 else []):
             r = ",".join(x for x in (regs, mregs) if x)
             mem = fifth
             if kind == "branch" and mname in SLOT:

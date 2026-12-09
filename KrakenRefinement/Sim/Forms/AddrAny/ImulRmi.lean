@@ -29,15 +29,15 @@ namespace KrakenRefinement.Sim.AddrAny
 
 /-- `imul r64, qword [m], imm`. -/
 def ImulRMI64Any (i : Instr) : Prop :=
-  ∃ d mA c, i = .regular .W64 .W64 (.imul (some (.reg (.low d .W64))) ((.mem mA)) (.imm c))
+  ∃ d mA c, i = .regular .W64 .W64 (.imul (some (.reg (.low d .W64))) (.mem mA) (.imm c))
 
 /-- `imul r32, dword [m], imm`. -/
 def ImulRMI32Any (i : Instr) : Prop :=
-  ∃ d mA c, i = .regular .W64 .W32 (.imul (some (.reg (.low d .W32))) ((.mem mA)) (.imm c))
+  ∃ d mA c, i = .regular .W64 .W32 (.imul (some (.reg (.low d .W32))) (.mem mA) (.imm c))
 
 theorem enc_imulRMI64Any {L : Labels} {a : Int64} {h : Enc.Hint} {d : Reg64} {mA : AddrExpr} {c : ConstExpr} :
     Enc.encodeAt L a h
-        (.regular .W64 .W64 (.imul (some (.reg (.low d .W64))) ((.mem mA)) (.imm c))) =
+        (.regular .W64 .W64 (.imul (some (.reg (.low d .W64))) (.mem mA) (.imm c))) =
       (Enc.memMod .W64 h.disp mA >>= fun m => do
         let s ← Enc.withModRM [] true (Enc.regCode (.low d .W64)) m [0x6b] [[Enc.immS8 .W64 c]]
         let l ← Enc.withModRM [] true (Enc.regCode (.low d .W64)) m [0x69] [[Enc.immFull .W64 c]]
@@ -47,7 +47,7 @@ theorem enc_imulRMI64Any {L : Labels} {a : Int64} {h : Enc.Hint} {d : Reg64} {mA
 
 theorem enc_imulRMI32Any {L : Labels} {a : Int64} {h : Enc.Hint} {d : Reg64} {mA : AddrExpr} {c : ConstExpr} :
     Enc.encodeAt L a h
-        (.regular .W64 .W32 (.imul (some (.reg (.low d .W32))) ((.mem mA)) (.imm c))) =
+        (.regular .W64 .W32 (.imul (some (.reg (.low d .W32))) (.mem mA) (.imm c))) =
       (Enc.memMod .W64 h.disp mA >>= fun m => do
         let s ← Enc.withModRM [] false (Enc.regCode (.low d .W32)) m [0x6b] [[Enc.immS8 .W32 c]]
         let l ← Enc.withModRM [] false (Enc.regCode (.low d .W32)) m [0x69]
@@ -61,7 +61,7 @@ variable [Host] (k : Nat) (d : Reg64) (mA : AddrExpr) (c : ConstExpr)
   (dat : MachineData) (P : MachineState → Prop)
 
 theorem imulRMI64Any_instrEffect :
-    (instrEffect k (.regular .W64 .W64 (.imul (some (.reg (.low d .W64))) ((.mem mA))
+    (instrEffect k (.regular .W64 .W64 (.imul (some (.reg (.low d .W64))) (.mem mA)
         (.imm c))) dat).All P ↔
     (dat.load (addrMA k mA dat) .W64 (fun v d' =>
       undefined fun sf => undefined fun zf => undefined fun af => undefined fun pf =>
@@ -74,7 +74,7 @@ theorem imulRMI64Any_instrEffect :
   Iff.rfl
 
 theorem imulRMI32Any_instrEffect :
-    (instrEffect k (.regular .W64 .W32 (.imul (some (.reg (.low d .W32))) ((.mem mA))
+    (instrEffect k (.regular .W64 .W32 (.imul (some (.reg (.low d .W32))) (.mem mA)
         (.imm c))) dat).All P ↔
     (dat.load (addrMA k mA dat) .W32 (fun v d' =>
       undefined fun sf => undefined fun zf => undefined fun af => undefined fun pf =>

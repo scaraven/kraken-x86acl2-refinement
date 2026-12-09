@@ -1,0 +1,148 @@
+import KrakenRefinement.Sim.Forms.AddrAny.Mem64
+import KrakenRefinement.Sim.Forms.AddrAny.Mov32Xor
+import KrakenRefinement.Sim.Forms.AddrAny.MovStore
+import KrakenRefinement.Sim.Forms.AddrAny.MovMI
+import KrakenRefinement.Sim.Forms.AddrAny.Lea32
+import KrakenRefinement.Sim.Forms.AddrAny.Movzx
+import KrakenRefinement.Sim.Forms.AddrAny.Movx
+import KrakenRefinement.Sim.Forms.AddrAny.Movsx
+import KrakenRefinement.Sim.Forms.AddrAny.AluMI8
+import KrakenRefinement.Sim.Forms.AddrAny.Cmov
+import KrakenRefinement.Sim.Forms.AddrAny.Imul
+import KrakenRefinement.Sim.Forms.AddrAny.ImulRmi
+import KrakenRefinement.Sim.Forms.AddrAny.Mul
+import KrakenRefinement.Sim.Forms.AddrAny.BitCount
+import KrakenRefinement.Sim.Forms.AddrAny.Jmp
+import KrakenRefinement.Sim.Forms.AddrAny.Movsx32A
+
+/-!
+# Stage S7 (`AddrAny`): the batch `S_addrAny`
+
+The disjunction of the 51 `…Any` forms of `Sim/Forms/AddrAny/` (the scalar memory forms of
+earlier stages, each for every address-size-64 memory operand: `AddrExpr` with a base register,
+`rip` or no base, any index, any displacement) and of the four address-size-32 `movsx` forms
+`Movsx8M64A` … `Movsx16M32A` (`Sim/Forms/AddrAny/Movsx32A.lean`, base register with an optional
+index), and `instrSim_addrAny`, assembled with `instrSim_or`. The operands the encoder refuses
+(a `rip` base with an index, an `rsp` index) satisfy the predicates and are covered vacuously
+through `Encodable`, as the `rsp` index is in the `MemIx` forms. The batch enters `S_ext` through
+`S_A` (`KR/Ext/Set.lean`).
+-/
+
+namespace KrakenRefinement.Sim.AddrAny
+
+/-- The instructions of batch S7 (`AddrAny`). -/
+def S_addrAny (i : Instr) : Prop :=
+  MovLoad64Any i ∨
+    MovStore64Any i ∨
+    Lea64Any i ∨
+    XorRM64Any i ∨
+    AdcRM64Any i ∨
+    SbbRM64Any i ∨
+    MovLoad32Any i ∨
+    MovStore32Any i ∨
+    XorMR64Any i ∨
+    MovStore8Any i ∨
+    MovStore16Any i ∨
+    MovMI64Any i ∨
+    MovMI32Any i ∨
+    MovMI16Any i ∨
+    MovMI8Any i ∨
+    Lea32Any i ∨
+    Movzx8MAny i ∨
+    Movzx16MAny i ∨
+    Movsx8M32Any i ∨
+    Movsx16M32Any i ∨
+    Movzx8M64Any i ∨
+    Movzx16M64Any i ∨
+    Movsx8M64Any i ∨
+    Movsx16M64Any i ∨
+    Movsxd64MAny i ∨
+    XorMI8Any i ∨
+    CmpMI8Any i ∨
+    CmovM64Any i ∨
+    CmovM32Any i ∨
+    ImulRM64Any i ∨
+    ImulRM32Any i ∨
+    ImulRMI64Any i ∨
+    ImulRMI32Any i ∨
+    MulM64Any i ∨
+    MulM32Any i ∨
+    Imul1M64Any i ∨
+    Imul1M32Any i ∨
+    TzcntRM64Any i ∨
+    LzcntRM64Any i ∨
+    PopcntRM64Any i ∨
+    BsrRM64Any i ∨
+    TzcntRM32Any i ∨
+    LzcntRM32Any i ∨
+    PopcntRM32Any i ∨
+    BsrRM32Any i ∨
+    TzcntRM16Any i ∨
+    LzcntRM16Any i ∨
+    PopcntRM16Any i ∨
+    BsrRM16Any i ∨
+    JmpMemAny i ∨
+    CallMemAny i ∨
+    Movsx8M64A i ∨
+    Movsx16M64A i ∨
+    Movsx8M32A i ∨
+    Movsx16M32A i
+
+theorem instrSim_addrAny : InstrSimFor Enc.enc S_addrAny :=
+  instrSim_or instrSim_movLoad64Any <|
+    instrSim_or instrSim_movStore64Any <|
+    instrSim_or instrSim_lea64Any <|
+    instrSim_or instrSim_xorRM64Any <|
+    instrSim_or instrSim_adcRM64Any <|
+    instrSim_or instrSim_sbbRM64Any <|
+    instrSim_or instrSim_movLoad32Any <|
+    instrSim_or instrSim_movStore32Any <|
+    instrSim_or instrSim_xorMR64Any <|
+    instrSim_or instrSim_movStore8Any <|
+    instrSim_or instrSim_movStore16Any <|
+    instrSim_or instrSim_movMI64Any <|
+    instrSim_or instrSim_movMI32Any <|
+    instrSim_or instrSim_movMI16Any <|
+    instrSim_or instrSim_movMI8Any <|
+    instrSim_or instrSim_lea32Any <|
+    instrSim_or instrSim_movzx8MAny <|
+    instrSim_or instrSim_movzx16MAny <|
+    instrSim_or instrSim_movsx8M32Any <|
+    instrSim_or instrSim_movsx16M32Any <|
+    instrSim_or instrSim_movzx8M64Any <|
+    instrSim_or instrSim_movzx16M64Any <|
+    instrSim_or instrSim_movsx8M64Any <|
+    instrSim_or instrSim_movsx16M64Any <|
+    instrSim_or instrSim_movsxd64MAny <|
+    instrSim_or instrSim_xorMI8Any <|
+    instrSim_or instrSim_cmpMI8Any <|
+    instrSim_or instrSim_cmovM64Any <|
+    instrSim_or instrSim_cmovM32Any <|
+    instrSim_or instrSim_imulRM64Any <|
+    instrSim_or instrSim_imulRM32Any <|
+    instrSim_or instrSim_imulRMI64Any <|
+    instrSim_or instrSim_imulRMI32Any <|
+    instrSim_or instrSim_mulM64Any <|
+    instrSim_or instrSim_mulM32Any <|
+    instrSim_or instrSim_imul1M64Any <|
+    instrSim_or instrSim_imul1M32Any <|
+    instrSim_or instrSim_tzcntRM64Any <|
+    instrSim_or instrSim_lzcntRM64Any <|
+    instrSim_or instrSim_popcntRM64Any <|
+    instrSim_or instrSim_bsrRM64Any <|
+    instrSim_or instrSim_tzcntRM32Any <|
+    instrSim_or instrSim_lzcntRM32Any <|
+    instrSim_or instrSim_popcntRM32Any <|
+    instrSim_or instrSim_bsrRM32Any <|
+    instrSim_or instrSim_tzcntRM16Any <|
+    instrSim_or instrSim_lzcntRM16Any <|
+    instrSim_or instrSim_popcntRM16Any <|
+    instrSim_or instrSim_bsrRM16Any <|
+    instrSim_or instrSim_jmpMemAny <|
+    instrSim_or instrSim_callMemAny <|
+    instrSim_or instrSim_movsx8M64A <|
+    instrSim_or instrSim_movsx16M64A <|
+    instrSim_or instrSim_movsx8M32A <|
+    instrSim_movsx16M32A
+
+end KrakenRefinement.Sim.AddrAny

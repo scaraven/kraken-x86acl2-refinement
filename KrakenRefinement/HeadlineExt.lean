@@ -23,6 +23,7 @@ import KrakenRefinement.Sim.Forms.NarrowCarry
 import KrakenRefinement.Sim.Forms.NarrowMul
 import KrakenRefinement.Sim.Forms.NarrowImul
 import KrakenRefinement.Sim.Forms.BitCount
+import KrakenRefinement.Sim.Forms.AddrAny
 
 /-!
 # The extended headline: `RefinementFor Enc.enc S_ext`
@@ -86,6 +87,7 @@ theorem instrSim_A : InstrSimFor Enc.enc S_A := by
     | exact Sim.NarrowMul.instrSim_narrowMul
     | exact Sim.NarrowImul.instrSim_narrowImul
     | exact Sim.BitCount.instrSim_bitCount
+    | exact Sim.AddrAny.instrSim_addrAny
 
 /-- Every landed B batch is simulated. -/
 theorem instrSim_B : InstrSimFor Enc.enc S_B := by

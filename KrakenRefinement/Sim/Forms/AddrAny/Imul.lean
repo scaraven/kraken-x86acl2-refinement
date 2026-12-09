@@ -20,11 +20,11 @@ namespace KrakenRefinement.Sim.AddrAny
 
 /-- `imul r64, qword [m]`. -/
 def ImulRM64Any (i : Instr) : Prop :=
-  ∃ d mA, i = .regular .W64 .W64 (.imul none (.reg (.low d .W64)) (.regOrMem ((.mem mA))))
+  ∃ d mA, i = .regular .W64 .W64 (.imul none (.reg (.low d .W64)) (.regOrMem (.mem mA)))
 
 /-- `imul r32, dword [m]`. -/
 def ImulRM32Any (i : Instr) : Prop :=
-  ∃ d mA, i = .regular .W64 .W32 (.imul none (.reg (.low d .W32)) (.regOrMem ((.mem mA))))
+  ∃ d mA, i = .regular .W64 .W32 (.imul none (.reg (.low d .W32)) (.regOrMem (.mem mA)))
 
 section Kraken
 variable [Host] (k : Nat) (d : Reg64) (mA : AddrExpr)
@@ -32,7 +32,7 @@ variable [Host] (k : Nat) (d : Reg64) (mA : AddrExpr)
 
 theorem imulRM64Any_instrEffect :
     (instrEffect k (.regular .W64 .W64 (.imul none (.reg (.low d .W64))
-        (.regOrMem ((.mem mA))))) dat).All P ↔
+        (.regOrMem (.mem mA)))) dat).All P ↔
     (dat.load (addrMA k mA dat) .W64 (fun v d' =>
       undefined fun sf => undefined fun zf => undefined fun af => undefined fun pf =>
       .done ⟨{ d' with
@@ -46,7 +46,7 @@ theorem imulRM64Any_instrEffect :
 
 theorem imulRM32Any_instrEffect :
     (instrEffect k (.regular .W64 .W32 (.imul none (.reg (.low d .W32))
-        (.regOrMem ((.mem mA))))) dat).All P ↔
+        (.regOrMem (.mem mA)))) dat).All P ↔
     (dat.load (addrMA k mA dat) .W32 (fun v d' =>
       undefined fun sf => undefined fun zf => undefined fun af => undefined fun pf =>
       .done ⟨{ d' with

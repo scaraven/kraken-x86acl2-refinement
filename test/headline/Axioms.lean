@@ -67,6 +67,8 @@ import KrakenRefinement.Ext.BitCount
 import KrakenRefinement.Ext.BitCountWitness
 import KrakenRefinement.Ext.Bmi2Witness
 import KrakenRefinement.Ext.BitCountRunWitness
+import KrakenRefinement.Ext.AddrAny
+import KrakenRefinement.Ext.AddrAnyWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -1417,3 +1419,176 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_bitCountRun_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteBitCountRun
+/-! Stage S7 (`AddrAny`): the generic address bridge, the any-operand memory forms (rip-relative,
+base-less, base with or without index, at address size 64), four address-size-32 `movsx` forms,
+the batch `S_addrAny`, and a Kraken run through a rip-relative, two base-less and an
+address-size-32 load. -/
+#check_std_axioms KrakenRefinement.Model.effaddr_rip_k_run
+#check_std_axioms KrakenRefinement.Model.effaddr_nobase_run
+#check_std_axioms KrakenRefinement.Model.effaddr_k_irrel
+#check_std_axioms KrakenRefinement.Model.AddrAny.operand_mem_run_k
+#check_std_axioms KrakenRefinement.Model.AddrAny.movmi8_exec_run_k
+#check_std_axioms KrakenRefinement.Model.AddrAny.movmi16_exec_run_k
+#check_std_axioms KrakenRefinement.Model.AddrAny.movmi64_exec_run_k
+#check_std_axioms KrakenRefinement.Model.AddrAny.movmi32_exec_run_k
+#check_std_axioms KrakenRefinement.Model.AddrAny.alu_ei_mem8_exec_run_k
+#check_std_axioms KrakenRefinement.Model.AddrAny.mov_load64_pf_exec_run
+#check_std_axioms KrakenRefinement.Model.AddrAny.mov_store64_pf_exec_run
+#check_std_axioms KrakenRefinement.Model.AddrAny.lea64_pf_exec_run
+#check_std_axioms KrakenRefinement.Model.AddrAny.alu_ge_mem_pf_run
+#check_std_axioms KrakenRefinement.Model.AddrAny.movsx67_exec_run
+#check_std_axioms KrakenRefinement.Sim.AddrAny.krAddrAny_reg
+#check_std_axioms KrakenRefinement.Sim.AddrAny.krAddrAny_rip
+#check_std_axioms KrakenRefinement.Sim.AddrAny.krAddrAny_none
+#check_std_axioms KrakenRefinement.Sim.AddrAny.krAddrAny_noneIx
+#check_std_axioms KrakenRefinement.Sim.AddrAny.memMod_rip
+#check_std_axioms KrakenRefinement.Sim.AddrAny.memMod_nobase
+#check_std_axioms KrakenRefinement.Sim.AddrAny.enc_one
+#check_std_axioms KrakenRefinement.Sim.AddrAny.enc_gshape
+#check_std_axioms KrakenRefinement.Sim.AddrAny.gshape_split
+#check_std_axioms KrakenRefinement.Sim.AddrAny.opAtG_of_opAt
+#check_std_axioms KrakenRefinement.Sim.AddrAny.sibN_fields
+#check_std_axioms KrakenRefinement.Sim.AddrAny.modrm_sib_p
+#check_std_axioms KrakenRefinement.Sim.AddrAny.operand_any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.ff_one
+#check_std_axioms KrakenRefinement.Sim.AddrAny.enc_imm_one
+#check_std_axioms KrakenRefinement.Sim.AddrAny.enc_gshape_imm
+#check_std_axioms KrakenRefinement.Sim.AddrAny.movLoad64Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.movStore64Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.lea64Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movLoad64Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movStore64Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_lea64Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.dispatch_13_lck
+#check_std_axioms KrakenRefinement.Sim.AddrAny.dispatch_1B_lck
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_xorRM64Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_adcRM64Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_sbbRM64Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.movLoad32Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movLoad32Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.movStore32Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movStore32Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.xorMR64Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_xorMR64Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.movStore8Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.movStore16Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movStore8Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movStore16Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.movMI64Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movMI64Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.movMI32Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movMI32Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.movMI16Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movMI16Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.movMI8Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movMI8Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.lea32Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_lea32Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.movzx8MAny_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.movzx16MAny_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movzx8MAny
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movzx16MAny
+#check_std_axioms KrakenRefinement.Sim.AddrAny.movsxM32Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.movzxM64Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movsx8M32Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movsx16M32Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movzx8M64Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movzx16M64Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.movsxM64Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movsx8M64Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movsx16M64Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movsxd64MAny
+#check_std_axioms KrakenRefinement.Sim.AddrAny.enc_xorMI8Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.enc_cmpMI8Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.xorMI8Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.cmpMI8Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_xorMI8Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_cmpMI8Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.cmovM64Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.cmovM32Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_cmovM64Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_cmovM32Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.imulRM64Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.imulRM32Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_imulRM64Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_imulRM32Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.enc_imulRMI64Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.enc_imulRMI32Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.imulRMI64Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.imulRMI32Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_imulRMI64Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_imulRMI32Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.mulM64Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.mulM32Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.imul1M64Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.imul1M32Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.sw32_zx64
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_mulM64Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_mulM32Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_imul1M64Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_imul1M32Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.tzcntM64Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.lzcntM64Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.popcntM64Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.bsrM64Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.tzcntM32Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.lzcntM32Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.popcntM32Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.bsrM32Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.tzcntM16Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.lzcntM16Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.popcntM16Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.bsrM16Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_tzcntRM64Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_lzcntRM64Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_popcntRM64Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_bsrRM64Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_tzcntRM32Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_lzcntRM32Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_popcntRM32Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_bsrRM32Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_tzcntRM16Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_lzcntRM16Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_popcntRM16Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_bsrRM16Any
+#check_std_axioms KrakenRefinement.Sim.AddrAny.jmpMemAny_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.callMemAny_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_jmpMemAny
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_callMemAny
+#check_std_axioms KrakenRefinement.Sim.AddrAny.dispatch_movsx67
+#check_std_axioms KrakenRefinement.Sim.AddrAny.movsx8M64A_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movsx8M64A
+#check_std_axioms KrakenRefinement.Sim.AddrAny.movsx16M64A_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movsx16M64A
+#check_std_axioms KrakenRefinement.Sim.AddrAny.movsx8M32A_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movsx8M32A
+#check_std_axioms KrakenRefinement.Sim.AddrAny.movsx16M32A_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movsx16M32A
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_addrAny
+#check_axioms_le KrakenRefinement.Sim.AddrAny.Classify.addrAnyB_sound [propext]
+#check_std_axioms KrakenRefinement.Ext.addrAny_le_ext
+#check_std_axioms KrakenRefinement.Ext.progIn_ext_of_addrAny
+#check_axioms_le KrakenRefinement.Ext.addrAnyProg_classified [propext]
+#check_std_axioms KrakenRefinement.Ext.addrAnyProg_progIn
+#check_axioms_le KrakenRefinement.Ext.addrAnyB_rejects [propext]
+#check_axioms_le KrakenRefinement.Ext.aaProg_classified [propext]
+#check_std_axioms KrakenRefinement.Ext.aaProg_progIn
+#check_std_axioms KrakenRefinement.Ext.aa_wf
+#check_std_axioms KrakenRefinement.Ext.aaImage_check
+#check_std_axioms KrakenRefinement.Ext.msMem_4_4
+#check_std_axioms KrakenRefinement.Ext.aa_end
+#check_std_axioms KrakenRefinement.Ext.aa_codeDisjoint
+#check_std_axioms KrakenRefinement.Ext.aa_encodable
+#check_std_axioms KrakenRefinement.Ext.aaHost_progIn
+#check_std_axioms KrakenRefinement.Ext.startAA_R
+#check_std_axioms KrakenRefinement.Ext.aa_step_0
+#check_std_axioms KrakenRefinement.Ext.aa_step_1
+#check_std_axioms KrakenRefinement.Ext.aa_step_2
+#check_std_axioms KrakenRefinement.Ext.aa_step_3
+#check_std_axioms KrakenRefinement.Ext.aa_run
+#check_std_axioms KrakenRefinement.Ext.headline_ext_addrAny_witness
+section ConcreteAddrAny
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_addrAny_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteAddrAny
