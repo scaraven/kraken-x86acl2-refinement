@@ -117,9 +117,10 @@ theorem headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX  -- KrakenRef
   `S_bitCount` in `S_A`) and `shlx`, `sarx`, `shrx`, `rorx` at 64 and 32 bits with register
   operands (8 cells, batch `S_bmi2` in `S_C`); `Enc.enc`
   and `Enc.encX` now also encode the other new operations, but those forms are not in a set
-  (`KR/Ext/UpstreamOps.lean`). These 32 forms assume a CPU with BMI1, LZCNT, POPCNT and BMI2
-  (the model has every CPUID feature; without BMI1/LZCNT the `tzcnt`/`lzcnt` bytes silently run
-  as `bsf`/`bsr`), unlike `S_xmss`, which keeps such forms out (DESIGN §3.8).
+  (`KR/Ext/UpstreamOps.lean`). 26 of these 32 forms assume a CPU with BMI1, LZCNT, POPCNT and
+  BMI2 (the model has every CPUID feature; without BMI1/LZCNT the `tzcnt`/`lzcnt` bytes silently
+  run as `bsf`/`bsr`), unlike `S_xmss`, which keeps such forms out (DESIGN §3.8); the 6 `bsr`
+  forms assume that a zero source leaves the destination unchanged (AMD; undefined on Intel).
 - **Evidence.** Every stage that adds forms has a kernel-checked non-vacuity witness: a laid-out
   program in the set with `Encodable` and `R` discharged and, except for stage E13a (`vpaddd`,
   `mulx`), a Kraken run through at least one of its new forms to which the headline is applied.
@@ -294,6 +295,10 @@ Excluded
   leanVM checkout built elsewhere (`compose/reuse-leanvm-build.sh`). Its build replays those
   files and does not re-check leanVM's or mathlib's proofs in the kernel; they were checked when
   that checkout was built. The axiom audit reads their axioms from the same files.
+- **The CPU features, for the round-2 forms of `S_ext`/`S_extX`.** The model reports every CPUID
+  feature present, so programs using the S1 forms are covered only on a CPU with BMI1, LZCNT,
+  POPCNT and BMI2, whose `bsr` leaves the destination unchanged on a zero source
+  ([doc/design/EXTEND-2.md](doc/design/EXTEND-2.md), DESIGN §3.8).
 - **The Lean kernel**, including its evaluation in `decide +kernel`.
 
 Kraken's interpreters, the encoder and this project's proofs are checked, not trusted. leanVM's

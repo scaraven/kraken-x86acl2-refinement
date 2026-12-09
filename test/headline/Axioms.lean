@@ -988,7 +988,7 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_extX_bmi2_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteBmi2
-/-! Stage S1 round-1 fix (`BitCount`): a Kraken run through all 24 forms. -/
+/-! Stage S1 (`BitCount`): a Kraken run through all 24 forms. -/
 #check_std_axioms KrakenRefinement.Ext.bitCountRunProg_progIn
 #check_std_axioms KrakenRefinement.Ext.bitCountRunImage_check
 #check_std_axioms KrakenRefinement.Ext.bcRegs11_vals

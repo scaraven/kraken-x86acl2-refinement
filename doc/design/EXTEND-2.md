@@ -59,9 +59,10 @@ What the proofs show, per operation (Kraken `Semantics.lean`, model `Out/Bit.lea
   the constant 1.
 
 **CPU-feature assumption (new in S1).** The model treats every CPUID feature as present
-(`feature_flag_fn = 1`, DESIGN §4.4), so the proofs say nothing about a CPU that lacks one. The
-32 forms of S1 mean what is proved only on a CPU with **BMI1** (`tzcnt`), **LZCNT** (ABM,
-`lzcnt`), **POPCNT** and **BMI2** (`shlx`, `sarx`, `shrx`, `rorx`). On a CPU without them:
+(`feature_flag_fn = 1`, DESIGN §4.4), so the proofs say nothing about a CPU that lacks one.
+26 of the 32 forms of S1 (the 18 `tzcnt`/`lzcnt`/`popcnt` cells and the 8 BMI2 cells) mean what
+is proved only on a CPU with **BMI1** (`tzcnt`), **LZCNT** (ABM, `lzcnt`), **POPCNT** and
+**BMI2** (`shlx`, `sarx`, `shrx`, `rorx`). On a CPU without them:
 - `tzcnt` and `lzcnt` fail **silently**: `F3 0F BC` and `F3 0F BD` run as `bsf` and `bsr` (the
   `F3` prefix is ignored). For example `lzcnt rax, rcx` with rcx = 1 (`F3 48 0F BD C1`) gives
   rax = 63 in Kraken and the model, and rax = 0 as `bsr`, with no fault; a zero source and the
@@ -72,6 +73,13 @@ of the proved set; that policy still holds for `S_xmss` and `targetForms`. A pro
 `ProgIn` uses these forms is covered by `headline_ext`/`headline_extX` only together with the
 assumption that the target CPU has the four features (this machine, an AMD EPYC 9254, Zen 4, has
 all four; the hardware vectors cannot show the other case). DESIGN §2.6, §3.8 and §4.4 record it.
+
+The other 6 cells, `bsr` (`0F BD` without `F3`, 3 widths × 2 operand kinds), need no CPUID
+feature but carry a different hardware assumption: with a zero source the proof gives
+"destination unchanged" (Kraken and the model agree), which AMD documents and this machine's CPU
+(AMD EPYC 9254) showed, while Intel documents the destination as undefined. The `bsr` cells were
+checked on this AMD CPU only; on an Intel CPU a program that runs `bsr` on a zero source is
+covered only if the CPU also leaves the destination unchanged (DESIGN §3.8, §4.4).
 
 **Encoder.** `Enc.enc` (`Encoder/Core.lean`) now encodes `tzcnt`, `lzcnt`, `popcnt` and `bsr` at
 16, 32 and 64 bits, with register and memory sources (`bitCountOp`), and `xchg` (`xchgOp`: `86`/`87
@@ -145,7 +153,10 @@ rbp = 0x555555555555000A; `bcRegs11_vals` gives the values after the register ph
 The CPU gives the same values for the same 24 instructions from the same start
 (`test/hw/s1/witness_run.c`, `witness_run.out`). `headline_ext_bitCountRun_witness` applies
 `headline_ext` to it. `test/headline/Axioms.lean`
-instantiates both witnesses with a concrete choice source.
+instantiates both witnesses with a concrete choice source. The run does not take 6 of the 12
+`bsr` branches: the nonzero-source branch of the three register `bsr` and the zero-source branch
+of the three memory `bsr` (the per-form effect lemmas are equalities covering both branches, so
+those branches are proved, only not run here).
 
 **Guard.** `KR/Ext/UpstreamOps.lean`: `upstreamOpB` no longer flags the 32 proved forms, and
 `not_extX_upstream_ops` keeps every conjunct except the four bit-count ones and the four BMI2
