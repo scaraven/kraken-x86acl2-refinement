@@ -9,6 +9,9 @@ directive, for the eight x86-64 functions of leanVM PR #990 (`signatures-x86_64.
 ./run.sh /path/to/leanVM/formal /tmp/work     # ~2 min; writes results/*.txt
 ```
 
+On upstream Kraken (`scaraven/kraken@f714b538`, 2026-12-09), with leanVM `ae850bda`'s `formal/`
+(the same `signatures-x86_64.s`), `run.sh` rewrites `results/` byte for byte.
+
 Steps (`run.sh`):
 1. Build two ELFs from the assembly, as `issues/2-elf-witness-align-drift/repro.sh` does:
    `xmss_llvm` (LLVM 23.1.1 MC via `rustc 1.99.1` `global_asm!`, `rust-lld --no-relax`) and
