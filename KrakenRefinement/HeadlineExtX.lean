@@ -38,6 +38,7 @@ theorem instrSim_C : InstrSimFor Enc.encX S_C := by
     | exact Sim.MemSrc.instrSim_mulxMem
     | exact Sim.MemSrc.instrSim_vpadddMem
     | exact Vex.instrSim_bmi2
+    | exact Sim.AddrAny.instrSim_addrAnyX
 
 /-- Every `S_extX` form is simulated under `Enc.encX`. -/
 theorem instrSim_extX : InstrSimFor Enc.encX S_extX :=

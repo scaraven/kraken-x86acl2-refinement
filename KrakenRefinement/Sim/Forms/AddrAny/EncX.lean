@@ -15,7 +15,7 @@ the same operand bytes after a different head:
   bit and VEX.B the base register's (0 for `rip` and for no base), so a base-less operand with
   an r8-r15 index takes the three-byte prefix (the register-base case is
   `MemSrc.enc_vexMemG`);
-* `ff_one`: `firstFit` on the one candidate the `rip` and base-less operands have (a 4-byte
+* `ff_one1`: `firstFit` on the one candidate the `rip` and base-less operands have (a 4-byte
   displacement, no choice).
 -/
 
@@ -25,7 +25,7 @@ open KrakenRefinement.Sim.NarrowMem
 namespace KrakenRefinement.Sim.AddrAny
 
 /-- `firstFit` on one candidate `H ++ mb :: S ++ disp32 ++ tl`. -/
-theorem ff_one {L : Labels} {a : Int64} {H : List UInt8} {mb : UInt8} {S : List UInt8}
+theorem ff_one1 {L : Labels} {a : Int64} {H : List UInt8} {mb : UInt8} {S : List UInt8}
     {e : ConstExpr} {ok : Int → Bool} {tl : List Enc.Piece} {bs : List UInt8}
     (hf : Enc.firstFit L a
       [Enc.lits H ++ (Enc.Piece.lit mb :: (Enc.lits S ++ [.num e 4 ok])) ++ tl] = some bs) :
@@ -69,7 +69,7 @@ theorem enc_sseMemAny {L : Labels} {ad : Int64} {pre : List UInt8} {opc : UInt8}
       | some rx =>
         simp only [hr, Option.bind_some, List.nil_append, List.flatMap_cons, List.flatMap_nil,
           List.map_cons, List.map_nil, List.append_nil] at he
-        obtain ⟨T, hT, hs, hv⟩ := ff_one (H := pre ++ rx ++ [0x0f, opc]) (S := []) he
+        obtain ⟨T, hT, hs, hv⟩ := ff_one1 (H := pre ++ rx ++ [0x0f, opc]) (S := []) he
         exact ⟨⟨trivial, fun _ => rfl⟩, rx, T, hr, hT, by simpa [GShape] using hs, hv⟩
   | none =>
     have hok : IxOk ix := by
@@ -88,7 +88,7 @@ theorem enc_sseMemAny {L : Labels} {ad : Int64} {pre : List UInt8} {opc : UInt8}
     | some rx =>
       simp only [hr, Option.bind_some, List.nil_append, List.flatMap_cons, List.flatMap_nil,
         List.map_cons, List.map_nil, List.append_nil] at he
-      obtain ⟨T, hT, hs, hv⟩ := ff_one (H := pre ++ rx ++ [0x0f, opc]) (S := [sibN ix]) he
+      obtain ⟨T, hT, hs, hv⟩ := ff_one1 (H := pre ++ rx ++ [0x0f, opc]) (S := [sibN ix]) he
       refine ⟨⟨hok, fun h => by cases h⟩, rx, T, hr, hT, by simpa [GShape] using hs, ?_⟩
       simpa [Enc.dispFits, Enc.dispVal] using hv
 
@@ -111,7 +111,7 @@ theorem enc_vexMemAny {L : Labels} {ad : Int64} {vh : Enc.VexHint} {map : Nat} {
     | none =>
       rw [memMod_rip] at he
       simp only [Option.bind_eq_bind, Option.bind_some, Enc.vexForms] at he
-      obtain ⟨T, hT, hs, hv⟩ := ff_one (H := Enc.vexPrefix vh.vex3 (decide (8 ≤ reg)) false false
+      obtain ⟨T, hT, hs, hv⟩ := ff_one1 (H := Enc.vexPrefix vh.vex3 (decide (8 ≤ reg)) false false
         map W vvvv l pp ++ [opc]) (S := []) (tl := []) he
       obtain rfl := tail_nil hT
       exact ⟨⟨trivial, fun _ => rfl⟩, hs, hv⟩
@@ -126,7 +126,7 @@ theorem enc_vexMemAny {L : Labels} {ad : Int64} {vh : Enc.VexHint} {map : Nat} {
         · exact hx
     rw [memMod_nobase _ _ _ hok] at he
     simp only [Option.bind_eq_bind, Option.bind_some, Enc.vexForms] at he
-    obtain ⟨T, hT, hs, hv⟩ := ff_one (H := Enc.vexPrefix vh.vex3 (decide (8 ≤ reg)) (ixX ix) false
+    obtain ⟨T, hT, hs, hv⟩ := ff_one1 (H := Enc.vexPrefix vh.vex3 (decide (8 ≤ reg)) (ixX ix) false
       map W vvvv l pp ++ [opc]) (S := [sibN ix]) (tl := []) he
     obtain rfl := tail_nil hT
     refine ⟨⟨hok, fun h => by cases h⟩, hs, ?_⟩

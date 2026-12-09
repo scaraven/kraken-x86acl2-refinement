@@ -360,3 +360,13 @@ import KrakenRefinement.Sim.Forms.AddrAny.Sound
 import KrakenRefinement.Ext.AddrAny
 import KrakenRefinement.Ext.AddrAnyWitness
 import KrakenRefinement.Sim.Forms.AddrAny.Classify
+import KrakenRefinement.Model.Lib.AddrAnySse
+import KrakenRefinement.Sim.Forms.AddrAny.EncX
+import KrakenRefinement.Sim.Forms.AddrAny.SseMove
+import KrakenRefinement.Sim.Forms.AddrAny.SseArith
+import KrakenRefinement.Sim.Forms.AddrAny.VexMove
+import KrakenRefinement.Sim.Forms.AddrAny.Vpaddd
+import KrakenRefinement.Sim.Forms.AddrAny.Mulx
+import KrakenRefinement.Sim.Forms.AddrAnyX
+import KrakenRefinement.Ext.AddrAnyX
+import KrakenRefinement.Ext.AddrAnyXWitness
