@@ -751,7 +751,9 @@ end ConcreteVex
 #check_axioms_le KrakenRefinement.Ext.extXB_rejects [propext]
 #check_std_axioms KrakenRefinement.Ext.mem_encodableX
 #check_std_axioms KrakenRefinement.Ext.startMem16_R
-#check_std_axioms KrakenRefinement.Ext.mem_three_steps
+#check_std_axioms KrakenRefinement.Sim.Sse.storeAvx_intro
+#check_std_axioms KrakenRefinement.Ext.mem16_loadBytes
+#check_std_axioms KrakenRefinement.Ext.mem_four_steps
 #check_std_axioms KrakenRefinement.Ext.headline_extX_mem_witness
 section ConcreteSseMem
 open Sail Sail.ConcurrencyInterfaceV1 Out

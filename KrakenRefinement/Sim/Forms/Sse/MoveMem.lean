@@ -19,8 +19,8 @@ there and nothing is claimed about the model for such an address. No alignment h
 needed: `loadAvx_all`/`storeAvx_all` return the alignment fact, and the proofs do not use it,
 because the model (alignment checking off under `UserMode64`) performs the access at every
 address. So the predicates allow every address; for `movaps`/`movdqa` the statement has content
-only at aligned addresses, the only ones at which Kraken's step is not `False`. The model's 16-byte accesses are `Model/Forms/Sse/Mem.lean`, its handlers
-`Model/Forms/Sse/MoveMem.lean`.
+only at aligned addresses, the only ones at which Kraken's step is not `False`. The model's
+16-byte accesses are `Model/Forms/Sse/Mem.lean`, its handlers `Model/Forms/Sse/MoveMem.lean`.
 
 `instrSim_sseLoadRow` and `instrSim_sseStoreRow` are the proofs for one mnemonic;
 `instrSim_sseMovLoad`, `instrSim_sseMovStore` the four rows of each direction.
@@ -61,8 +61,8 @@ tail `tl`. -/
 theorem enc_sseMem {L : Labels} {ad : Int64} {pre : List UInt8} {opc : UInt8} {reg : Nat}
     {ch : Enc.Choice} {b : Reg64} {ix : Option AddrIndex} {e : ConstExpr} {tl : List Enc.Piece}
     {bs : List UInt8}
-    (he : (Enc.memMod .W64 ch ⟨some (.reg b), ix, e⟩ >>= fun m => Enc.sseForms pre opc reg m [tl])
-      >>= Enc.firstFit L ad = some bs) :
+    (he : (Enc.memMod .W64 ch ⟨some (.reg b), ix, e⟩ >>= fun m =>
+      Enc.sseForms pre opc reg m [tl]) >>= Enc.firstFit L ad = some bs) :
     IxOk ix ∧ ∃ rx T,
       Enc.rex false (decide (8 ≤ reg)) (ixX ix) (decide (8 ≤ Enc.regNum b)) false false =
         some rx ∧
@@ -118,8 +118,8 @@ theorem enc_sseLoadMem {L : Labels} {ad : Int64} {pre : List UInt8} {ld st : UIn
     (he : Enc.sseMove pre ld st .W64 h (.avx (.xmm a)) (memB b ix e) >>= Enc.firstFit L ad =
       some bs) :
     Enc.mmNum a < 16 ∧ IxOk ix ∧ ∃ rx,
-      Enc.rex false (decide (8 ≤ Enc.mmNum a)) (ixX ix) (decide (8 ≤ Enc.regNum b)) false false =
-        some rx ∧ AShape L ad (pre ++ rx ++ [0x0f, ld]) (Enc.mmNum a) b ix e [] bs := by
+      Enc.rex false (decide (8 ≤ Enc.mmNum a)) (ixX ix) (decide (8 ≤ Enc.regNum b)) false
+        false = some rx ∧ AShape L ad (pre ++ rx ++ [0x0f, ld]) (Enc.mmNum a) b ix e [] bs := by
   simp only [Enc.sseMove] at he
   cases hv : Enc.vecNum (.xmm a) with
   | none => simp [hv] at he
@@ -137,8 +137,8 @@ theorem enc_sseStoreMem {L : Labels} {ad : Int64} {pre : List UInt8} {ld st : UI
     (he : Enc.sseMove pre ld st .W64 h (memB b ix e) (.avx (.xmm a)) >>= Enc.firstFit L ad =
       some bs) :
     Enc.mmNum a < 16 ∧ IxOk ix ∧ ∃ rx,
-      Enc.rex false (decide (8 ≤ Enc.mmNum a)) (ixX ix) (decide (8 ≤ Enc.regNum b)) false false =
-        some rx ∧ AShape L ad (pre ++ rx ++ [0x0f, st]) (Enc.mmNum a) b ix e [] bs := by
+      Enc.rex false (decide (8 ≤ Enc.mmNum a)) (ixX ix) (decide (8 ≤ Enc.regNum b)) false
+        false = some rx ∧ AShape L ad (pre ++ rx ++ [0x0f, st]) (Enc.mmNum a) b ix e [] bs := by
   simp only [Enc.sseMove] at he
   cases hv : Enc.vecNum (.xmm a) with
   | none => simp [hv] at he
@@ -257,7 +257,8 @@ theorem instrSim_sseLoadRow (mk : AvxRegOrMem .W128 → AvxRegOrMem .W128 → Av
   obtain ⟨⟨t, ht⟩, -, -⟩ := cshape_split hsh
   have hs1 : sN ≤ 1 := by rcases hsib with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> omega
   have hpl : pre.length ≤ 1 := by rcases hpre with rfl | rfl | rfl <;> simp
-  obtain ⟨M, hM⟩ : ∃ M, M = (pre ++ rx ++ [(0x0f : UInt8), ld]).length + 1 + sN := ⟨_, rfl⟩
+  obtain ⟨M, hM⟩ : ∃ M, M = (pre ++ rx ++ [(0x0f : UInt8), ld]).length + 1 + sN :=
+    ⟨_, rfl⟩
   have hP : (pre ++ rx ++ [(0x0f : UInt8), ld]).length = pre.length + rx.length + 2 := by
     simp only [List.length_append, List.length_cons, List.length_nil]
   rw [hP] at hl hM
@@ -271,7 +272,8 @@ theorem instrSim_sseLoadRow (mk : AvxRegOrMem .W128 → AvxRegOrMem .W128 → Av
     ((s.pc.toBitVec + BitVec.ofNat 64 M).setWidth 48) pf (rxv rx)
     (Enc.modrm md (Enc.mmNum a) (rmB b ix)).toBitVec sb hlck
   have hrun := sse_load_mem_run hm hrip M n hn (by omega) (fun j hj => hcan j (by omega)) hadr
-    hseg hmod3 (hea M (by rw [hP]; omega)) (fun j hj => hcw j (by omega)) (fun j => (bs1[j]?.getD 0).toBitVec) hmb
+    hseg hmod3 (hea M (by rw [hP]; omega)) (fun j hj => hcw j (by omega))
+    (fun j => (bs1[j]?.getD 0).toBitVec) hmb
     hz ld.toBitVec f hf
   rw [hreg, regIdx_vec (k := 2#2) (Enc.mmNum a) ha hR', rbAccN_ofBytes,
     xmmLoad_zmmVec σ _ a ha] at hrun
@@ -320,7 +322,8 @@ theorem instrSim_sseStoreRow (mk : AvxRegOrMem .W128 → AvxRegOrMem .W128 → A
   obtain ⟨⟨t, ht⟩, -, -⟩ := cshape_split hsh
   have hs1 : sN ≤ 1 := by rcases hsib with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> omega
   have hpl : pre.length ≤ 1 := by rcases hpre with rfl | rfl | rfl <;> simp
-  obtain ⟨M, hM⟩ : ∃ M, M = (pre ++ rx ++ [(0x0f : UInt8), st]).length + 1 + sN := ⟨_, rfl⟩
+  obtain ⟨M, hM⟩ : ∃ M, M = (pre ++ rx ++ [(0x0f : UInt8), st]).length + 1 + sN :=
+    ⟨_, rfl⟩
   have hP : (pre ++ rx ++ [(0x0f : UInt8), st]).length = pre.length + rx.length + 2 := by
     simp only [List.length_append, List.length_cons, List.length_nil]
   rw [hP] at hl hM
@@ -338,72 +341,89 @@ theorem instrSim_sseStoreRow (mk : AvxRegOrMem .W128 → AvxRegOrMem .W128 → A
   have ea : (BitVec.ofNat 4 (Enc.mmNum a)).toNat = mmIdx a := by
     rw [mmIdx_eq, BitVec.toNat_ofNat]; omega
   rw [hreg, regIdx_vec (k := 2#2) (Enc.mmNum a) ha hR', xmmVal_zmmVec _ a ha, ← hl'] at hrun
-  rw [show rngOf k = ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩ by rw [hlen]] at hQ hC
+  rw [show rngOf k = ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩ by rw [hlen]]
+    at hQ hC
   exact sim_store16_rip hR hE (mem_of_loadBytesN hl1) (hfde.trans (hd.trans hrun)) hQ rfl rfl rfl
     rfl rfl (by rw [hpc]; generalize bs.length = L; simp) hC.1
 
 /-! ## The eight rows -/
 
 theorem instrSim_movupsLoad : InstrSimFor Enc.encX (fun i => ∃ (a : RegMm) (b : Reg64)
-    (ix : Option AddrIndex) (e : ConstExpr), i = .avx .W64 .W128 (.movups (.avx (.xmm a)) (memB b ix e))) :=
+    (ix : Option AddrIndex) (e : ConstExpr),
+      i = .avx .W64 .W128 (.movups (.avx (.xmm a)) (memB b ix e))) :=
   instrSim_sseLoadRow .movups [] 0x10 0x11 0x00#8 false (fun _ _ _ _ => rfl)
-    (fun k a b ix e dat P => movupsLoad_eff k a b ix e dat P) (.inl rfl) (by decide) (by decide)
+    (fun k a b ix e dat P => movupsLoad_eff k a b ix e dat P) (.inl rfl)
+    (by decide) (by decide)
     (fun σ h _ _ _ _ _ _ hlck => ⟨_, .inl rfl, by
       rw [show (0x10 : UInt8).toBitVec = 0x10#8 from rfl, Model.Sse.dispatch_10,
         legacy_run h _ (by decide) _ (by decide) hlck]⟩)
 
 theorem instrSim_movupsStore : InstrSimFor Enc.encX (fun i => ∃ (a : RegMm) (b : Reg64)
-    (ix : Option AddrIndex) (e : ConstExpr), i = .avx .W64 .W128 (.movups (memB b ix e) (.avx (.xmm a)))) :=
+    (ix : Option AddrIndex) (e : ConstExpr),
+      i = .avx .W64 .W128 (.movups (memB b ix e) (.avx (.xmm a)))) :=
   instrSim_sseStoreRow .movups [] 0x10 0x11 0x00#8 false (fun _ _ _ _ => rfl)
-    (fun k a b ix e dat P => movupsStore_eff k a b ix e dat P) (.inl rfl) (by decide) (by decide)
+    (fun k a b ix e dat P => movupsStore_eff k a b ix e dat P) (.inl rfl)
+    (by decide) (by decide)
     (fun σ h _ _ _ _ _ _ hlck => ⟨_, .inl rfl, by
       rw [show (0x11 : UInt8).toBitVec = 0x11#8 from rfl, Model.Sse.dispatch_11,
         legacy_run h _ (by decide) _ (by decide) hlck]⟩)
 
 theorem instrSim_movapsLoad : InstrSimFor Enc.encX (fun i => ∃ (a : RegMm) (b : Reg64)
-    (ix : Option AddrIndex) (e : ConstExpr), i = .avx .W64 .W128 (.movaps (.avx (.xmm a)) (memB b ix e))) :=
+    (ix : Option AddrIndex) (e : ConstExpr),
+      i = .avx .W64 .W128 (.movaps (.avx (.xmm a)) (memB b ix e))) :=
   instrSim_sseLoadRow .movaps [] 0x28 0x29 0x00#8 true (fun _ _ _ _ => rfl)
-    (fun k a b ix e dat P => movapsLoad_eff k a b ix e dat P) (.inl rfl) (by decide) (by decide)
+    (fun k a b ix e dat P => movapsLoad_eff k a b ix e dat P) (.inl rfl)
+    (by decide) (by decide)
     (fun σ h _ _ _ _ _ _ hlck => ⟨_, .inr (.inl rfl), by
       rw [show (0x28 : UInt8).toBitVec = 0x28#8 from rfl, Model.Sse.dispatch_28,
         legacy_run h _ (by decide) _ (by decide) hlck]⟩)
 
 theorem instrSim_movapsStore : InstrSimFor Enc.encX (fun i => ∃ (a : RegMm) (b : Reg64)
-    (ix : Option AddrIndex) (e : ConstExpr), i = .avx .W64 .W128 (.movaps (memB b ix e) (.avx (.xmm a)))) :=
+    (ix : Option AddrIndex) (e : ConstExpr),
+      i = .avx .W64 .W128 (.movaps (memB b ix e) (.avx (.xmm a)))) :=
   instrSim_sseStoreRow .movaps [] 0x28 0x29 0x00#8 true (fun _ _ _ _ => rfl)
-    (fun k a b ix e dat P => movapsStore_eff k a b ix e dat P) (.inl rfl) (by decide) (by decide)
+    (fun k a b ix e dat P => movapsStore_eff k a b ix e dat P) (.inl rfl)
+    (by decide) (by decide)
     (fun σ h _ _ _ _ _ _ hlck => ⟨_, .inr (.inl rfl), by
       rw [show (0x29 : UInt8).toBitVec = 0x29#8 from rfl, Model.Sse.dispatch_29,
         legacy_run h _ (by decide) _ (by decide) hlck]⟩)
 
 theorem instrSim_movdquLoad : InstrSimFor Enc.encX (fun i => ∃ (a : RegMm) (b : Reg64)
-    (ix : Option AddrIndex) (e : ConstExpr), i = .avx .W64 .W128 (.movdqu (.avx (.xmm a)) (memB b ix e))) :=
+    (ix : Option AddrIndex) (e : ConstExpr),
+      i = .avx .W64 .W128 (.movdqu (.avx (.xmm a)) (memB b ix e))) :=
   instrSim_sseLoadRow .movdqu [0xf3] 0x6f 0x7f 0xF3#8 false (fun _ _ _ _ => rfl)
-    (fun k a b ix e dat P => movdquLoad_eff k a b ix e dat P) (.inr (.inr rfl)) (by decide) (by decide)
+    (fun k a b ix e dat P => movdquLoad_eff k a b ix e dat P) (.inr (.inr rfl))
+    (by decide) (by decide)
     (fun σ h _ _ _ _ _ _ hlck => ⟨_, .inl rfl, by
       rw [show (0x6f : UInt8).toBitVec = 0x6F#8 from rfl, dispatch_F3_6F,
         legacy_run h _ (by decide) _ (by decide) hlck]⟩)
 
 theorem instrSim_movdquStore : InstrSimFor Enc.encX (fun i => ∃ (a : RegMm) (b : Reg64)
-    (ix : Option AddrIndex) (e : ConstExpr), i = .avx .W64 .W128 (.movdqu (memB b ix e) (.avx (.xmm a)))) :=
+    (ix : Option AddrIndex) (e : ConstExpr),
+      i = .avx .W64 .W128 (.movdqu (memB b ix e) (.avx (.xmm a)))) :=
   instrSim_sseStoreRow .movdqu [0xf3] 0x6f 0x7f 0xF3#8 false (fun _ _ _ _ => rfl)
-    (fun k a b ix e dat P => movdquStore_eff k a b ix e dat P) (.inr (.inr rfl)) (by decide) (by decide)
+    (fun k a b ix e dat P => movdquStore_eff k a b ix e dat P) (.inr (.inr rfl))
+    (by decide) (by decide)
     (fun σ h _ _ _ _ _ _ hlck => ⟨_, .inl rfl, by
       rw [show (0x7f : UInt8).toBitVec = 0x7F#8 from rfl, dispatch_F3_7F,
         legacy_run h _ (by decide) _ (by decide) hlck]⟩)
 
 theorem instrSim_movdqaLoad : InstrSimFor Enc.encX (fun i => ∃ (a : RegMm) (b : Reg64)
-    (ix : Option AddrIndex) (e : ConstExpr), i = .avx .W64 .W128 (.movdqa (.avx (.xmm a)) (memB b ix e))) :=
+    (ix : Option AddrIndex) (e : ConstExpr),
+      i = .avx .W64 .W128 (.movdqa (.avx (.xmm a)) (memB b ix e))) :=
   instrSim_sseLoadRow .movdqa [0x66] 0x6f 0x7f 0x66#8 true (fun _ _ _ _ => rfl)
-    (fun k a b ix e dat P => movdqaLoad_eff k a b ix e dat P) (.inr (.inl rfl)) (by decide) (by decide)
+    (fun k a b ix e dat P => movdqaLoad_eff k a b ix e dat P) (.inr (.inl rfl))
+    (by decide) (by decide)
     (fun σ h _ _ _ _ _ _ hlck => ⟨_, .inr (.inr rfl), by
       rw [show (0x6f : UInt8).toBitVec = 0x6F#8 from rfl, dispatch_66_6F,
         legacy_run h _ (by decide) _ (by decide) hlck]⟩)
 
 theorem instrSim_movdqaStore : InstrSimFor Enc.encX (fun i => ∃ (a : RegMm) (b : Reg64)
-    (ix : Option AddrIndex) (e : ConstExpr), i = .avx .W64 .W128 (.movdqa (memB b ix e) (.avx (.xmm a)))) :=
+    (ix : Option AddrIndex) (e : ConstExpr),
+      i = .avx .W64 .W128 (.movdqa (memB b ix e) (.avx (.xmm a)))) :=
   instrSim_sseStoreRow .movdqa [0x66] 0x6f 0x7f 0x66#8 true (fun _ _ _ _ => rfl)
-    (fun k a b ix e dat P => movdqaStore_eff k a b ix e dat P) (.inr (.inl rfl)) (by decide) (by decide)
+    (fun k a b ix e dat P => movdqaStore_eff k a b ix e dat P) (.inr (.inl rfl))
+    (by decide) (by decide)
     (fun σ h _ _ _ _ _ _ hlck => ⟨_, .inr (.inr rfl), by
       rw [show (0x7f : UInt8).toBitVec = 0x7F#8 from rfl, dispatch_66_7F,
         legacy_run h _ (by decide) _ (by decide) hlck]⟩)

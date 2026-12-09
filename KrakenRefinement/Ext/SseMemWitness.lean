@@ -2,7 +2,7 @@ import KrakenRefinement.Ext.VexWitness
 import KrakenRefinement.Ext.RepWitness
 
 /-!
-# Stage E13b: non-vacuity of `headline_extX` through a VEX form and an aligned SSE memory form
+# Stage E13b: non-vacuity of `headline_extX` through a VEX form and aligned SSE memory forms
 (EXTEND-ABC §2.3 (5))
 
 `memHost` lays out `memProg` at 0x401000 with the bytes `Enc.encX` emits under the default hint
@@ -12,16 +12,18 @@ import KrakenRefinement.Ext.RepWitness
 0x401000  48 01 d8      add rax, rbx
 0x401003  c5 fe 6f ca   vmovdqu ymm1, ymm2
 0x401007  0f 28 1e      movaps xmm3, [rsi]
-0x40100a  c3            ret
+0x40100a  66 0f 7f 0e   movdqa [rsi], xmm1
+0x40100e  c3            ret
 ```
 
 Every premise of `headline_extX` holds on it: `ProgIn S_extX` (`memProg_progIn`, from the
 classifier `extXVB`), `Encodable Enc.encX` (`mem_encodableX`), `R` for the start state
-(`startMem16_R`, by `rTotal`), and a Kraken run whose steps are not `False`: `mem_three_steps`,
+(`startMem16_R`, by `rTotal`), and a Kraken run whose steps are not `False`: `mem_four_steps`,
 from `startMem16` (rax = 5, rbx = 2, zmm2 = 2^200 + 7, rsi = 0x600000, the sixteen data bytes
-`01 02 .. 10` at 0x600000), runs `add`, `vmovdqu` and `movaps` and reaches rax = 7,
-zmm1 = 2^200 + 7 and zmm3 = 0x100f0e0d0c0b0a090807060504030201 at directive 3. 0x600000 is
-16-byte aligned, so Kraken's alignment check for `movaps` passes. `headline_extX_mem_witness`
+`01 02 .. 10` at 0x600000), runs `add`, `vmovdqu`, `movaps` (a load) and `movdqa` (a store) and
+reaches rax = 7, zmm1 = 2^200 + 7, zmm3 = 0x100f0e0d0c0b0a090807060504030201 and the data memory
+with the 16 bytes at 0x600000 replaced by xmm1 (= 7) at directive 4. 0x600000 is 16-byte
+aligned, so Kraken's alignment checks for `movaps` and `movdqa` pass. `headline_extX_mem_witness`
 applies `headline_extX` to it.
 -/
 
@@ -30,11 +32,14 @@ open KrakenRefinement.Sim KrakenRefinement.Programs KrakenRefinement.Sim.Classif
 
 namespace KrakenRefinement.Ext
 
-/-- A scalar `add`, a 256-bit VEX move, an aligned 128-bit SSE load and `ret`. -/
+/-- A scalar `add`, a 256-bit VEX move, an aligned 128-bit SSE load and store, and `ret`. -/
 def memProg : Program :=
   [.instr (.regular .W64 .W64 (.add (.reg (.low .rax .W64)) (.reg (.low .rbx .W64)))),
    .instr (.avx .W64 .W256 (.vmovdqu (.avx (.ymm .mm1)) (.avx (.ymm .mm2)))),
-   .instr (.avx .W64 .W128 (.movaps (.avx (.xmm .mm3)) (.mem ⟨some (.reg .rsi), none, .int64 0⟩))),
+   .instr (.avx .W64 .W128
+     (.movaps (.avx (.xmm .mm3)) (.mem ⟨some (.reg .rsi), none, .int64 0⟩))),
+   .instr (.avx .W64 .W128
+     (.movdqa (.mem ⟨some (.reg .rsi), none, .int64 0⟩) (.avx (.xmm .mm1)))),
    .instr (.regular .W64 .W64 .ret)]
 
 theorem memProg_classified : allInstrs extXVB memProg = true := by decide +kernel
@@ -66,7 +71,8 @@ theorem memProg_progIn : ProgIn S_extX memProg :=
 
 /-- The bytes of each directive of `memProg` under `Enc.encX` and the default hint. -/
 def memBytes : List (List Nat) :=
-  [[0x48, 0x01, 0xD8], [0xC5, 0xFE, 0x6F, 0xCA], [0x0F, 0x28, 0x1E], [0xC3]]
+  [[0x48, 0x01, 0xD8], [0xC5, 0xFE, 0x6F, 0xCA], [0x0F, 0x28, 0x1E], [0x66, 0x0F, 0x7F, 0x0E],
+   [0xC3]]
 
 /-- `memProg` at 0x401000, no GOT. -/
 def memImage : Image := ⟨0x401000, memProg, memBytes, []⟩
@@ -119,6 +125,13 @@ theorem memVal_ofBytes :
 /-- The vector registers after `movaps xmm3, [rsi]`. -/
 def memZ2 : RegZmms := vexZ1.set512 .mm3 ((vexZ1.get512 .mm3).replaceLow memVal)
 
+/-- The sixteen bytes of `mem16` at 0x600000. -/
+theorem mem16_loadBytes : Mem.loadBytes mem16 0x600000#64 16 =
+    some [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] := by
+  simp (disch := decide) only [mem16, Mem.loadBytes, Std.ExtHashMap.get?_eq_getElem?, get?_At,
+    List.range_succ, List.range_zero]
+  decide +kernel
+
 section
 attribute [local instance] memHost
 
@@ -139,23 +152,27 @@ private theorem mem_prog_2 :
     Host.prog[2]? = some (.instr (.avx .W64 .W128 (.movaps (.avx (.xmm .mm3))
       (.mem ⟨some (.reg .rsi), none, .int64 0⟩))) : Directive) := rfl
 
-private theorem mem_next (k : Nat) (hk : k ≤ 2) :
+private theorem mem_prog_3 :
+    Host.prog[3]? = some (.instr (.avx .W64 .W128 (.movdqa
+      (.mem ⟨some (.reg .rsi), none, .int64 0⟩) (.avx (.xmm .mm1)))) : Directive) := rfl
+
+private theorem mem_next (k : Nat) (hk : k ≤ 3) :
     Host.addrOf k + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr k) =
       Host.addrOf (k + 1) := by
   simp only [Image.host_addrOf]
   match k, hk with
-  | 0, _ | 1, _ | 2, _ => decide +kernel
+  | 0, _ | 1, _ | 2, _ | 3, _ => decide +kernel
 
-private theorem mem_canonical (k : Nat) (hk : k ≤ 4) : Canonical (Host.addrOf k).toBitVec := by
+private theorem mem_canonical (k : Nat) (hk : k ≤ 5) : Canonical (Host.addrOf k).toBitVec := by
   simp only [Image.host_addrOf]
   match k, hk with
-  | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ => decide +kernel
+  | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ => decide +kernel
 
 /-- Kraken's start state, at directive 0. -/
 def startMem16 : MachineState :=
   ⟨{ regs := memRegs0, zmms := vexZ0, dmem := mem16 }, Host.addrOf 0⟩
 
-theorem mem_end : memImage.base + (memImage.exeProg.map (·.size)).sum = 0x40100b := by
+theorem mem_end : memImage.base + (memImage.exeProg.map (·.size)).sum = 0x40100f := by
   decide +kernel
 
 /-- No code byte is in `mem16` (0x600000-0x60000f). -/
@@ -179,11 +196,12 @@ theorem startMem16_R [SailChoice] (hne : Nonempty SailChoice.src.α) :
 /-- The post of the run. -/
 def memPost (s : MachineState) : Prop :=
   s.data.regs.get64 .rax = 7#64 ∧ s.data.zmms.get512 .mm1 = (1#512 <<< 200) + 7#512 ∧
-    (s.data.zmms.get512 .mm3).take 128 = memVal ∧ s.pc = Host.addrOf 3
+    (s.data.zmms.get512 .mm3).take 128 = memVal ∧
+    s.data.dmem = Mem.storeInt mem16 0x600000#64 16 (7#128).toInt ∧ s.pc = Host.addrOf 4
 
-/-- Kraken: from `startMem16`, `add rax, rbx`, `vmovdqu ymm1, ymm2` and `movaps xmm3, [rsi]`
-reach `memPost`. -/
-theorem mem_three_steps : Eventually step1C memPost startMem16 := by
+/-- Kraken: from `startMem16`, `add rax, rbx`, `vmovdqu ymm1, ymm2`, `movaps xmm3, [rsi]` and
+`movdqa [rsi], xmm1` reach `memPost`. -/
+theorem mem_four_steps : Eventually step1C memPost startMem16 := by
   refine .step _ (fun s => s.data.regs = memRegs1 ∧ s.data.zmms = vexZ0 ∧
     s.data.dmem = mem16 ∧ s.pc = Host.addrOf 1) ?_ fun s ⟨hr1, hz1, hm1, hp1⟩ => ?_
   · unfold step1C
@@ -200,37 +218,46 @@ theorem mem_three_steps : Eventually step1C memPost startMem16 := by
     · show Canonical (rspOf { s.data with zmms := _ })
       rw [rspOf]; dsimp only; rw [hr1]
       exact (by decide +kernel : Canonical (memRegs1.get64 .rsp))
+  refine .step _ (fun s => s.data.regs = memRegs1 ∧ s.data.zmms = memZ2 ∧
+    s.data.dmem = mem16 ∧ s.pc = Host.addrOf 3) ?_ fun s ⟨hr3, hz3, hm3, hp3⟩ => ?_
+  · unfold step1C
+    rw [step1_eq_instrEffect mem_prog_2 hp2, Sse.movapsLoad_eff]
+    have ha : NarrowMem.krAddrIx s.data.regs .rsi none (.int64 0) (Sse.rngOf 2) = 0x600000#64 := by
+      rw [hr2]; decide +kernel
+    simp only [Sse.loadEff]
+    rw [ha]
+    refine Sse.loadAvx_intro (fun _ => by decide +kernel) (hm2 ▸ mem16_loadBytes) ?_
+    refine ⟨⟨hr2, ?_, hm2, mem_next 2 (by omega)⟩, ?_, ?_⟩
+    · dsimp only
+      rw [hz2, memVal_ofBytes]
+      rfl
+    · rw [mem_next 2 (by omega)]; exact mem_canonical 3 (by omega)
+    · show Canonical (rspOf { s.data with zmms := _ })
+      rw [rspOf]; dsimp only; rw [hr2]
+      exact (by decide +kernel : Canonical (memRegs1.get64 .rsp))
   refine .step _ memPost ?_ fun s h => .done _ h
   unfold step1C
-  rw [step1_eq_instrEffect mem_prog_2 hp2, Sse.movapsLoad_eff]
-  have ha : NarrowMem.krAddrIx s.data.regs .rsi none (.int64 0) (Sse.rngOf 2) = 0x600000#64 := by
-    rw [hr2]; decide +kernel
-  have hl : Mem.loadBytes s.data.dmem 0x600000#64 16 =
-      some [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] := by
-    rw [hm2]
-    simp (disch := decide) only [mem16, Mem.loadBytes, Std.ExtHashMap.get?_eq_getElem?, get?_At,
-      List.range_succ, List.range_zero]
-    decide +kernel
-  simp only [Sse.loadEff]
+  rw [step1_eq_instrEffect mem_prog_3 hp3, Sse.movdqaStore_eff]
+  have ha : NarrowMem.krAddrIx s.data.regs .rsi none (.int64 0) (Sse.rngOf 3) = 0x600000#64 := by
+    rw [hr3]; decide +kernel
+  simp only [Sse.storeEff]
   rw [ha]
-  refine Sse.loadAvx_intro (fun _ => by decide +kernel) hl ?_
-  refine ⟨⟨by rw [hr2]; decide +kernel, ?_, ?_, mem_next 2 (by omega)⟩, ?_, ?_⟩
+  refine Sse.storeAvx_intro (fun _ => by decide +kernel) (hm3 ▸ mem16_loadBytes) ?_
+  refine ⟨⟨by rw [hr3]; decide +kernel, ?_, ?_, ?_, mem_next 3 (by omega)⟩, ?_, ?_⟩
+  · rw [hz3]; exact (by decide +kernel : memZ2.get512 .mm1 = (1#512 <<< 200) + 7#512)
+  · rw [hz3]; exact (by decide +kernel : (memZ2.get512 .mm3).take 128 = memVal)
   · dsimp only
-    rw [hz2, memVal_ofBytes]
-    exact (by decide +kernel : memZ2.get512 .mm1 = (1#512 <<< 200) + 7#512)
-  · dsimp only
-    rw [hz2, memVal_ofBytes]
-    exact (by decide +kernel : (memZ2.get512 .mm3).take 128 = memVal)
-  · rw [mem_next 2 (by omega)]; exact mem_canonical 3 (by omega)
-  · show Canonical (rspOf { s.data with zmms := _ })
-    rw [rspOf]; dsimp only; rw [hr2]
+    rw [hm3, hz3, (by decide +kernel : (memZ2.get512 .mm1).take 128 = 7#128)]
+  · rw [mem_next 3 (by omega)]; exact mem_canonical 4 (by omega)
+  · show Canonical (rspOf { s.data with dmem := _ })
+    rw [rspOf]; dsimp only; rw [hr3]
     exact (by decide +kernel : Canonical (memRegs1.get64 .rsp))
 
 end
 
 /-- `headline_extX` on `memHost` from `startMem16`: a model run of at least one step to a state
-`R`-related to a Kraken state with rax = 7, zmm1 = 2^200 + 7 and xmm3 = the sixteen loaded bytes,
-at directive 3. -/
+`R`-related to a Kraken state with rax = 7, zmm1 = 2^200 + 7, xmm3 = the sixteen loaded bytes and
+xmm1's low 16 bytes stored at 0x600000, at directive 4. -/
 theorem headline_extX_mem_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := memHost
     ∃ σ, R Enc.encX (fun _ => hintX0) startMem16 σ ∧
@@ -240,7 +267,7 @@ theorem headline_extX_mem_witness [SailChoice] (hne : Nonempty SailChoice.src.α
   obtain ⟨σ, hR⟩ := startMem16_R hne
   obtain ⟨n, σ', s', hrun, hp, hR', -, hd⟩ :=
     headline_extX (hints := fun _ => hintX0) startMem16 σ _ memHost_progIn mem_encodableX hR
-      mem_three_steps
+      mem_four_steps
   refine ⟨σ, hR, n, σ', s', Nat.pos_of_ne_zero fun hn => ?_, hrun, hp, hR'⟩
   subst hn
   cases hrun
