@@ -117,6 +117,14 @@ theorem headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX  -- KrakenRef
   3,786 new one-instruction hardware vectors compare the CPU, Kraken and (for all but 130 of
   them) the executed model (`test/hw/README.md`).
 
+### Round 2
+
+- **S6, narrow shifts** (`S_narrowShift`, appended to `S_A`; [doc/design/EXTEND-2.md](doc/design/EXTEND-2.md)
+  "Stage S6 as landed"): `sar` r8/r16 by imm8 and `cl`, `shl`/`shr` r16 by imm8, `shl`/`shr`
+  r8/r16 by `cl`, every count (10 cells; low-byte registers, not `ah`..`bh`). 6,779 hardware
+  vectors over all 42 cells of the S6 brief (`test/hw/s6/`), 4,221 of them on the 10 proved
+  cells, all agreeing; the other 32 cells are not proved yet.
+
 ## Design
 
 These are the main features of the development.

@@ -1,0 +1,47 @@
+vectors: 6779 of 6779 cases
+{"mutation": null, "classes": {"agree": 6519, "KRAKEN WRONG": 260}, "missing_results": 0, "model_frame_false": 0}
+adc16ri        200  {'agree': 200}
+adc16rr         54  {'agree': 54}
+adc8ri          80  {'agree': 80}
+adc8rr          62  {'agree': 62}
+bt16i           64  {'agree': 64}
+bt16r           89  {'agree': 89}
+cmov16         144  {'agree': 144}
+imul116         54  {'agree': 54}
+imul16rr        36  {'agree': 36}
+imul16rri      140  {'agree': 140}
+imul18          54  {'agree': 54}
+lea16           18  {'agree': 18}
+mov16ri         28  {'agree': 28}
+mov16rr         16  {'agree': 16}
+mov8ri          20  {'agree': 20}
+mov8rr          28  {'agree': 28}
+movsx16_8       25  {'agree': 25}
+movzx16_8       25  {'agree': 25}
+movzx64_16      24  {'agree': 24}
+movzx64_8       25  {'agree': 25}
+mul116          54  {'agree': 54}
+mul18           54  {'agree': 54}
+pop16            2  {'agree': 2}
+push16           2  {'agree': 2}
+sar16cl        422  {'agree': 422}
+sar16i         414  {'agree': 414}
+sar8cl         431  {'agree': 431}
+sar8i          420  {'agree': 420}
+sbb16ri        200  {'agree': 200}
+sbb16rr         54  {'agree': 54}
+sbb8ri          80  {'agree': 80}
+sbb8rr          62  {'agree': 62}
+shl16cl        422  {'agree': 422}
+shl16i         414  {'agree': 414}
+shl8cl         431  {'agree': 431}
+shld16cl       219  {'agree': 153, 'kraken-undefined': 66}
+shld16i        213  {'kraken-undefined': 64, 'agree': 149}
+shr16cl        422  {'agree': 422}
+shr16i         414  {'agree': 414}
+shr8cl         431  {'agree': 431}
+shrd16cl       219  {'agree': 153, 'kraken-undefined': 66}
+shrd16i        213  {'kraken-undefined': 64, 'agree': 149}
+total 6779 {'agree': 6519, 'kraken-undefined': 260}
+rows neither agree nor kraken-undefined: 0
+

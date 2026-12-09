@@ -236,3 +236,14 @@ import KrakenRefinement.Sim.Forms.Sse.Arith
 import KrakenRefinement.Ext.SseArithWitness
 import KrakenRefinement.Model.Forms.Sse.ArithMem
 import KrakenRefinement.Sim.Forms.Sse.ArithMem
+import KrakenRefinement.Model.Forms.NarrowShift.Grp2
+import KrakenRefinement.Model.Forms.NarrowShift.Spec
+import KrakenRefinement.Sim.Forms.NarrowShift.Start
+import KrakenRefinement.Sim.Forms.NarrowShift.Kraken
+import KrakenRefinement.Sim.Forms.NarrowShift.Sim
+import KrakenRefinement.Sim.Forms.NarrowShift.Forms
+import KrakenRefinement.Sim.Forms.NarrowShift.Classify
+import KrakenRefinement.Sim.Forms.NarrowShift
+import KrakenRefinement.Sim.Forms.NarrowShift.Sound
+import KrakenRefinement.Ext.NarrowShift
+import KrakenRefinement.Ext.NarrowShiftWitness

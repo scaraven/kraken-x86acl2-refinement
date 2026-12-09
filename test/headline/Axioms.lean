@@ -43,6 +43,8 @@ import KrakenRefinement.Ext.VexCWitness
 import KrakenRefinement.Ext.SseMemWitness
 import KrakenRefinement.Ext.VexMemWitness
 import KrakenRefinement.Ext.SseArithWitness
+import KrakenRefinement.Ext.NarrowShift
+import KrakenRefinement.Ext.NarrowShiftWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -854,3 +856,35 @@ end ConcreteSseArith
 #check_std_axioms KrakenRefinement.Sim.Sse.instrSim_padddM
 #check_std_axioms KrakenRefinement.Sim.Sse.instrSim_pshufdM
 #check_std_axioms KrakenRefinement.Sim.Sse.instrSim_sseArithM
+-- Stage S6 (round 2), narrow shifts
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.instrSim_sarI8
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.instrSim_sarCL8
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.instrSim_shlCL8
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.instrSim_shrCL8
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.instrSim_sarI16
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.instrSim_sarCL16
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.instrSim_shlI16
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.instrSim_shlCL16
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.instrSim_shrI16
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.instrSim_shrCL16
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.sar8_sim
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.sar16_sim
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.shl16_sim
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.shr16_sim
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.instrSim_narrowShift
+#check_axioms_le KrakenRefinement.Sim.NarrowShift.Classify.narrowShiftB_sound [propext]
+#check_std_axioms KrakenRefinement.Ext.narrowShift_le_ext
+#check_std_axioms KrakenRefinement.Ext.narrowShiftProg_progIn
+#check_axioms_le KrakenRefinement.Ext.narrowShiftProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.narrowShiftB_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.narrowShift_encodable
+#check_std_axioms KrakenRefinement.Ext.sarCl8_first_step
+#check_std_axioms KrakenRefinement.Ext.shr16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_sarCl8_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_shr16_witness
+section ConcreteNarrowShift
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_sarCl8_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_shr16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteNarrowShift
