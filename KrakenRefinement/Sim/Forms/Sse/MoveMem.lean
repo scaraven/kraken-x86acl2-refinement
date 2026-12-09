@@ -17,9 +17,9 @@ Kraken reads (writes) the 16 bytes with `loadAvx` (`storeAvx`), for `movaps`/`mo
 whose `Effects.All` is `False`, so `InstrSimFor`'s hypothesis on Kraken's step is unsatisfiable
 there and nothing is claimed about the model for such an address. No alignment hypothesis is
 needed: `loadAvx_all`/`storeAvx_all` return the alignment fact, and the proofs do not use it,
-because the model (alignment checking off, rflags.AC = 0) performs the access at every address.
-So the predicates admit every address; the refinement is about the aligned executions, the only
-ones Kraken has. The model's 16-byte accesses are `Model/Forms/Sse/Mem.lean`, its handlers
+because the model (alignment checking off under `UserMode64`) performs the access at every
+address. So the predicates allow every address; for `movaps`/`movdqa` the statement has content
+only at aligned addresses, the only ones at which Kraken's step is not `False`. The model's 16-byte accesses are `Model/Forms/Sse/Mem.lean`, its handlers
 `Model/Forms/Sse/MoveMem.lean`.
 
 `instrSim_sseLoadRow` and `instrSim_sseStoreRow` are the proofs for one mnemonic;
