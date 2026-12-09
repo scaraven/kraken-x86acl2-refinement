@@ -21,7 +21,7 @@ other.
 | `movmi32/` | the `MovMI32` cases (`movl $imm32, disp(%reg)`, the 3a2085219b form outside `S_xmss`), `run.sh WORKDIR > run.out`, `cmp.jsonl.gz` (`run.sh` writes it as `WORKDIR/cmp.jsonl.gz`; the stored one was gzipped by hand from `WORKDIR/movmi32-cmp.jsonl` before that line existed, same content) |
 | `results3a20/` | the 3a2085219b runs: `jobs.sh WORKDIR` writes `jobs.out`, `done.txt` (the six lean jobs' exit codes), `lockstep-xmss_verify.jsonl` (the three `ls-xv-*.jsonl` rows), `hw-rows.jsonl` (the three `hw-*.rows.jsonl` rows), `cmp.jsonl.gz` and `summary.txt` (`summarize.py WORKDIR > summary.txt`). In the stored run `jobs.sh` did not yet have its last five lines or the `exec` redirect: `jobs.out` was its captured output followed by `finished` (so it does not list `done.txt`), the two `.jsonl` files were concatenated by hand in the order the script now uses (checked byte-identical against the work directory), `summary.txt` is `summarize.py`'s output on that directory (byte-identical), and `done.txt` was copied from it (six `exit 0`) |
 
-**Extension stages** (`doc/design/EXTEND-ABC.md` §5.3; one-instruction vectors for the new forms, in stage order):
+**Extension stages** (`doc/design/EXTEND-ABC.md` §5.3 for round 1, `doc/design/EXTEND-2.md` for round 2; one-instruction vectors for the new forms, in stage order):
 
 | file | what |
 |---|---|
@@ -55,9 +55,14 @@ other.
 In the first table, everything except `movmi32/`, `RunXmss3a20.lean` and `results3a20/` is about
 the ae850bda programs (`vendor/leanxmss`, the stand-in ELF layout); those three are about
 3a2085219b (`doc/evidence/hw-model.md`, "The 3a2085219b generation"). The extension directories
-test instruction forms, not programs: 3,786 vectors in all. The `sse/`, `vex/`, `sse/mem/`,
-`sse/arith/` and `vex/mem/` runs use their own runners, which read back all 512 bits of zmm0-15
-(`vex/vex_gpr_hw.c`, for `mulx`, the general registers instead); the others go through `runner.c`, `RunCases.lean` (or `RunRep.lean`) and `hw.py compare`.
+test instruction forms, not programs: 16,301 vectors in all, 3,786 from round 1 (`e1/` to
+`vex/mem/`) and 12,515 from round 2 (`s1/` 1,399 with `run_bmi2`, `s2/` 35, `s3/` 58, `s4/`
+1,532, `s4b/` 432, `s5/` 598 with `mulx/` and `vpaddd/`, `s6/` 7,793 with `hint/`, `s7/` 668 with
+`vec/`; `doc/design/EXTEND-2.md`, "Round 2 summary"). The `sse/`, `vex/`, `sse/mem/`,
+`sse/arith/`, `vex/mem/`, `s5/vpaddd/` and `s7/vec/` runs use their own runners, which read back
+all 512 bits of zmm0-15 (`vex/vex_gpr_hw.c`, also used by `s1/run_bmi2.sh`, and
+`s5/mulx/mulx_mem_hw.c` read the general registers instead); the others go through `runner.c`,
+`RunCases.lean` (or `RunRep.lean`) and `hw.py compare`.
 
 The vectors themselves (513 MB) are not stored. They are deterministic: rerunning the seeds and
 jobs of `results/jobs.txt` reproduces them. The leanXMSS jobs run at the repository root, because

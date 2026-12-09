@@ -7,6 +7,13 @@ ran (2026-12-08, base `5c984b0`; the pilot `neg r64`, §5.2, and the compile che
 run outside the repository); where a stage departed from it, its section in §5.3 ("Stages as
 landed") says so.
 
+**Round 2** (2026-12-09) is recorded in [EXTEND-2.md](EXTEND-2.md), not here. It proved the 8
+planned forms this round left (the 4 `bts` forms, after lean-sail's fix for I-8, and
+`vpaddd`/`mulx` with a memory source), 210 of the 269 residue cells and all 94 addressing-mode
+variants of §1.7, and forms of operations that only upstream Kraken has (§1.6, group E). Its last
+section, "Round 2 summary", has the totals and what is still not done. This file is unchanged
+apart from such pointers.
+
 Paths: `Sem` = `.lake/packages/Kraken/Kraken/X64/Semantics.lean`, `Syn` = `.../X64/Syntax.lean`
 (Kraken fork `6930e39c`); `Out/` = `vendor/x86isa/Out/`; `KR/` = `KrakenRefinement/`. "By reading"
 means that we compared the source text by hand and have no proof or test yet. Every such claim
@@ -267,7 +274,7 @@ these operations; §1.7 lists the rest.
 | D | `vpsrld` | VEX 0F 72 → model_error |
 | D | `vmovdqu32 vmovdqa32 vprord vpternlogd`, and every zmm form | the EVEX dispatch has no instruction |
 | D | legacy SSE at ymm or zmm | not encodable |
-| E | `div idiv bsf bsr tzcnt lzcnt popcnt xchg cmpxchg movbe cmps scas lods andn blsi rorx sarx shlx shrx` | in the model, not in Kraken's `Operation` (`Syn:193-253`), so no Kraken program contains them |
+| E | `div idiv bsf bsr tzcnt lzcnt popcnt xchg cmpxchg movbe cmps scas lods andn blsi rorx sarx shlx shrx` | in the model, not in Kraken's `Operation` (`Syn:193-253`), so no Kraken program contains them. (Pointer, 2026-12-09: upstream Kraken has `bsr tzcnt lzcnt popcnt xchg rorx sarx shlx shrx`, and `btc`; round 2 proved forms of all but `xchg`, [EXTEND-2.md](EXTEND-2.md) stages S1, S3, S7.) |
 
 A D form makes the refinement unprovable. The model stops with `x86_model_error`, so no `σ'`
 exists, while Kraken has a defined step. Kraken's own `unimplemented` cases are different: 8-bit
@@ -315,6 +322,8 @@ counted separately under "Addressing modes" after the table.
 
 Residue total: 106 + 16 + 12 + 8 + 74 + 16 + 4 + 6 + 6 + 4 + 1 + 8 + 1 + 4 + 1 + 2 = **269
 cells** at address size 64, plus the address-size-32 variants of every memory cell outside B-3.
+(Pointer: round 2 proved 210 of the 269 and all 94 mode variants below; [EXTEND-2.md](EXTEND-2.md),
+"Round 2 summary", lists the 59 cells that remain.)
 The largest single block is the **memory-operand family**: 98 + 16 + 56 + 8 = 178 cells of the
 binary ALU, unary, shift and shld/shrd operations, mostly read-modify-write destinations
 (`cmp`/`test` memory forms and `r,[m]` sources only read). It needs one new library lemma

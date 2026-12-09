@@ -55,3 +55,11 @@ three. In Lean, `Model.Sse.paddd_mem_run` and `pshufd_mem_run`
 (`KrakenRefinement/Model/Forms/Sse/ArithMem.lean`) carry no alignment hypothesis. Handling as
 above: no exclusion; `Sim.Sse.instrSim_padddM` and `instrSim_pshufdM` are proved for every
 address and have content at aligned ones.
+
+## Round 2, stage S7: other addressing modes (2026-12-09)
+
+`test/hw/s7/vec/run.out` runs the legacy SSE memory forms at rip-relative, absolute and
+index-only operands. The 30 cases at offset 4 of the aligned forms (`movaps`/`movdqa` load and
+store, `paddd`, `pshufd`) are the same gap (`gp-I9`: CPU #GP, Kraken no step, the model
+completes); the other 170 agree. Handling unchanged: no exclusion (`doc/design/EXTEND-2.md`,
+"Stage S7 as landed", pass 2).

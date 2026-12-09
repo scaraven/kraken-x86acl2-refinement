@@ -52,3 +52,12 @@ Kraken equal to the CPU in all of them. Every vector at a masked count at most t
 (8, 16; 9, 17 for `rcl`/`rcr`) agrees. The batch `S_rot816` admits only those counts
 (`KR/Sim/Forms/Rot816.lean`), and `KR/Sim/Forms/Rot816/Excluded.lean` proves that the model's
 rotation primitive equals Kraken's on every operand exactly at them.
+
+## Round 2, stage S4: the same defect on memory operands (2026-12-09)
+
+`test/hw/s4/` runs the 8- and 16-bit rotates with a memory operand. The 96 vectors at a masked
+count above the rotation width (`-out`) are 90 MODEL WRONG and 6 agree by coincidence: 40 by `cl`
+and 56 by `imm8`, so the defect does not depend on how the count is given. Every vector at a
+count within the bound agrees. `S_rmwShiftN` admits the memory rotates by a literal count up to
+the bound only, as `S_rot816` does for registers; the narrow rotates by `cl` stay excluded (8
+register and 8 memory cells) (`doc/design/EXTEND-2.md`, "Stage S4 as landed").

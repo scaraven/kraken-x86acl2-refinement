@@ -26,7 +26,20 @@ changed, including those whose header did not; for a `Prop`-valued definition su
 | removed | `Executable.straightline`, `directivesFromAddress`, `AvxOperand`, `hasSlot` | — | `Exec/Straightline.lean` deleted (§3) |
 | `BitOffset.interp` | CPS (`ret : Nat → Effects`) | returns `Nat` | proofs only; `S_bt`'s statement is unchanged |
 | `BitVec.cpop_` | local copy for Lean 4.27/4.28 | core `BitVec.cpop` | renamed (group D) |
-| new `Operation`s | — | `tzcnt`, `lzcnt`, `bsr`, `popcnt`, `btc`, `xchg`, `rorx`, `shlx`, `shrx`, `sarx`, `vmovaps`, `vmovdqa` | in no instruction set: `Ext/UpstreamOps.lean` proves `extX_not_upstreamOp`. The encoder returns `none` for them, by explicit arms. |
+| new `Operation`s | — | `tzcnt`, `lzcnt`, `bsr`, `popcnt`, `btc`, `xchg`, `rorx`, `shlx`, `shrx`, `sarx`, `vmovaps`, `vmovdqa` | in no instruction set: `Ext/UpstreamOps.lean` proves `extX_not_upstreamOp`. The encoder returns `none` for them, by explicit arms. (Note of 2026-12-09, after the port: extension round 2 admitted some of them; see below the table.) |
+
+**Note (2026-12-09, after the port).** The row "new `Operation`s" and the `bsr` paragraph below
+record the state at the port. Extension round 2 (`doc/design/EXTEND-2.md`) later proved forms of
+some of these operations and narrowed the guard in `KrakenRefinement/Ext/UpstreamOps.lean`
+(`upstreamOpB`, `not_extX_upstream_ops`) to the forms that stay out: stage S1 the bit counts
+`tzcnt`, `lzcnt`, `popcnt`, `bsr` at 64, 32 and 16 bits with a register or a base-register memory
+source, and `shlx`, `sarx`, `shrx`, `rorx` with register operands; stage S3 `btc` with a register
+destination at W64/W32/W16; stage S7 the bit counts at every address-size-64 memory operand.
+Since S1, `Enc.enc` encodes `tzcnt`, `lzcnt`, `popcnt`, `bsr` and `xchg`, and `Enc.encX` encodes
+`rorx`, `shlx`, `shrx`, `sarx`, `vmovaps` and `vmovdqa`; since S3, `Enc.enc` encodes `btc` with a
+register destination. `xchg`, `vmovaps`, `vmovdqa` and the other forms named in
+`not_extX_upstream_ops` are still in no set. Appendix 5's `operationForms` and `avxForms` entries
+also describe the state at the port.
 
 Why `step1 Host.exe Host.gotSlot` is the same predicate as the fork's `step1 Host.exe`: under
 `[Host]` the fork's `Labels` instance was `Host.exe.labels Host.gotSlot`, and upstream's `step1`
@@ -41,7 +54,8 @@ Semantics changes that touch the proved sets:
   CF and ZF updates and the `bts` write are the same text. The `S_bt` simulation proofs build
   unchanged except for that unfolding.
 - `bsr` and CF. `bsr`, `tzcnt`, `lzcnt`, `popcnt` and `btc` are new. They are outside every
-  proved set, so no CF proof depends on them.
+  proved set, so no CF proof depends on them. (At the port; round 2 later proved forms of all
+  five, with their own CF proofs: see the note above.)
 - How this was checked. `diff` compares the upstream `Kraken/X64/Semantics.lean`, with
   `interp!`/`label!` renamed back, against `doc/evidence/fork/Semantics-fork.lean`. Inside
   `Instr.interp` it shows only three kinds of change: the new operations, the `bt`/`bts`

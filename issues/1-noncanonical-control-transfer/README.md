@@ -62,3 +62,11 @@ The v4.29 model prints the same six lines.
 `call *%rax` and `pop` were run only on the x86isa side. On the Kraken side they use the same
 unchecked arithmetic (`.call`: `jmp (.ofBitVec a)`; `.pop`: `rsp + w.bytesv`), but this folder
 has no Lean proof for those two.
+
+## Round 2 (2026-12-09)
+
+Extension round 2 found 7 more vectors of the branch-target class, and no new kind:
+`test/hw/s7/run.out`, cases `jmp_m_*`: the second step, a `ret` at the target of a `jmp [m]`
+(rip-relative, absolute and five address-size-32 operands), where nothing was pushed. The CPU stops with
+SIGSEGV, `si_code` 128, address 0 (a #GP), the model faults and Kraken returns (`doc/design/EXTEND-2.md`,
+"Round 2 summary"). `ret` is in no round-2 batch.

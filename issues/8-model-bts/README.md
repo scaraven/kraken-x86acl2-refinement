@@ -41,10 +41,10 @@ The CPU column is the architectural result of the start state (bit `offset mod w
 the model differs in the named register, not the model's value. PF, AF, SF and OF are masked as
 undefined in Kraken and the model.
 
-## Handling
+## Handling (until round 2 stage S3)
 
-Static exclusion: `bts` is in no batch predicate of `S_ext` or `S_extX` (EXTEND-ABC §5.1, "Final
-coverage": the 4 `bts` cells of A-8 are the planned forms excluded for I-8). `bt` is proved
+Static exclusion: `bts` was in no batch predicate of `S_ext` or `S_extX` (EXTEND-ABC §5.1, "Final
+coverage": the 4 `bts` cells of A-8 were the planned forms excluded for I-8). `bt` is proved
 (`S_bt`, stage E11, 19 further vectors in `test/hw/bt/`, all agree). A patch to the translation
 (or to `set_slice_int`) would be a new trusted edit to the vendored model; none was made.
 

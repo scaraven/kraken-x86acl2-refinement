@@ -1,26 +1,24 @@
 # Extension round 2: stages as landed
 
-Round 1 (groups A, B, C) is recorded in [EXTEND-ABC.md](EXTEND-ABC.md), whose §1.7 defines the
-form space and how cells are counted, and whose §5.3 records each round-1 stage as landed. This
-file holds the same record for the stages of round 2. Each stage has its own section.
+Round 1 (groups A, B, C) is recorded in [EXTEND-ABC.md](EXTEND-ABC.md). Its §1.7 defines the
+form space, says how cells are counted and lists the residue this round draws on; its §5.3
+records each round-1 stage as landed. This file holds the same record for round 2: one section
+per stage (S1, S2, S3, S4, S4b, S5, S6, S7, in merge order), each written by its stage, and a
+final section, "Round 2 summary", with the totals and the not-done items of every stage. Round 2
+runs on top of the port to upstream Kraken ([../PORT-KRAKEN-MAIN.md](../PORT-KRAKEN-MAIN.md)).
+`KR/` is `KrakenRefinement/`.
 
-Round 2 extends `S_ext`/`S_extX` further, in stages S1-S7 that run in parallel worktrees and are
-merged in order. The round-1 plan and its stage notes are in `EXTEND-ABC.md`; its §1.7 residue
-tables are the cell list this round draws on, and cells are counted the way §1.7 counts them
-(operation × width × operand kind). Each stage has its own section below.
+Cells are counted as in EXTEND-ABC §1.7: operation × width × operand kind, at address size 64;
+for `test`, `r,[m]` and `[m],r` encode the same (`85 /r`, `84 /r`) and count once. A (cell,
+mode) variant is a memory cell at one further addressing mode (base+index, rip-relative,
+base-less) or at address size 32.
 
 Upstream Kraken (`scaraven/kraken@f714b538`) has operations the fork `kevaundray/kraken@6930e39c`
 did not: `tzcnt`, `lzcnt`, `popcnt`, `bsr`, `btc`, `xchg`, `rorx`, `shlx`, `shrx`, `sarx`,
 `vmovaps` and `vmovdqa`. Until round 2 none of them was in an instruction set
-(`KR/Ext/UpstreamOps.lean`). Round 2 adds forms of them in stages; each stage appends batches to
+(`KR/Ext/UpstreamOps.lean`). Round 2 adds forms of them in stages. Each stage appends batches to
 `S_A`/`S_B` (`KR/Ext/Set.lean`) or `S_C` (`KR/Ext/SetX.lean`) under the protocol of
 `KR/Ext/Set.lean`, and narrows the guard in `UpstreamOps.lean` to the forms that stay out.
-
-Cells are counted as in EXTEND-ABC §1.7: operation × width × operand kind, at address size 64.
-
-One section per stage of extension round 2 (S1-S7). Cells are counted the way
-`doc/design/EXTEND-ABC.md` §1.7 counts them: operation × width × operand kind, at address size 64;
-for `test`, `r,[m]` and `[m],r` encode the same (`85 /r`, `84 /r`) and count once.
 
 ## Stage S1 as landed
 
@@ -1636,3 +1634,119 @@ read-modify-write form, `operand_any32` gives the one address used for the load 
   the aligned SSE moves (see review round 1); the other 11 bit counts rest on
   `addrAnyProg_classified`, `addrAnyProg_encodes` and the vectors.
 - `test/hw/s7/tools/p3_mkcarry.py` reads `p3_carry_hdr.txt` from its own directory.
+
+## Round 2 summary
+
+Written after every stage had merged (integration `cc65055`). The figures are taken from the
+stage sections above; the stage sections are the record and are not changed here.
+
+### Per stage
+
+"Cells" are new cells in the EXTEND-ABC §1.7 sense (operation × width × operand kind, at address
+size 64); cells that an earlier predicate already proved are not counted again. "Variants" are
+new (cell, mode) variants of cells that were already proved: a further addressing mode at address
+size 64, or address size 32.
+
+| stage | batches (set) | cells | variants | witnesses through a headline | hardware vectors | new issues |
+|---|---|---|---|---|---|---|
+| S1 | `S_bitCount` (`S_A`), `S_bmi2` (`S_C`) | 32: `tzcnt lzcnt popcnt bsr` × W64/W32/W16 × `r,r`/`r,[m]` (24), `shlx sarx shrx rorx` × W64/W32 × `r,r` (8) | — | `headline_ext_tzcnt_witness`, `headline_ext_bitCountRun_witness`, `headline_extX_bmi2_witness` | 1,399 (`test/hw/s1/`: 359 + 1,040 BMI2) | none |
+| S2 | `S_memIx` (`S_A`) | 0 | 7 (base+index at address size 64, residue (a)) | `headline_ext_memIx_witness` | 35 (`s2/`) | none |
+| S3 | `S_bts`, `S_bts16` (`S_A`) | 12: `bts btc` × W64/W32/W16 × register/immediate offset | — | `headline_ext_btsRax_witness`, `headline_ext_btcR11_witness`, `headline_ext_bts16Ax_witness` | 58 (`s3/`) | none; I-8 resolved by the lean-sail bump |
+| S4 | `S_rmwAlu`, `S_rmwCarry`, `S_rmwUnary`, `S_rmwShift`, `S_rmwShiftN` (`S_A`) | 162: binary ALU memory 76, `adc`/`sbb` memory 22, unary memory 16, shifts and rotates on memory at W32/W64 28 and at W8/W16 20 | — | `headline_ext_addMem_witness`, `headline_ext_adcMem_witness`, `headline_ext_negMem_witness`, `headline_ext_shlMem_witness`, `headline_ext_rolMem_witness`, and six one-step runs in `KR/Ext/RmwKindsWitness.lean` | 1,532 (`s4/`) | none |
+| S4b | `S_rmwShxd` (`S_A`) | 8: `shld shrd [m], r` × W32/W64 × `imm8`/`cl` | — | `headline_ext_shxdMem_witness` | 432 (`s4b/`) | none |
+| S5 | `S_memSrc` (`S_A`), `S_mulxMem`, `S_vpadddMem` (`S_C`) | 18 memory-source cells | — | `headline_ext_memSrc_witness`, `headline_ext_imulRmi_witness`, `headline_extX_mulxMem_witness`, `headline_extX_vpm_witness` | 598 (`s5/` 58, `s5/mulx/` 216, `s5/vpaddd/` 324) | none |
+| S6 | `S_narrowShift`, `S_narrowCarry`, `S_narrowMul`, `S_narrowImul` (`S_A`) | 24: narrow shifts 10, `adc`/`sbb` 8, one-operand `mul`/`imul` 4, `imul` W16 2 | — | two per batch: `…_sarCl8_…`, `…_shr16_…`, `…_adcHigh_…`, `…_sbbShort_…`, `…_mulHigh_…`, `…_imulDx_…`, `…_imulRR_…`, `…_imulRI_…` (`headline_ext_…_witness`) | 7,793 (`s6/` 6,779, `s6/hint/` 1,014) | none |
+| S7 | `S_addrAny` (`S_A`, 90 disjuncts), `S_addrAnyX` (`S_C`, 10 disjuncts) | 0 | 199: at address size 64, 139 rip-relative and base-less variants of 71 cells (39 scalar, 12 bit counts, 20 `Enc.encX`; 142 less the 3 that existed); at address size 32, 21 cells with a base register (with or without an index) and 39 base-less variants | `headline_ext_addrAny_witness`, `headline_extX_addrAnyX_witness` | 668 (`s7/` 468, `s7/vec/` 200) | I-70 (a set-design conflict, closed) |
+
+How the cell counts can be checked: S1 `grep -c '^def .*R[RM]\(64\|32\|16\) '
+KR/Sim/Forms/BitCount/*.lean` (8 + 4 + 12) and the `Shlx|Sarx|Shrx|Rorx` grep of its BMI2 part
+(6 + 2); S3 the 12 predicates of `KR/Sim/Forms/Bts*`; S5 the three `sed` commands of its section
+(14, 2, 2); S6 the 10 predicates of `S_narrowShift` and, for the other batches, their parameter
+types (`COp` 2 × 2 widths × 2 kinds, `MOp` 2 × 2, 2); S4 and S4b the parameter types of their
+batches (`BOp` 7, `COp` 2, `UOp` 4, `SOp` 7, widths, kinds) less the 6 cells proved before, as
+their sections list them; S7 `test/hw/s7/modes.out`.
+
+### Totals
+
+- **Cells: 256 new** (S1 32, S3 12, S4 162, S4b 8, S5 18, S6 24). By origin:
+  - 8 are the planned forms round 1 left unproved: the 4 `bts` forms of A-8 (S3) and
+    `vpaddd`/`mulx` with a memory source (S5). All 216 planned forms of EXTEND-ABC are now
+    proved.
+  - 210 are residue cells of EXTEND-ABC §1.7: `bts` W16 2 (S3), the memory-operand family 170
+    (S4, S4b), memory-source cells 14 (S5), narrow register cells 24 (S6). Of the 269 residue
+    cells, 59 remain (below).
+  - 38 belong to operations that only upstream Kraken has, outside the §1.7 form space: the
+    32 of S1 and the 6 `btc` cells of S3.
+- **(cell, mode) variants: 206 new.** At address size 64: 7 base+index (S2) and 139
+  rip-relative or base-less (S7). This closes the whole mode residue of EXTEND-ABC §1.7 (94
+  variants: (a) 7 by S2, (b) and (c) 87 by S7) and adds the rip-relative and base-less variants of
+  the 14 scalar memory cells of S5 and the 12 bit-count memory cells of S1 (52). At address size
+  32: 60 (S7): 21 cells that had no address-size-32 form, with a base register, and the
+  base-less form of all 39 scalar address-size-32 cells.
+- **Hardware vectors: 12,515** in round 2 (1,399 + 35 + 58 + 1,532 + 432 + 598 + 7,793 + 668),
+  each run on the CPU, through Kraken and through the model. Together with round 1's 3,786 the
+  extension directories of `test/hw/` hold 16,301. The vectors that do not agree are all of
+  known kinds and none is on a proved cell:
+  - S4: 96 `-out` vectors of narrow rotates above the count bound, cells excluded for I-6 (90
+    MODEL WRONG, 6 agree by coincidence);
+  - S6: 392 `shld`/`shrd` W16 vectors at a masked count above 16, where Kraken's result is
+    `undefined` (`kraken-undefined`; the cells are not proved);
+  - S7: 7 KRAKEN WRONG, each the second-step `ret` after a `jmp [m]` that pushed nothing (`ret`
+    is not an S7 form). The CPU stops with SIGSEGV, `si_code` 128 and address 0 (a #GP, as for a
+    non-canonical return address), the model faults, and Kraken returns: the I-1a class
+    (`test/hw/s7/run.out`, cases `jmp_m_*`; 4 of them at pass 3, 7 after pass 4);
+  - S7 pass 2: 30 `gp-I9` (aligned legacy SSE forms at a misaligned operand: CPU #GP, Kraken has
+    no step, the model completes; I-9, no exclusion needed).
+- **Statements.** No hypothesis was added to `RefinementFor`. The one existing statement that
+  changed is the upstream-operation guard `Ext.not_extX_upstream_ops` (with the Boolean
+  `upstreamOpB`), narrowed by S1, S3 and S7 to the forms that stay out. S3 moved the vendored
+  lean-sail from v6 `c816ea7a` to `main` `e4745c82` (tag v10); no proof changed.
+- **Assumption.** S1 introduced a CPU-feature assumption for `S_ext`/`S_extX`: BMI1, LZCNT,
+  POPCNT and BMI2 for 26 of its forms, and for its 6 `bsr` forms that a zero source leaves the
+  destination unchanged (Stage S1, "CPU-feature assumption"; DESIGN §3.8, §4.4). Whether to keep
+  it is an open decision.
+
+### New issues
+
+No new model or Kraken defect was found in round 2.
+- I-8 (`bts` in the model, lean-sail v6 `set_slice_int`) is resolved: S3 vendored lean-sail
+  `main`, which contains the upstream fix `aa16711`; the three MODEL WRONG vectors of
+  `test/hw/extmisc/` now agree, and `bts`/`btc` are proved (`issues/8-model-bts/`).
+- I-70 (S7) was a conflict between S7's new bit-count forms and S1's guard, not a defect; closed
+  in S7 review round 1 by narrowing the guard (`issues/70-bitcount-anymode-upstream-ops/`).
+- The S7 KRAKEN WRONG vectors are the known I-1a class (above). The S4 MODEL WRONG vectors are
+  the known I-6, now also shown for 8- and 16-bit rotates on memory and by `imm8` as well as
+  `cl`. The S7 `gp-I9` vectors are the known I-9.
+
+### Not done
+
+From the stages' not-done lists, with their estimates where the stage gave one.
+
+| item | cells or variants | stage | estimate, blocker |
+|---|---|---|---|
+| `xchg` r,r at W8-W64 | 4 cells | S1 | about one day; hardware vectors agree |
+| `xchg [m], r` | 4 cells | S1 | needs the read-modify-write library (now there, S4); whether the model's `x86_xchg` matches Kraken without a LOCK assumption was not examined; no estimate |
+| `rorx shlx shrx sarx` with a memory source | 8 cells | S1 | about one day; `rorx` (map `0F3A`) needs a VEX memory decode; no memory hardware vectors yet |
+| `vmovaps`, `vmovdqa` (xmm and ymm register-register, loads, xmm stores) | 10 cells | S1 | not started, no hardware vectors; no estimate. Their ymm stores (2) stay out for I-7 |
+| `bts`/`btc` with a memory base (bit-string addressing), `btc` with a memory source | not counted | S3 | no estimate |
+| `shld`/`shrd` W16, register | 4 cells | S4b, S6 | about one day: for counts above 16 the model's `undef_read` result must be matched with Kraken's undefined word |
+| `shld`/`shrd` W16, memory | 4 cells | S4b | as above; no estimate |
+| `movsx r16←r8`; `movzx r16←r8`, `r64←r8`, `r64←r16` | 4 cells | S6 | about half a day |
+| `mov` W8/W16 r,r and r,imm | 4 cells | S6 | about half a day |
+| `mov` W8/W16 r,[m] loads | 2 cells | S6 | not swept on hardware, not started |
+| `cmovcc` W16 r,r | 1 cell | S6 | about half a day |
+| `bt` W16, register and immediate offset | 2 cells | S6 | about half a day, reusing E11's `bt` |
+| `lea r16` | 1 cell | S6 | about half a day |
+| `push`/`pop` W16 | 2 cells | S6 | recorded only |
+| the 20 `Enc.encX` memory cells at address size 32 | 20 variants | S7 | about one day: an `encX` twin of `enc_ashape_ix32` and `p4 = true` twins of the vector runs |
+| the 12 bit-count memory cells at address size 32 | 12 variants (base register), 12 more base-less | S7 | the guard `not_extX_upstream_ops` states them out; no estimate |
+| the read-modify-write cells of S4 and S4b at the other modes | 170 cells: rip-relative and base-less (340 variants) and address size 32 | S4, S4b, S7 | not restated over any addressing mode; S7's "How to extend a memory form to all modes" and "… to address size 32 with any operand" apply (one address for the load and the store); no estimate |
+| eip-relative operands | — | S7 | not possible: Kraken's encoder has no rip base at address size 32 |
+| a Kraken step through a headline for the store and read-modify-write forms and the aligned SSE moves at the new modes, and for 11 of the 12 bit counts there | — | S7 | they rest on the classifier tests, `addrAnyProg_encodes` and the vectors |
+
+The §1.7 residue cells that remain, 59, by row (EXTEND-ABC §1.7): one-operand `mul`/`imul` on
+memory at W8/W16 (4); 2/3-operand `imul` W16 with a memory source (2); 8- and 16-bit rotates by
+`cl`, register and memory (16; I-6); `shld`/`shrd` W16 (8); `movsx` r16 (2); `movzx` r16 and
+r64←r8/r16 (4); `mov` W8/W16 (6); `cmovcc` W16 (2); `setcc [m8]` (1); `push`/`pop` (8); `lea r16`
+(1); `bt` W16 (2); `bswap r16` (1; Kraken `undefined`); the ymm stores (2; I-7). The rows of the
+table above that are §1.7 cells are a subset of these.

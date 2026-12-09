@@ -102,35 +102,49 @@ theorem headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX  -- KrakenRef
   `headline_990_of_extX` and `headline_ext_of_extX` derive the `Enc.enc` results from
   `headline_extX`. The original theorems keep their own proofs and statements; `RefinementFor`
   gained no hypothesis.
-- **Coverage.** The plan selected 216 instruction forms; 208 are proved: group A scalar 115 of
-  119, A legacy SSE 16 of 16, B 62 of 62, C (VEX) 15 of 19. Not proved: `bts` (4 forms, model
-  defect I-8) and `vpaddd`/`mulx` with a memory source (4 forms, not reached). Excluded on
-  purpose because the model is wrong there: 8- and 16-bit rotates by counts above the width or
-  by `%cl` (I-6) and the ymm stores `vmovups`/`vmovdqu [m], ymm` (I-7). Memory operands of the
-  new forms are base register plus optional index at address size 64 (and 32 for the
-  `S_xmss3a20` memory forms and the string forms); rip-relative and base-less operands and a
-  long tail of memory-destination forms are not covered (EXTEND-ABC §5.1 lists every residue
-  with its reason).
+- **Coverage.** The plan selected 216 instruction forms. Round 1 proved 208: group A scalar 115
+  of 119, A legacy SSE 16 of 16, B 62 of 62, C (VEX) 15 of 19. Round 2 proved the other 8: `bts`
+  (4 forms; blocked by model defect I-8 until stage S3 vendored lean-sail's fix) and
+  `vpaddd`/`mulx` with a memory source (4 forms, stage S5). Excluded on purpose because the model
+  is wrong there: 8- and 16-bit rotates by counts above the width or by `%cl` (I-6) and the ymm
+  stores `vmovups`/`vmovdqu [m], ymm` (I-7). In round 1 the memory operands of the new forms were
+  a base register plus an optional index at address size 64 (and 32 for the `S_xmss3a20` memory
+  forms and the string forms), and rip-relative and base-less operands and a long tail of
+  memory-destination forms were not covered (EXTEND-ABC §5.1 lists every residue with its
+  reason). Round 2 added the memory-destination forms of the ALU, unary, shift, rotate and
+  `shld`/`shrd` operations (S4, S4b; base register and optional index at address size 64 only)
+  and the rip-relative, base-less and address-size-32 operands of the other scalar memory cells
+  and the rip-relative and base-less operands of the SSE/VEX memory cells (S7); see "Round 2"
+  below.
 - **Evidence.** Every stage that adds forms has a kernel-checked non-vacuity witness: a laid-out
   program in the set with `Encodable` and `R` discharged and, except for stage E13a (`vpaddd`,
   `mulx`), a Kraken run through at least one of its new forms to which the headline is applied.
-  3,786 new one-instruction hardware vectors compare the CPU, Kraken and (for all but 130 of
-  them) the executed model (`test/hw/README.md`).
+  Round 1 added 3,786 one-instruction hardware vectors that compare the CPU, Kraken and (for all
+  but 130 of them) the executed model (`test/hw/README.md`); round 2 added 12,515 more.
 
 ### Round 2
 
-Each stage of round 2 is recorded in [doc/design/EXTEND-2.md](doc/design/EXTEND-2.md).
+Each stage of round 2 is recorded in [doc/design/EXTEND-2.md](doc/design/EXTEND-2.md); its last
+section, "Round 2 summary", has the totals and every stage's not-done items. Round 2 proved 256
+new cells (operation × width × operand kind, counted as EXTEND-ABC §1.7 counts them): S1 32, S3
+12, S4 162, S4b 8, S5 18, S6 24. It also proved 206 new (cell, addressing-mode) variants of
+memory cells: 7 base+index (S2), 139 rip-relative or base-less at address size 64 and 60 at
+address size 32 (S7). With it all 216 planned forms of round 1 are proved, as are 210 of the 269
+residue cells and all 94 addressing-mode variants of EXTEND-ABC §1.7. It added 12,515 hardware
+vectors (`test/hw/s1/` to `test/hw/s7/`). No new model or Kraken defect was found. The only
+existing statement that changed is the upstream-operation guard `Ext.not_extX_upstream_ops`,
+narrowed stage by stage to the forms that stay out.
 
-- **Round 2** ([doc/design/EXTEND-2.md](doc/design/EXTEND-2.md)) adds forms of the operations
-  upstream Kraken added after the fork. Stage S1 proved `tzcnt`, `lzcnt`, `popcnt` and `bsr`
-  at 64, 32 and 16 bits with a register or a `[b + ix + e]` memory source (24 cells, batch
-  `S_bitCount` in `S_A`) and `shlx`, `sarx`, `shrx`, `rorx` at 64 and 32 bits with register
-  operands (8 cells, batch `S_bmi2` in `S_C`); `Enc.enc`
-  and `Enc.encX` now also encode the other new operations, but those forms are not in a set
-  (`KR/Ext/UpstreamOps.lean`). 26 of these 32 forms assume a CPU with BMI1, LZCNT, POPCNT and
-  BMI2 (the model has every CPUID feature; without BMI1/LZCNT the `tzcnt`/`lzcnt` bytes silently
-  run as `bsf`/`bsr`), unlike `S_xmss`, which keeps such forms out (DESIGN §3.8); the 6 `bsr`
-  forms assume that a zero source leaves the destination unchanged (AMD; undefined on Intel).
+- **Stage S1** adds forms of the operations upstream Kraken added after the fork. It proved
+  `tzcnt`, `lzcnt`, `popcnt` and `bsr` at 64, 32 and 16 bits with a register or a `[b + ix + e]`
+  memory source (24 cells, batch `S_bitCount` in `S_A`) and `shlx`, `sarx`, `shrx`, `rorx` at 64
+  and 32 bits with register operands (8 cells, batch `S_bmi2` in `S_C`); `Enc.enc` and `Enc.encX`
+  now also encode the other new operations, but S1 put no other form in a set (S3 and S7 admitted
+  more; `KR/Ext/UpstreamOps.lean` states what stays out). 26 of these 32 forms assume a CPU with
+  BMI1, LZCNT, POPCNT and BMI2 (the model has every CPUID feature; without BMI1/LZCNT the
+  `tzcnt`/`lzcnt` bytes silently run as `bsf`/`bsr`), unlike `S_xmss`, which keeps such forms out
+  (DESIGN §3.8); the 6 `bsr` forms assume that a zero source leaves the destination unchanged
+  (AMD; undefined on Intel).
 - **Stage S2** (`S_memIx`, `doc/design/EXTEND-2.md`): the base+index residue (a) of EXTEND-ABC
   §1.7, 7 (cell, mode) variants: `mov r32, [b + x*s + e]`, `mov [b + x*s + e], r32`,
   `mov [b + x*s + e], imm` at widths 64/32/16/8 and `xor [b + x*s + e], r64`, appended to `S_A`;
