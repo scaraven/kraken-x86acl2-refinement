@@ -121,10 +121,11 @@ theorem headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX  -- KrakenRef
 
 - **Stage S4 (read-modify-write, ALU family).** `S_rmwAlu`: `add or and sub xor cmp test` with a
   memory operand (`[m],r`, `r,[m]`, `[m],imm`) at W8-W64, base + optional index + displacement at
-  address size 64; 80 cells, 76 new (`doc/design/EXTEND-2.md` "Stage S4 as landed" lists them).
-  One read-modify-write library (`rmw_finish`, `KR/Sim/Forms/Rmw/`) serves every cell. Not yet:
-  `adc`/`sbb` memory (22), unary memory (16), shift/rotate memory (48 + 8 excluded for I-6),
-  `shld`/`shrd` memory (8); 1532 hardware vectors for all S4 cells in `test/hw/s4/`.
+  address size 64; 80 cells, 76 new; `S_rmwCarry`: `adc`/`sbb` the same, 24 cells, 22 new
+  (`doc/design/EXTEND-2.md` "Stage S4 as landed" lists them). One read-modify-write library
+  (`rmw_finish`, `rmw_finish_st`, `KR/Sim/Forms/Rmw/`) serves every cell. Not yet: unary memory
+  (16), shift/rotate memory (48 + 8 excluded for I-6), `shld`/`shrd` memory (8); 1532 hardware
+  vectors for all S4 cells in `test/hw/s4/`.
 
 ## Design
 

@@ -38,7 +38,7 @@ so **76 cells are new**:
 - test: MR8 MR16 MR32 MR64, MI8 MI16 MI32 MI64 (8)
 
 12 + 12 + 12 + 12 + 9 + 11 + 8 = 76. The 98 binary-ALU memory cells of the §1.7 residue are
-these 76 and the 22 `adc`/`sbb` memory cells (below, not done).
+these 76 and the 22 `adc`/`sbb` memory cells (below).
 
 **Design.** One read-modify-write library, instantiated per (operation, width) by two
 parameters, never per cell:
@@ -75,8 +75,28 @@ I-6 narrow rotates by `cl` with masked count above the width are tagged `-out` (
 bytes equal GNU `as` output); `headline_ext_addMem_witness` applies `headline_ext` to the run of
 `add [rsi], eax` that loads 1 from 0x600000 and stores 6 there.
 
+**`adc`/`sbb` (`S_rmwCarry`, `KR/Sim/Forms/RmwCarry.lean`), appended to `S_A` after
+`S_rmwAlu`:**
+
+```
+S_rmwCarry i := ∃ (o, w) : COp × Width, CopMR o w i ∨ CopRM o w i ∨ CopMI o w i
+```
+
+with `COp = adc | sbb` and `CopMR`/`CopRM`/`CopMI` the `BopMR`/`BopRM`/`BopMI` shapes over
+`COp.mk`. 24 cells (2 ops × 3 kinds × 4 widths); `adc`/`sbb r64,[m]` were proved before (A-1,
+`S_aluCarry`), so **22 are new**: adc MR8 MR16 MR32 MR64, RM8 RM16 RM32, MI8 MI16 MI32 MI64 (11)
+and the same 11 for sbb. With the 76 above this closes the 98 binary-ALU memory cells of the
+§1.7 residue. The proofs reuse the library: the model runs are the same `rmw_eg_run`,
+`rmw_ge_run`, `rmw_ei_run` (operation numbers 2 and 6); `rmw_finish_st`/`rr_finish_st`
+(`KR/Sim/Forms/Rmw/FinishSt.lean`) are `rmw_finish`/`rr_finish_all` stated over the result and
+status directly instead of `BOp`; the result/flags lemma `cop_spec_all` (`CarrySpec.lean`) is
+stage E1's `gpr_adc_spec_4_run`/`_8_run` (the register forms' lemmas) at W32/W64 and the new
+size-1/2 runs `gpr_adc_spec_1_run` & co. (`KR/Model/Forms/AluCarry/Spec816.lean`) at W8/W16; the
+carry-in is Kraken's CF through `R` (`cfIn_eq`). Witness `KR/Ext/RmwCarryWitness.lean`:
+`rmwCarryProg` (10 instructions, every (operation, kind), every width, bytes equal GNU `as`),
+`headline_ext_adcMem_witness` on `adc [rsi], eax` with the carry set (1 + 5 + 1 = 7 stored).
+
 **Not done in S4** (EXTEND-ABC §1.7 residue still open):
-- `adc`/`sbb` memory forms (22 cells: MR, RM, MI at W8-W64, minus RM64);
 - the 16 unary memory cells `inc dec neg not [m]`;
 - the 56 shift/rotate memory cells (48 after the I-6 exclusion of the 8 narrow rotates by `cl`);
 - the 8 `shld`/`shrd` memory cells at W32/W64.
