@@ -55,7 +55,7 @@ theorem extXS5B_sound {i : Instr} (h : extXS5B i = true) : S_extX i := by
   rcases h with h | h
   · exact extXMB_sound h
   · have h := mulxMemB_sound h
-    simp only [S_extX, S_C, h, or_true]
+    simp only [S_extX, S_C, h, true_or, or_true]
 
 theorem mulxMemB_cases :
     [Instr.regular .W64 .W64 (.mulx (.low .r8 .W64) (.low .r9 .W64)

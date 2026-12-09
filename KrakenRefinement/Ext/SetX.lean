@@ -7,6 +7,7 @@ import KrakenRefinement.Sim.Forms.VexPadd
 import KrakenRefinement.Sim.Forms.VexMulx
 import KrakenRefinement.Sim.Forms.VexMem
 import KrakenRefinement.Sim.Forms.MemSrc.Mulx
+import KrakenRefinement.Sim.Forms.MemSrc.Vpaddd
 
 /-!
 # `S_extX`: the extended instruction set under the extended encoder `Enc.encX`
@@ -94,6 +95,7 @@ def S_C (i : Instr) : Prop :=
   ∨ Sim.Vex.S_mulx i
   ∨ Sim.Vex.S_vexMem i
   ∨ Sim.MemSrc.S_mulxMem i
+  ∨ Sim.MemSrc.S_vpadddMem i
 
 /-- Every proved instruction form under the extended encoder `Enc.encX`. -/
 def S_extX (i : Instr) : Prop := S_ext i ∨ Sim.Sse.S_sse i ∨ S_C i
