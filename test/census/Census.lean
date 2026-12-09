@@ -126,6 +126,17 @@ def opK {w} : Operation w → String × List String
   | .ret => ("ret", [])
   | .nop _ => ("nop", [])
   | .nopalign a p => ("nopalign", [s!"{a}", match p with | none => "none" | some p => s!"{p}"])
+  -- operations upstream Kraken added (no set S admits them)
+  | .tzcnt d x => ("tzcnt", [regK d, rmK x])
+  | .lzcnt d x => ("lzcnt", [regK d, rmK x])
+  | .bsr d x => ("bsr", [regK d, rmK x])
+  | .popcnt d x => ("popcnt", [regK d, rmK x])
+  | .btc d x => ("btc", [rmK d, opndK x])
+  | .xchg d x => ("xchg", [rmK d, regK x])
+  | .rorx d x i => ("rorx", [regK d, rmK x, s!"imm:{cexprK i}"])
+  | .shlx d x c => ("shlx", [regK d, rmK x, regK c])
+  | .shrx d x c => ("shrx", [regK d, rmK x, regK c])
+  | .sarx d x c => ("sarx", [regK d, rmK x, regK c])
 
 def formKey : Instr → String
   | .regular aw w op =>
