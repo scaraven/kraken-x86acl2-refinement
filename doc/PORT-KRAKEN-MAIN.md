@@ -76,7 +76,11 @@ Three changes in their bodies and their quantifier domain come from Kraken:
    Kraken read the same `label!` value, so the theorems hold whatever that value is. They do not
    become vacuous: the real hosts never reach it. `Programs/Resolved.lean` proves that every label
    any directive of `sixHost` (22 distinct) or `verifyHost` (40 distinct) uses has an address.
-   GOT slots of `Image.host` are total (`Image.slots l = some …`). `label_eq_neg_one` became
+   GOT slots of `Image.host` are total (`Image.slots l = some …`). That `usedLabels` covers every
+   label a step reads is Kraken's `Directives.interp_mono`; `step_labels_irrelevant` and its
+   instances `sixHost_step_labels_irrelevant` and `verifyHost_step_labels_irrelevant` state the
+   consequence: every `Executable.step` of those hosts is the same under any extension of their
+   labels, so no step depends on what `unresolvedLabel` is. `label_eq_neg_one` became
    `label_eq_unresolved`.
 
 `headline_i2` and `ElfFn.noLayout` change shape only where Kraken's `Layout` became indexed by its
@@ -1141,8 +1145,11 @@ These differ from the old text only by: `step1 Host.exe` → `step1 Host.exe Hos
 - `Programs.Image.wfLayout` (KrakenRefinement/Programs/Layout.lean)
 - `Programs.sizeBefore_le_total` (KrakenRefinement/Programs/Layout.lean)
 - `Programs.sixHost_labels_resolved` (KrakenRefinement/Programs/Resolved.lean)
+- `Programs.sixHost_step_labels_irrelevant` (KrakenRefinement/Programs/Resolved.lean)
+- `Programs.step_labels_irrelevant` (KrakenRefinement/Programs/Resolved.lean)
 - `Programs.usedLabels_count` (KrakenRefinement/Programs/Resolved.lean)
 - `Programs.verifyHost_labels_resolved` (KrakenRefinement/Programs/Resolved.lean)
+- `Programs.verifyHost_step_labels_irrelevant` (KrakenRefinement/Programs/Resolved.lean)
 - `Programs.six_wf` (KrakenRefinement/Programs/Six.lean)
 - `Programs3a20.finalize_wf` (KrakenRefinement/Programs3a20/EncFinalize.lean)
 - `Programs3a20.keccakF_wf` (KrakenRefinement/Programs3a20/EncKeccakF.lean)
