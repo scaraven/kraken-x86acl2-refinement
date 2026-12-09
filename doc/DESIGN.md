@@ -1927,6 +1927,15 @@ through `add`, `vmovdqu ymm` and `vzeroupper` (`KR/Ext/VexWitness.lean`) is prov
 hardware vectors (distinct encodings) in `test/hw/vex/`, CPU against Kraken executed. Not done: `vpaddd`, `mulx`, the
 VEX and SSE memory forms, `paddd`, `pshufd`, and model-executed ymm vectors (EXTEND-ABC, "Stage
 E12 as landed", with costs).
+*Stage E13b (partial).* `S_sse` gains the legacy SSE moves with a memory operand
+(`SseMovLoad`, `SseMovStore`, `KR/Sim/Forms/Sse/MoveMem.lean`): `movups`, `movaps`, `movdqu`,
+`movdqa`, load and store, base register with optional index and displacement, address size 64.
+A witness through `add`, `vmovdqu ymm` and an aligned `movaps xmm3, [rsi]`
+(`KR/Ext/SseMemWitness.lean`) is proved. The model does not raise #GP on a misaligned
+`movaps`/`movdqa` (I-9); Kraken's step there is `False`, so no exclusion is needed. There are 144
+hardware vectors in `test/hw/sse/mem/`, CPU, Kraken and the model executed. Not done: `paddd`,
+`pshufd`, rip-relative and address-size-32 SSE memory operands (EXTEND-ABC, "Stage E13b as
+landed", with costs).
 *Stage E1.* `S_A` gains `S_aluCarry` (the ten `adc`/`sbb` forms of A-1) and `S_reg32` (the
 17 A-16 forms; EXTEND-ABC §5.1 lists them and what E1 did not test).
 `KR/Ext/E1/` holds the embeddings, a 31-instruction test program with `ProgIn S_ext` and
@@ -2149,6 +2158,8 @@ checked to type-check on upstream.
 **I-7. x86isa model as translated to Lean: the VEX.256 store `vmovups`/`vmovdqu [m256], ymm` writes the low 128 bits and 16 zero bytes. FOUND BY READING (EXTEND-ABC §3.5); not run.** `x86_operand_to_zmm_mem` stores through `wme_size … (bits_of_int operand 128)`, so the upper half of the ymm register never reaches memory, while Kraken's `storeAvx` stores all 32 bytes. For a state with ymm[255:128] ≠ 0 the successor memories differ, so (by reading; the Lean below proves the store step and Kraken's bytes, not the negation of `InstrSimFor`) `InstrSimFor` is false for these two forms. Decision D-Q (i): static exclusion, no C predicate admits a ymm store. At stage E12 `S_C` holds register moves and `vzeroupper` only, and `not_extX_ymm_store` checks the exclusion against `S_extX`; `KR/Model/Forms/Vex/StoreI7.lean` proves the cause (`store_ignores_upper`: the store step on a 256-bit value equals the step on its low 128 bits) and its instance for the ymm values 2^200 + 5 and 5 (`i7_store_step`), and that Kraken's bytes differ for them (`i7_kraken_bytes`). The hardware cell of EXTEND-ABC §6 has not been run. `issues/7-model-vex256-store/`.
 
 **I-8. x86isa model as translated to Lean: `bts` (and, by the same code, `btr`/`btc`) with a register base writes a wrong value. CONFIRMED (native hardware; cause by reading).** `x86_bts_0f_ab` (`vendor/x86isa/Out/Bit.lean:117-199`) and `x86_bt_bts_btr_btc_0f_ba` compute the new base as `changeSlice_int (toNatInt bitbase) bitoffset 1 1` (`Out/Prelude.lean:408-409`). That is `set_slice_int 1 x low …`, and lean-sail's `set_slice_int len n lo x` takes `len` as the width of the whole result (`vendor/lean-sail/Sail/Common.lean:255-256`). The value is therefore cut to one bit before the update, and the result is 0 or −1 instead of `x` with bit `low` set. On this machine's CPU, `bts %rcx, %rax`, `bts $63, %r8` and `bts %ecx, %eax` are MODEL WRONG, while Kraken and the CPU agree (`test/hw/extmisc/run.out`, cases `bts64_reg`, `bts64_imm` and `bts32_reg`). Attribution to the Sail translation rather than ACL2 x86isa is by inspection. `bts` is left out of `S_extMisc` (EXTEND-ABC "Stage E4 as landed"); `bt`, which writes no register, agrees on all 5 vectors.
+
+**I-9. x86isa model as translated to Lean: a misaligned `movaps`/`movdqa` with a memory operand completes instead of raising #GP. CONFIRMED (native hardware, Kraken and the model executed; cause by reading).** The handlers (`vendor/x86isa/Out/MoveSse.lean`) pass `inst_ac? := true` to `x86_operand_from_modr_m_and_sib_bytes`/`x86_operand_to_xmm_mem`, which check alignment only when `inst_ac? && alignment_checking_enabled_p ()` (the #AC check, `Out/DecodingAndSpecUtils.lean:548`, `:592`); under `UserMode64` that is false, and no 16-byte check remains. In `test/hw/sse/mem/run_mem.out`, all 48 misaligned `movaps`/`movdqa` loads and stores raise SIGSEGV (si_code 128, a #GP) on the CPU, Kraken's step is `gp_unaligned`, and the model completes the access. No exclusion: Kraken's step is `False` there, so `InstrSimFor` asks nothing, and the aligned forms are proved (EXTEND-ABC "Stage E13b as landed"). Whether ACL2 x86isa or the translation drops the check is not established. Stage E13a ran in parallel and may also have used the id I-9 (`issues/9-model-sse-align/README.md`).
 
 ## 8. Decisions (one table; replaces round 0's Q1–Q4)
 
