@@ -117,6 +117,13 @@ theorem headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX  -- KrakenRef
   3,786 new one-instruction hardware vectors compare the CPU, Kraken and (for all but 130 of
   them) the executed model (`test/hw/README.md`).
 
+### Round 2
+
+- **Stage S2** (`S_memIx`, `doc/design/EXTEND-2.md`): the base+index residue (a) of EXTEND-ABC
+  §1.7, 7 (cell, mode) variants: `mov r32, [b + x*s + e]`, `mov [b + x*s + e], r32`,
+  `mov [b + x*s + e], imm` at widths 64/32/16/8 and `xor [b + x*s + e], r64`, appended to `S_A`;
+  witness `headline_ext_memIx_witness`; 35 hardware vectors (`test/hw/s2/`), all agree.
+
 ## Design
 
 These are the main features of the development.
