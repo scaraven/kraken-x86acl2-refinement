@@ -4,7 +4,7 @@ One section per stage of extension round 2 (S1-S7). Cells are counted the way
 `doc/design/EXTEND-ABC.md` §1.7 counts them: operation × width × operand kind, at address size 64;
 for `test`, `r,[m]` and `[m],r` encode the same (`85 /r`, `84 /r`) and count once.
 
-## Stage S4 as landed (read-modify-write: the ALU memory forms)
+## Stage S4 as landed (read-modify-write: the memory-operand family, ALU, unary, shifts and rotates)
 
 **What landed.** The batch `S_rmwAlu` (`KR/Sim/Forms/Rmw.lean`), appended to `S_A`:
 
@@ -64,8 +64,11 @@ parameters, never per cell:
 
 **Hardware vectors** (`test/hw/s4/`, run before the proofs): 1532 one-instruction vectors over
 the whole S4 cell space (ALU incl. adc/sbb, unary, shifts and rotates, shld/shrd), three memory
-shapes (`8(%rdi)`, `3(%r12,%rbx,4)`, a displacement straddling a page boundary), 0 cases without
-a vector. All 1436 vectors of admitted cells agree (CPU, Kraken, model); the 96 vectors of the
+shapes (`8(%rdi)`, `3(%r12,%rbx,4)`, and a displacement whose window straddles a page boundary at
+widths 16-64; at W8 that shape is the last byte of the page and crosses nothing), 0 cases without
+a vector. All 1436 `-in` vectors agree (CPU, Kraken, model); 1252 of them are vectors of admitted
+cells, the other 184 belong to cells in no set (72 `shld`/`shrd`, not landed, and 112 narrow
+rotates by `cl` with a count within the bound, cells excluded for I-6). The 96 vectors of the
 I-6 narrow rotates with masked count above the rotation width are tagged `-out` (90 MODEL WRONG,
 6 agree by coincidence): 40 of them by `cl`, 56 by `imm8` (so I-6 is not specific to `cl`; the
 narrow batch below admits only literal counts up to the width). Store and flag mutations are caught on every baseline-agree vector
@@ -74,7 +77,12 @@ narrow batch below admits only literal counts up to the width). Store and flag m
 **Witness** (`KR/Ext/RmwWitness.lean`): `rmwAluProg`, 22 instructions covering every
 (operation, kind) and every immediate encoding, laid out at 0x401000 (`rmwAluImage_check`; the
 bytes equal GNU `as` output); `headline_ext_addMem_witness` applies `headline_ext` to the run of
-`add [rsi], eax` that loads 1 from 0x600000 and stores 6 there.
+`add [rsi], eax` that loads 1 from 0x600000 and stores 6 there. `KR/Ext/RmwKindsWitness.lean`
+(close-out) adds one-step Kraken runs, each applied through `headline_ext`, from other directives
+of the S4 witness programs, so every operand kind is run in Lean: `add byte [rsi], 5` (`[m],imm`),
+`add r8b, [rsi+3]` (`r,[m]`), `test edx, [rsi]` (no store), `sar dword [rbx-4], cl` (shift by
+`cl`), `not word [r13]` (flag-free unary) and `shl word [rdi+rcx*4+8], 1` (the `D1` count-1
+form).
 
 **`adc`/`sbb` (`S_rmwCarry`, `KR/Sim/Forms/RmwCarry.lean`), appended to `S_A` after
 `S_rmwAlu`:**
@@ -182,10 +190,11 @@ group-2 cells, **20 are in the batch, all new**:
   width (8/16 for `rol ror`, 9/17 for `rcl rcr`): 8 cells, each with this count side condition;
 - excluded: `rol ror rcl rcr` at W8 and W16 by `cl` (8 cells; I-6, the count is not static).
 
-The count bound is exact for the classifier: `rmwShiftNB_rot_bound` checks, over all 256 low
-bytes of the literal, that `rol byte [m], c` is accepted iff the masked count is at most 8 and
-`rcl word [m], c` iff at most 17; `rmwShiftNB_rejects` rejects the narrow rotates by `cl` and by
-counts 9, 17, 10, 18 and `0x3f`. Above the bound the model's rotation is wrong
+The count bound is exact for the classifier: `rmwShiftNB_rot_bound` checks, for each of the eight
+(rotate, width) pairs and all 256 low bytes of the literal, that the instruction is accepted iff
+the masked count is at most 8/16 (`rol ror`) or 9/17 (`rcl rcr`); `rmwShiftNB_rejects` rejects
+the narrow rotates by `cl` and `ror byte 9`, `rol word 17`, `rcl byte 10`, `rcr word 18` and
+`rcl word 0x3f`. Above the bound the model's rotation is wrong
 (`Sim/Forms/Rot816/Excluded.lean`, and the 56 `-out` `imm8` vectors).
 
 Model side: `KR/Model/Forms/Rmw/Shift8M.lean` has `rmw_grp2b_{ib,one,cl}_run`, the byte twins

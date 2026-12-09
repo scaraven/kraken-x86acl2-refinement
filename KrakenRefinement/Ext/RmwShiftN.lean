@@ -70,15 +70,17 @@ theorem rmwShiftNB_rejects :
       (fun i => !rmwShiftNB i) = true := by
   decide +kernel
 
-/-- The classifier accepts the rotates exactly up to the rotation width: over all 256 low bytes
-of a literal count, `rol byte [rsi], c` is accepted iff `rotCount c ≤ 8`, and `rcl word [rsi], c`
-iff `rotCount c ≤ 17`. -/
+/-- The classifier accepts the rotates exactly up to the rotation width: for each of the eight
+(rotate, width) pairs and each of the 256 low bytes `n` of a literal count, `op [rsi], n` is
+accepted iff `n % 32` (the masked count) is at most 8/16 (`rol ror`) or 9/17 (`rcl rcr`). -/
 theorem rmwShiftNB_rot_bound :
     (List.range 256).all (fun n =>
-      rmwShiftNB (.regular .W64 .W8 (.rol (.mem (rmwM .rsi none 0)) (.imm8 (.int64 (.ofNat n)))))
-        == decide (n % 32 ≤ 8) &&
-      rmwShiftNB (.regular .W64 .W16 (.rcl (.mem (rmwM .rsi none 0)) (.imm8 (.int64 (.ofNat n)))))
-        == decide (n % 32 ≤ 17)) = true := by
+      let i := fun (w : Width) (op : RegOrMem w → ShiftCountExpr → Operation w) =>
+        rmwShiftNB (.regular .W64 w (op (.mem (rmwM .rsi none 0)) (.imm8 (.int64 (.ofNat n)))))
+      i .W8 .rol == decide (n % 32 ≤ 8) && i .W8 .ror == decide (n % 32 ≤ 8) &&
+      i .W8 .rcl == decide (n % 32 ≤ 9) && i .W8 .rcr == decide (n % 32 ≤ 9) &&
+      i .W16 .rol == decide (n % 32 ≤ 16) && i .W16 .ror == decide (n % 32 ≤ 16) &&
+      i .W16 .rcl == decide (n % 32 ≤ 17) && i .W16 .rcr == decide (n % 32 ≤ 17)) = true := by
   decide +kernel
 
 end KrakenRefinement.Ext

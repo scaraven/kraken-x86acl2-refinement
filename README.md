@@ -119,7 +119,7 @@ theorem headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX  -- KrakenRef
 
 ### Round 2
 
-- **Stage S4 (read-modify-write, ALU family).** `S_rmwAlu`: `add or and sub xor cmp test` with a
+- **Stage S4 (read-modify-write: the memory-operand family).** `S_rmwAlu`: `add or and sub xor cmp test` with a
   memory operand (`[m],r`, `r,[m]`, `[m],imm`) at W8-W64, base + optional index + displacement at
   address size 64; 80 cells, 76 new; `S_rmwCarry`: `adc`/`sbb` the same, 24 cells, 22 new
   (`doc/design/EXTEND-2.md` "Stage S4 as landed" lists them); `S_rmwUnary`: `inc dec neg not [m]`

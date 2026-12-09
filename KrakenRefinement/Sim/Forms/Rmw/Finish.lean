@@ -35,6 +35,48 @@ theorem res_toInt (w : Width) (v : BitVec w.bits) :
     ((v.setWidth 64).setWidth (8 * wsz w)).toInt = v.toInt := by
   cases w <;> exact congrArg BitVec.toInt (setWidth_res_all _ v)
 
+/-- The library lemma for an arbitrary pure operation whose destination is memory: the model's
+flags action `F` then `write_iptr` on the state with `v` written at `A`, against Kraken's status
+`st a` and store of `v` at the same `A`, for every `a`. -/
+theorem rmw_finish_st {E : Encoder} {hints : Nat → E.Hint} [Host] {s : MachineState}
+    {σ : XState} {Q : MachineState → Prop} (hR : R E hints s σ) (he : Encodable E hints)
+    {w : Width} (k : Nat) (A : BitVec 64) (v : BitVec w.bits) {α : Type}
+    (st : α → StatusFlags) {f : BitVec 32} (hf : σ.regs.get? .rflags = some f) {F : SailM Unit}
+    (hflags : ∀ σ : XState, σ.regs.get? .rflags = some f → ∃ (a : α) (cs : SailChoice.src.α),
+      F.run σ = .ok () { σ with regs := σ.regs.insert .rflags (stUpd f (st a)),
+                                 choiceState := cs })
+    (hwin : ∀ j < w.bytes, A + BitVec.ofNat 64 j ∈ s.data.dmem)
+    (hrun : (x86_fetch_decode_execute ()).run σ =
+      (do F
+          write_iptr .Mode_64bit ((s.pc.toBitVec + BitVec.ofNat 64
+            (Host.layout.instrSize k)).setWidth 48)).run
+        { σ with mem := wrN (wsz w) σ.mem A ((v.setWidth 64).setWidth (8 * wsz w)) })
+    (hcan : Canonical (s.pc.toBitVec + BitVec.ofNat 64 (Host.layout.instrSize k)))
+    (hpc : s.pc = Host.addrOf k)
+    (hstep : ∀ a : α, ({ s.data with status := st a }.store A (w := w) v
+      fun d' => .done ⟨d', nxt k⟩).All (fun s' => Q s' ∧ CanonSucc s')) :
+    ∃ n σ' s', runN n σ = some σ' ∧ Q s' ∧ R E hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s' := by
+  have hlog := hR.mode.log_register_writes
+  have hpc' : s.pc.toBitVec + BitVec.ofNat 64 (Host.layout.instrSize k) = (nxt k).toBitVec := by
+    simp [nxt, hpc]
+  have hfW : ({ σ with mem := wrN (wsz w) σ.mem A ((v.setWidth 64).setWidth (8 * wsz w)) } :
+      XState).regs.get? .rflags = some f := hf
+  obtain ⟨a, cs, hfl⟩ := hflags _ hfW
+  have hrun2 : (x86_fetch_decode_execute ()).run σ = .ok ()
+      { σ with
+        regs := (σ.regs.insert .rflags (stUpd f (st a))).insert .rip
+          (s.pc.toBitVec + BitVec.ofNat 64 (Host.layout.instrSize k))
+        mem := wrN (wsz w) σ.mem A ((v.setWidth 64).setWidth (8 * wsz w))
+        choiceState := cs } := by
+    rw [hrun, run_bind, hfl]
+    exact write_iptr_run hcan (by rw [get?_insert_ne (by decide)]; exact hlog)
+  obtain ⟨-, hQ, hC⟩ := storeW_all (hstep a)
+  have hn8 : wsz w ≤ 8 := by rcases wsz_cases w with h | h | h | h <;> omega
+  rw [bytes_wsz] at hwin
+  exact sim_storeN_flags_rip hn8 hR he hf _ _ _ _ _ _ cs hwin hrun2 hQ
+    (by simp only [bytes_wsz, res_toInt]) rfl rfl rfl rfl hpc' hC.1
+
+/-- `rmw_finish_st` for `BOp`, with the no-store branch of `cmp`/`test`. -/
 theorem rmw_finish {E : Encoder} {hints : Nat → E.Hint} [Host] {s : MachineState} {σ : XState}
     {Q : MachineState → Prop} (hR : R E hints s σ) (he : Encodable E hints) (o : BOp)
     {w : Width} (k : Nat) (A : BitVec 64) (x y : BitVec w.bits) {f : BitVec 32}
@@ -73,25 +115,10 @@ theorem rmw_finish {E : Encoder} {hints : Nat → E.Hint} [Host] {s : MachineSta
     obtain ⟨hQ, hC⟩ := h
     exact sim_flags_rip hR hf _ _ _ _ _ _ cs hrun2 hQ rfl rfl rfl rfl rfl hpc' hC.1
   · simp only [hwr, Bool.not_true, Bool.false_eq_true, ↓reduceIte] at hrun
-    have hfW : ({ σ with mem := wrN (wsz w) σ.mem A (((o.res x y).setWidth 64).setWidth
-        (8 * wsz w)) } : XState).regs.get? .rflags = some f := hf
-    obtain ⟨af, cs, hfl⟩ := hflags _ hfW
-    have hrun2 : (x86_fetch_decode_execute ()).run σ = .ok ()
-        { σ with
-          regs := (σ.regs.insert .rflags (stUpd f (o.kst x y af))).insert .rip
-            (s.pc.toBitVec + BitVec.ofNat 64 (Host.layout.instrSize k))
-          mem := wrN (wsz w) σ.mem A (((o.res x y).setWidth 64).setWidth (8 * wsz w))
-          choiceState := cs } := by
-      rw [hrun, run_bind, hfl]
-      exact write_iptr_run hcan (by rw [get?_insert_ne (by decide)]; exact hlog)
+    refine rmw_finish_st hR he k A (o.res x y) (o.kst x y) hf hflags hwin hrun hcan hpc
+      fun af => ?_
     have h := hstep af
-    simp only [memNext, hwr, ↓reduceIte] at h
-    obtain ⟨-, hQC⟩ := storeW_all h
-    obtain ⟨hQ, hC⟩ := hQC
-    have hn8 : wsz w ≤ 8 := by rcases wsz_cases w with h | h | h | h <;> omega
-    rw [bytes_wsz] at hwin
-    exact sim_storeN_flags_rip hn8 hR he hf _ _ _ _ _ _ cs hwin hrun2 hQ
-      (by simp only [bytes_wsz, res_toInt]) rfl rfl rfl rfl hpc' hC.1
+    simpa only [memNext, hwr, ↓reduceIte] using h
 
 omit [SailChoice] in
 /-- `Reg64s.set` at any width writes the merged 64-bit value (`set_narrow` at every width). -/

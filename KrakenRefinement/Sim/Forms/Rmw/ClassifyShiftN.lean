@@ -1,7 +1,9 @@
 import KrakenRefinement.Sim.Forms.Rot816.Classify
 
 /-!
-# Stage S4 (read-modify-write): Boolean classifier of `S_rmwShiftN` (imports only Kraken)
+# Stage S4 (read-modify-write): Boolean classifier of `S_rmwShiftN`
+
+Imports only Kraken and `Sim/Forms/Rot816/Classify.lean` (itself Kraken-only, for `rotCount`).
 
 `rmwShiftNB` mirrors `S_rmwShiftN` (`Sim/Forms/RmwShiftN.lean`): `shl shr sar [m]` at widths 8
 and 16 with any count, and `rol ror rcl rcr [m]` at widths 8 and 16 with a literal `imm8` count

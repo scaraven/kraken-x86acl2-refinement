@@ -53,6 +53,7 @@ import KrakenRefinement.Ext.RmwShift
 import KrakenRefinement.Ext.RmwShiftWitness
 import KrakenRefinement.Ext.RmwShiftN
 import KrakenRefinement.Ext.RmwShiftNWitness
+import KrakenRefinement.Ext.RmwKindsWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -1067,3 +1068,28 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_rolMem_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteRmwShiftN
+-- Stage S4 (read-modify-write), close-out: one-step runs through the remaining operand kinds
+#check_std_axioms KrakenRefinement.Ext.addImm_first_step
+#check_std_axioms KrakenRefinement.Ext.addRm_first_step
+#check_std_axioms KrakenRefinement.Ext.test_first_step
+#check_std_axioms KrakenRefinement.Ext.sarCl_first_step
+#check_std_axioms KrakenRefinement.Ext.notMem_first_step
+#check_std_axioms KrakenRefinement.Ext.shl1Mem_first_step
+#check_std_axioms KrakenRefinement.Ext.rmwAlu_R_at
+#check_std_axioms KrakenRefinement.Ext.rmwAlu_headline
+#check_std_axioms KrakenRefinement.Ext.headline_ext_addImm_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_addRm_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_test_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_sarCl_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_notMem_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_shl1Mem_witness
+section ConcreteRmwKinds
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_addImm_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_addRm_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_test_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_sarCl_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_notMem_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_shl1Mem_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteRmwKinds
