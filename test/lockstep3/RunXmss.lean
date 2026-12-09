@@ -1,12 +1,12 @@
 import Lockstep3.Core
-import NativeRustcX64.Code.Common.Memcpy
-import NativeRustcX64.Code.Common.Memset
-import NativeRustcX64.Code.Xmss.XmssVerify
-import NativeRustcX64.Code.Common.KeccakF
-import NativeRustcX64.Code.Common.Update
-import NativeRustcX64.Code.Common.Finalize
-import NativeRustcX64.Code.Xmss.LayerRead
-import NativeRustcX64.Code.Xmss.WotsLeaf
+import NativeRustcX64AtAe85.Code.Common.Memcpy
+import NativeRustcX64AtAe85.Code.Common.Memset
+import NativeRustcX64AtAe85.Code.Xmss.XmssVerify
+import NativeRustcX64AtAe85.Code.Common.KeccakF
+import NativeRustcX64AtAe85.Code.Common.Update
+import NativeRustcX64AtAe85.Code.Common.Finalize
+import NativeRustcX64AtAe85.Code.Xmss.LayerRead
+import NativeRustcX64AtAe85.Code.Xmss.WotsLeaf
 import KrakenRefinement.Encoder.Hints
 import HwVec.Emit
 
@@ -41,7 +41,7 @@ Layouts.
 -/
 
 open Kraken (Labels label? gotSlot? label! gotSlot!)
-open Lean KrakenRefinement KrakenRefinement.Check Lockstep3 NativeRustcX64
+open Lean KrakenRefinement KrakenRefinement.Check Lockstep3 NativeRustcX64AtAe85
 
 namespace Lockstep3.Xmss
 
@@ -229,7 +229,7 @@ def shift8 (pr : Prepared) : Except String (Array Dir × Nat × Array Nat × Str
   let some lastAlign := (List.range wds.length).reverse.find? fun k =>
       match wds[k]!.d with | .instr (.regular _ _ (.nopalign _ _)) => true | _ => false
     | throw "no align in wots_leaf"
-  let L0 : Labels := ⟨fun _ => 0, gotFn pr.got⟩
+  let L0 : Labels := ⟨fun _ => some 0, gotFn pr.got⟩
   let some kChange := (List.range lastAlign).reverse.find? fun k =>
       match wds[k]!.d with
       | .instr i@(.regular _ _ op) =>
