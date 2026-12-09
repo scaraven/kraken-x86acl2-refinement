@@ -16,16 +16,18 @@ import KrakenRefinement.Sim.Forms.AddrAny.Movsx32A
 import KrakenRefinement.Sim.Forms.AddrAny.MemSrc32A
 import KrakenRefinement.Sim.Forms.AddrAny.AluCarry32A
 import KrakenRefinement.Sim.Forms.AddrAny.Misc32A
+import KrakenRefinement.Sim.Forms.AddrAny.ImulRmi32A
 
 /-!
 # Stage S7 (`AddrAny`): the batch `S_addrAny`
 
 The disjunction of the 39 `…Any` forms of `Sim/Forms/AddrAny/` (the scalar memory forms of
 earlier stages, each for every address-size-64 memory operand: `AddrExpr` with a base register,
-`rip` or no base, any index, any displacement) and of the 19 address-size-32 forms
+`rip` or no base, any index, any displacement) and of the 21 address-size-32 forms
 `Movsx8M64A` … `Movsx16M32A` (`Sim/Forms/AddrAny/Movsx32A.lean`), `Movzx8M64A` … `Imul1M32A`
 (`Sim/Forms/AddrAny/MemSrc32A.lean`), `AdcRM64A`, `SbbRM64A` (`AluCarry32A.lean`) and
-`Movsxd64MA`, `JmpMemA`, `CallMemA` (`Misc32A.lean`), base register with an optional index, and
+`Movsxd64MA`, `JmpMemA`, `CallMemA` (`Misc32A.lean`), `ImulRMI64A`, `ImulRMI32A`
+(`ImulRmi32A.lean`), base register with an optional index, and
 `instrSim_addrAny`, assembled with `instrSim_or`. The operands the encoder refuses (a `rip` base
 with an index, an `rsp` index) satisfy the predicates and are covered vacuously through
 `Encodable`, as the `rsp` index is in the `MemIx` forms. The batch enters `S_ext` through
@@ -98,7 +100,9 @@ def S_addrAny (i : Instr) : Prop :=
     SbbRM64A i ∨
     Movsxd64MA i ∨
     JmpMemA i ∨
-    CallMemA i
+    CallMemA i ∨
+    ImulRMI64A i ∨
+    ImulRMI32A i
 
 theorem instrSim_addrAny : InstrSimFor Enc.enc S_addrAny :=
   instrSim_or instrSim_movLoad64Any <|
@@ -158,6 +162,8 @@ theorem instrSim_addrAny : InstrSimFor Enc.enc S_addrAny :=
     instrSim_or instrSim_sbbRM64A <|
     instrSim_or instrSim_movsxd64MA <|
     instrSim_or instrSim_jmpMemA <|
-    instrSim_callMemA
+    instrSim_or instrSim_callMemA <|
+    instrSim_or instrSim_imulRMI64A <|
+    instrSim_imulRMI32A
 
 end KrakenRefinement.Sim.AddrAny

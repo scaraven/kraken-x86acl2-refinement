@@ -1721,3 +1721,15 @@ end ConcreteAddrAnyX
 #check_std_axioms KrakenRefinement.Sim.AddrAny.callMemA_instrEffect
 #check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_jmpMemA
 #check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_callMemA
+-- Stage S7 pass 3: address size 32, imul r, m, imm
+#check_std_axioms KrakenRefinement.Model.AddrAny.operand_mem67_run_nib
+#check_std_axioms KrakenRefinement.Model.AddrAny.imul_rmi64_67_exec_run
+#check_std_axioms KrakenRefinement.Model.AddrAny.imul_rmi32_67_exec_run
+#check_std_axioms KrakenRefinement.Sim.AddrAny.ff_ashape32
+#check_std_axioms KrakenRefinement.Sim.AddrAny.enc_ashape_imm32
+#check_std_axioms KrakenRefinement.Sim.AddrAny.enc_imulRMI64A
+#check_std_axioms KrakenRefinement.Sim.AddrAny.enc_imulRMI32A
+#check_std_axioms KrakenRefinement.Sim.AddrAny.imulRMI64A_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.imulRMI32A_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_imulRMI64A
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_imulRMI32A
