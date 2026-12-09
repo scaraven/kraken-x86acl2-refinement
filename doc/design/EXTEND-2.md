@@ -5,13 +5,27 @@ merged in order. The round-1 plan and its stage notes are in `EXTEND-ABC.md`; it
 tables are the cell list this round draws on, and cells are counted the way §1.7 counts them
 (operation × width × operand kind). Each stage has its own section below.
 
-## Stage S6 as landed (`S_narrowShift`)
+## Stage S6 as landed (`S_narrowShift`, `S_narrowCarry`, `S_narrowMul`, `S_narrowImul`)
 
 **Scope.** S6 was planned as the narrow register cells of the §1.7 residue: narrow shifts,
 `adc`/`sbb`, `mul`/`imul`, `shld`/`shrd` W16, `movsx`/`movzx`, `mov`, `cmovcc`, `bt` and `lea`
-at W8/W16, and `push`/`pop` W16 (recorded only). It landed the shift cells only: 10 cells, all
-of them swept on hardware. Every other cell was swept as well, and all of them agree; they are
-listed under "Not done" below.
+at W8/W16, and `push`/`pop` W16 (recorded only). Every cell was swept on hardware first. S6
+landed 24 of the 40 provable cells, as four batches appended to `S_A` in this order:
+
+| set | cells | subsection |
+|---|---|---|
+| `S_narrowShift` | 10: `sar` W8/W16 imm and cl, `shl`/`shr` W16 imm, `shl`/`shr` W8/W16 cl | `S_narrowShift` below |
+| `S_narrowCarry` | 8: `adc`/`sbb` W8/W16 r,r and r,imm | `S_narrowCarry` below |
+| `S_narrowMul` | 4: one-operand `mul`/`imul` W8/W16 | `S_narrowMul` below |
+| `S_narrowImul` | 2: `imul` W16 r,r and r,r,imm | `S_narrowImul` below |
+
+The other 16 provable cells (and the 2 recorded-only `push`/`pop` cells) agree on hardware as
+well; they are listed under "Not done" below. Each batch's witness file follows E8's and E11's
+pattern: one program with every form of the batch (classified, laid out, its bytes checked), and
+`headline_ext` applied to concrete one-step Kraken runs of two of its forms, not to one run
+through the whole program.
+
+### `S_narrowShift` (narrow shifts, 10 cells)
 
 **The set.** `KR/Sim/Forms/NarrowShift.lean` defines `S_narrowShift` (a `def`). It is the
 disjunction of ten form predicates (`KR/Sim/Forms/NarrowShift/Forms.lean`). Each predicate takes
@@ -100,40 +114,16 @@ The ten proved cells have 4,221 vectors:
 | `sar`/`shl`/`shr` W16 cl | 422 each |
 
 The vectors cover:
-- every masked count 0..63, plus 0x80, 0xA1 and 0xFF as an imm8 and in `cl`;
+- every count byte 0..63 (masked to 0..31), plus 0x80, 0xA1 and 0xFF as an imm8 and in `cl`;
 - six operand values;
-- the six status flags all clear or all set before the operation;
+- CF, ZF, SF and OF all clear or all set before the operation (PF and AF as drawn by the
+  harness);
 - `sil`, `r9b`, `si` and `r9w`;
 - `cl` and `cx` as the destination of their own count;
 - `ah` and `ch` (not admitted; they agree as well).
 
 All 4,221 agree among the model, Kraken and the CPU (an AMD EPYC 9254), with undefined flags
 masked.
-
-The whole sweep is 6,779 vectors: 6,519 agree, and 260 are `shld`/`shrd` W16 at a masked count
-above 16. Kraken's result there is a word-valued `undefined`, which `hw.py` compares against a
-sample of its leaves only. `summarize.py` lists those rows as `kraken-undefined`. They are not
-disagreements, but they are not proved either. No model or Kraken defect was found, so no I-6x
-issue was opened.
-
-**Not done** (no blocker found on hardware; each cell needs its own model run and Kraken
-effect; the `adc`/`sbb`, one-operand `mul`/`imul` and 16-bit `imul` rows of the first pass's
-list landed as `S_narrowCarry`, `S_narrowMul` and `S_narrowImul`, below):
-
-| cells | count | estimate |
-|---|---|---|
-| `shld`/`shrd` W16 imm and cl | 4 | about 1 day. For counts above 16, the model's `undef_read` result must be matched with Kraken's undefined word |
-| `movsx` r16←r8; `movzx` r16←r8, r64←r8, r64←r16 | 4 | about half a day |
-| `mov` W8/W16 r,r and r,imm | 4 | about half a day |
-| `cmovcc` W16 | 1 | about half a day |
-| `bt` W16 reg and imm | 2 | about half a day, reusing E11's `bt` |
-| `lea r16` | 1 | about half a day |
-| `push`/`pop` W16 | 2 | recorded only, as the brief asks |
-
-Counted as §1.7 counts, S6 landed 24 of the 40 cells in its brief that were to be proved (42
-with the two recorded-only `push`/`pop` cells): the 10 shift cells, the 8 `adc`/`sbb` cells, the
-4 one-operand `mul`/`imul` cells and the 2 two- and three-operand `imul` W16 cells. The list is the `cell` column of
-`test/hw/s6/run.out`, minus `push16` and `pop16`.
 
 §1.7's shift row says "Narrow `sar`/`shl`/`shr` (14)", but the cells it lists add up to 10
 (4 + 2 + 4). The 10 are what S6 proved.
@@ -192,6 +182,13 @@ The encoder is unchanged, so no G-enc rows were added.
 (0, 0x7f/0x7fff, 0x80/0x8000, 0xff/0xffff, nibble carries), `ah`/`bh`, `sil`/`dil`, `r9b`/`r10b`,
 `r9w`/`r10w`, source = destination, and immediates 0, 1, 0x7f, 0x80, 0xff (and at W16 0xff80,
 0xffff, 0x7fff, 0x8000, 0x1234) on `al`/`ax` (accumulator), `bx`, `si`, `r9w`, `ah`, `bl`.
+
+That sweep runs the encoder's default hint only, so it executes the E-G opcodes `10 11 18 19`
+and, on `al`/`ax`, only the accumulator forms. The proofs cover every hint. `test/hw/s6/hint/`
+runs the remaining encodings, through `RunCases.lean` with `HW_HINT`: 224 vectors under `swap`
+(the G-E opcodes `12 13 1A 1B`, with `ah`/`bh`, `sil`/`dil`, REX registers and both CF values)
+and 260 under `noAcc` (`80`, `66 81` and `66 83` on `al`/`ax`). `run.out` tallies the opcode
+bytes actually run; all 484 agree.
 
 ### `S_narrowMul` (one-operand `mul`/`imul`, 4 cells)
 
@@ -297,8 +294,38 @@ The encoder is unchanged, so no G-enc rows were added.
 
 **Hardware.** The first pass's sweep covers the 2 cells with 176 vectors (`imul16rr` 36,
 `imul16rri` 140), all `agree` in `test/hw/s6/run.out`, SF ZF AF PF masked. `imul16rr`: the
-16-bit product edge pairs of `MP[16]` on `ax, bx`, `r9w, r10w` and `si, si`, with the flags all
-clear or all set before. `imul16rri`: sources 0, 1, 0x7fff, 0x8000, 0xffff, 0x100, 0xff times
-immediates 3, -1, 127, -128 (byte form) and 300, -300, 32767, -32768 (word form) and 0, on
-`ax, bx` and `bx, bx` (destination = source, the bytes of the two-operand spelling), and `r9w,
-r10w` for 3 and -300.
+16-bit product edge pairs of `MP[16]` on `ax, bx`, `r9w, r10w` and `si, si`, with CF, ZF, SF
+and OF all clear or all set before. `imul16rri`: sources 0, 1, 0x7fff, 0x8000, 0xffff, 0x100,
+0xff times immediates 3, -1, 127, -128 (byte form) and 300, -300, 32767, -32768 (word form) and
+0, on `ax, bx` and `bx, bx` (destination = source, the bytes of the two-operand spelling), and
+`r9w, r10w` for 3 and -300.
+
+### The whole sweep, the count, and what is not done
+
+The whole sweep is 6,779 vectors: 6,387 agree, and 392 are `shld`/`shrd` W16 at a masked count
+above 16. Kraken's result there is a word-valued `undefined`, which `hw.py` compares against a
+sample of its leaves only: for 260 of the 392 no sampled leaf matched the CPU (`KRAKEN WRONG` in
+`hw.py`'s terms), for the other 132 one did. `summarize.py` lists all 392 as `kraken-undefined`:
+they are not disagreements, but they are not defined agreement either, and the cells are not
+proved. The 472 `shld`/`shrd` rows at masked counts 0..16 agree. No model or Kraken defect was
+found, so no I-6x issue was opened.
+
+**Not done** (no blocker found on hardware; each cell needs its own model run and Kraken
+effect; the `adc`/`sbb`, one-operand `mul`/`imul` and 16-bit `imul` rows of the first pass's
+list landed as `S_narrowCarry`, `S_narrowMul` and `S_narrowImul`, above):
+
+| cells | count | estimate |
+|---|---|---|
+| `shld`/`shrd` W16 imm and cl | 4 | about 1 day. For counts above 16, the model's `undef_read` result must be matched with Kraken's undefined word |
+| `movsx` r16←r8; `movzx` r16←r8, r64←r8, r64←r16 | 4 | about half a day |
+| `mov` W8/W16 r,r and r,imm | 4 | about half a day |
+| `mov` W8/W16 r,[m] loads (optional in the brief) | not swept | not started: no vectors were generated for them |
+| `cmovcc` W16 | 1 | about half a day |
+| `bt` W16 reg and imm | 2 | about half a day, reusing E11's `bt` |
+| `lea r16` | 1 | about half a day |
+| `push`/`pop` W16 | 2 | recorded only, as the brief asks |
+
+Counted as §1.7 counts, S6 landed 24 of the 40 cells in its brief that were to be proved (42
+with the two recorded-only `push`/`pop` cells): the 10 shift cells, the 8 `adc`/`sbb` cells, the
+4 one-operand `mul`/`imul` cells and the 2 two- and three-operand `imul` W16 cells. The list is
+the `cell` column of `test/hw/s6/run.out`, minus `push16` and `pop16`.

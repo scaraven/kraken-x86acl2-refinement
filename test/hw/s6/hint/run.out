@@ -1,0 +1,23 @@
+vectors: 484 of 484 cases
+opcode bytes run (prefixes 66/REX kept), per cell:
+  adc16ri-noacc    {'66 81': 30, '66 83': 50}
+  adc16rr-swap     {'66 13': 16, '6645 13': 16, '6641 13': 16}
+  adc8ri-noacc     {' 80': 50}
+  adc8rr-swap      {' 12': 32, '45 12': 16, '40 12': 16}
+  sbb16ri-noacc    {'66 81': 30, '66 83': 50}
+  sbb16rr-swap     {'66 1b': 16, '6645 1b': 16, '6641 1b': 16}
+  sbb8ri-noacc     {' 80': 50}
+  sbb8rr-swap      {' 1a': 32, '45 1a': 16, '40 1a': 16}
+{"mutation": null, "classes": {"agree": 484}, "missing_results": 0, "model_frame_false": 0}
+adc16ri         80  {'agree': 80}
+adc16rr         48  {'agree': 48}
+adc8ri          50  {'agree': 50}
+adc8rr          64  {'agree': 64}
+sbb16ri         80  {'agree': 80}
+sbb16rr         48  {'agree': 48}
+sbb8ri          50  {'agree': 50}
+sbb8rr          64  {'agree': 64}
+total 484 {'agree': 484}
+kraken-undefined rows that hw.py classed KRAKEN WRONG (the rest matched a sampled leaf): 0
+rows neither agree nor kraken-undefined: 0
+

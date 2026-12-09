@@ -35,13 +35,14 @@ sbb8rr          62  {'agree': 62}
 shl16cl        422  {'agree': 422}
 shl16i         414  {'agree': 414}
 shl8cl         431  {'agree': 431}
-shld16cl       219  {'agree': 153, 'kraken-undefined': 66}
-shld16i        213  {'kraken-undefined': 64, 'agree': 149}
+shld16cl       219  {'agree': 120, 'kraken-undefined': 99}
+shld16i        213  {'kraken-undefined': 97, 'agree': 116}
 shr16cl        422  {'agree': 422}
 shr16i         414  {'agree': 414}
 shr8cl         431  {'agree': 431}
-shrd16cl       219  {'agree': 153, 'kraken-undefined': 66}
-shrd16i        213  {'kraken-undefined': 64, 'agree': 149}
-total 6779 {'agree': 6519, 'kraken-undefined': 260}
+shrd16cl       219  {'agree': 120, 'kraken-undefined': 99}
+shrd16i        213  {'kraken-undefined': 97, 'agree': 116}
+total 6779 {'agree': 6387, 'kraken-undefined': 392}
+kraken-undefined rows that hw.py classed KRAKEN WRONG (the rest matched a sampled leaf): 260
 rows neither agree nor kraken-undefined: 0
 
