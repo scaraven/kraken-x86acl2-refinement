@@ -52,8 +52,8 @@ evidence); `test/hw/bt` 19 agree, identical; `e1`, `unary2`,
 `run.out` byte for byte. `lake build Lockstep3 HwVec ModelSmoke` passes (`ModelSmoke`
 reproduces the v4.29 outputs). Lockstep3 was rerun reduced, `forms` only with 2 start states
 instead of 12 (`python3 test/lockstep3/run.py forms --work W --jobs 6 --nstates 2 --k 10`, 7 min
-wall; `test/lockstep3/results/forms-s3-reduced.md`): 538 runs, 90 forms, 5,901 Kraken steps,
-0 failures, 0 mirror or block differences, 1 program not run (the I-2 `nopalign` size-0
+wall; `test/lockstep3/results/forms-s3-reduced.md`, per-form rows included): 538 generated
+programs (537 run), 90 forms, 5,901 Kraken steps, 0 failures, 0 mirror or block differences, 1 program not run (the I-2 `nopalign` size-0
 directive, as in the stored `forms.md`). The full lockstep3 (12 states, directed, xmss) was not
 rerun.
 

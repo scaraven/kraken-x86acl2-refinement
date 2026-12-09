@@ -9,11 +9,13 @@ landed").
 `bts r/m, r` (`0F AB`, `x86_bts_0f_ab`, `vendor/x86isa/Out/Bit.lean:117-199`) and `bts r/m, imm8`
 (`0F BA /5`, `x86_bt_bts_btr_btc_0f_ba`, `Out/Bit.lean:371`) compute the new base as
 `changeSlice_int (toNatInt bitbase) bitoffset 1 1` (`Out/Prelude.lean:408-409`), that is
-`set_slice_int 1 x low (get_slice_int 1 1 0)`. lean-sail's `set_slice_int len n lo x` is
+`set_slice_int 1 x low (get_slice_int 1 1 0)`. In lean-sail v6 (`c816ea7a`, the pin until
+round 2 stage S3) `set_slice_int len n lo x` was
 `BitVec.toInt (BitVec.updateSubrange' (BitVec.ofInt len n) lo len x)`
-(`vendor/lean-sail/Sail/Common.lean:255-256`): `len` is the width of the whole intermediate
-value, not of the slice. With `len = 1` the base is cut to one bit before the update, so the
-result is 0 or −1, not the base with bit `low` set. The architecture (and Kraken,
+(v6 `Sail/Common.lean:255-256`): `len` was the width of the whole intermediate value, not of
+the slice. With `len = 1` the base was cut to one bit before the update, so the result was 0
+or −1, not the base with bit `low` set. (The fixed definition is now at
+`vendor/lean-sail/Sail/Common.lean:246-248`; see "Resolution".) The architecture (and Kraken,
 `Semantics.lean:913-926`) set the selected bit and keep the others. `btr` (`0F B3`) and `btc`
 (`0F BB`) go through the same helper; they are not Kraken operations, so no Kraken program
 contains them. `bt` writes no register and is not affected.
