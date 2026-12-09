@@ -1,7 +1,9 @@
-# ExecDiff on scaraven/kraken@f714b538, Lean v4.36.0, 2026-12-09 (port pass 2).
-# LEAN_BACKTRACE=0; the PANIC lines (Kraken.unresolvedLabel, see README) are dropped here and counted.
+# ExecDiff on scaraven/kraken@f714b538, Lean v4.36.0, 2026-12-09 (port fix round 1: adds the
+# count of eval cases whose program defines a label twice, for which no fakeHost exists).
+# LEAN_BACKTRACE=0; the PANIC lines (Kraken.unresolvedLabel, see README) are dropped here and
+# counted per label.
 
-## LEAN_BACKTRACE=0 EXECDIFF_CORPORA=13 timeout 3000 lake env lean test/exec-diff/ExecDiff.lean   (exit 0)
+## LEAN_BACKTRACE=0 EXECDIFF_CORPORA=123 timeout 3000 lake env lean test/exec-diff/ExecDiff.lean   (exit 0)
 # PANIC lines: 10311
 [corpus 1] 82 asm files
 eval-vs-evalT cases: 246, agree: 246, skipped (outOfFuel): 0, of which shown divergent (block-start state repeats): 0
@@ -11,30 +13,45 @@ eval-vs-evalT cases: 246, agree: 246, skipped (outOfFuel): 0, of which shown div
 evalEffects-vs-evalEffectsT cases: 4281, agree: 4281; some 4257 (undefined seen 393), none 24
 divergence walks: block transitions by Kraken's handler 0, disagreeing with the mirror 0
 max (prog.map fakeSizeBound).sum over the eval cases: 1290 (fakeHost needs < 65536)
+eval cases whose program defines a label twice (no fakeHost; Host-free link only): 0
+mismatches: 0
+[+ corpus 2]
+eval-vs-evalT cases: 285, agree: 285, skipped (outOfFuel): 0, of which shown divergent (block-start state repeats): 0
+  results: ok 198, unimplemented 2, #GP 1, unmapped load 1, unmapped store 1
+  coverage: runs resolving >= 1 undefined 61, runs with >= 2 blocks 170, blocks in total 2420
+            until_ true at start 0, until_ stopped the run after >= 1 block 198
+evalEffects-vs-evalEffectsT cases: 4281, agree: 4281; some 4257 (undefined seen 393), none 24
+divergence walks: block transitions by Kraken's handler 0, disagreeing with the mirror 0
+max (prog.map fakeSizeBound).sum over the eval cases: 1290 (fakeHost needs < 65536)
+eval cases whose program defines a label twice (no fakeHost; Host-free link only): 0
 mismatches: 0
 [+ corpus 3]
-eval-vs-evalT cases: 2246, agree: 1707, skipped (outOfFuel): 539, of which shown divergent (block-start state repeats): 531
-  results: ok 513, unimplemented 410, #GP 179, unmapped load 474, unmapped store 49
-  coverage: runs resolving >= 1 undefined 269, runs with >= 2 blocks 798, blocks in total 8552
-            until_ true at start 205, until_ stopped the run after >= 1 block 308
+eval-vs-evalT cases: 2285, agree: 1746, skipped (outOfFuel): 539, of which shown divergent (block-start state repeats): 531
+  results: ok 547, unimplemented 412, #GP 180, unmapped load 475, unmapped store 50
+  coverage: runs resolving >= 1 undefined 293, runs with >= 2 blocks 822, blocks in total 8651
+            until_ true at start 205, until_ stopped the run after >= 1 block 342
 evalEffects-vs-evalEffectsT cases: 39402, agree: 39402; some 20931 (undefined seen 5007), none 18471
 divergence walks: block transitions by Kraken's handler 17486, disagreeing with the mirror 0
 max (prog.map fakeSizeBound).sum over the eval cases: 1290 (fakeHost needs < 65536)
+eval cases whose program defines a label twice (no fakeHost; Host-free link only): 804
 mismatches: 0
 [all]
-eval-vs-evalT cases: 2246, agree: 1707, skipped (outOfFuel): 539, of which shown divergent (block-start state repeats): 531
-  results: ok 513, unimplemented 410, #GP 179, unmapped load 474, unmapped store 49
-  coverage: runs resolving >= 1 undefined 269, runs with >= 2 blocks 798, blocks in total 8552
-            until_ true at start 205, until_ stopped the run after >= 1 block 308
+eval-vs-evalT cases: 2285, agree: 1746, skipped (outOfFuel): 539, of which shown divergent (block-start state repeats): 531
+  results: ok 547, unimplemented 412, #GP 180, unmapped load 475, unmapped store 50
+  coverage: runs resolving >= 1 undefined 293, runs with >= 2 blocks 822, blocks in total 8651
+            until_ true at start 205, until_ stopped the run after >= 1 block 342
 evalEffects-vs-evalEffectsT cases: 39402, agree: 39402; some 20931 (undefined seen 5007), none 18471
 divergence walks: block transitions by Kraken's handler 17486, disagreeing with the mirror 0
 max (prog.map fakeSizeBound).sum over the eval cases: 1290 (fakeHost needs < 65536)
+eval cases whose program defines a label twice (no fakeHost; Host-free link only): 804
 mismatches: 0
-time 90507 ms
-wall 94.08 user 93.18
+time 93945 ms
+wall 97.83 user 96.74
 
-## LEAN_BACKTRACE=0 EXECDIFF_CORPORA=4 XMSS_ASM=<leanVM ae850bda formal/lean_sig_asm/rustc/asm/signatures-x86_64.s> timeout 3000 lake env lean test/exec-diff/ExecDiff.lean   (exit 0)
-# PANIC lines: 84
+## LEAN_BACKTRACE=0 EXECDIFF_CORPORA=4 XMSS_ASM=<leanVM ae850bda formal/lean_sig_asm/rustc/asm/signatures-x86_64.s, sha256 4cd020e3…> timeout 3000 lake env lean test/exec-diff/ExecDiff.lean   (exit 0)
+# PANIC lines: 84, by label:
+#       12 .Lanon.d9de0f74e5092ce4fc2069d197adfd4c.5
+#       72 _RNvCs5fGHjzWXRav_7___rustc17rust_begin_unwind
 [+ corpus 4] parsed functions 12: #[memcpy, memset, xmss_verify, _RNvNtCs1gUZZmupoa8_4core9panicking9panic_fmt, _RNvNtNtCs1gUZZmupoa8_4core5slice5index16slice_index_fail, _RNvNtCs1gUZZmupoa8_4core9panicking5panic, _RNvNtCs1gUZZmupoa8_4core6option13unwrap_failed, _RNvCsndc0WgnAaH_9keccak2568keccak_f, _RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher6update, _RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher8finalize, _RNvMs_NtCs7Pyp4CbMBld_9lean_xmss6schemeNtB4_14LayerSignature4read, _RNvNtCs7Pyp4CbMBld_9lean_xmss4wots9wots_leaf]; not parsed: #[_RNvCs5fGHjzWXRav_7___rustc17rust_begin_unwind, sphincs_verify]
 [all]
 eval-vs-evalT cases: 48, agree: 24, skipped (outOfFuel): 24, of which shown divergent (block-start state repeats): 24
@@ -44,8 +61,7 @@ eval-vs-evalT cases: 48, agree: 24, skipped (outOfFuel): 24, of which shown dive
 evalEffects-vs-evalEffectsT cases: 0, agree: 0; some 0 (undefined seen 0), none 0
 divergence walks: block transitions by Kraken's handler 880, disagreeing with the mirror 0
 max (prog.map fakeSizeBound).sum over the eval cases: 27225 (fakeHost needs < 65536)
+eval cases whose program defines a label twice (no fakeHost; Host-free link only): 0
 mismatches: 0
-time 182264 ms
-wall 183.74 user 182.63
-
-## LEAN_BACKTRACE=0 EXECDIFF_CORPORA=2: see README (39/39)
+time 184408 ms
+wall 186.32 user 185.15

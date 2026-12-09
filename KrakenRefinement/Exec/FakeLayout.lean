@@ -15,7 +15,10 @@ So `fakeLayout_size_lt`: a program whose `fakeSizeBound`s sum to less than `2^16
 `Host` whose `exe` is exactly `prog.fakeLayout` and whose labels are the default labels
 `Executable.eval` uses (no GOT slots), so the `Host` theorems (`evalT_ok_host`,
 `evalT_none_ok_host`, `evalT_none_error_host`, `fuzzStep_leaf`, `fuzzStep_unique`) apply to the
-runner's programs.
+runner's programs that define no label twice. Upstream's `WellFormedLayout` forces the
+distinct-labels condition (`unique_labels`), and many random programs fail it (804 of the 2000 of
+the exec-diff corpus 3, which counts them). For those only the Host-free `evalT_ok`/`evalT_error`
+with `Step1Leaf.post` link `eval` to `step1`.
 -/
 
 namespace KrakenRefinement.Exec

@@ -17,28 +17,51 @@ pin: corpus 2 agrees 39/39 with 0 mismatches; the mutation checks report 14 (`ru
 (`const`) mismatches and fail, as they should.
 
 **Run with `LEAN_BACKTRACE=0`.** Upstream's `Kraken.unresolvedLabel` (`Kraken/Layout.lean`) is
-opaque in proofs but `panic!`s when run, and the random and hardware-test programs reference
-undefined labels on purpose (the `runs resolving >= 1 undefined` counter). Each panic prints a
-message and, by default, a symbolised backtrace; `#eval` collects all of it, and the output grows
-by about 14 kB per panic (858 panics, 12 MB, for 200 random cases). Corpora 1+3 panic 10311 times. With backtraces on, the run did
-not finish: after the summary reached `progress.log`, one `lean` thread spent more than 30 minutes
-on the output, and 100 vs 200 random cases took about 80 s vs 276 s after the `#eval` returned (superlinear). The
-panics do not change any result: the panicking call returns its default value, and `eval` and
-`evalT` call the same `label!`. Every comparison above and below agrees. With `LEAN_BACKTRACE=0` the panic is one
-line. All four corpora then run and exit 0. Full output, without the PANIC lines, is in
-`RESULTS-upstream.txt`:
+opaque in proofs but `panic!`s when run. Three corpora evaluate labels their programs do not
+define (the `runs resolving >= 1 undefined` counter):
+* the random and hardware-test programs (corpora 1 and 3) do so on purpose;
+* corpus 4 parses only the text of 12 functions of the ae850bda file. Its 84 panics are 72 calls
+  into `rust_begin_unwind` (which the harness does not parse; the panic paths call it) and 12 reads
+  of `.Lanon.d9de0f74e5092ce4fc2069d197adfd4c.5`, the Keccak round-constant table in `.rodata`,
+  which the harness does not lay out. This is a property of the harness's parse, not of the hosts
+  of the headlines: `sixHost` lays out the round-constant table (`rodata_label`), and
+  `Programs/Resolved.lean` and `Programs/ResolvedFns.lean` prove that every label used by
+  `sixHost`, `verifyHost` and the twelve per-function hosts has an address.
+
+Each panic prints a message and, by default, a symbolised backtrace; `#eval` collects all of it,
+and the output grows by about 14 kB per panic (858 panics, 12 MB, for 200 random cases). Corpora
+1+3 panic 10311 times. With backtraces on, the run did not finish: after the summary reached
+`progress.log`, one `lean` thread spent more than 30 minutes on the output, and 100 vs 200 random
+cases took about 80 s vs 276 s after the `#eval` returned (superlinear). The panics do not change
+any result: the panicking call returns its default value, and `eval` and `evalT` call the same
+`label!`. With `LEAN_BACKTRACE=0` the panic is one line. All four corpora then run and exit 0.
+
+**Programs that define a label twice.** `fakeHost` (`Exec/FakeLayout.lean`) needs
+`(Kraken.Program.labels prog).Nodup`, because upstream's `WellFormedLayout` has `unique_labels`.
+The harness counts the eval cases whose program fails it (`eval cases whose program defines a
+label twice`). It does not reject them: the eval-vs-evalT comparison does not need a `Host`, and
+the Host-free `evalT_ok`/`evalT_error` with `Step1Leaf.post` link `eval` to `step1` for every
+executable. Only the `*_host` theorems reached through `fakeHost` do not apply to them. Corpora 1,
+2 and 4 have none; corpus 3 has 804 of its 2000 random programs.
+
+Full output, without the PANIC lines, is in `RESULTS-upstream.txt`:
 
 ```
-corpora 1+3 (94 s, exit 0, 10311 PANIC lines):
-eval-vs-evalT cases: 2246, agree: 1707, skipped (outOfFuel): 539, of which shown divergent (block-start state repeats): 531
+corpora 1+2+3 (98 s, exit 0, 10311 PANIC lines):
+[corpus 1] eval-vs-evalT cases: 246, agree: 246
+[+ corpus 2] eval-vs-evalT cases: 285, agree: 285          (corpus 2: 39/39)
+[all]
+eval-vs-evalT cases: 2285, agree: 1746, skipped (outOfFuel): 539, of which shown divergent (block-start state repeats): 531
 evalEffects-vs-evalEffectsT cases: 39402, agree: 39402
 divergence walks: block transitions by Kraken's handler 17486, disagreeing with the mirror 0
 max (prog.map fakeSizeBound).sum over the eval cases: 1290 (fakeHost needs < 65536)
+eval cases whose program defines a label twice (no fakeHost; Host-free link only): 804
 mismatches: 0
-corpus 4, leanXMSS ae850bda (184 s, exit 0):
+corpus 4, leanXMSS ae850bda (186 s, exit 0, 84 PANIC lines):
 eval-vs-evalT cases: 48, agree: 24, skipped (outOfFuel): 24, of which shown divergent (block-start state repeats): 24
 divergence walks: block transitions by Kraken's handler 880, disagreeing with the mirror 0
 max (prog.map fakeSizeBound).sum over the eval cases: 27225 (fakeHost needs < 65536)
+eval cases whose program defines a label twice (no fakeHost; Host-free link only): 0
 mismatches: 0
 ```
 

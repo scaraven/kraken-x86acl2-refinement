@@ -52,6 +52,10 @@ structure Stats where
   blocks : Nat := 0
   -- largest `(prog.map fakeSizeBound).sum` over the programs of the `eval` cases
   maxBound : Nat := 0
+  -- `eval` cases whose program defines a label twice: `fakeHost` (which needs
+  -- `(Kraken.Program.labels prog).Nodup`) does not exist for them; only the Host-free
+  -- `evalT_ok`/`evalT_error` link `eval` to `Step1Leaf.post` there
+  dupLabels : Nat := 0
   -- divergence walks: block transitions where Kraken's handler and the mirror's disagree
   cycleDisagree : Nat := 0
   cycleBlocks : Nat := 0
@@ -156,6 +160,9 @@ def compareEval (FUEL : Nat) (name : String) (e : Executable) (s : MachineState)
     (until_ : MachineState → Bool) (labels : Labels) (st : Stats) : IO Stats := do
   let bound := (e.program.map (fakeSizeBound ·.directive)).sum
   let st := { st with maxBound := max st.maxBound bound }
+  let prog : Program := e.program.map (·.directive)
+  let st := if decide (Kraken.Program.labels prog).Nodup then st
+    else { st with dupLabels := st.dupLabels + 1 }
   let rT := match ← mutantMode with
     | none => evalT FUEL e s until_ labels
     | some m => evalMut (mutantResolver m) s FUEL e s until_ labels
@@ -481,6 +488,7 @@ def report (st : Stats) : String :=
   s!"evalEffects-vs-evalEffectsT cases: {st.effCases}, agree: {st.effAgree}; some {st.effSome} (undefined seen {st.effUndef}), none {st.effNone}\n" ++
   s!"divergence walks: block transitions by Kraken's handler {st.cycleBlocks}, disagreeing with the mirror {st.cycleDisagree}\n" ++
   s!"max (prog.map fakeSizeBound).sum over the eval cases: {st.maxBound} (fakeHost needs < 65536)\n" ++
+  s!"eval cases whose program defines a label twice (no fakeHost; Host-free link only): {st.dupLabels}\n" ++
   s!"mismatches: {st.mismatches.size}"
 
 /-- `$EXECDIFF_CORPORA` selects corpora by digit (default `1234`, all of them). -/
