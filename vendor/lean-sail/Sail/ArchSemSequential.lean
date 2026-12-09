@@ -85,10 +85,8 @@ def interpretSailEffects : PreSailM ue ty → ArchSemSeqM ue ty :=
     | .inl (.error err) => throw err
     | .inl (.ok eff) => interpretInstructionEffect eff
     | .inr choice =>
-      -- v4.36: `FinChoice` is a plain `def`, so `Decidable (0 < choice)` is no longer found by
-      -- instance search; supply `Nat.decLt` explicitly (same decision procedure as before).
-      haveI : Decidable ((0 : Nat) < choice) := Nat.decLt 0 choice
-      if h : (0 : Nat) < choice then pure (⟨0, h⟩ : Fin choice) else throw .Unreachable)
+       let c : Nat := choice
+       if h : 0 < c then pure (⟨0, h⟩ : Fin choice) else throw .Unreachable)
 
 -- A function to provide a default toplevel for Sail models
 
