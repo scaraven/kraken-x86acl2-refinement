@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Stage S7 (round 2): addressing-mode vectors, address size 64. Writes cases.tsv.
+
+Every scalar memory form of the stage, each with five operands that are not base+disp:
+  rip   F@GOTPCREL(%rip)   rip-relative; the disp32 is the GOT slot (0x600000) minus the end of
+                           the instruction, so the forms with an immediate after the displacement
+                           test that the address is relative to the end of the instruction
+  abs   0x600000           base-less absolute (ModRM 04 + SIB 25 + disp32; the encoder never
+                           uses ModRM 05, which is rip-relative in 64-bit mode)
+  ix1   0x10(,%rcx,1)      base-less with an index: rcx = heap (0x7ffe00001000)
+  ix8x  -0x8(,%r13,8)      base-less, REX.X index, scale 8: r13 = heap/8 + 4 -> heap + 0x18
+  ix2x  0x7f0(,%r12,2)     base-less, REX.X index r12 (index field 100 with REX.X), scale 2
+The GOT slot holds the address of F (lockstep3's `got`); the heap is random. jmp/call targets:
+the slot or heap word read is a canonical address (the GOT's F; the heap word is written to
+0x500000). Usage: python3 -I gen.py > cases.tsv
+"""
+HEAP = 0x7ffe00001000
+MODES = [
+    ("rip", "F@GOTPCREL(%rip)", "", "got"),
+    ("abs", "0x600000", "", "got"),
+    ("ix1", "0x10(,%rcx,1)", f"rcx={HEAP:#x}", ""),
+    ("ix8x", "-0x8(,%r13,8)", f"r13={HEAP // 8 + 4:#x}", ""),
+    ("ix2x", "0x7f0(,%r12,2)", f"r12={HEAP // 2:#x}", ""),
+]
+# heap address each base-less mode reads (for jmp/call targets)
+SLOT = {"ix1": HEAP + 0x10, "ix8x": HEAP + 0x18, "ix2x": HEAP + 0x7f0}
+
+FORMS = [
+    # (name, AT&T with {M}, extra regs, flags, kind)
+    ("movzx8_r32", "movzbl {M}, %eax", "rax=0xffffffffffffffff", "0000", "load"),
+    ("movzx16_r32", "movzwl {M}, %r9d", "r9=0xffffffffffffffff", "1111", "load"),
+    ("movzx8_r64", "movzbq {M}, %rax", "rax=0x1234", "0101", "load"),
+    ("movzx16_r64", "movzwq {M}, %r10", "r10=0x5555", "1010", "load"),
+    ("movsx8_r32", "movsbl {M}, %ecx", "", "0000", "load"),
+    ("movsx16_r32", "movswl {M}, %r11d", "r11=0xffffffffffffffff", "0000", "load"),
+    ("movsx8_r64", "movsbq {M}, %rdx", "", "1111", "load"),
+    ("movsx16_r64", "movswq {M}, %r8", "", "0000", "load"),
+    ("movsxd_r64", "movslq {M}, %r15", "", "0101", "load"),
+    ("load32", "movl {M}, %eax", "rax=0xffffffffffffffff", "0000", "load"),
+    ("load64", "movq {M}, %rsi", "", "1111", "load"),
+    ("store8", "movb %dl, {M}", "rdx=0x5a", "0000", "store"),
+    ("store16", "movw %r9w, {M}", "r9=0x1234", "0000", "store"),
+    ("store32", "movl %r10d, {M}", "r10=0x123456789abcdef0", "1010", "store"),
+    ("store64", "movq %r11, {M}", "r11=0xfedcba9876543210", "0101", "store"),
+    ("xor_mr64", "xorq %rbx, {M}", "rbx=0x00ff00ff00ff00ff", "0000", "rmw"),
+    ("xor_rm64", "xorq {M}, %rdx", "rdx=0x0f0f0f0f0f0f0f0f", "1111", "load"),
+    ("adc_rm64", "adcq {M}, %rax", "rax=0xffffffffffffffff", "1000", "load"),
+    ("sbb_rm64", "sbbq {M}, %rcx", "rcx=0x5", "1000", "load"),
+    ("lea32", "leal {M}, %eax", "rax=0xffffffffffffffff", "0000", "lea"),
+    ("lea64", "leaq {M}, %r9", "", "0000", "lea"),
+    ("cmov64_t", "cmovzq {M}, %rax", "rax=0x1", "0100", "load"),
+    ("cmov64_n", "cmovzq {M}, %rax", "rax=0x1", "0000", "load"),
+    ("cmov32_t", "cmovnel {M}, %ecx", "rcx=0xffffffffffffffff", "0000", "load"),
+    ("cmov32_n", "cmovnel {M}, %ecx", "rcx=0xffffffffffffffff", "0100", "load"),
+    ("imul_rm64", "imulq {M}, %rax", "rax=0x7", "0000", "load"),
+    ("imul_rm32", "imull {M}, %ecx", "rcx=0x10003", "0000", "load"),
+    ("mul64", "mulq {M}", "rax=0xffffffffffffffff,rdx=0x1", "0000", "load"),
+    ("mul32", "mull {M}", "rax=0xffffffff,rdx=0x1", "0000", "load"),
+    ("imul1_64", "imulq {M}", "rax=0xfffffffffffffff0", "0000", "load"),
+    ("imul1_32", "imull {M}", "rax=0x80000000", "0000", "load"),
+    ("tzcnt16", "tzcnt {M}, %ax", "rax=0xdeadbeefcafef00d", "0101", "load"),
+    ("tzcnt32", "tzcnt {M}, %ecx", "rcx=0xdeadbeefcafef00d", "1010", "load"),
+    ("tzcnt64", "tzcnt {M}, %rdx", "", "0000", "load"),
+    ("lzcnt16", "lzcnt {M}, %r8w", "r8=0x1111222233334444", "1111", "load"),
+    ("lzcnt32", "lzcnt {M}, %r9d", "", "0000", "load"),
+    ("lzcnt64", "lzcnt {M}, %r10", "", "0101", "load"),
+    ("popcnt16", "popcnt {M}, %ax", "rax=0xdeadbeefcafef00d", "1111", "load"),
+    ("popcnt32", "popcnt {M}, %esi", "", "0000", "load"),
+    ("popcnt64", "popcnt {M}, %rdi", "", "1010", "load"),
+    ("bsr16", "bsr {M}, %bx", "rbx=0x9999999999999999", "0000", "load"),
+    ("bsr32", "bsr {M}, %r11d", "", "1111", "load"),
+    ("bsr64", "bsr {M}, %r14", "", "0000", "load"),
+    ("jmp_m", "jmp *{M}", "", "0000", "branch"),
+    ("call_m", "call *{M}", "", "1111", "branch"),
+    # immediate after the displacement
+    ("movmi64", "movq $-1, {M}", "", "0000", "store"),
+    ("movmi32", "movl $0x11223344, {M}", "", "0000", "store"),
+    ("movmi16", "movw $0x1234, {M}", "", "1111", "store"),
+    ("movmi8", "movb $0x5a, {M}", "", "0000", "store"),
+    ("xormi8", "xorb $0x0f, {M}", "", "0000", "rmw"),
+    ("cmpmi8", "cmpb $-1, {M}", "", "1111", "load"),
+    ("imul_rmi8_64", "imulq $-3, {M}, %rdx", "", "0000", "load"),
+    ("imul_rmi32_64", "imulq $0x12345, {M}, %r10", "", "0000", "load"),
+    ("imul_rmi8_32", "imull $5, {M}, %r8d", "r8=0xffffffffffffffff", "0000", "load"),
+    ("imul_rmi32_32", "imull $-0x12345, {M}, %ecx", "", "1111", "load"),
+]
+
+def main():
+    print(__doc__.strip().replace("\n", "\n# ").join(["# ", ""]))
+    for name, tmpl, regs, fl, kind in FORMS:
+        for mname, m, mregs, fifth in MODES:
+            r = ",".join(x for x in (regs, mregs) if x)
+            mem = fifth
+            if kind == "branch" and mname in SLOT:
+                mem = f"{SLOT[mname]:#x}=0x0000000000500000"
+            line = [f"{name}_{mname}", tmpl.format(M=m), r, fl]
+            if mem:
+                line.append(mem)
+            print("\t".join(line))
+
+main()

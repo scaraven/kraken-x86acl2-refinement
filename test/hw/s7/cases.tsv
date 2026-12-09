@@ -1,0 +1,289 @@
+# Stage S7 (round 2): addressing-mode vectors, address size 64. Writes cases.tsv.
+# 
+# Every scalar memory form of the stage, each with five operands that are not base+disp:
+#   rip   F@GOTPCREL(%rip)   rip-relative; the disp32 is the GOT slot (0x600000) minus the end of
+#                            the instruction, so the forms with an immediate after the displacement
+#                            test that the address is relative to the end of the instruction
+#   abs   0x600000           base-less absolute (ModRM 04 + SIB 25 + disp32; the encoder never
+#                            uses ModRM 05, which is rip-relative in 64-bit mode)
+#   ix1   0x10(,%rcx,1)      base-less with an index: rcx = heap (0x7ffe00001000)
+#   ix8x  -0x8(,%r13,8)      base-less, REX.X index, scale 8: r13 = heap/8 + 4 -> heap + 0x18
+#   ix2x  0x7f0(,%r12,2)     base-less, REX.X index r12 (index field 100 with REX.X), scale 2
+# The GOT slot holds the address of F (lockstep3's `got`); the heap is random. jmp/call targets:
+# the slot or heap word read is a canonical address (the GOT's F; the heap word is written to
+# 0x500000). Usage: python3 -I gen.py > cases.tsv
+movzx8_r32_rip	movzbl F@GOTPCREL(%rip), %eax	rax=0xffffffffffffffff	0000	got
+movzx8_r32_abs	movzbl 0x600000, %eax	rax=0xffffffffffffffff	0000	got
+movzx8_r32_ix1	movzbl 0x10(,%rcx,1), %eax	rax=0xffffffffffffffff,rcx=0x7ffe00001000	0000
+movzx8_r32_ix8x	movzbl -0x8(,%r13,8), %eax	rax=0xffffffffffffffff,r13=0xfffc0000204	0000
+movzx8_r32_ix2x	movzbl 0x7f0(,%r12,2), %eax	rax=0xffffffffffffffff,r12=0x3fff00000800	0000
+movzx16_r32_rip	movzwl F@GOTPCREL(%rip), %r9d	r9=0xffffffffffffffff	1111	got
+movzx16_r32_abs	movzwl 0x600000, %r9d	r9=0xffffffffffffffff	1111	got
+movzx16_r32_ix1	movzwl 0x10(,%rcx,1), %r9d	r9=0xffffffffffffffff,rcx=0x7ffe00001000	1111
+movzx16_r32_ix8x	movzwl -0x8(,%r13,8), %r9d	r9=0xffffffffffffffff,r13=0xfffc0000204	1111
+movzx16_r32_ix2x	movzwl 0x7f0(,%r12,2), %r9d	r9=0xffffffffffffffff,r12=0x3fff00000800	1111
+movzx8_r64_rip	movzbq F@GOTPCREL(%rip), %rax	rax=0x1234	0101	got
+movzx8_r64_abs	movzbq 0x600000, %rax	rax=0x1234	0101	got
+movzx8_r64_ix1	movzbq 0x10(,%rcx,1), %rax	rax=0x1234,rcx=0x7ffe00001000	0101
+movzx8_r64_ix8x	movzbq -0x8(,%r13,8), %rax	rax=0x1234,r13=0xfffc0000204	0101
+movzx8_r64_ix2x	movzbq 0x7f0(,%r12,2), %rax	rax=0x1234,r12=0x3fff00000800	0101
+movzx16_r64_rip	movzwq F@GOTPCREL(%rip), %r10	r10=0x5555	1010	got
+movzx16_r64_abs	movzwq 0x600000, %r10	r10=0x5555	1010	got
+movzx16_r64_ix1	movzwq 0x10(,%rcx,1), %r10	r10=0x5555,rcx=0x7ffe00001000	1010
+movzx16_r64_ix8x	movzwq -0x8(,%r13,8), %r10	r10=0x5555,r13=0xfffc0000204	1010
+movzx16_r64_ix2x	movzwq 0x7f0(,%r12,2), %r10	r10=0x5555,r12=0x3fff00000800	1010
+movsx8_r32_rip	movsbl F@GOTPCREL(%rip), %ecx		0000	got
+movsx8_r32_abs	movsbl 0x600000, %ecx		0000	got
+movsx8_r32_ix1	movsbl 0x10(,%rcx,1), %ecx	rcx=0x7ffe00001000	0000
+movsx8_r32_ix8x	movsbl -0x8(,%r13,8), %ecx	r13=0xfffc0000204	0000
+movsx8_r32_ix2x	movsbl 0x7f0(,%r12,2), %ecx	r12=0x3fff00000800	0000
+movsx16_r32_rip	movswl F@GOTPCREL(%rip), %r11d	r11=0xffffffffffffffff	0000	got
+movsx16_r32_abs	movswl 0x600000, %r11d	r11=0xffffffffffffffff	0000	got
+movsx16_r32_ix1	movswl 0x10(,%rcx,1), %r11d	r11=0xffffffffffffffff,rcx=0x7ffe00001000	0000
+movsx16_r32_ix8x	movswl -0x8(,%r13,8), %r11d	r11=0xffffffffffffffff,r13=0xfffc0000204	0000
+movsx16_r32_ix2x	movswl 0x7f0(,%r12,2), %r11d	r11=0xffffffffffffffff,r12=0x3fff00000800	0000
+movsx8_r64_rip	movsbq F@GOTPCREL(%rip), %rdx		1111	got
+movsx8_r64_abs	movsbq 0x600000, %rdx		1111	got
+movsx8_r64_ix1	movsbq 0x10(,%rcx,1), %rdx	rcx=0x7ffe00001000	1111
+movsx8_r64_ix8x	movsbq -0x8(,%r13,8), %rdx	r13=0xfffc0000204	1111
+movsx8_r64_ix2x	movsbq 0x7f0(,%r12,2), %rdx	r12=0x3fff00000800	1111
+movsx16_r64_rip	movswq F@GOTPCREL(%rip), %r8		0000	got
+movsx16_r64_abs	movswq 0x600000, %r8		0000	got
+movsx16_r64_ix1	movswq 0x10(,%rcx,1), %r8	rcx=0x7ffe00001000	0000
+movsx16_r64_ix8x	movswq -0x8(,%r13,8), %r8	r13=0xfffc0000204	0000
+movsx16_r64_ix2x	movswq 0x7f0(,%r12,2), %r8	r12=0x3fff00000800	0000
+movsxd_r64_rip	movslq F@GOTPCREL(%rip), %r15		0101	got
+movsxd_r64_abs	movslq 0x600000, %r15		0101	got
+movsxd_r64_ix1	movslq 0x10(,%rcx,1), %r15	rcx=0x7ffe00001000	0101
+movsxd_r64_ix8x	movslq -0x8(,%r13,8), %r15	r13=0xfffc0000204	0101
+movsxd_r64_ix2x	movslq 0x7f0(,%r12,2), %r15	r12=0x3fff00000800	0101
+load32_rip	movl F@GOTPCREL(%rip), %eax	rax=0xffffffffffffffff	0000	got
+load32_abs	movl 0x600000, %eax	rax=0xffffffffffffffff	0000	got
+load32_ix1	movl 0x10(,%rcx,1), %eax	rax=0xffffffffffffffff,rcx=0x7ffe00001000	0000
+load32_ix8x	movl -0x8(,%r13,8), %eax	rax=0xffffffffffffffff,r13=0xfffc0000204	0000
+load32_ix2x	movl 0x7f0(,%r12,2), %eax	rax=0xffffffffffffffff,r12=0x3fff00000800	0000
+load64_rip	movq F@GOTPCREL(%rip), %rsi		1111	got
+load64_abs	movq 0x600000, %rsi		1111	got
+load64_ix1	movq 0x10(,%rcx,1), %rsi	rcx=0x7ffe00001000	1111
+load64_ix8x	movq -0x8(,%r13,8), %rsi	r13=0xfffc0000204	1111
+load64_ix2x	movq 0x7f0(,%r12,2), %rsi	r12=0x3fff00000800	1111
+store8_rip	movb %dl, F@GOTPCREL(%rip)	rdx=0x5a	0000	got
+store8_abs	movb %dl, 0x600000	rdx=0x5a	0000	got
+store8_ix1	movb %dl, 0x10(,%rcx,1)	rdx=0x5a,rcx=0x7ffe00001000	0000
+store8_ix8x	movb %dl, -0x8(,%r13,8)	rdx=0x5a,r13=0xfffc0000204	0000
+store8_ix2x	movb %dl, 0x7f0(,%r12,2)	rdx=0x5a,r12=0x3fff00000800	0000
+store16_rip	movw %r9w, F@GOTPCREL(%rip)	r9=0x1234	0000	got
+store16_abs	movw %r9w, 0x600000	r9=0x1234	0000	got
+store16_ix1	movw %r9w, 0x10(,%rcx,1)	r9=0x1234,rcx=0x7ffe00001000	0000
+store16_ix8x	movw %r9w, -0x8(,%r13,8)	r9=0x1234,r13=0xfffc0000204	0000
+store16_ix2x	movw %r9w, 0x7f0(,%r12,2)	r9=0x1234,r12=0x3fff00000800	0000
+store32_rip	movl %r10d, F@GOTPCREL(%rip)	r10=0x123456789abcdef0	1010	got
+store32_abs	movl %r10d, 0x600000	r10=0x123456789abcdef0	1010	got
+store32_ix1	movl %r10d, 0x10(,%rcx,1)	r10=0x123456789abcdef0,rcx=0x7ffe00001000	1010
+store32_ix8x	movl %r10d, -0x8(,%r13,8)	r10=0x123456789abcdef0,r13=0xfffc0000204	1010
+store32_ix2x	movl %r10d, 0x7f0(,%r12,2)	r10=0x123456789abcdef0,r12=0x3fff00000800	1010
+store64_rip	movq %r11, F@GOTPCREL(%rip)	r11=0xfedcba9876543210	0101	got
+store64_abs	movq %r11, 0x600000	r11=0xfedcba9876543210	0101	got
+store64_ix1	movq %r11, 0x10(,%rcx,1)	r11=0xfedcba9876543210,rcx=0x7ffe00001000	0101
+store64_ix8x	movq %r11, -0x8(,%r13,8)	r11=0xfedcba9876543210,r13=0xfffc0000204	0101
+store64_ix2x	movq %r11, 0x7f0(,%r12,2)	r11=0xfedcba9876543210,r12=0x3fff00000800	0101
+xor_mr64_rip	xorq %rbx, F@GOTPCREL(%rip)	rbx=0x00ff00ff00ff00ff	0000	got
+xor_mr64_abs	xorq %rbx, 0x600000	rbx=0x00ff00ff00ff00ff	0000	got
+xor_mr64_ix1	xorq %rbx, 0x10(,%rcx,1)	rbx=0x00ff00ff00ff00ff,rcx=0x7ffe00001000	0000
+xor_mr64_ix8x	xorq %rbx, -0x8(,%r13,8)	rbx=0x00ff00ff00ff00ff,r13=0xfffc0000204	0000
+xor_mr64_ix2x	xorq %rbx, 0x7f0(,%r12,2)	rbx=0x00ff00ff00ff00ff,r12=0x3fff00000800	0000
+xor_rm64_rip	xorq F@GOTPCREL(%rip), %rdx	rdx=0x0f0f0f0f0f0f0f0f	1111	got
+xor_rm64_abs	xorq 0x600000, %rdx	rdx=0x0f0f0f0f0f0f0f0f	1111	got
+xor_rm64_ix1	xorq 0x10(,%rcx,1), %rdx	rdx=0x0f0f0f0f0f0f0f0f,rcx=0x7ffe00001000	1111
+xor_rm64_ix8x	xorq -0x8(,%r13,8), %rdx	rdx=0x0f0f0f0f0f0f0f0f,r13=0xfffc0000204	1111
+xor_rm64_ix2x	xorq 0x7f0(,%r12,2), %rdx	rdx=0x0f0f0f0f0f0f0f0f,r12=0x3fff00000800	1111
+adc_rm64_rip	adcq F@GOTPCREL(%rip), %rax	rax=0xffffffffffffffff	1000	got
+adc_rm64_abs	adcq 0x600000, %rax	rax=0xffffffffffffffff	1000	got
+adc_rm64_ix1	adcq 0x10(,%rcx,1), %rax	rax=0xffffffffffffffff,rcx=0x7ffe00001000	1000
+adc_rm64_ix8x	adcq -0x8(,%r13,8), %rax	rax=0xffffffffffffffff,r13=0xfffc0000204	1000
+adc_rm64_ix2x	adcq 0x7f0(,%r12,2), %rax	rax=0xffffffffffffffff,r12=0x3fff00000800	1000
+sbb_rm64_rip	sbbq F@GOTPCREL(%rip), %rcx	rcx=0x5	1000	got
+sbb_rm64_abs	sbbq 0x600000, %rcx	rcx=0x5	1000	got
+sbb_rm64_ix1	sbbq 0x10(,%rcx,1), %rcx	rcx=0x5,rcx=0x7ffe00001000	1000
+sbb_rm64_ix8x	sbbq -0x8(,%r13,8), %rcx	rcx=0x5,r13=0xfffc0000204	1000
+sbb_rm64_ix2x	sbbq 0x7f0(,%r12,2), %rcx	rcx=0x5,r12=0x3fff00000800	1000
+lea32_rip	leal F@GOTPCREL(%rip), %eax	rax=0xffffffffffffffff	0000	got
+lea32_abs	leal 0x600000, %eax	rax=0xffffffffffffffff	0000	got
+lea32_ix1	leal 0x10(,%rcx,1), %eax	rax=0xffffffffffffffff,rcx=0x7ffe00001000	0000
+lea32_ix8x	leal -0x8(,%r13,8), %eax	rax=0xffffffffffffffff,r13=0xfffc0000204	0000
+lea32_ix2x	leal 0x7f0(,%r12,2), %eax	rax=0xffffffffffffffff,r12=0x3fff00000800	0000
+lea64_rip	leaq F@GOTPCREL(%rip), %r9		0000	got
+lea64_abs	leaq 0x600000, %r9		0000	got
+lea64_ix1	leaq 0x10(,%rcx,1), %r9	rcx=0x7ffe00001000	0000
+lea64_ix8x	leaq -0x8(,%r13,8), %r9	r13=0xfffc0000204	0000
+lea64_ix2x	leaq 0x7f0(,%r12,2), %r9	r12=0x3fff00000800	0000
+cmov64_t_rip	cmovzq F@GOTPCREL(%rip), %rax	rax=0x1	0100	got
+cmov64_t_abs	cmovzq 0x600000, %rax	rax=0x1	0100	got
+cmov64_t_ix1	cmovzq 0x10(,%rcx,1), %rax	rax=0x1,rcx=0x7ffe00001000	0100
+cmov64_t_ix8x	cmovzq -0x8(,%r13,8), %rax	rax=0x1,r13=0xfffc0000204	0100
+cmov64_t_ix2x	cmovzq 0x7f0(,%r12,2), %rax	rax=0x1,r12=0x3fff00000800	0100
+cmov64_n_rip	cmovzq F@GOTPCREL(%rip), %rax	rax=0x1	0000	got
+cmov64_n_abs	cmovzq 0x600000, %rax	rax=0x1	0000	got
+cmov64_n_ix1	cmovzq 0x10(,%rcx,1), %rax	rax=0x1,rcx=0x7ffe00001000	0000
+cmov64_n_ix8x	cmovzq -0x8(,%r13,8), %rax	rax=0x1,r13=0xfffc0000204	0000
+cmov64_n_ix2x	cmovzq 0x7f0(,%r12,2), %rax	rax=0x1,r12=0x3fff00000800	0000
+cmov32_t_rip	cmovnel F@GOTPCREL(%rip), %ecx	rcx=0xffffffffffffffff	0000	got
+cmov32_t_abs	cmovnel 0x600000, %ecx	rcx=0xffffffffffffffff	0000	got
+cmov32_t_ix1	cmovnel 0x10(,%rcx,1), %ecx	rcx=0xffffffffffffffff,rcx=0x7ffe00001000	0000
+cmov32_t_ix8x	cmovnel -0x8(,%r13,8), %ecx	rcx=0xffffffffffffffff,r13=0xfffc0000204	0000
+cmov32_t_ix2x	cmovnel 0x7f0(,%r12,2), %ecx	rcx=0xffffffffffffffff,r12=0x3fff00000800	0000
+cmov32_n_rip	cmovnel F@GOTPCREL(%rip), %ecx	rcx=0xffffffffffffffff	0100	got
+cmov32_n_abs	cmovnel 0x600000, %ecx	rcx=0xffffffffffffffff	0100	got
+cmov32_n_ix1	cmovnel 0x10(,%rcx,1), %ecx	rcx=0xffffffffffffffff,rcx=0x7ffe00001000	0100
+cmov32_n_ix8x	cmovnel -0x8(,%r13,8), %ecx	rcx=0xffffffffffffffff,r13=0xfffc0000204	0100
+cmov32_n_ix2x	cmovnel 0x7f0(,%r12,2), %ecx	rcx=0xffffffffffffffff,r12=0x3fff00000800	0100
+imul_rm64_rip	imulq F@GOTPCREL(%rip), %rax	rax=0x7	0000	got
+imul_rm64_abs	imulq 0x600000, %rax	rax=0x7	0000	got
+imul_rm64_ix1	imulq 0x10(,%rcx,1), %rax	rax=0x7,rcx=0x7ffe00001000	0000
+imul_rm64_ix8x	imulq -0x8(,%r13,8), %rax	rax=0x7,r13=0xfffc0000204	0000
+imul_rm64_ix2x	imulq 0x7f0(,%r12,2), %rax	rax=0x7,r12=0x3fff00000800	0000
+imul_rm32_rip	imull F@GOTPCREL(%rip), %ecx	rcx=0x10003	0000	got
+imul_rm32_abs	imull 0x600000, %ecx	rcx=0x10003	0000	got
+imul_rm32_ix1	imull 0x10(,%rcx,1), %ecx	rcx=0x10003,rcx=0x7ffe00001000	0000
+imul_rm32_ix8x	imull -0x8(,%r13,8), %ecx	rcx=0x10003,r13=0xfffc0000204	0000
+imul_rm32_ix2x	imull 0x7f0(,%r12,2), %ecx	rcx=0x10003,r12=0x3fff00000800	0000
+mul64_rip	mulq F@GOTPCREL(%rip)	rax=0xffffffffffffffff,rdx=0x1	0000	got
+mul64_abs	mulq 0x600000	rax=0xffffffffffffffff,rdx=0x1	0000	got
+mul64_ix1	mulq 0x10(,%rcx,1)	rax=0xffffffffffffffff,rdx=0x1,rcx=0x7ffe00001000	0000
+mul64_ix8x	mulq -0x8(,%r13,8)	rax=0xffffffffffffffff,rdx=0x1,r13=0xfffc0000204	0000
+mul64_ix2x	mulq 0x7f0(,%r12,2)	rax=0xffffffffffffffff,rdx=0x1,r12=0x3fff00000800	0000
+mul32_rip	mull F@GOTPCREL(%rip)	rax=0xffffffff,rdx=0x1	0000	got
+mul32_abs	mull 0x600000	rax=0xffffffff,rdx=0x1	0000	got
+mul32_ix1	mull 0x10(,%rcx,1)	rax=0xffffffff,rdx=0x1,rcx=0x7ffe00001000	0000
+mul32_ix8x	mull -0x8(,%r13,8)	rax=0xffffffff,rdx=0x1,r13=0xfffc0000204	0000
+mul32_ix2x	mull 0x7f0(,%r12,2)	rax=0xffffffff,rdx=0x1,r12=0x3fff00000800	0000
+imul1_64_rip	imulq F@GOTPCREL(%rip)	rax=0xfffffffffffffff0	0000	got
+imul1_64_abs	imulq 0x600000	rax=0xfffffffffffffff0	0000	got
+imul1_64_ix1	imulq 0x10(,%rcx,1)	rax=0xfffffffffffffff0,rcx=0x7ffe00001000	0000
+imul1_64_ix8x	imulq -0x8(,%r13,8)	rax=0xfffffffffffffff0,r13=0xfffc0000204	0000
+imul1_64_ix2x	imulq 0x7f0(,%r12,2)	rax=0xfffffffffffffff0,r12=0x3fff00000800	0000
+imul1_32_rip	imull F@GOTPCREL(%rip)	rax=0x80000000	0000	got
+imul1_32_abs	imull 0x600000	rax=0x80000000	0000	got
+imul1_32_ix1	imull 0x10(,%rcx,1)	rax=0x80000000,rcx=0x7ffe00001000	0000
+imul1_32_ix8x	imull -0x8(,%r13,8)	rax=0x80000000,r13=0xfffc0000204	0000
+imul1_32_ix2x	imull 0x7f0(,%r12,2)	rax=0x80000000,r12=0x3fff00000800	0000
+tzcnt16_rip	tzcnt F@GOTPCREL(%rip), %ax	rax=0xdeadbeefcafef00d	0101	got
+tzcnt16_abs	tzcnt 0x600000, %ax	rax=0xdeadbeefcafef00d	0101	got
+tzcnt16_ix1	tzcnt 0x10(,%rcx,1), %ax	rax=0xdeadbeefcafef00d,rcx=0x7ffe00001000	0101
+tzcnt16_ix8x	tzcnt -0x8(,%r13,8), %ax	rax=0xdeadbeefcafef00d,r13=0xfffc0000204	0101
+tzcnt16_ix2x	tzcnt 0x7f0(,%r12,2), %ax	rax=0xdeadbeefcafef00d,r12=0x3fff00000800	0101
+tzcnt32_rip	tzcnt F@GOTPCREL(%rip), %ecx	rcx=0xdeadbeefcafef00d	1010	got
+tzcnt32_abs	tzcnt 0x600000, %ecx	rcx=0xdeadbeefcafef00d	1010	got
+tzcnt32_ix1	tzcnt 0x10(,%rcx,1), %ecx	rcx=0xdeadbeefcafef00d,rcx=0x7ffe00001000	1010
+tzcnt32_ix8x	tzcnt -0x8(,%r13,8), %ecx	rcx=0xdeadbeefcafef00d,r13=0xfffc0000204	1010
+tzcnt32_ix2x	tzcnt 0x7f0(,%r12,2), %ecx	rcx=0xdeadbeefcafef00d,r12=0x3fff00000800	1010
+tzcnt64_rip	tzcnt F@GOTPCREL(%rip), %rdx		0000	got
+tzcnt64_abs	tzcnt 0x600000, %rdx		0000	got
+tzcnt64_ix1	tzcnt 0x10(,%rcx,1), %rdx	rcx=0x7ffe00001000	0000
+tzcnt64_ix8x	tzcnt -0x8(,%r13,8), %rdx	r13=0xfffc0000204	0000
+tzcnt64_ix2x	tzcnt 0x7f0(,%r12,2), %rdx	r12=0x3fff00000800	0000
+lzcnt16_rip	lzcnt F@GOTPCREL(%rip), %r8w	r8=0x1111222233334444	1111	got
+lzcnt16_abs	lzcnt 0x600000, %r8w	r8=0x1111222233334444	1111	got
+lzcnt16_ix1	lzcnt 0x10(,%rcx,1), %r8w	r8=0x1111222233334444,rcx=0x7ffe00001000	1111
+lzcnt16_ix8x	lzcnt -0x8(,%r13,8), %r8w	r8=0x1111222233334444,r13=0xfffc0000204	1111
+lzcnt16_ix2x	lzcnt 0x7f0(,%r12,2), %r8w	r8=0x1111222233334444,r12=0x3fff00000800	1111
+lzcnt32_rip	lzcnt F@GOTPCREL(%rip), %r9d		0000	got
+lzcnt32_abs	lzcnt 0x600000, %r9d		0000	got
+lzcnt32_ix1	lzcnt 0x10(,%rcx,1), %r9d	rcx=0x7ffe00001000	0000
+lzcnt32_ix8x	lzcnt -0x8(,%r13,8), %r9d	r13=0xfffc0000204	0000
+lzcnt32_ix2x	lzcnt 0x7f0(,%r12,2), %r9d	r12=0x3fff00000800	0000
+lzcnt64_rip	lzcnt F@GOTPCREL(%rip), %r10		0101	got
+lzcnt64_abs	lzcnt 0x600000, %r10		0101	got
+lzcnt64_ix1	lzcnt 0x10(,%rcx,1), %r10	rcx=0x7ffe00001000	0101
+lzcnt64_ix8x	lzcnt -0x8(,%r13,8), %r10	r13=0xfffc0000204	0101
+lzcnt64_ix2x	lzcnt 0x7f0(,%r12,2), %r10	r12=0x3fff00000800	0101
+popcnt16_rip	popcnt F@GOTPCREL(%rip), %ax	rax=0xdeadbeefcafef00d	1111	got
+popcnt16_abs	popcnt 0x600000, %ax	rax=0xdeadbeefcafef00d	1111	got
+popcnt16_ix1	popcnt 0x10(,%rcx,1), %ax	rax=0xdeadbeefcafef00d,rcx=0x7ffe00001000	1111
+popcnt16_ix8x	popcnt -0x8(,%r13,8), %ax	rax=0xdeadbeefcafef00d,r13=0xfffc0000204	1111
+popcnt16_ix2x	popcnt 0x7f0(,%r12,2), %ax	rax=0xdeadbeefcafef00d,r12=0x3fff00000800	1111
+popcnt32_rip	popcnt F@GOTPCREL(%rip), %esi		0000	got
+popcnt32_abs	popcnt 0x600000, %esi		0000	got
+popcnt32_ix1	popcnt 0x10(,%rcx,1), %esi	rcx=0x7ffe00001000	0000
+popcnt32_ix8x	popcnt -0x8(,%r13,8), %esi	r13=0xfffc0000204	0000
+popcnt32_ix2x	popcnt 0x7f0(,%r12,2), %esi	r12=0x3fff00000800	0000
+popcnt64_rip	popcnt F@GOTPCREL(%rip), %rdi		1010	got
+popcnt64_abs	popcnt 0x600000, %rdi		1010	got
+popcnt64_ix1	popcnt 0x10(,%rcx,1), %rdi	rcx=0x7ffe00001000	1010
+popcnt64_ix8x	popcnt -0x8(,%r13,8), %rdi	r13=0xfffc0000204	1010
+popcnt64_ix2x	popcnt 0x7f0(,%r12,2), %rdi	r12=0x3fff00000800	1010
+bsr16_rip	bsr F@GOTPCREL(%rip), %bx	rbx=0x9999999999999999	0000	got
+bsr16_abs	bsr 0x600000, %bx	rbx=0x9999999999999999	0000	got
+bsr16_ix1	bsr 0x10(,%rcx,1), %bx	rbx=0x9999999999999999,rcx=0x7ffe00001000	0000
+bsr16_ix8x	bsr -0x8(,%r13,8), %bx	rbx=0x9999999999999999,r13=0xfffc0000204	0000
+bsr16_ix2x	bsr 0x7f0(,%r12,2), %bx	rbx=0x9999999999999999,r12=0x3fff00000800	0000
+bsr32_rip	bsr F@GOTPCREL(%rip), %r11d		1111	got
+bsr32_abs	bsr 0x600000, %r11d		1111	got
+bsr32_ix1	bsr 0x10(,%rcx,1), %r11d	rcx=0x7ffe00001000	1111
+bsr32_ix8x	bsr -0x8(,%r13,8), %r11d	r13=0xfffc0000204	1111
+bsr32_ix2x	bsr 0x7f0(,%r12,2), %r11d	r12=0x3fff00000800	1111
+bsr64_rip	bsr F@GOTPCREL(%rip), %r14		0000	got
+bsr64_abs	bsr 0x600000, %r14		0000	got
+bsr64_ix1	bsr 0x10(,%rcx,1), %r14	rcx=0x7ffe00001000	0000
+bsr64_ix8x	bsr -0x8(,%r13,8), %r14	r13=0xfffc0000204	0000
+bsr64_ix2x	bsr 0x7f0(,%r12,2), %r14	r12=0x3fff00000800	0000
+jmp_m_rip	jmp *F@GOTPCREL(%rip)		0000	got
+jmp_m_abs	jmp *0x600000		0000	got
+jmp_m_ix1	jmp *0x10(,%rcx,1)	rcx=0x7ffe00001000	0000	0x7ffe00001010=0x0000000000500000
+jmp_m_ix8x	jmp *-0x8(,%r13,8)	r13=0xfffc0000204	0000	0x7ffe00001018=0x0000000000500000
+jmp_m_ix2x	jmp *0x7f0(,%r12,2)	r12=0x3fff00000800	0000	0x7ffe000017f0=0x0000000000500000
+call_m_rip	call *F@GOTPCREL(%rip)		1111	got
+call_m_abs	call *0x600000		1111	got
+call_m_ix1	call *0x10(,%rcx,1)	rcx=0x7ffe00001000	1111	0x7ffe00001010=0x0000000000500000
+call_m_ix8x	call *-0x8(,%r13,8)	r13=0xfffc0000204	1111	0x7ffe00001018=0x0000000000500000
+call_m_ix2x	call *0x7f0(,%r12,2)	r12=0x3fff00000800	1111	0x7ffe000017f0=0x0000000000500000
+movmi64_rip	movq $-1, F@GOTPCREL(%rip)		0000	got
+movmi64_abs	movq $-1, 0x600000		0000	got
+movmi64_ix1	movq $-1, 0x10(,%rcx,1)	rcx=0x7ffe00001000	0000
+movmi64_ix8x	movq $-1, -0x8(,%r13,8)	r13=0xfffc0000204	0000
+movmi64_ix2x	movq $-1, 0x7f0(,%r12,2)	r12=0x3fff00000800	0000
+movmi32_rip	movl $0x11223344, F@GOTPCREL(%rip)		0000	got
+movmi32_abs	movl $0x11223344, 0x600000		0000	got
+movmi32_ix1	movl $0x11223344, 0x10(,%rcx,1)	rcx=0x7ffe00001000	0000
+movmi32_ix8x	movl $0x11223344, -0x8(,%r13,8)	r13=0xfffc0000204	0000
+movmi32_ix2x	movl $0x11223344, 0x7f0(,%r12,2)	r12=0x3fff00000800	0000
+movmi16_rip	movw $0x1234, F@GOTPCREL(%rip)		1111	got
+movmi16_abs	movw $0x1234, 0x600000		1111	got
+movmi16_ix1	movw $0x1234, 0x10(,%rcx,1)	rcx=0x7ffe00001000	1111
+movmi16_ix8x	movw $0x1234, -0x8(,%r13,8)	r13=0xfffc0000204	1111
+movmi16_ix2x	movw $0x1234, 0x7f0(,%r12,2)	r12=0x3fff00000800	1111
+movmi8_rip	movb $0x5a, F@GOTPCREL(%rip)		0000	got
+movmi8_abs	movb $0x5a, 0x600000		0000	got
+movmi8_ix1	movb $0x5a, 0x10(,%rcx,1)	rcx=0x7ffe00001000	0000
+movmi8_ix8x	movb $0x5a, -0x8(,%r13,8)	r13=0xfffc0000204	0000
+movmi8_ix2x	movb $0x5a, 0x7f0(,%r12,2)	r12=0x3fff00000800	0000
+xormi8_rip	xorb $0x0f, F@GOTPCREL(%rip)		0000	got
+xormi8_abs	xorb $0x0f, 0x600000		0000	got
+xormi8_ix1	xorb $0x0f, 0x10(,%rcx,1)	rcx=0x7ffe00001000	0000
+xormi8_ix8x	xorb $0x0f, -0x8(,%r13,8)	r13=0xfffc0000204	0000
+xormi8_ix2x	xorb $0x0f, 0x7f0(,%r12,2)	r12=0x3fff00000800	0000
+cmpmi8_rip	cmpb $-1, F@GOTPCREL(%rip)		1111	got
+cmpmi8_abs	cmpb $-1, 0x600000		1111	got
+cmpmi8_ix1	cmpb $-1, 0x10(,%rcx,1)	rcx=0x7ffe00001000	1111
+cmpmi8_ix8x	cmpb $-1, -0x8(,%r13,8)	r13=0xfffc0000204	1111
+cmpmi8_ix2x	cmpb $-1, 0x7f0(,%r12,2)	r12=0x3fff00000800	1111
+imul_rmi8_64_rip	imulq $-3, F@GOTPCREL(%rip), %rdx		0000	got
+imul_rmi8_64_abs	imulq $-3, 0x600000, %rdx		0000	got
+imul_rmi8_64_ix1	imulq $-3, 0x10(,%rcx,1), %rdx	rcx=0x7ffe00001000	0000
+imul_rmi8_64_ix8x	imulq $-3, -0x8(,%r13,8), %rdx	r13=0xfffc0000204	0000
+imul_rmi8_64_ix2x	imulq $-3, 0x7f0(,%r12,2), %rdx	r12=0x3fff00000800	0000
+imul_rmi32_64_rip	imulq $0x12345, F@GOTPCREL(%rip), %r10		0000	got
+imul_rmi32_64_abs	imulq $0x12345, 0x600000, %r10		0000	got
+imul_rmi32_64_ix1	imulq $0x12345, 0x10(,%rcx,1), %r10	rcx=0x7ffe00001000	0000
+imul_rmi32_64_ix8x	imulq $0x12345, -0x8(,%r13,8), %r10	r13=0xfffc0000204	0000
+imul_rmi32_64_ix2x	imulq $0x12345, 0x7f0(,%r12,2), %r10	r12=0x3fff00000800	0000
+imul_rmi8_32_rip	imull $5, F@GOTPCREL(%rip), %r8d	r8=0xffffffffffffffff	0000	got
+imul_rmi8_32_abs	imull $5, 0x600000, %r8d	r8=0xffffffffffffffff	0000	got
+imul_rmi8_32_ix1	imull $5, 0x10(,%rcx,1), %r8d	r8=0xffffffffffffffff,rcx=0x7ffe00001000	0000
+imul_rmi8_32_ix8x	imull $5, -0x8(,%r13,8), %r8d	r8=0xffffffffffffffff,r13=0xfffc0000204	0000
+imul_rmi8_32_ix2x	imull $5, 0x7f0(,%r12,2), %r8d	r8=0xffffffffffffffff,r12=0x3fff00000800	0000
+imul_rmi32_32_rip	imull $-0x12345, F@GOTPCREL(%rip), %ecx		1111	got
+imul_rmi32_32_abs	imull $-0x12345, 0x600000, %ecx		1111	got
+imul_rmi32_32_ix1	imull $-0x12345, 0x10(,%rcx,1), %ecx	rcx=0x7ffe00001000	1111
+imul_rmi32_32_ix8x	imull $-0x12345, -0x8(,%r13,8), %ecx	r13=0xfffc0000204	1111
+imul_rmi32_32_ix2x	imull $-0x12345, 0x7f0(,%r12,2), %ecx	r12=0x3fff00000800	1111
