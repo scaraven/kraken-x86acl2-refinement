@@ -118,7 +118,52 @@ is the same as `rmw_eg_run`'s. Sim side (`Rmw/UnaryK.lean`, `Rmw/UnaryMem.lean`)
 Witness `KR/Ext/RmwUnaryWitness.lean`: `rmwUnaryProg` (8 instructions, every op, every width
 twice, bytes equal GNU `as`), and `headline_ext_negMem_witness` on `neg dword [rsi]` (1 → `ff ff ff ff`).
 
+**Shifts and rotates at W32/W64 (`S_rmwShift`, `KR/Sim/Forms/RmwShift.lean`), appended to `S_A`
+after `S_rmwUnary`:**
+
+```
+S_rmwShift i := ∃ (o, W) : SOp × Bool, SopM o (sopW W) i      -- sopW true = W64, false = W32
+SopM o w i   := ∃ b ix e c, i = .regular .W64 w (o.mk (.mem ⟨some (.reg b), ix, e⟩) c)
+```
+
+with `SOp = rol | ror | rcl | rcr | shl | shr | sar` (`KR/Sim/Forms/Rmw/ShiftK.lean`) and `c` any
+`ShiftCountExpr`: an `imm8` (the encoder's `D1 /k` when the value is 1, else `C1 /k ib`, either
+choice of the hint) or `cl` (`D3 /k`). A cell is (operation, width, count kind `imm`/`cl`), as in
+`test/hw/s4/cases.tsv`. **28 cells, all new** (no earlier batch has a group-2 memory form):
+
+- W32: rol-imm rol-cl ror-imm ror-cl rcl-imm rcl-cl rcr-imm rcr-cl shl-imm shl-cl shr-imm
+  shr-cl sar-imm sar-cl (14)
+- W64: the same 14.
+
+Model side (`KR/Model/Forms/Rmw/Shift.lean`): `rmw_grp2_one_run`, `rmw_grp2_ib_run`,
+`rmw_grp2_cl_run` run the `D1`/`C1`/`D3` handler with a memory operand at operand size 1/2/4/8.
+The handler's order is: operand load at the effective address (the immediate size argument is
+irrelevant without RIP-relative addressing), `add_to_iptr`, the count (1, the `ib` byte read
+after the displacement, or `cl`), masked with 63 under REX.W and 31 otherwise (`cmask`), the
+spec, `write_user_rflags out undef`, and then the store at the same address. Undefined flag bits
+are drawn from the choice source, so the conclusion `WurStore` is existential over the six drawn
+bits (each equal to `out`'s bit where `undef` is clear) and the choice state. After that come the
+store (`wrN`) and `write_iptr`. Sim side:
+- `sop_mem_all` (`ShiftK.lean`): Kraken loads `w.bytes` at `kA` and, for every outcome
+  `SOp.KOut` (its `undefined` choices included), stores at the same address;
+- `SAgree o w` (`ShiftAgree32.lean`, `ShiftAgree64.lean`, 14 lemmas): the model's spec
+  `shiftSpecX` on the loaded value agrees with `SOp.KOut` per count class (0, 1, ≥ 2), from
+  the register forms' spec lemmas (stage C2 `ShiftSpec*`, stage E3 `Spec32`/`Spec64`);
+- `rmw_finish_wur` (`FinishWur.lean`) joins `WurStore` and Kraken's outcomes. It is
+  `rmw_finish_st` with the flags drawn rather than given;
+- `enc_sop_m` (`ShiftMEnc.lean`) is the encoder's shape (`D1`/`C1 ib`/`D3`, `SCntB`). `cnt_mask`
+  and `cnt_one` equate the model's masked count with Kraken's `interpMasked` at W32/W64.
+`instrSim_sopM` (`ShiftMem.lean`) puts these together.
+
+Witness `KR/Ext/RmwShiftWitness.lean`: `rmwShiftProg` has 8 instructions covering every
+operation, both widths, and counts 1, `imm8` and `cl`; its bytes equal GNU `as` output.
+`headline_ext_shlMem_witness` is the witness on `shl dword [rsi], 4` (1 → `10 00 00 00`, for
+every choice of the undefined flags).
+
 **Not done in S4** (EXTEND-ABC §1.7 residue still open):
-- the 56 shift/rotate memory cells (48 after the I-6 exclusion of the 8 narrow rotates by `cl`);
+- the 20 narrow shift/rotate memory cells. These are the W8/W16 group-2 cells (28), less the 8
+  narrow rotates by `cl` excluded for I-6. The model's group-2 spec at sizes 1 and 2 has no spec
+  lemmas yet for `sar` at W8 or for `shl`/`shr`/`sar` at W16;
 - the 8 `shld`/`shrd` memory cells at W32/W64.
-Hardware vectors for all of them are in `test/hw/s4/` and agree.
+Hardware vectors for all of them are in `test/hw/s4/` and agree. The 532 vectors of the 28
+W32/W64 group-2 cells are all admitted (`-in`) and agree.

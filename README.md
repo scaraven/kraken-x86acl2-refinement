@@ -123,9 +123,11 @@ theorem headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX  -- KrakenRef
   memory operand (`[m],r`, `r,[m]`, `[m],imm`) at W8-W64, base + optional index + displacement at
   address size 64; 80 cells, 76 new; `S_rmwCarry`: `adc`/`sbb` the same, 24 cells, 22 new
   (`doc/design/EXTEND-2.md` "Stage S4 as landed" lists them); `S_rmwUnary`: `inc dec neg not [m]`
-  at W8-W64, 16 cells, all new. One read-modify-write library (`rmw_finish`, `rmw_finish_st`,
-  `rmw_finish_keep`, `KR/Sim/Forms/Rmw/`) serves every cell. Not yet: shift/rotate memory (48 + 8 excluded for I-6), `shld`/`shrd` memory (8); 1532 hardware
-  vectors for all S4 cells in `test/hw/s4/`.
+  at W8-W64, 16 cells, all new; `S_rmwShift`: `rol ror rcl rcr shl shr sar [m]` by 1, `imm8` or
+  `cl` at W32/W64, 28 cells, all new. One read-modify-write library (`rmw_finish`,
+  `rmw_finish_st`, `rmw_finish_keep`, `rmw_finish_wur`, `KR/Sim/Forms/Rmw/`) serves every cell.
+  Not yet: narrow shift/rotate memory (20, plus 8 excluded for I-6), `shld`/`shrd` memory (8);
+  1532 hardware vectors for all S4 cells in `test/hw/s4/`.
 
 ## Design
 
