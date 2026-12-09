@@ -18,6 +18,13 @@ Tools:
   syntax.
 * GOTPCREL relaxation is off in both.
 
+On upstream Kraken (`scaraven/kraken@f714b538`, 2026-12-09; `doc/PORT-KRAKEN-MAIN.md`),
+`Gen.lean` defines `hasSlot` itself, since upstream has no `ConstExpr.hasSlot`. The seed-1 run
+above (3000 instructions) then reproduces `results.txt` and `causes.txt` byte for byte, apart from
+the work directory in two link messages, which `results.txt` writes as `WORK`. The seed-1 mode x
+run (below) reproduces `results-x.txt` and `causes-x.txt` byte for byte. The seed-2 runs were not
+repeated.
+
 ## Files
 
 * `Gen.lean` (exe `genc`) has two modes.
