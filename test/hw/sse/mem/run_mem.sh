@@ -9,5 +9,5 @@ gcc -O2 -mavx -Wall -Wextra -o "$W/sse_mem_hw" $d/sse_mem_hw.c
 timeout 900 lake env lean $d/EmitMem.lean > "$W/cases.tsv"
 "$W/sse_mem_hw" < "$W/cases.tsv" > "$W/results.txt"
 python3 -I $d/check_mem.py "$W/cases.tsv" "$W/results.txt"
-echo "# self-test: the same results against the VEX.128 load expectation must fail:"
+echo "# self-test: the same results against the VEX.128 load / dropped-store expectation must fail:"
 python3 -I $d/check_mem.py "$W/cases.tsv" "$W/results.txt" --mutate | tail -1 || true

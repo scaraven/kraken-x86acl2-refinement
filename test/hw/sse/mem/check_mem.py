@@ -10,7 +10,8 @@ Anything else is a failure. As a check on the comparison itself, Kraken's result
 restated effect (load: the low 16 bytes of xmm become the 16 buffer bytes at `off`, all else
 unchanged; store: those 16 buffer bytes become the low 16 bytes of xmm, all else unchanged).
 Usage: check_mem.py cases.tsv results.txt [--mutate]; with --mutate the restated load also
-clears bytes 16-63 of the destination (the VEX.128 behaviour), a self-test that must fail.
+clears bytes 16-63 of the destination (the VEX.128 behaviour) and the restated store leaves the
+buffer unchanged (a dropped store), a self-test that must fail on every successful case.
 """
 import sys
 
@@ -45,7 +46,7 @@ for l in open(sys.argv[2]):
         z, b = zinit(), bytearray(binit())
         if dr == 'ld':
             z[x] = b[off:off + 16] + (bytes(48) if mutate else z[x][16:])
-        else:
+        elif not mutate:
             b[off:off + 16] = z[x][:16]
         assert (kr[1], kr[2]) == (z, bytes(b)) or mutate, f"{name}: Kraken is not the restated effect"
         good = (kr[1], kr[2]) == (z, bytes(b)) and cpu == kr and md == kr
