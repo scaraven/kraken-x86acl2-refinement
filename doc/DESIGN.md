@@ -1947,7 +1947,7 @@ landed", with costs).
 *Stage E15 (partial).* `S_C` also holds `S_vexMem` (`KR/Sim/Forms/VexMem.lean`): `vmovups` and
 `vmovdqu` loads into xmm and ymm and stores from xmm, base register with optional index and
 displacement, address size 64. The ymm stores stay excluded (I-7). A witness through `add`,
-`vmovdqu ymm1, [rsi]`, `vmovups xmm9, [rsi + r8*8 + 0x10]` and `vmovups [rsi + 0x10], xmm2`
+`vmovdqu ymm1, [rsi]`, `vmovups xmm9, [rsi + r8*8 + 8]` (r8 = 1) and `vmovups [rsi + 0x10], xmm2`
 (`KR/Ext/VexMemWitness.lean`) is proved.
 There are 432 hardware vectors in `test/hw/vex/mem/`, CPU, Kraken and the model executed: 324
 agree, and the 108 ymm stores show I-7 (the model writes 16 bytes and 16 zeros). Not done:

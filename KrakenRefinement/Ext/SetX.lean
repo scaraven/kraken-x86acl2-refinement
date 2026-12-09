@@ -18,9 +18,10 @@ import KrakenRefinement.Sim.Forms.VexMem
 (`vmovups`/`vmovdqu` between xmm or ymm registers, `vzeroupper`), `Sim.Vex.S_vexPadd` (`vpaddd`
 xmm/ymm with three registers), `Sim.Vex.S_mulx` (`mulx` r64/r32 with a register source) and
 `Sim.Vex.S_vexMem` (`vmovups`/`vmovdqu` xmm/ymm loads and xmm stores, `[b + ix + e]` at address
-size 64); no other VEX form with a memory operand is in `S_C`. A new C batch predicate is appended to the body of
-`S_C` (as `S_A`/`S_B` grow in `Ext/Set.lean`). The VEX.256 stores `vmovups`/`vmovdqu [m], ymm`
-stay out of `S_C` whatever lands: the model stores only 16 of their 32 bytes (issue I-7).
+size 64); no other VEX form with a memory operand is in `S_C`. A new C batch predicate is
+appended to the body of `S_C` (as `S_A`/`S_B` grow in `Ext/Set.lean`). The VEX.256 stores
+`vmovups`/`vmovdqu [m], ymm` stay out of `S_C` whatever lands: the model stores only 16 of their
+32 bytes (issue I-7).
 
 * `ext_le_extX`: `S_ext ⊆ S_extX`;
 * `ext_not_vex`: no `S_ext` instruction is a VEX instruction (`Enc.IsVex`), so `Enc.encX` encodes

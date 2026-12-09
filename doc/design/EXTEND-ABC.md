@@ -2245,13 +2245,14 @@ Landed (all under `Enc.encX`, proved, axioms `propext`, `Classical.choice`, `Quo
   (`extXMB_sound`); `extXMB_cases` (by `decide +kernel`) accepts the six forms (with index,
   scale, negative displacement, `rsp`/`rbp`/`r13` bases, registers above 7) and rejects both ymm
   stores, address size 32, a rip-relative and a base-less operand and `vpaddd` with a memory
-  source. Program `add rax, rbx; vmovdqu ymm1, [rsi]; vmovups xmm9, [rsi + r8*8 + 0x10];
-  vmovups [rsi + 0x10], xmm2; ret` (bytes `48 01 d8`, `c5 fe 6f 0e`, `c4 21 78 10 4c c6 10`,
+  source. Program `add rax, rbx; vmovdqu ymm1, [rsi]; vmovups xmm9, [rsi + r8*8 + 8];
+  vmovups [rsi + 0x10], xmm2; ret` (bytes `48 01 d8`, `c5 fe 6f 0e`, `c4 21 78 10 4c c6 08`,
   `c5 f8 11 56 10`, `c3`; the xmm load has a three-byte VEX prefix and a SIB byte, the other two
-  memory steps a two-byte prefix and none; amended in review round 1) with `ProgIn S_extX` and
+  memory steps a two-byte prefix and none; amended in review round 1; r8 = 1 in the start
+  state, so the index term contributes 8 to the address 0x600010, amended in review round 2) with `ProgIn S_extX` and
   `Encodable Enc.encX`, `R` by `rTotal` for a start state with 32 data bytes at 0x600000
   (`startMem32_R`), a four-step `Eventually step1C` run (`vmem_four_steps`: rax = 7, zmm1 = the
-  32 bytes zero-extended, zmm9 = data bytes 16-31 zero-extended, data bytes 0x10-0x1f replaced
+  32 bytes zero-extended, zmm9 = data bytes 16-31 zero-extended, data bytes 16-31 replaced
   by xmm2's low 16 bytes; the load and store steps go through `loadAvx_intro256`,
   `loadAvx_intro` and `storeAvx_intro`, so none is `False`), applied
   through `headline_extX` (`headline_extX_vmem_witness`).

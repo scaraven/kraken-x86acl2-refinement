@@ -17,20 +17,22 @@ rip-relative and a base-less operand, `vpaddd` with a memory source.
 ```
 0x401000  48 01 d8          add rax, rbx
 0x401003  c5 fe 6f 0e             vmovdqu ymm1, [rsi]
-0x401007  c4 21 78 10 4c c6 10    vmovups xmm9, [rsi + r8*8 + 0x10]
+0x401007  c4 21 78 10 4c c6 08    vmovups xmm9, [rsi + r8*8 + 8]
 0x40100e  c5 f8 11 56 10          vmovups [rsi + 0x10], xmm2
 0x401013  c3                      ret
 ```
 
 The three memory steps cover a ymm load and an xmm store with a two-byte VEX prefix and no SIB
-byte, and an xmm load with a three-byte VEX prefix (VEX.R and VEX.X set) and a SIB byte.
+byte, and an xmm load with a three-byte VEX prefix (VEX.R and VEX.X set) and a SIB byte. r8 = 1
+in the start state, so the index term contributes 8 to the address 0x600010.
 
 Every premise of `headline_extX` holds on it, and `vmem_four_steps` is a Kraken run from
-`startMem32` (rax = 5, rbx = 2, rsi = 0x600000, zmm2 = 2^200 + 7, the 32 data bytes `01 .. 20`
-at 0x600000) whose load and store steps go through `loadAvx_intro256`/`storeAvx_intro`, so no
-step is `False`: it reaches rax = 7, zmm1 = the 32 bytes zero-extended (bits 256-511 clear) and
-xmm9 = the data bytes 0x11 .. 0x20 zero-extended, and the data bytes 0x10-0x1f replaced by
-xmm2's low 16 bytes (7). `headline_extX_vmem_witness`
+`startMem32` (rax = 5, rbx = 2, rsi = 0x600000, r8 = 1, zmm2 = 2^200 + 7, the 32 data bytes
+`01 .. 20` at 0x600000) whose load steps go through `Vex.loadAvx_intro256` (ymm) and
+`Sse.loadAvx_intro` (xmm) and whose store step goes through `Sse.storeAvx_intro`, so no step is
+`False`: it reaches rax = 7, zmm1 = the 32 bytes zero-extended (bits 256-511 clear) and xmm9 =
+data bytes 16-31 (values 0x11 .. 0x20) zero-extended, and data bytes 16-31 replaced by xmm2's
+low 16 bytes (7). `headline_extX_vmem_witness`
 applies `headline_extX` to it.
 -/
 
@@ -76,7 +78,7 @@ def vmemProg : Program :=
    .instr (.avx .W64 .W256
      (.vmovdqu (.avx (.ymm .mm1)) (.mem ⟨some (.reg .rsi), none, .int64 0⟩))),
    .instr (.avx .W64 .W128
-     (.vmovups (.avx (.xmm .mm9)) (.mem ⟨some (.reg .rsi), some ⟨.r8, .W64⟩, .int64 0x10⟩))),
+     (.vmovups (.avx (.xmm .mm9)) (.mem ⟨some (.reg .rsi), some ⟨.r8, .W64⟩, .int64 8⟩))),
    .instr (.avx .W64 .W128
      (.vmovups (.mem ⟨some (.reg .rsi), none, .int64 0x10⟩) (.avx (.xmm .mm2)))),
    .instr (.regular .W64 .W64 .ret)]
@@ -88,7 +90,7 @@ theorem vmemProg_progIn : ProgIn S_extX vmemProg :=
 
 /-- The bytes of each directive of `vmemProg` under `Enc.encX` and the default hint. -/
 def vmemBytes : List (List Nat) :=
-  [[0x48, 0x01, 0xD8], [0xC5, 0xFE, 0x6F, 0x0E], [0xC4, 0x21, 0x78, 0x10, 0x4C, 0xC6, 0x10],
+  [[0x48, 0x01, 0xD8], [0xC5, 0xFE, 0x6F, 0x0E], [0xC4, 0x21, 0x78, 0x10, 0x4C, 0xC6, 0x08],
    [0xC5, 0xF8, 0x11, 0x56, 0x10], [0xC3]]
 
 /-- `vmemProg` at 0x401000, no GOT. -/
@@ -134,14 +136,14 @@ theorem mem32_loadBytes_hi : Mem.loadBytes mem32 0x600010#64 16 =
 /-- The vector registers after `vmovdqu ymm1, [rsi]`. -/
 def vmemZ1 : RegZmms := vexZ0.set512 .mm1 (mem32Val.zeroExtend 512)
 
-/-- The value `vmovups xmm9, [rsi + r8*8 + 0x10]` loads: data bytes 16-31, little-endian. -/
+/-- The value `vmovups xmm9, [rsi + r8*8 + 8]` loads: data bytes 16-31, little-endian. -/
 def mem16HiVal : BitVec 128 := 0x201f1e1d1c1b1a191817161514131211#128
 
 theorem mem16HiVal_ofBytes :
     BitVec.ofInt 128 (Int.ofBytes (bytes32.drop 16)) = mem16HiVal := by
   decide +kernel
 
-/-- The vector registers after `vmovups xmm9, [rsi + r8*8 + 0x10]`. -/
+/-- The vector registers after `vmovups xmm9, [rsi + r8*8 + 8]`. -/
 def vmemZ2 : RegZmms := vmemZ1.set512 .mm9 (mem16HiVal.zeroExtend 512)
 
 section
@@ -162,7 +164,7 @@ private theorem vmem_prog_1 :
 
 private theorem vmem_prog_2 :
     Host.prog[2]? = some (.instr (.avx .W64 .W128 (.vmovups (.avx (.xmm .mm9))
-      (.mem ⟨some (.reg .rsi), some ⟨.r8, .W64⟩, .int64 0x10⟩))) : Directive) := rfl
+      (.mem ⟨some (.reg .rsi), some ⟨.r8, .W64⟩, .int64 8⟩))) : Directive) := rfl
 
 private theorem vmem_prog_3 :
     Host.prog[3]? = some (.instr (.avx .W64 .W128 (.vmovups
@@ -180,9 +182,16 @@ private theorem vmem_canonical (k : Nat) (hk : k ≤ 5) : Canonical (Host.addrOf
   match k, hk with
   | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ => decide +kernel
 
+/-- The general registers of `startMem32`: E13b's `memRegs0` (rax = 5, rbx = 2, rsi = 0x600000)
+with r8 = 1, so that the index of `[rsi + r8*8 + 8]` is not zero. -/
+def vmemRegs0 : Reg64s := memRegs0.set64 .r8 1#64
+
+/-- The general registers after `add rax, rbx`. -/
+def vmemRegs1 : Reg64s := vmemRegs0.set64 .rax (vmemRegs0.get64 .rbx + vmemRegs0.get64 .rax)
+
 /-- Kraken's start state, at directive 0. -/
 def startMem32 : MachineState :=
-  ⟨{ regs := memRegs0, zmms := vexZ0, dmem := mem32 }, Host.addrOf 0⟩
+  ⟨{ regs := vmemRegs0, zmms := vexZ0, dmem := mem32 }, Host.addrOf 0⟩
 
 theorem vmem_end : vmemImage.base + (vmemImage.exeProg.map (·.size)).sum = 0x401014 := by
   decide +kernel
@@ -212,16 +221,16 @@ def vmemPost (s : MachineState) : Prop :=
     s.data.dmem = Mem.storeInt mem32 0x600010#64 16 (7#128).toInt ∧ s.pc = Host.addrOf 4
 
 /-- Kraken: from `startMem32`, `add rax, rbx`, `vmovdqu ymm1, [rsi]`,
-`vmovups xmm9, [rsi + r8*8 + 0x10]` and `vmovups [rsi + 0x10], xmm2` reach `vmemPost`. -/
+`vmovups xmm9, [rsi + r8*8 + 8]` and `vmovups [rsi + 0x10], xmm2` reach `vmemPost`. -/
 theorem vmem_four_steps : Eventually step1C vmemPost startMem32 := by
-  refine .step _ (fun s => s.data.regs = memRegs1 ∧ s.data.zmms = vexZ0 ∧
+  refine .step _ (fun s => s.data.regs = vmemRegs1 ∧ s.data.zmms = vexZ0 ∧
     s.data.dmem = mem32 ∧ s.pc = Host.addrOf 1) ?_ fun s ⟨hr1, hz1, hm1, hp1⟩ => ?_
   · unfold step1C
     rw [step1_eq_instrEffect vmem_prog_0 rfl, add_instrEffect]
     refine ⟨⟨rfl, rfl, rfl, vmem_next 0 (by omega)⟩, ?_, ?_⟩
     · rw [vmem_next 0 (by omega)]; exact vmem_canonical 1 (by omega)
     · decide +kernel
-  refine .step _ (fun s => s.data.regs = memRegs1 ∧ s.data.zmms = vmemZ1 ∧
+  refine .step _ (fun s => s.data.regs = vmemRegs1 ∧ s.data.zmms = vmemZ1 ∧
     s.data.dmem = mem32 ∧ s.pc = Host.addrOf 2) ?_ fun s ⟨hr2, hz2, hm2, hp2⟩ => ?_
   · unfold step1C
     rw [step1_eq_instrEffect vmem_prog_1 hp1, Vex.vmovdquLoadY_eff]
@@ -238,12 +247,12 @@ theorem vmem_four_steps : Eventually step1C vmemPost startMem32 := by
     · rw [vmem_next 1 (by omega)]; exact vmem_canonical 2 (by omega)
     · show Canonical (rspOf { s.data with zmms := _ })
       rw [rspOf]; dsimp only; rw [hr1]
-      exact (by decide +kernel : Canonical (memRegs1.get64 .rsp))
-  refine .step _ (fun s => s.data.regs = memRegs1 ∧ s.data.zmms = vmemZ2 ∧
+      exact (by decide +kernel : Canonical (vmemRegs1.get64 .rsp))
+  refine .step _ (fun s => s.data.regs = vmemRegs1 ∧ s.data.zmms = vmemZ2 ∧
     s.data.dmem = mem32 ∧ s.pc = Host.addrOf 3) ?_ fun s ⟨hr3, hz3, hm3, hp3⟩ => ?_
   · unfold step1C
     rw [step1_eq_instrEffect vmem_prog_2 hp2, Vex.vmovupsLoadX_eff]
-    have ha : NarrowMem.krAddrIx s.data.regs .rsi (some ⟨.r8, .W64⟩) (.int64 0x10)
+    have ha : NarrowMem.krAddrIx s.data.regs .rsi (some ⟨.r8, .W64⟩) (.int64 8)
         (Sse.rngOf 2) = 0x600010#64 := by
       rw [hr2]; decide +kernel
     simp only [Vex.vloadEffX]
@@ -256,7 +265,7 @@ theorem vmem_four_steps : Eventually step1C vmemPost startMem32 := by
     · rw [vmem_next 2 (by omega)]; exact vmem_canonical 3 (by omega)
     · show Canonical (rspOf { s.data with zmms := _ })
       rw [rspOf]; dsimp only; rw [hr2]
-      exact (by decide +kernel : Canonical (memRegs1.get64 .rsp))
+      exact (by decide +kernel : Canonical (vmemRegs1.get64 .rsp))
   refine .step _ vmemPost ?_ fun s h => .done _ h
   unfold step1C
   rw [step1_eq_instrEffect vmem_prog_3 hp3, Vex.vmovupsStoreX_eff]
@@ -274,7 +283,7 @@ theorem vmem_four_steps : Eventually step1C vmemPost startMem32 := by
   · rw [vmem_next 3 (by omega)]; exact vmem_canonical 4 (by omega)
   · show Canonical (rspOf { s.data with dmem := _ })
     rw [rspOf]; dsimp only; rw [hr3]
-    exact (by decide +kernel : Canonical (memRegs1.get64 .rsp))
+    exact (by decide +kernel : Canonical (vmemRegs1.get64 .rsp))
 
 end
 
