@@ -11,6 +11,10 @@ the proofs are those of `AdcRM64Any`/`SbbRM64Any` (`Sim/Forms/AddrAny/Mem64.lean
 bridge (`enc_ashape_ix32`, `opAt_p4`, `krAddrIx32_eq`, `decode_one32`) and E5's model run
 `alu67_ge_mem_run` (`Model/Forms/Addr32/Xor.lean`, which `XorRM64A` uses) in place of
 `enc_gshape`, `operand_any`, `decode_one` and `alu_ge_mem_pf_run`.
+
+The predicates of this file are not disjuncts of `S_addrAny`: each is contained in the `…AAny`
+predicate of its cell (base `some b`), which is; their proofs and lemmas are used by the
+`…AAny` files.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions

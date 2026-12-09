@@ -11,6 +11,10 @@ address `krAddrIx32` and writes them sign-extended; the model reads them at the 
 at `p4 = true` (`opAt_p4`, `krAddrIx32_eq`, the E5 bridge of `Sim/Forms/Addr32/`) and runs
 `x86_movsx` after the decode with `adr = 67` (`movsx67_exec_run`). Base register with or without
 an index, every destination, displacement and hint, as the B-3 forms.
+
+The predicates of this file are not disjuncts of `S_addrAny`: each is contained in the `…AAny`
+predicate of its cell (base `some b`), which is; their proofs and lemmas are used by the
+`…AAny` files.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions

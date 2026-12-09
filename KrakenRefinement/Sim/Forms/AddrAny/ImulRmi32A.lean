@@ -8,11 +8,14 @@ import KrakenRefinement.Model.Lib.AddrAny32Imm
 `ImulRMI64A`, `ImulRMI32A`: the address-size-32 variants of `ImulRMI64`/`ImulRMI32`
 (`Sim/Forms/MemSrc/ImulRmi.lean`), base register with an optional index, every immediate and
 hint. `enc_ashape_imm32` is `enc_ashape_imm` at `memMod .W32` (the E5 shape with the `67` prefix
-and the displacement `dispE`), through `ff_ashape32`; the proofs are those of
-    `ImulRMI64`/`ImulRMI32`
-with the E5 bridge (`opAt_p4`, `krAddrIx32_eq`, `decode_one32`) and the model handlers after
+and the displacement `dispE`), through `ff_ashape32`; the proofs are those of `ImulRMI64`/
+`ImulRMI32` with the E5 bridge (`opAt_p4`, `krAddrIx32_eq`, `decode_one32`) and the model handlers after
 `67` (`Model/Lib/AddrAny32Imm.lean`). The base register is never `rip` here, so the immediate's
 length does not enter the effective address (`operand_mem67_run_nib`).
+
+The predicates of this file are not disjuncts of `S_addrAny`: each is contained in the `…AAny`
+predicate of its cell (base `some b`), which is; their proofs and lemmas are used by the
+`…AAny` files.
 -/
 
 open Kraken (Labels label? gotSlot? label! gotSlot!)

@@ -168,9 +168,12 @@ Each stage of round 2 is recorded in [doc/design/EXTEND-2.md](doc/design/EXTEND-
   "Stage S7 as landed"): one bridge (`enc_gshape`, `operand_any`) for every address-size-64
   operand, and 39 proved scalar memory cells restated over any operand, so each gains its
   rip-relative and base-less (SIB without base) variants (78 (cell, mode) variants, 75 new),
-  plus `movsx r64/r32 ← [m8]/[m16]` at address size 32 (4 cells). The 12 bit-count cells are
-  proved at every mode but kept out of the set (I-70). Witness `headline_ext_addrAny_witness`
-  (rip-relative, index-only, absolute and address-size-32 loads); hardware vectors in `test/hw/s7/`.
+  plus `movsx r64/r32 ← [m8]/[m16]` at address size 32 (4 cells). The 12 bit-count memory cells
+  (`tzcnt`/`lzcnt`/`popcnt`/`bsr`) are in the set at every address-size-64 operand too (24 more
+  variants; S1's upstream-operation guard narrowed to address size 32 and 8 bits, I-70 closed).
+  Witness `headline_ext_addrAny_witness` (rip-relative, index-only, absolute and
+  address-size-32 loads, a rip-relative `cmp m8, imm8`, a base-less address-size-32 load);
+  hardware vectors in `test/hw/s7/`.
   Pass 2 (`S_addrAnyX`, appended to `S_C`): the 20 SSE, VEX and `mulx` memory cells under
   `Enc.encX` at every address-size-64 operand (40 new (cell, mode) variants); witness
   `headline_extX_addrAnyX_witness`; 200 vectors in `test/hw/s7/vec/`.
@@ -179,6 +182,8 @@ Each stage of round 2 is recorded in [doc/design/EXTEND-2.md](doc/design/EXTEND-
   optional index), so all 39 scalar cells of `S_addrAny` now also have their address-size-32 form.
   Pass 4: base-less operands (absolute, index-only) at address size 32 for all 39 cells
   (`…AAny`, a base register or none; bridge `enc_gshape32`, `operand_any32`); 129 vectors.
+  In all: 142 address-size-64 (cell, mode) variants (139 new) and 60 address-size-32 ones;
+  `S_addrAny` 90 disjuncts, `S_addrAnyX` 10; 468 + 200 vectors.
 
 ## Design
 

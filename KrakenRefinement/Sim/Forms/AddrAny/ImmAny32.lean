@@ -10,10 +10,10 @@ it does not enter the address, which is never rip-relative here), each `…A` re
 `[m]` any operand `mA : AddrExpr` with a base register or none (absolute `[disp32]`, index-only
 `[x*s + disp32]`), at address size 32. Each proof is the base-register proof of the source with
 three swaps: `enc_gshape32` for `enc_ashape_ix32`, `operand_any32` for `opAt_p4 (operand_ix …)` +
-`krAddrIx32_eq`, `gshape_split` for `cshape_split` (`Sim/Lib/AddrAny32.lean`). A `rip` base has no
-encoding at address size 32 (`memMod .W32` refuses it, so such an instruction is covered only
-vacuously through `Encodable`, as an `rsp` index); Kraken's address is `krAddrAny32`, its own
-`AddrExpr.interp` at `.W32`, zero-extended.
+`krAddrIx32_eq`, `gshape_split` for `cshape_split` (`Sim/Lib/AddrAny32.lean`). A `rip` base is in no
+predicate here (the base is `Option Reg64`: eip-relative has no encoding, `memMod .W32` refuses it);
+an `rsp` index satisfies the predicates and is covered only vacuously through `Encodable`; Kraken's
+address is `krAddrAny32`, its own `AddrExpr.interp` at `.W32`, zero-extended.
 -/
 
 open Kraken (Labels label? gotSlot? label! gotSlot!)
