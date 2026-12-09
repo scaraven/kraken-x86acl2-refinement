@@ -9,7 +9,9 @@ Upstream Kraken (scaraven/kraken@f714b538) has operations the fork 6930e39c did 
 `vmovaps`, `vmovdqa`. Stage S1 proved some of their forms (`doc/design/EXTEND-2.md`): the
 register forms of `tzcnt`, `lzcnt`, `popcnt` and `bsr` at 64, 32 and 16 bits, and the same with a
 memory source `[b + ix + e]` at address size 64 (batch `S_bitCount`), and the register forms of
-`shlx`, `sarx`, `shrx` and `rorx` at 64 and 32 bits (batch `S_bmi2`). Stage S3 proved `btc`
+`shlx`, `sarx`, `shrx` and `rorx` at 64 and 32 bits (batch `S_bmi2`). Stage S7 extended the
+bit-count memory sources to every address-size-64 operand (rip-relative, absolute, index only;
+batch `S_addrAny`, issue I-70). Stage S3 proved `btc`
 (`S_bts`, `S_bts16`) only with a register destination at width 64, 32 or 16 and a register or
 immediate offset; its memory forms and its 8-bit forms stay out.
 Every other form has no simulation proof, so none may be in an instruction set.
@@ -50,24 +52,20 @@ theorem extX_not_upstreamOp : ∀ i, S_extX i → upstreamOpB i = false := by
   · exact C_not_upstreamOp i h
 
 /-- No operation added by upstream Kraken after the fork is in `S_extX`, except the bit counts at
-64, 32 and 16 bits with a register source or a memory source `[b + ix + e]` at address size 64
-and `shlx`/`sarx`/`shrx`/`rorx` with register operands at 64 and 32 bits (stage S1), and `btc`
-on a 64-, 32- or 16-bit register destination with a register or immediate offset (stage S3): the
-bit counts at 8 bits, at address size 32, or with a memory operand without a base register
-(rip-relative or index only), the BMI2 operations with a memory source or at 8 or 16 bits, and
-`btc` with a memory destination, a memory offset or at 8 bits, are not. -/
+64, 32 and 16 bits with a register source or a memory source at address size 64 (stage S1; any
+operand, stage S7) and `shlx`/`sarx`/`shrx`/`rorx` with register operands at 64 and 32 bits (stage
+S1), and `btc` on a 64-, 32- or 16-bit register destination with a register or immediate offset
+(stage S3): the bit counts at 8 bits or with a memory operand at address size 32, the BMI2
+operations with a memory source or at 8 or 16 bits, and `btc` with a memory destination, a memory
+offset or at 8 bits, are not. -/
 theorem not_extX_upstream_ops (aw w aw' : Width) (v : AvxWidth) :
-    (∀ d m, (aw ≠ .W64 ∨ ∀ b, m.base ≠ some (.reg b)) →
-      ¬ S_extX (.regular aw w (.tzcnt d (.mem m)))) ∧
+    (∀ d m, aw ≠ .W64 → ¬ S_extX (.regular aw w (.tzcnt d (.mem m)))) ∧
     (w = .W8 → ∀ d x, ¬ S_extX (.regular aw w (.tzcnt d x))) ∧
-    (∀ d m, (aw ≠ .W64 ∨ ∀ b, m.base ≠ some (.reg b)) →
-      ¬ S_extX (.regular aw w (.lzcnt d (.mem m)))) ∧
+    (∀ d m, aw ≠ .W64 → ¬ S_extX (.regular aw w (.lzcnt d (.mem m)))) ∧
     (w = .W8 → ∀ d x, ¬ S_extX (.regular aw w (.lzcnt d x))) ∧
-    (∀ d m, (aw ≠ .W64 ∨ ∀ b, m.base ≠ some (.reg b)) →
-      ¬ S_extX (.regular aw w (.bsr d (.mem m)))) ∧
+    (∀ d m, aw ≠ .W64 → ¬ S_extX (.regular aw w (.bsr d (.mem m)))) ∧
     (w = .W8 → ∀ d x, ¬ S_extX (.regular aw w (.bsr d x))) ∧
-    (∀ d m, (aw ≠ .W64 ∨ ∀ b, m.base ≠ some (.reg b)) →
-      ¬ S_extX (.regular aw w (.popcnt d (.mem m)))) ∧
+    (∀ d m, aw ≠ .W64 → ¬ S_extX (.regular aw w (.popcnt d (.mem m)))) ∧
     (w = .W8 → ∀ d x, ¬ S_extX (.regular aw w (.popcnt d x))) ∧
     (∀ m x, ¬ S_extX (.regular aw w (.btc (.mem m) x))) ∧
     (∀ d m, ¬ S_extX (.regular aw w (.btc d (.regOrMem (.mem m))))) ∧
@@ -95,15 +93,10 @@ theorem not_extX_upstream_ops (aw w aw' : Width) (v : AvxWidth) :
        cases w <;> cases d <;> cases c <;> simp [upstreamOpB])
     | (rintro d (m : AddrExpr) (c : ConstExpr) h; refine absurd (extX_not_upstreamOp _ h) ?_
        cases w <;> cases d <;> simp [upstreamOpB])
-    | (rintro d ⟨bs, ix, e⟩ hm h
+    | (rintro d (m : AddrExpr) (hm : aw ≠ .W64) h
        have hu := extX_not_upstreamOp _ h
        revert hu
-       rcases hm with hm | hm
-       · cases aw <;> simp at hm <;> cases w <;> cases d <;> simp [upstreamOpB]
-       · rcases bs with _ | ⟨b⟩ | _
-         · cases aw <;> cases w <;> cases d <;> simp [upstreamOpB]
-         · exact absurd rfl (hm b)
-         · cases aw <;> cases w <;> cases d <;> simp [upstreamOpB])
+       cases aw <;> simp at hm <;> cases w <;> cases d <;> simp [upstreamOpB])
     | (rintro rfl d x h; refine absurd (extX_not_upstreamOp _ h) ?_
        cases x <;> simp [upstreamOpB] <;> done)
     -- the `btc` conjuncts (stage S3)

@@ -12,10 +12,10 @@ combine the batches; see the recipe at the top of `Ext/UpstreamOps.lean`.
 namespace KrakenRefinement.Ext
 
 /-- The instructions whose operation upstream Kraken added after the fork, less the forms stage
-S1 proved (the bit counts at 64, 32 and 16 bits with a register source, or a memory source
-`[b + ix + e]` at address size 64; `shlx`/`sarx`/`shrx`/`rorx` at 64 and 32 bits with register
-operands), and the `btc` forms stage S3 proved (`S_bts`, `S_bts16`: a register destination at
-W64, W32 or W16 with a register or immediate offset). -/
+S1 proved (the bit counts at 64, 32 and 16 bits with a register source, or a memory source at
+address size 64, any operand since stage S7; `shlx`/`sarx`/`shrx`/`rorx` at 64 and 32 bits with
+register operands), and the `btc` forms stage S3 proved (`S_bts`, `S_bts16`: a register destination
+at W64, W32 or W16 with a register or immediate offset). -/
 def upstreamOpB : Instr → Bool
   | .regular _ .W64 (.tzcnt (.low _ .W64) (.reg (.low _ .W64)))
   | .regular _ .W32 (.tzcnt (.low _ .W32) (.reg (.low _ .W32)))
@@ -29,18 +29,18 @@ def upstreamOpB : Instr → Bool
   | .regular _ .W16 (.lzcnt (.low _ .W16) (.reg (.low _ .W16)))
   | .regular _ .W16 (.popcnt (.low _ .W16) (.reg (.low _ .W16)))
   | .regular _ .W16 (.bsr (.low _ .W16) (.reg (.low _ .W16)))
-  | .regular .W64 .W64 (.tzcnt (.low _ .W64) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular .W64 .W32 (.tzcnt (.low _ .W32) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular .W64 .W16 (.tzcnt (.low _ .W16) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular .W64 .W64 (.lzcnt (.low _ .W64) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular .W64 .W32 (.lzcnt (.low _ .W32) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular .W64 .W16 (.lzcnt (.low _ .W16) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular .W64 .W64 (.popcnt (.low _ .W64) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular .W64 .W32 (.popcnt (.low _ .W32) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular .W64 .W16 (.popcnt (.low _ .W16) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular .W64 .W64 (.bsr (.low _ .W64) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular .W64 .W32 (.bsr (.low _ .W32) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular .W64 .W16 (.bsr (.low _ .W16) (.mem ⟨some (.reg _), _, _⟩))
+  | .regular .W64 .W64 (.tzcnt (.low _ .W64) (.mem _))
+  | .regular .W64 .W32 (.tzcnt (.low _ .W32) (.mem _))
+  | .regular .W64 .W16 (.tzcnt (.low _ .W16) (.mem _))
+  | .regular .W64 .W64 (.lzcnt (.low _ .W64) (.mem _))
+  | .regular .W64 .W32 (.lzcnt (.low _ .W32) (.mem _))
+  | .regular .W64 .W16 (.lzcnt (.low _ .W16) (.mem _))
+  | .regular .W64 .W64 (.popcnt (.low _ .W64) (.mem _))
+  | .regular .W64 .W32 (.popcnt (.low _ .W32) (.mem _))
+  | .regular .W64 .W16 (.popcnt (.low _ .W16) (.mem _))
+  | .regular .W64 .W64 (.bsr (.low _ .W64) (.mem _))
+  | .regular .W64 .W32 (.bsr (.low _ .W32) (.mem _))
+  | .regular .W64 .W16 (.bsr (.low _ .W16) (.mem _))
   | .regular _ .W64 (.shlx (.low _ .W64) (.reg (.low _ .W64)) (.low _ .W64))
   | .regular _ .W64 (.sarx (.low _ .W64) (.reg (.low _ .W64)) (.low _ .W64))
   | .regular _ .W64 (.shrx (.low _ .W64) (.reg (.low _ .W64)) (.low _ .W64))

@@ -1,0 +1,455 @@
+movzx8_r32_rip         encode 0fb605f9ef1f00             as 0fb60500000000             same (disp32 masked; end + disp32 = 0x600000)
+movzx8_r32_abs         encode 0fb6042500006000           as 0fb6042500006000           same
+movzx8_r32_ix1         encode 0fb6040d10000000           as 0fb6040d10000000           same
+movzx8_r32_ix8x        encode 420fb604edf8ffffff         as 420fb604edf8ffffff         same
+movzx8_r32_ix2x        encode 420fb60465f0070000         as 420fb60465f0070000         same
+movzx8_r32_a32n        encode 670fb6042500006000         as 670fb6042500006000         same
+movzx8_r32_a32x        encode 670fb6042d10006000         as 670fb6042d10006000         same
+movzx8_r32_a32xx       encode 67420fb604adf0ffffff       as 67420fb604adf0ffffff       same
+movzx16_r32_rip        encode 440fb70df8ef1f00           as 440fb70d00000000           same (disp32 masked; end + disp32 = 0x600000)
+movzx16_r32_abs        encode 440fb70c2500006000         as 440fb70c2500006000         same
+movzx16_r32_ix1        encode 440fb70c0d10000000         as 440fb70c0d10000000         same
+movzx16_r32_ix8x       encode 460fb70cedf8ffffff         as 460fb70cedf8ffffff         same
+movzx16_r32_ix2x       encode 460fb70c65f0070000         as 460fb70c65f0070000         same
+movzx16_r32_a32n       encode 67440fb70c2500006000       as 67440fb70c2500006000       same
+movzx16_r32_a32x       encode 67440fb70c2d10006000       as 67440fb70c2d10006000       same
+movzx16_r32_a32xx      encode 67460fb70cadf0ffffff       as 67460fb70cadf0ffffff       same
+movzx8_r64_rip         encode 480fb605f8ef1f00           as 480fb60500000000           same (disp32 masked; end + disp32 = 0x600000)
+movzx8_r64_abs         encode 480fb6042500006000         as 480fb6042500006000         same
+movzx8_r64_ix1         encode 480fb6040d10000000         as 480fb6040d10000000         same
+movzx8_r64_ix8x        encode 4a0fb604edf8ffffff         as 4a0fb604edf8ffffff         same
+movzx8_r64_ix2x        encode 4a0fb60465f0070000         as 4a0fb60465f0070000         same
+movzx8_r64_a32b        encode 67480fb64703               as 67480fb64703               same
+movzx8_r64_a32i        encode 674a0fb64486fc             as 674a0fb64486fc             same
+movzx8_r64_a32n        encode 67480fb6042500006000       as 67480fb6042500006000       same
+movzx8_r64_a32x        encode 67480fb6042d10006000       as 67480fb6042d10006000       same
+movzx8_r64_a32xx       encode 674a0fb604adf0ffffff       as 674a0fb604adf0ffffff       same
+movzx16_r64_rip        encode 4c0fb715f8ef1f00           as 4c0fb71500000000           same (disp32 masked; end + disp32 = 0x600000)
+movzx16_r64_abs        encode 4c0fb7142500006000         as 4c0fb7142500006000         same
+movzx16_r64_ix1        encode 4c0fb7140d10000000         as 4c0fb7140d10000000         same
+movzx16_r64_ix8x       encode 4e0fb714edf8ffffff         as 4e0fb714edf8ffffff         same
+movzx16_r64_ix2x       encode 4e0fb71465f0070000         as 4e0fb71465f0070000         same
+movzx16_r64_a32b       encode 674c0fb75703               as 674c0fb75703               same
+movzx16_r64_a32i       encode 674e0fb75486fc             as 674e0fb75486fc             same
+movzx16_r64_a32n       encode 674c0fb7142500006000       as 674c0fb7142500006000       same
+movzx16_r64_a32x       encode 674c0fb7142d10006000       as 674c0fb7142d10006000       same
+movzx16_r64_a32xx      encode 674e0fb714adf0ffffff       as 674e0fb714adf0ffffff       same
+movsx8_r32_rip         encode 0fbe0df9ef1f00             as 0fbe0d00000000             same (disp32 masked; end + disp32 = 0x600000)
+movsx8_r32_abs         encode 0fbe0c2500006000           as 0fbe0c2500006000           same
+movsx8_r32_ix1         encode 0fbe0c0d10000000           as 0fbe0c0d10000000           same
+movsx8_r32_ix8x        encode 420fbe0cedf8ffffff         as 420fbe0cedf8ffffff         same
+movsx8_r32_ix2x        encode 420fbe0c65f0070000         as 420fbe0c65f0070000         same
+movsx8_r32_a32b        encode 670fbe4f03                 as 670fbe4f03                 same
+movsx8_r32_a32i        encode 67420fbe4c86fc             as 67420fbe4c86fc             same
+movsx8_r32_a32n        encode 670fbe0c2500006000         as 670fbe0c2500006000         same
+movsx8_r32_a32x        encode 670fbe0c2d10006000         as 670fbe0c2d10006000         same
+movsx8_r32_a32xx       encode 67420fbe0cadf0ffffff       as 67420fbe0cadf0ffffff       same
+movsx16_r32_rip        encode 440fbf1df8ef1f00           as 440fbf1d00000000           same (disp32 masked; end + disp32 = 0x600000)
+movsx16_r32_abs        encode 440fbf1c2500006000         as 440fbf1c2500006000         same
+movsx16_r32_ix1        encode 440fbf1c0d10000000         as 440fbf1c0d10000000         same
+movsx16_r32_ix8x       encode 460fbf1cedf8ffffff         as 460fbf1cedf8ffffff         same
+movsx16_r32_ix2x       encode 460fbf1c65f0070000         as 460fbf1c65f0070000         same
+movsx16_r32_a32b       encode 67440fbf5f03               as 67440fbf5f03               same
+movsx16_r32_a32i       encode 67460fbf5c86fc             as 67460fbf5c86fc             same
+movsx16_r32_a32n       encode 67440fbf1c2500006000       as 67440fbf1c2500006000       same
+movsx16_r32_a32x       encode 67440fbf1c2d10006000       as 67440fbf1c2d10006000       same
+movsx16_r32_a32xx      encode 67460fbf1cadf0ffffff       as 67460fbf1cadf0ffffff       same
+movsx8_r64_rip         encode 480fbe15f8ef1f00           as 480fbe1500000000           same (disp32 masked; end + disp32 = 0x600000)
+movsx8_r64_abs         encode 480fbe142500006000         as 480fbe142500006000         same
+movsx8_r64_ix1         encode 480fbe140d10000000         as 480fbe140d10000000         same
+movsx8_r64_ix8x        encode 4a0fbe14edf8ffffff         as 4a0fbe14edf8ffffff         same
+movsx8_r64_ix2x        encode 4a0fbe1465f0070000         as 4a0fbe1465f0070000         same
+movsx8_r64_a32b        encode 67480fbe5703               as 67480fbe5703               same
+movsx8_r64_a32i        encode 674a0fbe5486fc             as 674a0fbe5486fc             same
+movsx8_r64_a32n        encode 67480fbe142500006000       as 67480fbe142500006000       same
+movsx8_r64_a32x        encode 67480fbe142d10006000       as 67480fbe142d10006000       same
+movsx8_r64_a32xx       encode 674a0fbe14adf0ffffff       as 674a0fbe14adf0ffffff       same
+movsx16_r64_rip        encode 4c0fbf05f8ef1f00           as 4c0fbf0500000000           same (disp32 masked; end + disp32 = 0x600000)
+movsx16_r64_abs        encode 4c0fbf042500006000         as 4c0fbf042500006000         same
+movsx16_r64_ix1        encode 4c0fbf040d10000000         as 4c0fbf040d10000000         same
+movsx16_r64_ix8x       encode 4e0fbf04edf8ffffff         as 4e0fbf04edf8ffffff         same
+movsx16_r64_ix2x       encode 4e0fbf0465f0070000         as 4e0fbf0465f0070000         same
+movsx16_r64_a32b       encode 674c0fbf4703               as 674c0fbf4703               same
+movsx16_r64_a32i       encode 674e0fbf4486fc             as 674e0fbf4486fc             same
+movsx16_r64_a32n       encode 674c0fbf042500006000       as 674c0fbf042500006000       same
+movsx16_r64_a32x       encode 674c0fbf042d10006000       as 674c0fbf042d10006000       same
+movsx16_r64_a32xx      encode 674e0fbf04adf0ffffff       as 674e0fbf04adf0ffffff       same
+movsxd_r64_rip         encode 4c633df9ef1f00             as 4c633d00000000             same (disp32 masked; end + disp32 = 0x600000)
+movsxd_r64_abs         encode 4c633c2500006000           as 4c633c2500006000           same
+movsxd_r64_ix1         encode 4c633c0d10000000           as 4c633c0d10000000           same
+movsxd_r64_ix8x        encode 4e633cedf8ffffff           as 4e633cedf8ffffff           same
+movsxd_r64_ix2x        encode 4e633c65f0070000           as 4e633c65f0070000           same
+movsxd_r64_a32b        encode 674c637f03                 as 674c637f03                 same
+movsxd_r64_a32i        encode 674e637c86fc               as 674e637c86fc               same
+movsxd_r64_a32n        encode 674c633c2500006000         as 674c633c2500006000         same
+movsxd_r64_a32x        encode 674c633c2d10006000         as 674c633c2d10006000         same
+movsxd_r64_a32xx       encode 674e633cadf0ffffff         as 674e633cadf0ffffff         same
+load32_rip             encode 8b05faef1f00               as 8b0500000000               same (disp32 masked; end + disp32 = 0x600000)
+load32_abs             encode 8b042500006000             as 8b042500006000             same
+load32_ix1             encode 8b040d10000000             as 8b040d10000000             same
+load32_ix8x            encode 428b04edf8ffffff           as 428b04edf8ffffff           same
+load32_ix2x            encode 428b0465f0070000           as 428b0465f0070000           same
+load32_a32n            encode 678b042500006000           as 67a100006000               DIFF
+load32_a32x            encode 678b042d10006000           as 678b042d10006000           same
+load32_a32xx           encode 67428b04adf0ffffff         as 67428b04adf0ffffff         same
+load64_rip             encode 488b35f9ef1f00             as 488b3500000000             same (disp32 masked; end + disp32 = 0x600000)
+load64_abs             encode 488b342500006000           as 488b342500006000           same
+load64_ix1             encode 488b340d10000000           as 488b340d10000000           same
+load64_ix8x            encode 4a8b34edf8ffffff           as 4a8b34edf8ffffff           same
+load64_ix2x            encode 4a8b3465f0070000           as 4a8b3465f0070000           same
+load64_a32n            encode 67488b342500006000         as 67488b342500006000         same
+load64_a32x            encode 67488b342d10006000         as 67488b342d10006000         same
+load64_a32xx           encode 674a8b34adf0ffffff         as 674a8b34adf0ffffff         same
+store8_rip             encode 8815faef1f00               as 881500000000               same (disp32 masked; end + disp32 = 0x600000)
+store8_abs             encode 88142500006000             as 88142500006000             same
+store8_ix1             encode 88140d10000000             as 88140d10000000             same
+store8_ix8x            encode 428814edf8ffffff           as 428814edf8ffffff           same
+store8_ix2x            encode 42881465f0070000           as 42881465f0070000           same
+store8_a32n            encode 6788142500006000           as 6788142500006000           same
+store8_a32x            encode 6788142d10006000           as 6788142d10006000           same
+store8_a32xx           encode 67428814adf0ffffff         as 67428814adf0ffffff         same
+store16_rip            encode 6644890df8ef1f00           as 6644890d00000000           same (disp32 masked; end + disp32 = 0x600000)
+store16_abs            encode 6644890c2500006000         as 6644890c2500006000         same
+store16_ix1            encode 6644890c0d10000000         as 6644890c0d10000000         same
+store16_ix8x           encode 6646890cedf8ffffff         as 6646890cedf8ffffff         same
+store16_ix2x           encode 6646890c65f0070000         as 6646890c65f0070000         same
+store16_a32n           encode 676644890c2500006000       as 676644890c2500006000       same
+store16_a32x           encode 676644890c2d10006000       as 676644890c2d10006000       same
+store16_a32xx          encode 676646890cadf0ffffff       as 676646890cadf0ffffff       same
+store32_rip            encode 448915f9ef1f00             as 44891500000000             same (disp32 masked; end + disp32 = 0x600000)
+store32_abs            encode 4489142500006000           as 4489142500006000           same
+store32_ix1            encode 4489140d10000000           as 4489140d10000000           same
+store32_ix8x           encode 468914edf8ffffff           as 468914edf8ffffff           same
+store32_ix2x           encode 46891465f0070000           as 46891465f0070000           same
+store32_a32n           encode 674489142500006000         as 674489142500006000         same
+store32_a32x           encode 674489142d10006000         as 674489142d10006000         same
+store32_a32xx          encode 67468914adf0ffffff         as 67468914adf0ffffff         same
+store64_rip            encode 4c891df9ef1f00             as 4c891d00000000             same (disp32 masked; end + disp32 = 0x600000)
+store64_abs            encode 4c891c2500006000           as 4c891c2500006000           same
+store64_ix1            encode 4c891c0d10000000           as 4c891c0d10000000           same
+store64_ix8x           encode 4e891cedf8ffffff           as 4e891cedf8ffffff           same
+store64_ix2x           encode 4e891c65f0070000           as 4e891c65f0070000           same
+store64_a32n           encode 674c891c2500006000         as 674c891c2500006000         same
+store64_a32x           encode 674c891c2d10006000         as 674c891c2d10006000         same
+store64_a32xx          encode 674e891cadf0ffffff         as 674e891cadf0ffffff         same
+xor_mr64_rip           encode 48311df9ef1f00             as 48311d00000000             same (disp32 masked; end + disp32 = 0x600000)
+xor_mr64_abs           encode 48311c2500006000           as 48311c2500006000           same
+xor_mr64_ix1           encode 48311c0d10000000           as 48311c0d10000000           same
+xor_mr64_ix8x          encode 4a311cedf8ffffff           as 4a311cedf8ffffff           same
+xor_mr64_ix2x          encode 4a311c65f0070000           as 4a311c65f0070000           same
+xor_mr64_a32n          encode 6748311c2500006000         as 6748311c2500006000         same
+xor_mr64_a32x          encode 6748311c2d10006000         as 6748311c2d10006000         same
+xor_mr64_a32xx         encode 674a311cadf0ffffff         as 674a311cadf0ffffff         same
+xor_rm64_rip           encode 483315f9ef1f00             as 48331500000000             same (disp32 masked; end + disp32 = 0x600000)
+xor_rm64_abs           encode 4833142500006000           as 4833142500006000           same
+xor_rm64_ix1           encode 4833140d10000000           as 4833140d10000000           same
+xor_rm64_ix8x          encode 4a3314edf8ffffff           as 4a3314edf8ffffff           same
+xor_rm64_ix2x          encode 4a331465f0070000           as 4a331465f0070000           same
+xor_rm64_a32n          encode 674833142500006000         as 674833142500006000         same
+xor_rm64_a32x          encode 674833142d10006000         as 674833142d10006000         same
+xor_rm64_a32xx         encode 674a3314adf0ffffff         as 674a3314adf0ffffff         same
+adc_rm64_rip           encode 481305f9ef1f00             as 48130500000000             same (disp32 masked; end + disp32 = 0x600000)
+adc_rm64_abs           encode 4813042500006000           as 4813042500006000           same
+adc_rm64_ix1           encode 4813040d10000000           as 4813040d10000000           same
+adc_rm64_ix8x          encode 4a1304edf8ffffff           as 4a1304edf8ffffff           same
+adc_rm64_ix2x          encode 4a130465f0070000           as 4a130465f0070000           same
+adc_rm64_a32b          encode 67481307                   as 67481307                   same
+adc_rm64_a32i          encode 674a134486fc               as 674a134486fc               same
+adc_rm64_a32n          encode 674813042500006000         as 674813042500006000         same
+adc_rm64_a32x          encode 674813042d10006000         as 674813042d10006000         same
+adc_rm64_a32xx         encode 674a1304adf0ffffff         as 674a1304adf0ffffff         same
+sbb_rm64_rip           encode 481b0df9ef1f00             as 481b0d00000000             same (disp32 masked; end + disp32 = 0x600000)
+sbb_rm64_abs           encode 481b0c2500006000           as 481b0c2500006000           same
+sbb_rm64_ix1           encode 481b0c0d10000000           as 481b0c0d10000000           same
+sbb_rm64_ix8x          encode 4a1b0cedf8ffffff           as 4a1b0cedf8ffffff           same
+sbb_rm64_ix2x          encode 4a1b0c65f0070000           as 4a1b0c65f0070000           same
+sbb_rm64_a32b          encode 67481b0f                   as 67481b0f                   same
+sbb_rm64_a32i          encode 674a1b4c86fc               as 674a1b4c86fc               same
+sbb_rm64_a32n          encode 67481b0c2500006000         as 67481b0c2500006000         same
+sbb_rm64_a32x          encode 67481b0c2d10006000         as 67481b0c2d10006000         same
+sbb_rm64_a32xx         encode 674a1b0cadf0ffffff         as 674a1b0cadf0ffffff         same
+lea32_rip              encode 8d05faef1f00               as 8d0500000000               same (disp32 masked; end + disp32 = 0x600000)
+lea32_abs              encode 8d042500006000             as 8d042500006000             same
+lea32_ix1              encode 8d040d10000000             as 8d040d10000000             same
+lea32_ix8x             encode 428d04edf8ffffff           as 428d04edf8ffffff           same
+lea32_ix2x             encode 428d0465f0070000           as 428d0465f0070000           same
+lea32_a32n             encode 678d042500006000           as 678d042500006000           same
+lea32_a32x             encode 678d042d10006000           as 678d042d10006000           same
+lea32_a32xx            encode 67428d04adf0ffffff         as 67428d04adf0ffffff         same
+lea64_rip              encode 4c8d0df9ef1f00             as 4c8d0d00000000             same (disp32 masked; end + disp32 = 0x600000)
+lea64_abs              encode 4c8d0c2500006000           as 4c8d0c2500006000           same
+lea64_ix1              encode 4c8d0c0d10000000           as 4c8d0c0d10000000           same
+lea64_ix8x             encode 4e8d0cedf8ffffff           as 4e8d0cedf8ffffff           same
+lea64_ix2x             encode 4e8d0c65f0070000           as 4e8d0c65f0070000           same
+lea64_a32n             encode 674c8d0c2500006000         as 674c8d0c2500006000         same
+lea64_a32x             encode 674c8d0c2d10006000         as 674c8d0c2d10006000         same
+lea64_a32xx            encode 674e8d0cadf0ffffff         as 674e8d0cadf0ffffff         same
+cmov64_t_rip           encode 480f4405f8ef1f00           as 480f440500000000           same (disp32 masked; end + disp32 = 0x600000)
+cmov64_t_abs           encode 480f44042500006000         as 480f44042500006000         same
+cmov64_t_ix1           encode 480f44040d10000000         as 480f44040d10000000         same
+cmov64_t_ix8x          encode 4a0f4404edf8ffffff         as 4a0f4404edf8ffffff         same
+cmov64_t_ix2x          encode 4a0f440465f0070000         as 4a0f440465f0070000         same
+cmov64_t_a32b          encode 67480f4407                 as 67480f4407                 same
+cmov64_t_a32i          encode 674a0f444486fc             as 674a0f444486fc             same
+cmov64_t_a32n          encode 67480f44042500006000       as 67480f44042500006000       same
+cmov64_t_a32x          encode 67480f44042d10006000       as 67480f44042d10006000       same
+cmov64_t_a32xx         encode 674a0f4404adf0ffffff       as 674a0f4404adf0ffffff       same
+cmov64_n_rip           encode 480f4405f8ef1f00           as 480f440500000000           same (disp32 masked; end + disp32 = 0x600000)
+cmov64_n_abs           encode 480f44042500006000         as 480f44042500006000         same
+cmov64_n_ix1           encode 480f44040d10000000         as 480f44040d10000000         same
+cmov64_n_ix8x          encode 4a0f4404edf8ffffff         as 4a0f4404edf8ffffff         same
+cmov64_n_ix2x          encode 4a0f440465f0070000         as 4a0f440465f0070000         same
+cmov64_n_a32b          encode 67480f4407                 as 67480f4407                 same
+cmov64_n_a32i          encode 674a0f444486fc             as 674a0f444486fc             same
+cmov64_n_a32n          encode 67480f44042500006000       as 67480f44042500006000       same
+cmov64_n_a32x          encode 67480f44042d10006000       as 67480f44042d10006000       same
+cmov64_n_a32xx         encode 674a0f4404adf0ffffff       as 674a0f4404adf0ffffff       same
+cmov32_t_rip           encode 0f450df9ef1f00             as 0f450d00000000             same (disp32 masked; end + disp32 = 0x600000)
+cmov32_t_abs           encode 0f450c2500006000           as 0f450c2500006000           same
+cmov32_t_ix1           encode 0f450c0d10000000           as 0f450c0d10000000           same
+cmov32_t_ix8x          encode 420f450cedf8ffffff         as 420f450cedf8ffffff         same
+cmov32_t_ix2x          encode 420f450c65f0070000         as 420f450c65f0070000         same
+cmov32_t_a32b          encode 670f454f03                 as 670f454f03                 same
+cmov32_t_a32i          encode 67420f454c86fc             as 67420f454c86fc             same
+cmov32_t_a32n          encode 670f450c2500006000         as 670f450c2500006000         same
+cmov32_t_a32x          encode 670f450c2d10006000         as 670f450c2d10006000         same
+cmov32_t_a32xx         encode 67420f450cadf0ffffff       as 67420f450cadf0ffffff       same
+cmov32_n_rip           encode 0f450df9ef1f00             as 0f450d00000000             same (disp32 masked; end + disp32 = 0x600000)
+cmov32_n_abs           encode 0f450c2500006000           as 0f450c2500006000           same
+cmov32_n_ix1           encode 0f450c0d10000000           as 0f450c0d10000000           same
+cmov32_n_ix8x          encode 420f450cedf8ffffff         as 420f450cedf8ffffff         same
+cmov32_n_ix2x          encode 420f450c65f0070000         as 420f450c65f0070000         same
+cmov32_n_a32b          encode 670f454f03                 as 670f454f03                 same
+cmov32_n_a32i          encode 67420f454c86fc             as 67420f454c86fc             same
+cmov32_n_a32n          encode 670f450c2500006000         as 670f450c2500006000         same
+cmov32_n_a32x          encode 670f450c2d10006000         as 670f450c2d10006000         same
+cmov32_n_a32xx         encode 67420f450cadf0ffffff       as 67420f450cadf0ffffff       same
+imul_rm64_rip          encode 480faf05f8ef1f00           as 480faf0500000000           same (disp32 masked; end + disp32 = 0x600000)
+imul_rm64_abs          encode 480faf042500006000         as 480faf042500006000         same
+imul_rm64_ix1          encode 480faf040d10000000         as 480faf040d10000000         same
+imul_rm64_ix8x         encode 4a0faf04edf8ffffff         as 4a0faf04edf8ffffff         same
+imul_rm64_ix2x         encode 4a0faf0465f0070000         as 4a0faf0465f0070000         same
+imul_rm64_a32b         encode 67480faf07                 as 67480faf07                 same
+imul_rm64_a32i         encode 674a0faf4486fc             as 674a0faf4486fc             same
+imul_rm64_a32n         encode 67480faf042500006000       as 67480faf042500006000       same
+imul_rm64_a32x         encode 67480faf042d10006000       as 67480faf042d10006000       same
+imul_rm64_a32xx        encode 674a0faf04adf0ffffff       as 674a0faf04adf0ffffff       same
+imul_rm32_rip          encode 0faf0df9ef1f00             as 0faf0d00000000             same (disp32 masked; end + disp32 = 0x600000)
+imul_rm32_abs          encode 0faf0c2500006000           as 0faf0c2500006000           same
+imul_rm32_ix1          encode 0faf0c0d10000000           as 0faf0c0d10000000           same
+imul_rm32_ix8x         encode 420faf0cedf8ffffff         as 420faf0cedf8ffffff         same
+imul_rm32_ix2x         encode 420faf0c65f0070000         as 420faf0c65f0070000         same
+imul_rm32_a32b         encode 670faf4f03                 as 670faf4f03                 same
+imul_rm32_a32i         encode 67420faf4c86fc             as 67420faf4c86fc             same
+imul_rm32_a32n         encode 670faf0c2500006000         as 670faf0c2500006000         same
+imul_rm32_a32x         encode 670faf0c2d10006000         as 670faf0c2d10006000         same
+imul_rm32_a32xx        encode 67420faf0cadf0ffffff       as 67420faf0cadf0ffffff       same
+mul64_rip              encode 48f725f9ef1f00             as 48f72500000000             same (disp32 masked; end + disp32 = 0x600000)
+mul64_abs              encode 48f7242500006000           as 48f7242500006000           same
+mul64_ix1              encode 48f7240d10000000           as 48f7240d10000000           same
+mul64_ix8x             encode 4af724edf8ffffff           as 4af724edf8ffffff           same
+mul64_ix2x             encode 4af72465f0070000           as 4af72465f0070000           same
+mul64_a32b             encode 6748f727                   as 6748f727                   same
+mul64_a32i             encode 674af76486fc               as 674af76486fc               same
+mul64_a32n             encode 6748f7242500006000         as 6748f7242500006000         same
+mul64_a32x             encode 6748f7242d10006000         as 6748f7242d10006000         same
+mul64_a32xx            encode 674af724adf0ffffff         as 674af724adf0ffffff         same
+mul32_rip              encode f725faef1f00               as f72500000000               same (disp32 masked; end + disp32 = 0x600000)
+mul32_abs              encode f7242500006000             as f7242500006000             same
+mul32_ix1              encode f7240d10000000             as f7240d10000000             same
+mul32_ix8x             encode 42f724edf8ffffff           as 42f724edf8ffffff           same
+mul32_ix2x             encode 42f72465f0070000           as 42f72465f0070000           same
+mul32_a32b             encode 67f76703                   as 67f76703                   same
+mul32_a32i             encode 6742f76486fc               as 6742f76486fc               same
+mul32_a32n             encode 67f7242500006000           as 67f7242500006000           same
+mul32_a32x             encode 67f7242d10006000           as 67f7242d10006000           same
+mul32_a32xx            encode 6742f724adf0ffffff         as 6742f724adf0ffffff         same
+imul1_64_rip           encode 48f72df9ef1f00             as 48f72d00000000             same (disp32 masked; end + disp32 = 0x600000)
+imul1_64_abs           encode 48f72c2500006000           as 48f72c2500006000           same
+imul1_64_ix1           encode 48f72c0d10000000           as 48f72c0d10000000           same
+imul1_64_ix8x          encode 4af72cedf8ffffff           as 4af72cedf8ffffff           same
+imul1_64_ix2x          encode 4af72c65f0070000           as 4af72c65f0070000           same
+imul1_64_a32b          encode 6748f72f                   as 6748f72f                   same
+imul1_64_a32i          encode 674af76c86fc               as 674af76c86fc               same
+imul1_64_a32n          encode 6748f72c2500006000         as 6748f72c2500006000         same
+imul1_64_a32x          encode 6748f72c2d10006000         as 6748f72c2d10006000         same
+imul1_64_a32xx         encode 674af72cadf0ffffff         as 674af72cadf0ffffff         same
+imul1_32_rip           encode f72dfaef1f00               as f72d00000000               same (disp32 masked; end + disp32 = 0x600000)
+imul1_32_abs           encode f72c2500006000             as f72c2500006000             same
+imul1_32_ix1           encode f72c0d10000000             as f72c0d10000000             same
+imul1_32_ix8x          encode 42f72cedf8ffffff           as 42f72cedf8ffffff           same
+imul1_32_ix2x          encode 42f72c65f0070000           as 42f72c65f0070000           same
+imul1_32_a32b          encode 67f76f03                   as 67f76f03                   same
+imul1_32_a32i          encode 6742f76c86fc               as 6742f76c86fc               same
+imul1_32_a32n          encode 67f72c2500006000           as 67f72c2500006000           same
+imul1_32_a32x          encode 67f72c2d10006000           as 67f72c2d10006000           same
+imul1_32_a32xx         encode 6742f72cadf0ffffff         as 6742f72cadf0ffffff         same
+tzcnt16_rip            encode 66f30fbc05f7ef1f00         as 66f30fbc0500000000         same (disp32 masked; end + disp32 = 0x600000)
+tzcnt16_abs            encode 66f30fbc042500006000       as 66f30fbc042500006000       same
+tzcnt16_ix1            encode 66f30fbc040d10000000       as 66f30fbc040d10000000       same
+tzcnt16_ix8x           encode 66f3420fbc04edf8ffffff     as 66f3420fbc04edf8ffffff     same
+tzcnt16_ix2x           encode 66f3420fbc0465f0070000     as 66f3420fbc0465f0070000     same
+tzcnt32_rip            encode f30fbc0df8ef1f00           as f30fbc0d00000000           same (disp32 masked; end + disp32 = 0x600000)
+tzcnt32_abs            encode f30fbc0c2500006000         as f30fbc0c2500006000         same
+tzcnt32_ix1            encode f30fbc0c0d10000000         as f30fbc0c0d10000000         same
+tzcnt32_ix8x           encode f3420fbc0cedf8ffffff       as f3420fbc0cedf8ffffff       same
+tzcnt32_ix2x           encode f3420fbc0c65f0070000       as f3420fbc0c65f0070000       same
+tzcnt64_rip            encode f3480fbc15f7ef1f00         as f3480fbc1500000000         same (disp32 masked; end + disp32 = 0x600000)
+tzcnt64_abs            encode f3480fbc142500006000       as f3480fbc142500006000       same
+tzcnt64_ix1            encode f3480fbc140d10000000       as f3480fbc140d10000000       same
+tzcnt64_ix8x           encode f34a0fbc14edf8ffffff       as f34a0fbc14edf8ffffff       same
+tzcnt64_ix2x           encode f34a0fbc1465f0070000       as f34a0fbc1465f0070000       same
+lzcnt16_rip            encode 66f3440fbd05f6ef1f00       as 66f3440fbd0500000000       same (disp32 masked; end + disp32 = 0x600000)
+lzcnt16_abs            encode 66f3440fbd042500006000     as 66f3440fbd042500006000     same
+lzcnt16_ix1            encode 66f3440fbd040d10000000     as 66f3440fbd040d10000000     same
+lzcnt16_ix8x           encode 66f3460fbd04edf8ffffff     as 66f3460fbd04edf8ffffff     same
+lzcnt16_ix2x           encode 66f3460fbd0465f0070000     as 66f3460fbd0465f0070000     same
+lzcnt32_rip            encode f3440fbd0df7ef1f00         as f3440fbd0d00000000         same (disp32 masked; end + disp32 = 0x600000)
+lzcnt32_abs            encode f3440fbd0c2500006000       as f3440fbd0c2500006000       same
+lzcnt32_ix1            encode f3440fbd0c0d10000000       as f3440fbd0c0d10000000       same
+lzcnt32_ix8x           encode f3460fbd0cedf8ffffff       as f3460fbd0cedf8ffffff       same
+lzcnt32_ix2x           encode f3460fbd0c65f0070000       as f3460fbd0c65f0070000       same
+lzcnt64_rip            encode f34c0fbd15f7ef1f00         as f34c0fbd1500000000         same (disp32 masked; end + disp32 = 0x600000)
+lzcnt64_abs            encode f34c0fbd142500006000       as f34c0fbd142500006000       same
+lzcnt64_ix1            encode f34c0fbd140d10000000       as f34c0fbd140d10000000       same
+lzcnt64_ix8x           encode f34e0fbd14edf8ffffff       as f34e0fbd14edf8ffffff       same
+lzcnt64_ix2x           encode f34e0fbd1465f0070000       as f34e0fbd1465f0070000       same
+popcnt16_rip           encode 66f30fb805f7ef1f00         as 66f30fb80500000000         same (disp32 masked; end + disp32 = 0x600000)
+popcnt16_abs           encode 66f30fb8042500006000       as 66f30fb8042500006000       same
+popcnt16_ix1           encode 66f30fb8040d10000000       as 66f30fb8040d10000000       same
+popcnt16_ix8x          encode 66f3420fb804edf8ffffff     as 66f3420fb804edf8ffffff     same
+popcnt16_ix2x          encode 66f3420fb80465f0070000     as 66f3420fb80465f0070000     same
+popcnt32_rip           encode f30fb835f8ef1f00           as f30fb83500000000           same (disp32 masked; end + disp32 = 0x600000)
+popcnt32_abs           encode f30fb8342500006000         as f30fb8342500006000         same
+popcnt32_ix1           encode f30fb8340d10000000         as f30fb8340d10000000         same
+popcnt32_ix8x          encode f3420fb834edf8ffffff       as f3420fb834edf8ffffff       same
+popcnt32_ix2x          encode f3420fb83465f0070000       as f3420fb83465f0070000       same
+popcnt64_rip           encode f3480fb83df7ef1f00         as f3480fb83d00000000         same (disp32 masked; end + disp32 = 0x600000)
+popcnt64_abs           encode f3480fb83c2500006000       as f3480fb83c2500006000       same
+popcnt64_ix1           encode f3480fb83c0d10000000       as f3480fb83c0d10000000       same
+popcnt64_ix8x          encode f34a0fb83cedf8ffffff       as f34a0fb83cedf8ffffff       same
+popcnt64_ix2x          encode f34a0fb83c65f0070000       as f34a0fb83c65f0070000       same
+bsr16_rip              encode 660fbd1df8ef1f00           as 660fbd1d00000000           same (disp32 masked; end + disp32 = 0x600000)
+bsr16_abs              encode 660fbd1c2500006000         as 660fbd1c2500006000         same
+bsr16_ix1              encode 660fbd1c0d10000000         as 660fbd1c0d10000000         same
+bsr16_ix8x             encode 66420fbd1cedf8ffffff       as 66420fbd1cedf8ffffff       same
+bsr16_ix2x             encode 66420fbd1c65f0070000       as 66420fbd1c65f0070000       same
+bsr32_rip              encode 440fbd1df8ef1f00           as 440fbd1d00000000           same (disp32 masked; end + disp32 = 0x600000)
+bsr32_abs              encode 440fbd1c2500006000         as 440fbd1c2500006000         same
+bsr32_ix1              encode 440fbd1c0d10000000         as 440fbd1c0d10000000         same
+bsr32_ix8x             encode 460fbd1cedf8ffffff         as 460fbd1cedf8ffffff         same
+bsr32_ix2x             encode 460fbd1c65f0070000         as 460fbd1c65f0070000         same
+bsr64_rip              encode 4c0fbd35f8ef1f00           as 4c0fbd3500000000           same (disp32 masked; end + disp32 = 0x600000)
+bsr64_abs              encode 4c0fbd342500006000         as 4c0fbd342500006000         same
+bsr64_ix1              encode 4c0fbd340d10000000         as 4c0fbd340d10000000         same
+bsr64_ix8x             encode 4e0fbd34edf8ffffff         as 4e0fbd34edf8ffffff         same
+bsr64_ix2x             encode 4e0fbd3465f0070000         as 4e0fbd3465f0070000         same
+jmp_m_rip              encode ff25faef1f00               as ff2500000000               same (disp32 masked; end + disp32 = 0x600000)
+jmp_m_abs              encode ff242500006000             as ff242500006000             same
+jmp_m_ix1              encode ff240d10000000             as ff240d10000000             same
+jmp_m_ix8x             encode 42ff24edf8ffffff           as 42ff24edf8ffffff           same
+jmp_m_ix2x             encode 42ff2465f0070000           as 42ff2465f0070000           same
+jmp_m_a32b             encode 67ff27                     as 67ff27                     same
+jmp_m_a32i             encode 6742ff6486fc               as 6742ff6486fc               same
+jmp_m_a32n             encode 67ff242500006000           as 67ff242500006000           same
+jmp_m_a32x             encode 67ff242d10006000           as 67ff242d10006000           same
+jmp_m_a32xx            encode 6742ff24adf0ffffff         as 6742ff24adf0ffffff         same
+call_m_rip             encode ff15faef1f00               as ff1500000000               same (disp32 masked; end + disp32 = 0x600000)
+call_m_abs             encode ff142500006000             as ff142500006000             same
+call_m_ix1             encode ff140d10000000             as ff140d10000000             same
+call_m_ix8x            encode 42ff14edf8ffffff           as 42ff14edf8ffffff           same
+call_m_ix2x            encode 42ff1465f0070000           as 42ff1465f0070000           same
+call_m_a32b            encode 67ff17                     as 67ff17                     same
+call_m_a32i            encode 6742ff5486fc               as 6742ff5486fc               same
+call_m_a32n            encode 67ff142500006000           as 67ff142500006000           same
+call_m_a32x            encode 67ff142d10006000           as 67ff142d10006000           same
+call_m_a32xx           encode 6742ff14adf0ffffff         as 6742ff14adf0ffffff         same
+movmi64_rip            encode 48c705f5ef1f00ffffffff     as 48c70500000000ffffffff     same (disp32 masked; end + disp32 = 0x600000)
+movmi64_abs            encode 48c7042500006000ffffffff   as 48c7042500006000ffffffff   same
+movmi64_ix1            encode 48c7040d10000000ffffffff   as 48c7040d10000000ffffffff   same
+movmi64_ix8x           encode 4ac704edf8ffffffffffffff   as 4ac704edf8ffffffffffffff   same
+movmi64_ix2x           encode 4ac70465f0070000ffffffff   as 4ac70465f0070000ffffffff   same
+movmi64_a32n           encode 6748c7042500006000ffffffff as 6748c7042500006000ffffffff same
+movmi64_a32x           encode 6748c7042d10006000ffffffff as 6748c7042d10006000ffffffff same
+movmi64_a32xx          encode 674ac704adf0ffffffffffffff as 674ac704adf0ffffffffffffff same
+movmi32_rip            encode c705f6ef1f0044332211       as c7050000000044332211       same (disp32 masked; end + disp32 = 0x600000)
+movmi32_abs            encode c704250000600044332211     as c704250000600044332211     same
+movmi32_ix1            encode c7040d1000000044332211     as c7040d1000000044332211     same
+movmi32_ix8x           encode 42c704edf8ffffff44332211   as 42c704edf8ffffff44332211   same
+movmi32_ix2x           encode 42c70465f007000044332211   as 42c70465f007000044332211   same
+movmi32_a32n           encode 67c704250000600044332211   as 67c704250000600044332211   same
+movmi32_a32x           encode 67c7042d1000600044332211   as 67c7042d1000600044332211   same
+movmi32_a32xx          encode 6742c704adf0ffffff44332211 as 6742c704adf0ffffff44332211 same
+movmi16_rip            encode 66c705f7ef1f003412         as 66c705000000003412         same (disp32 masked; end + disp32 = 0x600000)
+movmi16_abs            encode 66c70425000060003412       as 66c70425000060003412       same
+movmi16_ix1            encode 66c7040d100000003412       as 66c7040d100000003412       same
+movmi16_ix8x           encode 6642c704edf8ffffff3412     as 6642c704edf8ffffff3412     same
+movmi16_ix2x           encode 6642c70465f00700003412     as 6642c70465f00700003412     same
+movmi16_a32n           encode 6766c70425000060003412     as 6766c70425000060003412     same
+movmi16_a32x           encode 6766c7042d100060003412     as 6766c7042d100060003412     same
+movmi16_a32xx          encode 676642c704adf0ffffff3412   as 676642c704adf0ffffff3412   same
+movmi8_rip             encode c605f9ef1f005a             as c605000000005a             same (disp32 masked; end + disp32 = 0x600000)
+movmi8_abs             encode c60425000060005a           as c60425000060005a           same
+movmi8_ix1             encode c6040d100000005a           as c6040d100000005a           same
+movmi8_ix8x            encode 42c604edf8ffffff5a         as 42c604edf8ffffff5a         same
+movmi8_ix2x            encode 42c60465f00700005a         as 42c60465f00700005a         same
+movmi8_a32n            encode 67c60425000060005a         as 67c60425000060005a         same
+movmi8_a32x            encode 67c6042d100060005a         as 67c6042d100060005a         same
+movmi8_a32xx           encode 6742c604adf0ffffff5a       as 6742c604adf0ffffff5a       same
+xormi8_rip             encode 8035f9ef1f000f             as 8035000000000f             same (disp32 masked; end + disp32 = 0x600000)
+xormi8_abs             encode 803425000060000f           as 803425000060000f           same
+xormi8_ix1             encode 80340d100000000f           as 80340d100000000f           same
+xormi8_ix8x            encode 428034edf8ffffff0f         as 428034edf8ffffff0f         same
+xormi8_ix2x            encode 42803465f00700000f         as 42803465f00700000f         same
+xormi8_a32n            encode 67803425000060000f         as 67803425000060000f         same
+xormi8_a32x            encode 6780342d100060000f         as 6780342d100060000f         same
+xormi8_a32xx           encode 67428034adf0ffffff0f       as 67428034adf0ffffff0f       same
+cmpmi8_rip             encode 803df9ef1f00ff             as 803d00000000ff             same (disp32 masked; end + disp32 = 0x600000)
+cmpmi8_abs             encode 803c2500006000ff           as 803c2500006000ff           same
+cmpmi8_ix1             encode 803c0d10000000ff           as 803c0d10000000ff           same
+cmpmi8_ix8x            encode 42803cedf8ffffffff         as 42803cedf8ffffffff         same
+cmpmi8_ix2x            encode 42803c65f0070000ff         as 42803c65f0070000ff         same
+cmpmi8_a32n            encode 67803c2500006000ff         as 67803c2500006000ff         same
+cmpmi8_a32x            encode 67803c2d10006000ff         as 67803c2d10006000ff         same
+cmpmi8_a32xx           encode 6742803cadf0ffffffff       as 6742803cadf0ffffffff       same
+imul_rmi8_64_rip       encode 486b15f8ef1f00fd           as 486b1500000000fd           same (disp32 masked; end + disp32 = 0x600000)
+imul_rmi8_64_abs       encode 486b142500006000fd         as 486b142500006000fd         same
+imul_rmi8_64_ix1       encode 486b140d10000000fd         as 486b140d10000000fd         same
+imul_rmi8_64_ix8x      encode 4a6b14edf8fffffffd         as 4a6b14edf8fffffffd         same
+imul_rmi8_64_ix2x      encode 4a6b1465f0070000fd         as 4a6b1465f0070000fd         same
+imul_rmi8_64_a32b      encode 67486b17fd                 as 67486b17fd                 same
+imul_rmi8_64_a32i      encode 674a6b5486fcfd             as 674a6b5486fcfd             same
+imul_rmi8_64_a32n      encode 67486b142500006000fd       as 67486b142500006000fd       same
+imul_rmi8_64_a32x      encode 67486b142d10006000fd       as 67486b142d10006000fd       same
+imul_rmi8_64_a32xx     encode 674a6b14adf0fffffffd       as 674a6b14adf0fffffffd       same
+imul_rmi32_64_rip      encode 4c6915f5ef1f0045230100     as 4c69150000000045230100     same (disp32 masked; end + disp32 = 0x600000)
+imul_rmi32_64_abs      encode 4c6914250000600045230100   as 4c6914250000600045230100   same
+imul_rmi32_64_ix1      encode 4c69140d1000000045230100   as 4c69140d1000000045230100   same
+imul_rmi32_64_ix8x     encode 4e6914edf8ffffff45230100   as 4e6914edf8ffffff45230100   same
+imul_rmi32_64_ix2x     encode 4e691465f007000045230100   as 4e691465f007000045230100   same
+imul_rmi32_64_a32b     encode 674c691745230100           as 674c691745230100           same
+imul_rmi32_64_a32i     encode 674e695486fc45230100       as 674e695486fc45230100       same
+imul_rmi32_64_a32n     encode 674c6914250000600045230100 as 674c6914250000600045230100 same
+imul_rmi32_64_a32x     encode 674c69142d1000600045230100 as 674c69142d1000600045230100 same
+imul_rmi32_64_a32xx    encode 674e6914adf0ffffff45230100 as 674e6914adf0ffffff45230100 same
+imul_rmi8_32_rip       encode 446b05f8ef1f0005           as 446b050000000005           same (disp32 masked; end + disp32 = 0x600000)
+imul_rmi8_32_abs       encode 446b04250000600005         as 446b04250000600005         same
+imul_rmi8_32_ix1       encode 446b040d1000000005         as 446b040d1000000005         same
+imul_rmi8_32_ix8x      encode 466b04edf8ffffff05         as 466b04edf8ffffff05         same
+imul_rmi8_32_ix2x      encode 466b0465f007000005         as 466b0465f007000005         same
+imul_rmi8_32_a32b      encode 67446b470305               as 67446b470305               same
+imul_rmi8_32_a32i      encode 67466b448efc05             as 67466b448efc05             same
+imul_rmi8_32_a32n      encode 67446b04250000600005       as 67446b04250000600005       same
+imul_rmi8_32_a32x      encode 67446b042d1000600005       as 67446b042d1000600005       same
+imul_rmi8_32_a32xx     encode 67466b04adf0ffffff05       as 67466b04adf0ffffff05       same
+imul_rmi32_32_rip      encode 690df6ef1f00bbdcfeff       as 690d00000000bbdcfeff       same (disp32 masked; end + disp32 = 0x600000)
+imul_rmi32_32_abs      encode 690c2500006000bbdcfeff     as 690c2500006000bbdcfeff     same
+imul_rmi32_32_ix1      encode 690c0d10000000bbdcfeff     as 690c0d10000000bbdcfeff     same
+imul_rmi32_32_ix8x     encode 42690cedf8ffffffbbdcfeff   as 42690cedf8ffffffbbdcfeff   same
+imul_rmi32_32_ix2x     encode 42690c65f0070000bbdcfeff   as 42690c65f0070000bbdcfeff   same
+imul_rmi32_32_a32b     encode 67694f03bbdcfeff           as 67694f03bbdcfeff           same
+imul_rmi32_32_a32i     encode 6742694c86fcbbdcfeff       as 6742694c86fcbbdcfeff       same
+imul_rmi32_32_a32n     encode 67690c2500006000bbdcfeff   as 67690c2500006000bbdcfeff   same
+imul_rmi32_32_a32x     encode 67690c2d10006000bbdcfeff   as 67690c2d10006000bbdcfeff   same
+imul_rmi32_32_a32xx    encode 6742690cadf0ffffffbbdcfeff as 6742690cadf0ffffffbbdcfeff same
+453/454 same (55 rip-relative with the relocated disp32 masked, each with end of instruction + disp32 = 0x600000)
