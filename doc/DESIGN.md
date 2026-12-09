@@ -639,7 +639,7 @@ Evidence so far:
 | Shared bug with x86isa or the translator | both misread the SDM | No (hardware testing, gate GT-hw; partly run since stage HW, `doc/evidence/hw-model.md`, no shared bug on its inputs) |
 | Kraken parser/printer maps text to the wrong AST | AT&T operand order in `sub`/`cmp`/`shld`; `imul` destination | **Never by step_sim**: the AST semantics and the encoder agree. Caught only by the per-binary byte check (Claim E) and the encoder differential test (§4.3, gate G-enc) |
 | Kraken omits an SSE alignment check | `movaps` from an unaligned address succeeds in Kraken | **No.** x86isa checks alignment only under AC (CR0.AM ∧ rflags.AC ∧ CPL 3), and R pins AC = 0, so the model does not fault either. Only GT-hw catches it. The corpus is built with SSE off, so leanVM's programs are not affected (§3.2). |
-| Kraken matches a feature the target CPU lacks | `rep bsf` read as TZCNT | **No**, because `feature_flag_fn = 1` (§4.4). Handled by keeping such forms out of `targetForms` |
+| Kraken matches a feature the target CPU lacks | `rep bsf` read as TZCNT | **No**, because `feature_flag_fn = 1` (§4.4). Handled by keeping such forms out of `targetForms` and `S_xmss`. Since round-2 stage S1, `S_ext`/`S_extX` contain `tzcnt`, `lzcnt`, `popcnt` and BMI2 forms: for those sets it is a stated assumption that the CPU has BMI1, LZCNT, POPCNT and BMI2 (§3.8, `doc/design/EXTEND-2.md`) |
 | Out-of-slice instruction | PSHUFB | No (excluded by `ProgIn S`) |
 | Errors in R, `UserMode64`, the loader model | — | No (TCB, §4) |
 | Kraken skips bytes the CPU executes | `.align 16, 0` (I-4) | **Yes**: `step_sim` is refuted for `.align 16, 0` given the executed model run (`not_stepSim_of_run`, conditional on two `#eval` facts, §7 I-4), so such forms are to be excluded (`NopAlignFill`, §4.3; not yet used by a statement) |
@@ -1074,7 +1074,14 @@ statement. Proved subsets are `S := fun i => ∃ f ∈ provedForms, formOf i = s
   runs TZCNT (`feature_flag_fn = 1`), a baseline x86-64 CPU runs BSF, and a Kraken that matched
   TZCNT would pass Claim G and be wrong on a `target-cpu=x86-64` machine (review F-6). The
   alternative, a BMI1 assumption in Claim E, is not recommended. This narrows scope only and
-  needs no user decision.
+  needs no user decision. **Since round-2 stage S1 this holds for `S_xmss` and `targetForms`
+  only.** The extension sets `S_ext`/`S_extX` contain `tzcnt`, `lzcnt` and `popcnt` (24 cells)
+  and the BMI2 forms `shlx`/`sarx`/`shrx`/`rorx` (8 cells), proved against the model, which
+  runs them unconditionally. A theorem about a program using them carries the assumption that
+  the CPU has BMI1, LZCNT, POPCNT and BMI2. Without BMI1/LZCNT the `tzcnt`/`lzcnt` bytes run
+  silently as `bsf`/`bsr`; without POPCNT/BMI2 the other forms raise #UD
+  (`doc/design/EXTEND-2.md`, "Stage S1 as landed"). Whether this assumption is acceptable for
+  the extension sets, or the forms should leave them, is an open decision for the coordinator.
 
 ### 3.9 Signals and the red zone (extension; Kraken #92)
 
@@ -1318,7 +1325,9 @@ re-checked against ACL2 or covered by GT-acl2 for that family's instructions.
   `F3 0F BC` decode as TZCNT (`x86_tzcnt`, `Bit.lean:624`), while a baseline CPU without BMI1
   runs BSF. They differ on a zero source and in the flags. The verifier has 4 such instructions
   (CORPUS). Treatment: §3.8. Other feature-gated encodings that change meaning on older CPUs
-  (LZCNT vs BSR) are handled the same way when they enter `targetForms`;
+  (LZCNT vs BSR) are handled the same way when they enter `targetForms`. The extension sets
+  `S_ext`/`S_extX` do contain `tzcnt`, `lzcnt`, `popcnt` and BMI2 forms since round-2 stage S1;
+  for them the CPU is assumed to have BMI1, LZCNT, POPCNT and BMI2 (§3.8);
 - alignment checks only under AC, which R pins to 0, so unaligned `movaps`/`movdqa` succeed in
   the model (§3.2);
 - canonicity of RSP: the model errors as soon as RSP would become non-canonical, hardware only on

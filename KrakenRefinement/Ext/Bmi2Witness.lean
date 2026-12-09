@@ -4,8 +4,8 @@ import KrakenRefinement.Ext.VexMemWitness
 # Stage S1: the BMI2 batch `S_bmi2` in `S_extX`, its classifier, and a run through every form
 
 * `extXBB`: E15's classifier `extXMB` extended with `Vex.bmi2B`, sound for `S_extX`
-  (`extXBB_sound`); `extXBB_cases` checks by kernel evaluation that it accepts the six register
-  forms and rejects their memory-source and 16-bit neighbours;
+  (`extXBB_sound`); `extXBB_cases` checks by kernel evaluation that it accepts the eight register
+  forms (the four operations at both widths) and rejects their memory-source and 16-bit neighbours;
 * `bmi2Prog`: `shlx`, `sarx`, `shrx` and `rorx` at 64 and 32 bits (REX-range registers in every
   field, counts and immediates above the mask) and `ret`; `bmi2Image_checkX` checks the encoder emits the bytes of GNU
   `as` for it;
@@ -21,19 +21,25 @@ namespace KrakenRefinement.Ext
 /-- Classifier for `S_extX` through stage S1's BMI2 batch. -/
 def extXBB (i : Instr) : Bool := extXMB i || Vex.bmi2B i
 
+-- `true_or` is unused while `S_bmi2` is the last disjunct of `S_C`; it keeps the proof working
+-- when a later batch is appended after it.
+set_option linter.unusedSimpArgs false in
 theorem extXBB_sound {i : Instr} (h : extXBB i = true) : S_extX i := by
   simp only [extXBB, Bool.or_eq_true] at h
   rcases h with h | h
   · exact extXMB_sound h
   · have h := Vex.bmi2B_sound h
-    simp only [S_extX, S_C, h, or_true]
+    simp only [S_extX, S_C, h, true_or, or_true]
 
 theorem extXBB_cases :
     [Instr.regular .W64 .W64 (.shlx (.low .rax .W64) (.reg (.low .rbx .W64)) (.low .rcx .W64)),
      .regular .W32 .W64 (.sarx (.low .r15 .W64) (.reg (.low .r15 .W64)) (.low .r15 .W64)),
      .regular .W64 .W32 (.shrx (.low .r9 .W32) (.reg (.low .rsp .W32)) (.low .rbp .W32)),
      .regular .W64 .W64 (.rorx (.low .rax .W64) (.reg (.low .rbx .W64)) (.int64 3)),
-     .regular .W32 .W32 (.rorx (.low .r12 .W32) (.reg (.low .r12 .W32)) (.int64 200))].all
+     .regular .W32 .W32 (.rorx (.low .r12 .W32) (.reg (.low .r12 .W32)) (.int64 200)),
+     .regular .W64 .W32 (.shlx (.low .rdx .W32) (.reg (.low .r8 .W32)) (.low .rdx .W32)),
+     .regular .W64 .W32 (.sarx (.low .r11 .W32) (.reg (.low .rbx .W32)) (.low .r13 .W32)),
+     .regular .W64 .W64 (.shrx (.low .r9 .W64) (.reg (.low .r10 .W64)) (.low .r12 .W64))].all
       extXBB = true ∧
     [Instr.regular .W64 .W64 (.shlx (.low .rax .W64) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)
        (.low .rcx .W64)),

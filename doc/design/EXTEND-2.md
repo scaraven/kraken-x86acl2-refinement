@@ -26,8 +26,7 @@ without SIB.
 The predicates are `TzcntRR64`, `TzcntRR32`, `LzcntRR64`, `LzcntRR32`, `PopcntRR64`,
 `PopcntRR32`, `BsrRR64` and `BsrRR32` (`Sim/Forms/BitCount/Forms.lean`), and `TzcntRR16`,
 `LzcntRR16`, `PopcntRR16` and `BsrRR16` (`Sim/Forms/BitCount/Forms16.lean`), and `TzcntRM64` …
-`BsrRM16` (`Sim/Forms/BitCount/MemForms.lean`); the 16-bit and memory forms were added in the
-second implementer pass. The count is the number of these predicates, each one operation, one
+`BsrRM16` (`Sim/Forms/BitCount/MemForms.lean`). The count is the number of these predicates, each one operation, one
 width and one operand kind (`grep -c '^def .*R[RM]\(64\|32\|16\) ' Sim/Forms/BitCount/*.lean`:
 8 + 4 + 12).
 
@@ -59,6 +58,21 @@ What the proofs show, per operation (Kraken `Semantics.lean`, model `Out/Bit.lea
   `F3 0F BC/BD` unconditionally); `popcnt` is gated by `feature_flags_fn [":POPCNT"]`, which is
   the constant 1.
 
+**CPU-feature assumption (new in S1).** The model treats every CPUID feature as present
+(`feature_flag_fn = 1`, DESIGN §4.4), so the proofs say nothing about a CPU that lacks one. The
+32 forms of S1 mean what is proved only on a CPU with **BMI1** (`tzcnt`), **LZCNT** (ABM,
+`lzcnt`), **POPCNT** and **BMI2** (`shlx`, `sarx`, `shrx`, `rorx`). On a CPU without them:
+- `tzcnt` and `lzcnt` fail **silently**: `F3 0F BC` and `F3 0F BD` run as `bsf` and `bsr` (the
+  `F3` prefix is ignored). For example `lzcnt rax, rcx` with rcx = 1 (`F3 48 0F BD C1`) gives
+  rax = 63 in Kraken and the model, and rax = 0 as `bsr`, with no fault; a zero source and the
+  flags differ as well.
+- `popcnt` and the four VEX forms raise #UD instead of computing a value.
+This reverses, for `S_ext`/`S_extX`, DESIGN §3.8's policy of keeping feature-dependent forms out
+of the proved set; that policy still holds for `S_xmss` and `targetForms`. A program whose
+`ProgIn` uses these forms is covered by `headline_ext`/`headline_extX` only together with the
+assumption that the target CPU has the four features (this machine, an AMD EPYC 9254, Zen 4, has
+all four; the hardware vectors cannot show the other case). DESIGN §2.6, §3.8 and §4.4 record it.
+
 **Encoder.** `Enc.enc` (`Encoder/Core.lean`) now encodes `tzcnt`, `lzcnt`, `popcnt` and `bsr` at
 16, 32 and 64 bits, with register and memory sources (`bitCountOp`), and `xchg` (`xchgOp`: `86`/`87
 /r` and the accumulator form `90+r`, with hints `noAcc` and `swap`). `Enc.encX`
@@ -70,7 +84,7 @@ under another hint, 32 rejected by both; LLVM 732, 155, 32; no row differs
 (`test/genc/s1/check.out`). Only the 32 forms of this section are in a set; the others are
 encoded so that later stages can prove them.
 
-**BMI2: batch `S_bmi2` in `S_C` (8 cells, third implementer pass)** (`Sim/Forms/VexBmi2.lean`):
+**BMI2: batch `S_bmi2` in `S_C` (8 cells)** (`Sim/Forms/VexBmi2.lean`):
 `shlx`, `sarx`, `shrx` (`ShlxRR64` … `ShrxRR32`, `Sim/Forms/Vex/Shx.lean`) and `rorx`
 (`RorxRR64`, `RorxRR32`, `Sim/Forms/Vex/Rorx.lean`) at 64 and 32 bits, all operands registers
 (4 operations × 2 widths × `r,r`; every register triple or pair, `d` equal to a source included,
@@ -114,11 +128,24 @@ batch, so it goes in `S_C` (`ext_not_vex` needs `S_ext` free of VEX forms), reac
   cases: 1,040 agree. Both self-tests fail as expected (288 and 1,025 differ).
 No form was found false, so S1 records no new issue.
 
-**Witness.** `Ext/BitCountWitness.lean` lays out `bitCountProg` (26 instructions, every form; the
-141 bytes equal GNU as output), discharges `ProgIn S_ext`, `Encodable` and `R`, and applies
-`headline_ext` to a Kraken step of `tzcnt rax, rcx` from rcx = 8 (rax := 3). This is
-`headline_ext_tzcnt_witness`; `test/headline/Axioms.lean` instantiates it with a concrete choice
-source.
+**Witness.** `Ext/BitCountWitness.lean` lays out `bitCountProg` (26 instructions, every form,
+REX and non-REX, every SIB scale; the 141 bytes equal GNU as output), discharges
+`ProgIn S_ext`, `Encodable` and `R`, and applies `headline_ext` to a Kraken step of
+`tzcnt rax, rcx` from rcx = 8 (rax := 3) (`headline_ext_tzcnt_witness`).
+`Ext/BitCountRunWitness.lean` runs Kraken through all 24 forms: `bitCountRunProg` has one
+instruction per form (131 bytes, equal to GNU as output), and `bitCountRun_steps` is an
+`Eventually step1C` run through all 24 from `startBitCount` (rcx = 0x00F0000000001000, rdx = 0,
+rsi = 0x600000, rdi = 1, 16 data bytes mapped at 0x600000, a nonzero value in every
+destination). It passes the three register `bsr` with a zero source (destination unchanged),
+the 16-bit writes over nonzero destinations (upper 48 bits kept), and the 12 memory forms with
+loads from the mapped data (scales 1 to 8, displacements 0 to 14, the memory `bsr` with nonzero
+values), ending in `bitCountRunPost` (rax = 14, rbx = 1, r8 = 3, r9 = 62, r10 = 0, r11 = 7,
+r12 = 16, r13 = 30, r14 = 0xEEEEEEEEEEEE0008, r15 = 0xFFFFFFFFFFFF0001,
+rbp = 0x555555555555000A; `bcRegs11_vals` gives the values after the register phase).
+The CPU gives the same values for the same 24 instructions from the same start
+(`test/hw/s1/witness_run.c`, `witness_run.out`). `headline_ext_bitCountRun_witness` applies
+`headline_ext` to it. `test/headline/Axioms.lean`
+instantiates both witnesses with a concrete choice source.
 
 **Guard.** `KR/Ext/UpstreamOps.lean`: `upstreamOpB` no longer flags the 32 proved forms, and
 `not_extX_upstream_ops` keeps every conjunct except the four bit-count ones and the four BMI2
@@ -136,7 +163,7 @@ a memory source, and no 8- or 16-bit form, is in `S_extX`. `btc`, `xchg`, `vmova
   The memory form needs the read-modify-write library, and whether the model's `x86_xchg`
   matches Kraken without a LOCK assumption was not examined. About one day for r,r.
 - `rorx`, `shlx`, `shrx`, `sarx` with a memory source (8 cells). The handlers read the source
-  through `x86_operand_from_modr_m_and_sib_bytes`, so the pass-2 pattern (exec lemmas over an
+  through `x86_operand_from_modr_m_and_sib_bytes`, so the pattern of the bit-count memory forms (exec lemmas over an
   abstract operand read `hrd`, discharged by `operand_mem_bytes`) applies; E15's VEX memory
   decode (`Sim/Forms/Vex/DecodeMem.lean`) covers maps `0F` and `0F38`, `rorx` (`0F3A`) needs its
   analogue. No memory hardware vectors yet. About one day.
@@ -144,3 +171,10 @@ a memory source, and no 8- or 16-bit form, is in `S_extX`. `btc`, `xchg`, `vmova
   `instrSim_vmovRow` (E12, E15) with the aligned handlers (`checkAlign` = true in Kraken). Not
   started: no hardware vectors yet. The ymm stores (2 cells) stay out for I-7.
 - `btc` belongs to stage S3.
+
+**Note for later stages: cost of the guard file.** `KR/Ext/UpstreamOps.lean` costs about 56 to
+86 CPU-s and 2.3 GB after S1 (`/usr/bin/time lake env lean`, the higher figure on a loaded host),
+most of it `extX_not_upstreamOp`, whose proof case-splits over every disjunct of `S_extX` and so
+grows with each appended batch. A stage that appends batches and narrows the guard should
+measure it; if it passes ~60 CPU-s by much, split the proof per group (`S_ext`, `S_sse`, `S_C`)
+so that a new batch re-checks only its own group.

@@ -253,3 +253,4 @@ import KrakenRefinement.Sim.Forms.VexBmi2
 import KrakenRefinement.Ext.Bmi2Witness
 import KrakenRefinement.Model.Forms.Vex.Rorx
 import KrakenRefinement.Sim.Forms.Vex.Rorx
+import KrakenRefinement.Ext.BitCountRunWitness

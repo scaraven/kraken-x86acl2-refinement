@@ -46,6 +46,7 @@ import KrakenRefinement.Ext.SseArithWitness
 import KrakenRefinement.Ext.BitCount
 import KrakenRefinement.Ext.BitCountWitness
 import KrakenRefinement.Ext.Bmi2Witness
+import KrakenRefinement.Ext.BitCountRunWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -987,3 +988,16 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_extX_bmi2_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteBmi2
+/-! Stage S1 round-1 fix (`BitCount`): a Kraken run through all 24 forms. -/
+#check_std_axioms KrakenRefinement.Ext.bitCountRunProg_progIn
+#check_std_axioms KrakenRefinement.Ext.bitCountRunImage_check
+#check_std_axioms KrakenRefinement.Ext.bcRegs11_vals
+#check_std_axioms KrakenRefinement.Ext.bitCountRun_encodable
+#check_std_axioms KrakenRefinement.Ext.startBitCount_R
+#check_std_axioms KrakenRefinement.Ext.bitCountRun_steps
+#check_std_axioms KrakenRefinement.Ext.headline_ext_bitCountRun_witness
+section ConcreteBitCountRun
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_bitCountRun_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteBitCountRun
