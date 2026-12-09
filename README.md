@@ -111,6 +111,11 @@ theorem headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX  -- KrakenRef
   `S_xmss3a20` memory forms and the string forms); rip-relative and base-less operands and a
   long tail of memory-destination forms are not covered (EXTEND-ABC §5.1 lists every residue
   with its reason).
+- **Round 2** ([doc/design/EXTEND-2.md](doc/design/EXTEND-2.md)) adds forms of the operations
+  upstream Kraken added after the fork. Stage S1 proved `tzcnt`, `lzcnt`, `popcnt` and `bsr`
+  with register operands at 64 and 32 bits (8 cells, batch `S_bitCount` in `S_A`); `Enc.enc`
+  and `Enc.encX` now also encode the other new operations, but those forms are not in a set
+  (`KR/Ext/UpstreamOps.lean`).
 - **Evidence.** Every stage that adds forms has a kernel-checked non-vacuity witness: a laid-out
   program in the set with `Encodable` and `R` discharged and, except for stage E13a (`vpaddd`,
   `mulx`), a Kraken run through at least one of its new forms to which the headline is applied.

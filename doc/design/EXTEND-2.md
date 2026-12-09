@@ -1,0 +1,95 @@
+# Extension round 2: the operations upstream Kraken added
+
+Upstream Kraken (`scaraven/kraken@f714b538`) has operations the fork `kevaundray/kraken@6930e39c`
+did not: `tzcnt`, `lzcnt`, `popcnt`, `bsr`, `btc`, `xchg`, `rorx`, `shlx`, `shrx`, `sarx`,
+`vmovaps` and `vmovdqa`. Until round 2 none of them was in an instruction set
+(`KR/Ext/UpstreamOps.lean`). Round 2 adds forms of them in stages; each stage appends batches to
+`S_A`/`S_B` (`KR/Ext/Set.lean`) or `S_C` (`KR/Ext/SetX.lean`) under the protocol of
+`KR/Ext/Set.lean`, and narrows the guard in `UpstreamOps.lean` to the forms that stay out.
+
+Cells are counted as in EXTEND-ABC §1.7: operation × width × operand kind, at address size 64.
+
+## Stage S1 as landed
+
+**Proved (8 cells), batch `S_bitCount` in `S_A`** (`Sim/Forms/BitCount.lean`):
+`tzcnt`, `lzcnt`, `popcnt` and `bsr`, destination and source registers of the same width, at 64
+and 32 bits (4 operations × 2 widths × `r,r`). Every destination and source register (the REX
+registers included) and every address-size tag. Encodings: `[F3] [REX] 0F BC|BD|B8 /r` and
+`[REX] 0F BD /r` with mod = 11.
+
+The predicates are `TzcntRR64`, `TzcntRR32`, `LzcntRR64`, `LzcntRR32`, `PopcntRR64`,
+`PopcntRR32`, `BsrRR64` and `BsrRR32` (`Sim/Forms/BitCount/Forms.lean`). The count is the
+number of these predicates, each one operation, one width and one operand kind.
+
+What the proofs show, per operation (Kraken `Semantics.lean`, model `Out/Bit.lean`):
+- `tzcnt`, `lzcnt`: the result is `BitVec.ctz`/`BitVec.clz` in Kraken and the model's fuelled
+  recursions `tzcnt`/`lzcnt`; `Model/Forms/BitCount/Spec.lean` relates both to `tzFrom`/`lzFrom`
+  on natural numbers. CF = source zero, ZF = result zero in both. PF, AF, SF and OF are
+  undefined in Kraken (∀ status); the model draws them with `undef_flg`, and the proof takes
+  Kraken's outcome at the model's bits.
+- `popcnt`: the result is `BitVec.cpop` in Kraken and `logcount_int` in the model, both equal to
+  `bitCount`. ZF = source zero; CF, PF, AF, SF, OF are cleared in both.
+- `bsr`: with a nonzero source the result is the index of the highest set bit in both
+  (`toNat_bsr`, `bsr_eq`: `Nat.log2`). With a zero source both Kraken and the model leave the
+  destination unchanged, and so did this machine's CPU on the vectors below (Intel documents
+  the destination as undefined then, AMD as unchanged). ZF = source zero; the other five flags are
+  undefined in Kraken and drawn by the model.
+- At 32 bits the result is zero-extended to 64 bits in both.
+- The model has no CPUID gating for `tzcnt` and `lzcnt` (its dispatch calls the handlers under
+  `F3 0F BC/BD` unconditionally); `popcnt` is gated by `feature_flags_fn [":POPCNT"]`, which is
+  the constant 1.
+
+**Encoder.** `Enc.enc` (`Encoder/Core.lean`) now encodes `tzcnt`, `lzcnt`, `popcnt` and `bsr` at
+16, 32 and 64 bits, with register and memory sources (`bitCountOp`), and `xchg` (`xchgOp`: `86`/`87
+/r` and the accumulator form `90+r`, with hints `noAcc` and `swap`). `Enc.encX`
+(`Encoder/Vex.lean`) encodes `rorx`, `shlx`, `shrx`, `sarx` (VEX, register and memory sources)
+and `vmovaps`, `vmovdqa` (through `vexMove`, as `vmovups`/`vmovdqu`). The G-enc rows
+`test/genc/s1/` (919 rows: every new encoder arm, registers 0-15, the high-byte registers,
+nine memory forms, `{vex3}`) compare the bytes with GNU as and LLVM MC: GNU 855 agree, 32 agree
+under another hint, 32 rejected by both; LLVM 732, 155, 32; no row differs
+(`test/genc/s1/check.out`). Only the eight forms above are in a set; the others are encoded so
+that later stages can prove them.
+
+**Hardware vectors, run before the proofs** (`test/hw/s1/`):
+- `run.sh`: 359 one-instruction vectors through `RunCases.lean`, the ptrace runner and `hw.py`.
+  They cover `tzcnt`, `lzcnt`, `popcnt`, `bsr` at 16, 32 and 64 bits, register and memory sources
+  (heap with an index, the stack), and sources 0, 1, the top bit, all ones and mixed values. The
+  destination is prefilled with garbage. They also cover `xchg` at 8 to 64 bits, including `ah`..`bh`,
+  the `90+r` forms, `hint=swap`/`hint=noacc` and a memory operand. Result: 359 agree (CPU, Kraken
+  and the model under its choice sources; flags the model leaves undefined are masked).
+  This includes every zero-source `bsr` and the forms not proved here.
+- `run_bmi2.sh`: 1,040 `rorx`/`shlx`/`shrx`/`sarx` register cases at 32 and 64 bits on the CPU.
+  `vex_gpr_hw.c` runs them, and `check_bmi2.py` compares them with Kraken and with the semantics
+  restated in Python: 1,040 agree. `ModelMulx.lean` compares the model with Kraken on the same
+  cases: 1,040 agree. Both self-tests fail as expected (288 and 1,025 differ).
+No form was found false, so S1 records no new issue.
+
+**Witness.** `Ext/BitCountWitness.lean` lays out `bitCountProg` (10 instructions, every form; the
+44 bytes equal GNU as output), discharges `ProgIn S_ext`, `Encodable` and `R`, and applies
+`headline_ext` to a Kraken step of `tzcnt rax, rcx` from rcx = 8 (rax := 3). This is
+`headline_ext_tzcnt_witness`; `test/headline/Axioms.lean` instantiates it with a concrete choice
+source.
+
+**Guard.** `KR/Ext/UpstreamOps.lean`: `upstreamOpB` no longer flags the eight proved forms, and
+`not_extX_upstream_ops` keeps every conjunct except the four bit-count ones. Those are replaced
+by two narrower true ones each: no memory-source form and no 8- or 16-bit form is in `S_extX`.
+`btc`, `xchg`, the BMI2 operations, `vmovaps` and `vmovdqa` stay excluded in full.
+
+**Not done in S1** (cells; blocker; estimate):
+- the four bit counts at 16 bits (4 cells). They need the `66 F3` prefix scan (`decode_sse`
+  covers none, `66` or `F3`) and the 16-bit merge (`mergeLow16`). The hardware vectors agree.
+  About half a day.
+- the four bit counts with a memory source (12 cells, W16/W32/W64). They need the memory-source
+  decode under `F3` and the exec lemmas over a memory read. The model reads with `inst_ac?` =
+  true (alignment checking, off in `UserMode64`). The hardware vectors agree. About one day.
+- `xchg` r,r at 8 to 64 bits (4 cells) and `[m],r` (4 cells). Opcodes `86`/`87`/`90+r` need
+  their dispatch and the two-register write. The hardware vectors agree, the memory form too.
+  The memory form needs the read-modify-write library, and whether the model's `x86_xchg`
+  matches Kraken without a LOCK assumption was not examined. About one day for r,r.
+- `rorx`, `shlx`, `shrx`, `sarx` (8 register cells, 8 memory cells). The VEX decode exists for
+  map `0F38` (`mulx`, E13a); `rorx` is map `0F3A`. The hardware and model vectors agree. About
+  one day for the register forms.
+- `vmovaps`, `vmovdqa` (xmm and ymm register-register, loads, xmm stores: 10 cells). They use
+  `instrSim_vmovRow` (E12, E15) with the aligned handlers (`checkAlign` = true in Kraken). Not
+  started: no hardware vectors yet. The ymm stores (2 cells) stay out for I-7.
+- `btc` belongs to stage S3.
