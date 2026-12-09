@@ -114,6 +114,9 @@ example : S_xmss = fun i => S_pilot i ∨ S_lib7 i ∨ AluReg.S_aluReg i ∨ Alu
 #check_std_axioms KrakenRefinement.Programs.sixHost_labels_resolved
 #check_std_axioms KrakenRefinement.Programs.verifyHost_labels_resolved
 #check_std_axioms KrakenRefinement.Programs.usedLabels_count
+#check_std_axioms KrakenRefinement.Programs.step_labels_irrelevant
+#check_std_axioms KrakenRefinement.Programs.sixHost_step_labels_irrelevant
+#check_std_axioms KrakenRefinement.Programs.verifyHost_step_labels_irrelevant
 
 /-! Assembly and membership. -/
 #check_std_axioms instrSim_xmss
