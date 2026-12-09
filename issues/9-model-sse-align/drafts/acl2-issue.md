@@ -1,5 +1,12 @@
 **Title:** x86isa: misaligned `movaps`/`movapd`/`movdqa` (and legacy-SSE `paddd`, `pshufd`) memory operands complete instead of raising #GP(0)
 
+<<YOUR TEXT: what the bug is, why it matters, what you checked yourself>>
+
+**Disclosure:** I found this with Claude Code (Claude Opus 5.5), which read the source, wrote the reproducer and drafted this text. I checked <<WHAT YOU CHECKED YOURSELF>>.
+
+<details>
+<summary>generated report</summary>
+
 **Where:** `books/projects/x86isa/machine/instructions/move-sse.lisp` (read at acl2 `78cd95e`): `x86-movaps/movapd-Op/En-RM`, `x86-movaps/movapd-Op/En-MR`, `x86-movdqa-to-xmm`, `x86-movdqa-from-xmm`; the same pattern in `padd.lisp` (`x86-paddb/paddw/paddd/paddq-sse`) and `pshuf.lisp` (`x86-pshufd`).
 
 These handlers mark the access `inst-ac? t` (commented "Exceptions Type 1") and pass it to `x86-operand-from-modr/m-and-sib-bytes` / `x86-operand-to-xmm/mem` (`decoding-and-spec-utils.lisp`). There the check is
@@ -42,7 +49,7 @@ The aligned controls (rax = 0x10000) behave the same, as they should. The ACL2 s
 
 Found while proving a refinement between an x86-64 semantics in Lean ([Kraken](https://github.com/AeneasVerif/kraken)) and x86isa. Kraken models this #GP, so the two disagreed there.
 
-**Disclosure:** I found this with Claude Code (Claude Opus 5.5), which read the source, wrote the reproducer and drafted this text. I checked <<WHAT YOU CHECKED YOURSELF>>.
+</details>
 
 <details>
 <summary>ACL2 script</summary>

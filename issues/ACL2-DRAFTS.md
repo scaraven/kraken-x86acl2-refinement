@@ -19,7 +19,7 @@ ACL2 has no CONTRIBUTING file, no issue template and no rule on AI-written conte
 Before posting:
 
 1. Read the draft and rewrite in your own words wherever it does not sound like you.
-2. Fill in the `<<…>>` placeholders: the disclosure line (what you checked yourself) and the attached `.c` file.
+2. Fill in the `<<…>>` placeholders: your own text above the disclosure, the disclosure line (what you checked yourself), and the attached `.c` file and ACL2 script. The generated text is inside the "generated report" `<details>` block.
 3. Run the reproducer yourself.
 4. The ACL2 model output in "The model:" comes from `issues/acl2-runs/`. Rerun it if you want to quote it as your own.
 5. ACL2's canonical width is 48 bits; the host here has 5-level paging (57 bits). The hardware example uses 2^56, which is non-canonical at both widths. The model runs use 2^47.

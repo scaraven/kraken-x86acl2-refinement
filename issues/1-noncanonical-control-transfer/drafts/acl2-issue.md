@@ -1,5 +1,12 @@
 **Title:** x86isa: `ret`/`pop` that leave RSP non-canonical stop the model (`ret`: model error, `pop`: #SS), but hardware completes them and faults only on the next stack access
 
+<<YOUR TEXT: what the bug is, why it matters, what you checked yourself>>
+
+**Disclosure:** I found this with Claude Code (Claude Opus 5.5), which read the source, wrote the reproducer and drafted this text. I checked <<WHAT YOU CHECKED YOURSELF>>.
+
+<details>
+<summary>generated report</summary>
+
 **Where:** `books/projects/x86isa/machine/decoding-and-spec-utils.lisp`, `add-to-*sp` (read at acl2 `78cd95e`). Its doc string leaves the question open:
 
 > It is not clear whether these checks should be performed when the stack pointer is updated, or when the stack is eventually accessed through the updated pointer; the Intel and AMD manuals seem unclear in this respect. But since the failure of these checks stops execution with an error, and it is in a way always ``safe'' to stop execution with an error […], for now we choose to perform these checks here.
@@ -44,7 +51,7 @@ A side note: `ret` (C3) reports this as `:imm-rml16-error` (`subroutine.lisp`), 
 
 Found while proving a refinement between an x86-64 semantics in Lean ([Kraken](https://github.com/AeneasVerif/kraken)) and x86isa. Kraken leaves RSP unchecked, as the hardware does, and the two disagreed on this step.
 
-**Disclosure:** I found this with Claude Code (Claude Opus 5.5), which read the source, wrote the reproducer and drafted this text. I checked <<WHAT YOU CHECKED YOURSELF>>.
+</details>
 
 <details>
 <summary>ACL2 script</summary>
