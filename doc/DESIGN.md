@@ -1953,6 +1953,15 @@ There are 432 hardware vectors in `test/hw/vex/mem/`, CPU, Kraken and the model 
 agree, and the 108 ymm stores show I-7 (the model writes 16 bytes and 16 zeros). Not done:
 rip-relative, base-less and address-size-32 VEX memory operands, `vpaddd`/`mulx` with a memory
 source (EXTEND-ABC, "Stage E15 as landed", with costs).
+*Stage E14.* `S_sse` gains legacy SSE `paddd` and `pshufd` between xmm registers (`SseArithRR`)
+and with a base-register memory source at address size 64 (`SseArithM`,
+`KR/Sim/Forms/Sse/Arith.lean`, `ArithMem.lean`). The model's `pshufd` is proved equal to Kraken's
+`shuffleDwords` for every input, and its `paddd` lanes reuse `simd_add_spec_packed`. A witness
+`add; paddd xmm1, xmm2; pshufd xmm3, xmm1, 0x1b; ret` (`KR/Ext/SseArithWitness.lean`) is proved
+through `headline_extX`. There are 248 hardware vectors in `test/hw/sse/arith/`: all register
+and aligned memory cases agree on the CPU, Kraken and the model; misaligned memory cases are I-9.
+Not done: rip-relative, base-less and address-size-32 memory sources, and a `headline_extX`
+witness through a memory-form step (EXTEND-ABC, "Stage E14 as landed").
 *Stage E1.* `S_A` gains `S_aluCarry` (the ten `adc`/`sbb` forms of A-1) and `S_reg32` (the
 17 A-16 forms; EXTEND-ABC §5.1 lists them and what E1 did not test).
 `KR/Ext/E1/` holds the embeddings, a 31-instruction test program with `ProgIn S_ext` and

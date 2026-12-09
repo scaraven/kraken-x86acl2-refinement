@@ -2285,3 +2285,73 @@ Not done, with the blocker and a cost estimate each ("1 row" as in E12, about 40
 - **ymm stores**: excluded (I-7); they cannot land while the model stores 16 bytes and zeros.
 - The model on these vectors under the four choice sources of the shared pipeline: as in E12;
   the vectors here use the trivial choice source only.
+### Stage E14 as landed (A-SSE `paddd`, `pshufd`, A-15)
+
+Landed (all under `Enc.encX`, proved, axioms `propext`, `Classical.choice`, `Quot.sound`):
+- `S_sse := SseMovRR ∨ SseMovLoad ∨ SseMovStore ∨ SseArithRR ∨ SseArithM`
+  (`KR/Sim/Forms/Sse.lean`); `instrSim_sse` by `instrSim_or`; `sseB` gains four cases and
+  `sseB_sound` re-nests its store cases (`.inr (.inr (.inl …))`) and covers the new ones. `S_extX`,
+  `headline_extX` and their statements are unchanged; `S_sse` only grows (the E13b disjunct
+  `SseMovStore` is now the left of a new `∨`).
+- `SseArithRR` (`KR/Sim/Forms/Sse/Arith.lean`): `paddd xmm a, xmm b` (`66 0F FE /r`) and
+  `pshufd xmm a, xmm b, e` (`66 0F 70 /r ib`), any address-size tag (the register forms ignore
+  it), any xmm0-15, any immediate expression the encoder admits (`Enc.imm8`: `inSU 8`); the
+  immediate seen by Kraken (`immByte k e`, the low 8 bits of `e` at the instruction's range) is
+  shown equal to the byte the encoder emitted.
+- `SseArithM` (`KR/Sim/Forms/Sse/ArithMem.lean`): the same two mnemonics with a memory source
+  `[b + ix + e]` (base register, optional index with any scale, any displacement), address size
+  64, as E13b's loads. Not in the predicates: rip-relative, base-less, address size 32.
+- Model side (`KR/Model/Forms/Sse/Arith.lean`, `ArithMem.lean`): `pshufd_eq` (the model's
+  `pshufd` equals Kraken's `shuffleDwords` on the low 8 bits of the immediate, for every source
+  and immediate; the model takes the immediate as `ib` from `rme_size 1` at rip after the
+  operand, Kraken as `(e.interp …).toBitVec.take 8`); `paddd_rr_run`, `pshufd_rr_run`,
+  `paddd_mem_run`, `pshufd_mem_run`; the `paddd` lane step reuses E13a's `simd_add_spec_packed`
+  (`KR/Model/Lib/Simd.lean`, unchanged) at `B = 128`, `k = 4`; `effective_addr_imm` (the count of
+  immediate bytes passed to `x86_effective_addr` matters only for mod 0 / r/m 5, rip-relative,
+  which the predicates exclude); dispatch lemmas `dispatch_66_FE`, `dispatch_66_70` by `rfl`.
+- Alignment: Kraken reads both sources with `checkAlign := true`; misaligned is `gp_unaligned`,
+  `False`. The model does not check (I-9, addendum in `issues/9-model-sse-align/README.md`); no
+  exclusion.
+- Witness (§2.3 (5)): `KR/Ext/SseArithWitness.lean`, the program `add rax, rbx; paddd xmm1,
+  xmm2; pshufd xmm3, xmm1, 0x1b; ret` (bytes `48 01 d8`, `66 0f fe ca`, `66 0f 70 d9 1b`, `c3`),
+  `ProgIn S_extX` and `Encodable Enc.encX` by `decide +kernel`, a three-step `step1C` run with
+  a lane carry-out (`0xffffffff + 2`) and bits above 128 preserved (`arith_three_steps`), through
+  `headline_extX` (`headline_extX_arith_witness`). `arithCases` checks that the classifier accepts
+  the register forms and base-register memory forms (index, scale, negative and 32-bit
+  displacements, `rsp`/`rbp`/`r13` bases, registers above 7, a non-literal immediate) and rejects
+  rip-relative, base-less, address-size-32 memory sources and ymm `paddd`.
+- Changed outside this stage's new files, because they pinned the E13b shape: the lists of
+  `Ext.extXB_rejects` (`KR/Ext/SseWitness.lean`) and `Ext.extXVB_mem_cases`
+  (`KR/Ext/SseMemWitness.lean`), whose `paddd`/`pshufd` register entries are now in `S_extX`; they
+  are replaced by a rip-relative `paddd` and an address-size-32 `pshufd`, still outside.
+  `KR/Ext/VexI7.lean` needed no edit. `test/headline/Axioms.lean` gains one import line (in the
+  import block) and appended checks.
+- Encoder: unchanged (`Enc.avxForms` already emitted `66 0F FE` and `66 0F 70 ib`; the G-enc
+  tables already contain both), so no G-enc rows.
+- Hardware: `test/hw/sse/arith/` (CPU AMD EPYC 9254). Register forms (`run_arith.sh`,
+  `run_arith.out`): 104 cases (8 register pairs including xmm8-15 and equal registers × `paddd`
+  and 12 `pshufd` immediates, two of them written as negative values), CPU = Kraken on all 104,
+  model = Kraken on all 104 (zmm0-15, rip and rflags); self-tests fail on 104/104 (CPU) and
+  102/104 (model; the 2 survivors are `pshufd` 0xe4 with equal registers, a
+  no-op). Memory forms (`run_arith_mem.sh`, `run_arith_mem.out`, runner `test/hw/sse/mem/
+  sse_mem_hw.c`): 144 cases (`paddd`, `pshufd` 0x1b, 0x39 × xmm3, xmm9 × E13b's eight addressing
+  forms × offsets 0, 4, 8); 48 aligned agree on all three (zmm0-15 and the buffer; the model's
+  result counts only if its rip is past the instruction and its rflags are unchanged, a check
+  that fails on all 144 when the expected rip is moved by 1), 96 misaligned are CPU #GP / Kraken
+  `gp_unaligned` / model completes (I-9); the self-test fails on all 48 aligned.
+- No new model defect: the model's lane order and immediate decoding agree with Kraken and the
+  CPU on every case run, and `pshufd_eq` proves the lane selection for all inputs.
+
+Not done, with the blocker and a cost estimate each:
+- **Rip-relative, base-less and address-size-32 memory sources** of `paddd`/`pshufd` (and of
+  E13b's moves). For `pshufd` rip-relative, the model's displacement base counts the immediate
+  byte (`num_imm_bytes = 1`), so the bridge must add 1 to the rip-relative target; Kraken's
+  `rngOf k` already ends after the immediate. Cost: about 1 row, shared with E13b's item.
+- **A `headline_extX` witness through a memory-form step** (`paddd xmm, [rdi]` or `pshufd` with a
+  memory source). The kernel-checked non-vacuity program `arithProg` has register forms only; for
+  `SseArithM` the evidence that Kraken's aligned step is not `False` is the executed hardware
+  harness (48 aligned cases) and the classifier tests. Template: E13b's `memProg`/`memHost` in
+  `KR/Ext/SseMemWitness.lean` (an aligned 16-byte data page at 0x600000, `startMem16_R`,
+  `CodeDisjoint`). Cost: one new witness file of about 280 lines, mostly copied, about a quarter
+  of a row.
+- `paddd`/`pshufd` at `AvxWidth.W256` or VEX encodings: not A-15 (group C).

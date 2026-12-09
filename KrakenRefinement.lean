@@ -228,3 +228,8 @@ import KrakenRefinement.Sim.Forms.Vex.DecodeMem
 import KrakenRefinement.Sim.Forms.Vex.MoveMem
 import KrakenRefinement.Sim.Forms.VexMem
 import KrakenRefinement.Ext.VexMemWitness
+import KrakenRefinement.Model.Forms.Sse.Arith
+import KrakenRefinement.Sim.Forms.Sse.Arith
+import KrakenRefinement.Ext.SseArithWitness
+import KrakenRefinement.Model.Forms.Sse.ArithMem
+import KrakenRefinement.Sim.Forms.Sse.ArithMem

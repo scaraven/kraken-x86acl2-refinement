@@ -39,6 +39,7 @@ import KrakenRefinement.Ext.VexI7
 import KrakenRefinement.Ext.VexCWitness
 import KrakenRefinement.Ext.SseMemWitness
 import KrakenRefinement.Ext.VexMemWitness
+import KrakenRefinement.Ext.SseArithWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -807,3 +808,33 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_extX_vmem_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteVexMem
+-- Stage E14
+#check_std_axioms KrakenRefinement.Model.Sse.pshufd_eq
+#check_std_axioms KrakenRefinement.Model.Sse.paddd_rr_run
+#check_std_axioms KrakenRefinement.Model.Sse.pshufd_rr_run
+#check_std_axioms KrakenRefinement.Sim.Sse.instrSim_padddRR
+#check_std_axioms KrakenRefinement.Sim.Sse.instrSim_pshufdRR
+#check_std_axioms KrakenRefinement.Sim.Sse.instrSim_sseArithRR
+#check_std_axioms KrakenRefinement.Sim.Sse.instrSim_sse
+#check_std_axioms KrakenRefinement.Sim.Sse.sseB_sound
+#check_axioms_le KrakenRefinement.Ext.arithProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.arithCases [propext]
+#check_axioms_le KrakenRefinement.Ext.extXVB_mem_cases [propext]
+#check_axioms_le KrakenRefinement.Ext.extXB_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.arithProg_progIn
+#check_std_axioms KrakenRefinement.Ext.arith_encodableX
+#check_std_axioms KrakenRefinement.Ext.arith_start_R
+#check_std_axioms KrakenRefinement.Ext.arith_three_steps
+#check_std_axioms KrakenRefinement.Ext.headline_extX_arith_witness
+section ConcreteSseArith
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_extX_arith_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteSseArith
+-- Stage E14, memory sources
+#check_std_axioms KrakenRefinement.Model.Sse.effective_addr_imm
+#check_std_axioms KrakenRefinement.Model.Sse.paddd_mem_run
+#check_std_axioms KrakenRefinement.Model.Sse.pshufd_mem_run
+#check_std_axioms KrakenRefinement.Sim.Sse.instrSim_padddM
+#check_std_axioms KrakenRefinement.Sim.Sse.instrSim_pshufdM
+#check_std_axioms KrakenRefinement.Sim.Sse.instrSim_sseArithM
