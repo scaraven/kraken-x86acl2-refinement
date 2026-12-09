@@ -7,21 +7,11 @@ import KrakenRefinement.Glue.Reduction
   instruction's `Operation.interp` (resp. `AvxOperation.interp`) with the `next`/`jmp`
   continuations of `Executable.step` (the `require_exec_access` wrapper passes through).
 * `label_eq_addrOf`: under `Host`, a label resolves to the address of its first `.label`
-  directive.
+  directive; `label_eq_unresolved`: a label with no `.label` directive evaluates to Kraken's
+  opaque `unresolvedLabel`.
 -/
 
 namespace KrakenRefinement
-
-private theorem findSome?_eq_of_getElem? {α β : Type _} {f : α → Option β} :
-    ∀ {L : List α} {k : Nat} {x : α} {b : β}, L[k]? = some x → f x = some b →
-      (∀ j < k, ∀ y, L[j]? = some y → f y = none) → L.findSome? f = some b
-  | [], _, _, _, h, _, _ => by simp at h
-  | y :: L, 0, x, b, h, hf, _ => by
-    cases h
-    simp [hf]
-  | y :: L, k + 1, x, b, h, hf, hpre => by
-    rw [List.findSome?_cons, hpre 0 (Nat.zero_lt_succ k) y rfl]
-    exact findSome?_eq_of_getElem? h hf fun j hj z hz => hpre (j + 1) (by omega) z hz
 
 variable [Host]
 
@@ -44,42 +34,41 @@ theorem instrEffect_avx_all (k : Nat) (a : Width) (w : AvxWidth) (op : AvxOperat
         ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ d
         (fun d' => .done ⟨d', Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩)).All P := rfl
 
-/-- An address-annotated directive whose index does not hold `.label l` is skipped by the label
-search. -/
-private theorem labelSearch_eq_none {l : Kraken.Label} {j : Nat}
-    {y : Kraken.Addressable Directive} (hy : Host.exe.withAddresses[j]? = some y)
-    (h : Host.prog[j]? ≠ some (.label l : Directive)) :
-    (if y.directive = .label l then some y.addr else none) = none := by
-  rw [Kraken.Executable.getElem?_withAddresses_eq, Host.exe_getElem?] at hy
-  obtain ⟨c, hc, rfl⟩ := Option.map_eq_some_iff.mp hy
-  obtain ⟨d, hd, rfl⟩ := Option.map_eq_some_iff.mp hc
-  simp only [ite_eq_right_iff, reduceCtorEq, imp_false]
-  rintro rfl
-  exact h hd
-
 /-- Under `Host`, label `l` resolves to the address of the first `.label l` directive. -/
+theorem label?_eq_addrOf {k : Nat} {l : Kraken.Label}
+    (hk : Host.prog[k]? = some (.label l : Directive))
+    (hfirst : ∀ j < k, Host.prog[j]? ≠ some (.label l : Directive)) :
+    Kraken.label? l = some (Host.addrOf k) := by
+  have hidx : Host.prog.findIdx? (·.isLabel l) = some k := by
+    have hlt : k < Host.prog.length := (List.getElem?_eq_some_iff.mp hk).1
+    rw [List.findIdx?_eq_some_iff_getElem]
+    refine ⟨hlt, ?_, fun j hj => ?_⟩
+    · simp [(List.getElem?_eq_some_iff.mp hk).2]
+    · have := hfirst j hj
+      rw [List.getElem?_eq_getElem (by omega)] at this
+      simpa using fun h => this (congrArg some h)
+  exact Kraken.label?_eq_some_addrOf hidx Host.gotSlot
+
+/-- Under `Host`, label `l` evaluates to the address of the first `.label l` directive. -/
 theorem label_eq_addrOf {k : Nat} {l : Kraken.Label}
     (hk : Host.prog[k]? = some (.label l : Directive))
     (hfirst : ∀ j < k, Host.prog[j]? ≠ some (.label l : Directive)) :
-    Labels.label l = Host.addrOf k := by
-  show (Host.exe.withAddresses.findSome? _).getD (-1) = _
-  rw [findSome?_eq_of_getElem? (k := k) (x := ⟨⟨.label l, 0⟩, Host.addrOf k⟩)
-    (b := Host.addrOf k)]
-  · rfl
-  · rw [Kraken.Executable.getElem?_withAddresses_eq, Host.exe_getElem?, hk]
-    rfl
-  · simp
-  · exact fun j hj y hy => labelSearch_eq_none hy (hfirst j hj)
+    Kraken.label! l = Host.addrOf k :=
+  Kraken.Labels.label!_of_label? (label?_eq_addrOf hk hfirst)
 
-/-- A label with no `.label` directive resolves to `-1`. -/
-theorem label_eq_neg_one {l : Kraken.Label}
+/-- A label with no `.label` directive does not resolve: it evaluates to Kraken's opaque
+`unresolvedLabel l` (the fork evaluated it to `-1`). -/
+theorem label_eq_unresolved {l : Kraken.Label}
     (h : ∀ j : Nat, Host.prog[j]? ≠ some (.label l : Directive)) :
-    Labels.label l = -1 := by
-  show (Host.exe.withAddresses.findSome? _).getD (-1) = _
-  rw [List.findSome?_eq_none_iff.mpr]
-  · rfl
-  · intro y hy
-    obtain ⟨j, hj⟩ := List.mem_iff_getElem?.mp hy
-    exact labelSearch_eq_none hj (h j)
+    Kraken.label! l = Kraken.unresolvedLabel l := by
+  have hnone : Kraken.label? l = none := by
+    cases hl : Kraken.label? l with
+    | none => rfl
+    | some a =>
+      have hmem := Kraken.label?_eq_some_mem (p := Host.prog) (gotSlot := Host.gotSlot) hl
+      obtain ⟨d, hd, hdl⟩ := List.mem_filterMap.mp hmem
+      obtain ⟨j, hj⟩ := List.mem_iff_getElem?.mp hd
+      cases d <;> simp_all
+  simp [Kraken.label!, hnone]
 
 end KrakenRefinement

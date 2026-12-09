@@ -50,7 +50,7 @@ theorem step1_eq_instrEffect {k : Nat} {i : Instr}
     step1 Host.exe Host.gotSlot s P = (instrEffect k i s.data).All P := by
   have hc : Host.exe.program[k]? =
       some ⟨.instr i, Host.layout.instrSize k⟩ := by
-    rw [Host.exe_getElem?, hk]; rfl
+    rw [Host.exe_getElem?_of hk, Host.size_instr hk]
   rw [step1_eq_directive hc (Host.layout.instrSize_pos k) hpc, hpc]
   rfl
 
@@ -111,15 +111,16 @@ theorem stepSim_of_instrSimProg {E : Encoder} {S : Instr → Prop} (h : InstrSim
     | instr i =>
       rw [step1_eq_instrEffect hdir hpc.symm] at hstep
       exact h hints k i s σ Q hdir hp hpc.symm he hR hstep
-    | label l => exact absurd rfl hpos
+    | label l => exact absurd (Host.size_label hdir) hpos
     | byteArray bs =>
       rw [step1_eq_directive hck (Nat.pos_of_ne_zero hpos) hpc.symm] at hstep
       have hne : bs.isEmpty = false := by
-        simpa [ByteArray.isEmpty, Kraken.Layout.size] using hpos
+        simpa [ByteArray.isEmpty, Host.size_byteArray hdir] using hpos
       simp only [Directive.interp, hne, Bool.false_eq_true, ↓reduceIte, Effects.All] at hstep
     | word n e =>
-      obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hpos
-      rw [step1_eq_directive hck (Nat.succ_pos m) hpc.symm] at hstep
+      have hn : n ≠ 0 := Host.size_word hdir ▸ hpos
+      rw [step1_eq_directive hck (Nat.pos_of_ne_zero hpos) hpc.symm] at hstep
+      obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
       simp only [Directive.interp, Nat.succ_eq_add_one, Effects.All] at hstep
 
 /-- **The reduction**: the per-instruction obligation gives `StepSimFor`. -/
