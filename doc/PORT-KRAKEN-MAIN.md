@@ -79,8 +79,13 @@ Three changes in their bodies and their quantifier domain come from Kraken:
    become vacuous on the real hosts, which never reach it. `Programs/Resolved.lean` proves that
    every label any directive of `sixHost` (22 distinct) or `verifyHost` (40 distinct) uses has an
    address, and `Programs/ResolvedFns.lean` proves the same for the twelve per-function hosts the
-   headline instances are stated on (`ae85Hosts_labels_resolved`, `a3a20Hosts_labels_resolved`,
-   with `fnHosts_usedLabels_count` showing each guard is about a non-empty label set).
+   headline instances are stated on (`ae85Hosts_labels_resolved`, `a3a20Hosts_labels_resolved`)
+   and for the other four per-function hosts in the tree (`i2Hosts_labels_resolved`): those of
+   `xmssVerifyFn` and `wotsLeafFn`, the two of the eight ae850bda functions that I-2 makes not
+   `Encodable` (`headline_i2`), so no headline instance is stated on them, and of their
+   `Dropped` variants, which are `Encodable`, so `headline` applies to them.
+   `fnHosts_usedLabels_count` shows each guard is about a non-empty label set (8 and 21 distinct
+   labels for `xmssVerifyFn` and `wotsLeafFn`).
    The exec-diff corpus 4 run does reach `unresolvedLabel`: it parses only 12 text functions of
    the ae850bda file, so `rust_begin_unwind` (not parsed) and the `.rodata` round-constant label
    are undefined there. That run is a harness parse, not one of these hosts.

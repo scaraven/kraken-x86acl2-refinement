@@ -614,7 +614,8 @@ def lockstep [Host] [SailChoice] (name : String) (hints : Nat → Enc.Hint)
           if (findLeaf wsA (fun y => stateEq y x) es).isSome then st := { st with aRunnerPass := st.aRunnerPass + 1 }
           else st := ({ st with aRunnerFail := st.aRunnerFail + 1 }).fail (Json.mkObj [("kind", "(a) runner leaf not a step1 leaf"), ("step", st.ksteps), ("instr", text), ("hash", toString h)])
         | none => st := { st with aRunnerNone := st.aRunnerNone + 1 }
-      -- block level: the real `Executable.eval` from the block start vs `evalT` vs the chain
+      -- block level: the real `Executable.eval` from the block start vs `evalT` vs the body of one
+      -- `eval` call (`eval.handleEffects` on one `Executable.step`; not an independent chain)
       if o.blockEval then
         st := { st with blocks := st.blocks + 1 }
         let untilF := fun t : MachineState => !stateEq t bs
@@ -628,14 +629,14 @@ def lockstep [Host] [SailChoice] (name : String) (hints : Nat → Enc.Hint)
               (Executable.step Host.exe bs .done labels)
             st := if resEq rE rT && resEq rE rC then { st with blockEvalEq := st.blockEvalEq + 1 }
               else ({ st with blockEvalNe := st.blockEvalNe + 1 }).fail (Json.mkObj [("kind", "block eval"), ("step", st.ksteps),
-                  ("eval", resStr rE), ("evalT", resStr rT), ("chain", resStr rC)])
+                  ("eval", resStr rE), ("evalT", resStr rT), ("evalBody", resStr rC)])
         | .ok _ =>
           let rE := Executable.eval Host.exe bs untilF labels
           let rC := Executable.eval.handleEffects Host.exe bs (fun _ => true) labels
               (Executable.step Host.exe bs .done labels)
           st := if resEq rE rT && resEq rE rC then { st with blockEvalEq := st.blockEvalEq + 1 }
             else ({ st with blockEvalNe := st.blockEvalNe + 1 }).fail (Json.mkObj [("kind", "block eval"), ("step", st.ksteps),
-                ("eval", resStr rE), ("evalT", resStr rT), ("chain", resStr rC)])
+                ("eval", resStr rE), ("evalT", resStr rT), ("evalBody", resStr rC)])
     -- the model must have stepped
     let some σ' := σ'?
       | let cs := (leafList fixedW es).all fun x => decide (CanonSucc x)

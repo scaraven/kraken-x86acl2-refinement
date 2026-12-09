@@ -11,15 +11,19 @@ import KrakenRefinement.Programs3a20.EncKeccakF
 import KrakenRefinement.Programs3a20.EncUpdate
 import KrakenRefinement.Programs3a20.EncFinalize
 import KrakenRefinement.Programs3a20.EncXmssVerify
+import KrakenRefinement.Programs.I2
 
 /-!
 # Every label the per-function leanXMSS hosts reference resolves
 
-The guards of `Programs/Resolved.lean` for the twelve per-function hosts the headline instances
-are stated on: the six ae850bda hosts of `Programs/Enc*.lean` (`memcpyHost`, `memsetHost`,
+The guards of `Programs/Resolved.lean` for the sixteen per-function hosts in the tree. Twelve are
+the hosts the headline instances are stated on: the six ae850bda hosts of `Programs/Enc*.lean` (`memcpyHost`, `memsetHost`,
 `keccakFHost`, `updateHost`, `finalizeHost`, `layerReadHost`) and the six 3a2085219b hosts of
 `Programs3a20/Enc*.lean` (`memcpyHost`, `memsetHost`, `keccakFHost`, `updateHost`,
-`finalizeHost`, `xmssVerifyHost`). For each, every label any directive uses has an address, so
+`finalizeHost`, `xmssVerifyHost`). The other four are the ae850bda hosts of `Programs/I2.lean`: the hosts
+of `xmssVerifyFn` and `wotsLeafFn` (the two ae850bda functions that I-2 makes not `Encodable`, so
+no headline instance is stated on them) and of their `Dropped` variants (which are `Encodable`, so
+`headline` applies to them). For each, every label any directive uses has an address, so
 by `step_labels_irrelevant` no step of the host depends on the value of `unresolvedLabel`.
 -/
 
@@ -78,14 +82,32 @@ theorem a3a20Hosts_labels_resolved :
    Programs3a20.finalizeFn.labels_resolved Programs3a20.finalize_wf (by decide +kernel),
    Programs3a20.xmssVerifyFn.labels_resolved Programs3a20.xmssVerify_wf (by decide +kernel)⟩
 
+/-- Every label of the two ae850bda functions I-2 excludes, and of their `Dropped` variants,
+resolves in its own host. -/
+theorem i2Hosts_labels_resolved :
+    (letI := xmssVerifyFn.host xmssVerify_wf;
+      ∀ l ∈ Program.usedLabels Host.prog, (label? l).isSome) ∧
+    (letI := wotsLeafFn.host wotsLeaf_wf;
+      ∀ l ∈ Program.usedLabels Host.prog, (label? l).isSome) ∧
+    (letI := xmssVerifyDroppedFn.host xmssVerifyDropped_wf;
+      ∀ l ∈ Program.usedLabels Host.prog, (label? l).isSome) ∧
+    (letI := wotsLeafDroppedFn.host wotsLeafDropped_wf;
+      ∀ l ∈ Program.usedLabels Host.prog, (label? l).isSome) :=
+  ⟨xmssVerifyFn.labels_resolved xmssVerify_wf (by decide +kernel),
+   wotsLeafFn.labels_resolved wotsLeaf_wf (by decide +kernel),
+   xmssVerifyDroppedFn.labels_resolved xmssVerifyDropped_wf (by decide +kernel),
+   wotsLeafDroppedFn.labels_resolved wotsLeafDropped_wf (by decide +kernel)⟩
+
 /-- The guards are not empty: the distinct labels each function body uses, in the order of the
-two theorems above. -/
+first two theorems above, and for the two I-2 functions. -/
 theorem fnHosts_usedLabels_count :
     [memcpyFn, memsetFn, keccakFFn, updateFn, finalizeFn, layerReadFn].map
         (fun f => (Program.usedLabels f.prog).eraseDups.length) = [4, 4, 2, 6, 5, 3] ∧
       [Programs3a20.memcpyFn, Programs3a20.memsetFn, Programs3a20.keccakFFn,
           Programs3a20.updateFn, Programs3a20.finalizeFn, Programs3a20.xmssVerifyFn].map
-        (fun f => (Program.usedLabels f.prog).eraseDups.length) = [4, 4, 2, 6, 5, 23] := by
+        (fun f => (Program.usedLabels f.prog).eraseDups.length) = [4, 4, 2, 6, 5, 23] ∧
+      [xmssVerifyFn, wotsLeafFn].map
+        (fun f => (Program.usedLabels f.prog).eraseDups.length) = [8, 21] := by
   decide +kernel
 
 end KrakenRefinement.Programs

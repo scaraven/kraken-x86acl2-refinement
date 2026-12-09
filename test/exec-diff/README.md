@@ -17,16 +17,21 @@ pin: corpus 2 agrees 39/39 with 0 mismatches; the mutation checks report 14 (`ru
 (`const`) mismatches and fail, as they should.
 
 **Run with `LEAN_BACKTRACE=0`.** Upstream's `Kraken.unresolvedLabel` (`Kraken/Layout.lean`) is
-opaque in proofs but `panic!`s when run. Three corpora evaluate labels their programs do not
-define (the `runs resolving >= 1 undefined` counter):
-* the random and hardware-test programs (corpora 1 and 3) do so on purpose;
+opaque in proofs but `panic!`s when run. Two corpora evaluate labels their programs do not
+define (counted from the `unresolved label: <name>` panic lines of the stored runs; the
+`runs resolving >= 1 undefined` counter is something else, runs that resolved an `undefined`
+value such as a flag):
+* the random programs (corpus 3) jump to the labels `L0`-`L3` whether or not the program defines
+  them, on purpose. All 10311 panics of the corpora 1+2+3 run are on these four labels (2352 `L0`,
+  2811 `L1`, 2493 `L2`, 2655 `L3`), and all lie between the `[+ corpus 2]` and `[+ corpus 3]`
+  report lines, that is, in corpus 3; corpora 1 and 2 have none;
 * corpus 4 parses only the text of 12 functions of the ae850bda file. Its 84 panics are 72 calls
   into `rust_begin_unwind` (which the harness does not parse; the panic paths call it) and 12 reads
   of `.Lanon.d9de0f74e5092ce4fc2069d197adfd4c.5`, the Keccak round-constant table in `.rodata`,
   which the harness does not lay out. This is a property of the harness's parse, not of the hosts
   of the headlines: `sixHost` lays out the round-constant table (`rodata_label`), and
   `Programs/Resolved.lean` and `Programs/ResolvedFns.lean` prove that every label used by
-  `sixHost`, `verifyHost` and the twelve per-function hosts has an address.
+  `sixHost`, `verifyHost` and the sixteen per-function hosts has an address.
 
 Each panic prints a message and, by default, a symbolised backtrace; `#eval` collects all of it,
 and the output grows by about 14 kB per panic (858 panics, 12 MB, for 200 random cases). Corpora
@@ -98,11 +103,11 @@ then names the case. `Axioms.lean` in this directory is the axiom audit of the p
 Equality means: the same final `MachineData` (`BEq`, which compares registers, zmm registers, flags,
 direction flag and data memory) and pc, or the same error string.
 
-1. **Kraken's hardware-test assembly corpus** `Kraken/X64/Test/asm/**/*.S` (69 files, the files the
-   runner is fuzzed with against hardware). Per file:
+1. **Kraken's hardware-test assembly corpus** `Kraken/X64/Test/asm/**/*.S` (82 files on the
+   upstream pin, 69 on the fork; the files the runner is fuzzed with against hardware). Per file:
    * the runner's own `runKraken` (calls `Executable.eval`) vs `evalT` on the same program/state;
-   * `Executable.eval` vs `evalT` with explicit labels, with `labels = none` (eval computes them),
-     and with a stop condition (`rax % 3 = 1`) that can fire at an intermediate block boundary;
+   * `Executable.eval` vs `evalT` with the default labels (`e.labels`; on the fork also with
+     `labels = none`, which upstream's `eval` no longer has), and with a stop condition (`rax % 3 = 1`) that can fire at an intermediate block boundary;
    * the runner's real `fuzzConfig.parseSteps` closures (which call `evalEffects`) vs the same
      construction with `evalEffectsT`, on the state sequence the original produces, with hashes
      `0`, `-1` and `hash regs`.

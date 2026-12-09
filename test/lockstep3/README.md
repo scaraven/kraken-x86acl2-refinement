@@ -13,14 +13,18 @@ Results and their reading: `doc/evidence/lockstep3.md`.
 **Port to upstream Kraken (2026-12-09, `doc/PORT-KRAKEN-MAIN.md`).** Upstream removed
 `Executable.straightline`, and `Executable.eval` now runs one `Executable.step` per call. The block
 check therefore compares two independent computations: Kraken's `Executable.eval` and the mirror
-`evalT`. Its third leg (`rC`, still reported as `chain`) is now `Executable.eval.handleEffects`
+`evalT`. Its third leg (`rC`, reported as `evalBody`; it was reported as `chain` before round 2 of the port) is now `Executable.eval.handleEffects`
 applied to one `Executable.step`, which is the body of one `eval` call, so it is not an independent
 chain any more; on the fork it was the chain of per-directive steps that `straightline` was
 compared against. `mkHost` now also refuses a program that defines a label twice (upstream's
 `WellFormedLayout.unique_labels`). The generators reach no such program: regenerating the
 programs of the commands below without running them (forms: 90 forms × 12 states, seed 1, `K`
 10; directed: 44 flag forms, 12 per class, seed 1) gives 1080 and 3732 parsed programs, none with
-a duplicate label. The leanXMSS hosts of `RunXmss.lean` have distinct labels by `<x>_wf`. The
+a duplicate label. The hardware runners of `test/hw` that also call `mkHost` reach none either:
+`RunHw.lean`'s forms mode is the same 1080 programs and its directed mode (2 per class) a subset
+of the 3732; its sweep mode (9528 one-instruction programs) and every case file read by
+`RunCases.lean` (12 files, 2240 lines) and `RunRep.lean` (`rep/cases.tsv`, 181 lines) parse with
+no duplicate label. The leanXMSS hosts of `RunXmss.lean` have distinct labels by `<x>_wf`. The
 runners were typechecked on the new pin but not rerun.
 
 Files: `Lockstep3/Core.lean` (the step check), `Lockstep3/Runner.lean` (bridge to the runner's
