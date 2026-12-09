@@ -35,7 +35,8 @@ def SbbRM64A (i : Instr) : Prop :=
 theorem adcRM64A_instrEffect [Host] (k : Nat) (d : Reg64) (b : Reg64)
     (ix : Option AddrIndex) (e : ConstExpr) (dat : MachineData)
     (P : MachineState → Prop) :
-    (instrEffect k (.regular .W32 .W64 (.adc (.reg (.low d .W64)) (.regOrMem (.mem ⟨some (.reg b), ix, e⟩)))) dat).All
+    (instrEffect k (.regular .W32 .W64 (.adc (.reg (.low d .W64)) (.regOrMem (.mem ⟨some (.reg b),
+        ix, e⟩)))) dat).All
         P ↔
     (dat.load (krAddrIx32 dat.regs b ix e
         ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)⟩)
@@ -59,7 +60,8 @@ theorem adcRM64A_instrEffect [Host] (k : Nat) (d : Reg64) (b : Reg64)
 theorem sbbRM64A_instrEffect [Host] (k : Nat) (d : Reg64) (b : Reg64)
     (ix : Option AddrIndex) (e : ConstExpr) (dat : MachineData)
     (P : MachineState → Prop) :
-    (instrEffect k (.regular .W32 .W64 (.sbb (.reg (.low d .W64)) (.regOrMem (.mem ⟨some (.reg b), ix, e⟩)))) dat).All
+    (instrEffect k (.regular .W32 .W64 (.sbb (.reg (.low d .W64)) (.regOrMem (.mem ⟨some (.reg b),
+        ix, e⟩)))) dat).All
         P ↔
     (dat.load (krAddrIx32 dat.regs b ix e
         ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)⟩)

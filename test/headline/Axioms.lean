@@ -1711,3 +1711,13 @@ end ConcreteAddrAnyX
 #check_std_axioms KrakenRefinement.Sim.AddrAny.sbbRM64A_instrEffect
 #check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_adcRM64A
 #check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_sbbRM64A
+-- Stage S7 pass 3: address size 32, movsxd, jmp, call
+#check_std_axioms KrakenRefinement.Model.AddrAny.movsxd67_exec_run
+#check_std_axioms KrakenRefinement.Model.AddrAny.jmp_ff67_exec_run
+#check_std_axioms KrakenRefinement.Model.AddrAny.call_ff67_exec_run_pf
+#check_std_axioms KrakenRefinement.Sim.AddrAny.movsxM64A_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movsxd64MA
+#check_std_axioms KrakenRefinement.Sim.AddrAny.jmpMemA_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.callMemA_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_jmpMemA
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_callMemA

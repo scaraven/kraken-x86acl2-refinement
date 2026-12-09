@@ -26,7 +26,7 @@ theorem addrAnyB_sound {i : Instr} (h : addrAnyB i = true) : S_addrAny i := by
   unfold S_addrAny
   rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h |
     h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h |
-    h | h | h | h | h | h | h | h | h | h
+    h | h | h | h | h | h | h | h | h | h | h | h | h
   · left; classify_sound movLoad64AnyB h
   · (iterate 1 right); left; classify_sound movStore64AnyB h
   · (iterate 2 right); left; classify_sound lea64AnyB h
@@ -81,6 +81,9 @@ theorem addrAnyB_sound {i : Instr} (h : addrAnyB i = true) : S_addrAny i := by
   · (iterate 51 right); left; classify_sound imul1M64AB h
   · (iterate 52 right); left; classify_sound imul1M32AB h
   · (iterate 53 right); left; classify_sound adcRM64AB h
-  · (iterate 54 right); classify_sound sbbRM64AB h
+  · (iterate 54 right); left; classify_sound sbbRM64AB h
+  · (iterate 55 right); left; classify_sound movsxd64MAB h
+  · (iterate 56 right); left; classify_sound jmpMemAB h
+  · (iterate 57 right); classify_sound callMemAB h
 
 end KrakenRefinement.Sim.AddrAny.Classify

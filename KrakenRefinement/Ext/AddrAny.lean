@@ -6,7 +6,7 @@ import KrakenRefinement.Sim.Forms.AddrAny.Sound
 
 * `addrAny_le_ext`: `S_addrAny ⊆ S_ext`, by `ext_embed`;
 * `progIn_ext_of_addrAny`: `ProgIn S_ext p` from the Boolean classifier `addrAnyB`;
-* `addrAnyProg`: one instruction of each of the 55 forms, the address-size-64 operands
+* `addrAnyProg`: one instruction of each of the 58 forms, the address-size-64 operands
   cycling through rip-relative, absolute, index-only, base+index and base+displacement;
   `addrAnyProg_classified` checks it by kernel evaluation, and `addrAnyB_rejects` checks that the
   classifier rejects neighbouring forms outside the batch (address size 32 with a rip-relative or
@@ -122,7 +122,11 @@ def addrAnyProg : Program :=
    .instr (.regular .W32 .W64 (.adc (.reg (.low .rax .W64)) (.regOrMem
      (.mem ⟨some (.reg .rdi), none, .int64 0⟩)))),
    .instr (.regular .W32 .W64 (.sbb (.reg (.low .r14 .W64)) (.regOrMem
-     (.mem ⟨some (.reg .rsi), some ⟨.r8, .W32⟩, .int64 (-4)⟩))))]
+     (.mem ⟨some (.reg .rsi), some ⟨.r8, .W32⟩, .int64 (-4)⟩)))),
+   .instr (.regular .W32 .W64 (.movsx (.reg (.low .r15 .W64))
+     (.mem ⟨some (.reg .rdi), none, .int64 3⟩ : RegOrMem .W32))),
+   .instr (.regular .W32 .W64 (.jmp (.mem ⟨some (.reg .rdi), none, .int64 0⟩))),
+   .instr (.regular .W32 .W64 (.call (.mem ⟨some (.reg .rsi), some ⟨.r8, .W32⟩, .int64 (-4)⟩)))]
 
 /-- The classifier accepts every instruction of `addrAnyProg`. -/
 theorem addrAnyProg_classified : allInstrs addrAnyB addrAnyProg = true := by decide +kernel

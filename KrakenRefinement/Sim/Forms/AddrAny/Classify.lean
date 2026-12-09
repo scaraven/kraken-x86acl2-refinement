@@ -6,7 +6,7 @@ import Kraken.X64.Semantics
 `addrAnyB` mirrors `S_addrAny` (`Sim/Forms/AddrAny.lean`): each `…Any` form at address size 64
 with any memory operand (`AddrExpr`: a base register, `rip` or none, any index, any displacement),
 and the `…A` forms at address size 32 with a base register (`Movsx32A.lean`, `MemSrc32A.lean`,
-`AluCarry32A.lean`).
+`AluCarry32A.lean`, `Misc32A.lean`).
 Soundness: `Sim/Forms/AddrAny/Sound.lean`.
 -/
 
@@ -287,6 +287,21 @@ def sbbRM64AB : Instr → Bool
   | .regular .W32 .W64 (.sbb (.reg (.low _ .W64)) (.regOrMem (.mem ⟨some (.reg _), _, _⟩))) => true
   | _ => false
 
+/-- `Movsxd64MA`. -/
+def movsxd64MAB : Instr → Bool
+  | .regular .W32 .W64 (.movsx (.reg (.low _ .W64)) (.mem ⟨some (.reg _), _, _⟩ : RegOrMem .W32)) => true
+  | _ => false
+
+/-- `JmpMemA`. -/
+def jmpMemAB : Instr → Bool
+  | .regular .W32 .W64 (.jmp (.mem ⟨some (.reg _), _, _⟩)) => true
+  | _ => false
+
+/-- `CallMemA`. -/
+def callMemAB : Instr → Bool
+  | .regular .W32 .W64 (.call (.mem ⟨some (.reg _), _, _⟩)) => true
+  | _ => false
+
 /-- The Boolean mirror of `S_addrAny`. -/
 def addrAnyB (i : Instr) : Bool :=
   movLoad64AnyB i || (movStore64AnyB i || (lea64AnyB i || (xorRM64AnyB i || (adcRM64AnyB i ||
@@ -299,7 +314,8 @@ def addrAnyB (i : Instr) : Bool :=
     (mulM32AnyB i || (imul1M64AnyB i || (imul1M32AnyB i || (jmpMemAnyB i || (callMemAnyB i ||
     (movsx8M64AB i || (movsx16M64AB i || (movsx8M32AB i || (movsx16M32AB i || (movzx8M64AB i ||
     (movzx16M64AB i || (cmovM64AB i || (cmovM32AB i || (imulRM64AB i || (imulRM32AB i || (mulM64AB
-    i || (mulM32AB i || (imul1M64AB i || (imul1M32AB i || (adcRM64AB i || (sbbRM64AB
-    i))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    i || (mulM32AB i || (imul1M64AB i || (imul1M32AB i || (adcRM64AB i || (sbbRM64AB i ||
+    (movsxd64MAB i || (jmpMemAB i || (callMemAB
+    i)))))))))))))))))))))))))))))))))))))))))))))))))))))))))
 
 end KrakenRefinement.Sim.AddrAny.Classify
