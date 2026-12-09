@@ -26,7 +26,9 @@ theorem addrAnyB_sound {i : Instr} (h : addrAnyB i = true) : S_addrAny i := by
   unfold S_addrAny
   rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h |
     h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h |
-    h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+    h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h |
+    h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h |
+    h | h | h | h | h | h
   · left; classify_sound movLoad64AnyB h
   · (iterate 1 right); left; classify_sound movStore64AnyB h
   · (iterate 2 right); left; classify_sound lea64AnyB h
@@ -86,6 +88,84 @@ theorem addrAnyB_sound {i : Instr} (h : addrAnyB i = true) : S_addrAny i := by
   · (iterate 56 right); left; classify_sound jmpMemAB h
   · (iterate 57 right); left; classify_sound callMemAB h
   · (iterate 58 right); left; classify_sound imulRMI64AB h
-  · (iterate 59 right); classify_sound imulRMI32AB h
+  · (iterate 59 right); left; classify_sound imulRMI32AB h
+  · (iterate 60 right); left; unfold movLoad64AAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, rfl⟩ | exact ⟨_, some _, _, _, rfl⟩ | cases h
+  · (iterate 61 right); left; unfold movLoad32AAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, rfl⟩ | exact ⟨_, some _, _, _, rfl⟩ | cases h
+  · (iterate 62 right); left; unfold movStore64AAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, rfl⟩ | exact ⟨_, some _, _, _, rfl⟩ | cases h
+  · (iterate 63 right); left; unfold movStore32AAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, rfl⟩ | exact ⟨_, some _, _, _, rfl⟩ | cases h
+  · (iterate 64 right); left; unfold movStore16AAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, rfl⟩ | exact ⟨_, some _, _, _, rfl⟩ | cases h
+  · (iterate 65 right); left; unfold movStore8AAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, rfl⟩ | exact ⟨_, some _, _, _, rfl⟩ | cases h
+  · (iterate 66 right); left; unfold lea64AAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, rfl⟩ | exact ⟨_, some _, _, _, rfl⟩ | cases h
+  · (iterate 67 right); left; unfold lea32AAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, rfl⟩ | exact ⟨_, some _, _, _, rfl⟩ | cases h
+  · (iterate 68 right); left; unfold xorRM64AAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, rfl⟩ | exact ⟨_, some _, _, _, rfl⟩ | cases h
+  · (iterate 69 right); left; unfold xorMR64AAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, rfl⟩ | exact ⟨_, some _, _, _, rfl⟩ | cases h
+  · (iterate 70 right); left; unfold movzx8MAAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, rfl⟩ | exact ⟨_, some _, _, _, rfl⟩ | cases h
+  · (iterate 71 right); left; unfold movzx16MAAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, rfl⟩ | exact ⟨_, some _, _, _, rfl⟩ | cases h
+  · (iterate 72 right); left; unfold movsx8M64AAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, rfl⟩ | exact ⟨_, some _, _, _, rfl⟩ | cases h
+  · (iterate 73 right); left; unfold movsx16M64AAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, rfl⟩ | exact ⟨_, some _, _, _, rfl⟩ | cases h
+  · (iterate 74 right); left; unfold movsx8M32AAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, rfl⟩ | exact ⟨_, some _, _, _, rfl⟩ | cases h
+  · (iterate 75 right); left; unfold movsx16M32AAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, rfl⟩ | exact ⟨_, some _, _, _, rfl⟩ | cases h
+  · (iterate 76 right); left; unfold movzx8M64AAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, rfl⟩ | exact ⟨_, some _, _, _, rfl⟩ | cases h
+  · (iterate 77 right); left; unfold movzx16M64AAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, rfl⟩ | exact ⟨_, some _, _, _, rfl⟩ | cases h
+  · (iterate 78 right); left; unfold cmovM64AAnyB at h
+    split at h <;> first | exact ⟨_, _, none, _, _, rfl⟩ | exact ⟨_, _, some _, _, _, rfl⟩ | cases h
+  · (iterate 79 right); left; unfold cmovM32AAnyB at h
+    split at h <;> first | exact ⟨_, _, none, _, _, rfl⟩ | exact ⟨_, _, some _, _, _, rfl⟩ | cases h
+  · (iterate 80 right); left; unfold imulRM64AAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, rfl⟩ | exact ⟨_, some _, _, _, rfl⟩ | cases h
+  · (iterate 81 right); left; unfold imulRM32AAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, rfl⟩ | exact ⟨_, some _, _, _, rfl⟩ | cases h
+  · (iterate 82 right); left; unfold mulM64AAnyB at h
+    split at h <;> first | exact ⟨none, _, _, rfl⟩ | exact ⟨some _, _, _, rfl⟩ | cases h
+  · (iterate 83 right); left; unfold mulM32AAnyB at h
+    split at h <;> first | exact ⟨none, _, _, rfl⟩ | exact ⟨some _, _, _, rfl⟩ | cases h
+  · (iterate 84 right); left; unfold imul1M64AAnyB at h
+    split at h <;> first | exact ⟨none, _, _, rfl⟩ | exact ⟨some _, _, _, rfl⟩ | cases h
+  · (iterate 85 right); left; unfold imul1M32AAnyB at h
+    split at h <;> first | exact ⟨none, _, _, rfl⟩ | exact ⟨some _, _, _, rfl⟩ | cases h
+  · (iterate 86 right); left; unfold adcRM64AAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, rfl⟩ | exact ⟨_, some _, _, _, rfl⟩ | cases h
+  · (iterate 87 right); left; unfold sbbRM64AAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, rfl⟩ | exact ⟨_, some _, _, _, rfl⟩ | cases h
+  · (iterate 88 right); left; unfold movsxd64MAAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, rfl⟩ | exact ⟨_, some _, _, _, rfl⟩ | cases h
+  · (iterate 89 right); left; unfold jmpMemAAnyB at h
+    split at h <;> first | exact ⟨none, _, _, rfl⟩ | exact ⟨some _, _, _, rfl⟩ | cases h
+  · (iterate 90 right); left; unfold callMemAAnyB at h
+    split at h <;> first | exact ⟨none, _, _, rfl⟩ | exact ⟨some _, _, _, rfl⟩ | cases h
+  · (iterate 91 right); left; unfold movMI64AAnyB at h
+    split at h <;> first | exact ⟨none, _, _, _, rfl⟩ | exact ⟨some _, _, _, _, rfl⟩ | cases h
+  · (iterate 92 right); left; unfold movMI32AAnyB at h
+    split at h <;> first | exact ⟨none, _, _, _, rfl⟩ | exact ⟨some _, _, _, _, rfl⟩ | cases h
+  · (iterate 93 right); left; unfold movMI16AAnyB at h
+    split at h <;> first | exact ⟨none, _, _, _, rfl⟩ | exact ⟨some _, _, _, _, rfl⟩ | cases h
+  · (iterate 94 right); left; unfold movMI8AAnyB at h
+    split at h <;> first | exact ⟨none, _, _, _, rfl⟩ | exact ⟨some _, _, _, _, rfl⟩ | cases h
+  · (iterate 95 right); left; unfold xorMI8AAnyB at h
+    split at h <;> first | exact ⟨none, _, _, _, rfl⟩ | exact ⟨some _, _, _, _, rfl⟩ | cases h
+  · (iterate 96 right); left; unfold cmpMI8AAnyB at h
+    split at h <;> first | exact ⟨none, _, _, _, rfl⟩ | exact ⟨some _, _, _, _, rfl⟩ | cases h
+  · (iterate 97 right); left; unfold imulRMI64AAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, _, rfl⟩ | exact ⟨_, some _, _, _, _, rfl⟩ | cases h
+  · (iterate 98 right); unfold imulRMI32AAnyB at h
+    split at h <;> first | exact ⟨_, none, _, _, _, rfl⟩ | exact ⟨_, some _, _, _, _, rfl⟩ | cases h
 
 end KrakenRefinement.Sim.AddrAny.Classify

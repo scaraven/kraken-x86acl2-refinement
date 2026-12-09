@@ -6,11 +6,13 @@ import KrakenRefinement.Sim.Forms.AddrAny.Sound
 
 * `addrAny_le_ext`: `S_addrAny ⊆ S_ext`, by `ext_embed`;
 * `progIn_ext_of_addrAny`: `ProgIn S_ext p` from the Boolean classifier `addrAnyB`;
-* `addrAnyProg`: one instruction of each of the 60 forms, the address-size-64 operands
-  cycling through rip-relative, absolute, index-only, base+index and base+displacement;
+* `addrAnyProg`: one instruction of each of the 99 forms, the address-size-64 operands
+  cycling through rip-relative, absolute, index-only, base+index and base+displacement, the
+  operands of the 39 address-size-32 `…AAny` forms (pass 4) through absolute and index-only;
   `addrAnyProg_classified` checks it by kernel evaluation, and `addrAnyB_rejects` checks that the
-  classifier rejects neighbouring forms outside the batch (address size 32 with a rip-relative or
-  base-less operand, address-size-32 base-less `movzx r64`, rip-relative `mul` and `cmov r16`,
+  classifier rejects neighbouring forms outside the batch (address size 32 with a rip-relative
+  operand: `movsx`, `movzx r64`, `mul`, `mov`, `lea`, which have no encoding; address size 16;
+  `cmov r16`,
   `xor m64, imm`, a rip-relative and an index-only `tzcnt`, which stay out of `S_ext` (issue I-70)).
 -/
 
@@ -130,7 +132,74 @@ def addrAnyProg : Program :=
    .instr (.regular .W32 .W64 (.imul (some (.reg (.low .rdx .W64)))
      (.mem ⟨some (.reg .rdi), none, .int64 3⟩) (.imm (.int64 (-3))))),
    .instr (.regular .W32 .W32 (.imul (some (.reg (.low .r8 .W32)))
-     (.mem ⟨some (.reg .rsi), some ⟨.r9, .W32⟩, .int64 (-4)⟩) (.imm (.int64 0x12345))))]
+     (.mem ⟨some (.reg .rsi), some ⟨.r9, .W32⟩, .int64 (-4)⟩) (.imm (.int64 0x12345)))),
+   .instr (.regular .W32 .W64 (.mov (.reg (.low .rdx .W64)) (.regOrMem (.mem
+     ⟨none, none, .int64 0x600000⟩)))),
+   .instr (.regular .W32 .W32 (.mov (.reg (.low .r9 .W32)) (.regOrMem (.mem ⟨none, some
+     ⟨.rbp, .W8⟩, .int64 0x600010⟩)))),
+   .instr (.regular .W32 .W64 (.mov (.mem ⟨none, some ⟨.r13, .W32⟩, .int64 (-16)⟩) (.regOrMem
+     (.reg (.low .rbx .W64))))),
+   .instr (.regular .W32 .W32 (.mov (.mem ⟨none, none, .int64 0x600000⟩) (.regOrMem (.reg
+     (.low .r15 .W32))))),
+   .instr (.regular .W32 .W16 (.mov (.mem ⟨none, some ⟨.rbp, .W8⟩, .int64 0x600010⟩)
+     (.regOrMem (.reg (.low .rdi .W16))))),
+   .instr (.regular .W32 .W8 (.mov (.mem ⟨none, some ⟨.r13, .W32⟩, .int64 (-16)⟩) (.regOrMem
+     (.reg (.low .r11 .W8))))),
+   .instr (.regular .W32 .W64 (.lea (.low .rax .W64) ⟨none, none, .int64 0x600000⟩)),
+   .instr (.regular .W32 .W32 (.lea (.low .rdx .W32) ⟨none, some ⟨.rbp, .W8⟩, .int64 0x600010⟩)),
+   .instr (.regular .W32 .W64 (.xor (.reg (.low .r9 .W64)) (.regOrMem (.mem ⟨none, some
+     ⟨.r13, .W32⟩, .int64 (-16)⟩)))),
+   .instr (.regular .W32 .W64 (.xor (.mem ⟨none, none, .int64 0x600000⟩) (.regOrMem (.reg
+     (.low .rbx .W64))))),
+   .instr (.regular .W32 .W32 (.movzx (.reg (.low .r15 .W32)) (.mem ⟨none, some
+     ⟨.rbp, .W8⟩, .int64 0x600010⟩ : RegOrMem .W8))),
+   .instr (.regular .W32 .W32 (.movzx (.reg (.low .rdi .W32)) (.mem ⟨none, some
+     ⟨.r13, .W32⟩, .int64 (-16)⟩ : RegOrMem .W16))),
+   .instr (.regular .W32 .W64 (.movsx (.reg (.low .r11 .W64)) (.mem
+     ⟨none, none, .int64 0x600000⟩ : RegOrMem .W8))),
+   .instr (.regular .W32 .W64 (.movsx (.reg (.low .rax .W64)) (.mem ⟨none, some
+     ⟨.rbp, .W8⟩, .int64 0x600010⟩ : RegOrMem .W16))),
+   .instr (.regular .W32 .W32 (.movsx (.reg (.low .rdx .W32)) (.mem ⟨none, some
+     ⟨.r13, .W32⟩, .int64 (-16)⟩ : RegOrMem .W8))),
+   .instr (.regular .W32 .W32 (.movsx (.reg (.low .r9 .W32)) (.mem
+     ⟨none, none, .int64 0x600000⟩ : RegOrMem .W16))),
+   .instr (.regular .W32 .W64 (.movzx (.reg (.low .rbx .W64)) (.mem ⟨none, some
+     ⟨.rbp, .W8⟩, .int64 0x600010⟩ : RegOrMem .W8))),
+   .instr (.regular .W32 .W64 (.movzx (.reg (.low .r15 .W64)) (.mem ⟨none, some
+     ⟨.r13, .W32⟩, .int64 (-16)⟩ : RegOrMem .W16))),
+   .instr (.regular .W32 .W64 (.cmovcc .nz (.low .rdi .W64) (.mem ⟨none, none, .int64 0x600000⟩))),
+   .instr (.regular .W32 .W32 (.cmovcc .nz (.low .r11 .W32) (.mem ⟨none, some
+     ⟨.rbp, .W8⟩, .int64 0x600010⟩))),
+   .instr (.regular .W32 .W64 (.imul none (.reg (.low .rax .W64)) (.regOrMem (.mem
+     ⟨none, some ⟨.r13, .W32⟩, .int64 (-16)⟩)))),
+   .instr (.regular .W32 .W32 (.imul none (.reg (.low .rdx .W32)) (.regOrMem (.mem
+     ⟨none, none, .int64 0x600000⟩)))),
+   .instr (.regular .W32 .W64 (.mul (.mem ⟨none, some ⟨.rbp, .W8⟩, .int64 0x600010⟩))),
+   .instr (.regular .W32 .W32 (.mul (.mem ⟨none, some ⟨.r13, .W32⟩, .int64 (-16)⟩))),
+   .instr (.regular .W32 .W64 (.imul1 (.mem ⟨none, none, .int64 0x600000⟩))),
+   .instr (.regular .W32 .W32 (.imul1 (.mem ⟨none, some ⟨.rbp, .W8⟩, .int64 0x600010⟩))),
+   .instr (.regular .W32 .W64 (.adc (.reg (.low .r11 .W64)) (.regOrMem (.mem ⟨none, some
+     ⟨.r13, .W32⟩, .int64 (-16)⟩)))),
+   .instr (.regular .W32 .W64 (.sbb (.reg (.low .rax .W64)) (.regOrMem (.mem
+     ⟨none, none, .int64 0x600000⟩)))),
+   .instr (.regular .W32 .W64 (.movsx (.reg (.low .rdx .W64)) (.mem ⟨none, some
+     ⟨.rbp, .W8⟩, .int64 0x600010⟩ : RegOrMem .W32))),
+   .instr (.regular .W32 .W64 (.jmp (.mem ⟨none, some ⟨.r13, .W32⟩, .int64 (-16)⟩))),
+   .instr (.regular .W32 .W64 (.call (.mem ⟨none, none, .int64 0x600000⟩))),
+   .instr (.regular .W32 .W64 (.mov (.mem ⟨none, some ⟨.rbp, .W8⟩, .int64 0x600010⟩) (.imm
+     (.int64 7)))),
+   .instr (.regular .W32 .W32 (.mov (.mem ⟨none, some ⟨.r13, .W32⟩, .int64 (-16)⟩) (.imm
+     (.int64 7)))),
+   .instr (.regular .W32 .W16 (.mov (.mem ⟨none, none, .int64 0x600000⟩) (.imm (.int64 7)))),
+   .instr (.regular .W32 .W8 (.mov (.mem ⟨none, some ⟨.rbp, .W8⟩, .int64 0x600010⟩) (.imm
+     (.int64 7)))),
+   .instr (.regular .W32 .W8 (.xor (.mem ⟨none, some ⟨.r13, .W32⟩, .int64 (-16)⟩) (.imm
+     (.int64 7)))),
+   .instr (.regular .W32 .W8 (.cmp (.mem ⟨none, none, .int64 0x600000⟩) (.imm (.int64 7)))),
+   .instr (.regular .W32 .W64 (.imul (some (.reg (.low .rbx .W64))) (.mem ⟨none, some
+     ⟨.rbp, .W8⟩, .int64 0x600010⟩) (.imm (.int64 7)))),
+   .instr (.regular .W32 .W32 (.imul (some (.reg (.low .r15 .W32))) (.mem ⟨none, some
+     ⟨.r13, .W32⟩, .int64 (-16)⟩) (.imm (.int64 7))))]
 
 /-- The classifier accepts every instruction of `addrAnyProg`. -/
 theorem addrAnyProg_classified : allInstrs addrAnyB addrAnyProg = true := by decide +kernel
@@ -143,9 +212,13 @@ theorem addrAnyB_rejects :
     [Instr.regular .W32 .W64 (.movsx (.reg (.low .rax .W64))
        (.mem ⟨some .rip, none, .int64 0⟩ : RegOrMem .W8)),
      .regular .W32 .W32 (.movsx (.reg (.low .rax .W32))
-       (.mem ⟨none, some ⟨.rcx, .W64⟩, .int64 0⟩ : RegOrMem .W16)),
+       (.mem ⟨some .rip, none, .int64 0⟩ : RegOrMem .W16)),
      .regular .W32 .W64 (.movzx (.reg (.low .rax .W64))
-       (.mem ⟨none, some ⟨.rbx, .W64⟩, .int64 0⟩ : RegOrMem .W8)),
+       (.mem ⟨some .rip, none, .int64 0⟩ : RegOrMem .W8)),
+     .regular .W32 .W64 (.mov (.reg (.low .rax .W64))
+       (.regOrMem (.mem ⟨some .rip, none, .int64 0⟩))),
+     .regular .W32 .W64 (.lea (.low .rax .W64) ⟨some .rip, none, .int64 0⟩),
+     .regular .W16 .W32 (.mov (.reg (.low .rax .W32)) (.regOrMem (.mem ⟨none, none, .int64 0⟩))),
      .regular .W32 .W64 (.mul (.mem ⟨some .rip, none, .int64 0⟩)),
      .regular .W32 .W16 (.cmovcc .z (.low .rax .W16) (.mem ⟨some (.reg .rbx), none, .int64 0⟩)),
      .regular .W64 .W64 (.xor (.mem ⟨some .rip, none, .int64 0⟩) (.imm (.int64 1))),
