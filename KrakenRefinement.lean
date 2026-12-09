@@ -221,3 +221,10 @@ import KrakenRefinement.Sim.Forms.Sse.DecodeMem
 import KrakenRefinement.Sim.Forms.Sse.Mem
 import KrakenRefinement.Sim.Forms.Sse.MoveMem
 import KrakenRefinement.Ext.SseMemWitness
+import KrakenRefinement.Model.Forms.Vex.Mem
+import KrakenRefinement.Model.Forms.Vex.DecodeMem
+import KrakenRefinement.Model.Forms.Vex.MoveMem
+import KrakenRefinement.Sim.Forms.Vex.DecodeMem
+import KrakenRefinement.Sim.Forms.Vex.MoveMem
+import KrakenRefinement.Sim.Forms.VexMem
+import KrakenRefinement.Ext.VexMemWitness

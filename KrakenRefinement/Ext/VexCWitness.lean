@@ -29,7 +29,7 @@ theorem extXCB_sound {i : Instr} (h : extXCB i = true) : S_extX i := by
   · have h := Vex.vexPaddB_sound h
     simp only [S_extX, S_C, h, true_or, or_true]
   · have h := Vex.mulxB_sound h
-    simp only [S_extX, S_C, h, or_true]
+    simp only [S_extX, S_C, h, true_or, or_true]
 
 theorem extXCB_cases :
     [Instr.avx .W64 .W128 (.vpaddd (.avx (.xmm .mm1)) (.avx (.xmm .mm2)) (.avx (.xmm .mm3))),

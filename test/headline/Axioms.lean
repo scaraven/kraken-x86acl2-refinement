@@ -38,6 +38,7 @@ import KrakenRefinement.Model.Forms.Vex.StoreI7
 import KrakenRefinement.Ext.VexI7
 import KrakenRefinement.Ext.VexCWitness
 import KrakenRefinement.Ext.SseMemWitness
+import KrakenRefinement.Ext.VexMemWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -777,3 +778,32 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_extX_mem_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteSseMem
+-- Stage E15
+#check_std_axioms KrakenRefinement.Model.Vex.rme_size32_run
+#check_std_axioms KrakenRefinement.Model.Vex.vex2_decode_sib_run
+#check_std_axioms KrakenRefinement.Model.Vex.vex3_decode_sib_run
+#check_std_axioms KrakenRefinement.Model.Vex.vmov_a_mem_run
+#check_std_axioms KrakenRefinement.Model.Vex.vmov_b_mem_run
+#check_std_axioms KrakenRefinement.Sim.Vex.decode_vex_m
+#check_std_axioms KrakenRefinement.Sim.Vex.vexMov_mem_front
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_vexLoadRowX
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_vexLoadRowY
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_vexStoreRowX
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_vexMovLoad
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_vexMovStore
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_vexMem
+#check_std_axioms KrakenRefinement.Sim.Vex.vexMemB_sound
+#check_std_axioms KrakenRefinement.Ext.extXMB_sound
+#check_axioms_le KrakenRefinement.Ext.extXMB_cases [propext]
+#check_axioms_le KrakenRefinement.Ext.vmemProg_classified [propext]
+#check_std_axioms KrakenRefinement.Ext.vmemProg_progIn
+#check_std_axioms KrakenRefinement.Ext.vmem_encodableX
+#check_std_axioms KrakenRefinement.Ext.startMem32_R
+#check_std_axioms KrakenRefinement.Ext.mem32_loadBytes
+#check_std_axioms KrakenRefinement.Ext.vmem_three_steps
+#check_std_axioms KrakenRefinement.Ext.headline_extX_vmem_witness
+section ConcreteVexMem
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_extX_vmem_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteVexMem

@@ -2212,3 +2212,72 @@ Not done, with the blocker and a cost estimate each ("1 row" as in E12, about 40
   `⟨some (.reg b), ix, e⟩` at address size 64, as the narrow memory forms did. Needed: the
   rip-relative and addr32 bridges (E5's `Addr32`, `RipRelAt`) composed with `decode_sse_m`.
   Cost: about 1 row.
+
+### Stage E15 as landed (group C: the C-1 memory forms)
+
+Landed (all under `Enc.encX`, proved, axioms `propext`, `Classical.choice`, `Quot.sound`):
+- `VexMovLoad`/`VexMovStore` (`KR/Sim/Forms/Vex/MoveMem.lean`): `vmovups` (`VEX.0F 10`/`11`) and
+  `vmovdqu` (`VEX.F3.0F 6F`/`7F`) with the memory operand `[b + ix + e]` (any base register,
+  optional index with any scale, any displacement), address size 64: xmm and ymm loads, xmm
+  stores (6 cells). One generic proof per width and direction (`instrSim_vexLoadRowX`,
+  `instrSim_vexLoadRowY`, `instrSim_vexStoreRowX`), instantiated per mnemonic. Batch
+  `S_vexMem := VexMovLoad ∨ VexMovStore` (`KR/Sim/Forms/VexMem.lean`, classifier `vexMemB`,
+  `vexMemB_sound`). The ymm stores stay excluded (I-7); `not_extX_ymm_store` builds unchanged
+  (its source is untouched; its `.olean` changes only because `S_C` did).
+- `S_C` is now `False ∨ S_vex ∨ S_vexPadd ∨ S_mulx ∨ S_vexMem` (one appended disjunct) and
+  `instrSim_C` (`KR/HeadlineExtX.lean`) gained `| exact Vex.instrSim_vexMem` (the precedent of
+  E13a). `S_extX` only grows: a scratch proof (`run-E15/scratch/Grows.lean`, not in the tree)
+  shows `S_extX_prev i → S_extX i` for the E13a definition restated.
+- Model side: `rml256_run`, `rme_size32_run` (`KR/Model/Forms/Vex/Mem.lean`, the 32-byte read of
+  `rme_size` under `UserMode64`, no alignment hypothesis; the 16-byte paths are E13b's
+  `rme_size16_run`/`wme_size16_run`); `vex2_decode_sib_run`/`vex3_decode_sib_run`
+  (`KR/Model/Forms/Vex/DecodeMem.lean`, the VEX decode when ModRM is followed by a SIB byte);
+  `vmov_a_mem_run` and `vmov_b_mem_run` (`KR/Model/Forms/Vex/MoveMem.lean`, the handlers
+  `x86_vmovups_vmovupd_vmovdqu_vex_a`/`_b` on a memory operand: the load at L = 0 and 1, the
+  store at L = 0 only, which first reads its 16 destination bytes). Decode: `decode_vex_m`
+  (`KR/Sim/Forms/Vex/DecodeMem.lean`; it gives the decoded VEX fields before the ModRM byte, so
+  that E9's `operand_ix` can be called with the model's REX byte) and `vexMov_mem_front`, which
+  composes it with `operand_ix`, `dispatch_vmov` and the TYPE-4 exception check.
+- Kraken side: `loadAvx_all256`/`loadAvx_intro256` (32-byte loads); the 16-byte loads and the
+  store reuse E13b's `loadAvx_all`, `storeAvx_all`, `MemAgree.loadN`, `sim_store16_rip`. The
+  post-state of a load goes through `sim_zmm_rip`.
+- Witness (§2.3 (5)): `KR/Ext/VexMemWitness.lean`. Classifier `extXMB = extXCB || vexMemB`
+  (`extXMB_sound`); `extXMB_cases` (by `decide +kernel`) accepts the six forms (with index,
+  scale, negative displacement, `rsp`/`rbp`/`r13` bases, registers above 7) and rejects both ymm
+  stores, address size 32, a rip-relative and a base-less operand and `vpaddd` with a memory
+  source. Program `add rax, rbx; vmovdqu ymm1, [rsi]; vmovups [rsi + 0x10], xmm2; ret` (bytes
+  `48 01 d8`, `c5 fe 6f 0e`, `c5 f8 11 56 10`, `c3`) with `ProgIn S_extX` and
+  `Encodable Enc.encX`, `R` by `rTotal` for a start state with 32 data bytes at 0x600000
+  (`startMem32_R`), a three-step `Eventually step1C` run (`vmem_three_steps`: rax = 7, zmm1 = the
+  32 bytes zero-extended, data bytes 0x10-0x1f replaced by xmm2's low 16 bytes; the load and
+  store steps go through `loadAvx_intro256`/`storeAvx_intro`, so neither is `False`), applied
+  through `headline_extX` (`headline_extX_vmem_witness`).
+- Changed outside this stage's files: the proof (not the statement) of `Ext.extXCB_sound`
+  (`KR/Ext/VexCWitness.lean`), whose `S_mulx` branch closed with `simp only [..., or_true]` and so
+  relied on `S_mulx` being the last disjunct of `S_C`; `true_or` added (as its `S_vexPadd` branch
+  already had). `extXMB_sound`'s own branch has the same shape (a `true_or` there is unused
+  now and the linter flags it); the next append to `S_C` must add it.
+- Encoder: unchanged (`Enc.vexMove` already emitted the memory forms), so no G-enc rows. No new
+  model defect: I-7 is reconfirmed on hardware (below), nothing else.
+- Hardware: `test/hw/vex/mem/` (`EmitVexMem.lean`, `check_vexmem.py`, `run_vexmem.sh`,
+  `run_vexmem.out`; the CPU runner is E13b's `test/hw/sse/mem/sse_mem_hw.c`, unchanged): 432
+  cases (2 mnemonics × load/store × xmm/ymm × registers 3 and 9 × E13b's eight addressing forms
+  and `[rcx + r9*1 - 2]` (index r9: VEX.X, three-byte prefix) × offsets 0, 4, 8 from a 64-byte
+  aligned buffer), each on the CPU (AMD EPYC 9254; zmm0-15 and the 64 buffer bytes), in Kraken
+  (`Instr.interp` executed) and in the model (`runModel 1`). The 324 loads and xmm stores agree on
+  all three and with the effect restated in Python (an xmm/ymm load clears the zmm register from
+  byte 16/32 up). The 108 ymm stores (not in `S_extX`) are class I-7: CPU = Kraken = the 32-byte
+  store, the model writes the low 16 bytes and then 16 zero bytes, registers equal. The
+  self-test (load keeps the upper bytes, store dropped) fails on all 432.
+
+Not done, with the blocker and a cost estimate each ("1 row" as in E12, about 400 lines):
+- **Rip-relative, base-less and address-size-32 VEX memory operands.** As for E13b: the
+  predicates stop at `⟨some (.reg b), ix, e⟩` at address size 64. Needed: E5's `Addr32` and
+  `RipRelAt` bridges composed with `decode_vex_m`. About 1 row (shared with the SSE case).
+- **`vpaddd`/`mulx` with a memory source.** Blocker: budget. The decode and address parts now
+  exist (`decode_vex_m`, `vexMov_mem_front` is specific to `dispatch_vmov`); needed: the
+  handlers' memory branches (`vpaddd` reads by `x86_operand_from_modr_m_and_sib_bytes` at 16/32
+  bytes; `mulx` by `rme_size` 4/8) and the rows. About 1 row each.
+- **ymm stores**: excluded (I-7); they cannot land while the model stores 16 bytes and zeros.
+- The model on these vectors under the four choice sources of the shared pipeline: as in E12;
+  the vectors here use the trivial choice source only.
