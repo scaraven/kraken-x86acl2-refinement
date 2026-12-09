@@ -108,7 +108,7 @@ theorem ext_le_extX : ∀ i, S_ext i → S_extX i := fun _ h => Or.inl h
 /-- No instruction of `S_ext` is a VEX instruction. -/
 theorem ext_not_vex : ∀ i, S_ext i → ¬ Enc.IsVex i := by
   unfold_instr_preds
-  simp only [or_imp, forall_and, forall_exists_index, forall_eq_apply_imp_iff, and_imp]
+  simp (maxSteps := 4000000) only [or_imp, forall_and, forall_exists_index, forall_eq_apply_imp_iff, and_imp]
   and_intros
   all_goals (intros; first | contradiction | (subst_vars; simp [Enc.isVexB]; done) | skip)
   -- Forms over a parameter (`NarrowRR (o : BOp) w`): split one parameter at a time, stopping as

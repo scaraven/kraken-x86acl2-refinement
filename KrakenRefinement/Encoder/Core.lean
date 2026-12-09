@@ -580,17 +580,14 @@ def operationForms {w} (aw : Width) (h : Hint) : Operation w → Option (List (L
     branchOp 2 rel aw h t
   | .ret => some [lits [0xc3]]
   | .nop _ | .nopalign _ _ => none
-  -- Operations upstream Kraken added after the fork; not covered.
-  | .tzcnt _ _ | .lzcnt _ _ | .bsr _ _ | .popcnt _ _ | .xchg _ _ | .rorx _ _ _
-  | .shlx _ _ _ | .shrx _ _ _ | .sarx _ _ _ => none
   -- Operations upstream Kraken added after the fork. The bit counts and `xchg` are encoded here
-  -- (stage S1); `rorx`/`shlx`/`shrx`/`sarx` are VEX (`Encoder/Vex.lean`); `btc` is not covered.
+  -- (stage S1), `btc` above (stage S3); `rorx`/`shlx`/`shrx`/`sarx` are VEX (`Encoder/Vex.lean`).
   | .tzcnt d x => bitCountOp [0xf3] 0xbc aw h d x
   | .lzcnt d x => bitCountOp [0xf3] 0xbd aw h d x
   | .popcnt d x => bitCountOp [0xf3] 0xb8 aw h d x
   | .bsr d x => bitCountOp [] 0xbd aw h d x
   | .xchg d x => xchgOp aw h d x
-  | .btc _ _ | .rorx _ _ _ | .shlx _ _ _ | .shrx _ _ _ | .sarx _ _ _ => none
+  | .rorx _ _ _ | .shlx _ _ _ | .shrx _ _ _ | .sarx _ _ _ => none
 
 /-- Bytes of an alignment directive at `addr`: `(-addr) mod a` bytes of padding. With no fill
 byte, or fill `0x90` under the GNU style, the padding is NOPs; otherwise it is the fill byte

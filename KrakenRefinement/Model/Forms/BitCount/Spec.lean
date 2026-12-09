@@ -55,7 +55,7 @@ theorem extract_bit (i n : Nat) :
 
 theorem logbitp_int_natCast (i n : Nat) :
     (logbitp_int (i : Int) (n : Int) : SailM Bool) = pure (n.testBit i) := by
-  simp only [logbitp_int, PreSail.assert, show ((i : Int) ≥b 0) = true by simp, ↓reduceIte,
+  simp only [logbitp_int, PreSail.assert, PreSail.sail_assert, show ((i : Int) ≥b 0) = true by simp, ↓reduceIte,
     pure_bind, bits_to_bool, Sail.get_slice_int, Int.toNat_natCast, extract_bit]
   cases n.testBit i <;> rfl
 
@@ -66,12 +66,12 @@ theorem tzcnt_fuel_eq (n bits : Nat) : ∀ (d i : Nat) (fuel : Int), i + d = bit
   | zero =>
     intro i fuel hi hf
     rw [tzcnt_fuel, tzFrom]
-    simp [PreSail.assert, show ¬ fuel ≤ 0 by omega, show i = bits by omega]
+    simp [PreSail.assert, PreSail.sail_assert, show ¬ fuel ≤ 0 by omega, show i = bits by omega]
   | succ d ih =>
     intro i fuel hi hf
     rw [tzcnt_fuel, tzFrom]
     push_cast at hf
-    simp [PreSail.assert, show ¬ fuel ≤ 0 by omega, show i ≤ bits by omega,
+    simp [PreSail.assert, PreSail.sail_assert, show ¬ fuel ≤ 0 by omega, show i ≤ bits by omega,
       show bits ≠ i by omega, show ¬ bits ≤ i by omega, logbitp_int_natCast]
     by_cases hb : n.testBit i
     · simp [hb]
@@ -92,12 +92,12 @@ theorem lzcnt_fuel_eq (n bits : Nat) : ∀ (j : Nat) (fuel : Int), j ≤ bits �
   | zero =>
     intro fuel hj hf
     rw [lzcnt_fuel]
-    simp [PreSail.assert, show ¬ fuel ≤ 0 by omega, lzFrom]
+    simp [PreSail.assert, PreSail.sail_assert, show ¬ fuel ≤ 0 by omega, lzFrom]
   | succ j ih =>
     intro fuel hj hf
     rw [lzcnt_fuel]
     push_cast at hf
-    simp [PreSail.assert, show ¬ fuel ≤ 0 by omega, show j + 1 ≤ bits by omega,
+    simp [PreSail.assert, PreSail.sail_assert, show ¬ fuel ≤ 0 by omega, show j + 1 ≤ bits by omega,
       logbitp_int_natCast]
     by_cases hb : n.testBit j
     · simp only [hb, ↓reduceIte, lzFrom]
@@ -124,10 +124,10 @@ theorem bsr_fuel_eq : ∀ (n : Nat) (fuel : Int), 0 < n → (Nat.log2 n : Int) <
   intro fuel hn hf
   rw [bsr_fuel]
   by_cases h : n = 1
-  · subst h; simp [PreSail.assert, show ¬ fuel ≤ 0 by omega]
+  · subst h; simp [PreSail.assert, PreSail.sail_assert, show ¬ fuel ≤ 0 by omega]
   · have hl : Nat.log2 n = Nat.log2 (n / 2) + 1 := by
       rw [Nat.log2_def]; simp [show ¬ n < 2 by omega]
-    simp [PreSail.assert, show ¬ fuel ≤ 0 by omega, h, logtail_one]
+    simp [PreSail.assert, PreSail.sail_assert, show ¬ fuel ≤ 0 by omega, h, logtail_one]
     rw [show (n : Int) / 2 = ((n / 2 : Nat) : Int) by omega, nat_of_int_nat, pure_bind,
       ih (n / 2) (by omega) (fuel - 1) (by omega) (by omega)]
     simp only [pure_bind]

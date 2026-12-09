@@ -111,16 +111,6 @@ theorem headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX  -- KrakenRef
   `S_xmss3a20` memory forms and the string forms); rip-relative and base-less operands and a
   long tail of memory-destination forms are not covered (EXTEND-ABC §5.1 lists every residue
   with its reason).
-- **Round 2** ([doc/design/EXTEND-2.md](doc/design/EXTEND-2.md)) adds forms of the operations
-  upstream Kraken added after the fork. Stage S1 proved `tzcnt`, `lzcnt`, `popcnt` and `bsr`
-  at 64, 32 and 16 bits with a register or a `[b + ix + e]` memory source (24 cells, batch
-  `S_bitCount` in `S_A`) and `shlx`, `sarx`, `shrx`, `rorx` at 64 and 32 bits with register
-  operands (8 cells, batch `S_bmi2` in `S_C`); `Enc.enc`
-  and `Enc.encX` now also encode the other new operations, but those forms are not in a set
-  (`KR/Ext/UpstreamOps.lean`). 26 of these 32 forms assume a CPU with BMI1, LZCNT, POPCNT and
-  BMI2 (the model has every CPUID feature; without BMI1/LZCNT the `tzcnt`/`lzcnt` bytes silently
-  run as `bsf`/`bsr`), unlike `S_xmss`, which keeps such forms out (DESIGN §3.8); the 6 `bsr`
-  forms assume that a zero source leaves the destination unchanged (AMD; undefined on Intel).
 - **Evidence.** Every stage that adds forms has a kernel-checked non-vacuity witness: a laid-out
   program in the set with `Encodable` and `R` discharged and, except for stage E13a (`vpaddd`,
   `mulx`), a Kraken run through at least one of its new forms to which the headline is applied.
@@ -131,14 +121,16 @@ theorem headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX  -- KrakenRef
 
 Each stage of round 2 is recorded in [doc/design/EXTEND-2.md](doc/design/EXTEND-2.md).
 
-- **S5, memory-source forms** (18 cells): `movsx r32 ← [m8]/[m16]`, `movzx r64 ← [m8]/[m16]`,
-  `cmovcc r,[m]`, `mul [m]`, one-operand `imul [m]`, `imul r,[m]` and `imul r,[m],imm`, at W64
-  and W32 where they apply, are in `S_A` (`S_memSrc`). `mulx r,r,[m]` at W64 and W32
-  (`S_mulxMem`) and `vpaddd xmm/ymm, xmm/ymm, [m]` (`S_vpadddMem`) are in `S_C`. The operand is
-  `[b + e]` or `[b + x*s + e]` at address size 64. The encoder is unchanged. There is a
-  Kraken-run witness through every new form. The new hardware vectors are 58 in `test/hw/s5/`,
-  216 in `test/hw/s5/mulx/` and 324 in `test/hw/s5/vpaddd/`, and the CPU, Kraken and the model
-  agree on all of them, including source faults of a skipped `cmov`.
+- **Round 2** ([doc/design/EXTEND-2.md](doc/design/EXTEND-2.md)) adds forms of the operations
+  upstream Kraken added after the fork. Stage S1 proved `tzcnt`, `lzcnt`, `popcnt` and `bsr`
+  at 64, 32 and 16 bits with a register or a `[b + ix + e]` memory source (24 cells, batch
+  `S_bitCount` in `S_A`) and `shlx`, `sarx`, `shrx`, `rorx` at 64 and 32 bits with register
+  operands (8 cells, batch `S_bmi2` in `S_C`); `Enc.enc`
+  and `Enc.encX` now also encode the other new operations, but those forms are not in a set
+  (`KR/Ext/UpstreamOps.lean`). 26 of these 32 forms assume a CPU with BMI1, LZCNT, POPCNT and
+  BMI2 (the model has every CPUID feature; without BMI1/LZCNT the `tzcnt`/`lzcnt` bytes silently
+  run as `bsf`/`bsr`), unlike `S_xmss`, which keeps such forms out (DESIGN §3.8); the 6 `bsr`
+  forms assume that a zero source leaves the destination unchanged (AMD; undefined on Intel).
 - **Stage S2** (`S_memIx`, `doc/design/EXTEND-2.md`): the base+index residue (a) of EXTEND-ABC
   §1.7, 7 (cell, mode) variants: `mov r32, [b + x*s + e]`, `mov [b + x*s + e], r32`,
   `mov [b + x*s + e], imm` at widths 64/32/16/8 and `xor [b + x*s + e], r64`, appended to `S_A`;
@@ -150,6 +142,14 @@ Each stage of round 2 is recorded in [doc/design/EXTEND-2.md](doc/design/EXTEND-
   `bts` forms at W16 and 6 `btc` forms); witnesses `headline_ext_btsRax_witness`,
   `headline_ext_btcR11_witness` and `headline_ext_bts16Ax_witness`; 58 hardware vectors
   (`test/hw/s3/`), all agree.
+- **S5, memory-source forms** (18 cells): `movsx r32 ← [m8]/[m16]`, `movzx r64 ← [m8]/[m16]`,
+  `cmovcc r,[m]`, `mul [m]`, one-operand `imul [m]`, `imul r,[m]` and `imul r,[m],imm`, at W64
+  and W32 where they apply, are in `S_A` (`S_memSrc`). `mulx r,r,[m]` at W64 and W32
+  (`S_mulxMem`) and `vpaddd xmm/ymm, xmm/ymm, [m]` (`S_vpadddMem`) are in `S_C`. The operand is
+  `[b + e]` or `[b + x*s + e]` at address size 64. The encoder is unchanged. There is a
+  Kraken-run witness through every new form. The new hardware vectors are 58 in `test/hw/s5/`,
+  216 in `test/hw/s5/mulx/` and 324 in `test/hw/s5/vpaddd/`, and the CPU, Kraken and the model
+  agree on all of them, including source faults of a skipped `cmov`.
 - **S6, narrow shifts** (`S_narrowShift`, appended to `S_A`; [doc/design/EXTEND-2.md](doc/design/EXTEND-2.md)
   "Stage S6 as landed"): `sar` r8/r16 by imm8 and `cl`, `shl`/`shr` r16 by imm8, `shl`/`shr`
   r8/r16 by `cl`, every count (10 cells; low-byte registers, not `ah`..`bh`). 6,779 hardware

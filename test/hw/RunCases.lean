@@ -18,7 +18,8 @@ than rsp that the line does not name is 0; rsp, the stack and heap are lockstep3
 - or memory writes after the random stack and heap (`Needs.memVals`, `extmisc/`):
   `0xADDR=0xVALUE,...` stores VALUE little-endian in as many bytes as it has pairs of hex digits
   (`0x7ffe00001010=0x0000000000500000` writes 8 bytes). Among them (stage S1, `s1/`), the entries
-  `hint=swap` and `hint=noacc` set the encoder hint's `swap` and `noAcc` for the case.
+  `hint=swap` and `hint=noacc` set the encoder hint's `swap` and `noAcc` for the case (on top of
+  `HW_HINT`).
 -/
 
 open Lean KrakenRefinement KrakenRefinement.Check Lockstep3 Lockstep3.Forms
@@ -49,7 +50,8 @@ def casesMain : IO Unit := do
       | _ => none
     let isGot := mem == "got"
     let ents := ((if isGot then "" else mem).splitOn ",").filter (· != "")
-    let hintE : Enc.Hint := { swap := ents.contains "hint=swap", noAcc := ents.contains "hint=noacc" }
+    let hintE : Enc.Hint := { hint0 with swap := hint0.swap || ents.contains "hint=swap",
+                                         noAcc := hint0.noAcc || ents.contains "hint=noacc" }
     let memVals : List (Nat × List UInt8) ←
         (ents.filter fun e => !e.startsWith "hint=") |>.mapM fun kv =>
       match kv.splitOn "=" with
@@ -61,7 +63,6 @@ def casesMain : IO Unit := do
     info.set (Json.mkObj [("suite", toJson "repro"), ("case", toJson name)])
     let src := s!"start:\n  {text}\nend:\n  nop\nF:\n  ret\n"
     let prog ← try Kraken.X64.Parser.parse src catch e => IO.eprintln s!"{name}: parse: {e}"; continue
-    let hintF : Nat → Enc.Hint := fun _ => hint0
     let hintF : Nat → Enc.Hint := fun _ => hintE
     let got : Label → Option Int64 := fun _ => some (Int64.ofNat gotAddr)
     match fixSizes prog codeStart hintF got (prog.toArray.map fun _ => 4) with

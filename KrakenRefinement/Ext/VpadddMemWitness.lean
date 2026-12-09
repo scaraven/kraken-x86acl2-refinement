@@ -57,7 +57,7 @@ theorem extXS5VB_sound {i : Instr} (h : extXS5VB i = true) : S_extX i := by
   rcases h with h | h
   · exact extXS5B_sound h
   · have h := vpadddMemB_sound h
-    simp only [S_extX, S_C, h, or_true]
+    simp only [S_extX, S_C, h, true_or, or_true]
 
 theorem vpadddMemB_cases :
     [Instr.avx .W64 .W128 (.vpaddd (.avx (.xmm .mm1)) (.avx (.xmm .mm2))
