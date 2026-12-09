@@ -1,5 +1,5 @@
-vectors: 50
-{"mutation": null, "classes": {"agree": 50}, "missing_results": 0, "model_frame_false": 0}
+vectors: 58
+{"mutation": null, "classes": {"agree": 58}, "missing_results": 0, "model_frame_false": 0}
 bts64_reg_clear bts %rcx, %rax                     bytes 480fabc8                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 bts64_reg_set bts %rcx, %rax                     bytes 480fabc8                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 bts64_reg_0 bts %rdx, %rbx                     bytes 480fabd3                   hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
@@ -50,3 +50,11 @@ btc32_imm_ff btcl $255, %esi                    bytes 0fbafeff                  
 btc16_imm_15 btcw $15, %ax                      bytes 660fbaf80f                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 btc16_imm_wrap btcw $17, %r14w                    bytes 66410fbafe11               hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 btc16_imm_set btcw $3, %bp                       bytes 660fbafd03                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+bts16_imm_ff bts $255, %dx                      bytes 660fbaeaff                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+btc16_imm_ff btcw $255, %r9w                    bytes 66410fbaf9ff               hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+bts16_imm_80 bts $128, %si                      bytes 660fbaee80                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+btc16_imm_80 btcw $128, %r12w                   bytes 66410fbafc80               hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+bts64_imm_ff bts $255, %rcx                     bytes 480fbae9ff                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+btc64_imm_ff btcq $255, %r10                    bytes 490fbafaff                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+bts64_imm_80 bts $128, %rdi                     bytes 480fbaef80                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+btc64_imm_80 btcq $128, %r15                    bytes 490fbaff80                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []

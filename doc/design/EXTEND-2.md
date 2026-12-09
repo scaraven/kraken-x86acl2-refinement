@@ -6,7 +6,7 @@ stage writes only its own section.
 ## Stage S3 as landed (lean-sail v6 -> main, I-8 consumed; `S_bts`: `bts`, `btc`)
 
 **The bump.** `vendor/lean-sail` was tag v6 (`c816ea7a`) plus a Lean v4.36 patch. It is now
-rems-project/lean-sail `main` at `e4745c82` (2026-11-09), imported with `git archive`; the only
+rems-project/lean-sail `main` at `e4745c82` (= tag v10, 2026-11-09), imported with `git archive`; the only
 local change is `lean-toolchain` (v4.34.1 -> v4.36.0, `vendor/lean-sail-v4.36.patch`;
 `vendor/lean-sail/PROVENANCE`). The old patch's edit to `ArchSemSequential` is no longer needed:
 upstream `30af7f4` makes the same comparison a `Nat`. `diff -r` against a fresh `git archive` of
@@ -18,9 +18,14 @@ Main is v6 plus 7 commits: `30af7f4` (finite choice as `Nat`), `2c33d84` (an exp
 `01bb54c` (`sail_assert`, with `assert` kept as a wrapper), `1e5b216` (an `Inhabited` instance for
 Σ-types), `7cb64fa` (`ArchSem`'s `MonadExcept`), `aa16711` (`set_slice_int`; `parse_hex_bits`,
 `parse_dec_bits`, `valid_*_bits`; `prerr_*`) and `e4745c8` (toolchain). What the model can see:
-`scripts/lean-sail-deps.lean` lists the lean-sail constants reached from the declarations of
-`Out.*` through their types and values (157; `issues/8-model-bts/sail-deps.txt`); no `ArchSem`
-constant is among them. Of the 157, two changed:
+`scripts/lean-sail-deps.lean` lists the lean-sail constants (every constant defined in a `Sail*`
+module, whatever its namespace) reached from the declarations of `Out.*` through their types and
+values, opaque values included (181: `Sail.Common` 55, `Sail.ConcurrencyInterfaceV1` 99,
+`Sail.IntRange` 21, `Sail.Sail` 6; `issues/8-model-bts/sail-deps.txt`); no `ArchSem` constant is
+among them. 24 of them are outside the `Sail` namespace or are auxiliary proofs (the 21 `IntRange*`
+constants, `instHPowInt_sail`, `instGetElem?IntToNatOfNat_sail`, `Sail.BitVec.join1._proof_1`);
+`Sail/IntRange.lean` is not touched by v6..main and the other three sit in unchanged text
+(`Sail/Sail.lean` 112-118, `Sail/Common.lean` 118). Of the 181, two changed:
 
 - `set_slice_int` (`aa16711`), the I-8 fix. v6 cut the value to the slice width `len` before
   the update; main replaces `len` bits at `lo` and keeps the rest.
@@ -41,10 +46,16 @@ the `ArchSem` one). The `parse_*`/`valid_*` and `prerr_*` changes are not reache
 
 Regression after the bump (`test/hw/s3/rerun-*.out`, `rerun-regress.txt`): `test/hw/extmisc`
 50 agree, 4 KRAKEN WRONG (was 47, 4 and 3 MODEL WRONG: the three `bts` vectors of I-8 now
-agree; the rest of `run.out` is byte-identical); `test/hw/bt` 19 agree, identical; `e1`, `unary2`,
+agree; the rest of `run.out` is byte-identical; `extmisc/run.out` stays the v6 run, the I-8
+evidence); `test/hw/bt` 19 agree, identical; `e1`, `unary2`,
 `shift2`, `addr32`, `rep`, `rot816`, `narrow`, `narrowri` and `movmi32` reproduce their stored
 `run.out` byte for byte. `lake build Lockstep3 HwVec ModelSmoke` passes (`ModelSmoke`
-reproduces the v4.29 outputs). Lockstep3 was not rerun.
+reproduces the v4.29 outputs). Lockstep3 was rerun reduced, `forms` only with 2 start states
+instead of 12 (`python3 test/lockstep3/run.py forms --work W --jobs 6 --nstates 2 --k 10`, 7 min
+wall; `test/lockstep3/results/forms-s3-reduced.md`): 538 runs, 90 forms, 5,901 Kraken steps,
+0 failures, 0 mirror or block differences, 1 program not run (the I-2 `nopalign` size-0
+directive, as in the stored `forms.md`). The full lockstep3 (12 states, directed, xmss) was not
+rerun.
 
 **The batch `S_bts`** (`KR/Sim/Forms/Bts.lean`), appended to `S_A` after `S_bt`:
 
@@ -76,22 +87,28 @@ are added here. `btr` is not a Kraken operation.
 - *Encoder*: `Enc.enc` had no `btc` arm. `Enc.btcOp` (`KR/Encoder/Core.lean`) emits
   `0f bb /r` and `0f ba /7 ib` for a register destination through `btOp`, the code of `bt`/`bts`;
   memory destinations and memory sources still give `none`.
-- *Upstream-ops guard*: `upstreamOpB` keeps `btc` with a memory destination, a memory source or
-  width 16 or 8, and `not_extX_upstream_ops`' `btc` conjunct is replaced by three narrower ones
-  (memory destination, memory source, W16/W8). They are true of `S_extX` with `S_bts` in it;
-  every other conjunct is unchanged.
+- *Upstream-ops guard* (final state, after `S_bts16` below): `upstreamOpB` keeps `btc` with a
+  memory destination, a memory source or width 8, and `not_extX_upstream_ops`' `btc` conjunct is
+  replaced by three narrower ones (memory destination, memory source, W8). They are true of
+  `S_extX` with `S_bts` and `S_bts16` in it; every other conjunct is unchanged. Through
+  `upstreamOpB`, the textually unchanged `extX_not_upstreamOp` also narrows in meaning (it no
+  longer speaks of the register `btc` forms at W64/W32/W16).
 - *Classifier and witness*: `btsB` and `btsB_sound`; `btsProg` (8 instructions, one per form,
   `btsProg_classified`), `btsB_rejects` (W16 `bts`/`btc`, `btc` with a memory destination or
-  source, `bt`). `KR/Ext/BtsWitness.lean`: `btsImage_check` (the encoder's 35 bytes at
+  source, `bt`). `KR/Ext/BtsWitness.lean`: `btsImage_check` (the encoder's 33 bytes at
   0x401000, by kernel evaluation), `bts_encodable`, `bts_start_R`, `btsRax_first_step` (`bts rax,
-  rcx` from rax = 0, rcx = 127 sets bit 63) and `headline_ext_btsRax_witness`, instantiated at
-  `trivialChoiceSource` in `test/headline/Axioms.lean`.
+  rcx` from rax = 0, rcx = 127 sets bit 63) and `headline_ext_btsRax_witness`; and through a
+  `btc` immediate form, `btc_start_R`, `btcR11_first_step` (`btc r11, 0x46` from r11 = 0xff
+  clears bit 6) and `headline_ext_btcR11_witness` (added in review round 1); both witnesses are
+  instantiated at `trivialChoiceSource` in `test/headline/Axioms.lean`.
 
 **Hardware and encoder evidence.** `test/hw/s3/` (`cases.tsv`, `run.sh`, `run.out`,
-`cmp.jsonl.gz`): 50 vectors, `bts` and `btc` at W64, W32 and W16, register and immediate offsets
-(below, at and above the width, negative register offsets, the bit already set or clear,
-REX.B/REX.R, base = offset), run on the CPU, through Kraken and through the model: **50 agree**
-(PF AF SF OF masked as model-undefined). The 14 W16 vectors are the evidence for `S_bts16` below.
+`cmp.jsonl.gz`): 58 vectors, `bts` and `btc` at W64, W32 and W16, register and immediate offsets
+(below, at and above the width, imm8 with the top bit set at every width, negative register
+offsets, the bit already set or clear, REX.B/REX.R, base = offset), run on the CPU, through Kraken
+and through the model: **58 agree** (PF AF SF OF masked as model-undefined; the last 8, imm8 255
+and 128 at W16 and W64, were added in review round 1). The 18 W16 vectors are the evidence for
+`S_bts16` below.
 `test/genc/s3/` (`Bit.lean`, `bit_check.py`, `bit_check.out`): 3,600 rows (`bt`, `bts`, `btc` x
 W64/W32/W16 x 16 base registers x (16 offset registers + 9 immediates)). `Enc.encodeAt` encodes
 all of them; LLVM MC (rustc 1.99.1) agrees on all 3,600 rows (16,080 bytes). GNU as agrees on
@@ -100,7 +117,8 @@ all of them; LLVM MC (rustc 1.99.1) agrees on all 3,600 rows (16,080 bytes). GNU
 
 **Size and cost.** 1,128 counted lines (`grep -cv '^\s*$\|^\s*--'`): `Model/Forms/Bts/Exec.lean`
 579, `Sim/Forms/Bts/` 380 (Forms 293, Classify 45, Sound 23, `Bts.lean` 19), `Ext/Bts.lean` 47,
-`Ext/BtsWitness.lean` 95, `Model/LeanSailMain.lean` 27. The full `lake build` after the change
+`Ext/BtsWitness.lean` 95, `Model/LeanSailMain.lean` 27 (review round 1 added the `btc` witness:
+`Ext/BtsWitness.lean` is now 143, 1,176 in all). The full `lake build` after the change
 took 5 min 27 s wall on the shared host (it rebuilds everything above `Out`); the full axiom
 audit is clean.
 
@@ -123,7 +141,7 @@ adds 12 cells in all (the 12 predicates of the `grep` above).
   `not_extX_upstream_ops` becomes `w = .W8 → ...` (the memory conjuncts are unchanged).
 - *Classifier and witness*: `bts16B`, `bts16B_sound`, `bts16Prog` (5 instructions,
   `bts16Prog_classified`), `bts16B_rejects` (W32, W8, memory destination or source, `bt`).
-  `KR/Ext/Bts16Witness.lean`: `bts16Image_check` (25 bytes, equal to GNU `as` output),
+  `KR/Ext/Bts16Witness.lean`: `bts16Image_check` (24 bytes, equal to GNU `as` output),
   `bts16Ax_first_step` (`bts ax, cx` from rax = 2^63, rcx = 31 gives rax = 2^63 + 2^15: bit 15
   set, bits 63:16 kept) and `headline_ext_bts16Ax_witness`, instantiated at
   `trivialChoiceSource` in `test/headline/Axioms.lean`.

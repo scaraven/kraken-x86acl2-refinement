@@ -919,3 +919,11 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_bts16Ax_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteBts16
+-- Stage S3 (round 2), review round 1: a `btc` immediate-form run through `headline_ext`
+#check_std_axioms KrakenRefinement.Ext.btcR11_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_btcR11_witness
+section ConcreteBtc
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_btcR11_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteBtc

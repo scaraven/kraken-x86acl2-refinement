@@ -17,7 +17,7 @@ admits one of them breaks this file.
 namespace KrakenRefinement.Ext
 
 /-- The instructions whose operation upstream Kraken added after the fork, except the `btc`
-forms of `S_bts`. -/
+forms of `S_bts` and `S_bts16` (register base at W64, W32, W16). -/
 def upstreamOpB : Instr → Bool
   | .regular _ _ (.tzcnt ..) | .regular _ _ (.lzcnt ..) | .regular _ _ (.bsr ..)
   | .regular _ _ (.popcnt ..) | .regular _ _ (.btc (.mem _) _)

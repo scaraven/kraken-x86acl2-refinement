@@ -120,11 +120,12 @@ theorem headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX  -- KrakenRef
 ### Round 2
 
 - **Stage S3** (`S_bts`, `doc/design/EXTEND-2.md`): the vendored lean-sail moved from v6
-  `c816ea7a` to `main` `e4745c82`, which fixes `set_slice_int` (I-8); no proof changed. `bts`
+  `c816ea7a` to `main` `e4745c82` (tag v10), which fixes `set_slice_int` (I-8); no proof changed. `bts`
   and `btc` with a 64-, 32- or 16-bit register base and a register or immediate offset, 12
   forms, appended to `S_A` as `S_bts` and `S_bts16` (the 4 `bts` forms excluded for I-8, 2 more
-  `bts` forms at W16 and 6 `btc` forms); witnesses `headline_ext_btsRax_witness` and
-  `headline_ext_bts16Ax_witness`; 50 hardware vectors (`test/hw/s3/`), all agree.
+  `bts` forms at W16 and 6 `btc` forms); witnesses `headline_ext_btsRax_witness`,
+  `headline_ext_btcR11_witness` and `headline_ext_bts16Ax_witness`; 58 hardware vectors
+  (`test/hw/s3/`), all agree.
 
 ## Design
 
@@ -307,7 +308,7 @@ Requires `elan`. The toolchain is pinned in `lean-toolchain` (Lean v4.36.0).
 Kraken is pinned in `lakefile.toml` to `scaraven/kraken@f714b538` (upstream `main` 5b3a3cbd plus
 PR #274), which builds with the same Lean v4.36.0.
 
-lean-sail is vendored in `vendor/lean-sail` at rems-project/lean-sail `main` `e4745c82`, with
+lean-sail is vendored in `vendor/lean-sail` at rems-project/lean-sail `main` `e4745c82` (tag v10), with
 its `lean-toolchain` set to v4.36.0 (`vendor/lean-sail/PROVENANCE`).
 
 ```sh

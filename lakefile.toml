@@ -15,7 +15,7 @@ git = "https://github.com/scaraven/kraken"
 rev = "f714b538699bffc53d9952dba293f700835dab68"
 
 # Regenerated x86isa model (Sail -> Lean), post-processed by scripts/postprocess_model.py.
-# It requires lean-sail v6 from vendor/lean-sail (patched for v4.36).
+# It requires lean-sail main e4745c82 (tag v10) from vendor/lean-sail (toolchain set to v4.36).
 [[require]]
 name = "out"
 path = "vendor/x86isa"

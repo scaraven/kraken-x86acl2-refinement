@@ -54,3 +54,12 @@ btc32_imm_ff	btcl $255, %esi	rsi=0x1	1111
 btc16_imm_15	btcw $15, %ax	rax=0xffffffff00008000	0000
 btc16_imm_wrap	btcw $17, %r14w	r14=0x1230000	0100
 btc16_imm_set	btcw $3, %bp	rbp=0x8	1000
+# Review round 1: imm8 with the top bit set at W16 and W64 (0xff = 255, 0x80 = 128).
+bts16_imm_ff	btsw $255, %dx	rdx=0xffff00000000	0000
+btc16_imm_ff	btcw $255, %r9w	r9=0x123480ff	1010
+bts16_imm_80	btsw $128, %si	rsi=0x2	0101
+btc16_imm_80	btcw $128, %r12w	r12=0x1	0000
+bts64_imm_ff	btsq $255, %rcx	rcx=0x1	0100
+btc64_imm_ff	btcq $255, %r10	r10=0x8000000000000000	1111
+bts64_imm_80	btsq $128, %rdi	rdi=0x0	0000
+btc64_imm_80	btcq $128, %r15	r15=0x1	1010

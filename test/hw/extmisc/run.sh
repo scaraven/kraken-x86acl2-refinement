@@ -4,6 +4,8 @@
 # From the repository root, after `lake build Lockstep3 HwVec`:
 #   test/hw/extmisc/run.sh WORKDIR > test/hw/extmisc/run.out
 # It also writes WORKDIR/cmp.jsonl.gz, the stored test/hw/extmisc/cmp.jsonl.gz.
+# The stored run.out/cmp.jsonl.gz are the lean-sail v6 run (I-8 evidence); the run after the
+# lean-sail main bump (round 2, S3) is test/hw/s3/rerun-extmisc.out and rerun-extmisc-cmp.jsonl.gz.
 set -euo pipefail
 W=$(mkdir -p "$1" && cd "$1" && pwd)
 d=test/hw
