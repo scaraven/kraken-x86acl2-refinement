@@ -221,3 +221,6 @@ import KrakenRefinement.Sim.Forms.Sse.DecodeMem
 import KrakenRefinement.Sim.Forms.Sse.Mem
 import KrakenRefinement.Sim.Forms.Sse.MoveMem
 import KrakenRefinement.Ext.SseMemWitness
+import KrakenRefinement.Model.Forms.Sse.Arith
+import KrakenRefinement.Sim.Forms.Sse.Arith
+import KrakenRefinement.Ext.SseArithWitness
