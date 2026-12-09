@@ -154,6 +154,15 @@ and compares the bytes with the `Enc.enc` bytes the hardware run used (default h
 (61 texts, all agree). `Gen.lean` already generates `adc`/`sbb` and the other E1 operations; it
 was not rerun for E1, and LLVM MC was not run on the E1 texts.
 
+## Extension stages (EXTEND-ABC §5.3), in short
+
+G-enc rows were added for the encoder paths the extension changed or first exercised: the row
+sets `addr32` (E5) and `string` (E6) above, GNU as on the E1 texts (below), and mode x for the
+extended encoder `encodeX` (E9, below). Stages E2, E3, E4, E7, E8 and E11 used `Enc.enc` paths
+that the seeded generator already draws and added no rows (E3, E7, E8 and E11 compared their
+witness programs' bytes with GNU as instead); stages E10 and E12-E15 left `encodeX` unchanged,
+and mode x already covers their forms.
+
 ## Mode x (stage E9): SSE, VEX and `mulx` against `encodeX`
 
 ```

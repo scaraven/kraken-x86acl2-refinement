@@ -276,7 +276,9 @@ Modules: `KrakenRefinement/Ext/Lift/{Kinds,Step1,Check,Headline}.lean` (`doc/des
   the old theorems' types). `headline_ext_step1X_hyps` discharges its program and start-state
   premises on the six start states of `verifyHost`.
 
-Not done: the joint witness of EXTEND-ABC §2.3 (6) (every premise of `headline_ext_step1X` on the
-witness program, with an `Eventually (step1 Host.exe)` run through `mul` and `rep movsb`) needs
-`mul`, `rep movsb` and `jmp r64` in `S_ext` (stages E2, E6, E4); only its `stackCheckX` part is
-here. Jump-table `jmp`s and `add $n,%rsp; jmp *%reg` tail calls stay outside the step1 route.
+Not done at EL: the joint witness of EXTEND-ABC §2.3 (6) (every premise of `headline_ext_step1X`
+on the witness program, with an `Eventually (step1 Host.exe)` run through `mul` and `rep movsb`)
+needed `mul`, `rep movsb` and `jmp r64` in `S_ext` (stages E2, E6, E4); only its `stackCheckX`
+part was here. It landed with E6: `headline_ext_step1X_joint` and `headline_ext_retX_joint`
+(`KrakenRefinement/Ext/RepJointWitness.lean`; EXTEND-ABC "Stage E6 as landed"). Stage E10 added
+`headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX` (`KrakenRefinement/Ext/Lift/HeadlineX.lean`). Jump-table `jmp`s and `add $n,%rsp; jmp *%reg` tail calls stay outside the step1 route.

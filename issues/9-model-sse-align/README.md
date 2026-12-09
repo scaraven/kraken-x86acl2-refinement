@@ -1,8 +1,8 @@
 # Issue 9 (I-9): the x86isa model runs a misaligned `movaps`/`movdqa` instead of raising #GP
 
 Status: CONFIRMED (native hardware, Kraken and the model executed; cause by reading). Not filed
-anywhere. The id I-9 was taken as the next free one after I-8 at stage E13b; stage E13a ran in
-parallel and may also have used I-9, in which case one of the two must be renumbered at merge.
+anywhere. The id I-9 was taken as the next free one after I-8 at stage E13b; stage E13a, which ran
+in parallel, found no model defect, so the id is unique.
 
 ## The defect
 

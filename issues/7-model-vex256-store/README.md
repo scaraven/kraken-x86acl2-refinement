@@ -25,9 +25,12 @@ memories differ, so the per-instruction simulation `InstrSimFor` is false for th
 ## Handling (decision D-Q (i))
 
 Static exclusion: no predicate of group C (`S_C`, `KrakenRefinement/Ext/SetX.lean`) admits a
-VEX.256 store. At stage E10 `S_C` is empty (no VEX form landed), so the exclusion has nothing
-to exclude yet. To do when C-1 lands: the hardware cell "ymm store with a non-zero upper half"
-(EXTEND-ABC §6) and, if wanted, a Lean statement of the counterexample.
+VEX.256 store. Since stage E15, `S_C` admits the other C-1 memory forms (`vmovups`/`vmovdqu`
+loads into xmm and ymm, stores from xmm; `S_vexMem`), and `Ext.not_extX_ymm_store`
+(`KrakenRefinement/Ext/VexI7.lean`) proves that no instruction of `S_extX` is a W256
+`vmovups`/`vmovdqu` with a memory destination. The sections below record what each stage added;
+the hardware cell was run at E15. Not done: a Lean statement of the whole counterexample (a model
+run of the handler at L = 1 to the memory it leaves, against `storeAvx`).
 
 ## Stage E12
 
@@ -39,8 +42,7 @@ those two values differ at byte 25). These state the cause, not the defect: that
 reaches the step with the full ymm value at operand size 32, and that `wme_size … 32` then writes
 16 zero bytes, is by reading. The exclusion is checked by `Ext.not_extX_ymm_store`
 (`KrakenRefinement/Ext/VexI7.lean`): no W256 `vmovups`/`vmovdqu` with a memory destination is in
-`S_extX`. The hardware cell is still to do (it needs the model executed on ymm state and a
-memory read-back; EXTEND-ABC "Stage E12 as landed").
+`S_extX`. (At E12 the hardware cell was still to do; E15 ran it, below.)
 
 ## Stage E15: hardware
 

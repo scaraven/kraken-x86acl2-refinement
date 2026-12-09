@@ -66,6 +66,56 @@ Along the way it touches only data memory and the tracked registers and flags.
   `Quot.sound`. There is no `sorry`, `native_decide`, `bv_decide`,
   `implemented_by` or new axiom.
 
+## The extended instruction set
+
+`S_xmss` is exactly what leanXMSS uses. A second set of theorems covers much more of Kraken's
+instruction set, so that the refinement stays usable when leanVM's code or compiler flags change
+(plan and record: [doc/design/EXTEND-ABC.md](doc/design/EXTEND-ABC.md)).
+
+```lean
+theorem headline_ext         : RefinementFor Enc.enc S_ext          -- KrakenRefinement/HeadlineExt.lean
+theorem headline_extX        : RefinementFor Enc.encX S_extX        -- KrakenRefinement/HeadlineExtX.lean
+theorem headline_ext_step1X  : RefinementStep1XFor Enc.enc S_ext    -- KrakenRefinement/Ext/Lift/Headline.lean
+theorem headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX  -- KrakenRefinement/Ext/Lift/HeadlineX.lean
+```
+
+- `S_ext = S_xmss3a20 ∨ S_A ∨ S_B` adds scalar forms under the same encoder `Enc.enc`: `adc`,
+  `sbb`, `neg`, `dec`, `mul`, one-operand `imul`, more shifts and rotates (`sar`, `ror`, `rcl`,
+  `rcr`, `shld`, `shrd`), `movsx`/`movsxd`, `bswap`, `bt`, `cld`/`std`, `nop n`, indirect `jmp`
+  and `call [m]`, the 32-bit register forms the leanXMSS census lacks, 8- and 16-bit ALU
+  operations, `rep movs`/`rep stos` (one Kraken step against `count + 1` model steps) and
+  address size 32 for the base-register memory forms of `S_xmss3a20`.
+- `S_extX = S_ext ∨ S_sse ∨ S_C` adds the legacy SSE forms (`movups`, `movaps`, `movdqu`,
+  `movdqa`, `paddd`, `pshufd`) and the VEX forms (`vmovups`, `vmovdqu`, `vzeroupper`, `vpaddd`,
+  `mulx`) under `Enc.encX`, a verified encoder that adds SSE and VEX encodings and is `Enc.enc`
+  on every other instruction. `instrSim_transfer` carries the scalar proofs to `Enc.encX`, so a
+  program may mix scalar and vector instructions.
+- The step1 forms take Kraken's plain `step1` premise, as `headline_step1` does, for programs that
+  pass `StackDisciplineX`, a stack discipline that also admits `mul`, `mulx`, `rcl`/`rcr`,
+  string operations, vector instructions and an indirect `jmp` directly after a push, a pop or a
+  small `rsp` access. `headline_ext_retX` is the `Spec`-shaped corollary.
+- **The original theorems follow from these.** `headline_of_ext`, `headline_990_of_ext` and
+  `headline_sig_of_ext` prove `headline`, `headline_990` and `headline_sig` again from
+  `headline_ext`; `headline_step1_of_ext`, `headline_990_step1_of_ext`, `headline_ret_of_ext`
+  and `headline_990_ret_of_ext` do the same for the step1 and ret headlines; `headline_of_extX`,
+  `headline_990_of_extX` and `headline_ext_of_extX` derive the `Enc.enc` results from
+  `headline_extX`. The original theorems keep their own proofs and statements; `RefinementFor`
+  gained no hypothesis.
+- **Coverage.** The plan selected 216 instruction forms; 208 are proved: group A scalar 115 of
+  119, A legacy SSE 16 of 16, B 62 of 62, C (VEX) 15 of 19. Not proved: `bts` (4 forms, model
+  defect I-8) and `vpaddd`/`mulx` with a memory source (4 forms, not reached). Excluded on
+  purpose because the model is wrong there: 8- and 16-bit rotates by counts above the width or
+  by `%cl` (I-6) and the ymm stores `vmovups`/`vmovdqu [m], ymm` (I-7). Memory operands of the
+  new forms are base register plus optional index at address size 64 (and 32 for the
+  `S_xmss3a20` memory forms and the string forms); rip-relative and base-less operands and a
+  long tail of memory-destination forms are not covered (EXTEND-ABC §5.1 lists every residue
+  with its reason).
+- **Evidence.** Every stage that adds forms has a kernel-checked non-vacuity witness: a laid-out
+  program in the set with `Encodable` and `R` discharged and, except for stage E13a (`vpaddd`,
+  `mulx`), a Kraken run through at least one of its new forms to which the headline is applied.
+  3,786 new one-instruction hardware vectors compare the CPU, Kraken and (for all but 130 of
+  them) the executed model (`test/hw/README.md`).
+
 ## Design
 
 These are the main features of the development.
@@ -156,7 +206,7 @@ What is *not* covered:
   start state is given for Hasher::update and Hasher::finalize, and the verdict that
   `verify_reached` computes on its all-zero inputs is not evaluated.
 
-The design, the open decisions (D-A to D-I) and the measured costs are in
+The design, the decisions (D-A to D-R) and the measured costs are in
 [doc/DESIGN.md](doc/DESIGN.md). The evidence for the ae850bda headline is in
 [doc/evidence/headline.md](doc/evidence/headline.md). A readable report is
 at [doc/report/headline-report.html](doc/report/headline-report.html) (regenerated
@@ -172,7 +222,10 @@ after stages ELF, LIFT, HW and COMPOSE).
 | — | Kraken | printer bugs on Lean-built ASTs | [#290](https://github.com/AeneasVerif/kraken/issues/290), [#291](https://github.com/AeneasVerif/kraken/issues/291) |
 | I-2 | leanVM | ELF witness drifts after a zero-byte `.p2align` | [issues/2-…](issues/2-elf-witness-align-drift) |
 | I-1b | x86isa | faults on a non-canonical rsp earlier than hardware | DESIGN §7 |
-| I-6 | x86isa (as translated) | 8- and 16-bit `rol`/`ror` by a masked count above the width, by immediate or `%cl` (confirmed on hardware) | DESIGN §7, `issues/6-model-narrow-rotate/` |
+| I-6 | x86isa (as translated) | 8- and 16-bit `rol`/`ror`/`rcl`/`rcr` by a masked count above the width, by immediate or `%cl` (confirmed on hardware: 436 + 247 MODEL WRONG vectors) | DESIGN §7, `issues/6-model-narrow-rotate/` |
+| I-7 | x86isa (as translated) | the VEX.256 store `vmovups`/`vmovdqu [m], ymm` writes the low 16 bytes and 16 zero bytes (confirmed on hardware: all 108 ymm-store vectors, CPU = Kraken) | DESIGN §7, `issues/7-model-vex256-store/` |
+| I-8 | x86isa (as translated) | `bts` with a register base writes 0 or −1 (the base is cut to one bit; `btr`/`btc` share the code) (confirmed on hardware: 3 of 4 vectors, the fourth agrees by coincidence) | DESIGN §7, `issues/8-model-bts/` |
+| I-9 | x86isa (as translated) | a misaligned `movaps`/`movdqa` (and `paddd`/`pshufd`) memory operand completes where the CPU raises #GP (224 vectors: CPU #GP, Kraken `gp_unaligned`, model completes); a fidelity gap only, since Kraken's step is `False` there | DESIGN §7, `issues/9-model-sse-align/` |
 
 ## Model scope
 
@@ -185,17 +238,21 @@ Included
   (`headline_sig`) for code that keeps live data below `rsp - 128`
 - Every instruction form used by leanXMSS (`S_xmss` at ae850bda, `S_xmss3a20` at
   3a2085219b), including `.align` padding
+- The extended sets `S_ext` and `S_extX` (above): legacy SSE and VEX forms on xmm and ymm
+  registers, with no change to the pinned user-mode configuration
 
 Excluded
 - Paging, page permissions and virtual memory
 - Interrupts and signals (except in `headline_sig`), and system state
-- Instructions outside `S_xmss` (or `S_xmss3a20`)
+- Instructions outside `S_extX` (the headline and the composition use `S_xmss` and
+  `S_xmss3a20`); AVX-512, SSE floating point, three-byte-opcode instructions and `vmovd`/`vmovq`,
+  which the vendored model does not implement (EXTEND-ABC §1.6)
 - Completeness: places where Kraken is stricter than the hardware
 
 ## Trusted base
 
 - **The model translation.** The ACL2 → Sail → Lean translation of x86isa is
-  trusted. Bug I-6 shows it can be wrong.
+  trusted. Bugs I-6 to I-9 show it can be wrong; the proved sets exclude the forms where it is.
 - **The statement.** The definitions in `KrakenRefinement/Statement/` are
   trusted: `R`, `Frame`, `step1C`, `runN`, `Canonical` and the idealised process. So is
   `DomMargin` (`KrakenRefinement/Lift/Step1.lean`), the margin hypothesis that the composed
@@ -245,7 +302,8 @@ without one (Lake cloning the pinned revisions) is untested and needs mathlib's 
 | `KrakenRefinement/Programs/` | the ae850bda programs at their stand-in ELF layout: census, start states |
 | `KrakenRefinement/Programs3a20/` | the 3a2085219b programs at the leanVM-recipe ELF layout: census, `MovMI32`, `S_xmss3a20`, `verifyHost`, start states |
 | `KrakenRefinement/Lift/` | the stack-discipline check and the `step1 → step1C` lift |
-| `KrakenRefinement/Headline*` | the headline theorems (`Headline.lean`, `Headline/`: ae850bda and generic; `Headline990*`: 3a2085219b) |
+| `KrakenRefinement/Headline*` | the headline theorems (`Headline.lean`, `Headline/`: ae850bda and generic; `Headline990*`: 3a2085219b; `HeadlineExt.lean`, `HeadlineExtX.lean`: the extended sets) |
+| `KrakenRefinement/Ext/` | the extended sets (`Set.lean`, `SetX.lean`), monotonicity, per-batch embeddings and witnesses, the step1 route over `StackDisciplineX` (`Ext/Lift/`) |
 | `vendor/x86isa/` | the regenerated x86isa model (Sail → Lean), with `PROVENANCE` |
 | `vendor/leanxmss/` | leanVM's leanXMSS programs at ae850bda and the stand-in ELF data |
 | `vendor/leanxmss3a20/` | leanVM's programs at 3a2085219b and the leanVM-recipe ELF data |
