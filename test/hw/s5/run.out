@@ -1,5 +1,5 @@
-vectors: 52
-{"mutation": null, "classes": {"agree": 52}, "missing_results": 0, "model_frame_false": 0}
+vectors: 56
+{"mutation": null, "classes": {"agree": 56}, "missing_results": 0, "model_frame_false": 0}
 imul64rm_small imulq 8(%r12), %rax            bytes 490faf442408               hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 imul64rm_ovf imulq 8(%r12), %rax            bytes 490faf442408               hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 imul64rm_neg imulq (%r12,%rcx,8), %r9       bytes 4d0faf0ccc                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
@@ -52,3 +52,7 @@ movzx8m64_rsp movzbq 5(%rsp), %rax           bytes 480fb6442405               hw
 movzx16m64_ffff movzwq 8(%r12), %rcx           bytes 490fb74c2408               hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 movzx16m64_8000 movzwq -6(%r12,%rbx,8), %r14   bytes 4d0fb774dcfa               hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
 movzx16m64_rsp movzwq 2(%rsp), %rsi           bytes 480fb7742402               hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+wit_imul64rmi8 imulq $-3, 8(%rsi), %rcx       bytes 486b4e08fd                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+wit_imul32rmi32 imull $74565, 4(%rsi,%r8,4), %edx bytes 426954860445230100         hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+wit_imul64rmi32 imulq $65536, (%rsi), %r9      bytes 4c690e00000100             hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []
+wit_imul32rmi8 imull $5, 12(%rsi), %r10d      bytes 446b560c05                 hw: ok                                   model: ok    Kraken: ok    class: agree       model frameB false under: []

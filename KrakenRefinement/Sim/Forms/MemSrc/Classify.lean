@@ -76,10 +76,22 @@ def imulRM32B : Instr → Bool
       (.regOrMem (.mem ⟨some (.reg _), _, _⟩))) => true
   | _ => false
 
+/-- `ImulRMI64`. -/
+def imulRMI64B : Instr → Bool
+  | .regular .W64 .W64 (.imul (some (.reg (.low _ .W64))) (.mem ⟨some (.reg _), _, _⟩)
+      (.imm _)) => true
+  | _ => false
+
+/-- `ImulRMI32`. -/
+def imulRMI32B : Instr → Bool
+  | .regular .W64 .W32 (.imul (some (.reg (.low _ .W32))) (.mem ⟨some (.reg _), _, _⟩)
+      (.imm _)) => true
+  | _ => false
+
 /-- The Boolean mirror of `S_memSrc`. -/
 def memSrcB (i : Instr) : Bool :=
   movsx8M32B i || movsx16M32B i || movzx8M64B i || movzx16M64B i ||
     cmovM64B i || cmovM32B i || mulM64B i || mulM32B i ||
-    imul1M64B i || imul1M32B i || imulRM64B i || imulRM32B i
+    imul1M64B i || imul1M32B i || imulRM64B i || imulRM32B i || imulRMI64B i || imulRMI32B i
 
 end KrakenRefinement.Sim.MemSrc.Classify

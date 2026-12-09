@@ -9,8 +9,8 @@ import KrakenRefinement.Sim.Forms.MemSrc.Sound
 * `memSrcProg`: 12 instructions, one per form of the batch, with and without an index register
   (scales 2, 4, 8), a destination among `r8`-`r15`, the condition of `cmovcc` true and false;
   `memSrcProg_classified` checks it by kernel evaluation and `memSrcB_rejects` checks that the
-  classifier rejects neighbouring forms outside the batch: `imul r, m, imm` (not landed),
-  a base-less and a rip-relative operand, address size 32, `movsx r16, m8`, `mul word [m]`,
+  classifier rejects neighbouring forms outside the batch: `imul r, m, imm` with a
+  rip-relative source or at 16 bits, a base-less and a rip-relative operand, address size 32, `movsx r16, m8`, `mul word [m]`,
   `movzx r32, m8` (E4's existing form is a different predicate) and the register forms.
 -/
 
@@ -56,9 +56,10 @@ theorem memSrcProg_progIn : ProgIn S_ext memSrcProg := progIn_ext_of_memSrc memS
 
 /-- The classifier rejects the neighbouring forms that the batch does not cover. -/
 theorem memSrcB_rejects :
-    [Instr.regular .W64 .W64 (.imul (some (.reg (.low .rax .W64))) (.mem (mRsi 0))
-       (.imm (.int64 3))),
-     .regular .W64 .W32 (.imul (some (.reg (.low .rax .W32))) (.mem (mRsi 0)) (.imm (.int64 3))),
+    [Instr.regular .W64 .W64 (.imul (some (.reg (.low .rax .W64)))
+       (.mem ⟨some .rip, none, .int64 0⟩) (.imm (.int64 3))),
+     .regular .W64 .W16 (.imul (some (.reg (.low .rax .W16))) (.mem (mRsi 0)) (.imm (.int64 3))),
+     .regular .W32 .W32 (.imul (some (.reg (.low .rax .W32))) (.mem (mRsi 0)) (.imm (.int64 3))),
      .regular .W64 .W64 (.mul (.mem ⟨none, none, .int64 0x600000⟩)),
      .regular .W64 .W64 (.mul (.mem ⟨some .rip, none, .int64 0⟩)),
      .regular .W32 .W64 (.mul (.mem (mRsi 0))),

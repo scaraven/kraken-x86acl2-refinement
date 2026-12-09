@@ -58,3 +58,8 @@ movzx8m64_rsp	movzbq 5(%rsp), %rax	rax=0x5	0000
 movzx16m64_ffff	movzwq 8(%r12), %rcx	r12=0x7ffe00001000,rcx=0x1111111111111111	0000	0x7ffe00001008=0xffff
 movzx16m64_8000	movzwq -6(%r12,%rbx,8), %r14	r12=0x7ffe00001000,rbx=0x2,r14=0xffffffffffffffff	0000	0x7ffe0000100a=0x8000
 movzx16m64_rsp	movzwq 2(%rsp), %rsi	rsi=0x5	0000
+# pass 2: the four instructions of the imul r,[m],imm witness (Ext/ImulRmiWitness.lean), same data and registers, base rsi
+wit_imul64rmi8	imulq $-3, 8(%rsi), %rcx	rsi=0x7ffe00001000,rcx=0x1111	0000	0x7ffe00001008=0x100f0e0d0c0b8a09
+wit_imul32rmi32	imull $0x12345, 4(%rsi,%r8,4), %edx	rsi=0x7ffe00001000,r8=0x1,rdx=0xffffffff22222222	0000	0x7ffe00001008=0x0c0b8a09
+wit_imul64rmi32	imulq $0x10000, (%rsi), %r9	rsi=0x7ffe00001000,r9=0x9999	0000	0x7ffe00001000=0x88078685f4030281
+wit_imul32rmi8	imull $5, 12(%rsi), %r10d	rsi=0x7ffe00001000,r10=0xaaaaaaaaaaaaaaaa	0000	0x7ffe0000100c=0x100f0e0d

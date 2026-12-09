@@ -46,6 +46,7 @@ import KrakenRefinement.Ext.SseArithWitness
 import KrakenRefinement.Ext.MemSrc
 import KrakenRefinement.Ext.MemSrcWitness
 import KrakenRefinement.Ext.MulxMemWitness
+import KrakenRefinement.Ext.ImulRmiWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -973,3 +974,37 @@ end ConcreteMulxMem
 #check_std_axioms KrakenRefinement.Sim.MemSrc.zx_mem32_self
 #check_std_axioms KrakenRefinement.Sim.MemSrc.zx_mem64
 #check_std_axioms KrakenRefinement.Sim.MemSrc.zx_mem64_self
+-- Stage S5 (MemSrc), pass 2: imul r, [m], imm
+#check_std_axioms KrakenRefinement.Model.MemSrc.effective_addr_nib
+#check_std_axioms KrakenRefinement.Model.MemSrc.operand_mem_run_nib
+#check_std_axioms KrakenRefinement.Model.MemSrc.imul_rmi64_exec_run'
+#check_std_axioms KrakenRefinement.Model.MemSrc.imul_rmi32_exec_run'
+#check_std_axioms KrakenRefinement.Sim.MemSrc.firstFit_append
+#check_std_axioms KrakenRefinement.Sim.MemSrc.ff_ashape
+#check_std_axioms KrakenRefinement.Sim.MemSrc.enc_ashape_imm
+#check_std_axioms KrakenRefinement.Sim.MemSrc.enc_imulRMI64
+#check_std_axioms KrakenRefinement.Sim.MemSrc.enc_imulRMI32
+#check_std_axioms KrakenRefinement.Sim.MemSrc.imulRMI64_instrEffect
+#check_std_axioms KrakenRefinement.Sim.MemSrc.imulRMI32_instrEffect
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_imulRMI64
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_imulRMI32
+#check_std_axioms KrakenRefinement.Ext.imulRmiProg_progIn
+#check_std_axioms KrakenRefinement.Ext.imulRmi_wf
+#check_std_axioms KrakenRefinement.Ext.imulRmiImage_check
+#check_std_axioms KrakenRefinement.Ext.imulRmi_end
+#check_std_axioms KrakenRefinement.Ext.imulRmi_codeDisjoint
+#check_std_axioms KrakenRefinement.Ext.imulRmi_encodable
+#check_std_axioms KrakenRefinement.Ext.imulRmiHost_progIn
+#check_std_axioms KrakenRefinement.Ext.startImulRmi_R
+#check_std_axioms KrakenRefinement.Ext.im_step_0
+#check_std_axioms KrakenRefinement.Ext.im_step_1
+#check_std_axioms KrakenRefinement.Ext.im_step_2
+#check_std_axioms KrakenRefinement.Ext.im_step_3
+#check_std_axioms KrakenRefinement.Ext.imulRmi_run
+#check_std_axioms KrakenRefinement.Ext.headline_ext_imulRmi_witness
+#check_axioms_le KrakenRefinement.Ext.imulRmiProg_classified [propext]
+section ConcreteImulRmi
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_imulRmi_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteImulRmi

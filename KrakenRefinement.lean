@@ -249,3 +249,6 @@ import KrakenRefinement.Ext.MemSrcWitness
 import KrakenRefinement.Model.Forms.MemSrc.Mulx
 import KrakenRefinement.Sim.Forms.MemSrc.Mulx
 import KrakenRefinement.Ext.MulxMemWitness
+import KrakenRefinement.Model.Forms.MemSrc.ImulRmi
+import KrakenRefinement.Sim.Forms.MemSrc.ImulRmi
+import KrakenRefinement.Ext.ImulRmiWitness

@@ -15,11 +15,12 @@ local macro "classify_sound" f:ident h:ident : tactic => `(tactic| (
   repeat' split at $h:ident
   all_goals first
     | exact ⟨_, _, _, rfl⟩ | exact ⟨_, _, _, _, rfl⟩ | exact ⟨_, _, _, _, _, rfl⟩
+    | exact ⟨_, _, _, _, _, _, rfl⟩
     | exact absurd $h:ident Bool.false_ne_true))
 
 theorem memSrcB_sound {i : Instr} (h : memSrcB i = true) : S_memSrc i := by
   simp only [memSrcB, Bool.or_eq_true, or_assoc] at h
-  rcases h with h | h | h | h | h | h | h | h | h | h | h | h
+  rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h | h
   · exact .inl (by classify_sound movsx8M32B h)
   · exact .inr (.inl (by classify_sound movsx16M32B h))
   · exact .inr (.inr (.inl (by classify_sound movzx8M64B h)))
@@ -34,7 +35,11 @@ theorem memSrcB_sound {i : Instr} (h : memSrcB i = true) : S_memSrc i := by
       (by classify_sound imul1M32B h))))))))))
   · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl
       (by classify_sound imulRM64B h)))))))))))
-  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr
-      ((by classify_sound imulRM32B h))))))))))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl
+      (by classify_sound imulRM32B h))))))))))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl
+      (by classify_sound imulRMI64B h)))))))))))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr
+      (by classify_sound imulRMI32B h)))))))))))))
 
 end KrakenRefinement.Sim.MemSrc.Classify
