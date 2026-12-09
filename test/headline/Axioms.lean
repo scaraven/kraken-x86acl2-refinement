@@ -55,6 +55,14 @@ import KrakenRefinement.Ext.BtsWitness
 import KrakenRefinement.Model.LeanSailMain
 import KrakenRefinement.Ext.Bts16
 import KrakenRefinement.Ext.Bts16Witness
+import KrakenRefinement.Ext.NarrowShift
+import KrakenRefinement.Ext.NarrowShiftWitness
+import KrakenRefinement.Ext.NarrowCarry
+import KrakenRefinement.Ext.NarrowCarryWitness
+import KrakenRefinement.Ext.NarrowMul
+import KrakenRefinement.Ext.NarrowMulWitness
+import KrakenRefinement.Ext.NarrowImul
+import KrakenRefinement.Ext.NarrowImulWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -1146,3 +1154,119 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_btcR11_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteBtc
+-- Stage S6 (round 2), narrow shifts
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.instrSim_sarI8
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.instrSim_sarCL8
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.instrSim_shlCL8
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.instrSim_shrCL8
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.instrSim_sarI16
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.instrSim_sarCL16
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.instrSim_shlI16
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.instrSim_shlCL16
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.instrSim_shrI16
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.instrSim_shrCL16
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.sar8_sim
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.sar16_sim
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.shl16_sim
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.shr16_sim
+#check_std_axioms KrakenRefinement.Sim.NarrowShift.instrSim_narrowShift
+#check_axioms_le KrakenRefinement.Sim.NarrowShift.Classify.narrowShiftB_sound [propext]
+#check_std_axioms KrakenRefinement.Ext.narrowShift_le_ext
+#check_std_axioms KrakenRefinement.Ext.narrowShiftProg_progIn
+#check_axioms_le KrakenRefinement.Ext.narrowShiftProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.narrowShiftB_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.narrowShift_encodable
+#check_std_axioms KrakenRefinement.Ext.sarCl8_first_step
+#check_std_axioms KrakenRefinement.Ext.shr16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_sarCl8_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_shr16_witness
+section ConcreteNarrowShift
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_sarCl8_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_shr16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteNarrowShift
+-- Stage S6 (round 2), narrow adc/sbb
+#check_std_axioms KrakenRefinement.Model.NarrowCarry.adc1_run
+#check_std_axioms KrakenRefinement.Model.NarrowCarry.sbb1_run
+#check_std_axioms KrakenRefinement.Model.NarrowCarry.adc2_run
+#check_std_axioms KrakenRefinement.Model.NarrowCarry.sbb2_run
+#check_std_axioms KrakenRefinement.Sim.NarrowCarry.crr_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowCarry.cri_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowCarry.kst_flags
+#check_std_axioms KrakenRefinement.Sim.NarrowCarry.instrSim_crr
+#check_std_axioms KrakenRefinement.Sim.NarrowCarry.instrSim_cri
+#check_std_axioms KrakenRefinement.Sim.NarrowCarry.instrSim_narrowCarry
+#check_axioms_le KrakenRefinement.Sim.NarrowCarry.Classify.narrowCarryB_sound [propext]
+#check_std_axioms KrakenRefinement.Ext.narrowCarry_le_ext
+#check_std_axioms KrakenRefinement.Ext.narrowCarryProg_progIn
+#check_axioms_le KrakenRefinement.Ext.narrowCarryProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.narrowCarryB_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.narrowCarry_encodable
+#check_std_axioms KrakenRefinement.Ext.adcHigh_first_step
+#check_std_axioms KrakenRefinement.Ext.sbbShort_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_adcHigh_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_sbbShort_witness
+section ConcreteNarrowCarry
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_adcHigh_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_sbbShort_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteNarrowCarry
+-- Stage S6 (round 2), narrow one-operand mul/imul
+#check_std_axioms KrakenRefinement.Model.NarrowMul.nflags_tail
+#check_std_axioms KrakenRefinement.Model.NarrowMul.nmul8_exec_run
+#check_std_axioms KrakenRefinement.Model.NarrowMul.nimul8_exec_run
+#check_std_axioms KrakenRefinement.Model.NarrowMul.nmul16_exec_run
+#check_std_axioms KrakenRefinement.Model.NarrowMul.nimul16_exec_run
+#check_std_axioms KrakenRefinement.Sim.NarrowMul.mul8_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMul.imul8_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMul.mul16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMul.imul16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMul.instrSim_nmul8
+#check_std_axioms KrakenRefinement.Sim.NarrowMul.instrSim_nmul16
+#check_std_axioms KrakenRefinement.Sim.NarrowMul.instrSim_narrowMul
+#check_axioms_le KrakenRefinement.Sim.NarrowMul.Classify.narrowMulB_sound [propext]
+#check_std_axioms KrakenRefinement.Ext.narrowMul_le_ext
+#check_std_axioms KrakenRefinement.Ext.narrowMulProg_progIn
+#check_axioms_le KrakenRefinement.Ext.narrowMulProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.narrowMulB_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.narrowMul_encodable
+#check_std_axioms KrakenRefinement.Ext.mulHigh_first_step
+#check_std_axioms KrakenRefinement.Ext.imulDx_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_mulHigh_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_imulDx_witness
+section ConcreteNarrowMul
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_mulHigh_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_imulDx_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteNarrowMul
+-- Stage S6 (round 2), 16-bit two- and three-operand imul
+#check_std_axioms KrakenRefinement.Model.NarrowImul.nimul_rm16_exec_run
+#check_std_axioms KrakenRefinement.Model.NarrowImul.nimul_rmi16_exec_run
+#check_std_axioms KrakenRefinement.Sim.NarrowImul.imulRR16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowImul.imulRI16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowImul.enc_imul16_rr
+#check_std_axioms KrakenRefinement.Sim.NarrowImul.enc_imul16_ri
+#check_std_axioms KrakenRefinement.Sim.NarrowImul.decode_66_0f
+#check_std_axioms KrakenRefinement.Sim.NarrowImul.rri_decode
+#check_std_axioms KrakenRefinement.Sim.NarrowImul.instrSim_imulRR16
+#check_std_axioms KrakenRefinement.Sim.NarrowImul.instrSim_imulRI16
+#check_std_axioms KrakenRefinement.Sim.NarrowImul.instrSim_narrowImul
+#check_axioms_le KrakenRefinement.Sim.NarrowImul.Classify.narrowImulB_sound [propext]
+#check_std_axioms KrakenRefinement.Ext.narrowImul_le_ext
+#check_std_axioms KrakenRefinement.Ext.narrowImulProg_progIn
+#check_axioms_le KrakenRefinement.Ext.narrowImulProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.narrowImulB_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.narrowImul_encodable
+#check_std_axioms KrakenRefinement.Ext.imulRR_first_step
+#check_std_axioms KrakenRefinement.Ext.imulRI_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_imulRR_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_imulRI_witness
+section ConcreteNarrowImul
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_imulRR_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_imulRI_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteNarrowImul

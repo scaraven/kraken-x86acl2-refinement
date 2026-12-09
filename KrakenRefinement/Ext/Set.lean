@@ -15,6 +15,10 @@ import KrakenRefinement.Sim.Forms.MemSrc
 import KrakenRefinement.Sim.Forms.MemIx
 import KrakenRefinement.Sim.Forms.Bts
 import KrakenRefinement.Sim.Forms.Bts16
+import KrakenRefinement.Sim.Forms.NarrowShift
+import KrakenRefinement.Sim.Forms.NarrowCarry
+import KrakenRefinement.Sim.Forms.NarrowMul
+import KrakenRefinement.Sim.Forms.NarrowImul
 
 /-!
 # `S_ext`: the extended instruction set under the unchanged encoder `Enc.enc`
@@ -85,6 +89,10 @@ def S_A (i : Instr) : Prop :=
   ∨ Sim.MemIx.S_memIx i
   ∨ Sim.Bts.S_bts i
   ∨ Sim.Bts.S_bts16 i
+  ∨ Sim.NarrowShift.S_narrowShift i
+  ∨ Sim.NarrowCarry.S_narrowCarry i
+  ∨ Sim.NarrowMul.S_narrowMul i
+  ∨ Sim.NarrowImul.S_narrowImul i
 
 set_option linter.unusedVariables false in
 /-- Group B (EXTEND-ABC §1.4): the disjunction of the landed B batches (string operations,

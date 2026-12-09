@@ -8,8 +8,10 @@ the repository root:
   HW_CASES=cases.tsv HW_OUT=v.jsonl timeout 900 lake env lean test/hw/RunCases.lean
 
 One case per line: `name<TAB>instruction (AT&T)<TAB>reg=hex,...<TAB>CZSO[<TAB>FIFTH]`
-(start CF, ZF, SF, OF as four 0/1 digits). Every GPR other than rsp that the line does not name is
-0; rsp, the stack and heap are lockstep3's (`Forms.startState`); PF and AF are drawn by
+(start CF, ZF, SF, OF as four 0/1 digits). The optional environment variable `HW_HINT` (`swap`,
+`noAcc` or `immLong`, that is `imm := .long`; any other non-empty value is an error) encodes every
+case under that `Enc.Hint` instead of the default one. Every GPR other
+than rsp that the line does not name is 0; rsp, the stack and heap are lockstep3's (`Forms.startState`); PF and AF are drawn by
 `startState`'s generator. The optional fifth column is either
 - the word `got`: map lockstep3's 8-byte GOT slot at `gotAddr` (0x600000, holding the address of
   `F`), the one data region below 2^32, which the address-size-32 memory cases (`addr32/`) access;
@@ -27,6 +29,11 @@ def casesMain : IO Unit := do
   let info ← IO.mkRef (Json.mkObj [])
   let cx : HwVec.Ctx := { out, info, step := ← IO.mkRef 0, count := ← IO.mkRef 0 }
   let opts : Opts := { blockEval := false, onStep := some (HwVec.hook cx) }
+  -- `HW_HINT` (optional): `swap`, `noAcc` or `immLong` selects that encoder hint for every case.
+  let hint0 : Enc.Hint ← match (← IO.getEnv "HW_HINT").getD "" with
+    | "" => pure {} | "swap" => pure { swap := true } | "noAcc" => pure { noAcc := true }
+    | "immLong" => pure { imm := Enc.Choice.long }
+    | v => throw (IO.userError s!"HW_HINT={v}: expected unset, swap, noAcc or immLong")
   let lines := ((← IO.FS.readFile path).splitOn "\n").filter fun l => l != "" && !l.startsWith "#"
   for (l, i) in lines.zip (List.range lines.length) do
     let (name, text, regs, fl, mem) ← match l.splitOn "\t" with
@@ -51,7 +58,7 @@ def casesMain : IO Unit := do
     info.set (Json.mkObj [("suite", toJson "repro"), ("case", toJson name)])
     let src := s!"start:\n  {text}\nend:\n  nop\nF:\n  ret\n"
     let prog ← try Kraken.X64.Parser.parse src catch e => IO.eprintln s!"{name}: parse: {e}"; continue
-    let hintF : Nat → Enc.Hint := fun _ => {}
+    let hintF : Nat → Enc.Hint := fun _ => hint0
     let got : Label → Option Int64 := fun _ => some (Int64.ofNat gotAddr)
     match fixSizes prog codeStart hintF got (prog.toArray.map fun _ => 4) with
     | .error e => IO.eprintln s!"{name}: layout: {e}"

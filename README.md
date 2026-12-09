@@ -140,6 +140,20 @@ Each stage of round 2 is recorded in [doc/design/EXTEND-2.md](doc/design/EXTEND-
   `bts` forms at W16 and 6 `btc` forms); witnesses `headline_ext_btsRax_witness`,
   `headline_ext_btcR11_witness` and `headline_ext_bts16Ax_witness`; 58 hardware vectors
   (`test/hw/s3/`), all agree.
+- **S6, narrow shifts** (`S_narrowShift`, appended to `S_A`; [doc/design/EXTEND-2.md](doc/design/EXTEND-2.md)
+  "Stage S6 as landed"): `sar` r8/r16 by imm8 and `cl`, `shl`/`shr` r16 by imm8, `shl`/`shr`
+  r8/r16 by `cl`, every count (10 cells; low-byte registers, not `ah`..`bh`). 6,779 hardware
+  vectors over all 42 cells of the S6 brief (`test/hw/s6/`), 4,221 of them on the 10 proved
+  cells, all agreeing.
+- **S6, narrow `adc`/`sbb`** (`S_narrowCarry`, appended to `S_A`): `adc`/`sbb` r8/r16 with a
+  register or an immediate source, every register including `ah`..`bh` (8 cells; 792 of the
+  S6 vectors, plus 804 in the `swap`/`noAcc`/`imm := .long` encodings, `test/hw/s6/hint/`, all agreeing).
+- **S6, narrow one-operand `mul`/`imul`** (`S_narrowMul`, appended to `S_A`): `mul`/`imul` r8
+  (`ax := al * r8`) and r16 (`dx:ax := ax * r16`), every source register including `ah`..`bh`
+  and `dx` (4 cells; 216 of the S6 vectors, all agreeing).
+- **S6, 16-bit `imul` r,r and r,r,imm** (`S_narrowImul`, appended to `S_A`): `imul r16, r16`,
+  `imul r16, r16, imm` and `imul r16, imm`, every 16-bit register and immediate (2 cells; 176 of
+  the S6 vectors, all agreeing). The other 16 provable cells of the S6 brief are not proved yet.
 
 ## Design
 
