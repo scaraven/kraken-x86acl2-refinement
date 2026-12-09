@@ -1,0 +1,25 @@
+# Draft issues for acl2/acl2 (not posted)
+
+| draft | bug | reproducer |
+|---|---|---|
+| `9-model-sse-align/drafts/acl2-issue.md` | I-9: misaligned `movaps`/`movapd`/`movdqa`, legacy-SSE `paddd`/`pshufd` complete instead of #GP(0) | `9-model-sse-align/drafts/movaps_align.c` (`.out`) |
+| `1-noncanonical-control-transfer/drafts/acl2-issue.md` | I-1b: a `ret` that leaves RSP non-canonical is a model error, and such a `pop` raises #SS(0); hardware completes both and raises #SS only on the next access | `1-noncanonical-control-transfer/drafts/rsp_noncanonical.c` (`.out`) |
+
+Not drafted, and why:
+
+- I-6 (narrow rotates) and I-7 (ymm store) are in the Sail translator (rems-project/sail-x86-from-acl2), which is out of scope as stale. ACL2 itself is correct for both.
+- I-8 (`bts`) was lean-sail's `set_slice_int` at the pinned v6 (`c816ea7a`). Upstream lean-sail `main` already replaces only `len` bits at `lo`, so it is fixed there. ACL2 is correct.
+- Kraken: I-1a (#301, fix #313), I-4 (#303), I-5 (#310), #290 and #291 are already filed.
+- leanVM: I-2 is fixed by #992, on the branch of #990.
+
+Duplicate check (2026-12-09): no acl2/acl2 issue matches. I searched for movaps, alignment, misaligned, canonical, #GP, rsp and x86, and read #1528 (other instructions) and #2066 (bt memory base, fixed).
+
+ACL2 has no CONTRIBUTING file, no issue template and no rule on AI-written content (`how-to-contribute` in `books/system/doc/acl2-doc.lisp`). Bugs go to GitHub Issues, and fix PRs target the `testing` branch.
+
+Before posting:
+
+1. Read the draft and rewrite in your own words wherever it does not sound like you.
+2. Fill in the `<<…>>` placeholders: the disclosure line (what you checked yourself) and the attached `.c` file.
+3. Run the reproducer yourself.
+4. The ACL2 model output in "The model:" comes from `issues/acl2-runs/`. Rerun it if you want to quote it as your own.
+5. ACL2's canonical width is 48 bits; the host here has 5-level paging (57 bits). The hardware example uses 2^56, which is non-canonical at both widths. The model runs use 2^47.

@@ -1,0 +1,12 @@
+movaps (%r), %xmm0 [0F 28]   offset  0: completed
+movaps %xmm0, (%r) [0F 29]   offset  0: completed
+movdqa (%r), %xmm0 [66 0F 6F] offset  0: completed
+movaps (%r), %xmm0 [0F 28]   offset  1: signal 11 si_code 128 (SI_KERNEL: #GP)
+movaps %xmm0, (%r) [0F 29]   offset  1: signal 11 si_code 128 (SI_KERNEL: #GP)
+movdqa (%r), %xmm0 [66 0F 6F] offset  1: signal 11 si_code 128 (SI_KERNEL: #GP)
+movaps (%r), %xmm0 [0F 28]   offset  4: signal 11 si_code 128 (SI_KERNEL: #GP)
+movaps %xmm0, (%r) [0F 29]   offset  4: signal 11 si_code 128 (SI_KERNEL: #GP)
+movdqa (%r), %xmm0 [66 0F 6F] offset  4: signal 11 si_code 128 (SI_KERNEL: #GP)
+movaps (%r), %xmm0 [0F 28]   offset  8: signal 11 si_code 128 (SI_KERNEL: #GP)
+movaps %xmm0, (%r) [0F 29]   offset  8: signal 11 si_code 128 (SI_KERNEL: #GP)
+movdqa (%r), %xmm0 [66 0F 6F] offset  8: signal 11 si_code 128 (SI_KERNEL: #GP)

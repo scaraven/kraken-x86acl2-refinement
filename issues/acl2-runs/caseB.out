@@ -1,0 +1,113 @@
+This is SBCL 2.6.11, an implementation of ANSI Common Lisp.
+More information about SBCL is available at <http://www.sbcl.org/>.
+
+SBCL is free software, provided as is, with absolutely no warranty.
+It is mostly in the public domain; some portions are provided under
+BSD-style licenses.  See the CREDITS and COPYING files in the
+distribution for more information.
+
+ ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ + ACL2 Version 8.7+ (a development snapshot based on ACL2 Version 8.7) +
+ +   built December 4, 2026  11:37:35.                                  +
+ +   (Git commit hash: 78cd95edcb98f3c37cfd8b87d9a28644f83638ee)        +
+ + Copyright (C) 2026, Regents of the University of Texas.              +
+ + ACL2 comes with ABSOLUTELY NO WARRANTY.  This is free software and   +
+ + you are welcome to redistribute it under certain conditions.  For    +
+ + details, see the LICENSE file distributed with ACL2.                 +
+ ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Project-dir-alist:
+((:SYSTEM . "/home/devops/riscv-fuzz/acl2/books/")).
+Type :help for help.
+Type (quit) to quit completely out of ACL2.
+
+ACL2 !>
+TTAG NOTE (for included book): Adding ttag :INSTRUMENT from book /home/devops/riscv-fuzz/acl2/books/projects/x86isa/tools/execution/instrument/top.
+
+TTAG NOTE (for included book): Adding ttag :OTHER-NON-DET from book /home/devops/riscv-fuzz/acl2/books/projects/x86isa/tools/execution/top.
+
+TTAG NOTE (for included book): Adding ttag :UNDEF-FLG from book /home/devops/riscv-fuzz/acl2/books/projects/x86isa/tools/execution/top.
+Bitops Note: disabling FLOOR, MOD, EXPT, ASH, EVENP, ODDP, LOGBITP,
+LOGBIT, LOGIOR, LOGAND, LOGNOT, LOGXOR, LOGITE, LOGCONS, LOGCAR, LOGCDR,
+LOGHEAD, LOGTAIL, INTEGER-LENGTH, LOGMASKP, LOGEXT, LOGAPP, LOGREV,
+B-EQV, B-NAND, B-NOR, B-ANDC1, B-ANDC2, B-ORC1, B-ORC2, B-NOT, B-AND,
+B-IOR, B-XOR, B-ITE, BFIX, BITP and LOGCOUNT.
+
+
+Summary
+Form:  ( INCLUDE-BOOK "projects/x86isa/tools/execution/top" ...)
+Rules: NIL
+Time:  7.07 seconds (prove: 0.00, print: 0.02, other: 7.05)
+ "/home/devops/riscv-fuzz/acl2/books/projects/x86isa/tools/execution/top.lisp"
+ACL2 !> "X86ISA"
+X86ISA !> (PROOF-TREE PROVE EVENT SUMMARY)
+X86ISA !> QWORD-BYTES
+X86ISA !> RUN-CASE
+X86ISA !><state>
+X86ISA !>
+ACL2 Warning [Invariant-risk] in RUN-CASE:  Invariant-risk has been
+detected for a call of function RUN-CASE (as possibly leading to an
+ill-guarded call of UPDATE-SEG-HIDDEN-ATTR$CI); see :DOC invariant-
+risk.
+
+
+==== B1 ret (C3), rsp=0x7FFFFFFFFFF8 -> new rsp 0x800000000000 (non-
+canonical) ====
+init flg = NIL  app-view = T  64-bit-modep = T
+before: rip = 401000  rsp = 7FFFFFFFFFF8  rax = 1111
+after : ms = 
+((X86-RET :RIP 401000
+          :IMM-RML16-ERROR (:NON-CANONICAL-STACK-ADDRESS 800000000000)))
+
+after : fault = NIL
+after : rip = 401000  rsp = 7FFFFFFFFFF8  rax = 1111
+<x86>
+X86ISA !>
+ACL2 Warning [Invariant-risk] in RUN-CASE:  Invariant-risk has been
+detected for a call of function RUN-CASE (as possibly leading to an
+ill-guarded call of UPDATE-SEG-HIDDEN-ATTR$CI); see :DOC invariant-
+risk.
+
+
+==== B2 pop rax (58), rsp=0x7FFFFFFFFFF8 -> new rsp 0x800000000000
+(non-canonical) ====
+init flg = NIL  app-view = T  64-bit-modep = T
+before: rip = 401000  rsp = 7FFFFFFFFFF8  rax = 1111
+after : ms = NIL
+after : fault = 
+((X86-POP-GENERAL-REGISTER :RIP 401000
+                           :SS 0
+                           :POP (:NON-CANONICAL-STACK-ADDRESS 800000000000)))
+
+after : rip = 401000  rsp = 7FFFFFFFFFF8  rax = 1111
+<x86>
+X86ISA !>
+ACL2 Warning [Invariant-risk] in RUN-CASE:  Invariant-risk has been
+detected for a call of function RUN-CASE (as possibly leading to an
+ill-guarded call of UPDATE-SEG-HIDDEN-ATTR$CI); see :DOC invariant-
+risk.
+
+
+==== B3 ret (C3), rsp=0x7FFFFFFFFFF0 control -> new rsp 0x7FFFFFFFFFF8
+====
+init flg = NIL  app-view = T  64-bit-modep = T
+before: rip = 401000  rsp = 7FFFFFFFFFF0  rax = 1111
+after : ms = NIL
+after : fault = NIL
+after : rip = 402000  rsp = 7FFFFFFFFFF8  rax = 1111
+<x86>
+X86ISA !>
+ACL2 Warning [Invariant-risk] in RUN-CASE:  Invariant-risk has been
+detected for a call of function RUN-CASE (as possibly leading to an
+ill-guarded call of UPDATE-SEG-HIDDEN-ATTR$CI); see :DOC invariant-
+risk.
+
+
+==== B4 pop rax (58), rsp=0x7FFFFFFFFFF0 control ====
+init flg = NIL  app-view = T  64-bit-modep = T
+before: rip = 401000  rsp = 7FFFFFFFFFF0  rax = 1111
+after : ms = NIL
+after : fault = NIL
+after : rip = 401001  rsp = 7FFFFFFFFFF8  rax = 402000
+<x86>
+X86ISA !>Bye.
