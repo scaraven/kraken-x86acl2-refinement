@@ -23,9 +23,9 @@ namespace KrakenRefinement.Ext
 
 /-- The instructions whose operation upstream Kraken added after the fork, less the forms stage
 S1 proved (the bit counts at 64, 32 and 16 bits with a register source, or a memory source at
-address size 64, any operand since stage S7; `shlx/`sarx`/`shrx`/`rorx` at 64 and 32 bits with register
-operands), and the `btc` forms stage S3 proved (`S_bts`, `S_bts16`: a register destination at
-W64, W32 or W16 with a register or immediate offset). -/
+address size 64, any operand since stage S7; `shlx`/`sarx`/`shrx`/`rorx` at 64 and 32 bits with
+register operands), and the `btc` forms stage S3 proved (`S_bts`, `S_bts16`: a register destination
+at W64, W32 or W16 with a register or immediate offset). -/
 def upstreamOpB : Instr → Bool
   | .regular _ .W64 (.tzcnt (.low _ .W64) (.reg (.low _ .W64)))
   | .regular _ .W32 (.tzcnt (.low _ .W32) (.reg (.low _ .W32)))
@@ -81,10 +81,11 @@ theorem extX_not_upstreamOp : ∀ i, S_extX i → upstreamOpB i = false := by
 
 /-- No operation added by upstream Kraken after the fork is in `S_extX`, except the bit counts at
 64, 32 and 16 bits with a register source or a memory source at address size 64 (stage S1; any
-operand, stage S7) and `shlx`/`sarx`/`shrx`/`rorx` with register operands at 64 and 32 bits
-(stage S1), and `btc` on a 64-, 32- or 16-bit register destination with a register or immediate
-offset (stage S3): the bit counts at 8 bits or with a memory operand at address size 32, the BMI2 operations with a memory source or at 8 or 16 bits, and
-`btc` with a memory destination, a memory offset or at 8 bits, are not. -/
+operand, stage S7) and `shlx`/`sarx`/`shrx`/`rorx` with register operands at 64 and 32 bits (stage
+S1), and `btc` on a 64-, 32- or 16-bit register destination with a register or immediate offset
+(stage S3): the bit counts at 8 bits or with a memory operand at address size 32, the BMI2
+operations with a memory source or at 8 or 16 bits, and `btc` with a memory destination, a memory
+offset or at 8 bits, are not. -/
 theorem not_extX_upstream_ops (aw w aw' : Width) (v : AvxWidth) :
     (∀ d m, aw ≠ .W64 → ¬ S_extX (.regular aw w (.tzcnt d (.mem m)))) ∧
     (w = .W8 → ∀ d x, ¬ S_extX (.regular aw w (.tzcnt d x))) ∧
