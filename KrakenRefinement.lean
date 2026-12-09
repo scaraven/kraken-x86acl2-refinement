@@ -264,3 +264,11 @@ import KrakenRefinement.Sim.Forms.NarrowMul
 import KrakenRefinement.Sim.Forms.NarrowMul.Sound
 import KrakenRefinement.Ext.NarrowMul
 import KrakenRefinement.Ext.NarrowMulWitness
+import KrakenRefinement.Model.Forms.NarrowImul.Exec
+import KrakenRefinement.Sim.Forms.NarrowImul.Decode
+import KrakenRefinement.Sim.Forms.NarrowImul.Sim
+import KrakenRefinement.Sim.Forms.NarrowImul.Classify
+import KrakenRefinement.Sim.Forms.NarrowImul
+import KrakenRefinement.Sim.Forms.NarrowImul.Sound
+import KrakenRefinement.Ext.NarrowImul
+import KrakenRefinement.Ext.NarrowImulWitness
