@@ -152,9 +152,10 @@ theorem instrSim_padddRR : InstrSimFor Enc.encX SsePadddRR := by
   have hz := hR.regs.2
   obtain ⟨hmd3, hregf, hrmf⟩ := modrm_fields_any 3 (Enc.mmNum a) (Enc.mmNum b) (by decide)
   have hrl : rx.length ≤ 1 := by rcases hrx with rfl | ⟨y, rfl, -⟩ <;> simp
-  have hL : ([0x66] ++ rx ++ [0x0f, 0xfe, Enc.modrm 3 (Enc.mmNum a) (Enc.mmNum b)]).length ≤ 15 := by
-    simp; omega
-  obtain ⟨pf, hadr, hseg, hlck, hfde⟩ := decode_sse hm hrip (.inr (.inl rfl)) hrx rfl hbytes hcan
+  have hL : ([0x66] ++ rx ++ [0x0f, 0xfe, Enc.modrm 3 (Enc.mmNum a) (Enc.mmNum b)]).length ≤
+      15 := by simp; omega
+  obtain ⟨pf, hadr, hseg, hlck, hfde⟩ :=
+    decode_sse hm hrip (.inr (.inl rfl)) hrx rfl hbytes hcan
     (by rw [hmd3]) 0x66#8 (by decide) (by decide)
   have iR := regIdx_vec (k := 2#2) (rex := rxv rx) _ ha hR'
   have iB := regIdx_vec (k := 0#2) (rex := rxv rx) _ hb hB'
@@ -196,8 +197,8 @@ theorem instrSim_pshufdRR : InstrSimFor Enc.encX SsePshufdRR := by
   have hz := hR.regs.2
   obtain ⟨hmd3, hregf, hrmf⟩ := modrm_fields_any 3 (Enc.mmNum a) (Enc.mmNum b) (by decide)
   have hrl : rx.length ≤ 1 := by rcases hrx with rfl | ⟨y, rfl, -⟩ <;> simp
-  obtain ⟨H, hH⟩ : ∃ H, H = [0x66] ++ rx ++ [0x0f, 0x70, Enc.modrm 3 (Enc.mmNum a) (Enc.mmNum b)] :=
-    ⟨_, rfl⟩
+  obtain ⟨H, hH⟩ :
+      ∃ H, H = [0x66] ++ rx ++ [0x0f, 0x70, Enc.modrm 3 (Enc.mmNum a) (Enc.mmNum b)] := ⟨_, rfl⟩
   rw [← hH] at hbs'
   have hHl : H.length = rx.length + 4 := by rw [hH]; simp
   have hbl : bs.length = H.length + 1 := by rw [hbs']; simp [Enc.leBytes]

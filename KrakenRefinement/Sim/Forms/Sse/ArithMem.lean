@@ -67,7 +67,8 @@ theorem enc_padddM {L : Labels} {ad : Int64} {h : Enc.HintX} {a : RegMm} {b : Re
       Enc.firstFit L ad = some bs) :
     Enc.mmNum a < 16 ∧ IxOk ix ∧ ∃ rx,
       Enc.rex false (decide (8 ≤ Enc.mmNum a)) (ixX ix) (decide (8 ≤ Enc.regNum b)) false
-        false = some rx ∧ AShape L ad ([0x66] ++ rx ++ [0x0f, 0xfe]) (Enc.mmNum a) b ix e [] bs := by
+        false = some rx ∧
+      AShape L ad ([0x66] ++ rx ++ [0x0f, 0xfe]) (Enc.mmNum a) b ix e [] bs := by
   simp only [Enc.avxForms, Enc.vecRmMod] at he
   cases hv : Enc.vecNum (.xmm a) with
   | none => simp [hv] at he
@@ -103,7 +104,8 @@ theorem enc_pshufdM {L : Labels} {ad : Int64} {h : Enc.HintX} {a : RegMm} {b : R
 theorem dispatch_FE_run [SailChoice] {σ : XState} (h : UserMode64 σ) {pf : BitVec 52}
     (hlck : _get_prefixes_lck pf = 0) (sr tr rex modrm sib) :
     (two_byte_opcode_execute .Mode_64bit sr tr pf 0x66#8 rex (0xfe : UInt8).toBitVec modrm
-      sib).run σ = (x86_paddb_paddw_paddd_paddq_sse .Mode_64bit sr tr pf rex 0xFE#8 modrm sib).run σ := by
+      sib).run σ =
+      (x86_paddb_paddw_paddd_paddq_sse .Mode_64bit sr tr pf rex 0xFE#8 modrm sib).run σ := by
   rw [show (0xfe : UInt8).toBitVec = 0xFE#8 from rfl, dispatch_66_FE,
     legacy_run h _ (by decide) _ (by decide) hlck]
 
@@ -150,7 +152,8 @@ theorem instrSim_padddM : InstrSimFor Enc.encX SsePadddM := by
   simp only [hreg, regIdx_vec (k := 2#2) (Enc.mmNum a) ha hR', rbAccN_ofBytes,
     xmmSet_zmmVec σ _ a ha, zmmVec_xmm _ _ ha] at hrun
   rw [← hl'] at hrun
-  exact sim_zmm_rip hR (hfde.trans ((dispatch_FE_run hm hlck _ _ _ _ _).trans hrun)) hQ rfl rfl rfl rfl rfl
+  exact sim_zmm_rip hR (hfde.trans ((dispatch_FE_run hm hlck _ _ _ _ _).trans hrun)) hQ rfl rfl
+    rfl rfl rfl
     (by rw [hpc]; generalize bs.length = L; simp) hC.1
 
 theorem instrSim_pshufdM : InstrSimFor Enc.encX SsePshufdM := by

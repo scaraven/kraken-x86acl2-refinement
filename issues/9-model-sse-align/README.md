@@ -41,3 +41,17 @@ No static exclusion. The refinement asks nothing of a step whose Kraken effect i
 (`Effects.All` of `gp_unaligned`), so the misaligned case is vacuous for `InstrSimFor`, and the
 aligned case is proved (`Sim.Sse.instrSim_sseMovLoad`, `instrSim_sseMovStore`). The gap matters
 only to a reading of the model as a fault oracle: the model does not predict this #GP.
+
+## Addendum (stage E14): `paddd` and `pshufd` with a memory source
+
+The same gap holds for legacy SSE `paddd xmm, m128` (`66 0F FE`) and `pshufd xmm, m128, imm8`
+(`66 0F 70`): both require a 16-byte aligned operand (the CPU raises #GP otherwise), Kraken reads
+the source with `checkAlign := true`, and the model's handlers (`x86_paddb_paddw_paddd_paddq_sse`,
+`x86_pshufd`) reach `x86_operand_from_modr_m_and_sib_bytes` with `inst_ac? := true`, which under
+`UserMode64` checks nothing. In `test/hw/sse/arith/run_arith_mem.out`, all 96 misaligned cases
+(offsets 4 and 8; `paddd`, `pshufd` 0x1b and 0x39; xmm3 and xmm9; eight addressing forms) are
+CPU SIGSEGV si_code 128, Kraken `gp_unaligned`, model completes; the 48 aligned cases agree on all
+three. In Lean, `Model.Sse.paddd_mem_run` and `pshufd_mem_run`
+(`KrakenRefinement/Model/Forms/Sse/ArithMem.lean`) carry no alignment hypothesis. Handling as
+above: no exclusion; `Sim.Sse.instrSim_padddM` and `instrSim_pshufdM` are proved for every
+address and have content at aligned ones.

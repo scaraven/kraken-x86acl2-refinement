@@ -6,8 +6,8 @@ same bytes and start registers the CPU ran in `run_arith.sh`). For each line of 
 model starts with zmm0..zmm15 := `EmitArith.lean`'s `seed` (restated here as `seedVal`), the bytes
 at `pc0`, and runs one step under the trivial choice source. It must reach the line's Kraken
 result in all 512 bits of zmm0..zmm15, leave rflags unchanged and set rip to `pc0 + length`.
-CPU = Kraken is `check_arith.py`'s check, so together the three agree on these cases. Run from the repository
-root, after `lake build Lockstep3.Core`:
+CPU = Kraken is `check_arith.py`'s check, so together the three agree on these cases. Run from
+the repository root, after `lake build Lockstep3.Core`:
 
   HW_CASES=WORKDIR/cases.tsv timeout 900 lake env lean test/hw/sse/arith/ModelArith.lean
 

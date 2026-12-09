@@ -195,8 +195,8 @@ theorem pshufd_rr_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (x86_pshufd .Mode_64bit (pc.setWidth 48) ((pc + BitVec.ofNat 64 L).setWidth 48) pf rex 0x70#8
         modrm sib).run σ = .ok ()
       (xmmSet σ Z (reg_index (_get_modr_m_reg modrm) rex 2#2)
-        (((Z[(reg_index (_get_modr_m_r_m modrm) rex 0#2).toNat]'(by omega)).setWidth 128).shuffleDwords
-          ib)
+        (((Z[(reg_index (_get_modr_m_r_m modrm) rex 0#2).toNat]'(by omega)).setWidth
+          128).shuffleDwords ib)
         (pc + BitVec.ofNat 64 (L + 1))) := by
   have hc0 : Canonical pc := canonical_of_offsets hc
   have hcL : Canonical (pc + BitVec.ofNat 64 L) := hc L (by omega)
