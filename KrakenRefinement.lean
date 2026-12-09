@@ -236,3 +236,11 @@ import KrakenRefinement.Sim.Forms.Sse.Arith
 import KrakenRefinement.Ext.SseArithWitness
 import KrakenRefinement.Model.Forms.Sse.ArithMem
 import KrakenRefinement.Sim.Forms.Sse.ArithMem
+import KrakenRefinement.Model.Forms.BitCount.Spec
+import KrakenRefinement.Model.Forms.BitCount.Exec
+import KrakenRefinement.Sim.Forms.BitCount.Forms
+import KrakenRefinement.Sim.Forms.BitCount
+import KrakenRefinement.Sim.Forms.BitCount.Classify
+import KrakenRefinement.Sim.Forms.BitCount.Sound
+import KrakenRefinement.Ext.BitCount
+import KrakenRefinement.Ext.BitCountWitness

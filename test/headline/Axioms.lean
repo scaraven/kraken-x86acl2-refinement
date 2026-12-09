@@ -43,6 +43,8 @@ import KrakenRefinement.Ext.VexCWitness
 import KrakenRefinement.Ext.SseMemWitness
 import KrakenRefinement.Ext.VexMemWitness
 import KrakenRefinement.Ext.SseArithWitness
+import KrakenRefinement.Ext.BitCount
+import KrakenRefinement.Ext.BitCountWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -854,3 +856,44 @@ end ConcreteSseArith
 #check_std_axioms KrakenRefinement.Sim.Sse.instrSim_padddM
 #check_std_axioms KrakenRefinement.Sim.Sse.instrSim_pshufdM
 #check_std_axioms KrakenRefinement.Sim.Sse.instrSim_sseArithM
+/-! Stage S1 (`BitCount`): tzcnt, lzcnt, popcnt, bsr register forms at 64 and 32 bits. -/
+#check_std_axioms KrakenRefinement.Model.BitCount.tzcnt_eq
+#check_std_axioms KrakenRefinement.Model.BitCount.lzcnt_eq
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr_eq
+#check_std_axioms KrakenRefinement.Model.BitCount.toNat_ctz
+#check_std_axioms KrakenRefinement.Model.BitCount.toNat_clz
+#check_std_axioms KrakenRefinement.Model.BitCount.toNat_cpop'
+#check_std_axioms KrakenRefinement.Model.BitCount.toNat_bsr
+#check_std_axioms KrakenRefinement.Model.BitCount.tzcnt_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.tzcnt32_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.lzcnt_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.lzcnt32_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.popcnt_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.popcnt32_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr32_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr_zero_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr32_zero_exec_run
+#check_std_axioms KrakenRefinement.Sim.BitCount.decode_pre
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_tzcntRR64
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_tzcntRR32
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_lzcntRR64
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_lzcntRR32
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_popcntRR64
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_popcntRR32
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_bsrRR64
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_bsrRR32
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_bitCount
+#check_axioms_le KrakenRefinement.Sim.BitCount.Classify.bitCountB_sound [propext]
+#check_std_axioms KrakenRefinement.Ext.bitCount_le_ext
+#check_std_axioms KrakenRefinement.Ext.bitCountProg_progIn
+#check_axioms_le KrakenRefinement.Ext.bitCountProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.bitCountB_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.bitCount_encodable
+#check_std_axioms KrakenRefinement.Ext.tzcntRax_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_tzcnt_witness
+section ConcreteBitCount
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_tzcnt_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteBitCount
