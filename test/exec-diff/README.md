@@ -6,6 +6,26 @@
 compute what the originals compute is **not proved** (Lean cannot unfold a `partial def`); this test
 is the evidence for it, and mirror fidelity is a TCB item (`doc/evidence/exec-link.md`).
 
+## Port to upstream Kraken (2026-12-09)
+
+Kraken is now `scaraven/kraken@f714b538` (upstream main 5b3a3cbd plus PR #274;
+`doc/PORT-KRAKEN-MAIN.md`). Upstream's `Executable.eval` runs one `Executable.step` per call and
+takes plain `Labels` (default `e.labels`): there is no `labels = none` path, no GOT refusal and no
+`straightline`. The harness follows: the `labels = none`, GOT-refusal and "without labels"
+variants below are gone, and the divergence walk steps with Kraken's `Executable.step`. On the new
+pin: corpus 2 agrees 39/39 with 0 mismatches; the mutation checks report 14 (`runstart`) and 10
+(`const`) mismatches and fail, as they should; corpora 1+3 give
+
+```
+eval-vs-evalT cases: 2246, agree: 1707, skipped (outOfFuel): 539, of which shown divergent (block-start state repeats): 531
+evalEffects-vs-evalEffectsT cases: 39402, agree: 39402
+divergence walks: block transitions by Kraken's handler 17486, disagreeing with the mirror 0
+max (prog.map fakeSizeBound).sum over the eval cases: 1290 (fakeHost needs < 65536)
+mismatches: 0
+```
+
+Corpus 4 (leanXMSS) was not rerun. The sections below describe the run on the fork 6930e39c.
+
 ## Command
 
 From the repository root (Kraken's runner is built as a library from the read-only checkout; the
