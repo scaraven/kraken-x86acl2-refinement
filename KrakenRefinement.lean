@@ -214,3 +214,4 @@ import KrakenRefinement.Sim.Forms.VexPadd
 import KrakenRefinement.Model.Forms.Vex.Mulx
 import KrakenRefinement.Sim.Forms.Vex.Mulx
 import KrakenRefinement.Sim.Forms.VexMulx
+import KrakenRefinement.Ext.VexCWitness

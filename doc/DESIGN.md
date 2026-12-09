@@ -1927,6 +1927,13 @@ through `add`, `vmovdqu ymm` and `vzeroupper` (`KR/Ext/VexWitness.lean`) is prov
 hardware vectors (distinct encodings) in `test/hw/vex/`, CPU against Kraken executed. Not done: `vpaddd`, `mulx`, the
 VEX and SSE memory forms, `paddd`, `pshufd`, and model-executed ymm vectors (EXTEND-ABC, "Stage
 E12 as landed", with costs).
+*Stage E13a (partial).* `S_C` also holds `S_vexPadd` (`vpaddd` xmm/ymm, three registers, both
+source orders) and `S_mulx` (`mulx` r64/r32 with a register source, including hi = lo). The
+model's `simd_add_spec` at 32-bit lanes is proved equal to Kraken's `packedBinOp 32 (+)` at any
+width `32*k`, `k < 1024` (`KR/Model/Lib/Simd.lean`). Classifier `extXCB` and an encoded program
+with both batches (`KR/Ext/VexCWitness.lean`; no Kraken run). There are 56 `vpaddd` and 140
+`mulx` hardware vectors in `test/hw/vex/`, CPU against Kraken executed, all agree. Not done: the
+VEX memory forms (EXTEND-ABC, "Stage E13a as landed", with costs).
 *Stage E1.* `S_A` gains `S_aluCarry` (the ten `adc`/`sbb` forms of A-1) and `S_reg32` (the
 17 A-16 forms; EXTEND-ABC §5.1 lists them and what E1 did not test).
 `KR/Ext/E1/` holds the embeddings, a 31-instruction test program with `ProgIn S_ext` and

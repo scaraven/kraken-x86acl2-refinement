@@ -52,8 +52,9 @@ def vexProg : Program :=
 
 theorem vexProg_classified : allInstrs extXVB vexProg = true := by decide +kernel
 
-/-- The classifier accepts the landed VEX forms and rejects the neighbouring forms that are not
-in `S_extX`: VEX moves with a memory operand (both directions, both widths), `vpaddd`, `mulx`. -/
+/-- The classifier accepts the landed VEX forms and rejects the neighbouring forms outside
+`S_vex`: VEX moves with a memory operand (both directions, both widths), `vpaddd`, `mulx` (the
+last two are in `S_extX` since stage E13a, classified by `extXCB` in `Ext/VexCWitness.lean`). -/
 theorem extXVB_cases :
     [Instr.avx .W64 .W128 (.vmovups (.avx (.xmm .mm1)) (.avx (.xmm .mm9))),
      .avx .W64 .W128 (.vmovdqu (.avx (.xmm .mm12)) (.avx (.xmm .mm2))),

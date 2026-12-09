@@ -36,6 +36,7 @@ import KrakenRefinement.Ext.RepJointWitness
 import KrakenRefinement.Ext.VexWitness
 import KrakenRefinement.Model.Forms.Vex.StoreI7
 import KrakenRefinement.Ext.VexI7
+import KrakenRefinement.Ext.VexCWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -735,3 +736,21 @@ example := KrakenRefinement.Ext.headline_extX_vex_witness (⟨()⟩ : Nonempty S
 example := KrakenRefinement.Ext.headline_extX_vex_witness_move
   (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteVex
+-- Stage E13a
+#check_std_axioms KrakenRefinement.Model.Simd.simd_add_spec_fuel_32
+#check_std_axioms KrakenRefinement.Model.Simd.packedAdd_toNat
+#check_std_axioms KrakenRefinement.Model.Simd.simd_add_spec_packed
+#check_std_axioms KrakenRefinement.Model.Vex.vpaddd_rr_run
+#check_std_axioms KrakenRefinement.Model.Vex.mulx64_run
+#check_std_axioms KrakenRefinement.Model.Vex.mulx32_run
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_vexPaddRR
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_vexPadd
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_mulxRR
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_mulx
+#check_std_axioms KrakenRefinement.Ext.extXCB_sound
+#check_std_axioms KrakenRefinement.Ext.extXCB_cases
+#check_std_axioms KrakenRefinement.Ext.vexCProg_progIn
+#check_std_axioms KrakenRefinement.Ext.vexC_encodableX
+#check_std_axioms KrakenRefinement.Ext.not_extX_ymm_store
+#check_std_axioms KrakenRefinement.Ext.extXVB_sound
+#check_std_axioms KrakenRefinement.instrSim_extX

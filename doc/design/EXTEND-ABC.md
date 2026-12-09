@@ -1942,6 +1942,70 @@ the other order because the memory forms need the two missing pieces above (memo
 VEX, 16/32-byte memory lemmas), while `vzeroupper` and the witness reuse the register decode
 that had just landed.
 
+### Stage E13a as landed (group C, partial: `S_vexPadd`, `S_mulx`)
+
+Landed (all under `Enc.encX`, proved, axioms `propext`, `Classical.choice`, `Quot.sound`):
+- `KR/Model/Lib/Simd.lean` (shared with E13b): the model's `simd_add_spec_fuel` at 32-bit lanes
+  evaluated on natural numbers by induction on the lane count (`simd_add_spec_fuel_32`, against
+  `addLanes`), Kraken's `packedBinOp 32 (· + ·)` at width `32*k` read the same way
+  (`packedAdd_toNat`), and their composition `simd_add_spec_packed`:
+  `simd_add_spec B 32 a.toNat b.toNat = pure (packedBinOp 32 (·+·) a b).toNat` for `B = 32*k`,
+  `k < 1024` (the fuel). The 128-bit instance (`k := 4`) is the one `paddd` needs. No concrete
+  wide value is evaluated.
+- C-3, 2 of its cells: `vpaddd` with three xmm registers and with three ymm registers
+  (`VexPaddRR`, `KR/Sim/Forms/Vex/Padd.lean`), both source orders the encoder emits (the hint's
+  `swap` exchanges VEX.vvvv and ModRM.rm; `packedAdd_comm`) and both prefixes. Model:
+  `dispatch_vpaddd` and `vpaddd_rr_run` (`KR/Model/Forms/Vex/Padd.lean`; the first source is read
+  from `vex_vvvv_reg_index`, `vvvv_index` inverts the encoder's complement). Batch `S_vexPadd`
+  (`KR/Sim/Forms/VexPadd.lean`, classifier `vexPaddB`).
+- C-4, 2 of its cells: `mulx` with a register source at 64 and 32 bits (`MulxRR`,
+  `KR/Sim/Forms/Vex/Mulx.lean`), every register triple including `hi = lo` (both sides write
+  `lo` first, then `hi`), any address size. Model: `chk_exc_type13_run` (the TYPE-13 check only
+  reads the feature list), `dispatch_mulx` (through `vex_0f38_execute`, after its
+  `ext_vex_0f38_execute` hook), `mulx64_run`/`mulx32_run` (`KR/Model/Forms/Vex/Mulx.lean`); the
+  post-state goes through the two-register lemma `sim_gpr2_rip`. Batch `S_mulx`
+  (`KR/Sim/Forms/VexMulx.lean`, classifier `mulxB`).
+- `S_C` is now `False ∨ Sim.Vex.S_vex i ∨ Sim.Vex.S_vexPadd i ∨ Sim.Vex.S_mulx i`, and
+  `instrSim_C` gained `Vex.instrSim_vexPadd` and `Vex.instrSim_mulx`. The proofs of E12's
+  `not_extX_ymm_store` (`KR/Ext/VexI7.lean`) and `extXVB_sound` (`KR/Ext/VexWitness.lean`) named
+  `S_C`'s disjuncts by position and broke when it grew; they were rewritten (statements
+  unchanged) so a further append does not break them. `not_extX_ymm_store` still holds: no new
+  predicate admits a memory operand.
+- `KR/Ext/VexCWitness.lean`: classifier `extXCB = extXVB || vexPaddB || mulxB` (`extXCB_sound`),
+  `extXCB_cases` (by `decide +kernel`: accepts both `vpaddd` widths, `mulx` at 64 and 32 bits with
+  `hi = lo` and `src = rdx`; rejects the VEX memory loads and stores, `vpaddd` and `mulx` with a
+  memory source and `mulx` at 16 bits), and the program `vpaddd ymm1, ymm2, ymm3;
+  vpaddd xmm9, xmm10, xmm11; mulx r8, rax, rcx; mulx r9d, r10d, r11d; ret` with
+  `ProgIn S_extX` and `Encodable Enc.encX` (bytes `c5 ed fe cb`, `c4 41 29 fe cb`,
+  `c4 62 fb f6 c1`, `c4 42 2b f6 cb`, `c3`). No Kraken run is stepped through on it.
+- Hardware (`test/hw/vex/`, AMD EPYC 9254): `run_padd.sh` (`EmitPadd.lean`, `check_padd.py`, the
+  E10 runner `sse_hw.c`), 56 distinct encodings of `vpaddd` (xmm and ymm, nine register triples
+  with registers above 7 in each field and repeated registers, both source orders, `C5`/`C4`),
+  all 512 bits of zmm0-15: 56 agree, CPU against Kraken executed and Kraken against the lane-wise
+  sum restated in Python; the self-test (destination's upper bytes kept) differs on all 56.
+  `run_mulx.sh` (`EmitMulx.lean`, `check_mulx.py`, a new runner `vex_gpr_hw.c` that seeds and
+  reads back the 15 GPRs other than `rsp`), 140 cases (both widths, ten register triples
+  including `hi = lo`, `src = rdx` and registers above 7, seven operand pairs at the edges):
+  140 agree, CPU against Kraken executed and against the product restated in Python; the
+  self-test (halves exchanged) differs on 94 and agrees on the 46 where exchanging changes
+  nothing (`hi = lo`, or equal halves). The model is not executed (it agrees with Kraken by
+  proof).
+- The encoder is unchanged, so there are no new G-enc rows. No new model defect was found.
+
+Not done, with the blocker and a cost estimate each (units as in "Stage E12 as landed"):
+- **C-1 memory forms** (`vmovups`/`vmovdqu` xmm and ymm loads, xmm stores; 6 cells). Needs (a)
+  `rme_size`/`wme_size` run lemmas at 16 and 32 bytes (`rml128`/`rml256`/`wml128` reduce to `rb`/`wb`
+  under `app_view`, as `rml64_run` does; about half a row), (b) Kraken's 16/32-byte loads and
+  stores against `MemAgree` (`MemAgree.storeN`, `R.of_storeN` and `sim_storeN_rip` are stated for
+  `n ≤ 8`; about half a row), (c) `decode_vex` for ModRM mod ≠ 11 with SIB and displacement,
+  composing E9's `OpAt`/`operand_ix` with the VEX prefix bytes and an `AShape`-style encoder lemma
+  for `Enc.vexPrefix` (about 1 row), (d) the forms (about 1 row). Not started: the budget went to
+  C-3 and C-4, which needed none of (a)-(c). ymm stores stay excluded (I-7) whatever lands.
+- `vpaddd`/`mulx` with a memory source: after (a)-(c).
+- A Kraken run through the new forms applied to `headline_extX` (as `vex_three_steps`): about
+  half a row.
+- Hardware with the model executed: as in E12.
+
 ## 6. Testing plan
 
 **G-enc** (`test/genc/`, `doc/evidence/genc.md`): add one row per new form to `Gen.lean`, with
