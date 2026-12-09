@@ -55,8 +55,8 @@ The vendored lean-sail moved from v6 `c816ea7a` to `main` `e4745c82`, which cont
 unchanged. On the same CPU, the three MODEL WRONG vectors above now agree
 (`test/hw/s3/rerun-extmisc.out`; the rest of that file is byte-identical to `extmisc/run.out`).
 `KrakenRefinement/Model/LeanSailMain.lean` evaluates `bts64_reg`'s update under both definitions
-(main: 2^63; v6, restated: 0). `bts` and `btc` with a 64- or 32-bit register base and a register
-or immediate offset are proved as `S_bts`, part of `S_A`, with 50 more vectors
+(main: 2^63; v6, restated: 0). `bts` and `btc` with a 64-, 32- or 16-bit register base and a
+register or immediate offset are proved as `S_bts` and `S_bts16`, part of `S_A`, with 50 more vectors
 (`test/hw/s3/`, all agree); `doc/design/EXTEND-2.md`, "Stage S3 as landed".
 
 `sail-deps.txt` lists the 157 lean-sail constants that the model reaches

@@ -121,9 +121,10 @@ theorem headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX  -- KrakenRef
 
 - **Stage S3** (`S_bts`, `doc/design/EXTEND-2.md`): the vendored lean-sail moved from v6
   `c816ea7a` to `main` `e4745c82`, which fixes `set_slice_int` (I-8); no proof changed. `bts`
-  and `btc` with a 64- or 32-bit register base and a register or immediate offset, 8 forms,
-  appended to `S_A` (the 4 `bts` forms excluded for I-8 and 4 `btc` forms); witness
-  `headline_ext_btsRax_witness`; 50 hardware vectors (`test/hw/s3/`), all agree.
+  and `btc` with a 64-, 32- or 16-bit register base and a register or immediate offset, 12
+  forms, appended to `S_A` as `S_bts` and `S_bts16` (the 4 `bts` forms excluded for I-8, 2 more
+  `bts` forms at W16 and 6 `btc` forms); witnesses `headline_ext_btsRax_witness` and
+  `headline_ext_bts16Ax_witness`; 50 hardware vectors (`test/hw/s3/`), all agree.
 
 ## Design
 
@@ -246,7 +247,7 @@ lean-sail (not by running ACL2).
 | I-1b | ACL2 x86isa (executed) | a `ret` or `pop` whose stack access is canonical but which leaves RSP non-canonical does not complete: `ret` stops with a model error, `pop` raises #SS(0). Hardware completes both and faults (#SS) only on the next stack access. `add-to-*sp`'s doc string calls this a deliberate "safe" choice | filed: [acl2/acl2#2123](https://github.com/acl2/acl2/issues/2123) (text: `issues/1-noncanonical-control-transfer/drafts/acl2-issue.md`); ACL2 run `issues/acl2-runs/caseB.out`. DESIGN §7 |
 | I-6 | Sail translation (`translator/handwrittenSupport/prelude.sail`, `rotate_left_bits`/`rotate_right_bits`) | 8- and 16-bit `rol`/`ror`/`rcl`/`rcr` by a masked count above the width, by immediate or `%cl` (confirmed on hardware: 436 + 247 MODEL WRONG vectors). ACL2 rotates with `fast-rotate-left`, which reduces the count | filed: [rems-project/sail-x86-from-acl2#8](https://github.com/rems-project/sail-x86-from-acl2/issues/8); ACL2 is correct. DESIGN §7, `issues/6-model-narrow-rotate/` |
 | I-7 | Sail translation | the VEX.256 store `vmovups`/`vmovdqu [m], ymm` writes the low 16 bytes and 16 zero bytes (confirmed on hardware: all 108 ymm-store vectors, CPU = Kraken). ACL2's `x86-operand-to-zmm/mem` writes `operand-size` (32) bytes | filed: [rems-project/sail-x86-from-acl2#9](https://github.com/rems-project/sail-x86-from-acl2/issues/9) (latent in the published snapshot); ACL2 is correct. DESIGN §7, `issues/7-model-vex256-store/` |
-| I-8 | lean-sail v6 `c816ea7a` (`set_slice_int`) | `bts` with a register base writes 0 or −1 (the base is cut to one bit; `btr`/`btc` share the code) (confirmed on hardware: 3 of 4 vectors, the fourth agrees by coincidence). Sail's `set_slice_int('w, n, lo, bits('w))` takes `'w` as the slice width; lean-sail truncates `n` to it. ACL2 (`part-install … :width 1`) is correct. Unrelated to acl2/acl2#2066 (memory base, negative offset; fixed) | fixed upstream (rems-project/lean-sail `aa16711`) and consumed: the vendored lean-sail is `main` `e4745c82` since round 2 stage S3, the three vectors agree, and `bts`/`btc` on a register base are proved (`S_bts`). DESIGN §7, `issues/8-model-bts/` |
+| I-8 | lean-sail v6 `c816ea7a` (`set_slice_int`) | `bts` with a register base writes 0 or −1 (the base is cut to one bit; `btr`/`btc` share the code) (confirmed on hardware: 3 of 4 vectors, the fourth agrees by coincidence). Sail's `set_slice_int('w, n, lo, bits('w))` takes `'w` as the slice width; lean-sail truncates `n` to it. ACL2 (`part-install … :width 1`) is correct. Unrelated to acl2/acl2#2066 (memory base, negative offset; fixed) | fixed upstream (rems-project/lean-sail `aa16711`) and consumed: the vendored lean-sail is `main` `e4745c82` since round 2 stage S3, the three vectors agree, and `bts`/`btc` on a register base are proved (`S_bts`, `S_bts16`). DESIGN §7, `issues/8-model-bts/` |
 | I-9 | ACL2 x86isa (executed) | a misaligned `movaps`/`movdqa` (and `paddd`/`pshufd`) memory operand completes where the CPU raises #GP (224 vectors: CPU #GP, Kraken `gp_unaligned`, model completes); a fidelity gap only, since Kraken's step is `False` there. ACL2 checks alignment only when #AC checking is enabled (`alignment-checking-enabled-p`), with no 16-byte #GP for exception-type-1 instructions | filed: [acl2/acl2#2122](https://github.com/acl2/acl2/issues/2122) (text: `issues/9-model-sse-align/drafts/acl2-issue.md`); ACL2 run `issues/acl2-runs/caseA.out`. No acl2/acl2 issue covers it (nearest: [#1528](https://github.com/acl2/acl2/issues/1528), other instructions). DESIGN §7, `issues/9-model-sse-align/` |
 
 ## Model scope

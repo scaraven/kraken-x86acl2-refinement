@@ -91,7 +91,7 @@ are added here. `btr` is not a Kraken operation.
 `cmp.jsonl.gz`): 50 vectors, `bts` and `btc` at W64, W32 and W16, register and immediate offsets
 (below, at and above the width, negative register offsets, the bit already set or clear,
 REX.B/REX.R, base = offset), run on the CPU, through Kraken and through the model: **50 agree**
-(PF AF SF OF masked as model-undefined). The W16 vectors also agree, but W16 is not proved.
+(PF AF SF OF masked as model-undefined). The 14 W16 vectors are the evidence for `S_bts16` below.
 `test/genc/s3/` (`Bit.lean`, `bit_check.py`, `bit_check.out`): 3,600 rows (`bt`, `bts`, `btc` x
 W64/W32/W16 x 16 base registers x (16 offset registers + 9 immediates)). `Enc.encodeAt` encodes
 all of them; LLVM MC (rustc 1.99.1) agrees on all 3,600 rows (16,080 bytes). GNU as agrees on
@@ -104,7 +104,33 @@ all of them; LLVM MC (rustc 1.99.1) agrees on all 3,600 rows (16,080 bytes). GNU
 took 5 min 27 s wall on the shared host (it rebuilds everything above `Out`); the full axiom
 audit is clean.
 
-**Not done.** W16 `bts`/`btc` (Kraken defines it): the model side needs a decode lemma for the
-`66`-prefixed two-byte opcode, which the existing `decode_two` does not cover (`pre = []`); the
-hardware vectors above agree. `btc` and `bts` with a memory base (bit-string addressing) and
-`btc` with a memory source.
+**The batch `S_bts16`** (`KR/Sim/Forms/Bts16.lean`; added in a second pass), appended to `S_A`
+after `S_bts`: `BtsRR16`, `BtsRI16`, `BtcRR16`, `BtcRI16`, the same handlers at operand size 2
+(`66 [REX] 0F AB /r`, `0F BB /r`, `0F BA /5 ib`, `/7 ib`): 2 x 1 x 2 = **4 cells**, so the stage
+adds 12 cells in all (the 12 predicates of the `grep` above).
+
+- *Decode*: `decode_66_two` (`KR/Sim/Forms/Bts/Forms16.lean`) is the fetch and decode of
+  `66 [REX] 0F op ModRM` with mod = 11, built from `pre1_run`/`pre_66_rex_run` and
+  `sse_decode_rr` (the pieces of `decode_sse`), with the prefix vector `pf66 0F n` kept explicit
+  so that the handlers see the operand-size override.
+- *Model side* (`KR/Model/Forms/Bts/Exec16.lean`): `bts16_ab_exec_run`, `btc16_bb_exec_run`,
+  `bts16_ba_exec_run`, `btc16_ba_exec_run`, for any prefix vector with the `66` override and no
+  segment or address-size prefix: the low word of the base with the bit set (flipped), written
+  through `write_rgfi_size` at size 2, which keeps bits 63:16 (`mergeLow16`).
+- *Kraken side*: `Reg64s.set` at W16 is `replaceLow` of the low word; `mergeLow16_eq`
+  (`Sim/Forms/Rot816/Sim.lean`) identifies the two.
+- *Upstream-ops guard*: the W16 `btc` shapes leave `upstreamOpB`; the width conjunct of
+  `not_extX_upstream_ops` becomes `w = .W8 → ...` (the memory conjuncts are unchanged).
+- *Classifier and witness*: `bts16B`, `bts16B_sound`, `bts16Prog` (5 instructions,
+  `bts16Prog_classified`), `bts16B_rejects` (W32, W8, memory destination or source, `bt`).
+  `KR/Ext/Bts16Witness.lean`: `bts16Image_check` (25 bytes, equal to GNU `as` output),
+  `bts16Ax_first_step` (`bts ax, cx` from rax = 2^63, rcx = 31 gives rax = 2^63 + 2^15: bit 15
+  set, bits 63:16 kept) and `headline_ext_bts16Ax_witness`, instantiated at
+  `trivialChoiceSource` in `test/headline/Axioms.lean`.
+- *Encoder*: unchanged; the W16 rows of `test/genc/s3/` above already cover it.
+
+Size: 715 counted lines (`Exec16` 268, `Forms16` 249, `Classify16` 27, `Sound16` 19,
+`Bts16.lean` 14, `Ext/Bts16.lean` 43, `Ext/Bts16Witness.lean` 95).
+
+**Not done.** `btc` and `bts` with a memory base (bit-string addressing) and `btc` with a memory
+source.
