@@ -1,0 +1,45 @@
+# Stage S2 (round 2): the base+index residue (a) of EXTEND-ABC §1.7 "Addressing modes", address
+# size 64. Seven forms, each with an index register: mov r32,[m] (8B), mov [m],r32 (89),
+# mov [m],imm at W64/W32/W16/W8 (REX.W C7, C7, 66 C7, C6) and xor [m],r64 (REX.W 31). Bases r12
+# (SIB required), r13 and rbp (mod 00 impossible, disp8 0 forced), rsp (stack) and legacy
+# registers; indexes legacy and REX.X (r8-r15, r12, r13 included), scales 1/2/4/8, negative
+# indexes, disp 0/disp8/disp32 (negative too). Heap 0x7ffe00001000..0x1fff, stack
+# rsp-0x800..rsp+0xff with rsp = 0x7ffecafee1f8 (RunCases' start state); memory is random
+# unless a fifth field writes it. mov writes no flags: the flag digits vary the start state.
+# xor writes the flags and leaves AF undefined (masked). The last block repeats each form at
+# base+disp (ix = none), which the new predicates also admit.
+load32_ix4	movl 8(%r12,%rcx,4), %eax	r12=0x7ffe00001000,rcx=0x10,rax=0xffffffffffffffff	0000
+load32_ix8_r13	movl (%r13,%r9,8), %r10d	r13=0x7ffe00001000,r9=0x20,r10=0xffffffffffffffff	1111
+load32_ix1_rsp	movl -4(%rsp,%rsi,1), %edx	rsi=0x8,rdx=0xffffffffffffffff	1010
+load32_ix2_rbp	movl (%rbp,%rdi,2), %r15d	rbp=0x7ffe00001000,rdi=0x4	0101
+load32_ixneg	movl 0x100(%r12,%rcx,8), %eax	r12=0x7ffe00001000,rcx=0xfffffffffffffff0	0000
+load32_ix_d32	movl 0x400(%rbx,%r14,1), %ecx	rbx=0x7ffe00001000,r14=0x10	1111
+load32_ix_r12x	movl -0x10(%rax,%r12,4), %r8d	rax=0x7ffe00001000,r12=0x40	0000	0x7ffe000010f0=0x89abcdef
+store32_ix4	movl %eax, (%r12,%rcx,4)	r12=0x7ffe00001000,rcx=0x3,rax=0xdeadbeefa5a5a5a5	0000
+store32_ix2_r13	movl %r11d, -8(%r13,%r8,2)	r13=0x7ffe00001000,r8=0x100,r11=0x123456789abcdef0	1111
+store32_ix8_rsp	movl %edx, -0x100(%rsp,%rax,8)	rax=0x10,rdx=0x0000000080000001	1010
+store32_ix_r13x	movl %esi, 0x7f(%rbx,%r13,1)	rbx=0x7ffe00001000,r13=0x1,rsi=0xffffffff	0101
+movmi64_ix8	movq $-2, 8(%r12,%rcx,8)	r12=0x7ffe00001000,rcx=0x2	0000
+movmi64_ix1_r13	movq $0x7fffffff, (%r13,%rdx,1)	r13=0x7ffe00001000,rdx=0x40	1111
+movmi64_ix_rsp	movq $-0x80000000, -0x40(%rsp,%r9,4)	r9=0x4	1010
+movmi32_ix2	movl $0x11223344, 4(%r12,%rbx,2)	r12=0x7ffe00001000,rbx=0x10	0000
+movmi32_ix4_rbp	movl $-1, (%rbp,%r9,4)	rbp=0x7ffe00001000,r9=0x7	0101
+movmi32_ixneg	movl $0x7f, -0x1000(%r13,%rax,8)	r13=0x7ffe00002000,rax=0x10	1111
+movmi16_ix4	movw $0x1234, 2(%r13,%rsi,4)	r13=0x7ffe00001000,rsi=0x5	0000
+movmi16_ix8_r12	movw $-2, 0x200(%r12,%r15,8)	r12=0x7ffe00001000,r15=0x3	1010
+movmi8_ix1	movb $0x5a, -1(%r12,%r15,1)	r12=0x7ffe00001000,r15=0x11	0000
+movmi8_ix2_rsp	movb $-128, (%rsp,%rcx,2)	rcx=0x8	0101
+movmi8_ix8_r13x	movb $0x7f, 0x81(%r12,%r13,8)	r12=0x7ffe00001000,r13=0x10	1111
+movmi8_ix2_rbpx	movb $-1, (%r12,%rbp,2)	r12=0x7ffe00001000,rbp=0x30	0000
+xormr64_ix8	xorq %rax, (%r12,%rcx,8)	r12=0x7ffe00001000,rcx=0x2,rax=0x8000000000000001	0110
+xormr64_ix2_r13	xorq %r9, 0x10(%r13,%r10,2)	r13=0x7ffe00001000,r10=0x8,r9=0x0f0f0f0f0f0f0f0f	1001
+xormr64_ix4_rsp	xorq %rdx, (%rsp,%rdi,4)	rdi=0x4,rdx=0x0	0000
+xormr64_ix_self	xorq %rsi, 0x400(%rbx,%r14,1)	rbx=0x7ffe00001000,r14=0x8,rsi=0x1122334455667788	1111	0x7ffe00001408=0x1122334455667788
+xormr64_ixneg	xorq %r8, 0x20(%r12,%rcx,4)	r12=0x7ffe00001000,rcx=0xfffffffffffffffe,r8=0xffffffffffffffff	0000
+load32_bd	movl 4(%r12), %eax	r12=0x7ffe00001000	1111
+store32_bd	movl %eax, (%r13)	r13=0x7ffe00001000,rax=0x55	0000
+movmi64_bd	movq $-1, 0x10(%rbx)	rbx=0x7ffe00001000	1010
+movmi32_bd	movl $0x200, (%rsp)	rax=0x0	0101
+movmi16_bd	movw $7, 6(%r12)	r12=0x7ffe00001000	0000
+movmi8_bd	movb $0x33, (%rbp)	rbp=0x7ffe00001000	1111
+xormr64_bd	xorq %rcx, 8(%r13)	r13=0x7ffe00001000,rcx=0x1	0000
