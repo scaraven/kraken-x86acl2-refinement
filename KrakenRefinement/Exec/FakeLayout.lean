@@ -5,19 +5,17 @@ import KrakenRefinement.Exec.SizeBound
 # The theorems apply to the executables Kraken's hardware testing runs
 
 Kraken's runner (`KrakenRunnerX64.lean`: `runKraken`, `fuzzConfig.parseSteps`) lays programs out
-with `Program.fakeLayout` (fork `Kraken/X64/Semantics.lean:1136-1148`): start address
-`(hash prog).toInt64 <<< 16`, instruction sizes `1 + hash (h, i) % 15` (or the `nop` size). The
-hash is opaque, but neither value matters for `AddrDeterminesOffset`:
+with `Program.fakeLayout` (`Kraken/X64/Semantics.lean:1168-1180` at scaraven/kraken@f714b538):
+start address `(hash prog).toInt64 <<< 16`, instruction sizes `1 + hash (h, i) % 15` (or the
+`nop` size). The hash is opaque, but every directive's size is at most `fakeSizeBound d`, which
+does not depend on it.
 
-* the start address has its low 16 bits clear, so its unsigned value is at most `2^64 - 2^16`;
-* every directive's size is at most `fakeSizeBound d`, which does not depend on the hash.
-
-So `fakeLayout_addrDeterminesOffset`: a program whose `fakeSizeBound`s sum to less than `2^16`
-satisfies `AddrDeterminesOffset prog.fakeLayout` (`evalT_ok`/`evalT_error` apply), and `fakeHost`
-is a `Host` whose `exe` is exactly `prog.fakeLayout` and whose GOT-slot function is the one `eval`
-installs without labels (`panicSlots`), so the `Host` theorems (`evalT_ok_host`,
-`evalT_none_ok_host`, `evalT_none_error_host`, `fuzzStep_leaf`, `fuzzStep_unique`) apply to
-the runner's programs.
+So `fakeLayout_size_lt`: a program whose `fakeSizeBound`s sum to less than `2^16` is shorter than
+`2^16` bytes under `fakeLayout`, and `fakeHost` (for such a program with distinct labels) is a
+`Host` whose `exe` is exactly `prog.fakeLayout` and whose labels are the default labels
+`Executable.eval` uses (no GOT slots), so the `Host` theorems (`evalT_ok_host`,
+`evalT_none_ok_host`, `evalT_none_error_host`, `fuzzStep_leaf`, `fuzzStep_unique`) apply to the
+runner's programs.
 -/
 
 namespace KrakenRefinement.Exec
@@ -27,7 +25,7 @@ namespace KrakenRefinement.Exec
 -- `instrFakeSizeBound`, `fakeSizeBound`: `KrakenRefinement/Exec/SizeBound.lean`.
 
 /-- The `Layout` that `Program.fakeLayout prog` builds (copied from it; `fakeLayout_eq`). -/
-@[instance_reducible] def fakeLayoutOf (prog : Program) : Layout :=
+@[instance_reducible] def fakeLayoutOf (prog : Program) : Kraken.Layout prog :=
   let h := hash prog
   { start := h.toInt64 <<< 16
     instrSize i := match prog[i]? with
@@ -52,18 +50,6 @@ private theorem fakeSize_le (h : UInt64) (i : Instr) : i.fakeSize h ≤ instrFak
         rw [UInt64.toNat_mod]; exact Nat.mod_lt _ (by decide)
       omega
 
-private theorem start_le (prog : Program) :
-    prog.fakeLayout.startAddr.toBitVec.toNat ≤ 2 ^ 64 - 2 ^ 16 := by
-  show ((hash prog).toInt64 <<< 16).toBitVec.toNat ≤ _
-  simp only [Int64.toBitVec_shiftLeft]
-  simp
-  rw [Nat.shiftLeft_eq, show 18446744073709551616 = 2 ^ 48 * 2 ^ 16 by rfl,
-    Nat.mul_mod_mul_right]
-  have := Nat.mod_lt (hash prog).toNat (show 0 < 2 ^ 48 by decide)
-  have : (hash prog).toNat % 2 ^ 48 * 2 ^ 16 ≤ (2 ^ 48 - 1) * 2 ^ 16 :=
-    Nat.mul_le_mul_right _ (by omega)
-  omega
-
 private theorem sizeBefore_le (prog : Program) :
     ∀ n, n ≤ prog.length →
       prog.fakeLayout.sizeBefore n ≤ ((prog.take n).map fakeSizeBound).sum := by
@@ -73,12 +59,15 @@ private theorem sizeBefore_le (prog : Program) :
   | succ n ih =>
     intro hn
     obtain ⟨d, hd⟩ : ∃ d, prog[n]? = some d := ⟨prog[n], List.getElem?_eq_getElem (by omega)⟩
-    have hc := Layout.apply_getElem? (layout := fakeLayoutOf prog) prog n
-    rw [hd, fakeLayout_eq] at hc
+    have hc := @Kraken.Layout.apply_getElem? _ _ prog (fakeLayoutOf prog) n
+    rw [hd] at hc
+    change prog.fakeLayout.program[n]? = _ at hc
     rw [Kraken.Executable.sizeBefore_succ _ hc, List.take_add_one, hd]
     simp only [Option.toList_some, List.map_append, List.sum_append, List.map_cons,
       List.map_nil, List.sum_cons, List.sum_nil, Nat.add_zero]
-    have hle : (fakeLayoutOf prog).size d n ≤ fakeSizeBound d := by
+    have hle : @Kraken.Layout.size _ _ prog (fakeLayoutOf prog) n ≤ fakeSizeBound d := by
+      unfold Kraken.Layout.size
+      rw [hd]
       cases d with
       | instr i =>
         show (match prog[n]? with
@@ -94,34 +83,34 @@ private theorem sizeBefore_le (prog : Program) :
 
 /-! ## Load-bearing lemmas -/
 
-/-- **The runner's layout satisfies the layout condition** when the program is shorter than
-`2^16` bytes for every hash. -/
-theorem fakeLayout_addrDeterminesOffset (prog : Program)
-    (hsize : (prog.map fakeSizeBound).sum < 2 ^ 16) :
-    AddrDeterminesOffset prog.fakeLayout := by
-  apply addrDeterminesOffset_of_lt
-  have hlen : prog.fakeLayout.program.length = prog.length := by
-    simp [← fakeLayout_eq, Kraken.Layout.apply]
+/-- **The runner's layout keeps the program short** when the hash-independent size bounds sum to
+less than `2^16`. -/
+theorem fakeLayout_size_lt (prog : Program) (hsize : (prog.map fakeSizeBound).sum < 2 ^ 16) :
+    @Kraken.Program.size _ _ prog (fakeLayoutOf prog) < 2 ^ 16 := by
+  rw [← @Kraken.Program.map_size_toExecutable_eq _ _ prog (fakeLayoutOf prog)]
   have := sizeBefore_le prog prog.length (Nat.le_refl _)
   rw [List.take_length] at this
-  have := start_le prog
-  rw [hlen]
-  omega
+  have hlen : prog.fakeLayout.program.length = prog.length := by
+    simp [← fakeLayout_eq, Kraken.Layout.apply]
+  simp only [Kraken.Executable.sizeBefore, ← hlen, List.take_length] at this
+  exact Nat.lt_of_le_of_lt this hsize
 
 /-- **A `Host` for a program laid out by the runner**: `Host.exe = prog.fakeLayout`
-(`fakeHost_exe`), GOT slots as `eval` installs them without labels. -/
+(`fakeHost_exe`), no GOT slots (the labels `Executable.eval` uses by default). -/
 @[instance_reducible] def fakeHost (prog : Program)
-    (hsize : (prog.map fakeSizeBound).sum < 2 ^ 16) : Host where
+    (hsize : (prog.map fakeSizeBound).sum < 2 ^ 16) (hlab : (Kraken.Program.labels prog).Nodup) : Host where
   prog := prog
-  layout := fakeLayoutOf prog
-  gotSlot := panicSlots
-  addr_determines_offset := fakeLayout_addrDeterminesOffset prog hsize
+  layout :=
+    { fakeLayoutOf prog with
+      no_overflow := Nat.lt_trans (fakeLayout_size_lt prog hsize) (by decide)
+      unique_labels := hlab }
 
-theorem fakeHost_exe (prog : Program) (hsize : (prog.map fakeSizeBound).sum < 2 ^ 16) :
-    @Host.exe (fakeHost prog hsize) = prog.fakeLayout := rfl
+theorem fakeHost_exe (prog : Program) (hsize : (prog.map fakeSizeBound).sum < 2 ^ 16)
+    (hlab : (Kraken.Program.labels prog).Nodup) : @Host.exe (fakeHost prog hsize hlab) = prog.fakeLayout := rfl
 
-/-- The labels of `fakeHost` are the ones `Executable.eval` computes without labels. -/
-theorem fakeHost_labels (prog : Program) (hsize : (prog.map fakeSizeBound).sum < 2 ^ 16) :
-    (@instLabelsOfHost (fakeHost prog hsize)) = prog.fakeLayout.labels panicSlots := rfl
+/-- The labels of `fakeHost` are the ones `Executable.eval` uses by default. -/
+theorem fakeHost_labels (prog : Program) (hsize : (prog.map fakeSizeBound).sum < 2 ^ 16)
+    (hlab : (Kraken.Program.labels prog).Nodup) :
+    (@instLabelsOfHost (fakeHost prog hsize hlab)) = prog.fakeLayout.labels := rfl
 
 end KrakenRefinement.Exec

@@ -2,7 +2,6 @@ import KrakenRefinement.Exec.Mirror
 import KrakenRefinement.Exec.Tree
 import KrakenRefinement.Exec.Param
 import KrakenRefinement.Exec.Handle
-import KrakenRefinement.Exec.Straightline
 import KrakenRefinement.Exec.Eval
 import KrakenRefinement.Exec.Determinism
 import KrakenRefinement.Exec.SizeBound

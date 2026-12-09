@@ -5,8 +5,8 @@ import KrakenRefinement.Exec.Tree
 
 Kraken's `Directive.interp d s p next jmp` is written in continuation-passing style. The two
 interpreters we compare call it with different continuations: `Executable.step` passes
-`next d = .done ⟨d, pc'⟩`, while `Executable.straightline` passes "continue with the following
-directives". Lean cannot derive a free theorem, so `directive_interp_rel` proves the needed
+`jmp q d = .done ⟨d, q⟩`, while the fuzz runner's per-directive step passes a failing `jmp`.
+Lean cannot derive a free theorem, so `directive_interp_rel` proves the needed
 parametricity by unfolding every operation: if the continuations are pointwise `TreeRel L`-related,
 so are the two trees.
 -/
@@ -137,20 +137,6 @@ private theorem operand_rel {w} {o : Operand w} {s : MachineData} {p : Std.Rco I
   · exact regOrMem_rel h
   · exact h _ _
 
-private theorem avxOperand_rel {w} {o : AvxOperand w} {s : MachineData} {p : Std.Rco Int64}
-    {c : Bool} {k₁ k₂ : w.type → MachineData → Effects} (h : ∀ v d, TreeRel L (k₁ v d) (k₂ v d)) :
-    TreeRel L (o.interp s p k₁ c) (o.interp s p k₂ c) := by
-  unfold AvxOperand.interp
-  split
-  exact avxRegOrMem_rel h
-
-omit [AddressSize] in
-private theorem bitOffset_rel {w} {o : BitOffset w} {s : MachineData} {p : Std.Rco Int64}
-    {k₁ k₂ : Nat → Effects} (h : ∀ v, TreeRel L (k₁ v) (k₂ v)) :
-    TreeRel L (o.interp s p k₁) (o.interp s p k₂) := by
-  unfold BitOffset.interp
-  split <;> exact h _
-
 private theorem relRegOrMem_rel {o : RelRegOrMem} {s : MachineData} {p : Std.Rco Int64}
     {k₁ k₂ : BitVec 64 → MachineData → Effects} (h : ∀ v d, TreeRel L (k₁ v d) (k₂ v d)) :
     TreeRel L (o.interp s p k₁) (o.interp s p k₂) := by
@@ -193,8 +179,8 @@ macro "rel_tac" : tactic => `(tactic| repeat' (first
   | with_reducible apply store_rel | with_reducible apply storeAvx_rel
   | with_reducible apply load_rel | with_reducible apply loadAvx_rel
   | with_reducible apply reg_rel | with_reducible apply regOrMem_rel | with_reducible apply avxRegOrMem_rel
-  | with_reducible apply operand_rel | with_reducible apply avxOperand_rel
-  | with_reducible apply bitOffset_rel | with_reducible apply relRegOrMem_rel
+  | with_reducible apply operand_rel
+  | with_reducible apply relRegOrMem_rel
   | with_reducible apply repString_rel
   | with_reducible apply ite_rel
   | with_reducible apply TreeRel.undefined

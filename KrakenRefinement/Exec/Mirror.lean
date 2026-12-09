@@ -5,7 +5,8 @@ public import Kraken.X64.Semantics
 /-!
 # Total mirrors of Kraken's executable interpreters
 
-`Executable.eval` (with its local `handleEffects`; fork `Kraken/X64/Semantics.lean:1098-1121`)
+`Executable.eval` (with its local `handleEffects`; `Kraken/X64/Semantics.lean:1139-1153` at
+scaraven/kraken@f714b538)
 and the fuzz runner's `evalEffects` (`KrakenRunnerX64.lean:104-108`) are `partial def`s, so Lean
 cannot unfold them. This module copies them as total functions, as close to verbatim as
 possible:
@@ -16,8 +17,9 @@ possible:
   where `s` is the state at which the current `eval` call started (the block start), not the
   state at the `undefined` node.
 * `evalT fuel` is `Executable.eval` with one unit of fuel spent per call, and the error
-  `outOfFuel` when it runs out. The `until_` test sits exactly where `eval` has it: at the start of
-  each call, that is at block boundaries reached through `handleEffects`'s `.done` case.
+  `outOfFuel` when it runs out. Each call runs one `Executable.step` (the directives at the
+  current address), and the `until_` test sits exactly where `eval` has it: at the start of each
+  call, that is before every step.
 * `evalEffectsT` is `evalEffects`, verbatim, now structural on `Effects`.
 
 The mirrors are tested against the originals (`test/exec-diff/`), not proved equal to them;
@@ -52,25 +54,15 @@ def handleEffectsT (ρ : Resolver) (k : MachineState → Except String MachineSt
 /-- The error `evalT` returns when its fuel runs out (where `Executable.eval` would recurse on). -/
 def outOfFuel : String := "evalT: out of fuel"
 
-/-- The GOT-slot function `Executable.eval` installs when called without labels. -/
-def panicSlots : Label → Int64 := fun name => panic! s!"unresolved GOT slot: {name}"
-
-/-- Mirror of `Executable.eval` with fuel: one unit per call. -/
+/-- Mirror of `Executable.eval` with fuel: one unit per call. `eval`'s default labels are
+`e.labels` (no GOT slots). -/
 def evalT : Nat → (e : Executable) → (s : MachineState) → (until_ : MachineState → Bool) →
-    (labels : Option Labels) → Except String MachineState
+    (labels : Labels) → Except String MachineState
   | 0, _, _, _, _ => .error outOfFuel
   | fuel + 1, e, s, until_, labels =>
-  match labels with
-  | some labels' =>
     if until_ s then .ok s else
     handleEffectsT (hashResolver s) (fun s => evalT fuel e s until_ labels)
-      (Executable.straightline e s .done labels')
-  | none =>
-    if e.program.any (fun d => match d.directive with
-      | .instr i => i.hasSlot
-      | .word _ e => e.hasSlot
-      | _ => false) then .error "No GOT slot address mapping supplied" else
-    evalT fuel e s until_ (some (e.labels panicSlots))
+      (Executable.step e s .done labels)
 
 /-- Mirror of `evalEffects` (`KrakenRunnerX64.lean`): runs `Effects` to completion, resolving every
 `undefined` with `h`, and reports whether any `undefined` was met. -/

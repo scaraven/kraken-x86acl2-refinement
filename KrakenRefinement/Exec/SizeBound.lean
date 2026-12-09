@@ -5,10 +5,10 @@ public import Kraken.X64.Semantics
 /-!
 # A hash-independent bound on `Program.fakeLayout` sizes
 
-`Program.fakeLayout` (fork `Kraken/X64/Semantics.lean:1136-1148`) gives an instruction the size
+`Program.fakeLayout` (`Kraken/X64/Semantics.lean:1168-1180`) gives an instruction the size
 `1 + hash (h, i) % 15` (or the `nop` size), which depends on the program hash `h`. `fakeSizeBound`
 bounds every directive's size for every hash; `FakeLayout.lean` proves that a program whose bounds
-sum to less than `2^16` satisfies `AddrDeterminesOffset prog.fakeLayout`. It is a `module` so that
+sum to less than `2^16` keeps the program under `2^16` bytes (`fakeLayout_size_lt`). It is a `module` so that
 the differential test (`test/exec-diff/ExecDiff.lean`, itself a `module`) can check the bound on
 every program it runs.
 -/

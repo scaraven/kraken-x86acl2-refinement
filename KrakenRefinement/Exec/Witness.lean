@@ -15,9 +15,9 @@ end:                       # 0x40100c
 ```
 
 `w_eval`: the mirror `evalT` with `until_ := (pc = 0x40100c)` returns `.ok s1` (rax = 41 at
-`end`), computed by `simp`/`rfl` (no `native_decide`). `w_steps` instantiates `evalT_ok_host`: `s1`
-is reached from `s0` by `step1` outcomes. The run crosses a label, a taken jump (a block boundary,
-where `until_` is tested) and leaves `incq` unexecuted.
+`end`), computed by `rfl` (no `native_decide`). `w_steps` instantiates `evalT_ok_host`: `s1`
+is reached from `s0` by `step1` outcomes. The run crosses a label, takes the jump and leaves
+`incq` unexecuted.
 
 `d_error` / `d_fails`: a program whose first directive is a data byte; `evalT` returns the
 `unimplemented` error, and `evalT_error_host` gives a reachable state where `step1` is `False`.
@@ -28,8 +28,8 @@ where `until_` is tested) and leaves `incq` unexecuted.
 **Programs laid out by the runner** (`Program.fakeLayout`, opaque hash, so the start address and
 the instruction sizes stay symbolic), under `fakeHost`:
 
-* `f_eval`, `f_steps`: `main: leaq 41, %rax` run by `evalT` with labels; `evalT_ok_host` gives the
-  `step1` chain. `f_eval_none`, `f_none_steps`: the same run without labels, through
+* `f_eval`, `f_steps`: `main: leaq 41, %rax` run by `evalT` with `eval`'s default labels;
+  `evalT_ok_host` gives the `step1` chain. `f_none_steps`: the same run through
   `evalT_none_ok_host`.
 * `f_step`: `fuzzStep_unique` on the runner's step of `leaq`.
 * `t_leaf`: the runner's step on `testq %rax, %rax`, whose AF is `undefined`: `evalEffectsT`
@@ -49,7 +49,7 @@ def wProg : Program :=
    .label "end"]
 
 /-- Every instruction is 4 bytes; the program starts at 0x401000. -/
-@[instance_reducible] def wLayout : Layout where
+@[instance_reducible] def wLayout : Kraken.Layout wProg where
   start := 0x401000
   instrSize _ := 4
   instrSize_pos _ := by decide
@@ -68,15 +68,14 @@ def wExe : Executable where
 
 theorem w_apply : wLayout.apply wProg = wExe := rfl
 
-/-- The program's `Host`, with the GOT-slot function `Executable.eval` installs. -/
+/-- The program's `Host`, without GOT slots (as `Executable.eval` runs it by default). -/
 @[instance_reducible] def wHost : Host where
   prog := wProg
-  layout := wLayout
-  gotSlot := panicSlots
-  addr_determines_offset := addrDeterminesOffset_of_lt _ (by rw [w_apply]; decide)
+  layout := { wLayout with no_overflow := by decide, unique_labels := by decide }
+  gotSlot _ := none
 
 /-- The labels `eval` and `step1` use for this program. -/
-@[instance_reducible] def wLabels : Labels := wExe.labels panicSlots
+@[instance_reducible] def wLabels : Labels := wExe.labels
 
 /-- Start: all-zero state at `main`. -/
 def s0 : MachineState := ⟨{}, 0x401000⟩
@@ -84,33 +83,54 @@ def s0 : MachineState := ⟨{}, 0x401000⟩
 /-- Result: rax = 41, at `end`. -/
 def s1 : MachineState := ⟨({} : MachineData).setReg (.low .rax .W64) 41, 0x40100c⟩
 
-theorem w_from : wExe.directivesFromAddress 0x401000 = wExe.program := by
-  simp only [wExe, Kraken.Executable.directivesFromAddress,
-    Kraken.Executable.withAddresses.eq_1, Kraken.Executable.withAddresses.eq_2]
-  simp (config := {decide := true}) only [List.dropWhile_cons, List.map_cons, List.map_nil,
-    ↓reduceIte]
-
-theorem w_end : wLabels.label "end" = 0x40100c := by
-  unfold wLabels Executable.labels
+theorem w_end : wLabels.label? "end" = some 0x40100c := by
+  unfold wLabels Kraken.Executable.labels
   simp (config := {decide := true}) only [wExe, Kraken.Executable.withAddresses.eq_1,
-    Kraken.Executable.withAddresses.eq_2]
+    Kraken.Executable.withAddresses.eq_2, List.findSome?_cons, Kraken.Directive.isLabel]
 
-/-- The mirror of `eval` runs the program to `end` with rax = 41. -/
-theorem w_eval : evalT 2 wExe s0 (fun s => s.pc == 0x40100c) (some wLabels) = .ok s1 := by
-  rw [evalT]
-  simp only [Executable.straightline, s0, w_from]
-  simp only [wExe, Directives.interp, Directive.interp, Instr.interp, Operation.interp]
-  simp (config := {decide := true}) only [MachineData.setReg, ↓reduceIte, handleEffectsT, w_end]
-  rw [evalT]
-  simp (config := {decide := true}) only [↓reduceIte, s1]
+/-- The state after `leaq`: rax = 41, at the `jne`. -/
+def sm : MachineState := ⟨({} : MachineData).setReg (.low .rax .W64) 41, 0x401004⟩
+
+theorem w_at0 : wExe.directivesAtAddress 0x401000 =
+    [{ directive := .label "main", size := 0 },
+     { directive :=
+         .instr (.regular .W64 .W64 (.lea (.low .rax .W64) (.mk .none .none (.int64 41)))),
+       size := 4 }] := by
+  simp (config := {decide := true}) only [wExe, Kraken.Executable.directivesAtAddress,
+    Kraken.Executable.withAddresses.eq_1, Kraken.Executable.withAddresses.eq_2,
+    List.dropWhile_cons, List.takeWhile_cons, List.map_cons, List.map_nil, ↓reduceIte]
+
+theorem w_at4 : wExe.directivesAtAddress 0x401004 =
+    [{ directive := .instr (.regular .W64 .W64 (.jcc .nz "end")), size := 4 }] := by
+  simp (config := {decide := true}) only [wExe, Kraken.Executable.directivesAtAddress,
+    Kraken.Executable.withAddresses.eq_1, Kraken.Executable.withAddresses.eq_2,
+    List.dropWhile_cons, List.takeWhile_cons, List.map_cons, List.map_nil, ↓reduceIte]
+
+theorem w_step0 :
+    wExe.step s0 .done wLabels = .require_exec_access ⟨0x401000, 0x401004⟩ (fun _ => .done sm) := by
+  simp only [Executable.step, s0, w_at0, Directives.interp, Directive.interp, Instr.interp,
+    Operation.interp]
   rfl
+
+theorem w_step1 :
+    wExe.step sm .done wLabels = .require_exec_access ⟨0x401004, 0x401008⟩ (fun _ => .done s1) := by
+  simp only [Executable.step, sm, w_at4, Directives.interp, Directive.interp, Instr.interp,
+    Operation.interp]
+  simp (config := {decide := true}) only [MachineData.setReg, ↓reduceIte,
+    Kraken.Labels.label!_of_label? w_end]
+  rfl
+
+theorem w_eval : evalT 3 wExe s0 (fun s => s.pc == 0x40100c) wLabels = .ok s1 := by
+  rw [evalT, ite_eq_right_of_eq_false _ _ (eq_false (by decide)), w_step0, handleEffectsT,
+    handleEffectsT, evalT, ite_eq_right_of_eq_false _ _ (eq_false (by decide)), w_step1, handleEffectsT,
+    handleEffectsT, evalT, ite_eq_left_of_eq_true _ _ (eq_true (by decide))]
 
 section
 attribute [local instance] wHost
 
 /-- `evalT_ok_host`, instantiated: the result is reached by `step1` outcomes and is at `end`. -/
 theorem w_steps : Steps (Step1Leaf Host.exe inferInstance) s0 s1 ∧ s1.pc = 0x40100c :=
-  ⟨(evalT_ok_host (until_ := fun s => s.pc == 0x40100c) (fuel := 2) w_eval).1, rfl⟩
+  ⟨(evalT_ok_host (until_ := fun s => s.pc == 0x40100c) (fuel := 3) w_eval).1, rfl⟩
 
 end
 
@@ -121,29 +141,38 @@ def dExe : Executable where
   startAddr := 0x401000
   program := [{ directive := .byteArray ⟨#[0x90]⟩, size := 1 }]
 
-@[instance_reducible] def dLayout : Layout where
+/-- The program of `dExe`. -/
+def dProg : Program := [.byteArray ⟨#[0x90]⟩]
+
+@[instance_reducible] def dLayout : Kraken.Layout dProg where
   start := 0x401000
   instrSize _ := 1
   instrSize_pos _ := by decide
 
 @[instance_reducible] def dHost : Host where
-  prog := [.byteArray ⟨#[0x90]⟩]
-  layout := dLayout
-  gotSlot := panicSlots
-  addr_determines_offset := addrDeterminesOffset_of_lt _ (by decide)
+  prog := dProg
+  layout := { dLayout with no_overflow := by decide, unique_labels := by decide }
 
-theorem d_apply : dLayout.apply [.byteArray ⟨#[0x90]⟩] = dExe := rfl
+theorem d_apply : dLayout.apply dProg = dExe := rfl
+
+theorem d_at : dExe.directivesAtAddress 0x401000 = dExe.program := by
+  simp (config := {decide := true}) only [dExe, Kraken.Executable.directivesAtAddress,
+    Kraken.Executable.withAddresses.eq_1, Kraken.Executable.withAddresses.eq_2,
+    List.dropWhile_cons, List.takeWhile_cons, List.takeWhile_nil, List.map_cons, List.map_nil,
+    ↓reduceIte]
+
+theorem d_step : dExe.step s0 .done dExe.labels =
+    .unimplemented "Unimplemented: execution reached data block at 4198400" := by
+  simp only [Executable.step, s0]
+  rw [d_at]
+  simp only [dExe, Directives.interp, Directive.interp]
+  rfl
 
 /-- `eval` stops with Kraken's `unimplemented` message on the data byte. -/
 theorem d_error :
-    ∃ msg, evalT 1 dExe s0 (fun _ => false) (some (dExe.labels panicSlots)) = .error msg ∧
-      msg ≠ outOfFuel := by
+    ∃ msg, evalT 1 dExe s0 (fun _ => false) dExe.labels = .error msg ∧ msg ≠ outOfFuel := by
   refine ⟨"Unimplemented: execution reached data block at 4198400", ?_, ?_⟩
-  · rw [evalT]
-    simp only [Executable.straightline, s0, dExe, Kraken.Executable.directivesFromAddress,
-      Kraken.Executable.withAddresses.eq_1, Kraken.Executable.withAddresses.eq_2]
-    simp (config := {decide := true}) only [List.dropWhile_cons, List.map_cons, List.map_nil,
-      ↓reduceIte, Directives.interp, Directive.interp, handleEffectsT]
+  · rw [evalT, ite_eq_right_of_eq_false _ _ (eq_false (by decide)), d_step]
     rfl
   · decide
 
@@ -207,15 +236,27 @@ theorem f_size : (fProg.map fakeSizeBound).sum < 2 ^ 16 := by decide
 /-- The runner's executable for `fProg`. -/
 abbrev fExe : Executable := fProg.fakeLayout
 
+/-- `fProg` has one label. -/
+theorem f_labels : (Kraken.Program.labels fProg).Nodup := by decide
+
 /-- The (hash-dependent) size `fakeLayout` gives `leaq`. -/
-def fSz : Nat := (fakeLayoutOf fProg).size (.instr leaInstr) 1
+def fSz : Nat := @Kraken.Layout.size _ _ fProg (fakeLayoutOf fProg) 1
 
 theorem f_program : fExe.program =
     [{ directive := .label "main", size := 0 }, { directive := .instr leaInstr, size := fSz }] :=
   rfl
 
-theorem f_from : fExe.directivesFromAddress fExe.startAddr = fExe.program := by
-  exact Kraken.Executable.directivesFromStart (layout := fakeLayoutOf fProg) fProg
+/-- A label followed by one directive: both start at the start address. -/
+private theorem at_start (a : Int64) (l : Label) (c : Kraken.Sized Directive) :
+    (⟨a, [{ directive := .label l, size := 0 }, c]⟩ : Executable).directivesAtAddress a =
+      [{ directive := .label l, size := 0 }, c] := by
+  simp [Kraken.Executable.directivesAtAddress, Kraken.Executable.withAddresses.eq_1,
+    Kraken.Executable.withAddresses.eq_2]
+
+theorem f_at : fExe.directivesAtAddress fExe.startAddr = fExe.program := by
+  show (⟨fExe.startAddr, fExe.program⟩ : Executable).directivesAtAddress _ = _
+  rw [f_program]
+  exact at_start _ _ _
 
 /-- Start: all-zero state at the start address. -/
 def f0 : MachineState := ⟨{}, fExe.startAddr⟩
@@ -225,9 +266,9 @@ def f1 : MachineState :=
 
 /-- The mirror of `eval` runs `fProg` to rax = 41. -/
 theorem f_eval :
-    evalT 2 fExe f0 (fun s => s.data.regs.rax == 41) (some (fExe.labels panicSlots)) = .ok f1 := by
+    evalT 2 fExe f0 (fun s => s.data.regs.rax == 41) fExe.labels = .ok f1 := by
   rw [evalT]
-  simp only [Executable.straightline, f0, f_from, f_program]
+  simp only [Executable.step, f0, f_at, f_program]
   simp only [Directives.interp, Directive.interp, leaInstr, Instr.interp, Operation.interp]
   simp (config := {decide := true}) only [MachineData.setReg, ↓reduceIte, handleEffectsT]
   rw [evalT]
@@ -242,15 +283,8 @@ theorem lea_effects [Labels] (h : UInt64) (p : Std.Rco Int64) :
   simp only [leaInstr, Directive.interp, Instr.interp, Operation.interp]
   rfl
 
-/-- The same run without labels. -/
-theorem f_eval_none :
-    evalT 3 fExe f0 (fun s => s.data.regs.rax == 41) none = .ok f1 := by
-  rw [evalT]
-  simp (config := {decide := true}) only [↓reduceIte]
-  exact f_eval
-
 /-- The runner's program as a `Host`. -/
-@[instance_reducible] def fHost : Host := fakeHost fProg f_size
+@[instance_reducible] def fHost : Host := fakeHost fProg f_size f_labels
 
 section
 attribute [local instance] fHost
@@ -261,7 +295,7 @@ theorem f_steps : Steps (Step1Leaf Host.exe inferInstance) f0 f1 ∧ f1.data.reg
 
 /-- `evalT_none_ok_host`, instantiated. -/
 theorem f_none_steps : Steps (Step1Leaf Host.exe inferInstance) f0 f1 :=
-  (evalT_none_ok_host (until_ := fun s => s.data.regs.rax == 41) rfl f_eval_none).1
+  (evalT_none_ok_host (until_ := fun s => s.data.regs.rax == 41) rfl f_eval).1
 
 /-- `fuzzStep_unique`, instantiated on a `fakeLayout` program. -/
 theorem f_step (Q : MachineState → Prop) :
@@ -277,8 +311,10 @@ def testInstr : Instr := .regular .W64 .W64 (.test (.reg (.low .rax .W64)) (.reg
 def tProg : Program := [.instr testInstr]
 /-- The program is short enough for `fakeHost`. -/
 theorem t_size : (tProg.map fakeSizeBound).sum < 2 ^ 16 := by decide
+/-- `tProg` has no labels. -/
+theorem t_labels : (Kraken.Program.labels tProg).Nodup := by decide
 /-- The size `fakeLayout` gives `testq`. -/
-def tSz : Nat := (fakeLayoutOf tProg).size (.instr testInstr) 0
+def tSz : Nat := @Kraken.Layout.size _ _ tProg (fakeLayoutOf tProg) 0
 
 /-- What `testq %rax, %rax` leaves from the all-zero state when AF is resolved to `af`. -/
 def tData (af : Bool) : MachineData :=
@@ -294,7 +330,7 @@ theorem test_effects [Labels] (h : UInt64) (p : Std.Rco Int64) :
   rfl
 
 /-- `tProg` as a `Host`. -/
-@[instance_reducible] def tHost : Host := fakeHost tProg t_size
+@[instance_reducible] def tHost : Host := fakeHost tProg t_size t_labels
 
 section
 attribute [local instance] tHost
