@@ -69,51 +69,91 @@ private theorem substProg_getElem? (j : Nat) :
     (substProg E' hints k)[j]? = Host.prog[j]?.map (substDir E' hints k j) := by
   simp [substProg, List.getElem?_mapIdx]
 
+/-- The layout of the substituted program: the start and instruction sizes of `Host.layout`. -/
+@[instance_reducible]
+private def substLayout : Kraken.Layout (substProg E' hints k) where
+  start := Host.layout.start
+  instrSize := Host.layout.instrSize
+  instrSize_pos := Host.layout.instrSize_pos
+
+omit [Host] in
+private theorem filterMap_mapIdx_eq {α β : Type} (g : α → Option β) :
+    ∀ (l : List α) (f : Nat → α → α), (∀ j d, g (f j d) = g d) →
+      (l.mapIdx f).filterMap g = l.filterMap g
+  | [], _, _ => rfl
+  | a :: l, f, h => by
+    rw [List.mapIdx_cons, List.filterMap_cons, List.filterMap_cons, h,
+      filterMap_mapIdx_eq g l _ (fun j d => h (j + 1) d)]
+
+/-- The substituted program has the labels of the original one. -/
+private theorem labels_substProg :
+    Kraken.Program.labels (substProg E' hints k) = Kraken.Program.labels Host.prog := by
+  unfold Kraken.Program.labels substProg
+  apply filterMap_mapIdx_eq
+  intro j d
+  unfold substDir
+  by_cases h : j = k
+  · simp [h]
+  · cases d <;> simp [h]
+
 variable {E' hints}
 
 /-- A substituted directive has its original size. -/
-private theorem size_substDir (he : Encodable E' hints) {j : Nat} {d : Directive}
-    (hd : Host.prog[j]? = some d) :
-    Host.layout.size (substDir E' hints k j d) j = Host.layout.size d j := by
-  unfold substDir
-  split
-  · rfl
-  · split
-    · rename_i i
-      obtain ⟨bs, hbs, hl⟩ := he.1 j i hd
-      simp [Kraken.Layout.size, ByteArray.size, codeBytes, hd, hbs, hl]
-    · rfl
+private theorem size_substDir (he : Encodable E' hints) (j : Nat) :
+    @Kraken.Layout.size _ _ (substProg E' hints k) (substLayout E' hints k) j = Host.size j := by
+  simp only [Host.size, Kraken.Layout.size, substProg_getElem?]
+  cases hd : Host.prog[j]? with
+  | none => rfl
+  | some d =>
+    simp only [Option.map_some, substDir]
+    by_cases h : j = k
+    · subst h
+      cases d <;> simp only [ite_true] <;> first | rfl | exact rfl
+    · cases d with
+      | instr i =>
+        obtain ⟨bs, hbs, hl⟩ := he.1 j i hd
+        simp [h, ByteArray.size, codeBytes, hd, hbs, hl]
+      | _ => simp [h]
 
 private theorem map_size_substProg (he : Encodable E' hints) :
-    (Host.layout.apply (substProg E' hints k)).program.map (·.size) =
+    ((substLayout E' hints k).apply (substProg E' hints k)).program.map (·.size) =
       Host.exe.program.map (·.size) := by
   apply List.ext_getElem?
   intro j
-  simp only [List.getElem?_map, Layout.apply_getElem?, substProg_getElem?, Host.exe,
-    Option.map_map]
+  simp only [List.getElem?_map, @Kraken.Layout.apply_getElem? _ _ _ (substLayout E' hints k),
+    Host.exe_getElem?, substProg_getElem?, Option.map_map]
   cases hd : Host.prog[j]? with
   | none => rfl
-  | some d => simp [size_substDir k he hd]
+  | some d => simp [size_substDir k he j]
+
+private theorem size_substProg (he : Encodable E' hints) :
+    @Kraken.Program.size _ _ (substProg E' hints k) (substLayout E' hints k) =
+      Kraken.Program.size Host.prog := by
+  rw [← @Kraken.Program.map_size_toExecutable_eq _ _ _ (substLayout E' hints k),
+    ← Kraken.Program.map_size_toExecutable_eq Host.prog]
+  exact congrArg List.sum (map_size_substProg k he)
 
 private theorem sizeBefore_substProg (he : Encodable E' hints) (n : Nat) :
-    (Host.layout.apply (substProg E' hints k)).sizeBefore n = Host.exe.sizeBefore n := by
+    ((substLayout E' hints k).apply (substProg E' hints k)).sizeBefore n =
+      Host.exe.sizeBefore n := by
   simp only [Kraken.Executable.sizeBefore, List.map_take, map_size_substProg k he]
 
 private theorem addrOf_substProg (he : Encodable E' hints) (j : Nat) :
-    (Host.layout.apply (substProg E' hints k)).addrOf j = Host.addrOf j := by
+    ((substLayout E' hints k).apply (substProg E' hints k)).addrOf j = Host.addrOf j := by
   simp only [Host.addrOf, Kraken.Executable.addrOf, sizeBefore_substProg k he]
   rfl
 
-/-- The substituted host: same layout and GOT slots, program `substProg`. -/
+/-- The substituted host: same start, instruction sizes and GOT slots, program `substProg`. -/
 @[instance_reducible]
 private def substHost (he : Encodable E' hints) : Host where
   prog := substProg E' hints k
-  layout := Host.layout
+  layout :=
+    { substLayout E' hints k with
+      no_overflow := by
+        rw [size_substProg k he]; exact Host.layout.no_overflow
+      unique_labels := by
+        rw [labels_substProg]; exact Host.layout.unique_labels }
   gotSlot := Host.gotSlot
-  addr_determines_offset j j' h := by
-    rw [addrOf_substProg k he, addrOf_substProg k he] at h
-    rw [sizeBefore_substProg k he, sizeBefore_substProg k he]
-    exact Host.addr_determines_offset j j' h
 
 variable (he : Encodable E' hints)
 
@@ -145,18 +185,18 @@ private theorem findSome?_eq_of_map_eq {α β : Type} {l₁ l₂ : List α} (f :
 
 private theorem labels_substHost :
     @instLabelsOfHost (substHost k he) = (instLabelsOfHost : Labels) := by
-  show Executable.labels (Host.layout.apply (substProg E' hints k)) Host.gotSlot =
-    Executable.labels Host.exe Host.gotSlot
-  simp only [Executable.labels]
+  show Kraken.Executable.labels ((substLayout E' hints k).apply (substProg E' hints k))
+      Host.gotSlot = Kraken.Executable.labels Host.exe Host.gotSlot
+  simp only [Kraken.Executable.labels]
   congr 1
   funext l
-  congr 1
   apply findSome?_eq_of_map_eq
   apply List.ext_getElem?
   intro n
   have ha := addrOf_substProg k he n
   simp only [Host.addrOf] at ha
-  simp only [List.getElem?_map, Kraken.Executable.getElem?_withAddresses_eq, Layout.apply_getElem?,
+  simp only [List.getElem?_map, Kraken.Executable.getElem?_withAddresses_eq,
+    @Kraken.Layout.apply_getElem? _ _ _ (substLayout E' hints k),
     substProg_getElem?, Option.map_map, ha, Host.exe_getElem?]
   cases hd : Host.prog[n]? with
   | none => rfl
@@ -167,6 +207,7 @@ private theorem instrEffect_substHost (j : Nat) (i : Instr) (d : MachineData) :
     @instrEffect (substHost k he) j i d = instrEffect j i d := by
   unfold instrEffect
   rw [labels_substHost k he, addrOf_substHost k he]
+  rfl
 
 private theorem substHost_prog_getElem? (j : Nat) :
     (@Host.prog (substHost k he))[j]? = Host.prog[j]?.map (substDir E' hints k j) :=
@@ -180,6 +221,7 @@ private theorem encode_substHost {E : Encoder} {V : Instr → Prop} (X : EncExt 
       = E'.encode instLabelsOfHost (ctxAt E' hints j) i := by
   rw [X.agree _ _ _ hV, labels_substHost k he]
   simp only [ctxAt, addrOf_substHost k he, Function.comp]
+  rfl
 
 private theorem codeBytes_substHost_ne {E : Encoder} (h' : Nat → E.Hint) {j : Nat}
     (hj : j ≠ k) :

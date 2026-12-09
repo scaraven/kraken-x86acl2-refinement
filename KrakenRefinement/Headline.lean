@@ -193,9 +193,11 @@ nothing for these two programs at their ELF layout. With the directive erased (n
 program) both are `Encodable` (`xmssVerifyDropped_encodable`, `wotsLeafDropped_encodable`). -/
 theorem headline_i2 :
     ProgIn S_xmss xmssVerifyFn.code ∧ ProgIn S_xmss wotsLeafFn.code ∧
-    (¬ ∃ L : Layout, ∀ k i, xmssVerifyFn.code[k]? = some (.instr i : Directive) →
+    (¬ ∃ L : Kraken.Layout xmssVerifyFn.code,
+      ∀ k i, xmssVerifyFn.code[k]? = some (.instr i : Directive) →
       L.instrSize k = (xmssVerifyFn.codeBytes.getD k []).length) ∧
-    (¬ ∃ L : Layout, ∀ k i, wotsLeafFn.code[k]? = some (.instr i : Directive) →
+    (¬ ∃ L : Kraken.Layout wotsLeafFn.code,
+      ∀ k i, wotsLeafFn.code[k]? = some (.instr i : Directive) →
       L.instrSize k = (wotsLeafFn.codeBytes.getD k []).length) ∧
     (∀ [Host] (hints : Nat → Enc.enc.Hint) (off : Nat),
       xmssVerifyFn.code.IsInfixAt Host.prog off → Host.addrOf (off + 52) = 0x204b40 →

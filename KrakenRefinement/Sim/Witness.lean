@@ -50,7 +50,7 @@ def pilotSize : Nat → Nat
   | 0 => 5 | 1 => 3 | 2 => 5 | 3 => 2 | 4 => 5 | _ => 1
 
 /-- The pilot layout, at 0x401000. -/
-@[instance_reducible] def pilotLayout : Layout where
+@[instance_reducible] def pilotLayout : Kraken.Layout pilotProg where
   start := 0x401000
   instrSize := pilotSize
   instrSize_pos i := by unfold pilotSize; split <;> decide
@@ -77,18 +77,8 @@ theorem pilot_sizeBefore (j : Nat) :
 /-- The pilot `Host`. -/
 @[instance_reducible] def pilotHost : Host where
   prog := pilotProg
-  layout := pilotLayout
-  gotSlot _ := 0
-  addr_determines_offset j k h := by
-    simp only [Kraken.Executable.addrOf, pilot_sizeBefore] at h ⊢
-    have : (pilotLayout.apply pilotProg).startAddr = 0x401000 := rfl
-    rw [this] at h
-    have c6 : ∀ x, min x 6 = 0 ∨ min x 6 = 1 ∨ min x 6 = 2 ∨ min x 6 = 3 ∨ min x 6 = 4 ∨
-        min x 6 = 5 ∨ min x 6 = 6 := by omega
-    obtain h1 | h1 | h1 | h1 | h1 | h1 | h1 := c6 j
-    all_goals obtain h2 | h2 | h2 | h2 | h2 | h2 | h2 := c6 k
-    all_goals rw [h1, h2] at h ⊢
-    all_goals first | rfl | (revert h; decide)
+  layout := { pilotLayout with no_overflow := by decide, unique_labels := by decide }
+  gotSlot _ := some 0
 
 section
 attribute [local instance] pilotHost
@@ -107,11 +97,11 @@ theorem pilot_progIn : ProgIn S_pilot Host.prog := by
 
 /-- The labels of the pilot program: `l` is at 0x401015 (after the 21 code bytes). -/
 @[instance_reducible] def pilotLabels : Labels :=
-  ⟨fun l => if l = "l" then 0x401015 else -1, fun _ => 0⟩
+  ⟨fun l => if l = "l" then some 0x401015 else none, fun _ => some 0⟩
 
 theorem pilot_labels : (inferInstance : Labels) = pilotLabels := by
-  show Executable.labels (pilotLayout.apply pilotProg) (fun _ => 0) = _
-  simp only [Executable.labels, pilotLabels, Kraken.Layout.apply, pilotProg, List.mapIdx_cons,
+  show Kraken.Executable.labels (pilotLayout.apply pilotProg) (fun _ => some 0) = _
+  simp only [Kraken.Executable.labels, pilotLabels, Kraken.Layout.apply, pilotProg, List.mapIdx_cons,
     List.mapIdx_nil, Kraken.Executable.withAddresses.eq_1, Kraken.Executable.withAddresses.eq_2]
   congr 1
   funext l
@@ -253,7 +243,7 @@ theorem krStart_step1C : Eventually step1C (fun s => s.pc = 0x401005) krStart :=
   unfold step1C
   rw [step1_eq_instrEffect (k := 0) rfl rfl, movLoad_instrEffect, krAddr_eq]
   simp only [MachineData.load, Effects.All_require_read_access]
-  rw [show ((8 : Int64) : ConstExpr).interp ⟨Host.addrOf 0, Host.addrOf 0 +
+  rw [show ((8 : Int64) : ConstExpr).interp! ⟨Host.addrOf 0, Host.addrOf 0 +
     Int64.ofNat (Host.layout.instrSize 0)⟩ = 8 from rfl, load_stack8]
   exact ⟨by decide, by decide, by decide⟩
 

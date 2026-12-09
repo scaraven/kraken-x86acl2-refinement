@@ -19,9 +19,9 @@ def modelStepOk (cs : ChoiceSource) (σ : SequentialState RegisterType cs) : Pro
 /-- A statement mentioning both semantics: if Kraken proves `post` from `s`, then for every
 choice source and model state the model step succeeds. (Not claimed true; it only has to
 type-check.) -/
-def bothMentioned [Layout] [Labels] (e : Executable) (post : MachineState → Prop)
+def bothMentioned (e : Executable) (gotSlot : Label → Option Int64) (post : MachineState → Prop)
     (s : MachineState) : Prop :=
-  Eventually (step1 e) post s →
+  Eventually (step1 e gotSlot) post s →
     ∀ (cs : ChoiceSource) (σ : SequentialState RegisterType cs), modelStepOk cs σ
 
 example : True := by

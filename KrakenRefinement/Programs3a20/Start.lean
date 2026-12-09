@@ -313,7 +313,7 @@ theorem startMem_rc_load (i : Nat) (hi : i < 24) :
 /-- The label keccak_f loads the round constants through is `0x200190` under `verifyHost`, the
 address of `.rodata` in the ELF. -/
 theorem rodata_label :
-    verifyImage.labels.label ".Lanon.d9de0f74e5092ce4fc2069d197adfd4c.5" = 0x200190 ∧
+    verifyImage.labels.label? ".Lanon.d9de0f74e5092ce4fc2069d197adfd4c.5" = some 0x200190 ∧
       rodataBase.toNat = LeanXmss3a20Elf.Rodata.start :=
   ⟨by decide +kernel, rfl⟩
 
@@ -378,7 +378,7 @@ theorem verifyHost_labels : (letI := verifyHost; (inferInstance : Labels)) = ver
 
 /-- Each pc is the entry: the address `verifyHost`'s labels give the entry symbol. -/
 theorem start_pc :
-    starts.map (·.pc) = fns.map (verifyImage.labels.label ·.entry) := by
+    starts.map (some ·.pc) = fns.map (verifyImage.labels.label? ·.entry) := by
   decide +kernel
 
 /-- Each pc is the address of the entry label directive where the body starts in the host
@@ -407,16 +407,17 @@ theorem start_got (s : MachineState) (hs : s ∈ starts) :
 /-- The GOT slots `verifyHost` gives memcpy and memset, and the words in them are the entry labels
 of memcpy and memset. -/
 theorem start_gotSlot :
-    (letI := verifyHost; Host.gotSlot memcpyFn.entry) = 0x207808 ∧
-      (letI := verifyHost; Host.gotSlot memsetFn.entry) = 0x207810 ∧
-      verifyImage.labels.label memcpyFn.entry = 0x2014e0 ∧
-      verifyImage.labels.label memsetFn.entry = 0x201540 := by
+    (letI := verifyHost; Host.gotSlot memcpyFn.entry) = some 0x207808 ∧
+      (letI := verifyHost; Host.gotSlot memsetFn.entry) = some 0x207810 ∧
+      verifyImage.labels.label? memcpyFn.entry = some 0x2014e0 ∧
+      verifyImage.labels.label? memsetFn.entry = some 0x201540 := by
   decide +kernel
 
 /-- The return address is the `_start` label, and directive 4 of `verifyHost`, which starts there,
 is a 32-byte data array, not an instruction. -/
 theorem start_ret :
-    verifyImage.labels.label "_start" = 0x2014b0 ∧ (letI := verifyHost; Host.addrOf 4) = 0x2014b0 ∧
+    verifyImage.labels.label? "_start" = some 0x2014b0 ∧
+      (letI := verifyHost; Host.addrOf 4) = 0x2014b0 ∧
       verifyImage.prog[4]? = some (.byteArray (ByteArray.mk (Array.replicate 32 0))) := by
   simp only [Image.host_addrOf]
   decide +kernel
