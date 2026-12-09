@@ -236,3 +236,12 @@ import KrakenRefinement.Sim.Forms.Sse.Arith
 import KrakenRefinement.Ext.SseArithWitness
 import KrakenRefinement.Model.Forms.Sse.ArithMem
 import KrakenRefinement.Sim.Forms.Sse.ArithMem
+import KrakenRefinement.Model.Forms.MemIx.Run
+import KrakenRefinement.Sim.Forms.MemIx.MovMI
+import KrakenRefinement.Sim.Forms.MemIx.Mov32Xor
+import KrakenRefinement.Sim.Forms.MemIx.Mov64
+import KrakenRefinement.Sim.Forms.MemIx
+import KrakenRefinement.Sim.Forms.MemIx.Classify
+import KrakenRefinement.Sim.Forms.MemIx.Sound
+import KrakenRefinement.Ext.MemIx
+import KrakenRefinement.Ext.MemIxWitness
