@@ -6,8 +6,8 @@ import KrakenRefinement.Sim.Forms.MemIx.Mov64
 # Stage S2 (`MemIx`): the batch `S_memIx` (EXTEND-ABC §1.7 "Addressing modes", residue (a))
 
 The memory forms that were proved only at base+disp, now with a base register and an optional
-index register (`ix : Option AddrIndex`, any index register other than `rsp` and any scale) at
-address size 64:
+index register (`ix : Option AddrIndex`, any index register and any scale; the predicates admit
+an `rsp` index, which has no encoding, so `Encodable` rules it out) at address size 64:
 * `MovLoad32Ix`, `MovStore32Ix`: `mov r32, m` and `mov m, r32` (`MemIx/Mov32Xor.lean`);
 * `MovMI64Ix`, `MovMI32Ix`, `MovMI16Ix`, `MovMI8Ix`: `mov m, imm` (`MemIx/MovMI.lean`);
 * `XorMR64Ix`: `xor m, r64` (`MemIx/Mov32Xor.lean`);

@@ -38,8 +38,8 @@ forms are new predicates with `ix : Option AddrIndex` in a new batch.
 - *Classifier.* `memIxB` (`MemIx/Classify.lean`, imports only Kraken) and `memIxB_sound`
   (`MemIx/Sound.lean`). `KR/Ext/MemIx.lean` proves `memIx_le_ext` (by `ext_embed`) and
   `progIn_ext_of_memIx`, and `memIxB_cases` checks by kernel evaluation that the classifier
-  accepts ten instances (each form with and without an index, `rbp`/`rsp`/`r13` bases, REX.X and
-  REX.B registers, every scale) and rejects twelve neighbours outside the batch (rip-relative and
+  accepts 17 instances (each of the seven forms with and without an index, plus the 64-bit `mov`
+  load and store; `rbp`/`rsp`/`r12`/`r13` bases, REX.X and REX.B registers, scales 1, 2, 4 and 8) and rejects twelve neighbours outside the batch (rip-relative and
   base-less operands, address size 32, `mov [m], r8/r16` and `mov r16, [m]`, `xor` at W32 in both
   directions, `xor [m], imm`, an `add`).
 - *Witness.* `KR/Ext/MemIxWitness.lean` (EXTEND-ABC §2.3 (4)) lays out `memIxProg`, one
@@ -53,17 +53,20 @@ forms are new predicates with `ix : Option AddrIndex` in a new batch.
   `headline_ext_memIx_witness` applies `headline_ext` to the run; `test/headline/Axioms.lean`
   instantiates it with the trivial choice source.
 - *Hardware.* `test/hw/s2/` (`run.sh WORKDIR > run.out`, `cmp.jsonl.gz`): 35 one-instruction
-  vectors through `RunCases.lean`, `runner.c` and `hw.py`: 28 with an index register (each of
-  the seven forms 4 or 5 times: scales 1/2/4/8, bases r12, r13, rbp, rsp and legacy registers,
-  index registers r8-r15, r12, r13 and legacy, negative indexes and displacements, disp32) and
+  vectors through `RunCases.lean`, `runner.c` and `hw.py`: 28 with an index register (load32 7,
+  store32 4, movmi64 3, movmi32 3, movmi16 2, movmi8 4, xor 5; scales 1/2/4/8, bases r12, r13,
+  rbp, rsp and legacy registers, index registers rax, rbx, rcx, rdx, rsi, rdi, rbp, r8, r9, r10,
+  r12, r13, r14 and r15, negative indexes and displacements, disp32) and
   7 at base+disp. All 35 agree among the model, Kraken and this machine's CPU (AMD EPYC 9254),
   with AF masked for `xor` as model-undefined. `as_check.sh WORKDIR > as_check.out` compares the
   encoder bytes of the 35 cases with GNU `as`: 35 of 35 equal. No G-enc row was added because the
   encoder did not change.
 - *Count.* 7 new (cell, mode) variants, the whole of residue (a); the mode residue of EXTEND-ABC
   §1.7 goes from 94 to 87 variants. Listed with `python3 -I test/hw/s2/modes.py > test/hw/s2/modes.out` (from the
-  repository root; it prints every `def … (i : Instr) : Prop` with a memory operand and its
-  `⟨base, idx⟩` pattern): after the stage no address-64 predicate admits only base+disp without a
+  repository root; it prints every `def … (i : Instr) : Prop` that writes a memory operand inline, body on the
+  `:=` line or below it, with its `⟨base, idx⟩` pattern; the SSE/VEX memory predicates
+  `SseMovLoad`/`SseMovStore`, `SsePadddM`/`SsePshufdM` and `VexMovLoad`/`VexMovStore` take the
+  operand through the helpers `memB`/`memV` and are not printed, and all of them take `ix`): after the stage no address-64 predicate admits only base+disp without a
   base+index counterpart. `MovLoad64Ix`/`MovStore64Ix` add 0. No form was found false; no issue
   id was used.
 - *Set.* `S_ext` after the stage is `S_ext` before it ∨ `S_memIx` (checked in a scratch file

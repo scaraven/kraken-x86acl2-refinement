@@ -9,11 +9,12 @@ import KrakenRefinement.Sim.Forms.MemIx.Sound
 * `progIn_ext_of_memIx`: `ProgIn S_ext p` from the Boolean classifier `memIxB`;
 * `memIxProg`: the witness program (`Ext/MemIxWitness.lean`), one instruction of each new form,
   each with a scaled index register and base `r12` or `r13`;
-* `memIxB_cases`: the classifier accepts each `S_memIx` form with and without an index, with
-  REX.X/REX.B registers and a `rbp`/`rsp` base, and rejects the neighbouring forms that the batch
-  does not cover: a rip-relative and a base-less operand, address size 32, `mov` at widths 8 and
-  16 from a register (`MovStore8`/`MovStore16`, other batches), a load into a 16-bit register,
-  `xor r32, m`/`xor m, r32`, `xor m, imm`, and an `add`.
+* `memIxB_cases`: the classifier accepts each of the seven new forms with and without an index
+  (17 instances, with REX.X/REX.B registers, `rbp`/`rsp` bases and the four scales), and
+  rejects the neighbouring forms that the batch does not cover: a rip-relative and a base-less
+  operand, address size 32, `mov` at widths 8 and 16 from a register (`MovStore8`/`MovStore16`,
+  other batches), a load into a 16-bit register, `xor r32, m`/`xor m, r32`, `xor m, imm`, and an
+  `add`.
 -/
 
 namespace KrakenRefinement.Ext
@@ -53,8 +54,9 @@ theorem memIxProg_classified : allInstrs memIxB memIxProg = true := by decide +k
 theorem memIxProg_progIn : ProgIn S_ext memIxProg :=
   progIn_ext_of_memIx memIxProg_classified
 
-/-- The classifier accepts each form with and without an index (REX.X and REX.B registers, a
-`rbp`, `rsp` or `r13` base, every scale) and rejects the neighbouring forms outside the batch. -/
+/-- The classifier accepts each of the seven forms with and without an index, and the 64-bit
+`mov` load and store (REX.X and REX.B registers, `rbp`/`rsp`/`r13`/`r12` bases, the four
+scales), and rejects the neighbouring forms outside the batch. -/
 theorem memIxB_cases :
     [Instr.regular .W64 .W32 (.mov (.reg (.low .r10 .W32))
        (.regOrMem (.mem ⟨some (.reg .r13), some ⟨.r9, .W64⟩, .int64 0⟩))),
@@ -75,7 +77,18 @@ theorem memIxB_cases :
      .regular .W64 .W64 (.mov (.reg (.low .rax .W64))
        (.regOrMem (.mem ⟨some (.reg .rbx), some ⟨.rcx, .W64⟩, .int64 8⟩))),
      .regular .W64 .W64 (.mov (.mem ⟨some (.reg .rbx), none, .int64 8⟩)
-       (.regOrMem (.reg (.low .rax .W64))))].all memIxB = true ∧
+       (.regOrMem (.reg (.low .rax .W64)))),
+     .regular .W64 .W32 (.mov (.reg (.low .r8 .W32))
+       (.regOrMem (.mem ⟨some (.reg .rbx), some ⟨.r14, .W16⟩, .int64 0x10⟩))),
+     .regular .W64 .W32 (.mov (.mem ⟨some (.reg .r12), none, .int64 4⟩)
+       (.regOrMem (.reg (.low .rsi .W32)))),
+     .regular .W64 .W64 (.mov (.mem ⟨some (.reg .r13), none, .int64 0⟩) (.imm (.int64 5))),
+     .regular .W64 .W32 (.mov (.mem ⟨some (.reg .r13), some ⟨.r11, .W8⟩, .int64 0⟩)
+       (.imm (.int64 7))),
+     .regular .W64 .W16 (.mov (.mem ⟨some (.reg .rbx), none, .int64 (-2)⟩) (.imm (.int64 9))),
+     .regular .W64 .W8 (.mov (.mem ⟨some (.reg .rsp), none, .int64 3⟩) (.imm (.int64 1))),
+     .regular .W64 .W64 (.xor (.mem ⟨some (.reg .rbp), none, .int64 (-8)⟩)
+       (.regOrMem (.reg (.low .r9 .W64))))].all memIxB = true ∧
     [Instr.regular .W64 .W32 (.mov (.reg (.low .rax .W32))
        (.regOrMem (.mem ⟨some .rip, none, .int64 8⟩))),
      .regular .W64 .W32 (.mov (.mem ⟨none, some ⟨.rcx, .W32⟩, .int64 0x1000⟩)

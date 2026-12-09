@@ -25,7 +25,7 @@ run through all seven instructions in which no step is `False`: `memIx_seven_ste
 0x600000). Every address is base + index·scale + disp with a nonzero index: the load reads
 `09 0a 0b 0c` at 0x600008 (rax = 0x0c0b0a09), the stores write at 0x600010, 0x600020, 0x600030,
 0x600038 and 0x600040, and the `xor` reads and rewrites the 8 bytes at 0x600048
-(`memIxPost`, `memIxMem7_bytes`). `headline_ext_memIx_witness` applies `headline_ext` to it: a
+(`memIxPost`, `memIxMem6_bytes`). `headline_ext_memIx_witness` applies `headline_ext` to it: a
 model run of at least one step to a state `R`-related to that Kraken state.
 -/
 

@@ -2,7 +2,7 @@
 # size 64. Seven forms, each with an index register: mov r32,[m] (8B), mov [m],r32 (89),
 # mov [m],imm at W64/W32/W16/W8 (REX.W C7, C7, 66 C7, C6) and xor [m],r64 (REX.W 31). Bases r12
 # (SIB required), r13 and rbp (mod 00 impossible, disp8 0 forced), rsp (stack) and legacy
-# registers; indexes legacy and REX.X (r8-r15, r12, r13 included), scales 1/2/4/8, negative
+# registers; indexes legacy and REX.X (r8, r9, r10, r12, r13, r14, r15), scales 1/2/4/8, negative
 # indexes, disp 0/disp8/disp32 (negative too). Heap 0x7ffe00001000..0x1fff, stack
 # rsp-0x800..rsp+0xff with rsp = 0x7ffecafee1f8 (RunCases' start state); memory is random
 # unless a fifth field writes it. mov writes no flags: the flag digits vary the start state.
