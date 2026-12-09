@@ -103,6 +103,15 @@ theorem not_extX_upstream_ops (aw w aw' : Width) (v : AvxWidth) :
     (∀ d s, ¬ S_extX (.avx aw' v (.vmovdqa d s))) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   all_goals first
+    -- the BMI2 conjuncts (stage S1 pass 3): typed binders, so these fail fast elsewhere
+    | (rintro (rfl | rfl) d x (c : Reg _) h <;> refine absurd (extX_not_upstreamOp _ h) ?_ <;>
+        cases x <;> simp [upstreamOpB])
+    | (rintro (rfl | rfl) d x (c : ConstExpr) h <;> refine absurd (extX_not_upstreamOp _ h) ?_ <;>
+        cases x <;> simp [upstreamOpB])
+    | (rintro d (m : AddrExpr) (c : Reg _) h; refine absurd (extX_not_upstreamOp _ h) ?_
+       cases w <;> cases d <;> cases c <;> simp [upstreamOpB])
+    | (rintro d (m : AddrExpr) (c : ConstExpr) h; refine absurd (extX_not_upstreamOp _ h) ?_
+       cases w <;> cases d <;> simp [upstreamOpB])
     | (rintro d ⟨bs, ix, e⟩ hm h
        have hu := extX_not_upstreamOp _ h
        revert hu
@@ -114,12 +123,6 @@ theorem not_extX_upstream_ops (aw w aw' : Width) (v : AvxWidth) :
          · cases aw <;> cases w <;> cases d <;> simp [upstreamOpB])
     | (rintro rfl d x h; exact absurd (extX_not_upstreamOp _ h)
         (by cases x <;> simp [upstreamOpB]))
-    | (rintro (rfl | rfl) d x c h <;> refine absurd (extX_not_upstreamOp _ h) ?_ <;>
-        cases x <;> simp [upstreamOpB])
-    | (intro d m c h; refine absurd (extX_not_upstreamOp _ h) ?_
-       cases w <;> cases d <;> cases c <;> simp [upstreamOpB])
-    | (intro d m c h; refine absurd (extX_not_upstreamOp _ h) ?_
-       cases w <;> cases d <;> simp [upstreamOpB])
     | (intros; intro h; exact absurd (extX_not_upstreamOp _ h) (by simp [upstreamOpB]))
 
 end KrakenRefinement.Ext
