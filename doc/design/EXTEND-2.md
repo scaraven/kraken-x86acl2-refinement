@@ -101,7 +101,7 @@ Pass 2 added:
   and the legacy exception check. The simulations use E15's `loadAvx_all`/`loadAvx_all256`,
   `rme_size16_run`/`rme_size32_run` and `sim_zmm_rip`.
 
-**Kraken versus the model on `cmovcc`.** Kraken (`Sem:663-666`) reads the source and then writes
+**Kraken versus the model on `cmovcc`.** Kraken (`Sem:640-644`) reads the source and then writes
 `if cc then src else dst` at the width; at W32 that zero-extends. The model's `x86_cmovcc` reads
 the operand before testing the condition. Both therefore read memory when the condition is false,
 and both fault when that read faults. The hardware does the same.
@@ -146,7 +146,8 @@ and both fault when that read faults. The hardware does the same.
 - `Ext/MemSrc.lean` contains:
   - `memSrc_le_ext`, by `ext_embed`;
   - `progIn_ext_of_memSrc`;
-  - `memSrcProg`, one directive per form of `S_memSrc`, with scales 2, 4 and 8, `r8`-`r15`
+  - `memSrcProg`, one directive per pass-1 form of `S_memSrc` (12 of its 14 forms; `ImulRMI64/32`
+    run in `Ext/ImulRmiWitness.lean`), with scales 2, 4 and 8, `r8`-`r15`
     destinations, and the condition true and false;
   - `memSrcProg_classified`;
   - `memSrcB_rejects`, which rejects 14 neighbours: `imul r,[m],imm` rip-relative, at W16 and at
@@ -163,7 +164,7 @@ and both fault when that read faults. The hardware does the same.
 - `Ext/MulxMemWitness.lean`:
   - `extXS5B` (E15's `extXMB` or `mulxMemB`) is sound for `S_extX`.
   - `mulxMemB_cases` accepts both widths and rejects address size 32, rip-relative, base-less and
-    `vpaddd [m]`.
+    `vpaddd [m]` (the last is in `S_extX` since pass 2, accepted by `extXS5VB`, not `extXS5B`).
   - `mulxMem_run` runs both `mulx` memory forms, and `headline_extX_mulxMem_witness` applies
     `headline_extX` to it.
 - `Ext/ImulRmiWitness.lean` (pass 2): `imulRmiProg`, four directives (`6B` and `69` at W64 and
@@ -177,9 +178,11 @@ and both fault when that read faults. The hardware does the same.
   - `vpm_run` runs `vpaddd ymm1, ymm2, [rsi]` and `vpaddd xmm9, xmm2, [rsi + r8*8 + 8]` on E15's
     32-byte `mem32`, and `headline_extX_vpm_witness` applies `headline_extX` to it.
 
-Every new theorem is in `test/headline/Axioms.lean`, and each reports
+Every new public theorem is in `test/headline/Axioms.lean`, and each reports
 `[propext, Classical.choice, Quot.sound]` or less. The two witnesses are also instantiated at
-Sail's `trivialChoiceSource`, as are pass 2's two.
+Sail's `trivialChoiceSource`, as are pass 2's two. The private helper lemmas (`ms_*`, `im_*`,
+`mx_*`, `vpm_*`: step, next, canonical and post lemmas of the witness runs) cannot be named there;
+the audit covers them through the witness theorems that use them.
 
 **Not done.** None of the 18 cells named for S5. Pass 1 left `imul r,[m],imm` and
 `vpaddd [m]` (4 cells) undone; pass 2 landed both.

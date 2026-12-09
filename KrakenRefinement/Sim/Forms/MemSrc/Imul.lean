@@ -5,7 +5,7 @@ import KrakenRefinement.Sim.Forms.MemSrc.Mul
 # Stage S5 (`MemSrc`): two-operand `imul r64, [m]` and `imul r32, [m]`
 
 `[REX] 0F AF /r` with the source `[b + e]` or `[b + x*s + e]` (address size 64), REX.W at 64
-bits, for every destination, base, index, displacement and hint. Kraken (`Sem:764-774`) reads the
+bits, for every destination, base, index, displacement and hint. Kraken (`Sem:763-772`) reads the
 destination, loads the source, writes `dst * src` (at 32 bits zero-extended), CF = OF = signed
 overflow, SF ZF AF PF undefined; the model's `x86_imul_op_en_rm` (`imul64_exec_run'`,
 `imul32_exec_run'`) writes `src * dst`, the same value (`BitVec.mul_comm`).

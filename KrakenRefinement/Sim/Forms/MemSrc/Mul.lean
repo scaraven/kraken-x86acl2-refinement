@@ -5,7 +5,7 @@ import KrakenRefinement.Sim.Forms.MemSrc.Cmov
 # Stage S5 (`MemSrc`): `mul [m]` and one-operand `imul [m]`, at 64 and 32 bits
 
 `[REX] F7 /4` and `[REX] F7 /5` with the operand `[b + e]` or `[b + x*s + e]` (address size 64),
-REX.W at 64 bits: `MulM64`, `MulM32`, `Imul1M64`, `Imul1M32`. Kraken (`Sem:729-738, 748-763`)
+REX.W at 64 bits: `MulM64`, `MulM32`, `Imul1M64`, `Imul1M32`. Kraken (`Sem:729-738, 748-762`)
 reads `rax`, loads the operand, writes the low half of the product to `rax` and then the high
 half to `rdx` (zero-extended at 32 bits), CF = OF = "the product does not fit", SF ZF AF PF
 undefined; the model's `x86_mul`/`x86_imul_op_en_m` (`mul64_exec_run'` …) the same, from the same

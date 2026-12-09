@@ -28,8 +28,9 @@ Every premise of `headline_ext` holds on it: `ProgIn S_ext` (`memSrcProg_progIn`
 classifier), `Encodable` (`memSrc_encodable`), `R` for the start state (`rTotal`, with the 16 data
 bytes `msBytes` at 0x600000 outside the code), and a Kraken run through all 12 directives whose
 steps are not `False`: `memSrc_run` goes from `startMemSrc` (rsi = 0x600000, r8 = 1, the flags
-clear) through every form of the batch, each loading its operand from `msMem` (`load_at`), with
-`cmovne` taken (the 8 bytes replace rax) and `cmove` not taken (ecx is still written: rcx's upper
+clear) through each of the 12 pass-1 forms of the batch (`ImulRMI64/32` run in
+`Ext/ImulRmiWitness.lean`), each loading its operand from `msMem` (`load_at`), with `cmovne`
+taken (the 8 bytes replace rax) and `cmove` not taken (ecx is still written: rcx's upper
 half is cleared), for every choice of the flags `mul`/`imul` leave undefined, and ends at
 directive 12 with the registers `msRegs 12`. The values were computed independently (Python) from
 the x86 definitions of the instructions. `headline_ext_memSrc_witness` applies `headline_ext`.

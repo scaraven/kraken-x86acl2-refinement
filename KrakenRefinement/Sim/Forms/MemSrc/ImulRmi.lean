@@ -8,7 +8,7 @@ import KrakenRefinement.Model.Forms.MemSrc.ImulRmi
 `[REX] 6B /r ib` and `[REX] 69 /r id` with the source `[b + e]` or `[b + x*s + e]` (address size
 64), REX.W at 64 bits, for every destination, base, index, displacement, immediate and hint
 (the hint `imm` chooses between the two opcodes, `auto` takes the first that fits). Kraken
-(`Sem:763-771`) loads the source, multiplies it by the immediate, writes the destination (at 32
+(`Sem:763-772`) loads the source, multiplies it by the immediate, writes the destination (at 32
 bits zero-extended), CF = OF = signed overflow, SF ZF AF PF undefined; the model's
 `x86_imul_op_en_rmi` (`imul_rmi64_exec_run'`, `imul_rmi32_exec_run'`) the same, the immediate
 read after the displacement.

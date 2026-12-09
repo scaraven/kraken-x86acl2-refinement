@@ -9,8 +9,9 @@ import KrakenRefinement.HeadlineExtX
 `extXS5B` extends E15's classifier `extXMB` with `mulxMemB` (`mulx` r64/r32 with the operand
 `[b + ix + e]`); it is sound for `S_extX` (`extXS5B_sound`). `mulxMemB_cases` checks by kernel
 evaluation that it accepts both widths (with an index, registers above 7, `hi = lo`) and rejects
-the neighbouring forms that are not in `S_extX`: address size 32, a rip-relative and a base-less
-operand, and `vpaddd` with a memory source.
+neighbouring forms it does not accept: address size 32, a rip-relative and a base-less operand
+(none of them in `S_extX`), and `vpaddd` with a memory source, which is in `S_extX`
+(`S_vpadddMem`) but is accepted only by the later classifier `extXS5VB`.
 
 `mulxMemHost` lays out `mulxMemProg` at 0x401000 with the bytes `Enc.encX` emits under the default
 hint (`mulxMemImage_checkX`; the 12 bytes equal GNU `as` output):

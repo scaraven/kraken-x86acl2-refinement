@@ -6,8 +6,9 @@ import KrakenRefinement.Sim.Forms.MemSrc.Sound
 
 * `memSrc_le_ext`: `S_memSrc ⊆ S_ext`, by `ext_embed`;
 * `progIn_ext_of_memSrc`: `ProgIn S_ext p` from the Boolean classifier `memSrcB`;
-* `memSrcProg`: 12 instructions, one per form of the batch, with and without an index register
-  (scales 2, 4, 8), a destination among `r8`-`r15`, the condition of `cmovcc` true and false;
+* `memSrcProg`: 12 instructions, one per pass-1 form of the batch (12 of its 14
+  forms), with and without an index register (scales 2, 4, 8), a destination among `r8`-`r15`,
+  the condition of `cmovcc` true and false;
   `memSrcProg_classified` checks it by kernel evaluation and `memSrcB_rejects` checks that the
   classifier rejects neighbouring forms outside the batch: `imul r, m, imm` with a
   rip-relative source, at 16 bits or at address size 32, a base-less and a rip-relative operand,
@@ -36,7 +37,7 @@ abbrev mRsi (e : Int64) : AddrExpr := ⟨some (.reg .rsi), none, .int64 e⟩
 abbrev mRsiR8 (s : Width) (e : Int64) : AddrExpr :=
   ⟨some (.reg .rsi), some ⟨.r8, s⟩, .int64 e⟩
 
-/-- 12 instructions of `S_memSrc`, every form once. -/
+/-- 12 instructions of `S_memSrc`, each pass-1 form once (`ImulRMI64/32`: `ImulRmiWitness`). -/
 def memSrcProg : Program :=
   [.instr (.regular .W64 .W64 (.cmovcc .nz (.low .rax .W64) (.mem (mRsi 0)))),
    .instr (.regular .W64 .W32 (.cmovcc .z (.low .rcx .W32) (.mem (mRsiR8 .W32 4)))),
