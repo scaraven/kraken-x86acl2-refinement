@@ -17,19 +17,24 @@ import KrakenRefinement.Sim.Forms.Rep
 
 `S_ext := S_xmss3a20 ∨ S_A ∨ S_B` (`doc/design/EXTEND-ABC.md` §2.1). `S_A` collects the scalar
 forms of group A (§1.1-1.2) and `S_B` those of group B (§1.4); each is a disjunction of batch
-predicates (`S_aluCarry`, `S_string`, …), one per stage E1-E8.
+predicates, one or two per stage (E1-E8, E11).
 
-**State at E0.** No batch has landed, so `S_A` and `S_B` are the empty disjunction `False`,
-and `S_ext i ↔ S_xmss3a20 i`. A theorem about `S_ext` therefore says, at E0, exactly what the
-same theorem about `S_xmss3a20` says; it grows as stages land.
+**Contents.** `S_A` holds `S_unary2` (E2), `S_shift2` (E3), `S_extMisc` (E4), `S_aluCarry` and
+`S_reg32` (E1), `S_narrow` (E8), `S_narrowRI` and `S_bt` (E11); `S_B` holds `S_rot816` (E7),
+`S_addr32` (E5) and `S_string` (E6). Both bodies start with the empty disjunct `False` of stage
+E0, at which `S_ext i ↔ S_xmss3a20 i` held; every later stage only added disjuncts. Of the
+planned scalar forms, `bts` is not in `S_A` (model defect I-8); `S_B` admits 8- and 16-bit
+rotates only at literal counts at most the rotation width (model defect I-6). The legacy SSE and
+VEX forms need `Enc.encX` and are in `S_extX` (`Ext/SetX.lean`), not here; the coverage table is
+EXTEND-ABC §5.1.
 
-**Extension protocol (stages E1-E8; they run in parallel and are merged in landing order).**
+**Extension protocol (the stages ran in parallel and were merged in landing order).**
 A stage that lands batch `S_<b>` (a `def`, not an `abbrev`: the proof of `instrSim_A`/`instrSim_B`
 in `HeadlineExt.lean` splits `∨` at reducible transparency and must not unfold it) makes exactly
 these appends, one line per batch at each place (a stage with two batches, such as E1, makes
 two), and edits nothing else in the shared files:
 1. here, an `import` of the module that defines `S_<b>`, at the end of the import block;
-2. here, `  ∨ <Ns>.S_<b> i` at the end of the body of `S_A` (E1-E4, E8) or `S_B` (E5-E7);
+2. here, `  ∨ <Ns>.S_<b> i` at the end of the body of `S_A` or `S_B`;
 3. in `HeadlineExt.lean`, an `import` of the module that proves `instrSim_<b>`, and
    `    | exact <Ns>.instrSim_<b>` at the end of the proof of `instrSim_A` or `instrSim_B`;
 4. in `test/headline/Axioms.lean`, an `import` of each of its modules that `HeadlineExt.lean`

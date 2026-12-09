@@ -23,8 +23,11 @@ to it: a model run of at least one step to a state `R`-related to a Kraken state
 values. The run goes through the scalar `add` (an `S_ext` form, simulated under `Enc.encX` by
 `instrSim_extX_scalar`) and two SSE moves.
 
-No VEX form is in `S_extX` at E10 (`S_C` is empty), so the program has none; the SSE forms are
-register-register, so no aligned memory operand is exercised either.
+The program dates from E10, when `S_C` was empty: it has no VEX form, and its SSE forms are
+register-register, so no aligned memory operand is exercised. Later witnesses step through those:
+`VexWitness.lean` (VEX register moves, `vzeroupper`), `SseMemWitness.lean` and
+`VexMemWitness.lean` (aligned SSE and VEX memory operands), `SseArithWitness.lean` (`paddd`,
+`pshufd`).
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out

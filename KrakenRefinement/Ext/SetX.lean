@@ -14,14 +14,18 @@ import KrakenRefinement.Sim.Forms.VexMem
 (`Ext/Set.lean`), the legacy SSE batch A-SSE (`Sim.Sse.S_sse`, §1.3) and group C, the VEX forms
 (§1.5).
 
-`S_sse` holds the legacy SSE moves between xmm registers. `S_C` holds `Sim.Vex.S_vex`
-(`vmovups`/`vmovdqu` between xmm or ymm registers, `vzeroupper`), `Sim.Vex.S_vexPadd` (`vpaddd`
-xmm/ymm with three registers), `Sim.Vex.S_mulx` (`mulx` r64/r32 with a register source) and
-`Sim.Vex.S_vexMem` (`vmovups`/`vmovdqu` xmm/ymm loads and xmm stores, `[b + ix + e]` at address
-size 64); no other VEX form with a memory operand is in `S_C`. A new C batch predicate is
-appended to the body of `S_C` (as `S_A`/`S_B` grow in `Ext/Set.lean`). The VEX.256 stores
-`vmovups`/`vmovdqu [m], ymm` stay out of `S_C` whatever lands: the model stores only 16 of their
-32 bytes (issue I-7).
+`S_sse` (E10, E13b, E14) holds the 16 legacy SSE forms of A-14/A-15: `movups`/`movaps`/
+`movdqu`/`movdqa` between xmm registers (`SseMovRR`) and with a memory operand in both directions
+(`SseMovLoad`, `SseMovStore`), and `paddd`/`pshufd` with an xmm or memory source (`SseArithRR`,
+`SseArithM`). `S_C` holds `Sim.Vex.S_vex` (E12: `vmovups`/`vmovdqu` between xmm or ymm registers,
+`vzeroupper`), `Sim.Vex.S_vexPadd` (E13a: `vpaddd` xmm/ymm with three registers),
+`Sim.Vex.S_mulx` (E13a: `mulx` r64/r32 with a register source) and `Sim.Vex.S_vexMem` (E15:
+`vmovups`/`vmovdqu` xmm/ymm loads and xmm stores). Every memory operand of `S_sse` and `S_C` is
+`[b + ix + e]` with a base register at address size 64; rip-relative and base-less operands and
+address size 32 are not admitted. A new C batch predicate is appended to the body of `S_C` (as
+`S_A`/`S_B` grow in `Ext/Set.lean`). The VEX.256 stores `vmovups`/`vmovdqu [m], ymm` stay out of
+`S_C` whatever lands: the model stores only 16 of their 32 bytes (issue I-7,
+`not_extX_ymm_store` in `Ext/VexI7.lean`).
 
 * `ext_le_extX`: `S_ext ⊆ S_extX`;
 * `ext_not_vex`: no `S_ext` instruction is a VEX instruction (`Enc.IsVex`), so `Enc.encX` encodes
