@@ -45,6 +45,8 @@ import KrakenRefinement.Ext.VexMemWitness
 import KrakenRefinement.Ext.SseArithWitness
 import KrakenRefinement.Ext.NarrowShift
 import KrakenRefinement.Ext.NarrowShiftWitness
+import KrakenRefinement.Ext.NarrowCarry
+import KrakenRefinement.Ext.NarrowCarryWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -888,3 +890,30 @@ local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_sarCl8_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 example := KrakenRefinement.Ext.headline_ext_shr16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteNarrowShift
+-- Stage S6 (round 2), narrow adc/sbb
+#check_std_axioms KrakenRefinement.Model.NarrowCarry.adc1_run
+#check_std_axioms KrakenRefinement.Model.NarrowCarry.sbb1_run
+#check_std_axioms KrakenRefinement.Model.NarrowCarry.adc2_run
+#check_std_axioms KrakenRefinement.Model.NarrowCarry.sbb2_run
+#check_std_axioms KrakenRefinement.Sim.NarrowCarry.crr_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowCarry.cri_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowCarry.kst_flags
+#check_std_axioms KrakenRefinement.Sim.NarrowCarry.instrSim_crr
+#check_std_axioms KrakenRefinement.Sim.NarrowCarry.instrSim_cri
+#check_std_axioms KrakenRefinement.Sim.NarrowCarry.instrSim_narrowCarry
+#check_axioms_le KrakenRefinement.Sim.NarrowCarry.Classify.narrowCarryB_sound [propext]
+#check_std_axioms KrakenRefinement.Ext.narrowCarry_le_ext
+#check_std_axioms KrakenRefinement.Ext.narrowCarryProg_progIn
+#check_axioms_le KrakenRefinement.Ext.narrowCarryProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.narrowCarryB_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.narrowCarry_encodable
+#check_std_axioms KrakenRefinement.Ext.adcHigh_first_step
+#check_std_axioms KrakenRefinement.Ext.sbbShort_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_adcHigh_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_sbbShort_witness
+section ConcreteNarrowCarry
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_adcHigh_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_sbbShort_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteNarrowCarry

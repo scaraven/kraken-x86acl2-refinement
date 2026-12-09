@@ -247,3 +247,12 @@ import KrakenRefinement.Sim.Forms.NarrowShift
 import KrakenRefinement.Sim.Forms.NarrowShift.Sound
 import KrakenRefinement.Ext.NarrowShift
 import KrakenRefinement.Ext.NarrowShiftWitness
+import KrakenRefinement.Model.Forms.NarrowCarry.Spec
+import KrakenRefinement.Model.Forms.NarrowCarry.Dispatch
+import KrakenRefinement.Sim.Forms.NarrowCarry.RR
+import KrakenRefinement.Sim.Forms.NarrowCarry.RI
+import KrakenRefinement.Sim.Forms.NarrowCarry.Classify
+import KrakenRefinement.Sim.Forms.NarrowCarry
+import KrakenRefinement.Sim.Forms.NarrowCarry.Sound
+import KrakenRefinement.Ext.NarrowCarry
+import KrakenRefinement.Ext.NarrowCarryWitness
