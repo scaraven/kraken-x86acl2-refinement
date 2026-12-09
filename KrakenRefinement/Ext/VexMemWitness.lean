@@ -49,7 +49,7 @@ theorem extXMB_sound {i : Instr} (h : extXMB i = true) : S_extX i := by
   rcases h with h | h
   · exact extXCB_sound h
   · have h := Vex.vexMemB_sound h
-    simp only [S_extX, S_C, h, or_true]
+    simp only [S_extX, S_C, h, true_or, or_true]
 
 theorem extXMB_cases :
     [Instr.avx .W64 .W128 (.vmovups (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)),

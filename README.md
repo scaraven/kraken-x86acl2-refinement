@@ -119,6 +119,16 @@ theorem headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX  -- KrakenRef
 
 ### Round 2
 
+Each stage of round 2 is recorded in [doc/design/EXTEND-2.md](doc/design/EXTEND-2.md).
+
+- **S5, memory-source forms** (18 cells): `movsx r32 ← [m8]/[m16]`, `movzx r64 ← [m8]/[m16]`,
+  `cmovcc r,[m]`, `mul [m]`, one-operand `imul [m]`, `imul r,[m]` and `imul r,[m],imm`, at W64
+  and W32 where they apply, are in `S_A` (`S_memSrc`). `mulx r,r,[m]` at W64 and W32
+  (`S_mulxMem`) and `vpaddd xmm/ymm, xmm/ymm, [m]` (`S_vpadddMem`) are in `S_C`. The operand is
+  `[b + e]` or `[b + x*s + e]` at address size 64. The encoder is unchanged. There is a
+  Kraken-run witness through every new form. The new hardware vectors are 58 in `test/hw/s5/`,
+  216 in `test/hw/s5/mulx/` and 324 in `test/hw/s5/vpaddd/`, and the CPU, Kraken and the model
+  agree on all of them, including source faults of a skipped `cmov`.
 - **Stage S2** (`S_memIx`, `doc/design/EXTEND-2.md`): the base+index residue (a) of EXTEND-ABC
   §1.7, 7 (cell, mode) variants: `mov r32, [b + x*s + e]`, `mov [b + x*s + e], r32`,
   `mov [b + x*s + e], imm` at widths 64/32/16/8 and `xor [b + x*s + e], r64`, appended to `S_A`;

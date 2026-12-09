@@ -14,6 +14,7 @@ import KrakenRefinement.Sim.Forms.Addr32
 import KrakenRefinement.Sim.Forms.NarrowRI
 import KrakenRefinement.Sim.Forms.Bt
 import KrakenRefinement.Sim.Forms.Rep
+import KrakenRefinement.Sim.Forms.MemSrc
 import KrakenRefinement.Sim.Forms.MemIx
 import KrakenRefinement.Sim.Forms.Bts
 import KrakenRefinement.Sim.Forms.Bts16
@@ -71,6 +72,7 @@ theorem instrSim_A : InstrSimFor Enc.enc S_A := by
     | exact Sim.Narrow.instrSim_narrow
     | exact Sim.Narrow.instrSim_narrowRI
     | exact Sim.Bt.instrSim_bt
+    | exact Sim.MemSrc.instrSim_memSrc
     | exact Sim.MemIx.instrSim_memIx
     | exact Sim.Bts.instrSim_bts
     | exact Sim.Bts.instrSim_bts16

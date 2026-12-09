@@ -1,0 +1,67 @@
+# Stage S5 (EXTEND-2 "Stage S5 as landed"): memory-source forms, read-only memory operand, register
+# destination, address size 64, memory [b + ix*s + e]. r12/r13 = heap 0x7ffe00001000 (the fifth column
+# writes the source value), rsp = lockstep3's stack (random contents). imul r,[m] and imul r,[m],imm
+# (6B imm8, 69 imm32) at 64/32 bits with and without signed overflow; mul/imul1 [m] at 64/32 bits; cmovcc
+# r,[m] taken and skipped at 64/32 bits (a skipped 32-bit cmov still zero-extends its destination);
+# fault paths f-*: an unmapped source (0x10000000) or one crossing the heap page's end; the source is read
+# whatever the condition, so a skipped cmov faults too. movsx r32<-[m8]/[m16] at the sign boundary;
+# movzx r64<-[m8]/[m16]. mul/imul leave SF ZF AF PF undefined; hw.py compare masks the model-undefined bits.
+imul64rm_small	imulq 8(%r12), %rax	r12=0x7ffe00001000,rax=0x7	0000	0x7ffe00001008=0x0000000000000005
+imul64rm_ovf	imulq 8(%r12), %rax	r12=0x7ffe00001000,rax=0x4000000000000000	0000	0x7ffe00001008=0x0000000000000004
+imul64rm_neg	imulq (%r12,%rcx,8), %r9	r12=0x7ffe00001000,rcx=0x3,r9=0xfffffffffffffffd	0000	0x7ffe00001018=0x7fffffffffffffff
+imul64rm_rsp	imulq 16(%rsp), %r15	r15=0x123456789	1111
+imul32rm_small	imull 4(%r12), %ecx	r12=0x7ffe00001000,rcx=0xffffffff00000006	0000	0x7ffe00001004=0x00000007
+imul32rm_ovf	imull 4(%r12), %ecx	r12=0x7ffe00001000,rcx=0x10000	0000	0x7ffe00001004=0x00010000
+imul32rm_neg	imull -8(%r13,%rdx,4), %r10d	r13=0x7ffe00001100,rdx=0x2,r10=0xaaaaaaaa80000000	0000	0x7ffe00001100=0xffffffff
+imul64rmi8	imulq $-3, 8(%r12), %rdx	r12=0x7ffe00001000	0000	0x7ffe00001008=0x0000000000001111
+imul64rmi8_ovf	imulq $127, 8(%r12), %rdx	r12=0x7ffe00001000	0000	0x7ffe00001008=0x4000000000000000
+imul64rmi32	imulq $0x12345, (%r12,%rbx,4), %r10	r12=0x7ffe00001000,rbx=0x10	0000	0x7ffe00001040=0x0000007777777777
+imul64rmi32_neg	imulq $-0x10000, 24(%rsp), %rax	rax=0x5	1111
+imul32rmi8	imull $5, 12(%r12), %r8d	r12=0x7ffe00001000,r8=0xffffffffffffffff	0000	0x7ffe0000100c=0x33333333
+imul32rmi8_ovf	imull $-128, 12(%r12), %eax	r12=0x7ffe00001000	0000	0x7ffe0000100c=0x7fffffff
+imul32rmi32	imull $0x40000, (%r12,%r9,2), %esi	r12=0x7ffe00001000,r9=0x8	0000	0x7ffe00001010=0x00001234
+imul32rmi32_neg	imull $-0x12345, 4(%r12), %ecx	r12=0x7ffe00001000,rcx=0xffffffffffffffff	0000	0x7ffe00001004=0x00001234
+imul32rmi32_neg_ovf	imull $-0x12345, 4(%r12), %ecx	r12=0x7ffe00001000	1111	0x7ffe00001004=0x00123456
+mul64m	mulq 8(%r12)	r12=0x7ffe00001000,rax=0xffffffffffffffff,rdx=0x1234	0000	0x7ffe00001008=0xffffffffffffffff
+mul64m_small	mulq (%r12,%rcx,8)	r12=0x7ffe00001000,rax=0x10,rcx=0x2	0000	0x7ffe00001010=0x0000000000000020
+mul64m_rsp	mulq 8(%rsp)	rax=0x123456789abcdef	1111
+mul32m	mull 4(%r12)	r12=0x7ffe00001000,rax=0xaaaaaaaaffffffff,rdx=0x5555555555555555	0000	0x7ffe00001004=0xffffffff
+mul32m_small	mull (%r12,%rdx,4)	r12=0x7ffe00001000,rax=0x3,rdx=0x5	0000	0x7ffe00001014=0x00000009
+imul1_64m	imulq 8(%r12)	r12=0x7ffe00001000,rax=0xffffffffffffffff	0000	0x7ffe00001008=0x8000000000000000
+imul1_64m_small	imulq -16(%r12,%rcx,8)	r12=0x7ffe00001000,rax=0xfffffffffffffffe,rcx=0x4	0000	0x7ffe00001010=0x0000000000000003
+imul1_32m	imull 4(%r12)	r12=0x7ffe00001000,rax=0x80000000,rdx=0xffffffffffffffff	0000	0x7ffe00001004=0x80000000
+imul1_32m_small	imull 12(%r13)	r13=0x7ffe00001000,rax=0xfffffffffffffffd	0000	0x7ffe0000100c=0x00000007
+cmovz64m_take	cmovzq 8(%r12), %rax	r12=0x7ffe00001000,rax=0x1111	0100	0x7ffe00001008=0x8877665544332211
+cmovz64m_skip	cmovzq 8(%r12), %rax	r12=0x7ffe00001000,rax=0x1111	0000	0x7ffe00001008=0x8877665544332211
+cmovl64m_take	cmovlq (%r12,%rcx,8), %r9	r12=0x7ffe00001000,rcx=0x2,r9=0x5	0010	0x7ffe00001010=0x000000000000dead
+cmovl64m_skip	cmovlq (%r12,%rcx,8), %r9	r12=0x7ffe00001000,rcx=0x2,r9=0x5	0011	0x7ffe00001010=0x000000000000dead
+cmova64m_take	cmovaq 16(%rsp), %rdx	rdx=0x77	0000
+cmova64m_skip	cmovaq 16(%rsp), %rdx	rdx=0x77	1000
+cmovb32m_take	cmovbl 4(%r12), %ecx	r12=0x7ffe00001000,rcx=0xffffffff00000001	1000	0x7ffe00001004=0xcafebabe
+cmovb32m_skip	cmovbl 4(%r12), %ecx	r12=0x7ffe00001000,rcx=0xffffffff00000001	0000	0x7ffe00001004=0xcafebabe
+cmovne32m_take	cmovnel -4(%r12,%rdx,4), %r11d	r12=0x7ffe00001000,rdx=0x3,r11=0xabcdef0123456789	0000	0x7ffe00001008=0x00000001
+cmovne32m_skip	cmovnel -4(%r12,%rdx,4), %r11d	r12=0x7ffe00001000,rdx=0x3,r11=0xabcdef0123456789	0100	0x7ffe00001008=0x00000001
+cmovo32m_skip	cmovol 8(%rsp), %eax	rax=0x8000000080000000	0000
+f-cmovz64m_skip	cmovzq (%rbx), %rax	rbx=0x10000000,rax=0x1	0000
+f-cmovz64m_take	cmovzq (%rbx), %rax	rbx=0x10000000,rax=0x1	0100
+f-cmovz32m_skip	cmovzl (%rbx), %eax	rbx=0x7ffe00001ffe,rax=0x1	0000
+f-imul64rm	imulq (%rbx), %rax	rbx=0x10000000,rax=0x1	0000
+f-mul32m	mull (%rbx)	rbx=0x7ffe00001ffe,rax=0x1	0000
+f-movsx8m32	movsbl (%rbx), %eax	rbx=0x10000000	0000
+movsx8m32_80	movsbl 8(%r12), %edx	r12=0x7ffe00001000,rdx=0x1111111111111111	0000	0x7ffe00001008=0x80
+movsx8m32_7f	movsbl (%r12,%rcx,1), %r9d	r12=0x7ffe00001000,rcx=0x9,r9=0xffffffffffffffff	0000	0x7ffe00001009=0x7f
+movsx8m32_ff	movsbl 3(%rsp), %eax	rax=0x5	0000
+movsx16m32_8000	movswl 8(%r12), %ecx	r12=0x7ffe00001000,rcx=0x1111111111111111	0000	0x7ffe00001008=0x8000
+movsx16m32_7fff	movswl -2(%r12,%rbx,2), %r14d	r12=0x7ffe00001000,rbx=0x6,r14=0xffffffffffffffff	0000	0x7ffe0000100a=0x7fff
+movsx16m32_rsp	movswl 6(%rsp), %esi	rsi=0x5	0000
+movzx8m64_ff	movzbq 8(%r12), %rdx	r12=0x7ffe00001000,rdx=0x1111111111111111	0000	0x7ffe00001008=0xff
+movzx8m64_80	movzbq (%r12,%rcx,4), %r9	r12=0x7ffe00001000,rcx=0x3,r9=0xffffffffffffffff	0000	0x7ffe0000100c=0x80
+movzx8m64_rsp	movzbq 5(%rsp), %rax	rax=0x5	0000
+movzx16m64_ffff	movzwq 8(%r12), %rcx	r12=0x7ffe00001000,rcx=0x1111111111111111	0000	0x7ffe00001008=0xffff
+movzx16m64_8000	movzwq -6(%r12,%rbx,8), %r14	r12=0x7ffe00001000,rbx=0x2,r14=0xffffffffffffffff	0000	0x7ffe0000100a=0x8000
+movzx16m64_rsp	movzwq 2(%rsp), %rsi	rsi=0x5	0000
+# pass 2: the four instructions of the imul r,[m],imm witness (Ext/ImulRmiWitness.lean), same data and registers, base rsi
+wit_imul64rmi8	imulq $-3, 8(%rsi), %rcx	rsi=0x7ffe00001000,rcx=0x1111	0000	0x7ffe00001008=0x100f0e0d0c0b8a09
+wit_imul32rmi32	imull $0x12345, 4(%rsi,%r8,4), %edx	rsi=0x7ffe00001000,r8=0x1,rdx=0xffffffff22222222	0000	0x7ffe00001008=0x0c0b8a09
+wit_imul64rmi32	imulq $0x10000, (%rsi), %r9	rsi=0x7ffe00001000,r9=0x9999	0000	0x7ffe00001000=0x88078685f4030281
+wit_imul32rmi8	imull $5, 12(%rsi), %r10d	rsi=0x7ffe00001000,r10=0xaaaaaaaaaaaaaaaa	0000	0x7ffe0000100c=0x100f0e0d

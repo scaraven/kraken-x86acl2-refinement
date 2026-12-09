@@ -43,6 +43,11 @@ import KrakenRefinement.Ext.VexCWitness
 import KrakenRefinement.Ext.SseMemWitness
 import KrakenRefinement.Ext.VexMemWitness
 import KrakenRefinement.Ext.SseArithWitness
+import KrakenRefinement.Ext.MemSrc
+import KrakenRefinement.Ext.MemSrcWitness
+import KrakenRefinement.Ext.MulxMemWitness
+import KrakenRefinement.Ext.ImulRmiWitness
+import KrakenRefinement.Ext.VpadddMemWitness
 import KrakenRefinement.Ext.MemIx
 import KrakenRefinement.Ext.MemIxWitness
 import KrakenRefinement.Ext.Bts
@@ -861,6 +866,187 @@ end ConcreteSseArith
 #check_std_axioms KrakenRefinement.Sim.Sse.instrSim_padddM
 #check_std_axioms KrakenRefinement.Sim.Sse.instrSim_pshufdM
 #check_std_axioms KrakenRefinement.Sim.Sse.instrSim_sseArithM
+-- Stage S5 (MemSrc)
+#check_std_axioms KrakenRefinement.Model.MemSrc.movzx64_exec_run
+#check_std_axioms KrakenRefinement.Model.MemSrc.cmov64_exec_run'
+#check_std_axioms KrakenRefinement.Model.MemSrc.cmov32_exec_run'
+#check_std_axioms KrakenRefinement.Model.MemSrc.mul64_exec_run'
+#check_std_axioms KrakenRefinement.Model.MemSrc.mul32_exec_run'
+#check_std_axioms KrakenRefinement.Model.MemSrc.imul1_64_exec_run'
+#check_std_axioms KrakenRefinement.Model.MemSrc.imul1_32_exec_run'
+#check_std_axioms KrakenRefinement.Model.MemSrc.imul64_exec_run'
+#check_std_axioms KrakenRefinement.Model.MemSrc.imul32_exec_run'
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_movsx8M32
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_movsx16M32
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_movzx8M64
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_movzx16M64
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_cmovM64
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_cmovM32
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_mulM64
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_mulM32
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_imul1M64
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_imul1M32
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_imulRM64
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_imulRM32
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_memSrc
+#check_std_axioms KrakenRefinement.Sim.MemSrc.Classify.memSrcB_sound
+#check_std_axioms KrakenRefinement.Ext.memSrc_le_ext
+#check_std_axioms KrakenRefinement.Ext.progIn_ext_of_memSrc
+#check_std_axioms KrakenRefinement.Ext.memSrcProg_progIn
+#check_std_axioms KrakenRefinement.Ext.memSrc_encodable
+#check_std_axioms KrakenRefinement.Ext.startMemSrc_R
+#check_std_axioms KrakenRefinement.Ext.memSrc_run
+#check_std_axioms KrakenRefinement.Ext.headline_ext_memSrc_witness
+#check_axioms_le KrakenRefinement.Ext.memSrcProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.memSrcB_rejects [propext]
+section ConcreteMemSrc
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_memSrc_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteMemSrc
+-- Stage S5 (MemSrc), group C: mulx with a memory source
+#check_std_axioms KrakenRefinement.Model.MemSrc.mulx64_exec_run
+#check_std_axioms KrakenRefinement.Model.MemSrc.mulx32_exec_run
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_mulxM64
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_mulxM32
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_mulxMem
+#check_std_axioms KrakenRefinement.Ext.extXS5B_sound
+#check_std_axioms KrakenRefinement.Ext.mulxMemProg_progIn
+#check_std_axioms KrakenRefinement.Ext.mulxMem_encodableX
+#check_std_axioms KrakenRefinement.Ext.startMulxMem_R
+#check_std_axioms KrakenRefinement.Ext.mulxMem_run
+#check_std_axioms KrakenRefinement.Ext.headline_extX_mulxMem_witness
+#check_axioms_le KrakenRefinement.Ext.mulxMemB_cases [propext]
+#check_axioms_le KrakenRefinement.Ext.mulxMemProg_classified [propext]
+section ConcreteMulxMem
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_extX_mulxMem_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteMulxMem
+
+-- Stage S5: the remaining new theorems (effect lemmas, helpers, witness steps)
+#check_std_axioms KrakenRefinement.Ext.load_at
+#check_std_axioms KrakenRefinement.Ext.memSrcHost_progIn
+#check_std_axioms KrakenRefinement.Ext.memSrcImage_check
+#check_std_axioms KrakenRefinement.Ext.memSrc_end
+#check_std_axioms KrakenRefinement.Ext.memSrc_wf
+#check_std_axioms KrakenRefinement.Ext.msMem_0_8
+#check_std_axioms KrakenRefinement.Ext.msMem_12_4
+#check_std_axioms KrakenRefinement.Ext.msMem_3_1
+#check_std_axioms KrakenRefinement.Ext.msMem_6_2
+#check_std_axioms KrakenRefinement.Ext.msMem_7_1
+#check_std_axioms KrakenRefinement.Ext.msMem_8_2
+#check_std_axioms KrakenRefinement.Ext.msMem_8_4
+#check_std_axioms KrakenRefinement.Ext.msMem_8_8
+#check_std_axioms KrakenRefinement.Ext.msMem_codeDisjoint
+#check_std_axioms KrakenRefinement.Ext.msMem_codeDisjointX
+#check_std_axioms KrakenRefinement.Ext.ms_step_0
+#check_std_axioms KrakenRefinement.Ext.ms_step_1
+#check_std_axioms KrakenRefinement.Ext.ms_step_10
+#check_std_axioms KrakenRefinement.Ext.ms_step_11
+#check_std_axioms KrakenRefinement.Ext.ms_step_2
+#check_std_axioms KrakenRefinement.Ext.ms_step_3
+#check_std_axioms KrakenRefinement.Ext.ms_step_4
+#check_std_axioms KrakenRefinement.Ext.ms_step_5
+#check_std_axioms KrakenRefinement.Ext.ms_step_6
+#check_std_axioms KrakenRefinement.Ext.ms_step_7
+#check_std_axioms KrakenRefinement.Ext.ms_step_8
+#check_std_axioms KrakenRefinement.Ext.ms_step_9
+#check_std_axioms KrakenRefinement.Ext.mulxMemB_sound
+#check_std_axioms KrakenRefinement.Ext.mulxMemHost_progIn
+#check_std_axioms KrakenRefinement.Ext.mulxMemImage_checkX
+#check_std_axioms KrakenRefinement.Ext.mulxMem_end
+#check_std_axioms KrakenRefinement.Ext.mulxMem_wf
+#check_std_axioms KrakenRefinement.Ext.mx_step_0
+#check_std_axioms KrakenRefinement.Ext.mx_step_1
+#check_std_axioms KrakenRefinement.Model.MemSrc.dispatch_cmovcc_run
+#check_std_axioms KrakenRefinement.Model.MemSrc.dispatch_imulAF_run
+#check_std_axioms KrakenRefinement.Sim.MemSrc.cmovM32_instrEffect
+#check_std_axioms KrakenRefinement.Sim.MemSrc.cmovM64_instrEffect
+#check_std_axioms KrakenRefinement.Sim.MemSrc.encX_mulxMem
+#check_std_axioms KrakenRefinement.Sim.MemSrc.enc_vexMemG
+#check_std_axioms KrakenRefinement.Sim.MemSrc.imul1M32_instrEffect
+#check_std_axioms KrakenRefinement.Sim.MemSrc.imul1M64_instrEffect
+#check_std_axioms KrakenRefinement.Sim.MemSrc.imulRM32_instrEffect
+#check_std_axioms KrakenRefinement.Sim.MemSrc.imulRM64_instrEffect
+#check_std_axioms KrakenRefinement.Sim.MemSrc.movsxM32_instrEffect
+#check_std_axioms KrakenRefinement.Sim.MemSrc.movzxM64_instrEffect
+#check_std_axioms KrakenRefinement.Sim.MemSrc.mulM32_instrEffect
+#check_std_axioms KrakenRefinement.Sim.MemSrc.mulM64_instrEffect
+#check_std_axioms KrakenRefinement.Sim.MemSrc.mulxM32_instrEffect
+#check_std_axioms KrakenRefinement.Sim.MemSrc.mulxM64_instrEffect
+#check_std_axioms KrakenRefinement.Sim.MemSrc.mulxMem_front
+#check_std_axioms KrakenRefinement.Sim.MemSrc.sw32_zx64
+#check_std_axioms KrakenRefinement.Sim.MemSrc.sx_mem16_32
+#check_std_axioms KrakenRefinement.Sim.MemSrc.sx_mem8_32
+#check_std_axioms KrakenRefinement.Sim.MemSrc.zx_mem32_self
+#check_std_axioms KrakenRefinement.Sim.MemSrc.zx_mem64
+#check_std_axioms KrakenRefinement.Sim.MemSrc.zx_mem64_self
+-- Stage S5 (MemSrc), pass 2: imul r, [m], imm
+#check_std_axioms KrakenRefinement.Model.MemSrc.effective_addr_nib
+#check_std_axioms KrakenRefinement.Model.MemSrc.operand_mem_run_nib
+#check_std_axioms KrakenRefinement.Model.MemSrc.imul_rmi64_exec_run'
+#check_std_axioms KrakenRefinement.Model.MemSrc.imul_rmi32_exec_run'
+#check_std_axioms KrakenRefinement.Sim.MemSrc.firstFit_append
+#check_std_axioms KrakenRefinement.Sim.MemSrc.ff_ashape
+#check_std_axioms KrakenRefinement.Sim.MemSrc.enc_ashape_imm
+#check_std_axioms KrakenRefinement.Sim.MemSrc.enc_imulRMI64
+#check_std_axioms KrakenRefinement.Sim.MemSrc.enc_imulRMI32
+#check_std_axioms KrakenRefinement.Sim.MemSrc.imulRMI64_instrEffect
+#check_std_axioms KrakenRefinement.Sim.MemSrc.imulRMI32_instrEffect
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_imulRMI64
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_imulRMI32
+#check_std_axioms KrakenRefinement.Ext.imulRmiProg_progIn
+#check_std_axioms KrakenRefinement.Ext.imulRmi_wf
+#check_std_axioms KrakenRefinement.Ext.imulRmiImage_check
+#check_std_axioms KrakenRefinement.Ext.imulRmi_end
+#check_std_axioms KrakenRefinement.Ext.imulRmi_codeDisjoint
+#check_std_axioms KrakenRefinement.Ext.imulRmi_encodable
+#check_std_axioms KrakenRefinement.Ext.imulRmiHost_progIn
+#check_std_axioms KrakenRefinement.Ext.startImulRmi_R
+#check_std_axioms KrakenRefinement.Ext.im_step_0
+#check_std_axioms KrakenRefinement.Ext.im_step_1
+#check_std_axioms KrakenRefinement.Ext.im_step_2
+#check_std_axioms KrakenRefinement.Ext.im_step_3
+#check_std_axioms KrakenRefinement.Ext.imulRmi_run
+#check_std_axioms KrakenRefinement.Ext.headline_ext_imulRmi_witness
+#check_axioms_le KrakenRefinement.Ext.imulRmiProg_classified [propext]
+section ConcreteImulRmi
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_imulRmi_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteImulRmi
+-- Stage S5 (MemSrc), pass 2, group C: vpaddd with a memory source
+#check_std_axioms KrakenRefinement.Model.MemSrc.vpaddd_rm_run
+#check_std_axioms KrakenRefinement.Sim.MemSrc.encX_vpadddMem
+#check_std_axioms KrakenRefinement.Sim.MemSrc.vpadddMX_eff
+#check_std_axioms KrakenRefinement.Sim.MemSrc.vpadddMY_eff
+#check_std_axioms KrakenRefinement.Sim.MemSrc.vecAddM_zmmVec
+#check_std_axioms KrakenRefinement.Sim.MemSrc.vpadddMem_front
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_vpadddMX
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_vpadddMY
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_vpadddMem
+#check_std_axioms KrakenRefinement.Ext.vpadddMemB_sound
+#check_std_axioms KrakenRefinement.Ext.extXS5VB_sound
+#check_std_axioms KrakenRefinement.Ext.vpmProg_progIn
+#check_std_axioms KrakenRefinement.Ext.vpm_wf
+#check_std_axioms KrakenRefinement.Ext.vpmImage_checkX
+#check_std_axioms KrakenRefinement.Ext.vpm_end
+#check_std_axioms KrakenRefinement.Ext.vpm_codeDisjointX
+#check_std_axioms KrakenRefinement.Ext.vpm_encodableX
+#check_std_axioms KrakenRefinement.Ext.vpmHost_progIn
+#check_std_axioms KrakenRefinement.Ext.startVpm_R
+#check_std_axioms KrakenRefinement.Ext.vpm_step_0
+#check_std_axioms KrakenRefinement.Ext.vpm_step_1
+#check_std_axioms KrakenRefinement.Ext.vpm_run
+#check_std_axioms KrakenRefinement.Ext.headline_extX_vpm_witness
+#check_axioms_le KrakenRefinement.Ext.vpadddMemB_cases [propext]
+#check_axioms_le KrakenRefinement.Ext.vpmProg_classified [propext]
+section ConcreteVpm
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_extX_vpm_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteVpm
 
 -- Stage S2 (`MemIx`, round 2): base+index addressing residue (a)
 #check_std_axioms KrakenRefinement.Model.MemIx.mov_load32_pf_exec_run
