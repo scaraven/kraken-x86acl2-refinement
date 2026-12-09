@@ -66,8 +66,9 @@ parameters, never per cell:
 the whole S4 cell space (ALU incl. adc/sbb, unary, shifts and rotates, shld/shrd), three memory
 shapes (`8(%rdi)`, `3(%r12,%rbx,4)`, a displacement straddling a page boundary), 0 cases without
 a vector. All 1436 vectors of admitted cells agree (CPU, Kraken, model); the 96 vectors of the
-I-6 narrow rotates by `cl` with masked count above the width are tagged `-out` (90 MODEL WRONG,
-6 agree by coincidence). Store and flag mutations are caught on every baseline-agree vector
+I-6 narrow rotates with masked count above the rotation width are tagged `-out` (90 MODEL WRONG,
+6 agree by coincidence): 40 of them by `cl`, 56 by `imm8` (so I-6 is not specific to `cl`; the
+narrow batch below admits only literal counts up to the width). Store and flag mutations are caught on every baseline-agree vector
 (`mutate.out`).
 
 **Witness** (`KR/Ext/RmwWitness.lean`): `rmwAluProg`, 22 instructions covering every
@@ -160,10 +161,56 @@ operation, both widths, and counts 1, `imm8` and `cl`; its bytes equal GNU `as` 
 `headline_ext_shlMem_witness` is the witness on `shl dword [rsi], 4` (1 → `10 00 00 00`, for
 every choice of the undefined flags).
 
+**Shifts and rotates at W8/W16 (`S_rmwShiftN`, `KR/Sim/Forms/RmwShiftN.lean`), appended to
+`S_A` after `S_rmwShift`:**
+
+```
+S_rmwShiftN i := ∃ (o, W) : SOp × Bool, SopMN o (sopWN W) i   -- sopWN true = W16, false = W8
+SopMN o w i   := ∃ b ix e c, i = .regular .W64 w (o.mk (.mem ⟨some (.reg b), ix, e⟩) c) ∧
+                   NCount o w c
+NCount o w c  := True                                                  -- shl, shr, sar
+              |  ∃ v, c = .imm8 (.int64 v) ∧ rotCount v ≤ nBound o w   -- rol ror (8/16), rcl rcr (9/17)
+```
+
+`rotCount v` is Kraken's masked count of the literal (its low byte, masked to 5 bits), as in
+stage E7's `S_rot816`. A cell is (operation, width, count kind), as above. Of the 28 W8/W16
+group-2 cells, **20 are in the batch, all new**:
+
+- `shl shr sar` at W8 and W16, by `imm8` (including the `D0`/`D1` count-1 form) and by `cl`, every
+  count: 12 cells;
+- `rol ror rcl rcr` at W8 and W16 by a literal `imm8` whose masked value is at most the rotation
+  width (8/16 for `rol ror`, 9/17 for `rcl rcr`): 8 cells, each with this count side condition;
+- excluded: `rol ror rcl rcr` at W8 and W16 by `cl` (8 cells; I-6, the count is not static).
+
+The count bound is exact for the classifier: `rmwShiftNB_rot_bound` checks, over all 256 low
+bytes of the literal, that `rol byte [m], c` is accepted iff the masked count is at most 8 and
+`rcl word [m], c` iff at most 17; `rmwShiftNB_rejects` rejects the narrow rotates by `cl` and by
+counts 9, 17, 10, 18 and `0x3f`. Above the bound the model's rotation is wrong
+(`Sim/Forms/Rot816/Excluded.lean`, and the 56 `-out` `imm8` vectors).
+
+Model side: `KR/Model/Forms/Rmw/Shift8M.lean` has `rmw_grp2b_{ib,one,cl}_run`, the byte twins
+(`C0`/`D0`/`D2`, operand size 1, count mask 31) of the W32/W64 run lemmas; W16 uses
+`rmw_grp2_*_run` at operand size 2 (`66` prefix, mask 31). `KR/Model/Forms/Rmw/ShiftSpecN.lean`
+adds the missing narrow spec lemmas: `sar8_spec_*`, `shl16_spec_*`, `shr16_spec_*`,
+`sar16_spec_*`, each for counts 0, 1, 2..w-1 and w..31 (for counts of at least the width `shl`/
+`shr` leave CF, AF, OF undefined; `sar` sets CF to the sign bit). Sim side:
+- `SAgreeN o w` (`ShiftAgreeN.lean`, 14 lemmas `sagree_*8`, `sagree_*16`) is `SAgree` for every
+  masked count up to `nBound o w` (31 for the shifts), from stage C2's `shl8_spec_*`/`shr8_spec_*`,
+  stage E7's `Rot816/Spec.lean` and the new lemmas; Kraken's outcome relation `SOp.KOut` and
+  `sop_mem_all` are pass 3's, unchanged (at W8/W16 Kraken leaves CF undefined for `shl`/`shr`
+  counts of at least the width, which `KOut` allows);
+- `enc_sop_mw` (`ShiftMNEnc.lean`) is `enc_sop_m` at every width (byte opcodes at W8);
+- `instrSim_sopMN` (`ShiftMemN.lean`) is `instrSim_sopM` with `ncount_le` (Kraken's masked count
+  is below 32 and at most `nBound`) in place of the W32/W64 mask bound.
+
+Witness `KR/Ext/RmwShiftNWitness.lean`: `rmwShiftNProg` has 12 instructions covering every
+operation, both widths, counts 1, `imm8` and `cl`, and the rotates at their largest admitted
+counts (`ror byte 8`, `rol word 16`, `rcl byte 9`, `rcr word 17`); its bytes equal GNU `as`
+output. `headline_ext_rolMem_witness` is the witness on `rol byte [rsi], 4` (1 → `10`, for every
+choice of the undefined OF). Hardware: every admitted narrow cell has `-in` vectors in
+`test/hw/s4/`, all agreeing (`shl shr sar` at counts 0, 1, 2, w-1, w, w+1, 17, 31, 33, 255;
+rotates at counts up to the bound).
+
 **Not done in S4** (EXTEND-ABC §1.7 residue still open):
-- the 20 narrow shift/rotate memory cells. These are the W8/W16 group-2 cells (28), less the 8
-  narrow rotates by `cl` excluded for I-6. The model's group-2 spec at sizes 1 and 2 has no spec
-  lemmas yet for `sar` at W8 or for `shl`/`shr`/`sar` at W16;
-- the 8 `shld`/`shrd` memory cells at W32/W64.
-Hardware vectors for all of them are in `test/hw/s4/` and agree. The 532 vectors of the 28
-W32/W64 group-2 cells are all admitted (`-in`) and agree.
+- the 8 `shld`/`shrd` memory cells at W32/W64. Hardware vectors for them are in `test/hw/s4/`
+  and agree.

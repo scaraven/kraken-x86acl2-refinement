@@ -282,3 +282,13 @@ import KrakenRefinement.Sim.Forms.Rmw.ClassifyShift
 import KrakenRefinement.Sim.Forms.Rmw.SoundShift
 import KrakenRefinement.Ext.RmwShift
 import KrakenRefinement.Ext.RmwShiftWitness
+import KrakenRefinement.Model.Forms.Rmw.ShiftSpecN
+import KrakenRefinement.Model.Forms.Rmw.Shift8M
+import KrakenRefinement.Sim.Forms.Rmw.ShiftAgreeN
+import KrakenRefinement.Sim.Forms.Rmw.ShiftMNEnc
+import KrakenRefinement.Sim.Forms.Rmw.ShiftMemN
+import KrakenRefinement.Sim.Forms.RmwShiftN
+import KrakenRefinement.Sim.Forms.Rmw.ClassifyShiftN
+import KrakenRefinement.Sim.Forms.Rmw.SoundShiftN
+import KrakenRefinement.Ext.RmwShiftN
+import KrakenRefinement.Ext.RmwShiftNWitness

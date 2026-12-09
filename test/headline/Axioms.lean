@@ -51,6 +51,8 @@ import KrakenRefinement.Ext.RmwUnary
 import KrakenRefinement.Ext.RmwUnaryWitness
 import KrakenRefinement.Ext.RmwShift
 import KrakenRefinement.Ext.RmwShiftWitness
+import KrakenRefinement.Ext.RmwShiftN
+import KrakenRefinement.Ext.RmwShiftNWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -1011,3 +1013,57 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_shlMem_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteRmwShift
+-- Stage S4 (read-modify-write), group-2 family at widths 8 and 16 (pass 4)
+#check_std_axioms KrakenRefinement.Model.Rmw.sar8_spec_zero
+#check_std_axioms KrakenRefinement.Model.Rmw.sar8_spec_one
+#check_std_axioms KrakenRefinement.Model.Rmw.sar8_spec_mid
+#check_std_axioms KrakenRefinement.Model.Rmw.sar8_spec_big
+#check_std_axioms KrakenRefinement.Model.Rmw.shl16_spec_zero
+#check_std_axioms KrakenRefinement.Model.Rmw.shl16_spec_one
+#check_std_axioms KrakenRefinement.Model.Rmw.shl16_spec_mid
+#check_std_axioms KrakenRefinement.Model.Rmw.shl16_spec_big
+#check_std_axioms KrakenRefinement.Model.Rmw.shr16_spec_zero
+#check_std_axioms KrakenRefinement.Model.Rmw.shr16_spec_one
+#check_std_axioms KrakenRefinement.Model.Rmw.shr16_spec_mid
+#check_std_axioms KrakenRefinement.Model.Rmw.shr16_spec_big
+#check_std_axioms KrakenRefinement.Model.Rmw.sar16_spec_zero
+#check_std_axioms KrakenRefinement.Model.Rmw.sar16_spec_one
+#check_std_axioms KrakenRefinement.Model.Rmw.sar16_spec_mid
+#check_std_axioms KrakenRefinement.Model.Rmw.sar16_spec_big
+#check_std_axioms KrakenRefinement.Model.Rmw.rmw_grp2b_ib_run
+#check_std_axioms KrakenRefinement.Model.Rmw.rmw_grp2b_one_run
+#check_std_axioms KrakenRefinement.Model.Rmw.rmw_grp2b_cl_run
+#check_std_axioms KrakenRefinement.Sim.Rmw.sagree_rol8
+#check_std_axioms KrakenRefinement.Sim.Rmw.sagree_rol16
+#check_std_axioms KrakenRefinement.Sim.Rmw.sagree_ror8
+#check_std_axioms KrakenRefinement.Sim.Rmw.sagree_ror16
+#check_std_axioms KrakenRefinement.Sim.Rmw.sagree_rcl8
+#check_std_axioms KrakenRefinement.Sim.Rmw.sagree_rcl16
+#check_std_axioms KrakenRefinement.Sim.Rmw.sagree_rcr8
+#check_std_axioms KrakenRefinement.Sim.Rmw.sagree_rcr16
+#check_std_axioms KrakenRefinement.Sim.Rmw.sagree_shl8
+#check_std_axioms KrakenRefinement.Sim.Rmw.sagree_shl16
+#check_std_axioms KrakenRefinement.Sim.Rmw.sagree_shr8
+#check_std_axioms KrakenRefinement.Sim.Rmw.sagree_shr16
+#check_std_axioms KrakenRefinement.Sim.Rmw.sagree_sar8
+#check_std_axioms KrakenRefinement.Sim.Rmw.sagree_sar16
+#check_std_axioms KrakenRefinement.Sim.Rmw.enc_sop_mw
+#check_std_axioms KrakenRefinement.Sim.Rmw.ncount_le
+#check_std_axioms KrakenRefinement.Sim.Rmw.instrSim_sopMN
+#check_std_axioms KrakenRefinement.Sim.Rmw.sagreeN_all
+#check_std_axioms KrakenRefinement.Sim.Rmw.instrSim_rmwShiftN
+#check_std_axioms KrakenRefinement.Sim.Rmw.Classify.rmwShiftNB_sound
+#check_std_axioms KrakenRefinement.Ext.rmwShiftN_le_ext
+#check_std_axioms KrakenRefinement.Ext.rmwShiftNProg_progIn
+#check_std_axioms KrakenRefinement.Ext.rmwShiftN_encodable
+#check_std_axioms KrakenRefinement.Ext.startRolM_R
+#check_std_axioms KrakenRefinement.Ext.rolMem_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_rolMem_witness
+#check_axioms_le KrakenRefinement.Ext.rmwShiftNProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.rmwShiftNB_rejects [propext]
+#check_axioms_le KrakenRefinement.Ext.rmwShiftNB_rot_bound [propext]
+section ConcreteRmwShiftN
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_rolMem_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteRmwShiftN
