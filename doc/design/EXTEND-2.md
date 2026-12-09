@@ -117,11 +117,10 @@ disagreements, but they are not proved either. No model or Kraken defect was fou
 issue was opened.
 
 **Not done** (no blocker found on hardware; each cell needs its own model run and Kraken
-effect):
+effect; the `adc`/`sbb` row of the first pass's list landed as `S_narrowCarry`, below):
 
 | cells | count | estimate |
 |---|---|---|
-| `adc`/`sbb` W8/W16 r,r and r,imm | 8 | about 1 day, reusing E1's carry flags and E8/E11's narrow decode |
 | `mul`/`imul` one-operand W8/W16 | 4 | about 1 day (`ax` = `al`·r8, `dx:ax`) |
 | `imul` W16 r,r and r,r,imm | 2 | about half a day |
 | `shld`/`shrd` W16 imm and cl | 4 | about 1 day. For counts above 16, the model's `undef_read` result must be matched with Kraken's undefined word |
@@ -132,9 +131,64 @@ effect):
 | `lea r16` | 1 | about half a day |
 | `push`/`pop` W16 | 2 | recorded only, as the brief asks |
 
-Counted as §1.7 counts, S6 landed 10 of the 40 cells in its brief that were to be proved (42
-with the two recorded-only `push`/`pop` cells). The list is the `cell` column of
+Counted as §1.7 counts, S6 landed 18 of the 40 cells in its brief that were to be proved (42
+with the two recorded-only `push`/`pop` cells): the 10 shift cells and the 8 `adc`/`sbb` cells. The list is the `cell` column of
 `test/hw/s6/run.out`, minus `push16` and `pop16`.
 
 §1.7's shift row says "Narrow `sar`/`shl`/`shr` (14)", but the cells it lists add up to 10
 (4 + 2 + 4). The 10 are what S6 proved.
+
+### `S_narrowCarry` (narrow `adc`/`sbb`, 8 cells)
+
+**The set.** `KR/Sim/Forms/NarrowCarry.lean` defines `S_narrowCarry i := ∃ p : COp × Width,
+Narrow p.2 ∧ (NarrowCRR p.1 p.2 i ∨ NarrowCRI p.1 p.2 i)`, appended to `S_A` after
+`S_narrowShift`. `COp` is `adc | sbb` and `Narrow w` is `w = W8 ∨ w = W16`, so the set has
+exactly these 8 cells:
+
+| predicate | instruction | §1.7 cell |
+|---|---|---|
+| `NarrowCRR .adc w` | `adc r8, r8` / `adc r16, r16` | `adc` W8, W16 r,r |
+| `NarrowCRR .sbb w` | `sbb r8, r8` / `sbb r16, r16` | `sbb` W8, W16 r,r |
+| `NarrowCRI .adc w` | `adc r8, imm` / `adc r16, imm` | `adc` W8, W16 r,imm |
+| `NarrowCRI .sbb w` | `sbb r8, imm` / `sbb r16, imm` | `sbb` W8, W16 r,imm |
+
+- *Registers.* Every `Reg W8` (`al`..`r15b` and `ah ch dh bh`) and every `Reg W16`, as E8's
+  `S_narrow`; the decode is E8's `rr_decode`/`ncorr_enc` and E11's `ri_decode`.
+- *Immediates.* Every immediate the encoder accepts, in each of its three encodings
+  (`enc_cop_ri`): the accumulator form (`14 ib`, `66 15 iw`, `1C ib`, `66 1D iw`), the general
+  form (`80 /2|/3 ib`, `66 81 /2|/3 iw`) and at W16 the sign-extended byte (`66 83 /2|/3 ib`).
+- *Flags.* Both operations define all six flags; nothing is undefined on either side, so no
+  flag is quantified. The carry-in is rflags bit 0 on the model side (`cfIn`) and Kraken's
+  `status.cf`, tied by `R` (`cfIn_eq`).
+- No side condition: the predicates are the bare syntax.
+
+**Files.**
+- `KR/Model/Forms/NarrowCarry/Spec.lean`: the 8- and 16-bit twins of the size-4 lemmas of
+  `Model/Forms/AluCarry/Spec.lean`, ending in `adc1_run`, `sbb1_run`, `adc2_run`, `sbb2_run`
+  (`gpr_arith_logic_spec 1|2 2|6` on zero-extended operands is `adcRes`/`sbbRes` with
+  `adcFlags`/`sbbFlags`, no undefined flag).
+- `KR/Model/Forms/NarrowCarry/Dispatch.lean`: the opcode dispatch of `10 11 18 19` (E-G),
+  `12 13 1A 1B` (G-E) and `14 15 1C 1D` (accumulator), which E8's and E11's lists leave out.
+- `KR/Sim/Forms/NarrowCarry/RR.lean`: `COp`; Kraken's step `crr_instrEffect` (`cNext`, by
+  `Iff.rfl`); `kres_eq` and `kst_flags` (Kraken's result and status are the model's); the
+  encoder shape `enc_cop_rr`; `cop_spec`; the common end `c_finish`; `instrSim_crr`.
+- `KR/Sim/Forms/NarrowCarry/RI.lean`: `cri_instrEffect`, `enc_cop_ri`, the group-1 and
+  accumulator dispatch facts, `instrSim_cri`, following E11's `instrSim_ri`.
+- `NarrowCarry.lean` (the set, `instrSim_narrowCarry`), `Classify.lean` (`narrowCarryB`),
+  `Sound.lean` (`narrowCarryB_sound`).
+- `KR/Ext/NarrowCarry.lean`: `narrowCarry_le_ext`, `narrowCarryProg` (one instruction per cell
+  and per immediate encoding, 9 in all), `narrowCarryB_rejects` (memory operands, W32, `adcx`,
+  `add`).
+- `KR/Ext/NarrowCarryWitness.lean`: the program at 0x401000 (`narrowCarryImage_check` by
+  `decide +kernel`); `headline_ext` applied to one Kraken step of `adc ah, bh` with CF = 1
+  (`headline_ext_adcHigh_witness`) and of `sbb r10w, -2` with CF = 1
+  (`headline_ext_sbbShort_witness`).
+
+The encoder is unchanged, so no G-enc rows were added.
+
+**Hardware.** The first pass's sweep already covers the 8 cells: 792 vectors (`adc8rr` 62,
+`adc8ri` 80, `adc16rr` 54, `adc16ri` 200, and the same for `sbb`), all `agree` in
+`test/hw/s6/run.out`. They cover CF = 0 and 1 before the operation, the carry and borrow edges
+(0, 0x7f/0x7fff, 0x80/0x8000, 0xff/0xffff, nibble carries), `ah`/`bh`, `sil`/`dil`, `r9b`/`r10b`,
+`r9w`/`r10w`, source = destination, and immediates 0, 1, 0x7f, 0x80, 0xff (and at W16 0xff80,
+0xffff, 0x7fff, 0x8000, 0x1234) on `al`/`ax` (accumulator), `bx`, `si`, `r9w`, `ah`, `bl`.

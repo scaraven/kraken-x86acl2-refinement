@@ -123,7 +123,10 @@ theorem headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX  -- KrakenRef
   "Stage S6 as landed"): `sar` r8/r16 by imm8 and `cl`, `shl`/`shr` r16 by imm8, `shl`/`shr`
   r8/r16 by `cl`, every count (10 cells; low-byte registers, not `ah`..`bh`). 6,779 hardware
   vectors over all 42 cells of the S6 brief (`test/hw/s6/`), 4,221 of them on the 10 proved
-  cells, all agreeing; the other 32 cells are not proved yet.
+  cells, all agreeing.
+- **S6, narrow `adc`/`sbb`** (`S_narrowCarry`, appended to `S_A`): `adc`/`sbb` r8/r16 with a
+  register or an immediate source, every register including `ah`..`bh` (8 cells; 792 of the
+  S6 vectors, all agreeing). The other 22 provable cells of the S6 brief are not proved yet.
 
 ## Design
 
