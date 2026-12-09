@@ -13,6 +13,7 @@ its choice source, and Kraken's outcome with that AF is the one simulated. `cmp`
 all six flags of the 8-bit subtraction and write no memory.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.NarrowMem KrakenRefinement.Model.AluImm
 open KrakenRefinement.Sim.AluImm
@@ -121,7 +122,7 @@ theorem instrSim_xorMI8 : InstrSimFor Enc.enc XorMI8 := by
   obtain ⟨md, sN, n, sb, hmd, hn, hmbm, hsib, hmod3, hnr, hreg, hl, hea⟩ :=
     operand_ix hm hrip hsh hbytes hcan (rxv rx) hB hX hok hR.regs.1
   obtain ⟨⟨t, ht⟩, X, hXT⟩ := cshape_split hsh
-  generalize (@ConstExpr.interp _ c ⟨(ctxAt Enc.enc hints k).addr,
+  generalize (@ConstExpr.interp! _ c ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩).toInt = v at hstep hTe
   have hTl : T.length = 1 := by rw [hTe]; simp
   have hs1 : sN ≤ 1 := by rcases hsib with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> omega
@@ -192,7 +193,7 @@ theorem instrSim_cmpMI8 : InstrSimFor Enc.enc CmpMI8 := by
   obtain ⟨md, sN, n, sb, hmd, hn, hmbm, hsib, hmod3, hnr, hreg, hl, hea⟩ :=
     operand_ix hm hrip hsh hbytes hcan (rxv rx) hB hX hok hR.regs.1
   obtain ⟨⟨t, ht⟩, X, hXT⟩ := cshape_split hsh
-  generalize (@ConstExpr.interp _ c ⟨(ctxAt Enc.enc hints k).addr,
+  generalize (@ConstExpr.interp! _ c ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩).toInt = v at hstep hTe
   have hTl : T.length = 1 := by rw [hTe]; simp
   have hs1 : sN ≤ 1 := by rcases hsib with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> omega

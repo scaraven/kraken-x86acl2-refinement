@@ -78,7 +78,7 @@ def ElfFn.EmptyAt (f : ElfFn) (k : Nat) : Prop :=
 
 /-- No layout gives every instruction its ELF size if one has none. -/
 theorem ElfFn.noLayout (f : ElfFn) {k : Nat} (h : f.EmptyAt k) :
-    ¬ ∃ L : Layout, ∀ k i, f.code[k]? = some (.instr i : Directive) →
+    ¬ ∃ L : Kraken.Layout f.code, ∀ k i, f.code[k]? = some (.instr i : Directive) →
       L.instrSize k = (f.codeBytes.getD k []).length := by
   rintro ⟨L, hL⟩
   obtain ⟨⟨i, hi⟩, h0⟩ := h
@@ -110,7 +110,7 @@ theorem xmssVerify_empty : xmssVerifyFn.EmptyAt 52 ∧ xmssVerifyFn.elfAddr 52 =
   ⟨⟨⟨_, xmssVerify_code_52⟩, by decide +kernel⟩, by decide +kernel⟩
 
 theorem xmssVerify_noLayout :
-    ¬ ∃ L : Layout, ∀ k i, xmssVerifyFn.code[k]? = some (.instr i : Directive) →
+    ¬ ∃ L : Kraken.Layout xmssVerifyFn.code, ∀ k i, xmssVerifyFn.code[k]? = some (.instr i : Directive) →
       L.instrSize k = (xmssVerifyFn.codeBytes.getD k []).length :=
   xmssVerifyFn.noLayout xmssVerify_empty.1
 
@@ -131,7 +131,7 @@ theorem wotsLeaf_empty : wotsLeafFn.EmptyAt 447 ∧ wotsLeafFn.elfAddr 447 = 0x2
   ⟨⟨⟨_, wotsLeaf_code_447⟩, by decide +kernel⟩, by decide +kernel⟩
 
 theorem wotsLeaf_noLayout :
-    ¬ ∃ L : Layout, ∀ k i, wotsLeafFn.code[k]? = some (.instr i : Directive) →
+    ¬ ∃ L : Kraken.Layout wotsLeafFn.code, ∀ k i, wotsLeafFn.code[k]? = some (.instr i : Directive) →
       L.instrSize k = (wotsLeafFn.codeBytes.getD k []).length :=
   wotsLeafFn.noLayout wotsLeaf_empty.1
 
@@ -149,39 +149,39 @@ theorem wotsLeaf_not_encodable [Host] (hints : Nat → enc.Hint) {off : Nat}
 (everything after the directive is one byte off). It contains the program and puts the directive
 at its ELF address, so the theorems above apply to it. -/
 
-theorem xmssVerify_noWrap : xmssVerifyFn.NoWrap := by decide +kernel
+theorem xmssVerify_wf : xmssVerifyFn.WF := by decide +kernel
 
 theorem xmssVerify_code_infix : xmssVerifyFn.code.IsInfixAt xmssVerifyFn.prog 13 :=
   isInfixAt_of_isPrefixOf (by decide +kernel)
 
 /-- The size-1 host of xmss_verify (not the ELF's layout) is not `Encodable`, for any hints. -/
 theorem xmssVerify_host_not_encodable (hints : Nat → enc.Hint) :
-    ¬ @Encodable (xmssVerifyFn.host xmssVerify_noWrap) enc hints :=
-  letI := xmssVerifyFn.host xmssVerify_noWrap
+    ¬ @Encodable (xmssVerifyFn.host xmssVerify_wf) enc hints :=
+  letI := xmssVerifyFn.host xmssVerify_wf
   have hsum : Int64.ofNat xmssVerifyFn.toImage.base +
       .ofNat ((xmssVerifyFn.toImage.exeProg.take (13 + 52)).map (·.size)).sum = 0x204b40 := by
     decide +kernel
   have hin : xmssVerifyFn.code.IsInfixAt Host.prog 13 :=
-    (xmssVerifyFn.host_prog xmssVerify_noWrap).symm ▸ xmssVerify_code_infix
+    (xmssVerifyFn.host_prog xmssVerify_wf).symm ▸ xmssVerify_code_infix
   xmssVerify_not_encodable hints hin
-    ((xmssVerifyFn.toImage.host_addrOf xmssVerify_noWrap _).trans hsum)
+    ((xmssVerifyFn.toImage.host_addrOf xmssVerify_wf _).trans hsum)
 
-theorem wotsLeaf_noWrap : wotsLeafFn.NoWrap := by decide +kernel
+theorem wotsLeaf_wf : wotsLeafFn.WF := by decide +kernel
 
 theorem wotsLeaf_code_infix : wotsLeafFn.code.IsInfixAt wotsLeafFn.prog 31 :=
   isInfixAt_of_isPrefixOf (by decide +kernel)
 
 /-- The size-1 host of wots_leaf (not the ELF's layout) is not `Encodable`, for any hints. -/
 theorem wotsLeaf_host_not_encodable (hints : Nat → enc.Hint) :
-    ¬ @Encodable (wotsLeafFn.host wotsLeaf_noWrap) enc hints :=
-  letI := wotsLeafFn.host wotsLeaf_noWrap
+    ¬ @Encodable (wotsLeafFn.host wotsLeaf_wf) enc hints :=
+  letI := wotsLeafFn.host wotsLeaf_wf
   have hsum : Int64.ofNat wotsLeafFn.toImage.base +
       .ofNat ((wotsLeafFn.toImage.exeProg.take (31 + 447)).map (·.size)).sum = 0x2067f0 := by
     decide +kernel
   have hin : wotsLeafFn.code.IsInfixAt Host.prog 31 :=
-    (wotsLeafFn.host_prog wotsLeaf_noWrap).symm ▸ wotsLeaf_code_infix
+    (wotsLeafFn.host_prog wotsLeaf_wf).symm ▸ wotsLeaf_code_infix
   wotsLeaf_not_encodable hints hin
-    ((wotsLeafFn.toImage.host_addrOf wotsLeaf_noWrap _).trans hsum)
+    ((wotsLeafFn.toImage.host_addrOf wotsLeaf_wf _).trans hsum)
 
 /-! ## NOT the real programs: the empty directive removed -/
 
@@ -191,22 +191,22 @@ def xmssVerifyDroppedFn : ElfFn := { xmssVerifyFn with code := xmssVerifyFn.code
 /-- wots_leaf with its empty directive 447 removed. NOT leanVM's program. -/
 def wotsLeafDroppedFn : ElfFn := { wotsLeafFn with code := wotsLeafFn.code.eraseIdx 447 }
 
-theorem xmssVerifyDropped_noWrap : xmssVerifyDroppedFn.NoWrap := by decide +kernel
+theorem xmssVerifyDropped_wf : xmssVerifyDroppedFn.WF := by decide +kernel
 theorem xmssVerifyDropped_allPos : xmssVerifyDroppedFn.allPos = true := by decide +kernel
 theorem xmssVerifyDropped_check : xmssVerifyDroppedFn.check = true := by decide +kernel
 
 /-- NOT leanVM's xmss_verify: `Encodable` for the program without its empty directive. -/
 theorem xmssVerifyDropped_encodable :
-    @Encodable (xmssVerifyDroppedFn.host xmssVerifyDropped_noWrap) enc (fun _ => {}) :=
+    @Encodable (xmssVerifyDroppedFn.host xmssVerifyDropped_wf) enc (fun _ => {}) :=
   xmssVerifyDroppedFn.encodable _ xmssVerifyDropped_check
 
-theorem wotsLeafDropped_noWrap : wotsLeafDroppedFn.NoWrap := by decide +kernel
+theorem wotsLeafDropped_wf : wotsLeafDroppedFn.WF := by decide +kernel
 theorem wotsLeafDropped_allPos : wotsLeafDroppedFn.allPos = true := by decide +kernel
 theorem wotsLeafDropped_check : wotsLeafDroppedFn.check = true := by decide +kernel
 
 /-- NOT leanVM's wots_leaf: `Encodable` for the program without its empty directive. -/
 theorem wotsLeafDropped_encodable :
-    @Encodable (wotsLeafDroppedFn.host wotsLeafDropped_noWrap) enc (fun _ => {}) :=
+    @Encodable (wotsLeafDroppedFn.host wotsLeafDropped_wf) enc (fun _ => {}) :=
   wotsLeafDroppedFn.encodable _ wotsLeafDropped_check
 
 end KrakenRefinement.Programs

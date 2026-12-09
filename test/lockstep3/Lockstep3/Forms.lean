@@ -14,6 +14,7 @@ Register values are random with a bias to edge values (0, 1, sign boundaries, al
 random, so flag outcomes vary.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Lean KrakenRefinement KrakenRefinement.Check Lockstep3
 
 namespace Lockstep3.Forms

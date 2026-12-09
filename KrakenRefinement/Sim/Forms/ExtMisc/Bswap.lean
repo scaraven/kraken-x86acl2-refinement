@@ -11,6 +11,7 @@ reverse order; the model rebuilds the integer with `logapp`/`logtail_int`
 result zero-extended in both. (`bswap r16` is undefined in Kraken and the encoder rejects it.)
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.NarrowMem KrakenRefinement.Model.ExtMisc
 open KrakenRefinement.Sim.NarrowMem

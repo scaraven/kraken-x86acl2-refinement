@@ -13,6 +13,7 @@ own range):
 * at width 16 only, not for `test`: `66 [REX] 83 ModRM(3, digit, d) imm8`, the byte sign-extended.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Sim.NarrowMem
 
@@ -39,7 +40,7 @@ abbrev rexOf {w : Width} (d : Reg w) : Option (List UInt8) :=
 
 /-- The value of `e` over `[a, a + len bs)`. -/
 abbrev immV (L : Labels) (a : Int64) (bs : List UInt8) (e : ConstExpr) : Int :=
-  (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
+  (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
 
 /-- The encoder's bytes of `op d, imm`. -/
 def RIShape (L : Labels) (a : Int64) (o : BOp) {w : Width} (d : Reg w) (e : ConstExpr)

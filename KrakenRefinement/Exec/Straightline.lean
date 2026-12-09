@@ -22,6 +22,7 @@ sits at `pc'`, by `AddrDeterminesOffset`). The run is interpreted with different
 continuations by the two interpreters, which `directive_interp_rel` relates.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 namespace KrakenRefinement.Exec
 
 /-! ## Vocabulary -/

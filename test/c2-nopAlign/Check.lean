@@ -32,20 +32,20 @@ elab "#audit_nopAlign" : command => do
 /-- The census row `memset` index 9 (GNU as, address 0x4010d3, 13 bytes): an 11-byte and a
 2-byte NOP. -/
 example : S_nopAlign (.regular .W64 .W64 (.nopalign 16 none)) ∧
-    Enc.encode ⟨fun _ => 0, fun _ => 0⟩ 0x4010d3 13 { nops := .gnu }
+    Enc.encode ⟨fun _ => some 0, fun _ => some 0⟩ 0x4010d3 13 { nops := .gnu }
       (.regular .W64 .W64 (.nopalign 16 none)) =
       some [0x66, 0x66, 0x2e, 0x0f, 0x1f, 0x84, 0x00, 0x00, 0x00, 0x00, 0x00, 0x66, 0x90] :=
   ⟨⟨_, _, _, rfl⟩, by decide +kernel⟩
 
 /-- LLVM style, 15 bytes: a 10-byte and a 5-byte NOP. -/
-example : Enc.encode ⟨fun _ => 0, fun _ => 0⟩ 0x401001 15 {}
+example : Enc.encode ⟨fun _ => some 0, fun _ => some 0⟩ 0x401001 15 {}
       (.regular .W64 .W64 (.nopalign 16 none)) =
       some [0x66, 0x2e, 0x0f, 0x1f, 0x84, 0x00, 0x00, 0x00, 0x00, 0x00,
         0x0f, 0x1f, 0x44, 0x00, 0x00] := by decide +kernel
 
 /-- An aligned address gives no bytes: `Encodable` fails there, checked here for layout size 1
 (every size ≥ 1 follows from `length_nops`, not shown by this example). -/
-example : Enc.encode ⟨fun _ => 0, fun _ => 0⟩ 0x401000 1 {}
+example : Enc.encode ⟨fun _ => some 0, fun _ => some 0⟩ 0x401000 1 {}
     (.regular .W64 .W64 (.nopalign 16 none)) = none := by decide +kernel
 
 /-- A fill byte is outside the predicate (issue I-4). -/

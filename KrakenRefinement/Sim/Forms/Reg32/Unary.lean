@@ -13,6 +13,7 @@ proofs follow `instrSim_not64`/`instrSim_inc64` (`Sim/Forms/AluImm/Unary64.lean`
 writes the 32-bit result zero-extended; `inc` keeps CF (`update_cf_updFlags`).
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.AluImm KrakenRefinement.Model.AluReg
 open KrakenRefinement.Model.Reg32

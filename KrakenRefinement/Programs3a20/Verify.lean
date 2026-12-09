@@ -31,10 +31,10 @@ def verifySet : SetImage :=
 /-- The host program of `verifySet`. -/
 def verifyImage : Image := verifySet.toImage
 
-theorem verify_noWrap : verifyImage.NoWrap := by decide +kernel
+theorem verify_wf : verifyImage.WF := by decide +kernel
 
 /-- The `Host` holding xmss_verify and its five callees at their ELF layout. -/
-@[instance_reducible] def verifyHost : Host := verifyImage.host verify_noWrap
+@[instance_reducible] def verifyHost : Host := verifyImage.host verify_wf
 
 /-- Every instruction has ELF bytes, so the layout sizes are the ELF sizes. -/
 theorem verify_allPos : verifyImage.allPos = true := by decide +kernel
@@ -42,12 +42,12 @@ theorem verify_allPos : verifyImage.allPos = true := by decide +kernel
 theorem verify_check : verifyImage.check = true := by decide +kernel
 
 theorem verify_encodable : @Encodable verifyHost Enc.enc (fun _ => {}) :=
-  verifyImage.encodable verify_noWrap verify_check
+  verifyImage.encodable verify_wf verify_check
 
 /-- No two code bytes collide, for any hints. -/
 theorem verify_codeConsistent (hints : Nat → Enc.enc.Hint) :
     @CodeConsistent verifyHost Enc.enc hints :=
-  verifyImage.codeConsistent verify_noWrap hints
+  verifyImage.codeConsistent verify_wf hints
 
 /-! Where each body sits in the host program, and its entry label's address. -/
 
@@ -70,7 +70,7 @@ theorem verify_labels_nodup :
     (verifyImage.prog.filterMap fun d => match d with | .label l => some l | _ => none).Nodup := by
   decide +kernel
 
-theorem verify_entry : ∀ f ∈ verifySet.fns, verifyImage.labels.label f.entry = .ofNat f.start := by
+theorem verify_entry : ∀ f ∈ verifySet.fns, verifyImage.labels.label? f.entry = some (.ofNat f.start) := by
   decide +kernel
 
 /-- `ProgIn` for the host program of a `SetImage` from `ProgIn` for its bodies. -/

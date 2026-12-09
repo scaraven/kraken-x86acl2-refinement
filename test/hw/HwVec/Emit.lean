@@ -15,6 +15,7 @@ listed leaves are only a sample).
 Post-states are written as differences from the pre-state (changed GPRs, changed bytes of `L`).
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Lean KrakenRefinement KrakenRefinement.Check KrakenRefinement.Exec Lockstep3
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 

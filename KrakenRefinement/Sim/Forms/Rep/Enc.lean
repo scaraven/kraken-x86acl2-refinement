@@ -14,6 +14,7 @@ byte opcode (`A4`/`AA`) at 8-bit operands and the next one otherwise.
 * `psB_*`: the prefix vector after `psB` (`lck`, `seg`, `adr`, `rep`, `opr`).
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.Rep
 

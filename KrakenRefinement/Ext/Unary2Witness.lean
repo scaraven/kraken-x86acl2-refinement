@@ -38,19 +38,19 @@ def unary2Bytes : List (List Nat) :=
 /-- `unary2Prog` at 0x401000, no GOT. -/
 def unary2Image : Image := ⟨0x401000, unary2Prog, unary2Bytes, []⟩
 
-theorem unary2_noWrap : unary2Image.NoWrap := by decide +kernel
+theorem unary2_wf : unary2Image.WF := by decide +kernel
 
 /-- Every instruction encodes, at its address, to exactly its bytes above. -/
 theorem unary2Image_check : unary2Image.check = true := by decide +kernel
 
 /-- The `Host` of `unary2Prog`. -/
-@[instance_reducible] def unary2Host : Host := unary2Image.host unary2_noWrap
+@[instance_reducible] def unary2Host : Host := unary2Image.host unary2_wf
 
 section
 attribute [local instance] unary2Host
 
 theorem unary2_encodable : Encodable Enc.enc (fun _ => {}) :=
-  unary2Image.encodable unary2_noWrap unary2Image_check
+  unary2Image.encodable unary2_wf unary2Image_check
 
 theorem unary2Host_progIn : ProgIn S_ext Host.prog := unary2Prog_progIn
 
@@ -85,7 +85,7 @@ def startMul : MachineState := ⟨{ regs := { rax := 3, rcx := 7 } }, Host.addrO
 theorem unary2_start_R [SailChoice] (hne : Nonempty SailChoice.src.α) (d : Reg64s) (k : Nat)
     (hk : k ≤ 8) :
     ∃ σ, R Enc.enc (fun _ => {}) ⟨{ regs := d }, Host.addrOf k⟩ σ :=
-  rTotal Enc.enc (fun _ => {}) _ hne unary2_encodable (unary2Image.codeConsistent unary2_noWrap _)
+  rTotal Enc.enc (fun _ => {}) _ hne unary2_encodable (unary2Image.codeConsistent unary2_wf _)
     (fun _ ha => absurd ha (Std.ExtHashMap.not_mem_empty))
     (unary2_canonical k hk) (fun _ _ _ h => Std.ExtHashMap.not_mem_empty h)
 

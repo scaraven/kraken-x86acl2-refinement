@@ -24,6 +24,7 @@ The mirrors are tested against the originals (`test/exec-diff/`), not proved equ
 `doc/evidence/exec-link.md` gives the line-by-line correspondence.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 @[expose] public section
 
 namespace KrakenRefinement.Exec

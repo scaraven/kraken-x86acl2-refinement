@@ -12,6 +12,7 @@ then Kraken's result zmm0..zmm15 (64 bytes each) after one step of `Instr.interp
 the start registers `seed`. The bytes are those `Enc.encodeAtX` emits under the default hint.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open KrakenRefinement KrakenRefinement.Programs
 
 def regs : List RegMm := [.mm0, .mm1, .mm2, .mm3, .mm4, .mm5, .mm6, .mm7, .mm8, .mm9, .mm10,
@@ -42,7 +43,7 @@ partial def drive : Effects → Except String MachineState
   | _ => .error "Kraken: undefined value, fault or non-memory access"
 
 def krakenAfter (i : Instr) (len : Nat) : Except String RegZmms :=
-  letI : Labels := ⟨fun _ => 0, fun _ => 0⟩
+  letI : Labels := ⟨fun _ => some 0, fun _ => some 0⟩
   (·.data.zmms) <$> drive (i.interp { zmms := seed } ⟨0, Int64.ofNat len⟩
     (fun d' => Effects.done ⟨d', Int64.ofNat len⟩)
     (fun pc d' => Effects.done ⟨d', pc⟩))
@@ -59,7 +60,7 @@ def imms : List (ConstExpr × Nat) :=
 
 def emit (seen : IO.Ref (List (List UInt8))) (nm : String) (i : Instr) (a b ib : Nat) :
     IO Unit := do
-  match Enc.encodeAtX ⟨fun _ => 0, fun _ => 0⟩ 0 ({}, {}) i with
+  match Enc.encodeAtX ⟨fun _ => some 0, fun _ => some 0⟩ 0 ({}, {}) i with
   | none => IO.eprintln s!"no encoding: {nm}"
   | some bs =>
     if (← seen.get).contains bs then return

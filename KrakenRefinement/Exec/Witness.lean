@@ -37,6 +37,7 @@ the instruction sizes stay symbolic), under `fakeHost`:
   computed a `step1` outcome, for every hash.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 namespace KrakenRefinement.Exec.Witness
 
 /-- `main: leaq 41, %rax; jne end; incq %rax; end:` -/

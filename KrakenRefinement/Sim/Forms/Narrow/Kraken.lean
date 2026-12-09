@@ -188,7 +188,7 @@ theorem status_from_result16 (v : BitVec 16) (r : StatusFlags.from_result.Remain
   have e : (v.take 8) = ((v.setWidth 64).take 8) := by
     apply BitVec.eq_of_toNat_eq
     simp [BitVec.take, BitVec.extractLsb'_toNat]
-  have hp : ((v.take 8).cpop_ % 2 == BitVec.zero _) = (bitCount (v.toNat % 256) % 2 == 0) := by
+  have hp : ((v.take 8).cpop % 2 == BitVec.zero _) = (bitCount (v.toNat % 256) % 2 == 0) := by
     rw [e, pf_eq]
     simp
   simp only [StatusFlags.from_result, hp]

@@ -10,6 +10,7 @@ load at `rsp` (`load64_all`, `MemAgree.load`); the canonicity of `rsp + 8` and o
 address, which the model checks, come from `CanonSucc` of Kraken's successor.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model
 

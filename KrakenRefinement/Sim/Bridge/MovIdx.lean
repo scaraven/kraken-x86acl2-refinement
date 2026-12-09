@@ -15,6 +15,7 @@ For `mov r64, [b + x*s + e]` and `mov [b + x*s + e], r64` at address size 64:
   of `mov_load_sib_core` / `mov_store_sib_core`, at Kraken's address.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model
 
@@ -33,7 +34,7 @@ def sibIdx (s : Width) (x b : Reg64) : UInt8 :=
 /-- The three encodings of `[b + x*s + e]` after the prefix and opcode bytes `pre`. -/
 def MemShapeIdx (L : Labels) (a : Int64) (pre : List UInt8) (r b x : Reg64) (s : Width)
     (e : ConstExpr) (bs : List UInt8) : Prop :=
-  let v := (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
+  let v := (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
   (bs = pre ++ [Enc.modrm 0 (Enc.regNum r) 4, sibIdx s x b] ∧ v = 0 ∧ Enc.regNum b % 8 ≠ 5) ∨
   (bs = pre ++ Enc.modrm 1 (Enc.regNum r) 4 :: sibIdx s x b :: Enc.leBytes v 1 ∧ Enc.inS 8 v) ∨
   (bs = pre ++ Enc.modrm 2 (Enc.regNum r) 4 :: sibIdx s x b :: Enc.leBytes v 4 ∧ Enc.inS 32 v)
@@ -54,17 +55,17 @@ theorem enc_mov_load_idx {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {d b 
   rw [rex_eq] at he
   unfold MemShapeIdx sibIdx
   by_cases h5 : Enc.regNum b % 8 = 5
-  · by_cases c8 : Enc.inS 8 (@ConstExpr.interp L e ⟨a, a + 5⟩).toInt <;>
-    by_cases c32 : Enc.inS 32 (@ConstExpr.interp L e ⟨a, a + 8⟩).toInt <;>
+  · by_cases c8 : Enc.inS 8 (@ConstExpr.interp! L e ⟨a, a + 5⟩).toInt <;>
+    by_cases c32 : Enc.inS 32 (@ConstExpr.interp! L e ⟨a, a + 8⟩).toInt <;>
     cases hd : h.disp <;>
     simp [hd, h5, c8, c32, Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.dispVal,
       Enc.dispFits] at he <;>
     obtain ⟨rfl, rfl⟩ := he <;>
     simp [h5, c8, c32] <;>
     first | exact Or.inl rfl | exact Or.inr rfl
-  · by_cases c0 : (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt = 0 <;>
-    by_cases c8 : Enc.inS 8 (@ConstExpr.interp L e ⟨a, a + 5⟩).toInt <;>
-    by_cases c32 : Enc.inS 32 (@ConstExpr.interp L e ⟨a, a + 8⟩).toInt <;>
+  · by_cases c0 : (@ConstExpr.interp! L e ⟨a, a + 4⟩).toInt = 0 <;>
+    by_cases c8 : Enc.inS 8 (@ConstExpr.interp! L e ⟨a, a + 5⟩).toInt <;>
+    by_cases c32 : Enc.inS 32 (@ConstExpr.interp! L e ⟨a, a + 8⟩).toInt <;>
     cases hd : h.disp <;>
     simp [hd, h5, c0, c8, c32, Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.dispVal,
       Enc.dispFits] at he <;>
@@ -89,17 +90,17 @@ theorem enc_mov_store_idx {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {r b
   rw [rex_eq] at he
   unfold MemShapeIdx sibIdx
   by_cases h5 : Enc.regNum b % 8 = 5
-  · by_cases c8 : Enc.inS 8 (@ConstExpr.interp L e ⟨a, a + 5⟩).toInt <;>
-    by_cases c32 : Enc.inS 32 (@ConstExpr.interp L e ⟨a, a + 8⟩).toInt <;>
+  · by_cases c8 : Enc.inS 8 (@ConstExpr.interp! L e ⟨a, a + 5⟩).toInt <;>
+    by_cases c32 : Enc.inS 32 (@ConstExpr.interp! L e ⟨a, a + 8⟩).toInt <;>
     cases hd : h.disp <;>
     simp [hd, h5, c8, c32, Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.dispVal,
       Enc.dispFits] at he <;>
     obtain ⟨rfl, rfl⟩ := he <;>
     simp [h5, c8, c32] <;>
     first | exact Or.inl rfl | exact Or.inr rfl
-  · by_cases c0 : (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt = 0 <;>
-    by_cases c8 : Enc.inS 8 (@ConstExpr.interp L e ⟨a, a + 5⟩).toInt <;>
-    by_cases c32 : Enc.inS 32 (@ConstExpr.interp L e ⟨a, a + 8⟩).toInt <;>
+  · by_cases c0 : (@ConstExpr.interp! L e ⟨a, a + 4⟩).toInt = 0 <;>
+    by_cases c8 : Enc.inS 8 (@ConstExpr.interp! L e ⟨a, a + 5⟩).toInt <;>
+    by_cases c32 : Enc.inS 32 (@ConstExpr.interp! L e ⟨a, a + 8⟩).toInt <;>
     cases hd : h.disp <;>
     simp [hd, h5, c0, c8, c32, Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.dispVal,
       Enc.dispFits] at he <;>
@@ -163,7 +164,7 @@ def krAddrIdx [Labels] (regs : Reg64s) (b x : Reg64) (s : Width) (e : ConstExpr)
 theorem krAddrIdx_eq [Labels] (regs : Reg64s) (b x : Reg64) (s : Width) (e : ConstExpr)
     (p : Std.Rco Int64) :
     krAddrIdx regs b x s e p =
-      regs.get64 b + (regs.get64 x <<< Enc.scaleBits s) + (e.interp p).toBitVec := by
+      regs.get64 b + (regs.get64 x <<< Enc.scaleBits s) + (e.interp! p).toBitVec := by
   simp [krAddrIdx, AddrExpr.interp, BitVec.toAddressSize, BitVec.signed, BitVec.take, Width.bits]
   rw [BitVec.ofInt_add, BitVec.ofInt_add, BitVec.ofInt_toInt, Int64.toInt, BitVec.ofInt_toInt,
     BitVec.ofInt_mul, BitVec.ofInt_toInt, BitVec.shiftLeft_eq_mul_twoPow]
@@ -188,7 +189,7 @@ theorem memOperandIdx {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
         (_get_modr_m_mod (Enc.modrm md (Enc.regNum r) 4).toBitVec) (sibIdx s x b).toBitVec
         0#3).run σ =
         .ok (base + (idx <<< Enc.scaleBits s) +
-          (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec, (n : Int)) σ := by
+          (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec, (n : Int)) σ := by
   have hb' : ∀ j, j < bs.length →
       σ.mem[memKey (pc + BitVec.ofNat 64 j)]? = some ((bs[j]?.getD 0).toBitVec) := fun j hj => by
     rw [List.getElem?_eq_getElem hj]; exact hb j hj
@@ -202,7 +203,7 @@ theorem memOperandIdx {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     exact ⟨regIdx_x_ne x hx, hidx⟩
   simp only [MemShapeIdx] at hs
   rw [int64_toBitVec]
-  generalize (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt = v at hs ⊢
+  generalize (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt = v at hs ⊢
   have h2 : ∀ md, ∀ t : List UInt8, bs = [rexRXB r x b, op] ++ Enc.modrm md (Enc.regNum r) 4 ::
       sibIdx s x b :: t →
       σ.mem[memKey (pc + BitVec.ofNat 64 2)]? = some (Enc.modrm md (Enc.regNum r) 4).toBitVec ∧

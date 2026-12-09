@@ -31,6 +31,7 @@ mention the program, and the code bytes of the original program are outside the 
 so `Frame` keeps them and `SameDom` keeps them disjoint from it.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out
 
 namespace KrakenRefinement

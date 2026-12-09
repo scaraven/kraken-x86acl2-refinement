@@ -16,6 +16,7 @@ survives every load, every store and every register write whose register is not 
 per-instruction facts built on them are in `Lift/Kinds.lean`.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 namespace KrakenRefinement.Lift
 
 open Sim

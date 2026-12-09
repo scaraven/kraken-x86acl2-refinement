@@ -10,9 +10,10 @@ draws `pshufd` immediates in 0..255 only. Each line printed here is `text|bytes`
 assembles every text with GNU as and LLVM MC and compares (README, "Mode x").
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open KrakenRefinement.Enc
 
-@[instance_reducible] private def L0 : Labels := ⟨fun _ => 0, fun _ => 0⟩
+@[instance_reducible] private def L0 : Labels := ⟨fun _ => some 0, fun _ => some 0⟩
 private def v3 : HintX := ({}, { vex3 := true })
 /-- A memory operand: base, index with scale (as a `Width`: W8 is ×1, W64 is ×8), displacement. -/
 private def mem (b : Option Reg64) (i : Option (Reg64 × Width)) (d : Int64) : AddrExpr :=

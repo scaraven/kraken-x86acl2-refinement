@@ -24,7 +24,7 @@ namespace KrakenRefinement.Sim.Addr32
 
 /-- The value of the immediate `c` of directive `k` with instruction size `n`. -/
 abbrev cvOf [Host] (c : ConstExpr) (k n : Nat) : Int64 :=
-  c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat n⟩
+  c.interp! ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat n⟩
 
 def MovMI64A (i : Instr) : Prop :=
   ∃ b ix e c, i = .regular .W32 .W64 (.mov (.mem ⟨some (.reg b), ix, e⟩) (.imm c))

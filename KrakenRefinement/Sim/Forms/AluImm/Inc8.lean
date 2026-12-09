@@ -11,6 +11,7 @@ from the 8-bit result, and replaces the low byte; the model's `inc8_exec_run` do
 (`addFlags8 a 1` with CF overwritten by the old CF, `mergeLow8`).
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.AluImm
 

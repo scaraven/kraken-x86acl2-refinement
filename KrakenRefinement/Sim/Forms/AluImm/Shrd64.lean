@@ -13,6 +13,7 @@ Kraken's successor agree; AF (and OF from count 2) are Kraken's universal choice
 model's draws (`sim_wur_gpr`).
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.AluImm
 

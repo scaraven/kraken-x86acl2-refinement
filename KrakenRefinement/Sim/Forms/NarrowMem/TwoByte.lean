@@ -10,6 +10,7 @@ import KrakenRefinement.Model.Forms.NarrowMem.Movzx
 * `decode_two`: the fetch and decode of `[REX] 0F op ModRM [SIB]` up to `two_byte_opcode_execute`.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.NarrowMem
 

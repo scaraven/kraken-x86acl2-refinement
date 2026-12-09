@@ -21,6 +21,7 @@ single-steps until rip leaves the instruction, at most `count + 1` times, record
 took. Only the final states are compared.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Lean KrakenRefinement KrakenRefinement.Check Lockstep3 Lockstep3.Forms
 
 /-- The model step count of a string instruction at `s`: `count + 1` under `rep`, else 1. -/

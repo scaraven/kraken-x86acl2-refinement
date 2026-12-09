@@ -10,6 +10,7 @@ encoder reads them). The encoder emits `70+cc rel8` when the offset fits (or und
 `jcc8_step` and `jcc_step_cc`. The condition goes through `ccHolds_ccNum`.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model
 
@@ -24,9 +25,9 @@ def Jcc (i : Instr) : Prop := ∃ aw w cc l, i = .regular aw w (.jcc cc l)
 theorem jcc_instrEffect [Host] (k : Nat) (aw w : Width) (cc : CondCode) (l : String)
     (dat : MachineData) (P : MachineState → Prop) :
     (instrEffect k (.regular aw w (.jcc cc l)) dat).All P ↔
-    P ⟨dat, if cc.interp dat.status then Labels.label l
+    P ⟨dat, if cc.interp dat.status then label! l
       else Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ := by
-  show (if cc.interp dat.status then Effects.done ⟨dat, Labels.label l⟩
+  show (if cc.interp dat.status then Effects.done ⟨dat, label! l⟩
     else Effects.done ⟨dat, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).All P ↔ _
   cases cc.interp dat.status <;> exact Iff.rfl
 
@@ -36,14 +37,14 @@ theorem enc_jcc {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw w : Width}
     {cc : CondCode} {l : String} {bs : List UInt8}
     (he : Enc.encode L a n h (.regular aw w (.jcc cc l)) = some bs) :
     n = bs.length ∧
-    let v := (@ConstExpr.interp L (.sub (.label l) .after_current_instruction)
+    let v := (@ConstExpr.interp! L (.sub (.label l) .after_current_instruction)
       ⟨a, a + Int64.ofNat bs.length⟩).toInt
     ((bs = UInt8.ofNat (0x70 + Enc.ccNum cc) :: Enc.leBytes v 1 ∧ Enc.inS 8 v) ∨
      (bs = 0x0F :: UInt8.ofNat (0x80 + Enc.ccNum cc) :: Enc.leBytes v 4 ∧ Enc.inS 32 v)) := by
   simp only [Enc.encode, Enc.encodeAt, Enc.operationForms, Enc.relCands, Enc.lits] at he
-  by_cases c8 : Enc.inS 8 (@ConstExpr.interp L (.sub (.label l) .after_current_instruction)
+  by_cases c8 : Enc.inS 8 (@ConstExpr.interp! L (.sub (.label l) .after_current_instruction)
     ⟨a, a + 2⟩).toInt <;>
-  by_cases c32 : Enc.inS 32 (@ConstExpr.interp L (.sub (.label l) .after_current_instruction)
+  by_cases c32 : Enc.inS 32 (@ConstExpr.interp! L (.sub (.label l) .after_current_instruction)
     ⟨a, a + 6⟩).toInt <;>
   cases hd : h.rel <;>
   simp [hd, c8, c32, Enc.firstFit, Enc.resolve, Enc.Piece.len] at he <;>
@@ -83,7 +84,7 @@ theorem instrSim_jcc : InstrSimFor Enc.enc Jcc := by
   have hb' := bytes_getD hbytes
   have hpc' : s.pc.toBitVec = (Host.addrOf k).toBitVec := by rw [hpc]
   -- the new pc, as the model computes it
-  let tgt : BitVec 64 := (if cc.interp s.data.status then Labels.label l
+  let tgt : BitVec 64 := (if cc.interp s.data.status then label! l
     else Host.addrOf k + .ofNat (Host.layout.instrSize k)).toBitVec
   have hfall : s.pc.toBitVec + BitVec.ofNat 64 bs.length =
       (Host.addrOf k + .ofNat (Host.layout.instrSize k)).toBitVec := by
@@ -91,7 +92,7 @@ theorem instrSim_jcc : InstrSimFor Enc.enc Jcc := by
   obtain ⟨hrun⟩ : Nonempty ((x86_fetch_decode_execute ()).run σ = .ok ()
       { σ with regs := σ.regs.insert .rip tgt }) := by
     simp only at hshape
-    generalize hvv : (@ConstExpr.interp _ (.sub (.label l) .after_current_instruction)
+    generalize hvv : (@ConstExpr.interp! _ (.sub (.label l) .after_current_instruction)
       ⟨(ctxAt Enc.enc hints k).addr, (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩).toInt =
         v at hshape
     rcases hshape with ⟨rfl, hv⟩ | ⟨rfl, hv⟩
@@ -101,7 +102,7 @@ theorem instrSim_jcc : InstrSimFor Enc.enc Jcc := by
         BitVec.add_zero] at h0 h1
       rw [leBytes_one] at h1
       have ht : s.pc.toBitVec + 2#64 + (BitVec.ofInt 8 v).signExtend 64 =
-          (Labels.label l).toBitVec := by
+          (label! l).toBitVec := by
         rw [signExtend_ofInt (by decide) (by decide) hv, hpc', ← hvv]
         exact rel_target _ _ 2
       have := jcc8_step hm hrip (fun j hj => hcan j (by simp; omega)) h0 o1 o2 h1 hf
@@ -122,7 +123,7 @@ theorem instrSim_jcc : InstrSimFor Enc.enc Jcc := by
         simpa using this
       have ht : s.pc.toBitVec + 6#64 +
           (rbAcc 4 (fun j => ((Enc.leBytes v 4)[j]?.getD 0).toBitVec) 4).signExtend 64 =
-          (Labels.label l).toBitVec := by
+          (label! l).toBitVec := by
         rw [rbAcc_leBytes, signExtend_ofInt (w := 8 * 4) (by decide) (by decide) hv, hpc', ← hvv]
         exact rel_target _ _ 6
       have := jcc_step_cc hm hrip (fun j hj => hcan j (by simp; omega)) h0 h1 o4 o5 _ himm

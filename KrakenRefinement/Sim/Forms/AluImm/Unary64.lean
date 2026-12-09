@@ -9,6 +9,7 @@ import KrakenRefinement.Model.Forms.AluImm.Unary
 The encoder has a single form for each (`unaryOp`, register operand), three bytes.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.AluImm
 

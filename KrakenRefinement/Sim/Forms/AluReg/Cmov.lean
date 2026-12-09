@@ -10,6 +10,7 @@ condition fails); the model writes the destination only when the condition holds
 condition on the encoded nibble is Kraken's `cc.interp` (`ccHolds_ccNum`).
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.AluReg
 

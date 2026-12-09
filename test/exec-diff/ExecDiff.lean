@@ -23,6 +23,7 @@ meta import KrakenRefinement.Exec.SizeBound
 meta import Kraken.X64.Parser
 meta import Kraken.Parser
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Lean KrakenRefinement.Exec Kraken.Fuzzer
 
 meta section

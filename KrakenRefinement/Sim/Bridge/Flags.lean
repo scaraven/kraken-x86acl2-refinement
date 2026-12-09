@@ -6,7 +6,7 @@ import KrakenRefinement.Sim.Bridge.Basic
 * `FlagsAgree.keep`: neither side changes rflags or Kraken's flags.
 * `FlagsAgree.add`: the model's `addFlags x y f` (Model/Forms/AddFlags) against Kraken's
   `StatusFlags.from_result` for `add` with source `y` and destination `x`, all six status flags
-  and DF. PF goes through `cpop8_eq_bitCount` (Kraken's `cpop_` of the low byte is the model's
+  and DF. PF goes through `cpop8_eq_bitCount` (Kraken's `cpop` of the low byte is the model's
   `bitCount`, Model/Parity).
 * `ccHolds_ccNum`: the model's SDM condition table (`ccHolds`, Model/Forms/Jcc) at the encoder's
   condition number is Kraken's `CondCode.interp` on flags that agree, for all 16 conditions.
@@ -49,9 +49,9 @@ theorem bitCount_lt256 {n : Nat} (hn : n < 256) : bitCount n = n % 2 + n / 2 % 2
   simp only [Nat.div_div_eq_div_mul]
   omega
 
-theorem cpop8_eq_bitCount (x : BitVec 8) : BitVec.cpopNatRec_ x 8 0 = bitCount x.toNat := by
+theorem cpop8_eq_bitCount (x : BitVec 8) : BitVec.cpopNatRec x 8 0 = bitCount x.toNat := by
   rw [bitCount_lt256 x.isLt]
-  simp only [BitVec.cpopNatRec_, toNat_getLsbD, Nat.reducePow, Nat.div_one]
+  simp only [BitVec.cpopNatRec, toNat_getLsbD, Nat.reducePow, Nat.div_one]
   omega
 
 theorem bitCount_lt256_le (n : Nat) (hn : n < 256) : bitCount n < 256 := by
@@ -59,13 +59,13 @@ theorem bitCount_lt256_le (n : Nat) (hn : n < 256) : bitCount n < 256 := by
 
 /-- Kraken's PF of a 64-bit result is the model's. -/
 theorem pf_eq (v : BitVec 64) :
-    ((v.take 8).cpop_ % 2 == BitVec.zero _) = (bitCount (v.toNat % 256) % 2 == 0) := by
+    ((v.take 8).cpop % 2 == BitVec.zero _) = (bitCount (v.toNat % 256) % 2 == 0) := by
   have e : (v.take 8).toNat = v.toNat % 256 := by
     simp [BitVec.take, BitVec.extractLsb'_toNat]
   have hc := cpop8_eq_bitCount (v.take 8)
   rw [e] at hc
   have hle : bitCount (v.toNat % 256) < 256 := bitCount_lt256_le _ (by omega)
-  simp only [BitVec.cpop_, hc, BitVec.zero, Bool.beq_eq_decide_eq]
+  simp only [BitVec.cpop, hc, BitVec.zero, Bool.beq_eq_decide_eq]
   rw [Bool.eq_iff_iff]
   simp only [decide_eq_true_eq]
   constructor

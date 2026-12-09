@@ -10,6 +10,7 @@ import KrakenRefinement.Sim.Forms.Narrow.UnaryK
 only the register (`Model/Forms/Narrow/Unary.lean`). Kraken's status is `UOp.kst`.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.Narrow KrakenRefinement.Model.AluImm
 open KrakenRefinement.Model.NarrowMem KrakenRefinement.Sim.AluImm KrakenRefinement.Sim.NarrowMem

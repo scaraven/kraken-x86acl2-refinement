@@ -34,7 +34,7 @@ theorem ofInt64_truncate {w : Width} (hw : Narrow w) (v : Int) :
 /-- Kraken's immediate is the encoder's value, truncated. -/
 theorem immK_eq [Host] {w : Width} (hw : Narrow w) (k : Nat) (e : ConstExpr) :
     immK k w.bits e = BitVec.ofInt w.bits
-      (e.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toInt := by
+      (e.interp! ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toInt := by
   rw [immK, int64_toBitVec, ofInt64_truncate hw]
 
 variable [SailChoice]

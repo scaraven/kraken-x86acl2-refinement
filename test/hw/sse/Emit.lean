@@ -8,6 +8,7 @@ Kraken's result: zmm0..zmm15 (64 bytes each, byte 0 first) after one step of the
 (`Instr.interp`, executed) from the start registers `seed` that `sse_hw.c` also loads.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open KrakenRefinement KrakenRefinement.Programs
 
 def mnems : List (String × (RegMm → RegMm → AvxOperation .W128)) :=
@@ -48,7 +49,7 @@ partial def drive : Effects → Except String MachineState
 
 /-- Kraken's vector registers after one step of `i` from `seed`, or an error message. -/
 def krakenAfter (i : Instr) : Except String RegZmms :=
-  letI : Labels := ⟨fun _ => 0, fun _ => 0⟩
+  letI : Labels := ⟨fun _ => some 0, fun _ => some 0⟩
   (·.data.zmms) <$> drive (i.interp { zmms := seed } ⟨0, 4⟩ (fun d' => Effects.done ⟨d', 4⟩)
     (fun pc d' => Effects.done ⟨d', pc⟩))
 
@@ -58,7 +59,7 @@ def main : IO Unit := do
       for sw in [false, true] do
         let h : Enc.HintX := ({ swap := sw }, {})
         let i : Instr := .avx .W64 .W128 (mk (regs.getD d .mm0) (regs.getD s .mm0))
-        match Enc.encodeAtX ⟨fun _ => 0, fun _ => 0⟩ 0 h i, krakenAfter i with
+        match Enc.encodeAtX ⟨fun _ => some 0, fun _ => some 0⟩ 0 h i, krakenAfter i with
         | some bs, .ok z =>
           let zs := String.intercalate "\t" (regs.take 16 |>.map fun r => bytesHex (z.get512 r))
           IO.println s!"{nm}-x{d}-x{s}-{if sw then "st" else "ld"}\t{String.join (bs.map hex)}\t{d}\t{s}\t{zs}"

@@ -203,8 +203,8 @@ theorem headline_i2 :
     (∀ [Host] (hints : Nat → Enc.enc.Hint) (off : Nat),
       wotsLeafFn.code.IsInfixAt Host.prog off → Host.addrOf (off + 447) = 0x2067f0 →
       ¬ Encodable Enc.enc hints) ∧
-    (∀ hints, ¬ @Encodable (xmssVerifyFn.host xmssVerify_noWrap) Enc.enc hints) ∧
-    (∀ hints, ¬ @Encodable (wotsLeafFn.host wotsLeaf_noWrap) Enc.enc hints) :=
+    (∀ hints, ¬ @Encodable (xmssVerifyFn.host xmssVerify_wf) Enc.enc hints) ∧
+    (∀ hints, ¬ @Encodable (wotsLeafFn.host wotsLeaf_wf) Enc.enc hints) :=
   ⟨xmssVerify_progIn, wotsLeaf_progIn, xmssVerify_noLayout, wotsLeaf_noLayout,
     fun hints _ hin ha => xmssVerify_not_encodable hints hin ha,
     fun hints _ hin ha => wotsLeaf_not_encodable hints hin ha,

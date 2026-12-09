@@ -11,6 +11,7 @@ parametricity by unfolding every operation: if the continuations are pointwise `
 so are the two trees.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 namespace KrakenRefinement.Exec
 
 variable {L : MachineState → Effects → Prop}

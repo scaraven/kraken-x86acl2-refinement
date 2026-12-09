@@ -25,6 +25,7 @@ Output (stdout, TSV, one line per directive of the eight programs):
   since `StepSimFor` quantifies over all hints and layouts.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Lean KrakenRefinement.Enc NativeRustcX64
 
 def programs : List Program :=

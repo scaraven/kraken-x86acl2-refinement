@@ -25,6 +25,7 @@ checked against GNU as and LLVM MC by gate G-enc (`test/genc/`, mode `x`); like 
 encoder is not trusted (DESIGN §4.3).
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 namespace KrakenRefinement.Enc
 
 /-! ## Hints -/

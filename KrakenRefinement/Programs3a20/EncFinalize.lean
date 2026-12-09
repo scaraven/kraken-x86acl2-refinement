@@ -17,14 +17,16 @@ namespace KrakenRefinement.Programs3a20
 
 open KrakenRefinement.Programs KrakenRefinement.Sim
 
-theorem finalize_noWrap : finalizeFn.NoWrap := by decide +kernel
+theorem finalize_wf : finalizeFn.WF := by decide +kernel
 
 /-- The `Host` of `finalizeFn` at its ELF layout. -/
-@[instance_reducible] def finalizeHost : Host := finalizeFn.host finalize_noWrap
+@[instance_reducible] def finalizeHost : Host := finalizeFn.host finalize_wf
 
 theorem finalize_allPos : finalizeFn.allPos = true := by decide +kernel
 
-theorem finalize_entry : finalizeFn.labels.label finalizeFn.entry = .ofNat finalizeFn.start := by decide +kernel
+theorem finalize_entry :
+    finalizeFn.labels.label? finalizeFn.entry = some (.ofNat finalizeFn.start) := by
+  decide +kernel
 
 theorem finalize_check : finalizeFn.check = true := by decide +kernel
 
@@ -33,16 +35,16 @@ theorem finalize_code_infix : finalizeFn.code.IsInfixAt finalizeFn.prog 23 :=
   isInfixAt_of_isPrefixOf (by decide +kernel)
 
 theorem finalize_encodable : @Encodable finalizeHost Enc.enc (fun _ => {}) :=
-  finalizeFn.encodable finalize_noWrap finalize_check
+  finalizeFn.encodable finalize_wf finalize_check
 
 /-- No two code bytes collide, for any hints. -/
 theorem finalize_codeConsistent (hints : Nat → Enc.enc.Hint) :
     @CodeConsistent finalizeHost Enc.enc hints :=
-  finalizeFn.codeConsistent finalize_noWrap hints
+  finalizeFn.codeConsistent finalize_wf hints
 
 /-- The program of `finalizeHost` is in `S_xmss`. -/
 theorem finalizeHost_progIn : ProgIn S_xmss (letI := finalizeHost; Host.prog) := by
-  rw [show (letI := finalizeHost; Host.prog) = finalizeFn.prog from finalizeFn.host_prog finalize_noWrap]
+  rw [show (letI := finalizeHost; Host.prog) = finalizeFn.prog from finalizeFn.host_prog finalize_wf]
   exact finalizeFn.progIn_prog finalize_progIn
 
 end KrakenRefinement.Programs3a20

@@ -13,7 +13,7 @@ How it works:
 * An instruction encodes to a list of *candidate forms*, in order of preference. A form is a
   list of `Piece`s: literal bytes, and little-endian numeric fields whose value is a Kraken
   `ConstExpr`. The length of a form does not depend on any value.
-* Field values are computed with Kraken's own `ConstExpr.interp`, over the range
+* Field values are computed with Kraken's own `ConstExpr.interp!`, over the range
   `[addr, addr + len)` where `len` is the form's length, so `after_current_instruction` means
   the same as in Kraken's semantics. A field also carries the range its value must lie in.
 * The first form whose fields all fit is the encoding. Finally its length is compared with
@@ -29,6 +29,7 @@ Scope: 64-bit mode, address size 64 (and 32 with the `67` prefix, where a displa
 modulo `2^32`), general-purpose instructions. AVX/SSE instructions and `mulx` (VEX) return `none`.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 namespace KrakenRefinement.Enc
 
 /-! ## Hints -/
@@ -89,7 +90,7 @@ def resolve (L : Labels) (addr : Int64) (ps : List Piece) : Option (List UInt8) 
   (ps.mapM fun (pc : Piece) => match pc with
     | .lit b => some [b]
     | .num e n ok =>
-      let v := (@ConstExpr.interp L e p).toInt
+      let v := (@ConstExpr.interp! L e p).toInt
       if ok v then some (leBytes v n) else none).map List.flatten
 
 /-- The first candidate form that resolves. -/
@@ -541,6 +542,9 @@ def operationForms {w} (aw : Width) (h : Hint) : Operation w → Option (List (L
     branchOp 2 rel aw h t
   | .ret => some [lits [0xc3]]
   | .nop _ | .nopalign _ _ => none
+  -- Operations upstream Kraken added after the fork; not covered.
+  | .tzcnt _ _ | .lzcnt _ _ | .bsr _ _ | .popcnt _ _ | .btc _ _ | .xchg _ _ | .rorx _ _ _
+  | .shlx _ _ _ | .shrx _ _ _ | .sarx _ _ _ => none
 
 /-- Bytes of an alignment directive at `addr`: `(-addr) mod a` bytes of padding. With no fill
 byte, or fill `0x90` under the GNU style, the padding is NOPs; otherwise it is the fill byte

@@ -21,6 +21,7 @@ The classifier is conservative: anything it does not recognise is `other`, and t
 (`Lift/Step1.lean`) requires no `other` instruction in the program.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 namespace KrakenRefinement.Lift
 
 open Sim
@@ -96,8 +97,8 @@ def DomEq (d d' : MachineData) : Prop := ∀ a, a ∈ d'.dmem ↔ a ∈ d.dmem
 data `d`, satisfies. -/
 def KindPost (k : Nat) (d : MachineData) : RspKind → MachineState → Prop
   | .keep, s' => s'.pc = fallOf k ∧ Keep d s'.data
-  | .branch l, s' => (s'.pc = fallOf k ∨ s'.pc = Labels.label l) ∧ Keep d s'.data
-  | .jmp l, s' => s'.pc = Labels.label l ∧ Keep d s'.data
+  | .branch l, s' => (s'.pc = fallOf k ∨ s'.pc = label! l) ∧ Keep d s'.data
+  | .jmp l, s' => s'.pc = label! l ∧ Keep d s'.data
   | .push, s' => s'.pc = fallOf k ∧ DomEq d s'.data ∧
       rspOf s'.data = rspOf d - 8 ∧ rspOf s'.data ∈ d.dmem
   | .pop, s' => s'.pc = fallOf k ∧ DomEq d s'.data ∧
@@ -245,7 +246,7 @@ theorem safe_kind_jmp (a w : Width) (l : Kraken.Label) :
         (.regular a w (.jmp (.rel (.sub (.label l) .after_current_instruction)))) d) := by
   rw [safe_regular]
   refine ⟨?_, Keep.refl d⟩
-  show Int64.ofBitVec (fallOf k + (Labels.label l - fallOf k)).toBitVec = _
+  show Int64.ofBitVec (fallOf k + (label! l - fallOf k)).toBitVec = _
   rw [int64_add_sub_cancel, Int64.ofBitVec_toBitVec]
 
 theorem safe_kind_subRsp (a : Width) (n : Int64) :

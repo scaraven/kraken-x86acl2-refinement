@@ -31,6 +31,7 @@ is not R-related although another leaf is (demonic `undefined`), and a step wher
 R-related is a soundness-bug candidate.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Lean KrakenRefinement KrakenRefinement.Check KrakenRefinement.Exec
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 

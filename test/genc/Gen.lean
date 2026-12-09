@@ -21,6 +21,7 @@ wrote to `OUT/res_<assembler>_<printer>.json`, and compares them with `Enc.encod
 address with the same label values. It writes the classification to stdout.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Lean KrakenRefinement.Enc
 
 /-! ## Deterministic PRNG (xorshift64*) -/
@@ -842,7 +843,7 @@ def classify (v : Variant) (ref : Option Variant) (c : Case) : String × String 
 modulo `2^(8n)`. -/
 def wordValue (L : Labels) (addr : Nat) (c : DCase) : Int :=
   let a := Int64.ofNat addr
-  (@ConstExpr.interp L c.e ⟨a, a + Int64.ofNat c.n⟩).toInt
+  (@ConstExpr.interp! L c.e ⟨a, a + Int64.ofNat c.n⟩).toInt
 
 def wordBytes (L : Labels) (addr : Nat) (c : DCase) : List UInt8 :=
   leBytes (wordValue L addr c) c.n

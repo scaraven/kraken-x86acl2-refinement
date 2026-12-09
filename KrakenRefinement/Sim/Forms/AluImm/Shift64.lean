@@ -75,7 +75,7 @@ theorem shift64_imm_start {hints : Nat → Enc.enc.Hint} {k : Nat} {aw : Width} 
   have hkd8 : kd < 8 := by omega
   have hshape := enc_shift64_imm (h := hints k) (aw := aw) kd hkd8 hop hbs
   simp only at hshape
-  generalize hvv : (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+  generalize hvv : (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩) = x at hshape
   have hx : (ShiftCountExpr.imm8 e).interpMasked s.data
       ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ .W64 =

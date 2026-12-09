@@ -14,6 +14,7 @@ import KrakenRefinement.Model.Lib.AluImm
 * `CmpRImm`: `cmp r64, imm` with `r ≠ rax`, through `alu83_r_run` / `alu81_r_run`.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model
 
@@ -26,7 +27,7 @@ theorem enc_alu_ri {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Width
       Enc.aluOp k aw h (.reg (.low r .W64)) (.imm e) >>= Enc.firstFit L a)
     (hr : r ≠ .rax)
     (he : Enc.encode L a n h i = some bs) :
-    let v := (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
+    let v := (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
     (bs = [rexRB .rax r, 0x83, Enc.modrm 3 k (Enc.regNum r)] ++ Enc.leBytes v 1 ∧ Enc.inS 8 v) ∨
     (bs = [rexRB .rax r, 0x81, Enc.modrm 3 k (Enc.regNum r)] ++ Enc.leBytes v 4 ∧
       Enc.inS 32 v) := by
@@ -34,8 +35,8 @@ theorem enc_alu_ri {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Width
   have hacc : Enc.isAcc (Reg.low r .W64) = false := by cases r <;> first | exact absurd rfl hr | rfl
   simp only [Enc.encode, hop] at he
   rcases hc : h.imm <;>
-    by_cases c4 : Enc.inS 8 (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt <;>
-    by_cases c7 : Enc.inS 32 (@ConstExpr.interp L e ⟨a, a + 7⟩).toInt <;>
+    by_cases c4 : Enc.inS 8 (@ConstExpr.interp! L e ⟨a, a + 4⟩).toInt <;>
+    by_cases c7 : Enc.inS 32 (@ConstExpr.interp! L e ⟨a, a + 7⟩).toInt <;>
     simp [Enc.aluOp, Enc.withModRM, Enc.rmMod, Enc.digit, Enc.regCode, Enc.regMod, Enc.opsz,
       Enc.lits, hk8, hacc, Enc.rex, hc, c4, c7, Enc.immChoice, Enc.immS8, Enc.immFull,
       Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.leBytes,
@@ -69,7 +70,7 @@ def CmpRImm (i : Instr) : Prop :=
 theorem cmpImm_instrEffect [Host] (k : Nat) (aw : Width) (r : Reg64) (e : ConstExpr)
     (dat : MachineData) (P : MachineState → Prop) :
     (instrEffect k (.regular aw .W64 (.cmp (.reg (.low r .W64)) (.imm e))) dat).All P ↔
-    let b := (e.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 64
+    let b := (e.interp! ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 64
     P ⟨{ dat with
           status := .from_result (dat.regs.get64 r - b) {
             cf := (dat.regs.get64 r - b).unsigned != (dat.regs.get64 r).unsigned - b.unsigned
@@ -102,9 +103,9 @@ theorem instrSim_cmpRImm : InstrSimFor Enc.enc CmpRImm := by
   have hb' := bytes_getD hbytes
   obtain ⟨hr1, hr2, hmod, hrm, hn8⟩ := cmpImm_decode r
   simp only at hshape
-  generalize hvv : (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+  generalize hvv : (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩) = x at hshape
-  have hB : (e.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 64 =
+  have hB : (e.interp! ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 64 =
       BitVec.ofInt 64 x.toInt := by
     rw [← hvv, ← hlen, BitVec.truncate_eq_setWidth, BitVec.setWidth_eq, Int64.toInt,
       BitVec.ofInt_toInt]

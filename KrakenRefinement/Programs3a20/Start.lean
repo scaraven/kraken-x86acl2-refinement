@@ -28,6 +28,7 @@ are canonical; `start_R` gives `∃ σ, R … start<p> σ` from `rTotal`, `verif
 synthetic (zero buffers), not leanVM's preconditions with a known answer.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out
 
 namespace KrakenRefinement.Programs3a20
@@ -373,7 +374,7 @@ def starts : List MachineState :=
 
 /-- The labels `verifyHost` derives are `verifyImage.labels`. -/
 theorem verifyHost_labels : (letI := verifyHost; (inferInstance : Labels)) = verifyImage.labels :=
-  verifyImage.host_labels verify_noWrap
+  verifyImage.host_labels verify_wf
 
 /-- Each pc is the entry: the address `verifyHost`'s labels give the entry symbol. -/
 theorem start_pc :

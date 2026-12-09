@@ -15,6 +15,7 @@ import KrakenRefinement.Model.Forms.Narrow.Exec
   model's operation number.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.Narrow KrakenRefinement.Model.NarrowMem
 open KrakenRefinement.Sim.NarrowMem

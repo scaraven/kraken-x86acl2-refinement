@@ -40,6 +40,7 @@ Layouts.
   program is Encodable (issue I-2 is about the ELF layout).
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Lean KrakenRefinement KrakenRefinement.Check Lockstep3 NativeRustcX64
 
 namespace Lockstep3.Xmss

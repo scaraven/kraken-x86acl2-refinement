@@ -12,6 +12,7 @@ which is the model's effective address at `p4 = true` (`krAddrIx32_eq`). `xor` t
 outcome with the model's AF draw, as the address-64 form does.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.NarrowMem KrakenRefinement.Model.AluImm
 open KrakenRefinement.Model.Addr32
@@ -101,7 +102,7 @@ theorem instrSim_xorMI8A : InstrSimFor Enc.enc XorMI8A := by
     opAt_p4 (operand_ix hm hrip hsh hbytes hcan (rxv rx) hB hX hok hR.regs.1)
   rw [← krAddrIx32_eq] at hea
   obtain ⟨⟨t, ht⟩, X, hXT⟩ := cshape_split hsh
-  generalize (@ConstExpr.interp _ c ⟨(ctxAt Enc.enc hints k).addr,
+  generalize (@ConstExpr.interp! _ c ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩).toInt = v at hstep hTe
   have hTl : T.length = 1 := by rw [hTe]; simp
   have hs1 : sN ≤ 1 := by rcases hsib with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> omega
@@ -173,7 +174,7 @@ theorem instrSim_cmpMI8A : InstrSimFor Enc.enc CmpMI8A := by
     opAt_p4 (operand_ix hm hrip hsh hbytes hcan (rxv rx) hB hX hok hR.regs.1)
   rw [← krAddrIx32_eq] at hea
   obtain ⟨⟨t, ht⟩, X, hXT⟩ := cshape_split hsh
-  generalize (@ConstExpr.interp _ c ⟨(ctxAt Enc.enc hints k).addr,
+  generalize (@ConstExpr.interp! _ c ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩).toInt = v at hstep hTe
   have hTl : T.length = 1 := by rw [hTe]; simp
   have hs1 : sN ≤ 1 := by rcases hsib with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> omega

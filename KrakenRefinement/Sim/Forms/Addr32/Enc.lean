@@ -22,6 +22,7 @@ Stage E6's address-32 string forms have no ModRM operand and need only `krAddrIx
 for `rsi`/`rdi`; the shape lemmas here serve the ModRM forms.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open KrakenRefinement.Model KrakenRefinement.Sim.NarrowMem
 
 namespace KrakenRefinement.Sim.Addr32
@@ -38,7 +39,7 @@ theorem dispVal32_emod (v : Int) : Enc.dispVal .W32 v % 2^32 = v % 2^32 := by
 theorem dispE_toInt [Labels] (v : Int) (p : Std.Rco Int64) :
     ((dispE v).interp p).toInt = Enc.dispVal .W32 v := by
   have := dispVal32_range v
-  simp only [dispE, ConstExpr.interp, Int64.toInt_ofInt]
+  simp only [dispE, ConstExpr.interp!, Int64.toInt_ofInt]
   rw [Int.bmod_eq_of_le] <;> simp only [Int64.size] <;> omega
 
 theorem leBytes_dispVal32 (v : Int) {n : Nat} (hn : n ≤ 4) :
@@ -59,7 +60,7 @@ theorem ff_shape32 {L : Labels} {a : Int64} {H : List UInt8} {rg rm : Nat} {S : 
       Enc.Piece.lit (Enc.modrm x.1 rg rm) :: (Enc.lits S ++ x.2)).flatMap fun body =>
         [tl].map fun t => Enc.lits H ++ body ++ t) = some bs) :
     ∃ T, (tl.mapM (pieceRes L ⟨a, a + Int64.ofNat bs.length⟩)).map List.flatten = some T ∧
-      let v := Enc.dispVal .W32 (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
+      let v := Enc.dispVal .W32 (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
       (bs = H ++ Enc.modrm 0 rg rm :: (S ++ T) ∧ v = 0 ∧ z = true) ∨
       (bs = H ++ Enc.modrm 1 rg rm :: (S ++ (Enc.leBytes v 1 ++ T)) ∧ Enc.inS 8 v) ∨
       (bs = H ++ Enc.modrm 2 rg rm :: (S ++ (Enc.leBytes v 4 ++ T)) ∧ Enc.inS 32 v) := by
@@ -73,8 +74,8 @@ theorem ff_shape32 {L : Labels} {a : Int64} {H : List UInt8} {rg rm : Nat} {S : 
   intro v
   have hnum : ∀ (k : Nat) (ok : Int → Bool), Option.map List.flatten
       (List.mapM (pieceRes L ⟨a, a + Int64.ofNat bs.length⟩) [Enc.Piece.num e k ok]) = some D →
-      D = Enc.leBytes (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt k ∧
-        ok (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt = true := by
+      D = Enc.leBytes (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt k ∧
+        ok (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt = true := by
     intro k ok h
     simp only [List.mapM_cons, List.mapM_nil, pieceRes] at h
     split at h
@@ -129,7 +130,7 @@ theorem enc_ashape32 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {i : Inst
         some rx ∧
       (tl.mapM (pieceRes L ⟨a, a + Int64.ofNat bs.length⟩)).map List.flatten = some T ∧
       AShape L a ([0x67] ++ pre ++ rx ++ opc) rc.num b ix
-        (dispE (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt) T bs := by
+        (dispE (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt) T bs := by
   simp only [Enc.encode, hop, hm] at he
   cases hr : Enc.rex W (decide (8 ≤ rc.num)) X (decide (8 ≤ Enc.regNum b)) rc.needRex rc.noRex
     with
@@ -166,7 +167,7 @@ theorem enc_ashape_ix32 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {i : I
         some rx ∧
       (tl.mapM (pieceRes L ⟨a, a + Int64.ofNat bs.length⟩)).map List.flatten = some T ∧
       AShape L a ([0x67] ++ pre ++ rx ++ opc) rc.num b ix
-        (dispE (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt) T bs := by
+        (dispE (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt) T bs := by
   cases ix with
   | none => exact ⟨trivial, enc_ashape32 (memMod32_bd _ _ _) hop he⟩
   | some ai =>
@@ -210,11 +211,11 @@ theorem krAddrIx32_trunc [Labels] (regs : Reg64s) (b : Reg64) (ix : Option AddrI
 
 theorem krAddrIx_dispE [Labels] (regs : Reg64s) (b : Reg64) (ix : Option AddrIndex)
     (e : ConstExpr) (p q : Std.Rco Int64) :
-    (krAddrIx regs b ix (dispE (e.interp p).toInt) q).setWidth 32 =
+    (krAddrIx regs b ix (dispE (e.interp! p).toInt) q).setWidth 32 =
       (krAddrIx regs b ix e p).setWidth 32 := by
-  have hd := dispVal32_emod (e.interp p).toInt
-  have he : BitVec.ofInt 32 ((dispE (e.interp p).toInt).interp q).toInt =
-      BitVec.ofInt 32 (e.interp p).toInt := by
+  have hd := dispVal32_emod (e.interp! p).toInt
+  have he : BitVec.ofInt 32 ((dispE (e.interp! p).toInt).interp q).toInt =
+      BitVec.ofInt 32 (e.interp! p).toInt := by
     rw [dispE_toInt]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_ofInt]; omega
   simp only [krAddrIx, AddrExpr.interp, BitVec.zeroExtend_eq_setWidth,
     BitVec.setWidth_setWidth_of_le _ (show 32 ≤ 64 by omega)]
@@ -228,7 +229,7 @@ displacement `dispE`, over any range `q` for the literal. -/
 theorem krAddrIx32_eq [Labels] (regs : Reg64s) (b : Reg64) (ix : Option AddrIndex)
     (e : ConstExpr) (p q : Std.Rco Int64) :
     krAddrIx32 regs b ix e p =
-      ((krAddrIx regs b ix (dispE (e.interp p).toInt) q).setWidth 32).setWidth 64 := by
+      ((krAddrIx regs b ix (dispE (e.interp! p).toInt) q).setWidth 32).setWidth 64 := by
   rw [krAddrIx32_trunc, krAddrIx_dispE]
 
 end KrakenRefinement.Sim.Addr32

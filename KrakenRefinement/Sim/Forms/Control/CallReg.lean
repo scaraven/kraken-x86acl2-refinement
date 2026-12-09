@@ -14,6 +14,7 @@ faults on a non-canonical target; Kraken does not check it, so the target's cano
 pilot's `call`.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.Control
 
@@ -97,9 +98,9 @@ theorem instrSim_callReg : InstrSimFor Enc.enc CallReg := by
 /-! Both encodings occur (census: `ff /2` ×5, `41 ff /2` ×7). -/
 
 example : CallReg (.regular .W64 .W64 (.call (.reg (.low .rbp .W64)))) ∧
-    Enc.encode ⟨fun _ => 0, fun _ => 0⟩ 0x401000 2 {} (.regular .W64 .W64 (.call (.reg
+    Enc.encode ⟨fun _ => some 0, fun _ => some 0⟩ 0x401000 2 {} (.regular .W64 .W64 (.call (.reg
       (.low .rbp .W64)))) = some [0xff, 0xd5] ∧
-    Enc.encode ⟨fun _ => 0, fun _ => 0⟩ 0x401000 3 {} (.regular .W64 .W64 (.call (.reg
+    Enc.encode ⟨fun _ => some 0, fun _ => some 0⟩ 0x401000 3 {} (.regular .W64 .W64 (.call (.reg
       (.low .r11 .W64)))) = some [0x41, 0xff, 0xd3] :=
   ⟨⟨_, _, rfl⟩, by decide +kernel, by decide +kernel⟩
 

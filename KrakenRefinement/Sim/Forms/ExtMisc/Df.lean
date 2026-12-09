@@ -9,6 +9,7 @@ every one). Kraken sets `df`; the model sets rflags bit 10, which `FlagsAgree` r
 Nothing else changes on either side.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.ExtMisc
 

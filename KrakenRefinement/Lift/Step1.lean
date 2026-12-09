@@ -33,6 +33,7 @@ syntactically: the instruction before it is an access and no label sits at its a
 control reaches it only by falling through.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 namespace KrakenRefinement.Lift
 
 open Sim
@@ -183,7 +184,7 @@ private theorem exists_least {P : Nat → Prop} {n : Nat} (h : P n) :
 theorem label_addr {l : Kraken.Label}
     (h : ∃ j : Nat, Host.prog[j]? = some (.label l : Directive)) :
     ∃ j : Nat, Host.prog[j]? = some (.label l : Directive) ∧
-      Labels.label l = Host.addrOf j := by
+      label! l = Host.addrOf j := by
   obtain ⟨n, hn⟩ := h
   obtain ⟨j, -, hj, hmin⟩ :=
     exists_least (P := fun j => Host.prog[j]? = some (.label l : Directive)) hn

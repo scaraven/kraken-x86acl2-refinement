@@ -27,6 +27,7 @@ import Kraken.X64.OmniSemantics
 import Kraken.X64.WP.Host
 import Lean.Data.Json
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Lean Kraken.X64.Parser
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 
@@ -1199,12 +1200,12 @@ def runChoice {β} (name : String) (seed : UInt64) (k : ∀ [SailChoice], SailCh
   | "ones" => letI : SailChoice := ⟨onesChoice⟩; k ()
   | _ => letI : SailChoice := ⟨randChoice⟩; k seed
 
-/-- What the harness evaluates is `step1` under `Host`: for any `Host`, `step1 Host.exe s P` is
+/-- What the harness evaluates is `step1` under `Host`: for any `Host`, `step1 Host.exe Host.gotSlot s P` is
 `Effects.All P` of `Executable.step Host.exe s .done` under `Executable.labels Host.exe Host.gotSlot`
 (checked by `rfl` when this file is elaborated). `run` builds exactly these three from the
 assembled layout and the GOT table. -/
 example [Host] (s : MachineState) (P : MachineState → Prop) :
-    step1 Host.exe s P = (Executable.step Host.exe s .done (Executable.labels Host.exe Host.gotSlot)).All P := rfl
+    step1 Host.exe Host.gotSlot s P = (Executable.step Host.exe s .done (Executable.labels Host.exe Host.gotSlot)).All P := rfl
 
 @[instance_reducible] def mkLayout (start : Nat) (sizes : Array Nat) : Layout where
   start := Int64.ofNat start
@@ -1220,7 +1221,7 @@ def run (spec : Spec) (layoutPath binPath outDir : String) (nRand : Nat) (seed :
   let bin ← IO.FS.readBinFile binPath
   let code ← IO.ofExcept (mkCode start sizes kinds bin patch)
   let prog ← spec.prog
-  -- Host: prog, layout, gotSlot. `step1 Host.exe` unfolds to `Executable.step` on
+  -- Host: prog, layout, gotSlot. `step1 Host.exe Host.gotSlot` unfolds to `Executable.step` on
   -- `Host.layout.apply Host.prog` under `Executable.labels Host.exe Host.gotSlot` (WP/Host.lean).
   let layout := mkLayout start sizes
   let exe : Executable := layout.apply prog

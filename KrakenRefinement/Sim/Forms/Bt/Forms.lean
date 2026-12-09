@@ -17,6 +17,7 @@ Kraken outcome takes the model's four bits. Kraken's effect is unfolded by `Iff.
 the decode by `decode_two`.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.AluImm KrakenRefinement.Model.Bt
 open KrakenRefinement.Sim.AluImm KrakenRefinement.Sim.NarrowMem
@@ -50,7 +51,7 @@ theorem btRR32_instrEffect :
 
 /-- The bit offset Kraken reads from an imm8 at width `w` (`Sem:566`). -/
 abbrev immBit (e : ConstExpr) (n : Nat) : Nat :=
-  ((e.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.setWidth
+  ((e.interp! ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.setWidth
     8).toNat % n
 
 theorem btRI64_instrEffect :

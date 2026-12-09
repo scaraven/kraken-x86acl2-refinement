@@ -9,6 +9,7 @@ the hint's `vex3` `C4 E1 78 77`. Kraken (`RegZmms.zeroUpper`) and the model both
 from 128 up of registers 0 to 15 and leave 16 to 31 unchanged.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.NarrowMem KrakenRefinement.Model.Vex
 open KrakenRefinement.Sim.NarrowMem KrakenRefinement.Sim.Sse

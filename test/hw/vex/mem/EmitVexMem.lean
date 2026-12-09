@@ -15,6 +15,7 @@ reused unchanged) are those of stage E13b; `regs0` and `forms` here are copies o
 with one form added.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Lean KrakenRefinement KrakenRefinement.Programs KrakenRefinement.Check KrakenRefinement.Exec
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions Lockstep3
 
@@ -79,7 +80,7 @@ def showData (z : RegZmms) (mem : Nat → Option UInt8) : String :=
   s!"ok {zs} {ms}"
 
 def krakenAfter (i : Instr) (off : Nat) : String :=
-  letI : Labels := ⟨fun _ => 0, fun _ => 0⟩
+  letI : Labels := ⟨fun _ => some 0, fun _ => some 0⟩
   match drive (i.interp (start off) ⟨0x401000, 0x401010⟩ (fun d' => Effects.done ⟨d', 0x401010⟩)
       (fun pc d' => Effects.done ⟨d', pc⟩)) with
   | .ok s => showData s.data.zmms fun a => s.data.dmem[(BitVec.ofNat 64 a)]?
@@ -100,7 +101,7 @@ def modelAfter (bs : List UInt8) (off : Nat) : String :=
   | .error e => s!"fault {e.replace " " "_"}"
 
 def line (name : String) (i : Instr) (off : Nat) : IO Unit :=
-  match Enc.encodeAtX ⟨fun _ => 0, fun _ => 0⟩ 0x401000 hintX0 i with
+  match Enc.encodeAtX ⟨fun _ => some 0, fun _ => some 0⟩ 0x401000 hintX0 i with
   | some bs =>
     IO.println s!"{name}\t{String.join (bs.map hexB)}\t{off}\t{krakenAfter i off}\t{modelAfter bs off}"
   | none => IO.eprintln s!"no encoding: {name}"

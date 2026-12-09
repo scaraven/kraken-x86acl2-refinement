@@ -31,7 +31,7 @@ example : RefinementFor Enc.enc (fun i => S_ext i ∧ ¬ Enc.IsVex i) :=
 `Enc.enc` cannot encode: `vmovdqu (%rdi), %ymm0` is `c5 fe 6f 07` (GNU as and LLVM MC). -/
 example : Enc.IsVex (.avx .W64 .W256 (.vmovdqu (.avx (.ymm .mm0))
       (.mem ⟨some (.reg .rdi), none, .int64 0⟩))) ∧
-    Enc.encX.encode ⟨fun _ => 0, fun _ => 0⟩ ⟨0x1000, 4, ({}, {})⟩
+    Enc.encX.encode ⟨fun _ => some 0, fun _ => some 0⟩ ⟨0x1000, 4, ({}, {})⟩
       (.avx .W64 .W256 (.vmovdqu (.avx (.ymm .mm0)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩))) =
       some [0xc5, 0xfe, 0x6f, 0x07] :=
   ⟨rfl, by decide⟩

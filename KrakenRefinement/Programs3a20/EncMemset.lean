@@ -17,14 +17,16 @@ namespace KrakenRefinement.Programs3a20
 
 open KrakenRefinement.Programs KrakenRefinement.Sim
 
-theorem memset_noWrap : memsetFn.NoWrap := by decide +kernel
+theorem memset_wf : memsetFn.WF := by decide +kernel
 
 /-- The `Host` of `memsetFn` at its ELF layout. -/
-@[instance_reducible] def memsetHost : Host := memsetFn.host memset_noWrap
+@[instance_reducible] def memsetHost : Host := memsetFn.host memset_wf
 
 theorem memset_allPos : memsetFn.allPos = true := by decide +kernel
 
-theorem memset_entry : memsetFn.labels.label memsetFn.entry = .ofNat memsetFn.start := by decide +kernel
+theorem memset_entry :
+    memsetFn.labels.label? memsetFn.entry = some (.ofNat memsetFn.start) := by
+  decide +kernel
 
 theorem memset_check : memsetFn.check = true := by decide +kernel
 
@@ -33,16 +35,16 @@ theorem memset_code_infix : memsetFn.code.IsInfixAt memsetFn.prog 9 :=
   isInfixAt_of_isPrefixOf (by decide +kernel)
 
 theorem memset_encodable : @Encodable memsetHost Enc.enc (fun _ => {}) :=
-  memsetFn.encodable memset_noWrap memset_check
+  memsetFn.encodable memset_wf memset_check
 
 /-- No two code bytes collide, for any hints. -/
 theorem memset_codeConsistent (hints : Nat → Enc.enc.Hint) :
     @CodeConsistent memsetHost Enc.enc hints :=
-  memsetFn.codeConsistent memset_noWrap hints
+  memsetFn.codeConsistent memset_wf hints
 
 /-- The program of `memsetHost` is in `S_xmss`. -/
 theorem memsetHost_progIn : ProgIn S_xmss (letI := memsetHost; Host.prog) := by
-  rw [show (letI := memsetHost; Host.prog) = memsetFn.prog from memsetFn.host_prog memset_noWrap]
+  rw [show (letI := memsetHost; Host.prog) = memsetFn.prog from memsetFn.host_prog memset_wf]
   exact memsetFn.progIn_prog memset_progIn
 
 end KrakenRefinement.Programs3a20

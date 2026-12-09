@@ -35,6 +35,7 @@ the `_start` label, where a data array (not an instruction) of `sixHost` starts,
 `startMem_args` that the pointer arguments and the 64 bytes after each lie in `startMem`.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out
 
 namespace KrakenRefinement.Programs
@@ -264,7 +265,7 @@ theorem byteAddr_toNat_lt [Host] {E : Encoder} {hints : Nat → E.Hint}
     · exact absurd rfl hne
   have hle := hE k
   have hs := Kraken.Executable.sizeBefore_succ Host.exe (exe_getElem?_instr hi)
-  have ht := Exec.sizeBefore_le_total Host.exe (k + 1)
+  have ht := sizeBefore_le_total Host.exe (k + 1)
   simp only at hs
   simp only [byteAddr, Host.addrOf, Kraken.Executable.addrOf, Int64.toBitVec_add,
     BitVec.toNat_add, Int64.toBitVec_ofNat', BitVec.toNat_ofNat]
@@ -306,7 +307,7 @@ theorem byteAddr_toNat_ge [Host] {E : Encoder} {hints : Nat → E.Hint}
     · exact absurd rfl hne
   have hle := hE k
   have hs := Kraken.Executable.sizeBefore_succ Host.exe (exe_getElem?_instr hi)
-  have ht := Exec.sizeBefore_le_total Host.exe (k + 1)
+  have ht := sizeBefore_le_total Host.exe (k + 1)
   simp only at hs
   simp only [byteAddr, Host.addrOf, Kraken.Executable.addrOf, Int64.toBitVec_add,
     BitVec.toNat_add, Int64.toBitVec_ofNat', BitVec.toNat_ofNat]
@@ -423,7 +424,7 @@ theorem startMem_load_rc (d : MachineData) (hd : d.dmem = startMem)
 /-- The label keccak_f loads the round constants through is `0x2001c8` under `sixHost`, the
 address of `.rodata` in the ELF. -/
 theorem rodata_label :
-    sixImage.labels.label ".Lanon.d9de0f74e5092ce4fc2069d197adfd4c.5" = 0x2001c8 ∧
+    sixImage.labels.label? ".Lanon.d9de0f74e5092ce4fc2069d197adfd4c.5" = some 0x2001c8 ∧
       rodataBase.toNat = LeanXmssElf.Rodata.start := by
   refine ⟨by decide +kernel, rfl⟩
 
@@ -478,15 +479,15 @@ the entry label directive where the body starts in the host program (`six_<p>_in
 
 /-- The labels `sixHost` derives are `sixImage.labels`. -/
 theorem sixHost_labels : (letI := sixHost; (inferInstance : Labels)) = sixImage.labels :=
-  sixImage.host_labels six_noWrap
+  sixImage.host_labels six_wf
 
 theorem start_pc :
-    startMemcpy.pc = sixImage.labels.label memcpyFn.entry ∧
-    startMemset.pc = sixImage.labels.label memsetFn.entry ∧
-    startKeccakF.pc = sixImage.labels.label keccakFFn.entry ∧
-    startUpdate.pc = sixImage.labels.label updateFn.entry ∧
-    startFinalize.pc = sixImage.labels.label finalizeFn.entry ∧
-    startLayerRead.pc = sixImage.labels.label layerReadFn.entry := by
+    sixImage.labels.label? memcpyFn.entry = some startMemcpy.pc ∧
+    sixImage.labels.label? memsetFn.entry = some startMemset.pc ∧
+    sixImage.labels.label? keccakFFn.entry = some startKeccakF.pc ∧
+    sixImage.labels.label? updateFn.entry = some startUpdate.pc ∧
+    sixImage.labels.label? finalizeFn.entry = some startFinalize.pc ∧
+    sixImage.labels.label? layerReadFn.entry = some startLayerRead.pc := by
   have h := six_entry
   simp only [sixSet, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq] at h
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
@@ -528,44 +529,50 @@ theorem start_got (s : MachineState)
 /-- The entry pcs over the labels instance `sixHost` itself derives. -/
 theorem start_pc_host :
     letI := sixHost
-    startMemcpy.pc = label memcpyFn.entry ∧ startMemset.pc = label memsetFn.entry ∧
-      startKeccakF.pc = label keccakFFn.entry ∧ startUpdate.pc = label updateFn.entry ∧
-      startFinalize.pc = label finalizeFn.entry ∧
-      startLayerRead.pc = label layerReadFn.entry := by
+    startMemcpy.pc = label! memcpyFn.entry ∧ startMemset.pc = label! memsetFn.entry ∧
+      startKeccakF.pc = label! keccakFFn.entry ∧ startUpdate.pc = label! updateFn.entry ∧
+      startFinalize.pc = label! finalizeFn.entry ∧
+      startLayerRead.pc = label! layerReadFn.entry := by
   rw [show @instLabelsOfHost sixHost = sixImage.labels from sixHost_labels]
-  exact start_pc
+  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := start_pc
+  simp only [Kraken.Labels.label!_of_label? h1, Kraken.Labels.label!_of_label? h2,
+    Kraken.Labels.label!_of_label? h3, Kraken.Labels.label!_of_label? h4,
+    Kraken.Labels.label!_of_label? h5, Kraken.Labels.label!_of_label? h6, and_self]
 
 /-- The GOT slots `sixHost` gives memcpy and memset: the addresses Kraken's `CallGot` operand
 resolves to. -/
 theorem start_gotSlot :
-    (letI := sixHost; Host.gotSlot memcpyFn.entry) = 0x207b50 ∧
-      (letI := sixHost; Host.gotSlot memsetFn.entry) = 0x207b58 := by
+    (letI := sixHost; Host.gotSlot memcpyFn.entry) = some 0x207b50 ∧
+      (letI := sixHost; Host.gotSlot memsetFn.entry) = some 0x207b58 := by
   decide +kernel
 
 /-- The GOT words are the entry labels of memcpy and memset. -/
 theorem start_gotLabel :
-    sixImage.labels.label memcpyFn.entry = 0x2015e0 ∧
-      sixImage.labels.label memsetFn.entry = 0x201640 := by
+    sixImage.labels.label? memcpyFn.entry = some 0x2015e0 ∧
+      sixImage.labels.label? memsetFn.entry = some 0x201640 := by
   decide +kernel
 
 /-- `start_got` with the addresses and values given by `sixHost`: in every start state, Kraken's
-8-byte load of `Host.gotSlot f` reads `label f`, for `f` memcpy and memset. -/
+8-byte load of `gotSlot! f` reads `label! f`, for `f` memcpy and memset. -/
 theorem start_got_host (s : MachineState)
     (hs : s ∈ [startMemcpy, startMemset, startKeccakF, startUpdate, startFinalize,
       startLayerRead]) :
     letI := sixHost
-    Mem.loadInt s.data.dmem (Host.gotSlot memcpyFn.entry).toBitVec 8 =
-        some (label memcpyFn.entry).toInt ∧
-      Mem.loadInt s.data.dmem (Host.gotSlot memsetFn.entry).toBitVec 8 =
-        some (label memsetFn.entry).toInt := by
-  rw [show @instLabelsOfHost sixHost = sixImage.labels from sixHost_labels, start_gotSlot.1,
-    start_gotSlot.2, start_gotLabel.1, start_gotLabel.2]
+    Mem.loadInt s.data.dmem (gotSlot! memcpyFn.entry).toBitVec 8 =
+        some (label! memcpyFn.entry).toInt ∧
+      Mem.loadInt s.data.dmem (gotSlot! memsetFn.entry).toBitVec 8 =
+        some (label! memsetFn.entry).toInt := by
+  letI := sixHost
+  have g1 : gotSlot! memcpyFn.entry = 0x207b50 := Kraken.Labels.gotSlot!_of_gotSlot? start_gotSlot.1
+  have g2 : gotSlot! memsetFn.entry = 0x207b58 := Kraken.Labels.gotSlot!_of_gotSlot? start_gotSlot.2
+  rw [g1, g2, show @instLabelsOfHost sixHost = sixImage.labels from sixHost_labels,
+    Kraken.Labels.label!_of_label? start_gotLabel.1, Kraken.Labels.label!_of_label? start_gotLabel.2]
   exact start_got s hs
 
 /-- The return address is the `_start` label, and directive 4 of `sixHost`, which starts there,
 is a 16-byte data array, not an instruction. -/
 theorem start_ret :
-    sixImage.labels.label "_start" = 0x2015c0 ∧ (letI := sixHost; Host.addrOf 4) = 0x2015c0 ∧
+    sixImage.labels.label? "_start" = some 0x2015c0 ∧ (letI := sixHost; Host.addrOf 4) = 0x2015c0 ∧
       sixImage.prog[4]? = some (.byteArray (ByteArray.mk (Array.replicate 16 0))) := by
   simp only [Image.host_addrOf]
   decide +kernel

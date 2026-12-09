@@ -18,7 +18,7 @@ about `Program.toExecutable` (`Host.exe_getElem?`, `Host.addrOf_succ`,
 `Host.directivesAtAddress_addrOf`).
 -/
 
-open Kraken (Labels)
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 
 /-! ## `Host` facts, restated from Kraken's `Program.toExecutable` lemmas -/
 

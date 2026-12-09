@@ -145,7 +145,7 @@ theorem alu_ri64_startG [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {k : 
   have hkd8 : kd < 8 := hkd
   have hshape := enc_alu_ri64 (h := hints k) (aw := aw) kd hkd8 (hop _ _ _) hbs
   simp only at hshape
-  generalize hvv : (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+  generalize hvv : (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩) = x at hshape
   refine ⟨BitVec.ofInt 64 x.toInt, ?_, fun hspec => alu_ri64_preG hm hrip hbytes hcan kd hkd
     hshape hA hf hspec⟩
@@ -203,7 +203,7 @@ theorem alu_ri32_startG [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {k : 
           regs := aluWrite32 (accNumG (UInt8.ofNat (kd * 8 + 5)).toBitVec) σ.regs r res } := by
   have hshape := enc_alu_ri32 (h := hints k) (aw := aw) kd (by omega) (hop _ _ _) hbs
   simp only at hshape
-  generalize hvv : (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+  generalize hvv : (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩) = x at hshape
   have hB : immK32 k e = BitVec.ofInt 32 x.toInt := by
     unfold immK32

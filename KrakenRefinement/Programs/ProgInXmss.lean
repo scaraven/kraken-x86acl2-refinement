@@ -56,32 +56,32 @@ theorem wotsLeaf_progIn : ProgIn S_xmss wotsLeafFn.code :=
 /-- The program of `memcpyHost` is in `S_xmss`. -/
 theorem memcpyHost_progIn : ProgIn S_xmss (letI := memcpyHost; Host.prog) := by
   rw [show (letI := memcpyHost; Host.prog) = memcpyFn.prog from
-    memcpyFn.host_prog memcpy_noWrap]
+    memcpyFn.host_prog memcpy_wf]
   exact memcpyFn.progIn_prog memcpy_progIn
 /-- The program of `memsetHost` is in `S_xmss`. -/
 theorem memsetHost_progIn : ProgIn S_xmss (letI := memsetHost; Host.prog) := by
   rw [show (letI := memsetHost; Host.prog) = memsetFn.prog from
-    memsetFn.host_prog memset_noWrap]
+    memsetFn.host_prog memset_wf]
   exact memsetFn.progIn_prog memset_progIn
 /-- The program of `keccakFHost` is in `S_xmss`. -/
 theorem keccakFHost_progIn : ProgIn S_xmss (letI := keccakFHost; Host.prog) := by
   rw [show (letI := keccakFHost; Host.prog) = keccakFFn.prog from
-    keccakFFn.host_prog keccakF_noWrap]
+    keccakFFn.host_prog keccakF_wf]
   exact keccakFFn.progIn_prog keccakF_progIn
 /-- The program of `updateHost` is in `S_xmss`. -/
 theorem updateHost_progIn : ProgIn S_xmss (letI := updateHost; Host.prog) := by
   rw [show (letI := updateHost; Host.prog) = updateFn.prog from
-    updateFn.host_prog update_noWrap]
+    updateFn.host_prog update_wf]
   exact updateFn.progIn_prog update_progIn
 /-- The program of `finalizeHost` is in `S_xmss`. -/
 theorem finalizeHost_progIn : ProgIn S_xmss (letI := finalizeHost; Host.prog) := by
   rw [show (letI := finalizeHost; Host.prog) = finalizeFn.prog from
-    finalizeFn.host_prog finalize_noWrap]
+    finalizeFn.host_prog finalize_wf]
   exact finalizeFn.progIn_prog finalize_progIn
 /-- The program of `layerReadHost` is in `S_xmss`. -/
 theorem layerReadHost_progIn : ProgIn S_xmss (letI := layerReadHost; Host.prog) := by
   rw [show (letI := layerReadHost; Host.prog) = layerReadFn.prog from
-    layerReadFn.host_prog layerRead_noWrap]
+    layerReadFn.host_prog layerRead_wf]
   exact layerReadFn.progIn_prog layerRead_progIn
 
 /-- The six-body host program is in `S_xmss`. -/

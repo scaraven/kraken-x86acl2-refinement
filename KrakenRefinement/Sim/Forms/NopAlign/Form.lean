@@ -17,6 +17,7 @@ An explicit fill byte (`.nopalign a (some p)`) is not in the predicate (issue I-
 `Statement/Align.lean`).
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model
 

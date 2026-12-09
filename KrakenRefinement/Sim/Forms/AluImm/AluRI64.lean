@@ -43,7 +43,7 @@ variable [Host] (k : Nat) (aw : Width) (d : Reg64) (e : ConstExpr) (dat : Machin
 
 /-- Kraken's immediate operand of instruction `k`. -/
 abbrev immK (e : ConstExpr) : BitVec 64 :=
-  (e.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 64
+  (e.interp! ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 64
 
 theorem addImm_instrEffect :
     (instrEffect k (.regular aw .W64 (.add (.reg (.low d .W64)) (.imm e))) dat).All P ↔
@@ -141,7 +141,7 @@ theorem alu_ri64_start [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {k : N
   have hkd8 : kd < 8 := by omega
   have hshape := enc_alu_ri64 (h := hints k) (aw := aw) kd hkd8 (hop _ _ _) hbs
   simp only at hshape
-  generalize hvv : (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+  generalize hvv : (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩) = x at hshape
   refine ⟨BitVec.ofInt 64 x.toInt, ?_, fun hspec => alu_ri64_pre hm hrip hbytes hcan kd hkd
     hshape hA hf hspec⟩

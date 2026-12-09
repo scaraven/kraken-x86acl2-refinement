@@ -15,6 +15,7 @@ import KrakenRefinement.Model.Forms.Rot816.Spec
   masked count. The register write is the size-8 write of the merged register.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.AluImm KrakenRefinement.Model.Shift2
 open KrakenRefinement.Model.Rot816 KrakenRefinement.Model.NarrowMem KrakenRefinement.Model.NopAlign
@@ -176,7 +177,7 @@ theorem enc_shift16_imm {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : 
     (hop : Enc.encodeAt L a h i =
       Enc.shiftOp k aw h (.reg (.low d .W16)) (.imm8 e) >>= Enc.firstFit L a)
     (he : Enc.encode L a n h i = some bs) :
-    let v := (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
+    let v := (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
     (bs = 0x66 :: (rex32 .rax d ++ [0xD1, Enc.modrm 3 k (Enc.regNum d)]) ∧ v = 1) ∨
     (bs = 0x66 :: (rex32 .rax d ++ [0xC1, Enc.modrm 3 k (Enc.regNum d)] ++ Enc.leBytes v 1) ∧
       Enc.inSU 8 v) := by
@@ -184,8 +185,8 @@ theorem enc_shift16_imm {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : 
   simp only [Enc.encode, hop] at he
   by_cases h8 : 8 ≤ Enc.regNum d
   · rcases hc : h.imm <;>
-      by_cases c3 : (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt = 1 <;>
-      by_cases c4 : Enc.inSU 8 (@ConstExpr.interp L e ⟨a, a + 5⟩).toInt <;>
+      by_cases c3 : (@ConstExpr.interp! L e ⟨a, a + 4⟩).toInt = 1 <;>
+      by_cases c4 : Enc.inSU 8 (@ConstExpr.interp! L e ⟨a, a + 5⟩).toInt <;>
       simp [Enc.shiftOp, Enc.withModRM, Enc.rmMod, Enc.digit, Enc.regCode, Enc.regMod, Enc.opsz,
         Enc.lits, Enc.byteOr, hk8, Enc.rex, hc, h8, c3, c4, Enc.immChoice, Enc.imm8,
         Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.leBytes, rexOpt] at he ⊢
@@ -193,8 +194,8 @@ theorem enc_shift16_imm {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : 
       obtain ⟨-, rfl⟩ := he
       simp [rexB, show Enc.regNum .rax = 0 from rfl, c3, c4]
   · rcases hc : h.imm <;>
-      by_cases c2 : (@ConstExpr.interp L e ⟨a, a + 3⟩).toInt = 1 <;>
-      by_cases c3 : Enc.inSU 8 (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt <;>
+      by_cases c2 : (@ConstExpr.interp! L e ⟨a, a + 3⟩).toInt = 1 <;>
+      by_cases c3 : Enc.inSU 8 (@ConstExpr.interp! L e ⟨a, a + 4⟩).toInt <;>
       simp [Enc.shiftOp, Enc.withModRM, Enc.rmMod, Enc.digit, Enc.regCode, Enc.regMod, Enc.opsz,
         Enc.lits, Enc.byteOr, hk8, Enc.rex, hc, h8, c2, c3, Enc.immChoice, Enc.imm8,
         Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.leBytes, rexOpt] at he ⊢
@@ -234,7 +235,7 @@ theorem rot8_imm_start {hints : Nat → Enc.enc.Hint} {k : Nat} {aw : Width} {d 
   have hkd8 : kd < 8 := by rcases hkd with h | h | h | h | h | h | h <;> omega
   have hshape := enc_shift8_imm (h := hints k) (aw := aw) kd hkd8 (hop _ _ _) hbs
   simp only at hshape
-  generalize hvv : (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+  generalize hvv : (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩) = x at hshape
   have hx : (ShiftCountExpr.imm8 e).interpMasked s.data
       ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ .W8 =
@@ -299,7 +300,7 @@ theorem rot16_imm_start {hints : Nat → Enc.enc.Hint} {k : Nat} {aw : Width} {d
   have hkd8 : kd < 8 := by rcases hkd with h | h | h | h | h | h | h <;> omega
   have hshape := enc_shift16_imm (h := hints k) (aw := aw) kd hkd8 (hop _ _ _) hbs
   simp only at hshape
-  generalize hvv : (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+  generalize hvv : (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩) = x at hshape
   have hx : (ShiftCountExpr.imm8 e).interpMasked s.data
       ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ .W16 =

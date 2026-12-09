@@ -12,6 +12,7 @@ instruction (tail included). The decoded REX value `rx` and the base/index regis
 hypotheses, so one lemma serves every prefix string.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model
 
@@ -45,7 +46,7 @@ theorem operand_nosib {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
       (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 (P.length + 1)).setWidth 48)
         rx (_get_modr_m_r_m (Enc.modrm md rg rm).toBitVec)
         (_get_modr_m_mod (Enc.modrm md rg rm).toBitVec) 0#8 0#3).run σ =
-        .ok (base + (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec,
+        .ok (base + (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec,
           (n : Int)) σ := by
   have hb' : ∀ j (hj : j < bs.length), σ.mem[memKey (pc + BitVec.ofNat 64 j)]? =
       some ((bs[j]?.getD 0).toBitVec) := fun j hj => by
@@ -57,7 +58,7 @@ theorem operand_nosib {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   have hf := fun md hmd => modrm_fields md rg rm hmd hrm8
   simp only [CShape] at hs
   rw [int64_toBitVec]
-  generalize (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt = v at hs ⊢
+  generalize (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt = v at hs ⊢
   rcases hs with ⟨rfl, rfl, hzz⟩ | ⟨rfl, hv⟩ | ⟨rfl, hv⟩
   · obtain ⟨hmd, -, hrmf⟩ := hf 0 (by decide)
     have hm := bytes_after hb 0 (by simp <;> omega)
@@ -120,11 +121,11 @@ theorem operand_sib {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
         rx (_get_modr_m_r_m (Enc.modrm md rg 4).toBitVec)
         (_get_modr_m_mod (Enc.modrm md rg 4).toBitVec) sb.toBitVec 0#3).run σ =
         .ok (base + (idx <<< (_get_sib_scale sb.toBitVec).toNat) +
-          (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec, (n : Int)) σ := by
+          (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec, (n : Int)) σ := by
   have hf := fun md hmd => modrm_fields md rg 4 hmd (by decide)
   simp only [CShape] at hs
   rw [int64_toBitVec]
-  generalize (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt = v at hs ⊢
+  generalize (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt = v at hs ⊢
   rcases hs with ⟨rfl, rfl, hzz⟩ | ⟨rfl, hv⟩ | ⟨rfl, hv⟩
   · obtain ⟨hmd, -, hrmf⟩ := hf 0 (by decide)
     have hm := bytes_after hb 0 (by simp <;> omega)

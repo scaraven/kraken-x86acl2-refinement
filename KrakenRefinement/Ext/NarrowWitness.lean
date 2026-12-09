@@ -51,19 +51,19 @@ def narrowBytes : List (List Nat) :=
 /-- `narrowProg` at 0x401000, no GOT. -/
 def narrowImage : Image := ⟨0x401000, narrowProg, narrowBytes, []⟩
 
-theorem narrow_noWrap : narrowImage.NoWrap := by decide +kernel
+theorem narrow_wf : narrowImage.WF := by decide +kernel
 
 /-- Every instruction encodes, at its address, to exactly its bytes above. -/
 theorem narrowImage_check : narrowImage.check = true := by decide +kernel
 
 /-- The `Host` of `narrowProg`. -/
-@[instance_reducible] def narrowHost : Host := narrowImage.host narrow_noWrap
+@[instance_reducible] def narrowHost : Host := narrowImage.host narrow_wf
 
 section
 attribute [local instance] narrowHost
 
 theorem narrow_encodable : Encodable Enc.enc (fun _ => {}) :=
-  narrowImage.encodable narrow_noWrap narrowImage_check
+  narrowImage.encodable narrow_wf narrowImage_check
 
 theorem narrowHost_progIn : ProgIn S_ext Host.prog := narrowProg_progIn
 
@@ -102,7 +102,7 @@ def startNegAx : MachineState := ⟨{ regs := { rax := 0x100000005 } }, Host.add
 theorem narrow_start_R [SailChoice] (hne : Nonempty SailChoice.src.α) (d : Reg64s) (k : Nat)
     (hk : k ≤ 22) :
     ∃ σ, R Enc.enc (fun _ => {}) ⟨{ regs := d }, Host.addrOf k⟩ σ :=
-  rTotal Enc.enc (fun _ => {}) _ hne narrow_encodable (narrowImage.codeConsistent narrow_noWrap _)
+  rTotal Enc.enc (fun _ => {}) _ hne narrow_encodable (narrowImage.codeConsistent narrow_wf _)
     (fun _ ha => absurd ha (Std.ExtHashMap.not_mem_empty))
     (narrow_canonical k hk) (fun _ _ _ h => Std.ExtHashMap.not_mem_empty h)
 

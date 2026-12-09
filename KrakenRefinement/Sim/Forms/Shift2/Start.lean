@@ -62,7 +62,7 @@ theorem grp2_64_imm_start {hints : Nat → Enc.enc.Hint} {k : Nat} {aw : Width} 
   have hkd8 : kd < 8 := by rcases hkd with h | h | h | h | h | h | h <;> omega
   have hshape := enc_shift64_imm (h := hints k) (aw := aw) kd hkd8 hop hbs
   simp only at hshape
-  generalize hvv : (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+  generalize hvv : (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩) = x at hshape
   have hx : (ShiftCountExpr.imm8 e).interpMasked s.data
       ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ .W64 =
@@ -169,7 +169,7 @@ theorem grp2_32_imm_start {hints : Nat → Enc.enc.Hint} {k : Nat} {aw : Width}
   have hkd8 : kd < 8 := by rcases hkd with h | h | h | h | h | h | h <;> omega
   have hshape := enc_shift32_imm (h := hints k) (aw := aw) kd hkd8 (hop _ _ _) hbs
   simp only at hshape
-  generalize hvv : (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+  generalize hvv : (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩) = x at hshape
   have hx : (ShiftCountExpr.imm8 e).interpMasked s.data
       ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ .W32 =
@@ -267,7 +267,7 @@ theorem shxd64_imm_start (l : Bool) {hints : Nat → Enc.enc.Hint} {k : Nat} {aw
             σ := by
   have hb := enc_shxd64_imm (L := inferInstance) (a := (ctxAt Enc.enc hints k).addr)
     (h := hints k) (aw := aw) l hbs
-  generalize hvv : (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+  generalize hvv : (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩) = x at hb
   have hx : (ShiftCountExpr.imm8 e).interpMasked s.data
       ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ .W64 =
@@ -360,7 +360,7 @@ theorem shxd32_imm_start (l : Bool) {hints : Nat → Enc.enc.Hint} {k : Nat} {aw
             σ := by
   have hb := enc_shxd32_imm (L := inferInstance) (a := (ctxAt Enc.enc hints k).addr)
     (h := hints k) (aw := aw) l hbs
-  generalize hvv : (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+  generalize hvv : (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩) = x at hb
   have hx : (ShiftCountExpr.imm8 e).interpMasked s.data
       ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩ .W32 =

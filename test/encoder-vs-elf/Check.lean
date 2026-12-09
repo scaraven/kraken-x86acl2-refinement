@@ -17,6 +17,7 @@ address and bytes, the values of labels defined outside the eight programs, and 
    whose `Enc.encode` (with the ELF size) equals the ELF bytes.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Lean KrakenRefinement.Enc NativeRustcX64
 
 def programs : List Program :=

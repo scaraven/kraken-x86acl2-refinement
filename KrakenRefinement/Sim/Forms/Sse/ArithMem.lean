@@ -16,6 +16,7 @@ statement has content only at aligned addresses, as for `movaps`/`movdqa`
 handlers are `Model/Forms/Sse/ArithMem.lean`.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.NarrowMem KrakenRefinement.Model.Sse
 open KrakenRefinement.Sim.NarrowMem

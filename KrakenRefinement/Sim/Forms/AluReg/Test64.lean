@@ -10,6 +10,7 @@ runs the E-G ALU handler with operation 7 (`gpr_and_spec_8`, no register write; 
 Kraken: `test a b` with `a` the first operand (as `RegOrMem`), status from `a &&& b`, AF demonic.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model
 

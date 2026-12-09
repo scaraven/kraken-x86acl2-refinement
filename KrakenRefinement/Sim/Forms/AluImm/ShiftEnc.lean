@@ -10,6 +10,7 @@ import KrakenRefinement.Sim.Forms.AluImm.Unary64
 The value is the count expression over the instruction's own extent, as Kraken reads it.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.AluImm
 
@@ -20,7 +21,7 @@ theorem enc_shift64_imm {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : 
     (hop : ∀ L a h, Enc.encodeAt L a h i =
       Enc.shiftOp k aw h (.reg (.low d .W64)) (.imm8 e) >>= Enc.firstFit L a)
     (he : Enc.encode L a n h i = some bs) :
-    let v := (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
+    let v := (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
     (bs = [rexRB .rax d, 0xD1, Enc.modrm 3 k (Enc.regNum d)] ∧ v = 1) ∨
     (bs = [rexRB .rax d, 0xC1, Enc.modrm 3 k (Enc.regNum d)] ++ Enc.leBytes v 1 ∧
       Enc.inSU 8 v) := by
@@ -31,8 +32,8 @@ theorem enc_shift64_imm {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : 
       = decide (8 ≤ Enc.regNum d) := rfl
   simp only [e1] at he
   rcases hc : h.imm <;>
-    by_cases c3 : (@ConstExpr.interp L e ⟨a, a + 3⟩).toInt = 1 <;>
-    by_cases c4 : Enc.inSU 8 (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt <;>
+    by_cases c3 : (@ConstExpr.interp! L e ⟨a, a + 3⟩).toInt = 1 <;>
+    by_cases c4 : Enc.inSU 8 (@ConstExpr.interp! L e ⟨a, a + 4⟩).toInt <;>
     simp [hc, c3, c4, Enc.immChoice, Enc.imm8, Enc.firstFit, Enc.resolve, Enc.Piece.len,
       rex_eq] at he ⊢
   all_goals

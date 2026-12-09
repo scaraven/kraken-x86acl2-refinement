@@ -14,14 +14,16 @@ byte (`layerRead_allPos`), so the layout's sizes are the ELF's; the entry label 
 
 namespace KrakenRefinement.Programs
 
-theorem layerRead_noWrap : layerReadFn.NoWrap := by decide +kernel
+theorem layerRead_wf : layerReadFn.WF := by decide +kernel
 
 /-- The `Host` of `layerReadFn` at its ELF layout. -/
-@[instance_reducible] def layerReadHost : Host := layerReadFn.host layerRead_noWrap
+@[instance_reducible] def layerReadHost : Host := layerReadFn.host layerRead_wf
 
 theorem layerRead_allPos : layerReadFn.allPos = true := by decide +kernel
 
-theorem layerRead_entry : layerReadFn.labels.label layerReadFn.entry = .ofNat layerReadFn.start := by decide +kernel
+theorem layerRead_entry :
+    layerReadFn.labels.label? layerReadFn.entry = some (.ofNat layerReadFn.start) := by
+  decide +kernel
 
 theorem layerRead_check : layerReadFn.check = true := by decide +kernel
 
@@ -30,11 +32,11 @@ theorem layerRead_code_infix : layerReadFn.code.IsInfixAt layerReadFn.prog 29 :=
   isInfixAt_of_isPrefixOf (by decide +kernel)
 
 theorem layerRead_encodable : @Encodable layerReadHost Enc.enc (fun _ => {}) :=
-  layerReadFn.encodable layerRead_noWrap layerRead_check
+  layerReadFn.encodable layerRead_wf layerRead_check
 
 /-- No two code bytes collide (needed by `RTotalStatement`), for any hints. -/
 theorem layerRead_codeConsistent (hints : Nat → Enc.enc.Hint) :
     @CodeConsistent layerReadHost Enc.enc hints :=
-  layerReadFn.codeConsistent layerRead_noWrap hints
+  layerReadFn.codeConsistent layerRead_wf hints
 
 end KrakenRefinement.Programs

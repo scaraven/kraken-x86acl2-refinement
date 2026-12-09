@@ -17,6 +17,7 @@ registers in the same order (`mulx64_run`, `mulx32_run`).
 memory source (`mulx hi, lo, [m]`) is not here.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.NarrowMem KrakenRefinement.Model.Vex
 open KrakenRefinement.Model.Unary2

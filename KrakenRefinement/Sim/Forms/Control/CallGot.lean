@@ -17,6 +17,7 @@ loaded value. The model faults on a non-canonical target; Kraken does not check 
 target's canonicity comes from `CanonSucc` of Kraken's successor.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.Control
 
@@ -41,10 +42,10 @@ theorem enc_call_got {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {e : Cons
     {bs : List UInt8}
     (he : Enc.encode L a n h (.regular .W64 .W64 (.call (.mem ⟨some .rip, none, e⟩))) =
       some bs) :
-    let v := (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
+    let v := (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
     bs = [0xFF, 0x15] ++ Enc.leBytes v 4 ∧ Enc.inS 32 v := by
   simp only [Enc.encode, Enc.encodeAt, Enc.operationForms, Enc.branchOp] at he
-  by_cases c6 : Enc.inS 32 (@ConstExpr.interp L e ⟨a, a + 6⟩).toInt <;>
+  by_cases c6 : Enc.inS 32 (@ConstExpr.interp! L e ⟨a, a + 6⟩).toInt <;>
   simp [Enc.withModRM, Enc.memMod, Enc.digit, Enc.lits, Enc.rex, c6,
     show (Width.W64 != Width.W64) = false from rfl,
     Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.leBytes] at he ⊢
@@ -62,7 +63,7 @@ theorem instrSim_callGot : InstrSimFor Enc.enc CallGot := by
   have hm := hR.mode
   have hrip := hR.pc.1
   have hb' := bytes_getD hbytes
-  generalize hvv : (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+  generalize hvv : (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩) = x at hsh hin
   have hl : bs.length = 6 := by rw [hsh]; simp [Enc.leBytes]
   have hpc' : s.pc.toBitVec = (Host.addrOf k).toBitVec := by rw [hpc]
@@ -73,7 +74,7 @@ theorem instrSim_callGot : InstrSimFor Enc.enc CallGot := by
   have hval : s.pc.toBitVec + BitVec.ofNat 64 6 +
       (rbAcc 4 (fun j => ((Enc.leBytes x.toInt 4)[j]?.getD 0).toBitVec) 4).signExtend 64 =
       (Host.addrOf k + .ofNat (Host.layout.instrSize k)).toBitVec +
-        (e.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec := by
+        (e.interp! ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec := by
     rw [rbAcc_leBytes, signExtend_ofInt32 _ hin, ← hl, hnext, ← hvv, ← hlen, Int64.toInt,
       BitVec.ofInt_toInt]
     rfl
@@ -109,7 +110,7 @@ instruction. -/
 
 example : CallGot (.regular .W64 .W64 (.call (.mem ⟨some .rip, none,
       .sub (.gotSlot "f") .after_current_instruction⟩))) ∧
-    Enc.encode ⟨fun _ => 0, fun _ => 0x402000⟩ 0x401000 6 {} (.regular .W64 .W64 (.call (.mem
+    Enc.encode ⟨fun _ => some 0, fun _ => some 0x402000⟩ 0x401000 6 {} (.regular .W64 .W64 (.call (.mem
       ⟨some .rip, none, .sub (.gotSlot "f") .after_current_instruction⟩))) =
       some [0xff, 0x15, 0xfa, 0x0f, 0x00, 0x00] :=
   ⟨⟨_, rfl⟩, by decide +kernel⟩

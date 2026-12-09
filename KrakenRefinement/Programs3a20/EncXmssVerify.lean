@@ -17,14 +17,16 @@ namespace KrakenRefinement.Programs3a20
 
 open KrakenRefinement.Programs KrakenRefinement.Sim
 
-theorem xmssVerify_noWrap : xmssVerifyFn.NoWrap := by decide +kernel
+theorem xmssVerify_wf : xmssVerifyFn.WF := by decide +kernel
 
 /-- The `Host` of `xmssVerifyFn` at its ELF layout. -/
-@[instance_reducible] def xmssVerifyHost : Host := xmssVerifyFn.host xmssVerify_noWrap
+@[instance_reducible] def xmssVerifyHost : Host := xmssVerifyFn.host xmssVerify_wf
 
 theorem xmssVerify_allPos : xmssVerifyFn.allPos = true := by decide +kernel
 
-theorem xmssVerify_entry : xmssVerifyFn.labels.label xmssVerifyFn.entry = .ofNat xmssVerifyFn.start := by decide +kernel
+theorem xmssVerify_entry :
+    xmssVerifyFn.labels.label? xmssVerifyFn.entry = some (.ofNat xmssVerifyFn.start) := by
+  decide +kernel
 
 theorem xmssVerify_check : xmssVerifyFn.check = true := by decide +kernel
 
@@ -33,16 +35,16 @@ theorem xmssVerify_code_infix : xmssVerifyFn.code.IsInfixAt xmssVerifyFn.prog 13
   isInfixAt_of_isPrefixOf (by decide +kernel)
 
 theorem xmssVerify_encodable : @Encodable xmssVerifyHost Enc.enc (fun _ => {}) :=
-  xmssVerifyFn.encodable xmssVerify_noWrap xmssVerify_check
+  xmssVerifyFn.encodable xmssVerify_wf xmssVerify_check
 
 /-- No two code bytes collide, for any hints. -/
 theorem xmssVerify_codeConsistent (hints : Nat → Enc.enc.Hint) :
     @CodeConsistent xmssVerifyHost Enc.enc hints :=
-  xmssVerifyFn.codeConsistent xmssVerify_noWrap hints
+  xmssVerifyFn.codeConsistent xmssVerify_wf hints
 
 /-- The program of `xmssVerifyHost` is in `S_xmss3a20`. -/
 theorem xmssVerifyHost_progIn : ProgIn S_xmss3a20 (letI := xmssVerifyHost; Host.prog) := by
-  rw [show (letI := xmssVerifyHost; Host.prog) = xmssVerifyFn.prog from xmssVerifyFn.host_prog xmssVerify_noWrap]
+  rw [show (letI := xmssVerifyHost; Host.prog) = xmssVerifyFn.prog from xmssVerifyFn.host_prog xmssVerify_wf]
   exact xmssVerifyFn.progIn_prog xmssVerify_progIn
 
 end KrakenRefinement.Programs3a20

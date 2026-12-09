@@ -11,6 +11,7 @@ import KrakenRefinement.Sim.Forms.NarrowMem.Fields
   address.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.NarrowMem
 
@@ -85,7 +86,7 @@ theorem operand_bi {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (hidx : gprGet? σ.regs x = some idx) :
     OpAt σ pc P rg (rmB b (some ⟨x, sc⟩)) rx T bs
       (base + (idx <<< Enc.scaleBits sc) +
-        (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec) := by
+        (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec) := by
   have hrb := regIdx_bit (k := 0#2) b hB
   have hrx := regIdx_bit (k := 1#2) x hX
   have hs : CShape L a P rg 4 [sibIdx sc x b] (Enc.regNum b % 8 ≠ 5) e T bs := hsh

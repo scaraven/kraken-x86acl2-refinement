@@ -77,16 +77,16 @@ def e1Bytes : List (List Nat) :=
 /-- The E1 test program at `0x401000`. -/
 def e1Image : Image := ⟨0x401000, e1Instrs.map .instr, e1Bytes, []⟩
 
-theorem e1_noWrap : e1Image.NoWrap := by decide +kernel
+theorem e1_wf : e1Image.WF := by decide +kernel
 
 /-- The `Host` of the E1 test program. -/
-@[instance_reducible] def e1Host : Host := e1Image.host e1_noWrap
+@[instance_reducible] def e1Host : Host := e1Image.host e1_wf
 
 theorem e1_check : e1Image.check = true := by decide +kernel
 
 /-- EXTEND-ABC §2.3 (2): the encoder accepts every E1 form at its address and size. -/
 theorem e1_encodable : @Encodable e1Host Enc.enc (fun _ => {}) :=
-  e1Image.encodable e1_noWrap e1_check
+  e1Image.encodable e1_wf e1_check
 
 /-- Every instruction of the E1 test program passes the E1 classifiers. -/
 theorem e1_classified :

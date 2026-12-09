@@ -38,19 +38,19 @@ def btBytes : List (List Nat) :=
 /-- `btProg` at 0x401000, no GOT. -/
 def btImage : Image := ⟨0x401000, btProg, btBytes, []⟩
 
-theorem bt_noWrap : btImage.NoWrap := by decide +kernel
+theorem bt_wf : btImage.WF := by decide +kernel
 
 /-- Every instruction encodes, at its address, to exactly its bytes above. -/
 theorem btImage_check : btImage.check = true := by decide +kernel
 
 /-- The `Host` of `btProg`. -/
-@[instance_reducible] def btHost : Host := btImage.host bt_noWrap
+@[instance_reducible] def btHost : Host := btImage.host bt_wf
 
 section
 attribute [local instance] btHost
 
 theorem bt_encodable : Encodable Enc.enc (fun _ => {}) :=
-  btImage.encodable bt_noWrap btImage_check
+  btImage.encodable bt_wf btImage_check
 
 theorem btHost_progIn : ProgIn S_ext Host.prog := btProg_progIn
 
@@ -77,7 +77,7 @@ def startBtRax : MachineState := ⟨{ regs := { rax := 2, rcx := 65 } }, Host.ad
 theorem bt_start_R [SailChoice] (hne : Nonempty SailChoice.src.α) :
     ∃ σ, R Enc.enc (fun _ => {}) startBtRax σ :=
   rTotal Enc.enc (fun _ => {}) _ hne bt_encodable
-    (btImage.codeConsistent bt_noWrap _)
+    (btImage.codeConsistent bt_wf _)
     (fun _ ha => absurd ha (Std.ExtHashMap.not_mem_empty))
     (bt_canonical 0 (by omega)) (fun _ _ _ h => Std.ExtHashMap.not_mem_empty h)
 

@@ -6,6 +6,7 @@ and the x86isa model's `x86_fetch_decode_execute`, with the model's choice sourc
 universally quantified.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail.ConcurrencyInterfaceV1 Out Out.Functions
 
 namespace KrakenRefinement.Smoke

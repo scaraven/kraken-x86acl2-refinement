@@ -25,6 +25,7 @@ its rip after the step is 0x401000 + length and its rflags are unchanged (as `Mo
 checks for the register forms); otherwise it is `fault model-rip` or `fault model-rflags`.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Lean KrakenRefinement KrakenRefinement.Programs KrakenRefinement.Check KrakenRefinement.Exec
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions Lockstep3
 
@@ -92,7 +93,7 @@ def showData (z : RegZmms) (mem : Nat → Option UInt8) : String :=
   s!"ok {zs} {ms}"
 
 def krakenAfter (i : Instr) (off : Nat) : String :=
-  letI : Labels := ⟨fun _ => 0, fun _ => 0⟩
+  letI : Labels := ⟨fun _ => some 0, fun _ => some 0⟩
   match drive (i.interp (start off) ⟨0x401000, 0x401010⟩ (fun d' => Effects.done ⟨d', 0x401010⟩)
       (fun pc d' => Effects.done ⟨d', pc⟩)) with
   | .ok s => showData s.data.zmms fun a => s.data.dmem[(BitVec.ofNat 64 a)]?
@@ -120,7 +121,7 @@ def emit : IO Unit := do
       for (fn, m) in forms do
         for off in [0, 4, 8] do
           let i : Instr := .avx .W64 .W128 (mk (.avx (.xmm (regs.getD x .mm0))) (.mem m))
-          match Enc.encodeAtX ⟨fun _ => 0, fun _ => 0⟩ 0x401000 hintX0 i with
+          match Enc.encodeAtX ⟨fun _ => some 0, fun _ => some 0⟩ 0x401000 hintX0 i with
           | some bs =>
             IO.println (s!"{nm}-ld-x{x}-{fn}-off{off}\t{String.join (bs.map hexB)}\t{off}\t" ++
               s!"{krakenAfter i off}\t{modelAfter bs off}")

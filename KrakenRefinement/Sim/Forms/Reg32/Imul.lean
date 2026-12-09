@@ -16,6 +16,7 @@ import KrakenRefinement.Model.Forms.Reg32.Imul
   tail is the immediate), `alu32_fetch` with a tail.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.AluReg KrakenRefinement.Model.AluImm
 open KrakenRefinement.Model.Reg32 KrakenRefinement.Sim.AluReg KrakenRefinement.Sim.AluImm
@@ -137,7 +138,7 @@ theorem enc_imul_rmi64 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : W
     (hd : od = some (.reg (.low d .W64)) ∨ (od = none ∧ d = r))
     (he : Enc.encode L a n h (.regular aw .W64 (.imul od (.reg (.low r .W64)) (.imm e))) =
       some bs) :
-    let v := (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
+    let v := (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
     (bs = [rexRB d r, 0x6B, Enc.modrm 3 (Enc.regNum d) (Enc.regNum r)] ++ Enc.leBytes v 1 ∧
       Enc.inS 8 v) ∨
     (bs = [rexRB d r, 0x69, Enc.modrm 3 (Enc.regNum d) (Enc.regNum r)] ++ Enc.leBytes v 4 ∧
@@ -152,8 +153,8 @@ theorem enc_imul_rmi64 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : W
     rcases hd with rfl | ⟨rfl, rfl⟩ <;> rfl
   simp only [Enc.encode, hshape] at he
   rcases hc : h.imm <;>
-    by_cases c4 : Enc.inS 8 (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt <;>
-    by_cases c7 : Enc.inS 32 (@ConstExpr.interp L e ⟨a, a + 7⟩).toInt <;>
+    by_cases c4 : Enc.inS 8 (@ConstExpr.interp! L e ⟨a, a + 4⟩).toInt <;>
+    by_cases c7 : Enc.inS 32 (@ConstExpr.interp! L e ⟨a, a + 7⟩).toInt <;>
     simp [Enc.imulOp, Enc.withModRM, Enc.rmMod, Enc.regCode, Enc.regMod, Enc.opsz,
       Enc.lits, e1, rex_eq, hc, c4, c7, Enc.immChoice, Enc.immS8, Enc.immFull,
       Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.leBytes,
@@ -190,7 +191,7 @@ theorem instrSim_imulRI64 : InstrSimFor Enc.enc ImulRI64 := by
   obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
   have hshape := enc_imul_rmi64 hd hbs
   simp only at hshape
-  generalize hvv : (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+  generalize hvv : (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩) = x at hshape
   have hB : immK k e = BitVec.ofInt 64 x.toInt := by
     unfold immK
@@ -281,7 +282,7 @@ theorem enc_imul_rmi32 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : W
     (hd : od = some (.reg (.low d .W32)) ∨ (od = none ∧ d = r))
     (he : Enc.encode L a n h (.regular aw .W32 (.imul od (.reg (.low r .W32)) (.imm e))) =
       some bs) :
-    let v := (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
+    let v := (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
     (bs = rex32 d r ++ [0x6B, Enc.modrm 3 (Enc.regNum d) (Enc.regNum r)] ++ Enc.leBytes v 1 ∧
       (Enc.inS 8 v = true ∨ 4294967168 ≤ v ∧ v < 4294967296)) ∨
     (bs = rex32 d r ++ [0x69, Enc.modrm 3 (Enc.regNum d) (Enc.regNum r)] ++ Enc.leBytes v 4 ∧
@@ -297,14 +298,14 @@ theorem enc_imul_rmi32 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : W
   simp only [Enc.encode, hshape] at he
   rcases rex32_cases d r with hx | hx <;> rw [hx] <;> simp only [rex32] at hx <;>
   rcases hc : h.imm <;>
-    by_cases c3 : (Enc.inS 8 (@ConstExpr.interp L e ⟨a, a + 3⟩).toInt = true ∨
-      (4294967168 ≤ (@ConstExpr.interp L e ⟨a, a + 3⟩).toInt ∧
-        (@ConstExpr.interp L e ⟨a, a + 3⟩).toInt < 4294967296)) <;>
-    by_cases c4 : (Enc.inS 8 (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt = true ∨
-      (4294967168 ≤ (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt ∧
-        (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt < 4294967296)) <;>
-    by_cases c6 : Enc.inSU 32 (@ConstExpr.interp L e ⟨a, a + 6⟩).toInt <;>
-    by_cases c7 : Enc.inSU 32 (@ConstExpr.interp L e ⟨a, a + 7⟩).toInt <;>
+    by_cases c3 : (Enc.inS 8 (@ConstExpr.interp! L e ⟨a, a + 3⟩).toInt = true ∨
+      (4294967168 ≤ (@ConstExpr.interp! L e ⟨a, a + 3⟩).toInt ∧
+        (@ConstExpr.interp! L e ⟨a, a + 3⟩).toInt < 4294967296)) <;>
+    by_cases c4 : (Enc.inS 8 (@ConstExpr.interp! L e ⟨a, a + 4⟩).toInt = true ∨
+      (4294967168 ≤ (@ConstExpr.interp! L e ⟨a, a + 4⟩).toInt ∧
+        (@ConstExpr.interp! L e ⟨a, a + 4⟩).toInt < 4294967296)) <;>
+    by_cases c6 : Enc.inSU 32 (@ConstExpr.interp! L e ⟨a, a + 6⟩).toInt <;>
+    by_cases c7 : Enc.inSU 32 (@ConstExpr.interp! L e ⟨a, a + 7⟩).toInt <;>
     simp [Enc.imulOp, Enc.withModRM, Enc.rmMod, Enc.regCode, Enc.regMod, Enc.opsz,
       Enc.lits, e1, rexOpt_eq, hx, hc, c3, c4, c6, c7, Enc.immChoice, Enc.immS8, Enc.immFull,
       Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.leBytes,
@@ -396,7 +397,7 @@ theorem instrSim_imulRI32 : InstrSimFor Enc.enc ImulRI32 := by
   obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
   have hshape := enc_imul_rmi32 hd hbs
   simp only at hshape
-  generalize hvv : (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+  generalize hvv : (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩) = x at hshape
   have hB : immK32 k e = BitVec.ofInt 32 x.toInt := by
     unfold immK32

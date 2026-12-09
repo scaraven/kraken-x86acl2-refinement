@@ -17,14 +17,16 @@ namespace KrakenRefinement.Programs3a20
 
 open KrakenRefinement.Programs KrakenRefinement.Sim
 
-theorem memcpy_noWrap : memcpyFn.NoWrap := by decide +kernel
+theorem memcpy_wf : memcpyFn.WF := by decide +kernel
 
 /-- The `Host` of `memcpyFn` at its ELF layout. -/
-@[instance_reducible] def memcpyHost : Host := memcpyFn.host memcpy_noWrap
+@[instance_reducible] def memcpyHost : Host := memcpyFn.host memcpy_wf
 
 theorem memcpy_allPos : memcpyFn.allPos = true := by decide +kernel
 
-theorem memcpy_entry : memcpyFn.labels.label memcpyFn.entry = .ofNat memcpyFn.start := by decide +kernel
+theorem memcpy_entry :
+    memcpyFn.labels.label? memcpyFn.entry = some (.ofNat memcpyFn.start) := by
+  decide +kernel
 
 theorem memcpy_check : memcpyFn.check = true := by decide +kernel
 
@@ -33,16 +35,16 @@ theorem memcpy_code_infix : memcpyFn.code.IsInfixAt memcpyFn.prog 7 :=
   isInfixAt_of_isPrefixOf (by decide +kernel)
 
 theorem memcpy_encodable : @Encodable memcpyHost Enc.enc (fun _ => {}) :=
-  memcpyFn.encodable memcpy_noWrap memcpy_check
+  memcpyFn.encodable memcpy_wf memcpy_check
 
 /-- No two code bytes collide, for any hints. -/
 theorem memcpy_codeConsistent (hints : Nat → Enc.enc.Hint) :
     @CodeConsistent memcpyHost Enc.enc hints :=
-  memcpyFn.codeConsistent memcpy_noWrap hints
+  memcpyFn.codeConsistent memcpy_wf hints
 
 /-- The program of `memcpyHost` is in `S_xmss`. -/
 theorem memcpyHost_progIn : ProgIn S_xmss (letI := memcpyHost; Host.prog) := by
-  rw [show (letI := memcpyHost; Host.prog) = memcpyFn.prog from memcpyFn.host_prog memcpy_noWrap]
+  rw [show (letI := memcpyHost; Host.prog) = memcpyFn.prog from memcpyFn.host_prog memcpy_wf]
   exact memcpyFn.progIn_prog memcpy_progIn
 
 end KrakenRefinement.Programs3a20

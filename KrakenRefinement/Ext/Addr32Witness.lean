@@ -65,19 +65,19 @@ def addr32Bytes : List (List Nat) :=
 /-- `addr32Prog` at 0x401000, no GOT. -/
 def addr32Image : Image := ⟨0x401000, addr32Prog, addr32Bytes, []⟩
 
-theorem addr32_noWrap : addr32Image.NoWrap := by decide +kernel
+theorem addr32_wf : addr32Image.WF := by decide +kernel
 
 /-- Every instruction encodes, at its address, to exactly its bytes above. -/
 theorem addr32Image_check : addr32Image.check = true := by decide +kernel
 
 /-- The `Host` of `addr32Prog`. -/
-@[instance_reducible] def addr32Host : Host := addr32Image.host addr32_noWrap
+@[instance_reducible] def addr32Host : Host := addr32Image.host addr32_wf
 
 section
 attribute [local instance] addr32Host
 
 theorem addr32_encodable : Encodable Enc.enc (fun _ => {}) :=
-  addr32Image.encodable addr32_noWrap addr32Image_check
+  addr32Image.encodable addr32_wf addr32Image_check
 
 theorem addr32Host_progIn : ProgIn S_ext Host.prog := addr32Prog_progIn
 
@@ -101,7 +101,7 @@ def startLea : MachineState := ⟨{ regs := { rbx := 0xFFFFFFFC } }, Host.addrOf
 theorem addr32_start_R [SailChoice] (hne : Nonempty SailChoice.src.α) (d : Reg64s) (k : Nat)
     (hk : k ≤ 23) :
     ∃ σ, R Enc.enc (fun _ => {}) ⟨{ regs := d }, Host.addrOf k⟩ σ :=
-  rTotal Enc.enc (fun _ => {}) _ hne addr32_encodable (addr32Image.codeConsistent addr32_noWrap _)
+  rTotal Enc.enc (fun _ => {}) _ hne addr32_encodable (addr32Image.codeConsistent addr32_wf _)
     (fun _ ha => absurd ha (Std.ExtHashMap.not_mem_empty))
     (addr32_canonical k hk) (fun _ _ _ h => Std.ExtHashMap.not_mem_empty h)
 

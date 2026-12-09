@@ -44,19 +44,19 @@ def extMiscBytes : List (List Nat) :=
 /-- `extMiscProg` at 0x401000, no GOT. -/
 def extMiscImage : Image := ⟨0x401000, extMiscProg, extMiscBytes, []⟩
 
-theorem extMisc_noWrap : extMiscImage.NoWrap := by decide +kernel
+theorem extMisc_wf : extMiscImage.WF := by decide +kernel
 
 /-- Every instruction encodes, at its address, to exactly its bytes above. -/
 theorem extMiscImage_check : extMiscImage.check = true := by decide +kernel
 
 /-- The `Host` of `extMiscProg`. -/
-@[instance_reducible] def extMiscHost : Host := extMiscImage.host extMisc_noWrap
+@[instance_reducible] def extMiscHost : Host := extMiscImage.host extMisc_wf
 
 section
 attribute [local instance] extMiscHost
 
 theorem extMisc_encodable : Encodable Enc.enc (fun _ => {}) :=
-  extMiscImage.encodable extMisc_noWrap extMiscImage_check
+  extMiscImage.encodable extMisc_wf extMiscImage_check
 
 theorem extMiscHost_progIn : ProgIn S_ext Host.prog := extMiscProg_progIn
 
@@ -93,7 +93,7 @@ theorem extMisc_start_R [SailChoice] (hne : Nonempty SailChoice.src.α) (d : Reg
     (hk : k ≤ 14) :
     ∃ σ, R Enc.enc (fun _ => {}) ⟨{ regs := d }, Host.addrOf k⟩ σ :=
   rTotal Enc.enc (fun _ => {}) _ hne extMisc_encodable
-    (extMiscImage.codeConsistent extMisc_noWrap _)
+    (extMiscImage.codeConsistent extMisc_wf _)
     (fun _ ha => absurd ha (Std.ExtHashMap.not_mem_empty))
     (extMisc_canonical k hk) (fun _ _ _ h => Std.ExtHashMap.not_mem_empty h)
 

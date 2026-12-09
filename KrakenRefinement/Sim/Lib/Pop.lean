@@ -14,6 +14,7 @@ import KrakenRefinement.Model.Lib.Pop
   `CanonSucc`'s rsp conjunct for Kraken's successor.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model
 

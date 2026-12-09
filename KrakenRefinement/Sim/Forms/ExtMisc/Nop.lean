@@ -10,6 +10,7 @@ sequence of NOPs that only move `rip` (`Model.NopAlign.nops_run`): as many model
 are NOPs (none for `n = 0`).
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model
 

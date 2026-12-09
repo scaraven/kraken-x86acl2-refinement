@@ -96,13 +96,13 @@ def vmemBytes : List (List Nat) :=
 /-- `vmemProg` at 0x401000, no GOT. -/
 def vmemImage : Image := ⟨0x401000, vmemProg, vmemBytes, []⟩
 
-theorem vmem_noWrap : vmemImage.NoWrap := by decide +kernel
+theorem vmem_wf : vmemImage.WF := by decide +kernel
 
 /-- Every instruction encodes under `Enc.encX`, at its address, to exactly its bytes above. -/
 theorem vmemImage_checkX : vmemImage.checkX = true := by decide +kernel
 
 /-- The `Host` of `vmemProg`. -/
-@[instance_reducible] def vmemHost : Host := vmemImage.host vmem_noWrap
+@[instance_reducible] def vmemHost : Host := vmemImage.host vmem_wf
 
 /-- The 32 data bytes `01 02 .. 20`. -/
 def bytes32 : List UInt8 :=
@@ -150,7 +150,7 @@ section
 attribute [local instance] vmemHost
 
 theorem vmem_encodableX : Encodable Enc.encX (fun _ => hintX0) :=
-  vmemImage.encodableX vmem_noWrap vmemImage_checkX
+  vmemImage.encodableX vmem_wf vmemImage_checkX
 
 theorem vmemHost_progIn : ProgIn S_extX Host.prog := vmemProg_progIn
 
@@ -199,7 +199,7 @@ theorem vmem_end : vmemImage.base + (vmemImage.exeProg.map (·.size)).sum = 0x40
 /-- No code byte is in `mem32` (0x600000-0x60001f). -/
 theorem mem32_codeDisjoint (hints : Nat → Enc.encX.Hint) : CodeDisjoint Enc.encX hints mem32 :=
   fun _ _ hj hm => by
-    have h1 := image_byteAddrX_lt vmem_noWrap vmem_end (by decide) hints hj
+    have h1 := image_byteAddrX_lt vmem_wf vmem_end (by decide) hints hj
     have h2 := range_of_mem_At (by decide) hm
     simp [bytes32] at h2
     omega
@@ -207,7 +207,7 @@ theorem mem32_codeDisjoint (hints : Nat → Enc.encX.Hint) : CodeDisjoint Enc.en
 /-- `R` holds for `startMem32`. -/
 theorem startMem32_R [SailChoice] (hne : Nonempty SailChoice.src.α) :
     ∃ σ, R Enc.encX (fun _ => hintX0) startMem32 σ :=
-  rTotal Enc.encX (fun _ => hintX0) _ hne vmem_encodableX (vmemImage.codeConsistentX vmem_noWrap _)
+  rTotal Enc.encX (fun _ => hintX0) _ hne vmem_encodableX (vmemImage.codeConsistentX vmem_wf _)
     (fun a ha => by
       have h := range_of_mem_At (by decide) ha
       simp [bytes32] at h

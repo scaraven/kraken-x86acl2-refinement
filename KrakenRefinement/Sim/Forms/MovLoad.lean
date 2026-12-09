@@ -9,6 +9,7 @@ register, any displacement expression `e`. Every encoding the hints allow is cov
 `mov_load_core` and `mov_load_sib_core`.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model
 

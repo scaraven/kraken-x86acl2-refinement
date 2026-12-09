@@ -14,14 +14,16 @@ byte (`keccakF_allPos`), so the layout's sizes are the ELF's; the entry label is
 
 namespace KrakenRefinement.Programs
 
-theorem keccakF_noWrap : keccakFFn.NoWrap := by decide +kernel
+theorem keccakF_wf : keccakFFn.WF := by decide +kernel
 
 /-- The `Host` of `keccakFFn` at its ELF layout. -/
-@[instance_reducible] def keccakFHost : Host := keccakFFn.host keccakF_noWrap
+@[instance_reducible] def keccakFHost : Host := keccakFFn.host keccakF_wf
 
 theorem keccakF_allPos : keccakFFn.allPos = true := by decide +kernel
 
-theorem keccakF_entry : keccakFFn.labels.label keccakFFn.entry = .ofNat keccakFFn.start := by decide +kernel
+theorem keccakF_entry :
+    keccakFFn.labels.label? keccakFFn.entry = some (.ofNat keccakFFn.start) := by
+  decide +kernel
 
 theorem keccakF_check : keccakFFn.check = true := by decide +kernel
 
@@ -30,11 +32,11 @@ theorem keccakF_code_infix : keccakFFn.code.IsInfixAt keccakFFn.prog 23 :=
   isInfixAt_of_isPrefixOf (by decide +kernel)
 
 theorem keccakF_encodable : @Encodable keccakFHost Enc.enc (fun _ => {}) :=
-  keccakFFn.encodable keccakF_noWrap keccakF_check
+  keccakFFn.encodable keccakF_wf keccakF_check
 
 /-- No two code bytes collide (needed by `RTotalStatement`), for any hints. -/
 theorem keccakF_codeConsistent (hints : Nat → Enc.enc.Hint) :
     @CodeConsistent keccakFHost Enc.enc hints :=
-  keccakFFn.codeConsistent keccakF_noWrap hints
+  keccakFFn.codeConsistent keccakF_wf hints
 
 end KrakenRefinement.Programs

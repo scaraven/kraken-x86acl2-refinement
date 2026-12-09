@@ -76,7 +76,7 @@ theorem instrSim_xorMR64 : InstrSimFor Enc.enc XorMR64 := by
       (do write_user_rflags (logicFlags (A ^^^ B) f) afMask
           write_iptr .Mode_64bit ((s.pc.toBitVec + BitVec.ofNat 64 bs.length).setWidth 48)).run
         { σ with mem := wr64 σ.mem (s.data.regs.get64 b +
-          (e.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toBitVec)
+          (e.interp! ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toBitVec)
                     (A ^^^ B) } := by
     rcases hcase with ⟨h4, hl, hea⟩ | ⟨h4, hl, hb3, hea⟩
     · obtain ⟨hrm4, -, -⟩ := modrm_rm md hmd r b h4
@@ -103,7 +103,7 @@ theorem instrSim_xorMR64 : InstrSimFor Enc.enc XorMR64 := by
       rw [← hl] at this
       exact this
   have hlog : ({ σ with mem := wr64 σ.mem (s.data.regs.get64 b +
-          (e.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toBitVec)
+          (e.interp! ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toBitVec)
                           (A ^^^ B) } : XState).regs.get? .log_register_writes = some false :=
     hm.log_register_writes
   have hrun : (x86_fetch_decode_execute ()).run σ = .ok ()
@@ -111,11 +111,11 @@ theorem instrSim_xorMR64 : InstrSimFor Enc.enc XorMR64 := by
         regs := (σ.regs.insert .rflags (rflagsMergeAF f (logicFlags (A ^^^ B) f)
           (undefBit σ))).insert .rip (s.pc.toBitVec + BitVec.ofNat 64 bs.length)
         mem := wr64 σ.mem (s.data.regs.get64 b +
-          (e.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toBitVec) (A ^^^ B)
+          (e.interp! ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toBitVec) (A ^^^ B)
         choiceState := undefNext σ } := by
     rw [hpre, run_bind, write_user_rflags_af_run _ (σ := { σ with
           mem := wr64 σ.mem (s.data.regs.get64 b +
-            (e.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toBitVec) (A ^^^ B) })
+            (e.interp! ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toBitVec) (A ^^^ B) })
       hf]
     exact write_iptr_run (hcan _ (Nat.le_refl _)) (by rw [get?_insert_ne (by decide)]; exact hlog)
   rw [rflagsMergeAF_logicFlags] at hrun

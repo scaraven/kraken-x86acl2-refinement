@@ -18,6 +18,7 @@ bits of the destination and keep bits 128-511:
 The alignment checks of `paddd`/`pshufd` concern memory sources only.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.NarrowMem KrakenRefinement.Model.Sse
 open KrakenRefinement.Sim.NarrowMem
@@ -50,7 +51,7 @@ theorem paddd_instrEffect :
 
 /-- The immediate byte Kraken's `pshufd` reads (`Sem:980`). -/
 abbrev immByte (e : ConstExpr) : BitVec 8 :=
-  (e.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.take 8
+  (e.interp! ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.take 8
 
 theorem pshufd_instrEffect :
     (instrEffect k (.avx aw .W128 (.pshufd (.avx (.xmm a)) (.avx (.xmm b)) e)) dat).All P ↔

@@ -11,6 +11,7 @@ the checker for `Enc.encX` at the default hint `hintX0`: `checkFromX` (a Boolean
 `f.encodableX` (`Encodable Enc.encX`) and `f.codeConsistentX`.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 namespace KrakenRefinement.Programs
 
 open KrakenRefinement.Enc
@@ -97,7 +98,7 @@ variable (f : Image)
 /-- `f.check` under `Enc.encX` and `hintX0`. -/
 def checkX : Bool := checkFromX f.labels hintX0 (.ofNat f.base) f.exeProg f.bytes
 
-theorem checkX_host (hw : f.NoWrap) (h : f.checkX = true) :
+theorem checkX_host (hw : f.WF) (h : f.checkX = true) :
     letI := f.host hw
     checkFromX ⟨fun l => labelAddr l Host.exe.startAddr Host.exe.program, Host.gotSlot⟩ hintX0
       Host.exe.startAddr Host.exe.program f.bytes = true := by
@@ -108,15 +109,15 @@ theorem checkX_host (hw : f.NoWrap) (h : f.checkX = true) :
   exact h
 
 /-- `Encodable Enc.encX` at the layout of `f`, from `f.checkX`. -/
-theorem encodableX (hw : f.NoWrap) (h : f.checkX = true) :
+theorem encodableX (hw : f.WF) (h : f.checkX = true) :
     @Encodable (f.host hw) encX (fun _ => hintX0) :=
   @encodableX_of_check (f.host hw) f.bytes (f.checkX_host hw h)
 
 /-- No two code bytes of the host of `f` collide under `Enc.encX` (any hints). -/
-theorem codeConsistentX (hw : f.NoWrap) (hints : Nat → encX.Hint) :
+theorem codeConsistentX (hw : f.WF) (hints : Nat → encX.Hint) :
     @CodeConsistent (f.host hw) encX hints := by
   letI := f.host hw
-  refine codeConsistent_of_noWrap (encX_codeBytes_le hints) ?_
+  refine codeConsistent_of_wf (encX_codeBytes_le hints) ?_
   have hs : Host.exe.startAddr.toBitVec.toNat ≤ f.base := by
     show (Int64.ofNat f.base).toBitVec.toNat ≤ f.base
     rw [Int64.toBitVec_ofNat', BitVec.toNat_ofNat]

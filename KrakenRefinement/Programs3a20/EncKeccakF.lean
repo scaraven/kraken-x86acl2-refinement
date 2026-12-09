@@ -17,14 +17,16 @@ namespace KrakenRefinement.Programs3a20
 
 open KrakenRefinement.Programs KrakenRefinement.Sim
 
-theorem keccakF_noWrap : keccakFFn.NoWrap := by decide +kernel
+theorem keccakF_wf : keccakFFn.WF := by decide +kernel
 
 /-- The `Host` of `keccakFFn` at its ELF layout. -/
-@[instance_reducible] def keccakFHost : Host := keccakFFn.host keccakF_noWrap
+@[instance_reducible] def keccakFHost : Host := keccakFFn.host keccakF_wf
 
 theorem keccakF_allPos : keccakFFn.allPos = true := by decide +kernel
 
-theorem keccakF_entry : keccakFFn.labels.label keccakFFn.entry = .ofNat keccakFFn.start := by decide +kernel
+theorem keccakF_entry :
+    keccakFFn.labels.label? keccakFFn.entry = some (.ofNat keccakFFn.start) := by
+  decide +kernel
 
 theorem keccakF_check : keccakFFn.check = true := by decide +kernel
 
@@ -33,16 +35,16 @@ theorem keccakF_code_infix : keccakFFn.code.IsInfixAt keccakFFn.prog 19 :=
   isInfixAt_of_isPrefixOf (by decide +kernel)
 
 theorem keccakF_encodable : @Encodable keccakFHost Enc.enc (fun _ => {}) :=
-  keccakFFn.encodable keccakF_noWrap keccakF_check
+  keccakFFn.encodable keccakF_wf keccakF_check
 
 /-- No two code bytes collide, for any hints. -/
 theorem keccakF_codeConsistent (hints : Nat → Enc.enc.Hint) :
     @CodeConsistent keccakFHost Enc.enc hints :=
-  keccakFFn.codeConsistent keccakF_noWrap hints
+  keccakFFn.codeConsistent keccakF_wf hints
 
 /-- The program of `keccakFHost` is in `S_xmss`. -/
 theorem keccakFHost_progIn : ProgIn S_xmss (letI := keccakFHost; Host.prog) := by
-  rw [show (letI := keccakFHost; Host.prog) = keccakFFn.prog from keccakFFn.host_prog keccakF_noWrap]
+  rw [show (letI := keccakFHost; Host.prog) = keccakFFn.prog from keccakFFn.host_prog keccakF_wf]
   exact keccakFFn.progIn_prog keccakF_progIn
 
 end KrakenRefinement.Programs3a20

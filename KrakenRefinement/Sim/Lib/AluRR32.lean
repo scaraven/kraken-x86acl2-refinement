@@ -15,6 +15,7 @@ Representative form for the ModRM decode without REX (`fde_modrm_run`), operand 
 `enc_alu_rr32` covers the encoder for every ALU operation on two 32-bit registers.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model
 
@@ -108,7 +109,7 @@ theorem xor32_instrEffect [Host] (k : Nat) (aw : Width) (d r : Reg64) (dat : Mac
   Iff.rfl
 
 theorem pf32_eq' (v : BitVec 32) :
-    ((v.take 8).cpop_ % 2 == BitVec.zero _) = (bitCount (v.toNat % 256) % 2 == 0) := by
+    ((v.take 8).cpop % 2 == BitVec.zero _) = (bitCount (v.toNat % 256) % 2 == 0) := by
   have e : (v.take 8) = ((v.setWidth 64).take 8) := by
     apply BitVec.eq_of_toNat_eq
     simp [BitVec.take, BitVec.extractLsb'_toNat]

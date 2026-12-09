@@ -35,7 +35,7 @@ theorem movMI32_instrEffect [Host] (k : Nat) (b : Reg64) (e c : ConstExpr) (dat 
     (instrEffect k (.regular .W64 .W32 (.mov (.mem ⟨some (.reg b), none, e⟩) (.imm c))) dat).All P ↔
     (dat.store (krAddr dat.regs b e
         ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩) (w := .W32)
-      ((c.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 32)
+      ((c.interp! ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 32)
       (fun d' => .done ⟨d', Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩)).All P :=
   Iff.rfl
 
@@ -49,7 +49,7 @@ theorem instrSim_movMI32 : InstrSimFor Enc.enc MovMI32 := by
   obtain ⟨-, rx, T, hrex, hT, hsh⟩ := enc_ashape (memMod_bd _ _ _) rfl hbs
   change AShape _ _ ([] ++ rx ++ [0xc7]) 0 b none e T bs at hsh
   obtain ⟨hTe, -⟩ := tail_num hT
-  change T = Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt 4
+  change T = Enc.leBytes (c.interp! ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt 4
     at hTe
   have hrxl := rx_len hrex
   obtain ⟨hW, -, hX, hB, -, hrx⟩ := rex_rxv hrex
@@ -74,7 +74,7 @@ theorem instrSim_movMI32 : InstrSimFor Enc.enc MovMI32 := by
     (fun j hj => hcan j (by simp at hj; omega)) (by decide) (by decide) (by decide)
     (by decide) (by decide) hmb hsib M (by simp; omega)
   have hf : ∀ j < 4, σ.mem[memKey (s.pc.toBitVec + BitVec.ofNat 64 (M + n) +
-      BitVec.ofNat 64 j)]? = some ((((Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k +
+      BitVec.ofNat 64 j)]? = some ((((Enc.leBytes (c.interp! ⟨Host.addrOf k, Host.addrOf k +
         Int64.ofNat bs.length⟩).toInt 4)[j]?.getD 0)).toBitVec) := by
     intro j hj
     have := bytes_tail hXT hbytes j (by omega)
@@ -83,10 +83,10 @@ theorem instrSim_movMI32 : InstrSimFor Enc.enc MovMI32 := by
   have hrun := movmi32_exec_run hm hrip M n hn (by omega) (fun j hj => hcan j (by omega)) hlck
     hadr hseg (by simpa using hopr) hW hmod3 hreg hnr (hea M (by simp; omega))
     (fun j hj => hcw j (by omega))
-    (fun j => (((Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k +
+    (fun j => (((Enc.leBytes (c.interp! ⟨Host.addrOf k, Host.addrOf k +
         Int64.ofNat bs.length⟩).toInt 4)[j]?.getD 0)).toBitVec) hf
-  have hv : (BitVec.ofInt (8 * 4) (c.interp ⟨Host.addrOf k, Host.addrOf k +
-      Int64.ofNat bs.length⟩).toInt : BitVec (8 * 4)) = ((c.interp ⟨Host.addrOf k, Host.addrOf k +
+  have hv : (BitVec.ofInt (8 * 4) (c.interp! ⟨Host.addrOf k, Host.addrOf k +
+      Int64.ofNat bs.length⟩).toInt : BitVec (8 * 4)) = ((c.interp! ⟨Host.addrOf k, Host.addrOf k +
       Int64.ofNat bs.length⟩).toBitVec.truncate 32 : BitVec 32) := by
     rw [int64_toBitVec, truncate_ofInt64_32]
   rw [rbAcc_leBytes, hv] at hrun

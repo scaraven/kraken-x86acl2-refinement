@@ -25,6 +25,7 @@ model's store first reads its 16 destination bytes; they are in Kraken's data me
 one mnemonic at one width; `instrSim_vexMovLoad`, `instrSim_vexMovStore` the rows together.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.NarrowMem KrakenRefinement.Model.Vex
 open KrakenRefinement.Sim.NarrowMem KrakenRefinement.Sim.Sse

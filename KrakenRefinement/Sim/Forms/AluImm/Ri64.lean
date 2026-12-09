@@ -14,6 +14,7 @@ import KrakenRefinement.Model.Forms.AluImm.Acc
   that both the group-1 digit `k` and the accumulator opcode `05+8k` select.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.AluImm
 
@@ -25,7 +26,7 @@ theorem enc_alu_ri64 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Wid
     (hop : Enc.encodeAt L a h i =
       Enc.aluOp k aw h (.reg (.low r .W64)) (.imm e) >>= Enc.firstFit L a)
     (he : Enc.encode L a n h i = some bs) :
-    let v := (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
+    let v := (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
     (bs = [rexRB .rax r, 0x83, Enc.modrm 3 k (Enc.regNum r)] ++ Enc.leBytes v 1 ∧ Enc.inS 8 v) ∨
     (bs = [rexRB .rax r, 0x81, Enc.modrm 3 k (Enc.regNum r)] ++ Enc.leBytes v 4 ∧
       Enc.inS 32 v) ∨
@@ -35,9 +36,9 @@ theorem enc_alu_ri64 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Wid
     have hk8 : ¬ 8 ≤ k := by omega
     simp only [Enc.encode, hop] at he
     rcases hc : h.imm <;> rcases hn : h.noAcc <;>
-      by_cases c4 : Enc.inS 8 (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt <;>
-      by_cases c6 : Enc.inS 32 (@ConstExpr.interp L e ⟨a, a + 6⟩).toInt <;>
-      by_cases c7 : Enc.inS 32 (@ConstExpr.interp L e ⟨a, a + 7⟩).toInt <;>
+      by_cases c4 : Enc.inS 8 (@ConstExpr.interp! L e ⟨a, a + 4⟩).toInt <;>
+      by_cases c6 : Enc.inS 32 (@ConstExpr.interp! L e ⟨a, a + 6⟩).toInt <;>
+      by_cases c7 : Enc.inS 32 (@ConstExpr.interp! L e ⟨a, a + 7⟩).toInt <;>
       simp [Enc.aluOp, Enc.withModRM, Enc.rmMod, Enc.digit, Enc.regCode, Enc.regMod, Enc.opsz,
         Enc.lits, hk8, Enc.isAcc, Enc.rex, hc, hn, c4, c6, c7, Enc.immChoice, Enc.immS8,
         Enc.immFull, Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.leBytes, Enc.byteOr,

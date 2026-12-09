@@ -64,7 +64,7 @@ theorem instrSim_lea64BD : InstrSimFor Enc.enc Lea64BD := by
   obtain ⟨hrun⟩ : Nonempty ((x86_fetch_decode_execute ()).run σ = .ok ()
       { σ with
         regs := (gprSet σ.regs d (s.data.regs.get64 b +
-          (e.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toBitVec)).insert .rip
+          (e.interp! ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toBitVec)).insert .rip
             (s.pc.toBitVec + BitVec.ofNat 64 bs.length) }) := by
     rcases hcase with ⟨h4, hl, hea⟩ | ⟨h4, hl, hb3, hea⟩
     · obtain ⟨hrm4, -, -⟩ := modrm_rm md hmd d b h4

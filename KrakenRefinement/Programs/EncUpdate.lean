@@ -14,14 +14,16 @@ byte (`update_allPos`), so the layout's sizes are the ELF's; the entry label is 
 
 namespace KrakenRefinement.Programs
 
-theorem update_noWrap : updateFn.NoWrap := by decide +kernel
+theorem update_wf : updateFn.WF := by decide +kernel
 
 /-- The `Host` of `updateFn` at its ELF layout. -/
-@[instance_reducible] def updateHost : Host := updateFn.host update_noWrap
+@[instance_reducible] def updateHost : Host := updateFn.host update_wf
 
 theorem update_allPos : updateFn.allPos = true := by decide +kernel
 
-theorem update_entry : updateFn.labels.label updateFn.entry = .ofNat updateFn.start := by decide +kernel
+theorem update_entry :
+    updateFn.labels.label? updateFn.entry = some (.ofNat updateFn.start) := by
+  decide +kernel
 
 theorem update_check : updateFn.check = true := by decide +kernel
 
@@ -30,11 +32,11 @@ theorem update_code_infix : updateFn.code.IsInfixAt updateFn.prog 25 :=
   isInfixAt_of_isPrefixOf (by decide +kernel)
 
 theorem update_encodable : @Encodable updateHost Enc.enc (fun _ => {}) :=
-  updateFn.encodable update_noWrap update_check
+  updateFn.encodable update_wf update_check
 
 /-- No two code bytes collide (needed by `RTotalStatement`), for any hints. -/
 theorem update_codeConsistent (hints : Nat → Enc.enc.Hint) :
     @CodeConsistent updateHost Enc.enc hints :=
-  updateFn.codeConsistent update_noWrap hints
+  updateFn.codeConsistent update_wf hints
 
 end KrakenRefinement.Programs

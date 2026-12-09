@@ -13,6 +13,7 @@ framework (`FlagsAgree.upd`) and both `write_user_rflags` shapes:
 `enc_alu_rr` covers the encoder for every ALU operation on two 64-bit registers.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model
 

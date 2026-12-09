@@ -78,19 +78,19 @@ def sseBytes : List (List Nat) :=
 /-- `sseProg` at 0x401000, no GOT. -/
 def sseImage : Image := ⟨0x401000, sseProg, sseBytes, []⟩
 
-theorem sse_noWrap : sseImage.NoWrap := by decide +kernel
+theorem sse_wf : sseImage.WF := by decide +kernel
 
 /-- Every instruction encodes under `Enc.encX`, at its address, to exactly its bytes above. -/
 theorem sseImage_checkX : sseImage.checkX = true := by decide +kernel
 
 /-- The `Host` of `sseProg`. -/
-@[instance_reducible] def sseHost : Host := sseImage.host sse_noWrap
+@[instance_reducible] def sseHost : Host := sseImage.host sse_wf
 
 section
 attribute [local instance] sseHost
 
 theorem sse_encodableX : Encodable Enc.encX (fun _ => hintX0) :=
-  sseImage.encodableX sse_noWrap sseImage_checkX
+  sseImage.encodableX sse_wf sseImage_checkX
 
 theorem sseHost_progIn : ProgIn S_extX Host.prog := sseProg_progIn
 
@@ -139,7 +139,7 @@ theorem sse_start_R [SailChoice] (hne : Nonempty SailChoice.src.α) (d : Machine
     (hd : d.dmem = ∅) (k : Nat) (hk : k ≤ 4) :
     ∃ σ, R Enc.encX (fun _ => hintX0) ⟨d, Host.addrOf k⟩ σ :=
   rTotal Enc.encX (fun _ => hintX0) _ hne sse_encodableX
-    (sseImage.codeConsistentX sse_noWrap _)
+    (sseImage.codeConsistentX sse_wf _)
     (fun _ ha => absurd ha (by rw [hd]; exact Std.ExtHashMap.not_mem_empty))
     (sse_canonical k hk) (fun _ _ _ h => absurd h (by rw [hd]; exact Std.ExtHashMap.not_mem_empty))
 

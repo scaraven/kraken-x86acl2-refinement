@@ -54,7 +54,7 @@ theorem instrSim_movStore : InstrSimFor Enc.enc MovStore := by
   obtain ⟨hrun⟩ : Nonempty ((x86_fetch_decode_execute ()).run σ = .ok ()
       { σ with regs := σ.regs.insert .rip (s.pc.toBitVec + BitVec.ofNat 64 bs.length),
                mem := wr64 σ.mem (s.data.regs.get64 b +
-                 (e.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat bs.length⟩).toBitVec)
+                 (e.interp! ⟨Host.addrOf k, Host.addrOf k + .ofNat bs.length⟩).toBitVec)
                  (s.data.regs.get64 r) }) := by
     rcases hcase with ⟨h4, hl, hea⟩ | ⟨h4, hl, hb3, hea⟩
     · obtain ⟨hrm4, -, -⟩ := modrm_rm md hmd r b h4

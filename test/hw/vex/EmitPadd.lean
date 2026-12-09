@@ -11,6 +11,7 @@ name, hex bytes, destination, first source, second source, then Kraken's result 
 The width is encoded in the name (`-x`/`-y`).
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open KrakenRefinement KrakenRefinement.Programs
 
 def regs : List RegMm := [.mm0, .mm1, .mm2, .mm3, .mm4, .mm5, .mm6, .mm7, .mm8, .mm9, .mm10,
@@ -41,7 +42,7 @@ partial def drive : Effects → Except String MachineState
   | _ => .error "Kraken: undefined value, fault or non-memory access"
 
 def krakenAfter (i : Instr) : Except String RegZmms :=
-  letI : Labels := ⟨fun _ => 0, fun _ => 0⟩
+  letI : Labels := ⟨fun _ => some 0, fun _ => some 0⟩
   (·.data.zmms) <$> drive (i.interp { zmms := seed } ⟨0, 4⟩
     (fun d' => Effects.done ⟨d', 4⟩)
     (fun pc d' => Effects.done ⟨d', pc⟩))
@@ -62,7 +63,7 @@ def main : IO Unit := do
             | _ => .avx .W64 .W256 (.vpaddd (.avx (.ymm (reg a))) (.avx (.ymm (reg b)))
                 (.avx (.ymm (reg c))))
           let nm := s!"vpaddd-{wn}{a}-{b}-{c}-{if sw then "sw" else "ns"}"
-          match Enc.encodeAtX ⟨fun _ => 0, fun _ => 0⟩ 0 ({ swap := sw }, { vex3 := v3 }) i,
+          match Enc.encodeAtX ⟨fun _ => some 0, fun _ => some 0⟩ 0 ({ swap := sw }, { vex3 := v3 }) i,
               krakenAfter i with
           | some bs, .ok z => do
             if (← seen.get).contains bs then continue

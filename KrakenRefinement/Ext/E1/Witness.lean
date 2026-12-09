@@ -93,7 +93,7 @@ theorem headline_ext_e1_witness [SailChoice] (hne : Nonempty SailChoice.src.α) 
         s'.pc = Host.addrOf 2 ∧ R Enc.enc (fun _ => {}) s' σ' := by
   letI := e1Host
   obtain ⟨σ, hR⟩ := rTotal Enc.enc (hints := fun _ => {}) e1Start hne e1_encodable
-    (e1Image.codeConsistent e1_noWrap _) (fun a ha => by simp [e1Start] at ha)
+    (e1Image.codeConsistent e1_wf _) (fun a ha => by simp [e1Start] at ha)
     (by decide +kernel) (fun _ _ _ ha => by simp [e1Start] at ha)
   obtain ⟨n, σ', s', hrun, ⟨hrax, hpc⟩, hR', -, hd⟩ :=
     headline_ext (hints := fun _ => {}) e1Start σ _ e1_progIn e1_encodable hR e1_two_steps

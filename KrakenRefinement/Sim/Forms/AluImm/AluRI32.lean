@@ -16,6 +16,7 @@ import KrakenRefinement.Model.Forms.AluImm.AluSpec32
   for `or`, writes the zero-extended result.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.AluImm
 
@@ -37,7 +38,7 @@ theorem enc_alu_ri32 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Wid
     (hop : Enc.encodeAt L a h i =
       Enc.aluOp k aw h (.reg (.low r .W32)) (.imm e) >>= Enc.firstFit L a)
     (he : Enc.encode L a n h i = some bs) :
-    let v := (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
+    let v := (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
     (bs = rex32 .rax r ++ [0x83, Enc.modrm 3 k (Enc.regNum r)] ++ Enc.leBytes v 1 ∧
       (Enc.inS 8 v = true ∨ 4294967168 ≤ v ∧ v < 4294967296)) ∨
     (bs = rex32 .rax r ++ [0x81, Enc.modrm 3 k (Enc.regNum r)] ++ Enc.leBytes v 4 ∧
@@ -48,11 +49,11 @@ theorem enc_alu_ri32 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Wid
   by_cases hr : r = .rax
   · subst hr
     rcases hc : h.imm <;> rcases hn : h.noAcc <;>
-      by_cases c3 : (Enc.inS 8 (@ConstExpr.interp L e ⟨a, a + 3⟩).toInt = true ∨
-        (4294967168 ≤ (@ConstExpr.interp L e ⟨a, a + 3⟩).toInt ∧
-          (@ConstExpr.interp L e ⟨a, a + 3⟩).toInt < 4294967296)) <;>
-      by_cases c5 : Enc.inSU 32 (@ConstExpr.interp L e ⟨a, a + 5⟩).toInt <;>
-      by_cases c6 : Enc.inSU 32 (@ConstExpr.interp L e ⟨a, a + 6⟩).toInt <;>
+      by_cases c3 : (Enc.inS 8 (@ConstExpr.interp! L e ⟨a, a + 3⟩).toInt = true ∨
+        (4294967168 ≤ (@ConstExpr.interp! L e ⟨a, a + 3⟩).toInt ∧
+          (@ConstExpr.interp! L e ⟨a, a + 3⟩).toInt < 4294967296)) <;>
+      by_cases c5 : Enc.inSU 32 (@ConstExpr.interp! L e ⟨a, a + 5⟩).toInt <;>
+      by_cases c6 : Enc.inSU 32 (@ConstExpr.interp! L e ⟨a, a + 6⟩).toInt <;>
       simp [Enc.aluOp, Enc.withModRM, Enc.rmMod, Enc.digit, Enc.regCode, Enc.regMod, Enc.opsz,
         Enc.lits, hk8, Enc.isAcc, Enc.rex, hc, hn, c3, c5, c6, Enc.immChoice, Enc.immS8,
         Enc.immFull, Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.leBytes, Enc.byteOr,
@@ -65,10 +66,10 @@ theorem enc_alu_ri32 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Wid
       cases r <;> first | exact absurd rfl hr | rfl
     by_cases h8 : 8 ≤ Enc.regNum r
     · rcases hc : h.imm <;>
-        by_cases c4 : (Enc.inS 8 (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt = true ∨
-          (4294967168 ≤ (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt ∧
-            (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt < 4294967296)) <;>
-        by_cases c7 : Enc.inSU 32 (@ConstExpr.interp L e ⟨a, a + 7⟩).toInt <;>
+        by_cases c4 : (Enc.inS 8 (@ConstExpr.interp! L e ⟨a, a + 4⟩).toInt = true ∨
+          (4294967168 ≤ (@ConstExpr.interp! L e ⟨a, a + 4⟩).toInt ∧
+            (@ConstExpr.interp! L e ⟨a, a + 4⟩).toInt < 4294967296)) <;>
+        by_cases c7 : Enc.inSU 32 (@ConstExpr.interp! L e ⟨a, a + 7⟩).toInt <;>
         simp [Enc.aluOp, Enc.withModRM, Enc.rmMod, Enc.digit, Enc.regCode, Enc.regMod, Enc.opsz,
           Enc.lits, hk8, hacc, Enc.rex, hc, h8, c4, c7, Enc.immChoice, Enc.immS8,
           Enc.immFull, Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.leBytes,
@@ -77,10 +78,10 @@ theorem enc_alu_ri32 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Wid
         obtain ⟨-, rfl⟩ := he
         simp [rexB, show Enc.regNum .rax = 0 from rfl, c4, c7, hr]
     · rcases hc : h.imm <;>
-        by_cases c3 : (Enc.inS 8 (@ConstExpr.interp L e ⟨a, a + 3⟩).toInt = true ∨
-          (4294967168 ≤ (@ConstExpr.interp L e ⟨a, a + 3⟩).toInt ∧
-            (@ConstExpr.interp L e ⟨a, a + 3⟩).toInt < 4294967296)) <;>
-        by_cases c6 : Enc.inSU 32 (@ConstExpr.interp L e ⟨a, a + 6⟩).toInt <;>
+        by_cases c3 : (Enc.inS 8 (@ConstExpr.interp! L e ⟨a, a + 3⟩).toInt = true ∨
+          (4294967168 ≤ (@ConstExpr.interp! L e ⟨a, a + 3⟩).toInt ∧
+            (@ConstExpr.interp! L e ⟨a, a + 3⟩).toInt < 4294967296)) <;>
+        by_cases c6 : Enc.inSU 32 (@ConstExpr.interp! L e ⟨a, a + 6⟩).toInt <;>
         simp [Enc.aluOp, Enc.withModRM, Enc.rmMod, Enc.digit, Enc.regCode, Enc.regMod, Enc.opsz,
           Enc.lits, hk8, hacc, Enc.rex, hc, h8, c3, c6, Enc.immChoice, Enc.immS8,
           Enc.immFull, Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.leBytes,
@@ -212,7 +213,7 @@ variable [Host] (k : Nat) (aw : Width) (d : Reg64) (e : ConstExpr) (dat : Machin
 
 /-- Kraken's immediate operand of instruction `k` at 32 bits. -/
 abbrev immK32 (e : ConstExpr) : BitVec 32 :=
-  (e.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 32
+  (e.interp! ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 32
 
 theorem cmpImm32_instrEffect :
     (instrEffect k (.regular aw .W32 (.cmp (.reg (.low d .W32)) (.imm e))) dat).All P ↔
@@ -279,7 +280,7 @@ theorem alu_ri32_start [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {k : N
           regs := aluWrite32 (accNum (UInt8.ofNat (kd * 8 + 5)).toBitVec) σ.regs r res } := by
   have hshape := enc_alu_ri32 (h := hints k) (aw := aw) kd (by omega) (hop _ _ _) hbs
   simp only at hshape
-  generalize hvv : (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+  generalize hvv : (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩) = x at hshape
   have hB : immK32 k e = BitVec.ofInt 32 x.toInt := by
     unfold immK32

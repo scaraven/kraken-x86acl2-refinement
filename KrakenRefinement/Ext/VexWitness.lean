@@ -80,19 +80,19 @@ def vexBytes : List (List Nat) :=
 /-- `vexProg` at 0x401000, no GOT. -/
 def vexImage : Image := ⟨0x401000, vexProg, vexBytes, []⟩
 
-theorem vex_noWrap : vexImage.NoWrap := by decide +kernel
+theorem vex_wf : vexImage.WF := by decide +kernel
 
 /-- Every instruction encodes under `Enc.encX`, at its address, to exactly its bytes above. -/
 theorem vexImage_checkX : vexImage.checkX = true := by decide +kernel
 
 /-- The `Host` of `vexProg`. -/
-@[instance_reducible] def vexHost : Host := vexImage.host vex_noWrap
+@[instance_reducible] def vexHost : Host := vexImage.host vex_wf
 
 section
 attribute [local instance] vexHost
 
 theorem vex_encodableX : Encodable Enc.encX (fun _ => hintX0) :=
-  vexImage.encodableX vex_noWrap vexImage_checkX
+  vexImage.encodableX vex_wf vexImage_checkX
 
 theorem vexHost_progIn : ProgIn S_extX Host.prog := vexProg_progIn
 
@@ -133,7 +133,7 @@ theorem vex_start_R [SailChoice] (hne : Nonempty SailChoice.src.α) (d : Machine
     (hd : d.dmem = ∅) (k : Nat) (hk : k ≤ 4) :
     ∃ σ, R Enc.encX (fun _ => hintX0) ⟨d, Host.addrOf k⟩ σ :=
   rTotal Enc.encX (fun _ => hintX0) _ hne vex_encodableX
-    (vexImage.codeConsistentX vex_noWrap _)
+    (vexImage.codeConsistentX vex_wf _)
     (fun _ ha => absurd ha (by rw [hd]; exact Std.ExtHashMap.not_mem_empty))
     (vex_canonical k hk) (fun _ _ _ h => absurd h (by rw [hd]; exact Std.ExtHashMap.not_mem_empty))
 

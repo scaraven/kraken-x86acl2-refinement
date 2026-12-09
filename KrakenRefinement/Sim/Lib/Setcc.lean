@@ -14,6 +14,7 @@ Library pieces: `mergeLow8_eq` (the two merges agree), `write_rgfi_size1_run`,
 `jcc_cond_run` and `ccHolds_ccNum`). Model lemmas: `setcc_step_plain`, `setcc_step_rex`.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model
 

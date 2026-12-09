@@ -11,6 +11,7 @@ rax..rdi and `41 50+r` (REX.B) for r8..r15; the model lemmas are `push_step_plai
 The stack window must lie in Kraken's data memory, as for `call`.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model
 

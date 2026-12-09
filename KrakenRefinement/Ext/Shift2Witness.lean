@@ -66,19 +66,19 @@ def shift2Bytes : List (List Nat) :=
 /-- `shift2Prog` at 0x401000, no GOT. -/
 def shift2Image : Image := ⟨0x401000, shift2Prog, shift2Bytes, []⟩
 
-theorem shift2_noWrap : shift2Image.NoWrap := by decide +kernel
+theorem shift2_wf : shift2Image.WF := by decide +kernel
 
 /-- Every instruction encodes, at its address, to exactly its bytes above. -/
 theorem shift2Image_check : shift2Image.check = true := by decide +kernel
 
 /-- The `Host` of `shift2Prog`. -/
-@[instance_reducible] def shift2Host : Host := shift2Image.host shift2_noWrap
+@[instance_reducible] def shift2Host : Host := shift2Image.host shift2_wf
 
 section
 attribute [local instance] shift2Host
 
 theorem shift2_encodable : Encodable Enc.enc (fun _ => {}) :=
-  shift2Image.encodable shift2_noWrap shift2Image_check
+  shift2Image.encodable shift2_wf shift2Image_check
 
 theorem shift2Host_progIn : ProgIn S_ext Host.prog := shift2Prog_progIn
 
@@ -117,7 +117,7 @@ def startRcl : MachineState := ⟨{ regs := { rax := 0x8000000000000001 } }, Hos
 theorem shift2_start_R [SailChoice] (hne : Nonempty SailChoice.src.α) (d : Reg64s) (k : Nat)
     (hk : k ≤ 27) :
     ∃ σ, R Enc.enc (fun _ => {}) ⟨{ regs := d }, Host.addrOf k⟩ σ :=
-  rTotal Enc.enc (fun _ => {}) _ hne shift2_encodable (shift2Image.codeConsistent shift2_noWrap _)
+  rTotal Enc.enc (fun _ => {}) _ hne shift2_encodable (shift2Image.codeConsistent shift2_wf _)
     (fun _ ha => absurd ha (Std.ExtHashMap.not_mem_empty))
     (shift2_canonical k hk) (fun _ _ _ h => Std.ExtHashMap.not_mem_empty h)
 

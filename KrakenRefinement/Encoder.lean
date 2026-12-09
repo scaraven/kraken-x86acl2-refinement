@@ -9,6 +9,7 @@ import KrakenRefinement.Encoder.Core
 `test/encoder-vs-elf/` (leanXMSS ELF, directive by directive) and `test/genc/` (gate G-enc).
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 namespace KrakenRefinement.Enc
 
 /-- The concrete encoder. -/

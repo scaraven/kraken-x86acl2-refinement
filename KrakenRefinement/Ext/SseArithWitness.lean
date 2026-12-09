@@ -76,13 +76,13 @@ def arithBytes : List (List Nat) :=
 /-- `arithProg` at 0x401000, no GOT. -/
 def arithImage : Image := ⟨0x401000, arithProg, arithBytes, []⟩
 
-theorem arith_noWrap : arithImage.NoWrap := by decide +kernel
+theorem arith_wf : arithImage.WF := by decide +kernel
 
 /-- Every instruction encodes under `Enc.encX`, at its address, to exactly its bytes above. -/
 theorem arithImage_checkX : arithImage.checkX = true := by decide +kernel
 
 /-- The `Host` of `arithProg`. -/
-@[instance_reducible] def arithHost : Host := arithImage.host arith_noWrap
+@[instance_reducible] def arithHost : Host := arithImage.host arith_wf
 
 /-- The start vector registers: zmm1 = 2^300 + the dwords `4 3 2 0xffffffff`, zmm2 = the dwords
 `0x10 0x20 0x30 2`. -/
@@ -113,7 +113,7 @@ section
 attribute [local instance] arithHost
 
 theorem arith_encodableX : Encodable Enc.encX (fun _ => hintX0) :=
-  arithImage.encodableX arith_noWrap arithImage_checkX
+  arithImage.encodableX arith_wf arithImage_checkX
 
 theorem arithHost_progIn : ProgIn S_extX Host.prog := arithProg_progIn
 
@@ -147,7 +147,7 @@ def startArith : MachineState := ⟨{ regs := sseRegs0, zmms := arithZ0 }, Host.
 theorem arith_start_R [SailChoice] (hne : Nonempty SailChoice.src.α) :
     ∃ σ, R Enc.encX (fun _ => hintX0) startArith σ :=
   rTotal Enc.encX (fun _ => hintX0) _ hne arith_encodableX
-    (arithImage.codeConsistentX arith_noWrap _)
+    (arithImage.codeConsistentX arith_wf _)
     (fun _ ha => absurd ha Std.ExtHashMap.not_mem_empty)
     (arith_canonical 0 (by omega)) (fun _ _ _ h => absurd h Std.ExtHashMap.not_mem_empty)
 

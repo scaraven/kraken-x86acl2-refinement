@@ -12,6 +12,7 @@ byte 0 first) after one step of the instruction (`Instr.interp`, executed) from 
 registers `seed` that `test/hw/sse/sse_hw.c` also loads.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open KrakenRefinement KrakenRefinement.Programs
 
 def regs : List RegMm := [.mm0, .mm1, .mm2, .mm3, .mm4, .mm5, .mm6, .mm7, .mm8, .mm9, .mm10,
@@ -59,7 +60,7 @@ partial def drive : Effects → Except String MachineState
 
 /-- Kraken's vector registers after one step of `i` from `seed`, or an error message. -/
 def krakenAfter (i : Instr) : Except String RegZmms :=
-  letI : Labels := ⟨fun _ => 0, fun _ => 0⟩
+  letI : Labels := ⟨fun _ => some 0, fun _ => some 0⟩
   (·.data.zmms) <$> drive (i.interp { zmms := seed } ⟨0, 4⟩
     (fun d' => Effects.done ⟨d', 4⟩)
     (fun pc d' => Effects.done ⟨d', pc⟩))
@@ -68,7 +69,7 @@ def krakenAfter (i : Instr) : Except String RegZmms :=
 `c4`), unless its bytes were already printed (`seen`). -/
 def emit (seen : IO.Ref (List (List UInt8))) (nm : String) (h : Enc.HintX) (i : Instr)
     (d s w : Nat) : IO Unit :=
-  match Enc.encodeAtX ⟨fun _ => 0, fun _ => 0⟩ 0 h i, krakenAfter i with
+  match Enc.encodeAtX ⟨fun _ => some 0, fun _ => some 0⟩ 0 h i, krakenAfter i with
   | some bs, .ok z => do
     if (← seen.get).contains bs then return
     seen.modify (bs :: ·)

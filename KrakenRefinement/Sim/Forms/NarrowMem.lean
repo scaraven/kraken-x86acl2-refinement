@@ -42,7 +42,7 @@ instances: `movzbl %ah, %eax` is `0f b6 c4`; `movzwl %r10w, %r9d` is `45 0f b7 c
 
 example : S_narrowMem (.regular .W64 .W8 (.cmp (.mem ⟨some (.reg .rsp), none, .int64 112⟩)
       (.imm (.int64 1)))) ∧
-    Enc.encode ⟨fun _ => 0, fun _ => 0⟩ 0x401000 5 {} (.regular .W64 .W8
+    Enc.encode ⟨fun _ => some 0, fun _ => some 0⟩ 0x401000 5 {} (.regular .W64 .W8
       (.cmp (.mem ⟨some (.reg .rsp), none, .int64 112⟩) (.imm (.int64 1)))) =
       some [0x80, 0x7c, 0x24, 0x70, 0x01] :=
   ⟨.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl ⟨_, _, _, _, rfl⟩)))))))))),
@@ -50,27 +50,27 @@ example : S_narrowMem (.regular .W64 .W8 (.cmp (.mem ⟨some (.reg .rsp), none, 
 
 example : S_narrowMem (.regular .W64 .W32 (.movzx (.reg (.low .rdi .W32))
       (.mem ⟨some (.reg .rsi), some ⟨.rcx, .W8⟩, .int64 0⟩ : RegOrMem .W8))) ∧
-    Enc.encode ⟨fun _ => 0, fun _ => 0⟩ 0x401000 4 {} (.regular .W64 .W32 (.movzx
+    Enc.encode ⟨fun _ => some 0, fun _ => some 0⟩ 0x401000 4 {} (.regular .W64 .W32 (.movzx
       (.reg (.low .rdi .W32)) (.mem ⟨some (.reg .rsi), some ⟨.rcx, .W8⟩, .int64 0⟩ :
         RegOrMem .W8))) = some [0x0f, 0xb6, 0x3c, 0x0e] :=
   ⟨.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl ⟨_, _, _, _, rfl⟩))))))), by decide +kernel⟩
 
 example : S_narrowMem (.regular .W64 .W16 (.mov (.mem ⟨some (.reg .rdi), none, .int64 8⟩)
       (.regOrMem (.reg (.low .rax .W16))))) ∧
-    Enc.encode ⟨fun _ => 0, fun _ => 0⟩ 0x401000 4 {} (.regular .W64 .W16
+    Enc.encode ⟨fun _ => some 0, fun _ => some 0⟩ 0x401000 4 {} (.regular .W64 .W16
       (.mov (.mem ⟨some (.reg .rdi), none, .int64 8⟩) (.regOrMem (.reg (.low .rax .W16))))) =
       some [0x66, 0x89, 0x47, 0x08] :=
   ⟨.inr (.inl ⟨_, _, _, _, rfl⟩), by decide +kernel⟩
 
 example : S_narrowMem (.regular .W64 .W32 (.movzx (.reg (.low .rax .W32)) (.reg .ah : RegOrMem .W8))) ∧
-    Enc.encode ⟨fun _ => 0, fun _ => 0⟩ 0x401000 3 {} (.regular .W64 .W32
+    Enc.encode ⟨fun _ => some 0, fun _ => some 0⟩ 0x401000 3 {} (.regular .W64 .W32
       (.movzx (.reg (.low .rax .W32)) (.reg .ah : RegOrMem .W8))) = some [0x0f, 0xb6, 0xc4] :=
   ⟨.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr
     ⟨_, _, .inl rfl, rfl⟩))))))))))), by decide +kernel⟩
 
 example : S_narrowMem (.regular .W64 .W32 (.movzx (.reg (.low .r9 .W32))
       (.reg (.low .r10 .W16) : RegOrMem .W16))) ∧
-    Enc.encode ⟨fun _ => 0, fun _ => 0⟩ 0x401000 4 {} (.regular .W64 .W32 (.movzx
+    Enc.encode ⟨fun _ => some 0, fun _ => some 0⟩ 0x401000 4 {} (.regular .W64 .W32 (.movzx
       (.reg (.low .r9 .W32)) (.reg (.low .r10 .W16) : RegOrMem .W16))) =
       some [0x45, 0x0f, 0xb7, 0xca] :=
   ⟨.inr (.inr (.inr (.inr (.inr (.inr (.inl ⟨_, _, rfl⟩)))))), by decide +kernel⟩

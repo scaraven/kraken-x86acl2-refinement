@@ -13,6 +13,7 @@ import KrakenRefinement.Sim.Lib.Pop
   with flags.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model
 

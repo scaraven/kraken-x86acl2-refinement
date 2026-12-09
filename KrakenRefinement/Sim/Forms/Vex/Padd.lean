@@ -15,6 +15,7 @@ order, `packedAdd_comm`.
 the predicate `VexPaddRR`. The memory second source (`vpaddd x, x, [m]`) is not here.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.NarrowMem KrakenRefinement.Model.Vex
 open KrakenRefinement.Model.Simd

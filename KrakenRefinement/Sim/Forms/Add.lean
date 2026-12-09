@@ -11,6 +11,7 @@ Kraken reads it for register operands). The encoder emits `REX.W 01 /r` by defau
 `add_ge_rr_step`.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model
 

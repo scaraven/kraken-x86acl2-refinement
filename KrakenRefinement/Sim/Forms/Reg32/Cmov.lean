@@ -12,6 +12,7 @@ destination is zero-extended either way; the model's `x86_cmovcc` at operand siz
 close with `sim_gpr_rip`.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.AluReg
 open KrakenRefinement.Model.Reg32 KrakenRefinement.Sim.AluReg

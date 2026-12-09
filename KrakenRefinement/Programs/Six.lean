@@ -160,10 +160,10 @@ def sixSet : SetImage :=
 /-- The host program of `sixSet`. -/
 def sixImage : Image := sixSet.toImage
 
-theorem six_noWrap : sixImage.NoWrap := by decide +kernel
+theorem six_wf : sixImage.WF := by decide +kernel
 
 /-- The `Host` holding the six bodies at their ELF layout. -/
-@[instance_reducible] def sixHost : Host := sixImage.host six_noWrap
+@[instance_reducible] def sixHost : Host := sixImage.host six_wf
 
 /-- Every instruction has ELF bytes, so the layout sizes are the ELF sizes. -/
 theorem six_allPos : sixImage.allPos = true := by decide +kernel
@@ -171,12 +171,12 @@ theorem six_allPos : sixImage.allPos = true := by decide +kernel
 theorem six_check : sixImage.check = true := by decide +kernel
 
 theorem six_encodable : @Encodable sixHost Enc.enc (fun _ => {}) :=
-  sixImage.encodable six_noWrap six_check
+  sixImage.encodable six_wf six_check
 
 /-- No two code bytes collide, for any hints. -/
 theorem six_codeConsistent (hints : Nat → Enc.enc.Hint) :
     @CodeConsistent sixHost Enc.enc hints :=
-  sixImage.codeConsistent six_noWrap hints
+  sixImage.codeConsistent six_wf hints
 
 /-! Where each body sits in the host program, and its entry label's address. -/
 
@@ -200,7 +200,7 @@ theorem six_labels_nodup :
     (sixImage.prog.filterMap fun d => match d with | .label l => some l | _ => none).Nodup := by
   decide +kernel
 
-theorem six_entry : ∀ f ∈ sixSet.fns, sixImage.labels.label f.entry = .ofNat f.start := by
+theorem six_entry : ∀ f ∈ sixSet.fns, sixImage.labels.label? f.entry = some (.ofNat f.start) := by
   decide +kernel
 
 /-- `ProgIn` for the host program from `ProgIn` for the six bodies. -/

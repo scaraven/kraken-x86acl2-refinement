@@ -70,18 +70,18 @@ def vexCBytes : List (List Nat) :=
 /-- `vexCProg` at 0x401000, no GOT. -/
 def vexCImage : Image := ⟨0x401000, vexCProg, vexCBytes, []⟩
 
-theorem vexC_noWrap : vexCImage.NoWrap := by decide +kernel
+theorem vexC_wf : vexCImage.WF := by decide +kernel
 
 theorem vexCImage_checkX : vexCImage.checkX = true := by decide +kernel
 
 /-- The `Host` of `vexCProg`. -/
-@[instance_reducible] def vexCHost : Host := vexCImage.host vexC_noWrap
+@[instance_reducible] def vexCHost : Host := vexCImage.host vexC_wf
 
 section
 attribute [local instance] vexCHost
 
 theorem vexC_encodableX : Encodable Enc.encX (fun _ => hintX0) :=
-  vexCImage.encodableX vexC_noWrap vexCImage_checkX
+  vexCImage.encodableX vexC_wf vexCImage_checkX
 
 theorem vexCHost_progIn : ProgIn S_extX Host.prog := vexCProg_progIn
 

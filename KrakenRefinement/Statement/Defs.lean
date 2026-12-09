@@ -24,7 +24,7 @@ step-simulation proofs check against the model.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out
-open Kraken (Labels)
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 
 namespace KrakenRefinement
 

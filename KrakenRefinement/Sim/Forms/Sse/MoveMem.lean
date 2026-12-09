@@ -26,6 +26,7 @@ only at aligned addresses, the only ones at which Kraken's step is not `False`. 
 `instrSim_sseMovLoad`, `instrSim_sseMovStore` the four rows of each direction.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.NarrowMem KrakenRefinement.Model.Sse
 open KrakenRefinement.Sim.NarrowMem

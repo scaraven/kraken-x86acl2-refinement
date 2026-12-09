@@ -27,6 +27,7 @@ the kernel does not unfold; memory lookups go through `getElem?_pilotMem` becaus
 lookups do not reduce. Everything else is `decide +kernel` on closed terms.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out
 open KrakenRefinement.Model
 

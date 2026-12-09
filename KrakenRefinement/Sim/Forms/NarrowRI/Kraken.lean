@@ -23,7 +23,7 @@ variable [Host]
 
 /-- Kraken's immediate operand of instruction `k`, truncated to `n` bits. -/
 abbrev immK (k : Nat) (n : Nat) (e : ConstExpr) : BitVec n :=
-  (e.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate n
+  (e.interp! ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate n
 
 theorem bop_imm_instrEffect (k : Nat) (aw : Width) {w : Width} (o : BOp) (d : Reg w)
     (e : ConstExpr) (dat : MachineData) (P : MachineState → Prop) :

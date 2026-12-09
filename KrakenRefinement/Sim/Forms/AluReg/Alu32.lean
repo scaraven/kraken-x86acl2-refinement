@@ -12,6 +12,7 @@ a register is r8d..r15d (`rex32`). Kraken reads the low halves, computes in `Bit
 * `add`: all six flags defined (`addFlags32`), closed with `sim_gpr_flags_rip`.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.AluReg
 

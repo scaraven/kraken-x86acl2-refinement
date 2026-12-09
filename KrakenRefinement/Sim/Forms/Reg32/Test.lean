@@ -13,6 +13,7 @@ opcode list `IsAccG` includes `A9` (`Model/Forms/AluCarry/Acc.lean`). Nothing is
 flags; the proofs close with `logic_core` like `instrSim_testRR32` (AF undefined on both sides).
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.AluImm KrakenRefinement.Model.AluReg
 open KrakenRefinement.Sim.AluImm KrakenRefinement.Sim.AluReg
@@ -23,7 +24,7 @@ namespace KrakenRefinement.Sim.Reg32
 theorem enc_test_ri64 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Width}
     {r : Reg64} {e : ConstExpr} {bs : List UInt8}
     (he : Enc.encode L a n h (.regular aw .W64 (.test (.reg (.low r .W64)) (.imm e))) = some bs) :
-    let v := (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
+    let v := (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
     (bs = [rexRB .rax r, 0xF7, Enc.modrm 3 0 (Enc.regNum r)] ++ Enc.leBytes v 4 ∧
       Enc.inS 32 v) ∨
     (r = .rax ∧ bs = [0x48, 0xA9] ++ Enc.leBytes v 4 ∧ Enc.inS 32 v) := by
@@ -31,15 +32,15 @@ theorem enc_test_ri64 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Wi
   by_cases hr : r = .rax
   · subst hr
     rcases hn : h.noAcc <;>
-      by_cases c6 : Enc.inS 32 (@ConstExpr.interp L e ⟨a, a + 6⟩).toInt <;>
-      by_cases c7 : Enc.inS 32 (@ConstExpr.interp L e ⟨a, a + 7⟩).toInt <;>
+      by_cases c6 : Enc.inS 32 (@ConstExpr.interp! L e ⟨a, a + 6⟩).toInt <;>
+      by_cases c7 : Enc.inS 32 (@ConstExpr.interp! L e ⟨a, a + 7⟩).toInt <;>
       simp [Enc.testOp, Enc.withModRM, Enc.rmMod, Enc.digit, Enc.regCode, Enc.regMod, Enc.opsz,
         Enc.lits, Enc.isAcc, Enc.rex, hn, c6, c7, Enc.immFull, Enc.firstFit, Enc.resolve,
         Enc.Piece.len, Enc.leBytes, Enc.byteOr, show Enc.regNum .rax = 0 from rfl] at he ⊢
     all_goals
       obtain ⟨-, rfl⟩ := he
       simp [rexB, show Enc.regNum .rax = 0 from rfl, c6, c7]
-  · by_cases c7 : Enc.inS 32 (@ConstExpr.interp L e ⟨a, a + 7⟩).toInt <;>
+  · by_cases c7 : Enc.inS 32 (@ConstExpr.interp! L e ⟨a, a + 7⟩).toInt <;>
     cases r <;> first | exact absurd rfl hr |
       simp [Enc.testOp, Enc.withModRM, Enc.rmMod, Enc.digit, Enc.regCode, Enc.regMod, Enc.opsz,
         Enc.lits, Enc.isAcc, Enc.rex, c7, Enc.immFull, Enc.firstFit, Enc.resolve,
@@ -52,7 +53,7 @@ theorem enc_test_ri64 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Wi
 theorem enc_test_ri32 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Width}
     {r : Reg64} {e : ConstExpr} {bs : List UInt8}
     (he : Enc.encode L a n h (.regular aw .W32 (.test (.reg (.low r .W32)) (.imm e))) = some bs) :
-    let v := (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
+    let v := (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
     (bs = rex32 .rax r ++ [0xF7, Enc.modrm 3 0 (Enc.regNum r)] ++ Enc.leBytes v 4 ∧
       Enc.inSU 32 v) ∨
     (r = .rax ∧ bs = [0xA9] ++ Enc.leBytes v 4 ∧ Enc.inSU 32 v) := by
@@ -60,16 +61,16 @@ theorem enc_test_ri32 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Wi
   by_cases hr : r = .rax
   · subst hr
     rcases hn : h.noAcc <;>
-      by_cases c5 : Enc.inSU 32 (@ConstExpr.interp L e ⟨a, a + 5⟩).toInt <;>
-      by_cases c6 : Enc.inSU 32 (@ConstExpr.interp L e ⟨a, a + 6⟩).toInt <;>
+      by_cases c5 : Enc.inSU 32 (@ConstExpr.interp! L e ⟨a, a + 5⟩).toInt <;>
+      by_cases c6 : Enc.inSU 32 (@ConstExpr.interp! L e ⟨a, a + 6⟩).toInt <;>
       simp [Enc.testOp, Enc.withModRM, Enc.rmMod, Enc.digit, Enc.regCode, Enc.regMod, Enc.opsz,
         Enc.lits, Enc.isAcc, Enc.rex, hn, c5, c6, Enc.immFull, Enc.firstFit, Enc.resolve,
         Enc.Piece.len, Enc.leBytes, Enc.byteOr, show Enc.regNum .rax = 0 from rfl, rexOpt] at he ⊢
     all_goals
       obtain ⟨-, rfl⟩ := he
       simp [c5, c6]
-  · by_cases c6 : Enc.inSU 32 (@ConstExpr.interp L e ⟨a, a + 6⟩).toInt <;>
-    by_cases c7 : Enc.inSU 32 (@ConstExpr.interp L e ⟨a, a + 7⟩).toInt <;>
+  · by_cases c6 : Enc.inSU 32 (@ConstExpr.interp! L e ⟨a, a + 6⟩).toInt <;>
+    by_cases c7 : Enc.inSU 32 (@ConstExpr.interp! L e ⟨a, a + 7⟩).toInt <;>
     cases r <;> first | exact absurd rfl hr |
       simp [Enc.testOp, Enc.withModRM, Enc.rmMod, Enc.digit, Enc.regCode, Enc.regMod, Enc.opsz,
         Enc.lits, Enc.isAcc, Enc.rex, c6, c7, Enc.immFull, Enc.firstFit, Enc.resolve,
@@ -240,7 +241,7 @@ theorem instrSim_testRI64 : InstrSimFor Enc.enc TestRI64 := by
   obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
   have hshape := enc_test_ri64 hbs
   simp only at hshape
-  generalize hvv : (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+  generalize hvv : (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩) = x at hshape
   have hB : immK k e = BitVec.ofInt 64 x.toInt := by
     unfold immK
@@ -270,7 +271,7 @@ theorem instrSim_testRI32 : InstrSimFor Enc.enc TestRI32 := by
   obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
   have hshape := enc_test_ri32 hbs
   simp only at hshape
-  generalize hvv : (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+  generalize hvv : (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩) = x at hshape
   have hB : immK32 k e = BitVec.ofInt 32 x.toInt := by
     unfold immK32

@@ -13,6 +13,7 @@ model reads the 4 bytes and `wr32` zero-extends them. Model lemmas: `movoi32_ste
 (32-bit zero-extension), `fde_rex_plain_run`.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model
 
@@ -25,7 +26,7 @@ def MovRImm32 (i : Instr) : Prop :=
 theorem movRImm32_instrEffect [Host] (k : Nat) (aw : Width) (d : Reg64) (e : ConstExpr)
     (dat : MachineData) (P : MachineState → Prop) :
     (instrEffect k (.regular aw .W32 (.mov (.reg (.low d .W32)) (.imm e))) dat).All P ↔
-    P ⟨{ dat with regs := dat.regs.set64 d (((e.interp ⟨Host.addrOf k,
+    P ⟨{ dat with regs := dat.regs.set64 d (((e.interp! ⟨Host.addrOf k,
           Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)⟩).toBitVec.setWidth 32).setWidth 64) },
        Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)⟩ :=
   Iff.rfl
@@ -36,12 +37,12 @@ theorem enc_movRImm32 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Wi
     (he : Enc.encode L a n h (.regular aw .W32 (.mov (.reg (.low d .W32)) (.imm e))) = some bs) :
     let hd : List UInt8 := if 8 ≤ Enc.regNum d then [0x41, UInt8.ofNat (0xb8 + Enc.regNum d % 8)]
       else [UInt8.ofNat (0xb8 + Enc.regNum d % 8)]
-    bs = hd ++ Enc.leBytes (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt 4 := by
+    bs = hd ++ Enc.leBytes (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt 4 := by
   simp only [Enc.encode, Enc.encodeAt, Enc.operationForms, Enc.movOp, Enc.opsz, Enc.withOpReg,
     Enc.regCode, Enc.lits, Enc.immFull] at he
   cases d <;>
-  · by_cases c5 : Enc.inSU 32 (@ConstExpr.interp L e ⟨a, a + 5⟩).toInt <;>
-    by_cases c6 : Enc.inSU 32 (@ConstExpr.interp L e ⟨a, a + 6⟩).toInt <;>
+  · by_cases c5 : Enc.inSU 32 (@ConstExpr.interp! L e ⟨a, a + 5⟩).toInt <;>
+    by_cases c6 : Enc.inSU 32 (@ConstExpr.interp! L e ⟨a, a + 6⟩).toInt <;>
     simp [c5, c6, Enc.rex, Enc.regNum, Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.leBytes] at he ⊢
     <;> obtain ⟨rfl, rfl⟩ := he <;> simp
 
@@ -77,10 +78,10 @@ theorem instrSim_movRImm32 : InstrSimFor Enc.enc MovRImm32 := by
   have hb' := bytes_getD hbytes
   obtain ⟨ho1, ho2, hplain, hrex⟩ := movoi_decode d
   simp only at hshape
-  generalize hvv : (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+  generalize hvv : (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩) = v at hshape
   have hval : (rbAcc 4 (fun j => ((Enc.leBytes v.toInt 4)[j]?.getD 0).toBitVec) 4).setWidth 64 =
-      ((e.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)⟩).toBitVec.setWidth
+      ((e.interp! ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)⟩).toBitVec.setWidth
         32).setWidth 64 := by
     rw [rbAcc_leBytes, imm32_value, ← hvv, ← hlen]
     rfl

@@ -11,6 +11,7 @@ there with `wr64`. The stack window must lie in Kraken's data memory (otherwise 
 `Effects.All` is `False`), which also gives its canonicity.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model
 
@@ -28,7 +29,7 @@ theorem call_instrEffect [Host] (k : Nat) (aw w : Width) (e : ConstExpr) (dat : 
       (Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)).toBitVec
       (fun d' => Effects.done ⟨d',
         Int64.ofBitVec (Host.addrOf k + Int64.ofNat (Host.layout.instrSize k) +
-          e.interp ⟨Host.addrOf k,
+          e.interp! ⟨Host.addrOf k,
             Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)⟩).toBitVec⟩)).All
       P := Iff.rfl
 
@@ -36,10 +37,10 @@ theorem enc_call {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw w : Width
     {e : ConstExpr} {bs : List UInt8}
     (he : Enc.encode L a n h (.regular aw w (.call (.rel e))) = some bs) :
     n = bs.length ∧
-    let v := (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
+    let v := (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
     bs = 0xE8 :: Enc.leBytes v 4 ∧ Enc.inS 32 v := by
   simp only [Enc.encode, Enc.encodeAt, Enc.operationForms, Enc.branchOp, Enc.lits] at he
-  by_cases c32 : Enc.inS 32 (@ConstExpr.interp L e ⟨a, a + 5⟩).toInt <;>
+  by_cases c32 : Enc.inS 32 (@ConstExpr.interp! L e ⟨a, a + 5⟩).toInt <;>
   simp [c32, Enc.firstFit, Enc.resolve, Enc.Piece.len] at he <;>
   obtain ⟨rfl, rfl⟩ := he <;>
   simp [c32]
@@ -62,7 +63,7 @@ theorem instrSim_call : InstrSimFor Enc.enc Call := by
   have hb' := bytes_getD hbytes
   have hpc' : s.pc.toBitVec = (Host.addrOf k).toBitVec := by rw [hpc]
   simp only at hshape
-  generalize hvv : (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+  generalize hvv : (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩).toInt = v at hshape
   obtain ⟨rfl, hv⟩ := hshape
   have hsize : Host.layout.instrSize k = 5 := by rw [← hlen]; simp
@@ -79,7 +80,7 @@ theorem instrSim_call : InstrSimFor Enc.enc Call := by
   have ht : s.pc.toBitVec + 5#64 +
       (rbAcc 4 (fun j => ((Enc.leBytes v 4)[j]?.getD 0).toBitVec) 4).signExtend 64 =
       (Host.addrOf k + .ofNat (Host.layout.instrSize k) +
-        e.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec := by
+        e.interp! ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec := by
     rw [rbAcc_leBytes, signExtend_ofInt (w := 8 * 4) (by decide) (by decide) hv, ← hvv,
       Int64.toBitVec_add, hret, ← int64_toBitVec, ← hlen]
     rfl

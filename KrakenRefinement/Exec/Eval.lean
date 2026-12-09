@@ -27,6 +27,7 @@ at the result (`evalT_eventually`). The fuzz runner's per-directive step (`evalE
 failing jump continuation) returns data of a `step1` leaf (`fuzzStep_leaf`).
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 namespace KrakenRefinement.Exec
 
 section General

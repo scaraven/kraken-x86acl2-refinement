@@ -14,6 +14,7 @@ import KrakenRefinement.Model.Forms.AluImm.AluRI8
   undefined on both sides.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.AluImm
 
@@ -33,15 +34,15 @@ def AndRI8 (i : Instr) : Prop :=
 theorem enc_and_ri8 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Width}
     {r : Reg64} {e : ConstExpr} {bs : List UInt8}
     (he : Enc.encode L a n h (.regular aw .W8 (.and (.reg (.low r .W8)) (.imm e))) = some bs) :
-    let v := (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
+    let v := (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
     (bs = setccRex r ++ [0x80, Enc.modrm 3 4 (Enc.regNum r)] ++ Enc.leBytes v 1 ∧ Enc.inSU 8 v) ∨
     (r = .rax ∧ bs = [0x24] ++ Enc.leBytes v 1 ∧ Enc.inSU 8 v) := by
   simp only [Enc.encode, Enc.encodeAt, Enc.operationForms] at he
   by_cases hr : r = .rax
   · subst hr
     rcases hn : h.noAcc <;>
-      by_cases c2 : Enc.inSU 8 (@ConstExpr.interp L e ⟨a, a + 2⟩).toInt <;>
-      by_cases c3 : Enc.inSU 8 (@ConstExpr.interp L e ⟨a, a + 3⟩).toInt <;>
+      by_cases c2 : Enc.inSU 8 (@ConstExpr.interp! L e ⟨a, a + 2⟩).toInt <;>
+      by_cases c3 : Enc.inSU 8 (@ConstExpr.interp! L e ⟨a, a + 3⟩).toInt <;>
       simp [Enc.aluOp, Enc.withModRM, Enc.rmMod, Enc.digit, Enc.regCode, Enc.regMod, Enc.opsz,
         Enc.lits, Enc.isAcc, Enc.rex, hn, c2, c3, Enc.immFull, Enc.firstFit, Enc.resolve,
         Enc.Piece.len, Enc.leBytes, Enc.byteOr, show Enc.regNum .rax = 0 from rfl] at he ⊢
@@ -51,7 +52,7 @@ theorem enc_and_ri8 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Widt
   · have hacc : Enc.isAcc (Reg.low r .W8) = false := by
       cases r <;> first | exact absurd rfl hr | rfl
     by_cases h3 : Enc.regNum r < 4
-    · by_cases c3 : Enc.inSU 8 (@ConstExpr.interp L e ⟨a, a + 3⟩).toInt <;>
+    · by_cases c3 : Enc.inSU 8 (@ConstExpr.interp! L e ⟨a, a + 3⟩).toInt <;>
       simp [Enc.aluOp, Enc.withModRM, Enc.rmMod, Enc.digit, Enc.regCode, Enc.regMod, Enc.opsz,
         Enc.lits, hacc, Enc.rex, c3, Enc.immFull, Enc.firstFit, Enc.resolve,
         Enc.Piece.len, Enc.leBytes, show ¬ 8 ≤ Enc.regNum r by omega,
@@ -60,14 +61,14 @@ theorem enc_and_ri8 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Widt
         obtain ⟨-, rfl⟩ := he
         simp [setccRex, c3, hr, show ¬ 8 ≤ Enc.regNum r by omega, show ¬ 4 ≤ Enc.regNum r by omega]
     · by_cases h8 : 8 ≤ Enc.regNum r
-      · by_cases c4 : Enc.inSU 8 (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt <;>
+      · by_cases c4 : Enc.inSU 8 (@ConstExpr.interp! L e ⟨a, a + 4⟩).toInt <;>
         simp [Enc.aluOp, Enc.withModRM, Enc.rmMod, Enc.digit, Enc.regCode, Enc.regMod, Enc.opsz,
           Enc.lits, hacc, Enc.rex, c4, h8, Enc.immFull, Enc.firstFit, Enc.resolve,
           Enc.Piece.len, Enc.leBytes, show ¬ Enc.regNum r < 8 by omega] at he ⊢
         all_goals
           obtain ⟨-, rfl⟩ := he
           simp [setccRex, c4, hr, h8]
-      · by_cases c4 : Enc.inSU 8 (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt <;>
+      · by_cases c4 : Enc.inSU 8 (@ConstExpr.interp! L e ⟨a, a + 4⟩).toInt <;>
         simp [Enc.aluOp, Enc.withModRM, Enc.rmMod, Enc.digit, Enc.regCode, Enc.regMod, Enc.opsz,
           Enc.lits, hacc, Enc.rex, c4, h8, Enc.immFull, Enc.firstFit, Enc.resolve,
           Enc.Piece.len, Enc.leBytes, show 4 ≤ Enc.regNum r by omega,
@@ -79,15 +80,15 @@ theorem enc_and_ri8 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Widt
 theorem enc_test_ri8 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Width}
     {r : Reg64} {e : ConstExpr} {bs : List UInt8}
     (he : Enc.encode L a n h (.regular aw .W8 (.test (.reg (.low r .W8)) (.imm e))) = some bs) :
-    let v := (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
+    let v := (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
     (bs = setccRex r ++ [0xF6, Enc.modrm 3 0 (Enc.regNum r)] ++ Enc.leBytes v 1 ∧ Enc.inSU 8 v) ∨
     (r = .rax ∧ bs = [0xA8] ++ Enc.leBytes v 1 ∧ Enc.inSU 8 v) := by
   simp only [Enc.encode, Enc.encodeAt, Enc.operationForms] at he
   by_cases hr : r = .rax
   · subst hr
     rcases hn : h.noAcc <;>
-      by_cases c2 : Enc.inSU 8 (@ConstExpr.interp L e ⟨a, a + 2⟩).toInt <;>
-      by_cases c3 : Enc.inSU 8 (@ConstExpr.interp L e ⟨a, a + 3⟩).toInt <;>
+      by_cases c2 : Enc.inSU 8 (@ConstExpr.interp! L e ⟨a, a + 2⟩).toInt <;>
+      by_cases c3 : Enc.inSU 8 (@ConstExpr.interp! L e ⟨a, a + 3⟩).toInt <;>
       simp [Enc.testOp, Enc.withModRM, Enc.rmMod, Enc.digit, Enc.regCode, Enc.regMod, Enc.opsz,
         Enc.lits, Enc.isAcc, Enc.rex, hn, c2, c3, Enc.immFull, Enc.firstFit, Enc.resolve,
         Enc.Piece.len, Enc.leBytes, Enc.byteOr, show Enc.regNum .rax = 0 from rfl] at he ⊢
@@ -97,7 +98,7 @@ theorem enc_test_ri8 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Wid
   · have hacc : Enc.isAcc (Reg.low r .W8) = false := by
       cases r <;> first | exact absurd rfl hr | rfl
     by_cases h3 : Enc.regNum r < 4
-    · by_cases c3 : Enc.inSU 8 (@ConstExpr.interp L e ⟨a, a + 3⟩).toInt <;>
+    · by_cases c3 : Enc.inSU 8 (@ConstExpr.interp! L e ⟨a, a + 3⟩).toInt <;>
       simp [Enc.testOp, Enc.withModRM, Enc.rmMod, Enc.digit, Enc.regCode, Enc.regMod, Enc.opsz,
         Enc.lits, hacc, Enc.rex, c3, Enc.immFull, Enc.firstFit, Enc.resolve,
         Enc.Piece.len, Enc.leBytes, Enc.byteOr, show ¬ 8 ≤ Enc.regNum r by omega,
@@ -106,14 +107,14 @@ theorem enc_test_ri8 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Wid
         obtain ⟨-, rfl⟩ := he
         simp [setccRex, c3, hr, show ¬ 8 ≤ Enc.regNum r by omega, show ¬ 4 ≤ Enc.regNum r by omega]
     · by_cases h8 : 8 ≤ Enc.regNum r
-      · by_cases c4 : Enc.inSU 8 (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt <;>
+      · by_cases c4 : Enc.inSU 8 (@ConstExpr.interp! L e ⟨a, a + 4⟩).toInt <;>
         simp [Enc.testOp, Enc.withModRM, Enc.rmMod, Enc.digit, Enc.regCode, Enc.regMod, Enc.opsz,
           Enc.lits, hacc, Enc.rex, c4, h8, Enc.immFull, Enc.firstFit, Enc.resolve,
           Enc.Piece.len, Enc.leBytes, Enc.byteOr, show ¬ Enc.regNum r < 8 by omega] at he ⊢
         all_goals
           obtain ⟨-, rfl⟩ := he
           simp [setccRex, c4, hr, h8]
-      · by_cases c4 : Enc.inSU 8 (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt <;>
+      · by_cases c4 : Enc.inSU 8 (@ConstExpr.interp! L e ⟨a, a + 4⟩).toInt <;>
         simp [Enc.testOp, Enc.withModRM, Enc.rmMod, Enc.digit, Enc.regCode, Enc.regMod, Enc.opsz,
           Enc.lits, hacc, Enc.rex, c4, h8, Enc.immFull, Enc.firstFit, Enc.resolve,
           Enc.Piece.len, Enc.leBytes, Enc.byteOr, show 4 ≤ Enc.regNum r by omega,
@@ -234,7 +235,7 @@ theorem status_from_result8 (v : BitVec 8) (r : StatusFlags.from_result.Remainin
     apply BitVec.eq_of_toNat_eq
     simp [BitVec.take, BitVec.extractLsb'_toNat]
     omega
-  have hp : ((v.take 8).cpop_ % 2 == BitVec.zero _) = (bitCount (v.toNat % 256) % 2 == 0) := by
+  have hp : ((v.take 8).cpop % 2 == BitVec.zero _) = (bitCount (v.toNat % 256) % 2 == 0) := by
     rw [e, pf_eq]
     simp [Nat.mod_eq_of_lt v.isLt]
   simp only [StatusFlags.from_result, hp]
@@ -246,7 +247,7 @@ variable [Host] (k : Nat) (aw : Width) (d : Reg64) (e : ConstExpr) (dat : Machin
 
 /-- Kraken's immediate operand of instruction `k` at 8 bits. -/
 abbrev immK8 (e : ConstExpr) : BitVec 8 :=
-  (e.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 8
+  (e.interp! ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 8
 
 theorem testImm8_instrEffect :
     (instrEffect k (.regular aw .W8 (.test (.reg (.low d .W8)) (.imm e))) dat).All P ↔
@@ -270,7 +271,7 @@ end Kraken
 
 theorem immK8_eq [Host] {hints : Nat → Enc.enc.Hint} {k : Nat} {e : ConstExpr} {bs : List UInt8}
     (hlen : bs.length = Host.layout.instrSize k) :
-    immK8 k e = BitVec.ofInt 8 (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+    immK8 k e = BitVec.ofInt 8 (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
       (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩).toInt := by
   unfold immK8
   rw [← hlen, BitVec.truncate_eq_setWidth, Int64.toInt, ofInt8_toInt]
@@ -358,7 +359,7 @@ theorem instrSim_testRI8 : InstrSimFor Enc.enc TestRI8 := by
   obtain ⟨f, hf, -⟩ := hR.flags
   have hA := hR.regs.1 d
   generalize s.data.regs.get64 d = A at hstep hA
-  generalize (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+  generalize (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩).toInt = v at hstep hshape
   have hpre := alu_ri8_start hm hR.pc.1 hbytes hcan 0 (by decide) 0xF6 0xA8 7 (by decide)
     (by simp [IsAcc]) (by decide) (by simp [accNum])
@@ -396,7 +397,7 @@ theorem instrSim_andRI8 : InstrSimFor Enc.enc AndRI8 := by
   obtain ⟨f, hf, -⟩ := hR.flags
   have hA := hR.regs.1 d
   generalize s.data.regs.get64 d = A at hstep hA
-  generalize (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+  generalize (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
     (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩).toInt = v at hstep hshape
   have hpre := alu_ri8_start hm hR.pc.1 hbytes hcan 4 (by decide) 0x80 0x24 3 (by decide)
     (by simp [IsAcc]) (by decide) (by simp [accNum])

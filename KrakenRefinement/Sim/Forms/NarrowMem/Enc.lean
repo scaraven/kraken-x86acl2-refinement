@@ -11,6 +11,7 @@ value `v` taken over the whole instruction, and `T` the resolved tail. The proof
 the generic `firstFit_mem` and `resolve_split` rather than a case split at concrete offsets.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open KrakenRefinement.Model
 
 namespace KrakenRefinement.Sim.NarrowMem
@@ -30,7 +31,7 @@ ModRM `reg` field `rg` and `rm` field `rm`, SIB bytes `S`, tail bytes `T`, the d
 `v` over the whole instruction; `z` is the side condition of the `mod = 00` form. -/
 def CShape (L : Labels) (a : Int64) (P : List UInt8) (rg rm : Nat) (S : List UInt8) (z : Prop)
     (e : ConstExpr) (T : List UInt8) (bs : List UInt8) : Prop :=
-  let v := (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
+  let v := (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
   (bs = P ++ Enc.modrm 0 rg rm :: (S ++ T) ∧ v = 0 ∧ z) ∨
   (bs = P ++ Enc.modrm 1 rg rm :: (S ++ (Enc.leBytes v 1 ++ T)) ∧ Enc.inS 8 v) ∨
   (bs = P ++ Enc.modrm 2 rg rm :: (S ++ (Enc.leBytes v 4 ++ T)) ∧ Enc.inS 32 v)
@@ -44,7 +45,7 @@ def AShape (L : Labels) (a : Int64) (P : List UInt8) (rg : Nat) (b : Reg64) (ix 
 def pieceRes (L : Labels) (p : Std.Rco Int64) : Enc.Piece → Option (List UInt8)
   | .lit b => some [b]
   | .num e n ok =>
-    let v := (@ConstExpr.interp L e p).toInt
+    let v := (@ConstExpr.interp! L e p).toInt
     if ok v then some (Enc.leBytes v n) else none
 
 theorem resolve_eq (L : Labels) (a : Int64) (ps : List Enc.Piece) :
@@ -154,7 +155,7 @@ theorem ff_shape {L : Labels} {a : Int64} {H : List UInt8} {rg rm : Nat} {S : Li
       Enc.Piece.lit (Enc.modrm x.1 rg rm) :: (Enc.lits S ++ x.2)).flatMap fun body =>
         [tl].map fun t => Enc.lits H ++ body ++ t) = some bs) :
     ∃ T, (tl.mapM (pieceRes L ⟨a, a + Int64.ofNat bs.length⟩)).map List.flatten = some T ∧
-      let v := (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
+      let v := (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
       (bs = H ++ Enc.modrm 0 rg rm :: (S ++ T) ∧ v = 0 ∧ z = true) ∨
       (bs = H ++ Enc.modrm 1 rg rm :: (S ++ (Enc.leBytes v 1 ++ T)) ∧ Enc.inS 8 v) ∨
       (bs = H ++ Enc.modrm 2 rg rm :: (S ++ (Enc.leBytes v 4 ++ T)) ∧ Enc.inS 32 v) := by

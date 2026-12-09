@@ -11,6 +11,7 @@ rbx rsp rbp rsi rdi r8..r15, `rsp` written as 0 and not used), then the sixteen 
 of Kraken's `Instr.interp` (executed). Run by `vex_gpr_hw.c`, checked by `check_mulx.py`.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open KrakenRefinement KrakenRefinement.Programs
 
 def gprs : List Reg64 := [.rax, .rcx, .rdx, .rbx, .rsp, .rbp, .rsi, .rdi, .r8, .r9, .r10, .r11,
@@ -43,7 +44,7 @@ def start (src x y : Nat) : Reg64s :=
   (r.set64 .rdx (BitVec.ofNat 64 x)).set64 (gpr src) (BitVec.ofNat 64 y)
 
 def krakenAfter (i : Instr) (r : Reg64s) : Except String Reg64s :=
-  letI : Labels := ⟨fun _ => 0, fun _ => 0⟩
+  letI : Labels := ⟨fun _ => some 0, fun _ => some 0⟩
   (·.data.regs) <$> drive (i.interp { regs := r } ⟨0, 4⟩
     (fun d' => Effects.done ⟨d', 4⟩)
     (fun pc d' => Effects.done ⟨d', pc⟩))
@@ -73,7 +74,7 @@ def main : IO Unit := do
                 (.reg (.low (gpr c) .W32)))
           let nm := s!"mulx{wn}-{a}-{b}-{c}-v{n}"
           let r := start c x y
-          match Enc.encodeAtX ⟨fun _ => 0, fun _ => 0⟩ 0 ({}, { vex3 := v3 }) i,
+          match Enc.encodeAtX ⟨fun _ => some 0, fun _ => some 0⟩ 0 ({}, { vex3 := v3 }) i,
               krakenAfter i r with
           | some bs, .ok r' => do
             if v3 && (← seen.get).contains bs then continue

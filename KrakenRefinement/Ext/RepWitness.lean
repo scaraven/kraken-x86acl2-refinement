@@ -41,7 +41,7 @@ open KrakenRefinement.Sim KrakenRefinement.Programs KrakenRefinement.Sim.Rep
 namespace KrakenRefinement.Ext
 
 /-- Every code byte of the host of `f` lies below `e`, the end of `f`'s laid-out program. -/
-theorem image_byteAddr_lt {f : Image} (hw : f.NoWrap) {e : Nat}
+theorem image_byteAddr_lt {f : Image} (hw : f.WF) {e : Nat}
     (hend : f.base + (f.exeProg.map (·.size)).sum = e) (he : e < 2 ^ 64)
     (hints : Nat → Enc.enc.Hint) {k j : Nat}
     (hj : j < (@codeBytes (f.host hw) Enc.enc hints k).length) :
@@ -71,13 +71,13 @@ def stringBytes : List (List Nat) :=
 /-- `stringProg` at 0x401000, no GOT. -/
 def stringImage : Image := ⟨0x401000, stringProg, stringBytes, []⟩
 
-theorem string_noWrap : stringImage.NoWrap := by decide +kernel
+theorem string_wf : stringImage.WF := by decide +kernel
 
 /-- Every instruction encodes, at its address, to exactly its bytes above. -/
 theorem stringImage_check : stringImage.check = true := by decide +kernel
 
 /-- The `Host` of `stringProg`. -/
-@[instance_reducible] def stringHost : Host := stringImage.host string_noWrap
+@[instance_reducible] def stringHost : Host := stringImage.host string_wf
 
 /-- The data memory of `startRep`: `11 22 00 00` at 0x600000. -/
 def repMem : DataMem := ([0x11, 0x22, 0, 0] : List UInt8).At (0x600000 : BitVec 64)
@@ -86,7 +86,7 @@ section
 attribute [local instance] stringHost
 
 theorem string_encodable : Encodable Enc.enc (fun _ => {}) :=
-  stringImage.encodable string_noWrap stringImage_check
+  stringImage.encodable string_wf stringImage_check
 
 theorem stringHost_progIn : ProgIn S_ext Host.prog := stringProg_progIn
 
@@ -150,7 +150,7 @@ theorem string_end : stringImage.base + (stringImage.exeProg.map (·.size)).sum 
 /-- No code byte is in `repMem` (0x600000-0x600003). -/
 theorem repMem_codeDisjoint (hints : Nat → Enc.enc.Hint) : CodeDisjoint Enc.enc hints repMem :=
   fun _ _ hj hm => by
-    have h1 := image_byteAddr_lt string_noWrap string_end (by decide) hints hj
+    have h1 := image_byteAddr_lt string_wf string_end (by decide) hints hj
     have h2 := range_of_mem_At (by decide) hm
     simp at h2
     omega
@@ -158,7 +158,7 @@ theorem repMem_codeDisjoint (hints : Nat → Enc.enc.Hint) : CodeDisjoint Enc.en
 /-- `R` holds for `startRep`. -/
 theorem startRep_R [SailChoice] (hne : Nonempty SailChoice.src.α) :
     ∃ σ, R Enc.enc (fun _ => {}) startRep σ :=
-  rTotal Enc.enc (fun _ => {}) _ hne string_encodable (stringImage.codeConsistent string_noWrap _)
+  rTotal Enc.enc (fun _ => {}) _ hne string_encodable (stringImage.codeConsistent string_wf _)
     (fun a ha => by
       have h := range_of_mem_At (by decide) ha
       simp at h

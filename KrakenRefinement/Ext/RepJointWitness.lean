@@ -111,17 +111,17 @@ theorem repString64_intro {step : MachineData → (MachineData → Effects) → 
 def jointImage : Image :=
   ⟨0x401000, jointProg, [[0x53], [0x48, 0xF7, 0xE3], [0xF3, 0xA4], [0x5B], [0xFF, 0xE0]], []⟩
 
-theorem joint_noWrap : jointImage.NoWrap := by decide +kernel
+theorem joint_wf : jointImage.WF := by decide +kernel
 
 theorem jointImage_check : jointImage.check = true := by decide +kernel
 
-@[instance_reducible] def jointHost : Host := jointImage.host joint_noWrap
+@[instance_reducible] def jointHost : Host := jointImage.host joint_wf
 
 section
 attribute [local instance] jointHost
 
 theorem joint_encodable : Encodable Enc.enc (fun _ => {}) :=
-  jointImage.encodable joint_noWrap jointImage_check
+  jointImage.encodable joint_wf jointImage_check
 
 theorem jointHost_progIn : ProgIn S_ext Host.prog :=
   Programs3a20.progIn_mono (fun _ h => jointB_sound h)
@@ -140,7 +140,7 @@ theorem joint_end : jointImage.base + (jointImage.exeProg.map (·.size)).sum = 0
 theorem jointMem_codeDisjoint (hints : Nat → Enc.enc.Hint) :
     CodeDisjoint Enc.enc hints jointMem :=
   fun _ _ hj hm => by
-    have h1 := image_byteAddr_lt joint_noWrap joint_end (by decide) hints hj
+    have h1 := image_byteAddr_lt joint_wf joint_end (by decide) hints hj
     have h2 := jointMem_range hm
     omega
 
@@ -152,7 +152,7 @@ local macro "mem_eval" : tactic => `(tactic| rep_mem_eval [startJoint, jointData
 
 theorem startJoint_R [SailChoice] (hne : Nonempty SailChoice.src.α) :
     ∃ σ, R Enc.enc (fun _ => {}) startJoint σ :=
-  rTotal Enc.enc (fun _ => {}) _ hne joint_encodable (jointImage.codeConsistent joint_noWrap _)
+  rTotal Enc.enc (fun _ => {}) _ hne joint_encodable (jointImage.codeConsistent joint_wf _)
     (fun _ ha => canonical_of_lt (by have := jointMem_range ha; omega))
     (by simp only [startJoint, Image.host_addrOf]; decide +kernel) (jointMem_codeDisjoint _)
 
@@ -227,17 +227,17 @@ theorem headline_ext_step1X_joint [SailChoice] (hne : Nonempty SailChoice.src.α
 /-- `mulRetProg` at 0x401000, no GOT. -/
 def mulRetImage : Image := ⟨0x401000, mulRetProg, [[0x48, 0xF7, 0xE3], [0xC3]], []⟩
 
-theorem mulRet_noWrap : mulRetImage.NoWrap := by decide +kernel
+theorem mulRet_wf : mulRetImage.WF := by decide +kernel
 
 theorem mulRetImage_check : mulRetImage.check = true := by decide +kernel
 
-@[instance_reducible] def mulRetHost : Host := mulRetImage.host mulRet_noWrap
+@[instance_reducible] def mulRetHost : Host := mulRetImage.host mulRet_wf
 
 section
 attribute [local instance] mulRetHost
 
 theorem mulRet_encodable : Encodable Enc.enc (fun _ => {}) :=
-  mulRetImage.encodable mulRet_noWrap mulRetImage_check
+  mulRetImage.encodable mulRet_wf mulRetImage_check
 
 theorem mulRetHost_progIn : ProgIn S_ext Host.prog :=
   Programs3a20.progIn_mono (fun _ h => jointB_sound h) (progIn_of_all (fun _ h => h)
@@ -251,11 +251,11 @@ def startMulRet : MachineState := ⟨jointData, Host.addrOf 0⟩
 
 theorem startMulRet_R [SailChoice] (hne : Nonempty SailChoice.src.α) :
     ∃ σ, R Enc.enc (fun _ => {}) startMulRet σ :=
-  rTotal Enc.enc (fun _ => {}) _ hne mulRet_encodable (mulRetImage.codeConsistent mulRet_noWrap _)
+  rTotal Enc.enc (fun _ => {}) _ hne mulRet_encodable (mulRetImage.codeConsistent mulRet_wf _)
     (fun _ ha => canonical_of_lt (by have := jointMem_range ha; omega))
     (by simp only [startMulRet, Image.host_addrOf]; decide +kernel)
     (fun _ _ hj hm => by
-      have h1 := image_byteAddr_lt mulRet_noWrap mulRet_end (by decide) _ hj
+      have h1 := image_byteAddr_lt mulRet_wf mulRet_end (by decide) _ hj
       have h2 := jointMem_range hm
       omega)
 

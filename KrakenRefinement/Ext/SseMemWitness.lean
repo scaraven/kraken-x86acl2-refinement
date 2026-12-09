@@ -79,17 +79,17 @@ def memBytes : List (List Nat) :=
 /-- `memProg` at 0x401000, no GOT. -/
 def memImage : Image := ⟨0x401000, memProg, memBytes, []⟩
 
-theorem mem_noWrap : memImage.NoWrap := by decide +kernel
+theorem mem_wf : memImage.WF := by decide +kernel
 
 /-- Every instruction encodes under `Enc.encX`, at its address, to exactly its bytes above. -/
 theorem memImage_checkX : memImage.checkX = true := by decide +kernel
 
 /-- The `Host` of `memProg`. -/
-@[instance_reducible] def memHost : Host := memImage.host mem_noWrap
+@[instance_reducible] def memHost : Host := memImage.host mem_wf
 
 /-- Every code byte of the host of `f` under `Enc.encX` lies below `e`, the end of `f`'s laid-out
 program (`image_byteAddr_lt` for `Enc.encX`). -/
-theorem image_byteAddrX_lt {f : Image} (hw : f.NoWrap) {e : Nat}
+theorem image_byteAddrX_lt {f : Image} (hw : f.WF) {e : Nat}
     (hend : f.base + (f.exeProg.map (·.size)).sum = e) (he : e < 2 ^ 64)
     (hints : Nat → Enc.encX.Hint) {k j : Nat}
     (hj : j < (@codeBytes (f.host hw) Enc.encX hints k).length) :
@@ -138,7 +138,7 @@ section
 attribute [local instance] memHost
 
 theorem mem_encodableX : Encodable Enc.encX (fun _ => hintX0) :=
-  memImage.encodableX mem_noWrap memImage_checkX
+  memImage.encodableX mem_wf memImage_checkX
 
 theorem memHost_progIn : ProgIn S_extX Host.prog := memProg_progIn
 
@@ -180,7 +180,7 @@ theorem mem_end : memImage.base + (memImage.exeProg.map (·.size)).sum = 0x40100
 /-- No code byte is in `mem16` (0x600000-0x60000f). -/
 theorem mem16_codeDisjoint (hints : Nat → Enc.encX.Hint) : CodeDisjoint Enc.encX hints mem16 :=
   fun _ _ hj hm => by
-    have h1 := image_byteAddrX_lt mem_noWrap mem_end (by decide) hints hj
+    have h1 := image_byteAddrX_lt mem_wf mem_end (by decide) hints hj
     have h2 := range_of_mem_At (by decide) hm
     simp at h2
     omega
@@ -188,7 +188,7 @@ theorem mem16_codeDisjoint (hints : Nat → Enc.encX.Hint) : CodeDisjoint Enc.en
 /-- `R` holds for `startMem16`. -/
 theorem startMem16_R [SailChoice] (hne : Nonempty SailChoice.src.α) :
     ∃ σ, R Enc.encX (fun _ => hintX0) startMem16 σ :=
-  rTotal Enc.encX (fun _ => hintX0) _ hne mem_encodableX (memImage.codeConsistentX mem_noWrap _)
+  rTotal Enc.encX (fun _ => hintX0) _ hne mem_encodableX (memImage.codeConsistentX mem_wf _)
     (fun a ha => by
       have h := range_of_mem_At (by decide) ha
       simp at h

@@ -10,6 +10,7 @@ The encoder's `movOp` emits `89 /r` (source in ModRM `reg`), or `8B /r` under `s
 zero-extended, at 32 bits) into the destination; no flag changes.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.AluReg
 

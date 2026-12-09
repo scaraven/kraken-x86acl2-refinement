@@ -21,6 +21,7 @@ model runs one `x86_fetch_decode_execute` (`runModel 1`) from `buildσ` with the
 at 0x401000 and the 64 buffer bytes as data memory.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Lean KrakenRefinement KrakenRefinement.Programs KrakenRefinement.Check KrakenRefinement.Exec
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions Lockstep3
 
@@ -86,7 +87,7 @@ def showData (z : RegZmms) (mem : Nat → Option UInt8) : String :=
   s!"ok {zs} {ms}"
 
 def krakenAfter (i : Instr) (off : Nat) : String :=
-  letI : Labels := ⟨fun _ => 0, fun _ => 0⟩
+  letI : Labels := ⟨fun _ => some 0, fun _ => some 0⟩
   match drive (i.interp (start off) ⟨0x401000, 0x401010⟩ (fun d' => Effects.done ⟨d', 0x401010⟩)
       (fun pc d' => Effects.done ⟨d', pc⟩)) with
   | .ok s => showData s.data.zmms fun a => s.data.dmem[(BitVec.ofNat 64 a)]?
@@ -114,7 +115,7 @@ def emit : IO Unit := do
           for off in [0, 4, 8] do
             let r : AvxRegOrMem .W128 := .avx (.xmm (regs.getD x .mm0))
             let i : Instr := .avx .W64 .W128 (if st then mk (.mem m) r else mk r (.mem m))
-            match Enc.encodeAtX ⟨fun _ => 0, fun _ => 0⟩ 0x401000 hintX0 i with
+            match Enc.encodeAtX ⟨fun _ => some 0, fun _ => some 0⟩ 0x401000 hintX0 i with
             | some bs =>
               IO.println s!"{nm}-{dir}-x{x}-{fn}-off{off}\t{String.join (bs.map hexB)}\t{off}\t{krakenAfter i off}\t{modelAfter bs off}"
             | none => IO.eprintln s!"no encoding: {nm} {dir} {x} {fn}"

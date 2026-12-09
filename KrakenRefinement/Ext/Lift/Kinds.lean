@@ -20,6 +20,7 @@ own `Operation.interp` and `AvxOperation.interp`. On `.old Îº` it is `KindPost Î
 classes keep exactly their old meaning.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 namespace KrakenRefinement.Ext.Lift
 
 open KrakenRefinement.Sim KrakenRefinement.Lift

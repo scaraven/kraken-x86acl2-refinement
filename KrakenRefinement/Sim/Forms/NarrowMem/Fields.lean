@@ -11,6 +11,7 @@ import KrakenRefinement.Model.Forms.NarrowMem.Decode
 * `decode_one`: the whole fetch and decode of a one-byte opcode with ModRM (and SIB).
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.NarrowMem
 
@@ -37,7 +38,7 @@ theorem regIdx_bit {rex : BitVec 8} {k : BitVec 2} (r : Reg64)
 theorem tail_num {L : Labels} {p : Std.Rco Int64} {c : ConstExpr} {k : Nat} {ok : Int → Bool}
     {T : List UInt8}
     (h : (([Enc.Piece.num c k ok]).mapM (pieceRes L p)).map List.flatten = some T) :
-    T = Enc.leBytes (@ConstExpr.interp L c p).toInt k ∧ ok (@ConstExpr.interp L c p).toInt = true := by
+    T = Enc.leBytes (@ConstExpr.interp! L c p).toInt k ∧ ok (@ConstExpr.interp! L c p).toInt = true := by
   simp only [List.mapM_cons, List.mapM_nil, pieceRes] at h
   split at h
   · simp at h; exact ⟨h.symm, by assumption⟩
@@ -51,7 +52,7 @@ theorem cshape_split {L : Labels} {a : Int64} {P : List UInt8} {rg rm : Nat} {S 
     {z : Prop} {e : ConstExpr} {T bs : List UInt8} (h : CShape L a P rg rm S z e T bs) :
     (∃ t, bs = P ++ t) ∧ ∃ X, bs = X ++ T := by
   simp only [CShape] at h
-  generalize (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt = v at h
+  generalize (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt = v at h
   rcases h with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩
   · exact ⟨⟨_, rfl⟩, ⟨P ++ Enc.modrm 0 rg rm :: S, by simp⟩⟩
   · exact ⟨⟨_, rfl⟩, ⟨P ++ Enc.modrm 1 rg rm :: (S ++ Enc.leBytes v 1), by simp⟩⟩
@@ -173,7 +174,7 @@ theorem operand_bd {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
       (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 M).setWidth 48)
         rx (_get_modr_m_r_m (Enc.modrm md rg (rmB b none)).toBitVec)
         (_get_modr_m_mod (Enc.modrm md rg (rmB b none)).toBitVec) sb 0#3).run σ =
-        .ok (base + (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec,
+        .ok (base + (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec,
           (n : Int)) σ := by
   have hrb := regIdx_bit (k := 0#2) b hB
   by_cases h4 : Enc.regNum b % 8 = 4

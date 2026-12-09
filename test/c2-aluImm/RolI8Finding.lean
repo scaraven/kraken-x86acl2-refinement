@@ -22,6 +22,7 @@ and value). By inspection only, not stated here: that the model's step for `C0 C
 Check: `lake env lean test/c2-aluImm/RolI8Finding.lean` in the worktree.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.AluImm
 
@@ -42,7 +43,7 @@ theorem model_rol8_9 [SailChoice] (f : BitVec 32) (σ : XState) :
 /-- Kraken's count for `.imm8 9` at `.W8`. -/
 theorem kraken_count_9 [Labels] (dat : MachineData) (p : Std.Rco Int64) :
     (ShiftCountExpr.imm8 (ConstExpr.int64 (9 : Int64))).interpMasked dat p .W8 = 9 := by
-  simp only [ShiftCountExpr.interpMasked, ShiftCountExpr.interp, ConstExpr.interp]
+  simp only [ShiftCountExpr.interpMasked, ShiftCountExpr.interp, ConstExpr.interp!]
   decide
 
 /-- Kraken's `rol r8` for a masked count of at least 2: the low byte becomes the rotation, CF its

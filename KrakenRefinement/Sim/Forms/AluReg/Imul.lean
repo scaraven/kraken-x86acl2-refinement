@@ -12,6 +12,7 @@ bit and draws PF, AF, ZF, SF from the choice source; the simulated Kraken outcom
 model's four bits.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.AluReg
 

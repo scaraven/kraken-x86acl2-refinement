@@ -14,14 +14,16 @@ byte (`memcpy_allPos`), so the layout's sizes are the ELF's; the entry label is 
 
 namespace KrakenRefinement.Programs
 
-theorem memcpy_noWrap : memcpyFn.NoWrap := by decide +kernel
+theorem memcpy_wf : memcpyFn.WF := by decide +kernel
 
 /-- The `Host` of `memcpyFn` at its ELF layout. -/
-@[instance_reducible] def memcpyHost : Host := memcpyFn.host memcpy_noWrap
+@[instance_reducible] def memcpyHost : Host := memcpyFn.host memcpy_wf
 
 theorem memcpy_allPos : memcpyFn.allPos = true := by decide +kernel
 
-theorem memcpy_entry : memcpyFn.labels.label memcpyFn.entry = .ofNat memcpyFn.start := by decide +kernel
+theorem memcpy_entry :
+    memcpyFn.labels.label? memcpyFn.entry = some (.ofNat memcpyFn.start) := by
+  decide +kernel
 
 theorem memcpy_check : memcpyFn.check = true := by decide +kernel
 
@@ -30,12 +32,12 @@ theorem memcpy_code_infix : memcpyFn.code.IsInfixAt memcpyFn.prog 7 :=
   isInfixAt_of_isPrefixOf (by decide +kernel)
 
 theorem memcpy_encodable : @Encodable memcpyHost Enc.enc (fun _ => {}) :=
-  memcpyFn.encodable memcpy_noWrap memcpy_check
+  memcpyFn.encodable memcpy_wf memcpy_check
 
 /-- No two code bytes collide (needed by `RTotalStatement`), for any hints. -/
 theorem memcpy_codeConsistent (hints : Nat → Enc.enc.Hint) :
     @CodeConsistent memcpyHost Enc.enc hints :=
-  memcpyFn.codeConsistent memcpy_noWrap hints
+  memcpyFn.codeConsistent memcpy_wf hints
 
 /-- Negative control: with the last byte of the first ELF instruction flipped (`48 89 f8` to
 `48 89 f9`, `movq %rdi, %rcx`), the check fails. -/

@@ -13,6 +13,7 @@ allow is covered: mod = 00, 01 or 10, always with a SIB byte (`memOperandIdx`). 
 are `mov_load_sib_core` and `mov_store_sib_core`.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model
 
@@ -114,14 +115,14 @@ SIB byte anyway, index r13 sets REX.X) is `4f 89 0c 2c`. -/
 
 example : MovLoadIdx (.regular .W64 .W64 (.mov (.reg (.low .rax .W64))
       (.regOrMem (.mem ⟨some (.reg .rbx), some ⟨.rcx, .W64⟩, .int64 16⟩)))) ∧
-    Enc.encode ⟨fun _ => 0, fun _ => 0⟩ 0x401000 5 {} (.regular .W64 .W64 (.mov
+    Enc.encode ⟨fun _ => some 0, fun _ => some 0⟩ 0x401000 5 {} (.regular .W64 .W64 (.mov
       (.reg (.low .rax .W64)) (.regOrMem (.mem ⟨some (.reg .rbx), some ⟨.rcx, .W64⟩,
         .int64 16⟩)))) = some [0x48, 0x8b, 0x44, 0xcb, 0x10] :=
   ⟨⟨_, _, _, _, _, rfl⟩, by decide +kernel⟩
 
 example : MovStoreIdx (.regular .W64 .W64 (.mov (.mem ⟨some (.reg .r12), some ⟨.r13, .W8⟩,
       .int64 0⟩) (.regOrMem (.reg (.low .r9 .W64))))) ∧
-    Enc.encode ⟨fun _ => 0, fun _ => 0⟩ 0x401000 4 {} (.regular .W64 .W64 (.mov
+    Enc.encode ⟨fun _ => some 0, fun _ => some 0⟩ 0x401000 4 {} (.regular .W64 .W64 (.mov
       (.mem ⟨some (.reg .r12), some ⟨.r13, .W8⟩, .int64 0⟩) (.regOrMem (.reg (.low .r9 .W64))))) =
       some [0x4f, 0x89, 0x0c, 0x2c] :=
   ⟨⟨_, _, _, _, _, rfl⟩, by decide +kernel⟩

@@ -11,6 +11,7 @@ exactly like the pilot's `mov` with a memory operand (`89`/`8b`): `withModRM [] 
 `enc_lea_idx`). Every hint is covered.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open KrakenRefinement.Model
 
 namespace KrakenRefinement.Sim.MemAlu
@@ -30,9 +31,9 @@ theorem enc_memShape {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {i : Inst
   unfold MemShape sibOf rmOf
   by_cases h4 : Enc.regNum b % 8 = 4
   · have h5 : Enc.regNum b % 8 ≠ 5 := by omega
-    by_cases c0 : (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt = 0 <;>
-    by_cases c8 : Enc.inS 8 (@ConstExpr.interp L e ⟨a, a + 5⟩).toInt <;>
-    by_cases c32 : Enc.inS 32 (@ConstExpr.interp L e ⟨a, a + 8⟩).toInt <;>
+    by_cases c0 : (@ConstExpr.interp! L e ⟨a, a + 4⟩).toInt = 0 <;>
+    by_cases c8 : Enc.inS 8 (@ConstExpr.interp! L e ⟨a, a + 5⟩).toInt <;>
+    by_cases c32 : Enc.inS 32 (@ConstExpr.interp! L e ⟨a, a + 8⟩).toInt <;>
     cases hd : h.disp <;>
     simp [hd, h4, c0, c8, c32, Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.dispVal,
       Enc.dispFits] at he <;>
@@ -40,8 +41,8 @@ theorem enc_memShape {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {i : Inst
     simp [h4, c0, c8, c32, rexRB] <;>
     first | exact Or.inl ⟨rfl, rfl⟩ | exact Or.inr (Or.inl rfl) | exact Or.inr (Or.inr rfl)
   · by_cases h5 : Enc.regNum b % 8 = 5
-    · by_cases c8 : Enc.inS 8 (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt <;>
-      by_cases c32 : Enc.inS 32 (@ConstExpr.interp L e ⟨a, a + 7⟩).toInt <;>
+    · by_cases c8 : Enc.inS 8 (@ConstExpr.interp! L e ⟨a, a + 4⟩).toInt <;>
+      by_cases c32 : Enc.inS 32 (@ConstExpr.interp! L e ⟨a, a + 7⟩).toInt <;>
       cases hd : h.disp <;>
       simp [hd, h5, c8, c32, Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.dispVal,
         Enc.dispFits] at he <;>
@@ -49,9 +50,9 @@ theorem enc_memShape {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {i : Inst
       simp [h5, c8, c32, rexRB] <;>
       first | exact Or.inl ⟨rfl, rfl⟩ | exact Or.inr (Or.inl rfl) | exact Or.inr (Or.inr rfl) |
         exact Or.inl rfl | exact Or.inr rfl
-    · by_cases c0 : (@ConstExpr.interp L e ⟨a, a + 3⟩).toInt = 0 <;>
-      by_cases c8 : Enc.inS 8 (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt <;>
-      by_cases c32 : Enc.inS 32 (@ConstExpr.interp L e ⟨a, a + 7⟩).toInt <;>
+    · by_cases c0 : (@ConstExpr.interp! L e ⟨a, a + 3⟩).toInt = 0 <;>
+      by_cases c8 : Enc.inS 8 (@ConstExpr.interp! L e ⟨a, a + 4⟩).toInt <;>
+      by_cases c32 : Enc.inS 32 (@ConstExpr.interp! L e ⟨a, a + 7⟩).toInt <;>
       cases hd : h.disp <;>
       simp [hd, h4, h5, c0, c8, c32, Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.dispVal,
         Enc.dispFits] at he <;>
@@ -78,17 +79,17 @@ theorem enc_memShapeIdx {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {i : I
   rw [rex_eq] at he
   unfold MemShapeIdx sibIdx
   by_cases h5 : Enc.regNum b % 8 = 5
-  · by_cases c8 : Enc.inS 8 (@ConstExpr.interp L e ⟨a, a + 5⟩).toInt <;>
-    by_cases c32 : Enc.inS 32 (@ConstExpr.interp L e ⟨a, a + 8⟩).toInt <;>
+  · by_cases c8 : Enc.inS 8 (@ConstExpr.interp! L e ⟨a, a + 5⟩).toInt <;>
+    by_cases c32 : Enc.inS 32 (@ConstExpr.interp! L e ⟨a, a + 8⟩).toInt <;>
     cases hd : h.disp <;>
     simp [hd, h5, c8, c32, Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.dispVal,
       Enc.dispFits] at he <;>
     obtain ⟨rfl, rfl⟩ := he <;>
     simp [h5, c8, c32] <;>
     first | exact Or.inl rfl | exact Or.inr rfl
-  · by_cases c0 : (@ConstExpr.interp L e ⟨a, a + 4⟩).toInt = 0 <;>
-    by_cases c8 : Enc.inS 8 (@ConstExpr.interp L e ⟨a, a + 5⟩).toInt <;>
-    by_cases c32 : Enc.inS 32 (@ConstExpr.interp L e ⟨a, a + 8⟩).toInt <;>
+  · by_cases c0 : (@ConstExpr.interp! L e ⟨a, a + 4⟩).toInt = 0 <;>
+    by_cases c8 : Enc.inS 8 (@ConstExpr.interp! L e ⟨a, a + 5⟩).toInt <;>
+    by_cases c32 : Enc.inS 32 (@ConstExpr.interp! L e ⟨a, a + 8⟩).toInt <;>
     cases hd : h.disp <;>
     simp [hd, h5, c0, c8, c32, Enc.firstFit, Enc.resolve, Enc.Piece.len, Enc.dispVal,
       Enc.dispFits] at he <;>

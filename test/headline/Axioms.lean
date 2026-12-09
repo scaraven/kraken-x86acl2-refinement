@@ -209,7 +209,7 @@ non-vacuity and necessity witnesses. -/
 open KrakenRefinement.Lift in
 example : ∀ [Host] (_ : CodeFits) (_ : StackDiscipline Host.prog) {post : MachineState → Prop}
     (_ : ∀ s, post s → CanonSucc s) {s : MachineState} (_ : DomMargin s.data.dmem)
-    (_ : StackNear s.data) (_ : Eventually (step1 Host.exe) post s), Eventually step1C post s :=
+    (_ : StackNear s.data) (_ : Eventually (step1 Host.exe Host.gotSlot) post s), Eventually step1C post s :=
   fun hc hp _ hpost _ hm hn hev =>
     KrakenRefinement.Lift.eventually_step1C_of_step1 hc hp hpost hm hn hev
 example : RefinementStep1For Enc.enc S_xmss := headline_step1
@@ -279,7 +279,7 @@ def specRetOf (m : MachineData) : Int64 :=
 /-- leanVM's `Spec`. -/
 def Spec' [Host] (entry : Int64) (P : MachineData → Prop)
     (Q : MachineData → MachineData → Prop) : Prop :=
-  ∀ m, P m → Eventually (step1 Host.exe)
+  ∀ m, P m → Eventually (step1 Host.exe Host.gotSlot)
     (fun st ↦ st.pc = specRetOf m ∧ rspOf st.data = rspOf m + 8#64 ∧ Q m st.data)
     ⟨m, entry⟩
 

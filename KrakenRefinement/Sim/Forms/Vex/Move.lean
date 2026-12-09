@@ -17,6 +17,7 @@ together, for the predicate `VexMovRR`. The ymm *stores* to memory are not regis
 are not here (I-7).
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.NarrowMem KrakenRefinement.Model.Vex
 open KrakenRefinement.Sim.NarrowMem KrakenRefinement.Sim.Sse

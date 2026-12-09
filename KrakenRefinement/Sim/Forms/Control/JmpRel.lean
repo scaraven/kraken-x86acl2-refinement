@@ -8,11 +8,12 @@ import KrakenRefinement.Model.Forms.Control.Jmp
 operand size: neither Kraken nor the encoder reads them for `.rel`). The encoder emits `EB rel8`
 when the offset fits (or under `rel := .short`) and `E9 rel32` otherwise (or under
 `rel := .long`); the model lemmas are `jmp8_step` and `jmp32_step`. Kraken jumps to
-`p.upper + e.interp p`; the model to the end of the instruction plus the sign-extended offset,
+`p.upper + e.interp! p`; the model to the end of the instruction plus the sign-extended offset,
 which holds the value of `e` over the same range. The model checks that the target is canonical
 (`add_to_iptr`); Kraken does not, so its canonicity comes from `CanonSucc` of Kraken's successor.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
 open KrakenRefinement.Model KrakenRefinement.Model.Control
 
@@ -26,7 +27,7 @@ theorem jmpRel_instrEffect [Host] (k : Nat) (aw w : Width) (e : ConstExpr) (dat 
     (P : MachineState → Prop) :
     (instrEffect k (.regular aw w (.jmp (.rel e))) dat).All P ↔
     P ⟨dat, Int64.ofBitVec (Host.addrOf k + Int64.ofNat (Host.layout.instrSize k) +
-      e.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)⟩).toBitVec⟩ :=
+      e.interp! ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)⟩).toBitVec⟩ :=
   Iff.rfl
 
 /-- The encoder's bytes for `jmp e`: `EB rel8` or `E9 rel32`, the offset holding the value of `e`
@@ -35,13 +36,13 @@ theorem enc_jmp_rel {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw w : Wi
     {e : ConstExpr} {bs : List UInt8}
     (he : Enc.encode L a n h (.regular aw w (.jmp (.rel e))) = some bs) :
     n = bs.length ∧
-    let v := (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
+    let v := (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
     ((bs = 0xEB :: Enc.leBytes v 1 ∧ Enc.inS 8 v) ∨
      (bs = 0xE9 :: Enc.leBytes v 4 ∧ Enc.inS 32 v)) := by
   simp only [Enc.encode, Enc.encodeAt, Enc.operationForms, Enc.branchOp, Enc.relCands,
     Enc.lits] at he
-  by_cases c8 : Enc.inS 8 (@ConstExpr.interp L e ⟨a, a + 2⟩).toInt <;>
-  by_cases c32 : Enc.inS 32 (@ConstExpr.interp L e ⟨a, a + 5⟩).toInt <;>
+  by_cases c8 : Enc.inS 8 (@ConstExpr.interp! L e ⟨a, a + 2⟩).toInt <;>
+  by_cases c32 : Enc.inS 32 (@ConstExpr.interp! L e ⟨a, a + 5⟩).toInt <;>
   cases hd : h.rel <;>
   simp [hd, c8, c32, Enc.firstFit, Enc.resolve, Enc.Piece.len] at he <;>
   obtain ⟨rfl, rfl⟩ := he <;>
@@ -61,14 +62,14 @@ theorem instrSim_jmpRel : InstrSimFor Enc.enc JmpRel := by
   have hpc' : s.pc.toBitVec = (Host.addrOf k).toBitVec := by rw [hpc]
   -- Kraken's target
   let tgt : BitVec 64 := (Host.addrOf k + Int64.ofNat (Host.layout.instrSize k) +
-      e.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)⟩).toBitVec
+      e.interp! ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)⟩).toBitVec
   have htc : Canonical tgt := by simpa [tgt] using hC.1
   have hend : s.pc.toBitVec + BitVec.ofNat 64 bs.length =
       (Host.addrOf k + .ofNat (Host.layout.instrSize k)).toBitVec := by
     rw [toBitVec_add_ofNat, hpc', hlen]
   -- the model target, from any offset width `m` holding the value of `e`
   have htgt : ∀ (m : Nat) (x : BitVec m), x.toInt =
-      (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+      (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
         (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩).toInt →
       s.pc.toBitVec + BitVec.ofNat 64 bs.length + x.signExtend 64 = tgt := by
     intro m x hx
@@ -80,7 +81,7 @@ theorem instrSim_jmpRel : InstrSimFor Enc.enc JmpRel := by
   obtain ⟨hrun⟩ : Nonempty ((x86_fetch_decode_execute ()).run σ = .ok ()
       { σ with regs := σ.regs.insert .rip tgt }) := by
     simp only at hshape
-    generalize hvv : (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr,
+    generalize hvv : (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr,
       (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩).toInt = v at hshape htgt
     rcases hshape with ⟨hbs2, hv⟩ | ⟨hbs2, hv⟩
     · have hl : bs.length = 2 := by rw [hbs2]; simp [Enc.leBytes]
@@ -126,9 +127,9 @@ theorem instrSim_jmpRel : InstrSimFor Enc.enc JmpRel := by
 /-! Both encodings occur (census: `eb rel8` ×7, `e9 rel32` ×5). -/
 
 example : JmpRel (.regular .W64 .W64 (.jmp (.rel (.int64 0x10)))) ∧
-    Enc.encode ⟨fun _ => 0, fun _ => 0⟩ 0x401000 2 {} (.regular .W64 .W64 (.jmp (.rel
+    Enc.encode ⟨fun _ => some 0, fun _ => some 0⟩ 0x401000 2 {} (.regular .W64 .W64 (.jmp (.rel
       (.int64 0x10)))) = some [0xeb, 0x10] ∧
-    Enc.encode ⟨fun _ => 0, fun _ => 0⟩ 0x401000 5 { rel := .long } (.regular .W64 .W64 (.jmp
+    Enc.encode ⟨fun _ => some 0, fun _ => some 0⟩ 0x401000 5 { rel := .long } (.regular .W64 .W64 (.jmp
       (.rel (.int64 0x10)))) = some [0xe9, 0x10, 0x00, 0x00, 0x00] :=
   ⟨⟨_, _, _, rfl⟩, by decide +kernel, by decide +kernel⟩
 

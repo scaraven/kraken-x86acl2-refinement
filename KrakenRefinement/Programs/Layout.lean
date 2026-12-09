@@ -1,5 +1,5 @@
 import KrakenRefinement.Encoder
-import KrakenRefinement.Exec.Straightline
+import KrakenRefinement.Glue.Fetch
 
 /-!
 # Real layouts of the leanXMSS programs, and a checker for `Encodable` at them
@@ -23,11 +23,15 @@ An `ElfFn` is one of leanVM's Kraken programs together with the ELF facts of its
 * `Image.layout`: start at the lowest address, each instruction's size its ELF byte count.
   `instrSize` must be positive, so a directive with zero ELF bytes gets size 1 there (issue I-2:
   that layout is then not the ELF's; `Image.allPos` says when this does not happen).
+  `Image.WF` (no address wraps, no label is defined twice) makes it a Kraken `WellFormedLayout`.
+* GOT slots: `Image.slots` resolves every label, to its ELF GOT slot or to `0` for a label
+  without one, as the fork's total `gotSlot` did.
 * `checkFrom`: one pass over the laid-out program that runs `Enc.encode` on every instruction
   at its address and size and compares with the ELF bytes. `encodable_of_check`: if it accepts,
   `Encodable Enc.enc (fun _ => {})` holds for the `Host`.
 -/
 
+open Kraken (Labels label? gotSlot? label! gotSlot!)
 namespace KrakenRefinement.Programs
 
 open KrakenRefinement.Enc
@@ -74,17 +78,17 @@ def anchors : Nat → List (String × Nat) → Option (Program × Nat)
 
 /-! ## Labels without `withAddresses` -/
 
-/-- The address of the first `.label l` of a laid-out program from address `a`, or `-1`. -/
-def labelAddr (l : Label) : Int64 → List (Kraken.Sized Directive) → Int64
-  | _, [] => -1
+/-- The address of the first `.label l` of a laid-out program from address `a`, if any. -/
+def labelAddr (l : Label) : Int64 → List (Kraken.Sized Directive) → Option Int64
+  | _, [] => none
   | a, c :: cs => match c.directive with
-    | .label l' => if l' = l then a else labelAddr l (a + .ofNat c.size) cs
+    | .label l' => if l' = l then some a else labelAddr l (a + .ofNat c.size) cs
     | _ => labelAddr l (a + .ofNat c.size) cs
 
 theorem labelAddr_eq (l : Label) :
     ∀ (cs : List (Kraken.Sized Directive)) (a : Int64),
-      ((Kraken.Executable.withAddresses ⟨a, cs⟩).findSome?
-        (fun {directive, addr, ..} => if directive = .label l then .some addr else .none)).getD (-1)
+      (Kraken.Executable.withAddresses ⟨a, cs⟩).findSome?
+        (fun {directive, addr, ..} => if directive.isLabel l then .some addr else .none)
         = labelAddr l a cs
   | [], a => by rw [Kraken.Executable.withAddresses]; rfl
   | c :: cs, a => by
@@ -93,18 +97,21 @@ theorem labelAddr_eq (l : Label) :
     cases d with
     | label l' =>
       by_cases h : l' = l
-      · subst h; simp [labelAddr]
+      · subst h; simp [labelAddr, Kraken.Directive.isLabel]
       · simp only [labelAddr, h, ite_false]
         rw [← labelAddr_eq l cs]
-        simp [h]
-    | instr i => simp only [labelAddr]; rw [← labelAddr_eq l cs]; simp
-    | byteArray b => simp only [labelAddr]; rw [← labelAddr_eq l cs]; simp
-    | word n e => simp only [labelAddr]; rw [← labelAddr_eq l cs]; simp
+        simp [Kraken.Directive.isLabel, h]
+    | instr i =>
+      simp only [labelAddr]; rw [← labelAddr_eq l cs]; simp [Kraken.Directive.isLabel]
+    | byteArray b =>
+      simp only [labelAddr]; rw [← labelAddr_eq l cs]; simp [Kraken.Directive.isLabel]
+    | word n e =>
+      simp only [labelAddr]; rw [← labelAddr_eq l cs]; simp [Kraken.Directive.isLabel]
 
 /-- Kraken's labels of an executable, computed by `labelAddr`. -/
-theorem labels_eq (e : Executable) (slots : Label → Int64) :
+theorem labels_eq (e : Executable) (slots : Label → Option Int64) :
     e.labels slots = ⟨fun l => labelAddr l e.startAddr e.program, slots⟩ := by
-  unfold Executable.labels
+  unfold Kraken.Executable.labels
   congr 1
   funext l
   exact labelAddr_eq l e.program e.startAddr
@@ -129,13 +136,14 @@ def allPos : Bool :=
     | _ => true
 
 /-- The layout: the ELF start, each instruction's ELF size (1 where it has none, I-2). -/
-@[instance_reducible] def layout : Layout where
+@[instance_reducible] def layout : Kraken.Layout f.prog where
   start := .ofNat f.base
   instrSize k := max 1 (f.bytes.getD k []).length
   instrSize_pos _ := by omega
 
-/-- The GOT slot of a label (0 for labels without one). -/
-def slots (l : Label) : Int64 := .ofNat ((f.got.lookup l).getD 0)
+/-- The GOT slot of a label (0 for labels without one, so every slot resolves, as under the
+fork's total `gotSlot`). -/
+def slots (l : Label) : Option Int64 := some (.ofNat ((f.got.lookup l).getD 0))
 
 /-- The size `Image.layout` gives a directive with ELF bytes `bs`. -/
 def dirSize : Directive → List Nat → Nat
@@ -150,55 +158,70 @@ def sized : List (List Nat) → Program → List (Kraken.Sized Directive)
   | _, [] => []
   | bss, d :: ds => ⟨d, dirSize d (bss.headD [])⟩ :: sized bss.tail ds
 
-theorem mapIdx_eq_sized : ∀ (ds : Program) (bss : List (List Nat)),
-    ds.mapIdx (fun k d => (⟨d, dirSize d (bss.getD k [])⟩ : Kraken.Sized Directive)) = sized bss ds
-  | [], _ => rfl
-  | d :: ds, bss => by
-    rw [List.mapIdx_cons, sized]
-    cases bss with
-    | nil => simp [← mapIdx_eq_sized ds []]
-    | cons b bss => simp [← mapIdx_eq_sized ds bss]
+theorem sized_getElem? : ∀ (ds : Program) (bss : List (List Nat)) (k : Nat),
+    (sized bss ds)[k]? = ds[k]?.map fun d => ⟨d, dirSize d (bss.getD k [])⟩
+  | [], _, _ => rfl
+  | d :: ds, bss, 0 => by cases bss <;> rfl
+  | d :: ds, bss, k + 1 => by
+    rw [sized, List.getElem?_cons_succ, sized_getElem? ds, List.getElem?_cons_succ]
+    cases bss <;> simp
 
 /-- The laid-out host program, as `sized`. -/
 def exeProg : List (Kraken.Sized Directive) := sized f.bytes f.prog
 
 theorem apply_program : (f.layout.apply f.prog).program = f.exeProg := by
-  rw [exeProg, ← mapIdx_eq_sized]
-  simp only [Kraken.Layout.apply]
-  congr 1
-  funext k d
-  cases d <;> rfl
+  apply List.ext_getElem?
+  intro k
+  rw [Kraken.Layout.apply_getElem? (l := f.layout), exeProg, sized_getElem?]
+  cases h : f.prog[k]? with
+  | none => rfl
+  | some d =>
+    simp only [Option.map_some, Kraken.Layout.size, h]
+    cases d <;> rfl
 
 /-- No address wraps: the host program ends below `2^64`. -/
 def NoWrap : Prop := f.base + (f.exeProg.map (·.size)).sum < 2 ^ 64
 
 instance : Decidable f.NoWrap := inferInstanceAs (Decidable (_ < _))
 
-theorem addrDeterminesOffset (h : f.NoWrap) :
-    Exec.AddrDeterminesOffset (f.layout.apply f.prog) := by
-  apply Exec.addrDeterminesOffset_of_lt
-  have hs : (f.layout.apply f.prog).startAddr.toBitVec.toNat ≤ f.base := by
-    show (Int64.ofNat f.base).toBitVec.toNat ≤ f.base
-    rw [Int64.toBitVec_ofNat', BitVec.toNat_ofNat]
-    exact Nat.mod_le _ _
-  have ht : (f.layout.apply f.prog).sizeBefore (f.layout.apply f.prog).program.length =
-      (f.exeProg.map (·.size)).sum := by
-    simp only [Kraken.Executable.sizeBefore, List.take_length, apply_program]
-  unfold NoWrap at h
-  omega
+/-- No label is defined twice in the host program. -/
+def LabelsNodup : Prop := (Kraken.Program.labels f.prog).Nodup
+
+instance : Decidable f.LabelsNodup := inferInstanceAs (Decidable (List.Nodup _))
+
+/-- What Kraken's `WellFormedLayout` asks of the host program: no address wraps, and no label
+is defined twice. -/
+def WF : Prop := f.NoWrap ∧ f.LabelsNodup
+
+instance : Decidable f.WF := inferInstanceAs (Decidable (_ ∧ _))
+
+/-- The host program's size under `Image.layout` is the sum of the `exeProg` sizes. -/
+theorem size_eq : Kraken.Program.size (layout := f.layout) f.prog = (f.exeProg.map (·.size)).sum := by
+  rw [← f.apply_program]
+  exact (Kraken.Program.map_size_toExecutable_eq (l := f.layout) f.prog).symm
+
+/-- `Image.layout` is well formed when `f.WF` holds. -/
+@[instance_reducible] def wfLayout (h : f.WF) : Kraken.WellFormedLayout f.prog :=
+  { f.layout with
+    no_overflow := by
+      have h1 := f.size_eq
+      have h2 := h.1
+      unfold NoWrap at h2
+      show Kraken.Program.size (layout := f.layout) f.prog < _
+      omega
+    unique_labels := h.2 }
 
 /-- The `Host` of `f`. -/
-@[instance_reducible] def host (h : f.NoWrap) : Host where
+@[instance_reducible] def host (h : f.WF) : Host where
   prog := f.prog
-  layout := f.layout
+  layout := f.wfLayout h
   gotSlot := f.slots
-  addr_determines_offset := f.addrDeterminesOffset h
 
 /-- The labels `f.check` uses: `labelAddr` over the laid-out host program. -/
 @[instance_reducible] def labels : Labels := ⟨fun l => labelAddr l (.ofNat f.base) f.exeProg, f.slots⟩
 
 /-- The address of directive `k` of the host of `f`: the start plus the sizes before it. -/
-theorem host_addrOf (h : f.NoWrap) (k : Nat) :
+theorem host_addrOf (h : f.WF) (k : Nat) :
     (letI := f.host h; Host.addrOf k) =
       .ofNat f.base + .ofNat ((f.exeProg.take k).map (·.size)).sum := by
   letI := f.host h
@@ -265,7 +288,7 @@ theorem canonical_of_lt {x : BitVec 64} (h : x.toNat < 2 ^ 47) : Canonical x := 
 theorem exe_getElem?_instr [Host] {k : Nat} {i : Instr}
     (hk : Host.prog[k]? = some (.instr i : Directive)) :
     Host.exe.program[k]? = some ⟨.instr i, Host.layout.instrSize k⟩ := by
-  simp [Host.exe, Layout.apply_getElem?, hk, Kraken.Layout.size]
+  rw [Host.exe_getElem?_of hk, Host.size_instr hk]
 
 /-- If the checker accepts the laid-out host program (with the host's labels), every
 instruction encodes, at its address and layout size, to its expected bytes, and its last byte is
@@ -301,6 +324,14 @@ theorem encodable_of_check [Host] (bss : List (List Nat))
 
 /-! ## Code bytes do not collide -/
 
+/-- Every offset is at most the size of the whole executable. -/
+theorem sizeBefore_le_total (e : Executable) (j : Nat) :
+    e.sizeBefore j ≤ e.sizeBefore e.program.length := by
+  by_cases h : j ≤ e.program.length
+  · exact e.sizeBefore_mono h
+  · simp only [Kraken.Executable.sizeBefore,
+      List.take_of_length_le (Nat.le_of_lt (Nat.lt_of_not_le h)), List.take_length, Nat.le_refl]
+
 /-- The bytes of a directive with code bytes start at its offset and end within its size. -/
 private theorem codeBytes_span [Host] {E : Encoder} {hints : Nat → E.Hint}
     (hE : ∀ k, (codeBytes E hints k).length ≤ Host.layout.instrSize k) {k j : Nat}
@@ -326,8 +357,8 @@ theorem codeConsistent_of_noWrap [Host] {E : Encoder} {hints : Nat → E.Hint}
   intro k j k' j' hj hj' heq
   have hs := codeBytes_span hE hj
   have hs' := codeBytes_span hE hj'
-  have ht := Exec.sizeBefore_le_total Host.exe (k + 1)
-  have ht' := Exec.sizeBefore_le_total Host.exe (k' + 1)
+  have ht := sizeBefore_le_total Host.exe (k + 1)
+  have ht' := sizeBefore_le_total Host.exe (k' + 1)
   have := congrArg BitVec.toNat heq
   simp only [byteAddr, Host.addrOf, Kraken.Executable.addrOf, Int64.toBitVec_add, BitVec.toNat_add,
     Int64.toBitVec_ofNat', BitVec.toNat_ofNat] at this
@@ -361,7 +392,7 @@ variable (f : Image)
 host's labels, encodes (default hint) to exactly its ELF bytes, below `2^47`. -/
 def check : Bool := checkFrom f.labels {} (.ofNat f.base) f.exeProg f.bytes
 
-theorem check_host (hw : f.NoWrap) (h : f.check = true) :
+theorem check_host (hw : f.WF) (h : f.check = true) :
     letI := f.host hw
     checkFrom ⟨fun l => labelAddr l Host.exe.startAddr Host.exe.program, Host.gotSlot⟩ {}
       Host.exe.startAddr Host.exe.program f.bytes = true := by
@@ -372,7 +403,7 @@ theorem check_host (hw : f.NoWrap) (h : f.check = true) :
   exact h
 
 /-- The host's `Labels` are `f.labels`. -/
-theorem host_labels (hw : f.NoWrap) :
+theorem host_labels (hw : f.WF) :
     (letI := f.host hw; (inferInstance : Labels)) = f.labels := by
   letI := f.host hw
   show Host.exe.labels Host.gotSlot = _
@@ -382,12 +413,12 @@ theorem host_labels (hw : f.NoWrap) :
   rfl
 
 /-- `Encodable` at the layout of `f`, from the check. -/
-theorem encodable (hw : f.NoWrap) (h : f.check = true) :
+theorem encodable (hw : f.WF) (h : f.check = true) :
     @Encodable (f.host hw) enc (fun _ => {}) :=
   @encodable_of_check (f.host hw) f.bytes (f.check_host hw h)
 
 /-- No two code bytes of the host of `f` collide (any hints). -/
-theorem codeConsistent (hw : f.NoWrap) (hints : Nat → enc.Hint) :
+theorem codeConsistent (hw : f.WF) (hints : Nat → enc.Hint) :
     @CodeConsistent (f.host hw) enc hints := by
   letI := f.host hw
   refine codeConsistent_of_noWrap (enc_codeBytes_le hints) ?_
@@ -398,11 +429,12 @@ theorem codeConsistent (hw : f.NoWrap) (hints : Nat → enc.Hint) :
   have ht : Host.exe.sizeBefore Host.exe.program.length = (f.exeProg.map (·.size)).sum := by
     simp only [Kraken.Executable.sizeBefore, List.take_length]
     rw [show Host.exe.program = f.exeProg from f.apply_program]
+  have hw := hw.1
   unfold NoWrap at hw
   omega
 
 /-- From the check: every instruction of the host program encodes to exactly its ELF bytes. -/
-theorem encode_eq_bytes (hw : f.NoWrap) (h : f.check = true) {k : Nat} {i : Instr}
+theorem encode_eq_bytes (hw : f.WF) (h : f.check = true) {k : Nat} {i : Instr}
     (hk : f.prog[k]? = some (.instr i : Directive)) :
     letI := f.host hw
     enc.encode inferInstance (ctxAt enc (fun _ => {}) k) i =
@@ -469,13 +501,15 @@ def toImage : Image := ⟨f.base, f.prog, f.bytes, f.got⟩
 function has an empty `.nopalign`, issue I-2). -/
 abbrev allPos : Bool := f.toImage.allPos
 /-- The layout of `Image.layout`. -/
-abbrev layout : Layout := f.toImage.layout
+abbrev layout : Kraken.Layout f.toImage.prog := f.toImage.layout
 /-- The laid-out host program. -/
 abbrev exeProg : List (Kraken.Sized Directive) := f.toImage.exeProg
 /-- No address wraps. -/
 abbrev NoWrap : Prop := f.toImage.NoWrap
+/-- No address wraps and no label is defined twice. -/
+abbrev WF : Prop := f.toImage.WF
 /-- The `Host` of `f`. -/
-abbrev host (h : f.NoWrap) : Host := f.toImage.host h
+abbrev host (h : f.WF) : Host := f.toImage.host h
 /-- The labels of the host of `f`. -/
 abbrev labels : Labels := f.toImage.labels
 /-- The `Encodable` check of `Image.check`. -/
@@ -483,17 +517,17 @@ abbrev check : Bool := f.toImage.check
 
 /-- The host's program is `f.prog` (a generic `rfl`, so that it can be used on a concrete `f`
 without unfolding `f.prog`). -/
-theorem host_prog (hw : f.NoWrap) : (letI := f.host hw; Host.prog) = f.prog := rfl
+theorem host_prog (hw : f.WF) : (letI := f.host hw; Host.prog) = f.prog := rfl
 
-theorem encodable (hw : f.NoWrap) (h : f.check = true) :
+theorem encodable (hw : f.WF) (h : f.check = true) :
     @Encodable (f.host hw) enc (fun _ => {}) :=
   f.toImage.encodable hw h
 
-theorem codeConsistent (hw : f.NoWrap) (hints : Nat → enc.Hint) :
+theorem codeConsistent (hw : f.WF) (hints : Nat → enc.Hint) :
     @CodeConsistent (f.host hw) enc hints :=
   f.toImage.codeConsistent hw hints
 
-theorem encode_eq_bytes (hw : f.NoWrap) (h : f.check = true) {k : Nat} {i : Instr}
+theorem encode_eq_bytes (hw : f.WF) (h : f.check = true) {k : Nat} {i : Instr}
     (hk : f.prog[k]? = some (.instr i : Directive)) :
     letI := f.host hw
     enc.encode inferInstance (ctxAt enc (fun _ => {}) k) i =

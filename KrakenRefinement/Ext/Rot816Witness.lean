@@ -44,19 +44,19 @@ def rot816Bytes : List (List Nat) :=
 /-- `rot816Prog` at 0x401000, no GOT. -/
 def rot816Image : Image := ⟨0x401000, rot816Prog, rot816Bytes, []⟩
 
-theorem rot816_noWrap : rot816Image.NoWrap := by decide +kernel
+theorem rot816_wf : rot816Image.WF := by decide +kernel
 
 /-- Every instruction encodes, at its address, to exactly its bytes above. -/
 theorem rot816Image_check : rot816Image.check = true := by decide +kernel
 
 /-- The `Host` of `rot816Prog`. -/
-@[instance_reducible] def rot816Host : Host := rot816Image.host rot816_noWrap
+@[instance_reducible] def rot816Host : Host := rot816Image.host rot816_wf
 
 section
 attribute [local instance] rot816Host
 
 theorem rot816_encodable : Encodable Enc.enc (fun _ => {}) :=
-  rot816Image.encodable rot816_noWrap rot816Image_check
+  rot816Image.encodable rot816_wf rot816Image_check
 
 theorem rot816Host_progIn : ProgIn S_ext Host.prog := rot816Prog_progIn
 
@@ -94,7 +94,7 @@ def startRor16 : MachineState := ⟨{ regs := { r10 := 0xaaaa000000000001 } }, H
 theorem rot816_start_R [SailChoice] (hne : Nonempty SailChoice.src.α) (d : Reg64s) (k : Nat)
     (hk : k ≤ 8) :
     ∃ σ, R Enc.enc (fun _ => {}) ⟨{ regs := d }, Host.addrOf k⟩ σ :=
-  rTotal Enc.enc (fun _ => {}) _ hne rot816_encodable (rot816Image.codeConsistent rot816_noWrap _)
+  rTotal Enc.enc (fun _ => {}) _ hne rot816_encodable (rot816Image.codeConsistent rot816_wf _)
     (fun _ ha => absurd ha (Std.ExtHashMap.not_mem_empty))
     (rot816_canonical k hk) (fun _ _ _ h => Std.ExtHashMap.not_mem_empty h)
 

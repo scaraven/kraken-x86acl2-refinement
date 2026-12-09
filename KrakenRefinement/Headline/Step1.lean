@@ -108,25 +108,25 @@ theorem stack_sixHost : StackDiscipline (letI := sixHost; Host.prog) :=
   stackDiscipline_of_check (p := sixImage.prog) (by decide +kernel)
 
 theorem stack_memcpyHost : StackDiscipline (letI := memcpyHost; Host.prog) := by
-  rw [show (letI := memcpyHost; Host.prog) = memcpyFn.prog from memcpyFn.host_prog memcpy_noWrap]
+  rw [show (letI := memcpyHost; Host.prog) = memcpyFn.prog from memcpyFn.host_prog memcpy_wf]
   exact stackDiscipline_of_check (by decide +kernel)
 theorem stack_memsetHost : StackDiscipline (letI := memsetHost; Host.prog) := by
-  rw [show (letI := memsetHost; Host.prog) = memsetFn.prog from memsetFn.host_prog memset_noWrap]
+  rw [show (letI := memsetHost; Host.prog) = memsetFn.prog from memsetFn.host_prog memset_wf]
   exact stackDiscipline_of_check (by decide +kernel)
 theorem stack_keccakFHost : StackDiscipline (letI := keccakFHost; Host.prog) := by
   rw [show (letI := keccakFHost; Host.prog) = keccakFFn.prog from
-    keccakFFn.host_prog keccakF_noWrap]
+    keccakFFn.host_prog keccakF_wf]
   exact stackDiscipline_of_check (by decide +kernel)
 theorem stack_updateHost : StackDiscipline (letI := updateHost; Host.prog) := by
-  rw [show (letI := updateHost; Host.prog) = updateFn.prog from updateFn.host_prog update_noWrap]
+  rw [show (letI := updateHost; Host.prog) = updateFn.prog from updateFn.host_prog update_wf]
   exact stackDiscipline_of_check (by decide +kernel)
 theorem stack_finalizeHost : StackDiscipline (letI := finalizeHost; Host.prog) := by
   rw [show (letI := finalizeHost; Host.prog) = finalizeFn.prog from
-    finalizeFn.host_prog finalize_noWrap]
+    finalizeFn.host_prog finalize_wf]
   exact stackDiscipline_of_check (by decide +kernel)
 theorem stack_layerReadHost : StackDiscipline (letI := layerReadHost; Host.prog) := by
   rw [show (letI := layerReadHost; Host.prog) = layerReadFn.prog from
-    layerReadFn.host_prog layerRead_noWrap]
+    layerReadFn.host_prog layerRead_wf]
   exact stackDiscipline_of_check (by decide +kernel)
 
 /-! ## Non-vacuity on the leaf -/

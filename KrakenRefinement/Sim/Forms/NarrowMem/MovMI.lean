@@ -22,7 +22,7 @@ theorem movMI64_instrEffect [Host] (k : Nat) (b : Reg64) (e c : ConstExpr) (dat 
     (instrEffect k (.regular .W64 .W64 (.mov (.mem ⟨some (.reg b), none, e⟩) (.imm c))) dat).All P ↔
     (dat.store (krAddr dat.regs b e
         ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩) (w := .W64)
-      ((c.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 64)
+      ((c.interp! ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 64)
       (fun d' => .done ⟨d', Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩)).All P :=
   Iff.rfl
 
@@ -33,9 +33,9 @@ theorem instrSim_movMI64 : InstrSimFor Enc.enc MovMI64 := by
   obtain ⟨-, rx, T, hrex, hT, hsh⟩ := enc_ashape (memMod_bd _ _ _) rfl hbs
   change AShape _ _ ([] ++ rx ++ [0xc7]) 0 b none e T bs at hsh
   obtain ⟨hTe, hTok⟩ := tail_num hT
-  change T = Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt 4
+  change T = Enc.leBytes (c.interp! ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt 4
     at hTe
-  change Enc.inS 32 (c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt = true
+  change Enc.inS 32 (c.interp! ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt = true
     at hTok
   obtain ⟨hW, -, hX, hB, -, hrx⟩ := rex_rxv hrex
   rw [movMI64_instrEffect, krAddr_eq] at hstep
@@ -63,7 +63,7 @@ theorem instrSim_movMI64 : InstrSimFor Enc.enc MovMI64 := by
     (fun j hj => hcan j (by simp at hj; omega)) (by decide) (by decide) (by decide)
     (by decide) (by decide) hmb hsib M (by simp; omega)
   have hf : ∀ j < 4, σ.mem[memKey (s.pc.toBitVec + BitVec.ofNat 64 (M + n) +
-      BitVec.ofNat 64 j)]? = some ((((Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k +
+      BitVec.ofNat 64 j)]? = some ((((Enc.leBytes (c.interp! ⟨Host.addrOf k, Host.addrOf k +
         Int64.ofNat bs.length⟩).toInt 4)[j]?.getD 0)).toBitVec) := by
     intro j hj
     have := bytes_tail hXT hbytes j (by omega)
@@ -71,7 +71,7 @@ theorem instrSim_movMI64 : InstrSimFor Enc.enc MovMI64 := by
     exact this
   have hrun := movmi64_exec_run hm hrip M n hn (by omega) (fun j hj => hcan j (by omega)) hlck
     hadr hseg hW hmod3 hreg hnr (hea M (by simp; omega)) (fun j hj => hcw j (by omega))
-    (fun j => (((Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k +
+    (fun j => (((Enc.leBytes (c.interp! ⟨Host.addrOf k, Host.addrOf k +
         Int64.ofNat bs.length⟩).toInt 4)[j]?.getD 0)).toBitVec) hf
   rw [rbAcc_leBytes, signExtend_ofInt (w := 8 * 4) (by decide) (by decide) hTok,
     ← int64_toBitVec] at hrun
@@ -98,7 +98,7 @@ theorem movMI8_instrEffect [Host] (k : Nat) (b : Reg64) (e c : ConstExpr) (dat :
     (instrEffect k (.regular .W64 .W8 (.mov (.mem ⟨some (.reg b), none, e⟩) (.imm c))) dat).All P ↔
     (dat.store (krAddr dat.regs b e
         ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩) (w := .W8)
-      ((c.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 8)
+      ((c.interp! ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 8)
       (fun d' => .done ⟨d', Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩)).All P :=
   Iff.rfl
 
@@ -109,7 +109,7 @@ theorem instrSim_movMI8 : InstrSimFor Enc.enc MovMI8 := by
   obtain ⟨-, rx, T, hrex, hT, hsh⟩ := enc_ashape (memMod_bd _ _ _) rfl hbs
   change AShape _ _ ([] ++ rx ++ [0xc6]) 0 b none e T bs at hsh
   obtain ⟨hTe, -⟩ := tail_num hT
-  change T = Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt 1
+  change T = Enc.leBytes (c.interp! ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt 1
     at hTe
   have hrxl := rx_len hrex
   obtain ⟨-, -, hX, hB, -, hrx⟩ := rex_rxv hrex
@@ -134,7 +134,7 @@ theorem instrSim_movMI8 : InstrSimFor Enc.enc MovMI8 := by
     (fun j hj => hcan j (by simp at hj; omega)) (by decide) (by decide) (by decide)
     (by decide) (by decide) hmb hsib M (by simp; omega)
   have hf : σ.mem[memKey (s.pc.toBitVec + BitVec.ofNat 64 (M + n))]? =
-      some ((((Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k +
+      some ((((Enc.leBytes (c.interp! ⟨Host.addrOf k, Host.addrOf k +
         Int64.ofNat bs.length⟩).toInt 1)[0]?.getD 0)).toBitVec) := by
     have := bytes_tail hXT hbytes 0 (by omega)
     rw [hTe, hXl] at this
@@ -143,10 +143,10 @@ theorem instrSim_movMI8 : InstrSimFor Enc.enc MovMI8 := by
     hadr hseg hmod3 hreg hnr (hea M (by simp; omega))
     (by have := hcw 0 (by decide); simp only [BitVec.add_zero] at this
         exact this)
-    (fun j => (((Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k +
+    (fun j => (((Enc.leBytes (c.interp! ⟨Host.addrOf k, Host.addrOf k +
         Int64.ofNat bs.length⟩).toInt 1)[j]?.getD 0)).toBitVec) hf
-  have hv : (BitVec.ofInt (8 * 1) (c.interp ⟨Host.addrOf k, Host.addrOf k +
-      Int64.ofNat bs.length⟩).toInt : BitVec (8 * 1)) = ((c.interp ⟨Host.addrOf k, Host.addrOf k +
+  have hv : (BitVec.ofInt (8 * 1) (c.interp! ⟨Host.addrOf k, Host.addrOf k +
+      Int64.ofNat bs.length⟩).toInt : BitVec (8 * 1)) = ((c.interp! ⟨Host.addrOf k, Host.addrOf k +
       Int64.ofNat bs.length⟩).toBitVec.truncate 8 : BitVec 8) := by
     rw [int64_toBitVec, truncate_ofInt64_8]
   rw [rbAcc_leBytes, hv] at hrun
@@ -163,7 +163,7 @@ theorem movMI16_instrEffect [Host] (k : Nat) (b : Reg64) (e c : ConstExpr) (dat 
     (instrEffect k (.regular .W64 .W16 (.mov (.mem ⟨some (.reg b), none, e⟩) (.imm c))) dat).All P ↔
     (dat.store (krAddr dat.regs b e
         ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩) (w := .W16)
-      ((c.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 16)
+      ((c.interp! ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 16)
       (fun d' => .done ⟨d', Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩)).All P :=
   Iff.rfl
 
@@ -174,7 +174,7 @@ theorem instrSim_movMI16 : InstrSimFor Enc.enc MovMI16 := by
   obtain ⟨-, rx, T, hrex, hT, hsh⟩ := enc_ashape (memMod_bd _ _ _) rfl hbs
   change AShape _ _ ([0x66] ++ rx ++ [0xc7]) 0 b none e T bs at hsh
   obtain ⟨hTe, -⟩ := tail_num hT
-  change T = Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt 2
+  change T = Enc.leBytes (c.interp! ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩).toInt 2
     at hTe
   have hrxl := rx_len hrex
   obtain ⟨hW, -, hX, hB, -, hrx⟩ := rex_rxv hrex
@@ -199,7 +199,7 @@ theorem instrSim_movMI16 : InstrSimFor Enc.enc MovMI16 := by
     (fun j hj => hcan j (by simp at hj; omega)) (by decide) (by decide) (by decide)
     (by decide) (by decide) hmb hsib M (by simp; omega)
   have hf : ∀ j < 2, σ.mem[memKey (s.pc.toBitVec + BitVec.ofNat 64 (M + n) +
-      BitVec.ofNat 64 j)]? = some ((((Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k +
+      BitVec.ofNat 64 j)]? = some ((((Enc.leBytes (c.interp! ⟨Host.addrOf k, Host.addrOf k +
         Int64.ofNat bs.length⟩).toInt 2)[j]?.getD 0)).toBitVec) := by
     intro j hj
     have := bytes_tail hXT hbytes j (by omega)
@@ -208,10 +208,10 @@ theorem instrSim_movMI16 : InstrSimFor Enc.enc MovMI16 := by
   have hrun := movmi16_exec_run hm hrip M n hn (by omega) (fun j hj => hcan j (by omega)) hlck
     hadr hseg (by simpa using hopr) hW hmod3 hreg hnr (hea M (by simp; omega))
     (fun j hj => hcw j (by omega))
-    (fun j => (((Enc.leBytes (c.interp ⟨Host.addrOf k, Host.addrOf k +
+    (fun j => (((Enc.leBytes (c.interp! ⟨Host.addrOf k, Host.addrOf k +
         Int64.ofNat bs.length⟩).toInt 2)[j]?.getD 0)).toBitVec) hf
-  have hv : (BitVec.ofInt (8 * 2) (c.interp ⟨Host.addrOf k, Host.addrOf k +
-      Int64.ofNat bs.length⟩).toInt : BitVec (8 * 2)) = ((c.interp ⟨Host.addrOf k, Host.addrOf k +
+  have hv : (BitVec.ofInt (8 * 2) (c.interp! ⟨Host.addrOf k, Host.addrOf k +
+      Int64.ofNat bs.length⟩).toInt : BitVec (8 * 2)) = ((c.interp! ⟨Host.addrOf k, Host.addrOf k +
       Int64.ofNat bs.length⟩).toBitVec.truncate 16 : BitVec 16) := by
     rw [int64_toBitVec, truncate_ofInt64_16]
   rw [rbAcc_leBytes, hv] at hrun
