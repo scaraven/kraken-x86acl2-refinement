@@ -11,6 +11,7 @@ import KrakenRefinement.Sim.Forms.Addr32
 import KrakenRefinement.Sim.Forms.NarrowRI
 import KrakenRefinement.Sim.Forms.Bt
 import KrakenRefinement.Sim.Forms.Rep
+import KrakenRefinement.Sim.Forms.Bts
 
 /-!
 # `S_ext`: the extended instruction set under the unchanged encoder `Enc.enc`
@@ -22,8 +23,9 @@ predicates, one or two per stage (E1-E8, E11).
 **Contents.** `S_A` holds `S_unary2` (E2), `S_shift2` (E3), `S_extMisc` (E4), `S_aluCarry` and
 `S_reg32` (E1), `S_narrow` (E8), `S_narrowRI` and `S_bt` (E11); `S_B` holds `S_rot816` (E7),
 `S_addr32` (E5) and `S_string` (E6). Both bodies start with the empty disjunct `False` of stage
-E0, at which `S_ext i ↔ S_xmss3a20 i` held; every later stage only added disjuncts. Of the
-planned scalar forms, `bts` is not in `S_A` (model defect I-8); `S_B` admits 8- and 16-bit
+E0, at which `S_ext i ↔ S_xmss3a20 i` held; every later stage only added disjuncts. `bts`
+(model defect I-8 under lean-sail v6) entered `S_A` with `btc` as `S_bts` (round 2, stage S3) after
+the vendored lean-sail moved to main; `S_B` admits 8- and 16-bit
 rotates only at literal counts at most the rotation width (model defect I-6). The legacy SSE and
 VEX forms need `Enc.encX` and are in `S_extX` (`Ext/SetX.lean`), not here; the coverage table is
 EXTEND-ABC §5.1.
@@ -76,6 +78,7 @@ def S_A (i : Instr) : Prop :=
   ∨ Sim.Narrow.S_narrow i
   ∨ Sim.Narrow.S_narrowRI i
   ∨ Sim.Bt.S_bt i
+  ∨ Sim.Bts.S_bts i
 
 set_option linter.unusedVariables false in
 /-- Group B (EXTEND-ABC §1.4): the disjunction of the landed B batches (string operations,

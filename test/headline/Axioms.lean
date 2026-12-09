@@ -43,6 +43,9 @@ import KrakenRefinement.Ext.VexCWitness
 import KrakenRefinement.Ext.SseMemWitness
 import KrakenRefinement.Ext.VexMemWitness
 import KrakenRefinement.Ext.SseArithWitness
+import KrakenRefinement.Ext.Bts
+import KrakenRefinement.Ext.BtsWitness
+import KrakenRefinement.Model.LeanSailMain
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -854,3 +857,39 @@ end ConcreteSseArith
 #check_std_axioms KrakenRefinement.Sim.Sse.instrSim_padddM
 #check_std_axioms KrakenRefinement.Sim.Sse.instrSim_pshufdM
 #check_std_axioms KrakenRefinement.Sim.Sse.instrSim_sseArithM
+-- Stage S3 (round 2): `bts`, `btc` on a register base, after the lean-sail bump (I-8 fixed)
+#check_std_axioms KrakenRefinement.Model.LeanSail.set_slice_int_I8_main
+#check_std_axioms KrakenRefinement.Model.LeanSail.set_slice_int_I8_v6
+#check_std_axioms KrakenRefinement.Model.LeanSail.assert_eq_v6
+#check_std_axioms KrakenRefinement.Model.Bts.set_slice_int_one_eq
+#check_std_axioms KrakenRefinement.Model.Bts.bits_changeSlice_bit
+#check_std_axioms KrakenRefinement.Model.Bts.bts_ab_exec_run
+#check_std_axioms KrakenRefinement.Model.Bts.btc_bb_exec_run
+#check_std_axioms KrakenRefinement.Model.Bts.bts32_ab_exec_run
+#check_std_axioms KrakenRefinement.Model.Bts.btc32_bb_exec_run
+#check_std_axioms KrakenRefinement.Model.Bts.bts_ba_exec_run
+#check_std_axioms KrakenRefinement.Model.Bts.btc_ba_exec_run
+#check_std_axioms KrakenRefinement.Model.Bts.bts32_ba_exec_run
+#check_std_axioms KrakenRefinement.Model.Bts.btc32_ba_exec_run
+#check_std_axioms KrakenRefinement.Sim.Bts.instrSim_btsRR64
+#check_std_axioms KrakenRefinement.Sim.Bts.instrSim_btsRR32
+#check_std_axioms KrakenRefinement.Sim.Bts.instrSim_btsRI64
+#check_std_axioms KrakenRefinement.Sim.Bts.instrSim_btsRI32
+#check_std_axioms KrakenRefinement.Sim.Bts.instrSim_btcRR64
+#check_std_axioms KrakenRefinement.Sim.Bts.instrSim_btcRR32
+#check_std_axioms KrakenRefinement.Sim.Bts.instrSim_btcRI64
+#check_std_axioms KrakenRefinement.Sim.Bts.instrSim_btcRI32
+#check_std_axioms KrakenRefinement.Sim.Bts.instrSim_bts
+#check_axioms_le KrakenRefinement.Sim.Bts.Classify.btsB_sound [propext]
+#check_std_axioms KrakenRefinement.Ext.bts_le_ext
+#check_std_axioms KrakenRefinement.Ext.btsProg_progIn
+#check_axioms_le KrakenRefinement.Ext.btsProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.btsB_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.bts_encodable
+#check_std_axioms KrakenRefinement.Ext.btsRax_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_btsRax_witness
+section ConcreteBts
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_btsRax_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteBts

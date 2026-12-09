@@ -203,3 +203,13 @@ the counts are unchanged.
   `pshufd` immediates. `python3 -I test/genc/x/vex3_check.py WORK2 > test/genc/x/vex3_check.out`
   (repo root, after `lake build KrakenRefinement.Encoder.Vex KrakenRefinement.Encoder.Hints`)
   assembles each text alone with GNU as and LLVM MC and compares: 12 of 12 agree.
+
+## Round 2 stage S3: `bt`, `bts`, `btc` fixed rows
+
+`s3/Bit.lean` prints 3,600 rows (`bt`, `bts`, `btc` x W64/W32/W16 x 16 base registers x (16
+offset registers + the immediates 0, 1, 7, 31, 63, 127, 255, -1, -128)) as Kraken's AT&T text
+and `Enc.encodeAt`'s bytes; `btc` gained its encoder arm (`Enc.btcOp`) in S3.
+`python3 -I test/genc/s3/bit_check.py WORK > test/genc/s3/bit_check.out` assembles them with GNU
+as and LLVM MC (`rustc_as.sh`). Result: the encoder encodes all 3,600; LLVM MC agrees on all
+3,600; GNU as agrees on 3,312 and rejects the 288 rows with a negative immediate (its `bt*` imm8
+is unsigned).

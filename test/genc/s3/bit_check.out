@@ -1,0 +1,3 @@
+rows: 3600 encoded: 3600 encoder none: 0 by mnemonic: {'bt': 1200, 'bts': 1200, 'btcq': 400, 'btcl': 400, 'btcw': 400}
+gnu: 3312 agree, 288 rejected (negative immediate), 0 differ
+llvm: all 3600 rows agree (one file, 16080 bytes)

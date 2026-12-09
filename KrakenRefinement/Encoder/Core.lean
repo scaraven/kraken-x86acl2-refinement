@@ -436,6 +436,14 @@ def btOp (opReg : UInt8) (d : Nat) {w} (base : Reg w) (off : BitOffset w) :
   | .reg r => withModRM pre W (regCode r) (regMod base) [0x0f, opReg] [[]]
   | .imm e => withModRM pre W (digit d) (regMod base) [0x0f, 0xba] [[imm8 e]]
 
+/-- `btc` with a register destination (`0f bb`, `0f ba /7`); memory destinations and memory
+sources are not covered. -/
+def btcOp {w} (d : Dst w) (x : Operand w) : Option (List (List Piece)) :=
+  match d, x with
+  | .reg b, .regOrMem (.reg r) => btOp 0xbb 7 b (.reg r)
+  | .reg b, .imm e => btOp 0xbb 7 b (.imm e)
+  | _, _ => none
+
 /-- `push` (`50+r`, `ff /6`, `6a`, `68`); only 16- and 64-bit operand sizes exist. -/
 def pushOp {w} (aw : Width) (h : Hint) (x : Operand w) : Option (List (List Piece)) := do
   let pre ← match w with | .W64 => some [] | .W16 => some [0x66] | _ => none
@@ -529,6 +537,7 @@ def operationForms {w} (aw : Width) (h : Hint) : Operation w → Option (List (L
     withOpReg [] (opsz w).2 (regCode d) 0xc8 [[]] (esc := [0x0f])
   | .bt b o => btOp 0xa3 4 b o
   | .bts b o => btOp 0xab 5 b o
+  | .btc d x => btcOp d x
   | .cld => some [lits [0xfc]]
   | .std => some [lits [0xfd]]
   | .jcc cc l =>
@@ -543,7 +552,7 @@ def operationForms {w} (aw : Width) (h : Hint) : Operation w → Option (List (L
   | .ret => some [lits [0xc3]]
   | .nop _ | .nopalign _ _ => none
   -- Operations upstream Kraken added after the fork; not covered.
-  | .tzcnt _ _ | .lzcnt _ _ | .bsr _ _ | .popcnt _ _ | .btc _ _ | .xchg _ _ | .rorx _ _ _
+  | .tzcnt _ _ | .lzcnt _ _ | .bsr _ _ | .popcnt _ _ | .xchg _ _ | .rorx _ _ _
   | .shlx _ _ _ | .shrx _ _ _ | .sarx _ _ _ => none
 
 /-- Bytes of an alignment directive at `addr`: `(-addr) mod a` bytes of padding. With no fill

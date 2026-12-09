@@ -1,0 +1,56 @@
+# Stage S3 (round 2): bts and btc with a register base, after the lean-sail bump that fixes I-8.
+# bts r/m, r (0F AB /r), btc r/m, r (0F BB /r), bts r/m, imm8 (0F BA /5 ib), btc r/m, imm8
+# (0F BA /7 ib); base r64, r32, r16 (66 prefix); offsets below, at and above the width, negative
+# register offsets, the selected bit already set and clear, REX.B/REX.R registers, base = offset.
+# CF = the selected bit, ZF kept, PF AF SF OF undefined in Kraken and drawn by the model; the
+# result register is compared (32-bit: zero-extended; 16-bit: bits 16-63 kept).
+bts64_reg_clear	btsq %rcx, %rax	rax=0x0,rcx=0x7f	0000
+bts64_reg_set	btsq %rcx, %rax	rax=0x8000000000000000,rcx=0x3f	0101
+bts64_reg_0	btsq %rdx, %rbx	rbx=0xfffffffffffffffe,rdx=0x0	1100
+bts64_reg_neg	btsq %rsi, %rdi	rdi=0x1234,rsi=0xffffffffffffffff	0000
+bts64_reg_r8_r15	btsq %r15, %r8	r8=0x10000,r15=0x11	1010
+bts64_reg_same	btsq %r9, %r9	r9=0x5	0100
+bts32_reg_wrap	btsl %ecx, %eax	rax=0xffffffff00000000,rcx=0x21	0000
+bts32_reg_31	btsl %edx, %ebx	rbx=0x12345678,rdx=0x1f	1111
+bts32_reg_set	btsl %r9d, %r10d	r10=0xffffffffffffffff,r9=0xffffffff00000003	0000
+bts32_reg_neg	btsl %esi, %edi	rdi=0x0,rsi=0xffffffff	0100
+bts16_reg_wrap	btsw %cx, %ax	rax=0xffffffffffff0000,rcx=0x11	0000
+bts16_reg_15	btsw %r11w, %r12w	r12=0x123456789abc0000,r11=0xf	0101
+bts16_reg_set	btsw %dx, %bx	rbx=0xffff,rdx=0xfffffffffff00004	1000
+bts16_reg_neg	btsw %si, %di	rdi=0x8000000000000000,rsi=0xffff	0000
+bts64_imm_63	btsq $63, %r8	r8=0x1	0101
+bts64_imm_0	btsq $0, %rax	rax=0x0	0000
+bts64_imm_wrap	btsq $200, %rbx	rbx=0xff	1010
+bts64_imm_set	btsq $5, %r13	r13=0x20	0100
+bts32_imm_0	btsl $0, %r10d	r10=0xffffffffffffffff	1010
+bts32_imm_31	btsl $31, %ecx	rcx=0xffffffff00000000	0000
+bts32_imm_wrap	btsl $33, %edx	rdx=0x0	0101
+bts32_imm_ff	btsl $255, %esi	rsi=0x1	1111
+bts16_imm_15	btsw $15, %ax	rax=0xffffffff00000000	0000
+bts16_imm_wrap	btsw $17, %r14w	r14=0x1230000	0100
+bts16_imm_set	btsw $3, %bp	rbp=0x8	1000
+btc64_reg_clear	btcq %rcx, %rax	rax=0x0,rcx=0x7f	0000
+btc64_reg_set	btcq %rcx, %rax	rax=0x8000000000000000,rcx=0x3f	0101
+btc64_reg_0	btcq %rdx, %rbx	rbx=0xffffffffffffffff,rdx=0x0	1100
+btc64_reg_neg	btcq %rsi, %rdi	rdi=0x1234,rsi=0xffffffffffffffff	0000
+btc64_reg_r8_r15	btcq %r15, %r8	r8=0x20000,r15=0x11	1010
+btc64_reg_same	btcq %r9, %r9	r9=0x5	0100
+btc32_reg_wrap	btcl %ecx, %eax	rax=0xffffffff00000002,rcx=0x21	0000
+btc32_reg_31	btcl %edx, %ebx	rbx=0x92345678,rdx=0x1f	1111
+btc32_reg_clear	btcl %r9d, %r10d	r10=0xfffffffffffffff0,r9=0xffffffff00000003	0000
+btc32_reg_neg	btcl %esi, %edi	rdi=0x0,rsi=0xffffffff	0100
+btc16_reg_wrap	btcw %cx, %ax	rax=0xffffffffffff0002,rcx=0x11	0000
+btc16_reg_15	btcw %r11w, %r12w	r12=0x123456789abc8000,r11=0xf	0101
+btc16_reg_clear	btcw %dx, %bx	rbx=0xfff0,rdx=0xfffffffffff00004	1000
+btc16_reg_neg	btcw %si, %di	rdi=0x8000000000000000,rsi=0xffff	0000
+btc64_imm_63	btcq $63, %r8	r8=0x8000000000000001	0101
+btc64_imm_0	btcq $0, %rax	rax=0x0	0000
+btc64_imm_wrap	btcq $200, %rbx	rbx=0xff	1010
+btc64_imm_set	btcq $5, %r13	r13=0x20	0100
+btc32_imm_0	btcl $0, %r10d	r10=0xffffffffffffffff	1010
+btc32_imm_31	btcl $31, %ecx	rcx=0xffffffff00000000	0000
+btc32_imm_wrap	btcl $33, %edx	rdx=0x2	0101
+btc32_imm_ff	btcl $255, %esi	rsi=0x1	1111
+btc16_imm_15	btcw $15, %ax	rax=0xffffffff00008000	0000
+btc16_imm_wrap	btcw $17, %r14w	r14=0x1230000	0100
+btc16_imm_set	btcw $3, %bp	rbp=0x8	1000
