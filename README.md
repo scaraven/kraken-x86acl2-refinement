@@ -177,6 +177,8 @@ Each stage of round 2 is recorded in [doc/design/EXTEND-2.md](doc/design/EXTEND-
   Pass 3: the 17 remaining scalar memory cells at address size 32 (`movzx r64`, `cmov`, `imul`,
   `mul`, `adc`, `sbb`, `movsxd`, `jmp`/`call [m]`, `imul r, m, imm`; base register with an
   optional index), so all 39 scalar cells of `S_addrAny` now also have their address-size-32 form.
+  Pass 4: base-less operands (absolute, index-only) at address size 32 for all 39 cells
+  (`…AAny`, a base register or none; bridge `enc_gshape32`, `operand_any32`); 129 vectors.
 
 ## Design
 

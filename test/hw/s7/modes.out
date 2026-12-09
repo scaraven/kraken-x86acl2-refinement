@@ -22,6 +22,18 @@ AdcRM64A           W32  base  -          Sim/Forms/AddrAny/AluCarry32A.lean
 SbbRM64A           W32  base  -          Sim/Forms/AddrAny/AluCarry32A.lean
 XorMI8Any          W64  any   yes        Sim/Forms/AddrAny/AluMI8.lean
 CmpMI8Any          W64  any   yes        Sim/Forms/AddrAny/AluMI8.lean
+MovLoad64AAny      W32  nrip  -          Sim/Forms/AddrAny/B3Any32.lean
+MovLoad32AAny      W32  nrip  -          Sim/Forms/AddrAny/B3Any32.lean
+MovStore64AAny     W32  nrip  -          Sim/Forms/AddrAny/B3Any32.lean
+MovStore32AAny     W32  nrip  -          Sim/Forms/AddrAny/B3Any32.lean
+MovStore16AAny     W32  nrip  -          Sim/Forms/AddrAny/B3Any32.lean
+MovStore8AAny      W32  nrip  -          Sim/Forms/AddrAny/B3Any32.lean
+Lea64AAny          W32  nrip  -          Sim/Forms/AddrAny/B3Any32.lean
+Lea32AAny          W32  nrip  -          Sim/Forms/AddrAny/B3Any32.lean
+XorRM64AAny        W32  nrip  -          Sim/Forms/AddrAny/B3Any32.lean
+XorMR64AAny        W32  nrip  -          Sim/Forms/AddrAny/B3Any32.lean
+Movzx8MAAny        W32  nrip  -          Sim/Forms/AddrAny/B3Any32.lean
+Movzx16MAAny       W32  nrip  -          Sim/Forms/AddrAny/B3Any32.lean
 TzcntRM64Any       W64  any   -          Sim/Forms/AddrAny/BitCount.lean
 LzcntRM64Any       W64  any   -          Sim/Forms/AddrAny/BitCount.lean
 PopcntRM64Any      W64  any   -          Sim/Forms/AddrAny/BitCount.lean
@@ -36,12 +48,20 @@ PopcntRM16Any      W64  any   -          Sim/Forms/AddrAny/BitCount.lean
 BsrRM16Any         W64  any   -          Sim/Forms/AddrAny/BitCount.lean
 CmovM64Any         W64  any   yes        Sim/Forms/AddrAny/Cmov.lean
 CmovM32Any         W64  any   yes        Sim/Forms/AddrAny/Cmov.lean
+MovMI64AAny        W32  nrip  -          Sim/Forms/AddrAny/ImmAny32.lean
+MovMI32AAny        W32  nrip  -          Sim/Forms/AddrAny/ImmAny32.lean
+MovMI16AAny        W32  nrip  -          Sim/Forms/AddrAny/ImmAny32.lean
+MovMI8AAny         W32  nrip  -          Sim/Forms/AddrAny/ImmAny32.lean
+XorMI8AAny         W32  nrip  -          Sim/Forms/AddrAny/ImmAny32.lean
+CmpMI8AAny         W32  nrip  -          Sim/Forms/AddrAny/ImmAny32.lean
 ImulRM64Any        W64  any   yes        Sim/Forms/AddrAny/Imul.lean
 ImulRM32Any        W64  any   yes        Sim/Forms/AddrAny/Imul.lean
 ImulRMI64Any       W64  any   yes        Sim/Forms/AddrAny/ImulRmi.lean
 ImulRMI32Any       W64  any   yes        Sim/Forms/AddrAny/ImulRmi.lean
 ImulRMI64A         W32  base  -          Sim/Forms/AddrAny/ImulRmi32A.lean
 ImulRMI32A         W32  base  -          Sim/Forms/AddrAny/ImulRmi32A.lean
+ImulRMI64AAny      W32  nrip  -          Sim/Forms/AddrAny/ImulRmiAny32.lean
+ImulRMI32AAny      W32  nrip  -          Sim/Forms/AddrAny/ImulRmiAny32.lean
 JmpMemAny          W64  any   yes        Sim/Forms/AddrAny/Jmp.lean
 CallMemAny         W64  any   yes        Sim/Forms/AddrAny/Jmp.lean
 Lea32Any           W64  any   yes        Sim/Forms/AddrAny/Lea32.lean
@@ -92,6 +112,25 @@ Imul1M64Any        W64  any   yes        Sim/Forms/AddrAny/Mul.lean
 Imul1M32Any        W64  any   yes        Sim/Forms/AddrAny/Mul.lean
 MulxM64Any         W64  any   yes        Sim/Forms/AddrAny/Mulx.lean
 MulxM32Any         W64  any   yes        Sim/Forms/AddrAny/Mulx.lean
+Movsx8M64AAny      W32  nrip  -          Sim/Forms/AddrAny/S7Any32.lean
+Movsx16M64AAny     W32  nrip  -          Sim/Forms/AddrAny/S7Any32.lean
+Movsx8M32AAny      W32  nrip  -          Sim/Forms/AddrAny/S7Any32.lean
+Movsx16M32AAny     W32  nrip  -          Sim/Forms/AddrAny/S7Any32.lean
+Movzx8M64AAny      W32  nrip  -          Sim/Forms/AddrAny/S7Any32.lean
+Movzx16M64AAny     W32  nrip  -          Sim/Forms/AddrAny/S7Any32.lean
+CmovM64AAny        W32  nrip  -          Sim/Forms/AddrAny/S7Any32.lean
+CmovM32AAny        W32  nrip  -          Sim/Forms/AddrAny/S7Any32.lean
+ImulRM64AAny       W32  nrip  -          Sim/Forms/AddrAny/S7Any32.lean
+ImulRM32AAny       W32  nrip  -          Sim/Forms/AddrAny/S7Any32.lean
+MulM64AAny         W32  nrip  -          Sim/Forms/AddrAny/S7Any32.lean
+MulM32AAny         W32  nrip  -          Sim/Forms/AddrAny/S7Any32.lean
+Imul1M64AAny       W32  nrip  -          Sim/Forms/AddrAny/S7Any32.lean
+Imul1M32AAny       W32  nrip  -          Sim/Forms/AddrAny/S7Any32.lean
+AdcRM64AAny        W32  nrip  -          Sim/Forms/AddrAny/S7Any32.lean
+SbbRM64AAny        W32  nrip  -          Sim/Forms/AddrAny/S7Any32.lean
+Movsxd64MAAny      W32  nrip  -          Sim/Forms/AddrAny/S7Any32.lean
+JmpMemAAny         W32  nrip  -          Sim/Forms/AddrAny/S7Any32.lean
+CallMemAAny        W32  nrip  -          Sim/Forms/AddrAny/S7Any32.lean
 SsePadddMAny       W64  any   yes        Sim/Forms/AddrAny/SseArith.lean
 SsePshufdMAny      W64  any   yes        Sim/Forms/AddrAny/SseArith.lean
 VpadddMXAny        W64  any   yes        Sim/Forms/AddrAny/Vpaddd.lean
@@ -185,5 +224,6 @@ address-size-64 memory cells: 57; with an any-mode predicate: 45; without: 12
   without: .regular .W64 .W64 (.popcnt (.low _ .W64) .mem M)
   without: .regular .W64 .W64 (.tzcnt (.low _ .W64) .mem M)
 any-mode predicates proved but not in S_addrAny: 12: BsrRM16Any BsrRM32Any BsrRM64Any LzcntRM16Any LzcntRM32Any LzcntRM64Any PopcntRM16Any PopcntRM32Any PopcntRM64Any TzcntRM16Any TzcntRM32Any TzcntRM64Any
-S_addrAny disjuncts: 60; S_addrAnyX disjuncts: 10
+S_addrAny disjuncts: 99; S_addrAnyX disjuncts: 10
 address-size-32 memory cells (base register, with or without index): 39
+address-size-32 memory cells with a base-register-or-none (absolute, index-only) predicate in S_addrAny: 39 of 39

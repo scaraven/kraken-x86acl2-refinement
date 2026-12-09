@@ -8,6 +8,7 @@ disjunction) has a memory operand, with the operand pattern:
   base      `⟨some (.reg b), …⟩` or `memR b ix e` (base register; with `ix`, also base+index)
   rip       `⟨some .rip, none, e⟩`
   any       an `AddrExpr` variable (`mA`): base register, rip-relative or no base, any index
+  nrip      `⟨Option.map RegOrRip.reg bo, ix, e⟩` (pass 4): a base register or none, never rip
 and the address size (first width of `.regular`/`.avx`). A form's cell is its body with the
 operand and the variable names erased; an address-size-64 cell is "all modes" when an `any`
 predicate in the batch `S_addrAny` (`Sim/Forms/AddrAny.lean`) has its body. The SSE/VEX predicates that take the operand through `memB`/`memV` are
@@ -36,11 +37,13 @@ for f in sorted(glob.glob("KrakenRefinement/**/*.lean", recursive=True)):
             mode = "rip"
         elif re.search(r"\bmA\b", pat):
             mode = "any"
+        elif "⟨Option.map RegOrRip.reg bo, ix, e⟩" in pat:
+            mode = "nrip"
         if mode is None:
             continue
         cell = re.sub(r"\bmemR b ix e\b|\bmem[BV] b ix e\b", ".mem M", pat)
-        cell = re.sub(r"⟨some \(\.reg b\), (ix|none|some ⟨x, s⟩), e⟩|⟨some \.rip, none, e⟩|\bmA\b",
-                      "M", cell)
+        cell = re.sub(r"⟨some \(\.reg b\), (ix|none|some ⟨x, s⟩), e⟩|⟨some \.rip, none, e⟩|\bmA\b"
+                      r"|⟨Option\.map RegOrRip\.reg bo, ix, e⟩", "M", cell)
         cell = cell.replace("(.mem M)", ".mem M").replace("((.mem M))", ".mem M")
         for v in names:
             if v not in ("M",):
@@ -72,3 +75,7 @@ c32 = sorted({r[4] for r in rows if r[3] == "W32"})
 print(f"any-mode predicates proved but not in S_addrAny: {len(outset)}: {' '.join(outset)}")
 print(f"S_addrAny disjuncts: {len(inset - insetX)}; S_addrAnyX disjuncts: {len(insetX)}")
 print(f"address-size-32 memory cells (base register, with or without index): {len(c32)}")
+# pass 4: address-size-32 cells with a base-register-or-none predicate in S_addrAny
+n32 = {r[4] for r in rows if r[2] == "nrip" and r[3] == "W32" and r[0] in inset}
+print(f"address-size-32 memory cells with a base-register-or-none (absolute, index-only) predicate "
+      f"in S_addrAny: {len(n32)} of {len(c32)}")
