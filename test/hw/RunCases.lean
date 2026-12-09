@@ -20,6 +20,9 @@ than rsp that the line does not name is 0; rsp, the stack and heap are lockstep3
   (`0x7ffe00001010=0x0000000000500000` writes 8 bytes). Among them (stage S1, `s1/`), the entries
   `hint=swap` and `hint=noacc` set the encoder hint's `swap` and `noAcc` for the case (on top of
   `HW_HINT`).
+
+An instruction text starting with `{a32} ` (stage S7, `s7/`) is parsed without the marker and then
+given address size 32 (`Instr.regular .W32`), as GNU `as`'s `addr32` prefix.
 -/
 
 open Lean KrakenRefinement KrakenRefinement.Check Lockstep3 Lockstep3.Forms
@@ -61,8 +64,15 @@ def casesMain : IO Unit := do
     let d (j : Nat) := (fl.toList.getD j '0') == '1'
     let needs : Needs := { regVals := rv, memVals, flags := some (d 0, d 1, d 2, d 3), got := isGot }
     info.set (Json.mkObj [("suite", toJson "repro"), ("case", toJson name)])
+    -- stage S7: a leading `{a32} ` sets the address size of the instruction to 32 (`67`), for the
+    -- base-less operands without an index register, which the AT&T text cannot mark otherwise
+    let a32 := text.startsWith "{a32} "
+    let text := if a32 then (text.drop 6).toString else text
     let src := s!"start:\n  {text}\nend:\n  nop\nF:\n  ret\n"
     let prog ← try Kraken.X64.Parser.parse src catch e => IO.eprintln s!"{name}: parse: {e}"; continue
+    let prog := if a32 then prog.map (fun
+      | .instr (.regular _ w op) => .instr (.regular .W32 w op)
+      | d => d) else prog
     let hintF : Nat → Enc.Hint := fun _ => hintE
     let got : Label → Option Int64 := fun _ => some (Int64.ofNat gotAddr)
     match fixSizes prog codeStart hintF got (prog.toArray.map fun _ => 4) with

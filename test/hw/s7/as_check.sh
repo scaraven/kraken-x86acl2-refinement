@@ -19,7 +19,8 @@ W = sys.argv[3]
 src = os.path.join(W, "s7.s"); obj = os.path.join(W, "s7.o")
 with open(src, "w") as h:
     for c in cases:
-        h.write(f"{c[0]}:\n\t{c[1]}\n")
+        # pass 4: RunCases' address-size-32 marker `{a32} ` is GNU as's `addr32` prefix
+        h.write(f"{c[0]}:\n\t{c[1].replace('{a32} ', 'addr32 ')}\n")
 subprocess.run(["as", "--64", "-o", obj, src], check=True)
 dump = subprocess.run(["objdump", "-d", "-r", "-z", "-w", obj],
                       capture_output=True, text=True, check=True).stdout
