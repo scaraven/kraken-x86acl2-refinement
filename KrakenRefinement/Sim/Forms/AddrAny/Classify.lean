@@ -5,7 +5,7 @@ import Kraken.X64.Semantics
 
 `addrAnyB` mirrors `S_addrAny` (`Sim/Forms/AddrAny.lean`): each `…Any` form at address size 64
 with any memory operand (`AddrExpr`: a base register, `rip` or none, any index, any displacement),
-and the four `Movsx…A` forms at address size 32 with a base register.
+and the `…A` forms at address size 32 with a base register (`Movsx32A.lean`, `MemSrc32A.lean`).
 Soundness: `Sim/Forms/AddrAny/Sound.lean`.
 -/
 
@@ -226,6 +226,56 @@ def movsx16M32AB : Instr → Bool
   | .regular .W32 .W32 (.movsx (.reg (.low _ .W32)) (.mem ⟨some (.reg _), _, _⟩ : RegOrMem .W16)) => true
   | _ => false
 
+/-- `Movzx8M64A`. -/
+def movzx8M64AB : Instr → Bool
+  | .regular .W32 .W64 (.movzx (.reg (.low _ .W64)) (.mem ⟨some (.reg _), _, _⟩ : RegOrMem .W8)) => true
+  | _ => false
+
+/-- `Movzx16M64A`. -/
+def movzx16M64AB : Instr → Bool
+  | .regular .W32 .W64 (.movzx (.reg (.low _ .W64)) (.mem ⟨some (.reg _), _, _⟩ : RegOrMem .W16)) => true
+  | _ => false
+
+/-- `CmovM64A`. -/
+def cmovM64AB : Instr → Bool
+  | .regular .W32 .W64 (.cmovcc _ (.low _ .W64) (.mem ⟨some (.reg _), _, _⟩)) => true
+  | _ => false
+
+/-- `CmovM32A`. -/
+def cmovM32AB : Instr → Bool
+  | .regular .W32 .W32 (.cmovcc _ (.low _ .W32) (.mem ⟨some (.reg _), _, _⟩)) => true
+  | _ => false
+
+/-- `ImulRM64A`. -/
+def imulRM64AB : Instr → Bool
+  | .regular .W32 .W64 (.imul none (.reg (.low _ .W64)) (.regOrMem (.mem ⟨some (.reg _), _, _⟩))) => true
+  | _ => false
+
+/-- `ImulRM32A`. -/
+def imulRM32AB : Instr → Bool
+  | .regular .W32 .W32 (.imul none (.reg (.low _ .W32)) (.regOrMem (.mem ⟨some (.reg _), _, _⟩))) => true
+  | _ => false
+
+/-- `MulM64A`. -/
+def mulM64AB : Instr → Bool
+  | .regular .W32 .W64 (.mul (.mem ⟨some (.reg _), _, _⟩)) => true
+  | _ => false
+
+/-- `MulM32A`. -/
+def mulM32AB : Instr → Bool
+  | .regular .W32 .W32 (.mul (.mem ⟨some (.reg _), _, _⟩)) => true
+  | _ => false
+
+/-- `Imul1M64A`. -/
+def imul1M64AB : Instr → Bool
+  | .regular .W32 .W64 (.imul1 (.mem ⟨some (.reg _), _, _⟩)) => true
+  | _ => false
+
+/-- `Imul1M32A`. -/
+def imul1M32AB : Instr → Bool
+  | .regular .W32 .W32 (.imul1 (.mem ⟨some (.reg _), _, _⟩)) => true
+  | _ => false
+
 /-- The Boolean mirror of `S_addrAny`. -/
 def addrAnyB (i : Instr) : Bool :=
   movLoad64AnyB i || (movStore64AnyB i || (lea64AnyB i || (xorRM64AnyB i || (adcRM64AnyB i ||
@@ -236,7 +286,9 @@ def addrAnyB (i : Instr) : Bool :=
     (movsxd64MAnyB i || (xorMI8AnyB i || (cmpMI8AnyB i || (cmovM64AnyB i || (cmovM32AnyB i ||
     (imulRM64AnyB i || (imulRM32AnyB i || (imulRMI64AnyB i || (imulRMI32AnyB i || (mulM64AnyB i ||
     (mulM32AnyB i || (imul1M64AnyB i || (imul1M32AnyB i || (jmpMemAnyB i || (callMemAnyB i ||
-    (movsx8M64AB i || (movsx16M64AB i || (movsx8M32AB i || (movsx16M32AB
-    i))))))))))))))))))))))))))))))))))))))))))
+    (movsx8M64AB i || (movsx16M64AB i || (movsx8M32AB i || (movsx16M32AB i || (movzx8M64AB i ||
+    (movzx16M64AB i || (cmovM64AB i || (cmovM32AB i || (imulRM64AB i || (imulRM32AB i || (mulM64AB
+    i || (mulM32AB i || (imul1M64AB i || (imul1M32AB
+    i))))))))))))))))))))))))))))))))))))))))))))))))))))
 
 end KrakenRefinement.Sim.AddrAny.Classify

@@ -18,13 +18,15 @@ local macro "classify_sound" f:ident h:ident : tactic => `(tactic| (
     | exact ⟨_, _, rfl⟩
     | exact ⟨_, _, _, rfl⟩
     | exact ⟨_, _, _, _, rfl⟩
+    | exact ⟨_, _, _, _, _, rfl⟩
     | cases $h:ident))
 
 theorem addrAnyB_sound {i : Instr} (h : addrAnyB i = true) : S_addrAny i := by
   simp only [addrAnyB, Bool.or_eq_true] at h
   unfold S_addrAny
   rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h |
-    h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+    h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h |
+    h | h | h | h | h | h | h | h
   · left; classify_sound movLoad64AnyB h
   · (iterate 1 right); left; classify_sound movStore64AnyB h
   · (iterate 2 right); left; classify_sound lea64AnyB h
@@ -67,6 +69,16 @@ theorem addrAnyB_sound {i : Instr} (h : addrAnyB i = true) : S_addrAny i := by
   · (iterate 39 right); left; classify_sound movsx8M64AB h
   · (iterate 40 right); left; classify_sound movsx16M64AB h
   · (iterate 41 right); left; classify_sound movsx8M32AB h
-  · (iterate 42 right); classify_sound movsx16M32AB h
+  · (iterate 42 right); left; classify_sound movsx16M32AB h
+  · (iterate 43 right); left; classify_sound movzx8M64AB h
+  · (iterate 44 right); left; classify_sound movzx16M64AB h
+  · (iterate 45 right); left; classify_sound cmovM64AB h
+  · (iterate 46 right); left; classify_sound cmovM32AB h
+  · (iterate 47 right); left; classify_sound imulRM64AB h
+  · (iterate 48 right); left; classify_sound imulRM32AB h
+  · (iterate 49 right); left; classify_sound mulM64AB h
+  · (iterate 50 right); left; classify_sound mulM32AB h
+  · (iterate 51 right); left; classify_sound imul1M64AB h
+  · (iterate 52 right); classify_sound imul1M32AB h
 
 end KrakenRefinement.Sim.AddrAny.Classify

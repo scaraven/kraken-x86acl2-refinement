@@ -65,6 +65,7 @@ def upstreamOpB : Instr → Bool
   | .regular _ _ (.sarx ..) | .avx _ _ (.vmovaps ..) | .avx _ _ (.vmovdqa ..) => true
   | _ => false
 
+set_option maxHeartbeats 400000 in
 /-- No instruction of `S_extX` has an operation upstream Kraken added, except the forms stages S1
 and S3 proved. -/
 theorem extX_not_upstreamOp : ∀ i, S_extX i → upstreamOpB i = false := by

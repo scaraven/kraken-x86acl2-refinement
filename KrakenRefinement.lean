@@ -370,3 +370,5 @@ import KrakenRefinement.Sim.Forms.AddrAny.Mulx
 import KrakenRefinement.Sim.Forms.AddrAnyX
 import KrakenRefinement.Ext.AddrAnyX
 import KrakenRefinement.Ext.AddrAnyXWitness
+import KrakenRefinement.Model.Lib.AddrAny32Src
+import KrakenRefinement.Sim.Forms.AddrAny.MemSrc32A

@@ -1674,3 +1674,35 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_extX_addrAnyX_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteAddrAnyX
+-- Stage S7 pass 3: address size 32, MemSrc forms
+#check_std_axioms KrakenRefinement.Model.AddrAny.movzx64_67_exec_run
+#check_std_axioms KrakenRefinement.Model.AddrAny.cmov64_67_exec_run
+#check_std_axioms KrakenRefinement.Model.AddrAny.cmov32_67_exec_run
+#check_std_axioms KrakenRefinement.Model.AddrAny.mul64_67_exec_run
+#check_std_axioms KrakenRefinement.Model.AddrAny.mul32_67_exec_run
+#check_std_axioms KrakenRefinement.Model.AddrAny.imul1_64_67_exec_run
+#check_std_axioms KrakenRefinement.Model.AddrAny.imul1_32_67_exec_run
+#check_std_axioms KrakenRefinement.Model.AddrAny.imul64_67_exec_run
+#check_std_axioms KrakenRefinement.Model.AddrAny.imul32_67_exec_run
+#check_std_axioms KrakenRefinement.Sim.AddrAny.cmov_modrm_pfA
+#check_std_axioms KrakenRefinement.Sim.AddrAny.dispatch_cmovcc67_run
+#check_std_axioms KrakenRefinement.Sim.AddrAny.dispatch_imulAF67_run
+#check_std_axioms KrakenRefinement.Sim.AddrAny.movzxM64A_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movzx8M64A
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_movzx16M64A
+#check_std_axioms KrakenRefinement.Sim.AddrAny.cmovM64A_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.cmovM32A_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_cmovM64A
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_cmovM32A
+#check_std_axioms KrakenRefinement.Sim.AddrAny.imulRM64A_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.imulRM32A_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_imulRM64A
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_imulRM32A
+#check_std_axioms KrakenRefinement.Sim.AddrAny.mulM64A_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.mulM32A_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.imul1M64A_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.imul1M32A_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_mulM64A
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_mulM32A
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_imul1M64A
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_imul1M32A

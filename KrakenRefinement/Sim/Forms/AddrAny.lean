@@ -13,17 +13,19 @@ import KrakenRefinement.Sim.Forms.AddrAny.ImulRmi
 import KrakenRefinement.Sim.Forms.AddrAny.Mul
 import KrakenRefinement.Sim.Forms.AddrAny.Jmp
 import KrakenRefinement.Sim.Forms.AddrAny.Movsx32A
+import KrakenRefinement.Sim.Forms.AddrAny.MemSrc32A
 
 /-!
 # Stage S7 (`AddrAny`): the batch `S_addrAny`
 
 The disjunction of the 39 `…Any` forms of `Sim/Forms/AddrAny/` (the scalar memory forms of
 earlier stages, each for every address-size-64 memory operand: `AddrExpr` with a base register,
-`rip` or no base, any index, any displacement) and of the four address-size-32 `movsx` forms
-`Movsx8M64A` … `Movsx16M32A` (`Sim/Forms/AddrAny/Movsx32A.lean`, base register with an optional
-index), and `instrSim_addrAny`, assembled with `instrSim_or`. The operands the encoder refuses
-(a `rip` base with an index, an `rsp` index) satisfy the predicates and are covered vacuously
-through `Encodable`, as the `rsp` index is in the `MemIx` forms. The batch enters `S_ext` through
+`rip` or no base, any index, any displacement) and of the 14 address-size-32 forms
+`Movsx8M64A` … `Movsx16M32A` (`Sim/Forms/AddrAny/Movsx32A.lean`) and `Movzx8M64A` … `Imul1M32A`
+(`Sim/Forms/AddrAny/MemSrc32A.lean`), base register with an optional index, and
+`instrSim_addrAny`, assembled with `instrSim_or`. The operands the encoder refuses (a `rip` base
+with an index, an `rsp` index) satisfy the predicates and are covered vacuously through
+`Encodable`, as the `rsp` index is in the `MemIx` forms. The batch enters `S_ext` through
 `S_A` (`KR/Ext/Set.lean`).
 
 The twelve bit-count forms `TzcntRM64Any` … `BsrRM16Any` (`Sim/Forms/AddrAny/BitCount.lean`) are
@@ -78,7 +80,17 @@ def S_addrAny (i : Instr) : Prop :=
     Movsx8M64A i ∨
     Movsx16M64A i ∨
     Movsx8M32A i ∨
-    Movsx16M32A i
+    Movsx16M32A i ∨
+    Movzx8M64A i ∨
+    Movzx16M64A i ∨
+    CmovM64A i ∨
+    CmovM32A i ∨
+    ImulRM64A i ∨
+    ImulRM32A i ∨
+    MulM64A i ∨
+    MulM32A i ∨
+    Imul1M64A i ∨
+    Imul1M32A i
 
 theorem instrSim_addrAny : InstrSimFor Enc.enc S_addrAny :=
   instrSim_or instrSim_movLoad64Any <|
@@ -123,6 +135,16 @@ theorem instrSim_addrAny : InstrSimFor Enc.enc S_addrAny :=
     instrSim_or instrSim_movsx8M64A <|
     instrSim_or instrSim_movsx16M64A <|
     instrSim_or instrSim_movsx8M32A <|
-    instrSim_movsx16M32A
+    instrSim_or instrSim_movsx16M32A <|
+    instrSim_or instrSim_movzx8M64A <|
+    instrSim_or instrSim_movzx16M64A <|
+    instrSim_or instrSim_cmovM64A <|
+    instrSim_or instrSim_cmovM32A <|
+    instrSim_or instrSim_imulRM64A <|
+    instrSim_or instrSim_imulRM32A <|
+    instrSim_or instrSim_mulM64A <|
+    instrSim_or instrSim_mulM32A <|
+    instrSim_or instrSim_imul1M64A <|
+    instrSim_imul1M32A
 
 end KrakenRefinement.Sim.AddrAny
