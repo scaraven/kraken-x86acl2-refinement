@@ -195,7 +195,7 @@ What is *not* covered:
 - **The premise is `step1C`, not Kraken's `step1`.** `step1C` additionally
   requires every successor to have a canonical pc and rsp, which Kraken does not
   check (issue I-1a). `headline_step1` closes the gap generically: it takes
-  Kraken's plain `Eventually (step1 Host.exe)` premise, for every program that
+  Kraken's plain `Eventually (step1 Host.exe Host.gotSlot)` premise, for every program that
   passes a kernel-checked stack-discipline check (all eight ae850bda and all six 3a2085219b
   functions do), every start state with a mapped stack and an address-space margin, and
   every postcondition whose states have a canonical pc and rsp (for leanVM's

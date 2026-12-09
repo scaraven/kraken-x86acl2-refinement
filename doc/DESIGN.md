@@ -25,6 +25,14 @@ Pinned inputs (as of 2026-12-07):
 | Issues | reproductions of I-1 and I-2; I-4 (`.align` fill byte, Kraken #303) | `kraken-refinement/issues/`, commit `29c11ba` (I-1, I-2); `issues/3-nopalign-fill/` (I-4); `doc/evidence/ISSUES.md` |
 | Corpus | leanVM recipe reproduced byte-identically (sha256 `4cd020e3…` = leanVM's pin) | `kraken-refinement/corpus/`, commit `6fcce96`; `doc/evidence/CORPUS.md` |
 
+**After the port (2026-12-09).** The sections below were written for the fork target
+`kevaundray/kraken@6930e39c` and were not rewritten. Where they name the fork pin, a fork API
+(`addr_determines_offset`, a global `Layout`, total `Labels`, `straightline`) or a decision taken
+before the port (the "Decided: fork `6930e39c`" line of the toolchain section, decision row D-I,
+the layout listing that shows `lakefile.toml` requiring the fork), `doc/PORT-KRAKEN-MAIN.md`
+supersedes them: it gives the upstream API and the old and new text of every changed statement.
+D-I was decided the other way on 2026-12-09: the target moved to upstream Kraken.
+
 All evidence the document cites is copied into the repository under `doc/evidence/` (agent
 reports, review files, small probe outputs, the axiom audit). Large traces stay out of git and are
 not cited.

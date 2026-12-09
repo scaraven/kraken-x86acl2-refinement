@@ -7,9 +7,11 @@ v4.36.0. The port starts at `a9d2873`.
 
 This file lists every theorem or definition statement the port changed. For each one it gives
 the old and new text and says why the new statement means the same or more. §1 covers the
-changes in Kraken that force edits. §2 covers the headline theorems. The appendices list every
-changed, removed and added declaration. They are generated from the declaration headers: the text
-up to the first `:=`.
+changes in Kraken that force edits. §2 covers the headline theorems. Appendices 1-4 list every
+changed, removed and added declaration; they are generated from the declaration headers (the
+text up to the first `:=`). Appendix 5 gives old and new text of every definition whose body
+changed, including those whose header did not; for a `Prop`-valued definition such as `Step1ConjStatement`,
+`Reach` or `RefinementStep1For`, the body is the statement.
 
 ## 1. What changed in Kraken, and the rule each change forces
 
@@ -74,14 +76,38 @@ Three changes in their bodies and their quantifier domain come from Kraken:
 3. **Unresolved labels.** For a label with no definition, `label!` is the opaque
    `unresolvedLabel l` rather than `-1`. The headlines quantify over every host. The encoder and
    Kraken read the same `label!` value, so the theorems hold whatever that value is. They do not
-   become vacuous: the real hosts never reach it. `Programs/Resolved.lean` proves that every label
-   any directive of `sixHost` (22 distinct) or `verifyHost` (40 distinct) uses has an address.
+   become vacuous on the real hosts, which never reach it. `Programs/Resolved.lean` proves that
+   every label any directive of `sixHost` (22 distinct) or `verifyHost` (40 distinct) uses has an
+   address, and `Programs/ResolvedFns.lean` proves the same for the twelve per-function hosts the
+   headline instances are stated on (`ae85Hosts_labels_resolved`, `a3a20Hosts_labels_resolved`,
+   with `fnHosts_usedLabels_count` showing each guard is about a non-empty label set).
+   The exec-diff corpus 4 run does reach `unresolvedLabel`: it parses only 12 text functions of
+   the ae850bda file, so `rust_begin_unwind` (not parsed) and the `.rodata` round-constant label
+   are undefined there. That run is a harness parse, not one of these hosts.
    GOT slots of `Image.host` are total (`Image.slots l = some …`). That `usedLabels` covers every
    label a step reads is Kraken's `Directives.interp_mono`; `step_labels_irrelevant` and its
    instances `sixHost_step_labels_irrelevant` and `verifyHost_step_labels_irrelevant` state the
    consequence: every `Executable.step` of those hosts is the same under any extension of their
    labels, so no step depends on what `unresolvedLabel` is. `label_eq_neg_one` became
    `label_eq_unresolved`.
+
+`Step1ConjStatement` (`Statement/Main.lean`), proved by `step1_conj`, changes its quantifier
+because `step1` changed its signature:
+
+```lean
+-- old
+def Step1ConjStatement : Prop := ∀ [Layout] [Labels] (e : Executable) (s : MachineState)
+  (Q Q' : MachineState → Prop), step1 e s Q → step1 e s Q' → step1 e s (fun x => Q x ∧ Q' x)
+-- new
+def Step1ConjStatement : Prop := ∀ (e : Executable) (gotSlot : Label → Option Int64)
+  (s : MachineState) (Q Q' : MachineState → Prop),
+  step1 e gotSlot s Q → step1 e gotSlot s Q' → step1 e gotSlot s (fun x => Q x ∧ Q' x)
+```
+
+The old statement ranged over every `Labels` instance; the new one only over labels of the form
+`e.labels gotSlot`, because upstream's `step1 e gotSlot` builds its labels that way and cannot take
+others. Nothing is lost: the proof is `Effects.all_and` (same file), which is stated for every
+`Effects` value and so covers `(Executable.step e s .done L).All` for any `L`.
 
 `headline_i2` and `ElfFn.noLayout` change shape only where Kraken's `Layout` became indexed by its
 program. "No layout gives the ELF sizes" now quantifies over `Kraken.Layout f.code` (group B).
@@ -100,8 +126,11 @@ gone. `evalT` mirrors the new `eval`: one `Executable.step` per call, with non-`
   `evalT_none` is removed for the same reason.
 - `fakeLayout_addrDeterminesOffset` is replaced by `fakeLayout_size_lt`: the fake layout's
   program size is below `2^16`, the bound `fakeHost` needs for `no_overflow`. `fakeHost` gains
-  `hlab : (Kraken.Program.labels prog).Nodup`, forced by `WellFormedLayout.unique_labels`. The
-  exec-diff harness checks the hypothesis on every program it builds.
+  `hlab : (Kraken.Program.labels prog).Nodup`, forced by `WellFormedLayout.unique_labels`. So
+  `fakeHost` and the `*_host` theorems reached through it now cover only programs with distinct
+  labels. The exec-diff harness counts the programs that fail this (it does not reject them):
+  none in corpora 1, 2 and 4, and 804 of the 2000 random programs of corpus 3. For those, the
+  Host-free `evalT_ok`/`evalT_error` with `Step1Leaf.post` still link `eval` to `step1`.
 - `Steps.inv`, `Steps.eventually` and `Step1Leaf.post` are stated over `e.labels gotSlot` for a
   `gotSlot`, so they meet the upstream `step1 e gotSlot`.
 
@@ -919,72 +948,474 @@ Kraken dropped its private copies of `BitVec.cpop`; the statements name the core
 These differ from the old text only by: `step1 Host.exe` → `step1 Host.exe Host.gotSlot`; `ConstExpr.interp` → `ConstExpr.interp!`; `Labels.label l`/`label l` → `label! l`; `<x>_noWrap` → `<x>_wf` in an argument. §1 says why each rule keeps the meaning.
 
 - `Check.step1_eq_all` (KrakenRefinement/Check/Step.lean)
+  ```lean
+  -- old
+  theorem step1_eq_all [Host] (s : MachineState) (P : MachineState → Prop) : step1 Host.exe s P = (Executable.step Host.exe s .done inferInstance).All P
+  -- new
+  theorem step1_eq_all [Host] (s : MachineState) (P : MachineState → Prop) : step1 Host.exe Host.gotSlot s P = (Executable.step Host.exe s .done inferInstance).All P
+  ```
 - `Exec.fuzzStep_unique` (KrakenRefinement/Exec/Determinism.lean)
+  ```lean
+  -- old
+  theorem fuzzStep_unique {k : Nat} {c : Kraken.Sized Directive} (hc : Host.exe.program[k]? = some c) (hpos : 0 < c.size) (d : MachineData) (h : UInt64) {d' : MachineData} (he : evalEffectsT h false (c.directive.interp d ⟨Host.addrOf k, Host.addrOf k + .ofNat c.size⟩ (fun s => .done ⟨s, (⟨Host.addrOf k, Host.addrOf k + .ofNat c.size⟩ : Std.Rco Int64).upper⟩) (fun _ _ => .unimplemented "jump")) = some (d', false)) (Q : MachineState → Prop) : step1 Host.exe ⟨d, Host.addrOf k⟩ Q ↔ Q ⟨d', Host.addrOf k + .ofNat c.size⟩
+  -- new
+  theorem fuzzStep_unique {k : Nat} {c : Kraken.Sized Directive} (hc : Host.exe.program[k]? = some c) (hpos : 0 < c.size) (d : MachineData) (h : UInt64) {d' : MachineData} (he : evalEffectsT h false (c.directive.interp d ⟨Host.addrOf k, Host.addrOf k + .ofNat c.size⟩ (fun s => .done ⟨s, (⟨Host.addrOf k, Host.addrOf k + .ofNat c.size⟩ : Std.Rco Int64).upper⟩) (fun _ _ => .unimplemented "jump")) = some (d', false)) (Q : MachineState → Prop) : step1 Host.exe Host.gotSlot ⟨d, Host.addrOf k⟩ Q ↔ Q ⟨d', Host.addrOf k + .ofNat c.size⟩
+  ```
 - `Exec.reach_iff` (KrakenRefinement/Exec/Eval.lean)
+  ```lean
+  -- old
+  theorem reach_iff (t s' : MachineState) : Reach t s' ↔ step1 Host.exe t (fun _ => True) ∧ Step1Leaf Host.exe inferInstance t s'
+  -- new
+  theorem reach_iff (t s' : MachineState) : Reach t s' ↔ step1 Host.exe Host.gotSlot t (fun _ => True) ∧ Step1Leaf Host.exe inferInstance t s'
+  ```
 - `Exec.Witness.d_fails` (KrakenRefinement/Exec/Witness.lean)
+  ```lean
+  -- old
+  theorem d_fails : ∃ t, Steps (Step1Leaf Host.exe inferInstance) s0 t ∧ ∀ Q, ¬ step1 Host.exe t Q
+  -- new
+  theorem d_fails : ∃ t, Steps (Step1Leaf Host.exe inferInstance) s0 t ∧ ∀ Q, ¬ step1 Host.exe Host.gotSlot t Q
+  ```
 - `Exec.Witness.f_step` (KrakenRefinement/Exec/Witness.lean)
+  ```lean
+  -- old
+  theorem f_step (Q : MachineState → Prop) : step1 Host.exe ⟨{}, Host.addrOf 1⟩ Q ↔ Q ⟨({} : MachineData).setReg (.low .rax .W64) 41, Host.addrOf 1 + .ofNat fSz⟩
+  -- new
+  theorem f_step (Q : MachineState → Prop) : step1 Host.exe Host.gotSlot ⟨{}, Host.addrOf 1⟩ Q ↔ Q ⟨({} : MachineData).setReg (.low .rax .W64) 41, Host.addrOf 1 + .ofNat fSz⟩
+  ```
 - `Exec.Witness.u_step` (KrakenRefinement/Exec/Witness.lean)
+  ```lean
+  -- old
+  theorem u_step (Q : MachineState → Prop) : step1 Host.exe s0 Q ↔ Q ⟨({} : MachineData).setReg (.low .rax .W64) 41, 0x401000 + .ofNat 4⟩
+  -- new
+  theorem u_step (Q : MachineState → Prop) : step1 Host.exe Host.gotSlot s0 Q ↔ Q ⟨({} : MachineData).setReg (.low .rax .W64) 41, 0x401000 + .ofNat 4⟩
+  ```
 - `headline_990_ret_of_ext` (KrakenRefinement/Ext/Lift/Headline.lean)
+  ```lean
+  -- old
+  theorem headline_990_ret_of_ext [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {s : MachineState} {σ : XState} {r : Int64} {Q : MachineData → Prop} (hp : ProgIn S_xmss3a20 Host.prog) (he : Encodable Enc.enc hints) (hst : StackDiscipline Host.prog) (hm : DomMargin s.data.dmem) (hrsp : rspOf s.data ∈ s.data.dmem) (hr : Canonical r.toBitVec) (hR : R Enc.enc hints s σ) (hev : Eventually (step1 Host.exe) (fun st => st.pc = r ∧ rspOf st.data = rspOf s.data + 8#64 ∧ Q st.data) s) : ∃ n σ' s', runN n σ = some σ' ∧ (s'.pc = r ∧ rspOf s'.data = rspOf s.data + 8#64 ∧ Q s'.data) ∧ R Enc.enc hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s'
+  -- new
+  theorem headline_990_ret_of_ext [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {s : MachineState} {σ : XState} {r : Int64} {Q : MachineData → Prop} (hp : ProgIn S_xmss3a20 Host.prog) (he : Encodable Enc.enc hints) (hst : StackDiscipline Host.prog) (hm : DomMargin s.data.dmem) (hrsp : rspOf s.data ∈ s.data.dmem) (hr : Canonical r.toBitVec) (hR : R Enc.enc hints s σ) (hev : Eventually (step1 Host.exe Host.gotSlot) (fun st => st.pc = r ∧ rspOf st.data = rspOf s.data + 8#64 ∧ Q st.data) s) : ∃ n σ' s', runN n σ = some σ' ∧ (s'.pc = r ∧ rspOf s'.data = rspOf s.data + 8#64 ∧ Q s'.data) ∧ R Enc.enc hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s'
+  ```
 - `headline_ext_retX` (KrakenRefinement/Ext/Lift/Headline.lean)
+  ```lean
+  -- old
+  theorem headline_ext_retX [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {s : MachineState} {σ : XState} {r : Int64} {Q : MachineData → Prop} (hp : ProgIn S_ext Host.prog) (he : Encodable Enc.enc hints) (hst : StackDisciplineX Host.prog) (hm : DomMargin s.data.dmem) (hrsp : rspOf s.data ∈ s.data.dmem) (hr : Canonical r.toBitVec) (hR : R Enc.enc hints s σ) (hev : Eventually (step1 Host.exe) (fun st => st.pc = r ∧ rspOf st.data = rspOf s.data + 8#64 ∧ Q st.data) s) : ∃ n σ' s', runN n σ = some σ' ∧ (s'.pc = r ∧ rspOf s'.data = rspOf s.data + 8#64 ∧ Q s'.data) ∧ R Enc.enc hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s'
+  -- new
+  theorem headline_ext_retX [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {s : MachineState} {σ : XState} {r : Int64} {Q : MachineData → Prop} (hp : ProgIn S_ext Host.prog) (he : Encodable Enc.enc hints) (hst : StackDisciplineX Host.prog) (hm : DomMargin s.data.dmem) (hrsp : rspOf s.data ∈ s.data.dmem) (hr : Canonical r.toBitVec) (hR : R Enc.enc hints s σ) (hev : Eventually (step1 Host.exe Host.gotSlot) (fun st => st.pc = r ∧ rspOf st.data = rspOf s.data + 8#64 ∧ Q st.data) s) : ∃ n σ' s', runN n σ = some σ' ∧ (s'.pc = r ∧ rspOf s'.data = rspOf s.data + 8#64 ∧ Q s'.data) ∧ R Enc.enc hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s'
+  ```
 - `headline_ret_of_ext` (KrakenRefinement/Ext/Lift/Headline.lean)
+  ```lean
+  -- old
+  theorem headline_ret_of_ext [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {s : MachineState} {σ : XState} {r : Int64} {Q : MachineData → Prop} (hp : ProgIn S_xmss Host.prog) (he : Encodable Enc.enc hints) (hst : StackDiscipline Host.prog) (hm : DomMargin s.data.dmem) (hrsp : rspOf s.data ∈ s.data.dmem) (hr : Canonical r.toBitVec) (hR : R Enc.enc hints s σ) (hev : Eventually (step1 Host.exe) (fun st => st.pc = r ∧ rspOf st.data = rspOf s.data + 8#64 ∧ Q st.data) s) : ∃ n σ' s', runN n σ = some σ' ∧ (s'.pc = r ∧ rspOf s'.data = rspOf s.data + 8#64 ∧ Q s'.data) ∧ R Enc.enc hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s'
+  -- new
+  theorem headline_ret_of_ext [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {s : MachineState} {σ : XState} {r : Int64} {Q : MachineData → Prop} (hp : ProgIn S_xmss Host.prog) (he : Encodable Enc.enc hints) (hst : StackDiscipline Host.prog) (hm : DomMargin s.data.dmem) (hrsp : rspOf s.data ∈ s.data.dmem) (hr : Canonical r.toBitVec) (hR : R Enc.enc hints s σ) (hev : Eventually (step1 Host.exe Host.gotSlot) (fun st => st.pc = r ∧ rspOf st.data = rspOf s.data + 8#64 ∧ Q st.data) s) : ∃ n σ' s', runN n σ = some σ' ∧ (s'.pc = r ∧ rspOf s'.data = rspOf s.data + 8#64 ∧ Q s'.data) ∧ R Enc.enc hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s'
+  ```
 - `Ext.Lift.eventually_step1C_of_step1X` (KrakenRefinement/Ext/Lift/Step1.lean)
+  ```lean
+  -- old
+  theorem eventually_step1C_of_step1X (hc : CodeFits) (hp : StackDisciplineX Host.prog) {post : MachineState → Prop} (hpost : ∀ s, post s → CanonSucc s) {s : MachineState} (hm : DomMargin s.data.dmem) (hnear : StackNear s.data) (hev : Eventually (step1 Host.exe) post s) : Eventually step1C post s
+  -- new
+  theorem eventually_step1C_of_step1X (hc : CodeFits) (hp : StackDisciplineX Host.prog) {post : MachineState → Prop} (hpost : ∀ s, post s → CanonSucc s) {s : MachineState} (hm : DomMargin s.data.dmem) (hnear : StackNear s.data) (hev : Eventually (step1 Host.exe Host.gotSlot) post s) : Eventually step1C post s
+  ```
 - `Ext.Lift.lift_stepX` (KrakenRefinement/Ext/Lift/Step1.lean)
+  ```lean
+  -- old
+  theorem lift_stepX (hc : CodeFits) (hp : StackDisciplineX Host.prog) {post : MachineState → Prop} (hpost : ∀ s, post s → CanonSucc s) {m₀ : DataMem} (hm : DomMargin m₀) : ∀ s Q, LiftInvX post m₀ s → ¬ post s → step1 Host.exe s Q → step1 Host.exe s (fun s' => LiftInvX post m₀ s' ∧ CanonSucc s')
+  -- new
+  theorem lift_stepX (hc : CodeFits) (hp : StackDisciplineX Host.prog) {post : MachineState → Prop} (hpost : ∀ s, post s → CanonSucc s) {m₀ : DataMem} (hm : DomMargin m₀) : ∀ s Q, LiftInvX post m₀ s → ¬ post s → step1 Host.exe Host.gotSlot s Q → step1 Host.exe Host.gotSlot s (fun s' => LiftInvX post m₀ s' ∧ CanonSucc s')
+  ```
 - `Ext.joint_run` (KrakenRefinement/Ext/RepJointWitness.lean)
+  ```lean
+  -- old
+  theorem joint_run : Eventually (step1 Host.exe) jointPost startJoint
+  -- new
+  theorem joint_run : Eventually (step1 Host.exe Host.gotSlot) jointPost startJoint
+  ```
 - `Ext.mulRet_run` (KrakenRefinement/Ext/RepJointWitness.lean)
+  ```lean
+  -- old
+  theorem mulRet_run : Eventually (step1 Host.exe) mulRetPost startMulRet
+  -- new
+  theorem mulRet_run : Eventually (step1 Host.exe Host.gotSlot) mulRetPost startMulRet
+  ```
 - `step1_eq_directive` (KrakenRefinement/Glue/Reduction.lean)
+  ```lean
+  -- old
+  theorem step1_eq_directive {k : Nat} {c : Kraken.Sized Directive} (hc : Host.exe.program[k]? = some c) (hpos : 0 < c.size) {s : MachineState} (hpc : s.pc = Host.addrOf k) (P : MachineState → Prop) : step1 Host.exe s P = (c.directive.interp s.data ⟨s.pc, s.pc + .ofNat c.size⟩ (fun d => .done ⟨d, s.pc + .ofNat c.size⟩) (fun pc d => .done ⟨d, pc⟩)).All P
+  -- new
+  theorem step1_eq_directive {k : Nat} {c : Kraken.Sized Directive} (hc : Host.exe.program[k]? = some c) (hpos : 0 < c.size) {s : MachineState} (hpc : s.pc = Host.addrOf k) (P : MachineState → Prop) : step1 Host.exe Host.gotSlot s P = (c.directive.interp s.data ⟨s.pc, s.pc + .ofNat c.size⟩ (fun d => .done ⟨d, s.pc + .ofNat c.size⟩) (fun pc d => .done ⟨d, pc⟩)).All P
+  ```
 - `step1_eq_instrEffect` (KrakenRefinement/Glue/Reduction.lean)
+  ```lean
+  -- old
+  theorem step1_eq_instrEffect {k : Nat} {i : Instr} (hk : Host.prog[k]? = some (.instr i : Directive)) {s : MachineState} (hpc : s.pc = Host.addrOf k) (P : MachineState → Prop) : step1 Host.exe s P = (instrEffect k i s.data).All P
+  -- new
+  theorem step1_eq_instrEffect {k : Nat} {i : Instr} (hk : Host.prog[k]? = some (.instr i : Directive)) {s : MachineState} (hpc : s.pc = Host.addrOf k) (P : MachineState → Prop) : step1 Host.exe Host.gotSlot s P = (instrEffect k i s.data).All P
+  ```
 - `step1_eq_of_forall_size_eq_zero` (KrakenRefinement/Glue/Reduction.lean)
+  ```lean
+  -- old
+  theorem step1_eq_of_forall_size_eq_zero {s : MachineState} (h : ∀ c ∈ Host.exe.directivesAtAddress s.pc, c.size = 0) (P : MachineState → Prop) : step1 Host.exe s P = P s
+  -- new
+  theorem step1_eq_of_forall_size_eq_zero {s : MachineState} (h : ∀ c ∈ Host.exe.directivesAtAddress s.pc, c.size = 0) (P : MachineState → Prop) : step1 Host.exe Host.gotSlot s P = P s
+  ```
 - `Witness.leaf_eventually_step1` (KrakenRefinement/Headline/Lift.lean)
+  ```lean
+  -- old
+  theorem leaf_eventually_step1 : Eventually (step1 Host.exe) leafPost ⟨d0, 0x401000⟩
+  -- new
+  theorem leaf_eventually_step1 : Eventually (step1 Host.exe Host.gotSlot) leafPost ⟨d0, 0x401000⟩
+  ```
 - `Witness.leaf_hinv` (KrakenRefinement/Headline/Lift.lean)
+  ```lean
+  -- old
+  theorem leaf_hinv : ∀ s Q, leafInv s → ¬ leafPost s → step1 Host.exe s Q → step1 Host.exe s (fun s' => leafInv s' ∧ CanonSucc s')
+  -- new
+  theorem leaf_hinv : ∀ s Q, leafInv s → ¬ leafPost s → step1 Host.exe Host.gotSlot s Q → step1 Host.exe Host.gotSlot s (fun s' => leafInv s' ∧ CanonSucc s')
+  ```
 - `Witness.step1_pop` (KrakenRefinement/Headline/Lift.lean)
+  ```lean
+  -- old
+  theorem step1_pop : step1 Host.exe ⟨d1, 0x401001⟩ (· = ⟨d2, 0x401002⟩)
+  -- new
+  theorem step1_pop : step1 Host.exe Host.gotSlot ⟨d1, 0x401001⟩ (· = ⟨d2, 0x401002⟩)
+  ```
 - `Witness.step1_push` (KrakenRefinement/Headline/Lift.lean)
+  ```lean
+  -- old
+  theorem step1_push : step1 Host.exe ⟨d0, 0x401000⟩ (· = ⟨d1, 0x401001⟩)
+  -- new
+  theorem step1_push : step1 Host.exe Host.gotSlot ⟨d0, 0x401000⟩ (· = ⟨d1, 0x401001⟩)
+  ```
 - `Witness.step1_ret` (KrakenRefinement/Headline/Lift.lean)
+  ```lean
+  -- old
+  theorem step1_ret : step1 Host.exe ⟨d2, 0x401002⟩ leafPost
+  -- new
+  theorem step1_ret : step1 Host.exe Host.gotSlot ⟨d2, 0x401002⟩ leafPost
+  ```
 - `Witness.lift_needs_canonPost` (KrakenRefinement/Headline/Step1.lean)
+  ```lean
+  -- old
+  theorem lift_needs_canonPost : StackDiscipline Host.prog ∧ DomMargin dR.dmem ∧ StackNear dR ∧ Eventually (step1 Host.exe) postR ⟨dR, 0x401002⟩ ∧ ¬ Eventually step1C postR ⟨dR, 0x401002⟩
+  -- new
+  theorem lift_needs_canonPost : StackDiscipline Host.prog ∧ DomMargin dR.dmem ∧ StackNear dR ∧ Eventually (step1 Host.exe Host.gotSlot) postR ⟨dR, 0x401002⟩ ∧ ¬ Eventually step1C postR ⟨dR, 0x401002⟩
+  ```
 - `Witness.lift_needs_margin` (KrakenRefinement/Headline/Step1.lean)
+  ```lean
+  -- old
+  theorem lift_needs_margin : StackDiscipline Host.prog ∧ (∀ s', postM s' → CanonSucc s') ∧ StackNear dM ∧ ¬ DomMargin dM.dmem ∧ Eventually (step1 Host.exe) postM ⟨dM, 0x401000⟩ ∧ ¬ Eventually step1C postM ⟨dM, 0x401000⟩
+  -- new
+  theorem lift_needs_margin : StackDiscipline Host.prog ∧ (∀ s', postM s' → CanonSucc s') ∧ StackNear dM ∧ ¬ DomMargin dM.dmem ∧ Eventually (step1 Host.exe Host.gotSlot) postM ⟨dM, 0x401000⟩ ∧ ¬ Eventually step1C postM ⟨dM, 0x401000⟩
+  ```
 - `headline_ret` (KrakenRefinement/Headline/Step1.lean)
+  ```lean
+  -- old
+  theorem headline_ret [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {s : MachineState} {σ : XState} {r : Int64} {Q : MachineData → Prop} (hp : ProgIn S_xmss Host.prog) (he : Encodable Enc.enc hints) (hst : StackDiscipline Host.prog) (hm : DomMargin s.data.dmem) (hrsp : rspOf s.data ∈ s.data.dmem) (hr : Canonical r.toBitVec) (hR : R Enc.enc hints s σ) (hev : Eventually (step1 Host.exe) (fun st => st.pc = r ∧ rspOf st.data = rspOf s.data + 8#64 ∧ Q st.data) s) : ∃ n σ' s', runN n σ = some σ' ∧ (s'.pc = r ∧ rspOf s'.data = rspOf s.data + 8#64 ∧ Q s'.data) ∧ R Enc.enc hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s'
+  -- new
+  theorem headline_ret [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {s : MachineState} {σ : XState} {r : Int64} {Q : MachineData → Prop} (hp : ProgIn S_xmss Host.prog) (he : Encodable Enc.enc hints) (hst : StackDiscipline Host.prog) (hm : DomMargin s.data.dmem) (hrsp : rspOf s.data ∈ s.data.dmem) (hr : Canonical r.toBitVec) (hR : R Enc.enc hints s σ) (hev : Eventually (step1 Host.exe Host.gotSlot) (fun st => st.pc = r ∧ rspOf st.data = rspOf s.data + 8#64 ∧ Q st.data) s) : ∃ n σ' s', runN n σ = some σ' ∧ (s'.pc = r ∧ rspOf s'.data = rspOf s.data + 8#64 ∧ Q s'.data) ∧ R Enc.enc hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s'
+  ```
 - `headline_990_ret` (KrakenRefinement/Headline990/Step1.lean)
+  ```lean
+  -- old
+  theorem headline_990_ret [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {s : MachineState} {σ : XState} {r : Int64} {Q : MachineData → Prop} (hp : ProgIn S_xmss3a20 Host.prog) (he : Encodable Enc.enc hints) (hst : StackDiscipline Host.prog) (hm : DomMargin s.data.dmem) (hrsp : rspOf s.data ∈ s.data.dmem) (hr : Canonical r.toBitVec) (hR : R Enc.enc hints s σ) (hev : Eventually (step1 Host.exe) (fun st => st.pc = r ∧ rspOf st.data = rspOf s.data + 8#64 ∧ Q st.data) s) : ∃ n σ' s', runN n σ = some σ' ∧ (s'.pc = r ∧ rspOf s'.data = rspOf s.data + 8#64 ∧ Q s'.data) ∧ R Enc.enc hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s'
+  -- new
+  theorem headline_990_ret [Host] [SailChoice] {hints : Nat → Enc.enc.Hint} {s : MachineState} {σ : XState} {r : Int64} {Q : MachineData → Prop} (hp : ProgIn S_xmss3a20 Host.prog) (he : Encodable Enc.enc hints) (hst : StackDiscipline Host.prog) (hm : DomMargin s.data.dmem) (hrsp : rspOf s.data ∈ s.data.dmem) (hr : Canonical r.toBitVec) (hR : R Enc.enc hints s σ) (hev : Eventually (step1 Host.exe Host.gotSlot) (fun st => st.pc = r ∧ rspOf st.data = rspOf s.data + 8#64 ∧ Q st.data) s) : ∃ n σ' s', runN n σ = some σ' ∧ (s'.pc = r ∧ rspOf s'.data = rspOf s.data + 8#64 ∧ Q s'.data) ∧ R Enc.enc hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s'
+  ```
 - `Lift.KindPost` (KrakenRefinement/Lift/Kinds.lean)
+  ```lean
+  -- old
+  def KindPost (k : Nat) (d : MachineData) : RspKind → MachineState → Prop | .keep, s' => s'.pc = fallOf k ∧ Keep d s'.data | .branch l, s' => (s'.pc = fallOf k ∨ s'.pc = Labels.label l) ∧ Keep d s'.data | .jmp l, s' => s'.pc = Labels.label l ∧ Keep d s'.data | .push, s' => s'.pc = fallOf k ∧ DomEq d s'.data ∧ rspOf s'.data = rspOf d - 8 ∧ rspOf s'.data ∈ d.dmem | .pop, s' => s'.pc = fallOf k ∧ DomEq d s'.data ∧ rspOf d ∈ d.dmem ∧ rspOf s'.data = rspOf d + 8 | .call, s' => DomEq d s'.data ∧ rspOf s'.data = rspOf d - 8 ∧ rspOf s'.data ∈ d.dmem | .ret, s' => DomEq d s'.data ∧ rspOf d ∈ d.dmem ∧ rspOf s'.data = rspOf d + 8 | .subRsp n, s' => s'.pc = fallOf k ∧ DomEq d s'.data ∧ rspOf s'.data = rspOf d - n.toBitVec | .addRsp n, s' => s'.pc = fallOf k ∧ DomEq d s'.data ∧ rspOf s'.data = rspOf d + n.toBitVec | .access j, s' => s'.pc = fallOf k ∧ Keep d s'.data ∧ rspOf d + j.toBitVec ∈ d.dmem | .other, _ => True
+  -- new
+  def KindPost (k : Nat) (d : MachineData) : RspKind → MachineState → Prop | .keep, s' => s'.pc = fallOf k ∧ Keep d s'.data | .branch l, s' => (s'.pc = fallOf k ∨ s'.pc = label! l) ∧ Keep d s'.data | .jmp l, s' => s'.pc = label! l ∧ Keep d s'.data | .push, s' => s'.pc = fallOf k ∧ DomEq d s'.data ∧ rspOf s'.data = rspOf d - 8 ∧ rspOf s'.data ∈ d.dmem | .pop, s' => s'.pc = fallOf k ∧ DomEq d s'.data ∧ rspOf d ∈ d.dmem ∧ rspOf s'.data = rspOf d + 8 | .call, s' => DomEq d s'.data ∧ rspOf s'.data = rspOf d - 8 ∧ rspOf s'.data ∈ d.dmem | .ret, s' => DomEq d s'.data ∧ rspOf d ∈ d.dmem ∧ rspOf s'.data = rspOf d + 8 | .subRsp n, s' => s'.pc = fallOf k ∧ DomEq d s'.data ∧ rspOf s'.data = rspOf d - n.toBitVec | .addRsp n, s' => s'.pc = fallOf k ∧ DomEq d s'.data ∧ rspOf s'.data = rspOf d + n.toBitVec | .access j, s' => s'.pc = fallOf k ∧ Keep d s'.data ∧ rspOf d + j.toBitVec ∈ d.dmem | .other, _ => True
+  ```
 - `Lift.eventually_inv` (KrakenRefinement/Lift/Step1.lean)
+  ```lean
+  -- old
+  theorem eventually_inv {post : MachineState → Prop} {s : MachineState} (h : Eventually (step1 Host.exe) post s) (hn : ¬ post s) : ∃ mid, step1 Host.exe s mid ∧ ∀ x, mid x → Eventually (step1 Host.exe) post x
+  -- new
+  theorem eventually_inv {post : MachineState → Prop} {s : MachineState} (h : Eventually (step1 Host.exe Host.gotSlot) post s) (hn : ¬ post s) : ∃ mid, step1 Host.exe Host.gotSlot s mid ∧ ∀ x, mid x → Eventually (step1 Host.exe Host.gotSlot) post x
+  ```
 - `Lift.eventually_step1C_of_step1` (KrakenRefinement/Lift/Step1.lean)
+  ```lean
+  -- old
+  theorem eventually_step1C_of_step1 (hc : CodeFits) (hp : StackDiscipline Host.prog) {post : MachineState → Prop} (hpost : ∀ s, post s → CanonSucc s) {s : MachineState} (hm : DomMargin s.data.dmem) (hnear : StackNear s.data) (hev : Eventually (step1 Host.exe) post s) : Eventually step1C post s
+  -- new
+  theorem eventually_step1C_of_step1 (hc : CodeFits) (hp : StackDiscipline Host.prog) {post : MachineState → Prop} (hpost : ∀ s, post s → CanonSucc s) {s : MachineState} (hm : DomMargin s.data.dmem) (hnear : StackNear s.data) (hev : Eventually (step1 Host.exe Host.gotSlot) post s) : Eventually step1C post s
+  ```
 - `Lift.label_addr` (KrakenRefinement/Lift/Step1.lean)
+  ```lean
+  -- old
+  theorem label_addr {l : Kraken.Label} (h : ∃ j : Nat, Host.prog[j]? = some (.label l : Directive)) : ∃ j : Nat, Host.prog[j]? = some (.label l : Directive) ∧ Labels.label l = Host.addrOf j
+  -- new
+  theorem label_addr {l : Kraken.Label} (h : ∃ j : Nat, Host.prog[j]? = some (.label l : Directive)) : ∃ j : Nat, Host.prog[j]? = some (.label l : Directive) ∧ label! l = Host.addrOf j
+  ```
 - `Lift.lift_step` (KrakenRefinement/Lift/Step1.lean)
+  ```lean
+  -- old
+  theorem lift_step (hc : CodeFits) (hp : StackDiscipline Host.prog) {post : MachineState → Prop} (hpost : ∀ s, post s → CanonSucc s) {m₀ : DataMem} (hm : DomMargin m₀) : ∀ s Q, LiftInv post m₀ s → ¬ post s → step1 Host.exe s Q → step1 Host.exe s (fun s' => LiftInv post m₀ s' ∧ CanonSucc s')
+  -- new
+  theorem lift_step (hc : CodeFits) (hp : StackDiscipline Host.prog) {post : MachineState → Prop} (hpost : ∀ s, post s → CanonSucc s) {m₀ : DataMem} (hm : DomMargin m₀) : ∀ s Q, LiftInv post m₀ s → ¬ post s → step1 Host.exe Host.gotSlot s Q → step1 Host.exe Host.gotSlot s (fun s' => LiftInv post m₀ s' ∧ CanonSucc s')
+  ```
 - `Lift.pc_of_eventually` (KrakenRefinement/Lift/Step1.lean)
+  ```lean
+  -- old
+  theorem pc_of_eventually {post : MachineState → Prop} {s : MachineState} (h : Eventually (step1 Host.exe) post s) (hn : ¬ post s) : ∃ k i, Host.prog[k]? = some (.instr i : Directive) ∧ s.pc = Host.addrOf k
+  -- new
+  theorem pc_of_eventually {post : MachineState → Prop} {s : MachineState} (h : Eventually (step1 Host.exe Host.gotSlot) post s) (hn : ¬ post s) : ∃ k i, Host.prog[k]? = some (.instr i : Directive) ∧ s.pc = Host.addrOf k
+  ```
 - `Programs.wotsLeafDropped_encodable` (KrakenRefinement/Programs/I2.lean)
+  ```lean
+  -- old
+  theorem wotsLeafDropped_encodable : @Encodable (wotsLeafDroppedFn.host wotsLeafDropped_noWrap) enc (fun _ => {})
+  -- new
+  theorem wotsLeafDropped_encodable : @Encodable (wotsLeafDroppedFn.host wotsLeafDropped_wf) enc (fun _ => {})
+  ```
 - `Programs.wotsLeaf_host_not_encodable` (KrakenRefinement/Programs/I2.lean)
+  ```lean
+  -- old
+  theorem wotsLeaf_host_not_encodable (hints : Nat → enc.Hint) : ¬ @Encodable (wotsLeafFn.host wotsLeaf_noWrap) enc hints
+  -- new
+  theorem wotsLeaf_host_not_encodable (hints : Nat → enc.Hint) : ¬ @Encodable (wotsLeafFn.host wotsLeaf_wf) enc hints
+  ```
 - `Programs.xmssVerifyDropped_encodable` (KrakenRefinement/Programs/I2.lean)
+  ```lean
+  -- old
+  theorem xmssVerifyDropped_encodable : @Encodable (xmssVerifyDroppedFn.host xmssVerifyDropped_noWrap) enc (fun _ => {})
+  -- new
+  theorem xmssVerifyDropped_encodable : @Encodable (xmssVerifyDroppedFn.host xmssVerifyDropped_wf) enc (fun _ => {})
+  ```
 - `Programs.xmssVerify_host_not_encodable` (KrakenRefinement/Programs/I2.lean)
+  ```lean
+  -- old
+  theorem xmssVerify_host_not_encodable (hints : Nat → enc.Hint) : ¬ @Encodable (xmssVerifyFn.host xmssVerify_noWrap) enc hints
+  -- new
+  theorem xmssVerify_host_not_encodable (hints : Nat → enc.Hint) : ¬ @Encodable (xmssVerifyFn.host xmssVerify_wf) enc hints
+  ```
 - `Sim.krAddr_eq` (KrakenRefinement/Sim/Bridge/Mov.lean)
+  ```lean
+  -- old
+  theorem krAddr_eq [Labels] (regs : Reg64s) (b : Reg64) (e : ConstExpr) (p : Std.Rco Int64) : krAddr regs b e p = regs.get64 b + (e.interp p).toBitVec
+  -- new
+  theorem krAddr_eq [Labels] (regs : Reg64s) (b : Reg64) (e : ConstExpr) (p : Std.Rco Int64) : krAddr regs b e p = regs.get64 b + (e.interp! p).toBitVec
+  ```
 - `Sim.memOperand` (KrakenRefinement/Sim/Bridge/Mov.lean)
+  ```lean
+  -- old
+  theorem memOperand {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (hrip : σ.regs.get? .rip = some pc) {L : Labels} {a : Int64} {op : UInt8} {r b : Reg64} {e : ConstExpr} {bs : List UInt8} (hs : MemShape L a [rexRB r b, op] r b e bs) (hb : ∀ j (hj : j < bs.length), σ.mem[memKey (pc + BitVec.ofNat 64 j)]? = some (bs[j]).toBitVec) (hc : ∀ j ≤ bs.length, Canonical (pc + BitVec.ofNat 64 j)) {base : BitVec 64} (hbase : gprGet? σ.regs b = some base) : ∃ md n, md < 3 ∧ n ≤ 4 ∧ σ.mem[memKey (pc + BitVec.ofNat 64 2)]? = some (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec ∧ _get_modr_m_mod (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec ≠ 3#2 ∧ ((Enc.regNum b % 8 ≠ 4 ∧ bs.length = 3 + n ∧ (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 3).setWidth 48) (rexRB r b).toBitVec (_get_modr_m_r_m (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec) (_get_modr_m_mod (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec) 0#8 0#3).run σ = .ok (base + (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec, (n : Int)) σ) ∨ (Enc.regNum b % 8 = 4 ∧ bs.length = 4 + n ∧ σ.mem[memKey (pc + BitVec.ofNat 64 3)]? = some (32 + UInt8.ofNat (Enc.regNum b % 8)).toBitVec ∧ (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 4).setWidth 48) (rexRB r b).toBitVec (_get_modr_m_r_m (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec) (_get_modr_m_mod (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec) (32 + UInt8.ofNat (Enc.regNum b % 8)).toBitVec 0#3).run σ = .ok (base + (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec, (n : Int)) σ))
+  -- new
+  theorem memOperand {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (hrip : σ.regs.get? .rip = some pc) {L : Labels} {a : Int64} {op : UInt8} {r b : Reg64} {e : ConstExpr} {bs : List UInt8} (hs : MemShape L a [rexRB r b, op] r b e bs) (hb : ∀ j (hj : j < bs.length), σ.mem[memKey (pc + BitVec.ofNat 64 j)]? = some (bs[j]).toBitVec) (hc : ∀ j ≤ bs.length, Canonical (pc + BitVec.ofNat 64 j)) {base : BitVec 64} (hbase : gprGet? σ.regs b = some base) : ∃ md n, md < 3 ∧ n ≤ 4 ∧ σ.mem[memKey (pc + BitVec.ofNat 64 2)]? = some (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec ∧ _get_modr_m_mod (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec ≠ 3#2 ∧ ((Enc.regNum b % 8 ≠ 4 ∧ bs.length = 3 + n ∧ (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 3).setWidth 48) (rexRB r b).toBitVec (_get_modr_m_r_m (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec) (_get_modr_m_mod (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec) 0#8 0#3).run σ = .ok (base + (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec, (n : Int)) σ) ∨ (Enc.regNum b % 8 = 4 ∧ bs.length = 4 + n ∧ σ.mem[memKey (pc + BitVec.ofNat 64 3)]? = some (32 + UInt8.ofNat (Enc.regNum b % 8)).toBitVec ∧ (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 4).setWidth 48) (rexRB r b).toBitVec (_get_modr_m_r_m (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec) (_get_modr_m_mod (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec) (32 + UInt8.ofNat (Enc.regNum b % 8)).toBitVec 0#3).run σ = .ok (base + (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec, (n : Int)) σ))
+  ```
 - `Sim.krAddrIdx_eq` (KrakenRefinement/Sim/Bridge/MovIdx.lean)
+  ```lean
+  -- old
+  theorem krAddrIdx_eq [Labels] (regs : Reg64s) (b x : Reg64) (s : Width) (e : ConstExpr) (p : Std.Rco Int64) : krAddrIdx regs b x s e p = regs.get64 b + (regs.get64 x <<< Enc.scaleBits s) + (e.interp p).toBitVec
+  -- new
+  theorem krAddrIdx_eq [Labels] (regs : Reg64s) (b x : Reg64) (s : Width) (e : ConstExpr) (p : Std.Rco Int64) : krAddrIdx regs b x s e p = regs.get64 b + (regs.get64 x <<< Enc.scaleBits s) + (e.interp! p).toBitVec
+  ```
 - `Sim.memOperandIdx` (KrakenRefinement/Sim/Bridge/MovIdx.lean)
+  ```lean
+  -- old
+  theorem memOperandIdx {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (hrip : σ.regs.get? .rip = some pc) {L : Labels} {a : Int64} {op : UInt8} {r b x : Reg64} {s : Width} {e : ConstExpr} {bs : List UInt8} (hs : MemShapeIdx L a [rexRXB r x b, op] r b x s e bs) (hx : x ≠ .rsp) (hb : ∀ j (hj : j < bs.length), σ.mem[memKey (pc + BitVec.ofNat 64 j)]? = some (bs[j]).toBitVec) (hc : ∀ j ≤ bs.length, Canonical (pc + BitVec.ofNat 64 j)) {base idx : BitVec 64} (hbase : gprGet? σ.regs b = some base) (hidx : gprGet? σ.regs x = some idx) : ∃ md n, md < 3 ∧ n ≤ 4 ∧ bs.length = 4 + n ∧ σ.mem[memKey (pc + BitVec.ofNat 64 2)]? = some (Enc.modrm md (Enc.regNum r) 4).toBitVec ∧ σ.mem[memKey (pc + BitVec.ofNat 64 3)]? = some (sibIdx s x b).toBitVec ∧ _get_modr_m_mod (Enc.modrm md (Enc.regNum r) 4).toBitVec ≠ 3#2 ∧ (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 4).setWidth 48) (rexRXB r x b).toBitVec (_get_modr_m_r_m (Enc.modrm md (Enc.regNum r) 4).toBitVec) (_get_modr_m_mod (Enc.modrm md (Enc.regNum r) 4).toBitVec) (sibIdx s x b).toBitVec 0#3).run σ = .ok (base + (idx <<< Enc.scaleBits s) + (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec, (n : Int)) σ
+  -- new
+  theorem memOperandIdx {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (hrip : σ.regs.get? .rip = some pc) {L : Labels} {a : Int64} {op : UInt8} {r b x : Reg64} {s : Width} {e : ConstExpr} {bs : List UInt8} (hs : MemShapeIdx L a [rexRXB r x b, op] r b x s e bs) (hx : x ≠ .rsp) (hb : ∀ j (hj : j < bs.length), σ.mem[memKey (pc + BitVec.ofNat 64 j)]? = some (bs[j]).toBitVec) (hc : ∀ j ≤ bs.length, Canonical (pc + BitVec.ofNat 64 j)) {base idx : BitVec 64} (hbase : gprGet? σ.regs b = some base) (hidx : gprGet? σ.regs x = some idx) : ∃ md n, md < 3 ∧ n ≤ 4 ∧ bs.length = 4 + n ∧ σ.mem[memKey (pc + BitVec.ofNat 64 2)]? = some (Enc.modrm md (Enc.regNum r) 4).toBitVec ∧ σ.mem[memKey (pc + BitVec.ofNat 64 3)]? = some (sibIdx s x b).toBitVec ∧ _get_modr_m_mod (Enc.modrm md (Enc.regNum r) 4).toBitVec ≠ 3#2 ∧ (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 4).setWidth 48) (rexRXB r x b).toBitVec (_get_modr_m_r_m (Enc.modrm md (Enc.regNum r) 4).toBitVec) (_get_modr_m_mod (Enc.modrm md (Enc.regNum r) 4).toBitVec) (sibIdx s x b).toBitVec 0#3).run σ = .ok (base + (idx <<< Enc.scaleBits s) + (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec, (n : Int)) σ
+  ```
 - `Sim.Addr32.dispE_toInt` (KrakenRefinement/Sim/Forms/Addr32/Enc.lean)
+  ```lean
+  -- old
+  theorem dispE_toInt [Labels] (v : Int) (p : Std.Rco Int64) : ((dispE v).interp p).toInt = Enc.dispVal .W32 v
+  -- new
+  theorem dispE_toInt [Labels] (v : Int) (p : Std.Rco Int64) : ((dispE v).interp! p).toInt = Enc.dispVal .W32 v
+  ```
 - `Sim.Addr32.enc_ashape32` (KrakenRefinement/Sim/Forms/Addr32/Enc.lean)
+  ```lean
+  -- old
+  theorem enc_ashape32 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {i : Instr} {bs : List UInt8} {pre opc : List UInt8} {W : Bool} {rc : Enc.RegCode} {tl : List Enc.Piece} {b : Reg64} {ix : Option AddrIndex} {e : ConstExpr} {X : Bool} (hm : Enc.memMod .W32 h.disp ⟨some (.reg b), ix, e⟩ = some (Enc.Mod.mk X (decide (8 ≤ Enc.regNum b)) false false [0x67] fun reg => (Enc.dispCands .W32 h.disp (Enc.regNum b % 8 != 5) e).map fun y => Enc.Piece.lit (Enc.modrm y.1 reg (rmB b ix)) :: (Enc.lits (sibB b ix) ++ y.2))) (hop : Enc.encodeAt L a h i = (Enc.memMod .W32 h.disp ⟨some (.reg b), ix, e⟩ >>= fun m => Enc.withModRM pre W rc m opc [tl]) >>= Enc.firstFit L a) (he : Enc.encode L a n h i = some bs) : n = bs.length ∧ ∃ rx T, Enc.rex W (decide (8 ≤ rc.num)) X (decide (8 ≤ Enc.regNum b)) rc.needRex rc.noRex = some rx ∧ (tl.mapM (pieceRes L ⟨a, a + Int64.ofNat bs.length⟩)).map List.flatten = some T ∧ AShape L a ([0x67] ++ pre ++ rx ++ opc) rc.num b ix (dispE (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt) T bs
+  -- new
+  theorem enc_ashape32 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {i : Instr} {bs : List UInt8} {pre opc : List UInt8} {W : Bool} {rc : Enc.RegCode} {tl : List Enc.Piece} {b : Reg64} {ix : Option AddrIndex} {e : ConstExpr} {X : Bool} (hm : Enc.memMod .W32 h.disp ⟨some (.reg b), ix, e⟩ = some (Enc.Mod.mk X (decide (8 ≤ Enc.regNum b)) false false [0x67] fun reg => (Enc.dispCands .W32 h.disp (Enc.regNum b % 8 != 5) e).map fun y => Enc.Piece.lit (Enc.modrm y.1 reg (rmB b ix)) :: (Enc.lits (sibB b ix) ++ y.2))) (hop : Enc.encodeAt L a h i = (Enc.memMod .W32 h.disp ⟨some (.reg b), ix, e⟩ >>= fun m => Enc.withModRM pre W rc m opc [tl]) >>= Enc.firstFit L a) (he : Enc.encode L a n h i = some bs) : n = bs.length ∧ ∃ rx T, Enc.rex W (decide (8 ≤ rc.num)) X (decide (8 ≤ Enc.regNum b)) rc.needRex rc.noRex = some rx ∧ (tl.mapM (pieceRes L ⟨a, a + Int64.ofNat bs.length⟩)).map List.flatten = some T ∧ AShape L a ([0x67] ++ pre ++ rx ++ opc) rc.num b ix (dispE (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt) T bs
+  ```
 - `Sim.Addr32.enc_ashape_ix32` (KrakenRefinement/Sim/Forms/Addr32/Enc.lean)
+  ```lean
+  -- old
+  theorem enc_ashape_ix32 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {i : Instr} {bs : List UInt8} {pre opc : List UInt8} {W : Bool} {rc : Enc.RegCode} {tl : List Enc.Piece} {b : Reg64} {ix : Option AddrIndex} {e : ConstExpr} (hop : Enc.encodeAt L a h i = (Enc.memMod .W32 h.disp ⟨some (.reg b), ix, e⟩ >>= fun m => Enc.withModRM pre W rc m opc [tl]) >>= Enc.firstFit L a) (he : Enc.encode L a n h i = some bs) : IxOk ix ∧ n = bs.length ∧ ∃ rx T, Enc.rex W (decide (8 ≤ rc.num)) (ixX ix) (decide (8 ≤ Enc.regNum b)) rc.needRex rc.noRex = some rx ∧ (tl.mapM (pieceRes L ⟨a, a + Int64.ofNat bs.length⟩)).map List.flatten = some T ∧ AShape L a ([0x67] ++ pre ++ rx ++ opc) rc.num b ix (dispE (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt) T bs
+  -- new
+  theorem enc_ashape_ix32 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {i : Instr} {bs : List UInt8} {pre opc : List UInt8} {W : Bool} {rc : Enc.RegCode} {tl : List Enc.Piece} {b : Reg64} {ix : Option AddrIndex} {e : ConstExpr} (hop : Enc.encodeAt L a h i = (Enc.memMod .W32 h.disp ⟨some (.reg b), ix, e⟩ >>= fun m => Enc.withModRM pre W rc m opc [tl]) >>= Enc.firstFit L a) (he : Enc.encode L a n h i = some bs) : IxOk ix ∧ n = bs.length ∧ ∃ rx T, Enc.rex W (decide (8 ≤ rc.num)) (ixX ix) (decide (8 ≤ Enc.regNum b)) rc.needRex rc.noRex = some rx ∧ (tl.mapM (pieceRes L ⟨a, a + Int64.ofNat bs.length⟩)).map List.flatten = some T ∧ AShape L a ([0x67] ++ pre ++ rx ++ opc) rc.num b ix (dispE (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt) T bs
+  ```
 - `Sim.Addr32.krAddrIx32_eq` (KrakenRefinement/Sim/Forms/Addr32/Enc.lean)
+  ```lean
+  -- old
+  theorem krAddrIx32_eq [Labels] (regs : Reg64s) (b : Reg64) (ix : Option AddrIndex) (e : ConstExpr) (p q : Std.Rco Int64) : krAddrIx32 regs b ix e p = ((krAddrIx regs b ix (dispE (e.interp p).toInt) q).setWidth 32).setWidth 64
+  -- new
+  theorem krAddrIx32_eq [Labels] (regs : Reg64s) (b : Reg64) (ix : Option AddrIndex) (e : ConstExpr) (p q : Std.Rco Int64) : krAddrIx32 regs b ix e p = ((krAddrIx regs b ix (dispE (e.interp! p).toInt) q).setWidth 32).setWidth 64
+  ```
 - `Sim.Addr32.krAddrIx_dispE` (KrakenRefinement/Sim/Forms/Addr32/Enc.lean)
+  ```lean
+  -- old
+  theorem krAddrIx_dispE [Labels] (regs : Reg64s) (b : Reg64) (ix : Option AddrIndex) (e : ConstExpr) (p q : Std.Rco Int64) : (krAddrIx regs b ix (dispE (e.interp p).toInt) q).setWidth 32 = (krAddrIx regs b ix e p).setWidth 32
+  -- new
+  theorem krAddrIx_dispE [Labels] (regs : Reg64s) (b : Reg64) (ix : Option AddrIndex) (e : ConstExpr) (p q : Std.Rco Int64) : (krAddrIx regs b ix (dispE (e.interp! p).toInt) q).setWidth 32 = (krAddrIx regs b ix e p).setWidth 32
+  ```
 - `Sim.AluImm.immK8_eq` (KrakenRefinement/Sim/Forms/AluImm/AluRI8.lean)
+  ```lean
+  -- old
+  theorem immK8_eq [Host] {hints : Nat → Enc.enc.Hint} {k : Nat} {e : ConstExpr} {bs : List UInt8} (hlen : bs.length = Host.layout.instrSize k) : immK8 k e = BitVec.ofInt 8 (@ConstExpr.interp _ e ⟨(ctxAt Enc.enc hints k).addr, (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩).toInt
+  -- new
+  theorem immK8_eq [Host] {hints : Nat → Enc.enc.Hint} {k : Nat} {e : ConstExpr} {bs : List UInt8} (hlen : bs.length = Host.layout.instrSize k) : immK8 k e = BitVec.ofInt 8 (@ConstExpr.interp! _ e ⟨(ctxAt Enc.enc hints k).addr, (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩).toInt
+  ```
 - `Sim.Control.jmpRel_instrEffect` (KrakenRefinement/Sim/Forms/Control/JmpRel.lean)
+  ```lean
+  -- old
+  theorem jmpRel_instrEffect [Host] (k : Nat) (aw w : Width) (e : ConstExpr) (dat : MachineData) (P : MachineState → Prop) : (instrEffect k (.regular aw w (.jmp (.rel e))) dat).All P ↔ P ⟨dat, Int64.ofBitVec (Host.addrOf k + Int64.ofNat (Host.layout.instrSize k) + e.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)⟩).toBitVec⟩
+  -- new
+  theorem jmpRel_instrEffect [Host] (k : Nat) (aw w : Width) (e : ConstExpr) (dat : MachineData) (P : MachineState → Prop) : (instrEffect k (.regular aw w (.jmp (.rel e))) dat).All P ↔ P ⟨dat, Int64.ofBitVec (Host.addrOf k + Int64.ofNat (Host.layout.instrSize k) + e.interp! ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)⟩).toBitVec⟩
+  ```
 - `Sim.jcc_instrEffect` (KrakenRefinement/Sim/Forms/Jcc.lean)
+  ```lean
+  -- old
+  theorem jcc_instrEffect [Host] (k : Nat) (aw w : Width) (cc : CondCode) (l : String) (dat : MachineData) (P : MachineState → Prop) : (instrEffect k (.regular aw w (.jcc cc l)) dat).All P ↔ P ⟨dat, if cc.interp dat.status then Labels.label l else Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩
+  -- new
+  theorem jcc_instrEffect [Host] (k : Nat) (aw w : Width) (cc : CondCode) (l : String) (dat : MachineData) (P : MachineState → Prop) : (instrEffect k (.regular aw w (.jcc cc l)) dat).All P ↔ P ⟨dat, if cc.interp dat.status then label! l else Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩
+  ```
 - `Sim.NarrowMem.operand_bd` (KrakenRefinement/Sim/Forms/NarrowMem/Fields.lean)
+  ```lean
+  -- old
+  theorem operand_bd {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (hrip : σ.regs.get? .rip = some pc) {L : Labels} {a : Int64} {P : List UInt8} {rg : Nat} {b : Reg64} {e : ConstExpr} {T bs : List UInt8} (hsh : AShape L a P rg b none e T bs) (hb : ∀ j (hj : j < bs.length), σ.mem[memKey (pc + BitVec.ofNat 64 j)]? = some (bs[j]).toBitVec) (hc : ∀ j ≤ bs.length, Canonical (pc + BitVec.ofNat 64 j)) (rx : BitVec 8) (hB : logbitp_bits 0 rx = decide (8 ≤ Enc.regNum b)) (hX : logbitp_bits 1 rx = false) {base : BitVec 64} (hbase : gprGet? σ.regs b = some base) : ∃ md s n sb, md < 3 ∧ n ≤ 4 ∧ σ.mem[memKey (pc + BitVec.ofNat 64 P.length)]? = some (Enc.modrm md rg (rmB b none)).toBitVec ∧ ((s = 0 ∧ x86_decode_sib_p (Enc.modrm md rg (rmB b none)).toBitVec false = false ∧ sb = 0#8) ∨ (s = 1 ∧ x86_decode_sib_p (Enc.modrm md rg (rmB b none)).toBitVec false = true ∧ σ.mem[memKey (pc + BitVec.ofNat 64 (P.length + 1))]? = some sb)) ∧ _get_modr_m_mod (Enc.modrm md rg (rmB b none)).toBitVec ≠ 3#2 ∧ (_get_modr_m_mod (Enc.modrm md rg (rmB b none)).toBitVec = 0#2 → _get_modr_m_r_m (Enc.modrm md rg (rmB b none)).toBitVec ≠ 5#3) ∧ _get_modr_m_reg (Enc.modrm md rg (rmB b none)).toBitVec = BitVec.ofNat 3 rg ∧ bs.length = P.length + 1 + s + n + T.length ∧ ∀ M, M = P.length + 1 + s → (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 M).setWidth 48) rx (_get_modr_m_r_m (Enc.modrm md rg (rmB b none)).toBitVec) (_get_modr_m_mod (Enc.modrm md rg (rmB b none)).toBitVec) sb 0#3).run σ = .ok (base + (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec, (n : Int)) σ
+  -- new
+  theorem operand_bd {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (hrip : σ.regs.get? .rip = some pc) {L : Labels} {a : Int64} {P : List UInt8} {rg : Nat} {b : Reg64} {e : ConstExpr} {T bs : List UInt8} (hsh : AShape L a P rg b none e T bs) (hb : ∀ j (hj : j < bs.length), σ.mem[memKey (pc + BitVec.ofNat 64 j)]? = some (bs[j]).toBitVec) (hc : ∀ j ≤ bs.length, Canonical (pc + BitVec.ofNat 64 j)) (rx : BitVec 8) (hB : logbitp_bits 0 rx = decide (8 ≤ Enc.regNum b)) (hX : logbitp_bits 1 rx = false) {base : BitVec 64} (hbase : gprGet? σ.regs b = some base) : ∃ md s n sb, md < 3 ∧ n ≤ 4 ∧ σ.mem[memKey (pc + BitVec.ofNat 64 P.length)]? = some (Enc.modrm md rg (rmB b none)).toBitVec ∧ ((s = 0 ∧ x86_decode_sib_p (Enc.modrm md rg (rmB b none)).toBitVec false = false ∧ sb = 0#8) ∨ (s = 1 ∧ x86_decode_sib_p (Enc.modrm md rg (rmB b none)).toBitVec false = true ∧ σ.mem[memKey (pc + BitVec.ofNat 64 (P.length + 1))]? = some sb)) ∧ _get_modr_m_mod (Enc.modrm md rg (rmB b none)).toBitVec ≠ 3#2 ∧ (_get_modr_m_mod (Enc.modrm md rg (rmB b none)).toBitVec = 0#2 → _get_modr_m_r_m (Enc.modrm md rg (rmB b none)).toBitVec ≠ 5#3) ∧ _get_modr_m_reg (Enc.modrm md rg (rmB b none)).toBitVec = BitVec.ofNat 3 rg ∧ bs.length = P.length + 1 + s + n + T.length ∧ ∀ M, M = P.length + 1 + s → (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 M).setWidth 48) rx (_get_modr_m_r_m (Enc.modrm md rg (rmB b none)).toBitVec) (_get_modr_m_mod (Enc.modrm md rg (rmB b none)).toBitVec) sb 0#3).run σ = .ok (base + (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec, (n : Int)) σ
+  ```
 - `Sim.NarrowMem.tail_num` (KrakenRefinement/Sim/Forms/NarrowMem/Fields.lean)
+  ```lean
+  -- old
+  theorem tail_num {L : Labels} {p : Std.Rco Int64} {c : ConstExpr} {k : Nat} {ok : Int → Bool} {T : List UInt8} (h : (([Enc.Piece.num c k ok]).mapM (pieceRes L p)).map List.flatten = some T) : T = Enc.leBytes (@ConstExpr.interp L c p).toInt k ∧ ok (@ConstExpr.interp L c p).toInt = true
+  -- new
+  theorem tail_num {L : Labels} {p : Std.Rco Int64} {c : ConstExpr} {k : Nat} {ok : Int → Bool} {T : List UInt8} (h : (([Enc.Piece.num c k ok]).mapM (pieceRes L p)).map List.flatten = some T) : T = Enc.leBytes (@ConstExpr.interp! L c p).toInt k ∧ ok (@ConstExpr.interp! L c p).toInt = true
+  ```
 - `Sim.NarrowMem.operand_nosib` (KrakenRefinement/Sim/Forms/NarrowMem/Operand.lean)
+  ```lean
+  -- old
+  theorem operand_nosib {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (hrip : σ.regs.get? .rip = some pc) {L : Labels} {a : Int64} {P : List UInt8} {rg rm : Nat} {z : Prop} {e : ConstExpr} {T bs : List UInt8} (hs : CShape L a P rg rm [] z e T bs) (hb : ∀ j (hj : j < bs.length), σ.mem[memKey (pc + BitVec.ofNat 64 j)]? = some (bs[j]).toBitVec) (hc : ∀ j ≤ bs.length, Canonical (pc + BitVec.ofNat 64 j)) (rx : BitVec 8) (hrm8 : rm < 8) (hrm4 : rm ≠ 4) (hz : z → rm ≠ 5) {base : BitVec 64} (hbase : gprGet? σ.regs (regOfIdx (reg_index (BitVec.ofNat 3 rm) rx 0#2)) = some base) : ∃ md n, md < 3 ∧ n ≤ 4 ∧ σ.mem[memKey (pc + BitVec.ofNat 64 P.length)]? = some (Enc.modrm md rg rm).toBitVec ∧ _get_modr_m_mod (Enc.modrm md rg rm).toBitVec ≠ 3#2 ∧ (_get_modr_m_mod (Enc.modrm md rg rm).toBitVec = 0#2 → _get_modr_m_r_m (Enc.modrm md rg rm).toBitVec ≠ 5#3) ∧ bs.length = P.length + 1 + n + T.length ∧ (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 (P.length + 1)).setWidth 48) rx (_get_modr_m_r_m (Enc.modrm md rg rm).toBitVec) (_get_modr_m_mod (Enc.modrm md rg rm).toBitVec) 0#8 0#3).run σ = .ok (base + (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec, (n : Int)) σ
+  -- new
+  theorem operand_nosib {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (hrip : σ.regs.get? .rip = some pc) {L : Labels} {a : Int64} {P : List UInt8} {rg rm : Nat} {z : Prop} {e : ConstExpr} {T bs : List UInt8} (hs : CShape L a P rg rm [] z e T bs) (hb : ∀ j (hj : j < bs.length), σ.mem[memKey (pc + BitVec.ofNat 64 j)]? = some (bs[j]).toBitVec) (hc : ∀ j ≤ bs.length, Canonical (pc + BitVec.ofNat 64 j)) (rx : BitVec 8) (hrm8 : rm < 8) (hrm4 : rm ≠ 4) (hz : z → rm ≠ 5) {base : BitVec 64} (hbase : gprGet? σ.regs (regOfIdx (reg_index (BitVec.ofNat 3 rm) rx 0#2)) = some base) : ∃ md n, md < 3 ∧ n ≤ 4 ∧ σ.mem[memKey (pc + BitVec.ofNat 64 P.length)]? = some (Enc.modrm md rg rm).toBitVec ∧ _get_modr_m_mod (Enc.modrm md rg rm).toBitVec ≠ 3#2 ∧ (_get_modr_m_mod (Enc.modrm md rg rm).toBitVec = 0#2 → _get_modr_m_r_m (Enc.modrm md rg rm).toBitVec ≠ 5#3) ∧ bs.length = P.length + 1 + n + T.length ∧ (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 (P.length + 1)).setWidth 48) rx (_get_modr_m_r_m (Enc.modrm md rg rm).toBitVec) (_get_modr_m_mod (Enc.modrm md rg rm).toBitVec) 0#8 0#3).run σ = .ok (base + (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec, (n : Int)) σ
+  ```
 - `Sim.NarrowMem.operand_sib` (KrakenRefinement/Sim/Forms/NarrowMem/Operand.lean)
+  ```lean
+  -- old
+  theorem operand_sib {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (hrip : σ.regs.get? .rip = some pc) {L : Labels} {a : Int64} {P : List UInt8} {rg : Nat} {sb : UInt8} {z : Prop} {e : ConstExpr} {T bs : List UInt8} (hs : CShape L a P rg 4 [sb] z e T bs) (hb : ∀ j (hj : j < bs.length), σ.mem[memKey (pc + BitVec.ofNat 64 j)]? = some (bs[j]).toBitVec) (hc : ∀ j ≤ bs.length, Canonical (pc + BitVec.ofNat 64 j)) (rx : BitVec 8) (hz : z → _get_sib_base sb.toBitVec ≠ 5#3) {base idx : BitVec 64} (hbase : gprGet? σ.regs (regOfIdx (reg_index (_get_sib_base sb.toBitVec) rx 0#2)) = some base) (hidx : SibIndex σ.regs rx sb.toBitVec idx) : ∃ md n, md < 3 ∧ n ≤ 4 ∧ σ.mem[memKey (pc + BitVec.ofNat 64 P.length)]? = some (Enc.modrm md rg 4).toBitVec ∧ σ.mem[memKey (pc + BitVec.ofNat 64 (P.length + 1))]? = some sb.toBitVec ∧ _get_modr_m_mod (Enc.modrm md rg 4).toBitVec ≠ 3#2 ∧ _get_modr_m_r_m (Enc.modrm md rg 4).toBitVec = 4#3 ∧ bs.length = P.length + 2 + n + T.length ∧ (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 (P.length + 2)).setWidth 48) rx (_get_modr_m_r_m (Enc.modrm md rg 4).toBitVec) (_get_modr_m_mod (Enc.modrm md rg 4).toBitVec) sb.toBitVec 0#3).run σ = .ok (base + (idx <<< (_get_sib_scale sb.toBitVec).toNat) + (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec, (n : Int)) σ
+  -- new
+  theorem operand_sib {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (hrip : σ.regs.get? .rip = some pc) {L : Labels} {a : Int64} {P : List UInt8} {rg : Nat} {sb : UInt8} {z : Prop} {e : ConstExpr} {T bs : List UInt8} (hs : CShape L a P rg 4 [sb] z e T bs) (hb : ∀ j (hj : j < bs.length), σ.mem[memKey (pc + BitVec.ofNat 64 j)]? = some (bs[j]).toBitVec) (hc : ∀ j ≤ bs.length, Canonical (pc + BitVec.ofNat 64 j)) (rx : BitVec 8) (hz : z → _get_sib_base sb.toBitVec ≠ 5#3) {base idx : BitVec 64} (hbase : gprGet? σ.regs (regOfIdx (reg_index (_get_sib_base sb.toBitVec) rx 0#2)) = some base) (hidx : SibIndex σ.regs rx sb.toBitVec idx) : ∃ md n, md < 3 ∧ n ≤ 4 ∧ σ.mem[memKey (pc + BitVec.ofNat 64 P.length)]? = some (Enc.modrm md rg 4).toBitVec ∧ σ.mem[memKey (pc + BitVec.ofNat 64 (P.length + 1))]? = some sb.toBitVec ∧ _get_modr_m_mod (Enc.modrm md rg 4).toBitVec ≠ 3#2 ∧ _get_modr_m_r_m (Enc.modrm md rg 4).toBitVec = 4#3 ∧ bs.length = P.length + 2 + n + T.length ∧ (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 (P.length + 2)).setWidth 48) rx (_get_modr_m_r_m (Enc.modrm md rg 4).toBitVec) (_get_modr_m_mod (Enc.modrm md rg 4).toBitVec) sb.toBitVec 0#3).run σ = .ok (base + (idx <<< (_get_sib_scale sb.toBitVec).toNat) + (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec, (n : Int)) σ
+  ```
 - `Sim.NarrowMem.operand_bi` (KrakenRefinement/Sim/Forms/NarrowMem/OperandIx.lean)
+  ```lean
+  -- old
+  theorem operand_bi {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (hrip : σ.regs.get? .rip = some pc) {L : Labels} {a : Int64} {P : List UInt8} {rg : Nat} {b x : Reg64} {sc : Width} {e : ConstExpr} {T bs : List UInt8} (hsh : AShape L a P rg b (some ⟨x, sc⟩) e T bs) (hb : ∀ j (hj : j < bs.length), σ.mem[memKey (pc + BitVec.ofNat 64 j)]? = some (bs[j]).toBitVec) (hc : ∀ j ≤ bs.length, Canonical (pc + BitVec.ofNat 64 j)) (rx : BitVec 8) (hB : logbitp_bits 0 rx = decide (8 ≤ Enc.regNum b)) (hX : logbitp_bits 1 rx = decide (8 ≤ Enc.regNum x)) (hx : x ≠ .rsp) {base idx : BitVec 64} (hbase : gprGet? σ.regs b = some base) (hidx : gprGet? σ.regs x = some idx) : OpAt σ pc P rg (rmB b (some ⟨x, sc⟩)) rx T bs (base + (idx <<< Enc.scaleBits sc) + (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec)
+  -- new
+  theorem operand_bi {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (hrip : σ.regs.get? .rip = some pc) {L : Labels} {a : Int64} {P : List UInt8} {rg : Nat} {b x : Reg64} {sc : Width} {e : ConstExpr} {T bs : List UInt8} (hsh : AShape L a P rg b (some ⟨x, sc⟩) e T bs) (hb : ∀ j (hj : j < bs.length), σ.mem[memKey (pc + BitVec.ofNat 64 j)]? = some (bs[j]).toBitVec) (hc : ∀ j ≤ bs.length, Canonical (pc + BitVec.ofNat 64 j)) (rx : BitVec 8) (hB : logbitp_bits 0 rx = decide (8 ≤ Enc.regNum b)) (hX : logbitp_bits 1 rx = decide (8 ≤ Enc.regNum x)) (hx : x ≠ .rsp) {base idx : BitVec 64} (hbase : gprGet? σ.regs b = some base) (hidx : gprGet? σ.regs x = some idx) : OpAt σ pc P rg (rmB b (some ⟨x, sc⟩)) rx T bs (base + (idx <<< Enc.scaleBits sc) + (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec)
+  ```
 - `Sim.Narrow.immK_eq` (KrakenRefinement/Sim/Forms/NarrowRI/RI.lean)
+  ```lean
+  -- old
+  theorem immK_eq [Host] {w : Width} (hw : Narrow w) (k : Nat) (e : ConstExpr) : immK k w.bits e = BitVec.ofInt w.bits (e.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toInt
+  -- new
+  theorem immK_eq [Host] {w : Width} (hw : Narrow w) (k : Nat) (e : ConstExpr) : immK k w.bits e = BitVec.ofInt w.bits (e.interp! ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toInt
+  ```
 - `Sim.Shift2.enc_shxd32_imm` (KrakenRefinement/Sim/Forms/Shift2/Enc.lean)
+  ```lean
+  -- old
+  theorem enc_shxd32_imm {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Width} (l : Bool) {d r : Reg64} {e : ConstExpr} {bs : List UInt8} (he : Enc.encode L a n h (.regular aw .W32 (shxdOperation l (.reg (.low d .W32)) (.low r .W32) (.imm8 e))) = some bs) : bs = rex32 r d ++ [0x0F, shxdImm l, Enc.modrm 3 (Enc.regNum r) (Enc.regNum d)] ++ Enc.leBytes (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt 1
+  -- new
+  theorem enc_shxd32_imm {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Width} (l : Bool) {d r : Reg64} {e : ConstExpr} {bs : List UInt8} (he : Enc.encode L a n h (.regular aw .W32 (shxdOperation l (.reg (.low d .W32)) (.low r .W32) (.imm8 e))) = some bs) : bs = rex32 r d ++ [0x0F, shxdImm l, Enc.modrm 3 (Enc.regNum r) (Enc.regNum d)] ++ Enc.leBytes (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt 1
+  ```
 - `Sim.Shift2.enc_shxd64_imm` (KrakenRefinement/Sim/Forms/Shift2/Enc.lean)
+  ```lean
+  -- old
+  theorem enc_shxd64_imm {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Width} (l : Bool) {d r : Reg64} {e : ConstExpr} {bs : List UInt8} (he : Enc.encode L a n h (.regular aw .W64 (shxdOperation l (.reg (.low d .W64)) (.low r .W64) (.imm8 e))) = some bs) : bs = [rexRB r d, 0x0F, shxdImm l, Enc.modrm 3 (Enc.regNum r) (Enc.regNum d)] ++ Enc.leBytes (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt 1
+  -- new
+  theorem enc_shxd64_imm {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} {aw : Width} (l : Bool) {d r : Reg64} {e : ConstExpr} {bs : List UInt8} (he : Enc.encode L a n h (.regular aw .W64 (shxdOperation l (.reg (.low d .W64)) (.low r .W64) (.imm8 e))) = some bs) : bs = [rexRB r d, 0x0F, shxdImm l, Enc.modrm 3 (Enc.regNum r) (Enc.regNum d)] ++ Enc.leBytes (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt 1
+  ```
 - `Sim.memOperandAt` (KrakenRefinement/Sim/Lib/MovLoad32.lean)
+  ```lean
+  -- old
+  theorem memOperandAt {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (hrip : σ.regs.get? .rip = some pc) {L : Labels} {a : Int64} {pre : List UInt8} {r b : Reg64} {e : ConstExpr} {bs : List UInt8} (hs : MemShape L a pre r b e bs) (hb : ∀ j (hj : j < bs.length), σ.mem[memKey (pc + BitVec.ofNat 64 j)]? = some (bs[j]).toBitVec) (hc : ∀ j ≤ bs.length, Canonical (pc + BitVec.ofNat 64 j)) (rx : BitVec 8) {base : BitVec 64} (hbase : gprGet? σ.regs b = some base) (hrm : Enc.regNum b % 8 ≠ 4 → ∀ md < 3, _get_modr_m_r_m (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec ≠ 4#3 ∧ (Enc.regNum b % 8 ≠ 5 → _get_modr_m_r_m (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec ≠ 5#3) ∧ regOfIdx (reg_index (_get_modr_m_r_m (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec) rx 0#2) = b) (hsib : Enc.regNum b % 8 = 4 → ∀ md < 3, _get_modr_m_r_m (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec = 4#3 ∧ _get_sib_base (32 + UInt8.ofNat (Enc.regNum b % 8)).toBitVec ≠ 5#3 ∧ regOfIdx (reg_index (_get_sib_base (32 + UInt8.ofNat (Enc.regNum b % 8)).toBitVec) rx 0#2) = b ∧ reg_index (_get_sib_index (32 + UInt8.ofNat (Enc.regNum b % 8)).toBitVec) rx 1#2 = 4#4) : ∃ md n, md < 3 ∧ n ≤ 4 ∧ σ.mem[memKey (pc + BitVec.ofNat 64 pre.length)]? = some (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec ∧ _get_modr_m_mod (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec ≠ 3#2 ∧ ((Enc.regNum b % 8 ≠ 4 ∧ bs.length = pre.length + 1 + n ∧ (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 (pre.length + 1)).setWidth 48) rx (_get_modr_m_r_m (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec) (_get_modr_m_mod (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec) 0#8 0#3).run σ = .ok (base + (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec, (n : Int)) σ) ∨ (Enc.regNum b % 8 = 4 ∧ bs.length = pre.length + 2 + n ∧ σ.mem[memKey (pc + BitVec.ofNat 64 (pre.length + 1))]? = some (32 + UInt8.ofNat (Enc.regNum b % 8)).toBitVec ∧ (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 (pre.length + 2)).setWidth 48) rx (_get_modr_m_r_m (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec) (_get_modr_m_mod (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec) (32 + UInt8.ofNat (Enc.regNum b % 8)).toBitVec 0#3).run σ = .ok (base + (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec, (n : Int)) σ))
+  -- new
+  theorem memOperandAt {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (hrip : σ.regs.get? .rip = some pc) {L : Labels} {a : Int64} {pre : List UInt8} {r b : Reg64} {e : ConstExpr} {bs : List UInt8} (hs : MemShape L a pre r b e bs) (hb : ∀ j (hj : j < bs.length), σ.mem[memKey (pc + BitVec.ofNat 64 j)]? = some (bs[j]).toBitVec) (hc : ∀ j ≤ bs.length, Canonical (pc + BitVec.ofNat 64 j)) (rx : BitVec 8) {base : BitVec 64} (hbase : gprGet? σ.regs b = some base) (hrm : Enc.regNum b % 8 ≠ 4 → ∀ md < 3, _get_modr_m_r_m (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec ≠ 4#3 ∧ (Enc.regNum b % 8 ≠ 5 → _get_modr_m_r_m (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec ≠ 5#3) ∧ regOfIdx (reg_index (_get_modr_m_r_m (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec) rx 0#2) = b) (hsib : Enc.regNum b % 8 = 4 → ∀ md < 3, _get_modr_m_r_m (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec = 4#3 ∧ _get_sib_base (32 + UInt8.ofNat (Enc.regNum b % 8)).toBitVec ≠ 5#3 ∧ regOfIdx (reg_index (_get_sib_base (32 + UInt8.ofNat (Enc.regNum b % 8)).toBitVec) rx 0#2) = b ∧ reg_index (_get_sib_index (32 + UInt8.ofNat (Enc.regNum b % 8)).toBitVec) rx 1#2 = 4#4) : ∃ md n, md < 3 ∧ n ≤ 4 ∧ σ.mem[memKey (pc + BitVec.ofNat 64 pre.length)]? = some (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec ∧ _get_modr_m_mod (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec ≠ 3#2 ∧ ((Enc.regNum b % 8 ≠ 4 ∧ bs.length = pre.length + 1 + n ∧ (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 (pre.length + 1)).setWidth 48) rx (_get_modr_m_r_m (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec) (_get_modr_m_mod (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec) 0#8 0#3).run σ = .ok (base + (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec, (n : Int)) σ) ∨ (Enc.regNum b % 8 = 4 ∧ bs.length = pre.length + 2 + n ∧ σ.mem[memKey (pc + BitVec.ofNat 64 (pre.length + 1))]? = some (32 + UInt8.ofNat (Enc.regNum b % 8)).toBitVec ∧ (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 (pre.length + 2)).setWidth 48) rx (_get_modr_m_r_m (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec) (_get_modr_m_mod (Enc.modrm md (Enc.regNum r) (rmOf b)).toBitVec) (32 + UInt8.ofNat (Enc.regNum b % 8)).toBitVec 0#3).run σ = .ok (base + (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toBitVec, (n : Int)) σ))
+  ```
 - `Sim.krAddrRip_eq` (KrakenRefinement/Sim/Lib/RipRel.lean)
+  ```lean
+  -- old
+  theorem krAddrRip_eq [Labels] (regs : Reg64s) (e : ConstExpr) (p : Std.Rco Int64) : krAddrRip regs e p = p.upper.toBitVec + (e.interp p).toBitVec
+  -- new
+  theorem krAddrRip_eq [Labels] (regs : Reg64s) (e : ConstExpr) (p : Std.Rco Int64) : krAddrRip regs e p = p.upper.toBitVec + (e.interp! p).toBitVec
+  ```
 - `can` (KrakenRefinement/Statement/Main.lean)
+  ```lean
+  -- old
+  lemma can use, since after `post` (e.g. `pc = retAddr`) the run continues in code the lemma knows nothing about (review r3-G G-1; proof from the reviewer's `revG-work/Lift.lean`). -/ theorem eventually_step1C_of_inv_until [Host] (Inv : MachineState → Prop) {post : MachineState → Prop} (hinv : ∀ s Q, Inv s → ¬ post s → step1 Host.exe s Q → step1 Host.exe s (fun s' => Inv s' ∧ CanonSucc s')) {s : MachineState} (hev : Eventually (step1 Host.exe) post s) (hs : Inv s) : Eventually step1C post s
+  -- new
+  lemma can use, since after `post` (e.g. `pc = retAddr`) the run continues in code the lemma knows nothing about (review r3-G G-1; proof from the reviewer's `revG-work/Lift.lean`). -/ theorem eventually_step1C_of_inv_until [Host] (Inv : MachineState → Prop) {post : MachineState → Prop} (hinv : ∀ s Q, Inv s → ¬ post s → step1 Host.exe Host.gotSlot s Q → step1 Host.exe Host.gotSlot s (fun s' => Inv s' ∧ CanonSucc s')) {s : MachineState} (hev : Eventually (step1 Host.exe Host.gotSlot) post s) (hs : Inv s) : Eventually step1C post s
+  ```
 - `eventually_step1C_of_inv` (KrakenRefinement/Statement/Main.lean)
+  ```lean
+  -- old
+  theorem eventually_step1C_of_inv [Host] (Inv : MachineState → Prop) (hinv : ∀ s Q, Inv s → step1 Host.exe s Q → step1 Host.exe s (fun s' => Inv s' ∧ CanonSucc s')) {post : MachineState → Prop} {s : MachineState} (hev : Eventually (step1 Host.exe) post s) (hs : Inv s) : Eventually step1C post s
+  -- new
+  theorem eventually_step1C_of_inv [Host] (Inv : MachineState → Prop) (hinv : ∀ s Q, Inv s → step1 Host.exe Host.gotSlot s Q → step1 Host.exe Host.gotSlot s (fun s' => Inv s' ∧ CanonSucc s')) {post : MachineState → Prop} {s : MachineState} (hev : Eventually (step1 Host.exe Host.gotSlot) post s) (hs : Inv s) : Eventually step1C post s
+  ```
 - `not_reach_of_stuck` (KrakenRefinement/Statement/RedZone.lean)
+  ```lean
+  -- old
+  theorem not_reach_of_stuck [Host] {t : MachineState} (h : ¬ step1 Host.exe t (fun _ => True)) (s' : MachineState) : ¬ Reach t s'
+  -- new
+  theorem not_reach_of_stuck [Host] {t : MachineState} (h : ¬ step1 Host.exe Host.gotSlot t (fun _ => True)) (s' : MachineState) : ¬ Reach t s'
+  ```
 - `Witness.pop_step_eq` (KrakenRefinement/Statement/Witness.lean)
+  ```lean
+  -- old
+  theorem pop_step_eq (s : MachineData) (post : MachineState → Prop) : step1 Host.exe ⟨s, 0x401001⟩ post = (s.load (s.regs.get64 .rsp) .W64 (fun v s' => .done ⟨{ s' with regs
+  -- new
+  theorem pop_step_eq (s : MachineData) (post : MachineState → Prop) : step1 Host.exe Host.gotSlot ⟨s, 0x401001⟩ post = (s.load (s.regs.get64 .rsp) .W64 (fun v s' => .done ⟨{ s' with regs
+  ```
 - `Witness.push_step_eq` (KrakenRefinement/Statement/Witness.lean)
+  ```lean
+  -- old
+  theorem push_step_eq (s : MachineData) (post : MachineState → Prop) : step1 Host.exe ⟨s, 0x401000⟩ post = (({ s with regs
+  -- new
+  theorem push_step_eq (s : MachineData) (post : MachineState → Prop) : step1 Host.exe Host.gotSlot ⟨s, 0x401000⟩ post = (({ s with regs
+  ```
 - `Witness.ret_step_eq` (KrakenRefinement/Statement/Witness.lean)
+  ```lean
+  -- old
+  theorem ret_step_eq (s : MachineData) (post : MachineState → Prop) : step1 Host.exe ⟨s, 0x401002⟩ post = (s.load (s.regs.get64 .rsp) .W64 (fun ra s' => .done ⟨{ s' with regs
+  -- new
+  theorem ret_step_eq (s : MachineData) (post : MachineState → Prop) : step1 Host.exe Host.gotSlot ⟨s, 0x401002⟩ post = (s.load (s.regs.get64 .rsp) .W64 (fun ra s' => .done ⟨{ s' with regs
+  ```
 - `Witness.rz_end_eq` (KrakenRefinement/Statement/Witness.lean)
+  ```lean
+  -- old
+  theorem rz_end_eq (d : MachineData) (post : MachineState → Prop) : step1 Host.exe ⟨d, 0x401002⟩ post = post ⟨d, 0x401002⟩
+  -- new
+  theorem rz_end_eq (d : MachineData) (post : MachineState → Prop) : step1 Host.exe Host.gotSlot ⟨d, 0x401002⟩ post = post ⟨d, 0x401002⟩
+  ```
 - `Witness.rz_load_eq` (KrakenRefinement/Statement/Witness.lean)
+  ```lean
+  -- old
+  theorem rz_load_eq (d : MachineData) (post : MachineState → Prop) : step1 Host.exe ⟨d, 0x401001⟩ post = (d.load (rzAddr d.regs D (0x401001...0x401001 + Int64.ofNat 1)) .W64 (fun v s => .done ⟨s.setReg (.low .rbx .W64) v, 0x401002⟩)).All post
+  -- new
+  theorem rz_load_eq (d : MachineData) (post : MachineState → Prop) : step1 Host.exe Host.gotSlot ⟨d, 0x401001⟩ post = (d.load (rzAddr d.regs D (0x401001...0x401001 + Int64.ofNat 1)) .W64 (fun v s => .done ⟨s.setReg (.low .rbx .W64) v, 0x401002⟩)).All post
+  ```
 - `Witness.rz_store_eq` (KrakenRefinement/Statement/Witness.lean)
+  ```lean
+  -- old
+  theorem rz_store_eq (d : MachineData) (post : MachineState → Prop) : step1 Host.exe ⟨d, 0x401000⟩ post = (d.store (rzAddr d.regs D (0x401000...0x401000 + Int64.ofNat 1)) (d.regs.get (.low .rax .W64)) (fun s => .done ⟨s, 0x401001⟩)).All post
+  -- new
+  theorem rz_store_eq (d : MachineData) (post : MachineState → Prop) : step1 Host.exe Host.gotSlot ⟨d, 0x401000⟩ post = (d.store (rzAddr d.regs D (0x401000...0x401000 + Int64.ofNat 1)) (d.regs.get (.low .rax .W64)) (fun s => .done ⟨s, 0x401001⟩)).All post
+  ```
 - `Witness.rz_stuck` (KrakenRefinement/Statement/Witness.lean)
+  ```lean
+  -- old
+  theorem rz_stuck : ¬ step1 Host.exe ⟨{ rzD0 with dmem
+  -- new
+  theorem rz_stuck : ¬ step1 Host.exe Host.gotSlot ⟨{ rzD0 with dmem
+  ```
 
 ## Appendix 3: declarations removed
 
@@ -1150,6 +1581,11 @@ These differ from the old text only by: `step1 Host.exe` → `step1 Host.exe Hos
 - `Programs.usedLabels_count` (KrakenRefinement/Programs/Resolved.lean)
 - `Programs.verifyHost_labels_resolved` (KrakenRefinement/Programs/Resolved.lean)
 - `Programs.verifyHost_step_labels_irrelevant` (KrakenRefinement/Programs/Resolved.lean)
+- `Programs.ElfFn.labels_resolved` (KrakenRefinement/Programs/ResolvedFns.lean)
+- `Programs.ElfFn.step_labels_irrelevant` (KrakenRefinement/Programs/ResolvedFns.lean)
+- `Programs.a3a20Hosts_labels_resolved` (KrakenRefinement/Programs/ResolvedFns.lean)
+- `Programs.ae85Hosts_labels_resolved` (KrakenRefinement/Programs/ResolvedFns.lean)
+- `Programs.fnHosts_usedLabels_count` (KrakenRefinement/Programs/ResolvedFns.lean)
 - `Programs.six_wf` (KrakenRefinement/Programs/Six.lean)
 - `Programs3a20.finalize_wf` (KrakenRefinement/Programs3a20/EncFinalize.lean)
 - `Programs3a20.keccakF_wf` (KrakenRefinement/Programs3a20/EncKeccakF.lean)
@@ -1159,3 +1595,572 @@ These differ from the old text only by: `step1 Host.exe` → `step1 Host.exe Hos
 - `Programs3a20.xmssVerify_wf` (KrakenRefinement/Programs3a20/EncXmssVerify.lean)
 - `Programs3a20.verify_wf` (KrakenRefinement/Programs3a20/Verify.lean)
 - `Witness.popProg` (KrakenRefinement/Statement/Witness.lean)
+
+## Appendix 5: definitions whose body changed
+
+Generated by `tools/bodies.py` from the full declaration text at `a9d2873` and at the port head
+(whitespace collapsed): every `def`, `abbrev`, `structure`, `class`, `inductive` or `instance`
+whose full text changed. Those whose header also changed (for example `Image.slots`,
+`Image.labelAddr`, `Exec.fakeHost`) appear in Appendix 1 or 2 as well; here the body is shown too
+(`labelAddr` returns `none` instead of `-1` for a missing label; `slots` wraps its old total
+value in `some`). The changes
+follow §1's rules: `step1 Host.exe` → `step1 Host.exe Host.gotSlot` (`step1C`, `Reach`, `LiftInv`,
+`LiftInvX`, `RefinementStep1For`, `RefinementStep1XFor`); `interp` → `interp!` (`Enc.resolve`);
+`<x>_noWrap` → `<x>_wf` in the concrete hosts; `Labels` literals with `some`; and, in the encoder
+tables, explicit `none` arms for operations upstream added. `Step1ConjStatement` is discussed in §2.
+
+- `operationForms` (KrakenRefinement/Encoder/Core.lean): 2577 characters; one new arm, `none` (no encoding), for the ten regular operations upstream added. See `git diff a9d2873 -- KrakenRefinement/Encoder/Core.lean`.
+- `resolve` (KrakenRefinement/Encoder/Core.lean)
+  ```lean
+  -- old
+  def resolve (L : Labels) (addr : Int64) (ps : List Piece) : Option (List UInt8) := let len := (ps.map Piece.len).sum let p : Std.Rco Int64 := ⟨addr, addr + Int64.ofNat len⟩ (ps.mapM fun (pc : Piece) => match pc with | .lit b => some [b] | .num e n ok => let v := (@ConstExpr.interp L e p).toInt if ok v then some (leBytes v n) else none).map List.flatten
+  -- new
+  def resolve (L : Labels) (addr : Int64) (ps : List Piece) : Option (List UInt8) := let len := (ps.map Piece.len).sum let p : Std.Rco Int64 := ⟨addr, addr + Int64.ofNat len⟩ (ps.mapM fun (pc : Piece) => match pc with | .lit b => some [b] | .num e n ok => let v := (@ConstExpr.interp! L e p).toInt if ok v then some (leBytes v n) else none).map List.flatten
+  ```
+- `avxForms` (KrakenRefinement/Encoder/Vex.lean): 1343 characters; its catch-all `_ => none` is replaced by explicit `none` arms naming every uncovered constructor, including upstream's new `vmovaps`/`vmovdqa`. See `git diff a9d2873 -- KrakenRefinement/Encoder/Vex.lean`.
+- `fakeHost` (KrakenRefinement/Exec/FakeLayout.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def fakeHost (prog : Program) (hsize : (prog.map fakeSizeBound).sum < 2 ^ 16) : Host where prog := prog layout := fakeLayoutOf prog gotSlot := panicSlots addr_determines_offset := fakeLayout_addrDeterminesOffset prog hsize
+  -- new
+  @[instance_reducible] def fakeHost (prog : Program) (hsize : (prog.map fakeSizeBound).sum < 2 ^ 16) (hlab : (Kraken.Program.labels prog).Nodup) : Host where prog := prog layout := { fakeLayoutOf prog with no_overflow := Nat.lt_trans (fakeLayout_size_lt prog hsize) (by decide) unique_labels := hlab }
+  ```
+- `fakeLayoutOf` (KrakenRefinement/Exec/FakeLayout.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def fakeLayoutOf (prog : Program) : Layout := let h := hash prog { start := h.toInt64 <<< 16 instrSize i := match prog[i]? with | some (.instr instr) => instr.fakeSize h | _ => 1 instrSize_pos i := by split · unfold Instr.fakeSize; split <;> omega · omega }
+  -- new
+  @[instance_reducible] def fakeLayoutOf (prog : Program) : Kraken.Layout prog := let h := hash prog { start := h.toInt64 <<< 16 instrSize i := match prog[i]? with | some (.instr instr) => instr.fakeSize h | _ => 1 instrSize_pos i := by split · unfold Instr.fakeSize; split <;> omega · omega }
+  ```
+- `evalT` (KrakenRefinement/Exec/Mirror.lean)
+  ```lean
+  -- old
+  def evalT : Nat → (e : Executable) → (s : MachineState) → (until_ : MachineState → Bool) → (labels : Option Labels) → Except String MachineState | 0, _, _, _, _ => .error outOfFuel | fuel + 1, e, s, until_, labels => match labels with | some labels' => if until_ s then .ok s else handleEffectsT (hashResolver s) (fun s => evalT fuel e s until_ labels) (Executable.straightline e s .done labels') | none => if e.program.any (fun d => match d.directive with | .instr i => i.hasSlot | .word _ e => e.hasSlot | _ => false) then .error "No GOT slot address mapping supplied" else evalT fuel e s until_ (some (e.labels panicSlots))
+  -- new
+  def evalT : Nat → (e : Executable) → (s : MachineState) → (until_ : MachineState → Bool) → (labels : Labels) → Except String MachineState | 0, _, _, _, _ => .error outOfFuel | fuel + 1, e, s, until_, labels => if until_ s then .ok s else handleEffectsT (hashResolver s) (fun s => evalT fuel e s until_ labels) (Executable.step e s .done labels)
+  ```
+- `dHost` (KrakenRefinement/Exec/Witness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def dHost : Host where prog := [.byteArray ⟨#[0x90]⟩] layout := dLayout gotSlot := panicSlots addr_determines_offset := addrDeterminesOffset_of_lt _ (by decide)
+  -- new
+  @[instance_reducible] def dHost : Host where prog := dProg layout := { dLayout with no_overflow := by decide, unique_labels := by decide }
+  ```
+- `dLayout` (KrakenRefinement/Exec/Witness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def dLayout : Layout where start := 0x401000 instrSize _ := 1 instrSize_pos _ := by decide
+  -- new
+  @[instance_reducible] def dLayout : Kraken.Layout dProg where start := 0x401000 instrSize _ := 1 instrSize_pos _ := by decide
+  ```
+- `fHost` (KrakenRefinement/Exec/Witness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def fHost : Host := fakeHost fProg f_size
+  -- new
+  @[instance_reducible] def fHost : Host := fakeHost fProg f_size f_labels
+  ```
+- `fSz` (KrakenRefinement/Exec/Witness.lean)
+  ```lean
+  -- old
+  def fSz : Nat := (fakeLayoutOf fProg).size (.instr leaInstr) 1
+  -- new
+  def fSz : Nat := @Kraken.Layout.size _ _ fProg (fakeLayoutOf fProg) 1
+  ```
+- `tHost` (KrakenRefinement/Exec/Witness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def tHost : Host := fakeHost tProg t_size
+  -- new
+  @[instance_reducible] def tHost : Host := fakeHost tProg t_size t_labels
+  ```
+- `tSz` (KrakenRefinement/Exec/Witness.lean)
+  ```lean
+  -- old
+  def tSz : Nat := (fakeLayoutOf tProg).size (.instr testInstr) 0
+  -- new
+  def tSz : Nat := @Kraken.Layout.size _ _ tProg (fakeLayoutOf tProg) 0
+  ```
+- `wHost` (KrakenRefinement/Exec/Witness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def wHost : Host where prog := wProg layout := wLayout gotSlot := panicSlots addr_determines_offset := addrDeterminesOffset_of_lt _ (by rw [w_apply]; decide)
+  -- new
+  @[instance_reducible] def wHost : Host where prog := wProg layout := { wLayout with no_overflow := by decide, unique_labels := by decide } gotSlot _ := none
+  ```
+- `wLabels` (KrakenRefinement/Exec/Witness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def wLabels : Labels := wExe.labels panicSlots
+  -- new
+  @[instance_reducible] def wLabels : Labels := wExe.labels
+  ```
+- `wLayout` (KrakenRefinement/Exec/Witness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def wLayout : Layout where start := 0x401000 instrSize _ := 4 instrSize_pos _ := by decide
+  -- new
+  @[instance_reducible] def wLayout : Kraken.Layout wProg where start := 0x401000 instrSize _ := 4 instrSize_pos _ := by decide
+  ```
+- `addr32Host` (KrakenRefinement/Ext/Addr32Witness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def addr32Host : Host := addr32Image.host addr32_noWrap
+  -- new
+  @[instance_reducible] def addr32Host : Host := addr32Image.host addr32_wf
+  ```
+- `btHost` (KrakenRefinement/Ext/BtWitness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def btHost : Host := btImage.host bt_noWrap
+  -- new
+  @[instance_reducible] def btHost : Host := btImage.host bt_wf
+  ```
+- `e1Host` (KrakenRefinement/Ext/E1/Embed.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def e1Host : Host := e1Image.host e1_noWrap
+  -- new
+  @[instance_reducible] def e1Host : Host := e1Image.host e1_wf
+  ```
+- `extMiscHost` (KrakenRefinement/Ext/ExtMiscWitness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def extMiscHost : Host := extMiscImage.host extMisc_noWrap
+  -- new
+  @[instance_reducible] def extMiscHost : Host := extMiscImage.host extMisc_wf
+  ```
+- `RefinementStep1XFor` (KrakenRefinement/Ext/Lift/Headline.lean)
+  ```lean
+  -- old
+  def RefinementStep1XFor (E : Encoder) (S : Instr → Prop) : Prop := ∀ [Host] [SailChoice] (hints : Nat → E.Hint) (s : MachineState) (σ : XState) (post : MachineState → Prop), ProgIn S Host.prog → Encodable E hints → StackDisciplineX Host.prog → (∀ s', post s' → CanonSucc s') → DomMargin s.data.dmem → StackNear s.data → R E hints s σ → Eventually (step1 Host.exe) post s → ∃ n σ' s', runN n σ = some σ' ∧ post s' ∧ R E hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s'
+  -- new
+  def RefinementStep1XFor (E : Encoder) (S : Instr → Prop) : Prop := ∀ [Host] [SailChoice] (hints : Nat → E.Hint) (s : MachineState) (σ : XState) (post : MachineState → Prop), ProgIn S Host.prog → Encodable E hints → StackDisciplineX Host.prog → (∀ s', post s' → CanonSucc s') → DomMargin s.data.dmem → StackNear s.data → R E hints s σ → Eventually (step1 Host.exe Host.gotSlot) post s → ∃ n σ' s', runN n σ = some σ' ∧ post s' ∧ R E hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s'
+  ```
+- `LiftInvX` (KrakenRefinement/Ext/Lift/Step1.lean)
+  ```lean
+  -- old
+  def LiftInvX (post : MachineState → Prop) (m₀ : DataMem) (s : MachineState) : Prop := Eventually (step1 Host.exe) post s ∧ (∀ a, a ∈ s.data.dmem ↔ a ∈ m₀) ∧ (post s ∨ (StackTop s.data ∧ (AtNeed s → StackNear s.data)))
+  -- new
+  def LiftInvX (post : MachineState → Prop) (m₀ : DataMem) (s : MachineState) : Prop := Eventually (step1 Host.exe Host.gotSlot) post s ∧ (∀ a, a ∈ s.data.dmem ↔ a ∈ m₀) ∧ (post s ∨ (StackTop s.data ∧ (AtNeed s → StackNear s.data)))
+  ```
+- `narrowRIHost` (KrakenRefinement/Ext/NarrowRIWitness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def narrowRIHost : Host := narrowRIImage.host narrowRI_noWrap
+  -- new
+  @[instance_reducible] def narrowRIHost : Host := narrowRIImage.host narrowRI_wf
+  ```
+- `narrowHost` (KrakenRefinement/Ext/NarrowWitness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def narrowHost : Host := narrowImage.host narrow_noWrap
+  -- new
+  @[instance_reducible] def narrowHost : Host := narrowImage.host narrow_wf
+  ```
+- `jointHost` (KrakenRefinement/Ext/RepJointWitness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def jointHost : Host := jointImage.host joint_noWrap
+  -- new
+  @[instance_reducible] def jointHost : Host := jointImage.host joint_wf
+  ```
+- `mulRetHost` (KrakenRefinement/Ext/RepJointWitness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def mulRetHost : Host := mulRetImage.host mulRet_noWrap
+  -- new
+  @[instance_reducible] def mulRetHost : Host := mulRetImage.host mulRet_wf
+  ```
+- `stringHost` (KrakenRefinement/Ext/RepWitness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def stringHost : Host := stringImage.host string_noWrap
+  -- new
+  @[instance_reducible] def stringHost : Host := stringImage.host string_wf
+  ```
+- `rot816Host` (KrakenRefinement/Ext/Rot816Witness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def rot816Host : Host := rot816Image.host rot816_noWrap
+  -- new
+  @[instance_reducible] def rot816Host : Host := rot816Image.host rot816_wf
+  ```
+- `shift2Host` (KrakenRefinement/Ext/Shift2Witness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def shift2Host : Host := shift2Image.host shift2_noWrap
+  -- new
+  @[instance_reducible] def shift2Host : Host := shift2Image.host shift2_wf
+  ```
+- `arithHost` (KrakenRefinement/Ext/SseArithWitness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def arithHost : Host := arithImage.host arith_noWrap
+  -- new
+  @[instance_reducible] def arithHost : Host := arithImage.host arith_wf
+  ```
+- `memHost` (KrakenRefinement/Ext/SseMemWitness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def memHost : Host := memImage.host mem_noWrap
+  -- new
+  @[instance_reducible] def memHost : Host := memImage.host mem_wf
+  ```
+- `sseHost` (KrakenRefinement/Ext/SseWitness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def sseHost : Host := sseImage.host sse_noWrap
+  -- new
+  @[instance_reducible] def sseHost : Host := sseImage.host sse_wf
+  ```
+- `unary2Host` (KrakenRefinement/Ext/Unary2Witness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def unary2Host : Host := unary2Image.host unary2_noWrap
+  -- new
+  @[instance_reducible] def unary2Host : Host := unary2Image.host unary2_wf
+  ```
+- `vexCHost` (KrakenRefinement/Ext/VexCWitness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def vexCHost : Host := vexCImage.host vexC_noWrap
+  -- new
+  @[instance_reducible] def vexCHost : Host := vexCImage.host vexC_wf
+  ```
+- `vmemHost` (KrakenRefinement/Ext/VexMemWitness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def vmemHost : Host := vmemImage.host vmem_noWrap
+  -- new
+  @[instance_reducible] def vmemHost : Host := vmemImage.host vmem_wf
+  ```
+- `vexHost` (KrakenRefinement/Ext/VexWitness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def vexHost : Host := vexImage.host vex_noWrap
+  -- new
+  @[instance_reducible] def vexHost : Host := vexImage.host vex_wf
+  ```
+- `substHost` (KrakenRefinement/Glue/EncTransfer.lean)
+  ```lean
+  -- old
+  private def substHost (he : Encodable E' hints) : Host where prog := substProg E' hints k layout := Host.layout gotSlot := Host.gotSlot addr_determines_offset j j' h := by rw [addrOf_substProg k he, addrOf_substProg k he] at h rw [sizeBefore_substProg k he, sizeBefore_substProg k he] exact Host.addr_determines_offset j j' h
+  -- new
+  private def substHost (he : Encodable E' hints) : Host where prog := substProg E' hints k layout := { substLayout E' hints k with no_overflow := by rw [size_substProg k he]; exact Host.layout.no_overflow unique_labels := by rw [labels_substProg]; exact Host.layout.unique_labels } gotSlot := Host.gotSlot
+  ```
+- `RefinementStep1For` (KrakenRefinement/Headline/Step1.lean)
+  ```lean
+  -- old
+  def RefinementStep1For (E : Encoder) (S : Instr → Prop) : Prop := ∀ [Host] [SailChoice] (hints : Nat → E.Hint) (s : MachineState) (σ : XState) (post : MachineState → Prop), ProgIn S Host.prog → Encodable E hints → StackDiscipline Host.prog → (∀ s', post s' → CanonSucc s') → DomMargin s.data.dmem → StackNear s.data → R E hints s σ → Eventually (step1 Host.exe) post s → ∃ n σ' s', runN n σ = some σ' ∧ post s' ∧ R E hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s'
+  -- new
+  def RefinementStep1For (E : Encoder) (S : Instr → Prop) : Prop := ∀ [Host] [SailChoice] (hints : Nat → E.Hint) (s : MachineState) (σ : XState) (post : MachineState → Prop), ProgIn S Host.prog → Encodable E hints → StackDiscipline Host.prog → (∀ s', post s' → CanonSucc s') → DomMargin s.data.dmem → StackNear s.data → R E hints s σ → Eventually (step1 Host.exe Host.gotSlot) post s → ∃ n σ' s', runN n σ = some σ' ∧ post s' ∧ R E hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s'
+  ```
+- `KindPost` (KrakenRefinement/Lift/Kinds.lean)
+  ```lean
+  -- old
+  def KindPost (k : Nat) (d : MachineData) : RspKind → MachineState → Prop | .keep, s' => s'.pc = fallOf k ∧ Keep d s'.data | .branch l, s' => (s'.pc = fallOf k ∨ s'.pc = Labels.label l) ∧ Keep d s'.data | .jmp l, s' => s'.pc = Labels.label l ∧ Keep d s'.data | .push, s' => s'.pc = fallOf k ∧ DomEq d s'.data ∧ rspOf s'.data = rspOf d - 8 ∧ rspOf s'.data ∈ d.dmem | .pop, s' => s'.pc = fallOf k ∧ DomEq d s'.data ∧ rspOf d ∈ d.dmem ∧ rspOf s'.data = rspOf d + 8 | .call, s' => DomEq d s'.data ∧ rspOf s'.data = rspOf d - 8 ∧ rspOf s'.data ∈ d.dmem | .ret, s' => DomEq d s'.data ∧ rspOf d ∈ d.dmem ∧ rspOf s'.data = rspOf d + 8 | .subRsp n, s' => s'.pc = fallOf k ∧ DomEq d s'.data ∧ rspOf s'.data = rspOf d - n.toBitVec | .addRsp n, s' => s'.pc = fallOf k ∧ DomEq d s'.data ∧ rspOf s'.data = rspOf d + n.toBitVec | .access j, s' => s'.pc = fallOf k ∧ Keep d s'.data ∧ rspOf d + j.toBitVec ∈ d.dmem | .other, _ => True
+  -- new
+  def KindPost (k : Nat) (d : MachineData) : RspKind → MachineState → Prop | .keep, s' => s'.pc = fallOf k ∧ Keep d s'.data | .branch l, s' => (s'.pc = fallOf k ∨ s'.pc = label! l) ∧ Keep d s'.data | .jmp l, s' => s'.pc = label! l ∧ Keep d s'.data | .push, s' => s'.pc = fallOf k ∧ DomEq d s'.data ∧ rspOf s'.data = rspOf d - 8 ∧ rspOf s'.data ∈ d.dmem | .pop, s' => s'.pc = fallOf k ∧ DomEq d s'.data ∧ rspOf d ∈ d.dmem ∧ rspOf s'.data = rspOf d + 8 | .call, s' => DomEq d s'.data ∧ rspOf s'.data = rspOf d - 8 ∧ rspOf s'.data ∈ d.dmem | .ret, s' => DomEq d s'.data ∧ rspOf d ∈ d.dmem ∧ rspOf s'.data = rspOf d + 8 | .subRsp n, s' => s'.pc = fallOf k ∧ DomEq d s'.data ∧ rspOf s'.data = rspOf d - n.toBitVec | .addRsp n, s' => s'.pc = fallOf k ∧ DomEq d s'.data ∧ rspOf s'.data = rspOf d + n.toBitVec | .access j, s' => s'.pc = fallOf k ∧ Keep d s'.data ∧ rspOf d + j.toBitVec ∈ d.dmem | .other, _ => True
+  ```
+- `LiftInv` (KrakenRefinement/Lift/Step1.lean)
+  ```lean
+  -- old
+  def LiftInv (post : MachineState → Prop) (m₀ : DataMem) (s : MachineState) : Prop := Eventually (step1 Host.exe) post s ∧ (∀ a, a ∈ s.data.dmem ↔ a ∈ m₀) ∧ (post s ∨ (StackTop s.data ∧ (AtSub s → StackNear s.data)))
+  -- new
+  def LiftInv (post : MachineState → Prop) (m₀ : DataMem) (s : MachineState) : Prop := Eventually (step1 Host.exe Host.gotSlot) post s ∧ (∀ a, a ∈ s.data.dmem ↔ a ∈ m₀) ∧ (post s ∨ (StackTop s.data ∧ (AtSub s → StackNear s.data)))
+  ```
+- `finalizeHost` (KrakenRefinement/Programs/EncFinalize.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def finalizeHost : Host := finalizeFn.host finalize_noWrap
+  -- new
+  @[instance_reducible] def finalizeHost : Host := finalizeFn.host finalize_wf
+  ```
+- `keccakFHost` (KrakenRefinement/Programs/EncKeccakF.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def keccakFHost : Host := keccakFFn.host keccakF_noWrap
+  -- new
+  @[instance_reducible] def keccakFHost : Host := keccakFFn.host keccakF_wf
+  ```
+- `layerReadHost` (KrakenRefinement/Programs/EncLayerRead.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def layerReadHost : Host := layerReadFn.host layerRead_noWrap
+  -- new
+  @[instance_reducible] def layerReadHost : Host := layerReadFn.host layerRead_wf
+  ```
+- `memcpyHost` (KrakenRefinement/Programs/EncMemcpy.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def memcpyHost : Host := memcpyFn.host memcpy_noWrap
+  -- new
+  @[instance_reducible] def memcpyHost : Host := memcpyFn.host memcpy_wf
+  ```
+- `memsetHost` (KrakenRefinement/Programs/EncMemset.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def memsetHost : Host := memsetFn.host memset_noWrap
+  -- new
+  @[instance_reducible] def memsetHost : Host := memsetFn.host memset_wf
+  ```
+- `updateHost` (KrakenRefinement/Programs/EncUpdate.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def updateHost : Host := updateFn.host update_noWrap
+  -- new
+  @[instance_reducible] def updateHost : Host := updateFn.host update_wf
+  ```
+- `instance : Decidable f.WF` (KrakenRefinement/Programs/Layout.lean)
+  ```lean
+  -- old
+  instance : Decidable f.NoWrap := inferInstanceAs (Decidable (_ < _))
+  -- new
+  instance : Decidable f.WF := inferInstanceAs (Decidable (_ ∧ _))
+  ```
+- `host` (KrakenRefinement/Programs/Layout.lean)
+  ```lean
+  -- old
+  abbrev host (h : f.NoWrap) : Host := f.toImage.host h
+  -- new
+  abbrev host (h : f.WF) : Host := f.toImage.host h
+  ```
+- `labelAddr` (KrakenRefinement/Programs/Layout.lean)
+  ```lean
+  -- old
+  def labelAddr (l : Label) : Int64 → List (Kraken.Sized Directive) → Int64 | _, [] => -1 | a, c :: cs => match c.directive with | .label l' => if l' = l then a else labelAddr l (a + .ofNat c.size) cs | _ => labelAddr l (a + .ofNat c.size) cs
+  -- new
+  def labelAddr (l : Label) : Int64 → List (Kraken.Sized Directive) → Option Int64 | _, [] => none | a, c :: cs => match c.directive with | .label l' => if l' = l then some a else labelAddr l (a + .ofNat c.size) cs | _ => labelAddr l (a + .ofNat c.size) cs
+  ```
+- `layout` (KrakenRefinement/Programs/Layout.lean)
+  ```lean
+  -- old
+  abbrev layout : Layout := f.toImage.layout
+  -- new
+  abbrev layout : Kraken.Layout f.toImage.prog := f.toImage.layout
+  ```
+- `slots` (KrakenRefinement/Programs/Layout.lean)
+  ```lean
+  -- old
+  def slots (l : Label) : Int64 := .ofNat ((f.got.lookup l).getD 0)
+  -- new
+  def slots (l : Label) : Option Int64 := some (.ofNat ((f.got.lookup l).getD 0))
+  ```
+- `sixHost` (KrakenRefinement/Programs/Six.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def sixHost : Host := sixImage.host six_noWrap
+  -- new
+  @[instance_reducible] def sixHost : Host := sixImage.host six_wf
+  ```
+- `finalizeHost` (KrakenRefinement/Programs3a20/EncFinalize.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def finalizeHost : Host := finalizeFn.host finalize_noWrap
+  -- new
+  @[instance_reducible] def finalizeHost : Host := finalizeFn.host finalize_wf
+  ```
+- `keccakFHost` (KrakenRefinement/Programs3a20/EncKeccakF.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def keccakFHost : Host := keccakFFn.host keccakF_noWrap
+  -- new
+  @[instance_reducible] def keccakFHost : Host := keccakFFn.host keccakF_wf
+  ```
+- `memcpyHost` (KrakenRefinement/Programs3a20/EncMemcpy.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def memcpyHost : Host := memcpyFn.host memcpy_noWrap
+  -- new
+  @[instance_reducible] def memcpyHost : Host := memcpyFn.host memcpy_wf
+  ```
+- `memsetHost` (KrakenRefinement/Programs3a20/EncMemset.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def memsetHost : Host := memsetFn.host memset_noWrap
+  -- new
+  @[instance_reducible] def memsetHost : Host := memsetFn.host memset_wf
+  ```
+- `updateHost` (KrakenRefinement/Programs3a20/EncUpdate.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def updateHost : Host := updateFn.host update_noWrap
+  -- new
+  @[instance_reducible] def updateHost : Host := updateFn.host update_wf
+  ```
+- `xmssVerifyHost` (KrakenRefinement/Programs3a20/EncXmssVerify.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def xmssVerifyHost : Host := xmssVerifyFn.host xmssVerify_noWrap
+  -- new
+  @[instance_reducible] def xmssVerifyHost : Host := xmssVerifyFn.host xmssVerify_wf
+  ```
+- `verifyHost` (KrakenRefinement/Programs3a20/Verify.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def verifyHost : Host := verifyImage.host verify_noWrap
+  -- new
+  @[instance_reducible] def verifyHost : Host := verifyImage.host verify_wf
+  ```
+- `MemShape` (KrakenRefinement/Sim/Bridge/Mov.lean)
+  ```lean
+  -- old
+  def MemShape (L : Labels) (a : Int64) (pre : List UInt8) (r b : Reg64) (e : ConstExpr) (bs : List UInt8) : Prop := let v := (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt (bs = pre ++ Enc.modrm 0 (Enc.regNum r) (rmOf b) :: sibOf b ∧ v = 0 ∧ Enc.regNum b % 8 ≠ 5) ∨ (bs = pre ++ Enc.modrm 1 (Enc.regNum r) (rmOf b) :: (sibOf b ++ Enc.leBytes v 1) ∧ Enc.inS 8 v) ∨ (bs = pre ++ Enc.modrm 2 (Enc.regNum r) (rmOf b) :: (sibOf b ++ Enc.leBytes v 4) ∧ Enc.inS 32 v)
+  -- new
+  def MemShape (L : Labels) (a : Int64) (pre : List UInt8) (r b : Reg64) (e : ConstExpr) (bs : List UInt8) : Prop := let v := (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt (bs = pre ++ Enc.modrm 0 (Enc.regNum r) (rmOf b) :: sibOf b ∧ v = 0 ∧ Enc.regNum b % 8 ≠ 5) ∨ (bs = pre ++ Enc.modrm 1 (Enc.regNum r) (rmOf b) :: (sibOf b ++ Enc.leBytes v 1) ∧ Enc.inS 8 v) ∨ (bs = pre ++ Enc.modrm 2 (Enc.regNum r) (rmOf b) :: (sibOf b ++ Enc.leBytes v 4) ∧ Enc.inS 32 v)
+  ```
+- `MemShapeIdx` (KrakenRefinement/Sim/Bridge/MovIdx.lean)
+  ```lean
+  -- old
+  def MemShapeIdx (L : Labels) (a : Int64) (pre : List UInt8) (r b x : Reg64) (s : Width) (e : ConstExpr) (bs : List UInt8) : Prop := let v := (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt (bs = pre ++ [Enc.modrm 0 (Enc.regNum r) 4, sibIdx s x b] ∧ v = 0 ∧ Enc.regNum b % 8 ≠ 5) ∨ (bs = pre ++ Enc.modrm 1 (Enc.regNum r) 4 :: sibIdx s x b :: Enc.leBytes v 1 ∧ Enc.inS 8 v) ∨ (bs = pre ++ Enc.modrm 2 (Enc.regNum r) 4 :: sibIdx s x b :: Enc.leBytes v 4 ∧ Enc.inS 32 v)
+  -- new
+  def MemShapeIdx (L : Labels) (a : Int64) (pre : List UInt8) (r b x : Reg64) (s : Width) (e : ConstExpr) (bs : List UInt8) : Prop := let v := (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt (bs = pre ++ [Enc.modrm 0 (Enc.regNum r) 4, sibIdx s x b] ∧ v = 0 ∧ Enc.regNum b % 8 ≠ 5) ∨ (bs = pre ++ Enc.modrm 1 (Enc.regNum r) 4 :: sibIdx s x b :: Enc.leBytes v 1 ∧ Enc.inS 8 v) ∨ (bs = pre ++ Enc.modrm 2 (Enc.regNum r) 4 :: sibIdx s x b :: Enc.leBytes v 4 ∧ Enc.inS 32 v)
+  ```
+- `cvOf` (KrakenRefinement/Sim/Forms/Addr32/MovMI.lean)
+  ```lean
+  -- old
+  abbrev cvOf [Host] (c : ConstExpr) (k n : Nat) : Int64 := c.interp ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat n⟩
+  -- new
+  abbrev cvOf [Host] (c : ConstExpr) (k n : Nat) : Int64 := c.interp! ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat n⟩
+  ```
+- `immK32` (KrakenRefinement/Sim/Forms/AluImm/AluRI32.lean)
+  ```lean
+  -- old
+  abbrev immK32 (e : ConstExpr) : BitVec 32 := (e.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 32
+  -- new
+  abbrev immK32 (e : ConstExpr) : BitVec 32 := (e.interp! ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 32
+  ```
+- `immK` (KrakenRefinement/Sim/Forms/AluImm/AluRI64.lean)
+  ```lean
+  -- old
+  abbrev immK (e : ConstExpr) : BitVec 64 := (e.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 64
+  -- new
+  abbrev immK (e : ConstExpr) : BitVec 64 := (e.interp! ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 64
+  ```
+- `immK8` (KrakenRefinement/Sim/Forms/AluImm/AluRI8.lean)
+  ```lean
+  -- old
+  abbrev immK8 (e : ConstExpr) : BitVec 8 := (e.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 8
+  -- new
+  abbrev immK8 (e : ConstExpr) : BitVec 8 := (e.interp! ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate 8
+  ```
+- `immBit` (KrakenRefinement/Sim/Forms/Bt/Forms.lean)
+  ```lean
+  -- old
+  abbrev immBit (e : ConstExpr) (n : Nat) : Nat := ((e.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.setWidth 8).toNat % n
+  -- new
+  abbrev immBit (e : ConstExpr) (n : Nat) : Nat := ((e.interp! ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.setWidth 8).toNat % n
+  ```
+- `CShape` (KrakenRefinement/Sim/Forms/NarrowMem/Enc.lean)
+  ```lean
+  -- old
+  def CShape (L : Labels) (a : Int64) (P : List UInt8) (rg rm : Nat) (S : List UInt8) (z : Prop) (e : ConstExpr) (T : List UInt8) (bs : List UInt8) : Prop := let v := (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt (bs = P ++ Enc.modrm 0 rg rm :: (S ++ T) ∧ v = 0 ∧ z) ∨ (bs = P ++ Enc.modrm 1 rg rm :: (S ++ (Enc.leBytes v 1 ++ T)) ∧ Enc.inS 8 v) ∨ (bs = P ++ Enc.modrm 2 rg rm :: (S ++ (Enc.leBytes v 4 ++ T)) ∧ Enc.inS 32 v)
+  -- new
+  def CShape (L : Labels) (a : Int64) (P : List UInt8) (rg rm : Nat) (S : List UInt8) (z : Prop) (e : ConstExpr) (T : List UInt8) (bs : List UInt8) : Prop := let v := (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt (bs = P ++ Enc.modrm 0 rg rm :: (S ++ T) ∧ v = 0 ∧ z) ∨ (bs = P ++ Enc.modrm 1 rg rm :: (S ++ (Enc.leBytes v 1 ++ T)) ∧ Enc.inS 8 v) ∨ (bs = P ++ Enc.modrm 2 rg rm :: (S ++ (Enc.leBytes v 4 ++ T)) ∧ Enc.inS 32 v)
+  ```
+- `pieceRes` (KrakenRefinement/Sim/Forms/NarrowMem/Enc.lean)
+  ```lean
+  -- old
+  def pieceRes (L : Labels) (p : Std.Rco Int64) : Enc.Piece → Option (List UInt8) | .lit b => some [b] | .num e n ok => let v := (@ConstExpr.interp L e p).toInt if ok v then some (Enc.leBytes v n) else none
+  -- new
+  def pieceRes (L : Labels) (p : Std.Rco Int64) : Enc.Piece → Option (List UInt8) | .lit b => some [b] | .num e n ok => let v := (@ConstExpr.interp! L e p).toInt if ok v then some (Enc.leBytes v n) else none
+  ```
+- `immV` (KrakenRefinement/Sim/Forms/NarrowRI/Enc.lean)
+  ```lean
+  -- old
+  abbrev immV (L : Labels) (a : Int64) (bs : List UInt8) (e : ConstExpr) : Int := (@ConstExpr.interp L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
+  -- new
+  abbrev immV (L : Labels) (a : Int64) (bs : List UInt8) (e : ConstExpr) : Int := (@ConstExpr.interp! L e ⟨a, a + Int64.ofNat bs.length⟩).toInt
+  ```
+- `immK` (KrakenRefinement/Sim/Forms/NarrowRI/Kraken.lean)
+  ```lean
+  -- old
+  abbrev immK (k : Nat) (n : Nat) (e : ConstExpr) : BitVec n := (e.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate n
+  -- new
+  abbrev immK (k : Nat) (n : Nat) (e : ConstExpr) : BitVec n := (e.interp! ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.truncate n
+  ```
+- `immByte` (KrakenRefinement/Sim/Forms/Sse/Arith.lean)
+  ```lean
+  -- old
+  abbrev immByte (e : ConstExpr) : BitVec 8 := (e.interp ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.take 8
+  -- new
+  abbrev immByte (e : ConstExpr) : BitVec 8 := (e.interp! ⟨Host.addrOf k, Host.addrOf k + .ofNat (Host.layout.instrSize k)⟩).toBitVec.take 8
+  ```
+- `pilotHost` (KrakenRefinement/Sim/Witness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def pilotHost : Host where prog := pilotProg layout := pilotLayout gotSlot _ := 0 addr_determines_offset j k h := by simp only [Kraken.Executable.addrOf, pilot_sizeBefore] at h ⊢ have : (pilotLayout.apply pilotProg).startAddr = 0x401000 := rfl rw [this] at h have c6 : ∀ x, min x 6 = 0 ∨ min x 6 = 1 ∨ min x 6 = 2 ∨ min x 6 = 3 ∨ min x 6 = 4 ∨ min x 6 = 5 ∨ min x 6 = 6 := by omega obtain h1 | h1 | h1 | h1 | h1 | h1 | h1 := c6 j all_goals obtain h2 | h2 | h2 | h2 | h2 | h2 | h2 := c6 k all_goals rw [h1, h2] at h ⊢ all_goals first | rfl | (revert h; decide)
+  -- new
+  @[instance_reducible] def pilotHost : Host where prog := pilotProg layout := { pilotLayout with no_overflow := by decide, unique_labels := by decide } gotSlot _ := some 0
+  ```
+- `pilotLabels` (KrakenRefinement/Sim/Witness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def pilotLabels : Labels := ⟨fun l => if l = "l" then 0x401015 else -1, fun _ => 0⟩
+  -- new
+  @[instance_reducible] def pilotLabels : Labels := ⟨fun l => if l = "l" then some 0x401015 else none, fun _ => some 0⟩
+  ```
+- `pilotLayout` (KrakenRefinement/Sim/Witness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def pilotLayout : Layout where start := 0x401000 instrSize := pilotSize instrSize_pos i := by unfold pilotSize; split <;> decide
+  -- new
+  @[instance_reducible] def pilotLayout : Kraken.Layout pilotProg where start := 0x401000 instrSize := pilotSize instrSize_pos i := by unfold pilotSize; split <;> decide
+  ```
+- `bothMentioned` (KrakenRefinement/Smoke.lean)
+  ```lean
+  -- old
+  def bothMentioned [Layout] [Labels] (e : Executable) (post : MachineState → Prop) (s : MachineState) : Prop := Eventually (step1 e) post s → ∀ (cs : ChoiceSource) (σ : SequentialState RegisterType cs), modelStepOk cs σ
+  -- new
+  def bothMentioned (e : Executable) (gotSlot : Label → Option Int64) (post : MachineState → Prop) (s : MachineState) : Prop := Eventually (step1 e gotSlot) post s → ∀ (cs : ChoiceSource) (σ : SequentialState RegisterType cs), modelStepOk cs σ
+  ```
+- `step1C` (KrakenRefinement/Statement/Defs.lean)
+  ```lean
+  -- old
+  def step1C (s : MachineState) (Q : MachineState → Prop) : Prop := step1 Host.exe s (fun s' => Q s' ∧ CanonSucc s')
+  -- new
+  def step1C (s : MachineState) (Q : MachineState → Prop) : Prop := step1 Host.exe Host.gotSlot s (fun s' => Q s' ∧ CanonSucc s')
+  ```
+- `Step1ConjStatement` (KrakenRefinement/Statement/Main.lean)
+  ```lean
+  -- old
+  def Step1ConjStatement : Prop := ∀ [Layout] [Labels] (e : Executable) (s : MachineState) (Q Q' : MachineState → Prop), step1 e s Q → step1 e s Q' → step1 e s (fun x => Q x ∧ Q' x)
+  -- new
+  def Step1ConjStatement : Prop := ∀ (e : Executable) (gotSlot : Label → Option Int64) (s : MachineState) (Q Q' : MachineState → Prop), step1 e gotSlot s Q → step1 e gotSlot s Q' → step1 e gotSlot s (fun x => Q x ∧ Q' x)
+  ```
+- `Reach` (KrakenRefinement/Statement/RedZone.lean)
+  ```lean
+  -- old
+  def Reach (t s' : MachineState) : Prop := step1 Host.exe t (fun _ => True) ∧ ¬ step1 Host.exe t (· ≠ s')
+  -- new
+  def Reach (t s' : MachineState) : Prop := step1 Host.exe Host.gotSlot t (fun _ => True) ∧ ¬ step1 Host.exe Host.gotSlot t (· ≠ s')
+  ```
+- `leafHost` (KrakenRefinement/Statement/Witness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def leafHost : Host where prog := leafProg layout := leafLayout gotSlot _ := 0 addr_determines_offset j k h := by simp only [Kraken.Executable.addrOf, leaf_sizeBefore] at h ⊢ have : (leafLayout.apply leafProg).startAddr = 0x401000 := rfl rw [this] at h obtain h1 | h1 | h1 | h1 : min j 3 = 0 ∨ min j 3 = 1 ∨ min j 3 = 2 ∨ min j 3 = 3 := by omega all_goals obtain h2 | h2 | h2 | h2 : min k 3 = 0 ∨ min k 3 = 1 ∨ min k 3 = 2 ∨ min k 3 = 3 := by omega all_goals rw [h1, h2] at h ⊢ all_goals first | rfl | (revert h; decide)
+  -- new
+  @[instance_reducible] def leafHost : Host where prog := leafProg layout := { leafLayout leafProg with no_overflow := by decide, unique_labels := by decide } gotSlot _ := some 0
+  ```
+- `leafLayout` (KrakenRefinement/Statement/Witness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def leafLayout : Layout where start := 0x401000 instrSize _ := 1 instrSize_pos _ := Nat.one_pos
+  -- new
+  @[instance_reducible] def leafLayout (p : Program) : Layout p where start := 0x401000 instrSize _ := 1 instrSize_pos _ := Nat.one_pos
+  ```
+- `popHost` (KrakenRefinement/Statement/Witness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def popHost : Host where prog := [.instr (.regular .W64 .W64 (.pop (.reg (.low .rsp .W64))))] layout := popLayout gotSlot _ := 0 addr_determines_offset j k h := by have hs : ∀ j, (popLayout.apply [.instr (.regular .W64 .W64 (.pop (.reg (.low .rsp .W64))))]).sizeBefore j = min j 1 := by intro j match j with | 0 => rfl | n + 1 => simp [Kraken.Executable.sizeBefore, Kraken.Layout.apply, List.take_of_length_le, Kraken.Layout.size]; rfl simp only [Kraken.Executable.addrOf, hs] at h ⊢ obtain h1 | h1 : min j 1 = 0 ∨ min j 1 = 1 := by omega all_goals obtain h2 | h2 : min k 1 = 0 ∨ min k 1 = 1 := by omega all_goals rw [h1, h2] at h ⊢ all_goals first | rfl | (revert h; decide)
+  -- new
+  @[instance_reducible] def popHost : Host where prog := popProg layout := { leafLayout popProg with no_overflow := by decide, unique_labels := by decide } gotSlot _ := some 0
+  ```
+- `rzHost` (KrakenRefinement/Statement/Witness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def rzHost (D : Int64) : Host where prog := rzProg D layout := leafLayout gotSlot _ := 0 addr_determines_offset j k h := by simp only [Kraken.Executable.addrOf, rz_sizeBefore] at h ⊢ have : (leafLayout.apply (rzProg D)).startAddr = 0x401000 := rfl rw [this] at h obtain h1 | h1 | h1 : min j 2 = 0 ∨ min j 2 = 1 ∨ min j 2 = 2 := by omega all_goals obtain h2 | h2 | h2 : min k 2 = 0 ∨ min k 2 = 1 ∨ min k 2 = 2 := by omega all_goals rw [h1, h2] at h ⊢ all_goals first | rfl | (revert h; decide)
+  -- new
+  @[instance_reducible] def rzHost (D : Int64) : Host where prog := rzProg D layout := { leafLayout (rzProg D) with no_overflow := by simp only [Kraken.Program.size, rzProg, Kraken.Layout.size] exact (by decide : 1 + 1 < 2 ^ 64) unique_labels := by simp [rzProg, Kraken.Program.labels] } gotSlot _ := some 0
+  ```
