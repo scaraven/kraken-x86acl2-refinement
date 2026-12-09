@@ -47,6 +47,8 @@ import KrakenRefinement.Ext.Rmw
 import KrakenRefinement.Ext.RmwWitness
 import KrakenRefinement.Ext.RmwCarry
 import KrakenRefinement.Ext.RmwCarryWitness
+import KrakenRefinement.Ext.RmwUnary
+import KrakenRefinement.Ext.RmwUnaryWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -933,3 +935,34 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_adcMem_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteRmwCarry
+-- Stage S4 (read-modify-write), unary family (pass 2)
+#check_std_axioms KrakenRefinement.Model.Rmw.rmw_incdec_run
+#check_std_axioms KrakenRefinement.Model.Rmw.rmw_neg_run
+#check_std_axioms KrakenRefinement.Model.Rmw.rmw_not_run
+#check_std_axioms KrakenRefinement.Sim.Rmw.uop_mem_all
+#check_std_axioms KrakenRefinement.Sim.Rmw.uop_mem_intro
+#check_std_axioms KrakenRefinement.Sim.Rmw.enc_uop_mem
+#check_std_axioms KrakenRefinement.Sim.Rmw.uOpc_facts_all
+#check_std_axioms KrakenRefinement.Sim.Rmw.select_size_uall
+#check_std_axioms KrakenRefinement.Sim.Rmw.inc_kst_all
+#check_std_axioms KrakenRefinement.Sim.Rmw.dec_kst_all
+#check_std_axioms KrakenRefinement.Sim.Rmw.neg_kst_all
+#check_std_axioms KrakenRefinement.Sim.Rmw.neg_cf_all
+#check_std_axioms KrakenRefinement.Sim.Rmw.arith_spec_all
+#check_std_axioms KrakenRefinement.Sim.Rmw.rmw_finish_keep
+#check_std_axioms KrakenRefinement.Sim.Rmw.instrSim_uopM
+#check_std_axioms KrakenRefinement.Sim.Rmw.instrSim_rmwUnary
+#check_std_axioms KrakenRefinement.Sim.Rmw.Classify.rmwUnaryB_sound
+#check_std_axioms KrakenRefinement.Ext.rmwUnary_le_ext
+#check_std_axioms KrakenRefinement.Ext.rmwUnaryProg_progIn
+#check_axioms_le KrakenRefinement.Ext.rmwUnaryProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.rmwUnaryB_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.rmwUnary_encodable
+#check_std_axioms KrakenRefinement.Ext.startNegM_R
+#check_std_axioms KrakenRefinement.Ext.negMem_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_negMem_witness
+section ConcreteRmwUnary
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_negMem_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteRmwUnary

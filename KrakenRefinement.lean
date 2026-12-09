@@ -262,3 +262,11 @@ import KrakenRefinement.Sim.Forms.Rmw.ClassifyCarry
 import KrakenRefinement.Sim.Forms.Rmw.SoundCarry
 import KrakenRefinement.Ext.RmwCarry
 import KrakenRefinement.Ext.RmwCarryWitness
+import KrakenRefinement.Model.Forms.Rmw.Unary
+import KrakenRefinement.Sim.Forms.Rmw.UnaryK
+import KrakenRefinement.Sim.Forms.Rmw.UnaryMem
+import KrakenRefinement.Sim.Forms.RmwUnary
+import KrakenRefinement.Sim.Forms.Rmw.ClassifyUnary
+import KrakenRefinement.Sim.Forms.Rmw.SoundUnary
+import KrakenRefinement.Ext.RmwUnary
+import KrakenRefinement.Ext.RmwUnaryWitness

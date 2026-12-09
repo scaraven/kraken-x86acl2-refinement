@@ -96,8 +96,29 @@ carry-in is Kraken's CF through `R` (`cfIn_eq`). Witness `KR/Ext/RmwCarryWitness
 `rmwCarryProg` (10 instructions, every (operation, kind), every width, bytes equal GNU `as`),
 `headline_ext_adcMem_witness` on `adc [rsi], eax` with the carry set (1 + 5 + 1 = 7 stored).
 
+**Unary (`S_rmwUnary`, `KR/Sim/Forms/RmwUnary.lean`), appended to `S_A` after `S_rmwCarry`:**
+
+```
+S_rmwUnary i := ∃ (u, w) : UOp × Width, UopM u w i
+UopM u w i   := ∃ b ix e, i = .regular .W64 w (u.mk (.mem ⟨some (.reg b), ix, e⟩))
+```
+
+with `UOp = inc | dec | not | neg` (stage E8's, `KR/Sim/Forms/Narrow/UnaryK.lean`). 16 cells
+(4 ops × 4 widths), **all new** (no earlier batch has a unary memory form). Model side
+(`KR/Model/Forms/Rmw/Unary.lean`): `rmw_incdec_run`, `rmw_neg_run`, `rmw_not_run` are the memory
+twins of E8's `nincdec_exec_run` & co. The handlers write the flags *before* the store (the E-G
+binary handler stores first), so the store is run on the state after the flags write, which keeps
+`UserMode64` (`userMode64_flags`). The address is the one the load used, and the fault/read order
+is the same as `rmw_eg_run`'s. Sim side (`Rmw/UnaryK.lean`, `Rmw/UnaryMem.lean`):
+- `inc dec neg` close with `rmw_finish_st`; `not` (no flags) closes with the new `rmw_finish_keep`;
+- the result/flags lemma `arith_spec_all` is E8's `arith_spec` extended to W32/W64 by the register
+  forms' `gpr_add_spec_4_run`/`gpr_sub_spec_size4_run`/`_8_run`;
+- `inc_kst_all` & co. are E8's lemmas at every width.
+
+Witness `KR/Ext/RmwUnaryWitness.lean`: `rmwUnaryProg` (8 instructions, every op, every width
+twice, bytes equal GNU `as`), and `headline_ext_negMem_witness` on `neg dword [rsi]` (1 → `ff ff ff ff`).
+
 **Not done in S4** (EXTEND-ABC §1.7 residue still open):
-- the 16 unary memory cells `inc dec neg not [m]`;
 - the 56 shift/rotate memory cells (48 after the I-6 exclusion of the 8 narrow rotates by `cl`);
 - the 8 `shld`/`shrd` memory cells at W32/W64.
 Hardware vectors for all of them are in `test/hw/s4/` and agree.
