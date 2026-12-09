@@ -25,7 +25,6 @@ import Kraken.X64.Parser
 import Kraken.X64.Semantics
 import Lean.Data.Json
 
-open Kraken (Labels label? gotSlot? label! gotSlot!)
 open Lean Kraken.X64.Parser
 
 namespace KDriver

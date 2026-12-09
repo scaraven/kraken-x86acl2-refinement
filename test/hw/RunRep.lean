@@ -53,7 +53,7 @@ def runOne [Host] (cx : HwVec.Ctx) (info : IO.Ref Json) (gv : List (String × Na
   let status : StatusFlags := { cf, pf := false, af := false, zf, sf, of := ovf }
   let s0 : MachineState :=
     ⟨{ regs := rg, zmms := {}, status, df, dmem := dm },
-      Int64.ofNat ((labels.label "start").toBitVec.toNat)⟩
+      Int64.ofNat ((labels.label! "start").toBitVec.toNat)⟩
   let first := (Host.prog.filterMap fun d => match d with | .instr i => some i | _ => none).head?.bind
     (repSteps s0)
   info.set (Json.mkObj ([("suite", toJson "rep"), ("case", toJson name)] ++
@@ -63,7 +63,7 @@ def runOne [Host] (cx : HwVec.Ctx) (info : IO.Ref Json) (gv : List (String × Na
     HwVec.hook cx hints cl L s k (match Host.prog[k]? with
       | some (.instr i) => (repSteps s i).getD n
       | _ => n)
-  let stop : List Nat := [(labels.label "end").toBitVec.toNat]
+  let stop : List Nat := [(labels.label! "end").toBitVec.toNat]
   let opts : Opts := { blockEval := false, onStep := some hook, maxSteps := 1, stopPcs := stop }
   let code : List (BitVec 64 × UInt8) := codeList Enc.enc hintF
   let _ ← runChoice "trivial" (mix 7) fun c => lockstep "rep" hintF code L s0 c opts
@@ -94,7 +94,7 @@ def repMain : IO Unit := do
     let src := s!"start:\n  {text}\nend:\n  nop\nF:\n  ret\n"
     let prog ← try Kraken.X64.Parser.parse src catch e => IO.eprintln s!"{name}: parse: {e}"; continue
     let hintF : Nat → Enc.Hint := fun _ => {}
-    let got : Label → Int64 := fun _ => Int64.ofNat gotAddr
+    let got : Label → Option Int64 := fun _ => some (Int64.ofNat gotAddr)
     match fixSizes prog codeStart hintF got (prog.toArray.map fun _ => 4) with
     | .error e => IO.eprintln s!"{name}: layout: {e}"
     | .ok sizes =>

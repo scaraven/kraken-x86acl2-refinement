@@ -170,7 +170,10 @@ def avxForms {w} (aw : Width) (h : HintX) : AvxOperation w → Option (List (Lis
         (← memMod aw h.1.disp m))
     | _, _, _ => none
   | .vzeroupper => some [lits (vexPrefix h.2.vex3 false false false 1 false 0 false 0 ++ [0x77])]
-  | _ => none
+  -- not covered (`vmovaps`, `vmovdqa`: added by upstream Kraken after the fork)
+  | .vmovaps .. | .vmovdqa .. | .subps .. | .addps .. | .pshufb .. | .palignr .. | .pblendw ..
+  | .vmovIn .. | .vmovOut .. | .vmovq .. | .sha256rnds2 .. | .sha256msg1 .. | .sha256msg2 ..
+  | .vmovdqu32 .. | .vmovdqa32 .. | .vprord .. | .vpsrld .. | .vpternlogd .. => none
 
 /-- Candidate forms of `mulx hi, lo, src` (Intel order): 32- and 64-bit only. At these widths
 `regCode` and `rmMod` never set `needRex`/`noRex` (they concern 8-bit registers only), so VEX,

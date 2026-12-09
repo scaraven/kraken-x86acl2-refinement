@@ -45,12 +45,10 @@ structure Stats where
   errGP : Nat := 0
   errLoad : Nat := 0
   errStore : Nat := 0
-  errGot : Nat := 0
   withUndef : Nat := 0
   multiBlock : Nat := 0
   untilAtStart : Nat := 0
   untilAfterBoundary : Nat := 0
-  labelsNone : Nat := 0
   blocks : Nat := 0
   -- largest `(prog.map fakeSizeBound).sum` over the programs of the `eval` cases
   maxBound : Nat := 0
@@ -67,6 +65,9 @@ structure Stats where
 
 def Stats.mis (st : Stats) (m : String) : Stats := { st with mismatches := st.mismatches.push m }
 
+/-- The runner's stop condition (`runKraken`): the pc is the `_end` label. -/
+def finishCriterion (labels : Labels) (s : MachineState) : Bool := some s.pc == labels.label? _end
+
 def sameRes : Except String MachineState → Except String MachineState → Bool
   | .ok a, .ok b => a.data == b.data && a.pc == b.pc
   | .error m, .error n => m == n
@@ -76,12 +77,6 @@ def showRes : Except String MachineState → String
   | .ok a => s!"ok pc={a.pc} rax={a.data.regs.rax}"
   | .error m => s!"error {m}"
 
-def hasSlot (e : Executable) : Bool :=
-  e.program.any (fun d => match d.directive with
-    | .instr i => i.hasSlot
-    | .word _ e => e.hasSlot
-    | _ => false)
-
 /-- Coverage only (not compared): follows the blocks `evalT` visits, with `eval`'s resolver, and
 reports (blocks entered, an `undefined` was resolved, `until_` stopped the run after >= 1 block). -/
 def walk (e : Executable) (until_ : MachineState → Bool) (labels : Labels) :
@@ -89,7 +84,7 @@ def walk (e : Executable) (until_ : MachineState → Bool) (labels : Labels) :
   | 0, _, n, u => (n, u, false)
   | fuel + 1, s, n, u =>
     if until_ s then (n, u, n > 0) else
-    let t := e.straightline s .done labels
+    let t := e.step s .done labels
     let u := u || ((evalEffectsT (hash s.1.regs) false t).map (·.2) == some true)
     match handleEffectsT (hashResolver s) .ok t with
     | .ok s' => walk e until_ labels fuel s' (n + 1) u
@@ -101,7 +96,6 @@ def classify (st : Stats) : Except String MachineState → Stats
     if m.startsWith "#GP" then { st with errGP := st.errGP + 1 }
     else if m.startsWith "Load at unmapped" then { st with errLoad := st.errLoad + 1 }
     else if m.startsWith "Store at unmapped" then { st with errStore := st.errStore + 1 }
-    else if m.startsWith "No GOT slot" then { st with errGot := st.errGot + 1 }
     else { st with errUnimpl := st.errUnimpl + 1 }
 
 /-- One block of `Executable.eval` computed by Kraken's own handler: `Executable.eval.handleEffects`
@@ -110,7 +104,7 @@ effect tree, with stop condition `fun _ => true`, so that at a `.done t` leaf th
 `eval e t (fun _ => true) _` returns `.ok t` at once. Uses no mirror code. -/
 def krakenBlock (e : Executable) (labels : Labels) (s : MachineState) :
     Except String MachineState :=
-  Executable.eval.handleEffects e s (fun _ => true) (some labels) (e.straightline s .done labels)
+  Executable.eval.handleEffects e s (fun _ => true) labels (e.step s .done labels)
 
 /-- Divergence evidence for a run `evalT` did not finish: follows the blocks with Kraken's own block
 transition (`krakenBlock`) and reports whether a block-start state repeats (within a window of 16)
@@ -125,7 +119,7 @@ def cycleWalk (e : Executable) (until_ : MachineState → Bool) (labels : Labels
     if until_ s then .ok (false, n) else
     if win.any (fun t => t.pc == s.pc && t.data == s.data) then .ok (true, n) else
     let rK := krakenBlock e labels s
-    if !sameRes rK (handleEffectsT (hashResolver s) .ok (e.straightline s .done labels)) then
+    if !sameRes rK (handleEffectsT (hashResolver s) .ok (e.step s .done labels)) then
       .error s!"block at pc={s.pc}: Kraken's handler and handleEffectsT disagree"
     else match rK with
     | .ok s' => cycleWalk e until_ labels fuel s' ((s :: win).take 16) (n + 1)
@@ -135,17 +129,12 @@ def cycleWalk (e : Executable) (until_ : MachineState → Bool) (labels : Labels
 start; used only for the mutation check (`EXECDIFF_MUTANT`). -/
 def evalMut (ρ : MachineState → MachineState → Resolver) (s0 : MachineState) :
     Nat → (e : Executable) → (s : MachineState) → (until_ : MachineState → Bool) →
-    (labels : Option Labels) → Except String MachineState
+    (labels : Labels) → Except String MachineState
   | 0, _, _, _, _ => .error outOfFuel
   | fuel + 1, e, s, until_, labels =>
-  match labels with
-  | some labels' =>
     if until_ s then .ok s else
     handleEffectsT (ρ s0 s) (fun s => evalMut ρ s0 fuel e s until_ labels)
-      (Executable.straightline e s .done labels')
-  | none =>
-    if hasSlot e then .error "No GOT slot address mapping supplied" else
-    evalMut ρ s0 fuel e s until_ (some (e.labels panicSlots))
+      (Executable.step e s .done labels)
 
 /-- `$EXECDIFF_MUTANT`: unset compares `eval` with `evalT` itself; `runstart` with a mutant that
 resolves `undefined` from the run-start state; `const` with one that resolves it from hash 0.
@@ -164,7 +153,7 @@ def mutantResolver (runStart : Bool) : MachineState → MachineState → Resolve
 
 /-- One `eval` vs `evalT` case. -/
 def compareEval (FUEL : Nat) (name : String) (e : Executable) (s : MachineState)
-    (until_ : MachineState → Bool) (labels : Option Labels) (st : Stats) : IO Stats := do
+    (until_ : MachineState → Bool) (labels : Labels) (st : Stats) : IO Stats := do
   let bound := (e.program.map (fakeSizeBound ·.directive)).sum
   let st := { st with maxBound := max st.maxBound bound }
   let rT := match ← mutantMode with
@@ -173,7 +162,7 @@ def compareEval (FUEL : Nat) (name : String) (e : Executable) (s : MachineState)
   match rT with
   | .error m =>
     if m == outOfFuel then
-      let lab := labels.getD (e.labels panicSlots)
+      let lab := labels
       let st := { st with cases := st.cases + 1, skippedFuel := st.skippedFuel + 1 }
       return match cycleWalk e until_ lab FUEL s [] 0 with
         | .ok (b, n) =>
@@ -191,20 +180,13 @@ where
       return st.mis s!"{name}: eval {showRes rE} / evalT {showRes rT}"
     else
       let st := classify { st with agree := st.agree + 1 } rT
-      let st := if labels.isNone then { st with labelsNone := st.labelsNone + 1 } else st
-      let lab? : Option Labels := match labels with
-        | some l => some l
-        | none => if hasSlot e then none else some (e.labels panicSlots)
-      match lab? with
-      | none => return st
-      | some l =>
-        let (n, u, untilLate) := walk e until_ l FUEL s 0 false
-        let st := { st with blocks := st.blocks + n }
-        let st := if u then { st with withUndef := st.withUndef + 1 } else st
-        let st := if n ≥ 2 then { st with multiBlock := st.multiBlock + 1 } else st
-        let st := if untilLate then { st with untilAfterBoundary := st.untilAfterBoundary + 1 }
-          else st
-        return if until_ s then { st with untilAtStart := st.untilAtStart + 1 } else st
+      let (n, u, untilLate) := walk e until_ labels FUEL s 0 false
+      let st := { st with blocks := st.blocks + n }
+      let st := if u then { st with withUndef := st.withUndef + 1 } else st
+      let st := if n ≥ 2 then { st with multiBlock := st.multiBlock + 1 } else st
+      let st := if untilLate then { st with untilAfterBoundary := st.untilAfterBoundary + 1 }
+        else st
+      return if until_ s then { st with untilAtStart := st.untilAtStart + 1 } else st
 
 /-- One `evalEffects` vs `evalEffectsT` comparison. -/
 def compareEff (name : String) (h : UInt64) (es : Effects) (st : Stats) : Stats :=
@@ -227,11 +209,7 @@ def parseStepsT (asmCode : String) : OptionT IO (List (Kraken.Addressable
     (MachineData → Std.Rco Int64 → UInt64 → Option (MachineData × Bool)))) := do
   let .ok prog ← (Kraken.X64.Parser.parse asmCode).toBaseIO | failure
   let exe := prog.fakeLayout
-  if exe.program.any (fun d => match d.directive with
-    | .instr i => i.hasSlot
-    | .word _ e => e.hasSlot
-    | _ => false) then failure
-  let := exe.labels (fun name => panic! s!"unresolved GOT slot: {name}")
+  let := exe.labels
   return exe.withAddresses.map fun d : Kraken.Addressable Directive =>
     { d with directive := fun s p h => evalEffectsT h false (d.directive.interp s p
       (fun s => .done ⟨s, p.upper⟩) (fun _ _ => .unimplemented "jump")) }
@@ -286,19 +264,17 @@ def corpusAsm (st : Stats) : IO (Stats × Nat) := do
     let some prog ← (try pure (some (← Kraken.X64.Parser.parse src)) catch _ => pure none)
       | st := st.mis s!"{name}: does not parse"
     let exe := prog.fakeLayout
-    if hasSlot exe then continue
-    let labels := exe.labels panicSlots
-    let s0 : MachineState := ⟨initData, labels.label _start⟩
+    let labels := exe.labels
+    let s0 : MachineState := ⟨initData, labels.label! _start⟩
     let rRun ← runKraken asm
-    let rT := evalT 20000 exe s0 (finishCriterion labels) (some labels)
+    let rT := evalT 20000 exe s0 (finishCriterion labels) labels
     st := { st with cases := st.cases + 1 }
     if sameRes rRun rT then st := { st with agree := st.agree + 1 }
     else st := st.mis s!"{name}: runKraken {showRes rRun} / evalT {showRes rT}"
-    st ← compareEval 20000 (name ++ " (some labels)") exe s0 (finishCriterion labels) (some labels) st
-    st ← compareEval 20000 (name ++ " (no labels)") exe s0 (finishCriterion labels) none st
+    st ← compareEval 20000 name exe s0 (finishCriterion labels) labels st
     -- a stop condition that can fire at an intermediate block boundary
     st ← compareEval 20000 (name ++ " (rax%3)") exe s0
-      (fun s => finishCriterion labels s || s.data.regs.rax % 3 == 1) (some labels) st
+      (fun s => finishCriterion labels s || s.data.regs.rax % 3 == 1) labels st
     st ← compareSteps name asm st
   return (st, n)
 
@@ -308,8 +284,8 @@ def parseLine (line : String) : IO (Option Program) :=
 /-! ## Corpus 2: hand-written cases (GOT slots, faults, `until_` inside a block) -/
 
 @[instance_reducible] def gotLabels : Labels :=
-  { label := fun _ => 0x7000
-    gotSlot := fun name => if name == "f" then 0x1000 else 0x1018 }
+  { label? := fun _ => some 0x7000
+    gotSlot? := fun name => some (if name == "f" then 0x1000 else 0x1018) }
 
 def gotAddress (name : Label := "f") : AddrExpr :=
   { base := some .rip, idx := none, disp := .sub (.gotSlot name) .after_current_instruction }
@@ -328,21 +304,18 @@ def corpusHand (st : Stats) : IO Stats := do
       .jmp (.mem { base := some (.reg .rsp), idx := none }), .call (.mem (gotAddress)),
       .call (.reg .rax), .call (.reg .rsp)] do
     let e := one op
-    st ← compareEval 20000 "got" e ⟨gotState, e.addrOf 0⟩ (fun s => s.pc != e.addrOf 0) (some gotLabels) st
-    -- without labels: `eval` must refuse GOT references
-    st ← compareEval 20000 "got/none" e ⟨gotState, e.addrOf 0⟩ (fun s => s.pc != e.addrOf 0) none st
+    st ← compareEval 20000 "got" e ⟨gotState, e.addrOf 0⟩ (fun s => s.pc != e.addrOf 0) gotLabels st
   -- data directives reached (unimplemented), a misaligned SSE store (#GP), unmapped load/store
   let mut progs : List Program := [[.byteArray ⟨#[0x90]⟩], [.word 8 (.label "x")]]
   for txt in ["movaps %xmm0, 1(%rsp)", "movq 0x10, %rax", "movq %rax, 0x10",
-      -- `until_` (rax = 5) holds after the 1st instruction, inside the block: eval runs past it
+      -- `until_` (rax = 5) holds after the 1st instruction
       "movq $5, %rax\nmovq $7, %rax\njmp L\nL:\nmovq $5, %rax\nmovq $9, %rbx"] do
     match ← parseLine txt with
     | some p => progs := progs ++ [p]
     | none => st := st.mis s!"hand: does not parse: {txt}"
   for p in progs do
     let e := p.fakeLayout
-    st ← compareEval 20000 "hand" e ⟨initData, e.addrOf 0⟩ (fun s => s.data.regs.rax == 5) (some (e.labels panicSlots)) st
-    st ← compareEval 20000 "hand/none" e ⟨initData, e.addrOf 0⟩ (fun s => s.data.regs.rax == 5) none st
+    st ← compareEval 20000 "hand" e ⟨initData, e.addrOf 0⟩ (fun s => s.data.regs.rax == 5) e.labels st
   -- `eval` resolves `undefined` from the registers at the START of the current block. These cases
   -- make that observable: AF of `andq`/`testq` is `undefined` and the final flags are compared.
   -- (a) a second block (entered by a jump) after a register change; (b) a register change before
@@ -355,9 +328,9 @@ def corpusHand (st : Stats) : IO Stats := do
       | none => st := st.mis s!"hand: does not parse: {txt}"
       | some p =>
         let e := p.fakeLayout
-        let labels := e.labels panicSlots
-        let fin : MachineState → Bool := fun s => s.pc == labels.label "E"
-        st ← compareEval 20000 s!"hand/undef {k}" e ⟨initData, e.addrOf 0⟩ fin (some labels) st
+        let labels := e.labels
+        let fin : MachineState → Bool := fun s => some s.pc == labels.label? "E"
+        st ← compareEval 20000 s!"hand/undef {k}" e ⟨initData, e.addrOf 0⟩ fin labels st
   return st
 
 /-! ## Corpus 3: random programs with labels, branches, data and random instructions -/
@@ -424,12 +397,12 @@ def corpusRandom (n : Nat) (st : Stats) : StateT StdGen IO Stats := do
     let prog ← genProg len
     let e := prog.fakeLayout
     let d ← genData
-    let labels := e.labels panicSlots
-    let s0 : MachineState := ⟨d, labels.label _start⟩
-    let fin : MachineState → Bool := fun s => s.pc == labels.label _end
+    let labels := e.labels
+    let s0 : MachineState := ⟨d, labels.label! _start⟩
+    let fin : MachineState → Bool := fun s => some s.pc == labels.label? _end
     let un : MachineState → Bool := if i % 3 == 0 then fun s => fin s || s.data.regs.rax % 4 == 1
       else fin
-    st ← compareEval 2000 s!"random {i}" e s0 un (if i % 2 == 0 then some labels else none) st
+    st ← compareEval 2000 s!"random {i}" e s0 un labels st
     -- the effect trees of each instruction, with `evalEffects` as the runner calls it
     for c in e.withAddresses do
       if let .instr _ := c.directive then
@@ -476,12 +449,12 @@ def regionAt (base : UInt64) (n : Nat) (seed : Nat) : List (BitVec 64 × UInt8) 
 def corpusXmss (st : Stats) : IO (Stats × Array String × Array String) := do
   let (prog, okFns, badFns) ← xmssProgram
   let e := prog.fakeLayout
-  let base := e.labels panicSlots
+  let base := e.labels
   let gotBase : UInt64 := 0x600000
   let labels : Labels :=
-    { label := base.label
-      gotSlot := fun n => if n == "memcpy" then .ofNat gotBase.toNat
-        else if n == "memset" then .ofNat (gotBase.toNat + 8) else .ofNat (gotBase.toNat + 16) }
+    { label? := base.label?
+      gotSlot? := fun n => some (if n == "memcpy" then .ofNat gotBase.toNat
+        else if n == "memset" then .ofNat (gotBase.toNat + 8) else .ofNat (gotBase.toNat + 16)) }
   let sentinel : UInt64 := 0x5eed0000
   let stackTop : UInt64 := 0x7ff000
   let bufs : List UInt64 := [0x100000, 0x200000, 0x300000, 0x400000]
@@ -492,20 +465,19 @@ def corpusXmss (st : Stats) : IO (Stats × Array String × Array String) := do
       let mem : Mem 64 := Std.ExtHashMap.ofList <|
         regionAt (stackTop - 0x4000) 0x4000 seed ++ bufs.flatMap (fun b => regionAt b 0x2000 seed) ++
         ((Int.toBytes 8 (sentinel.toNat : Int)).mapIdx fun i b => ((stackTop - 8 + .ofNat i).toBitVec, b)) ++
-        ((Int.toBytes 8 (base.label "memcpy").toInt).mapIdx fun i b => ((gotBase + .ofNat i).toBitVec, b)) ++
-        ((Int.toBytes 8 (base.label "memset").toInt).mapIdx fun i b => ((gotBase + 8 + .ofNat i).toBitVec, b))
+        ((Int.toBytes 8 (base.label! "memcpy").toInt).mapIdx fun i b => ((gotBase + .ofNat i).toBitVec, b)) ++
+        ((Int.toBytes 8 (base.label! "memset").toInt).mapIdx fun i b => ((gotBase + 8 + .ofNat i).toBitVec, b))
       let regs : Reg64s := { rdi := 0x100000, rsi := 0x200000, rdx := .ofNat rdx, rcx := 0x300000 }
       let regs := { regs with r8 := 0x400000, r9 := 3, rsp := stackTop - 8 }
-      let s0 : MachineState := ⟨{ regs, dmem := mem }, base.label f⟩
-      st ← compareEval 5000 s!"xmss {f} seed {seed}" e s0 (fun s => s.pc == .ofNat sentinel.toNat) (some labels) st
-    st ← compareEval 5000 s!"xmss {f} none" e ⟨initData, base.label f⟩ (fun _ => false) none st
+      let s0 : MachineState := ⟨{ regs, dmem := mem }, base.label! f⟩
+      st ← compareEval 5000 s!"xmss {f} seed {seed}" e s0 (fun s => s.pc == .ofNat sentinel.toNat) labels st
   return (st, okFns, badFns)
 
 def report (st : Stats) : String :=
   s!"eval-vs-evalT cases: {st.cases}, agree: {st.agree}, skipped (outOfFuel): {st.skippedFuel}, of which shown divergent (block-start state repeats): {st.skippedCycle}\n" ++
-  s!"  results: ok {st.ok}, unimplemented {st.errUnimpl}, #GP {st.errGP}, unmapped load {st.errLoad}, unmapped store {st.errStore}, GOT refusal {st.errGot}\n" ++
+  s!"  results: ok {st.ok}, unimplemented {st.errUnimpl}, #GP {st.errGP}, unmapped load {st.errLoad}, unmapped store {st.errStore}\n" ++
   s!"  coverage: runs resolving >= 1 undefined {st.withUndef}, runs with >= 2 blocks {st.multiBlock}, blocks in total {st.blocks}\n" ++
-  s!"            until_ true at start {st.untilAtStart}, until_ stopped the run after >= 1 block {st.untilAfterBoundary}, labels = none {st.labelsNone}\n" ++
+  s!"            until_ true at start {st.untilAtStart}, until_ stopped the run after >= 1 block {st.untilAfterBoundary}\n" ++
   s!"evalEffects-vs-evalEffectsT cases: {st.effCases}, agree: {st.effAgree}; some {st.effSome} (undefined seen {st.effUndef}), none {st.effNone}\n" ++
   s!"divergence walks: block transitions by Kraken's handler {st.cycleBlocks}, disagreeing with the mirror {st.cycleDisagree}\n" ++
   s!"max (prog.map fakeSizeBound).sum over the eval cases: {st.maxBound} (fakeHost needs < 65536)\n" ++

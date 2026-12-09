@@ -165,7 +165,8 @@ structure Prepared where
   ext : List (String × Nat)
   got : List (String × Nat)
 
-def gotFn (got : List (String × Nat)) : Label → Int64 := fun l => Int64.ofNat ((got.lookup l).getD 0)
+def gotFn (got : List (String × Nat)) : Label → Option Int64 :=
+  fun l => some (Int64.ofNat ((got.lookup l).getD 0))
 
 /-- Place all eight functions on the ELF and choose each instruction's hint against the ELF
 labels (as `test/encoder-vs-elf/Check.lean`). -/
@@ -390,7 +391,7 @@ def runJob [Host] (sp : Spec) (idx : Nat) (hintF : Nat → Enc.Hint) (got : List
   let lbl (l : String) : Nat :=
     -- function names of `specs` are program entry labels
     let l' := ((programs.find? (·.1 == l)).map (entryOf ·.2)).getD l
-    (labels.label l').toBitVec.toNat
+    (labels.label! l').toBitVec.toNat
   let gotAddr (g : String) : Nat := (got.lookup g).getD 0
   let seed : UInt64 := mix (1000003 * (hash sp.name) + idx.toUInt64)
   let ((s0, L), _) := (startState sp (idx != 0) lbl gotAddr).run seed
@@ -436,9 +437,9 @@ def xmssMain : IO Unit := do
   if (← IO.getEnv "L3_LAYOUT").isSome then
     -- the layout: each program's entry label at its address here and in the ELF, and the
     -- sizes of every `.align` (none is 0, or `mkHost` would have refused the program)
-    let L := @Executable.labels ((mkLayout start sizes).apply prog) (gotFn got)
+    let L := Kraken.Executable.labels ((mkLayout prog start sizes).apply prog) (gotFn got)
     for (n, p) in programs do
-      let a := (L.label (entryOf p)).toBitVec.toNat
+      let a := (L.label! (entryOf p)).toBitVec.toNat
       let e := ((funcs.find? (·.name == entryOf p)).map (·.start)).getD 0
       IO.println s!"{sp.layout} {n} {entryOf p} at {hex a} (ELF {hex e}, {if a ≥ e then "+" else "-"}{if a ≥ e then a - e else e - a})"
     let aligns := (dirs.toList.zip (List.range dirs.size)).filterMap fun (x, k) =>
@@ -451,7 +452,7 @@ def xmssMain : IO Unit := do
     let mut addr := start
     for (x, k) in dirs.toList.zip (List.range dirs.size) do
       if let (.instr i, some bs) := (x.d, x.elf) then
-        let L := @Executable.labels ((mkLayout start sizes).apply prog) (gotFn got)
+        let L := Kraken.Executable.labels ((mkLayout prog start sizes).apply prog) (gotFn got)
         if Enc.encode L (Int64.ofNat addr) sizes[k]! x.hint i == some bs then eq := eq + 1 else ne := ne + 1
       addr := addr + sizes[k]!
     return Json.mkObj [("enc_equals_elf", eq), ("enc_differs_from_elf", ne)]

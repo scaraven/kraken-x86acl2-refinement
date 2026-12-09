@@ -12,6 +12,7 @@ import KrakenRefinement.Model
 import KrakenRefinement.Exec
 import KrakenRefinement.Sim
 import KrakenRefinement.Programs
+import KrakenRefinement.Programs.Resolved
 import KrakenRefinement.Headline
 import KrakenRefinement.Headline.Witness
 import KrakenRefinement.Check
@@ -207,6 +208,7 @@ import KrakenRefinement.Sim.Forms.Vex.Zero
 import KrakenRefinement.Sim.Forms.Vex
 import KrakenRefinement.Ext.VexWitness
 import KrakenRefinement.Ext.VexI7
+import KrakenRefinement.Ext.UpstreamOps
 import KrakenRefinement.Model.Lib.Simd
 import KrakenRefinement.Model.Forms.Vex.Padd
 import KrakenRefinement.Sim.Forms.Vex.Padd

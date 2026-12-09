@@ -1205,9 +1205,11 @@ def runChoice {β} (name : String) (seed : UInt64) (k : ∀ [SailChoice], SailCh
 (checked by `rfl` when this file is elaborated). `run` builds exactly these three from the
 assembled layout and the GOT table. -/
 example [Host] (s : MachineState) (P : MachineState → Prop) :
-    step1 Host.exe Host.gotSlot s P = (Executable.step Host.exe s .done (Executable.labels Host.exe Host.gotSlot)).All P := rfl
+    step1 Host.exe Host.gotSlot s P =
+      (Executable.step Host.exe s .done (Kraken.Executable.labels Host.exe Host.gotSlot)).All P := rfl
 
-@[instance_reducible] def mkLayout (start : Nat) (sizes : Array Nat) : Layout where
+@[instance_reducible] def mkLayout (prog : Program) (start : Nat) (sizes : Array Nat) :
+    Kraken.Layout prog where
   start := Int64.ofNat start
   instrSize i := max 1 (sizes.getD i 1)
   instrSize_pos _ := Nat.lt_of_lt_of_le Nat.one_pos (Nat.le_max_left _ _)
@@ -1223,22 +1225,23 @@ def run (spec : Spec) (layoutPath binPath outDir : String) (nRand : Nat) (seed :
   let prog ← spec.prog
   -- Host: prog, layout, gotSlot. `step1 Host.exe Host.gotSlot` unfolds to `Executable.step` on
   -- `Host.layout.apply Host.prog` under `Executable.labels Host.exe Host.gotSlot` (WP/Host.lean).
-  let layout := mkLayout start sizes
+  let layout := mkLayout prog start sizes
   let exe : Executable := layout.apply prog
   let gotAddr (l : String) : Nat := match spec.gots.idxOf? l with
     | some i => gotBase + 8 * i
     | none => 0xdead0000   -- never read: only the listed slots occur in the program
-  let labels : Labels := Executable.labels exe (fun l => Int64.ofNat (gotAddr l))
-  let lbl (l : String) : Nat := (labels.label l).toUInt64.toNat
-  -- Host.addr_determines_offset holds when the image is shorter than 2^64 (addresses are
-  -- start + sizeBefore, injective in sizeBefore); check that, and the data sizes.
+  let labels : Labels := Kraken.Executable.labels exe (fun l => some (Int64.ofNat (gotAddr l)))
+  let lbl (l : String) : Nat := (labels.label! l).toUInt64.toNat
+  -- Kraken's WellFormedLayout: the image is shorter than 2^64 and no label is defined twice;
+  -- check that, and the data sizes.
   let total := sizes.foldl (· + ·) 0
   unless total < 2 ^ 64 do throw (IO.userError "image too large")
+  unless (Kraken.Program.labels prog).Nodup do throw (IO.userError "a label is defined twice")
   for i in List.range prog.length do
     match prog[i]? with
     | some (.instr _) => unless sizes.getD i 0 > 0 do throw (IO.userError s!"instr {i} has size 0")
-    | some d => unless layout.size d i == sizes.getD i 0 do
-        throw (IO.userError s!"directive {i}: Kraken size {layout.size d i} ≠ assembled {sizes.getD i 0}")
+    | some _ => unless layout.size i == sizes.getD i 0 do
+        throw (IO.userError s!"directive {i}: Kraken size {layout.size i} ≠ assembled {sizes.getD i 0}")
     | none => pure ()
   for i in List.range (prog.length + 1) do
     unless (exe.addrOf i).toUInt64.toNat == (start + (sizes.toList.take i).foldl (· + ·) 0) % 2 ^ 64 do

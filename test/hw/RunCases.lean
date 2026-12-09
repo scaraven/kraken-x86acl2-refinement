@@ -52,7 +52,7 @@ def casesMain : IO Unit := do
     let src := s!"start:\n  {text}\nend:\n  nop\nF:\n  ret\n"
     let prog ← try Kraken.X64.Parser.parse src catch e => IO.eprintln s!"{name}: parse: {e}"; continue
     let hintF : Nat → Enc.Hint := fun _ => {}
-    let got : Label → Int64 := fun _ => Int64.ofNat gotAddr
+    let got : Label → Option Int64 := fun _ => some (Int64.ofNat gotAddr)
     match fixSizes prog codeStart hintF got (prog.toArray.map fun _ => 4) with
     | .error e => IO.eprintln s!"{name}: layout: {e}"
     | .ok sizes =>

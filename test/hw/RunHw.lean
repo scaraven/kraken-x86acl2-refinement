@@ -31,7 +31,7 @@ def shardOf {α} (xs : List α) (si sn : Nat) : List α :=
 def runSrc (src : String) (needs : Needs) (seed : UInt64) (opts : Opts) : IO (Option String) := do
   let prog ← try Kraken.X64.Parser.parse src catch e => return some s!"parse: {e}"
   let hintF : Nat → Enc.Hint := fun _ => {}
-  let got : Label → Int64 := fun _ => Int64.ofNat gotAddr
+  let got : Label → Option Int64 := fun _ => some (Int64.ofNat gotAddr)
   match fixSizes prog codeStart hintF got (prog.toArray.map fun _ => 4) with
   | .error e => return some s!"layout: {e}"
   | .ok sizes =>

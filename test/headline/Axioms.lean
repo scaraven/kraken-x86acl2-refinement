@@ -3,6 +3,7 @@ import KrakenRefinement.Headline.Witness
 import KrakenRefinement.Headline.Lift
 import KrakenRefinement.Programs.Census
 import KrakenRefinement.Headline990
+import KrakenRefinement.Programs.Resolved
 
 import KrakenRefinement.Headline.Step1
 import KrakenRefinement.Headline990.Step1
@@ -36,6 +37,7 @@ import KrakenRefinement.Ext.RepJointWitness
 import KrakenRefinement.Ext.VexWitness
 import KrakenRefinement.Model.Forms.Vex.StoreI7
 import KrakenRefinement.Ext.VexI7
+import KrakenRefinement.Ext.UpstreamOps
 import KrakenRefinement.Ext.VexCWitness
 import KrakenRefinement.Ext.SseMemWitness
 import KrakenRefinement.Ext.VexMemWitness
@@ -109,6 +111,9 @@ example : S_xmss = fun i => S_pilot i ∨ S_lib7 i ∨ AluReg.S_aluReg i ∨ Alu
 #check_axioms_le KrakenRefinement.Programs.rodata_rc [propext]
 #check_axioms_le KrakenRefinement.Programs.rodata_bytes_lt [propext]
 #check_std_axioms KrakenRefinement.Programs.rodata_label
+#check_std_axioms KrakenRefinement.Programs.sixHost_labels_resolved
+#check_std_axioms KrakenRefinement.Programs.verifyHost_labels_resolved
+#check_std_axioms KrakenRefinement.Programs.usedLabels_count
 
 /-! Assembly and membership. -/
 #check_std_axioms instrSim_xmss
@@ -721,6 +726,8 @@ end ConcreteString
 #check_std_axioms KrakenRefinement.Sim.Vex.instrSim_vzeroupper
 #check_std_axioms KrakenRefinement.Sim.Vex.instrSim_vex
 #check_std_axioms KrakenRefinement.Ext.not_extX_ymm_store
+#check_std_axioms KrakenRefinement.Ext.extX_not_upstreamOp
+#check_std_axioms KrakenRefinement.Ext.not_extX_upstream_ops
 #check_std_axioms KrakenRefinement.Model.Vex.logand_int_nat
 #check_std_axioms KrakenRefinement.Model.Vex.i7_store_step
 #check_std_axioms KrakenRefinement.Model.Vex.i7_kraken_bytes
