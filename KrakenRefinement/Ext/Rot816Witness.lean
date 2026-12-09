@@ -69,11 +69,11 @@ private theorem rot816_prog_5 :
       Directive) := rfl
 
 private theorem rot816_next_3 :
-    Host.addrOf 3 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 3) = Host.addrOf 4 := by
+    Host.addrOf 3 + Int64.ofNat (Host.layout.instrSize 3) = Host.addrOf 4 := by
   simp only [Image.host_addrOf]; decide +kernel
 
 private theorem rot816_next_5 :
-    Host.addrOf 5 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 5) = Host.addrOf 6 := by
+    Host.addrOf 5 + Int64.ofNat (Host.layout.instrSize 5) = Host.addrOf 6 := by
   simp only [Image.host_addrOf]; decide +kernel
 
 private theorem rot816_canonical (k : Nat) (hk : k ≤ 8) :

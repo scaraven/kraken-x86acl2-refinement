@@ -171,7 +171,7 @@ private theorem vmem_prog_3 :
       (.mem ⟨some (.reg .rsi), none, .int64 0x10⟩) (.avx (.xmm .mm2)))) : Directive) := rfl
 
 private theorem vmem_next (k : Nat) (hk : k ≤ 3) :
-    Host.addrOf k + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr k) =
+    Host.addrOf k + Int64.ofNat (Host.layout.instrSize k) =
       Host.addrOf (k + 1) := by
   simp only [Image.host_addrOf]
   match k, hk with

@@ -86,7 +86,7 @@ private theorem addr32_prog_0 :
       (.lea (.low .rax .W64) ⟨some (.reg .rbx), none, .int64 8⟩)) : Directive) := rfl
 
 private theorem addr32_next_0 :
-    Host.addrOf 0 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 0) = Host.addrOf 1 := by
+    Host.addrOf 0 + Int64.ofNat (Host.layout.instrSize 0) = Host.addrOf 1 := by
   simp only [Image.host_addrOf]; decide +kernel
 
 private theorem addr32_canonical (k : Nat) (hk : k ≤ 23) : Canonical (Host.addrOf k).toBitVec := by

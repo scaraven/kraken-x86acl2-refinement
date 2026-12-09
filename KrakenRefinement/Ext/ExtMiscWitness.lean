@@ -69,7 +69,7 @@ private theorem extMisc_prog_13 :
       Directive) := rfl
 
 private theorem extMisc_next_4 :
-    Host.addrOf 4 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 4) = Host.addrOf 5 := by
+    Host.addrOf 4 + Int64.ofNat (Host.layout.instrSize 4) = Host.addrOf 5 := by
   simp only [Image.host_addrOf]; decide +kernel
 
 private theorem extMisc_addrOf_0 : Host.addrOf 0 = 0x401000 := by

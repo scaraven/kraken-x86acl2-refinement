@@ -126,11 +126,6 @@ theorem safe_reg {w : Width} (r : Reg w) {d : MachineData} (hk : Keep d₀ d) {q
     {ret : w.type → MachineData → Effects} (h : ∀ v d', Keep d₀ d' → Safe P (ret v d')) :
     Safe P (r.interp d q ret) := h _ d hk
 
-omit [AddressSize] in
-theorem safe_bitOffset {w : Width} (o : BitOffset w) {d : MachineData} {q : Std.Rco Int64}
-    {ret : Nat → Effects} (h : ∀ n, Safe P (ret n)) : Safe P (o.interp d q ret) := by
-  cases o <;> exact h _
-
 -- One step of the `keepOp` proof: peel one reader, writer, nondeterministic choice or branch.
 set_option hygiene false in
 macro "keep_step" : tactic => `(tactic| first
@@ -144,7 +139,6 @@ macro "keep_step" : tactic => `(tactic| first
   | (refine safe_set _ (by assumption) (by assumption) fun _ _ => ?_)
   | (refine safe_set _ (by assumption) (Keep.regs (by assumption) rfl rfl) fun _ _ => ?_)
   | (refine safe_reg _ (by assumption) fun _ _ _ => ?_)
-  | (refine safe_bitOffset _ fun _ => ?_)
   | trivial
   | (refine safe_undef fun _ => ?_)
   | (split)

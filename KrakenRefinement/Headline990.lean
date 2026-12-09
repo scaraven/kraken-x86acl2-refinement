@@ -146,10 +146,10 @@ xmss_verify's own host and of `verifyHost` has at least one ELF byte, xmss_verif
 is at its ELF symbol in both, and the code sits in both host programs. -/
 theorem headline_990_layout :
     Programs3a20.xmssVerifyFn.allPos = true ∧ verifyImage.allPos = true ∧
-      Programs3a20.xmssVerifyFn.labels.label Programs3a20.xmssVerifyFn.entry =
-        .ofNat Programs3a20.xmssVerifyFn.start ∧
-      verifyImage.labels.label Programs3a20.xmssVerifyFn.entry =
-        .ofNat Programs3a20.xmssVerifyFn.start ∧
+      Programs3a20.xmssVerifyFn.labels.label? Programs3a20.xmssVerifyFn.entry =
+        some (.ofNat Programs3a20.xmssVerifyFn.start) ∧
+      verifyImage.labels.label? Programs3a20.xmssVerifyFn.entry =
+        some (.ofNat Programs3a20.xmssVerifyFn.start) ∧
       Programs3a20.xmssVerifyFn.code.IsInfixAt Programs3a20.xmssVerifyFn.prog 13 ∧
       Programs3a20.xmssVerifyFn.code.IsInfixAt verifyImage.prog 74 :=
   ⟨Programs3a20.xmssVerify_allPos, verify_allPos, Programs3a20.xmssVerify_entry,

@@ -107,7 +107,7 @@ private theorem sse_prog_2 :
       (.avx (.xmm .mm1)))) : Directive) := rfl
 
 private theorem sse_next (k : Nat) (hk : k ≤ 2) :
-    Host.addrOf k + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr k) =
+    Host.addrOf k + Int64.ofNat (Host.layout.instrSize k) =
       Host.addrOf (k + 1) := by
   simp only [Image.host_addrOf]
   match k, hk with

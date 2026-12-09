@@ -65,7 +65,7 @@ private theorem narrowRI_prog_0 :
       (BOp.add.mk (.reg (.low .rax .W8)) (.imm (.int64 5)))) : Directive) := rfl
 
 private theorem narrowRI_next_0 :
-    Host.addrOf 0 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 0) = Host.addrOf 1 := by
+    Host.addrOf 0 + Int64.ofNat (Host.layout.instrSize 0) = Host.addrOf 1 := by
   simp only [Image.host_addrOf]; decide +kernel
 
 private theorem narrowRI_canonical (k : Nat) (hk : k ≤ 1) :

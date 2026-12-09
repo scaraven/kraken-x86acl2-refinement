@@ -91,11 +91,11 @@ private theorem shift2_prog_19 :
       Directive) := rfl
 
 private theorem shift2_next_0 :
-    Host.addrOf 0 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 0) = Host.addrOf 1 := by
+    Host.addrOf 0 + Int64.ofNat (Host.layout.instrSize 0) = Host.addrOf 1 := by
   simp only [Image.host_addrOf]; decide +kernel
 
 private theorem shift2_next_19 :
-    Host.addrOf 19 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 19) = Host.addrOf 20 := by
+    Host.addrOf 19 + Int64.ofNat (Host.layout.instrSize 19) = Host.addrOf 20 := by
   simp only [Image.host_addrOf]; decide +kernel
 
 private theorem shift2_canonical (k : Nat) (hk : k ≤ 27) :

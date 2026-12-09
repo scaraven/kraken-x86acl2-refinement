@@ -108,7 +108,7 @@ private theorem vex_prog_2 :
     Host.prog[2]? = some (.instr (.avx .W64 .W128 .vzeroupper) : Directive) := rfl
 
 private theorem vex_next (k : Nat) (hk : k ≤ 2) :
-    Host.addrOf k + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr k) =
+    Host.addrOf k + Int64.ofNat (Host.layout.instrSize k) =
       Host.addrOf (k + 1) := by
   simp only [Image.host_addrOf]
   match k, hk with

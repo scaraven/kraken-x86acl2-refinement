@@ -42,11 +42,11 @@ private theorem e1_addrOf_0 : Host.addrOf 0 = 0x401000 := by
   rw [Image.host_addrOf]; decide +kernel
 
 private theorem e1_addrOf_1 :
-    Host.addrOf 0 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 0) = Host.addrOf 1 := by
+    Host.addrOf 0 + Int64.ofNat (Host.layout.instrSize 0) = Host.addrOf 1 := by
   simp only [Image.host_addrOf]; decide +kernel
 
 private theorem e1_addrOf_2 :
-    Host.addrOf 1 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 1) = Host.addrOf 2 := by
+    Host.addrOf 1 + Int64.ofNat (Host.layout.instrSize 1) = Host.addrOf 2 := by
   simp only [Image.host_addrOf]; decide +kernel
 
 private theorem e1_canonical_1 : Canonical (Host.addrOf 1).toBitVec := by

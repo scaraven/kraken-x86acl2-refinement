@@ -128,7 +128,7 @@ theorem jointHost_progIn : ProgIn S_ext Host.prog :=
     (progIn_of_all (fun _ h => h) jointProg_classified)
 
 private theorem joint_next (k : Nat) (hk : k < 4) :
-    Host.addrOf k + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr k) =
+    Host.addrOf k + Int64.ofNat (Host.layout.instrSize k) =
       Host.addrOf (k + 1) := by
   simp only [Image.host_addrOf]
   revert k

@@ -34,7 +34,7 @@ private theorem six_addrOf_8 : Host.addrOf 8 = 0x2015e0 := by
   rw [Image.host_addrOf]; decide +kernel
 
 private theorem six_addrOf_9 :
-    Host.addrOf 8 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 8) = Host.addrOf 9 := by
+    Host.addrOf 8 + Int64.ofNat (Host.layout.instrSize 8) = Host.addrOf 9 := by
   simp only [Image.host_addrOf]; decide +kernel
 
 private theorem six_canonical_9 : Canonical (Host.addrOf 9).toBitVec := by

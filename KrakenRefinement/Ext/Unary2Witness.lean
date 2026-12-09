@@ -63,11 +63,11 @@ private theorem unary2_prog_4 :
       Directive) := rfl
 
 private theorem unary2_next_0 :
-    Host.addrOf 0 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 0) = Host.addrOf 1 := by
+    Host.addrOf 0 + Int64.ofNat (Host.layout.instrSize 0) = Host.addrOf 1 := by
   simp only [Image.host_addrOf]; decide +kernel
 
 private theorem unary2_next_4 :
-    Host.addrOf 4 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 4) = Host.addrOf 5 := by
+    Host.addrOf 4 + Int64.ofNat (Host.layout.instrSize 4) = Host.addrOf 5 := by
   simp only [Image.host_addrOf]; decide +kernel
 
 private theorem unary2_canonical (k : Nat) (hk : k ≤ 8) : Canonical (Host.addrOf k).toBitVec := by

@@ -128,16 +128,17 @@ theorem pc_of_eventually {post : MachineState → Prop} {s : MachineState}
       obtain ⟨dir, hdir, rfl⟩ := Option.map_eq_some_iff.mp (Host.exe_getElem? k ▸ hck)
       cases dir with
       | instr i => exact ⟨k, i, hdir, hpc.symm⟩
-      | label l => exact absurd rfl hpos
+      | label l => exact absurd (Host.size_label hdir) hpos
       | byteArray bs =>
         rw [step1_eq_directive hck (Nat.pos_of_ne_zero hpos) hpc.symm] at hstep
         have hne : bs.isEmpty = false := by
-          simpa [ByteArray.isEmpty, Kraken.Layout.size] using hpos
+          have := Host.size_byteArray hdir ▸ hpos
+          simpa [ByteArray.isEmpty] using this
         simp only [Directive.interp, hne, Bool.false_eq_true, ↓reduceIte, Effects.All] at hstep
       | word n e =>
-        obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hpos
-        rw [step1_eq_directive hck (Nat.succ_pos m) hpc.symm] at hstep
-        simp only [Directive.interp, Nat.succ_eq_add_one, Effects.All] at hstep
+        have hn : n ≠ 0 := Host.size_word hdir ▸ hpos
+        rw [step1_eq_directive hck (Nat.pos_of_ne_zero hpos) hpc.symm] at hstep
+        simp only [Directive.interp, Effects.All] at hstep
 
 /-- The address of an instruction is canonical under `CodeFits`. -/
 theorem canonical_addrOf (hc : CodeFits) {k : Nat} {i : Instr}
@@ -153,9 +154,9 @@ theorem eq_of_addrOf_eq_instr {j k : Nat} {i i' : Instr}
     (h : Host.addrOf j = Host.addrOf (k + 1)) : j = k + 1 := by
   have hs := Host.sizeBefore_eq_of_addrOf_eq h
   have e1 : Host.exe.program[k + 1]? = some ⟨.instr i, Host.layout.instrSize (k + 1)⟩ := by
-    rw [Host.exe_getElem?, hk]; rfl
+    rw [Host.exe_getElem?_of hk, Host.size_instr hk]
   have e2 : Host.exe.program[k]? = some ⟨.instr i', Host.layout.instrSize k⟩ := by
-    rw [Host.exe_getElem?, hk']; rfl
+    rw [Host.exe_getElem?_of hk', Host.size_instr hk']
   have h1 := Host.exe.sizeBefore_succ e1
   have h2 := Host.exe.sizeBefore_succ e2
   have p1 := Host.layout.instrSize_pos (k + 1)
@@ -193,7 +194,7 @@ theorem label_addr {l : Kraken.Label}
 /-- The fall-through address of directive `k` is the address of directive `k + 1`. -/
 theorem fallOf_eq {k : Nat} {i : Instr} (hk : Host.prog[k]? = some (.instr i : Directive)) :
     fallOf k = Host.addrOf (k + 1) := by
-  rw [Host.addrOf_succ hk]; rfl
+  rw [Host.addrOf_succ hk, Host.size_instr hk]; rfl
 
 end Host
 

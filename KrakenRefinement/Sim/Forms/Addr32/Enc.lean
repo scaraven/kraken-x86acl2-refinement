@@ -37,7 +37,7 @@ theorem dispVal32_emod (v : Int) : Enc.dispVal .W32 v % 2^32 = v % 2^32 := by
   simp only [Enc.dispVal, ite_true]; split <;> omega
 
 theorem dispE_toInt [Labels] (v : Int) (p : Std.Rco Int64) :
-    ((dispE v).interp p).toInt = Enc.dispVal .W32 v := by
+    ((dispE v).interp! p).toInt = Enc.dispVal .W32 v := by
   have := dispVal32_range v
   simp only [dispE, ConstExpr.interp!, Int64.toInt_ofInt]
   rw [Int.bmod_eq_of_le] <;> simp only [Int64.size] <;> omega
@@ -214,7 +214,7 @@ theorem krAddrIx_dispE [Labels] (regs : Reg64s) (b : Reg64) (ix : Option AddrInd
     (krAddrIx regs b ix (dispE (e.interp! p).toInt) q).setWidth 32 =
       (krAddrIx regs b ix e p).setWidth 32 := by
   have hd := dispVal32_emod (e.interp! p).toInt
-  have he : BitVec.ofInt 32 ((dispE (e.interp! p).toInt).interp q).toInt =
+  have he : BitVec.ofInt 32 ((dispE (e.interp! p).toInt).interp! q).toInt =
       BitVec.ofInt 32 (e.interp! p).toInt := by
     rw [dispE_toInt]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_ofInt]; omega
   simp only [krAddrIx, AddrExpr.interp, BitVec.zeroExtend_eq_setWidth,

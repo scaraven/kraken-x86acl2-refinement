@@ -117,7 +117,7 @@ theorem encodableX (hw : f.WF) (h : f.checkX = true) :
 theorem codeConsistentX (hw : f.WF) (hints : Nat → encX.Hint) :
     @CodeConsistent (f.host hw) encX hints := by
   letI := f.host hw
-  refine codeConsistent_of_wf (encX_codeBytes_le hints) ?_
+  refine codeConsistent_of_noWrap (encX_codeBytes_le hints) ?_
   have hs : Host.exe.startAddr.toBitVec.toNat ≤ f.base := by
     show (Int64.ofNat f.base).toBitVec.toNat ≤ f.base
     rw [Int64.toBitVec_ofNat', BitVec.toNat_ofNat]
@@ -125,6 +125,7 @@ theorem codeConsistentX (hw : f.WF) (hints : Nat → encX.Hint) :
   have ht : Host.exe.sizeBefore Host.exe.program.length = (f.exeProg.map (·.size)).sum := by
     simp only [Kraken.Executable.sizeBefore, List.take_length]
     rw [show Host.exe.program = f.exeProg from f.apply_program]
+  have hw := hw.1
   unfold NoWrap at hw
   omega
 
