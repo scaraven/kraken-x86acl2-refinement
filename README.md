@@ -216,18 +216,22 @@ after stages ELF, LIFT, HW and COMPOSE); the extension to groups A, B and C is r
 
 ## Bugs found
 
+Upstream status checked on 2026-12-09. "Where" names the layer that holds the defect; for the
+model this was settled by reading ACL2 `78cd95e`, the Sail translator's hand-written prelude and
+lean-sail (not by running ACL2).
+
 | id | where | what | status |
 |---|---|---|---|
-| I-1a | Kraken | accepts jumps, calls and returns to non-canonical addresses (hardware faults) | [issues/1-…](issues/1-noncanonical-control-transfer) |
-| I-4 | Kraken | `.align`'s fill byte is treated as a no-op | [AeneasVerif/kraken#303](https://github.com/AeneasVerif/kraken/issues/303) |
-| I-5 | Kraken | Intel printer omits `OFFSET` on symbolic shift counts | [issues/4-…](issues/4-intel-shift-count-offset) |
-| — | Kraken | printer bugs on Lean-built ASTs | [#290](https://github.com/AeneasVerif/kraken/issues/290), [#291](https://github.com/AeneasVerif/kraken/issues/291) |
-| I-2 | leanVM | ELF witness drifts after a zero-byte `.p2align` | [issues/2-…](issues/2-elf-witness-align-drift) |
-| I-1b | x86isa | faults on a non-canonical rsp earlier than hardware | DESIGN §7 |
-| I-6 | x86isa (as translated) | 8- and 16-bit `rol`/`ror`/`rcl`/`rcr` by a masked count above the width, by immediate or `%cl` (confirmed on hardware: 436 + 247 MODEL WRONG vectors) | DESIGN §7, `issues/6-model-narrow-rotate/` |
-| I-7 | x86isa (as translated) | the VEX.256 store `vmovups`/`vmovdqu [m], ymm` writes the low 16 bytes and 16 zero bytes (confirmed on hardware: all 108 ymm-store vectors, CPU = Kraken) | DESIGN §7, `issues/7-model-vex256-store/` |
-| I-8 | x86isa (as translated) | `bts` with a register base writes 0 or −1 (the base is cut to one bit; `btr`/`btc` share the code) (confirmed on hardware: 3 of 4 vectors, the fourth agrees by coincidence) | DESIGN §7, `issues/8-model-bts/` |
-| I-9 | x86isa (as translated) | a misaligned `movaps`/`movdqa` (and `paddd`/`pshufd`) memory operand completes where the CPU raises #GP (224 vectors: CPU #GP, Kraken `gp_unaligned`, model completes); a fidelity gap only, since Kraken's step is `False` there | DESIGN §7, `issues/9-model-sse-align/` |
+| I-1a | Kraken | accepts jumps, calls and returns to non-canonical addresses (hardware faults) | filed: [AeneasVerif/kraken#301](https://github.com/AeneasVerif/kraken/issues/301) (open); fix proposed in [#313](https://github.com/AeneasVerif/kraken/pull/313) (open, indirect targets and `ret` only). [issues/1-…](issues/1-noncanonical-control-transfer) |
+| I-4 | Kraken | `.align`'s fill byte is treated as a no-op | filed: [AeneasVerif/kraken#303](https://github.com/AeneasVerif/kraken/issues/303) (open) |
+| I-5 | Kraken | Intel printer omits `OFFSET` on symbolic shift counts | filed: [AeneasVerif/kraken#310](https://github.com/AeneasVerif/kraken/issues/310) (open). [issues/4-…](issues/4-intel-shift-count-offset) |
+| — | Kraken | printer bugs on Lean-built ASTs | filed: [#290](https://github.com/AeneasVerif/kraken/issues/290), [#291](https://github.com/AeneasVerif/kraken/issues/291) (open) |
+| I-2 | leanVM | ELF witness drifts after a zero-byte `.p2align` | fixed in [leanEthereum/leanVM#992](https://github.com/leanEthereum/leanVM/pull/992) (merged into the branch of [#990](https://github.com/leanEthereum/leanVM/pull/990); `elf_witness.py` uses `instrByteLen`); reaches `main` when #990 merges. [issues/2-…](issues/2-elf-witness-align-drift) |
+| I-1b | x86isa model | faults on a non-canonical rsp earlier than hardware | not filed; layer not established. DESIGN §7 |
+| I-6 | Sail translation (`translator/handwrittenSupport/prelude.sail`, `rotate_left_bits`/`rotate_right_bits`) | 8- and 16-bit `rol`/`ror`/`rcl`/`rcr` by a masked count above the width, by immediate or `%cl` (confirmed on hardware: 436 + 247 MODEL WRONG vectors). ACL2 rotates with `fast-rotate-left`, which reduces the count | not filed (target: rems-project/sail-x86-from-acl2). DESIGN §7, `issues/6-model-narrow-rotate/` |
+| I-7 | Sail translation | the VEX.256 store `vmovups`/`vmovdqu [m], ymm` writes the low 16 bytes and 16 zero bytes (confirmed on hardware: all 108 ymm-store vectors, CPU = Kraken). ACL2's `x86-operand-to-zmm/mem` writes `operand-size` (32) bytes | not filed (target: rems-project/sail-x86-from-acl2). DESIGN §7, `issues/7-model-vex256-store/` |
+| I-8 | lean-sail (`set_slice_int`) | `bts` with a register base writes 0 or −1 (the base is cut to one bit; `btr`/`btc` share the code) (confirmed on hardware: 3 of 4 vectors, the fourth agrees by coincidence). Sail's `set_slice_int('w, n, lo, bits('w))` takes `'w` as the slice width; lean-sail truncates `n` to it. ACL2 (`part-install … :width 1`) is correct. Unrelated to acl2/acl2#2066 (memory base, negative offset; fixed) | not filed (target: the Sail Lean backend). DESIGN §7, `issues/8-model-bts/` |
+| I-9 | ACL2 x86isa (by reading) | a misaligned `movaps`/`movdqa` (and `paddd`/`pshufd`) memory operand completes where the CPU raises #GP (224 vectors: CPU #GP, Kraken `gp_unaligned`, model completes); a fidelity gap only, since Kraken's step is `False` there. ACL2 checks alignment only when #AC checking is enabled (`alignment-checking-enabled-p`), with no 16-byte #GP for exception-type-1 instructions | not filed; no open acl2/acl2 issue covers it (nearest: [#1528](https://github.com/acl2/acl2/issues/1528), other instructions). DESIGN §7, `issues/9-model-sse-align/` |
 
 ## Model scope
 
