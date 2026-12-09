@@ -1,0 +1,7 @@
+1040 agree, 0 differ, 0 not run; CPU vs Kraken vs restated on the 15 GPRs other than rsp
+# DIFFER lines (none expected):
+# self-test: with the count unmasked, every case whose effect changes must differ:
+752 agree, 288 differ, 0 not run; CPU vs Kraken vs restated on the 15 GPRs other than rsp
+# the model on the same cases (ModelMulx.lean), then its self-test (expects no change):
+model = Kraken: 1040 agree, 0 differ
+model = Kraken: 15 agree, 1025 differ

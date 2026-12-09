@@ -10,7 +10,9 @@ and adds encodings for the instructions `encode` rejects that the extension plan
   `pshufd` (`66 0f 70 ib`);
 * VEX (C, §1.5), xmm and ymm: `vmovups` (`VEX.0f 10`/`11`), `vmovdqu` (`VEX.f3.0f 6f`/`7f`),
   `vpaddd` (`VEX.66.0f fe`, first source in `VEX.vvvv`), `vzeroupper` (`VEX.128.0f 77`), and
-  `mulx` (`VEX.LZ.f2.0f38.W0/W1 f6`, the high half in ModRM.reg, the low half in `VEX.vvvv`).
+  `mulx` (`VEX.LZ.f2.0f38.W0/W1 f6`, the high half in ModRM.reg, the low half in `VEX.vvvv`);
+* stage S1: `vmovaps` (`VEX.0f 28`/`29`), `vmovdqa` (`VEX.66.0f 6f`/`7f`), `rorx`
+  (`VEX.LZ.f2.0f3a f0 ib`) and `shlx`/`shrx`/`sarx` (`VEX.LZ.{66,f2,f3}.0f38 f7`).
 
 Every other `.avx` operation, any zmm operand and any register numbered 16 or more (EVEX only)
 give `none`. The ymm stores are encoded even though the plan excludes them from the proved set
@@ -41,11 +43,14 @@ abbrev HintX := Hint × VexHint
 
 /-! ## The instructions this file encodes -/
 
-/-- The instructions `encodeX` handles itself: every `.avx` instruction and `mulx`. On all others
-it is `encode`. -/
+/-- The instructions `encodeX` handles itself: every `.avx` instruction and the VEX-encoded
+general-purpose operations `mulx`, `rorx`, `shlx`, `shrx`, `sarx`. On all others it is
+`encode`. -/
 def isVexB : Instr → Bool
   | .avx .. => true
   | .regular _ _ (.mulx ..) => true
+  | .regular _ _ (.rorx ..) | .regular _ _ (.shlx ..) | .regular _ _ (.shrx ..)
+  | .regular _ _ (.sarx ..) => true
   | _ => false
 
 /-! ## Vector registers -/
@@ -170,8 +175,12 @@ def avxForms {w} (aw : Width) (h : HintX) : AvxOperation w → Option (List (Lis
         (← memMod aw h.1.disp m))
     | _, _, _ => none
   | .vzeroupper => some [lits (vexPrefix h.2.vex3 false false false 1 false 0 false 0 ++ [0x77])]
-  -- not covered (`vmovaps`, `vmovdqa`: added by upstream Kraken after the fork)
-  | .vmovaps .. | .vmovdqa .. | .subps .. | .addps .. | .pshufb .. | .palignr .. | .pblendw ..
+  -- `vmovaps` (`VEX.0f 28`/`29`), `vmovdqa` (`VEX.66.0f 6f`/`7f`): added by upstream Kraken after
+  -- the fork (stage S1)
+  | .vmovaps d s => vexMove 0 0x28 0x29 aw h d s
+  | .vmovdqa d s => vexMove 1 0x6f 0x7f aw h d s
+  -- not covered
+  | .subps .. | .addps .. | .pshufb .. | .palignr .. | .pblendw ..
   | .vmovIn .. | .vmovOut .. | .vmovq .. | .sha256rnds2 .. | .sha256msg1 .. | .sha256msg2 ..
   | .vmovdqu32 .. | .vmovdqa32 .. | .vprord .. | .vpsrld .. | .vpternlogd .. => none
 
@@ -184,12 +193,32 @@ def mulxForms {w} (aw : Width) (h : HintX) (hi lo : Reg w) (src : RegOrMem w) :
   let m ← rmMod aw h.1 src
   some (vexForms h.2 2 W (regCode lo).num false 3 0xf6 (regCode hi).num m)
 
+/-- Candidate forms of the BMI2 operations at 32 and 64 bits (stage S1): `rorx d, src, imm`
+(`VEX.LZ.f2.0f3a.W0/W1 f0 /r ib`) and `shlx`/`shrx`/`sarx d, src, cnt`
+(`VEX.LZ.{66,f2,f3}.0f38.W0/W1 f7 /r`, the count register in `VEX.vvvv`); `d` in ModRM.reg,
+`src` as `rm`. As for `mulx`, `regCode` sets no REX constraint at these widths. -/
+def bmi2Forms {w} (aw : Width) (h : HintX) : Operation w → Option (List (List Piece))
+  | .rorx d src i => do
+    let W ← match w with | .W32 => some false | .W64 => some true | _ => none
+    some (vexForms h.2 3 W 0 false 3 0xf0 (regCode d).num (← rmMod aw h.1 src) [[imm8 i]])
+  | .shlx d src c => shxForms 1 d src c
+  | .shrx d src c => shxForms 3 d src c
+  | .sarx d src c => shxForms 2 d src c
+  | _ => none
+where
+  shxForms (pp : Nat) (d : Reg w) (src : RegOrMem w) (c : Reg w) :
+      Option (List (List Piece)) := do
+    let W ← match w with | .W32 => some false | .W64 => some true | _ => none
+    some (vexForms h.2 2 W (regCode c).num false pp 0xf7 (regCode d).num (← rmMod aw h.1 src))
+
 /-! ## The encoder -/
 
 /-- Machine code of a VEX or SSE instruction at `addr`, before the size check. -/
 def encodeAtVex (L : Labels) (addr : Int64) (h : HintX) : Instr → Option (List UInt8)
   | .avx aw _ op => avxForms aw h op >>= firstFit L addr
   | .regular aw _ (.mulx hi lo src) => mulxForms aw h hi lo src >>= firstFit L addr
+  | .regular aw _ op@(.rorx ..) | .regular aw _ op@(.shlx ..) | .regular aw _ op@(.shrx ..)
+  | .regular aw _ op@(.sarx ..) => bmi2Forms aw h op >>= firstFit L addr
   | _ => none
 
 /-- Machine code of `i` at `addr` under the extended encoder, before the size check. -/

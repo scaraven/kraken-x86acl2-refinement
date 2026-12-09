@@ -1,0 +1,922 @@
+agree        agree        tzcnt %r15w, %ax                                 enc 66 f3 41 0f bc c7              gnu 66 f3 41 0f bc c7              llvm 66 f3 41 0f bc c7
+agree        agree        lzcnt %r15w, %ax                                 enc 66 f3 41 0f bd c7              gnu 66 f3 41 0f bd c7              llvm 66 f3 41 0f bd c7
+agree        agree        popcnt %r15w, %ax                                enc 66 f3 41 0f b8 c7              gnu 66 f3 41 0f b8 c7              llvm 66 f3 41 0f b8 c7
+agree        agree        bsr %r15w, %ax                                   enc 66 41 0f bd c7                 gnu 66 41 0f bd c7                 llvm 66 41 0f bd c7
+agree        agree        tzcnt %r14w, %cx                                 enc 66 f3 41 0f bc ce              gnu 66 f3 41 0f bc ce              llvm 66 f3 41 0f bc ce
+agree        agree        lzcnt %r14w, %cx                                 enc 66 f3 41 0f bd ce              gnu 66 f3 41 0f bd ce              llvm 66 f3 41 0f bd ce
+agree        agree        popcnt %r14w, %cx                                enc 66 f3 41 0f b8 ce              gnu 66 f3 41 0f b8 ce              llvm 66 f3 41 0f b8 ce
+agree        agree        bsr %r14w, %cx                                   enc 66 41 0f bd ce                 gnu 66 41 0f bd ce                 llvm 66 41 0f bd ce
+agree        agree        tzcnt %r13w, %dx                                 enc 66 f3 41 0f bc d5              gnu 66 f3 41 0f bc d5              llvm 66 f3 41 0f bc d5
+agree        agree        lzcnt %r13w, %dx                                 enc 66 f3 41 0f bd d5              gnu 66 f3 41 0f bd d5              llvm 66 f3 41 0f bd d5
+agree        agree        popcnt %r13w, %dx                                enc 66 f3 41 0f b8 d5              gnu 66 f3 41 0f b8 d5              llvm 66 f3 41 0f b8 d5
+agree        agree        bsr %r13w, %dx                                   enc 66 41 0f bd d5                 gnu 66 41 0f bd d5                 llvm 66 41 0f bd d5
+agree        agree        tzcnt %r12w, %bx                                 enc 66 f3 41 0f bc dc              gnu 66 f3 41 0f bc dc              llvm 66 f3 41 0f bc dc
+agree        agree        lzcnt %r12w, %bx                                 enc 66 f3 41 0f bd dc              gnu 66 f3 41 0f bd dc              llvm 66 f3 41 0f bd dc
+agree        agree        popcnt %r12w, %bx                                enc 66 f3 41 0f b8 dc              gnu 66 f3 41 0f b8 dc              llvm 66 f3 41 0f b8 dc
+agree        agree        bsr %r12w, %bx                                   enc 66 41 0f bd dc                 gnu 66 41 0f bd dc                 llvm 66 41 0f bd dc
+agree        agree        tzcnt %r11w, %sp                                 enc 66 f3 41 0f bc e3              gnu 66 f3 41 0f bc e3              llvm 66 f3 41 0f bc e3
+agree        agree        lzcnt %r11w, %sp                                 enc 66 f3 41 0f bd e3              gnu 66 f3 41 0f bd e3              llvm 66 f3 41 0f bd e3
+agree        agree        popcnt %r11w, %sp                                enc 66 f3 41 0f b8 e3              gnu 66 f3 41 0f b8 e3              llvm 66 f3 41 0f b8 e3
+agree        agree        bsr %r11w, %sp                                   enc 66 41 0f bd e3                 gnu 66 41 0f bd e3                 llvm 66 41 0f bd e3
+agree        agree        tzcnt %r10w, %bp                                 enc 66 f3 41 0f bc ea              gnu 66 f3 41 0f bc ea              llvm 66 f3 41 0f bc ea
+agree        agree        lzcnt %r10w, %bp                                 enc 66 f3 41 0f bd ea              gnu 66 f3 41 0f bd ea              llvm 66 f3 41 0f bd ea
+agree        agree        popcnt %r10w, %bp                                enc 66 f3 41 0f b8 ea              gnu 66 f3 41 0f b8 ea              llvm 66 f3 41 0f b8 ea
+agree        agree        bsr %r10w, %bp                                   enc 66 41 0f bd ea                 gnu 66 41 0f bd ea                 llvm 66 41 0f bd ea
+agree        agree        tzcnt %r9w, %si                                  enc 66 f3 41 0f bc f1              gnu 66 f3 41 0f bc f1              llvm 66 f3 41 0f bc f1
+agree        agree        lzcnt %r9w, %si                                  enc 66 f3 41 0f bd f1              gnu 66 f3 41 0f bd f1              llvm 66 f3 41 0f bd f1
+agree        agree        popcnt %r9w, %si                                 enc 66 f3 41 0f b8 f1              gnu 66 f3 41 0f b8 f1              llvm 66 f3 41 0f b8 f1
+agree        agree        bsr %r9w, %si                                    enc 66 41 0f bd f1                 gnu 66 41 0f bd f1                 llvm 66 41 0f bd f1
+agree        agree        tzcnt %r8w, %di                                  enc 66 f3 41 0f bc f8              gnu 66 f3 41 0f bc f8              llvm 66 f3 41 0f bc f8
+agree        agree        lzcnt %r8w, %di                                  enc 66 f3 41 0f bd f8              gnu 66 f3 41 0f bd f8              llvm 66 f3 41 0f bd f8
+agree        agree        popcnt %r8w, %di                                 enc 66 f3 41 0f b8 f8              gnu 66 f3 41 0f b8 f8              llvm 66 f3 41 0f b8 f8
+agree        agree        bsr %r8w, %di                                    enc 66 41 0f bd f8                 gnu 66 41 0f bd f8                 llvm 66 41 0f bd f8
+agree        agree        tzcnt %di, %r8w                                  enc 66 f3 44 0f bc c7              gnu 66 f3 44 0f bc c7              llvm 66 f3 44 0f bc c7
+agree        agree        lzcnt %di, %r8w                                  enc 66 f3 44 0f bd c7              gnu 66 f3 44 0f bd c7              llvm 66 f3 44 0f bd c7
+agree        agree        popcnt %di, %r8w                                 enc 66 f3 44 0f b8 c7              gnu 66 f3 44 0f b8 c7              llvm 66 f3 44 0f b8 c7
+agree        agree        bsr %di, %r8w                                    enc 66 44 0f bd c7                 gnu 66 44 0f bd c7                 llvm 66 44 0f bd c7
+agree        agree        tzcnt %si, %r9w                                  enc 66 f3 44 0f bc ce              gnu 66 f3 44 0f bc ce              llvm 66 f3 44 0f bc ce
+agree        agree        lzcnt %si, %r9w                                  enc 66 f3 44 0f bd ce              gnu 66 f3 44 0f bd ce              llvm 66 f3 44 0f bd ce
+agree        agree        popcnt %si, %r9w                                 enc 66 f3 44 0f b8 ce              gnu 66 f3 44 0f b8 ce              llvm 66 f3 44 0f b8 ce
+agree        agree        bsr %si, %r9w                                    enc 66 44 0f bd ce                 gnu 66 44 0f bd ce                 llvm 66 44 0f bd ce
+agree        agree        tzcnt %bp, %r10w                                 enc 66 f3 44 0f bc d5              gnu 66 f3 44 0f bc d5              llvm 66 f3 44 0f bc d5
+agree        agree        lzcnt %bp, %r10w                                 enc 66 f3 44 0f bd d5              gnu 66 f3 44 0f bd d5              llvm 66 f3 44 0f bd d5
+agree        agree        popcnt %bp, %r10w                                enc 66 f3 44 0f b8 d5              gnu 66 f3 44 0f b8 d5              llvm 66 f3 44 0f b8 d5
+agree        agree        bsr %bp, %r10w                                   enc 66 44 0f bd d5                 gnu 66 44 0f bd d5                 llvm 66 44 0f bd d5
+agree        agree        tzcnt %sp, %r11w                                 enc 66 f3 44 0f bc dc              gnu 66 f3 44 0f bc dc              llvm 66 f3 44 0f bc dc
+agree        agree        lzcnt %sp, %r11w                                 enc 66 f3 44 0f bd dc              gnu 66 f3 44 0f bd dc              llvm 66 f3 44 0f bd dc
+agree        agree        popcnt %sp, %r11w                                enc 66 f3 44 0f b8 dc              gnu 66 f3 44 0f b8 dc              llvm 66 f3 44 0f b8 dc
+agree        agree        bsr %sp, %r11w                                   enc 66 44 0f bd dc                 gnu 66 44 0f bd dc                 llvm 66 44 0f bd dc
+agree        agree        tzcnt %bx, %r12w                                 enc 66 f3 44 0f bc e3              gnu 66 f3 44 0f bc e3              llvm 66 f3 44 0f bc e3
+agree        agree        lzcnt %bx, %r12w                                 enc 66 f3 44 0f bd e3              gnu 66 f3 44 0f bd e3              llvm 66 f3 44 0f bd e3
+agree        agree        popcnt %bx, %r12w                                enc 66 f3 44 0f b8 e3              gnu 66 f3 44 0f b8 e3              llvm 66 f3 44 0f b8 e3
+agree        agree        bsr %bx, %r12w                                   enc 66 44 0f bd e3                 gnu 66 44 0f bd e3                 llvm 66 44 0f bd e3
+agree        agree        tzcnt %dx, %r13w                                 enc 66 f3 44 0f bc ea              gnu 66 f3 44 0f bc ea              llvm 66 f3 44 0f bc ea
+agree        agree        lzcnt %dx, %r13w                                 enc 66 f3 44 0f bd ea              gnu 66 f3 44 0f bd ea              llvm 66 f3 44 0f bd ea
+agree        agree        popcnt %dx, %r13w                                enc 66 f3 44 0f b8 ea              gnu 66 f3 44 0f b8 ea              llvm 66 f3 44 0f b8 ea
+agree        agree        bsr %dx, %r13w                                   enc 66 44 0f bd ea                 gnu 66 44 0f bd ea                 llvm 66 44 0f bd ea
+agree        agree        tzcnt %cx, %r14w                                 enc 66 f3 44 0f bc f1              gnu 66 f3 44 0f bc f1              llvm 66 f3 44 0f bc f1
+agree        agree        lzcnt %cx, %r14w                                 enc 66 f3 44 0f bd f1              gnu 66 f3 44 0f bd f1              llvm 66 f3 44 0f bd f1
+agree        agree        popcnt %cx, %r14w                                enc 66 f3 44 0f b8 f1              gnu 66 f3 44 0f b8 f1              llvm 66 f3 44 0f b8 f1
+agree        agree        bsr %cx, %r14w                                   enc 66 44 0f bd f1                 gnu 66 44 0f bd f1                 llvm 66 44 0f bd f1
+agree        agree        tzcnt %ax, %r15w                                 enc 66 f3 44 0f bc f8              gnu 66 f3 44 0f bc f8              llvm 66 f3 44 0f bc f8
+agree        agree        lzcnt %ax, %r15w                                 enc 66 f3 44 0f bd f8              gnu 66 f3 44 0f bd f8              llvm 66 f3 44 0f bd f8
+agree        agree        popcnt %ax, %r15w                                enc 66 f3 44 0f b8 f8              gnu 66 f3 44 0f b8 f8              llvm 66 f3 44 0f b8 f8
+agree        agree        bsr %ax, %r15w                                   enc 66 44 0f bd f8                 gnu 66 44 0f bd f8                 llvm 66 44 0f bd f8
+agree        agree        tzcnt %ax, %ax                                   enc 66 f3 0f bc c0                 gnu 66 f3 0f bc c0                 llvm 66 f3 0f bc c0
+agree        agree        lzcnt %ax, %ax                                   enc 66 f3 0f bd c0                 gnu 66 f3 0f bd c0                 llvm 66 f3 0f bd c0
+agree        agree        popcnt %ax, %ax                                  enc 66 f3 0f b8 c0                 gnu 66 f3 0f b8 c0                 llvm 66 f3 0f b8 c0
+agree        agree        bsr %ax, %ax                                     enc 66 0f bd c0                    gnu 66 0f bd c0                    llvm 66 0f bd c0
+agree        agree        tzcnt %r9w, %r9w                                 enc 66 f3 45 0f bc c9              gnu 66 f3 45 0f bc c9              llvm 66 f3 45 0f bc c9
+agree        agree        lzcnt %r9w, %r9w                                 enc 66 f3 45 0f bd c9              gnu 66 f3 45 0f bd c9              llvm 66 f3 45 0f bd c9
+agree        agree        popcnt %r9w, %r9w                                enc 66 f3 45 0f b8 c9              gnu 66 f3 45 0f b8 c9              llvm 66 f3 45 0f b8 c9
+agree        agree        bsr %r9w, %r9w                                   enc 66 45 0f bd c9                 gnu 66 45 0f bd c9                 llvm 66 45 0f bd c9
+agree        agree        tzcnt %r10w, %cx                                 enc 66 f3 41 0f bc ca              gnu 66 f3 41 0f bc ca              llvm 66 f3 41 0f bc ca
+agree        agree        lzcnt %r10w, %cx                                 enc 66 f3 41 0f bd ca              gnu 66 f3 41 0f bd ca              llvm 66 f3 41 0f bd ca
+agree        agree        popcnt %r10w, %cx                                enc 66 f3 41 0f b8 ca              gnu 66 f3 41 0f b8 ca              llvm 66 f3 41 0f b8 ca
+agree        agree        bsr %r10w, %cx                                   enc 66 41 0f bd ca                 gnu 66 41 0f bd ca                 llvm 66 41 0f bd ca
+agree        agree        tzcnt (%rdi), %ax                                enc 66 f3 0f bc 07                 gnu 66 f3 0f bc 07                 llvm 66 f3 0f bc 07
+agree        agree        lzcnt (%rdi), %ax                                enc 66 f3 0f bd 07                 gnu 66 f3 0f bd 07                 llvm 66 f3 0f bd 07
+agree        agree        popcnt (%rdi), %ax                               enc 66 f3 0f b8 07                 gnu 66 f3 0f b8 07                 llvm 66 f3 0f b8 07
+agree        agree        bsr (%rdi), %ax                                  enc 66 0f bd 07                    gnu 66 0f bd 07                    llvm 66 0f bd 07
+agree        agree        tzcnt 8(%rsp), %cx                               enc 66 f3 0f bc 4c 24 08           gnu 66 f3 0f bc 4c 24 08           llvm 66 f3 0f bc 4c 24 08
+agree        agree        lzcnt 8(%rsp), %cx                               enc 66 f3 0f bd 4c 24 08           gnu 66 f3 0f bd 4c 24 08           llvm 66 f3 0f bd 4c 24 08
+agree        agree        popcnt 8(%rsp), %cx                              enc 66 f3 0f b8 4c 24 08           gnu 66 f3 0f b8 4c 24 08           llvm 66 f3 0f b8 4c 24 08
+agree        agree        bsr 8(%rsp), %cx                                 enc 66 0f bd 4c 24 08              gnu 66 0f bd 4c 24 08              llvm 66 0f bd 4c 24 08
+agree        agree        tzcnt (%rbp), %dx                                enc 66 f3 0f bc 55 00              gnu 66 f3 0f bc 55 00              llvm 66 f3 0f bc 55 00
+agree        agree        lzcnt (%rbp), %dx                                enc 66 f3 0f bd 55 00              gnu 66 f3 0f bd 55 00              llvm 66 f3 0f bd 55 00
+agree        agree        popcnt (%rbp), %dx                               enc 66 f3 0f b8 55 00              gnu 66 f3 0f b8 55 00              llvm 66 f3 0f b8 55 00
+agree        agree        bsr (%rbp), %dx                                  enc 66 0f bd 55 00                 gnu 66 0f bd 55 00                 llvm 66 0f bd 55 00
+agree        agree        tzcnt 256(%r13), %bx                             enc 66 f3 41 0f bc 9d 00 01 00 00  gnu 66 f3 41 0f bc 9d 00 01 00 00  llvm 66 f3 41 0f bc 9d 00 01 00 00
+agree        agree        lzcnt 256(%r13), %bx                             enc 66 f3 41 0f bd 9d 00 01 00 00  gnu 66 f3 41 0f bd 9d 00 01 00 00  llvm 66 f3 41 0f bd 9d 00 01 00 00
+agree        agree        popcnt 256(%r13), %bx                            enc 66 f3 41 0f b8 9d 00 01 00 00  gnu 66 f3 41 0f b8 9d 00 01 00 00  llvm 66 f3 41 0f b8 9d 00 01 00 00
+agree        agree        bsr 256(%r13), %bx                               enc 66 41 0f bd 9d 00 01 00 00     gnu 66 41 0f bd 9d 00 01 00 00     llvm 66 41 0f bd 9d 00 01 00 00
+agree        agree        tzcnt -4(%r12), %sp                              enc 66 f3 41 0f bc 64 24 fc        gnu 66 f3 41 0f bc 64 24 fc        llvm 66 f3 41 0f bc 64 24 fc
+agree        agree        lzcnt -4(%r12), %sp                              enc 66 f3 41 0f bd 64 24 fc        gnu 66 f3 41 0f bd 64 24 fc        llvm 66 f3 41 0f bd 64 24 fc
+agree        agree        popcnt -4(%r12), %sp                             enc 66 f3 41 0f b8 64 24 fc        gnu 66 f3 41 0f b8 64 24 fc        llvm 66 f3 41 0f b8 64 24 fc
+agree        agree        bsr -4(%r12), %sp                                enc 66 41 0f bd 64 24 fc           gnu 66 41 0f bd 64 24 fc           llvm 66 41 0f bd 64 24 fc
+agree        agree        tzcnt -8(%rax,%rcx,4), %bp                       enc 66 f3 0f bc 6c 88 f8           gnu 66 f3 0f bc 6c 88 f8           llvm 66 f3 0f bc 6c 88 f8
+agree        agree        lzcnt -8(%rax,%rcx,4), %bp                       enc 66 f3 0f bd 6c 88 f8           gnu 66 f3 0f bd 6c 88 f8           llvm 66 f3 0f bd 6c 88 f8
+agree        agree        popcnt -8(%rax,%rcx,4), %bp                      enc 66 f3 0f b8 6c 88 f8           gnu 66 f3 0f b8 6c 88 f8           llvm 66 f3 0f b8 6c 88 f8
+agree        agree        bsr -8(%rax,%rcx,4), %bp                         enc 66 0f bd 6c 88 f8              gnu 66 0f bd 6c 88 f8              llvm 66 0f bd 6c 88 f8
+agree        agree        tzcnt 74565(%r9,%r14,8), %si                     enc 66 f3 43 0f bc b4 f1 45 23 01 00 gnu 66 f3 43 0f bc b4 f1 45 23 01 00 llvm 66 f3 43 0f bc b4 f1 45 23 01 00
+agree        agree        lzcnt 74565(%r9,%r14,8), %si                     enc 66 f3 43 0f bd b4 f1 45 23 01 00 gnu 66 f3 43 0f bd b4 f1 45 23 01 00 llvm 66 f3 43 0f bd b4 f1 45 23 01 00
+agree        agree        popcnt 74565(%r9,%r14,8), %si                    enc 66 f3 43 0f b8 b4 f1 45 23 01 00 gnu 66 f3 43 0f b8 b4 f1 45 23 01 00 llvm 66 f3 43 0f b8 b4 f1 45 23 01 00
+agree        agree        bsr 74565(%r9,%r14,8), %si                       enc 66 43 0f bd b4 f1 45 23 01 00  gnu 66 43 0f bd b4 f1 45 23 01 00  llvm 66 43 0f bd b4 f1 45 23 01 00
+agree        agree        tzcnt (%rsi,%r8,1), %di                          enc 66 f3 42 0f bc 3c 06           gnu 66 f3 42 0f bc 3c 06           llvm 66 f3 42 0f bc 3c 06
+agree        agree        lzcnt (%rsi,%r8,1), %di                          enc 66 f3 42 0f bd 3c 06           gnu 66 f3 42 0f bd 3c 06           llvm 66 f3 42 0f bd 3c 06
+agree        agree        popcnt (%rsi,%r8,1), %di                         enc 66 f3 42 0f b8 3c 06           gnu 66 f3 42 0f b8 3c 06           llvm 66 f3 42 0f b8 3c 06
+agree        agree        bsr (%rsi,%r8,1), %di                            enc 66 42 0f bd 3c 06              gnu 66 42 0f bd 3c 06              llvm 66 42 0f bd 3c 06
+agree        agree        tzcnt 127(%rbx,%rdx,2), %r8w                     enc 66 f3 44 0f bc 44 53 7f        gnu 66 f3 44 0f bc 44 53 7f        llvm 66 f3 44 0f bc 44 53 7f
+agree        agree        lzcnt 127(%rbx,%rdx,2), %r8w                     enc 66 f3 44 0f bd 44 53 7f        gnu 66 f3 44 0f bd 44 53 7f        llvm 66 f3 44 0f bd 44 53 7f
+agree        agree        popcnt 127(%rbx,%rdx,2), %r8w                    enc 66 f3 44 0f b8 44 53 7f        gnu 66 f3 44 0f b8 44 53 7f        llvm 66 f3 44 0f b8 44 53 7f
+agree        agree        bsr 127(%rbx,%rdx,2), %r8w                       enc 66 44 0f bd 44 53 7f           gnu 66 44 0f bd 44 53 7f           llvm 66 44 0f bd 44 53 7f
+agree        agree        tzcnt 4(%eax), %r11w                             enc 67 66 f3 44 0f bc 58 04        gnu 67 66 f3 44 0f bc 58 04        llvm 67 66 f3 44 0f bc 58 04
+agree        agree        bsr (%r8d,%edi,4), %cx                           enc 67 66 41 0f bd 0c b8           gnu 67 66 41 0f bd 0c b8           llvm 67 66 41 0f bd 0c b8
+agree        agree        tzcnt %r15d, %eax                                enc f3 41 0f bc c7                 gnu f3 41 0f bc c7                 llvm f3 41 0f bc c7
+agree        agree        lzcnt %r15d, %eax                                enc f3 41 0f bd c7                 gnu f3 41 0f bd c7                 llvm f3 41 0f bd c7
+agree        agree        popcnt %r15d, %eax                               enc f3 41 0f b8 c7                 gnu f3 41 0f b8 c7                 llvm f3 41 0f b8 c7
+agree        agree        bsr %r15d, %eax                                  enc 41 0f bd c7                    gnu 41 0f bd c7                    llvm 41 0f bd c7
+agree        agree        tzcnt %r14d, %ecx                                enc f3 41 0f bc ce                 gnu f3 41 0f bc ce                 llvm f3 41 0f bc ce
+agree        agree        lzcnt %r14d, %ecx                                enc f3 41 0f bd ce                 gnu f3 41 0f bd ce                 llvm f3 41 0f bd ce
+agree        agree        popcnt %r14d, %ecx                               enc f3 41 0f b8 ce                 gnu f3 41 0f b8 ce                 llvm f3 41 0f b8 ce
+agree        agree        bsr %r14d, %ecx                                  enc 41 0f bd ce                    gnu 41 0f bd ce                    llvm 41 0f bd ce
+agree        agree        tzcnt %r13d, %edx                                enc f3 41 0f bc d5                 gnu f3 41 0f bc d5                 llvm f3 41 0f bc d5
+agree        agree        lzcnt %r13d, %edx                                enc f3 41 0f bd d5                 gnu f3 41 0f bd d5                 llvm f3 41 0f bd d5
+agree        agree        popcnt %r13d, %edx                               enc f3 41 0f b8 d5                 gnu f3 41 0f b8 d5                 llvm f3 41 0f b8 d5
+agree        agree        bsr %r13d, %edx                                  enc 41 0f bd d5                    gnu 41 0f bd d5                    llvm 41 0f bd d5
+agree        agree        tzcnt %r12d, %ebx                                enc f3 41 0f bc dc                 gnu f3 41 0f bc dc                 llvm f3 41 0f bc dc
+agree        agree        lzcnt %r12d, %ebx                                enc f3 41 0f bd dc                 gnu f3 41 0f bd dc                 llvm f3 41 0f bd dc
+agree        agree        popcnt %r12d, %ebx                               enc f3 41 0f b8 dc                 gnu f3 41 0f b8 dc                 llvm f3 41 0f b8 dc
+agree        agree        bsr %r12d, %ebx                                  enc 41 0f bd dc                    gnu 41 0f bd dc                    llvm 41 0f bd dc
+agree        agree        tzcnt %r11d, %esp                                enc f3 41 0f bc e3                 gnu f3 41 0f bc e3                 llvm f3 41 0f bc e3
+agree        agree        lzcnt %r11d, %esp                                enc f3 41 0f bd e3                 gnu f3 41 0f bd e3                 llvm f3 41 0f bd e3
+agree        agree        popcnt %r11d, %esp                               enc f3 41 0f b8 e3                 gnu f3 41 0f b8 e3                 llvm f3 41 0f b8 e3
+agree        agree        bsr %r11d, %esp                                  enc 41 0f bd e3                    gnu 41 0f bd e3                    llvm 41 0f bd e3
+agree        agree        tzcnt %r10d, %ebp                                enc f3 41 0f bc ea                 gnu f3 41 0f bc ea                 llvm f3 41 0f bc ea
+agree        agree        lzcnt %r10d, %ebp                                enc f3 41 0f bd ea                 gnu f3 41 0f bd ea                 llvm f3 41 0f bd ea
+agree        agree        popcnt %r10d, %ebp                               enc f3 41 0f b8 ea                 gnu f3 41 0f b8 ea                 llvm f3 41 0f b8 ea
+agree        agree        bsr %r10d, %ebp                                  enc 41 0f bd ea                    gnu 41 0f bd ea                    llvm 41 0f bd ea
+agree        agree        tzcnt %r9d, %esi                                 enc f3 41 0f bc f1                 gnu f3 41 0f bc f1                 llvm f3 41 0f bc f1
+agree        agree        lzcnt %r9d, %esi                                 enc f3 41 0f bd f1                 gnu f3 41 0f bd f1                 llvm f3 41 0f bd f1
+agree        agree        popcnt %r9d, %esi                                enc f3 41 0f b8 f1                 gnu f3 41 0f b8 f1                 llvm f3 41 0f b8 f1
+agree        agree        bsr %r9d, %esi                                   enc 41 0f bd f1                    gnu 41 0f bd f1                    llvm 41 0f bd f1
+agree        agree        tzcnt %r8d, %edi                                 enc f3 41 0f bc f8                 gnu f3 41 0f bc f8                 llvm f3 41 0f bc f8
+agree        agree        lzcnt %r8d, %edi                                 enc f3 41 0f bd f8                 gnu f3 41 0f bd f8                 llvm f3 41 0f bd f8
+agree        agree        popcnt %r8d, %edi                                enc f3 41 0f b8 f8                 gnu f3 41 0f b8 f8                 llvm f3 41 0f b8 f8
+agree        agree        bsr %r8d, %edi                                   enc 41 0f bd f8                    gnu 41 0f bd f8                    llvm 41 0f bd f8
+agree        agree        tzcnt %edi, %r8d                                 enc f3 44 0f bc c7                 gnu f3 44 0f bc c7                 llvm f3 44 0f bc c7
+agree        agree        lzcnt %edi, %r8d                                 enc f3 44 0f bd c7                 gnu f3 44 0f bd c7                 llvm f3 44 0f bd c7
+agree        agree        popcnt %edi, %r8d                                enc f3 44 0f b8 c7                 gnu f3 44 0f b8 c7                 llvm f3 44 0f b8 c7
+agree        agree        bsr %edi, %r8d                                   enc 44 0f bd c7                    gnu 44 0f bd c7                    llvm 44 0f bd c7
+agree        agree        tzcnt %esi, %r9d                                 enc f3 44 0f bc ce                 gnu f3 44 0f bc ce                 llvm f3 44 0f bc ce
+agree        agree        lzcnt %esi, %r9d                                 enc f3 44 0f bd ce                 gnu f3 44 0f bd ce                 llvm f3 44 0f bd ce
+agree        agree        popcnt %esi, %r9d                                enc f3 44 0f b8 ce                 gnu f3 44 0f b8 ce                 llvm f3 44 0f b8 ce
+agree        agree        bsr %esi, %r9d                                   enc 44 0f bd ce                    gnu 44 0f bd ce                    llvm 44 0f bd ce
+agree        agree        tzcnt %ebp, %r10d                                enc f3 44 0f bc d5                 gnu f3 44 0f bc d5                 llvm f3 44 0f bc d5
+agree        agree        lzcnt %ebp, %r10d                                enc f3 44 0f bd d5                 gnu f3 44 0f bd d5                 llvm f3 44 0f bd d5
+agree        agree        popcnt %ebp, %r10d                               enc f3 44 0f b8 d5                 gnu f3 44 0f b8 d5                 llvm f3 44 0f b8 d5
+agree        agree        bsr %ebp, %r10d                                  enc 44 0f bd d5                    gnu 44 0f bd d5                    llvm 44 0f bd d5
+agree        agree        tzcnt %esp, %r11d                                enc f3 44 0f bc dc                 gnu f3 44 0f bc dc                 llvm f3 44 0f bc dc
+agree        agree        lzcnt %esp, %r11d                                enc f3 44 0f bd dc                 gnu f3 44 0f bd dc                 llvm f3 44 0f bd dc
+agree        agree        popcnt %esp, %r11d                               enc f3 44 0f b8 dc                 gnu f3 44 0f b8 dc                 llvm f3 44 0f b8 dc
+agree        agree        bsr %esp, %r11d                                  enc 44 0f bd dc                    gnu 44 0f bd dc                    llvm 44 0f bd dc
+agree        agree        tzcnt %ebx, %r12d                                enc f3 44 0f bc e3                 gnu f3 44 0f bc e3                 llvm f3 44 0f bc e3
+agree        agree        lzcnt %ebx, %r12d                                enc f3 44 0f bd e3                 gnu f3 44 0f bd e3                 llvm f3 44 0f bd e3
+agree        agree        popcnt %ebx, %r12d                               enc f3 44 0f b8 e3                 gnu f3 44 0f b8 e3                 llvm f3 44 0f b8 e3
+agree        agree        bsr %ebx, %r12d                                  enc 44 0f bd e3                    gnu 44 0f bd e3                    llvm 44 0f bd e3
+agree        agree        tzcnt %edx, %r13d                                enc f3 44 0f bc ea                 gnu f3 44 0f bc ea                 llvm f3 44 0f bc ea
+agree        agree        lzcnt %edx, %r13d                                enc f3 44 0f bd ea                 gnu f3 44 0f bd ea                 llvm f3 44 0f bd ea
+agree        agree        popcnt %edx, %r13d                               enc f3 44 0f b8 ea                 gnu f3 44 0f b8 ea                 llvm f3 44 0f b8 ea
+agree        agree        bsr %edx, %r13d                                  enc 44 0f bd ea                    gnu 44 0f bd ea                    llvm 44 0f bd ea
+agree        agree        tzcnt %ecx, %r14d                                enc f3 44 0f bc f1                 gnu f3 44 0f bc f1                 llvm f3 44 0f bc f1
+agree        agree        lzcnt %ecx, %r14d                                enc f3 44 0f bd f1                 gnu f3 44 0f bd f1                 llvm f3 44 0f bd f1
+agree        agree        popcnt %ecx, %r14d                               enc f3 44 0f b8 f1                 gnu f3 44 0f b8 f1                 llvm f3 44 0f b8 f1
+agree        agree        bsr %ecx, %r14d                                  enc 44 0f bd f1                    gnu 44 0f bd f1                    llvm 44 0f bd f1
+agree        agree        tzcnt %eax, %r15d                                enc f3 44 0f bc f8                 gnu f3 44 0f bc f8                 llvm f3 44 0f bc f8
+agree        agree        lzcnt %eax, %r15d                                enc f3 44 0f bd f8                 gnu f3 44 0f bd f8                 llvm f3 44 0f bd f8
+agree        agree        popcnt %eax, %r15d                               enc f3 44 0f b8 f8                 gnu f3 44 0f b8 f8                 llvm f3 44 0f b8 f8
+agree        agree        bsr %eax, %r15d                                  enc 44 0f bd f8                    gnu 44 0f bd f8                    llvm 44 0f bd f8
+agree        agree        tzcnt %eax, %eax                                 enc f3 0f bc c0                    gnu f3 0f bc c0                    llvm f3 0f bc c0
+agree        agree        lzcnt %eax, %eax                                 enc f3 0f bd c0                    gnu f3 0f bd c0                    llvm f3 0f bd c0
+agree        agree        popcnt %eax, %eax                                enc f3 0f b8 c0                    gnu f3 0f b8 c0                    llvm f3 0f b8 c0
+agree        agree        bsr %eax, %eax                                   enc 0f bd c0                       gnu 0f bd c0                       llvm 0f bd c0
+agree        agree        tzcnt %r9d, %r9d                                 enc f3 45 0f bc c9                 gnu f3 45 0f bc c9                 llvm f3 45 0f bc c9
+agree        agree        lzcnt %r9d, %r9d                                 enc f3 45 0f bd c9                 gnu f3 45 0f bd c9                 llvm f3 45 0f bd c9
+agree        agree        popcnt %r9d, %r9d                                enc f3 45 0f b8 c9                 gnu f3 45 0f b8 c9                 llvm f3 45 0f b8 c9
+agree        agree        bsr %r9d, %r9d                                   enc 45 0f bd c9                    gnu 45 0f bd c9                    llvm 45 0f bd c9
+agree        agree        tzcnt %r10d, %ecx                                enc f3 41 0f bc ca                 gnu f3 41 0f bc ca                 llvm f3 41 0f bc ca
+agree        agree        lzcnt %r10d, %ecx                                enc f3 41 0f bd ca                 gnu f3 41 0f bd ca                 llvm f3 41 0f bd ca
+agree        agree        popcnt %r10d, %ecx                               enc f3 41 0f b8 ca                 gnu f3 41 0f b8 ca                 llvm f3 41 0f b8 ca
+agree        agree        bsr %r10d, %ecx                                  enc 41 0f bd ca                    gnu 41 0f bd ca                    llvm 41 0f bd ca
+agree        agree        tzcnt (%rdi), %eax                               enc f3 0f bc 07                    gnu f3 0f bc 07                    llvm f3 0f bc 07
+agree        agree        lzcnt (%rdi), %eax                               enc f3 0f bd 07                    gnu f3 0f bd 07                    llvm f3 0f bd 07
+agree        agree        popcnt (%rdi), %eax                              enc f3 0f b8 07                    gnu f3 0f b8 07                    llvm f3 0f b8 07
+agree        agree        bsr (%rdi), %eax                                 enc 0f bd 07                       gnu 0f bd 07                       llvm 0f bd 07
+agree        agree        tzcnt 8(%rsp), %ecx                              enc f3 0f bc 4c 24 08              gnu f3 0f bc 4c 24 08              llvm f3 0f bc 4c 24 08
+agree        agree        lzcnt 8(%rsp), %ecx                              enc f3 0f bd 4c 24 08              gnu f3 0f bd 4c 24 08              llvm f3 0f bd 4c 24 08
+agree        agree        popcnt 8(%rsp), %ecx                             enc f3 0f b8 4c 24 08              gnu f3 0f b8 4c 24 08              llvm f3 0f b8 4c 24 08
+agree        agree        bsr 8(%rsp), %ecx                                enc 0f bd 4c 24 08                 gnu 0f bd 4c 24 08                 llvm 0f bd 4c 24 08
+agree        agree        tzcnt (%rbp), %edx                               enc f3 0f bc 55 00                 gnu f3 0f bc 55 00                 llvm f3 0f bc 55 00
+agree        agree        lzcnt (%rbp), %edx                               enc f3 0f bd 55 00                 gnu f3 0f bd 55 00                 llvm f3 0f bd 55 00
+agree        agree        popcnt (%rbp), %edx                              enc f3 0f b8 55 00                 gnu f3 0f b8 55 00                 llvm f3 0f b8 55 00
+agree        agree        bsr (%rbp), %edx                                 enc 0f bd 55 00                    gnu 0f bd 55 00                    llvm 0f bd 55 00
+agree        agree        tzcnt 256(%r13), %ebx                            enc f3 41 0f bc 9d 00 01 00 00     gnu f3 41 0f bc 9d 00 01 00 00     llvm f3 41 0f bc 9d 00 01 00 00
+agree        agree        lzcnt 256(%r13), %ebx                            enc f3 41 0f bd 9d 00 01 00 00     gnu f3 41 0f bd 9d 00 01 00 00     llvm f3 41 0f bd 9d 00 01 00 00
+agree        agree        popcnt 256(%r13), %ebx                           enc f3 41 0f b8 9d 00 01 00 00     gnu f3 41 0f b8 9d 00 01 00 00     llvm f3 41 0f b8 9d 00 01 00 00
+agree        agree        bsr 256(%r13), %ebx                              enc 41 0f bd 9d 00 01 00 00        gnu 41 0f bd 9d 00 01 00 00        llvm 41 0f bd 9d 00 01 00 00
+agree        agree        tzcnt -4(%r12), %esp                             enc f3 41 0f bc 64 24 fc           gnu f3 41 0f bc 64 24 fc           llvm f3 41 0f bc 64 24 fc
+agree        agree        lzcnt -4(%r12), %esp                             enc f3 41 0f bd 64 24 fc           gnu f3 41 0f bd 64 24 fc           llvm f3 41 0f bd 64 24 fc
+agree        agree        popcnt -4(%r12), %esp                            enc f3 41 0f b8 64 24 fc           gnu f3 41 0f b8 64 24 fc           llvm f3 41 0f b8 64 24 fc
+agree        agree        bsr -4(%r12), %esp                               enc 41 0f bd 64 24 fc              gnu 41 0f bd 64 24 fc              llvm 41 0f bd 64 24 fc
+agree        agree        tzcnt -8(%rax,%rcx,4), %ebp                      enc f3 0f bc 6c 88 f8              gnu f3 0f bc 6c 88 f8              llvm f3 0f bc 6c 88 f8
+agree        agree        lzcnt -8(%rax,%rcx,4), %ebp                      enc f3 0f bd 6c 88 f8              gnu f3 0f bd 6c 88 f8              llvm f3 0f bd 6c 88 f8
+agree        agree        popcnt -8(%rax,%rcx,4), %ebp                     enc f3 0f b8 6c 88 f8              gnu f3 0f b8 6c 88 f8              llvm f3 0f b8 6c 88 f8
+agree        agree        bsr -8(%rax,%rcx,4), %ebp                        enc 0f bd 6c 88 f8                 gnu 0f bd 6c 88 f8                 llvm 0f bd 6c 88 f8
+agree        agree        tzcnt 74565(%r9,%r14,8), %esi                    enc f3 43 0f bc b4 f1 45 23 01 00  gnu f3 43 0f bc b4 f1 45 23 01 00  llvm f3 43 0f bc b4 f1 45 23 01 00
+agree        agree        lzcnt 74565(%r9,%r14,8), %esi                    enc f3 43 0f bd b4 f1 45 23 01 00  gnu f3 43 0f bd b4 f1 45 23 01 00  llvm f3 43 0f bd b4 f1 45 23 01 00
+agree        agree        popcnt 74565(%r9,%r14,8), %esi                   enc f3 43 0f b8 b4 f1 45 23 01 00  gnu f3 43 0f b8 b4 f1 45 23 01 00  llvm f3 43 0f b8 b4 f1 45 23 01 00
+agree        agree        bsr 74565(%r9,%r14,8), %esi                      enc 43 0f bd b4 f1 45 23 01 00     gnu 43 0f bd b4 f1 45 23 01 00     llvm 43 0f bd b4 f1 45 23 01 00
+agree        agree        tzcnt (%rsi,%r8,1), %edi                         enc f3 42 0f bc 3c 06              gnu f3 42 0f bc 3c 06              llvm f3 42 0f bc 3c 06
+agree        agree        lzcnt (%rsi,%r8,1), %edi                         enc f3 42 0f bd 3c 06              gnu f3 42 0f bd 3c 06              llvm f3 42 0f bd 3c 06
+agree        agree        popcnt (%rsi,%r8,1), %edi                        enc f3 42 0f b8 3c 06              gnu f3 42 0f b8 3c 06              llvm f3 42 0f b8 3c 06
+agree        agree        bsr (%rsi,%r8,1), %edi                           enc 42 0f bd 3c 06                 gnu 42 0f bd 3c 06                 llvm 42 0f bd 3c 06
+agree        agree        tzcnt 127(%rbx,%rdx,2), %r8d                     enc f3 44 0f bc 44 53 7f           gnu f3 44 0f bc 44 53 7f           llvm f3 44 0f bc 44 53 7f
+agree        agree        lzcnt 127(%rbx,%rdx,2), %r8d                     enc f3 44 0f bd 44 53 7f           gnu f3 44 0f bd 44 53 7f           llvm f3 44 0f bd 44 53 7f
+agree        agree        popcnt 127(%rbx,%rdx,2), %r8d                    enc f3 44 0f b8 44 53 7f           gnu f3 44 0f b8 44 53 7f           llvm f3 44 0f b8 44 53 7f
+agree        agree        bsr 127(%rbx,%rdx,2), %r8d                       enc 44 0f bd 44 53 7f              gnu 44 0f bd 44 53 7f              llvm 44 0f bd 44 53 7f
+agree        agree        tzcnt 4(%eax), %r11d                             enc 67 f3 44 0f bc 58 04           gnu 67 f3 44 0f bc 58 04           llvm 67 f3 44 0f bc 58 04
+agree        agree        bsr (%r8d,%edi,4), %ecx                          enc 67 41 0f bd 0c b8              gnu 67 41 0f bd 0c b8              llvm 67 41 0f bd 0c b8
+agree        agree        tzcnt %r15, %rax                                 enc f3 49 0f bc c7                 gnu f3 49 0f bc c7                 llvm f3 49 0f bc c7
+agree        agree        lzcnt %r15, %rax                                 enc f3 49 0f bd c7                 gnu f3 49 0f bd c7                 llvm f3 49 0f bd c7
+agree        agree        popcnt %r15, %rax                                enc f3 49 0f b8 c7                 gnu f3 49 0f b8 c7                 llvm f3 49 0f b8 c7
+agree        agree        bsr %r15, %rax                                   enc 49 0f bd c7                    gnu 49 0f bd c7                    llvm 49 0f bd c7
+agree        agree        tzcnt %r14, %rcx                                 enc f3 49 0f bc ce                 gnu f3 49 0f bc ce                 llvm f3 49 0f bc ce
+agree        agree        lzcnt %r14, %rcx                                 enc f3 49 0f bd ce                 gnu f3 49 0f bd ce                 llvm f3 49 0f bd ce
+agree        agree        popcnt %r14, %rcx                                enc f3 49 0f b8 ce                 gnu f3 49 0f b8 ce                 llvm f3 49 0f b8 ce
+agree        agree        bsr %r14, %rcx                                   enc 49 0f bd ce                    gnu 49 0f bd ce                    llvm 49 0f bd ce
+agree        agree        tzcnt %r13, %rdx                                 enc f3 49 0f bc d5                 gnu f3 49 0f bc d5                 llvm f3 49 0f bc d5
+agree        agree        lzcnt %r13, %rdx                                 enc f3 49 0f bd d5                 gnu f3 49 0f bd d5                 llvm f3 49 0f bd d5
+agree        agree        popcnt %r13, %rdx                                enc f3 49 0f b8 d5                 gnu f3 49 0f b8 d5                 llvm f3 49 0f b8 d5
+agree        agree        bsr %r13, %rdx                                   enc 49 0f bd d5                    gnu 49 0f bd d5                    llvm 49 0f bd d5
+agree        agree        tzcnt %r12, %rbx                                 enc f3 49 0f bc dc                 gnu f3 49 0f bc dc                 llvm f3 49 0f bc dc
+agree        agree        lzcnt %r12, %rbx                                 enc f3 49 0f bd dc                 gnu f3 49 0f bd dc                 llvm f3 49 0f bd dc
+agree        agree        popcnt %r12, %rbx                                enc f3 49 0f b8 dc                 gnu f3 49 0f b8 dc                 llvm f3 49 0f b8 dc
+agree        agree        bsr %r12, %rbx                                   enc 49 0f bd dc                    gnu 49 0f bd dc                    llvm 49 0f bd dc
+agree        agree        tzcnt %r11, %rsp                                 enc f3 49 0f bc e3                 gnu f3 49 0f bc e3                 llvm f3 49 0f bc e3
+agree        agree        lzcnt %r11, %rsp                                 enc f3 49 0f bd e3                 gnu f3 49 0f bd e3                 llvm f3 49 0f bd e3
+agree        agree        popcnt %r11, %rsp                                enc f3 49 0f b8 e3                 gnu f3 49 0f b8 e3                 llvm f3 49 0f b8 e3
+agree        agree        bsr %r11, %rsp                                   enc 49 0f bd e3                    gnu 49 0f bd e3                    llvm 49 0f bd e3
+agree        agree        tzcnt %r10, %rbp                                 enc f3 49 0f bc ea                 gnu f3 49 0f bc ea                 llvm f3 49 0f bc ea
+agree        agree        lzcnt %r10, %rbp                                 enc f3 49 0f bd ea                 gnu f3 49 0f bd ea                 llvm f3 49 0f bd ea
+agree        agree        popcnt %r10, %rbp                                enc f3 49 0f b8 ea                 gnu f3 49 0f b8 ea                 llvm f3 49 0f b8 ea
+agree        agree        bsr %r10, %rbp                                   enc 49 0f bd ea                    gnu 49 0f bd ea                    llvm 49 0f bd ea
+agree        agree        tzcnt %r9, %rsi                                  enc f3 49 0f bc f1                 gnu f3 49 0f bc f1                 llvm f3 49 0f bc f1
+agree        agree        lzcnt %r9, %rsi                                  enc f3 49 0f bd f1                 gnu f3 49 0f bd f1                 llvm f3 49 0f bd f1
+agree        agree        popcnt %r9, %rsi                                 enc f3 49 0f b8 f1                 gnu f3 49 0f b8 f1                 llvm f3 49 0f b8 f1
+agree        agree        bsr %r9, %rsi                                    enc 49 0f bd f1                    gnu 49 0f bd f1                    llvm 49 0f bd f1
+agree        agree        tzcnt %r8, %rdi                                  enc f3 49 0f bc f8                 gnu f3 49 0f bc f8                 llvm f3 49 0f bc f8
+agree        agree        lzcnt %r8, %rdi                                  enc f3 49 0f bd f8                 gnu f3 49 0f bd f8                 llvm f3 49 0f bd f8
+agree        agree        popcnt %r8, %rdi                                 enc f3 49 0f b8 f8                 gnu f3 49 0f b8 f8                 llvm f3 49 0f b8 f8
+agree        agree        bsr %r8, %rdi                                    enc 49 0f bd f8                    gnu 49 0f bd f8                    llvm 49 0f bd f8
+agree        agree        tzcnt %rdi, %r8                                  enc f3 4c 0f bc c7                 gnu f3 4c 0f bc c7                 llvm f3 4c 0f bc c7
+agree        agree        lzcnt %rdi, %r8                                  enc f3 4c 0f bd c7                 gnu f3 4c 0f bd c7                 llvm f3 4c 0f bd c7
+agree        agree        popcnt %rdi, %r8                                 enc f3 4c 0f b8 c7                 gnu f3 4c 0f b8 c7                 llvm f3 4c 0f b8 c7
+agree        agree        bsr %rdi, %r8                                    enc 4c 0f bd c7                    gnu 4c 0f bd c7                    llvm 4c 0f bd c7
+agree        agree        tzcnt %rsi, %r9                                  enc f3 4c 0f bc ce                 gnu f3 4c 0f bc ce                 llvm f3 4c 0f bc ce
+agree        agree        lzcnt %rsi, %r9                                  enc f3 4c 0f bd ce                 gnu f3 4c 0f bd ce                 llvm f3 4c 0f bd ce
+agree        agree        popcnt %rsi, %r9                                 enc f3 4c 0f b8 ce                 gnu f3 4c 0f b8 ce                 llvm f3 4c 0f b8 ce
+agree        agree        bsr %rsi, %r9                                    enc 4c 0f bd ce                    gnu 4c 0f bd ce                    llvm 4c 0f bd ce
+agree        agree        tzcnt %rbp, %r10                                 enc f3 4c 0f bc d5                 gnu f3 4c 0f bc d5                 llvm f3 4c 0f bc d5
+agree        agree        lzcnt %rbp, %r10                                 enc f3 4c 0f bd d5                 gnu f3 4c 0f bd d5                 llvm f3 4c 0f bd d5
+agree        agree        popcnt %rbp, %r10                                enc f3 4c 0f b8 d5                 gnu f3 4c 0f b8 d5                 llvm f3 4c 0f b8 d5
+agree        agree        bsr %rbp, %r10                                   enc 4c 0f bd d5                    gnu 4c 0f bd d5                    llvm 4c 0f bd d5
+agree        agree        tzcnt %rsp, %r11                                 enc f3 4c 0f bc dc                 gnu f3 4c 0f bc dc                 llvm f3 4c 0f bc dc
+agree        agree        lzcnt %rsp, %r11                                 enc f3 4c 0f bd dc                 gnu f3 4c 0f bd dc                 llvm f3 4c 0f bd dc
+agree        agree        popcnt %rsp, %r11                                enc f3 4c 0f b8 dc                 gnu f3 4c 0f b8 dc                 llvm f3 4c 0f b8 dc
+agree        agree        bsr %rsp, %r11                                   enc 4c 0f bd dc                    gnu 4c 0f bd dc                    llvm 4c 0f bd dc
+agree        agree        tzcnt %rbx, %r12                                 enc f3 4c 0f bc e3                 gnu f3 4c 0f bc e3                 llvm f3 4c 0f bc e3
+agree        agree        lzcnt %rbx, %r12                                 enc f3 4c 0f bd e3                 gnu f3 4c 0f bd e3                 llvm f3 4c 0f bd e3
+agree        agree        popcnt %rbx, %r12                                enc f3 4c 0f b8 e3                 gnu f3 4c 0f b8 e3                 llvm f3 4c 0f b8 e3
+agree        agree        bsr %rbx, %r12                                   enc 4c 0f bd e3                    gnu 4c 0f bd e3                    llvm 4c 0f bd e3
+agree        agree        tzcnt %rdx, %r13                                 enc f3 4c 0f bc ea                 gnu f3 4c 0f bc ea                 llvm f3 4c 0f bc ea
+agree        agree        lzcnt %rdx, %r13                                 enc f3 4c 0f bd ea                 gnu f3 4c 0f bd ea                 llvm f3 4c 0f bd ea
+agree        agree        popcnt %rdx, %r13                                enc f3 4c 0f b8 ea                 gnu f3 4c 0f b8 ea                 llvm f3 4c 0f b8 ea
+agree        agree        bsr %rdx, %r13                                   enc 4c 0f bd ea                    gnu 4c 0f bd ea                    llvm 4c 0f bd ea
+agree        agree        tzcnt %rcx, %r14                                 enc f3 4c 0f bc f1                 gnu f3 4c 0f bc f1                 llvm f3 4c 0f bc f1
+agree        agree        lzcnt %rcx, %r14                                 enc f3 4c 0f bd f1                 gnu f3 4c 0f bd f1                 llvm f3 4c 0f bd f1
+agree        agree        popcnt %rcx, %r14                                enc f3 4c 0f b8 f1                 gnu f3 4c 0f b8 f1                 llvm f3 4c 0f b8 f1
+agree        agree        bsr %rcx, %r14                                   enc 4c 0f bd f1                    gnu 4c 0f bd f1                    llvm 4c 0f bd f1
+agree        agree        tzcnt %rax, %r15                                 enc f3 4c 0f bc f8                 gnu f3 4c 0f bc f8                 llvm f3 4c 0f bc f8
+agree        agree        lzcnt %rax, %r15                                 enc f3 4c 0f bd f8                 gnu f3 4c 0f bd f8                 llvm f3 4c 0f bd f8
+agree        agree        popcnt %rax, %r15                                enc f3 4c 0f b8 f8                 gnu f3 4c 0f b8 f8                 llvm f3 4c 0f b8 f8
+agree        agree        bsr %rax, %r15                                   enc 4c 0f bd f8                    gnu 4c 0f bd f8                    llvm 4c 0f bd f8
+agree        agree        tzcnt %rax, %rax                                 enc f3 48 0f bc c0                 gnu f3 48 0f bc c0                 llvm f3 48 0f bc c0
+agree        agree        lzcnt %rax, %rax                                 enc f3 48 0f bd c0                 gnu f3 48 0f bd c0                 llvm f3 48 0f bd c0
+agree        agree        popcnt %rax, %rax                                enc f3 48 0f b8 c0                 gnu f3 48 0f b8 c0                 llvm f3 48 0f b8 c0
+agree        agree        bsr %rax, %rax                                   enc 48 0f bd c0                    gnu 48 0f bd c0                    llvm 48 0f bd c0
+agree        agree        tzcnt %r9, %r9                                   enc f3 4d 0f bc c9                 gnu f3 4d 0f bc c9                 llvm f3 4d 0f bc c9
+agree        agree        lzcnt %r9, %r9                                   enc f3 4d 0f bd c9                 gnu f3 4d 0f bd c9                 llvm f3 4d 0f bd c9
+agree        agree        popcnt %r9, %r9                                  enc f3 4d 0f b8 c9                 gnu f3 4d 0f b8 c9                 llvm f3 4d 0f b8 c9
+agree        agree        bsr %r9, %r9                                     enc 4d 0f bd c9                    gnu 4d 0f bd c9                    llvm 4d 0f bd c9
+agree        agree        tzcnt %r10, %rcx                                 enc f3 49 0f bc ca                 gnu f3 49 0f bc ca                 llvm f3 49 0f bc ca
+agree        agree        lzcnt %r10, %rcx                                 enc f3 49 0f bd ca                 gnu f3 49 0f bd ca                 llvm f3 49 0f bd ca
+agree        agree        popcnt %r10, %rcx                                enc f3 49 0f b8 ca                 gnu f3 49 0f b8 ca                 llvm f3 49 0f b8 ca
+agree        agree        bsr %r10, %rcx                                   enc 49 0f bd ca                    gnu 49 0f bd ca                    llvm 49 0f bd ca
+agree        agree        tzcnt (%rdi), %rax                               enc f3 48 0f bc 07                 gnu f3 48 0f bc 07                 llvm f3 48 0f bc 07
+agree        agree        lzcnt (%rdi), %rax                               enc f3 48 0f bd 07                 gnu f3 48 0f bd 07                 llvm f3 48 0f bd 07
+agree        agree        popcnt (%rdi), %rax                              enc f3 48 0f b8 07                 gnu f3 48 0f b8 07                 llvm f3 48 0f b8 07
+agree        agree        bsr (%rdi), %rax                                 enc 48 0f bd 07                    gnu 48 0f bd 07                    llvm 48 0f bd 07
+agree        agree        tzcnt 8(%rsp), %rcx                              enc f3 48 0f bc 4c 24 08           gnu f3 48 0f bc 4c 24 08           llvm f3 48 0f bc 4c 24 08
+agree        agree        lzcnt 8(%rsp), %rcx                              enc f3 48 0f bd 4c 24 08           gnu f3 48 0f bd 4c 24 08           llvm f3 48 0f bd 4c 24 08
+agree        agree        popcnt 8(%rsp), %rcx                             enc f3 48 0f b8 4c 24 08           gnu f3 48 0f b8 4c 24 08           llvm f3 48 0f b8 4c 24 08
+agree        agree        bsr 8(%rsp), %rcx                                enc 48 0f bd 4c 24 08              gnu 48 0f bd 4c 24 08              llvm 48 0f bd 4c 24 08
+agree        agree        tzcnt (%rbp), %rdx                               enc f3 48 0f bc 55 00              gnu f3 48 0f bc 55 00              llvm f3 48 0f bc 55 00
+agree        agree        lzcnt (%rbp), %rdx                               enc f3 48 0f bd 55 00              gnu f3 48 0f bd 55 00              llvm f3 48 0f bd 55 00
+agree        agree        popcnt (%rbp), %rdx                              enc f3 48 0f b8 55 00              gnu f3 48 0f b8 55 00              llvm f3 48 0f b8 55 00
+agree        agree        bsr (%rbp), %rdx                                 enc 48 0f bd 55 00                 gnu 48 0f bd 55 00                 llvm 48 0f bd 55 00
+agree        agree        tzcnt 256(%r13), %rbx                            enc f3 49 0f bc 9d 00 01 00 00     gnu f3 49 0f bc 9d 00 01 00 00     llvm f3 49 0f bc 9d 00 01 00 00
+agree        agree        lzcnt 256(%r13), %rbx                            enc f3 49 0f bd 9d 00 01 00 00     gnu f3 49 0f bd 9d 00 01 00 00     llvm f3 49 0f bd 9d 00 01 00 00
+agree        agree        popcnt 256(%r13), %rbx                           enc f3 49 0f b8 9d 00 01 00 00     gnu f3 49 0f b8 9d 00 01 00 00     llvm f3 49 0f b8 9d 00 01 00 00
+agree        agree        bsr 256(%r13), %rbx                              enc 49 0f bd 9d 00 01 00 00        gnu 49 0f bd 9d 00 01 00 00        llvm 49 0f bd 9d 00 01 00 00
+agree        agree        tzcnt -4(%r12), %rsp                             enc f3 49 0f bc 64 24 fc           gnu f3 49 0f bc 64 24 fc           llvm f3 49 0f bc 64 24 fc
+agree        agree        lzcnt -4(%r12), %rsp                             enc f3 49 0f bd 64 24 fc           gnu f3 49 0f bd 64 24 fc           llvm f3 49 0f bd 64 24 fc
+agree        agree        popcnt -4(%r12), %rsp                            enc f3 49 0f b8 64 24 fc           gnu f3 49 0f b8 64 24 fc           llvm f3 49 0f b8 64 24 fc
+agree        agree        bsr -4(%r12), %rsp                               enc 49 0f bd 64 24 fc              gnu 49 0f bd 64 24 fc              llvm 49 0f bd 64 24 fc
+agree        agree        tzcnt -8(%rax,%rcx,4), %rbp                      enc f3 48 0f bc 6c 88 f8           gnu f3 48 0f bc 6c 88 f8           llvm f3 48 0f bc 6c 88 f8
+agree        agree        lzcnt -8(%rax,%rcx,4), %rbp                      enc f3 48 0f bd 6c 88 f8           gnu f3 48 0f bd 6c 88 f8           llvm f3 48 0f bd 6c 88 f8
+agree        agree        popcnt -8(%rax,%rcx,4), %rbp                     enc f3 48 0f b8 6c 88 f8           gnu f3 48 0f b8 6c 88 f8           llvm f3 48 0f b8 6c 88 f8
+agree        agree        bsr -8(%rax,%rcx,4), %rbp                        enc 48 0f bd 6c 88 f8              gnu 48 0f bd 6c 88 f8              llvm 48 0f bd 6c 88 f8
+agree        agree        tzcnt 74565(%r9,%r14,8), %rsi                    enc f3 4b 0f bc b4 f1 45 23 01 00  gnu f3 4b 0f bc b4 f1 45 23 01 00  llvm f3 4b 0f bc b4 f1 45 23 01 00
+agree        agree        lzcnt 74565(%r9,%r14,8), %rsi                    enc f3 4b 0f bd b4 f1 45 23 01 00  gnu f3 4b 0f bd b4 f1 45 23 01 00  llvm f3 4b 0f bd b4 f1 45 23 01 00
+agree        agree        popcnt 74565(%r9,%r14,8), %rsi                   enc f3 4b 0f b8 b4 f1 45 23 01 00  gnu f3 4b 0f b8 b4 f1 45 23 01 00  llvm f3 4b 0f b8 b4 f1 45 23 01 00
+agree        agree        bsr 74565(%r9,%r14,8), %rsi                      enc 4b 0f bd b4 f1 45 23 01 00     gnu 4b 0f bd b4 f1 45 23 01 00     llvm 4b 0f bd b4 f1 45 23 01 00
+agree        agree        tzcnt (%rsi,%r8,1), %rdi                         enc f3 4a 0f bc 3c 06              gnu f3 4a 0f bc 3c 06              llvm f3 4a 0f bc 3c 06
+agree        agree        lzcnt (%rsi,%r8,1), %rdi                         enc f3 4a 0f bd 3c 06              gnu f3 4a 0f bd 3c 06              llvm f3 4a 0f bd 3c 06
+agree        agree        popcnt (%rsi,%r8,1), %rdi                        enc f3 4a 0f b8 3c 06              gnu f3 4a 0f b8 3c 06              llvm f3 4a 0f b8 3c 06
+agree        agree        bsr (%rsi,%r8,1), %rdi                           enc 4a 0f bd 3c 06                 gnu 4a 0f bd 3c 06                 llvm 4a 0f bd 3c 06
+agree        agree        tzcnt 127(%rbx,%rdx,2), %r8                      enc f3 4c 0f bc 44 53 7f           gnu f3 4c 0f bc 44 53 7f           llvm f3 4c 0f bc 44 53 7f
+agree        agree        lzcnt 127(%rbx,%rdx,2), %r8                      enc f3 4c 0f bd 44 53 7f           gnu f3 4c 0f bd 44 53 7f           llvm f3 4c 0f bd 44 53 7f
+agree        agree        popcnt 127(%rbx,%rdx,2), %r8                     enc f3 4c 0f b8 44 53 7f           gnu f3 4c 0f b8 44 53 7f           llvm f3 4c 0f b8 44 53 7f
+agree        agree        bsr 127(%rbx,%rdx,2), %r8                        enc 4c 0f bd 44 53 7f              gnu 4c 0f bd 44 53 7f              llvm 4c 0f bd 44 53 7f
+agree        agree        tzcnt 4(%eax), %r11                              enc 67 f3 4c 0f bc 58 04           gnu 67 f3 4c 0f bc 58 04           llvm 67 f3 4c 0f bc 58 04
+agree        agree        bsr (%r8d,%edi,4), %rcx                          enc 67 49 0f bd 0c b8              gnu 67 49 0f bd 0c b8              llvm 67 49 0f bd 0c b8
+agree        agree        xchgw %r15w, %ax                                 enc 66 41 97                       gnu 66 41 97                       llvm 66 41 97
+agree        agree(hint)  xchgw %r14w, %cx                                 enc 66 44 87 f1                    gnu 66 44 87 f1                    llvm 66 41 87 ce
+agree        agree(hint)  xchgw %r13w, %dx                                 enc 66 44 87 ea                    gnu 66 44 87 ea                    llvm 66 41 87 d5
+agree        agree(hint)  xchgw %r12w, %bx                                 enc 66 44 87 e3                    gnu 66 44 87 e3                    llvm 66 41 87 dc
+agree        agree(hint)  xchgw %r11w, %sp                                 enc 66 44 87 dc                    gnu 66 44 87 dc                    llvm 66 41 87 e3
+agree        agree(hint)  xchgw %r10w, %bp                                 enc 66 44 87 d5                    gnu 66 44 87 d5                    llvm 66 41 87 ea
+agree        agree(hint)  xchgw %r9w, %si                                  enc 66 44 87 ce                    gnu 66 44 87 ce                    llvm 66 41 87 f1
+agree        agree(hint)  xchgw %r8w, %di                                  enc 66 44 87 c7                    gnu 66 44 87 c7                    llvm 66 41 87 f8
+agree        agree(hint)  xchgw %di, %r8w                                  enc 66 41 87 f8                    gnu 66 41 87 f8                    llvm 66 44 87 c7
+agree        agree(hint)  xchgw %si, %r9w                                  enc 66 41 87 f1                    gnu 66 41 87 f1                    llvm 66 44 87 ce
+agree        agree(hint)  xchgw %bp, %r10w                                 enc 66 41 87 ea                    gnu 66 41 87 ea                    llvm 66 44 87 d5
+agree        agree(hint)  xchgw %sp, %r11w                                 enc 66 41 87 e3                    gnu 66 41 87 e3                    llvm 66 44 87 dc
+agree        agree(hint)  xchgw %bx, %r12w                                 enc 66 41 87 dc                    gnu 66 41 87 dc                    llvm 66 44 87 e3
+agree        agree(hint)  xchgw %dx, %r13w                                 enc 66 41 87 d5                    gnu 66 41 87 d5                    llvm 66 44 87 ea
+agree        agree(hint)  xchgw %cx, %r14w                                 enc 66 41 87 ce                    gnu 66 41 87 ce                    llvm 66 44 87 f1
+agree        agree        xchgw %ax, %r15w                                 enc 66 41 97                       gnu 66 41 97                       llvm 66 41 97
+agree        agree        xchgw %ax, %ax                                   enc 66 90                          gnu 66 90                          llvm 66 90
+agree        agree        xchgw %r9w, %r9w                                 enc 66 45 87 c9                    gnu 66 45 87 c9                    llvm 66 45 87 c9
+agree        agree(hint)  xchgw %r10w, %cx                                 enc 66 44 87 d1                    gnu 66 44 87 d1                    llvm 66 41 87 ca
+agree        agree        xchgw %ax, (%rdi)                                enc 66 87 07                       gnu 66 87 07                       llvm 66 87 07
+agree        agree        xchgw %cx, 8(%rsp)                               enc 66 87 4c 24 08                 gnu 66 87 4c 24 08                 llvm 66 87 4c 24 08
+agree        agree        xchgw %dx, (%rbp)                                enc 66 87 55 00                    gnu 66 87 55 00                    llvm 66 87 55 00
+agree        agree        xchgw %bx, 256(%r13)                             enc 66 41 87 9d 00 01 00 00        gnu 66 41 87 9d 00 01 00 00        llvm 66 41 87 9d 00 01 00 00
+agree        agree        xchgw %sp, -4(%r12)                              enc 66 41 87 64 24 fc              gnu 66 41 87 64 24 fc              llvm 66 41 87 64 24 fc
+agree        agree        xchgw %bp, -8(%rax,%rcx,4)                       enc 66 87 6c 88 f8                 gnu 66 87 6c 88 f8                 llvm 66 87 6c 88 f8
+agree        agree        xchgw %si, 74565(%r9,%r14,8)                     enc 66 43 87 b4 f1 45 23 01 00     gnu 66 43 87 b4 f1 45 23 01 00     llvm 66 43 87 b4 f1 45 23 01 00
+agree        agree        xchgw %di, (%rsi,%r8,1)                          enc 66 42 87 3c 06                 gnu 66 42 87 3c 06                 llvm 66 42 87 3c 06
+agree        agree        xchgw %r8w, 127(%rbx,%rdx,2)                     enc 66 44 87 44 53 7f              gnu 66 44 87 44 53 7f              llvm 66 44 87 44 53 7f
+agree        agree        xchgl %r15d, %eax                                enc 41 97                          gnu 41 97                          llvm 41 97
+agree        agree(hint)  xchgl %r14d, %ecx                                enc 44 87 f1                       gnu 44 87 f1                       llvm 41 87 ce
+agree        agree(hint)  xchgl %r13d, %edx                                enc 44 87 ea                       gnu 44 87 ea                       llvm 41 87 d5
+agree        agree(hint)  xchgl %r12d, %ebx                                enc 44 87 e3                       gnu 44 87 e3                       llvm 41 87 dc
+agree        agree(hint)  xchgl %r11d, %esp                                enc 44 87 dc                       gnu 44 87 dc                       llvm 41 87 e3
+agree        agree(hint)  xchgl %r10d, %ebp                                enc 44 87 d5                       gnu 44 87 d5                       llvm 41 87 ea
+agree        agree(hint)  xchgl %r9d, %esi                                 enc 44 87 ce                       gnu 44 87 ce                       llvm 41 87 f1
+agree        agree(hint)  xchgl %r8d, %edi                                 enc 44 87 c7                       gnu 44 87 c7                       llvm 41 87 f8
+agree        agree(hint)  xchgl %edi, %r8d                                 enc 41 87 f8                       gnu 41 87 f8                       llvm 44 87 c7
+agree        agree(hint)  xchgl %esi, %r9d                                 enc 41 87 f1                       gnu 41 87 f1                       llvm 44 87 ce
+agree        agree(hint)  xchgl %ebp, %r10d                                enc 41 87 ea                       gnu 41 87 ea                       llvm 44 87 d5
+agree        agree(hint)  xchgl %esp, %r11d                                enc 41 87 e3                       gnu 41 87 e3                       llvm 44 87 dc
+agree        agree(hint)  xchgl %ebx, %r12d                                enc 41 87 dc                       gnu 41 87 dc                       llvm 44 87 e3
+agree        agree(hint)  xchgl %edx, %r13d                                enc 41 87 d5                       gnu 41 87 d5                       llvm 44 87 ea
+agree        agree(hint)  xchgl %ecx, %r14d                                enc 41 87 ce                       gnu 41 87 ce                       llvm 44 87 f1
+agree        agree        xchgl %eax, %r15d                                enc 41 97                          gnu 41 97                          llvm 41 97
+agree        agree        xchgl %eax, %eax                                 enc 87 c0                          gnu 87 c0                          llvm 87 c0
+agree        agree        xchgl %r9d, %r9d                                 enc 45 87 c9                       gnu 45 87 c9                       llvm 45 87 c9
+agree        agree(hint)  xchgl %r10d, %ecx                                enc 44 87 d1                       gnu 44 87 d1                       llvm 41 87 ca
+agree        agree        xchgl %eax, (%rdi)                               enc 87 07                          gnu 87 07                          llvm 87 07
+agree        agree        xchgl %ecx, 8(%rsp)                              enc 87 4c 24 08                    gnu 87 4c 24 08                    llvm 87 4c 24 08
+agree        agree        xchgl %edx, (%rbp)                               enc 87 55 00                       gnu 87 55 00                       llvm 87 55 00
+agree        agree        xchgl %ebx, 256(%r13)                            enc 41 87 9d 00 01 00 00           gnu 41 87 9d 00 01 00 00           llvm 41 87 9d 00 01 00 00
+agree        agree        xchgl %esp, -4(%r12)                             enc 41 87 64 24 fc                 gnu 41 87 64 24 fc                 llvm 41 87 64 24 fc
+agree        agree        xchgl %ebp, -8(%rax,%rcx,4)                      enc 87 6c 88 f8                    gnu 87 6c 88 f8                    llvm 87 6c 88 f8
+agree        agree        xchgl %esi, 74565(%r9,%r14,8)                    enc 43 87 b4 f1 45 23 01 00        gnu 43 87 b4 f1 45 23 01 00        llvm 43 87 b4 f1 45 23 01 00
+agree        agree        xchgl %edi, (%rsi,%r8,1)                         enc 42 87 3c 06                    gnu 42 87 3c 06                    llvm 42 87 3c 06
+agree        agree        xchgl %r8d, 127(%rbx,%rdx,2)                     enc 44 87 44 53 7f                 gnu 44 87 44 53 7f                 llvm 44 87 44 53 7f
+agree        agree        xchgq %r15, %rax                                 enc 49 97                          gnu 49 97                          llvm 49 97
+agree        agree(hint)  xchgq %r14, %rcx                                 enc 4c 87 f1                       gnu 4c 87 f1                       llvm 49 87 ce
+agree        agree(hint)  xchgq %r13, %rdx                                 enc 4c 87 ea                       gnu 4c 87 ea                       llvm 49 87 d5
+agree        agree(hint)  xchgq %r12, %rbx                                 enc 4c 87 e3                       gnu 4c 87 e3                       llvm 49 87 dc
+agree        agree(hint)  xchgq %r11, %rsp                                 enc 4c 87 dc                       gnu 4c 87 dc                       llvm 49 87 e3
+agree        agree(hint)  xchgq %r10, %rbp                                 enc 4c 87 d5                       gnu 4c 87 d5                       llvm 49 87 ea
+agree        agree(hint)  xchgq %r9, %rsi                                  enc 4c 87 ce                       gnu 4c 87 ce                       llvm 49 87 f1
+agree        agree(hint)  xchgq %r8, %rdi                                  enc 4c 87 c7                       gnu 4c 87 c7                       llvm 49 87 f8
+agree        agree(hint)  xchgq %rdi, %r8                                  enc 49 87 f8                       gnu 49 87 f8                       llvm 4c 87 c7
+agree        agree(hint)  xchgq %rsi, %r9                                  enc 49 87 f1                       gnu 49 87 f1                       llvm 4c 87 ce
+agree        agree(hint)  xchgq %rbp, %r10                                 enc 49 87 ea                       gnu 49 87 ea                       llvm 4c 87 d5
+agree        agree(hint)  xchgq %rsp, %r11                                 enc 49 87 e3                       gnu 49 87 e3                       llvm 4c 87 dc
+agree        agree(hint)  xchgq %rbx, %r12                                 enc 49 87 dc                       gnu 49 87 dc                       llvm 4c 87 e3
+agree        agree(hint)  xchgq %rdx, %r13                                 enc 49 87 d5                       gnu 49 87 d5                       llvm 4c 87 ea
+agree        agree(hint)  xchgq %rcx, %r14                                 enc 49 87 ce                       gnu 49 87 ce                       llvm 4c 87 f1
+agree        agree        xchgq %rax, %r15                                 enc 49 97                          gnu 49 97                          llvm 49 97
+agree        agree        xchgq %rax, %rax                                 enc 90                             gnu 90                             llvm 90
+agree        agree        xchgq %r9, %r9                                   enc 4d 87 c9                       gnu 4d 87 c9                       llvm 4d 87 c9
+agree        agree(hint)  xchgq %r10, %rcx                                 enc 4c 87 d1                       gnu 4c 87 d1                       llvm 49 87 ca
+agree        agree        xchgq %rax, (%rdi)                               enc 48 87 07                       gnu 48 87 07                       llvm 48 87 07
+agree        agree        xchgq %rcx, 8(%rsp)                              enc 48 87 4c 24 08                 gnu 48 87 4c 24 08                 llvm 48 87 4c 24 08
+agree        agree        xchgq %rdx, (%rbp)                               enc 48 87 55 00                    gnu 48 87 55 00                    llvm 48 87 55 00
+agree        agree        xchgq %rbx, 256(%r13)                            enc 49 87 9d 00 01 00 00           gnu 49 87 9d 00 01 00 00           llvm 49 87 9d 00 01 00 00
+agree        agree        xchgq %rsp, -4(%r12)                             enc 49 87 64 24 fc                 gnu 49 87 64 24 fc                 llvm 49 87 64 24 fc
+agree        agree        xchgq %rbp, -8(%rax,%rcx,4)                      enc 48 87 6c 88 f8                 gnu 48 87 6c 88 f8                 llvm 48 87 6c 88 f8
+agree        agree        xchgq %rsi, 74565(%r9,%r14,8)                    enc 4b 87 b4 f1 45 23 01 00        gnu 4b 87 b4 f1 45 23 01 00        llvm 4b 87 b4 f1 45 23 01 00
+agree        agree        xchgq %rdi, (%rsi,%r8,1)                         enc 4a 87 3c 06                    gnu 4a 87 3c 06                    llvm 4a 87 3c 06
+agree        agree        xchgq %r8, 127(%rbx,%rdx,2)                      enc 4c 87 44 53 7f                 gnu 4c 87 44 53 7f                 llvm 4c 87 44 53 7f
+agree        agree        xchgb %al, %al                                   enc 86 c0                          gnu 86 c0                          llvm 86 c0
+agree        agree(hint)  xchgb %cl, %al                                   enc 86 c8                          gnu 86 c8                          llvm 86 c1
+agree        agree(hint)  xchgb %ah, %al                                   enc 86 e0                          gnu 86 e0                          llvm 86 c4
+agree        agree(hint)  xchgb %ch, %al                                   enc 86 e8                          gnu 86 e8                          llvm 86 c5
+agree        agree(hint)  xchgb %dh, %al                                   enc 86 f0                          gnu 86 f0                          llvm 86 c6
+agree        agree(hint)  xchgb %bh, %al                                   enc 86 f8                          gnu 86 f8                          llvm 86 c7
+agree        agree(hint)  xchgb %sil, %al                                  enc 40 86 f0                       gnu 40 86 f0                       llvm 40 86 c6
+agree        agree(hint)  xchgb %dil, %al                                  enc 40 86 f8                       gnu 40 86 f8                       llvm 40 86 c7
+agree        agree(hint)  xchgb %r8b, %al                                  enc 44 86 c0                       gnu 44 86 c0                       llvm 41 86 c0
+agree        agree(hint)  xchgb %r15b, %al                                 enc 44 86 f8                       gnu 44 86 f8                       llvm 41 86 c7
+agree        agree(hint)  xchgb %bl, %al                                   enc 86 d8                          gnu 86 d8                          llvm 86 c3
+agree        agree(hint)  xchgb %al, %cl                                   enc 86 c1                          gnu 86 c1                          llvm 86 c8
+agree        agree        xchgb %cl, %cl                                   enc 86 c9                          gnu 86 c9                          llvm 86 c9
+agree        agree(hint)  xchgb %ah, %cl                                   enc 86 e1                          gnu 86 e1                          llvm 86 cc
+agree        agree(hint)  xchgb %ch, %cl                                   enc 86 e9                          gnu 86 e9                          llvm 86 cd
+agree        agree(hint)  xchgb %dh, %cl                                   enc 86 f1                          gnu 86 f1                          llvm 86 ce
+agree        agree(hint)  xchgb %bh, %cl                                   enc 86 f9                          gnu 86 f9                          llvm 86 cf
+agree        agree(hint)  xchgb %sil, %cl                                  enc 40 86 f1                       gnu 40 86 f1                       llvm 40 86 ce
+agree        agree(hint)  xchgb %dil, %cl                                  enc 40 86 f9                       gnu 40 86 f9                       llvm 40 86 cf
+agree        agree(hint)  xchgb %r8b, %cl                                  enc 44 86 c1                       gnu 44 86 c1                       llvm 41 86 c8
+agree        agree(hint)  xchgb %r15b, %cl                                 enc 44 86 f9                       gnu 44 86 f9                       llvm 41 86 cf
+agree        agree(hint)  xchgb %bl, %cl                                   enc 86 d9                          gnu 86 d9                          llvm 86 cb
+agree        agree(hint)  xchgb %al, %ah                                   enc 86 c4                          gnu 86 c4                          llvm 86 e0
+agree        agree(hint)  xchgb %cl, %ah                                   enc 86 cc                          gnu 86 cc                          llvm 86 e1
+agree        agree        xchgb %ah, %ah                                   enc 86 e4                          gnu 86 e4                          llvm 86 e4
+agree        agree(hint)  xchgb %ch, %ah                                   enc 86 ec                          gnu 86 ec                          llvm 86 e5
+agree        agree(hint)  xchgb %dh, %ah                                   enc 86 f4                          gnu 86 f4                          llvm 86 e6
+agree        agree(hint)  xchgb %bh, %ah                                   enc 86 fc                          gnu 86 fc                          llvm 86 e7
+both-reject  both-reject  xchgb %sil, %ah                                  enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %dil, %ah                                  enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %r8b, %ah                                  enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %r15b, %ah                                 enc none                           gnu -                              llvm -
+agree        agree(hint)  xchgb %bl, %ah                                   enc 86 dc                          gnu 86 dc                          llvm 86 e3
+agree        agree(hint)  xchgb %al, %ch                                   enc 86 c5                          gnu 86 c5                          llvm 86 e8
+agree        agree(hint)  xchgb %cl, %ch                                   enc 86 cd                          gnu 86 cd                          llvm 86 e9
+agree        agree(hint)  xchgb %ah, %ch                                   enc 86 e5                          gnu 86 e5                          llvm 86 ec
+agree        agree        xchgb %ch, %ch                                   enc 86 ed                          gnu 86 ed                          llvm 86 ed
+agree        agree(hint)  xchgb %dh, %ch                                   enc 86 f5                          gnu 86 f5                          llvm 86 ee
+agree        agree(hint)  xchgb %bh, %ch                                   enc 86 fd                          gnu 86 fd                          llvm 86 ef
+both-reject  both-reject  xchgb %sil, %ch                                  enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %dil, %ch                                  enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %r8b, %ch                                  enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %r15b, %ch                                 enc none                           gnu -                              llvm -
+agree        agree(hint)  xchgb %bl, %ch                                   enc 86 dd                          gnu 86 dd                          llvm 86 eb
+agree        agree(hint)  xchgb %al, %dh                                   enc 86 c6                          gnu 86 c6                          llvm 86 f0
+agree        agree(hint)  xchgb %cl, %dh                                   enc 86 ce                          gnu 86 ce                          llvm 86 f1
+agree        agree(hint)  xchgb %ah, %dh                                   enc 86 e6                          gnu 86 e6                          llvm 86 f4
+agree        agree(hint)  xchgb %ch, %dh                                   enc 86 ee                          gnu 86 ee                          llvm 86 f5
+agree        agree        xchgb %dh, %dh                                   enc 86 f6                          gnu 86 f6                          llvm 86 f6
+agree        agree(hint)  xchgb %bh, %dh                                   enc 86 fe                          gnu 86 fe                          llvm 86 f7
+both-reject  both-reject  xchgb %sil, %dh                                  enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %dil, %dh                                  enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %r8b, %dh                                  enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %r15b, %dh                                 enc none                           gnu -                              llvm -
+agree        agree(hint)  xchgb %bl, %dh                                   enc 86 de                          gnu 86 de                          llvm 86 f3
+agree        agree(hint)  xchgb %al, %bh                                   enc 86 c7                          gnu 86 c7                          llvm 86 f8
+agree        agree(hint)  xchgb %cl, %bh                                   enc 86 cf                          gnu 86 cf                          llvm 86 f9
+agree        agree(hint)  xchgb %ah, %bh                                   enc 86 e7                          gnu 86 e7                          llvm 86 fc
+agree        agree(hint)  xchgb %ch, %bh                                   enc 86 ef                          gnu 86 ef                          llvm 86 fd
+agree        agree(hint)  xchgb %dh, %bh                                   enc 86 f7                          gnu 86 f7                          llvm 86 fe
+agree        agree        xchgb %bh, %bh                                   enc 86 ff                          gnu 86 ff                          llvm 86 ff
+both-reject  both-reject  xchgb %sil, %bh                                  enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %dil, %bh                                  enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %r8b, %bh                                  enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %r15b, %bh                                 enc none                           gnu -                              llvm -
+agree        agree(hint)  xchgb %bl, %bh                                   enc 86 df                          gnu 86 df                          llvm 86 fb
+agree        agree(hint)  xchgb %al, %sil                                  enc 40 86 c6                       gnu 40 86 c6                       llvm 40 86 f0
+agree        agree(hint)  xchgb %cl, %sil                                  enc 40 86 ce                       gnu 40 86 ce                       llvm 40 86 f1
+both-reject  both-reject  xchgb %ah, %sil                                  enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %ch, %sil                                  enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %dh, %sil                                  enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %bh, %sil                                  enc none                           gnu -                              llvm -
+agree        agree        xchgb %sil, %sil                                 enc 40 86 f6                       gnu 40 86 f6                       llvm 40 86 f6
+agree        agree(hint)  xchgb %dil, %sil                                 enc 40 86 fe                       gnu 40 86 fe                       llvm 40 86 f7
+agree        agree(hint)  xchgb %r8b, %sil                                 enc 44 86 c6                       gnu 44 86 c6                       llvm 41 86 f0
+agree        agree(hint)  xchgb %r15b, %sil                                enc 44 86 fe                       gnu 44 86 fe                       llvm 41 86 f7
+agree        agree(hint)  xchgb %bl, %sil                                  enc 40 86 de                       gnu 40 86 de                       llvm 40 86 f3
+agree        agree(hint)  xchgb %al, %dil                                  enc 40 86 c7                       gnu 40 86 c7                       llvm 40 86 f8
+agree        agree(hint)  xchgb %cl, %dil                                  enc 40 86 cf                       gnu 40 86 cf                       llvm 40 86 f9
+both-reject  both-reject  xchgb %ah, %dil                                  enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %ch, %dil                                  enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %dh, %dil                                  enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %bh, %dil                                  enc none                           gnu -                              llvm -
+agree        agree(hint)  xchgb %sil, %dil                                 enc 40 86 f7                       gnu 40 86 f7                       llvm 40 86 fe
+agree        agree        xchgb %dil, %dil                                 enc 40 86 ff                       gnu 40 86 ff                       llvm 40 86 ff
+agree        agree(hint)  xchgb %r8b, %dil                                 enc 44 86 c7                       gnu 44 86 c7                       llvm 41 86 f8
+agree        agree(hint)  xchgb %r15b, %dil                                enc 44 86 ff                       gnu 44 86 ff                       llvm 41 86 ff
+agree        agree(hint)  xchgb %bl, %dil                                  enc 40 86 df                       gnu 40 86 df                       llvm 40 86 fb
+agree        agree(hint)  xchgb %al, %r8b                                  enc 41 86 c0                       gnu 41 86 c0                       llvm 44 86 c0
+agree        agree(hint)  xchgb %cl, %r8b                                  enc 41 86 c8                       gnu 41 86 c8                       llvm 44 86 c1
+both-reject  both-reject  xchgb %ah, %r8b                                  enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %ch, %r8b                                  enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %dh, %r8b                                  enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %bh, %r8b                                  enc none                           gnu -                              llvm -
+agree        agree(hint)  xchgb %sil, %r8b                                 enc 41 86 f0                       gnu 41 86 f0                       llvm 44 86 c6
+agree        agree(hint)  xchgb %dil, %r8b                                 enc 41 86 f8                       gnu 41 86 f8                       llvm 44 86 c7
+agree        agree        xchgb %r8b, %r8b                                 enc 45 86 c0                       gnu 45 86 c0                       llvm 45 86 c0
+agree        agree(hint)  xchgb %r15b, %r8b                                enc 45 86 f8                       gnu 45 86 f8                       llvm 45 86 c7
+agree        agree(hint)  xchgb %bl, %r8b                                  enc 41 86 d8                       gnu 41 86 d8                       llvm 44 86 c3
+agree        agree(hint)  xchgb %al, %r15b                                 enc 41 86 c7                       gnu 41 86 c7                       llvm 44 86 f8
+agree        agree(hint)  xchgb %cl, %r15b                                 enc 41 86 cf                       gnu 41 86 cf                       llvm 44 86 f9
+both-reject  both-reject  xchgb %ah, %r15b                                 enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %ch, %r15b                                 enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %dh, %r15b                                 enc none                           gnu -                              llvm -
+both-reject  both-reject  xchgb %bh, %r15b                                 enc none                           gnu -                              llvm -
+agree        agree(hint)  xchgb %sil, %r15b                                enc 41 86 f7                       gnu 41 86 f7                       llvm 44 86 fe
+agree        agree(hint)  xchgb %dil, %r15b                                enc 41 86 ff                       gnu 41 86 ff                       llvm 44 86 ff
+agree        agree(hint)  xchgb %r8b, %r15b                                enc 45 86 c7                       gnu 45 86 c7                       llvm 45 86 f8
+agree        agree        xchgb %r15b, %r15b                               enc 45 86 ff                       gnu 45 86 ff                       llvm 45 86 ff
+agree        agree(hint)  xchgb %bl, %r15b                                 enc 41 86 df                       gnu 41 86 df                       llvm 44 86 fb
+agree        agree(hint)  xchgb %al, %bl                                   enc 86 c3                          gnu 86 c3                          llvm 86 d8
+agree        agree(hint)  xchgb %cl, %bl                                   enc 86 cb                          gnu 86 cb                          llvm 86 d9
+agree        agree(hint)  xchgb %ah, %bl                                   enc 86 e3                          gnu 86 e3                          llvm 86 dc
+agree        agree(hint)  xchgb %ch, %bl                                   enc 86 eb                          gnu 86 eb                          llvm 86 dd
+agree        agree(hint)  xchgb %dh, %bl                                   enc 86 f3                          gnu 86 f3                          llvm 86 de
+agree        agree(hint)  xchgb %bh, %bl                                   enc 86 fb                          gnu 86 fb                          llvm 86 df
+agree        agree(hint)  xchgb %sil, %bl                                  enc 40 86 f3                       gnu 40 86 f3                       llvm 40 86 de
+agree        agree(hint)  xchgb %dil, %bl                                  enc 40 86 fb                       gnu 40 86 fb                       llvm 40 86 df
+agree        agree(hint)  xchgb %r8b, %bl                                  enc 44 86 c3                       gnu 44 86 c3                       llvm 41 86 d8
+agree        agree(hint)  xchgb %r15b, %bl                                 enc 44 86 fb                       gnu 44 86 fb                       llvm 41 86 df
+agree        agree        xchgb %bl, %bl                                   enc 86 db                          gnu 86 db                          llvm 86 db
+agree        agree        xchgb %sil, 1(%rdi)                              enc 40 86 77 01                    gnu 40 86 77 01                    llvm 40 86 77 01
+agree        agree        xchgb %ah, 1(%rdi)                               enc 86 67 01                       gnu 86 67 01                       llvm 86 67 01
+agree        agree        rorx $35, %ebp, %eax                             enc c4 e3 7b f0 c5 23              gnu c4 e3 7b f0 c5 23              llvm c4 e3 7b f0 c5 23
+agree        agree        shlx %r11d, %ebp, %eax                           enc c4 e2 21 f7 c5                 gnu c4 e2 21 f7 c5                 llvm c4 e2 21 f7 c5
+agree        agree        shrx %r11d, %ebp, %eax                           enc c4 e2 23 f7 c5                 gnu c4 e2 23 f7 c5                 llvm c4 e2 23 f7 c5
+agree        agree        sarx %r11d, %ebp, %eax                           enc c4 e2 22 f7 c5                 gnu c4 e2 22 f7 c5                 llvm c4 e2 22 f7 c5
+agree        agree        rorx $42, %esi, %ecx                             enc c4 e3 7b f0 ce 2a              gnu c4 e3 7b f0 ce 2a              llvm c4 e3 7b f0 ce 2a
+agree        agree        shlx %r12d, %esi, %ecx                           enc c4 e2 19 f7 ce                 gnu c4 e2 19 f7 ce                 llvm c4 e2 19 f7 ce
+agree        agree        shrx %r12d, %esi, %ecx                           enc c4 e2 1b f7 ce                 gnu c4 e2 1b f7 ce                 llvm c4 e2 1b f7 ce
+agree        agree        sarx %r12d, %esi, %ecx                           enc c4 e2 1a f7 ce                 gnu c4 e2 1a f7 ce                 llvm c4 e2 1a f7 ce
+agree        agree        rorx $49, %edi, %edx                             enc c4 e3 7b f0 d7 31              gnu c4 e3 7b f0 d7 31              llvm c4 e3 7b f0 d7 31
+agree        agree        shlx %r13d, %edi, %edx                           enc c4 e2 11 f7 d7                 gnu c4 e2 11 f7 d7                 llvm c4 e2 11 f7 d7
+agree        agree        shrx %r13d, %edi, %edx                           enc c4 e2 13 f7 d7                 gnu c4 e2 13 f7 d7                 llvm c4 e2 13 f7 d7
+agree        agree        sarx %r13d, %edi, %edx                           enc c4 e2 12 f7 d7                 gnu c4 e2 12 f7 d7                 llvm c4 e2 12 f7 d7
+agree        agree        rorx $56, %r8d, %ebx                             enc c4 c3 7b f0 d8 38              gnu c4 c3 7b f0 d8 38              llvm c4 c3 7b f0 d8 38
+agree        agree        shlx %r14d, %r8d, %ebx                           enc c4 c2 09 f7 d8                 gnu c4 c2 09 f7 d8                 llvm c4 c2 09 f7 d8
+agree        agree        shrx %r14d, %r8d, %ebx                           enc c4 c2 0b f7 d8                 gnu c4 c2 0b f7 d8                 llvm c4 c2 0b f7 d8
+agree        agree        sarx %r14d, %r8d, %ebx                           enc c4 c2 0a f7 d8                 gnu c4 c2 0a f7 d8                 llvm c4 c2 0a f7 d8
+agree        agree        rorx $63, %r9d, %esp                             enc c4 c3 7b f0 e1 3f              gnu c4 c3 7b f0 e1 3f              llvm c4 c3 7b f0 e1 3f
+agree        agree        shlx %r15d, %r9d, %esp                           enc c4 c2 01 f7 e1                 gnu c4 c2 01 f7 e1                 llvm c4 c2 01 f7 e1
+agree        agree        shrx %r15d, %r9d, %esp                           enc c4 c2 03 f7 e1                 gnu c4 c2 03 f7 e1                 llvm c4 c2 03 f7 e1
+agree        agree        sarx %r15d, %r9d, %esp                           enc c4 c2 02 f7 e1                 gnu c4 c2 02 f7 e1                 llvm c4 c2 02 f7 e1
+agree        agree        rorx $6, %r10d, %ebp                             enc c4 c3 7b f0 ea 06              gnu c4 c3 7b f0 ea 06              llvm c4 c3 7b f0 ea 06
+agree        agree        shlx %eax, %r10d, %ebp                           enc c4 c2 79 f7 ea                 gnu c4 c2 79 f7 ea                 llvm c4 c2 79 f7 ea
+agree        agree        shrx %eax, %r10d, %ebp                           enc c4 c2 7b f7 ea                 gnu c4 c2 7b f7 ea                 llvm c4 c2 7b f7 ea
+agree        agree        sarx %eax, %r10d, %ebp                           enc c4 c2 7a f7 ea                 gnu c4 c2 7a f7 ea                 llvm c4 c2 7a f7 ea
+agree        agree        rorx $13, %r11d, %esi                            enc c4 c3 7b f0 f3 0d              gnu c4 c3 7b f0 f3 0d              llvm c4 c3 7b f0 f3 0d
+agree        agree        shlx %ecx, %r11d, %esi                           enc c4 c2 71 f7 f3                 gnu c4 c2 71 f7 f3                 llvm c4 c2 71 f7 f3
+agree        agree        shrx %ecx, %r11d, %esi                           enc c4 c2 73 f7 f3                 gnu c4 c2 73 f7 f3                 llvm c4 c2 73 f7 f3
+agree        agree        sarx %ecx, %r11d, %esi                           enc c4 c2 72 f7 f3                 gnu c4 c2 72 f7 f3                 llvm c4 c2 72 f7 f3
+agree        agree        rorx $20, %r12d, %edi                            enc c4 c3 7b f0 fc 14              gnu c4 c3 7b f0 fc 14              llvm c4 c3 7b f0 fc 14
+agree        agree        shlx %edx, %r12d, %edi                           enc c4 c2 69 f7 fc                 gnu c4 c2 69 f7 fc                 llvm c4 c2 69 f7 fc
+agree        agree        shrx %edx, %r12d, %edi                           enc c4 c2 6b f7 fc                 gnu c4 c2 6b f7 fc                 llvm c4 c2 6b f7 fc
+agree        agree        sarx %edx, %r12d, %edi                           enc c4 c2 6a f7 fc                 gnu c4 c2 6a f7 fc                 llvm c4 c2 6a f7 fc
+agree        agree        rorx $27, %r13d, %r8d                            enc c4 43 7b f0 c5 1b              gnu c4 43 7b f0 c5 1b              llvm c4 43 7b f0 c5 1b
+agree        agree        shlx %ebx, %r13d, %r8d                           enc c4 42 61 f7 c5                 gnu c4 42 61 f7 c5                 llvm c4 42 61 f7 c5
+agree        agree        shrx %ebx, %r13d, %r8d                           enc c4 42 63 f7 c5                 gnu c4 42 63 f7 c5                 llvm c4 42 63 f7 c5
+agree        agree        sarx %ebx, %r13d, %r8d                           enc c4 42 62 f7 c5                 gnu c4 42 62 f7 c5                 llvm c4 42 62 f7 c5
+agree        agree        rorx $34, %r14d, %r9d                            enc c4 43 7b f0 ce 22              gnu c4 43 7b f0 ce 22              llvm c4 43 7b f0 ce 22
+agree        agree        shlx %esp, %r14d, %r9d                           enc c4 42 59 f7 ce                 gnu c4 42 59 f7 ce                 llvm c4 42 59 f7 ce
+agree        agree        shrx %esp, %r14d, %r9d                           enc c4 42 5b f7 ce                 gnu c4 42 5b f7 ce                 llvm c4 42 5b f7 ce
+agree        agree        sarx %esp, %r14d, %r9d                           enc c4 42 5a f7 ce                 gnu c4 42 5a f7 ce                 llvm c4 42 5a f7 ce
+agree        agree        rorx $41, %r15d, %r10d                           enc c4 43 7b f0 d7 29              gnu c4 43 7b f0 d7 29              llvm c4 43 7b f0 d7 29
+agree        agree        shlx %ebp, %r15d, %r10d                          enc c4 42 51 f7 d7                 gnu c4 42 51 f7 d7                 llvm c4 42 51 f7 d7
+agree        agree        shrx %ebp, %r15d, %r10d                          enc c4 42 53 f7 d7                 gnu c4 42 53 f7 d7                 llvm c4 42 53 f7 d7
+agree        agree        sarx %ebp, %r15d, %r10d                          enc c4 42 52 f7 d7                 gnu c4 42 52 f7 d7                 llvm c4 42 52 f7 d7
+agree        agree        rorx $0, %eax, %r11d                             enc c4 63 7b f0 d8 00              gnu c4 63 7b f0 d8 00              llvm c4 63 7b f0 d8 00
+agree        agree        shlx %esi, %eax, %r11d                           enc c4 62 49 f7 d8                 gnu c4 62 49 f7 d8                 llvm c4 62 49 f7 d8
+agree        agree        shrx %esi, %eax, %r11d                           enc c4 62 4b f7 d8                 gnu c4 62 4b f7 d8                 llvm c4 62 4b f7 d8
+agree        agree        sarx %esi, %eax, %r11d                           enc c4 62 4a f7 d8                 gnu c4 62 4a f7 d8                 llvm c4 62 4a f7 d8
+agree        agree        rorx $7, %ecx, %r12d                             enc c4 63 7b f0 e1 07              gnu c4 63 7b f0 e1 07              llvm c4 63 7b f0 e1 07
+agree        agree        shlx %edi, %ecx, %r12d                           enc c4 62 41 f7 e1                 gnu c4 62 41 f7 e1                 llvm c4 62 41 f7 e1
+agree        agree        shrx %edi, %ecx, %r12d                           enc c4 62 43 f7 e1                 gnu c4 62 43 f7 e1                 llvm c4 62 43 f7 e1
+agree        agree        sarx %edi, %ecx, %r12d                           enc c4 62 42 f7 e1                 gnu c4 62 42 f7 e1                 llvm c4 62 42 f7 e1
+agree        agree        rorx $14, %edx, %r13d                            enc c4 63 7b f0 ea 0e              gnu c4 63 7b f0 ea 0e              llvm c4 63 7b f0 ea 0e
+agree        agree        shlx %r8d, %edx, %r13d                           enc c4 62 39 f7 ea                 gnu c4 62 39 f7 ea                 llvm c4 62 39 f7 ea
+agree        agree        shrx %r8d, %edx, %r13d                           enc c4 62 3b f7 ea                 gnu c4 62 3b f7 ea                 llvm c4 62 3b f7 ea
+agree        agree        sarx %r8d, %edx, %r13d                           enc c4 62 3a f7 ea                 gnu c4 62 3a f7 ea                 llvm c4 62 3a f7 ea
+agree        agree        rorx $21, %ebx, %r14d                            enc c4 63 7b f0 f3 15              gnu c4 63 7b f0 f3 15              llvm c4 63 7b f0 f3 15
+agree        agree        shlx %r9d, %ebx, %r14d                           enc c4 62 31 f7 f3                 gnu c4 62 31 f7 f3                 llvm c4 62 31 f7 f3
+agree        agree        shrx %r9d, %ebx, %r14d                           enc c4 62 33 f7 f3                 gnu c4 62 33 f7 f3                 llvm c4 62 33 f7 f3
+agree        agree        sarx %r9d, %ebx, %r14d                           enc c4 62 32 f7 f3                 gnu c4 62 32 f7 f3                 llvm c4 62 32 f7 f3
+agree        agree        rorx $28, %esp, %r15d                            enc c4 63 7b f0 fc 1c              gnu c4 63 7b f0 fc 1c              llvm c4 63 7b f0 fc 1c
+agree        agree        shlx %r10d, %esp, %r15d                          enc c4 62 29 f7 fc                 gnu c4 62 29 f7 fc                 llvm c4 62 29 f7 fc
+agree        agree        shrx %r10d, %esp, %r15d                          enc c4 62 2b f7 fc                 gnu c4 62 2b f7 fc                 llvm c4 62 2b f7 fc
+agree        agree        sarx %r10d, %esp, %r15d                          enc c4 62 2a f7 fc                 gnu c4 62 2a f7 fc                 llvm c4 62 2a f7 fc
+agree        agree        rorx $0, %eax, %eax                              enc c4 e3 7b f0 c0 00              gnu c4 e3 7b f0 c0 00              llvm c4 e3 7b f0 c0 00
+agree        agree        shlx %eax, %eax, %eax                            enc c4 e2 79 f7 c0                 gnu c4 e2 79 f7 c0                 llvm c4 e2 79 f7 c0
+agree        agree        shrx %eax, %eax, %eax                            enc c4 e2 7b f7 c0                 gnu c4 e2 7b f7 c0                 llvm c4 e2 7b f7 c0
+agree        agree        sarx %eax, %eax, %eax                            enc c4 e2 7a f7 c0                 gnu c4 e2 7a f7 c0                 llvm c4 e2 7a f7 c0
+agree        agree        rorx $14, %edx, %r8d                             enc c4 63 7b f0 c2 0e              gnu c4 63 7b f0 c2 0e              llvm c4 63 7b f0 c2 0e
+agree        agree        shlx %r8d, %edx, %r8d                            enc c4 62 39 f7 c2                 gnu c4 62 39 f7 c2                 llvm c4 62 39 f7 c2
+agree        agree        shrx %r8d, %edx, %r8d                            enc c4 62 3b f7 c2                 gnu c4 62 3b f7 c2                 llvm c4 62 3b f7 c2
+agree        agree        sarx %r8d, %edx, %r8d                            enc c4 62 3a f7 c2                 gnu c4 62 3a f7 c2                 llvm c4 62 3a f7 c2
+agree        agree        rorx $14, (%rdi), %eax                           enc c4 e3 7b f0 07 0e              gnu c4 e3 7b f0 07 0e              llvm c4 e3 7b f0 07 0e
+agree        agree        shlx %r11d, (%rdi), %eax                         enc c4 e2 21 f7 07                 gnu c4 e2 21 f7 07                 llvm c4 e2 21 f7 07
+agree        agree        shrx %r11d, (%rdi), %eax                         enc c4 e2 23 f7 07                 gnu c4 e2 23 f7 07                 llvm c4 e2 23 f7 07
+agree        agree        sarx %r11d, (%rdi), %eax                         enc c4 e2 22 f7 07                 gnu c4 e2 22 f7 07                 llvm c4 e2 22 f7 07
+agree        agree        rorx $14, 8(%rsp), %ecx                          enc c4 e3 7b f0 4c 24 08 0e        gnu c4 e3 7b f0 4c 24 08 0e        llvm c4 e3 7b f0 4c 24 08 0e
+agree        agree        shlx %r11d, 8(%rsp), %ecx                        enc c4 e2 21 f7 4c 24 08           gnu c4 e2 21 f7 4c 24 08           llvm c4 e2 21 f7 4c 24 08
+agree        agree        shrx %r11d, 8(%rsp), %ecx                        enc c4 e2 23 f7 4c 24 08           gnu c4 e2 23 f7 4c 24 08           llvm c4 e2 23 f7 4c 24 08
+agree        agree        sarx %r11d, 8(%rsp), %ecx                        enc c4 e2 22 f7 4c 24 08           gnu c4 e2 22 f7 4c 24 08           llvm c4 e2 22 f7 4c 24 08
+agree        agree        rorx $14, (%rbp), %edx                           enc c4 e3 7b f0 55 00 0e           gnu c4 e3 7b f0 55 00 0e           llvm c4 e3 7b f0 55 00 0e
+agree        agree        shlx %r11d, (%rbp), %edx                         enc c4 e2 21 f7 55 00              gnu c4 e2 21 f7 55 00              llvm c4 e2 21 f7 55 00
+agree        agree        shrx %r11d, (%rbp), %edx                         enc c4 e2 23 f7 55 00              gnu c4 e2 23 f7 55 00              llvm c4 e2 23 f7 55 00
+agree        agree        sarx %r11d, (%rbp), %edx                         enc c4 e2 22 f7 55 00              gnu c4 e2 22 f7 55 00              llvm c4 e2 22 f7 55 00
+agree        agree        rorx $14, 256(%r13), %ebx                        enc c4 c3 7b f0 9d 00 01 00 00 0e  gnu c4 c3 7b f0 9d 00 01 00 00 0e  llvm c4 c3 7b f0 9d 00 01 00 00 0e
+agree        agree        shlx %r11d, 256(%r13), %ebx                      enc c4 c2 21 f7 9d 00 01 00 00     gnu c4 c2 21 f7 9d 00 01 00 00     llvm c4 c2 21 f7 9d 00 01 00 00
+agree        agree        shrx %r11d, 256(%r13), %ebx                      enc c4 c2 23 f7 9d 00 01 00 00     gnu c4 c2 23 f7 9d 00 01 00 00     llvm c4 c2 23 f7 9d 00 01 00 00
+agree        agree        sarx %r11d, 256(%r13), %ebx                      enc c4 c2 22 f7 9d 00 01 00 00     gnu c4 c2 22 f7 9d 00 01 00 00     llvm c4 c2 22 f7 9d 00 01 00 00
+agree        agree        rorx $14, -4(%r12), %esp                         enc c4 c3 7b f0 64 24 fc 0e        gnu c4 c3 7b f0 64 24 fc 0e        llvm c4 c3 7b f0 64 24 fc 0e
+agree        agree        shlx %r11d, -4(%r12), %esp                       enc c4 c2 21 f7 64 24 fc           gnu c4 c2 21 f7 64 24 fc           llvm c4 c2 21 f7 64 24 fc
+agree        agree        shrx %r11d, -4(%r12), %esp                       enc c4 c2 23 f7 64 24 fc           gnu c4 c2 23 f7 64 24 fc           llvm c4 c2 23 f7 64 24 fc
+agree        agree        sarx %r11d, -4(%r12), %esp                       enc c4 c2 22 f7 64 24 fc           gnu c4 c2 22 f7 64 24 fc           llvm c4 c2 22 f7 64 24 fc
+agree        agree        rorx $14, -8(%rax,%rcx,4), %ebp                  enc c4 e3 7b f0 6c 88 f8 0e        gnu c4 e3 7b f0 6c 88 f8 0e        llvm c4 e3 7b f0 6c 88 f8 0e
+agree        agree        shlx %r11d, -8(%rax,%rcx,4), %ebp                enc c4 e2 21 f7 6c 88 f8           gnu c4 e2 21 f7 6c 88 f8           llvm c4 e2 21 f7 6c 88 f8
+agree        agree        shrx %r11d, -8(%rax,%rcx,4), %ebp                enc c4 e2 23 f7 6c 88 f8           gnu c4 e2 23 f7 6c 88 f8           llvm c4 e2 23 f7 6c 88 f8
+agree        agree        sarx %r11d, -8(%rax,%rcx,4), %ebp                enc c4 e2 22 f7 6c 88 f8           gnu c4 e2 22 f7 6c 88 f8           llvm c4 e2 22 f7 6c 88 f8
+agree        agree        rorx $14, 74565(%r9,%r14,8), %esi                enc c4 83 7b f0 b4 f1 45 23 01 00 0e gnu c4 83 7b f0 b4 f1 45 23 01 00 0e llvm c4 83 7b f0 b4 f1 45 23 01 00 0e
+agree        agree        shlx %r11d, 74565(%r9,%r14,8), %esi              enc c4 82 21 f7 b4 f1 45 23 01 00  gnu c4 82 21 f7 b4 f1 45 23 01 00  llvm c4 82 21 f7 b4 f1 45 23 01 00
+agree        agree        shrx %r11d, 74565(%r9,%r14,8), %esi              enc c4 82 23 f7 b4 f1 45 23 01 00  gnu c4 82 23 f7 b4 f1 45 23 01 00  llvm c4 82 23 f7 b4 f1 45 23 01 00
+agree        agree        sarx %r11d, 74565(%r9,%r14,8), %esi              enc c4 82 22 f7 b4 f1 45 23 01 00  gnu c4 82 22 f7 b4 f1 45 23 01 00  llvm c4 82 22 f7 b4 f1 45 23 01 00
+agree        agree        rorx $14, (%rsi,%r8,1), %edi                     enc c4 a3 7b f0 3c 06 0e           gnu c4 a3 7b f0 3c 06 0e           llvm c4 a3 7b f0 3c 06 0e
+agree        agree        shlx %r11d, (%rsi,%r8,1), %edi                   enc c4 a2 21 f7 3c 06              gnu c4 a2 21 f7 3c 06              llvm c4 a2 21 f7 3c 06
+agree        agree        shrx %r11d, (%rsi,%r8,1), %edi                   enc c4 a2 23 f7 3c 06              gnu c4 a2 23 f7 3c 06              llvm c4 a2 23 f7 3c 06
+agree        agree        sarx %r11d, (%rsi,%r8,1), %edi                   enc c4 a2 22 f7 3c 06              gnu c4 a2 22 f7 3c 06              llvm c4 a2 22 f7 3c 06
+agree        agree        rorx $14, 127(%rbx,%rdx,2), %r8d                 enc c4 63 7b f0 44 53 7f 0e        gnu c4 63 7b f0 44 53 7f 0e        llvm c4 63 7b f0 44 53 7f 0e
+agree        agree        shlx %r11d, 127(%rbx,%rdx,2), %r8d               enc c4 62 21 f7 44 53 7f           gnu c4 62 21 f7 44 53 7f           llvm c4 62 21 f7 44 53 7f
+agree        agree        shrx %r11d, 127(%rbx,%rdx,2), %r8d               enc c4 62 23 f7 44 53 7f           gnu c4 62 23 f7 44 53 7f           llvm c4 62 23 f7 44 53 7f
+agree        agree        sarx %r11d, 127(%rbx,%rdx,2), %r8d               enc c4 62 22 f7 44 53 7f           gnu c4 62 22 f7 44 53 7f           llvm c4 62 22 f7 44 53 7f
+agree        agree        {vex3} rorx $14, %edx, %ecx                      enc c4 e3 7b f0 ca 0e              gnu c4 e3 7b f0 ca 0e              llvm c4 e3 7b f0 ca 0e
+agree        agree        {vex3} shlx %ebx, %edx, %ecx                     enc c4 e2 61 f7 ca                 gnu c4 e2 61 f7 ca                 llvm c4 e2 61 f7 ca
+agree        agree        {vex3} shrx %ebx, %edx, %ecx                     enc c4 e2 63 f7 ca                 gnu c4 e2 63 f7 ca                 llvm c4 e2 63 f7 ca
+agree        agree        {vex3} sarx %ebx, %edx, %ecx                     enc c4 e2 62 f7 ca                 gnu c4 e2 62 f7 ca                 llvm c4 e2 62 f7 ca
+agree        agree        shlx %ebx, 4(%eax), %r9d                         enc 67 c4 62 61 f7 48 04           gnu 67 c4 62 61 f7 48 04           llvm 67 c4 62 61 f7 48 04
+agree        agree        rorx $35, %rbp, %rax                             enc c4 e3 fb f0 c5 23              gnu c4 e3 fb f0 c5 23              llvm c4 e3 fb f0 c5 23
+agree        agree        shlx %r11, %rbp, %rax                            enc c4 e2 a1 f7 c5                 gnu c4 e2 a1 f7 c5                 llvm c4 e2 a1 f7 c5
+agree        agree        shrx %r11, %rbp, %rax                            enc c4 e2 a3 f7 c5                 gnu c4 e2 a3 f7 c5                 llvm c4 e2 a3 f7 c5
+agree        agree        sarx %r11, %rbp, %rax                            enc c4 e2 a2 f7 c5                 gnu c4 e2 a2 f7 c5                 llvm c4 e2 a2 f7 c5
+agree        agree        rorx $42, %rsi, %rcx                             enc c4 e3 fb f0 ce 2a              gnu c4 e3 fb f0 ce 2a              llvm c4 e3 fb f0 ce 2a
+agree        agree        shlx %r12, %rsi, %rcx                            enc c4 e2 99 f7 ce                 gnu c4 e2 99 f7 ce                 llvm c4 e2 99 f7 ce
+agree        agree        shrx %r12, %rsi, %rcx                            enc c4 e2 9b f7 ce                 gnu c4 e2 9b f7 ce                 llvm c4 e2 9b f7 ce
+agree        agree        sarx %r12, %rsi, %rcx                            enc c4 e2 9a f7 ce                 gnu c4 e2 9a f7 ce                 llvm c4 e2 9a f7 ce
+agree        agree        rorx $49, %rdi, %rdx                             enc c4 e3 fb f0 d7 31              gnu c4 e3 fb f0 d7 31              llvm c4 e3 fb f0 d7 31
+agree        agree        shlx %r13, %rdi, %rdx                            enc c4 e2 91 f7 d7                 gnu c4 e2 91 f7 d7                 llvm c4 e2 91 f7 d7
+agree        agree        shrx %r13, %rdi, %rdx                            enc c4 e2 93 f7 d7                 gnu c4 e2 93 f7 d7                 llvm c4 e2 93 f7 d7
+agree        agree        sarx %r13, %rdi, %rdx                            enc c4 e2 92 f7 d7                 gnu c4 e2 92 f7 d7                 llvm c4 e2 92 f7 d7
+agree        agree        rorx $56, %r8, %rbx                              enc c4 c3 fb f0 d8 38              gnu c4 c3 fb f0 d8 38              llvm c4 c3 fb f0 d8 38
+agree        agree        shlx %r14, %r8, %rbx                             enc c4 c2 89 f7 d8                 gnu c4 c2 89 f7 d8                 llvm c4 c2 89 f7 d8
+agree        agree        shrx %r14, %r8, %rbx                             enc c4 c2 8b f7 d8                 gnu c4 c2 8b f7 d8                 llvm c4 c2 8b f7 d8
+agree        agree        sarx %r14, %r8, %rbx                             enc c4 c2 8a f7 d8                 gnu c4 c2 8a f7 d8                 llvm c4 c2 8a f7 d8
+agree        agree        rorx $63, %r9, %rsp                              enc c4 c3 fb f0 e1 3f              gnu c4 c3 fb f0 e1 3f              llvm c4 c3 fb f0 e1 3f
+agree        agree        shlx %r15, %r9, %rsp                             enc c4 c2 81 f7 e1                 gnu c4 c2 81 f7 e1                 llvm c4 c2 81 f7 e1
+agree        agree        shrx %r15, %r9, %rsp                             enc c4 c2 83 f7 e1                 gnu c4 c2 83 f7 e1                 llvm c4 c2 83 f7 e1
+agree        agree        sarx %r15, %r9, %rsp                             enc c4 c2 82 f7 e1                 gnu c4 c2 82 f7 e1                 llvm c4 c2 82 f7 e1
+agree        agree        rorx $6, %r10, %rbp                              enc c4 c3 fb f0 ea 06              gnu c4 c3 fb f0 ea 06              llvm c4 c3 fb f0 ea 06
+agree        agree        shlx %rax, %r10, %rbp                            enc c4 c2 f9 f7 ea                 gnu c4 c2 f9 f7 ea                 llvm c4 c2 f9 f7 ea
+agree        agree        shrx %rax, %r10, %rbp                            enc c4 c2 fb f7 ea                 gnu c4 c2 fb f7 ea                 llvm c4 c2 fb f7 ea
+agree        agree        sarx %rax, %r10, %rbp                            enc c4 c2 fa f7 ea                 gnu c4 c2 fa f7 ea                 llvm c4 c2 fa f7 ea
+agree        agree        rorx $13, %r11, %rsi                             enc c4 c3 fb f0 f3 0d              gnu c4 c3 fb f0 f3 0d              llvm c4 c3 fb f0 f3 0d
+agree        agree        shlx %rcx, %r11, %rsi                            enc c4 c2 f1 f7 f3                 gnu c4 c2 f1 f7 f3                 llvm c4 c2 f1 f7 f3
+agree        agree        shrx %rcx, %r11, %rsi                            enc c4 c2 f3 f7 f3                 gnu c4 c2 f3 f7 f3                 llvm c4 c2 f3 f7 f3
+agree        agree        sarx %rcx, %r11, %rsi                            enc c4 c2 f2 f7 f3                 gnu c4 c2 f2 f7 f3                 llvm c4 c2 f2 f7 f3
+agree        agree        rorx $20, %r12, %rdi                             enc c4 c3 fb f0 fc 14              gnu c4 c3 fb f0 fc 14              llvm c4 c3 fb f0 fc 14
+agree        agree        shlx %rdx, %r12, %rdi                            enc c4 c2 e9 f7 fc                 gnu c4 c2 e9 f7 fc                 llvm c4 c2 e9 f7 fc
+agree        agree        shrx %rdx, %r12, %rdi                            enc c4 c2 eb f7 fc                 gnu c4 c2 eb f7 fc                 llvm c4 c2 eb f7 fc
+agree        agree        sarx %rdx, %r12, %rdi                            enc c4 c2 ea f7 fc                 gnu c4 c2 ea f7 fc                 llvm c4 c2 ea f7 fc
+agree        agree        rorx $27, %r13, %r8                              enc c4 43 fb f0 c5 1b              gnu c4 43 fb f0 c5 1b              llvm c4 43 fb f0 c5 1b
+agree        agree        shlx %rbx, %r13, %r8                             enc c4 42 e1 f7 c5                 gnu c4 42 e1 f7 c5                 llvm c4 42 e1 f7 c5
+agree        agree        shrx %rbx, %r13, %r8                             enc c4 42 e3 f7 c5                 gnu c4 42 e3 f7 c5                 llvm c4 42 e3 f7 c5
+agree        agree        sarx %rbx, %r13, %r8                             enc c4 42 e2 f7 c5                 gnu c4 42 e2 f7 c5                 llvm c4 42 e2 f7 c5
+agree        agree        rorx $34, %r14, %r9                              enc c4 43 fb f0 ce 22              gnu c4 43 fb f0 ce 22              llvm c4 43 fb f0 ce 22
+agree        agree        shlx %rsp, %r14, %r9                             enc c4 42 d9 f7 ce                 gnu c4 42 d9 f7 ce                 llvm c4 42 d9 f7 ce
+agree        agree        shrx %rsp, %r14, %r9                             enc c4 42 db f7 ce                 gnu c4 42 db f7 ce                 llvm c4 42 db f7 ce
+agree        agree        sarx %rsp, %r14, %r9                             enc c4 42 da f7 ce                 gnu c4 42 da f7 ce                 llvm c4 42 da f7 ce
+agree        agree        rorx $41, %r15, %r10                             enc c4 43 fb f0 d7 29              gnu c4 43 fb f0 d7 29              llvm c4 43 fb f0 d7 29
+agree        agree        shlx %rbp, %r15, %r10                            enc c4 42 d1 f7 d7                 gnu c4 42 d1 f7 d7                 llvm c4 42 d1 f7 d7
+agree        agree        shrx %rbp, %r15, %r10                            enc c4 42 d3 f7 d7                 gnu c4 42 d3 f7 d7                 llvm c4 42 d3 f7 d7
+agree        agree        sarx %rbp, %r15, %r10                            enc c4 42 d2 f7 d7                 gnu c4 42 d2 f7 d7                 llvm c4 42 d2 f7 d7
+agree        agree        rorx $0, %rax, %r11                              enc c4 63 fb f0 d8 00              gnu c4 63 fb f0 d8 00              llvm c4 63 fb f0 d8 00
+agree        agree        shlx %rsi, %rax, %r11                            enc c4 62 c9 f7 d8                 gnu c4 62 c9 f7 d8                 llvm c4 62 c9 f7 d8
+agree        agree        shrx %rsi, %rax, %r11                            enc c4 62 cb f7 d8                 gnu c4 62 cb f7 d8                 llvm c4 62 cb f7 d8
+agree        agree        sarx %rsi, %rax, %r11                            enc c4 62 ca f7 d8                 gnu c4 62 ca f7 d8                 llvm c4 62 ca f7 d8
+agree        agree        rorx $7, %rcx, %r12                              enc c4 63 fb f0 e1 07              gnu c4 63 fb f0 e1 07              llvm c4 63 fb f0 e1 07
+agree        agree        shlx %rdi, %rcx, %r12                            enc c4 62 c1 f7 e1                 gnu c4 62 c1 f7 e1                 llvm c4 62 c1 f7 e1
+agree        agree        shrx %rdi, %rcx, %r12                            enc c4 62 c3 f7 e1                 gnu c4 62 c3 f7 e1                 llvm c4 62 c3 f7 e1
+agree        agree        sarx %rdi, %rcx, %r12                            enc c4 62 c2 f7 e1                 gnu c4 62 c2 f7 e1                 llvm c4 62 c2 f7 e1
+agree        agree        rorx $14, %rdx, %r13                             enc c4 63 fb f0 ea 0e              gnu c4 63 fb f0 ea 0e              llvm c4 63 fb f0 ea 0e
+agree        agree        shlx %r8, %rdx, %r13                             enc c4 62 b9 f7 ea                 gnu c4 62 b9 f7 ea                 llvm c4 62 b9 f7 ea
+agree        agree        shrx %r8, %rdx, %r13                             enc c4 62 bb f7 ea                 gnu c4 62 bb f7 ea                 llvm c4 62 bb f7 ea
+agree        agree        sarx %r8, %rdx, %r13                             enc c4 62 ba f7 ea                 gnu c4 62 ba f7 ea                 llvm c4 62 ba f7 ea
+agree        agree        rorx $21, %rbx, %r14                             enc c4 63 fb f0 f3 15              gnu c4 63 fb f0 f3 15              llvm c4 63 fb f0 f3 15
+agree        agree        shlx %r9, %rbx, %r14                             enc c4 62 b1 f7 f3                 gnu c4 62 b1 f7 f3                 llvm c4 62 b1 f7 f3
+agree        agree        shrx %r9, %rbx, %r14                             enc c4 62 b3 f7 f3                 gnu c4 62 b3 f7 f3                 llvm c4 62 b3 f7 f3
+agree        agree        sarx %r9, %rbx, %r14                             enc c4 62 b2 f7 f3                 gnu c4 62 b2 f7 f3                 llvm c4 62 b2 f7 f3
+agree        agree        rorx $28, %rsp, %r15                             enc c4 63 fb f0 fc 1c              gnu c4 63 fb f0 fc 1c              llvm c4 63 fb f0 fc 1c
+agree        agree        shlx %r10, %rsp, %r15                            enc c4 62 a9 f7 fc                 gnu c4 62 a9 f7 fc                 llvm c4 62 a9 f7 fc
+agree        agree        shrx %r10, %rsp, %r15                            enc c4 62 ab f7 fc                 gnu c4 62 ab f7 fc                 llvm c4 62 ab f7 fc
+agree        agree        sarx %r10, %rsp, %r15                            enc c4 62 aa f7 fc                 gnu c4 62 aa f7 fc                 llvm c4 62 aa f7 fc
+agree        agree        rorx $0, %rax, %rax                              enc c4 e3 fb f0 c0 00              gnu c4 e3 fb f0 c0 00              llvm c4 e3 fb f0 c0 00
+agree        agree        shlx %rax, %rax, %rax                            enc c4 e2 f9 f7 c0                 gnu c4 e2 f9 f7 c0                 llvm c4 e2 f9 f7 c0
+agree        agree        shrx %rax, %rax, %rax                            enc c4 e2 fb f7 c0                 gnu c4 e2 fb f7 c0                 llvm c4 e2 fb f7 c0
+agree        agree        sarx %rax, %rax, %rax                            enc c4 e2 fa f7 c0                 gnu c4 e2 fa f7 c0                 llvm c4 e2 fa f7 c0
+agree        agree        rorx $14, %rdx, %r8                              enc c4 63 fb f0 c2 0e              gnu c4 63 fb f0 c2 0e              llvm c4 63 fb f0 c2 0e
+agree        agree        shlx %r8, %rdx, %r8                              enc c4 62 b9 f7 c2                 gnu c4 62 b9 f7 c2                 llvm c4 62 b9 f7 c2
+agree        agree        shrx %r8, %rdx, %r8                              enc c4 62 bb f7 c2                 gnu c4 62 bb f7 c2                 llvm c4 62 bb f7 c2
+agree        agree        sarx %r8, %rdx, %r8                              enc c4 62 ba f7 c2                 gnu c4 62 ba f7 c2                 llvm c4 62 ba f7 c2
+agree        agree        rorx $14, (%rdi), %rax                           enc c4 e3 fb f0 07 0e              gnu c4 e3 fb f0 07 0e              llvm c4 e3 fb f0 07 0e
+agree        agree        shlx %r11, (%rdi), %rax                          enc c4 e2 a1 f7 07                 gnu c4 e2 a1 f7 07                 llvm c4 e2 a1 f7 07
+agree        agree        shrx %r11, (%rdi), %rax                          enc c4 e2 a3 f7 07                 gnu c4 e2 a3 f7 07                 llvm c4 e2 a3 f7 07
+agree        agree        sarx %r11, (%rdi), %rax                          enc c4 e2 a2 f7 07                 gnu c4 e2 a2 f7 07                 llvm c4 e2 a2 f7 07
+agree        agree        rorx $14, 8(%rsp), %rcx                          enc c4 e3 fb f0 4c 24 08 0e        gnu c4 e3 fb f0 4c 24 08 0e        llvm c4 e3 fb f0 4c 24 08 0e
+agree        agree        shlx %r11, 8(%rsp), %rcx                         enc c4 e2 a1 f7 4c 24 08           gnu c4 e2 a1 f7 4c 24 08           llvm c4 e2 a1 f7 4c 24 08
+agree        agree        shrx %r11, 8(%rsp), %rcx                         enc c4 e2 a3 f7 4c 24 08           gnu c4 e2 a3 f7 4c 24 08           llvm c4 e2 a3 f7 4c 24 08
+agree        agree        sarx %r11, 8(%rsp), %rcx                         enc c4 e2 a2 f7 4c 24 08           gnu c4 e2 a2 f7 4c 24 08           llvm c4 e2 a2 f7 4c 24 08
+agree        agree        rorx $14, (%rbp), %rdx                           enc c4 e3 fb f0 55 00 0e           gnu c4 e3 fb f0 55 00 0e           llvm c4 e3 fb f0 55 00 0e
+agree        agree        shlx %r11, (%rbp), %rdx                          enc c4 e2 a1 f7 55 00              gnu c4 e2 a1 f7 55 00              llvm c4 e2 a1 f7 55 00
+agree        agree        shrx %r11, (%rbp), %rdx                          enc c4 e2 a3 f7 55 00              gnu c4 e2 a3 f7 55 00              llvm c4 e2 a3 f7 55 00
+agree        agree        sarx %r11, (%rbp), %rdx                          enc c4 e2 a2 f7 55 00              gnu c4 e2 a2 f7 55 00              llvm c4 e2 a2 f7 55 00
+agree        agree        rorx $14, 256(%r13), %rbx                        enc c4 c3 fb f0 9d 00 01 00 00 0e  gnu c4 c3 fb f0 9d 00 01 00 00 0e  llvm c4 c3 fb f0 9d 00 01 00 00 0e
+agree        agree        shlx %r11, 256(%r13), %rbx                       enc c4 c2 a1 f7 9d 00 01 00 00     gnu c4 c2 a1 f7 9d 00 01 00 00     llvm c4 c2 a1 f7 9d 00 01 00 00
+agree        agree        shrx %r11, 256(%r13), %rbx                       enc c4 c2 a3 f7 9d 00 01 00 00     gnu c4 c2 a3 f7 9d 00 01 00 00     llvm c4 c2 a3 f7 9d 00 01 00 00
+agree        agree        sarx %r11, 256(%r13), %rbx                       enc c4 c2 a2 f7 9d 00 01 00 00     gnu c4 c2 a2 f7 9d 00 01 00 00     llvm c4 c2 a2 f7 9d 00 01 00 00
+agree        agree        rorx $14, -4(%r12), %rsp                         enc c4 c3 fb f0 64 24 fc 0e        gnu c4 c3 fb f0 64 24 fc 0e        llvm c4 c3 fb f0 64 24 fc 0e
+agree        agree        shlx %r11, -4(%r12), %rsp                        enc c4 c2 a1 f7 64 24 fc           gnu c4 c2 a1 f7 64 24 fc           llvm c4 c2 a1 f7 64 24 fc
+agree        agree        shrx %r11, -4(%r12), %rsp                        enc c4 c2 a3 f7 64 24 fc           gnu c4 c2 a3 f7 64 24 fc           llvm c4 c2 a3 f7 64 24 fc
+agree        agree        sarx %r11, -4(%r12), %rsp                        enc c4 c2 a2 f7 64 24 fc           gnu c4 c2 a2 f7 64 24 fc           llvm c4 c2 a2 f7 64 24 fc
+agree        agree        rorx $14, -8(%rax,%rcx,4), %rbp                  enc c4 e3 fb f0 6c 88 f8 0e        gnu c4 e3 fb f0 6c 88 f8 0e        llvm c4 e3 fb f0 6c 88 f8 0e
+agree        agree        shlx %r11, -8(%rax,%rcx,4), %rbp                 enc c4 e2 a1 f7 6c 88 f8           gnu c4 e2 a1 f7 6c 88 f8           llvm c4 e2 a1 f7 6c 88 f8
+agree        agree        shrx %r11, -8(%rax,%rcx,4), %rbp                 enc c4 e2 a3 f7 6c 88 f8           gnu c4 e2 a3 f7 6c 88 f8           llvm c4 e2 a3 f7 6c 88 f8
+agree        agree        sarx %r11, -8(%rax,%rcx,4), %rbp                 enc c4 e2 a2 f7 6c 88 f8           gnu c4 e2 a2 f7 6c 88 f8           llvm c4 e2 a2 f7 6c 88 f8
+agree        agree        rorx $14, 74565(%r9,%r14,8), %rsi                enc c4 83 fb f0 b4 f1 45 23 01 00 0e gnu c4 83 fb f0 b4 f1 45 23 01 00 0e llvm c4 83 fb f0 b4 f1 45 23 01 00 0e
+agree        agree        shlx %r11, 74565(%r9,%r14,8), %rsi               enc c4 82 a1 f7 b4 f1 45 23 01 00  gnu c4 82 a1 f7 b4 f1 45 23 01 00  llvm c4 82 a1 f7 b4 f1 45 23 01 00
+agree        agree        shrx %r11, 74565(%r9,%r14,8), %rsi               enc c4 82 a3 f7 b4 f1 45 23 01 00  gnu c4 82 a3 f7 b4 f1 45 23 01 00  llvm c4 82 a3 f7 b4 f1 45 23 01 00
+agree        agree        sarx %r11, 74565(%r9,%r14,8), %rsi               enc c4 82 a2 f7 b4 f1 45 23 01 00  gnu c4 82 a2 f7 b4 f1 45 23 01 00  llvm c4 82 a2 f7 b4 f1 45 23 01 00
+agree        agree        rorx $14, (%rsi,%r8,1), %rdi                     enc c4 a3 fb f0 3c 06 0e           gnu c4 a3 fb f0 3c 06 0e           llvm c4 a3 fb f0 3c 06 0e
+agree        agree        shlx %r11, (%rsi,%r8,1), %rdi                    enc c4 a2 a1 f7 3c 06              gnu c4 a2 a1 f7 3c 06              llvm c4 a2 a1 f7 3c 06
+agree        agree        shrx %r11, (%rsi,%r8,1), %rdi                    enc c4 a2 a3 f7 3c 06              gnu c4 a2 a3 f7 3c 06              llvm c4 a2 a3 f7 3c 06
+agree        agree        sarx %r11, (%rsi,%r8,1), %rdi                    enc c4 a2 a2 f7 3c 06              gnu c4 a2 a2 f7 3c 06              llvm c4 a2 a2 f7 3c 06
+agree        agree        rorx $14, 127(%rbx,%rdx,2), %r8                  enc c4 63 fb f0 44 53 7f 0e        gnu c4 63 fb f0 44 53 7f 0e        llvm c4 63 fb f0 44 53 7f 0e
+agree        agree        shlx %r11, 127(%rbx,%rdx,2), %r8                 enc c4 62 a1 f7 44 53 7f           gnu c4 62 a1 f7 44 53 7f           llvm c4 62 a1 f7 44 53 7f
+agree        agree        shrx %r11, 127(%rbx,%rdx,2), %r8                 enc c4 62 a3 f7 44 53 7f           gnu c4 62 a3 f7 44 53 7f           llvm c4 62 a3 f7 44 53 7f
+agree        agree        sarx %r11, 127(%rbx,%rdx,2), %r8                 enc c4 62 a2 f7 44 53 7f           gnu c4 62 a2 f7 44 53 7f           llvm c4 62 a2 f7 44 53 7f
+agree        agree        {vex3} rorx $14, %rdx, %rcx                      enc c4 e3 fb f0 ca 0e              gnu c4 e3 fb f0 ca 0e              llvm c4 e3 fb f0 ca 0e
+agree        agree        {vex3} shlx %rbx, %rdx, %rcx                     enc c4 e2 e1 f7 ca                 gnu c4 e2 e1 f7 ca                 llvm c4 e2 e1 f7 ca
+agree        agree        {vex3} shrx %rbx, %rdx, %rcx                     enc c4 e2 e3 f7 ca                 gnu c4 e2 e3 f7 ca                 llvm c4 e2 e3 f7 ca
+agree        agree        {vex3} sarx %rbx, %rdx, %rcx                     enc c4 e2 e2 f7 ca                 gnu c4 e2 e2 f7 ca                 llvm c4 e2 e2 f7 ca
+agree        agree        shlx %rbx, 4(%eax), %r9                          enc 67 c4 62 e1 f7 48 04           gnu 67 c4 62 e1 f7 48 04           llvm 67 c4 62 e1 f7 48 04
+agree        agree        rorx $255, %rcx, %rax                            enc c4 e3 fb f0 c1 ff              gnu c4 e3 fb f0 c1 ff              llvm c4 e3 fb f0 c1 ff
+agree        agree        rorx $-1, %ecx, %eax                             enc c4 e3 7b f0 c1 ff              gnu c4 e3 7b f0 c1 ff              llvm c4 e3 7b f0 c1 ff
+agree(hint)  agree(hint)  vmovaps %xmm15, %xmm0                            enc c4 c1 78 28 c7                 gnu c5 78 29 f8                    llvm c5 78 29 f8
+agree(hint)  agree(hint)  vmovdqa %xmm15, %xmm0                            enc c4 c1 79 6f c7                 gnu c5 79 7f f8                    llvm c5 79 7f f8
+agree(hint)  agree(hint)  vmovaps %ymm15, %ymm0                            enc c4 c1 7c 28 c7                 gnu c5 7c 29 f8                    llvm c5 7c 29 f8
+agree(hint)  agree(hint)  vmovdqa %ymm15, %ymm0                            enc c4 c1 7d 6f c7                 gnu c5 7d 7f f8                    llvm c5 7d 7f f8
+agree(hint)  agree(hint)  vmovaps %xmm14, %xmm1                            enc c4 c1 78 28 ce                 gnu c5 78 29 f1                    llvm c5 78 29 f1
+agree(hint)  agree(hint)  vmovdqa %xmm14, %xmm1                            enc c4 c1 79 6f ce                 gnu c5 79 7f f1                    llvm c5 79 7f f1
+agree(hint)  agree(hint)  vmovaps %ymm14, %ymm1                            enc c4 c1 7c 28 ce                 gnu c5 7c 29 f1                    llvm c5 7c 29 f1
+agree(hint)  agree(hint)  vmovdqa %ymm14, %ymm1                            enc c4 c1 7d 6f ce                 gnu c5 7d 7f f1                    llvm c5 7d 7f f1
+agree(hint)  agree(hint)  vmovaps %xmm13, %xmm2                            enc c4 c1 78 28 d5                 gnu c5 78 29 ea                    llvm c5 78 29 ea
+agree(hint)  agree(hint)  vmovdqa %xmm13, %xmm2                            enc c4 c1 79 6f d5                 gnu c5 79 7f ea                    llvm c5 79 7f ea
+agree(hint)  agree(hint)  vmovaps %ymm13, %ymm2                            enc c4 c1 7c 28 d5                 gnu c5 7c 29 ea                    llvm c5 7c 29 ea
+agree(hint)  agree(hint)  vmovdqa %ymm13, %ymm2                            enc c4 c1 7d 6f d5                 gnu c5 7d 7f ea                    llvm c5 7d 7f ea
+agree(hint)  agree(hint)  vmovaps %xmm12, %xmm3                            enc c4 c1 78 28 dc                 gnu c5 78 29 e3                    llvm c5 78 29 e3
+agree(hint)  agree(hint)  vmovdqa %xmm12, %xmm3                            enc c4 c1 79 6f dc                 gnu c5 79 7f e3                    llvm c5 79 7f e3
+agree(hint)  agree(hint)  vmovaps %ymm12, %ymm3                            enc c4 c1 7c 28 dc                 gnu c5 7c 29 e3                    llvm c5 7c 29 e3
+agree(hint)  agree(hint)  vmovdqa %ymm12, %ymm3                            enc c4 c1 7d 6f dc                 gnu c5 7d 7f e3                    llvm c5 7d 7f e3
+agree(hint)  agree(hint)  vmovaps %xmm11, %xmm4                            enc c4 c1 78 28 e3                 gnu c5 78 29 dc                    llvm c5 78 29 dc
+agree(hint)  agree(hint)  vmovdqa %xmm11, %xmm4                            enc c4 c1 79 6f e3                 gnu c5 79 7f dc                    llvm c5 79 7f dc
+agree(hint)  agree(hint)  vmovaps %ymm11, %ymm4                            enc c4 c1 7c 28 e3                 gnu c5 7c 29 dc                    llvm c5 7c 29 dc
+agree(hint)  agree(hint)  vmovdqa %ymm11, %ymm4                            enc c4 c1 7d 6f e3                 gnu c5 7d 7f dc                    llvm c5 7d 7f dc
+agree(hint)  agree(hint)  vmovaps %xmm10, %xmm5                            enc c4 c1 78 28 ea                 gnu c5 78 29 d5                    llvm c5 78 29 d5
+agree(hint)  agree(hint)  vmovdqa %xmm10, %xmm5                            enc c4 c1 79 6f ea                 gnu c5 79 7f d5                    llvm c5 79 7f d5
+agree(hint)  agree(hint)  vmovaps %ymm10, %ymm5                            enc c4 c1 7c 28 ea                 gnu c5 7c 29 d5                    llvm c5 7c 29 d5
+agree(hint)  agree(hint)  vmovdqa %ymm10, %ymm5                            enc c4 c1 7d 6f ea                 gnu c5 7d 7f d5                    llvm c5 7d 7f d5
+agree(hint)  agree(hint)  vmovaps %xmm9, %xmm6                             enc c4 c1 78 28 f1                 gnu c5 78 29 ce                    llvm c5 78 29 ce
+agree(hint)  agree(hint)  vmovdqa %xmm9, %xmm6                             enc c4 c1 79 6f f1                 gnu c5 79 7f ce                    llvm c5 79 7f ce
+agree(hint)  agree(hint)  vmovaps %ymm9, %ymm6                             enc c4 c1 7c 28 f1                 gnu c5 7c 29 ce                    llvm c5 7c 29 ce
+agree(hint)  agree(hint)  vmovdqa %ymm9, %ymm6                             enc c4 c1 7d 6f f1                 gnu c5 7d 7f ce                    llvm c5 7d 7f ce
+agree(hint)  agree(hint)  vmovaps %xmm8, %xmm7                             enc c4 c1 78 28 f8                 gnu c5 78 29 c7                    llvm c5 78 29 c7
+agree(hint)  agree(hint)  vmovdqa %xmm8, %xmm7                             enc c4 c1 79 6f f8                 gnu c5 79 7f c7                    llvm c5 79 7f c7
+agree(hint)  agree(hint)  vmovaps %ymm8, %ymm7                             enc c4 c1 7c 28 f8                 gnu c5 7c 29 c7                    llvm c5 7c 29 c7
+agree(hint)  agree(hint)  vmovdqa %ymm8, %ymm7                             enc c4 c1 7d 6f f8                 gnu c5 7d 7f c7                    llvm c5 7d 7f c7
+agree        agree        vmovaps %xmm7, %xmm8                             enc c5 78 28 c7                    gnu c5 78 28 c7                    llvm c5 78 28 c7
+agree        agree        vmovdqa %xmm7, %xmm8                             enc c5 79 6f c7                    gnu c5 79 6f c7                    llvm c5 79 6f c7
+agree        agree        vmovaps %ymm7, %ymm8                             enc c5 7c 28 c7                    gnu c5 7c 28 c7                    llvm c5 7c 28 c7
+agree        agree        vmovdqa %ymm7, %ymm8                             enc c5 7d 6f c7                    gnu c5 7d 6f c7                    llvm c5 7d 6f c7
+agree        agree        vmovaps %xmm6, %xmm9                             enc c5 78 28 ce                    gnu c5 78 28 ce                    llvm c5 78 28 ce
+agree        agree        vmovdqa %xmm6, %xmm9                             enc c5 79 6f ce                    gnu c5 79 6f ce                    llvm c5 79 6f ce
+agree        agree        vmovaps %ymm6, %ymm9                             enc c5 7c 28 ce                    gnu c5 7c 28 ce                    llvm c5 7c 28 ce
+agree        agree        vmovdqa %ymm6, %ymm9                             enc c5 7d 6f ce                    gnu c5 7d 6f ce                    llvm c5 7d 6f ce
+agree        agree        vmovaps %xmm5, %xmm10                            enc c5 78 28 d5                    gnu c5 78 28 d5                    llvm c5 78 28 d5
+agree        agree        vmovdqa %xmm5, %xmm10                            enc c5 79 6f d5                    gnu c5 79 6f d5                    llvm c5 79 6f d5
+agree        agree        vmovaps %ymm5, %ymm10                            enc c5 7c 28 d5                    gnu c5 7c 28 d5                    llvm c5 7c 28 d5
+agree        agree        vmovdqa %ymm5, %ymm10                            enc c5 7d 6f d5                    gnu c5 7d 6f d5                    llvm c5 7d 6f d5
+agree        agree        vmovaps %xmm4, %xmm11                            enc c5 78 28 dc                    gnu c5 78 28 dc                    llvm c5 78 28 dc
+agree        agree        vmovdqa %xmm4, %xmm11                            enc c5 79 6f dc                    gnu c5 79 6f dc                    llvm c5 79 6f dc
+agree        agree        vmovaps %ymm4, %ymm11                            enc c5 7c 28 dc                    gnu c5 7c 28 dc                    llvm c5 7c 28 dc
+agree        agree        vmovdqa %ymm4, %ymm11                            enc c5 7d 6f dc                    gnu c5 7d 6f dc                    llvm c5 7d 6f dc
+agree        agree        vmovaps %xmm3, %xmm12                            enc c5 78 28 e3                    gnu c5 78 28 e3                    llvm c5 78 28 e3
+agree        agree        vmovdqa %xmm3, %xmm12                            enc c5 79 6f e3                    gnu c5 79 6f e3                    llvm c5 79 6f e3
+agree        agree        vmovaps %ymm3, %ymm12                            enc c5 7c 28 e3                    gnu c5 7c 28 e3                    llvm c5 7c 28 e3
+agree        agree        vmovdqa %ymm3, %ymm12                            enc c5 7d 6f e3                    gnu c5 7d 6f e3                    llvm c5 7d 6f e3
+agree        agree        vmovaps %xmm2, %xmm13                            enc c5 78 28 ea                    gnu c5 78 28 ea                    llvm c5 78 28 ea
+agree        agree        vmovdqa %xmm2, %xmm13                            enc c5 79 6f ea                    gnu c5 79 6f ea                    llvm c5 79 6f ea
+agree        agree        vmovaps %ymm2, %ymm13                            enc c5 7c 28 ea                    gnu c5 7c 28 ea                    llvm c5 7c 28 ea
+agree        agree        vmovdqa %ymm2, %ymm13                            enc c5 7d 6f ea                    gnu c5 7d 6f ea                    llvm c5 7d 6f ea
+agree        agree        vmovaps %xmm1, %xmm14                            enc c5 78 28 f1                    gnu c5 78 28 f1                    llvm c5 78 28 f1
+agree        agree        vmovdqa %xmm1, %xmm14                            enc c5 79 6f f1                    gnu c5 79 6f f1                    llvm c5 79 6f f1
+agree        agree        vmovaps %ymm1, %ymm14                            enc c5 7c 28 f1                    gnu c5 7c 28 f1                    llvm c5 7c 28 f1
+agree        agree        vmovdqa %ymm1, %ymm14                            enc c5 7d 6f f1                    gnu c5 7d 6f f1                    llvm c5 7d 6f f1
+agree        agree        vmovaps %xmm0, %xmm15                            enc c5 78 28 f8                    gnu c5 78 28 f8                    llvm c5 78 28 f8
+agree        agree        vmovdqa %xmm0, %xmm15                            enc c5 79 6f f8                    gnu c5 79 6f f8                    llvm c5 79 6f f8
+agree        agree        vmovaps %ymm0, %ymm15                            enc c5 7c 28 f8                    gnu c5 7c 28 f8                    llvm c5 7c 28 f8
+agree        agree        vmovdqa %ymm0, %ymm15                            enc c5 7d 6f f8                    gnu c5 7d 6f f8                    llvm c5 7d 6f f8
+agree        agree        vmovaps %xmm3, %xmm3                             enc c5 f8 28 db                    gnu c5 f8 28 db                    llvm c5 f8 28 db
+agree        agree        vmovdqa %xmm3, %xmm3                             enc c5 f9 6f db                    gnu c5 f9 6f db                    llvm c5 f9 6f db
+agree        agree        vmovaps %ymm3, %ymm3                             enc c5 fc 28 db                    gnu c5 fc 28 db                    llvm c5 fc 28 db
+agree        agree        vmovdqa %ymm3, %ymm3                             enc c5 fd 6f db                    gnu c5 fd 6f db                    llvm c5 fd 6f db
+agree        agree        vmovaps (%rdi), %xmm0                            enc c5 f8 28 07                    gnu c5 f8 28 07                    llvm c5 f8 28 07
+agree        agree        vmovdqa (%rdi), %xmm0                            enc c5 f9 6f 07                    gnu c5 f9 6f 07                    llvm c5 f9 6f 07
+agree        agree        vmovaps (%rdi), %ymm0                            enc c5 fc 28 07                    gnu c5 fc 28 07                    llvm c5 fc 28 07
+agree        agree        vmovdqa (%rdi), %ymm0                            enc c5 fd 6f 07                    gnu c5 fd 6f 07                    llvm c5 fd 6f 07
+agree        agree        vmovaps %xmm0, (%rdi)                            enc c5 f8 29 07                    gnu c5 f8 29 07                    llvm c5 f8 29 07
+agree        agree        vmovdqa %xmm0, (%rdi)                            enc c5 f9 7f 07                    gnu c5 f9 7f 07                    llvm c5 f9 7f 07
+agree        agree        vmovaps %ymm0, (%rdi)                            enc c5 fc 29 07                    gnu c5 fc 29 07                    llvm c5 fc 29 07
+agree        agree        vmovdqa %ymm0, (%rdi)                            enc c5 fd 7f 07                    gnu c5 fd 7f 07                    llvm c5 fd 7f 07
+agree        agree        vmovaps 8(%rsp), %xmm1                           enc c5 f8 28 4c 24 08              gnu c5 f8 28 4c 24 08              llvm c5 f8 28 4c 24 08
+agree        agree        vmovdqa 8(%rsp), %xmm1                           enc c5 f9 6f 4c 24 08              gnu c5 f9 6f 4c 24 08              llvm c5 f9 6f 4c 24 08
+agree        agree        vmovaps 8(%rsp), %ymm1                           enc c5 fc 28 4c 24 08              gnu c5 fc 28 4c 24 08              llvm c5 fc 28 4c 24 08
+agree        agree        vmovdqa 8(%rsp), %ymm1                           enc c5 fd 6f 4c 24 08              gnu c5 fd 6f 4c 24 08              llvm c5 fd 6f 4c 24 08
+agree        agree        vmovaps %xmm1, 8(%rsp)                           enc c5 f8 29 4c 24 08              gnu c5 f8 29 4c 24 08              llvm c5 f8 29 4c 24 08
+agree        agree        vmovdqa %xmm1, 8(%rsp)                           enc c5 f9 7f 4c 24 08              gnu c5 f9 7f 4c 24 08              llvm c5 f9 7f 4c 24 08
+agree        agree        vmovaps %ymm1, 8(%rsp)                           enc c5 fc 29 4c 24 08              gnu c5 fc 29 4c 24 08              llvm c5 fc 29 4c 24 08
+agree        agree        vmovdqa %ymm1, 8(%rsp)                           enc c5 fd 7f 4c 24 08              gnu c5 fd 7f 4c 24 08              llvm c5 fd 7f 4c 24 08
+agree        agree        vmovaps (%rbp), %xmm2                            enc c5 f8 28 55 00                 gnu c5 f8 28 55 00                 llvm c5 f8 28 55 00
+agree        agree        vmovdqa (%rbp), %xmm2                            enc c5 f9 6f 55 00                 gnu c5 f9 6f 55 00                 llvm c5 f9 6f 55 00
+agree        agree        vmovaps (%rbp), %ymm2                            enc c5 fc 28 55 00                 gnu c5 fc 28 55 00                 llvm c5 fc 28 55 00
+agree        agree        vmovdqa (%rbp), %ymm2                            enc c5 fd 6f 55 00                 gnu c5 fd 6f 55 00                 llvm c5 fd 6f 55 00
+agree        agree        vmovaps %xmm2, (%rbp)                            enc c5 f8 29 55 00                 gnu c5 f8 29 55 00                 llvm c5 f8 29 55 00
+agree        agree        vmovdqa %xmm2, (%rbp)                            enc c5 f9 7f 55 00                 gnu c5 f9 7f 55 00                 llvm c5 f9 7f 55 00
+agree        agree        vmovaps %ymm2, (%rbp)                            enc c5 fc 29 55 00                 gnu c5 fc 29 55 00                 llvm c5 fc 29 55 00
+agree        agree        vmovdqa %ymm2, (%rbp)                            enc c5 fd 7f 55 00                 gnu c5 fd 7f 55 00                 llvm c5 fd 7f 55 00
+agree        agree        vmovaps 256(%r13), %xmm3                         enc c4 c1 78 28 9d 00 01 00 00     gnu c4 c1 78 28 9d 00 01 00 00     llvm c4 c1 78 28 9d 00 01 00 00
+agree        agree        vmovdqa 256(%r13), %xmm3                         enc c4 c1 79 6f 9d 00 01 00 00     gnu c4 c1 79 6f 9d 00 01 00 00     llvm c4 c1 79 6f 9d 00 01 00 00
+agree        agree        vmovaps 256(%r13), %ymm3                         enc c4 c1 7c 28 9d 00 01 00 00     gnu c4 c1 7c 28 9d 00 01 00 00     llvm c4 c1 7c 28 9d 00 01 00 00
+agree        agree        vmovdqa 256(%r13), %ymm3                         enc c4 c1 7d 6f 9d 00 01 00 00     gnu c4 c1 7d 6f 9d 00 01 00 00     llvm c4 c1 7d 6f 9d 00 01 00 00
+agree        agree        vmovaps %xmm3, 256(%r13)                         enc c4 c1 78 29 9d 00 01 00 00     gnu c4 c1 78 29 9d 00 01 00 00     llvm c4 c1 78 29 9d 00 01 00 00
+agree        agree        vmovdqa %xmm3, 256(%r13)                         enc c4 c1 79 7f 9d 00 01 00 00     gnu c4 c1 79 7f 9d 00 01 00 00     llvm c4 c1 79 7f 9d 00 01 00 00
+agree        agree        vmovaps %ymm3, 256(%r13)                         enc c4 c1 7c 29 9d 00 01 00 00     gnu c4 c1 7c 29 9d 00 01 00 00     llvm c4 c1 7c 29 9d 00 01 00 00
+agree        agree        vmovdqa %ymm3, 256(%r13)                         enc c4 c1 7d 7f 9d 00 01 00 00     gnu c4 c1 7d 7f 9d 00 01 00 00     llvm c4 c1 7d 7f 9d 00 01 00 00
+agree        agree        vmovaps -4(%r12), %xmm4                          enc c4 c1 78 28 64 24 fc           gnu c4 c1 78 28 64 24 fc           llvm c4 c1 78 28 64 24 fc
+agree        agree        vmovdqa -4(%r12), %xmm4                          enc c4 c1 79 6f 64 24 fc           gnu c4 c1 79 6f 64 24 fc           llvm c4 c1 79 6f 64 24 fc
+agree        agree        vmovaps -4(%r12), %ymm4                          enc c4 c1 7c 28 64 24 fc           gnu c4 c1 7c 28 64 24 fc           llvm c4 c1 7c 28 64 24 fc
+agree        agree        vmovdqa -4(%r12), %ymm4                          enc c4 c1 7d 6f 64 24 fc           gnu c4 c1 7d 6f 64 24 fc           llvm c4 c1 7d 6f 64 24 fc
+agree        agree        vmovaps %xmm4, -4(%r12)                          enc c4 c1 78 29 64 24 fc           gnu c4 c1 78 29 64 24 fc           llvm c4 c1 78 29 64 24 fc
+agree        agree        vmovdqa %xmm4, -4(%r12)                          enc c4 c1 79 7f 64 24 fc           gnu c4 c1 79 7f 64 24 fc           llvm c4 c1 79 7f 64 24 fc
+agree        agree        vmovaps %ymm4, -4(%r12)                          enc c4 c1 7c 29 64 24 fc           gnu c4 c1 7c 29 64 24 fc           llvm c4 c1 7c 29 64 24 fc
+agree        agree        vmovdqa %ymm4, -4(%r12)                          enc c4 c1 7d 7f 64 24 fc           gnu c4 c1 7d 7f 64 24 fc           llvm c4 c1 7d 7f 64 24 fc
+agree        agree        vmovaps -8(%rax,%rcx,4), %xmm5                   enc c5 f8 28 6c 88 f8              gnu c5 f8 28 6c 88 f8              llvm c5 f8 28 6c 88 f8
+agree        agree        vmovdqa -8(%rax,%rcx,4), %xmm5                   enc c5 f9 6f 6c 88 f8              gnu c5 f9 6f 6c 88 f8              llvm c5 f9 6f 6c 88 f8
+agree        agree        vmovaps -8(%rax,%rcx,4), %ymm5                   enc c5 fc 28 6c 88 f8              gnu c5 fc 28 6c 88 f8              llvm c5 fc 28 6c 88 f8
+agree        agree        vmovdqa -8(%rax,%rcx,4), %ymm5                   enc c5 fd 6f 6c 88 f8              gnu c5 fd 6f 6c 88 f8              llvm c5 fd 6f 6c 88 f8
+agree        agree        vmovaps %xmm5, -8(%rax,%rcx,4)                   enc c5 f8 29 6c 88 f8              gnu c5 f8 29 6c 88 f8              llvm c5 f8 29 6c 88 f8
+agree        agree        vmovdqa %xmm5, -8(%rax,%rcx,4)                   enc c5 f9 7f 6c 88 f8              gnu c5 f9 7f 6c 88 f8              llvm c5 f9 7f 6c 88 f8
+agree        agree        vmovaps %ymm5, -8(%rax,%rcx,4)                   enc c5 fc 29 6c 88 f8              gnu c5 fc 29 6c 88 f8              llvm c5 fc 29 6c 88 f8
+agree        agree        vmovdqa %ymm5, -8(%rax,%rcx,4)                   enc c5 fd 7f 6c 88 f8              gnu c5 fd 7f 6c 88 f8              llvm c5 fd 7f 6c 88 f8
+agree        agree        vmovaps 74565(%r9,%r14,8), %xmm6                 enc c4 81 78 28 b4 f1 45 23 01 00  gnu c4 81 78 28 b4 f1 45 23 01 00  llvm c4 81 78 28 b4 f1 45 23 01 00
+agree        agree        vmovdqa 74565(%r9,%r14,8), %xmm6                 enc c4 81 79 6f b4 f1 45 23 01 00  gnu c4 81 79 6f b4 f1 45 23 01 00  llvm c4 81 79 6f b4 f1 45 23 01 00
+agree        agree        vmovaps 74565(%r9,%r14,8), %ymm6                 enc c4 81 7c 28 b4 f1 45 23 01 00  gnu c4 81 7c 28 b4 f1 45 23 01 00  llvm c4 81 7c 28 b4 f1 45 23 01 00
+agree        agree        vmovdqa 74565(%r9,%r14,8), %ymm6                 enc c4 81 7d 6f b4 f1 45 23 01 00  gnu c4 81 7d 6f b4 f1 45 23 01 00  llvm c4 81 7d 6f b4 f1 45 23 01 00
+agree        agree        vmovaps %xmm6, 74565(%r9,%r14,8)                 enc c4 81 78 29 b4 f1 45 23 01 00  gnu c4 81 78 29 b4 f1 45 23 01 00  llvm c4 81 78 29 b4 f1 45 23 01 00
+agree        agree        vmovdqa %xmm6, 74565(%r9,%r14,8)                 enc c4 81 79 7f b4 f1 45 23 01 00  gnu c4 81 79 7f b4 f1 45 23 01 00  llvm c4 81 79 7f b4 f1 45 23 01 00
+agree        agree        vmovaps %ymm6, 74565(%r9,%r14,8)                 enc c4 81 7c 29 b4 f1 45 23 01 00  gnu c4 81 7c 29 b4 f1 45 23 01 00  llvm c4 81 7c 29 b4 f1 45 23 01 00
+agree        agree        vmovdqa %ymm6, 74565(%r9,%r14,8)                 enc c4 81 7d 7f b4 f1 45 23 01 00  gnu c4 81 7d 7f b4 f1 45 23 01 00  llvm c4 81 7d 7f b4 f1 45 23 01 00
+agree        agree        vmovaps (%rsi,%r8,1), %xmm7                      enc c4 a1 78 28 3c 06              gnu c4 a1 78 28 3c 06              llvm c4 a1 78 28 3c 06
+agree        agree        vmovdqa (%rsi,%r8,1), %xmm7                      enc c4 a1 79 6f 3c 06              gnu c4 a1 79 6f 3c 06              llvm c4 a1 79 6f 3c 06
+agree        agree        vmovaps (%rsi,%r8,1), %ymm7                      enc c4 a1 7c 28 3c 06              gnu c4 a1 7c 28 3c 06              llvm c4 a1 7c 28 3c 06
+agree        agree        vmovdqa (%rsi,%r8,1), %ymm7                      enc c4 a1 7d 6f 3c 06              gnu c4 a1 7d 6f 3c 06              llvm c4 a1 7d 6f 3c 06
+agree        agree        vmovaps %xmm7, (%rsi,%r8,1)                      enc c4 a1 78 29 3c 06              gnu c4 a1 78 29 3c 06              llvm c4 a1 78 29 3c 06
+agree        agree        vmovdqa %xmm7, (%rsi,%r8,1)                      enc c4 a1 79 7f 3c 06              gnu c4 a1 79 7f 3c 06              llvm c4 a1 79 7f 3c 06
+agree        agree        vmovaps %ymm7, (%rsi,%r8,1)                      enc c4 a1 7c 29 3c 06              gnu c4 a1 7c 29 3c 06              llvm c4 a1 7c 29 3c 06
+agree        agree        vmovdqa %ymm7, (%rsi,%r8,1)                      enc c4 a1 7d 7f 3c 06              gnu c4 a1 7d 7f 3c 06              llvm c4 a1 7d 7f 3c 06
+agree        agree        vmovaps 127(%rbx,%rdx,2), %xmm8                  enc c5 78 28 44 53 7f              gnu c5 78 28 44 53 7f              llvm c5 78 28 44 53 7f
+agree        agree        vmovdqa 127(%rbx,%rdx,2), %xmm8                  enc c5 79 6f 44 53 7f              gnu c5 79 6f 44 53 7f              llvm c5 79 6f 44 53 7f
+agree        agree        vmovaps 127(%rbx,%rdx,2), %ymm8                  enc c5 7c 28 44 53 7f              gnu c5 7c 28 44 53 7f              llvm c5 7c 28 44 53 7f
+agree        agree        vmovdqa 127(%rbx,%rdx,2), %ymm8                  enc c5 7d 6f 44 53 7f              gnu c5 7d 6f 44 53 7f              llvm c5 7d 6f 44 53 7f
+agree        agree        vmovaps %xmm8, 127(%rbx,%rdx,2)                  enc c5 78 29 44 53 7f              gnu c5 78 29 44 53 7f              llvm c5 78 29 44 53 7f
+agree        agree        vmovdqa %xmm8, 127(%rbx,%rdx,2)                  enc c5 79 7f 44 53 7f              gnu c5 79 7f 44 53 7f              llvm c5 79 7f 44 53 7f
+agree        agree        vmovaps %ymm8, 127(%rbx,%rdx,2)                  enc c5 7c 29 44 53 7f              gnu c5 7c 29 44 53 7f              llvm c5 7c 29 44 53 7f
+agree        agree        vmovdqa %ymm8, 127(%rbx,%rdx,2)                  enc c5 7d 7f 44 53 7f              gnu c5 7d 7f 44 53 7f              llvm c5 7d 7f 44 53 7f
+agree        agree        {vex3} vmovaps %xmm2, %xmm1                      enc c4 e1 78 28 ca                 gnu c4 e1 78 28 ca                 llvm c4 e1 78 28 ca
+agree        agree        {vex3} vmovdqa (%rdi), %ymm1                     enc c4 e1 7d 6f 0f                 gnu c4 e1 7d 6f 0f                 llvm c4 e1 7d 6f 0f
+rows: 919
+gnu {'agree': 855, 'agree(hint)': 32, 'both-reject': 32}
+llvm {'agree': 732, 'agree(hint)': 155, 'both-reject': 32}

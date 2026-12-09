@@ -213,3 +213,17 @@ and `Enc.encodeAt`'s bytes; `btc` gained its encoder arm (`Enc.btcOp`) in S3.
 as and LLVM MC (`rustc_as.sh`). Result: the encoder encodes all 3,600; LLVM MC agrees on all
 3,600; GNU as agrees on 3,312 and rejects the 288 rows with a negative immediate (its `bt*` imm8
 is unsigned).
+## Stage S1: the encoder arms for the operations upstream Kraken added
+
+`s1/Rows.lean` prints one row per text (`text|bytes|alternatives`, the alternatives being the
+bytes under the hints `swap`, `noAcc`, `vex3` and `swap` with `vex3`): `tzcnt`, `lzcnt`,
+`popcnt`, `bsr` (16/32/64 bits, register pairs, nine memory forms, address size 32), `xchg`
+(8-64 bits, register pairs including `ah`..`bh` and `sil`/`r8b`, memory), `rorx`, `shlx`, `shrx`,
+`sarx` (register triples, memory, `{vex3}`, immediates 255 and -1) and `vmovaps`/`vmovdqa`
+(xmm and ymm register-register, loads, stores, `{vex3}`).
+`python3 -I test/genc/s1/check.py WORKDIR > test/genc/s1/check.out` (repo root, after
+`lake build KrakenRefinement.Encoder.Vex KrakenRefinement.Encoder.Hints`) assembles each text
+alone with GNU as and LLVM MC. Of 919 rows: GNU 855 agree, 32 agree under another hint, 32
+rejected by both; LLVM 732, 155, 32; no row differs. The rows rejected by both are the
+encoder's `none` cases, such as 8-bit `xchg` mixing `ah`..`bh` with a REX register.
+

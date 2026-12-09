@@ -26,7 +26,8 @@ How it works:
   which the test chooses by hint.
 
 Scope: 64-bit mode, address size 64 (and 32 with the `67` prefix, where a displacement counts
-modulo `2^32`), general-purpose instructions. AVX/SSE instructions and `mulx` (VEX) return `none`.
+modulo `2^32`), general-purpose instructions. AVX/SSE instructions and the VEX-encoded
+general-purpose operations (`mulx`, `rorx`, `shlx`, `shrx`, `sarx`) return `none`.
 -/
 
 open Kraken (Labels label? gotSlot? label! gotSlot!)
@@ -443,6 +444,34 @@ def btcOp {w} (d : Dst w) (x : Operand w) : Option (List (List Piece)) :=
   | .reg b, .regOrMem (.reg r) => btOp 0xbb 7 b (.reg r)
   | .reg b, .imm e => btOp 0xbb 7 b (.imm e)
   | _, _ => none
+/-- `tzcnt`/`lzcnt`/`popcnt` (`f3 0f bc`/`f3 0f bd`/`f3 0f b8`) and `bsr` (`0f bd`), `r, r/m` at
+16, 32 or 64 bits: the operand-size prefix `66` comes before the mandatory `f3` (GNU as and
+LLVM MC order). -/
+def bitCountOp (mand : List UInt8) (opc : UInt8) {w} (aw : Width) (h : Hint) (d : Reg w)
+    (x : RegOrMem w) : Option (List (List Piece)) := do
+  if w = .W8 then none
+  let (pre, W) := opsz w
+  withModRM (pre ++ mand) W (regCode d) (← rmMod aw h x) [0x0f, opc] [[]]
+
+/-- `xchg` with a register operand: `86`/`87 /r` (the register `src` in ModRM.reg and `dst` as
+`rm`; under `swap`, for two registers, the other way round, as LLVM MC writes it), and at 16, 32
+and 64 bits the accumulator form `90+r` (`66`/`REX.W` as usual) when one operand is the
+accumulator, unless `noAcc`. `xchg %eax, %eax` never takes `90`, which is `nop` and would not
+clear the upper half of `rax`; `xchg %rax, %rax` is `90` without `REX.W`, as the assemblers write
+it. -/
+def xchgOp {w} (aw : Width) (h : Hint) (d : RegOrMem w) (s : Reg w) :
+    Option (List (List Piece)) := do
+  let (pre, W) := opsz w
+  let acc : Option (Reg w) := match d with
+    | .reg a => if w = .W8 || h.noAcc || (w = .W32 && isAcc a && isAcc s) then none
+      else if isAcc a then some s else if isAcc s then some a else none
+    | .mem _ => none
+  match acc, d with
+  | some r, _ => if W && isAcc r then some [lits [0x90]] else withOpReg pre W (regCode r) 0x90 [[]]
+  | none, .reg a =>
+    if h.swap then withModRM pre W (regCode a) (regMod s) (byteOr w 0x86 0x87) [[]]
+    else withModRM pre W (regCode s) (regMod a) (byteOr w 0x86 0x87) [[]]
+  | none, .mem m => withModRM pre W (regCode s) (← memMod aw h.disp m) (byteOr w 0x86 0x87) [[]]
 
 /-- `push` (`50+r`, `ff /6`, `6a`, `68`); only 16- and 64-bit operand sizes exist. -/
 def pushOp {w} (aw : Width) (h : Hint) (x : Operand w) : Option (List (List Piece)) := do
@@ -554,6 +583,14 @@ def operationForms {w} (aw : Width) (h : Hint) : Operation w → Option (List (L
   -- Operations upstream Kraken added after the fork; not covered.
   | .tzcnt _ _ | .lzcnt _ _ | .bsr _ _ | .popcnt _ _ | .xchg _ _ | .rorx _ _ _
   | .shlx _ _ _ | .shrx _ _ _ | .sarx _ _ _ => none
+  -- Operations upstream Kraken added after the fork. The bit counts and `xchg` are encoded here
+  -- (stage S1); `rorx`/`shlx`/`shrx`/`sarx` are VEX (`Encoder/Vex.lean`); `btc` is not covered.
+  | .tzcnt d x => bitCountOp [0xf3] 0xbc aw h d x
+  | .lzcnt d x => bitCountOp [0xf3] 0xbd aw h d x
+  | .popcnt d x => bitCountOp [0xf3] 0xb8 aw h d x
+  | .bsr d x => bitCountOp [] 0xbd aw h d x
+  | .xchg d x => xchgOp aw h d x
+  | .btc _ _ | .rorx _ _ _ | .shlx _ _ _ | .shrx _ _ _ | .sarx _ _ _ => none
 
 /-- Bytes of an alignment directive at `addr`: `(-addr) mod a` bytes of padding. With no fill
 byte, or fill `0x90` under the GNU style, the padding is NOPs; otherwise it is the fill byte

@@ -63,6 +63,10 @@ import KrakenRefinement.Ext.NarrowMul
 import KrakenRefinement.Ext.NarrowMulWitness
 import KrakenRefinement.Ext.NarrowImul
 import KrakenRefinement.Ext.NarrowImulWitness
+import KrakenRefinement.Ext.BitCount
+import KrakenRefinement.Ext.BitCountWitness
+import KrakenRefinement.Ext.Bmi2Witness
+import KrakenRefinement.Ext.BitCountRunWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -1270,3 +1274,146 @@ local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_imulRR_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 example := KrakenRefinement.Ext.headline_ext_imulRI_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteNarrowImul
+/-! Stage S1 (`BitCount`): tzcnt, lzcnt, popcnt, bsr register forms at 64 and 32 bits. -/
+#check_std_axioms KrakenRefinement.Model.BitCount.tzcnt_eq
+#check_std_axioms KrakenRefinement.Model.BitCount.lzcnt_eq
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr_eq
+#check_std_axioms KrakenRefinement.Model.BitCount.toNat_ctz
+#check_std_axioms KrakenRefinement.Model.BitCount.toNat_clz
+#check_std_axioms KrakenRefinement.Model.BitCount.toNat_cpop'
+#check_std_axioms KrakenRefinement.Model.BitCount.toNat_bsr
+#check_std_axioms KrakenRefinement.Model.BitCount.tzcnt_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.tzcnt32_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.lzcnt_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.lzcnt32_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.popcnt_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.popcnt32_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr32_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr_zero_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr32_zero_exec_run
+#check_std_axioms KrakenRefinement.Sim.BitCount.decode_pre
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_tzcntRR64
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_tzcntRR32
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_lzcntRR64
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_lzcntRR32
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_popcntRR64
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_popcntRR32
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_bsrRR64
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_bsrRR32
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_bitCount
+#check_axioms_le KrakenRefinement.Sim.BitCount.Classify.bitCountB_sound [propext]
+#check_std_axioms KrakenRefinement.Ext.bitCount_le_ext
+#check_std_axioms KrakenRefinement.Ext.bitCountProg_progIn
+#check_axioms_le KrakenRefinement.Ext.bitCountProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.bitCountB_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.bitCount_encodable
+#check_std_axioms KrakenRefinement.Ext.tzcntRax_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_tzcnt_witness
+section ConcreteBitCount
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_tzcnt_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteBitCount
+/-! Stage S1 pass 2 (`BitCount`): the register forms at 16 bits. -/
+#check_std_axioms KrakenRefinement.Model.BitCount.pre_66_F3_run
+#check_std_axioms KrakenRefinement.Model.BitCount.pre_66_F3_rex_run
+#check_std_axioms KrakenRefinement.Model.BitCount.tzcnt16_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.lzcnt16_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.popcnt16_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr16_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr16_zero_exec_run
+#check_std_axioms KrakenRefinement.Sim.BitCount.decode_pre16
+#check_std_axioms KrakenRefinement.Sim.BitCount.tzcnt16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_tzcntRR16
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_lzcntRR16
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_popcntRR16
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_bsrRR16
+/-! Stage S1 pass 2 (`BitCount`): the memory-source forms at address size 64. -/
+#check_std_axioms KrakenRefinement.Model.BitCount.tzcnt_m64_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.lzcnt_m64_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.popcnt_m64_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr_m64_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr0_m64_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.tzcnt_m32_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.lzcnt_m32_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.popcnt_m32_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr_m32_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr0_m32_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.tzcnt_m16_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.lzcnt_m16_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.popcnt_m16_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr_m16_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr0_m16_exec_run
+#check_std_axioms KrakenRefinement.Sim.BitCount.scan_pre
+#check_std_axioms KrakenRefinement.Sim.BitCount.decode_mem
+#check_std_axioms KrakenRefinement.Sim.BitCount.operand_mem_bytes
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_tzcntRM64
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_lzcntRM64
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_popcntRM64
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_bsrRM64
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_tzcntRM32
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_lzcntRM32
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_popcntRM32
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_bsrRM32
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_tzcntRM16
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_lzcntRM16
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_popcntRM16
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_bsrRM16
+/-! Stage S1 pass 3 (`S_bmi2`): `shlx`/`sarx`/`shrx`/`rorx` register forms at 64 and 32 bits. -/
+#check_std_axioms KrakenRefinement.Model.Vex.dispatch_shx
+#check_std_axioms KrakenRefinement.Model.Vex.shx64_run
+#check_std_axioms KrakenRefinement.Model.Vex.shx32_run
+#check_std_axioms KrakenRefinement.Sim.Vex.encX_shx
+#check_std_axioms KrakenRefinement.Sim.Vex.shx64_instrEffect
+#check_std_axioms KrakenRefinement.Sim.Vex.shx32_instrEffect
+#check_std_axioms KrakenRefinement.Sim.Vex.shx_fetch
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_shx64
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_shx32
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_shlxRR64
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_sarxRR64
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_shrxRR64
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_shlxRR32
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_sarxRR32
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_shrxRR32
+#check_std_axioms KrakenRefinement.Model.Vex.vex3_decode_run3
+#check_std_axioms KrakenRefinement.Model.Vex.dispatch_rorx
+#check_std_axioms KrakenRefinement.Model.Vex.rorx_spec_8
+#check_std_axioms KrakenRefinement.Model.Vex.rorx_spec_4
+#check_std_axioms KrakenRefinement.Model.Vex.rorx64_run
+#check_std_axioms KrakenRefinement.Model.Vex.rorx32_run
+#check_std_axioms KrakenRefinement.Sim.Vex.encX_rorx
+#check_std_axioms KrakenRefinement.Sim.Vex.rorx64_instrEffect
+#check_std_axioms KrakenRefinement.Sim.Vex.rorx32_instrEffect
+#check_std_axioms KrakenRefinement.Sim.Vex.decode_vex3a
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_rorxRR64
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_rorxRR32
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_bmi2
+#check_std_axioms KrakenRefinement.Sim.Vex.bmi2B_sound
+#check_std_axioms KrakenRefinement.Ext.extXBB_sound
+#check_std_axioms KrakenRefinement.Ext.extXBB_cases
+#check_std_axioms KrakenRefinement.Ext.bmi2Image_checkX
+#check_std_axioms KrakenRefinement.Ext.bmi2_encodableX
+#check_std_axioms KrakenRefinement.Ext.bmi2_eight_steps
+#check_std_axioms KrakenRefinement.Ext.headline_extX_bmi2_witness
+#check_std_axioms KrakenRefinement.instrSim_C
+#check_std_axioms KrakenRefinement.headline_extX
+#check_std_axioms KrakenRefinement.Ext.not_extX_upstream_ops
+section ConcreteBmi2
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_extX_bmi2_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteBmi2
+/-! Stage S1 (`BitCount`): a Kraken run through all 24 forms. -/
+#check_std_axioms KrakenRefinement.Ext.bitCountRunProg_progIn
+#check_std_axioms KrakenRefinement.Ext.bitCountRunImage_check
+#check_std_axioms KrakenRefinement.Ext.bcRegs11_vals
+#check_std_axioms KrakenRefinement.Ext.bitCountRun_encodable
+#check_std_axioms KrakenRefinement.Ext.startBitCount_R
+#check_std_axioms KrakenRefinement.Ext.bitCountRun_steps
+#check_std_axioms KrakenRefinement.Ext.headline_ext_bitCountRun_witness
+section ConcreteBitCountRun
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_bitCountRun_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteBitCountRun
