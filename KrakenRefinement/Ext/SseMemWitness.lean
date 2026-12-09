@@ -46,7 +46,8 @@ theorem memProg_classified : allInstrs extXVB memProg = true := by decide +kerne
 
 /-- The classifier accepts the landed SSE memory forms (both directions, with an index and a
 displacement) and rejects the neighbouring forms that are not in `S_extX`: address size 32,
-a rip-relative operand, `paddd`, `pshufd`. -/
+a rip-relative operand, `paddd` and `pshufd` with a memory source (the register forms joined at
+E14). -/
 theorem extXVB_mem_cases :
     [Instr.avx .W64 .W128 (.movups (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)),
      .avx .W64 .W128 (.movaps (.avx (.xmm .mm9)) (.mem ⟨some (.reg .r12), some ⟨.rcx, .W64⟩,
@@ -62,8 +63,9 @@ theorem extXVB_mem_cases :
     [Instr.avx .W32 .W128 (.movaps (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)),
      .avx .W64 .W128 (.movaps (.avx (.xmm .mm1)) (.mem ⟨some .rip, none, .int64 0⟩)),
      .avx .W64 .W128 (.movdqa (.mem ⟨none, some ⟨.rcx, .W16⟩, .int64 0⟩) (.avx (.xmm .mm1))),
-     .avx .W64 .W128 (.paddd (.avx (.xmm .mm1)) (.avx (.xmm .mm2))),
-     .avx .W64 .W128 (.pshufd (.avx (.xmm .mm1)) (.avx (.xmm .mm2)) (.int64 0x1b))].all
+     .avx .W64 .W128 (.paddd (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)),
+     .avx .W64 .W128 (.pshufd (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rsi), none, .int64 0⟩)
+       (.int64 0x1b))].all
       (fun i => !extXVB i) = true := by decide +kernel
 
 theorem memProg_progIn : ProgIn S_extX memProg :=
