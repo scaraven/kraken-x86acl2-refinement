@@ -47,6 +47,7 @@ import KrakenRefinement.Ext.MemSrc
 import KrakenRefinement.Ext.MemSrcWitness
 import KrakenRefinement.Ext.MulxMemWitness
 import KrakenRefinement.Ext.ImulRmiWitness
+import KrakenRefinement.Ext.VpadddMemWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -1008,3 +1009,34 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_imulRmi_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteImulRmi
+-- Stage S5 (MemSrc), pass 2, group C: vpaddd with a memory source
+#check_std_axioms KrakenRefinement.Model.MemSrc.vpaddd_rm_run
+#check_std_axioms KrakenRefinement.Sim.MemSrc.encX_vpadddMem
+#check_std_axioms KrakenRefinement.Sim.MemSrc.vpadddMX_eff
+#check_std_axioms KrakenRefinement.Sim.MemSrc.vpadddMY_eff
+#check_std_axioms KrakenRefinement.Sim.MemSrc.vecAddM_zmmVec
+#check_std_axioms KrakenRefinement.Sim.MemSrc.vpadddMem_front
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_vpadddMX
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_vpadddMY
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_vpadddMem
+#check_std_axioms KrakenRefinement.Ext.vpadddMemB_sound
+#check_std_axioms KrakenRefinement.Ext.extXS5VB_sound
+#check_std_axioms KrakenRefinement.Ext.vpmProg_progIn
+#check_std_axioms KrakenRefinement.Ext.vpm_wf
+#check_std_axioms KrakenRefinement.Ext.vpmImage_checkX
+#check_std_axioms KrakenRefinement.Ext.vpm_end
+#check_std_axioms KrakenRefinement.Ext.vpm_codeDisjointX
+#check_std_axioms KrakenRefinement.Ext.vpm_encodableX
+#check_std_axioms KrakenRefinement.Ext.vpmHost_progIn
+#check_std_axioms KrakenRefinement.Ext.startVpm_R
+#check_std_axioms KrakenRefinement.Ext.vpm_step_0
+#check_std_axioms KrakenRefinement.Ext.vpm_step_1
+#check_std_axioms KrakenRefinement.Ext.vpm_run
+#check_std_axioms KrakenRefinement.Ext.headline_extX_vpm_witness
+#check_axioms_le KrakenRefinement.Ext.vpadddMemB_cases [propext]
+#check_axioms_le KrakenRefinement.Ext.vpmProg_classified [propext]
+section ConcreteVpm
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_extX_vpm_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteVpm
