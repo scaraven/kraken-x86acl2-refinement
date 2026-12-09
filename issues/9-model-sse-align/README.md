@@ -17,14 +17,19 @@ check of ordinary accesses). Under `UserMode64` that is false (`alignment_checki
 and nothing else checks the 16-byte alignment, so the model performs the access at any address.
 Whether ACL2 x86isa or the translation to Sail/Lean loses the #GP is not established.
 
+The plan had already read this behaviour from the model's code: `doc/design/EXTEND-ABC.md` §1.3,
+row A-14 ("M checks only when AC is set (`inst_ac? := true`, `Out/MoveSse.lean:288,340`), and R
+pins AC = 0"). What this issue adds is the confirmation on hardware (the CPU raises #GP where the
+model completes) and the record as a model defect.
+
 ## Evidence
 
-`test/hw/sse/mem/run_mem.out` (`test/hw/sse/mem/run_mem.sh`): 144 cases, every
-`movups`/`movaps`/`movdqu`/`movdqa` load and store with xmm3 and xmm9, three addressing forms and
-offsets 0, 4 and 8 from a 64-byte aligned buffer. The 48 misaligned `movaps`/`movdqa` cases are
+`test/hw/sse/mem/run_mem.out` (`test/hw/sse/mem/run_mem.sh`): 384 cases, every
+`movups`/`movaps`/`movdqu`/`movdqa` load and store with xmm3 and xmm9, eight addressing forms and
+offsets 0, 4 and 8 from a 64-byte aligned buffer. The 128 misaligned `movaps`/`movdqa` cases are
 `gp-I9`: the CPU raises SIGSEGV with si_code 128 (SI_KERNEL, a #GP), Kraken's step is
 `gp_unaligned`, and the model (`runModel 1` from `buildσ`, `x86_fetch_decode_execute`) completes
-the load or store. The other 96 cases agree on all three (zmm0-15 and the 64 buffer bytes).
+the load or store. The other 256 cases agree on all three (zmm0-15 and the 64 buffer bytes).
 
 In Lean, the model's side is visible in `KrakenRefinement/Model/Forms/Sse/MoveMem.lean`:
 `sse_load_mem_run` and `sse_store_mem_run` evaluate the four handlers on a memory operand with no
