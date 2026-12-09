@@ -14,7 +14,10 @@ takes plain `Labels` (default `e.labels`): there is no `labels = none` path, no 
 `straightline`. The harness follows: the `labels = none`, GOT-refusal and "without labels"
 variants below are gone, and the divergence walk steps with Kraken's `Executable.step`. On the new
 pin: corpus 2 agrees 39/39 with 0 mismatches; the mutation checks report 14 (`runstart`) and 10
-(`const`) mismatches and fail, as they should; corpora 1+3 give
+(`const`) mismatches and fail, as they should. Corpora 1+3 (`EXECDIFF_CORPORA=13`, 1040 s)
+wrote this summary to `progress.log`. The `lean` process then kept one thread busy without
+printing its `#eval` output, until `timeout 3000` killed it (exit 124), so the `[all]` report and
+its exit status were not observed:
 
 ```
 eval-vs-evalT cases: 2246, agree: 1707, skipped (outOfFuel): 539, of which shown divergent (block-start state repeats): 531
