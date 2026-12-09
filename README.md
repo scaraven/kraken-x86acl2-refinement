@@ -174,6 +174,9 @@ Each stage of round 2 is recorded in [doc/design/EXTEND-2.md](doc/design/EXTEND-
   Pass 2 (`S_addrAnyX`, appended to `S_C`): the 20 SSE, VEX and `mulx` memory cells under
   `Enc.encX` at every address-size-64 operand (40 new (cell, mode) variants); witness
   `headline_extX_addrAnyX_witness`; 200 vectors in `test/hw/s7/vec/`.
+  Pass 3: the 17 remaining scalar memory cells at address size 32 (`movzx r64`, `cmov`, `imul`,
+  `mul`, `adc`, `sbb`, `movsxd`, `jmp`/`call [m]`, `imul r, m, imm`; base register with an
+  optional index), so all 39 scalar cells of `S_addrAny` now also have their address-size-32 form.
 
 ## Design
 

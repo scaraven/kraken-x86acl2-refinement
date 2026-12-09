@@ -1054,7 +1054,7 @@ are new predicates in a new batch `S_addrAny`, appended to `S_A`.
 |---|---|---|
 | bit counts rip-relative/base-less (proved, not admitted, I-70) | 12 cells × 2 modes | a statement change in `UpstreamOps.lean` and one line in `S_addrAny`; under an hour once decided |
 | ~~SSE/VEX memory forms and `mulx`, rip-relative and base-less~~ | 20 cells × 2 modes | done in pass 2 (below) |
-| address size 32, the other memory cells outside B-3 (the 39 − 4 above and the 12 bit counts, each at base register) | 47 cells | per cell family about 1-2 hours: an `adr = 67`, `p4 = true` twin of the form's model run (a mechanical rewrite of the proof, as `movsx67_exec_run`) and the E5 Sim pattern |
+| ~~address size 32, the other memory cells outside B-3~~ (the count 47 here was wrong: 18 of the 39 cells are B-3 cells; outside B-3 there were 39 − 18 − 4 = 17 scalar cells, plus the 12 bit counts and the 20 `Enc.encX` cells) | 17 cells | done in pass 3 (below); the bit counts stay out (I-70); the 20 `encX` cells are open |
 | address size 32, base-less and eip-relative operands (B-3 and the four `movsx` forms) | base-less: 26 cells; eip-relative: no encoding | about 1 day for a `GShape` at `memMod .W32` (SIB without base, `dispFits .W32`) and the `p4 = true` effective address without base |
 
 ### How to extend a memory form to all modes
@@ -1126,3 +1126,55 @@ variants (20 cells × 2 modes = 40 new (cell, mode) variants):
   the self-test (moves checked 4 bytes further on) fails all 120 moves.
 - *Count*: `modes.out` now lists 45 of the 57 address-size-64 single-body memory cells with an
   any-mode predicate in `S_addrAny` or `S_addrAnyX`; the 12 without are the bit counts (I-70).
+
+### Pass 3: the scalar memory cells at address size 32
+
+The 17 scalar memory cells of `S_addrAny` that had no address-size-32 form (outside B-3 and the
+four `movsx` of pass 1) are proved at address size 32 (`.regular .W32 …`, encoded `67 [REX] op
+/r`, a base register with an optional index, every register, displacement, immediate and hint)
+and appended to `S_addrAny` (60 disjuncts). Kraken reads at `krAddrIx32` (the address-size-64
+address truncated to 32 bits and zero-extended, its `AddrExpr.interp` at `.W32`); the model at the
+effective address at `p4 = true` (E5's `opAt_p4`, `krAddrIx32_eq`). With these, each of the 39
+scalar address-size-64 cells of `S_addrAny` also has its address-size-32 variant (18 from B-3, 4
+from pass 1, 17 here); `test/hw/s7/modes.out` lists 39 address-size-32 cells.
+
+| file (`Sim/Forms/AddrAny/`) | predicates | model runs |
+|---|---|---|
+| `MemSrc32A.lean` | `Movzx8M64A`, `Movzx16M64A`, `CmovM64A`, `CmovM32A`, `ImulRM64A`, `ImulRM32A`, `MulM64A`, `MulM32A`, `Imul1M64A`, `Imul1M32A` | `Model/Lib/AddrAny32Src.lean`: the nine `MemSrc/Exec.lean` handlers with `adr = 67`, `select_segment_register_pf67`, the operand read at `p4 = true` (`OperandRead67`) |
+| `AluCarry32A.lean` | `AdcRM64A`, `SbbRM64A` | E5's `alu67_ge_mem_run` (as `XorRM64A`) |
+| `Misc32A.lean` | `Movsxd64MA`, `JmpMemA`, `CallMemA` | `Model/Lib/AddrAny32Misc.lean`: `movsxd67_exec_run`, `jmp_ff67_exec_run`, `call_ff67_exec_run_pf` |
+| `ImulRmi32A.lean` | `ImulRMI64A`, `ImulRMI32A` | `Model/Lib/AddrAny32Imm.lean`: `imul_rmi64/32_67_exec_run`, `operand_mem67_run_nib`; encoder `enc_ashape_imm32` (`enc_ashape_imm` at `memMod .W32`, through `ff_ashape32`) |
+
+- *Proofs*: each is the address-size-64 proof of the form (`…Any`, or S5's `ImulRMI64`) with the
+  E5 bridge in place of the any-operand one: `enc_ashape_ix32` for `enc_gshape`, `opAt_p4
+  (operand_ix …)` and `rw [← krAddrIx32_eq] at hea` for `operand_any`, `cshape_split` for
+  `gshape_split`, `decode_one32`/`decode_two32` for `decode_one`/`decode_two` (one more prefix
+  byte: `M = rx.length + 3 + sN` for one-byte opcodes, `+ 4` for `0F xx`), `pfA_…` for `pfOf_…`,
+  `operand_mem67_run` for `operand_mem_run`. `MemSrc32A.lean` and `Misc32A.lean` were generated
+  by `run-S7/tools/p3_mk32.py` from the `…Any` files; the model twins are the original scripts with
+  the three substitutions. The base is never `rip` at address size 32 (`memMod .W32` refuses it),
+  so the immediate's length does not enter the effective address of `imul r, [m], imm`.
+- *Set*: `S_addrAny` gains 17 disjuncts at its end (the old disjunction is a prefix of the new
+  one; the generator `run-S7/tools/gen_batch.py` reproduces the pass-1 files byte for byte before
+  the additions). The classifier `addrAnyB` and `addrAnyB_sound` are regenerated (the soundness
+  macro gains the five-witness case for `CmovM64A`/`ImulRMI64A`). `addrAnyProg` has one
+  instruction of each of the 60 forms; `addrAnyB_rejects` no longer lists the address-size-32
+  `movzx r64, [rbx]` (now admitted) but a base-less one, a rip-relative `mul` and a `cmov r16` at
+  address size 32.
+- *`extX_not_upstreamOp`* (`KR/Ext/UpstreamOps.lean`): its proof unfolds every predicate of
+  `S_extX`; with 17 more it exceeded the default heartbeat budget, so the theorem now has
+  `set_option maxHeartbeats 400000 in` (one inserted line; statement and proof unchanged; 25 s).
+- *Hardware* (`test/hw/s7/`, before the proofs): `gen.py` runs the 17 cells (21 form rows, `cmov`
+  taken and not taken, both `imul` immediates) at `a32b` and `a32i` (`(%edi)` for the 8-byte operands,
+  `0x3(%edi)` otherwise, with `rdi = 0xffffffff00600000`; `-0x4(%esi,%r8d,4)` with `r8 =
+  0xffffffff00000005`, `r9d` for the `imul` whose destination is `r8d`). `run.out`: 333 vectors
+  (325 cases, 8 second-step `ret`s), 329 agree, 4 `KRAKEN WRONG`: the `ret` at `F` after `jmp [m]`
+  (rip-relative, absolute and now the two address-size-32 `jmp`s), which pushed nothing (I-1 class,
+  `ret` is not an S7 form). All 50 address-size-32 cases agree. `as_check.sh`: the encoder bytes of
+  the 325 cases equal GNU `as` 2.42's (the 55 rip-relative ones with the relocated disp32 masked).
+- *Count*: 17 new (cell, address size 32) variants, base register with or without an index.
+- *Not done*: the 20 `Enc.encX` cells (SSE/VEX moves and arithmetic, `mulx`) at address size 32
+  (about 1 day: an `encX` twin of `enc_ashape_ix32`, like pass 2's `enc_sseMemAny`/`enc_vexMemAny`,
+  and `p4 = true` twins of the vector runs); base-less operands at address size 32 for all 39
+  cells (about 1 day, as above); the 12 bit counts at address size 32 (I-70: `not_extX_upstream_ops`
+  excludes them).
