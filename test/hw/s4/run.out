@@ -1,0 +1,207 @@
+vectors: 1532
+{"mutation": null, "classes": {"agree": 1442, "MODEL WRONG": 90}, "missing_results": 0, "model_frame_false": 0}
+alu-adc16-mi in          {'agree': 3}
+alu-adc16-mr in          {'agree': 3}
+alu-adc16-rm in          {'agree': 3}
+alu-adc32-mi in          {'agree': 3}
+alu-adc32-mr in          {'agree': 3}
+alu-adc32-rm in          {'agree': 3}
+alu-adc64-mi in          {'agree': 3}
+alu-adc64-mr in          {'agree': 3}
+alu-adc64-rm in          {'agree': 3}
+alu-adc8-mi in           {'agree': 3}
+alu-adc8-mr in           {'agree': 3}
+alu-adc8-rm in           {'agree': 3}
+alu-add16-mi in          {'agree': 3}
+alu-add16-mr in          {'agree': 3}
+alu-add16-rm in          {'agree': 3}
+alu-add32-mi in          {'agree': 3}
+alu-add32-mr in          {'agree': 3}
+alu-add32-rm in          {'agree': 3}
+alu-add64-mi in          {'agree': 3}
+alu-add64-mr in          {'agree': 3}
+alu-add64-rm in          {'agree': 3}
+alu-add8-mi in           {'agree': 3}
+alu-add8-mr in           {'agree': 3}
+alu-add8-rm in           {'agree': 3}
+alu-and16-mi in          {'agree': 3}
+alu-and16-mr in          {'agree': 3}
+alu-and16-rm in          {'agree': 3}
+alu-and32-mi in          {'agree': 3}
+alu-and32-mr in          {'agree': 3}
+alu-and32-rm in          {'agree': 3}
+alu-and64-mi in          {'agree': 3}
+alu-and64-mr in          {'agree': 3}
+alu-and64-rm in          {'agree': 3}
+alu-and8-mi in           {'agree': 3}
+alu-and8-mr in           {'agree': 3}
+alu-and8-rm in           {'agree': 3}
+alu-cmp16-mi in          {'agree': 3}
+alu-cmp16-mr in          {'agree': 3}
+alu-cmp16-rm in          {'agree': 3}
+alu-cmp32-mi in          {'agree': 3}
+alu-cmp32-mr in          {'agree': 3}
+alu-cmp32-rm in          {'agree': 3}
+alu-cmp64-mi in          {'agree': 3}
+alu-cmp64-mr in          {'agree': 3}
+alu-cmp64-rm in          {'agree': 3}
+alu-cmp8-mi in           {'agree': 3}
+alu-cmp8-mr in           {'agree': 3}
+alu-cmp8-rm in           {'agree': 3}
+alu-or16-mi in           {'agree': 3}
+alu-or16-mr in           {'agree': 3}
+alu-or16-rm in           {'agree': 3}
+alu-or32-mi in           {'agree': 3}
+alu-or32-mr in           {'agree': 3}
+alu-or32-rm in           {'agree': 3}
+alu-or64-mi in           {'agree': 3}
+alu-or64-mr in           {'agree': 3}
+alu-or64-rm in           {'agree': 3}
+alu-or8-mi in            {'agree': 3}
+alu-or8-mr in            {'agree': 3}
+alu-or8-rm in            {'agree': 3}
+alu-sbb16-mi in          {'agree': 3}
+alu-sbb16-mr in          {'agree': 3}
+alu-sbb16-rm in          {'agree': 3}
+alu-sbb32-mi in          {'agree': 3}
+alu-sbb32-mr in          {'agree': 3}
+alu-sbb32-rm in          {'agree': 3}
+alu-sbb64-mi in          {'agree': 3}
+alu-sbb64-mr in          {'agree': 3}
+alu-sbb64-rm in          {'agree': 3}
+alu-sbb8-mi in           {'agree': 3}
+alu-sbb8-mr in           {'agree': 3}
+alu-sbb8-rm in           {'agree': 3}
+alu-sub16-mi in          {'agree': 3}
+alu-sub16-mr in          {'agree': 3}
+alu-sub16-rm in          {'agree': 3}
+alu-sub32-mi in          {'agree': 3}
+alu-sub32-mr in          {'agree': 3}
+alu-sub32-rm in          {'agree': 3}
+alu-sub64-mi in          {'agree': 3}
+alu-sub64-mr in          {'agree': 3}
+alu-sub64-rm in          {'agree': 3}
+alu-sub8-mi in           {'agree': 3}
+alu-sub8-mr in           {'agree': 3}
+alu-sub8-rm in           {'agree': 3}
+alu-test16-mi in         {'agree': 3}
+alu-test16-mr in         {'agree': 3}
+alu-test32-mi in         {'agree': 3}
+alu-test32-mr in         {'agree': 3}
+alu-test64-mi in         {'agree': 3}
+alu-test64-mr in         {'agree': 3}
+alu-test8-mi in          {'agree': 3}
+alu-test8-mr in          {'agree': 3}
+alu-xor16-mi in          {'agree': 3}
+alu-xor16-mr in          {'agree': 3}
+alu-xor16-rm in          {'agree': 3}
+alu-xor32-mi in          {'agree': 3}
+alu-xor32-mr in          {'agree': 3}
+alu-xor32-rm in          {'agree': 3}
+alu-xor64-mi in          {'agree': 3}
+alu-xor64-mr in          {'agree': 3}
+alu-xor64-rm in          {'agree': 3}
+alu-xor8-mi in           {'agree': 3}
+alu-xor8-mr in           {'agree': 3}
+alu-xor8-rm in           {'agree': 3}
+sh-rcl16-cl in           {'agree': 15}
+sh-rcl16-cl out          {'MODEL WRONG': 3}
+sh-rcl16-imm in          {'agree': 15}
+sh-rcl16-imm out         {'MODEL WRONG': 5}
+sh-rcl32-cl in           {'agree': 16}
+sh-rcl32-imm in          {'agree': 18}
+sh-rcl64-cl in           {'agree': 20}
+sh-rcl64-imm in          {'agree': 22}
+sh-rcl8-cl in            {'agree': 15}
+sh-rcl8-cl out           {'MODEL WRONG': 5}
+sh-rcl8-imm in           {'agree': 15}
+sh-rcl8-imm out          {'MODEL WRONG': 7}
+sh-rcr16-cl in           {'agree': 15}
+sh-rcr16-cl out          {'MODEL WRONG': 3}
+sh-rcr16-imm in          {'agree': 15}
+sh-rcr16-imm out         {'MODEL WRONG': 5}
+sh-rcr32-cl in           {'agree': 16}
+sh-rcr32-imm in          {'agree': 18}
+sh-rcr64-cl in           {'agree': 20}
+sh-rcr64-imm in          {'agree': 22}
+sh-rcr8-cl in            {'agree': 15}
+sh-rcr8-cl out           {'MODEL WRONG': 5}
+sh-rcr8-imm in           {'agree': 15}
+sh-rcr8-imm out          {'MODEL WRONG': 7}
+sh-rol16-cl in           {'agree': 13}
+sh-rol16-cl out          {'MODEL WRONG': 4, 'agree': 1}
+sh-rol16-imm in          {'agree': 13}
+sh-rol16-imm out         {'MODEL WRONG': 6, 'agree': 1}
+sh-rol32-cl in           {'agree': 16}
+sh-rol32-imm in          {'agree': 18}
+sh-rol64-cl in           {'agree': 20}
+sh-rol64-imm in          {'agree': 22}
+sh-rol8-cl in            {'agree': 13}
+sh-rol8-cl out           {'agree': 2, 'MODEL WRONG': 5}
+sh-rol8-imm in           {'agree': 13}
+sh-rol8-imm out          {'agree': 2, 'MODEL WRONG': 7}
+sh-ror16-cl in           {'agree': 13}
+sh-ror16-cl out          {'MODEL WRONG': 5}
+sh-ror16-imm in          {'agree': 13}
+sh-ror16-imm out         {'MODEL WRONG': 7}
+sh-ror32-cl in           {'agree': 16}
+sh-ror32-imm in          {'agree': 18}
+sh-ror64-cl in           {'agree': 20}
+sh-ror64-imm in          {'agree': 22}
+sh-ror8-cl in            {'agree': 13}
+sh-ror8-cl out           {'MODEL WRONG': 7}
+sh-ror8-imm in           {'agree': 13}
+sh-ror8-imm out          {'MODEL WRONG': 9}
+sh-sar16-cl in           {'agree': 18}
+sh-sar16-imm in          {'agree': 20}
+sh-sar32-cl in           {'agree': 16}
+sh-sar32-imm in          {'agree': 18}
+sh-sar64-cl in           {'agree': 20}
+sh-sar64-imm in          {'agree': 22}
+sh-sar8-cl in            {'agree': 20}
+sh-sar8-imm in           {'agree': 22}
+sh-shl16-cl in           {'agree': 18}
+sh-shl16-imm in          {'agree': 20}
+sh-shl32-cl in           {'agree': 16}
+sh-shl32-imm in          {'agree': 18}
+sh-shl64-cl in           {'agree': 20}
+sh-shl64-imm in          {'agree': 22}
+sh-shl8-cl in            {'agree': 20}
+sh-shl8-imm in           {'agree': 22}
+sh-shr16-cl in           {'agree': 18}
+sh-shr16-imm in          {'agree': 20}
+sh-shr32-cl in           {'agree': 16}
+sh-shr32-imm in          {'agree': 18}
+sh-shr64-cl in           {'agree': 20}
+sh-shr64-imm in          {'agree': 22}
+sh-shr8-cl in            {'agree': 20}
+sh-shr8-imm in           {'agree': 22}
+shd-shld32-cl in         {'agree': 8}
+shd-shld32-imm in        {'agree': 8}
+shd-shld64-cl in         {'agree': 10}
+shd-shld64-imm in        {'agree': 10}
+shd-shrd32-cl in         {'agree': 8}
+shd-shrd32-imm in        {'agree': 8}
+shd-shrd64-cl in         {'agree': 10}
+shd-shrd64-imm in        {'agree': 10}
+un-dec16 in              {'agree': 3}
+un-dec32 in              {'agree': 3}
+un-dec64 in              {'agree': 3}
+un-dec8 in               {'agree': 3}
+un-inc16 in              {'agree': 4}
+un-inc32 in              {'agree': 4}
+un-inc64 in              {'agree': 4}
+un-inc8 in               {'agree': 4}
+un-neg16 in              {'agree': 4}
+un-neg32 in              {'agree': 4}
+un-neg64 in              {'agree': 4}
+un-neg8 in               {'agree': 4}
+un-not16 in              {'agree': 3}
+un-not32 in              {'agree': 3}
+un-not64 in              {'agree': 3}
+un-not8 in               {'agree': 3}
+vectors per family/tag: {'in alu': 312, 'in sh': 996, 'in shd': 72, 'in un': 56, 'out sh': 96}
+classes by tag: {'in agree': 1436, 'out MODEL WRONG': 90, 'out agree': 6}
+cases without a vector: 0 []
+-in vectors not agreeing: 0
+
