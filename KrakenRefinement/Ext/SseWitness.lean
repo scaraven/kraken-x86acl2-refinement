@@ -26,8 +26,8 @@ values. The run goes through the scalar `add` (an `S_ext` form, simulated under 
 The program dates from E10, when `S_C` was empty: it has no VEX form, and its SSE forms are
 register-register, so no aligned memory operand is exercised. Later witnesses step through those:
 `VexWitness.lean` (VEX register moves, `vzeroupper`), `SseMemWitness.lean` and
-`VexMemWitness.lean` (aligned SSE and VEX memory operands), `SseArithWitness.lean` (`paddd`,
-`pshufd`).
+`VexMemWitness.lean` (aligned SSE memory operands and VEX memory operands),
+`SseArithWitness.lean` (`paddd`, `pshufd`).
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out

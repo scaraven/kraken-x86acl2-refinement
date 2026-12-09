@@ -23,8 +23,9 @@ would also follow from a 128-bit move, so `vex_two_steps` and `headline_extX_vex
 stop after the move, at zmm1 = 2^200 + 7: together the two witnesses observe the 256-bit width of
 the move and the clearing by `vzeroupper`.
 
-The aligned legacy SSE memory form of §2.3 (5) is not in `S_extX` (no A-SSE memory form has
-landed), so the program has none.
+The program dates from E12, before the A-SSE memory forms (`SseMovLoad`, `SseMovStore`) landed
+in E13b, so it has no aligned legacy SSE memory form (§2.3 (5)); `SseMemWitness.lean` steps
+through one.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out

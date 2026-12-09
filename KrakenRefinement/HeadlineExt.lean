@@ -20,8 +20,9 @@ import KrakenRefinement.Sim.Forms.Rep
 
 `headline_ext` is the refinement theorem for `S_ext` (`Ext/Set.lean`), the instruction set that
 grew by one or two batches per stage E1-E8 and E11 of `doc/design/EXTEND-ABC.md` (its §5.1 has
-the coverage table). Its text never changed; what it says grew with `S_ext`. The proof is the headline's: per-instruction simulation
-(`instrSim_ext`), lifted by `stepSim_of_instrSim` and `refinement_of_stepSim`.
+the coverage table). Its text never changed; what it says grew with `S_ext`. The proof is the
+headline's: per-instruction simulation (`instrSim_ext`), lifted by `stepSim_of_instrSim` and
+`refinement_of_stepSim`.
 
 The existing headlines stay as they are, with their own proofs. `headline_of_ext`,
 `headline_990_of_ext` and `headline_sig_of_ext` prove their statements again from the extended
@@ -36,8 +37,9 @@ above and one `| exact <Ns>.instrSim_<b>` line at the end of `instrSim_A` or `in
 the `∨` of `S_A`/`S_B` whatever their length, and close each disjunct with the first alternative
 that fits.
 
-Non-vacuity (from E0; each batch has its own witness under `Ext/`): `headline_ext_memcpy_witness` applies `headline_ext` on `sixHost` from
-`startMemcpy` with every premise discharged and a run of one Kraken step;
+Non-vacuity (from E0; each batch has its own witness under `Ext/`):
+`headline_ext_memcpy_witness` applies `headline_ext` on `sixHost` from `startMemcpy` with every
+premise discharged and a run of one Kraken step;
 `headline_ext_step1_hyps` discharges every premise of `headline_ext_step1` that does not depend
 on the postcondition (all but the run and `post ⊆ CanonSucc`) on the six start states of
 `verifyHost`.

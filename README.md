@@ -96,7 +96,8 @@ theorem headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX  -- KrakenRef
   small `rsp` access. `headline_ext_retX` is the `Spec`-shaped corollary.
 - **The original theorems follow from these.** `headline_of_ext`, `headline_990_of_ext` and
   `headline_sig_of_ext` prove `headline`, `headline_990` and `headline_sig` again from
-  `headline_ext`; `headline_step1_of_ext`, `headline_990_step1_of_ext`, `headline_ret_of_ext`
+  `headline_ext` (the first two) and `headline_ext_sig` (the third); `headline_step1_of_ext`,
+  `headline_990_step1_of_ext`, `headline_ret_of_ext`
   and `headline_990_ret_of_ext` do the same for the step1 and ret headlines; `headline_of_extX`,
   `headline_990_of_extX` and `headline_ext_of_extX` derive the `Enc.enc` results from
   `headline_extX`. The original theorems keep their own proofs and statements; `RefinementFor`
@@ -245,14 +246,16 @@ Excluded
 - Paging, page permissions and virtual memory
 - Interrupts and signals (except in `headline_sig`), and system state
 - Instructions outside `S_extX` (the headline and the composition use `S_xmss` and
-  `S_xmss3a20`); AVX-512, SSE floating point, three-byte-opcode instructions and `vmovd`/`vmovq`,
-  which the vendored model does not implement (EXTEND-ABC §1.6)
+  `S_xmss3a20`); AVX-512, SSE floating point, legacy three-byte-opcode (0F 38 / 0F 3A)
+  instructions and `vmovd`/`vmovq`, which the vendored model does not implement (EXTEND-ABC §1.6)
 - Completeness: places where Kraken is stricter than the hardware
 
 ## Trusted base
 
 - **The model translation.** The ACL2 → Sail → Lean translation of x86isa is
-  trusted. Bugs I-6 to I-9 show it can be wrong; the proved sets exclude the forms where it is.
+  trusted. Bugs I-6 to I-9 show it can be wrong. The proved sets exclude the forms where it is
+  known to be wrong (I-6, I-7, I-8); I-9 concerns only inputs on which Kraken has no step, so it
+  excludes nothing. Other wrong forms may remain unknown.
 - **The statement.** The definitions in `KrakenRefinement/Statement/` are
   trusted: `R`, `Frame`, `step1C`, `runN`, `Canonical` and the idealised process. So is
   `DomMargin` (`KrakenRefinement/Lift/Step1.lean`), the margin hypothesis that the composed

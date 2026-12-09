@@ -1972,7 +1972,8 @@ proves the count bound exact for the model's rotation primitive. There are 728 h
 form, `rcl`/`rcr` included (EXTEND-ABC, "Stage E7 as landed").
 
 *Stage E8 (partial).* `S_narrow` (`KR/Sim/Forms/Narrow.lean`): `add or and sub xor cmp test r, r`
-and `inc dec not neg r` on 8-bit (including `ah ch dh bh`) and 16-bit registers (22 forms),
+and `inc dec not neg r` on 8-bit (including `ah ch dh bh`) and 16-bit registers (22 forms,
+21 new: `inc r8` was already `Inc8`),
 appended to `S_A`, with `instrSim_narrow` appended to `instrSim_A`. The embedding `narrow_le_ext`
 and a non-vacuity witness are in `KR/Ext/Narrow.lean` and `KR/Ext/NarrowWitness.lean`; the witness
 applies `headline_ext` to one Kraken step of `add ah, bl` and of `neg ax`. The 12 `op r, imm`
@@ -2000,8 +2001,9 @@ with a memory source). There are 48 hardware vectors in `test/hw/sse/`,
 CPU against Kraken executed (EXTEND-ABC, "Stage E10 as landed").
 
 *Stage E11 (mop-up).* `S_narrowRI` (`KR/Sim/Forms/NarrowRI.lean`): `add or and sub xor cmp test
-r, imm` on 8-bit (including `ah ch dh bh`) and 16-bit registers (14 forms, every encoding the
-encoder emits: accumulator, `80/81/F6/F7`, `66 83 ib`), appended to `S_A`, with
+r, imm` on 8-bit (including `ah ch dh bh`) and 16-bit registers (14 forms, 12 new: `TestRI8`
+and `AndRI8` were already proved; every encoding the encoder emits: accumulator, `80/81/F6/F7`,
+`66 83 ib`), appended to `S_A`, with
 `instrSim_narrowRI` appended to `instrSim_A`; A-12 is now complete. The embedding
 `narrowRI_le_ext` and a non-vacuity witness (`headline_ext` applied to one Kraken step of `add al,
 5`) are in `KR/Ext/NarrowRI.lean` and `KR/Ext/NarrowRIWitness.lean`. There are 43 hardware vectors
