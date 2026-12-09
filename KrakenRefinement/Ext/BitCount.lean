@@ -6,10 +6,10 @@ import KrakenRefinement.Sim.Forms.BitCount.Sound
 
 * `bitCount_le_ext`: `S_bitCount ⊆ S_ext`, by `ext_embed`;
 * `progIn_ext_of_bitCount`: `ProgIn S_ext p` from the Boolean classifier `bitCountB`;
-* `bitCountProg`: 10 instructions covering the eight forms, with and without a REX prefix and with
+* `bitCountProg`: 14 instructions covering the twelve forms, with and without a REX prefix and with
   registers among `r8`-`r15`; `bitCountProg_classified` checks it by kernel evaluation and
   `bitCountB_rejects` checks that the classifier rejects neighbouring forms outside the batch
-  (16-bit forms, memory sources, `btc`, `xchg`).
+  (8-bit forms, memory sources, `btc`, `xchg`).
 -/
 
 namespace KrakenRefinement.Ext
@@ -25,7 +25,7 @@ theorem progIn_ext_of_bitCount {p : Program} (h : allInstrs bitCountB p = true) 
     ProgIn S_ext p :=
   Programs3a20.progIn_mono bitCount_le_ext (progIn_of_all (fun _ => bitCountB_sound) h)
 
-/-- 10 instructions of `S_bitCount`, every form at least once. -/
+/-- 14 instructions of `S_bitCount`, every form at least once. -/
 def bitCountProg : Program :=
   [.instr (.regular .W64 .W64 (.tzcnt (.low .rax .W64) (.reg (.low .rcx .W64)))),
    .instr (.regular .W64 .W32 (.tzcnt (.low .r9 .W32) (.reg (.low .rdx .W32)))),
@@ -36,7 +36,11 @@ def bitCountProg : Program :=
    .instr (.regular .W64 .W64 (.bsr (.low .rdx .W64) (.reg (.low .rax .W64)))),
    .instr (.regular .W64 .W32 (.bsr (.low .r8 .W32) (.reg (.low .r12 .W32)))),
    .instr (.regular .W64 .W32 (.bsr (.low .rax .W32) (.reg (.low .rax .W32)))),
-   .instr (.regular .W64 .W64 (.tzcnt (.low .rsp .W64) (.reg (.low .rbp .W64))))]
+   .instr (.regular .W64 .W64 (.tzcnt (.low .rsp .W64) (.reg (.low .rbp .W64)))),
+   .instr (.regular .W64 .W16 (.tzcnt (.low .rax .W16) (.reg (.low .r9 .W16)))),
+   .instr (.regular .W64 .W16 (.lzcnt (.low .r14 .W16) (.reg (.low .rdx .W16)))),
+   .instr (.regular .W64 .W16 (.popcnt (.low .rsi .W16) (.reg (.low .rdi .W16)))),
+   .instr (.regular .W64 .W16 (.bsr (.low .r11 .W16) (.reg (.low .r12 .W16))))]
 
 /-- The classifier accepts every instruction of `bitCountProg` (and none is `pop rsp`). -/
 theorem bitCountProg_classified : allInstrs bitCountB bitCountProg = true := by decide +kernel
@@ -46,9 +50,10 @@ theorem bitCountProg_progIn : ProgIn S_ext bitCountProg :=
 
 /-- The classifier rejects the neighbouring forms that the batch does not cover. -/
 theorem bitCountB_rejects :
-    [Instr.regular .W64 .W16 (.tzcnt (.low .rax .W16) (.reg (.low .rcx .W16))),
-     .regular .W64 .W16 (.popcnt (.low .rax .W16) (.reg (.low .rcx .W16))),
-     .regular .W64 .W16 (.bsr (.low .rax .W16) (.reg (.low .rcx .W16))),
+    [Instr.regular .W64 .W8 (.tzcnt (.low .rax .W8) (.reg (.low .rcx .W8))),
+     .regular .W64 .W8 (.popcnt (.low .rax .W8) (.reg (.low .rcx .W8))),
+     .regular .W64 .W8 (.bsr (.low .rax .W8) (.reg (.low .rcx .W8))),
+     .regular .W64 .W16 (.lzcnt (.low .rax .W16) (.mem ⟨some (.reg .rbx), none, .int64 2⟩)),
      .regular .W64 .W64 (.lzcnt (.low .rax .W64) (.mem ⟨some (.reg .rbx), none, .int64 8⟩)),
      .regular .W64 .W32 (.bsr (.low .rax .W32) (.mem ⟨some (.reg .rbx), none, .int64 0⟩)),
      .regular .W64 .W64 (.btc (.reg (.low .rax .W64)) (.reg (.low .rcx .W64))),

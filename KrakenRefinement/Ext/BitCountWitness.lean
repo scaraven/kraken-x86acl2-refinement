@@ -5,7 +5,7 @@ import KrakenRefinement.Ext.BitCount
 # Stage S1 (`BitCount`): non-vacuity of `headline_ext` through the new forms (§2.3 (4))
 
 `bitCountHost` lays out `bitCountProg` at 0x401000 with the bytes the encoder emits under the
-default hint (`bitCountImage_check`, by kernel evaluation; the 44 bytes equal GNU `as` output):
+default hint (`bitCountImage_check`, by kernel evaluation; the 66 bytes equal GNU `as` output):
 
 ```
 0x401000  f3 48 0f bc c1   tzcnt rax,rcx       0x401018  f3 0f b8 f8      popcnt edi,eax
@@ -13,9 +13,11 @@ default hint (`bitCountImage_check`, by kernel evaluation; the 44 bytes equal GN
 0x40100a  f3 49 0f bd df   lzcnt rbx,r15       0x401020  45 0f bd c4      bsr r8d,r12d
 0x40100f  f3 0f bd ce      lzcnt ecx,esi       0x401024  0f bd c0         bsr eax,eax
 0x401013  f3 4d 0f b8 d3   popcnt r10,r11      0x401027  f3 48 0f bc e5   tzcnt rsp,rbp
+0x40102c  66 f3 41 0f bc c1  tzcnt ax,r9w      0x401038  66 f3 0f b8 f7   popcnt si,di
+0x401032  66 f3 44 0f bd f2  lzcnt r14w,dx     0x40103d  66 45 0f bd dc   bsr r11w,r12w
 ```
 
-The 10 directives cover every form of the batch, so `bitCountImage_check` also shows that the
+The 14 directives cover every form of the batch, so `bitCountImage_check` also shows that the
 encoder accepts every form.
 
 Every premise of `headline_ext` holds on it: `ProgIn S_ext` (`bitCountProg_progIn`),
@@ -35,7 +37,9 @@ def bitCountBytes : List (List Nat) :=
   [[0xF3, 0x48, 0x0F, 0xBC, 0xC1], [0xF3, 0x44, 0x0F, 0xBC, 0xCA], [0xF3, 0x49, 0x0F, 0xBD, 0xDF],
    [0xF3, 0x0F, 0xBD, 0xCE], [0xF3, 0x4D, 0x0F, 0xB8, 0xD3], [0xF3, 0x0F, 0xB8, 0xF8],
    [0x48, 0x0F, 0xBD, 0xD0], [0x45, 0x0F, 0xBD, 0xC4], [0x0F, 0xBD, 0xC0],
-   [0xF3, 0x48, 0x0F, 0xBC, 0xE5]]
+   [0xF3, 0x48, 0x0F, 0xBC, 0xE5], [0x66, 0xF3, 0x41, 0x0F, 0xBC, 0xC1],
+   [0x66, 0xF3, 0x44, 0x0F, 0xBD, 0xF2], [0x66, 0xF3, 0x0F, 0xB8, 0xF7],
+   [0x66, 0x45, 0x0F, 0xBD, 0xDC]]
 
 /-- `bitCountProg` at 0x401000, no GOT. -/
 def bitCountImage : Image := ⟨0x401000, bitCountProg, bitCountBytes, []⟩

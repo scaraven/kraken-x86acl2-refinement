@@ -4,7 +4,7 @@ import Kraken.X64.Semantics
 # Stage S1 (`BitCount`): Boolean classifier (light: imports only Kraken)
 
 `bitCountB` mirrors `S_bitCount` (`Sim/Forms/BitCount.lean`): `tzcnt`, `lzcnt`, `popcnt` and
-`bsr` with a 64- or 32-bit destination and a register source of the same width. The 16-bit
+`bsr` with a 64-, 32- or 16-bit destination and a register source of the same width. The 8-bit
 forms and memory sources are not accepted. Soundness: `Sim/Forms/BitCount/Sound.lean`.
 -/
 
@@ -50,9 +50,30 @@ def bsrRR32B : Instr → Bool
   | .regular _ .W32 (.bsr (.low _ .W32) (.reg (.low _ .W32))) => true
   | _ => false
 
+/-- `tzcnt r16, r16` (`TzcntRR16`). -/
+def tzcntRR16B : Instr → Bool
+  | .regular _ .W16 (.tzcnt (.low _ .W16) (.reg (.low _ .W16))) => true
+  | _ => false
+
+/-- `lzcnt r16, r16` (`LzcntRR16`). -/
+def lzcntRR16B : Instr → Bool
+  | .regular _ .W16 (.lzcnt (.low _ .W16) (.reg (.low _ .W16))) => true
+  | _ => false
+
+/-- `popcnt r16, r16` (`PopcntRR16`). -/
+def popcntRR16B : Instr → Bool
+  | .regular _ .W16 (.popcnt (.low _ .W16) (.reg (.low _ .W16))) => true
+  | _ => false
+
+/-- `bsr r16, r16` (`BsrRR16`). -/
+def bsrRR16B : Instr → Bool
+  | .regular _ .W16 (.bsr (.low _ .W16) (.reg (.low _ .W16))) => true
+  | _ => false
+
 /-- The Boolean mirror of `S_bitCount`. -/
 def bitCountB (i : Instr) : Bool :=
   tzcntRR64B i || (tzcntRR32B i || (lzcntRR64B i || (lzcntRR32B i || (popcntRR64B i ||
-      (popcntRR32B i || (bsrRR64B i || (bsrRR32B i)))))))
+      (popcntRR32B i || (bsrRR64B i || (bsrRR32B i || (tzcntRR16B i || (lzcntRR16B i ||
+      (popcntRR16B i || bsrRR16B i))))))))))
 
 end KrakenRefinement.Sim.BitCount.Classify

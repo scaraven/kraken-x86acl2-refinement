@@ -16,7 +16,7 @@ local macro "classify_sound" f:ident h:ident : tactic => `(tactic| (
 
 theorem bitCountB_sound {i : Instr} (h : bitCountB i = true) : S_bitCount i := by
   simp only [bitCountB, Bool.or_eq_true] at h
-  rcases h with h | h | h | h | h | h | h | h
+  rcases h with h | h | h | h | h | h | h | h | h | h | h | h
   · exact .inl (by classify_sound tzcntRR64B h)
   · exact .inr (.inl (by classify_sound tzcntRR32B h))
   · exact .inr (.inr (.inl (by classify_sound lzcntRR64B h)))
@@ -24,6 +24,14 @@ theorem bitCountB_sound {i : Instr} (h : bitCountB i = true) : S_bitCount i := b
   · exact .inr (.inr (.inr (.inr (.inl (by classify_sound popcntRR64B h)))))
   · exact .inr (.inr (.inr (.inr (.inr (.inl (by classify_sound popcntRR32B h))))))
   · exact .inr (.inr (.inr (.inr (.inr (.inr (.inl (by classify_sound bsrRR64B h)))))))
-  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (by classify_sound bsrRR32B h)))))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl (by classify_sound bsrRR32B h))))))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl
+      (by classify_sound tzcntRR16B h)))))))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl
+      (by classify_sound lzcntRR16B h))))))))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl
+      (by classify_sound popcntRR16B h)))))))))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr
+      (by classify_sound bsrRR16B h)))))))))))
 
 end KrakenRefinement.Sim.BitCount.Classify

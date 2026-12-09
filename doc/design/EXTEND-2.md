@@ -11,15 +11,17 @@ Cells are counted as in EXTEND-ABC §1.7: operation × width × operand kind, at
 
 ## Stage S1 as landed
 
-**Proved (8 cells), batch `S_bitCount` in `S_A`** (`Sim/Forms/BitCount.lean`):
-`tzcnt`, `lzcnt`, `popcnt` and `bsr`, destination and source registers of the same width, at 64
-and 32 bits (4 operations × 2 widths × `r,r`). Every destination and source register (the REX
-registers included) and every address-size tag. Encodings: `[F3] [REX] 0F BC|BD|B8 /r` and
-`[REX] 0F BD /r` with mod = 11.
+**Proved (12 cells), batch `S_bitCount` in `S_A`** (`Sim/Forms/BitCount.lean`):
+`tzcnt`, `lzcnt`, `popcnt` and `bsr`, destination and source registers of the same width, at 64,
+32 and 16 bits (4 operations × 3 widths × `r,r`). Every destination and source register (the REX
+registers included) and every address-size tag. Encodings: `[66] [F3] [REX] 0F BC|BD|B8 /r` and
+`[66] [REX] 0F BD /r` with mod = 11.
 
 The predicates are `TzcntRR64`, `TzcntRR32`, `LzcntRR64`, `LzcntRR32`, `PopcntRR64`,
-`PopcntRR32`, `BsrRR64` and `BsrRR32` (`Sim/Forms/BitCount/Forms.lean`). The count is the
-number of these predicates, each one operation, one width and one operand kind.
+`PopcntRR32`, `BsrRR64` and `BsrRR32` (`Sim/Forms/BitCount/Forms.lean`), and `TzcntRR16`,
+`LzcntRR16`, `PopcntRR16` and `BsrRR16` (`Sim/Forms/BitCount/Forms16.lean`, added in the second
+implementer pass). The count is the number of these predicates, each one operation, one width and
+one operand kind (`grep -c '^def .*RR\(64\|32\|16\) ' Sim/Forms/BitCount/Forms*.lean`: 8 + 4).
 
 What the proofs show, per operation (Kraken `Semantics.lean`, model `Out/Bit.lean`):
 - `tzcnt`, `lzcnt`: the result is `BitVec.ctz`/`BitVec.clz` in Kraken and the model's fuelled
@@ -34,7 +36,11 @@ What the proofs show, per operation (Kraken `Semantics.lean`, model `Out/Bit.lea
   destination unchanged, and so did this machine's CPU on the vectors below (Intel documents
   the destination as undefined then, AMD as unchanged). ZF = source zero; the other five flags are
   undefined in Kraken and drawn by the model.
-- At 32 bits the result is zero-extended to 64 bits in both.
+- At 32 bits the result is zero-extended to 64 bits in both. At 16 bits it replaces the low
+  word of the destination and bits 16..63 stay, in both (Kraken's `Reg64s.set` of a `.W16`
+  register, `nmerge_low16`; the model's `write_rgfi_size` at size 2, `mergeLow16`). The 16-bit
+  `tzcnt`/`lzcnt`/`popcnt` carry `66 F3`: the model records `66` in `opr` and `F3` in `rep`, and
+  `rep` decides the mandatory prefix (`F3`); `66 0F BD` has mandatory prefix none (`bsr`).
 - The model has no CPUID gating for `tzcnt` and `lzcnt` (its dispatch calls the handlers under
   `F3 0F BC/BD` unconditionally); `popcnt` is gated by `feature_flags_fn [":POPCNT"]`, which is
   the constant 1.
@@ -47,7 +53,7 @@ and `vmovaps`, `vmovdqa` (through `vexMove`, as `vmovups`/`vmovdqu`). The G-enc 
 `test/genc/s1/` (919 rows: every new encoder arm, registers 0-15, the high-byte registers,
 nine memory forms, `{vex3}`) compare the bytes with GNU as and LLVM MC: GNU 855 agree, 32 agree
 under another hint, 32 rejected by both; LLVM 732, 155, 32; no row differs
-(`test/genc/s1/check.out`). Only the eight forms above are in a set; the others are encoded so
+(`test/genc/s1/check.out`). Only the twelve forms above are in a set; the others are encoded so
 that later stages can prove them.
 
 **Hardware vectors, run before the proofs** (`test/hw/s1/`):
@@ -64,21 +70,18 @@ that later stages can prove them.
   cases: 1,040 agree. Both self-tests fail as expected (288 and 1,025 differ).
 No form was found false, so S1 records no new issue.
 
-**Witness.** `Ext/BitCountWitness.lean` lays out `bitCountProg` (10 instructions, every form; the
-44 bytes equal GNU as output), discharges `ProgIn S_ext`, `Encodable` and `R`, and applies
+**Witness.** `Ext/BitCountWitness.lean` lays out `bitCountProg` (14 instructions, every form; the
+66 bytes equal GNU as output), discharges `ProgIn S_ext`, `Encodable` and `R`, and applies
 `headline_ext` to a Kraken step of `tzcnt rax, rcx` from rcx = 8 (rax := 3). This is
 `headline_ext_tzcnt_witness`; `test/headline/Axioms.lean` instantiates it with a concrete choice
 source.
 
-**Guard.** `KR/Ext/UpstreamOps.lean`: `upstreamOpB` no longer flags the eight proved forms, and
+**Guard.** `KR/Ext/UpstreamOps.lean`: `upstreamOpB` no longer flags the twelve proved forms, and
 `not_extX_upstream_ops` keeps every conjunct except the four bit-count ones. Those are replaced
-by two narrower true ones each: no memory-source form and no 8- or 16-bit form is in `S_extX`.
+by two narrower true ones each: no memory-source form and no 8-bit form is in `S_extX`.
 `btc`, `xchg`, the BMI2 operations, `vmovaps` and `vmovdqa` stay excluded in full.
 
 **Not done in S1** (cells; blocker; estimate):
-- the four bit counts at 16 bits (4 cells). They need the `66 F3` prefix scan (`decode_sse`
-  covers none, `66` or `F3`) and the 16-bit merge (`mergeLow16`). The hardware vectors agree.
-  About half a day.
 - the four bit counts with a memory source (12 cells, W16/W32/W64). They need the memory-source
   decode under `F3` and the exec lemmas over a memory read. The model reads with `inst_ac?` =
   true (alignment checking, off in `UserMode64`). The hardware vectors agree. About one day.

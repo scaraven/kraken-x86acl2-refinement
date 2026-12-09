@@ -897,3 +897,17 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_tzcnt_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteBitCount
+/-! Stage S1 pass 2 (`BitCount`): the register forms at 16 bits. -/
+#check_std_axioms KrakenRefinement.Model.BitCount.pre_66_F3_run
+#check_std_axioms KrakenRefinement.Model.BitCount.pre_66_F3_rex_run
+#check_std_axioms KrakenRefinement.Model.BitCount.tzcnt16_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.lzcnt16_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.popcnt16_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr16_exec_run
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr16_zero_exec_run
+#check_std_axioms KrakenRefinement.Sim.BitCount.decode_pre16
+#check_std_axioms KrakenRefinement.Sim.BitCount.tzcnt16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_tzcntRR16
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_lzcntRR16
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_popcntRR16
+#check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_bsrRR16
