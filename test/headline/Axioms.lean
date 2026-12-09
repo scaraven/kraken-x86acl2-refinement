@@ -45,6 +45,7 @@ import KrakenRefinement.Ext.VexMemWitness
 import KrakenRefinement.Ext.SseArithWitness
 import KrakenRefinement.Ext.MemSrc
 import KrakenRefinement.Ext.MemSrcWitness
+import KrakenRefinement.Ext.MulxMemWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -894,3 +895,22 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_memSrc_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteMemSrc
+-- Stage S5 (MemSrc), group C: mulx with a memory source
+#check_std_axioms KrakenRefinement.Model.MemSrc.mulx64_exec_run
+#check_std_axioms KrakenRefinement.Model.MemSrc.mulx32_exec_run
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_mulxM64
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_mulxM32
+#check_std_axioms KrakenRefinement.Sim.MemSrc.instrSim_mulxMem
+#check_std_axioms KrakenRefinement.Ext.extXS5B_sound
+#check_std_axioms KrakenRefinement.Ext.mulxMemProg_progIn
+#check_std_axioms KrakenRefinement.Ext.mulxMem_encodableX
+#check_std_axioms KrakenRefinement.Ext.startMulxMem_R
+#check_std_axioms KrakenRefinement.Ext.mulxMem_run
+#check_std_axioms KrakenRefinement.Ext.headline_extX_mulxMem_witness
+#check_axioms_le KrakenRefinement.Ext.mulxMemB_cases [propext]
+#check_axioms_le KrakenRefinement.Ext.mulxMemProg_classified [propext]
+section ConcreteMulxMem
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_extX_mulxMem_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteMulxMem

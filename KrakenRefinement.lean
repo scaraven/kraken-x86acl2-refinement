@@ -246,3 +246,6 @@ import KrakenRefinement.Sim.Forms.MemSrc.Classify
 import KrakenRefinement.Sim.Forms.MemSrc.Sound
 import KrakenRefinement.Ext.MemSrc
 import KrakenRefinement.Ext.MemSrcWitness
+import KrakenRefinement.Model.Forms.MemSrc.Mulx
+import KrakenRefinement.Sim.Forms.MemSrc.Mulx
+import KrakenRefinement.Ext.MulxMemWitness
