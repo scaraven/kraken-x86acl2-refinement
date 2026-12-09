@@ -11,14 +11,13 @@ import KrakenRefinement.Sim.Forms.AddrAny.Cmov
 import KrakenRefinement.Sim.Forms.AddrAny.Imul
 import KrakenRefinement.Sim.Forms.AddrAny.ImulRmi
 import KrakenRefinement.Sim.Forms.AddrAny.Mul
-import KrakenRefinement.Sim.Forms.AddrAny.BitCount
 import KrakenRefinement.Sim.Forms.AddrAny.Jmp
 import KrakenRefinement.Sim.Forms.AddrAny.Movsx32A
 
 /-!
 # Stage S7 (`AddrAny`): the batch `S_addrAny`
 
-The disjunction of the 51 `…Any` forms of `Sim/Forms/AddrAny/` (the scalar memory forms of
+The disjunction of the 39 `…Any` forms of `Sim/Forms/AddrAny/` (the scalar memory forms of
 earlier stages, each for every address-size-64 memory operand: `AddrExpr` with a base register,
 `rip` or no base, any index, any displacement) and of the four address-size-32 `movsx` forms
 `Movsx8M64A` … `Movsx16M32A` (`Sim/Forms/AddrAny/Movsx32A.lean`, base register with an optional
@@ -26,6 +25,11 @@ index), and `instrSim_addrAny`, assembled with `instrSim_or`. The operands the e
 (a `rip` base with an index, an `rsp` index) satisfy the predicates and are covered vacuously
 through `Encodable`, as the `rsp` index is in the `MemIx` forms. The batch enters `S_ext` through
 `S_A` (`KR/Ext/Set.lean`).
+
+The twelve bit-count forms `TzcntRM64Any` … `BsrRM16Any` (`Sim/Forms/AddrAny/BitCount.lean`) are
+proved but not in the batch: `Ext.not_extX_upstream_ops` (`KR/Ext/UpstreamOps.lean`) states that
+no bit count with a rip-relative or base-less memory operand is in `S_extX`, and admitting them
+would make that statement false (issue I-70).
 -/
 
 namespace KrakenRefinement.Sim.AddrAny
@@ -69,18 +73,6 @@ def S_addrAny (i : Instr) : Prop :=
     MulM32Any i ∨
     Imul1M64Any i ∨
     Imul1M32Any i ∨
-    TzcntRM64Any i ∨
-    LzcntRM64Any i ∨
-    PopcntRM64Any i ∨
-    BsrRM64Any i ∨
-    TzcntRM32Any i ∨
-    LzcntRM32Any i ∨
-    PopcntRM32Any i ∨
-    BsrRM32Any i ∨
-    TzcntRM16Any i ∨
-    LzcntRM16Any i ∨
-    PopcntRM16Any i ∨
-    BsrRM16Any i ∨
     JmpMemAny i ∨
     CallMemAny i ∨
     Movsx8M64A i ∨
@@ -126,18 +118,6 @@ theorem instrSim_addrAny : InstrSimFor Enc.enc S_addrAny :=
     instrSim_or instrSim_mulM32Any <|
     instrSim_or instrSim_imul1M64Any <|
     instrSim_or instrSim_imul1M32Any <|
-    instrSim_or instrSim_tzcntRM64Any <|
-    instrSim_or instrSim_lzcntRM64Any <|
-    instrSim_or instrSim_popcntRM64Any <|
-    instrSim_or instrSim_bsrRM64Any <|
-    instrSim_or instrSim_tzcntRM32Any <|
-    instrSim_or instrSim_lzcntRM32Any <|
-    instrSim_or instrSim_popcntRM32Any <|
-    instrSim_or instrSim_bsrRM32Any <|
-    instrSim_or instrSim_tzcntRM16Any <|
-    instrSim_or instrSim_lzcntRM16Any <|
-    instrSim_or instrSim_popcntRM16Any <|
-    instrSim_or instrSim_bsrRM16Any <|
     instrSim_or instrSim_jmpMemAny <|
     instrSim_or instrSim_callMemAny <|
     instrSim_or instrSim_movsx8M64A <|

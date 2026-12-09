@@ -6,7 +6,9 @@ import KrakenRefinement.Sim.Lib.AddrAny
 
 The twelve `…RM…Any` predicates: the proofs of the `BitCount` memory forms
 (`Sim/Forms/BitCount/MemForms.lean`) with the generic operand lemmas `enc_gshape` and
-`operand_any` (`Sim/Lib/AddrAny.lean`) in place of `enc_ashape_ix` and `operand_ix`.
+`operand_any` (`Sim/Lib/AddrAny.lean`) in place of `enc_ashape_ix` and `operand_ix`. They are not
+in the batch `S_addrAny`: `Ext.not_extX_upstream_ops` (`KR/Ext/UpstreamOps.lean`) states that no
+bit count with a rip-relative or base-less operand is in `S_extX` (issue I-70).
 -/
 
 open Kraken (Labels label? gotSlot? label! gotSlot!)

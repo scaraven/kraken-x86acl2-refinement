@@ -941,3 +941,146 @@ Counted as §1.7 counts, S6 landed 24 of the 40 cells in its brief that were to 
 with the two recorded-only `push`/`pop` cells): the 10 shift cells, the 8 `adc`/`sbb` cells, the
 4 one-operand `mul`/`imul` cells and the 2 two- and three-operand `imul` W16 cells. The list is
 the `cell` column of `test/hw/s6/run.out`, minus `push16` and `pop16`.
+
+## Stage S7 as landed (`S_addrAny`: rip-relative, base-less, address size 32)
+
+EXTEND-ABC §1.7 "Addressing modes" lists as mode residue (b) the rip-relative and (c) the
+base-less variants of the proved memory cells, and as a separate axis the address-size-32
+variants of the memory cells outside B-3. Stage S7 builds one address bridge for every
+address-size-64 operand, restates 51 proved memory forms over a general operand `mA :
+AddrExpr` (39 of them enter `S_ext`, see I-70 below), and adds the address-size-32 variants of
+the four `movsx` memory forms. Existing predicates and statements are unchanged; the new forms
+are new predicates in a new batch `S_addrAny`, appended to `S_A`.
+
+- *The bridge* (`KR/Sim/Lib/AddrAny.lean`, `KR/Model/Lib/AddrAny.lean`). Kraken's operand is
+  `AddrExpr = ⟨base : Option RegOrRip, idx, disp⟩`; `krAddrAny regs A p` is its
+  `AddrExpr.interp` at address size 64, zero-extended (`krAddrAny_reg` is `krAddrIx`; the rip
+  base reads `p.upper`, the end of the instruction; no base reads 0). The encoder's `memMod .W64`
+  emits three shapes, which `GShape` names: a base register (the old `AShape`), rip-relative
+  (ModRM mod 00, r/m 101, disp32; refused with an index), and no base (ModRM r/m 100, SIB
+  base 101, disp32, the SIB index `sibN ix`: 100 for none, else the index register with REX.X for
+  r8-r15; an `rsp` index is refused). The encoder never emits ModRM 00/101 for an absolute
+  address, which is rip-relative in 64-bit mode. `enc_gshape` (and `enc_gshape_imm`,
+  `Sim/Lib/AddrAnyImm.lean`, for the forms that choose between a short and a long immediate)
+  is `enc_ashape_ix` for every operand: `AOk A` (the encodable operands), the REX bits
+  `ixX A.idx`/`baseB A`, the tail, and `GShape`. `operand_any` is `operand_ix` for every operand:
+  `OpAtG` is `OpAt` without its no-rip clause and with the effective address for any count `k`
+  of bytes after the displacement, provided `k` is the tail's length. On the model side,
+  `effaddr_rip_k_run` computes the rip-relative address as `pc + (L + 4 + k) + disp`, the end of
+  the instruction when `k` is the immediate length, and `effaddr_nobase_run` the SIB-without-base
+  address `idx << scale + disp32` (index 0 for SIB index 100 without REX.X). The instruction length
+  used by Kraken (`Host.layout.instrSize`, the encoder's length) is the decoded length
+  (`bs.length = P.length + 1 + s + n + T.length` in `OpAtG`), so the two ends agree.
+- *Forms* (`KR/Sim/Forms/AddrAny/`). Each `…Any` predicate is its form's predicate with
+  `⟨some (.reg b), ix, e⟩` replaced by `mA`, and each proof is the form's proof with
+  `enc_ashape_ix`/`operand_ix`/`cshape_split` replaced by `enc_gshape`/`operand_any`/
+  `gshape_split` (the `hea M` argument gains `0#3 … rfl`). The forms with an immediate after the
+  displacement (`mov [m], imm` ×4, `xor`/`cmp [m8], imm8`, `imul r, [m], imm` ×2) need the model
+  run at the immediate length: `Model/Lib/AddrAnyImm.lean` restates `movmi8/16/32/64_exec_run`
+  and `alu_ei_mem8_exec_run` without `hnr` and with the effective address at `bits_of_int K 3`
+  (`_k` versions, same proof scripts minus the `effaddr_imm_irrel` rewrite), and
+  `operand_mem_run_k`. The 64-bit `mov` load/store, `lea r64`, `xor`/`adc`/`sbb r64, [m]`
+  had older proofs through `memOperand` (base only); `Model/Lib/AddrAnyPf.lean` restates E5's
+  `mov67_load64_exec_run`, `mov67_store64_exec_run`, `lea67_64_exec_run` and
+  `alu67_ge_mem_run` at `adr = 0`, `p4 = false` (as S2's `MemIx/Run.lean` did for the 32-bit
+  ones), and `AddrAny/Mem64.lean` proves the six forms in the `MemIx` pattern. Files: `Mem64`
+  (`MovLoad64Any`, `MovStore64Any`, `Lea64Any`, `XorRM64Any`, `AdcRM64Any`, `SbbRM64Any`),
+  `Mov32Xor` (`MovLoad32Any`, `MovStore32Any`, `XorMR64Any`), `MovStore` (`MovStore8Any`,
+  `MovStore16Any`), `MovMI` (`MovMI64Any` … `MovMI8Any`), `Lea32` (`Lea32Any`), `Movzx`
+  (`Movzx8MAny`, `Movzx16MAny`), `Movx` (`Movsx8M32Any`, `Movsx16M32Any`, `Movzx8M64Any`,
+  `Movzx16M64Any`), `Movsx` (`Movsx8M64Any`, `Movsx16M64Any`, `Movsxd64MAny`), `AluMI8`
+  (`XorMI8Any`, `CmpMI8Any`), `Cmov` (`CmovM64Any`, `CmovM32Any`), `Imul` (`ImulRM64Any`,
+  `ImulRM32Any`), `ImulRmi` (`ImulRMI64Any`, `ImulRMI32Any`), `Mul` (`MulM64Any`, `MulM32Any`,
+  `Imul1M64Any`, `Imul1M32Any`), `Jmp` (`JmpMemAny`, `CallMemAny`): 39 cells. `BitCount`
+  (`TzcntRM64Any` … `BsrRM16Any`, 12 cells) is proved but not in the batch (I-70).
+- *Operands the encoder refuses.* The predicates admit every `AddrExpr`, also a rip base with an
+  index and an `rsp` index, which `memMod` refuses. `enc_gshape` derives `AOk A` from the
+  encoding, so those instructions are covered only through `Encodable`, as the `rsp` index is in
+  S2's `MemIx` forms.
+- *Address size 32.* `AddrAny/Movsx32A.lean`: `Movsx8M64A`, `Movsx16M64A`, `Movsx8M32A`,
+  `Movsx16M32A` (`67 [REX] 0F BE/BF /r`, base register with an optional index), the E5 bridge
+  (`enc_ashape_ix32`, `opAt_p4`, `krAddrIx32_eq`, `decode_two32`; the effective address at
+  `p4 = true`, truncated to 32 bits and zero-extended, as Kraken's `AddrExpr.interp` at
+  `aw = .W32`), and `movsx67_exec_run` (`Model/Lib/AddrAny32.lean`, E4's `movsx_exec_run` at
+  `adr = 67`, `p4 = true`). Kraken's encoder refuses a rip base at address size 32 (`memMod .W32`),
+  so eip-relative operands have no encoding; base-less operands at address size 32 are not done.
+- *Batch.* `KR/Sim/Forms/AddrAny.lean`: `S_addrAny` (a `def`, 43 disjuncts: the 39 `…Any` forms
+  and the 4 `…A` forms) and `instrSim_addrAny` by `instrSim_or`. Appended to `S_A`
+  (`KR/Ext/Set.lean`) and `instrSim_A` (`KR/HeadlineExt.lean`), one line each, plus imports.
+  Classifier `addrAnyB` (`AddrAny/Classify.lean`, imports only Kraken) and `addrAnyB_sound`
+  (`AddrAny/Sound.lean`); `KR/Ext/AddrAny.lean` proves `addrAny_le_ext` (by `ext_embed`) and
+  `progIn_ext_of_addrAny`, checks one instruction of each of the 43 forms (operands cycling
+  through rip-relative, absolute, index-only, base+index and base+disp) and rejects eight
+  neighbours (address size 32 rip-relative and base-less, address-size-32 `movzx r64`,
+  `xor m64, imm`, a rip-relative and an index-only bit count, `btc`).
+- *I-70: the bit counts stay out.* `Ext.not_extX_upstream_ops` (`KR/Ext/UpstreamOps.lean`, stage
+  S1) states that no `tzcnt`/`lzcnt`/`popcnt`/`bsr` with a memory operand without a base
+  register, or at address size 32, is in `S_extX`. Adding the 12 bit-count `…Any` forms to
+  `S_A` makes that statement false (the first full build failed in `extX_not_upstreamOp`), and
+  the statement must stay byte-identical, so they are not in the batch. Their `instrSim_…Any`
+  theorems are proved and checked in `test/headline/Axioms.lean`. Admitting them is a statement
+  change to `UpstreamOps.lean` (narrowing its guard as each stage of round 2 did), for the
+  merge. `issues/70-bitcount-anymode-upstream-ops/README.md`.
+- *Witness.* `KR/Ext/AddrAnyWitness.lean`: `aaProg`, four loads: `mov rax, [rip + 0x1feff9]`
+  (rip-relative, reads 0x600000 = 0x401007 + 0x1feff9), `mov rbx, [rcx*8 + 0x10]`
+  (index-only), `mov edx, [0x600004]` (absolute), `movsx rsi, byte [edi + 3]` (address size 32,
+  rdi = 0xffffffff00600000, reads 0x600003). `aaImage.check` by `decide +kernel` (28 bytes, equal
+  to GNU `as` 2.42 output); `aa_run` is a Kraken run through the four from `startAA`, no step
+  `False`; `headline_ext_addrAny_witness` applies `headline_ext`, and `test/headline/Axioms.lean`
+  instantiates it with the trivial choice source.
+- *Hardware.* `test/hw/s7/` (`gen.py` writes `cases.tsv`; `run.sh WORKDIR > run.out`,
+  `cmp.jsonl.gz`): 283 one-instruction vectors, every scalar memory form of the stage (55 forms
+  of `gen.py`, which counts `cmov` taken and not taken separately and the `imul r, [m], imm`
+  immediates at 8 and 32 bits) at five operands: `F@GOTPCREL(%rip)` (rip-relative, the GOT slot
+  at 0x600000; with an immediate after the displacement for the `mov`/`xor`/`cmp`/`imul`
+  immediate forms), `0x600000` (absolute), `0x10(,%rcx,1)`, `-0x8(,%r13,8)` and
+  `0x7f0(,%r12,2)` (index-only, the last two with REX.X, `r12` being index field 100 with REX.X),
+  and the four `movsx` forms at address size 32 with `0x3(%edi)` and `-0x4(%esi,%r8d,4)` (upper
+  halves of the base and index set, to show the truncation). `run.out`: 287 vectors (the 283
+  cases and a second step, the `ret` at the target `F`, for the rip-relative and absolute `jmp`
+  and `call` cases), 285 agree; the 2 others are that `ret` after `jmp [rip + F@GOTPCREL]` and
+  after `jmp [0x600000]`, where nothing was pushed: the CPU and the model fault (SIGSEGV), Kraken
+  returns (the I-1 class of earlier stages; `ret` is not an S7 form). The 8 address-size-32 vectors and every rip-relative and base-less vector agree.
+- *Count* (as §1.7 counts: cell × mode; `python3 -I test/hw/s7/modes.py > test/hw/s7/modes.out`
+  from the repository root lists every single-body memory predicate with its mode and address
+  size, and the address-size-64 cells with and without an any-mode predicate in `S_addrAny`).
+  At address size 64: 39 cells × {rip-relative, base-less} = 78 (cell, mode) variants proved in
+  `S_ext`, of which 75 are new (the rip-relative `mov r64, [m]`, `lea r64` and `call [m]` were
+  proved before as `MovLoadRip`, `LeaRip`, `CallGot`). At address size 32: 4 new cells (`movsx`
+  r64/r32 ← m8/m16, base register with an optional index).
+- *Not done* (estimates by analogy with this stage's files):
+
+| what | count | estimate |
+|---|---|---|
+| bit counts rip-relative/base-less (proved, not admitted, I-70) | 12 cells × 2 modes | a statement change in `UpstreamOps.lean` and one line in `S_addrAny`; under an hour once decided |
+| SSE/VEX memory forms (`movups`/`movaps`/`movdqu`/`movdqa` load and store 8, `vmovups`/`vmovdqu` 6, `paddd`/`pshufd` 2, `vpaddd` 2) and `mulx` (2), rip-relative and base-less, in `S_sse`/`S_C` under `Enc.encX` | 20 cells × 2 modes | about 1 day: an `encX` twin of `enc_gshape` (the VEX prefix carries REX.X/B inverted) and `operand_any` on the VEX decode; the per-form proofs then convert as here |
+| address size 32, the other memory cells outside B-3 (the 39 − 4 above and the 12 bit counts, each at base register) | 47 cells | per cell family about 1-2 hours: an `adr = 67`, `p4 = true` twin of the form's model run (a mechanical rewrite of the proof, as `movsx67_exec_run`) and the E5 Sim pattern |
+| address size 32, base-less and eip-relative operands (B-3 and the four `movsx` forms) | base-less: 26 cells; eip-relative: no encoding | about 1 day for a `GShape` at `memMod .W32` (SIB without base, `dispFits .W32`) and the `p4 = true` effective address without base |
+
+### How to extend a memory form to all modes
+
+For a form whose proof uses `enc_ashape_ix` and `operand_ix` (S2, S5, S1 memory sources, and the
+read-modify-write forms of stage S4 when they land), the recipe that produced every file of
+`KR/Sim/Forms/AddrAny/` is:
+
+1. Copy the predicate and its `instrEffect` lemma with `⟨some (.reg b), ix, e⟩` (or `memR b ix
+   e`) replaced by a variable `mA : AddrExpr`, and `krAddrIx X b ix e` by `krAddrAny X mA`
+   (the `instrEffect` lemma stays `Iff.rfl`).
+2. In the proof: `enc_ashape_ix` → `enc_gshape` (`enc_ashape_imm` → `enc_gshape_imm`),
+   `change AShape … b ix e T bs` → `change GShape … mA T bs`, `operand_ix hm hrip hsh` →
+   `operand_any hm hrip (by rw [hpc]; rfl) hsh` (drop `hnr` from the destructuring),
+   `cshape_split` → `gshape_split`, and `hea M (by …)` → `hea M 0#3 (by …) rfl`.
+3. If the model run takes `hnr` (the forms with an immediate after the displacement), use or
+   write a `_k` twin of the run lemma without `hnr` and with the effective address at
+   `bits_of_int K 3` (`Model/Lib/AddrAnyImm.lean`; delete the `effaddr_imm_irrel` rewrite), and
+   pass `hea M (bits_of_int K 3) (by …) (by rw [hTl]; rfl)` with `hTl : T.length = K`. If the
+   run lemma fixes the prefix vector (`pfOf op _`) or reads the operand through `memOperand`,
+   use the `pf` version (`Model/Lib/AddrAnyPf.lean`, `MemIx/Run.lean`) or write one from the
+   E5 `…67…` lemma by `adr = 0x67` → `0`, `p4 = true` → `false`.
+4. Append the predicate to `S_addrAny` (or the stage's own batch) and its `instrSim` theorem to
+   the `instrSim_or` chain; regenerate the classifier and soundness (`addrAnyB`, `addrAnyB_sound`).
+5. Check `KR/Ext/UpstreamOps.lean` and any `¬ S_ext…` statement for the new forms (I-70).
+
+`run-S7/tools/whole.py` (outside the repository) did steps 1-2 mechanically; S4's
+read-modify-write forms use `operand_ix` with one address for the load and the store, so the
+same substitution applies to both uses.

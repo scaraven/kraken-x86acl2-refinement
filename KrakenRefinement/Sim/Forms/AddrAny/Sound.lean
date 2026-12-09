@@ -24,8 +24,7 @@ theorem addrAnyB_sound {i : Instr} (h : addrAnyB i = true) : S_addrAny i := by
   simp only [addrAnyB, Bool.or_eq_true] at h
   unfold S_addrAny
   rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h |
-    h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h |
-    h | h | h | h | h | h | h | h | h | h
+    h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
   · left; classify_sound movLoad64AnyB h
   · (iterate 1 right); left; classify_sound movStore64AnyB h
   · (iterate 2 right); left; classify_sound lea64AnyB h
@@ -63,23 +62,11 @@ theorem addrAnyB_sound {i : Instr} (h : addrAnyB i = true) : S_addrAny i := by
   · (iterate 34 right); left; classify_sound mulM32AnyB h
   · (iterate 35 right); left; classify_sound imul1M64AnyB h
   · (iterate 36 right); left; classify_sound imul1M32AnyB h
-  · (iterate 37 right); left; classify_sound tzcntRM64AnyB h
-  · (iterate 38 right); left; classify_sound lzcntRM64AnyB h
-  · (iterate 39 right); left; classify_sound popcntRM64AnyB h
-  · (iterate 40 right); left; classify_sound bsrRM64AnyB h
-  · (iterate 41 right); left; classify_sound tzcntRM32AnyB h
-  · (iterate 42 right); left; classify_sound lzcntRM32AnyB h
-  · (iterate 43 right); left; classify_sound popcntRM32AnyB h
-  · (iterate 44 right); left; classify_sound bsrRM32AnyB h
-  · (iterate 45 right); left; classify_sound tzcntRM16AnyB h
-  · (iterate 46 right); left; classify_sound lzcntRM16AnyB h
-  · (iterate 47 right); left; classify_sound popcntRM16AnyB h
-  · (iterate 48 right); left; classify_sound bsrRM16AnyB h
-  · (iterate 49 right); left; classify_sound jmpMemAnyB h
-  · (iterate 50 right); left; classify_sound callMemAnyB h
-  · (iterate 51 right); left; classify_sound movsx8M64AB h
-  · (iterate 52 right); left; classify_sound movsx16M64AB h
-  · (iterate 53 right); left; classify_sound movsx8M32AB h
-  · (iterate 54 right); classify_sound movsx16M32AB h
+  · (iterate 37 right); left; classify_sound jmpMemAnyB h
+  · (iterate 38 right); left; classify_sound callMemAnyB h
+  · (iterate 39 right); left; classify_sound movsx8M64AB h
+  · (iterate 40 right); left; classify_sound movsx16M64AB h
+  · (iterate 41 right); left; classify_sound movsx8M32AB h
+  · (iterate 42 right); classify_sound movsx16M32AB h
 
 end KrakenRefinement.Sim.AddrAny.Classify

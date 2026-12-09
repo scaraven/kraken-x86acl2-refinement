@@ -6,11 +6,12 @@ import KrakenRefinement.Sim.Forms.AddrAny.Sound
 
 * `addrAny_le_ext`: `S_addrAny ⊆ S_ext`, by `ext_embed`;
 * `progIn_ext_of_addrAny`: `ProgIn S_ext p` from the Boolean classifier `addrAnyB`;
-* `addrAnyProg`: one instruction of each of the 55 forms, the address-size-64 operands
+* `addrAnyProg`: one instruction of each of the 43 forms, the address-size-64 operands
   cycling through rip-relative, absolute, index-only, base+index and base+displacement;
   `addrAnyProg_classified` checks it by kernel evaluation, and `addrAnyB_rejects` checks that the
   classifier rejects neighbouring forms outside the batch (address size 32 with a rip-relative or
-  base-less operand, address-size-32 `movzx r64`, `xor m64, imm`, an 8-bit `tzcnt`).
+  base-less operand, address-size-32 `movzx r64`, `xor m64, imm`, a rip-relative and an
+  index-only `tzcnt`, which stay out of `S_ext` (issue I-70)).
 -/
 
 namespace KrakenRefinement.Ext
@@ -92,25 +93,6 @@ def addrAnyProg : Program :=
    .instr (.regular .W64 .W32 (.mul (.mem ⟨some (.reg .r13), none, .int64 (-8)⟩))),
    .instr (.regular .W64 .W64 (.imul1 (.mem ⟨some .rip, none, .int64 0x100⟩))),
    .instr (.regular .W64 .W32 (.imul1 (.mem ⟨none, none, .int64 0x600000⟩))),
-   .instr (.regular .W64 .W64 (.tzcnt (.low .r9 .W64)
-     (.mem ⟨none, some ⟨.rcx, .W64⟩, .int64 0x10⟩))),
-   .instr (.regular .W64 .W64 (.lzcnt (.low .rbx .W64)
-     (.mem ⟨some (.reg .rsi), some ⟨.r8, .W32⟩, .int64 4⟩))),
-   .instr (.regular .W64 .W64 (.popcnt (.low .r15 .W64)
-     (.mem ⟨some (.reg .r13), none, .int64 (-8)⟩))),
-   .instr (.regular .W64 .W64 (.bsr (.low .rdi .W64) (.mem ⟨some .rip, none, .int64 0x100⟩))),
-   .instr (.regular .W64 .W32 (.tzcnt (.low .r11 .W32) (.mem ⟨none, none, .int64 0x600000⟩))),
-   .instr (.regular .W64 .W32 (.lzcnt (.low .rax .W32)
-     (.mem ⟨none, some ⟨.rcx, .W64⟩, .int64 0x10⟩))),
-   .instr (.regular .W64 .W32 (.popcnt (.low .rdx .W32)
-     (.mem ⟨some (.reg .rsi), some ⟨.r8, .W32⟩, .int64 4⟩))),
-   .instr (.regular .W64 .W32 (.bsr (.low .r9 .W32) (.mem ⟨some (.reg .r13), none, .int64 (-8)⟩))),
-   .instr (.regular .W64 .W16 (.tzcnt (.low .rbx .W16) (.mem ⟨some .rip, none, .int64 0x100⟩))),
-   .instr (.regular .W64 .W16 (.lzcnt (.low .r15 .W16) (.mem ⟨none, none, .int64 0x600000⟩))),
-   .instr (.regular .W64 .W16 (.popcnt (.low .rdi .W16)
-     (.mem ⟨none, some ⟨.rcx, .W64⟩, .int64 0x10⟩))),
-   .instr (.regular .W64 .W16 (.bsr (.low .r11 .W16)
-     (.mem ⟨some (.reg .rsi), some ⟨.r8, .W32⟩, .int64 4⟩))),
    .instr (.regular .W64 .W64 (.jmp (.mem ⟨some (.reg .r13), none, .int64 (-8)⟩))),
    .instr (.regular .W64 .W64 (.call (.mem ⟨some .rip, none, .int64 0x100⟩))),
    .instr (.regular .W32 .W64 (.movsx (.reg (.low .r9 .W64))
@@ -137,7 +119,8 @@ theorem addrAnyB_rejects :
      .regular .W32 .W64 (.movzx (.reg (.low .rax .W64))
        (.mem ⟨some (.reg .rbx), none, .int64 0⟩ : RegOrMem .W8)),
      .regular .W64 .W64 (.xor (.mem ⟨some .rip, none, .int64 0⟩) (.imm (.int64 1))),
-     .regular .W64 .W8 (.tzcnt (.low .rax .W8) (.mem ⟨some .rip, none, .int64 0⟩)),
+     .regular .W64 .W64 (.tzcnt (.low .rax .W64) (.mem ⟨some .rip, none, .int64 0⟩)),
+     .regular .W64 .W32 (.popcnt (.low .rax .W32) (.mem ⟨none, some ⟨.rcx, .W64⟩, .int64 0⟩)),
      .regular .W64 .W64 (.btc (.reg (.low .rax .W64)) (.reg (.low .rcx .W64)))].all
       (fun i => !addrAnyB i) = true := by
   decide +kernel

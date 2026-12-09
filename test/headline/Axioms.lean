@@ -69,6 +69,7 @@ import KrakenRefinement.Ext.Bmi2Witness
 import KrakenRefinement.Ext.BitCountRunWitness
 import KrakenRefinement.Ext.AddrAny
 import KrakenRefinement.Ext.AddrAnyWitness
+import KrakenRefinement.Sim.Forms.AddrAny.BitCount
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:

@@ -164,6 +164,13 @@ Each stage of round 2 is recorded in [doc/design/EXTEND-2.md](doc/design/EXTEND-
 - **S6, 16-bit `imul` r,r and r,r,imm** (`S_narrowImul`, appended to `S_A`): `imul r16, r16`,
   `imul r16, r16, imm` and `imul r16, imm`, every 16-bit register and immediate (2 cells; 176 of
   the S6 vectors, all agreeing). The other 16 provable cells of the S6 brief are not proved yet.
+- **S7, addressing modes** (`S_addrAny`, appended to `S_A`; [doc/design/EXTEND-2.md](doc/design/EXTEND-2.md)
+  "Stage S7 as landed"): one bridge (`enc_gshape`, `operand_any`) for every address-size-64
+  operand, and 39 proved scalar memory cells restated over any operand, so each gains its
+  rip-relative and base-less (SIB without base) variants (78 (cell, mode) variants, 75 new),
+  plus `movsx r64/r32 ← [m8]/[m16]` at address size 32 (4 cells). The 12 bit-count cells are
+  proved at every mode but kept out of the set (I-70). Witness `headline_ext_addrAny_witness`
+  (rip-relative, index-only, absolute and address-size-32 loads); hardware vectors in `test/hw/s7/`.
 
 ## Design
 

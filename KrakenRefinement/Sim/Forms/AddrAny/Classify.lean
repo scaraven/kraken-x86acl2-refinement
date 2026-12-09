@@ -196,66 +196,6 @@ def imul1M32AnyB : Instr → Bool
   | .regular .W64 .W32 (.imul1 (.mem _)) => true
   | _ => false
 
-/-- `TzcntRM64Any`. -/
-def tzcntRM64AnyB : Instr → Bool
-  | .regular .W64 .W64 (.tzcnt (.low _ .W64) (.mem _)) => true
-  | _ => false
-
-/-- `LzcntRM64Any`. -/
-def lzcntRM64AnyB : Instr → Bool
-  | .regular .W64 .W64 (.lzcnt (.low _ .W64) (.mem _)) => true
-  | _ => false
-
-/-- `PopcntRM64Any`. -/
-def popcntRM64AnyB : Instr → Bool
-  | .regular .W64 .W64 (.popcnt (.low _ .W64) (.mem _)) => true
-  | _ => false
-
-/-- `BsrRM64Any`. -/
-def bsrRM64AnyB : Instr → Bool
-  | .regular .W64 .W64 (.bsr (.low _ .W64) (.mem _)) => true
-  | _ => false
-
-/-- `TzcntRM32Any`. -/
-def tzcntRM32AnyB : Instr → Bool
-  | .regular .W64 .W32 (.tzcnt (.low _ .W32) (.mem _)) => true
-  | _ => false
-
-/-- `LzcntRM32Any`. -/
-def lzcntRM32AnyB : Instr → Bool
-  | .regular .W64 .W32 (.lzcnt (.low _ .W32) (.mem _)) => true
-  | _ => false
-
-/-- `PopcntRM32Any`. -/
-def popcntRM32AnyB : Instr → Bool
-  | .regular .W64 .W32 (.popcnt (.low _ .W32) (.mem _)) => true
-  | _ => false
-
-/-- `BsrRM32Any`. -/
-def bsrRM32AnyB : Instr → Bool
-  | .regular .W64 .W32 (.bsr (.low _ .W32) (.mem _)) => true
-  | _ => false
-
-/-- `TzcntRM16Any`. -/
-def tzcntRM16AnyB : Instr → Bool
-  | .regular .W64 .W16 (.tzcnt (.low _ .W16) (.mem _)) => true
-  | _ => false
-
-/-- `LzcntRM16Any`. -/
-def lzcntRM16AnyB : Instr → Bool
-  | .regular .W64 .W16 (.lzcnt (.low _ .W16) (.mem _)) => true
-  | _ => false
-
-/-- `PopcntRM16Any`. -/
-def popcntRM16AnyB : Instr → Bool
-  | .regular .W64 .W16 (.popcnt (.low _ .W16) (.mem _)) => true
-  | _ => false
-
-/-- `BsrRM16Any`. -/
-def bsrRM16AnyB : Instr → Bool
-  | .regular .W64 .W16 (.bsr (.low _ .W16) (.mem _)) => true
-  | _ => false
-
 /-- `JmpMemAny`. -/
 def jmpMemAnyB : Instr → Bool
   | .regular .W64 .W64 (.jmp (.mem _)) => true
@@ -295,10 +235,8 @@ def addrAnyB (i : Instr) : Bool :=
     (movzx8M64AnyB i || (movzx16M64AnyB i || (movsx8M64AnyB i || (movsx16M64AnyB i ||
     (movsxd64MAnyB i || (xorMI8AnyB i || (cmpMI8AnyB i || (cmovM64AnyB i || (cmovM32AnyB i ||
     (imulRM64AnyB i || (imulRM32AnyB i || (imulRMI64AnyB i || (imulRMI32AnyB i || (mulM64AnyB i ||
-    (mulM32AnyB i || (imul1M64AnyB i || (imul1M32AnyB i || (tzcntRM64AnyB i || (lzcntRM64AnyB i ||
-    (popcntRM64AnyB i || (bsrRM64AnyB i || (tzcntRM32AnyB i || (lzcntRM32AnyB i || (popcntRM32AnyB
-    i || (bsrRM32AnyB i || (tzcntRM16AnyB i || (lzcntRM16AnyB i || (popcntRM16AnyB i ||
-    (bsrRM16AnyB i || (jmpMemAnyB i || (callMemAnyB i || (movsx8M64AB i || (movsx16M64AB i ||
-    (movsx8M32AB i || (movsx16M32AB i))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    (mulM32AnyB i || (imul1M64AnyB i || (imul1M32AnyB i || (jmpMemAnyB i || (callMemAnyB i ||
+    (movsx8M64AB i || (movsx16M64AB i || (movsx8M32AB i || (movsx16M32AB
+    i))))))))))))))))))))))))))))))))))))))))))
 
 end KrakenRefinement.Sim.AddrAny.Classify
