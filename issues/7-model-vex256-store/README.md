@@ -1,8 +1,8 @@
 # Issue 7 (I-7): the x86isa model's VEX.256 store writes 128 bits and zeroes the rest
 
 Status: FOUND BY READING (`doc/design/EXTEND-ABC.md` §3.5, round-1 review). Its cause, the
-store step, is stated in Lean at stage E12 (below); the whole-instruction counterexample is by
-reading; not run on hardware. Not filed anywhere.
+store step, is stated in Lean at stage E12 (below); CONFIRMED ON HARDWARE at stage E15 (below).
+Not filed anywhere.
 
 ## The defect
 
@@ -15,7 +15,7 @@ reading; not run on hardware. Not filed anywhere.
 and 16 zero bytes. The architecture (and Kraken's `storeAvx`, `Semantics.lean:457-464`) stores
 all 32 bytes.
 
-## Counterexample (stated, not run)
+## Counterexample (stated; run at stage E15, below)
 
 Any state with ymm0[255:128] ≠ 0, e.g. ymm0 = 2^200 + 5, rdi a writable data address:
 `vmovdqu %ymm0, (%rdi)` (`c5 fe 7f 07`). Kraken (and the CPU) store bytes 16-31 of ymm0 at
@@ -41,3 +41,14 @@ reaches the step with the full ymm value at operand size 32, and that `wme_size 
 (`KrakenRefinement/Ext/VexI7.lean`): no W256 `vmovups`/`vmovdqu` with a memory destination is in
 `S_extX`. The hardware cell is still to do (it needs the model executed on ymm state and a
 memory read-back; EXTEND-ABC "Stage E12 as landed").
+
+## Stage E15: hardware
+
+`test/hw/vex/mem/run_vexmem.sh` runs 432 VEX memory vectors on the CPU (AMD EPYC 9254), through
+Kraken and through the model (executed, under the trivial choice source) and compares the
+written memory (`test/hw/vex/mem/run_vexmem.out`). All 108 ymm-store vectors
+(`vmovups`/`vmovdqu [m], ymm` over the nine addressing modes and three buffer offsets of the
+set; the register seeds have non-zero upper halves, `EmitVexMem.lean` `seedVal`) show the defect: CPU
+= Kraken = the 32-byte store, the model writes the low 16 bytes of the register and then 16 zero
+bytes. The checker's self-test (the same results checked against a wrong expectation) fails all
+432, so the comparison is not vacuous.

@@ -800,7 +800,7 @@ end ConcreteSseMem
 #check_std_axioms KrakenRefinement.Ext.vmem_encodableX
 #check_std_axioms KrakenRefinement.Ext.startMem32_R
 #check_std_axioms KrakenRefinement.Ext.mem32_loadBytes
-#check_std_axioms KrakenRefinement.Ext.vmem_three_steps
+#check_std_axioms KrakenRefinement.Ext.vmem_four_steps
 #check_std_axioms KrakenRefinement.Ext.headline_extX_vmem_witness
 section ConcreteVexMem
 open Sail Sail.ConcurrencyInterfaceV1 Out

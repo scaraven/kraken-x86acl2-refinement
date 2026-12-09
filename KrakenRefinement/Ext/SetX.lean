@@ -16,8 +16,9 @@ import KrakenRefinement.Sim.Forms.VexMem
 
 `S_sse` holds the legacy SSE moves between xmm registers. `S_C` holds `Sim.Vex.S_vex`
 (`vmovups`/`vmovdqu` between xmm or ymm registers, `vzeroupper`), `Sim.Vex.S_vexPadd` (`vpaddd`
-xmm/ymm with three registers) and `Sim.Vex.S_mulx` (`mulx` r64/r32 with a register source); no
-VEX form with a memory operand is in `S_C`. A new C batch predicate is appended to the body of
+xmm/ymm with three registers), `Sim.Vex.S_mulx` (`mulx` r64/r32 with a register source) and
+`Sim.Vex.S_vexMem` (`vmovups`/`vmovdqu` xmm/ymm loads and xmm stores, `[b + ix + e]` at address
+size 64); no other VEX form with a memory operand is in `S_C`. A new C batch predicate is appended to the body of
 `S_C` (as `S_A`/`S_B` grow in `Ext/Set.lean`). The VEX.256 stores `vmovups`/`vmovdqu [m], ymm`
 stay out of `S_C` whatever lands: the model stores only 16 of their 32 bytes (issue I-7).
 
