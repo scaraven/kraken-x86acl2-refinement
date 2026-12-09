@@ -288,7 +288,7 @@ appended to `S_A` after `S_narrowMul`:
   with and without REX, `6B` and `69`, the two-operand spelling with -2 and with 0xff80),
   `narrowImulB_rejects` (memory operands, W8/W32/W64, one-operand `imul`).
 - `KR/Ext/NarrowImulWitness.lean`: the program at 0x401000 (`narrowImulImage_check` by
-  `decide +kernel`; GNU `as --64` emits the same 29 bytes for the six lines); `headline_ext`
+  `decide +kernel`; GNU `as --64` emits the same 27 bytes for the six lines); `headline_ext`
   applied to one Kraken step of `imul ax, bx` with ax = bx = 0x100 (ax = 0, CF = 1;
   `headline_ext_imulRR_witness`) and of `imul si, r8w, 0x1234` with r8w = 2 (si = 0x2468, CF = 0;
   `headline_ext_imulRI_witness`).
