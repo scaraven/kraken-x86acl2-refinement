@@ -10,8 +10,11 @@ import KrakenRefinement.Sim.Forms.MemSrc.Sound
   (scales 2, 4, 8), a destination among `r8`-`r15`, the condition of `cmovcc` true and false;
   `memSrcProg_classified` checks it by kernel evaluation and `memSrcB_rejects` checks that the
   classifier rejects neighbouring forms outside the batch: `imul r, m, imm` with a
-  rip-relative source or at 16 bits, a base-less and a rip-relative operand, address size 32, `movsx r16, m8`, `mul word [m]`,
-  `movzx r32, m8` (E4's existing form is a different predicate) and the register forms.
+  rip-relative source, at 16 bits or at address size 32, a base-less and a rip-relative operand,
+  address size 32, `movsx r16, m8`, `mul word [m]`, `cmovcc r16, m`, `movzx r32, m8` (E4's
+  existing form is a different predicate) and the register forms.
+* `imul r, m, imm` at W64 and W32 (`ImulRMI64`, `ImulRMI32`, pass 2) are run in their own witness,
+  `Ext/ImulRmiWitness.lean`; `memSrcProg` keeps its 12 directives.
 -/
 
 namespace KrakenRefinement.Ext

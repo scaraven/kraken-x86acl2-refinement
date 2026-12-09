@@ -10,7 +10,8 @@ file holds the same record for the stages of round 2. Each stage has its own sec
 register. The operand is `[b + e]` or `[b + x*s + e]` (any scale) at address size 64. Kraken
 computes its address with `krAddrIx`.
 
-**Cells (14), counted as in EXTEND-ABC §1.7 (operation × width × operand kind).**
+**Cells (18), counted as in EXTEND-ABC §1.7 (operation × width × operand kind).** Pass 1
+landed 14; pass 2 added the last 4 (`imul r,[m],imm` and `vpaddd [m]`).
 
 | §1.7 row | cells landed | predicate | batch / set |
 |---|---|---|---|
@@ -19,16 +20,20 @@ computes its address with `krAddrIx`.
 | `cmovcc` (A-16 row: `r,[m]`) | `r64,[m]`, `r32,[m]` (2), all 16 condition codes | `CmovM64`, `CmovM32` | `S_memSrc` |
 | `mul imul1` | `[m]` at W64 and W32 for each (4) | `MulM64`, `MulM32`, `Imul1M64`, `Imul1M32` | `S_memSrc` |
 | `imul` 2/3-operand | `r,[m]` at W64 and W32 (2) | `ImulRM64`, `ImulRM32` | `S_memSrc` |
+| `imul` 2/3-operand | `r,[m],imm` (6B and 69) at W64 and W32 (2) | `ImulRMI64`, `ImulRMI32` | `S_memSrc` |
 | C-4 `mulx` | `r64,[m]`, `r32,[m]` (2) | `MulxM64`, `MulxM32` | `S_mulxMem` ⊆ `S_C` |
+| C-3 `vpaddd` | `xmm,xmm,[m]`, `ymm,ymm,[m]` (2) | `VpadddMX`, `VpadddMY` | `S_vpadddMem` ⊆ `S_C` |
 
-How the count was made. `S_memSrc` (`KR/Sim/Forms/MemSrc.lean`) is a disjunction of 12
-predicates and `S_mulxMem` (`KR/Sim/Forms/MemSrc/Mulx.lean`) is a disjunction of 2. Each predicate
-is one cell: one operation at one width with one operand kind, for every register, base, index,
-scale, displacement and hint. The first command below prints 12, the second prints 2:
+How the count was made. `S_memSrc` (`KR/Sim/Forms/MemSrc.lean`) is a disjunction of 14
+predicates, and `S_mulxMem` (`KR/Sim/Forms/MemSrc/Mulx.lean`) and `S_vpadddMem`
+(`KR/Sim/Forms/MemSrc/Vpaddd.lean`) are disjunctions of 2 each. Each predicate is one cell: one
+operation at one width with one operand kind, for every register, base, index, scale,
+displacement, immediate and hint. The commands below print 14, 2 and 2:
 
 ```
 sed -n '/^def S_memSrc/,/^$/p' KrakenRefinement/Sim/Forms/MemSrc.lean | grep -o '[A-Za-z0-9]* i' | wc -l
 sed -n '/^def S_mulxMem/p' KrakenRefinement/Sim/Forms/MemSrc/Mulx.lean | grep -o '[A-Za-z0-9]* i' | grep -v '^S_' | wc -l
+sed -n '/^def S_vpadddMem/p' KrakenRefinement/Sim/Forms/MemSrc/Vpaddd.lean | grep -o '[A-Za-z0-9]* i' | grep -v '^S_' | wc -l
 ```
 
 `cmovcc` counts as one cell per width, as in EXTEND-ABC §1.7. The movzx `r64` destinations are
@@ -40,14 +45,18 @@ register ones are not S5 forms.
   the arm `| exact Sim.MemSrc.instrSim_memSrc` (`KR/HeadlineExt.lean`).
 - `S_C` gained the disjunct `∨ Sim.MemSrc.S_mulxMem i` (`KR/Ext/SetX.lean`), and `instrSim_C`
   gained the arm `| exact Sim.MemSrc.instrSim_mulxMem` (`KR/HeadlineExtX.lean`).
-- Both are appends, and no statement changed. The appended `S_C` disjunct meant adding `true_or`
-  to one proof, `extXMB_sound` in `KR/Ext/VexMemWitness.lean`, whose `simp only` names `S_C`'s
-  disjuncts. Its statement did not change.
+- Pass 2 appended `∨ ImulRMI64 i ∨ ImulRMI32 i` to `S_memSrc`, `∨ Sim.MemSrc.S_vpadddMem i` to
+  `S_C`, and the arm `| exact Sim.MemSrc.instrSim_vpadddMem` to `instrSim_C`.
+- All are appends, and no statement changed. Each appended `S_C` disjunct meant adding `true_or`
+  to one proof whose `simp only` names `S_C`'s disjuncts: `extXMB_sound` in
+  `KR/Ext/VexMemWitness.lean` (pass 1) and `extXS5B_sound` in `KR/Ext/MulxMemWitness.lean`
+  (pass 2). Their statements did not change.
 - The encoder did not change: `git diff a425b9d -- KrakenRefinement/Encoder` is empty. Every S5
   form already had an encoding:
   - `Enc.enc`: `movsxOp`/`movzxOp`, `withModRM … [0x0f, 0x40 + cc]`, `unaryOp` (`F7 /4`, `/5`),
     `imulOp` (`0F AF`);
-  - `Enc.encX`: `mulxForms` through `rmMod`'s memory branch.
+  - `Enc.encX`: `mulxForms` through `rmMod`'s memory branch; `avxForms`' `vpaddd` `.mem` arm.
+  - `Enc.enc`: `imulOp`'s `immChoice` between `6B ib` and `69 id` for `imul r,[m],imm`.
   So G-enc gets no new rows.
 
 **Proof structure.** There is one model lemma per handler, and it is generic in the operand.
@@ -61,7 +70,15 @@ register operand (`operand_reg_run`) and for a memory operand (`operand_mem_run`
   a false condition still writes the destination's own low half, zero-extended;
 - `mul64/32_exec_run'` and `imul1_64/32_exec_run'`;
 - `imul64/32_exec_run'` (`0F AF`);
-- `mulx64/32_exec_run` (`Model/Forms/MemSrc/Mulx.lean`).
+- `mulx64/32_exec_run` (`Model/Forms/MemSrc/Mulx.lean`);
+- `imul_rmi64/32_exec_run'` (`Model/Forms/MemSrc/ImulRmi.lean`, pass 2). The model's
+  `x86_imul_op_en_rmi` passes `bits_of_int imm_size 3`, not `0#3`, as the operand read's
+  immediate-length argument. That argument only adjusts a rip-relative displacement, so
+  `effective_addr_nib` and `operand_mem_run_nib` restate the E4 effective-address run and
+  `operand_mem_run` for any value of it when mod = 0 → r/m ≠ 5;
+- `vpaddd_rm_run` (`Model/Forms/MemSrc/Vpaddd.lean`, pass 2), the memory twin of E14's
+  `vpaddd_rr_run`: the operand read is E15's `operand_zmm_mem_run`, the add is
+  `simd_add_spec_packed`, and the write is `write_zmmi_size_run`.
 
 The simulations (`Sim/Forms/MemSrc/{Movx,Cmov,Mul,Imul,Mulx}.lean`) all follow the E4 `movsx`
 memory recipe: `enc_ashape_ix`, `loadN_all`, `MemAgree.loadN`, `operand_ix`, the one- or two-byte
@@ -74,14 +91,26 @@ pieces:
 - `mulxMem_front`, which combines `decode_vex_m` (map 0F38), `operand_ix` with the VEX-derived REX
   bits, `dispatch_mulx` and the TYPE-13 check.
 
+Pass 2 added:
+- `enc_ashape_imm` (`Sim/Forms/MemSrc/ImulRmi.lean`): from `imulOp`'s `immChoice … >>= firstFit`,
+  the bytes are an `AShape` with either the one-byte (`6B`, `immS8`) or the four-byte (`69`,
+  `immFull`) tail. The simulation splits on it and uses `tail_num` with `rme_size1_run` or
+  `rme_size4_run` for the immediate after the displacement;
+- `encX_vpadddMem` and `vpadddMem_front` (`Sim/Forms/MemSrc/Vpaddd.lean`), the `mulxMem_front`
+  recipe at map 0F, pp = 1, with vvvv = the first source (`vvvv_index`), then `dispatch_vpaddd`
+  and the legacy exception check. The simulations use E15's `loadAvx_all`/`loadAvx_all256`,
+  `rme_size16_run`/`rme_size32_run` and `sim_zmm_rip`.
+
 **Kraken versus the model on `cmovcc`.** Kraken (`Sem:663-666`) reads the source and then writes
 `if cc then src else dst` at the width; at W32 that zero-extends. The model's `x86_cmovcc` reads
 the operand before testing the condition. Both therefore read memory when the condition is false,
 and both fault when that read faults. The hardware does the same.
 
 **Hardware vectors (before the proofs).**
-- `test/hw/s5/`: `cases.tsv`, `run.sh`, `run.out`, `cmp.jsonl.gz`. There are 52 vectors through
-  `RunCases.lean`, `runner.c` and `hw.py compare`, and all 52 agree.
+- `test/hw/s5/`: `cases.tsv`, `run.sh`, `run.out`, `cmp.jsonl.gz`. There are 56 vectors through
+  `RunCases.lean`, `runner.c` and `hw.py compare`, and all 56 agree. Pass 2 appended four rows
+  that replay `ImulRmiWitness`'s four directives (`6B` and `69` at W64 and W32, with an index);
+  the 52 earlier rows did not change.
   - The ordinary cases cover `imul r,[m]` and `imul r,[m],imm` (6B and 69) at 64 and 32 bits,
     with and without signed overflow, and `mul`/`imul1 [m]` at 64 and 32 bits. They also cover
     `cmovcc r,[m]` taken and skipped for six condition codes at 64 and 32 bits (a skipped 32-bit
@@ -104,6 +133,14 @@ and both fault when that read faults. The hardware does the same.
     (20).
   - `RunCases` uses `Enc.enc`, which does not encode `mulx`, hence the separate runner. It is
     `test/hw/vex/vex_gpr_hw.c` plus a data page.
+- `test/hw/s5/vpaddd/` (pass 2, before the proofs): `EmitVpadddM.lean`, `check_vpaddd_mem.py`,
+  `run.sh`, `run.out`, with E15's runner `test/hw/sse/mem/sse_mem_hw.c` unchanged. These are 216
+  `vpaddd x, v, [m]` cases:
+  - 2 widths × destinations 3 and 9 (VEX.R) × first sources 5 and 12 × E15's 9 addressing forms
+    × offsets 0, 4 and 8 from a 64-byte aligned buffer.
+  - CPU = Kraken executed = the model executed = the lane-wise 32-bit sum restated in Python on
+    all 216, with the bits above the width cleared.
+  - Self-test: restating the effect with a load 4 bytes further on fails all 216.
 
 **Witnesses (§2.3 (4) and (5)).**
 - `Ext/MemSrc.lean` contains:
@@ -112,8 +149,10 @@ and both fault when that read faults. The hardware does the same.
   - `memSrcProg`, one directive per form of `S_memSrc`, with scales 2, 4 and 8, `r8`-`r15`
     destinations, and the condition true and false;
   - `memSrcProg_classified`;
-  - `memSrcB_rejects`, which rejects 13 neighbours: `imul r,[m],imm`, base-less, rip-relative,
-    address size 32, W16, `movzx r32`, and the register forms.
+  - `memSrcB_rejects`, which rejects 14 neighbours: `imul r,[m],imm` rip-relative, at W16 and at
+    address size 32, base-less, rip-relative, address size 32, W16, `movzx r32`, and the register
+    forms. Pass 2 replaced its two `imul r,[m],imm` entries (now in the batch) with the three
+    `imul r,[m],imm` neighbours.
 - `Ext/MemSrcWitness.lean`: `memSrc_run` is a Kraken `step1C` run through all 12 directives of
   `memSrcProg`. Each directive loads its operand from a 16-byte data memory at 0x600000.
   - The run is valid for every choice of the undefined flags of `mul`/`imul`. `cmovne` is taken
@@ -127,30 +166,23 @@ and both fault when that read faults. The hardware does the same.
     `vpaddd [m]`.
   - `mulxMem_run` runs both `mulx` memory forms, and `headline_extX_mulxMem_witness` applies
     `headline_extX` to it.
+- `Ext/ImulRmiWitness.lean` (pass 2): `imulRmiProg`, four directives (`6B` and `69` at W64 and
+  W32, with an index and `r9`/`r10` destinations), classified by `memSrcB`; `imulRmi_run` loads
+  each operand from `msMem`, and `headline_ext_imulRmi_witness` applies `headline_ext`. The
+  expected registers were computed in Python; r10 also matches the CPU.
+- `Ext/VpadddMemWitness.lean` (pass 2):
+  - `extXS5VB` (`extXS5B` or `vpadddMemB`) is sound for `S_extX`.
+  - `vpadddMemB_cases` accepts both widths and rejects address size 32, rip-relative and
+    base-less.
+  - `vpm_run` runs `vpaddd ymm1, ymm2, [rsi]` and `vpaddd xmm9, xmm2, [rsi + r8*8 + 8]` on E15's
+    32-byte `mem32`, and `headline_extX_vpm_witness` applies `headline_extX` to it.
 
 Every new theorem is in `test/headline/Axioms.lean`, and each reports
 `[propext, Classical.choice, Quot.sound]` or less. The two witnesses are also instantiated at
-Sail's `trivialChoiceSource`.
+Sail's `trivialChoiceSource`, as are pass 2's two.
 
-**Not done (4 of the 18 cells named for S5), with what each needs.**
-- **`imul r,[m],imm` at W64 and W32 (2 cells).**
-  - The hardware vectors exist and agree (the `imul64rmi*`/`imul32rmi*` rows of `s5/cases.tsv`).
-  - Blocker: the model's `x86_imul_op_en_rmi` passes `bits_of_int imm_size 3` (not `0#3`) as the
-    operand read's immediate-length argument, so `OperandRead` does not fit. The rip-relative
-    displacement adjustment depends on that argument; for a base-register operand it is inert.
-  - Needed: a variant of `operand_mem_run` with that argument (the effective-address lemma
-    `operand_ix` fixes it to `0#3`). After that come the E1 `immChoice` split of `ImulRI64` plus
-    `tail_num`/`bytes_tail` for the immediate after the displacement (as `NarrowMem/AluMI8.lean`).
-  - Estimate: one file of about 250 lines, half a day.
-- **`vpaddd xmm/ymm, xmm/ymm, [m]` (2 cells).**
-  - The encoder emits these forms (`avxForms`' `.mem` arm).
-  - Needed:
-    - the model's `x86_vpaddd` memory branch (`x86_operand_from_modr_m_and_sib_bytes` at 16 and 32
-      bytes, `rme_size16`/`rme_size32` as in E15);
-    - a front lemma like `mulxMem_front` for map 0F with vvvv = the first source;
-    - E14's `simd_add_spec_fuel` induction, reused at the loaded value.
-  - No hardware vectors yet. `test/hw/vex/run_padd.sh` covers the register forms only.
-  - Estimate: about one day.
+**Not done.** None of the 18 cells named for S5. Pass 1 left `imul r,[m],imm` and
+`vpaddd [m]` (4 cells) undone; pass 2 landed both.
 
 **New issues.** None. No disagreement was found between the CPU, Kraken and the model on any S5
-vector (52 + 216).
+vector (56 + 216 + 216).
