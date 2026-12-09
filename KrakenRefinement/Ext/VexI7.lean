@@ -22,5 +22,8 @@ theorem not_extX_ymm_store (aw : Width) (m : AddrExpr) (src : AvxRegOrMem .W256)
       revert h
       unfold_instr_preds
       simp
+    -- Shape-independent: unfold every batch predicate of `S_sse` and `S_C` and let `simp` refute
+    -- each disjunct by constructor or operand mismatch, so appending a batch needs no edit here.
+    all_goals revert h; unfold_instr_preds; simp
 
 end KrakenRefinement.Ext

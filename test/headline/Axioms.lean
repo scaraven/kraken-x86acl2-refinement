@@ -37,6 +37,7 @@ import KrakenRefinement.Ext.VexWitness
 import KrakenRefinement.Model.Forms.Vex.StoreI7
 import KrakenRefinement.Ext.VexI7
 import KrakenRefinement.Ext.VexCWitness
+import KrakenRefinement.Ext.SseMemWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -752,3 +753,27 @@ end ConcreteVex
 #check_std_axioms KrakenRefinement.Ext.vexCProg_progIn
 #check_std_axioms KrakenRefinement.Ext.vexC_encodableX
 #check_std_axioms KrakenRefinement.Ext.extXVB_sound
+#check_std_axioms KrakenRefinement.Sim.Sse.instrSim_sseLoadRow
+#check_std_axioms KrakenRefinement.Sim.Sse.instrSim_sseStoreRow
+#check_std_axioms KrakenRefinement.Sim.Sse.instrSim_sseMovLoad
+#check_std_axioms KrakenRefinement.Sim.Sse.instrSim_sseMovStore
+#check_std_axioms KrakenRefinement.Sim.Sse.instrSim_sse
+#check_std_axioms KrakenRefinement.Model.Sse.rme_size16_run
+#check_std_axioms KrakenRefinement.Model.Sse.wme_size16_run
+#check_std_axioms KrakenRefinement.Model.Sse.sse_load_mem_run
+#check_std_axioms KrakenRefinement.Model.Sse.sse_store_mem_run
+#check_std_axioms KrakenRefinement.Ext.memProg_progIn
+#check_axioms_le KrakenRefinement.Ext.memProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.extXVB_mem_cases [propext]
+#check_axioms_le KrakenRefinement.Ext.extXB_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.mem_encodableX
+#check_std_axioms KrakenRefinement.Ext.startMem16_R
+#check_std_axioms KrakenRefinement.Sim.Sse.storeAvx_intro
+#check_std_axioms KrakenRefinement.Ext.mem16_loadBytes
+#check_std_axioms KrakenRefinement.Ext.mem_four_steps
+#check_std_axioms KrakenRefinement.Ext.headline_extX_mem_witness
+section ConcreteSseMem
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_extX_mem_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteSseMem

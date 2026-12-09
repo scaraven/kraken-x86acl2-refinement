@@ -2135,3 +2135,80 @@ form, through the proved-sound Bool checkers (`KrakenRefinement/Check`, `stepSim
   `headline_ext`/`headline_extX` only, with `Eventually step1C` supplied by the caller.
 - New `compose/` theorems for programs with new forms: `compose/` stays as it is; a program
   that needs one composes with `headline_ext_retX` the way `compose/` uses `headline_ret` today.
+
+### Stage E13b as landed (A-SSE memory moves; partial)
+
+Landed (all under `Enc.encX`, proved, axioms `propext`, `Classical.choice`, `Quot.sound`):
+- `S_sse := SseMovRR ∨ SseMovLoad ∨ SseMovStore` (`KR/Sim/Forms/Sse.lean`), `instrSim_sse` by
+  `instrSim_or`, and the classifier `sseB`/`sseB_sound` extended to the new forms. `S_extX`,
+  `headline_extX` and their statements are unchanged; `S_sse` only grows (every E10 form is the
+  first disjunct).
+- `SseMovLoad`/`SseMovStore` (`KR/Sim/Forms/Sse/MoveMem.lean`): `movups`, `movaps`, `movdqu`,
+  `movdqa` with an xmm register and a memory operand `[b + ix + e]` (any base register, optional
+  index with any scale, any displacement), address size 64, in both directions (load opcodes
+  `10`/`28`/`F3 6F`/`66 6F`, store opcodes `11`/`29`/`F3 7F`/`66 7F`). One generic proof per
+  direction (`instrSim_sseLoadRow`, `instrSim_sseStoreRow`), instantiated per mnemonic. Not in
+  the predicates: rip-relative and base-less operands and address size 32 (see Not done).
+- Model side: `rme_size16_run`/`wme_size16_run` (`KR/Model/Forms/Sse/Mem.lean`, the 16-byte
+  paths of `rme_size`/`wme_size` under `UserMode64`, no alignment hypothesis) and the four load
+  and four store handlers on a memory operand (`sse_load_mem_run`, `sse_store_mem_run`,
+  `KR/Model/Forms/Sse/MoveMem.lean`). Decode with a ModRM memory operand, SIB and displacement:
+  `decode_sse_m` (`KR/Sim/Forms/Sse/DecodeMem.lean`), reusing the narrow-memory address bridge
+  (`operand_ix`). Kraken side: `loadAvx_all`, `storeAvx_all`, `loadAvx_intro`, `storeAvx_intro`,
+  the 16-byte
+  `MemAgree`/`R` store lemmas and `sim_store16_rip` (`KR/Sim/Forms/Sse/Mem.lean`).
+- Alignment: for `movaps`/`movdqa` Kraken checks 16-byte alignment (`checkAlign := true`); an
+  unaligned access is `gp_unaligned`, `False` under `Effects.All`, so the simulation is proved for
+  every address and the aligned case is the only one with content. The model does not check
+  (I-9, below); no exclusion is needed.
+- I-9 (`issues/9-model-sse-align/README.md`, DESIGN §7): the model runs a misaligned
+  `movaps`/`movdqa` where the CPU raises #GP. The behaviour was already read in the plan (§1.3
+  row A-14: "M checks only when AC is set ... and R pins AC = 0"); E13b adds the hardware
+  confirmation and the issue record. No static exclusion (the refinement is not falsified);
+  recorded as a fidelity gap of the model.
+- Witness (§2.3 (5)): `KR/Ext/SseMemWitness.lean`, the program `add rax, rbx; vmovdqu ymm1, ymm2;
+  movaps xmm3, [rsi]; movdqa [rsi], xmm1; ret` (bytes `48 01 d8`, `c5 fe 6f ca`, `0f 28 1e`,
+  `66 0f 7f 0e`, `c3`), with
+  `ProgIn S_extX` (classifier `extXVB`) and `Encodable Enc.encX` by `decide +kernel`, `R` by
+  `rTotal` for a start state with sixteen data bytes at the 16-byte aligned address 0x600000
+  (`startMem16_R`), a four-step `Eventually step1C` run (`mem_four_steps`: rax = 7,
+  zmm1 = 2^200 + 7, xmm3 = the loaded bytes, the 16 data bytes replaced by xmm1's low 16 bytes;
+  the load and the store steps go through `loadAvx_intro`/`storeAvx_intro`, so neither Kraken
+  step is `False`) applied through `headline_extX`
+  (`headline_extX_mem_witness`). `extXVB_mem_cases` checks that the classifier accepts the
+  eight memory forms (with index, scale, negative displacement, registers above 7) and rejects
+  address size 32, a rip-relative operand, a base-less operand, `paddd` and `pshufd`.
+- Changed outside this stage's files, because the old proof or test pinned the E10 shape of
+  `S_sse`: the proof (not the statement) of `Ext.not_extX_ymm_store` (`KR/Ext/VexI7.lean`; now
+  `rintro (h | h | h)` and, for `S_sse` and `S_C`, `unfold_instr_preds; simp`, which names no
+  batch, so later batches of either set need no edit there unless they admit a VEX.256 store; at
+  the merge with E13a take this version of the line), and the list of `Ext.extXB_rejects`
+  (`KR/Ext/SseWitness.lean`), whose two memory-form entries are now in `S_extX`; they are
+  replaced by a rip-relative load and an address-size-32 store, still outside.
+- Encoder: unchanged (`Enc.sseMove` already emitted the memory forms), so no G-enc rows.
+- Hardware: `test/hw/sse/mem/` (`EmitMem.lean`, `sse_mem_hw.c`, `check_mem.py`, `run_mem.sh`,
+  `run_mem.out`): 384 cases (4 mnemonics × load/store × xmm3/xmm9 × `[rsi]`, `[rdi - 8]`,
+  `[r12 + rcx*8 + 0x10]`, `[rbp]`, `[r13]` (forced disp8), `[rsp + 0x10]` (forced SIB),
+  `[rdi + rcx*1 - 10]`, `[rdx + 0x1000]` (disp32) × offsets 0, 4, 8 from a 64-byte aligned
+  buffer), each run on the CPU
+  (AMD EPYC 9254, AVX-512F; all of zmm0-15 and the 64 buffer bytes read back), in Kraken
+  (`Instr.interp` executed) and in the model (`runModel 1` from lockstep3's `buildσ`). 256 agree
+  on all three; the 128 misaligned `movaps`/`movdqa` cases are CPU #GP (SIGSEGV, si_code 128),
+  Kraken `gp_unaligned`, model completes (I-9). The self-test (load expectation with bytes 16-63
+  cleared, store expectation with the store dropped) fails on all 256 successful cases.
+- For the coordinator's close-out doc pass: the docstring of `KR/Ext/SetX.lean` ("State at E12.
+  `S_sse` holds the legacy SSE moves between xmm registers") is stale after E13b (and after E13a
+  for `S_C`); this stage cannot edit that file (byte identity of `S_extX`'s module).
+
+Not done, with the blocker and a cost estimate each ("1 row" as in E12, about 400 lines):
+- **`paddd` and `pshufd`** (r,r and r,m). Blocker: budget. Needed: the model's
+  `simd_add_spec_fuel` at 128 bits / 32-bit lanes against Kraken's `packedBinOp 32 (+)` (stage
+  E13a has such a lemma in its worktree, `Model/Lib/Simd.lean`, not in this stage's base), the
+  handler runs (`xmmi_size`, `x86_operand_from_modr_m_and_sib_bytes` at register type 1, for
+  `pshufd` the immediate read by `rme_size 1` at rip and the model's `pshufd`), dispatch for
+  `66 0F FE`/`66 0F 70`, a decode with an immediate after the ModRM operand, and the Sim rows.
+  Cost: about 1.5 rows for `paddd` (after the lane lemma) and 2 rows for `pshufd`.
+- **Rip-relative, base-less and address-size-32 SSE memory operands.** The predicates stop at
+  `⟨some (.reg b), ix, e⟩` at address size 64, as the narrow memory forms did. Needed: the
+  rip-relative and addr32 bridges (E5's `Addr32`, `RipRelAt`) composed with `decode_sse_m`.
+  Cost: about 1 row.
