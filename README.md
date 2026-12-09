@@ -157,7 +157,7 @@ Each stage of round 2 is recorded in [doc/design/EXTEND-2.md](doc/design/EXTEND-
   all new (the S4 residue; `doc/design/EXTEND-2.md` "Stage S4b as landed"). Masked count 0 stores
   the loaded value and keeps the flags on both sides; Kraken's undefined `count > w` branch is
   unreachable at these widths; W16 stays excluded. Witness `headline_ext_shxdMem_witness` runs one
-  `shld [m]` and one `shrd [m]` step; 448 hardware vectors in `test/hw/s4b/`, all agree.
+  `shld [m]` and one `shrd [m]` step; 432 hardware vectors in `test/hw/s4b/`, all agree.
 - **S5, memory-source forms** (18 cells): `movsx r32 ← [m8]/[m16]`, `movzx r64 ← [m8]/[m16]`,
   `cmovcc r,[m]`, `mul [m]`, one-operand `imul [m]`, `imul r,[m]` and `imul r,[m],imm`, at W64
   and W32 where they apply, are in `S_A` (`S_memSrc`). `mulx r,r,[m]` at W64 and W32

@@ -1683,6 +1683,12 @@ end ConcreteRmwKinds
 #check_std_axioms KrakenRefinement.Sim.Rmw.shxdByte_cr
 #check_axioms_le KrakenRefinement.Ext.rmwShxdProg_classified [propext]
 #check_axioms_le KrakenRefinement.Ext.rmwShxdB_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.progIn_ext_of_rmwShxd
+#check_std_axioms KrakenRefinement.Ext.rmwShxdHost_progIn
+#check_std_axioms KrakenRefinement.Ext.rmwShxd_wf
+#check_std_axioms KrakenRefinement.Ext.rmwShxdImage_check
+#check_std_axioms KrakenRefinement.Ext.rmwShxd_end
+#check_std_axioms KrakenRefinement.Ext.shxdMem_codeDisjoint
 section ConcreteRmwShxd
 open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩

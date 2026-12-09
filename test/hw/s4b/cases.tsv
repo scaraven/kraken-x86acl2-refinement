@@ -143,10 +143,6 @@ shd-shld64-imm-96-0-0000-0-in	shldq $96, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x
 shd-shld64-imm-96-0-0000-1-in	shldq $96, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0xffffffff0000ffff	0000	0x7ffe00001108=0x00000001f0000000
 shd-shld64-imm-96-0-1111-0-in	shldq $96, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x123456789ab80ff	1111	0x7ffe00001108=0x8899aabbccddee7f
 shd-shld64-imm-96-0-1111-1-in	shldq $96, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0xffffffff0000ffff	1111	0x7ffe00001108=0x00000001f0000000
-shd-shld64-imm-127-0-0000-0-in	shldq $127, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x123456789ab80ff	0000	0x7ffe00001108=0x8899aabbccddee7f
-shd-shld64-imm-127-0-0000-1-in	shldq $127, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0xffffffff0000ffff	0000	0x7ffe00001108=0x00000001f0000000
-shd-shld64-imm-127-0-1111-0-in	shldq $127, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x123456789ab80ff	1111	0x7ffe00001108=0x8899aabbccddee7f
-shd-shld64-imm-127-0-1111-1-in	shldq $127, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0xffffffff0000ffff	1111	0x7ffe00001108=0x00000001f0000000
 shd-shld64-imm-128-0-0000-0-in	shldq $128, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x123456789ab80ff	0000	0x7ffe00001108=0x8899aabbccddee7f
 shd-shld64-imm-128-0-0000-1-in	shldq $128, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0xffffffff0000ffff	0000	0x7ffe00001108=0x00000001f0000000
 shd-shld64-imm-128-0-1111-0-in	shldq $128, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x123456789ab80ff	1111	0x7ffe00001108=0x8899aabbccddee7f
@@ -203,10 +199,6 @@ shd-shld64-cl-96-0-0000-0-in	shldq %cl, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x1
 shd-shld64-cl-96-0-0000-1-in	shldq %cl, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0xffffffff0000ffff,rcx=0xabcd1260	0000	0x7ffe00001108=0x00000001f0000000
 shd-shld64-cl-96-0-1111-0-in	shldq %cl, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x123456789ab80ff,rcx=0xabcd1260	1111	0x7ffe00001108=0x8899aabbccddee7f
 shd-shld64-cl-96-0-1111-1-in	shldq %cl, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0xffffffff0000ffff,rcx=0xabcd1260	1111	0x7ffe00001108=0x00000001f0000000
-shd-shld64-cl-127-0-0000-0-in	shldq %cl, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x123456789ab80ff,rcx=0xabcd127f	0000	0x7ffe00001108=0x8899aabbccddee7f
-shd-shld64-cl-127-0-0000-1-in	shldq %cl, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0xffffffff0000ffff,rcx=0xabcd127f	0000	0x7ffe00001108=0x00000001f0000000
-shd-shld64-cl-127-0-1111-0-in	shldq %cl, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x123456789ab80ff,rcx=0xabcd127f	1111	0x7ffe00001108=0x8899aabbccddee7f
-shd-shld64-cl-127-0-1111-1-in	shldq %cl, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0xffffffff0000ffff,rcx=0xabcd127f	1111	0x7ffe00001108=0x00000001f0000000
 shd-shld64-cl-128-0-0000-0-in	shldq %cl, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x123456789ab80ff,rcx=0xabcd1280	0000	0x7ffe00001108=0x8899aabbccddee7f
 shd-shld64-cl-128-0-0000-1-in	shldq %cl, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0xffffffff0000ffff,rcx=0xabcd1280	0000	0x7ffe00001108=0x00000001f0000000
 shd-shld64-cl-128-0-1111-0-in	shldq %cl, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x123456789ab80ff,rcx=0xabcd1280	1111	0x7ffe00001108=0x8899aabbccddee7f
@@ -367,10 +359,6 @@ shd-shrd64-imm-96-0-0000-0-in	shrdq $96, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x
 shd-shrd64-imm-96-0-0000-1-in	shrdq $96, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0xffffffff0000ffff	0000	0x7ffe00001108=0x00000001f0000000
 shd-shrd64-imm-96-0-1111-0-in	shrdq $96, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x123456789ab80ff	1111	0x7ffe00001108=0x8899aabbccddee7f
 shd-shrd64-imm-96-0-1111-1-in	shrdq $96, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0xffffffff0000ffff	1111	0x7ffe00001108=0x00000001f0000000
-shd-shrd64-imm-127-0-0000-0-in	shrdq $127, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x123456789ab80ff	0000	0x7ffe00001108=0x8899aabbccddee7f
-shd-shrd64-imm-127-0-0000-1-in	shrdq $127, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0xffffffff0000ffff	0000	0x7ffe00001108=0x00000001f0000000
-shd-shrd64-imm-127-0-1111-0-in	shrdq $127, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x123456789ab80ff	1111	0x7ffe00001108=0x8899aabbccddee7f
-shd-shrd64-imm-127-0-1111-1-in	shrdq $127, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0xffffffff0000ffff	1111	0x7ffe00001108=0x00000001f0000000
 shd-shrd64-imm-128-0-0000-0-in	shrdq $128, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x123456789ab80ff	0000	0x7ffe00001108=0x8899aabbccddee7f
 shd-shrd64-imm-128-0-0000-1-in	shrdq $128, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0xffffffff0000ffff	0000	0x7ffe00001108=0x00000001f0000000
 shd-shrd64-imm-128-0-1111-0-in	shrdq $128, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x123456789ab80ff	1111	0x7ffe00001108=0x8899aabbccddee7f
@@ -427,10 +415,6 @@ shd-shrd64-cl-96-0-0000-0-in	shrdq %cl, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x1
 shd-shrd64-cl-96-0-0000-1-in	shrdq %cl, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0xffffffff0000ffff,rcx=0xabcd1260	0000	0x7ffe00001108=0x00000001f0000000
 shd-shrd64-cl-96-0-1111-0-in	shrdq %cl, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x123456789ab80ff,rcx=0xabcd1260	1111	0x7ffe00001108=0x8899aabbccddee7f
 shd-shrd64-cl-96-0-1111-1-in	shrdq %cl, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0xffffffff0000ffff,rcx=0xabcd1260	1111	0x7ffe00001108=0x00000001f0000000
-shd-shrd64-cl-127-0-0000-0-in	shrdq %cl, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x123456789ab80ff,rcx=0xabcd127f	0000	0x7ffe00001108=0x8899aabbccddee7f
-shd-shrd64-cl-127-0-0000-1-in	shrdq %cl, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0xffffffff0000ffff,rcx=0xabcd127f	0000	0x7ffe00001108=0x00000001f0000000
-shd-shrd64-cl-127-0-1111-0-in	shrdq %cl, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x123456789ab80ff,rcx=0xabcd127f	1111	0x7ffe00001108=0x8899aabbccddee7f
-shd-shrd64-cl-127-0-1111-1-in	shrdq %cl, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0xffffffff0000ffff,rcx=0xabcd127f	1111	0x7ffe00001108=0x00000001f0000000
 shd-shrd64-cl-128-0-0000-0-in	shrdq %cl, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x123456789ab80ff,rcx=0xabcd1280	0000	0x7ffe00001108=0x8899aabbccddee7f
 shd-shrd64-cl-128-0-0000-1-in	shrdq %cl, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0xffffffff0000ffff,rcx=0xabcd1280	0000	0x7ffe00001108=0x00000001f0000000
 shd-shrd64-cl-128-0-1111-0-in	shrdq %cl, %rdx, 8(%rdi)	rdi=0x7ffe00001100,rdx=0x123456789ab80ff,rcx=0xabcd1280	1111	0x7ffe00001108=0x8899aabbccddee7f

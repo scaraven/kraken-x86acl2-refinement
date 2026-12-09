@@ -5,9 +5,10 @@ vectors of test/hw/s4/ with the count classes S4b's review asks for.
 
 Per cell (op x width x count kind) and memory shape A `8(%rdi)` (8-aligned), counts (the byte
 the instruction carries: the imm8, or cl with junk above bit 7 in rcx):
-  0, 1, 2, w-1, w (masked 0), w+1 (masked 1), 2w-1 (masked w-1 at 32 bits, 2w-1 = 63 at 64),
-  96, 127, 128, 255, and for imm8 also `$-1` (byte 0xff) and `$-128` (byte 0x80);
-each with the input flags CF ZF SF OF = 0000 and 1111 (a masked count 0 must keep them), and two
+  0, 1, 2, w-1, w (masked 0), w+1 (masked 1), 2w-1 (masked w-1 at 32 bits; at 64 bits it is
+  127, listed once), 96, 127, 128, 255, and for imm8 also `$-1` (byte 0xff) and `$-128` (byte 0x80);
+each with the input flags CF ZF SF OF = 0000 and 1111 (a masked count 0 must keep them; the
+harness sets only these four, so PF and AF are 0 on input), and two
 (memory, source) value pairs. Shapes B `3(%r12,%rbx,4)` (REX.B/REX.X, SIB, unaligned) and C
 `D(%rsp)` straddling the stack page boundary run counts 1, w-1, w and 255 with flags 1111.
 Every case is `-in` (all are in the admitted cells; no count restriction applies).
@@ -55,7 +56,8 @@ def case(op, w, kind, c, shape, fl, pair):
 
 for op in ["shld", "shrd"]:
     for w in [32, 64]:
-        base = [0, 1, 2, w - 1, w, w + 1, 2 * w - 1, 96, 127, 128, 255]
+        # dict.fromkeys drops the repeat at 64 bits, where 2w-1 = 127
+        base = list(dict.fromkeys([0, 1, 2, w - 1, w, w + 1, 2 * w - 1, 96, 127, 128, 255]))
         for kind in ["imm", "cl"]:
             cnts = base + ([-1, -128] if kind == "imm" else [])
             for c in cnts:

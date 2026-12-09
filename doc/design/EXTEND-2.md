@@ -665,7 +665,8 @@ size is 64. **Cells (EXTEND-ABC §1.7 count: operation × width × count kind): 
 
 This is the "memory at W32/W64 (8)" entry of the §1.7 `shld shrd` row. The 8 W16 cells (register
 and memory) are still excluded: there Kraken's result and flags are undefined for a masked count
-above 16 (`Sem:849, 855, 863, 868`).
+above 16 (the `count > w.bits` branches of the `.shld`/`.shrd` arms of `Operation.interp`,
+`Sem:825, 831, 839, 844`).
 
 **Undefined results and flags.** At W32/W64 both sides mask the count to 5/6 bits (Kraken
 `interpMasked`; the model's `cmask`, 63 under REX.W, else 31), so Kraken's `count > w.bits` branch
@@ -709,16 +710,19 @@ rdx = 0xAB, cl = 8, the dword `1` at 0x600000):
 These results hold for every choice of the undefined flags. `headline_ext_shxdMem_witness` applies
 `headline_ext` to that run.
 
-**Hardware** (`test/hw/s4b/`, run before the proofs): 448 vectors, all agree (CPU, Kraken, model).
-S4's 72 `shld`/`shrd` vectors had no masked count 0 at a nonzero count and no flags set on input.
-The 448 add, per cell, counts 0, 1, 2, w−1, w, w+1, 2w−1, 96, 127, 128 and 255 (`imm8` also −1
-and −128), with input flags CF ZF SF OF = 0000 and 1111 and two (memory, source) pairs, on
-`8(%rdi)`. The shapes `3(%r12,%rbx,4)` and a page-straddling `D(%rsp)` run at counts 1, w−1, w
-and 255. Mutation self-test: the store mutation is caught on all 304 vectors where it applies
+**Hardware** (`test/hw/s4b/`, run before the proofs): 432 vectors, all agree (CPU, Kraken, model).
+S4's 72 `shld`/`shrd` vectors had no masked count 0 at a nonzero count, and none with a flag set
+on input at a masked count 0 (16 of them run with CF set on input, at counts 2 and 31).
+The 432 add, per cell, counts 0, 1, 2, w−1, w, w+1, 2w−1, 96, 127, 128 and 255 (`imm8` also −1
+and −128; at W64, 2w−1 is 127 and runs once), with input flags CF ZF SF OF = 0000 and 1111 and
+two (memory, source) pairs, on `8(%rdi)`. The harness sets only those four input flags, so PF and
+AF are 0 on input: that a masked count 0 keeps PF and AF set rests on the proof (`xagree_*` at
+count 0), not on a vector with those bits set. The shapes `3(%r12,%rbx,4)` and a
+page-straddling `D(%rsp)` run at counts 1, w−1, w and 255. Mutation self-test: the store mutation is caught on all 288 vectors where it applies
 (on the 144 others the step leaves memory unchanged, e.g. masked count 0, so there is no stored byte to flip). The flag
-mutation is caught on all 448.
+mutation is caught on all 432.
 
-Count command: `grep -c . test/hw/s4b/cases.tsv` (449 = 448 vectors + header); cells from the
+Count command: `grep -c . test/hw/s4b/cases.tsv` (433 = 432 vectors + header); cells from the
 `S_rmwShxd` definition above, 2 (`l`) × 2 (`W`) × 2 (`imm8`/`cl`).
 
 ## Stage S5 as landed (memory-source forms)
