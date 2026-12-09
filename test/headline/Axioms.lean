@@ -47,6 +47,8 @@ import KrakenRefinement.Ext.NarrowShift
 import KrakenRefinement.Ext.NarrowShiftWitness
 import KrakenRefinement.Ext.NarrowCarry
 import KrakenRefinement.Ext.NarrowCarryWitness
+import KrakenRefinement.Ext.NarrowMul
+import KrakenRefinement.Ext.NarrowMulWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -917,3 +919,32 @@ local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_adcHigh_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 example := KrakenRefinement.Ext.headline_ext_sbbShort_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteNarrowCarry
+-- Stage S6 (round 2), narrow one-operand mul/imul
+#check_std_axioms KrakenRefinement.Model.NarrowMul.nflags_tail
+#check_std_axioms KrakenRefinement.Model.NarrowMul.nmul8_exec_run
+#check_std_axioms KrakenRefinement.Model.NarrowMul.nimul8_exec_run
+#check_std_axioms KrakenRefinement.Model.NarrowMul.nmul16_exec_run
+#check_std_axioms KrakenRefinement.Model.NarrowMul.nimul16_exec_run
+#check_std_axioms KrakenRefinement.Sim.NarrowMul.mul8_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMul.imul8_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMul.mul16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMul.imul16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMul.instrSim_nmul8
+#check_std_axioms KrakenRefinement.Sim.NarrowMul.instrSim_nmul16
+#check_std_axioms KrakenRefinement.Sim.NarrowMul.instrSim_narrowMul
+#check_axioms_le KrakenRefinement.Sim.NarrowMul.Classify.narrowMulB_sound [propext]
+#check_std_axioms KrakenRefinement.Ext.narrowMul_le_ext
+#check_std_axioms KrakenRefinement.Ext.narrowMulProg_progIn
+#check_axioms_le KrakenRefinement.Ext.narrowMulProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.narrowMulB_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.narrowMul_encodable
+#check_std_axioms KrakenRefinement.Ext.mulHigh_first_step
+#check_std_axioms KrakenRefinement.Ext.imulDx_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_mulHigh_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_imulDx_witness
+section ConcreteNarrowMul
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_mulHigh_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_imulDx_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteNarrowMul

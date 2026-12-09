@@ -256,3 +256,11 @@ import KrakenRefinement.Sim.Forms.NarrowCarry
 import KrakenRefinement.Sim.Forms.NarrowCarry.Sound
 import KrakenRefinement.Ext.NarrowCarry
 import KrakenRefinement.Ext.NarrowCarryWitness
+import KrakenRefinement.Model.Forms.NarrowMul.Exec
+import KrakenRefinement.Sim.Forms.NarrowMul.Kraken
+import KrakenRefinement.Sim.Forms.NarrowMul.Sim
+import KrakenRefinement.Sim.Forms.NarrowMul.Classify
+import KrakenRefinement.Sim.Forms.NarrowMul
+import KrakenRefinement.Sim.Forms.NarrowMul.Sound
+import KrakenRefinement.Ext.NarrowMul
+import KrakenRefinement.Ext.NarrowMulWitness
