@@ -114,7 +114,8 @@ theorem headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX  -- KrakenRef
 - **Round 2** ([doc/design/EXTEND-2.md](doc/design/EXTEND-2.md)) adds forms of the operations
   upstream Kraken added after the fork. Stage S1 proved `tzcnt`, `lzcnt`, `popcnt` and `bsr`
   at 64, 32 and 16 bits with a register or a `[b + ix + e]` memory source (24 cells, batch
-  `S_bitCount` in `S_A`); `Enc.enc`
+  `S_bitCount` in `S_A`) and `shlx`, `sarx`, `shrx`, `rorx` at 64 and 32 bits with register
+  operands (8 cells, batch `S_bmi2` in `S_C`); `Enc.enc`
   and `Enc.encX` now also encode the other new operations, but those forms are not in a set
   (`KR/Ext/UpstreamOps.lean`).
 - **Evidence.** Every stage that adds forms has a kernel-checked non-vacuity witness: a laid-out

@@ -11,7 +11,10 @@ Cells are counted as in EXTEND-ABC §1.7: operation × width × operand kind, at
 
 ## Stage S1 as landed
 
-**Proved (24 cells), batch `S_bitCount` in `S_A`** (`Sim/Forms/BitCount.lean`):
+**Proved: 32 cells** — 24 in batch `S_bitCount` in `S_A` (the bit counts, below) and 8 in batch
+`S_bmi2` in `S_C` (`shlx`, `sarx`, `shrx`, `rorx`, see "BMI2" below).
+
+**Batch `S_bitCount` in `S_A` (24 cells)** (`Sim/Forms/BitCount.lean`):
 `tzcnt`, `lzcnt`, `popcnt` and `bsr` at 64, 32 and 16 bits, with a source register of the
 destination's width (4 operations × 3 widths × `r,r`: 12 cells; every destination and source
 register, the REX registers included, and every address-size tag) or a memory source
@@ -64,8 +67,38 @@ and `vmovaps`, `vmovdqa` (through `vexMove`, as `vmovups`/`vmovdqu`). The G-enc 
 `test/genc/s1/` (919 rows: every new encoder arm, registers 0-15, the high-byte registers,
 nine memory forms, `{vex3}`) compare the bytes with GNU as and LLVM MC: GNU 855 agree, 32 agree
 under another hint, 32 rejected by both; LLVM 732, 155, 32; no row differs
-(`test/genc/s1/check.out`). Only the 24 forms above are in a set; the others are encoded so
-that later stages can prove them.
+(`test/genc/s1/check.out`). Only the 32 forms of this section are in a set; the others are
+encoded so that later stages can prove them.
+
+**BMI2: batch `S_bmi2` in `S_C` (8 cells, third implementer pass)** (`Sim/Forms/VexBmi2.lean`):
+`shlx`, `sarx`, `shrx` (`ShlxRR64` … `ShrxRR32`, `Sim/Forms/Vex/Shx.lean`) and `rorx`
+(`RorxRR64`, `RorxRR32`, `Sim/Forms/Vex/Rorx.lean`) at 64 and 32 bits, all operands registers
+(4 operations × 2 widths × `r,r`; every register triple or pair, `d` equal to a source included,
+every address-size tag and hint, and for `rorx` every immediate expression the encoder admits).
+Encodings: `C4 [RXB.02] [W.vvvv.0.pp] F7 /r` with pp = 1 (`shlx`), 2 (`sarx`), 3 (`shrx`) and the
+count register in VEX.vvvv; `C4 [RXB.03] [W.1111.0.11] F0 /r ib` (`rorx`). The batch is a VEX
+batch, so it goes in `S_C` (`ext_not_vex` needs `S_ext` free of VEX forms), reached only through
+`Enc.encX`/`headline_extX`.
+- Kraken shifts or rotates the source by the count register or the immediate's low byte masked
+  to 6 (64 bits) or 5 (32 bits) bits, writes the destination (zero-extending at 32 bits) and no
+  flag. The model (`x86_sarx_shlx_shrx`, `x86_rorx`) does the same: `shx64_run`/`shx32_run`
+  (`Model/Forms/Vex/Shx.lean`, generic in pp, result `shxRes`) and `rorx64_run`/`rorx32_run`
+  (`Model/Forms/Vex/Rorx.lean`). The value lemmas reuse the shift-family ones (`shl_res`,
+  `shr_res`, `sar_res64/32`, `rotate_right_bits_eqN`); at 32 bits the model rotates the
+  zero-extended 64-bit source with width 32 and keeps the low 32 bits (`rorx_spec_4`).
+- The model's dispatch checks only VEX.L = 0, pp, W and (for `rorx`) vvvv = 1111b, then the
+  TYPE-13 exception check and `feature_flags_fn [":BMI2"]`, which is the constant 1.
+- Decode: map `0F38` through E12's `decode_vex`; map `0F3A` (`rorx`) through the new
+  `vex3_decode_run3`/`decode_vex3a`. The immediate byte is the encoder's `imm8` (Kraken reads
+  the low byte of the same value, as for `pshufd`).
+- Hardware: `test/hw/s1/run_bmi2.out` (1,040 register cases of the four operations at both
+  widths, counts and immediates above the mask: CPU = Kraken = restated, model = Kraken).
+- Witness: `Ext/Bmi2Witness.lean`: `bmi2Prog` (the 8 forms, REX registers in every field,
+  counts 65/3/33 and immediates 4/35 above the masks; bytes from GNU as), `extXBB` classifier,
+  `bmi2_eight_steps` (a Kraken run through all eight instructions to the values the CPU
+  computes) and `headline_extX_bmi2_witness` (through `headline_extX`).
+- Count: `grep -c '^def \(Shlx\|Sarx\|Shrx\|Rorx\)RR' Sim/Forms/Vex/Shx.lean
+  Sim/Forms/Vex/Rorx.lean` = 6 + 2, the 8 disjuncts of `S_bmi2`.
 
 **Hardware vectors, run before the proofs** (`test/hw/s1/`):
 - `run.sh`: 359 one-instruction vectors through `RunCases.lean`, the ptrace runner and `hw.py`.
@@ -87,11 +120,13 @@ No form was found false, so S1 records no new issue.
 `headline_ext_tzcnt_witness`; `test/headline/Axioms.lean` instantiates it with a concrete choice
 source.
 
-**Guard.** `KR/Ext/UpstreamOps.lean`: `upstreamOpB` no longer flags the 24 proved forms, and
-`not_extX_upstream_ops` keeps every conjunct except the four bit-count ones. Those are replaced
-by two narrower true ones each: no 8-bit form, and no memory-source form at address size 32 or
-whose memory operand has no base register (rip-relative, index only), is in `S_extX`.
-`btc`, `xchg`, the BMI2 operations, `vmovaps` and `vmovdqa` stay excluded in full.
+**Guard.** `KR/Ext/UpstreamOps.lean`: `upstreamOpB` no longer flags the 32 proved forms, and
+`not_extX_upstream_ops` keeps every conjunct except the four bit-count ones and the four BMI2
+ones. The bit-count ones are replaced by two narrower true ones each: no 8-bit form, and no
+memory-source form at address size 32 or whose memory operand has no base register
+(rip-relative, index only), is in `S_extX`. The BMI2 ones are replaced by two each: no form with
+a memory source, and no 8- or 16-bit form, is in `S_extX`. `btc`, `xchg`, `vmovaps` and
+`vmovdqa` stay excluded in full.
 
 **Not done in S1** (cells; blocker; estimate):
 - the bit counts with a memory source at address size 32 or rip-relative (not counted above; not
@@ -100,9 +135,11 @@ whose memory operand has no base register (rip-relative, index only), is in `S_e
   their dispatch and the two-register write. The hardware vectors agree, the memory form too.
   The memory form needs the read-modify-write library, and whether the model's `x86_xchg`
   matches Kraken without a LOCK assumption was not examined. About one day for r,r.
-- `rorx`, `shlx`, `shrx`, `sarx` (8 register cells, 8 memory cells). The VEX decode exists for
-  map `0F38` (`mulx`, E13a); `rorx` is map `0F3A`. The hardware and model vectors agree. About
-  one day for the register forms.
+- `rorx`, `shlx`, `shrx`, `sarx` with a memory source (8 cells). The handlers read the source
+  through `x86_operand_from_modr_m_and_sib_bytes`, so the pass-2 pattern (exec lemmas over an
+  abstract operand read `hrd`, discharged by `operand_mem_bytes`) applies; E15's VEX memory
+  decode (`Sim/Forms/Vex/DecodeMem.lean`) covers maps `0F` and `0F38`, `rorx` (`0F3A`) needs its
+  analogue. No memory hardware vectors yet. About one day.
 - `vmovaps`, `vmovdqa` (xmm and ymm register-register, loads, xmm stores: 10 cells). They use
   `instrSim_vmovRow` (E12, E15) with the aligned handlers (`checkAlign` = true in Kraken). Not
   started: no hardware vectors yet. The ymm stores (2 cells) stay out for I-7.
