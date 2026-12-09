@@ -2012,7 +2012,10 @@ Not done, with the blocker and a cost estimate each (units as in "Stage E12 as l
 - `vpaddd`/`mulx` with a memory source: after (a)-(c).
 - A Kraken run through the new forms applied to `headline_extX` (as `vex_three_steps`): about
   half a row.
-- Hardware with the model executed: as in E12.
+- The model on these vectors through the shared hardware pipeline (`runner.c`, `RunCases.lean`,
+  `HwVec/Emit.lean`: the model under four choice sources and its undefined bits, ymm state): as
+  in E12. `ModelPadd.lean`/`ModelMulx.lean` already run the model one step under the trivial
+  choice source on the same cases (above).
 
 ## 6. Testing plan
 

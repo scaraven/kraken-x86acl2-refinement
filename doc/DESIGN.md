@@ -1932,7 +1932,8 @@ source orders) and `S_mulx` (`mulx` r64/r32 with a register source, including hi
 model's `simd_add_spec` at 32-bit lanes is proved equal to Kraken's `packedBinOp 32 (+)` at any
 width `32*k`, `k < 1024` (`KR/Model/Lib/Simd.lean`). Classifier `extXCB` and an encoded program
 with both batches (`KR/Ext/VexCWitness.lean`; no Kraken run). There are 56 `vpaddd` and 140
-`mulx` hardware vectors in `test/hw/vex/`, CPU against Kraken executed, all agree. Not done: the
+`mulx` hardware vectors in `test/hw/vex/`, CPU against Kraken executed and the model executed
+against Kraken, all agree. Not done: the
 VEX memory forms (EXTEND-ABC, "Stage E13a as landed", with costs).
 *Stage E1.* `S_A` gains `S_aluCarry` (the ten `adc`/`sbb` forms of A-1) and `S_reg32` (the
 17 A-16 forms; EXTEND-ABC §5.1 lists them and what E1 did not test).
