@@ -126,8 +126,8 @@ Each stage of round 2 is recorded in [doc/design/EXTEND-2.md](doc/design/EXTEND-
   and W32 where they apply, are in `S_A` (`S_memSrc`). `mulx r,r,[m]` at W64 and W32
   (`S_mulxMem`) and `vpaddd xmm/ymm, xmm/ymm, [m]` (`S_vpadddMem`) are in `S_C`. The operand is
   `[b + e]` or `[b + x*s + e]` at address size 64. The encoder is unchanged. There is a
-  Kraken-run witness through every new form. The new hardware vectors are 56 in `test/hw/s5/`,
-  216 in `test/hw/s5/mulx/` and 216 in `test/hw/s5/vpaddd/`, and the CPU, Kraken and the model
+  Kraken-run witness through every new form. The new hardware vectors are 58 in `test/hw/s5/`,
+  216 in `test/hw/s5/mulx/` and 324 in `test/hw/s5/vpaddd/`, and the CPU, Kraken and the model
   agree on all of them, including source faults of a skipped `cmov`.
 
 ## Design

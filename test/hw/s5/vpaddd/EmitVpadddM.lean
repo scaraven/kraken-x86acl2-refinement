@@ -3,7 +3,8 @@ import KrakenRefinement.Ext.LayoutX
 
 /-!
 Stage S5 hardware cases: `vpaddd xmm/ymm, xmm/ymm, [m]` (the memory second source), for each width
-(xmm, ymm), destination (3; 9, which needs VEX.R), first source in VEX.vvvv (5; 12), addressing
+(xmm, ymm), destination (3; 9, which needs VEX.R), first source in VEX.vvvv (5; 12; the destination itself),
+addressing
 form and offset (0, 4, 8) of the accessed address from a 64-byte aligned buffer: name, the bytes
 `Enc.encodeAtX` emits, the offset, then Kraken's executed result and the x86isa model's, in the
 format of `test/hw/vex/mem/EmitVexMem.lean`, whose start state, runners and forms are copied here
@@ -103,7 +104,7 @@ def line (name : String) (i : Instr) (off : Nat) : IO Unit :=
 
 def emit : IO Unit := do
   for x in [3, 9] do
-    for v in [5, 12] do
+    for v in [5, 12, x] do
       for (fn, m) in forms do
         for off in [0, 4, 8] do
           let r := regs.getD x .mm0

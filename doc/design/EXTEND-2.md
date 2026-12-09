@@ -107,10 +107,11 @@ the operand before testing the condition. Both therefore read memory when the co
 and both fault when that read faults. The hardware does the same.
 
 **Hardware vectors (before the proofs).**
-- `test/hw/s5/`: `cases.tsv`, `run.sh`, `run.out`, `cmp.jsonl.gz`. There are 56 vectors through
-  `RunCases.lean`, `runner.c` and `hw.py compare`, and all 56 agree. Pass 2 appended four rows
+- `test/hw/s5/`: `cases.tsv`, `run.sh`, `run.out`, `cmp.jsonl.gz`. There are 58 vectors through
+  `RunCases.lean`, `runner.c` and `hw.py compare`, and all 58 agree. Pass 2 appended four rows
   that replay `ImulRmiWitness`'s four directives (`6B` and `69` at W64 and W32, with an index);
-  the 52 earlier rows did not change.
+  the 52 earlier rows did not change. The review close-out added two `69` rows at W32 with a
+  negative imm32 (`imull $-0x12345, 4(%r12), %ecx`, without and with signed overflow).
   - The ordinary cases cover `imul r,[m]` and `imul r,[m],imm` (6B and 69) at 64 and 32 bits,
     with and without signed overflow, and `mul`/`imul1 [m]` at 64 and 32 bits. They also cover
     `cmovcc r,[m]` taken and skipped for six condition codes at 64 and 32 bits (a skipped 32-bit
@@ -134,13 +135,14 @@ and both fault when that read faults. The hardware does the same.
   - `RunCases` uses `Enc.enc`, which does not encode `mulx`, hence the separate runner. It is
     `test/hw/vex/vex_gpr_hw.c` plus a data page.
 - `test/hw/s5/vpaddd/` (pass 2, before the proofs): `EmitVpadddM.lean`, `check_vpaddd_mem.py`,
-  `run.sh`, `run.out`, with E15's runner `test/hw/sse/mem/sse_mem_hw.c` unchanged. These are 216
+  `run.sh`, `run.out`, with E15's runner `test/hw/sse/mem/sse_mem_hw.c` unchanged. These are 324
   `vpaddd x, v, [m]` cases:
-  - 2 widths × destinations 3 and 9 (VEX.R) × first sources 5 and 12 × E15's 9 addressing forms
-    × offsets 0, 4 and 8 from a 64-byte aligned buffer.
+  - 2 widths × destinations 3 and 9 (VEX.R) × first sources 5, 12 and the destination itself
+    (`v = x`, added at the review close-out) × E15's 9 addressing forms × offsets 0, 4 and 8
+    from a 64-byte aligned buffer.
   - CPU = Kraken executed = the model executed = the lane-wise 32-bit sum restated in Python on
-    all 216, with the bits above the width cleared.
-  - Self-test: restating the effect with a load 4 bytes further on fails all 216.
+    all 324, with the bits above the width cleared.
+  - Self-test: restating the effect with a load 4 bytes further on fails all 324.
 
 **Witnesses (§2.3 (4) and (5)).**
 - `Ext/MemSrc.lean` contains:
@@ -188,4 +190,4 @@ the audit covers them through the witness theorems that use them.
 `vpaddd [m]` (4 cells) undone; pass 2 landed both.
 
 **New issues.** None. No disagreement was found between the CPU, Kraken and the model on any S5
-vector (56 + 216 + 216).
+vector (58 + 216 + 324).
