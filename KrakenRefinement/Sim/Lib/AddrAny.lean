@@ -68,6 +68,10 @@ def GShape (L : Labels) (a : Int64) (P : List UInt8) (rg : Nat) (A : AddrExpr) (
 def krAddrAny [Labels] (regs : Reg64s) (A : AddrExpr) (p : Std.Rco Int64) : BitVec 64 :=
   (@AddrExpr.interp _ ⟨.W64⟩ A regs p).zeroExtend 64
 
+/-- The address of the operand `mA` over the instruction range of directive `k`. -/
+abbrev addrMA [Host] (k : Nat) (mA : AddrExpr) (dat : MachineData) : BitVec 64 :=
+  krAddrAny dat.regs mA ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)⟩
+
 theorem krAddrAny_reg [Labels] (regs : Reg64s) (b : Reg64) (ix : Option AddrIndex) (e : ConstExpr)
     (p : Std.Rco Int64) : krAddrAny regs ⟨some (.reg b), ix, e⟩ p = krAddrIx regs b ix e p := rfl
 
