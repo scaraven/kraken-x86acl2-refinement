@@ -52,13 +52,14 @@ theorem sseProg_classified : allInstrs extXB sseProg = true := by decide +kernel
 
 /-- The classifier rejects the neighbouring forms that are not in `S_extX`: SSE moves with a
 rip-relative operand or at address size 32 (the moves with a base-register operand at address
-size 64 joined at E13b), `paddd` and `pshufd` with a memory source (the register forms joined
-at E14), VEX moves and `vzeroupper`. -/
+size 64 joined at E13b), `paddd` with a rip-relative source and `pshufd` at address size 32
+(their register forms and base-register memory forms at address size 64 joined at E14), VEX
+moves and `vzeroupper`. -/
 theorem extXB_rejects :
     [Instr.avx .W64 .W128 (.movups (.avx (.xmm .mm1)) (.mem ⟨some .rip, none, .int64 0⟩)),
      .avx .W32 .W128 (.movdqa (.mem ⟨some (.reg .rdi), none, .int64 0⟩) (.avx (.xmm .mm1))),
-     .avx .W64 .W128 (.paddd (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)),
-     .avx .W64 .W128 (.pshufd (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)
+     .avx .W64 .W128 (.paddd (.avx (.xmm .mm1)) (.mem ⟨some .rip, none, .int64 0⟩)),
+     .avx .W32 .W128 (.pshufd (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)
        (.int64 0)),
      .avx .W64 .W128 (.vmovdqu (.avx (.xmm .mm1)) (.avx (.xmm .mm2))),
      .avx .W64 .W256 (.vmovups (.avx (.ymm .mm1)) (.avx (.ymm .mm2))),

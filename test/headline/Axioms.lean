@@ -801,3 +801,10 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_extX_arith_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteSseArith
+-- Stage E14, memory sources
+#check_std_axioms KrakenRefinement.Model.Sse.effective_addr_imm
+#check_std_axioms KrakenRefinement.Model.Sse.paddd_mem_run
+#check_std_axioms KrakenRefinement.Model.Sse.pshufd_mem_run
+#check_std_axioms KrakenRefinement.Sim.Sse.instrSim_padddM
+#check_std_axioms KrakenRefinement.Sim.Sse.instrSim_pshufdM
+#check_std_axioms KrakenRefinement.Sim.Sse.instrSim_sseArithM

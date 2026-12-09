@@ -23,8 +23,9 @@ kept) and xmm3 = the dwords of xmm1 reversed (`0x1b` selects 3 2 1 0), at direct
 `headline_extX_arith_witness` applies `headline_extX` to it.
 
 `arithCases` checks by `decide +kernel` that the classifier accepts `paddd` and `pshufd` between
-registers (registers above 7, address size 32, a label-free non-literal immediate) and rejects
-them with a memory source.
+registers (registers above 7, address size 32, a label-free non-literal immediate) and from
+base-register memory operands (index, scale, negative and 32-bit displacements, `rsp`/`rbp`/`r13`
+bases), and rejects rip-relative, base-less and address-size-32 memory sources and a ymm `paddd`.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out
@@ -41,17 +42,29 @@ def arithProg : Program :=
 
 theorem arithProg_classified : allInstrs extXVB arithProg = true := by decide +kernel
 
-/-- The classifier accepts `paddd` and `pshufd` between xmm registers and rejects them with a
-memory source (not in `S_extX`). -/
+/-- The classifier accepts `paddd` and `pshufd` between xmm registers and from base-register
+memory operands, and rejects the neighbouring forms outside `S_extX`. -/
 theorem arithCases :
     [Instr.avx .W64 .W128 (.paddd (.avx (.xmm .mm9)) (.avx (.xmm .mm15))),
      .avx .W32 .W128 (.paddd (.avx (.xmm .mm0)) (.avx (.xmm .mm0))),
      .avx .W64 .W128 (.pshufd (.avx (.xmm .mm8)) (.avx (.xmm .mm2)) (.int64 0xff)),
      .avx .W64 .W128 (.pshufd (.avx (.xmm .mm1)) (.avx (.xmm .mm12))
-       (.sub (.int64 0x100) (.int64 1)))].all extXVB = true ∧
-    [Instr.avx .W64 .W128 (.paddd (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rsi), none, .int64 0⟩)),
+       (.sub (.int64 0x100) (.int64 1))),
+     .avx .W64 .W128 (.paddd (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rsi), none, .int64 0⟩)),
+     .avx .W64 .W128 (.paddd (.avx (.xmm .mm11)) (.mem ⟨some (.reg .r13), some ⟨.r9, .W64⟩,
+       .int64 (-0x80)⟩)),
+     .avx .W64 .W128 (.pshufd (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rsp), none, .int64 0x10⟩)
+       (.int64 0x1b)),
+     .avx .W64 .W128 (.pshufd (.avx (.xmm .mm14)) (.mem ⟨some (.reg .rbp), some ⟨.rcx, .W8⟩,
+       .int64 0x1000⟩) (.int64 0xe4))].all extXVB = true ∧
+    [Instr.avx .W64 .W128 (.paddd (.avx (.xmm .mm1)) (.mem ⟨some .rip, none, .int64 0⟩)),
      .avx .W64 .W128 (.pshufd (.avx (.xmm .mm1)) (.mem ⟨some .rip, none, .int64 0⟩)
-       (.int64 0))].all (fun i => !extXVB i) = true := by decide +kernel
+       (.int64 0)),
+     .avx .W32 .W128 (.paddd (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rsi), none, .int64 0⟩)),
+     .avx .W64 .W128 (.pshufd (.avx (.xmm .mm1)) (.mem ⟨none, some ⟨.rcx, .W16⟩, .int64 0⟩)
+       (.int64 0)),
+     .avx .W64 .W256 (.paddd (.avx (.ymm .mm1)) (.avx (.ymm .mm2)))].all
+      (fun i => !extXVB i) = true := by decide +kernel
 
 theorem arithProg_progIn : ProgIn S_extX arithProg :=
   progIn_of_all (fun _ => extXVB_sound) arithProg_classified
