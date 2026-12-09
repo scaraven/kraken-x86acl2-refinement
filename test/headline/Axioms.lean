@@ -46,6 +46,8 @@ import KrakenRefinement.Ext.SseArithWitness
 import KrakenRefinement.Ext.Bts
 import KrakenRefinement.Ext.BtsWitness
 import KrakenRefinement.Model.LeanSailMain
+import KrakenRefinement.Ext.Bts16
+import KrakenRefinement.Ext.Bts16Witness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -893,3 +895,27 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_btsRax_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteBts
+-- Stage S3 (round 2), pass 2: `bts`, `btc` on a 16-bit register base (`S_bts16`)
+#check_std_axioms KrakenRefinement.Model.Bts.bts16_ab_exec_run
+#check_std_axioms KrakenRefinement.Model.Bts.btc16_bb_exec_run
+#check_std_axioms KrakenRefinement.Model.Bts.bts16_ba_exec_run
+#check_std_axioms KrakenRefinement.Model.Bts.btc16_ba_exec_run
+#check_std_axioms KrakenRefinement.Sim.Bts.decode_66_two
+#check_std_axioms KrakenRefinement.Sim.Bts.instrSim_btsRR16
+#check_std_axioms KrakenRefinement.Sim.Bts.instrSim_btsRI16
+#check_std_axioms KrakenRefinement.Sim.Bts.instrSim_btcRR16
+#check_std_axioms KrakenRefinement.Sim.Bts.instrSim_btcRI16
+#check_std_axioms KrakenRefinement.Sim.Bts.instrSim_bts16
+#check_axioms_le KrakenRefinement.Sim.Bts.Classify.bts16B_sound [propext]
+#check_std_axioms KrakenRefinement.Ext.bts16_le_ext
+#check_std_axioms KrakenRefinement.Ext.bts16Prog_progIn
+#check_axioms_le KrakenRefinement.Ext.bts16Prog_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.bts16B_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.bts16_encodable
+#check_std_axioms KrakenRefinement.Ext.bts16Ax_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_bts16Ax_witness
+section ConcreteBts16
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_bts16Ax_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteBts16
