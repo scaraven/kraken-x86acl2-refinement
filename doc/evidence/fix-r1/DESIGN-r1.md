@@ -19,7 +19,7 @@ Pinned inputs (as of 2026-12-07):
 | x86isa model | ACL2 `78cd95e` → translator (**uncommitted**, §4.4) → Sail 0.20.3 → lean-sail v6 `c816ea7a` (+ `vendor/lean-sail-v4.36.patch`) → post-processing T1–T4 (`scripts/postprocess_model.py`) | `kraken-refinement/vendor/x86isa`, committed in `kraken-refinement` `fc9cfe4`; `PROVENANCE` records the input sha256 `68e4d98b…` |
 | Corpus | leanVM recipe reproduced byte-identically (sha256 `4cd020e3…` = leanVM's pin) | `kraken-refinement/corpus/`, commit `6fcce96`; `<run>/CORPUS.md` |
 
-`<run>` = `/tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-design`.
+`<run>` = `$SCRATCH/lifecycle-design`.
 
 ---
 

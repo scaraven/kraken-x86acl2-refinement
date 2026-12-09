@@ -1,4 +1,4 @@
---- /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/toolchain/ArchSemSequential.orig.lean	2026-12-07 12:32:18.533341703 +0000
+--- $SCRATCH/toolchain/ArchSemSequential.orig.lean	2026-12-07 12:32:18.533341703 +0000
 +++ Sail/ArchSemSequential.lean	2026-12-07 12:32:18.546617018 +0000
 @@ -84,7 +84,11 @@
    FreeM.liftM (fun

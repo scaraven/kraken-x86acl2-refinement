@@ -3,7 +3,8 @@
 This is the corpus of real programs that the theorem's hypotheses (`Supported p`, `Encodable p`, and the relation
 `R`, including `UserMode64` and the memory clauses) must be satisfiable for. It also holds a static scope analysis
 of each program. The findings and their evidence are written up in
-`$RUN/CORPUS.md` (`$RUN` = `/tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-design`).
+`$RUN/CORPUS.md` (`$RUN` = `$SCRATCH/lifecycle-design`, where `$SCRATCH` is the development
+session's scratch directory, outside the repository and not kept).
 
 ## Layout
 

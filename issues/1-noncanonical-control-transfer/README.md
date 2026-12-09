@@ -29,8 +29,11 @@ No `sorry`, no `native_decide`. `#print axioms` lists only `propext, Classical.c
 
 ## Rerun
 
+`$SCRATCH` stands for the development session's scratch directory (outside the repository, not
+kept); `RUN` must hold the `sat-work/` checkouts named below.
+
 ```sh
-RUN=/tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-design
+RUN=$SCRATCH/lifecycle-design
 (cd /home/devops/riscv-fuzz/kraken-refinement && timeout 1200 lake build Out)   # once: root module of the vendored model
 ./repro.sh $RUN/sat-work/kraken $RUN/sat-work/x86lean
 ```

@@ -59,8 +59,11 @@ They are the control.
 
 ## Rerun
 
+`$SCRATCH` stands for the development session's scratch directory (outside the repository, not
+kept); `repro.sh` takes any work directory and creates it if absent.
+
 ```sh
-./repro.sh /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-design/issues-work/rerun   # -> repro.out (~2 min)
+./repro.sh $SCRATCH/lifecycle-design/issues-work/rerun   # -> repro.out (~2 min)
 ```
 
 ## Inferred, not executed

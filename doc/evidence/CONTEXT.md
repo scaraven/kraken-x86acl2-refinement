@@ -47,7 +47,7 @@ about. The theorem must not end up being about programs nobody cares about (vacu
     absent from x86isa), MMX, x87, three-byte opcodes, system instructions.
 - New package for this work (git, branch main, no commits yet): /home/devops/riscv-fuzz/kraken-refinement
 - Run directory (scratch artefacts, outside the repo):
-  /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-design
+  $SCRATCH/lifecycle-design
 - Earlier report on the regenerated model (HTML): /home/devops/riscv-fuzz/sail-x86-from-acl2/REGEN-2026-REPORT.html
 
 ## Kraken semantics facts (checked)

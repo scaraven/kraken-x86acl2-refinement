@@ -1181,11 +1181,11 @@ parser-image data cases (parse (att d) = [d]): 251, agree: 226
 -- asm-rejects [slot]
   #3013 att `.quad slot(ext)` intel `.quad slot(ext)` ref `-`: no text (reference printer)
 -- asm-rejects [value-oversize]
-  #3016 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
-  #3020 att `.short farL+-22` intel `.short (farL + -22)` ref `.short -22+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
-  #3026 att `.short farL+-29` intel `.short (farL + -29)` ref `.short -29+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
-  #3042 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
-  #3079 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3016 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
+  #3020 att `.short farL+-22` intel `.short (farL + -22)` ref `.short -22+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
+  #3026 att `.short farL+-29` intel `.short (farL + -29)` ref `.short -29+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
+  #3042 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
+  #3079 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
   #3083 att `.byte c3083_f-c3083_b` intel `.byte (c3083_f - c3083_b)` ref `.byte c3083_f-c3083_b`: asm: value of 256 too large for field of 1 byte at 0000000000000087
 -- asm-rejects [width]
   #3014 att `.3byte 5` intel `.3byte 5` ref `-`: no text (reference printer)
@@ -1232,9 +1232,9 @@ parser-image data cases (parse (att d) = [d]): 251, agree: 207
   #3013 att `.quad slot(ext)` intel `.quad slot(ext)` ref `-`: no text (reference printer)
 -- asm-rejects [value-oversize]
   #3012 att `.short 300000` intel `.short 300000` ref `.short 300000`: asm: out of range literal value
-  #3016 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
-  #3020 att `.short farL+-22` intel `.short (farL + -22)` ref `.short -22+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
-  #3026 att `.short farL+-29` intel `.short (farL + -29)` ref `.short -29+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3016 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
+  #3020 att `.short farL+-22` intel `.short (farL + -22)` ref `.short -22+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
+  #3026 att `.short farL+-29` intel `.short (farL + -29)` ref `.short -29+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
   #3030 att `.byte 65535` intel `.byte 65535` ref `.byte 65535`: asm: out of range literal value
   #3033 att `.byte -6407710805289337349` intel `.byte -6407710805289337349` ref `.byte -6407710805289337349`: asm: out of range literal value
 -- asm-rejects [width]
@@ -1290,11 +1290,11 @@ parser-image data cases (parse (att d) = [d]): 251, agree: 226
 -- asm-rejects [slot]
   #3013 att `.quad slot(ext)` intel `.quad slot(ext)` ref `-`: asm: junk at end of line, first unrecognized character is `('
 -- asm-rejects [value-oversize]
-  #3016 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
-  #3020 att `.short farL+-22` intel `.short (farL + -22)` ref `.short -22+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
-  #3026 att `.short farL+-29` intel `.short (farL + -29)` ref `.short -29+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
-  #3042 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
-  #3079 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3016 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
+  #3020 att `.short farL+-22` intel `.short (farL + -22)` ref `.short -22+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
+  #3026 att `.short farL+-29` intel `.short (farL + -29)` ref `.short -29+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
+  #3042 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
+  #3079 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
   #3083 att `.byte c3083_f-c3083_b` intel `.byte (c3083_f - c3083_b)` ref `.byte c3083_f-c3083_b`: asm: value of 256 too large for field of 1 byte at 0000000000000087
 -- asm-rejects [width]
   #3014 att `.3byte 5` intel `.3byte 5` ref `-`: asm: unknown pseudo-op: `.3byte'
@@ -1394,9 +1394,9 @@ parser-image data cases (parse (att d) = [d]): 251, agree: 207
   #3013 att `.quad slot(ext)` intel `.quad slot(ext)` ref `-`: asm: unexpected token
 -- asm-rejects [value-oversize]
   #3012 att `.short 300000` intel `.short 300000` ref `.short 300000`: asm: out of range literal value
-  #3016 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
-  #3020 att `.short farL+-22` intel `.short (farL + -22)` ref `.short -22+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
-  #3026 att `.short farL+-29` intel `.short (farL + -29)` ref `.short -29+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3016 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
+  #3020 att `.short farL+-22` intel `.short (farL + -22)` ref `.short -22+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
+  #3026 att `.short farL+-29` intel `.short (farL + -29)` ref `.short -29+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
   #3030 att `.byte 65535` intel `.byte 65535` ref `.byte 65535`: asm: out of range literal value
   #3033 att `.byte -6407710805289337349` intel `.byte -6407710805289337349` ref `.byte -6407710805289337349`: asm: out of range literal value
 -- asm-rejects [width]
@@ -1495,11 +1495,11 @@ parser-image data cases (parse (att d) = [d]): 251, agree: 226
 -- asm-rejects [slot]
   #3013 att `.quad slot(ext)` intel `.quad slot(ext)` ref `-`: asm: junk at end of line, first unrecognized character is `('
 -- asm-rejects [value-oversize]
-  #3016 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
-  #3020 att `.short farL+-22` intel `.short (farL + -22)` ref `.short -22+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
-  #3026 att `.short farL+-29` intel `.short (farL + -29)` ref `.short -29+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
-  #3042 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
-  #3079 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3016 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
+  #3020 att `.short farL+-22` intel `.short (farL + -22)` ref `.short -22+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
+  #3026 att `.short farL+-29` intel `.short (farL + -29)` ref `.short -29+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
+  #3042 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
+  #3079 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
   #3083 att `.byte c3083_f-c3083_b` intel `.byte (c3083_f - c3083_b)` ref `.byte c3083_f-c3083_b`: asm: value of 256 too large for field of 1 byte at 0000000000000087
 -- asm-rejects [width]
   #3014 att `.3byte 5` intel `.3byte 5` ref `-`: asm: unknown pseudo-op: `.3byte'
@@ -1591,9 +1591,9 @@ parser-image data cases (parse (att d) = [d]): 251, agree: 207
   #3013 att `.quad slot(ext)` intel `.quad slot(ext)` ref `-`: asm: unexpected token
 -- asm-rejects [value-oversize]
   #3012 att `.short 300000` intel `.short 300000` ref `.short 300000`: asm: out of range literal value
-  #3016 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
-  #3020 att `.short farL+-22` intel `.short (farL + -22)` ref `.short -22+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
-  #3026 att `.short farL+-29` intel `.short (farL + -29)` ref `.short -29+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-headline/stageB1/genc/out/t.o
+  #3016 att `.short farL` intel `.short farL` ref `.short farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
+  #3020 att `.short farL+-22` intel `.short (farL + -22)` ref `.short -22+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
+  #3026 att `.short farL+-29` intel `.short (farL + -29)` ref `.short -29+farL`: link: relocation truncated to fit: R_X86_64_16 against symbol `farL' defined in .text.far section in WORK/out/t.o
   #3030 att `.byte 65535` intel `.byte 65535` ref `.byte 65535`: asm: out of range literal value
   #3033 att `.byte -6407710805289337349` intel `.byte -6407710805289337349` ref `.byte -6407710805289337349`: asm: out of range literal value
 -- asm-rejects [width]

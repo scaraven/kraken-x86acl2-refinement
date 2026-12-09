@@ -14,7 +14,7 @@ Pinned inputs (as of 2026-12-07):
 | leanVM | branch `feat/xmss-asm-host-migration` = PR #992 on #990 on #989, head `554e31c203` | `/home/devops/leanEthereum/leanVM` |
 | x86isa model | ACL2 `78cd95e` → translator (uncommitted working tree, see §4.1) → Sail 0.20.3 → lean-sail v6 (`c816ea7a`) → Lean `v4.29.0` | `/home/devops/riscv-fuzz/sail-x86-from-acl2/lean` |
 
-`<run>` = `/tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-design`.
+`<run>` = `$SCRATCH/lifecycle-design`.
 
 ---
 

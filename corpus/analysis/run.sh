@@ -6,7 +6,7 @@
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 corpus=$(cd "$here/.." && pwd)
-run=/tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-design/corpus-work
+run=${RUN:?set RUN to the design run directory, which holds corpus-work/}/corpus-work
 up=${KRAKEN_UP:-$run/kraken-up}
 fork=${KRAKEN_FORK:-$run/kraken-fork}
 out=$here/results
