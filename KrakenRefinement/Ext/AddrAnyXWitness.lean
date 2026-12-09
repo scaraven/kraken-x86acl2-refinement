@@ -23,9 +23,12 @@ operand from `msMem` (`load_at`, `Sse.loadAvx_intro`): the rip-relative one at t
 instruction (0x401009) plus the displacement, 0x600000; the index-only one at
 4 * 0x180000 + 8 = 0x600008; the absolute one at 0x600008; the legacy SSE load `movdqu`
 (`SseMovLoadAny`, through `enc_sseMemAny`) the 16 bytes at the end of its instruction (0x401025)
-plus the displacement, 0x600000, into xmm2 (the general registers do not change). The products (`aaxRegs 3`) were computed independently (Python); the first two
-are those of `Ext/MulxMemWitness.lean`'s run, which reads the same bytes with the same rdx.
-`headline_extX_addrAnyX_witness` applies `headline_extX`.
+plus the displacement, 0x600000, into the low 128 bits of xmm2 (`aaxXmm2`, the 16 bytes read
+little-endian; the general registers do not change). The products (`aaxRegs 3`) were computed
+independently (Python); the first two are those of `Ext/MulxMemWitness.lean`'s run, which reads
+the same bytes with the same rdx.
+`headline_extX_addrAnyX_witness` applies `headline_extX`; its conclusion includes the value of
+xmm2.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out
@@ -189,8 +192,26 @@ theorem msMem_0_16 : Mem.loadBytes msMem 0x600000#64 16 = some msBytes := by
     get?_At, List.range_succ, List.range_zero]
   decide +kernel
 
-/-- Directive 3, `movdqu xmm2, [rip + 0x1fefdb]` (reads 0x600000-0x60000f). -/
-theorem aax_step_3 : ∀ s, aaxAt 3 s → step1C s (aaxAt 4) := by
+/-- The low 128 bits of xmm2 after the `movdqu`: `msBytes` read little-endian. -/
+def aaxXmm2 : BitVec 128 := 0x100F0E0D0C0B8A0988078685F4030281#128
+
+theorem aaxXmm2_ofBytes : BitVec.ofInt 128 (Int.ofBytes msBytes) = aaxXmm2 := by decide +kernel
+
+private theorem take_replaceLow (x : BitVec 512) (v : BitVec 128) :
+    (x.replaceLow v).take 128 = v := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp only [BitVec.take, BitVec.replaceLow, BitVec.getLsbD_extractLsb', BitVec.getLsbD_setWidth]
+  rw [show (x.drop 128).append v = x.drop 128 ++ v from rfl, BitVec.getLsbD_append]
+  simp [hi]
+  omega
+
+/-- At directive 4: `aaxAt 4` and the low 128 bits of xmm2 are `aaxXmm2`. -/
+def aaxEnd (s : MachineState) : Prop :=
+  aaxAt 4 s ∧ (s.data.zmms.get512 .mm2).take 128 = aaxXmm2
+
+/-- Directive 3, `movdqu xmm2, [rip + 0x1fefdb]` (reads 0x600000-0x60000f into xmm2). -/
+theorem aax_step_3 : ∀ s, aaxAt 3 s → step1C s aaxEnd := by
   intro s ⟨hr, hm, hp⟩
   unfold step1C
   rw [step1_eq_instrEffect aax_prog_3 hp]
@@ -201,10 +222,15 @@ theorem aax_step_3 : ∀ s, aaxAt 3 s → step1C s (aaxAt 4) := by
   simp only [loadEffAny]
   rw [ha]
   refine Sse.loadAvx_intro (fun h => absurd h (by decide)) (hm ▸ msMem_0_16) ?_
-  exact aax_post (k := 3) (by omega) rfl (by rw [hr]; decide +kernel) hm (by decide +kernel)
+  refine ⟨⟨?_, ?_⟩, ?_⟩
+  · exact (aax_post (k := 3) (by omega) rfl (by rw [hr]; decide +kernel) hm (by decide +kernel)).1
+  · show ((s.data.zmms.get512 .mm2).replaceLow (BitVec.ofInt 128 (Int.ofBytes msBytes))).take 128 =
+      aaxXmm2
+    rw [take_replaceLow, aaxXmm2_ofBytes]
+  · exact (aax_post (k := 3) (by omega) rfl (by rw [hr]; decide +kernel) hm (by decide +kernel)).2
 
-/-- Kraken: from `startAAX`, the three `mulx` and the `movdqu` reach `aaxAt 4`. -/
-theorem aax_run : Eventually step1C (aaxAt 4) startAAX :=
+/-- Kraken: from `startAAX`, the three `mulx` and the `movdqu` reach `aaxEnd`. -/
+theorem aax_run : Eventually step1C aaxEnd startAAX :=
   .step _ _ (aax_step_0 _ ⟨rfl, rfl, rfl⟩) fun s h =>
   .step _ _ (aax_step_1 s h) fun s h =>
   .step _ _ (aax_step_2 s h) fun s h =>
@@ -214,18 +240,20 @@ theorem aax_run : Eventually step1C (aaxAt 4) startAAX :=
 end
 
 /-- `headline_extX` on `aaxHost` from `startAAX`: a model run of at least one step to a
-state `R`-related to a Kraken state at directive 4 with the registers `aaxRegs 4`. -/
+state `R`-related to a Kraken state at directive 4 with the registers `aaxRegs 4` and the low
+128 bits of xmm2 `aaxXmm2`. -/
 theorem headline_extX_addrAnyX_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := aaxHost
     ∃ σ, R Enc.encX (fun _ => hintX0) startAAX σ ∧
       ∃ n σ' s', 0 < n ∧ runN n σ = some σ' ∧ s'.data.regs = aaxRegs 4 ∧
-        s'.pc = Host.addrOf 4 ∧ R Enc.encX (fun _ => hintX0) s' σ' := by
+        (s'.data.zmms.get512 .mm2).take 128 = aaxXmm2 ∧ s'.pc = Host.addrOf 4 ∧
+        R Enc.encX (fun _ => hintX0) s' σ' := by
   letI := aaxHost
   obtain ⟨σ, hR⟩ := startAAX_R hne
-  obtain ⟨n, σ', s', hrun, ⟨hr, -, hpc⟩, hR', -, hd⟩ :=
+  obtain ⟨n, σ', s', hrun, ⟨⟨hr, -, hpc⟩, hx⟩, hR', -, hd⟩ :=
     headline_extX (hints := fun _ => hintX0) startAAX σ _ aaxHost_progIn
       aax_encodableX hR aax_run
-  refine ⟨σ, hR, n, σ', s', Nat.pos_of_ne_zero fun hn => ?_, hrun, hr, hpc, hR'⟩
+  refine ⟨σ, hR, n, σ', s', Nat.pos_of_ne_zero fun hn => ?_, hrun, hr, hx, hpc, hR'⟩
   subst hn
   cases hrun
   have := rDetermines Enc.encX (fun _ => hintX0) s' startAAX σ hR' hR fun a => (hd a).symm

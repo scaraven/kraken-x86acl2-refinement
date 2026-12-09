@@ -1,5 +1,8 @@
-"""Pass 3: AluCarry32A.lean (adc/sbb r64, m at address size 32). Run from KrakenRefinement/."""
-import re
+"""Pass 3: AluCarry32A.lean (adc/sbb r64, m at address size 32). Run from KrakenRefinement/.
+
+A record of how the file was made: it overwrites `Sim/Forms/AddrAny/AluCarry32A.lean`, which was
+edited by hand afterwards, so do not rerun it in place."""
+import os, re
 rm=open('Sim/Forms/AluCarry/RM64.lean').read()
 def eff(name):
     m=re.search(r"theorem "+name+r"RM_instrEffect.*?Iff\.rfl\n", rm, re.S)
@@ -31,6 +34,6 @@ def prf(name):
     t=t.replace("alu_ge_mem_pf_run","alu67_ge_mem_run").replace("(hea M 0#3 (by simp; omega) rfl)","(hea M (by simp; omega))")
     assert not re.search(r"\bmA\b|Any", t), t
     return t
-hdr=open('../../run-S7/tools/p3_carry_hdr.txt').read()
+hdr=open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'p3_carry_hdr.txt')).read()
 out=hdr+eff("adc")+"\n"+eff("sbb")+"\n"+prf("adc")+prf("sbb")+"end KrakenRefinement.Sim.AddrAny\n"
 open('Sim/Forms/AddrAny/AluCarry32A.lean','w').write(out)

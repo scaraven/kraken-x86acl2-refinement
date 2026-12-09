@@ -1832,3 +1832,6 @@ end ConcreteAddrAnyX
 #check_std_axioms KrakenRefinement.Ext.aa_step_5
 #check_std_axioms KrakenRefinement.Ext.msMem_0_16
 #check_std_axioms KrakenRefinement.Ext.aax_step_3
+#check_std_axioms KrakenRefinement.Ext.aa_step_6
+#check_std_axioms KrakenRefinement.Ext.msMem_1_8
+#check_std_axioms KrakenRefinement.Ext.aaxXmm2_ofBytes
