@@ -2,7 +2,9 @@
 # Stage S7: the encoder bytes of the hw vectors (run.out, `bytes` column) against GNU as on the
 # same AT&T text (cases.tsv, column 2), as test/hw/s2/as_check.sh. The rip-relative cases use
 # `F@GOTPCREL(%rip)`, which `as` leaves as a relocation (disp32 = 0 in the object): for them the
-# four displacement bytes (located from `as`'s relocation offset) are compared as "masked".
+# four displacement bytes (located from `as`'s relocation offset) are compared as "masked", and
+# checked separately: the runner's code address 0x401000 + the instruction length + disp32 must be
+# the GOT slot 0x600000 (rip-relative = end of the instruction, including a trailing immediate).
 #   test/hw/s7/as_check.sh WORKDIR > test/hw/s7/as_check.out
 set -euo pipefail
 W=$(mkdir -p "$1" && cd "$1" && pwd)
@@ -39,12 +41,18 @@ for c in cases:
     if n in rel and e and g and len(e) == len(g):
         o = 2 * rel[n]
         same = e[:o] == g[:o] and e[o + 8:] == g[o + 8:]
-        tag = "same (disp32 masked)" if same else "DIFF"
+        # review round 1: the masked disp32 itself, against the runner's layout (code at
+        # 0x401000, GOT slot at 0x600000): end of the instruction + disp32 must be the slot
+        disp = int.from_bytes(bytes.fromhex(e[o:o + 8]), "little", signed=True)
+        tgt = 0x401000 + len(e) // 2 + disp
+        same = same and tgt == 0x600000
+        tag = f"same (disp32 masked; end + disp32 = {tgt:#x})" if same else f"DIFF (end + disp32 = {tgt:#x})"
         masked += same
     else:
         same = e == g
         tag = "same" if same else "DIFF"
     ok += same
     print(f"{n:22} encode {e:26} as {g:26} {tag}")
-print(f"{ok}/{len(cases)} same ({masked} rip-relative with the relocated disp32 masked)")
+print(f"{ok}/{len(cases)} same ({masked} rip-relative with the relocated disp32 masked, each "
+      f"with end of instruction + disp32 = 0x600000)")
 PY

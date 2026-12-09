@@ -6,25 +6,31 @@ import KrakenRefinement.Ext.MemSrcWitness
 # Stage S7 (`AddrAny`): non-vacuity of `headline_ext` through the new addressing modes
 
 `addrAnyHost` lays out `aaProg` at 0x401000 with the bytes the encoder emits under the default
-hint (`aaImage_check`, by kernel evaluation; the 28 bytes equal GNU `as` output):
+hint (`aaImage_check`, by kernel evaluation; the 43 bytes equal GNU `as` output):
 
 ```
 0x401000  48 8b 05 f9 ef 1f 00        mov rax, [rip + 0x1feff9]     (rip-relative: 0x600000)
 0x401007  48 8b 1c cd 10 00 00 00     mov rbx, [rcx*8 + 0x10]       (base-less, index only)
 0x40100f  8b 14 25 04 00 60 00        mov edx, [0x600004]           (base-less, absolute)
 0x401016  67 48 0f be 77 03           movsx rsi, byte [edi + 3]     (address size 32)
+0x40101c  80 3d e0 ef 1f 00 07        cmp byte [rip + 0x1fefe0], 7  (rip-relative, imm8 after)
+0x401023  67 8b 2c 3d 08 00 00 00     mov ebp, [edi + 8]            (address size 32, index only)
 ```
 
 Every premise of `headline_ext` holds on it: `ProgIn S_ext` (`aaProg_progIn`, from the
 classifier), `Encodable` (`aa_encodable`), `R` for the start state (`rTotal`, with the 16 data
 bytes `msBytes` of `Ext/MemSrcWitness.lean` at 0x600000 outside the code), and a Kraken run
-through the four directives whose steps are not `False`: `aa_run` goes from `startAA`
+through the six directives whose steps are not `False`: `aa_run` goes from `startAA`
 (rcx = 0xbffff, rdi = 0xffffffff00600000) through each directive, each loading its operand from
 `msMem` (`load_at`). The rip-relative load reads at the end of its instruction (0x401007) plus
 the displacement, 0x600000; the index-only load at 8 * 0xbffff + 0x10 = 0x600008; the
 address-size-32 load at the low 32 bits of rdi plus 3, 0x600003 (the upper half of rdi is
-dropped). The run ends at directive 4 with the registers `aaRegs 4`, computed independently
-(Python) from the x86 definitions. `headline_ext_addrAny_witness` applies `headline_ext`.
+dropped). The `cmp` (cell `CmpMI8Any`, new at stage S7) reads at the end of its instruction
+(0x401023, after the immediate byte) plus the displacement, 0x600003, and changes only the flags.
+The base-less address-size-32 load (cell `MovLoad32AAny`, ModRM r/m 100 + SIB base 101, index
+rdi, scale 1) reads at the low 32 bits of rdi + 8, 0x600008. The run ends at directive 6 with
+the registers `aaRegs 6`, computed independently (Python) from the x86 definitions.
+`headline_ext_addrAny_witness` applies `headline_ext`.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out
@@ -33,7 +39,8 @@ open KrakenRefinement.Sim KrakenRefinement.Programs KrakenRefinement.Sim.AddrAny
 
 namespace KrakenRefinement.Ext
 
-/-- The four witness directives: rip-relative, index-only, absolute, address size 32. -/
+/-- The six witness directives: rip-relative, index-only, absolute, address size 32,
+rip-relative with an immediate, base-less at address size 32. -/
 def aaProg : Program :=
   [.instr (.regular .W64 .W64 (.mov (.reg (.low .rax .W64))
      (.regOrMem (.mem ⟨some .rip, none, .int64 0x1FEFF9⟩)))),
@@ -42,7 +49,10 @@ def aaProg : Program :=
    .instr (.regular .W64 .W32 (.mov (.reg (.low .rdx .W32))
      (.regOrMem (.mem ⟨none, none, .int64 0x600004⟩)))),
    .instr (.regular .W32 .W64 (.movsx (.reg (.low .rsi .W64))
-     (.mem ⟨some (.reg .rdi), none, .int64 3⟩ : RegOrMem .W8)))]
+     (.mem ⟨some (.reg .rdi), none, .int64 3⟩ : RegOrMem .W8))),
+   .instr (.regular .W64 .W8 (.cmp (.mem ⟨some .rip, none, .int64 0x1FEFE0⟩) (.imm (.int64 7)))),
+   .instr (.regular .W32 .W32 (.mov (.reg (.low .rbp .W32))
+     (.regOrMem (.mem ⟨none, some ⟨.rdi, .W8⟩, .int64 8⟩))))]
 
 theorem aaProg_classified : allInstrs addrAnyB aaProg = true := by decide +kernel
 
@@ -51,7 +61,8 @@ theorem aaProg_progIn : ProgIn S_ext aaProg := progIn_ext_of_addrAny aaProg_clas
 /-- The bytes of each directive of `aaProg` under the default hint. -/
 def aaBytes : List (List Nat) :=
   [[0x48, 0x8B, 0x05, 0xF9, 0xEF, 0x1F, 0x00], [0x48, 0x8B, 0x1C, 0xCD, 0x10, 0x00, 0x00, 0x00],
-   [0x8B, 0x14, 0x25, 0x04, 0x00, 0x60, 0x00], [0x67, 0x48, 0x0F, 0xBE, 0x77, 0x03]]
+   [0x8B, 0x14, 0x25, 0x04, 0x00, 0x60, 0x00], [0x67, 0x48, 0x0F, 0xBE, 0x77, 0x03],
+   [0x80, 0x3D, 0xE0, 0xEF, 0x1F, 0x00, 0x07], [0x67, 0x8B, 0x2C, 0x3D, 0x08, 0x00, 0x00, 0x00]]
 
 /-- `aaProg` at 0x401000, no GOT. -/
 def aaImage : Image := ⟨0x401000, aaProg, aaBytes, []⟩
@@ -69,7 +80,7 @@ theorem msMem_4_4 : Mem.loadBytes msMem 0x600004#64 4 = some [0x85, 0x86, 0x07, 
     get?_At, List.range_succ, List.range_zero]
   decide +kernel
 
-/-- The general registers before directive `k` of the run (`k ≤ 4`). -/
+/-- The general registers before directive `k` of the run (`k ≤ 6`). -/
 def aaRegs : Nat → Reg64s
   | 0 => { rax := 0xAAAA, rcx := 0xBFFFF, rdx := 0xFFFFFFFFFFFFFFFF, rdi := 0xFFFFFFFF00600000 }
   | 1 => { rax := 0x88078685F4030281, rcx := 0xBFFFF, rdx := 0xFFFFFFFFFFFFFFFF,
@@ -78,8 +89,11 @@ def aaRegs : Nat → Reg64s
            rdx := 0xFFFFFFFFFFFFFFFF, rdi := 0xFFFFFFFF00600000 }
   | 3 => { rax := 0x88078685F4030281, rbx := 0x100F0E0D0C0B8A09, rcx := 0xBFFFF,
            rdx := 0x88078685, rdi := 0xFFFFFFFF00600000 }
+  | 4 | 5 => { rax := 0x88078685F4030281, rbx := 0x100F0E0D0C0B8A09, rcx := 0xBFFFF,
+               rdx := 0x88078685, rsi := 0xFFFFFFFFFFFFFFF4, rdi := 0xFFFFFFFF00600000 }
   | _ => { rax := 0x88078685F4030281, rbx := 0x100F0E0D0C0B8A09, rcx := 0xBFFFF,
-           rdx := 0x88078685, rsi := 0xFFFFFFFFFFFFFFF4, rdi := 0xFFFFFFFF00600000 }
+           rdx := 0x88078685, rsi := 0xFFFFFFFFFFFFFFF4, rdi := 0xFFFFFFFF00600000,
+           rbp := 0x0C0B8A09 }
 
 section
 attribute [local instance] addrAnyHost
@@ -87,7 +101,7 @@ attribute [local instance] addrAnyHost
 /-- Kraken's start state, at directive 0. -/
 def startAA : MachineState := ⟨{ regs := aaRegs 0, dmem := msMem }, Host.addrOf 0⟩
 
-theorem aa_end : aaImage.base + (aaImage.exeProg.map (·.size)).sum = 0x40101C := by
+theorem aa_end : aaImage.base + (aaImage.exeProg.map (·.size)).sum = 0x40102B := by
   decide +kernel
 
 /-- No code byte is in `msMem` (0x600000-0x60000f). -/
@@ -119,13 +133,21 @@ private theorem aa_prog_3 :
     Host.prog[3]? = some (.instr (.regular .W32 .W64 (.movsx (.reg (.low .rsi .W64))
       (.mem ⟨some (.reg .rdi), none, .int64 3⟩ : RegOrMem .W8))) : Directive) := rfl
 
-private theorem aa_next (k : Nat) (hk : k ≤ 3) :
+private theorem aa_prog_4 :
+    Host.prog[4]? = some (.instr (.regular .W64 .W8 (.cmp (.mem ⟨some .rip, none, .int64 0x1FEFE0⟩)
+      (.imm (.int64 7)))) : Directive) := rfl
+
+private theorem aa_prog_5 :
+    Host.prog[5]? = some (.instr (.regular .W32 .W32 (.mov (.reg (.low .rbp .W32))
+      (.regOrMem (.mem ⟨none, some ⟨.rdi, .W8⟩, .int64 8⟩)))) : Directive) := rfl
+
+private theorem aa_next (k : Nat) (hk : k ≤ 5) :
     Host.addrOf k + Int64.ofNat (Host.layout.instrSize k) = Host.addrOf (k + 1) := by
   simp only [Image.host_addrOf]
   revert k
   decide +kernel
 
-private theorem aa_canonical (k : Nat) (hk : k ≤ 4) : Canonical (Host.addrOf k).toBitVec := by
+private theorem aa_canonical (k : Nat) (hk : k ≤ 6) : Canonical (Host.addrOf k).toBitVec := by
   simp only [Image.host_addrOf]
   revert k
   decide +kernel
@@ -144,7 +166,7 @@ theorem startAA_R [SailChoice] (hne : Nonempty SailChoice.src.α) :
 def aaAt (k : Nat) (s : MachineState) : Prop :=
   s.data.regs = aaRegs k ∧ s.data.dmem = msMem ∧ s.pc = Host.addrOf k
 
-private theorem aa_post {k : Nat} (hk : k ≤ 3) {r : Reg64s} {z : RegZmms} {st : StatusFlags}
+private theorem aa_post {k : Nat} (hk : k ≤ 5) {r : Reg64s} {z : RegZmms} {st : StatusFlags}
     {df : Bool} {dm : DataMem} {pc : Int64}
     (hpc : pc = Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)) (hr : r = aaRegs (k + 1))
     (hm : dm = msMem) (hrsp : Canonical ((aaRegs (k + 1)).get64 .rsp)) :
@@ -180,25 +202,35 @@ theorem aa_step_2 : ∀ s, aaAt 2 s → step1C s (aaAt 3) := by
 
 /-- Directive 3, `movsx rsi, byte [edi + 3]`. -/
 theorem aa_step_3 : ∀ s, aaAt 3 s → step1C s (aaAt 4) := by
-  aa_step 3 aa_prog_3 movsx8M64A_instrEffect 0x600003#64, msMem_3_1
+  aa_step 3 aa_prog_3 movsx8M64AAny_instrEffect 0x600003#64, msMem_3_1
 
-/-- Kraken: from `startAA`, the four directives reach `aaAt 4`. -/
-theorem aa_run : Eventually step1C (aaAt 4) startAA :=
+/-- Directive 4, `cmp byte [rip + 0x1fefe0], 7` (reads 0x600003; only the flags change). -/
+theorem aa_step_4 : ∀ s, aaAt 4 s → step1C s (aaAt 5) := by
+  aa_step 4 aa_prog_4 cmpMI8Any_instrEffect 0x600003#64, msMem_3_1
+
+/-- Directive 5, `mov ebp, [edi + 8]` at address size 32, no base (reads 0x600008). -/
+theorem aa_step_5 : ∀ s, aaAt 5 s → step1C s (aaAt 6) := by
+  aa_step 5 aa_prog_5 movLoad32AAny_instrEffect 0x600008#64, msMem_8_4
+
+/-- Kraken: from `startAA`, the six directives reach `aaAt 6`. -/
+theorem aa_run : Eventually step1C (aaAt 6) startAA :=
   .step _ _ (aa_step_0 _ ⟨rfl, rfl, rfl⟩) fun s h =>
   .step _ _ (aa_step_1 s h) fun s h =>
   .step _ _ (aa_step_2 s h) fun s h =>
-  .step _ _ (aa_step_3 s h) fun _ h =>
+  .step _ _ (aa_step_3 s h) fun s h =>
+  .step _ _ (aa_step_4 s h) fun s h =>
+  .step _ _ (aa_step_5 s h) fun _ h =>
   .done _ h
 
 end
 
 /-- `headline_ext` on `addrAnyHost` from `startAA`: a model run of at least one step to a state
-`R`-related to a Kraken state at directive 4 with the registers `aaRegs 4`. -/
+`R`-related to a Kraken state at directive 6 with the registers `aaRegs 6`. -/
 theorem headline_ext_addrAny_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := addrAnyHost
     ∃ σ, R Enc.enc (fun _ => {}) startAA σ ∧
-      ∃ n σ' s', 0 < n ∧ runN n σ = some σ' ∧ s'.data.regs = aaRegs 4 ∧
-        s'.pc = Host.addrOf 4 ∧ R Enc.enc (fun _ => {}) s' σ' := by
+      ∃ n σ' s', 0 < n ∧ runN n σ = some σ' ∧ s'.data.regs = aaRegs 6 ∧
+        s'.pc = Host.addrOf 6 ∧ R Enc.enc (fun _ => {}) s' σ' := by
   letI := addrAnyHost
   obtain ⟨σ, hR⟩ := startAA_R hne
   obtain ⟨n, σ', s', hrun, ⟨hr, -, hpc⟩, hR', -, hd⟩ :=

@@ -34,18 +34,18 @@ XorRM64AAny        W32  nrip  -          Sim/Forms/AddrAny/B3Any32.lean
 XorMR64AAny        W32  nrip  -          Sim/Forms/AddrAny/B3Any32.lean
 Movzx8MAAny        W32  nrip  -          Sim/Forms/AddrAny/B3Any32.lean
 Movzx16MAAny       W32  nrip  -          Sim/Forms/AddrAny/B3Any32.lean
-TzcntRM64Any       W64  any   -          Sim/Forms/AddrAny/BitCount.lean
-LzcntRM64Any       W64  any   -          Sim/Forms/AddrAny/BitCount.lean
-PopcntRM64Any      W64  any   -          Sim/Forms/AddrAny/BitCount.lean
-BsrRM64Any         W64  any   -          Sim/Forms/AddrAny/BitCount.lean
-TzcntRM32Any       W64  any   -          Sim/Forms/AddrAny/BitCount.lean
-LzcntRM32Any       W64  any   -          Sim/Forms/AddrAny/BitCount.lean
-PopcntRM32Any      W64  any   -          Sim/Forms/AddrAny/BitCount.lean
-BsrRM32Any         W64  any   -          Sim/Forms/AddrAny/BitCount.lean
-TzcntRM16Any       W64  any   -          Sim/Forms/AddrAny/BitCount.lean
-LzcntRM16Any       W64  any   -          Sim/Forms/AddrAny/BitCount.lean
-PopcntRM16Any      W64  any   -          Sim/Forms/AddrAny/BitCount.lean
-BsrRM16Any         W64  any   -          Sim/Forms/AddrAny/BitCount.lean
+TzcntRM64Any       W64  any   yes        Sim/Forms/AddrAny/BitCount.lean
+LzcntRM64Any       W64  any   yes        Sim/Forms/AddrAny/BitCount.lean
+PopcntRM64Any      W64  any   yes        Sim/Forms/AddrAny/BitCount.lean
+BsrRM64Any         W64  any   yes        Sim/Forms/AddrAny/BitCount.lean
+TzcntRM32Any       W64  any   yes        Sim/Forms/AddrAny/BitCount.lean
+LzcntRM32Any       W64  any   yes        Sim/Forms/AddrAny/BitCount.lean
+PopcntRM32Any      W64  any   yes        Sim/Forms/AddrAny/BitCount.lean
+BsrRM32Any         W64  any   yes        Sim/Forms/AddrAny/BitCount.lean
+TzcntRM16Any       W64  any   yes        Sim/Forms/AddrAny/BitCount.lean
+LzcntRM16Any       W64  any   yes        Sim/Forms/AddrAny/BitCount.lean
+PopcntRM16Any      W64  any   yes        Sim/Forms/AddrAny/BitCount.lean
+BsrRM16Any         W64  any   yes        Sim/Forms/AddrAny/BitCount.lean
 CmovM64Any         W64  any   yes        Sim/Forms/AddrAny/Cmov.lean
 CmovM32Any         W64  any   yes        Sim/Forms/AddrAny/Cmov.lean
 MovMI64AAny        W32  nrip  -          Sim/Forms/AddrAny/ImmAny32.lean
@@ -139,18 +139,18 @@ AdcRM64BD          W64  base  yes        Sim/Forms/AluCarry/RM64.lean
 AdcRM64BI          W64  base  yes        Sim/Forms/AluCarry/RM64.lean
 SbbRM64BD          W64  base  yes        Sim/Forms/AluCarry/RM64.lean
 SbbRM64BI          W64  base  yes        Sim/Forms/AluCarry/RM64.lean
-TzcntRM64          W64  base  -          Sim/Forms/BitCount/MemForms.lean
-LzcntRM64          W64  base  -          Sim/Forms/BitCount/MemForms.lean
-PopcntRM64         W64  base  -          Sim/Forms/BitCount/MemForms.lean
-BsrRM64            W64  base  -          Sim/Forms/BitCount/MemForms.lean
-TzcntRM32          W64  base  -          Sim/Forms/BitCount/MemForms.lean
-LzcntRM32          W64  base  -          Sim/Forms/BitCount/MemForms.lean
-PopcntRM32         W64  base  -          Sim/Forms/BitCount/MemForms.lean
-BsrRM32            W64  base  -          Sim/Forms/BitCount/MemForms.lean
-TzcntRM16          W64  base  -          Sim/Forms/BitCount/MemForms.lean
-LzcntRM16          W64  base  -          Sim/Forms/BitCount/MemForms.lean
-PopcntRM16         W64  base  -          Sim/Forms/BitCount/MemForms.lean
-BsrRM16            W64  base  -          Sim/Forms/BitCount/MemForms.lean
+TzcntRM64          W64  base  yes        Sim/Forms/BitCount/MemForms.lean
+LzcntRM64          W64  base  yes        Sim/Forms/BitCount/MemForms.lean
+PopcntRM64         W64  base  yes        Sim/Forms/BitCount/MemForms.lean
+BsrRM64            W64  base  yes        Sim/Forms/BitCount/MemForms.lean
+TzcntRM32          W64  base  yes        Sim/Forms/BitCount/MemForms.lean
+LzcntRM32          W64  base  yes        Sim/Forms/BitCount/MemForms.lean
+PopcntRM32         W64  base  yes        Sim/Forms/BitCount/MemForms.lean
+BsrRM32            W64  base  yes        Sim/Forms/BitCount/MemForms.lean
+TzcntRM16          W64  base  yes        Sim/Forms/BitCount/MemForms.lean
+LzcntRM16          W64  base  yes        Sim/Forms/BitCount/MemForms.lean
+PopcntRM16         W64  base  yes        Sim/Forms/BitCount/MemForms.lean
+BsrRM16            W64  base  yes        Sim/Forms/BitCount/MemForms.lean
 CallGot            W64  rip   yes        Sim/Forms/Control/CallGot.lean
 JmpMem             W64  base  yes        Sim/Forms/ExtMisc/Jmp.lean
 CallMem            W64  base  yes        Sim/Forms/ExtMisc/Jmp.lean
@@ -210,20 +210,9 @@ MovStore32         W64  base  yes        Sim/Lib/MovStore32.lean
 LeaRip             W64  rip   yes        Sim/Lib/RipRel.lean
 MovLoadRip         W64  rip   yes        Sim/Lib/RipRel.lean
 
-address-size-64 memory cells: 57; with an any-mode predicate: 45; without: 12
-  without: .regular .W64 .W16 (.bsr (.low _ .W16) .mem M)
-  without: .regular .W64 .W16 (.lzcnt (.low _ .W16) .mem M)
-  without: .regular .W64 .W16 (.popcnt (.low _ .W16) .mem M)
-  without: .regular .W64 .W16 (.tzcnt (.low _ .W16) .mem M)
-  without: .regular .W64 .W32 (.bsr (.low _ .W32) .mem M)
-  without: .regular .W64 .W32 (.lzcnt (.low _ .W32) .mem M)
-  without: .regular .W64 .W32 (.popcnt (.low _ .W32) .mem M)
-  without: .regular .W64 .W32 (.tzcnt (.low _ .W32) .mem M)
-  without: .regular .W64 .W64 (.bsr (.low _ .W64) .mem M)
-  without: .regular .W64 .W64 (.lzcnt (.low _ .W64) .mem M)
-  without: .regular .W64 .W64 (.popcnt (.low _ .W64) .mem M)
-  without: .regular .W64 .W64 (.tzcnt (.low _ .W64) .mem M)
-any-mode predicates proved but not in S_addrAny: 12: BsrRM16Any BsrRM32Any BsrRM64Any LzcntRM16Any LzcntRM32Any LzcntRM64Any PopcntRM16Any PopcntRM32Any PopcntRM64Any TzcntRM16Any TzcntRM32Any TzcntRM64Any
-S_addrAny disjuncts: 99; S_addrAnyX disjuncts: 10
+address-size-64 memory cells: 57; with an any-mode predicate: 57; without: 0
+any-mode predicates proved but not in S_addrAny: 0: 
+S_addrAny disjuncts: 90; S_addrAnyX disjuncts: 10
 address-size-32 memory cells (base register, with or without index): 39
+stage-S7 base-register address-size-32 predicates not in S_addrAny: 21, of which contained in the …AAny disjunct of their cell: 21
 address-size-32 memory cells with a base-register-or-none (absolute, index-only) predicate in S_addrAny: 39 of 39

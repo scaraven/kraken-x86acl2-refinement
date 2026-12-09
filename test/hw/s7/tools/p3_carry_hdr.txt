@@ -1,0 +1,34 @@
+import KrakenRefinement.Sim.Forms.AddrAny.Mem64
+import KrakenRefinement.Sim.Forms.Addr32.Xor
+
+/-!
+# Stage S7 pass 3 (address size 32): `adc`/`sbb r64, [b + ix + e]` (`67 REX.W 13/1B /r`)
+
+`AdcRM64A`, `SbbRM64A`: the address-size-32 variants of `AdcRM64BD`/`AdcRM64BI`,
+`SbbRM64BD`/`SbbRM64BI` (`Sim/Forms/AluCarry/RM64.lean`), base register with an optional index.
+Kraken reads 8 bytes at `krAddrIx32` (the 64-bit address truncated to 32 bits, zero-extended);
+the proofs are those of `AdcRM64Any`/`SbbRM64Any` (`Sim/Forms/AddrAny/Mem64.lean`) with the E5
+bridge (`enc_ashape_ix32`, `opAt_p4`, `krAddrIx32_eq`, `decode_one32`) and E5's model run
+`alu67_ge_mem_run` (`Model/Forms/Addr32/Xor.lean`, which `XorRM64A` uses) in place of
+`enc_gshape`, `operand_any`, `decode_one` and `alu_ge_mem_pf_run`.
+-/
+
+open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
+open KrakenRefinement.Model KrakenRefinement.Model.NarrowMem KrakenRefinement.Model.MemAlu
+open KrakenRefinement.Model.Addr32 KrakenRefinement.Model.MemIx KrakenRefinement.Model.AddrAny
+open KrakenRefinement.Model.AluCarry
+open KrakenRefinement.Sim.NarrowMem KrakenRefinement.Sim.MemAlu KrakenRefinement.Sim.AluCarry
+open KrakenRefinement.Sim.MemIx KrakenRefinement.Sim.Addr32
+
+namespace KrakenRefinement.Sim.AddrAny
+
+/-- `adc r64, qword [b + ix + e]` at address size 32. -/
+def AdcRM64A (i : Instr) : Prop :=
+  ∃ d b ix e, i = .regular .W32 .W64 (.adc (.reg (.low d .W64))
+    (.regOrMem (.mem ⟨some (.reg b), ix, e⟩)))
+
+/-- `sbb r64, qword [b + ix + e]` at address size 32. -/
+def SbbRM64A (i : Instr) : Prop :=
+  ∃ d b ix e, i = .regular .W32 .W64 (.sbb (.reg (.low d .W64))
+    (.regOrMem (.mem ⟨some (.reg b), ix, e⟩)))
+

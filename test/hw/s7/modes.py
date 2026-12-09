@@ -75,6 +75,13 @@ c32 = sorted({r[4] for r in rows if r[3] == "W32"})
 print(f"any-mode predicates proved but not in S_addrAny: {len(outset)}: {' '.join(outset)}")
 print(f"S_addrAny disjuncts: {len(inset - insetX)}; S_addrAnyX disjuncts: {len(insetX)}")
 print(f"address-size-32 memory cells (base register, with or without index): {len(c32)}")
+# review round 1: the base-register address-size-32 predicates of this stage (`…A` in
+# Sim/Forms/AddrAny/) are not disjuncts; each is contained in the `…AAny` predicate of its cell
+aout = sorted(r[0] for r in rows if r[2] == "base" and r[3] == "W32" and r[1].startswith("Sim/Forms/AddrAny/")
+              and r[0] not in inset)
+asub = [n for n in aout if n + "Any" in inset]
+print(f"stage-S7 base-register address-size-32 predicates not in S_addrAny: {len(aout)}, of which "
+      f"contained in the …AAny disjunct of their cell: {len(asub)}")
 # pass 4: address-size-32 cells with a base-register-or-none predicate in S_addrAny
 n32 = {r[4] for r in rows if r[2] == "nrip" and r[3] == "W32" and r[0] in inset}
 print(f"address-size-32 memory cells with a base-register-or-none (absolute, index-only) predicate "

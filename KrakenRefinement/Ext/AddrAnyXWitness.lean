@@ -6,21 +6,24 @@ import KrakenRefinement.HeadlineExtX
 # Stage S7 (`AddrAnyX`): non-vacuity of `headline_extX` through the new addressing modes
 
 `aaxHost` lays out `aaxProg` at 0x401000 with the bytes `Enc.encX` emits under the default hint
-(`aaxImage_checkX`, by kernel evaluation; the 29 bytes equal GNU `as` 2.42 output):
+(`aaxImage_checkX`, by kernel evaluation; the 37 bytes equal GNU `as` 2.42 output):
 
 ```
 0x401000  c4 62 b3 f6 05 f7 ef 1f 00        mulx r8, r9, qword [rip + 0x1feff7]   (rip: 0x600000)
 0x401009  c4 62 23 f6 14 8d 08 00 00 00     mulx r10d, r11d, dword [rcx*4 + 8]    (index only)
 0x401013  c4 62 93 f6 24 25 08 00 60 00     mulx r12, r13, qword [0x600008]       (absolute)
+0x40101d  f3 0f 6f 15 db ef 1f 00           movdqu xmm2, [rip + 0x1fefdb]         (rip: 0x600000)
 ```
 
 Every premise of `headline_extX` holds on it (`ProgIn S_extX` from the classifier `addrAnyXB`,
 `Encodable`, `R` for the start state by `rTotal`, with the 16 data bytes `msBytes` of
 `Ext/MemSrcWitness.lean` at 0x600000), and `aax_run` is a Kraken run from `startAAX`
-(rdx = 0xFFFFFFFF_80000003, rcx = 0x180000) through the three directives, each loading its
-operand from `msMem` (`load_at`): the rip-relative one at the end of its instruction (0x401009)
-plus the displacement, 0x600000; the index-only one at 4 * 0x180000 + 8 = 0x600008; the absolute
-one at 0x600008. The products (`aaxRegs 3`) were computed independently (Python); the first two
+(rdx = 0xFFFFFFFF_80000003, rcx = 0x180000) through the four directives, each loading its
+operand from `msMem` (`load_at`, `Sse.loadAvx_intro`): the rip-relative one at the end of its
+instruction (0x401009) plus the displacement, 0x600000; the index-only one at
+4 * 0x180000 + 8 = 0x600008; the absolute one at 0x600008; the legacy SSE load `movdqu`
+(`SseMovLoadAny`, through `enc_sseMemAny`) the 16 bytes at the end of its instruction (0x401025)
+plus the displacement, 0x600000, into xmm2 (the general registers do not change). The products (`aaxRegs 3`) were computed independently (Python); the first two
 are those of `Ext/MulxMemWitness.lean`'s run, which reads the same bytes with the same rdx.
 `headline_extX_addrAnyX_witness` applies `headline_extX`.
 -/
@@ -31,14 +34,16 @@ open KrakenRefinement.Sim KrakenRefinement.Programs KrakenRefinement.Sim.Classif
 
 namespace KrakenRefinement.Ext
 
-/-- The three witness directives: rip-relative, index-only, absolute. -/
+/-- The four witness directives: rip-relative, index-only, absolute `mulx`, rip-relative
+`movdqu`. -/
 def aaxProg : Program :=
   [.instr (.regular .W64 .W64 (.mulx (.low .r8 .W64) (.low .r9 .W64)
      (.mem ⟨some .rip, none, .int64 0x1FEFF7⟩))),
    .instr (.regular .W64 .W32 (.mulx (.low .r10 .W32) (.low .r11 .W32)
      (.mem ⟨none, some ⟨.rcx, .W32⟩, .int64 8⟩))),
    .instr (.regular .W64 .W64 (.mulx (.low .r12 .W64) (.low .r13 .W64)
-     (.mem ⟨none, none, .int64 0x600008⟩)))]
+     (.mem ⟨none, none, .int64 0x600008⟩))),
+   .instr (.avx .W64 .W128 (.movdqu (.avx (.xmm .mm2)) (.mem ⟨some .rip, none, .int64 0x1FEFDB⟩)))]
 
 theorem aaxProg_classified : allInstrs addrAnyXB aaxProg = true := by decide +kernel
 
@@ -48,7 +53,8 @@ theorem aaxProg_progIn : ProgIn S_extX aaxProg := progIn_extX_of_addrAnyX aaxPro
 def aaxBytes : List (List Nat) :=
   [[0xC4, 0x62, 0xB3, 0xF6, 0x05, 0xF7, 0xEF, 0x1F, 0x00],
    [0xC4, 0x62, 0x23, 0xF6, 0x14, 0x8D, 0x08, 0x00, 0x00, 0x00],
-   [0xC4, 0x62, 0x93, 0xF6, 0x24, 0x25, 0x08, 0x00, 0x60, 0x00]]
+   [0xC4, 0x62, 0x93, 0xF6, 0x24, 0x25, 0x08, 0x00, 0x60, 0x00],
+   [0xF3, 0x0F, 0x6F, 0x15, 0xDB, 0xEF, 0x1F, 0x00]]
 
 /-- `aaxProg` at 0x401000, no GOT. -/
 def aaxImage : Image := ⟨0x401000, aaxProg, aaxBytes, []⟩
@@ -62,10 +68,10 @@ theorem aaxImage_checkX : aaxImage.checkX = true := by decide +kernel
 @[instance_reducible] def aaxHost : Host := aaxImage.host aax_wf
 
 theorem aax_end :
-    aaxImage.base + (aaxImage.exeProg.map (·.size)).sum = 0x40101D := by
+    aaxImage.base + (aaxImage.exeProg.map (·.size)).sum = 0x401025 := by
   decide +kernel
 
-/-- The general registers before directive `k` of the run (`k ≤ 3`). -/
+/-- The general registers before directive `k` of the run (`k ≤ 4`; the `movdqu` leaves them). -/
 def aaxRegs : Nat → Reg64s
   | 0 => { rdx := 0xFFFFFFFF80000003, rcx := 0x180000 }
   | 1 => { rdx := 0xFFFFFFFF80000003, rcx := 0x180000, r8 := 0x88078685AFFF3F3F,
@@ -105,13 +111,17 @@ private theorem aax_prog_2 :
     Host.prog[2]? = some (.instr (.regular .W64 .W64 (.mulx (.low .r12 .W64) (.low .r13 .W64)
       (.mem ⟨none, none, .int64 0x600008⟩))) : Directive) := rfl
 
-private theorem aax_next (k : Nat) (hk : k ≤ 2) :
+private theorem aax_prog_3 :
+    Host.prog[3]? = some (.instr (.avx .W64 .W128 (.movdqu (.avx (.xmm .mm2))
+      (.mem ⟨some .rip, none, .int64 0x1FEFDB⟩))) : Directive) := rfl
+
+private theorem aax_next (k : Nat) (hk : k ≤ 3) :
     Host.addrOf k + Int64.ofNat (Host.layout.instrSize k) = Host.addrOf (k + 1) := by
   simp only [Image.host_addrOf]
   revert k
   decide +kernel
 
-private theorem aax_canonical (k : Nat) (hk : k ≤ 3) : Canonical (Host.addrOf k).toBitVec := by
+private theorem aax_canonical (k : Nat) (hk : k ≤ 4) : Canonical (Host.addrOf k).toBitVec := by
   simp only [Image.host_addrOf]
   revert k
   decide +kernel
@@ -135,7 +145,7 @@ def aaxAt (k : Nat) (s : MachineState) : Prop :=
   s.data.regs = aaxRegs k ∧ s.data.dmem = msMem ∧ s.pc = Host.addrOf k
 
 /-- The post of directive `k` from its parts (as `ms_post`). -/
-private theorem aax_post {k : Nat} (hk : k ≤ 2) {r : Reg64s} {z : RegZmms} {st : StatusFlags}
+private theorem aax_post {k : Nat} (hk : k ≤ 3) {r : Reg64s} {z : RegZmms} {st : StatusFlags}
     {df : Bool} {dm : DataMem} {pc : Int64}
     (hpc : pc = Host.addrOf k + Int64.ofNat (Host.layout.instrSize k)) (hr : r = aaxRegs (k + 1))
     (hm : dm = msMem) (hrsp : Canonical ((aaxRegs (k + 1)).get64 .rsp)) :
@@ -173,22 +183,43 @@ theorem aax_step_2 : ∀ s, aaxAt 2 s → step1C s (aaxAt 3) := by
     (by rw [hm]; exact msMem_8_8) ?_
   exact aax_post (k := 2) (by omega) rfl (by rw [hr]; decide +kernel) hm (by decide +kernel)
 
-/-- Kraken: from `startAAX`, the three `mulx` reach `aaxAt 3`. -/
-theorem aax_run : Eventually step1C (aaxAt 3) startAAX :=
+/-- The sixteen bytes of `msMem` at 0x600000. -/
+theorem msMem_0_16 : Mem.loadBytes msMem 0x600000#64 16 = some msBytes := by
+  simp (disch := decide) only [msMem, msBytes, Mem.loadBytes, Std.ExtHashMap.get?_eq_getElem?,
+    get?_At, List.range_succ, List.range_zero]
+  decide +kernel
+
+/-- Directive 3, `movdqu xmm2, [rip + 0x1fefdb]` (reads 0x600000-0x60000f). -/
+theorem aax_step_3 : ∀ s, aaxAt 3 s → step1C s (aaxAt 4) := by
+  intro s ⟨hr, hm, hp⟩
+  unfold step1C
+  rw [step1_eq_instrEffect aax_prog_3 hp]
+  show (loadEffAny 3 .mm2 ⟨some .rip, none, .int64 0x1FEFDB⟩ s.data false).All _
+  have ha : krAddrAny s.data.regs ⟨some .rip, none, .int64 0x1FEFDB⟩ (Sse.rngOf 3) =
+      0x600000#64 := by
+    rw [hr]; decide +kernel
+  simp only [loadEffAny]
+  rw [ha]
+  refine Sse.loadAvx_intro (fun h => absurd h (by decide)) (hm ▸ msMem_0_16) ?_
+  exact aax_post (k := 3) (by omega) rfl (by rw [hr]; decide +kernel) hm (by decide +kernel)
+
+/-- Kraken: from `startAAX`, the three `mulx` and the `movdqu` reach `aaxAt 4`. -/
+theorem aax_run : Eventually step1C (aaxAt 4) startAAX :=
   .step _ _ (aax_step_0 _ ⟨rfl, rfl, rfl⟩) fun s h =>
   .step _ _ (aax_step_1 s h) fun s h =>
-  .step _ _ (aax_step_2 s h) fun _ h =>
+  .step _ _ (aax_step_2 s h) fun s h =>
+  .step _ _ (aax_step_3 s h) fun _ h =>
   .done _ h
 
 end
 
 /-- `headline_extX` on `aaxHost` from `startAAX`: a model run of at least one step to a
-state `R`-related to a Kraken state at directive 3 with the registers `aaxRegs 3`. -/
+state `R`-related to a Kraken state at directive 4 with the registers `aaxRegs 4`. -/
 theorem headline_extX_addrAnyX_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := aaxHost
     ∃ σ, R Enc.encX (fun _ => hintX0) startAAX σ ∧
-      ∃ n σ' s', 0 < n ∧ runN n σ = some σ' ∧ s'.data.regs = aaxRegs 3 ∧
-        s'.pc = Host.addrOf 3 ∧ R Enc.encX (fun _ => hintX0) s' σ' := by
+      ∃ n σ' s', 0 < n ∧ runN n σ = some σ' ∧ s'.data.regs = aaxRegs 4 ∧
+        s'.pc = Host.addrOf 4 ∧ R Enc.encX (fun _ => hintX0) s' σ' := by
   letI := aaxHost
   obtain ⟨σ, hR⟩ := startAAX_R hne
   obtain ⟨n, σ', s', hrun, ⟨hr, -, hpc⟩, hR', -, hd⟩ :=

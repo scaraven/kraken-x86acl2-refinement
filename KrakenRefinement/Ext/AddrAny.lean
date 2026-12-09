@@ -6,14 +6,15 @@ import KrakenRefinement.Sim.Forms.AddrAny.Sound
 
 * `addrAny_le_ext`: `S_addrAny ⊆ S_ext`, by `ext_embed`;
 * `progIn_ext_of_addrAny`: `ProgIn S_ext p` from the Boolean classifier `addrAnyB`;
-* `addrAnyProg`: one instruction of each of the 99 forms, the address-size-64 operands
-  cycling through rip-relative, absolute, index-only, base+index and base+displacement, the
-  operands of the 39 address-size-32 `…AAny` forms (pass 4) through absolute and index-only;
-  `addrAnyProg_classified` checks it by kernel evaluation, and `addrAnyB_rejects` checks that the
-  classifier rejects neighbouring forms outside the batch (address size 32 with a rip-relative
-  operand: `movsx`, `movzx r64`, `mul`, `mov`, `lea`, which have no encoding; address size 16;
-  `cmov r16`,
-  `xor m64, imm`, a rip-relative and an index-only `tzcnt`, which stay out of `S_ext` (issue I-70)).
+* `addrAnyProg`: one instruction of each of the 90 forms of `S_addrAny` and of each of the 21
+  base-register address-size-32 forms of passes 1 and 3 (accepted through the `…AAny` arm of
+  their cell): the address-size-64 operands cycle through rip-relative, absolute, index-only,
+  base+index and base+displacement, the operands of the 39 address-size-32 `…AAny` forms (pass 4)
+  through absolute and index-only; `addrAnyProg_classified` checks it by kernel evaluation, and
+  `addrAnyB_rejects` checks that the classifier rejects neighbouring forms outside the batch
+  (address size 32 with a rip-relative operand: `movsx`, `movzx r64`, `mul`, `mov`, `lea`, which
+  have no encoding; address size 16; `cmov r16`, `xor m64, imm`; the bit counts at address size
+  32 and at 8 bits, which stay out of `S_ext` (`Ext.not_extX_upstream_ops`)).
 -/
 
 namespace KrakenRefinement.Ext
@@ -199,13 +200,37 @@ def addrAnyProg : Program :=
    .instr (.regular .W32 .W64 (.imul (some (.reg (.low .rbx .W64))) (.mem ⟨none, some
      ⟨.rbp, .W8⟩, .int64 0x600010⟩) (.imm (.int64 7)))),
    .instr (.regular .W32 .W32 (.imul (some (.reg (.low .r15 .W32))) (.mem ⟨none, some
-     ⟨.r13, .W32⟩, .int64 (-16)⟩) (.imm (.int64 7))))]
+     ⟨.r13, .W32⟩, .int64 (-16)⟩) (.imm (.int64 7)))),
+   .instr (.regular .W64 .W64 (.tzcnt (.low .rax .W64) (.mem ⟨some .rip, none, .int64 0x100⟩))),
+   .instr (.regular .W64 .W64 (.lzcnt (.low .rdx .W64) (.mem ⟨none, none, .int64 0x600000⟩))),
+   .instr (.regular .W64 .W64 (.popcnt (.low .r9 .W64)
+     (.mem ⟨none, some ⟨.rcx, .W64⟩, .int64 0x10⟩))),
+   .instr (.regular .W64 .W64 (.bsr (.low .rbx .W64) (.mem ⟨some .rip, none, .int64 0x100⟩))),
+   .instr (.regular .W64 .W32 (.tzcnt (.low .rax .W32) (.mem ⟨none, none, .int64 0x600000⟩))),
+   .instr (.regular .W64 .W32 (.lzcnt (.low .rdx .W32)
+     (.mem ⟨none, some ⟨.rcx, .W64⟩, .int64 0x10⟩))),
+   .instr (.regular .W64 .W32 (.popcnt (.low .r9 .W32) (.mem ⟨some .rip, none, .int64 0x100⟩))),
+   .instr (.regular .W64 .W32 (.bsr (.low .rbx .W32) (.mem ⟨none, none, .int64 0x600000⟩))),
+   .instr (.regular .W64 .W16 (.tzcnt (.low .rax .W16)
+     (.mem ⟨none, some ⟨.rcx, .W64⟩, .int64 0x10⟩))),
+   .instr (.regular .W64 .W16 (.lzcnt (.low .rdx .W16) (.mem ⟨some .rip, none, .int64 0x100⟩))),
+   .instr (.regular .W64 .W16 (.popcnt (.low .r9 .W16) (.mem ⟨none, none, .int64 0x600000⟩))),
+   .instr (.regular .W64 .W16 (.bsr (.low .rbx .W16)
+     (.mem ⟨none, some ⟨.rcx, .W64⟩, .int64 0x10⟩)))]
 
 /-- The classifier accepts every instruction of `addrAnyProg`. -/
 theorem addrAnyProg_classified : allInstrs addrAnyB addrAnyProg = true := by decide +kernel
 
 theorem addrAnyProg_progIn : ProgIn S_ext addrAnyProg :=
   progIn_ext_of_addrAny addrAnyProg_classified
+
+/-- Every instruction of `addrAnyProg` has an encoding (none of them needs a label), so no form
+of the batch is in `S_ext` only vacuously through `Encodable`. -/
+theorem addrAnyProg_encodes :
+    (addrAnyProg.all fun d => match d with
+      | .instr i => (Enc.encodeAt ⟨fun _ => none, fun _ => none⟩ 0x401000 {} i).isSome
+      | _ => true) = true := by
+  decide +kernel
 
 /-- The classifier rejects the neighbouring forms that the batch does not cover. -/
 theorem addrAnyB_rejects :
@@ -222,8 +247,9 @@ theorem addrAnyB_rejects :
      .regular .W32 .W64 (.mul (.mem ⟨some .rip, none, .int64 0⟩)),
      .regular .W32 .W16 (.cmovcc .z (.low .rax .W16) (.mem ⟨some (.reg .rbx), none, .int64 0⟩)),
      .regular .W64 .W64 (.xor (.mem ⟨some .rip, none, .int64 0⟩) (.imm (.int64 1))),
-     .regular .W64 .W64 (.tzcnt (.low .rax .W64) (.mem ⟨some .rip, none, .int64 0⟩)),
-     .regular .W64 .W32 (.popcnt (.low .rax .W32) (.mem ⟨none, some ⟨.rcx, .W64⟩, .int64 0⟩)),
+     .regular .W32 .W64 (.tzcnt (.low .rax .W64) (.mem ⟨some (.reg .rbx), none, .int64 0⟩)),
+     .regular .W32 .W32 (.popcnt (.low .rax .W32) (.mem ⟨none, some ⟨.rcx, .W64⟩, .int64 0⟩)),
+     .regular .W64 .W8 (.lzcnt (.low .rax .W8) (.mem ⟨some .rip, none, .int64 0⟩)),
      .regular .W64 .W64 (.btc (.reg (.low .rax .W64)) (.reg (.low .rcx .W64)))].all
       (fun i => !addrAnyB i) = true := by
   decide +kernel

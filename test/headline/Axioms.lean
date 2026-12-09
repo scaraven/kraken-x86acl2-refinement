@@ -1825,3 +1825,10 @@ end ConcreteAddrAnyX
 #check_std_axioms KrakenRefinement.Sim.AddrAny.imulRMI32AAny_instrEffect
 #check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_imulRMI64AAny
 #check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_imulRMI32AAny
+/-! Stage S7 review round 1: encodability of the classifier test program, the bit counts in
+`S_addrAny`, and the longer witness runs. -/
+#check_std_axioms KrakenRefinement.Ext.addrAnyProg_encodes
+#check_std_axioms KrakenRefinement.Ext.aa_step_4
+#check_std_axioms KrakenRefinement.Ext.aa_step_5
+#check_std_axioms KrakenRefinement.Ext.msMem_0_16
+#check_std_axioms KrakenRefinement.Ext.aax_step_3
