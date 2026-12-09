@@ -126,7 +126,11 @@ theorem headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX  -- KrakenRef
   cells, all agreeing.
 - **S6, narrow `adc`/`sbb`** (`S_narrowCarry`, appended to `S_A`): `adc`/`sbb` r8/r16 with a
   register or an immediate source, every register including `ah`..`bh` (8 cells; 792 of the
-  S6 vectors, all agreeing). The other 22 provable cells of the S6 brief are not proved yet.
+  S6 vectors, all agreeing).
+- **S6, narrow one-operand `mul`/`imul`** (`S_narrowMul`, appended to `S_A`): `mul`/`imul` r8
+  (`ax := al * r8`) and r16 (`dx:ax := ax * r16`), every source register including `ah`..`bh`
+  and `dx` (4 cells; 216 of the S6 vectors, all agreeing). The other 18 provable cells of the S6
+  brief are not proved yet.
 
 ## Design
 
