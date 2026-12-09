@@ -45,6 +45,7 @@ import KrakenRefinement.Ext.VexMemWitness
 import KrakenRefinement.Ext.SseArithWitness
 import KrakenRefinement.Ext.BitCount
 import KrakenRefinement.Ext.BitCountWitness
+import KrakenRefinement.Ext.Bmi2Witness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -942,3 +943,35 @@ end ConcreteBitCount
 #check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_lzcntRM16
 #check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_popcntRM16
 #check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_bsrRM16
+/-! Stage S1 pass 3 (`S_bmi2`): `shlx`/`sarx`/`shrx` register forms at 64 and 32 bits. -/
+#check_std_axioms KrakenRefinement.Model.Vex.dispatch_shx
+#check_std_axioms KrakenRefinement.Model.Vex.shx64_run
+#check_std_axioms KrakenRefinement.Model.Vex.shx32_run
+#check_std_axioms KrakenRefinement.Sim.Vex.encX_shx
+#check_std_axioms KrakenRefinement.Sim.Vex.shx64_instrEffect
+#check_std_axioms KrakenRefinement.Sim.Vex.shx32_instrEffect
+#check_std_axioms KrakenRefinement.Sim.Vex.shx_fetch
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_shx64
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_shx32
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_shlxRR64
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_sarxRR64
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_shrxRR64
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_shlxRR32
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_sarxRR32
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_shrxRR32
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_bmi2
+#check_std_axioms KrakenRefinement.Sim.Vex.bmi2B_sound
+#check_std_axioms KrakenRefinement.Ext.extXBB_sound
+#check_std_axioms KrakenRefinement.Ext.extXBB_cases
+#check_std_axioms KrakenRefinement.Ext.bmi2Image_checkX
+#check_std_axioms KrakenRefinement.Ext.bmi2_encodableX
+#check_std_axioms KrakenRefinement.Ext.bmi2_six_steps
+#check_std_axioms KrakenRefinement.Ext.headline_extX_bmi2_witness
+#check_std_axioms KrakenRefinement.instrSim_C
+#check_std_axioms KrakenRefinement.headline_extX
+#check_std_axioms KrakenRefinement.Ext.not_extX_upstream_ops
+section ConcreteBmi2
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_extX_bmi2_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteBmi2

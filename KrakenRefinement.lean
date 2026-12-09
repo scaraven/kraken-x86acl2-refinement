@@ -247,3 +247,7 @@ import KrakenRefinement.Ext.BitCountWitness
 import KrakenRefinement.Sim.Forms.BitCount.Forms16
 import KrakenRefinement.Sim.Forms.BitCount.MemDecode
 import KrakenRefinement.Sim.Forms.BitCount.MemForms
+import KrakenRefinement.Model.Forms.Vex.Shx
+import KrakenRefinement.Sim.Forms.Vex.Shx
+import KrakenRefinement.Sim.Forms.VexBmi2
+import KrakenRefinement.Ext.Bmi2Witness

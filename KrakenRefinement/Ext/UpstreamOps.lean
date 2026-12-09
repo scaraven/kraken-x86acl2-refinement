@@ -43,7 +43,13 @@ def upstreamOpB : Instr → Bool
   | .regular .W64 .W16 (.popcnt (.low _ .W16) (.mem ⟨some (.reg _), _, _⟩))
   | .regular .W64 .W64 (.bsr (.low _ .W64) (.mem ⟨some (.reg _), _, _⟩))
   | .regular .W64 .W32 (.bsr (.low _ .W32) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular .W64 .W16 (.bsr (.low _ .W16) (.mem ⟨some (.reg _), _, _⟩)) => false
+  | .regular .W64 .W16 (.bsr (.low _ .W16) (.mem ⟨some (.reg _), _, _⟩))
+  | .regular _ .W64 (.shlx (.low _ .W64) (.reg (.low _ .W64)) (.low _ .W64))
+  | .regular _ .W64 (.sarx (.low _ .W64) (.reg (.low _ .W64)) (.low _ .W64))
+  | .regular _ .W64 (.shrx (.low _ .W64) (.reg (.low _ .W64)) (.low _ .W64))
+  | .regular _ .W32 (.shlx (.low _ .W32) (.reg (.low _ .W32)) (.low _ .W32))
+  | .regular _ .W32 (.sarx (.low _ .W32) (.reg (.low _ .W32)) (.low _ .W32))
+  | .regular _ .W32 (.shrx (.low _ .W32) (.reg (.low _ .W32)) (.low _ .W32)) => false
   | .regular _ _ (.tzcnt ..) | .regular _ _ (.lzcnt ..) | .regular _ _ (.bsr ..)
   | .regular _ _ (.popcnt ..) | .regular _ _ (.btc ..) | .regular _ _ (.xchg ..)
   | .regular _ _ (.rorx ..) | .regular _ _ (.shlx ..) | .regular _ _ (.shrx ..)
@@ -80,12 +86,15 @@ theorem not_extX_upstream_ops (aw w aw' : Width) (v : AvxWidth) :
     (∀ d x, ¬ S_extX (.regular aw w (.btc d x))) ∧
     (∀ d x, ¬ S_extX (.regular aw w (.xchg d x))) ∧
     (∀ d x i, ¬ S_extX (.regular aw w (.rorx d x i))) ∧
-    (∀ d x c, ¬ S_extX (.regular aw w (.shlx d x c))) ∧
-    (∀ d x c, ¬ S_extX (.regular aw w (.shrx d x c))) ∧
-    (∀ d x c, ¬ S_extX (.regular aw w (.sarx d x c))) ∧
+    (∀ d m c, ¬ S_extX (.regular aw w (.shlx d (.mem m) c))) ∧
+    (w = .W8 ∨ w = .W16 → ∀ d x c, ¬ S_extX (.regular aw w (.shlx d x c))) ∧
+    (∀ d m c, ¬ S_extX (.regular aw w (.shrx d (.mem m) c))) ∧
+    (w = .W8 ∨ w = .W16 → ∀ d x c, ¬ S_extX (.regular aw w (.shrx d x c))) ∧
+    (∀ d m c, ¬ S_extX (.regular aw w (.sarx d (.mem m) c))) ∧
+    (w = .W8 ∨ w = .W16 → ∀ d x c, ¬ S_extX (.regular aw w (.sarx d x c))) ∧
     (∀ d s, ¬ S_extX (.avx aw' v (.vmovaps d s))) ∧
     (∀ d s, ¬ S_extX (.avx aw' v (.vmovdqa d s))) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   all_goals first
     | (rintro d ⟨bs, ix, e⟩ hm h
        have hu := extX_not_upstreamOp _ h
@@ -98,6 +107,10 @@ theorem not_extX_upstream_ops (aw w aw' : Width) (v : AvxWidth) :
          · cases aw <;> cases w <;> cases d <;> simp [upstreamOpB])
     | (rintro rfl d x h; exact absurd (extX_not_upstreamOp _ h)
         (by cases x <;> simp [upstreamOpB]))
+    | (rintro (rfl | rfl) d x c h <;> refine absurd (extX_not_upstreamOp _ h) ?_ <;>
+        cases x <;> simp [upstreamOpB])
+    | (intro d m c h; refine absurd (extX_not_upstreamOp _ h) ?_
+       cases w <;> cases d <;> cases c <;> simp [upstreamOpB])
     | (intros; intro h; exact absurd (extX_not_upstreamOp _ h) (by simp [upstreamOpB]))
 
 end KrakenRefinement.Ext
