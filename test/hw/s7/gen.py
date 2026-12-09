@@ -33,10 +33,15 @@ MODES32 = [
 A32 = {"movsx8_r32", "movsx16_r32", "movsx8_r64", "movsx16_r64",
        # pass 3: the MemSrc forms and adc/sbb at address size 32
        "movzx8_r64", "movzx16_r64", "cmov64_t", "cmov64_n", "cmov32_t", "cmov32_n",
-       "imul_rm64", "imul_rm32", "mul64", "mul32", "imul1_64", "imul1_32", "adc_rm64", "sbb_rm64"}
+       "imul_rm64", "imul_rm32", "mul64", "mul32", "imul1_64", "imul1_32", "adc_rm64", "sbb_rm64",
+       "movsxd_r64", "jmp_m", "call_m", "imul_rmi8_64", "imul_rmi32_64", "imul_rmi8_32",
+       "imul_rmi32_32"}
 # 8-byte operands: the GOT slot is the only mapped data (8 bytes), so the base form reads at 0
-A32Q = {"cmov64_t", "cmov64_n", "imul_rm64", "mul64", "imul1_64", "adc_rm64", "sbb_rm64"}
+A32Q = {"cmov64_t", "cmov64_n", "imul_rm64", "mul64", "imul1_64", "adc_rm64", "sbb_rm64",
+        "jmp_m", "call_m", "imul_rmi8_64", "imul_rmi32_64"}
 MODES32Q = [("a32b", "(%edi)", "rdi=0xffffffff00600000", "got"), MODES32[1]]
+# imul_rmi8_32 sets r8 (its destination): its a32i operand uses r9 as the index
+A32I9 = {"imul_rmi8_32": ("a32i", "-0x4(%esi,%r9d,4)", "rsi=0x5ffff0,r9=0xffffffff00000005", "got")}
 # heap address each base-less mode reads (for jmp/call targets)
 SLOT = {"ix1": HEAP + 0x10, "ix8x": HEAP + 0x18, "ix2x": HEAP + 0x7f0}
 
@@ -103,7 +108,10 @@ FORMS = [
 def main():
     print(__doc__.strip().replace("\n", "\n# ").join(["# ", ""]))
     for name, tmpl, regs, fl, kind in FORMS:
-        for mname, m, mregs, fifth in MODES + ((MODES32Q if name in A32Q else MODES32) if name in A32 else []):
+        m32 = (MODES32Q if name in A32Q else MODES32) if name in A32 else []
+        if name in A32I9:
+            m32 = [m32[0], A32I9[name]]
+        for mname, m, mregs, fifth in MODES + m32:
             r = ",".join(x for x in (regs, mregs) if x)
             mem = fifth
             if kind == "branch" and mname in SLOT:

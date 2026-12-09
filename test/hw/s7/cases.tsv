@@ -73,6 +73,8 @@ movsxd_r64_abs	movslq 0x600000, %r15		0101	got
 movsxd_r64_ix1	movslq 0x10(,%rcx,1), %r15	rcx=0x7ffe00001000	0101
 movsxd_r64_ix8x	movslq -0x8(,%r13,8), %r15	r13=0xfffc0000204	0101
 movsxd_r64_ix2x	movslq 0x7f0(,%r12,2), %r15	r12=0x3fff00000800	0101
+movsxd_r64_a32b	movslq 0x3(%edi), %r15	rdi=0xffffffff00600000	0101	got
+movsxd_r64_a32i	movslq -0x4(%esi,%r8d,4), %r15	rsi=0x5ffff0,r8=0xffffffff00000005	0101	got
 load32_rip	movl F@GOTPCREL(%rip), %eax	rax=0xffffffffffffffff	0000	got
 load32_abs	movl 0x600000, %eax	rax=0xffffffffffffffff	0000	got
 load32_ix1	movl 0x10(,%rcx,1), %eax	rax=0xffffffffffffffff,rcx=0x7ffe00001000	0000
@@ -272,11 +274,15 @@ jmp_m_abs	jmp *0x600000		0000	got
 jmp_m_ix1	jmp *0x10(,%rcx,1)	rcx=0x7ffe00001000	0000	0x7ffe00001010=0x0000000000500000
 jmp_m_ix8x	jmp *-0x8(,%r13,8)	r13=0xfffc0000204	0000	0x7ffe00001018=0x0000000000500000
 jmp_m_ix2x	jmp *0x7f0(,%r12,2)	r12=0x3fff00000800	0000	0x7ffe000017f0=0x0000000000500000
+jmp_m_a32b	jmp *(%edi)	rdi=0xffffffff00600000	0000	got
+jmp_m_a32i	jmp *-0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	0000	got
 call_m_rip	call *F@GOTPCREL(%rip)		1111	got
 call_m_abs	call *0x600000		1111	got
 call_m_ix1	call *0x10(,%rcx,1)	rcx=0x7ffe00001000	1111	0x7ffe00001010=0x0000000000500000
 call_m_ix8x	call *-0x8(,%r13,8)	r13=0xfffc0000204	1111	0x7ffe00001018=0x0000000000500000
 call_m_ix2x	call *0x7f0(,%r12,2)	r12=0x3fff00000800	1111	0x7ffe000017f0=0x0000000000500000
+call_m_a32b	call *(%edi)	rdi=0xffffffff00600000	1111	got
+call_m_a32i	call *-0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	1111	got
 movmi64_rip	movq $-1, F@GOTPCREL(%rip)		0000	got
 movmi64_abs	movq $-1, 0x600000		0000	got
 movmi64_ix1	movq $-1, 0x10(,%rcx,1)	rcx=0x7ffe00001000	0000
@@ -312,18 +318,26 @@ imul_rmi8_64_abs	imulq $-3, 0x600000, %rdx		0000	got
 imul_rmi8_64_ix1	imulq $-3, 0x10(,%rcx,1), %rdx	rcx=0x7ffe00001000	0000
 imul_rmi8_64_ix8x	imulq $-3, -0x8(,%r13,8), %rdx	r13=0xfffc0000204	0000
 imul_rmi8_64_ix2x	imulq $-3, 0x7f0(,%r12,2), %rdx	r12=0x3fff00000800	0000
+imul_rmi8_64_a32b	imulq $-3, (%edi), %rdx	rdi=0xffffffff00600000	0000	got
+imul_rmi8_64_a32i	imulq $-3, -0x4(%esi,%r8d,4), %rdx	rsi=0x5ffff0,r8=0xffffffff00000005	0000	got
 imul_rmi32_64_rip	imulq $0x12345, F@GOTPCREL(%rip), %r10		0000	got
 imul_rmi32_64_abs	imulq $0x12345, 0x600000, %r10		0000	got
 imul_rmi32_64_ix1	imulq $0x12345, 0x10(,%rcx,1), %r10	rcx=0x7ffe00001000	0000
 imul_rmi32_64_ix8x	imulq $0x12345, -0x8(,%r13,8), %r10	r13=0xfffc0000204	0000
 imul_rmi32_64_ix2x	imulq $0x12345, 0x7f0(,%r12,2), %r10	r12=0x3fff00000800	0000
+imul_rmi32_64_a32b	imulq $0x12345, (%edi), %r10	rdi=0xffffffff00600000	0000	got
+imul_rmi32_64_a32i	imulq $0x12345, -0x4(%esi,%r8d,4), %r10	rsi=0x5ffff0,r8=0xffffffff00000005	0000	got
 imul_rmi8_32_rip	imull $5, F@GOTPCREL(%rip), %r8d	r8=0xffffffffffffffff	0000	got
 imul_rmi8_32_abs	imull $5, 0x600000, %r8d	r8=0xffffffffffffffff	0000	got
 imul_rmi8_32_ix1	imull $5, 0x10(,%rcx,1), %r8d	r8=0xffffffffffffffff,rcx=0x7ffe00001000	0000
 imul_rmi8_32_ix8x	imull $5, -0x8(,%r13,8), %r8d	r8=0xffffffffffffffff,r13=0xfffc0000204	0000
 imul_rmi8_32_ix2x	imull $5, 0x7f0(,%r12,2), %r8d	r8=0xffffffffffffffff,r12=0x3fff00000800	0000
+imul_rmi8_32_a32b	imull $5, 0x3(%edi), %r8d	r8=0xffffffffffffffff,rdi=0xffffffff00600000	0000	got
+imul_rmi8_32_a32i	imull $5, -0x4(%esi,%r9d,4), %r8d	r8=0xffffffffffffffff,rsi=0x5ffff0,r9=0xffffffff00000005	0000	got
 imul_rmi32_32_rip	imull $-0x12345, F@GOTPCREL(%rip), %ecx		1111	got
 imul_rmi32_32_abs	imull $-0x12345, 0x600000, %ecx		1111	got
 imul_rmi32_32_ix1	imull $-0x12345, 0x10(,%rcx,1), %ecx	rcx=0x7ffe00001000	1111
 imul_rmi32_32_ix8x	imull $-0x12345, -0x8(,%r13,8), %ecx	r13=0xfffc0000204	1111
 imul_rmi32_32_ix2x	imull $-0x12345, 0x7f0(,%r12,2), %ecx	r12=0x3fff00000800	1111
+imul_rmi32_32_a32b	imull $-0x12345, 0x3(%edi), %ecx	rdi=0xffffffff00600000	1111	got
+imul_rmi32_32_a32i	imull $-0x12345, -0x4(%esi,%r8d,4), %ecx	rsi=0x5ffff0,r8=0xffffffff00000005	1111	got

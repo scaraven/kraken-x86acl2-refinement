@@ -1706,3 +1706,8 @@ end ConcreteAddrAnyX
 #check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_mulM32A
 #check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_imul1M64A
 #check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_imul1M32A
+-- Stage S7 pass 3: address size 32, adc/sbb
+#check_std_axioms KrakenRefinement.Sim.AddrAny.adcRM64A_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.sbbRM64A_instrEffect
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_adcRM64A
+#check_std_axioms KrakenRefinement.Sim.AddrAny.instrSim_sbbRM64A
