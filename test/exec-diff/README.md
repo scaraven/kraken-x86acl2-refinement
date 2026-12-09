@@ -14,20 +14,35 @@ takes plain `Labels` (default `e.labels`): there is no `labels = none` path, no 
 `straightline`. The harness follows: the `labels = none`, GOT-refusal and "without labels"
 variants below are gone, and the divergence walk steps with Kraken's `Executable.step`. On the new
 pin: corpus 2 agrees 39/39 with 0 mismatches; the mutation checks report 14 (`runstart`) and 10
-(`const`) mismatches and fail, as they should. Corpora 1+3 (`EXECDIFF_CORPORA=13`, 1040 s)
-wrote this summary to `progress.log`. The `lean` process then kept one thread busy without
-printing its `#eval` output, until `timeout 3000` killed it (exit 124), so the `[all]` report and
-its exit status were not observed:
+(`const`) mismatches and fail, as they should.
+
+**Run with `LEAN_BACKTRACE=0`.** Upstream's `Kraken.unresolvedLabel` (`Kraken/Layout.lean`) is
+opaque in proofs but `panic!`s when run, and the random and hardware-test programs reference
+undefined labels on purpose (the `runs resolving >= 1 undefined` counter). Each panic prints a
+message and, by default, a symbolised backtrace; `#eval` collects all of it, and the output grows
+by about 14 kB per panic (858 panics, 12 MB, for 200 random cases). Corpora 1+3 panic 10311 times. With backtraces on, the run did
+not finish: after the summary reached `progress.log`, one `lean` thread spent more than 30 minutes
+on the output, and 100 vs 200 random cases took about 80 s vs 276 s after the `#eval` returned (superlinear). The
+panics do not change any result: the panicking call returns its default value, and `eval` and
+`evalT` call the same `label!`. Every comparison above and below agrees. With `LEAN_BACKTRACE=0` the panic is one
+line. All four corpora then run and exit 0. Full output, without the PANIC lines, is in
+`RESULTS-upstream.txt`:
 
 ```
+corpora 1+3 (94 s, exit 0, 10311 PANIC lines):
 eval-vs-evalT cases: 2246, agree: 1707, skipped (outOfFuel): 539, of which shown divergent (block-start state repeats): 531
 evalEffects-vs-evalEffectsT cases: 39402, agree: 39402
 divergence walks: block transitions by Kraken's handler 17486, disagreeing with the mirror 0
 max (prog.map fakeSizeBound).sum over the eval cases: 1290 (fakeHost needs < 65536)
 mismatches: 0
+corpus 4, leanXMSS ae850bda (184 s, exit 0):
+eval-vs-evalT cases: 48, agree: 24, skipped (outOfFuel): 24, of which shown divergent (block-start state repeats): 24
+divergence walks: block transitions by Kraken's handler 880, disagreeing with the mirror 0
+max (prog.map fakeSizeBound).sum over the eval cases: 27225 (fakeHost needs < 65536)
+mismatches: 0
 ```
 
-Corpus 4 (leanXMSS) was not rerun. The sections below describe the run on the fork 6930e39c.
+The sections below describe the run on the fork 6930e39c.
 
 ## Command
 
@@ -36,7 +51,7 @@ first command builds it and the mirror module):
 
 ```
 timeout 1800 lake build KrakenRunnerX64Lib KrakenRefinement
-XMSS_ASM=/path/to/signatures-x86_64.s timeout 3000 lake env lean test/exec-diff/ExecDiff.lean
+LEAN_BACKTRACE=0 XMSS_ASM=/path/to/signatures-x86_64.s timeout 3000 lake env lean test/exec-diff/ExecDiff.lean
 ```
 
 Prerequisite for corpus 4: the leanXMSS assembly `signatures-x86_64.s` (leanVM PR #990 head
