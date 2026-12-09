@@ -943,7 +943,7 @@ end ConcreteBitCount
 #check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_lzcntRM16
 #check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_popcntRM16
 #check_std_axioms KrakenRefinement.Sim.BitCount.instrSim_bsrRM16
-/-! Stage S1 pass 3 (`S_bmi2`): `shlx`/`sarx`/`shrx` register forms at 64 and 32 bits. -/
+/-! Stage S1 pass 3 (`S_bmi2`): `shlx`/`sarx`/`shrx`/`rorx` register forms at 64 and 32 bits. -/
 #check_std_axioms KrakenRefinement.Model.Vex.dispatch_shx
 #check_std_axioms KrakenRefinement.Model.Vex.shx64_run
 #check_std_axioms KrakenRefinement.Model.Vex.shx32_run
@@ -959,13 +959,25 @@ end ConcreteBitCount
 #check_std_axioms KrakenRefinement.Sim.Vex.instrSim_shlxRR32
 #check_std_axioms KrakenRefinement.Sim.Vex.instrSim_sarxRR32
 #check_std_axioms KrakenRefinement.Sim.Vex.instrSim_shrxRR32
+#check_std_axioms KrakenRefinement.Model.Vex.vex3_decode_run3
+#check_std_axioms KrakenRefinement.Model.Vex.dispatch_rorx
+#check_std_axioms KrakenRefinement.Model.Vex.rorx_spec_8
+#check_std_axioms KrakenRefinement.Model.Vex.rorx_spec_4
+#check_std_axioms KrakenRefinement.Model.Vex.rorx64_run
+#check_std_axioms KrakenRefinement.Model.Vex.rorx32_run
+#check_std_axioms KrakenRefinement.Sim.Vex.encX_rorx
+#check_std_axioms KrakenRefinement.Sim.Vex.rorx64_instrEffect
+#check_std_axioms KrakenRefinement.Sim.Vex.rorx32_instrEffect
+#check_std_axioms KrakenRefinement.Sim.Vex.decode_vex3a
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_rorxRR64
+#check_std_axioms KrakenRefinement.Sim.Vex.instrSim_rorxRR32
 #check_std_axioms KrakenRefinement.Sim.Vex.instrSim_bmi2
 #check_std_axioms KrakenRefinement.Sim.Vex.bmi2B_sound
 #check_std_axioms KrakenRefinement.Ext.extXBB_sound
 #check_std_axioms KrakenRefinement.Ext.extXBB_cases
 #check_std_axioms KrakenRefinement.Ext.bmi2Image_checkX
 #check_std_axioms KrakenRefinement.Ext.bmi2_encodableX
-#check_std_axioms KrakenRefinement.Ext.bmi2_six_steps
+#check_std_axioms KrakenRefinement.Ext.bmi2_eight_steps
 #check_std_axioms KrakenRefinement.Ext.headline_extX_bmi2_witness
 #check_std_axioms KrakenRefinement.instrSim_C
 #check_std_axioms KrakenRefinement.headline_extX
