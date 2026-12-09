@@ -1,0 +1,83 @@
+# Extension round 2: stages as landed
+
+One section per stage of extension round 2 (S1-S7). Cells are counted the way
+`doc/design/EXTEND-ABC.md` §1.7 counts them: operation × width × operand kind, at address size 64;
+for `test`, `r,[m]` and `[m],r` encode the same (`85 /r`, `84 /r`) and count once.
+
+## Stage S4 as landed (read-modify-write: the ALU memory forms)
+
+**What landed.** The batch `S_rmwAlu` (`KR/Sim/Forms/Rmw.lean`), appended to `S_A`:
+
+```
+S_rmwAlu i := ∃ (o, w) : BOp × Width, BopMR o w i ∨ BopRM o w i ∨ BopMI o w i
+BopMR o w i := ∃ b ix e r, i = .regular .W64 w (o.mk (.mem ⟨some (.reg b), ix, e⟩) (.reg r))
+BopRM o w i := ∃ r b ix e, i = .regular .W64 w (o.mk (.reg r) (.mem ⟨some (.reg b), ix, e⟩))
+BopMI o w i := ∃ b ix e c, i = .regular .W64 w (o.mk (.mem ⟨some (.reg b), ix, e⟩) (.imm c))
+```
+
+`BOp` is stage E8's `add or and sub xor cmp test`; `w` ranges over W8 W16 W32 W64; the memory
+operand is a base register, an optional index (any register the encoder accepts, any scale) and
+a displacement, at address size 64 (`krAddrIx`). Every immediate the encoder accepts is covered:
+`80 ib` (W8), `81 iw/id` and `83 ib` (W16 W32 W64, either choice of the hint), `F6 ib`/`F7`
+(`test`).
+
+**Cells (EXTEND-ABC §1.7 count).** 80 cells are in `S_rmwAlu`:
+
+| op | `[m],r` | `r,[m]` | `[m],imm` | widths | cells |
+|---|---|---|---|---|---|
+| add, or, and, sub, xor, cmp | yes | yes | yes | 8 16 32 64 | 6 × 3 × 4 = 72 |
+| test | yes (`r,[m]` the same cell) | — | yes | 8 16 32 64 | 2 × 4 = 8 |
+
+Of these, 4 were proved before (xor RM64, xor MR64, xor MI8, cmp MI8 in `S_xmss3a20`/round 1),
+so **76 cells are new**:
+
+- add: MR8 MR16 MR32 MR64, RM8 RM16 RM32 RM64, MI8 MI16 MI32 MI64 (12)
+- or: the same 12; and: the same 12; sub: the same 12
+- xor: MR8 MR16 MR32, RM8 RM16 RM32, MI16 MI32 MI64 (9)
+- cmp: MR8 MR16 MR32 MR64, RM8 RM16 RM32 RM64, MI16 MI32 MI64 (11)
+- test: MR8 MR16 MR32 MR64, MI8 MI16 MI32 MI64 (8)
+
+12 + 12 + 12 + 12 + 9 + 11 + 8 = 76. The 98 binary-ALU memory cells of the §1.7 residue are
+these 76 and the 22 `adc`/`sbb` memory cells (below, not done).
+
+**Design.** One read-modify-write library, instantiated per (operation, width) by two
+parameters, never per cell:
+- model side (`KR/Model/Forms/Rmw/Exec.lean`): `rmw_eg_run`, `rmw_ge_run`, `rmw_ei_run` run the
+  E-G, G-E and E-I handlers with a memory operand at any operand size 1/2/4/8 and any operation
+  number, to `write_user_rflags; write_iptr` on the state whose memory is `rmwMem n sz σ.mem ea r`
+  (the `sz` bytes of the result written at the effective address `ea` it read from; unchanged for
+  `cmp`/`test`). The load is `rme_sizeN_run` and the store `wme_sizeN_run` at the same `ea`;
+- Kraken side (`KR/Sim/Forms/Rmw/Kraken.lean`): `loadW_all`/`storeW_all` (any width),
+  `bop_mr_all`/`bop_mi_all` (the bytes loaded at `A = krAddrIx …` and, for every AF, `memNext`:
+  status, store of the result at the same `A`, next directive), `bop_rm_all` (loaded bytes, then
+  E8's register successor `bopNext`);
+- the library lemma `rmw_finish` (`KR/Sim/Forms/Rmw/Finish.lean`) joins the two: model run to
+  `rmwMem`, flags write with Kraken's status for some AF, Kraken's `memNext` for every AF, the
+  store window inside Kraken's data memory ⇒ `InstrSimFor`'s conclusion (via `R.of_storeN`);
+  `rr_finish_all` is E8's `rr_finish` at every width, for `r,[m]`;
+- the arithmetic and flags are shared with the register forms: `bop_spec_all`
+  (`KR/Sim/Forms/Rmw/Spec.lean`) is E8's `bop_spec` at W8/W16 and the W32/W64 register-form
+  spec lemmas of rounds 0-1 (`gpr_*_spec_4_run`, `gpr_*_spec_8_run`, `logicFlags32`, …) at
+  W32/W64;
+- decode: `mem_decode` (`KR/Sim/Forms/Rmw/Decode.lean`) over `enc_ashape_ix`/`operand_ix`;
+  the immediate shape `enc_bop_mi` (`EncMI.lean`, `ImmMI.lean`) covers the `83`/`81` choice.
+
+**Hardware vectors** (`test/hw/s4/`, run before the proofs): 1532 one-instruction vectors over
+the whole S4 cell space (ALU incl. adc/sbb, unary, shifts and rotates, shld/shrd), three memory
+shapes (`8(%rdi)`, `3(%r12,%rbx,4)`, a displacement straddling a page boundary), 0 cases without
+a vector. All 1436 vectors of admitted cells agree (CPU, Kraken, model); the 96 vectors of the
+I-6 narrow rotates by `cl` with masked count above the width are tagged `-out` (90 MODEL WRONG,
+6 agree by coincidence). Store and flag mutations are caught on every baseline-agree vector
+(`mutate.out`).
+
+**Witness** (`KR/Ext/RmwWitness.lean`): `rmwAluProg`, 22 instructions covering every
+(operation, kind) and every immediate encoding, laid out at 0x401000 (`rmwAluImage_check`; the
+bytes equal GNU `as` output); `headline_ext_addMem_witness` applies `headline_ext` to the run of
+`add [rsi], eax` that loads 1 from 0x600000 and stores 6 there.
+
+**Not done in S4** (EXTEND-ABC §1.7 residue still open):
+- `adc`/`sbb` memory forms (22 cells: MR, RM, MI at W8-W64, minus RM64);
+- the 16 unary memory cells `inc dec neg not [m]`;
+- the 56 shift/rotate memory cells (48 after the I-6 exclusion of the 8 narrow rotates by `cl`);
+- the 8 `shld`/`shrd` memory cells at W32/W64.
+Hardware vectors for all of them are in `test/hw/s4/` and agree.

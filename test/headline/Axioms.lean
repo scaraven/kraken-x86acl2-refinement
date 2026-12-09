@@ -43,6 +43,8 @@ import KrakenRefinement.Ext.VexCWitness
 import KrakenRefinement.Ext.SseMemWitness
 import KrakenRefinement.Ext.VexMemWitness
 import KrakenRefinement.Ext.SseArithWitness
+import KrakenRefinement.Ext.Rmw
+import KrakenRefinement.Ext.RmwWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -854,3 +856,38 @@ end ConcreteSseArith
 #check_std_axioms KrakenRefinement.Sim.Sse.instrSim_padddM
 #check_std_axioms KrakenRefinement.Sim.Sse.instrSim_pshufdM
 #check_std_axioms KrakenRefinement.Sim.Sse.instrSim_sseArithM
+-- Stage S4 (read-modify-write), ALU family
+#check_std_axioms KrakenRefinement.Model.Rmw.rmw_eg_run
+#check_std_axioms KrakenRefinement.Model.Rmw.rmw_ge_run
+#check_std_axioms KrakenRefinement.Model.Rmw.rmw_ei_run
+#check_std_axioms KrakenRefinement.Sim.Rmw.bop_spec_all
+#check_std_axioms KrakenRefinement.Sim.Rmw.loadW_all
+#check_std_axioms KrakenRefinement.Sim.Rmw.storeW_all
+#check_std_axioms KrakenRefinement.Sim.Rmw.bop_mr_all
+#check_std_axioms KrakenRefinement.Sim.Rmw.bop_rm_all
+#check_std_axioms KrakenRefinement.Sim.Rmw.bop_mi_all
+#check_std_axioms KrakenRefinement.Sim.Rmw.bop_mr_intro
+#check_std_axioms KrakenRefinement.Sim.Rmw.enc_bop_mr
+#check_std_axioms KrakenRefinement.Sim.Rmw.enc_bop_rm
+#check_std_axioms KrakenRefinement.Sim.Rmw.enc_bop_mi
+#check_std_axioms KrakenRefinement.Sim.Rmw.mem_decode
+#check_std_axioms KrakenRefinement.Sim.Rmw.rmw_finish
+#check_std_axioms KrakenRefinement.Sim.Rmw.rr_finish_all
+#check_std_axioms KrakenRefinement.Sim.Rmw.instrSim_bopMR
+#check_std_axioms KrakenRefinement.Sim.Rmw.instrSim_bopRM
+#check_std_axioms KrakenRefinement.Sim.Rmw.instrSim_bopMI
+#check_std_axioms KrakenRefinement.Sim.Rmw.instrSim_rmwAlu
+#check_std_axioms KrakenRefinement.Sim.Rmw.Classify.rmwAluB_sound
+#check_std_axioms KrakenRefinement.Ext.rmwAlu_le_ext
+#check_std_axioms KrakenRefinement.Ext.rmwAluProg_progIn
+#check_axioms_le KrakenRefinement.Ext.rmwAluProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.rmwAluB_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.rmwAlu_encodable
+#check_std_axioms KrakenRefinement.Ext.startRmw_R
+#check_std_axioms KrakenRefinement.Ext.addMem_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_addMem_witness
+section ConcreteRmwAlu
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_addMem_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteRmwAlu

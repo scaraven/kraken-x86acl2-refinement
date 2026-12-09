@@ -117,6 +117,15 @@ theorem headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX  -- KrakenRef
   3,786 new one-instruction hardware vectors compare the CPU, Kraken and (for all but 130 of
   them) the executed model (`test/hw/README.md`).
 
+### Round 2
+
+- **Stage S4 (read-modify-write, ALU family).** `S_rmwAlu`: `add or and sub xor cmp test` with a
+  memory operand (`[m],r`, `r,[m]`, `[m],imm`) at W8-W64, base + optional index + displacement at
+  address size 64; 80 cells, 76 new (`doc/design/EXTEND-2.md` "Stage S4 as landed" lists them).
+  One read-modify-write library (`rmw_finish`, `KR/Sim/Forms/Rmw/`) serves every cell. Not yet:
+  `adc`/`sbb` memory (22), unary memory (16), shift/rotate memory (48 + 8 excluded for I-6),
+  `shld`/`shrd` memory (8); 1532 hardware vectors for all S4 cells in `test/hw/s4/`.
+
 ## Design
 
 These are the main features of the development.
