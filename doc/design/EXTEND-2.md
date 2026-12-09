@@ -1053,7 +1053,7 @@ are new predicates in a new batch `S_addrAny`, appended to `S_A`.
 | what | count | estimate |
 |---|---|---|
 | bit counts rip-relative/base-less (proved, not admitted, I-70) | 12 cells × 2 modes | a statement change in `UpstreamOps.lean` and one line in `S_addrAny`; under an hour once decided |
-| SSE/VEX memory forms (`movups`/`movaps`/`movdqu`/`movdqa` load and store 8, `vmovups`/`vmovdqu` 6, `paddd`/`pshufd` 2, `vpaddd` 2) and `mulx` (2), rip-relative and base-less, in `S_sse`/`S_C` under `Enc.encX` | 20 cells × 2 modes | about 1 day: an `encX` twin of `enc_gshape` (the VEX prefix carries REX.X/B inverted) and `operand_any` on the VEX decode; the per-form proofs then convert as here |
+| ~~SSE/VEX memory forms and `mulx`, rip-relative and base-less~~ | 20 cells × 2 modes | done in pass 2 (below) |
 | address size 32, the other memory cells outside B-3 (the 39 − 4 above and the 12 bit counts, each at base register) | 47 cells | per cell family about 1-2 hours: an `adr = 67`, `p4 = true` twin of the form's model run (a mechanical rewrite of the proof, as `movsx67_exec_run`) and the E5 Sim pattern |
 | address size 32, base-less and eip-relative operands (B-3 and the four `movsx` forms) | base-less: 26 cells; eip-relative: no encoding | about 1 day for a `GShape` at `memMod .W32` (SIB without base, `dispFits .W32`) and the `p4 = true` effective address without base |
 
@@ -1084,3 +1084,45 @@ read-modify-write forms of stage S4 when they land), the recipe that produced ev
 `run-S7/tools/whole.py` (outside the repository) did steps 1-2 mechanically; S4's
 read-modify-write forms use `operand_ix` with one address for the load and the store, so the
 same substitution applies to both uses.
+
+### Pass 2: the SSE, VEX and `mulx` memory forms at every address-size-64 operand
+
+The 20 `Enc.encX` memory cells the table above left open are proved over any address-size-64
+operand `mA : AddrExpr` and admitted to `S_extX`, so each gains its rip-relative and base-less
+variants (20 cells × 2 modes = 40 new (cell, mode) variants):
+
+| file (`Sim/Forms/AddrAny/`) | predicates | cells |
+|---|---|---|
+| `SseMove.lean` | `SseMovLoadAny`, `SseMovStoreAny` | `movups`/`movaps`/`movdqu`/`movdqa` load and store (8) |
+| `VexMove.lean` | `VexMovLoadAny`, `VexMovStoreAny` | `vmovups`/`vmovdqu` xmm and ymm loads, xmm stores (6) |
+| `SseArith.lean` | `SsePadddMAny`, `SsePshufdMAny` | `paddd`, `pshufd` (2) |
+| `Vpaddd.lean` | `VpadddMXAny`, `VpadddMYAny` | `vpaddd` xmm, ymm (2) |
+| `Mulx.lean` | `MulxM64Any`, `MulxM32Any` | `mulx` W64, W32 (2) |
+
+- *Encoder bridge* (`AddrAny/EncX.lean`): `enc_sseMemAny` and `enc_vexMemAny` give the `GShape`
+  of every `Enc.sseForms` / `Enc.vexForms` encoding at any operand; for VEX the prefix carries
+  `ixX A.idx` and `baseB A` (inverted in the prefix), so an index-only operand with an r8-r15
+  index takes the three-byte `c4` prefix (`addrAnyXProg` has one). The model side is pass 1's
+  `operand_any` unchanged; `pshufd_mem_run_k` (`Model/Lib/AddrAnySse.lean`) is `pshufd_mem_run`
+  with the immediate counted in the effective address (`1#3`), so that a rip-relative `pshufd`
+  addresses from the end of the instruction.
+- *Set*: the batch `S_addrAnyX` (`Sim/Forms/AddrAnyX.lean`) is appended to `S_C` (the `S_extX`
+  disjunction whose forms are proved under `Enc.encX`; `S_sse` itself is unchanged), with
+  `instrSim_addrAnyX` appended to `instrSim_C`. Classifier `addrAnyXB`, sound by
+  `addrAnyXB_sound`; `Ext/AddrAnyX.lean` checks a 20-instruction program cycling through
+  rip-relative, absolute, index-only (r12) and base+index operands, and that the ymm stores
+  (I-7), address size 32, `vmovaps`/`vmovdqa` (upstream operations) and `mulx` W16 are rejected.
+  `extX_not_upstreamOp` and `not_extX_ymm_store` still hold unchanged.
+- *Witness*: `headline_extX_addrAnyX_witness` (`Ext/AddrAnyXWitness.lean`): `mulx` with a
+  rip-relative, an index-only and an absolute operand through `headline_extX`; the 29 bytes are
+  checked by kernel evaluation and equal GNU `as` output.
+- *Hardware* (`test/hw/s7/vec/`, before the proofs): `EmitVec.lean` emits the 20 forms × 5
+  operands (rip-relative, absolute, and three index-only: `rcx*8`, `r9*1` and `r12*2`, the last
+  two with REX.X / VEX.X, `r12*2` with the SIB index field 100) × 2 buffer offsets (0, 4) = 200 cases with Kraken's and the model's result;
+  `sse_any_hw.c` runs them at the same addresses (code at 0x401000, data at 0x10000).
+  `run.out`: 170 agree (CPU = Kraken = model; the 120 moves also against a restated effect),
+  30 `gp-I9` (the legacy aligned `movaps`/`movdqa` load and store, `paddd`, `pshufd` at offset 4:
+  the CPU raises #GP, Kraken refuses the step, the model does not check alignment, I-9), 0 fail;
+  the self-test (moves checked 4 bytes further on) fails all 120 moves.
+- *Count*: `modes.out` now lists 45 of the 57 address-size-64 single-body memory cells with an
+  any-mode predicate in `S_addrAny` or `S_addrAnyX`; the 12 without are the bit counts (I-70).

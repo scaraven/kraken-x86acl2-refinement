@@ -50,6 +50,10 @@ for f in sorted(glob.glob("KrakenRefinement/**/*.lean", recursive=True)):
 
 batch = open("KrakenRefinement/Sim/Forms/AddrAny.lean").read()
 inset = set(re.findall(r"(\w+) i(?: ∨|\n\ntheorem)", batch.split("def S_addrAny")[1].split(":=")[1]))
+# pass 2: the batch `S_addrAnyX` (`Sim/Forms/AddrAnyX.lean`, in `S_C`)
+batchX = open("KrakenRefinement/Sim/Forms/AddrAnyX.lean").read()
+insetX = set(re.findall(r"(\w+) i(?: ∨|\n\n)", batchX.split("def S_addrAnyX")[1].split(":=")[1]))
+inset |= insetX
 anycells = {r[4] for r in rows if r[2] == "any" and r[3] == "W64" and r[0] in inset}
 outset = sorted(r[0] for r in rows if r[2] == "any" and r[0] not in inset)
 print(f"{'predicate':18} {'aw':4} {'mode':5} all-modes  file")
@@ -66,5 +70,5 @@ for c in c64:
         print("  without:", c)
 c32 = sorted({r[4] for r in rows if r[3] == "W32"})
 print(f"any-mode predicates proved but not in S_addrAny: {len(outset)}: {' '.join(outset)}")
-print(f"S_addrAny disjuncts: {len(inset)}")
+print(f"S_addrAny disjuncts: {len(inset - insetX)}; S_addrAnyX disjuncts: {len(insetX)}")
 print(f"address-size-32 memory cells (base register, with or without index): {len(c32)}")

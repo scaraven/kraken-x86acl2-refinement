@@ -73,6 +73,12 @@ MulM64Any          W64  any   yes        Sim/Forms/AddrAny/Mul.lean
 MulM32Any          W64  any   yes        Sim/Forms/AddrAny/Mul.lean
 Imul1M64Any        W64  any   yes        Sim/Forms/AddrAny/Mul.lean
 Imul1M32Any        W64  any   yes        Sim/Forms/AddrAny/Mul.lean
+MulxM64Any         W64  any   yes        Sim/Forms/AddrAny/Mulx.lean
+MulxM32Any         W64  any   yes        Sim/Forms/AddrAny/Mulx.lean
+SsePadddMAny       W64  any   yes        Sim/Forms/AddrAny/SseArith.lean
+SsePshufdMAny      W64  any   yes        Sim/Forms/AddrAny/SseArith.lean
+VpadddMXAny        W64  any   yes        Sim/Forms/AddrAny/Vpaddd.lean
+VpadddMYAny        W64  any   yes        Sim/Forms/AddrAny/Vpaddd.lean
 AdcRM64BD          W64  base  yes        Sim/Forms/AluCarry/RM64.lean
 AdcRM64BI          W64  base  yes        Sim/Forms/AluCarry/RM64.lean
 SbbRM64BD          W64  base  yes        Sim/Forms/AluCarry/RM64.lean
@@ -123,10 +129,10 @@ MulM64             W64  base  yes        Sim/Forms/MemSrc/Mul.lean
 MulM32             W64  base  yes        Sim/Forms/MemSrc/Mul.lean
 Imul1M64           W64  base  yes        Sim/Forms/MemSrc/Mul.lean
 Imul1M32           W64  base  yes        Sim/Forms/MemSrc/Mul.lean
-MulxM64            W64  base  -          Sim/Forms/MemSrc/Mulx.lean
-MulxM32            W64  base  -          Sim/Forms/MemSrc/Mulx.lean
-VpadddMX           W64  base  -          Sim/Forms/MemSrc/Vpaddd.lean
-VpadddMY           W64  base  -          Sim/Forms/MemSrc/Vpaddd.lean
+MulxM64            W64  base  yes        Sim/Forms/MemSrc/Mulx.lean
+MulxM32            W64  base  yes        Sim/Forms/MemSrc/Mulx.lean
+VpadddMX           W64  base  yes        Sim/Forms/MemSrc/Vpaddd.lean
+VpadddMY           W64  base  yes        Sim/Forms/MemSrc/Vpaddd.lean
 MovLoadIdx         W64  base  yes        Sim/Forms/MovIdx.lean
 MovStoreIdx        W64  base  yes        Sim/Forms/MovIdx.lean
 MovLoad            W64  base  yes        Sim/Forms/MovLoad.lean
@@ -141,32 +147,26 @@ MovStore8          W64  base  yes        Sim/Forms/NarrowMem/MovStore.lean
 MovStore16         W64  base  yes        Sim/Forms/NarrowMem/MovStore.lean
 Movzx8M            W64  base  yes        Sim/Forms/NarrowMem/Movzx.lean
 Movzx16M           W64  base  yes        Sim/Forms/NarrowMem/Movzx.lean
-SsePadddM          W64  base  -          Sim/Forms/Sse/ArithMem.lean
-SsePshufdM         W64  base  -          Sim/Forms/Sse/ArithMem.lean
+SsePadddM          W64  base  yes        Sim/Forms/Sse/ArithMem.lean
+SsePshufdM         W64  base  yes        Sim/Forms/Sse/ArithMem.lean
 MovLoad32          W64  base  yes        Sim/Lib/MovLoad32.lean
 MovStore32         W64  base  yes        Sim/Lib/MovStore32.lean
 LeaRip             W64  rip   yes        Sim/Lib/RipRel.lean
 MovLoadRip         W64  rip   yes        Sim/Lib/RipRel.lean
 
-address-size-64 memory cells: 57; with an any-mode predicate: 39; without: 18
-  without: .avx .W64 .W128 (.paddd (.avx (.xmm _)) .mem M)
-  without: .avx .W64 .W128 (.pshufd (.avx (.xmm _)) .mem M _)
-  without: .avx .W64 .W128 (.vpaddd (.avx (.xmm _)) (.avx (.xmm _)) .mem M)
-  without: .avx .W64 .W256 (.vpaddd (.avx (.ymm _)) (.avx (.ymm _)) .mem M)
+address-size-64 memory cells: 57; with an any-mode predicate: 45; without: 12
   without: .regular .W64 .W16 (.bsr (.low _ .W16) .mem M)
   without: .regular .W64 .W16 (.lzcnt (.low _ .W16) .mem M)
   without: .regular .W64 .W16 (.popcnt (.low _ .W16) .mem M)
   without: .regular .W64 .W16 (.tzcnt (.low _ .W16) .mem M)
   without: .regular .W64 .W32 (.bsr (.low _ .W32) .mem M)
   without: .regular .W64 .W32 (.lzcnt (.low _ .W32) .mem M)
-  without: .regular .W64 .W32 (.mulx (.low _ .W32) (.low _ .W32) .mem M)
   without: .regular .W64 .W32 (.popcnt (.low _ .W32) .mem M)
   without: .regular .W64 .W32 (.tzcnt (.low _ .W32) .mem M)
   without: .regular .W64 .W64 (.bsr (.low _ .W64) .mem M)
   without: .regular .W64 .W64 (.lzcnt (.low _ .W64) .mem M)
-  without: .regular .W64 .W64 (.mulx (.low _ .W64) (.low _ .W64) .mem M)
   without: .regular .W64 .W64 (.popcnt (.low _ .W64) .mem M)
   without: .regular .W64 .W64 (.tzcnt (.low _ .W64) .mem M)
 any-mode predicates proved but not in S_addrAny: 12: BsrRM16Any BsrRM32Any BsrRM64Any LzcntRM16Any LzcntRM32Any LzcntRM64Any PopcntRM16Any PopcntRM32Any PopcntRM64Any TzcntRM16Any TzcntRM32Any TzcntRM64Any
-S_addrAny disjuncts: 43
+S_addrAny disjuncts: 43; S_addrAnyX disjuncts: 10
 address-size-32 memory cells (base register, with or without index): 22

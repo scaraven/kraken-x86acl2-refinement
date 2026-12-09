@@ -171,6 +171,9 @@ Each stage of round 2 is recorded in [doc/design/EXTEND-2.md](doc/design/EXTEND-
   plus `movsx r64/r32 ← [m8]/[m16]` at address size 32 (4 cells). The 12 bit-count cells are
   proved at every mode but kept out of the set (I-70). Witness `headline_ext_addrAny_witness`
   (rip-relative, index-only, absolute and address-size-32 loads); hardware vectors in `test/hw/s7/`.
+  Pass 2 (`S_addrAnyX`, appended to `S_C`): the 20 SSE, VEX and `mulx` memory cells under
+  `Enc.encX` at every address-size-64 operand (40 new (cell, mode) variants); witness
+  `headline_extX_addrAnyX_witness`; 200 vectors in `test/hw/s7/vec/`.
 
 ## Design
 
