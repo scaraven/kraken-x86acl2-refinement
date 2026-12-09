@@ -1,0 +1,3 @@
+# hw.py compare --mutate {store,flag} on the run of run.sh (self-test: every mutated vector is caught)
+{"mutation": "store", "classes": {"mutation-not-applicable": 144, "MODEL WRONG": 304}, "missing_results": 0, "model_frame_false": 0, "baseline_agree": {"store": 304}, "caught_among_baseline_agree": {"store": 304}}
+{"mutation": "flag", "classes": {"MODEL WRONG": 448}, "missing_results": 0, "model_frame_false": 0, "baseline_agree": {"CF": 84, "PF": 83, "AF": 26, "ZF": 75, "DF": 85, "OF": 30, "SF": 65}, "caught_among_baseline_agree": {"CF": 84, "PF": 83, "AF": 26, "ZF": 75, "DF": 85, "OF": 30, "SF": 65}}

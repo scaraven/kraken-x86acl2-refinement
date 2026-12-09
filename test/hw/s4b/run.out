@@ -1,0 +1,15 @@
+vectors: 448
+{"mutation": null, "classes": {"agree": 448}, "missing_results": 0, "model_frame_false": 0}
+shd-shld32-cl in         {'agree': 52}
+shd-shld32-imm in        {'agree': 60}
+shd-shld64-cl in         {'agree': 52}
+shd-shld64-imm in        {'agree': 60}
+shd-shrd32-cl in         {'agree': 52}
+shd-shrd32-imm in        {'agree': 60}
+shd-shrd64-cl in         {'agree': 52}
+shd-shrd64-imm in        {'agree': 60}
+vectors per family/tag: {'in shd': 448}
+classes by tag: {'in agree': 448}
+cases without a vector: 0 []
+-in vectors not agreeing: 0
+
