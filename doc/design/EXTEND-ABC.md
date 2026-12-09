@@ -2250,19 +2250,22 @@ Landed (all under `Enc.encX`, proved, axioms `propext`, `Classical.choice`, `Quo
   rip-relative, base-less, address-size-32 memory sources and ymm `paddd`.
 - Changed outside this stage's new files, because they pinned the E13b shape: the lists of
   `Ext.extXB_rejects` (`KR/Ext/SseWitness.lean`) and `Ext.extXVB_mem_cases`
-  (`KR/Ext/SseMemWitness.lean`), whose `paddd`/`pshufd` memory entries are now in `S_extX`; they
+  (`KR/Ext/SseMemWitness.lean`), whose `paddd`/`pshufd` register entries are now in `S_extX`; they
   are replaced by a rip-relative `paddd` and an address-size-32 `pshufd`, still outside.
   `KR/Ext/VexI7.lean` needed no edit. `test/headline/Axioms.lean` gains one import line (in the
   import block) and appended checks.
 - Encoder: unchanged (`Enc.avxForms` already emitted `66 0F FE` and `66 0F 70 ib`; the G-enc
   tables already contain both), so no G-enc rows.
 - Hardware: `test/hw/sse/arith/` (CPU AMD EPYC 9254). Register forms (`run_arith.sh`,
-  `run_arith.out`): 96 cases (8 register pairs including xmm8-15 and equal registers × `paddd`
-  and 11 `pshufd` immediates), CPU = Kraken on all 96, model = Kraken on all 96; self-tests fail
-  on 96/96 (CPU) and 94/96 (model; the 2 survivors are `pshufd` 0xe4 with equal registers, a
+  `run_arith.out`): 104 cases (8 register pairs including xmm8-15 and equal registers × `paddd`
+  and 12 `pshufd` immediates, two of them written as negative values), CPU = Kraken on all 104,
+  model = Kraken on all 104 (zmm0-15, rip and rflags); self-tests fail on 104/104 (CPU) and
+  102/104 (model; the 2 survivors are `pshufd` 0xe4 with equal registers, a
   no-op). Memory forms (`run_arith_mem.sh`, `run_arith_mem.out`, runner `test/hw/sse/mem/
   sse_mem_hw.c`): 144 cases (`paddd`, `pshufd` 0x1b, 0x39 × xmm3, xmm9 × E13b's eight addressing
-  forms × offsets 0, 4, 8); 48 aligned agree on all three, 96 misaligned are CPU #GP / Kraken
+  forms × offsets 0, 4, 8); 48 aligned agree on all three (zmm0-15 and the buffer; the model's
+  result counts only if its rip is past the instruction and its rflags are unchanged, a check
+  that fails on all 144 when the expected rip is moved by 1), 96 misaligned are CPU #GP / Kraken
   `gp_unaligned` / model completes (I-9); the self-test fails on all 48 aligned.
 - No new model defect: the model's lane order and immediate decoding agree with Kraken and the
   CPU on every case run, and `pshufd_eq` proves the lane selection for all inputs.
@@ -2272,4 +2275,11 @@ Not done, with the blocker and a cost estimate each:
   E13b's moves). For `pshufd` rip-relative, the model's displacement base counts the immediate
   byte (`num_imm_bytes = 1`), so the bridge must add 1 to the rip-relative target; Kraken's
   `rngOf k` already ends after the immediate. Cost: about 1 row, shared with E13b's item.
+- **A `headline_extX` witness through a memory-form step** (`paddd xmm, [rdi]` or `pshufd` with a
+  memory source). The kernel-checked non-vacuity program `arithProg` has register forms only; for
+  `SseArithM` the evidence that Kraken's aligned step is not `False` is the executed hardware
+  harness (48 aligned cases) and the classifier tests. Template: E13b's `memProg`/`memHost` in
+  `KR/Ext/SseMemWitness.lean` (an aligned 16-byte data page at 0x600000, `startMem16_R`,
+  `CodeDisjoint`). Cost: one new witness file of about 280 lines, mostly copied, about a quarter
+  of a row.
 - `paddd`/`pshufd` at `AvxWidth.W256` or VEX encodings: not A-15 (group C).

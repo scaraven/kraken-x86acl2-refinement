@@ -20,7 +20,9 @@ rsp = r8 = B + off - 0x10, rdx = B + off - 0x1000, where B is the buffer's addre
 64-byte aligned on the CPU; there rbp and rsp are set from r9 and r8 by a prologue around the
 instruction, see `sse_mem_hw.c`). Kraken runs one step (`Instr.interp`, executed); the
 model runs one `x86_fetch_decode_execute` (`runModel 1`) from `buildσ` with the instruction bytes
-at 0x401000 and the 64 buffer bytes as data memory.
+at 0x401000 and the 64 buffer bytes as data memory. The model's result is reported as `ok` only if
+its rip after the step is 0x401000 + length and its rflags are unchanged (as `ModelArith.lean`
+checks for the register forms); otherwise it is `fault model-rip` or `fault model-rflags`.
 -/
 
 open Lean KrakenRefinement KrakenRefinement.Programs KrakenRefinement.Check KrakenRefinement.Exec
@@ -103,6 +105,8 @@ def modelAfter (bs : List UInt8) (off : Nat) : String :=
   let σ := buildσ cl L ⟨start off, 0x401000⟩ ()
   match runModel 1 σ with
   | .ok σ' =>
+    if xrip σ' != some (0x401000 + bs.length) then "fault model-rip" else
+    if xflags σ' != xflags σ then "fault model-rflags" else
     match σ'.regs.get? .zmms with
     | some Z =>
       let z : RegZmms := (List.range 16).foldl (fun z k => z.set512 (regs.getD k .mm0) (Z[k]!)) {}

@@ -5,7 +5,8 @@ Stage E14 hardware cases for the legacy SSE `paddd xmm, xmm` and `pshufd xmm, xm
 (`SseArithRR`): register pairs with low registers, REX.R (destination ≥ 8), REX.B (source ≥ 8),
 both, and repeated registers; for `pshufd` twelve immediates (identity, reversal, broadcasts,
 rotations, and immediates written as negative values or label-free expressions, which the encoder
-truncates to a byte). One line per case, in the format of `test/hw/vex/EmitPadd.lean` (run by
+truncates to a byte; every immediate here denotes a distinct byte, and `emit` skips any case whose
+bytes were already emitted). One line per case, in the format of `test/hw/vex/EmitPadd.lean` (run by
 `test/hw/sse/sse_hw.c`): name, hex bytes, destination, source, the immediate byte (0 for `paddd`),
 then Kraken's result zmm0..zmm15 (64 bytes each) after one step of `Instr.interp` (executed) from
 the start registers `seed`. The bytes are those `Enc.encodeAtX` emits under the default hint.
@@ -53,7 +54,7 @@ def pairs : List (Nat × Nat) :=
 def imms : List (ConstExpr × Nat) :=
   [(.int64 0x00, 0x00), (.int64 0x1b, 0x1b), (.int64 0xe4, 0xe4), (.int64 0xff, 0xff),
    (.int64 0x4e, 0x4e), (.int64 0xb1, 0xb1), (.int64 0x39, 0x39), (.int64 0x93, 0x93),
-   (.int64 0x27, 0x27), (.int64 (-1), 0xff), (.int64 (-128), 0x80),
+   (.int64 0x27, 0x27), (.int64 (-2), 0xfe), (.int64 (-128), 0x80),
    (.sub (.int64 0x100) (.int64 0x8d), 0x73)]
 
 def emit (seen : IO.Ref (List (List UInt8))) (nm : String) (i : Instr) (a b ib : Nat) :

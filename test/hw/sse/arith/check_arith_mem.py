@@ -2,7 +2,9 @@
 `Instr.interp`) and the x86isa model (`runModel 1`), all from the same start state.
 
 Expected classes:
-  agree     CPU, Kraken and the model give the same zmm0..zmm15 and buffer bytes.
+  agree     CPU, Kraken and the model give the same zmm0..zmm15 and buffer bytes (EmitArithMem.lean
+            reports the model as `ok` only if its rip is past the instruction and its rflags are
+            unchanged).
   gp-I9     the CPU raises #GP (SIGSEGV, si_code 128) and Kraken's step is `gp_unaligned`
             (`False` in `Effects.All`), while the model completes the access: legacy SSE `paddd`
             and `pshufd` require a 16-byte aligned memory operand, which the model does not check
