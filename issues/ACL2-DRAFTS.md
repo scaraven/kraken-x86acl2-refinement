@@ -1,4 +1,6 @@
-# Draft issues for acl2/acl2 (not posted)
+# Issues for acl2/acl2
+
+Posted 2026-12-09: I-9 as [acl2/acl2#2122](https://github.com/acl2/acl2/issues/2122), I-1b as [acl2/acl2#2123](https://github.com/acl2/acl2/issues/2123).
 
 | draft | bug | reproducer |
 |---|---|---|
