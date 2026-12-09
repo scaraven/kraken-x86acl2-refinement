@@ -211,7 +211,8 @@ The design, the decisions (D-A to D-R) and the measured costs are in
 [doc/DESIGN.md](doc/DESIGN.md). The evidence for the ae850bda headline is in
 [doc/evidence/headline.md](doc/evidence/headline.md). A readable report is
 at [doc/report/headline-report.html](doc/report/headline-report.html) (regenerated
-after stages ELF, LIFT, HW and COMPOSE).
+after stages ELF, LIFT, HW and COMPOSE); the extension to groups A, B and C is reported in
+[doc/report/extension-report.html](doc/report/extension-report.html).
 
 ## Bugs found
 

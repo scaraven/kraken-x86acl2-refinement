@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kraken Refinement: Extension to A, B and C</title>
+<meta name="claude:search" content="A technical report on extending a Lean 4 refinement proof between the Kraken x86-64 semantics and the x86isa reference model from the 74 instruction forms leanXMSS uses to 282 forms: carry arithmetic, shifts and rotates, narrow widths, bit tests, string instructions with rep, 32-bit addressing, legacy SSE integer instructions and AVX (VEX) moves, adds and mulx. It explains the two new headline theorems, coverage per instruction group, the model bugs found and confirmed on hardware, what is excluded and why, and how the work was staged and reviewed. Also known as a formal verification coverage report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical write-up for engineers who will act on it; conclusion first, calm text
+   IDEA the same annual-report look as the headline report: one flat coverage mass per instruction group
+   PICTURE four strips, one per group (A scalar, A legacy SSE, B, C), proved in vermilion, gaps in grey; beside it the nested sets
+   COLOUR white / near-black, vermilion #ff4a1c for proved, grey for not proved; night on #120d0b
+   TYPE Sofia Sans Condensed 800 for titles and figures + Instrument Sans for text
+   LAYOUT title across the top, strips full width, sets diagram and key figures side by side; stacks below 600px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#121212,#f3ece8);--mute:light-dark(#5d5a58,#b4aaa4);--rule:light-dark(#e4e0dd,#3a302b);--hot:light-dark(#ff4a1c,#ff6a41);--cold:light-dark(#cfcac6,#4a3f3a);--panel:light-dark(#f6f3f1,#1d1613);--warn:light-dark(#8a2a0e,#ffb59f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0 0 .45em;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);max-width:22ch}
+h2{font-size:clamp(26px,3vw,34px);margin-top:.2em}
+h3{font-size:21px;font-weight:700}
+p{margin:0 0 1em;max-width:70ch}
+.lede{font-size:18px;max-width:64ch}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px}
+code{overflow-wrap:anywhere}
+pre{background:var(--panel);border:1px solid var(--rule);padding:14px 16px;overflow-x:auto;line-height:1.5;margin:0 0 1em}
+nav.scroll{display:flex;gap:18px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule);font-size:15px;white-space:nowrap;background:var(--bg)}
+nav.scroll a{color:var(--ink);text-decoration:none;flex:none}nav.scroll a:hover{color:var(--hot)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2}}
+.strip{display:flex;height:clamp(110px,16vw,170px);width:100%;margin:22px 0 8px}
+.seg{position:relative;border-right:2px solid var(--bg);display:flex;align-items:flex-end;padding:8px;color:#fff;font-weight:600;font-size:14px;overflow:hidden}
+.seg.cov{background:var(--hot)}.seg.gap{background:var(--cold);color:var(--ink)}
+.seg span{white-space:nowrap}
+.gen{font-size:14px;color:var(--mute);margin:18px 0 -14px;font-weight:600}
+.seglab{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start;margin-top:18px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:18px 24px;margin:6px 0 18px}
+.fig1 b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:clamp(34px,4vw,46px);line-height:1}
+.fig1 small{color:var(--mute);font-size:14px;display:block;margin-top:4px}
+figure{margin:0}figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+svg.sq{width:100%;height:auto;color:var(--ink);display:block}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.scrollt{overflow-x:auto;margin:0 0 1.2em}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--rule)}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}
+.k{color:var(--hot)}.m{color:var(--mute)}
+.worth{font-weight:600;white-space:nowrap}
+.yes{color:var(--hot)}.no{color:var(--mute)}
+.call{background:var(--panel);border-left:4px solid var(--hot);padding:16px 20px;margin:0 0 1.2em}
+.call p:last-child{margin:0}
+ul.tight{margin:0 0 1em;padding-left:1.2em}ul.tight li{margin:.25em 0;max-width:70ch}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
+@media(max-width:860px){.top,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:12.5px}.stack td:empty{display:none}.seg{font-size:12px;padding:5px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band" style="padding-bottom:16px">
+<div class="wrap">
+<h1>The Kraken refinement now covers 282 instruction forms, up from the 74 leanXMSS needed</h1>
+<p class="lede">The refinement theorem says that whatever Kraken proves about a program also happens in the x86isa reference model. Until now it held for the 74 instruction forms the leanXMSS verifier uses. It now holds for 208 more: carry arithmetic, shifts and rotates, 8- and 16-bit operations, bit tests, <code>rep movs</code>/<code>rep stos</code>, 32-bit addressing, legacy SSE integer instructions and AVX moves, adds and <code>mulx</code>. That is 208 of the 216 forms the design brief planned. Every theorem is checked by the Lean kernel with only the three standard axioms, and no new hypothesis was added to the statement. Along the way the work found three new bugs in the reference model, all confirmed on this CPU, and kept the instructions they affect out of the theorem.</p>
+
+<div class="gen">A, scalar: 115 of 119 planned forms</div>
+<div class="strip" id="stA" role="img" aria-label="Group A scalar: 115 of 119 planned forms proved; 4 bts forms not proved because of model bug I-8."></div>
+<div class="gen">A, legacy SSE: 16 of 16</div>
+<div class="strip" id="stS" style="height:clamp(48px,6vw,64px)" role="img" aria-label="Group A legacy SSE: all 16 planned forms proved."></div>
+<div class="gen">B, needs care: 62 of 62</div>
+<div class="strip" id="stB" style="height:clamp(64px,9vw,96px)" role="img" aria-label="Group B: all 62 planned forms proved: rep strings, narrow rotates at safe counts, 32-bit addressing."></div>
+<div class="gen">C, AVX (VEX): 15 of 19</div>
+<div class="strip" id="stC" style="height:clamp(48px,6vw,64px)" role="img" aria-label="Group C: 15 of 19 planned forms proved; vpaddd and mulx with a memory source (4) not reached."></div>
+<div class="seglab"><span><b class="k">■</b> proved under <code>headline_ext</code> / <code>headline_extX</code></span><span><b class="m">■</b> planned, not proved: <code>bts</code> (model bug I-8) and <code>vpaddd</code>/<code>mulx</code> with a memory source (not reached)</span></div>
+
+<div class="top">
+<div>
+<div class="figs">
+<div class="fig1"><b>208</b><small>new instruction forms proved, of 216 planned (74 → 282)</small></div>
+<div class="fig1"><b>3</b><small>new bugs in the reference model, all reproduced on the CPU (I-7, I-8, I-9)</small></div>
+<div class="fig1"><b>3,786</b><small>new hardware vectors: CPU against Kraken and, for all but 130, the executed model</small></div>
+<div class="fig1"><b>488</b><small>theorems in the axiom audit; 0 <code>sorry</code>, new axioms or <code>native_decide</code></small></div>
+</div>
+<p>Repository: <a href="https://github.com/scaraven/kraken-x86acl2-refinement"><code>kraken-x86acl2-refinement</code></a>, branch <code>main</code>, code at commit <code>2a499dd</code>. <code>lake build</code> checks the refinement (1,215 jobs); <code>compose/</code> still composes leanVM's <code>verify_correct</code> with it (3,184 jobs, 132 theorems). The plan is <code>doc/design/EXTEND-ABC.md</code>.</p>
+</div>
+<figure>
+<svg class="sq" viewBox="0 0 460 300" role="img" aria-label="Nested instruction sets. S_xmss3a20, the 74 original forms, sits inside S_ext, which adds groups A scalar and B under the original encoder. S_ext sits inside S_extX, which adds legacy SSE and VEX under the extended encoder.">
+<rect x="10" y="10" width="440" height="280" fill="none" stroke="#ff4a1c" stroke-width="3"/>
+<text x="24" y="36" font-size="16" fill="currentColor" font-weight="600">S_extX</text>
+<text x="24" y="56" font-size="12.5" fill="currentColor" opacity=".75">+ A legacy SSE 16 · C (VEX) 15 · encoder Enc.encX</text>
+<rect x="34" y="72" width="392" height="200" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="48" y="98" font-size="16" fill="currentColor" font-weight="600">S_ext</text>
+<text x="48" y="118" font-size="12.5" fill="currentColor" opacity=".75">+ A scalar 115 · B 62 · encoder Enc.enc</text>
+<rect x="58" y="136" width="200" height="116" fill="#ff4a1c" stroke="#ff4a1c" stroke-width="2"/>
+<text x="158" y="186" font-size="16" fill="#fff" text-anchor="middle" font-weight="600">S_xmss3a20</text>
+<text x="158" y="208" font-size="12.5" fill="#fff" text-anchor="middle">74 forms, leanXMSS</text>
+<text x="342" y="186" font-size="12.5" fill="currentColor" text-anchor="middle">old headlines</text>
+<text x="342" y="204" font-size="12.5" fill="currentColor" text-anchor="middle">re-derived from</text>
+<text x="342" y="222" font-size="12.5" fill="currentColor" text-anchor="middle">the new ones</text>
+</svg>
+<figcaption>Each set contains the one inside it, and each headline is proved for its set. The original <code>headline</code>, <code>headline_990</code> and <code>headline_sig</code> keep their own proofs and also follow from the new ones.</figcaption>
+</figure>
+</div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections"><a href="#theorem">The theorems</a><a href="#groups">What A, B and C are</a><a href="#bugs">Model bugs</a><a href="#out">What is left out</a><a href="#how">How it was built</a><a href="#evidence">Testing</a><a href="#next">Not done</a><a href="#files">Files</a></nav>
+
+<section class="band" id="theorem"><div class="wrap two">
+<div>
+<h2>Two new headlines, same statement shape, bigger sets</h2>
+<p>The statement did not change. It is still <code>RefinementFor E S</code>: for any program whose instructions are in <code>S</code> and whose layout the encoder <code>E</code> accepts, if Kraken proves every run reaches <code>post</code>, the model runs without a fault to a state that agrees with one satisfying <code>post</code>. Only <code>S</code> grew, and for vector instructions, the encoder.</p>
+<p><b>Why a second encoder.</b> The original encoder only emits bytes for scalar instructions. Changing it would change the meaning of every existing theorem, so the vector work uses a separate encoder, <code>Enc.encX</code>, which emits the same bytes for scalar instructions and adds SSE and VEX encodings. One lemma, <code>instrSim_transfer</code> (about 235 lines), carries every scalar proof over to the new encoder, so programs that mix scalar and vector instructions are covered without re-proving anything.</p>
+<p><b>The plain-step route.</b> As before, Kraken does not check that pc and rsp stay canonical, so the headline needs that as a premise; the lift removes it. The lift's stack check was generalised (<code>StackDisciplineX</code>) so that string instructions, vector instructions and indirect jumps no longer reject a program.</p>
+</div>
+<div>
+<div class="scrollt"><table>
+<thead><tr><th>Theorem</th><th>What it says</th></tr></thead>
+<tbody>
+<tr><td><code>headline_ext</code></td><td><code>RefinementFor Enc.enc S_ext</code>: the 74 original forms plus groups A scalar and B</td></tr>
+<tr><td><code>headline_extX</code></td><td><code>RefinementFor Enc.encX S_extX</code>: also legacy SSE and VEX, under the extended encoder</td></tr>
+<tr><td><code>headline_ext_step1X</code>, <code>headline_extX_step1X</code>, <code>headline_ext_retX</code></td><td>The same from Kraken's plain <code>step1</code>, for every program that passes the widened stack check</td></tr>
+<tr><td><code>headline_of_ext</code>, <code>headline_990_of_ext</code>, <code>headline_of_extX</code>, …</td><td>The original theorems follow from the new ones</td></tr>
+<tr><td><code>instrSim_transfer</code>, <code>refinementFor_enc_restrict</code></td><td>Proofs move between the two encoders</td></tr>
+<tr><td><code>not_extX_ymm_store</code></td><td>No instruction in <code>S_extX</code> is a ymm store (the I-7 exclusion is enforced, not just documented)</td></tr>
+<tr><td>one <code>…_witness</code> per stage</td><td>A real program in the set, laid out and encoded, run through the headline: the new sets are not vacuous</td></tr>
+</tbody></table></div>
+</div>
+</div></section>
+
+<section class="band" id="groups" style="background:var(--panel)"><div class="wrap">
+<h2>A was routine, B needed new arguments, C needed a new encoder</h2>
+<div class="scrollt"><table class="stack">
+<thead><tr><th>Group</th><th>What it is</th><th class="n">Proved</th><th>What was hard</th></tr></thead>
+<tbody>
+<tr><td><b>A scalar</b></td><td><code>adc</code>/<code>sbb</code>, <code>neg</code>/<code>dec</code>/<code>mul</code>/<code>imul</code>, 27 shifts and rotates, <code>movsx</code>, <code>bswap</code>, <code>cld</code>/<code>std</code>, multi-byte <code>nop</code>, <code>jmp</code>/<code>call</code> through a register or memory, <code>bt</code>, 32-bit register forms, 8- and 16-bit ALU operations including <code>ah</code>..<code>bh</code></td><td class="n">115 / 119</td><td>Mostly volume. The high-byte registers and the 0x66 prefix needed a library of their own.</td></tr>
+<tr><td><b>A legacy SSE</b></td><td><code>movups</code>, <code>movaps</code>, <code>movdqu</code>, <code>movdqa</code> (register and memory), <code>paddd</code>, <code>pshufd</code></td><td class="n">16 / 16</td><td>Alignment. Kraken treats an unaligned <code>movaps</code> as impossible, so only aligned addresses need a proof.</td></tr>
+<tr><td><b>B</b></td><td><code>rep movs</code>/<code>rep stos</code> at every width; 8- and 16-bit rotates; 32-bit address size</td><td class="n">62 / 62</td><td><code>rep</code>: Kraken does all iterations in one step, the model one per step, so one Kraken step is matched by as many model steps as the count. Rotates: only at counts where the model is right.</td></tr>
+<tr><td><b>C (AVX)</b></td><td><code>vmovups</code>/<code>vmovdqu</code> (xmm and ymm, loads, xmm stores), <code>vzeroupper</code>, <code>vpaddd</code>, <code>mulx</code></td><td class="n">15 / 19</td><td>The model's VEX decoder had no lemmas; a reusable decode library came first. No change to the CPU configuration the theorem pins was needed.</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="bugs"><div class="wrap">
+<h2>Three new reference-model bugs, each confirmed on the CPU and kept out of the theorem</h2>
+<p>When an instruction turned out to be wrong in the model, the stage did not force a proof. It recorded a counterexample, ran it on this CPU (AMD EPYC 9254), and wrote the bad cases out of the instruction set as a condition the kernel checks. A wrong case cannot slip into a theorem unnoticed.</p>
+<div class="scrollt"><table class="stack">
+<thead><tr><th>Issue</th><th>What the model does wrong</th><th>Evidence</th><th>Handling</th></tr></thead>
+<tbody>
+<tr><td><span class="tag">I-6</span> known</td><td>8- and 16-bit <code>rol</code>/<code>ror</code> at a count above the width shift instead of rotating; the work found <code>rcl</code>/<code>rcr</code> do the same</td><td>192 of 224 vectors at excluded counts wrong; all 384 at admitted counts agree</td><td>Only literal counts up to the width are in the set</td></tr>
+<tr><td><span class="tag">I-7</span> new</td><td>A ymm store (<code>vmovups [m], ymm</code>) writes the low 16 bytes and 16 zero bytes</td><td>All 108 ymm-store vectors wrong in the model; CPU and Kraken agree</td><td>Excluded; <code>not_extX_ymm_store</code> proves no form in the set is one</td></tr>
+<tr><td><span class="tag">I-8</span> new</td><td><code>bts</code> writes 0 or −1 instead of setting one bit (the same code serves <code>btr</code>/<code>btc</code>)</td><td>Hardware vectors</td><td><code>bts</code> excluded; <code>bt</code>, which only reads, is proved</td></tr>
+<tr><td><span class="tag">I-9</span> new</td><td>A misaligned <code>movaps</code>/<code>movdqa</code> completes; the CPU raises #GP</td><td>All 128 misaligned vectors: CPU faults, model completes</td><td>No exclusion needed: Kraken has no step there, so the theorem asks nothing</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="out" style="background:var(--panel)"><div class="wrap">
+<h2>What is deliberately left out</h2>
+<ul class="tight">
+<li><b>Model bugs:</b> the I-6 rotates, the I-7 ymm stores, <code>bts</code> (I-8). These would make the theorem false.</li>
+<li><b>Not reached:</b> <code>vpaddd</code> and <code>mulx</code> with a memory source (4 forms). The register forms are proved; the memory forms reuse the same libraries.</li>
+<li><b>Addressing modes:</b> new memory forms take a base register plus an optional index. Rip-relative and base-less operands (94 variants) and address size 16 are not covered.</li>
+<li><b>The long tail:</b> 269 further cells of the same operations, mostly read-modify-write memory destinations. The brief chose not to plan them (decision D-P).</li>
+<li><b>Out of reach:</b> instructions the model does not implement at all (legacy three-byte opcodes such as <code>pshufb</code> and <code>sha256*</code>, AVX-512, SSE floating point), and instructions Kraken does not have.</li>
+</ul>
+</div></section>
+
+<section class="band" id="how"><div class="wrap two">
+<div>
+<h2>Built in 18 reviewed stages, merged one at a time</h2>
+<p>A design brief, itself adversarially reviewed, fixed the 216 forms, the statements and the stage plan. Each stage then ran in its own git worktree. An implementer wrote the proofs and a written <i>defence</i> of its decisions, and an independent reviewer on a different model attacked both the code and the defence. Fixes and re-reviews repeated until a round came back clean. After each merge, <code>main</code> was rebuilt and the axiom audit rerun.</p>
+<p>Reviews mattered. They made stages finish forms they had deferred without a reason (E1, E11's <code>bt</code>), required hardware vectors before proofs (E4), caught a proof that would have broken when merged with another stage (E10), and caught documents that claimed twice the coverage actually proved (E10). Several stages ran out of budget and landed only part of their scope with costs recorded (E8, E10, E12, E13a, E13b). Follow-up stages (E11, E12, E13a/b, E14, E15) finished the work.</p>
+</div>
+<div>
+<div class="scrollt"><table>
+<thead><tr><th>Stage</th><th>Content</th><th class="n">Forms</th></tr></thead>
+<tbody>
+<tr><td>E0, EL, E9</td><td>Set protocol; stack check for the lift; extended encoder and transfer lemma</td><td class="n">—</td></tr>
+<tr><td>E1–E4</td><td>Carry arithmetic, 32-bit forms, unary ops, shifts, misc.</td><td class="n">78</td></tr>
+<tr><td>E5</td><td>Address size 32</td><td class="n">22</td></tr>
+<tr><td>E6</td><td><code>movs</code>/<code>stos</code>, with and without <code>rep</code></td><td class="n">32</td></tr>
+<tr><td>E7</td><td>8/16-bit rotates</td><td class="n">8</td></tr>
+<tr><td>E8, E11</td><td>8/16-bit ALU; <code>bt</code></td><td class="n">37</td></tr>
+<tr><td>E10, E13b, E14</td><td>Legacy SSE; <code>headline_extX</code></td><td class="n">16</td></tr>
+<tr><td>E12, E13a, E15</td><td>VEX decode library and C forms</td><td class="n">15</td></tr>
+<tr><td><b>total</b></td><td></td><td class="n"><b>208</b></td></tr>
+</tbody></table></div>
+</div>
+</div></section>
+
+<section class="band" id="evidence" style="background:var(--panel)"><div class="wrap">
+<h2>Every new form was run on the CPU as well as proved</h2>
+<p>The proof only shows that Kraken agrees with the model. Hardware vectors check the model too. Each runs one instruction from a seeded state on the CPU, in Kraken and, for 3,656 of the 3,786, in the executed model, and compares registers, flags and memory, treating flags the architecture leaves undefined as don't-care. A mutation self-test confirms that the comparison catches injected faults. Encodings were also compared byte for byte with GNU as and LLVM.</p>
+<p>Every stage also has a kernel-checked non-vacuity witness: a laid-out program in the set, run through at least one new form, with the headline applied to it. This shows that the new sets admit real programs and that Kraken's step on them is not <code>False</code>. The one exception is stage E13a (<code>vpaddd</code>, <code>mulx</code>), whose witness is laid out and encoded but not stepped.</p>
+</div></section>
+
+<section class="band" id="next"><div class="wrap">
+<h2>Not done, in order of value</h2>
+<ul class="tight">
+<li><b>Report I-7, I-8 and I-9 upstream</b> (x86isa / sail-x86-from-acl2), after checking whether ACL2 x86isa or the translation is at fault. Nothing has been posted.</li>
+<li><b>The 4 memory-source forms</b> of <code>vpaddd</code> and <code>mulx</code>, and rip-relative operands for the new memory forms: the libraries exist, so the cost is mostly proof volume.</li>
+<li><b>leanVM with wider target flags</b>: re-run the corpus survey (SSE, x86-64-v3) against <code>S_extX</code> to measure how much of the slice is now covered.</li>
+<li><b>Lockstep cells and mutation self-tests</b> in <code>test/lockstep3</code> for the new families; the hardware harness covers them now.</li>
+</ul>
+</div></section>
+
+<footer class="band" id="files"><div class="wrap">
+<h3>Files</h3>
+<ul class="tight">
+<li>Plan and final coverage: <code>doc/design/EXTEND-ABC.md</code> (§0, §5.1 final coverage table, §5.3 stages as landed); status: <code>doc/DESIGN.md</code> §6.8, issues §7.</li>
+<li>Theorems: <code>KrakenRefinement/HeadlineExt.lean</code>, <code>HeadlineExtX.lean</code>, <code>Ext/Set.lean</code>, <code>Ext/SetX.lean</code>, <code>Ext/Lift/</code>, <code>Glue/EncTransfer.lean</code>; forms under <code>Sim/Forms/</code> and <code>Model/Forms/</code>.</li>
+<li>Audit: <code>test/headline/Axioms.lean</code> (488 theorems). Hardware: <code>test/hw/</code>. Encoder gate: <code>test/genc/</code>. Issues: <code>issues/7-…</code>, <code>8-…</code>, <code>9-…</code>.</li>
+<li>The earlier report on the leanXMSS headline: <code>doc/report/headline-report.html</code>.</li>
+</ul>
+<p>Written by Claude Code (Claude Opus 5.5) from the repository at commit <code>2a499dd</code>.</p>
+</div></footer>
+
+<script>
+{
+const fill=(id,segs,minLab)=>{const total=segs.reduce((a,p)=>a+p[1],0);document.getElementById(id).innerHTML=segs.map(p=>{const w=(100*p[1]/total).toFixed(3);const lab=p[1]>=minLab?`<span>${p[0]} ${p[1]}</span>`:'';return `<div class="seg ${p[2]?'cov':'gap'}" style="width:${w}%" title="${p[0]}: ${p[1]} forms">${lab}</div>`}).join('')};
+fill('stA',[["adc/sbb",10,1],["32-bit",17,1],["unary",8,1],["shifts",27,1],["misc",16,1],["bt",4,1],["bts",4,0],["narrow r,r",21,1],["narrow r,imm",12,1]],8);
+fill('stS',[["moves",12,1],["paddd, pshufd",4,1]],4);
+fill('stB',[["rep strings",32,1],["rotates",8,1],["addr32",22,1]],8);
+fill('stC',[["moves",10,1],["vzeroupper",1,1],["vpaddd",2,1],["vpaddd [m]",2,0],["mulx",2,1],["mulx [m]",2,0]],2);
+}
+</script>
+</body>
+</html>
