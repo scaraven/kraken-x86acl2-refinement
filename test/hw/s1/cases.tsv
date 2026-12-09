@@ -1,0 +1,369 @@
+# Stage S1 (doc/design/EXTEND-2.md "Stage S1 as landed"): the operations upstream Kraken added,
+# scalar forms, encoded by Enc.enc. tzcnt/lzcnt (CF = source zero, ZF = result zero, PF AF SF OF
+# undefined), popcnt (ZF = source zero, CF PF AF SF OF cleared), bsr (ZF = source zero, CF PF AF SF
+# OF undefined; with a zero source Kraken and the model leave the destination unchanged), at 16, 32
+# and 64 bits; sources 0, 1, the top bit, all ones, mixed values with set bits above the operand
+# width, register and memory (heap via r12 with an index, and the stack); the destination
+# prefilled with garbage (bsr with a zero source must keep it, including its upper half at 32
+# bits). xchg: 8-bit with ah..bh, sil and REX registers; 16/32/64-bit through 87 /r in both
+# orders (hint=swap), through 90+r (accumulator) and through 87 with hint=noacc; xchg %eax,%eax
+# (87 c0, clears the upper half); xchg with memory (*_mem, not in the proved set).
+tzcnt16_zero_9_2	tzcnt %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0x0	0000
+tzcnt16_zero_1_15	tzcnt %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0x0	1111
+tzcnt16_zero_3_3	tzcnt %bx, %bx	rbx=0x0	0101
+tzcnt16_one_9_2	tzcnt %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0x1	1010
+tzcnt16_one_1_15	tzcnt %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0x1	0000
+tzcnt16_one_3_3	tzcnt %bx, %bx	rbx=0x1	1111
+tzcnt16_top_9_2	tzcnt %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0x8000	0101
+tzcnt16_top_1_15	tzcnt %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0x8000	1010
+tzcnt16_top_3_3	tzcnt %bx, %bx	rbx=0x8000	0000
+tzcnt16_ones_9_2	tzcnt %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0xffffffffffffffff	1111
+tzcnt16_ones_1_15	tzcnt %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0xffffffffffffffff	0101
+tzcnt16_ones_3_3	tzcnt %bx, %bx	rbx=0xffffffffffffffff	1010
+tzcnt16_mix_9_2	tzcnt %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0xf0f00f0000a5a00	0000
+tzcnt16_mix_1_15	tzcnt %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0xf0f00f0000a5a00	1111
+tzcnt16_mix_3_3	tzcnt %bx, %bx	rbx=0xf0f00f0000a5a00	0101
+tzcnt16_hi_9_2	tzcnt %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0x8000000000000000	1010
+tzcnt16_hi_1_15	tzcnt %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0x8000000000000000	0000
+tzcnt16_hi_3_3	tzcnt %bx, %bx	rbx=0x8000000000000000	1111
+tzcnt16_m_ix_zero	tzcnt 4(%r12,%rcx,2), %r9w	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	0101	0x7ffe00001024=0x0000
+tzcnt16_m_sp_zero	tzcnt 16(%rsp), %ax	rax=0xdeadbeefcafef00d	0101	0x7ffecafee208=0x0000
+tzcnt16_m_ix_top	tzcnt 4(%r12,%rcx,2), %r9w	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	1010	0x7ffe00001024=0x8000
+tzcnt16_m_sp_top	tzcnt 16(%rsp), %ax	rax=0xdeadbeefcafef00d	1010	0x7ffecafee208=0x8000
+tzcnt16_m_ix_mix	tzcnt 4(%r12,%rcx,2), %r9w	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	0000	0x7ffe00001024=0x5a00
+tzcnt16_m_sp_mix	tzcnt 16(%rsp), %ax	rax=0xdeadbeefcafef00d	0000	0x7ffecafee208=0x5a00
+tzcnt32_zero_9_2	tzcnt %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0x0	1111
+tzcnt32_zero_1_15	tzcnt %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0x0	0101
+tzcnt32_zero_3_3	tzcnt %ebx, %ebx	rbx=0x0	1010
+tzcnt32_one_9_2	tzcnt %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0x1	0000
+tzcnt32_one_1_15	tzcnt %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0x1	1111
+tzcnt32_one_3_3	tzcnt %ebx, %ebx	rbx=0x1	0101
+tzcnt32_top_9_2	tzcnt %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0x80000000	1010
+tzcnt32_top_1_15	tzcnt %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0x80000000	0000
+tzcnt32_top_3_3	tzcnt %ebx, %ebx	rbx=0x80000000	1111
+tzcnt32_ones_9_2	tzcnt %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0xffffffffffffffff	0101
+tzcnt32_ones_1_15	tzcnt %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0xffffffffffffffff	1010
+tzcnt32_ones_3_3	tzcnt %ebx, %ebx	rbx=0xffffffffffffffff	0000
+tzcnt32_mix_9_2	tzcnt %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0xf0f00f0000a5a00	1111
+tzcnt32_mix_1_15	tzcnt %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0xf0f00f0000a5a00	0101
+tzcnt32_mix_3_3	tzcnt %ebx, %ebx	rbx=0xf0f00f0000a5a00	1010
+tzcnt32_hi_9_2	tzcnt %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0x8000000000000000	0000
+tzcnt32_hi_1_15	tzcnt %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0x8000000000000000	1111
+tzcnt32_hi_3_3	tzcnt %ebx, %ebx	rbx=0x8000000000000000	0101
+tzcnt32_m_ix_zero	tzcnt 4(%r12,%rcx,2), %r9d	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	1010	0x7ffe00001024=0x00000000
+tzcnt32_m_sp_zero	tzcnt 16(%rsp), %eax	rax=0xdeadbeefcafef00d	1010	0x7ffecafee208=0x00000000
+tzcnt32_m_ix_top	tzcnt 4(%r12,%rcx,2), %r9d	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	0000	0x7ffe00001024=0x80000000
+tzcnt32_m_sp_top	tzcnt 16(%rsp), %eax	rax=0xdeadbeefcafef00d	0000	0x7ffecafee208=0x80000000
+tzcnt32_m_ix_mix	tzcnt 4(%r12,%rcx,2), %r9d	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	1111	0x7ffe00001024=0x000a5a00
+tzcnt32_m_sp_mix	tzcnt 16(%rsp), %eax	rax=0xdeadbeefcafef00d	1111	0x7ffecafee208=0x000a5a00
+tzcnt64_zero_9_2	tzcnt %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0x0	0101
+tzcnt64_zero_1_15	tzcnt %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0x0	1010
+tzcnt64_zero_3_3	tzcnt %rbx, %rbx	rbx=0x0	0000
+tzcnt64_one_9_2	tzcnt %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0x1	1111
+tzcnt64_one_1_15	tzcnt %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0x1	0101
+tzcnt64_one_3_3	tzcnt %rbx, %rbx	rbx=0x1	1010
+tzcnt64_top_9_2	tzcnt %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0x8000000000000000	0000
+tzcnt64_top_1_15	tzcnt %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0x8000000000000000	1111
+tzcnt64_top_3_3	tzcnt %rbx, %rbx	rbx=0x8000000000000000	0101
+tzcnt64_ones_9_2	tzcnt %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0xffffffffffffffff	1010
+tzcnt64_ones_1_15	tzcnt %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0xffffffffffffffff	0000
+tzcnt64_ones_3_3	tzcnt %rbx, %rbx	rbx=0xffffffffffffffff	1111
+tzcnt64_mix_9_2	tzcnt %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0xf0f00f0000a5a00	0101
+tzcnt64_mix_1_15	tzcnt %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0xf0f00f0000a5a00	1010
+tzcnt64_mix_3_3	tzcnt %rbx, %rbx	rbx=0xf0f00f0000a5a00	0000
+tzcnt64_hi_9_2	tzcnt %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0x8000000000000000	1111
+tzcnt64_hi_1_15	tzcnt %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0x8000000000000000	0101
+tzcnt64_hi_3_3	tzcnt %rbx, %rbx	rbx=0x8000000000000000	1010
+tzcnt64_m_ix_zero	tzcnt 4(%r12,%rcx,2), %r9	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	0000	0x7ffe00001024=0x0000000000000000
+tzcnt64_m_sp_zero	tzcnt 16(%rsp), %rax	rax=0xdeadbeefcafef00d	0000	0x7ffecafee208=0x0000000000000000
+tzcnt64_m_ix_top	tzcnt 4(%r12,%rcx,2), %r9	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	1111	0x7ffe00001024=0x8000000000000000
+tzcnt64_m_sp_top	tzcnt 16(%rsp), %rax	rax=0xdeadbeefcafef00d	1111	0x7ffecafee208=0x8000000000000000
+tzcnt64_m_ix_mix	tzcnt 4(%r12,%rcx,2), %r9	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	0101	0x7ffe00001024=0x0f0f00f0000a5a00
+tzcnt64_m_sp_mix	tzcnt 16(%rsp), %rax	rax=0xdeadbeefcafef00d	0101	0x7ffecafee208=0x0f0f00f0000a5a00
+lzcnt16_zero_9_2	lzcnt %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0x0	1010
+lzcnt16_zero_1_15	lzcnt %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0x0	0000
+lzcnt16_zero_3_3	lzcnt %bx, %bx	rbx=0x0	1111
+lzcnt16_one_9_2	lzcnt %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0x1	0101
+lzcnt16_one_1_15	lzcnt %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0x1	1010
+lzcnt16_one_3_3	lzcnt %bx, %bx	rbx=0x1	0000
+lzcnt16_top_9_2	lzcnt %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0x8000	1111
+lzcnt16_top_1_15	lzcnt %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0x8000	0101
+lzcnt16_top_3_3	lzcnt %bx, %bx	rbx=0x8000	1010
+lzcnt16_ones_9_2	lzcnt %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0xffffffffffffffff	0000
+lzcnt16_ones_1_15	lzcnt %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0xffffffffffffffff	1111
+lzcnt16_ones_3_3	lzcnt %bx, %bx	rbx=0xffffffffffffffff	0101
+lzcnt16_mix_9_2	lzcnt %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0xf0f00f0000a5a00	1010
+lzcnt16_mix_1_15	lzcnt %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0xf0f00f0000a5a00	0000
+lzcnt16_mix_3_3	lzcnt %bx, %bx	rbx=0xf0f00f0000a5a00	1111
+lzcnt16_hi_9_2	lzcnt %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0x8000000000000000	0101
+lzcnt16_hi_1_15	lzcnt %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0x8000000000000000	1010
+lzcnt16_hi_3_3	lzcnt %bx, %bx	rbx=0x8000000000000000	0000
+lzcnt16_m_ix_zero	lzcnt 4(%r12,%rcx,2), %r9w	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	1111	0x7ffe00001024=0x0000
+lzcnt16_m_sp_zero	lzcnt 16(%rsp), %ax	rax=0xdeadbeefcafef00d	1111	0x7ffecafee208=0x0000
+lzcnt16_m_ix_top	lzcnt 4(%r12,%rcx,2), %r9w	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	0101	0x7ffe00001024=0x8000
+lzcnt16_m_sp_top	lzcnt 16(%rsp), %ax	rax=0xdeadbeefcafef00d	0101	0x7ffecafee208=0x8000
+lzcnt16_m_ix_mix	lzcnt 4(%r12,%rcx,2), %r9w	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	1010	0x7ffe00001024=0x5a00
+lzcnt16_m_sp_mix	lzcnt 16(%rsp), %ax	rax=0xdeadbeefcafef00d	1010	0x7ffecafee208=0x5a00
+lzcnt32_zero_9_2	lzcnt %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0x0	0000
+lzcnt32_zero_1_15	lzcnt %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0x0	1111
+lzcnt32_zero_3_3	lzcnt %ebx, %ebx	rbx=0x0	0101
+lzcnt32_one_9_2	lzcnt %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0x1	1010
+lzcnt32_one_1_15	lzcnt %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0x1	0000
+lzcnt32_one_3_3	lzcnt %ebx, %ebx	rbx=0x1	1111
+lzcnt32_top_9_2	lzcnt %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0x80000000	0101
+lzcnt32_top_1_15	lzcnt %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0x80000000	1010
+lzcnt32_top_3_3	lzcnt %ebx, %ebx	rbx=0x80000000	0000
+lzcnt32_ones_9_2	lzcnt %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0xffffffffffffffff	1111
+lzcnt32_ones_1_15	lzcnt %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0xffffffffffffffff	0101
+lzcnt32_ones_3_3	lzcnt %ebx, %ebx	rbx=0xffffffffffffffff	1010
+lzcnt32_mix_9_2	lzcnt %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0xf0f00f0000a5a00	0000
+lzcnt32_mix_1_15	lzcnt %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0xf0f00f0000a5a00	1111
+lzcnt32_mix_3_3	lzcnt %ebx, %ebx	rbx=0xf0f00f0000a5a00	0101
+lzcnt32_hi_9_2	lzcnt %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0x8000000000000000	1010
+lzcnt32_hi_1_15	lzcnt %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0x8000000000000000	0000
+lzcnt32_hi_3_3	lzcnt %ebx, %ebx	rbx=0x8000000000000000	1111
+lzcnt32_m_ix_zero	lzcnt 4(%r12,%rcx,2), %r9d	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	0101	0x7ffe00001024=0x00000000
+lzcnt32_m_sp_zero	lzcnt 16(%rsp), %eax	rax=0xdeadbeefcafef00d	0101	0x7ffecafee208=0x00000000
+lzcnt32_m_ix_top	lzcnt 4(%r12,%rcx,2), %r9d	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	1010	0x7ffe00001024=0x80000000
+lzcnt32_m_sp_top	lzcnt 16(%rsp), %eax	rax=0xdeadbeefcafef00d	1010	0x7ffecafee208=0x80000000
+lzcnt32_m_ix_mix	lzcnt 4(%r12,%rcx,2), %r9d	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	0000	0x7ffe00001024=0x000a5a00
+lzcnt32_m_sp_mix	lzcnt 16(%rsp), %eax	rax=0xdeadbeefcafef00d	0000	0x7ffecafee208=0x000a5a00
+lzcnt64_zero_9_2	lzcnt %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0x0	1111
+lzcnt64_zero_1_15	lzcnt %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0x0	0101
+lzcnt64_zero_3_3	lzcnt %rbx, %rbx	rbx=0x0	1010
+lzcnt64_one_9_2	lzcnt %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0x1	0000
+lzcnt64_one_1_15	lzcnt %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0x1	1111
+lzcnt64_one_3_3	lzcnt %rbx, %rbx	rbx=0x1	0101
+lzcnt64_top_9_2	lzcnt %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0x8000000000000000	1010
+lzcnt64_top_1_15	lzcnt %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0x8000000000000000	0000
+lzcnt64_top_3_3	lzcnt %rbx, %rbx	rbx=0x8000000000000000	1111
+lzcnt64_ones_9_2	lzcnt %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0xffffffffffffffff	0101
+lzcnt64_ones_1_15	lzcnt %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0xffffffffffffffff	1010
+lzcnt64_ones_3_3	lzcnt %rbx, %rbx	rbx=0xffffffffffffffff	0000
+lzcnt64_mix_9_2	lzcnt %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0xf0f00f0000a5a00	1111
+lzcnt64_mix_1_15	lzcnt %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0xf0f00f0000a5a00	0101
+lzcnt64_mix_3_3	lzcnt %rbx, %rbx	rbx=0xf0f00f0000a5a00	1010
+lzcnt64_hi_9_2	lzcnt %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0x8000000000000000	0000
+lzcnt64_hi_1_15	lzcnt %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0x8000000000000000	1111
+lzcnt64_hi_3_3	lzcnt %rbx, %rbx	rbx=0x8000000000000000	0101
+lzcnt64_m_ix_zero	lzcnt 4(%r12,%rcx,2), %r9	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	1010	0x7ffe00001024=0x0000000000000000
+lzcnt64_m_sp_zero	lzcnt 16(%rsp), %rax	rax=0xdeadbeefcafef00d	1010	0x7ffecafee208=0x0000000000000000
+lzcnt64_m_ix_top	lzcnt 4(%r12,%rcx,2), %r9	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	0000	0x7ffe00001024=0x8000000000000000
+lzcnt64_m_sp_top	lzcnt 16(%rsp), %rax	rax=0xdeadbeefcafef00d	0000	0x7ffecafee208=0x8000000000000000
+lzcnt64_m_ix_mix	lzcnt 4(%r12,%rcx,2), %r9	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	1111	0x7ffe00001024=0x0f0f00f0000a5a00
+lzcnt64_m_sp_mix	lzcnt 16(%rsp), %rax	rax=0xdeadbeefcafef00d	1111	0x7ffecafee208=0x0f0f00f0000a5a00
+popcnt16_zero_9_2	popcnt %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0x0	0101
+popcnt16_zero_1_15	popcnt %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0x0	1010
+popcnt16_zero_3_3	popcnt %bx, %bx	rbx=0x0	0000
+popcnt16_one_9_2	popcnt %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0x1	1111
+popcnt16_one_1_15	popcnt %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0x1	0101
+popcnt16_one_3_3	popcnt %bx, %bx	rbx=0x1	1010
+popcnt16_top_9_2	popcnt %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0x8000	0000
+popcnt16_top_1_15	popcnt %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0x8000	1111
+popcnt16_top_3_3	popcnt %bx, %bx	rbx=0x8000	0101
+popcnt16_ones_9_2	popcnt %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0xffffffffffffffff	1010
+popcnt16_ones_1_15	popcnt %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0xffffffffffffffff	0000
+popcnt16_ones_3_3	popcnt %bx, %bx	rbx=0xffffffffffffffff	1111
+popcnt16_mix_9_2	popcnt %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0xf0f00f0000a5a00	0101
+popcnt16_mix_1_15	popcnt %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0xf0f00f0000a5a00	1010
+popcnt16_mix_3_3	popcnt %bx, %bx	rbx=0xf0f00f0000a5a00	0000
+popcnt16_hi_9_2	popcnt %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0x8000000000000000	1111
+popcnt16_hi_1_15	popcnt %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0x8000000000000000	0101
+popcnt16_hi_3_3	popcnt %bx, %bx	rbx=0x8000000000000000	1010
+popcnt16_m_ix_zero	popcnt 4(%r12,%rcx,2), %r9w	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	0000	0x7ffe00001024=0x0000
+popcnt16_m_sp_zero	popcnt 16(%rsp), %ax	rax=0xdeadbeefcafef00d	0000	0x7ffecafee208=0x0000
+popcnt16_m_ix_top	popcnt 4(%r12,%rcx,2), %r9w	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	1111	0x7ffe00001024=0x8000
+popcnt16_m_sp_top	popcnt 16(%rsp), %ax	rax=0xdeadbeefcafef00d	1111	0x7ffecafee208=0x8000
+popcnt16_m_ix_mix	popcnt 4(%r12,%rcx,2), %r9w	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	0101	0x7ffe00001024=0x5a00
+popcnt16_m_sp_mix	popcnt 16(%rsp), %ax	rax=0xdeadbeefcafef00d	0101	0x7ffecafee208=0x5a00
+popcnt32_zero_9_2	popcnt %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0x0	1010
+popcnt32_zero_1_15	popcnt %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0x0	0000
+popcnt32_zero_3_3	popcnt %ebx, %ebx	rbx=0x0	1111
+popcnt32_one_9_2	popcnt %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0x1	0101
+popcnt32_one_1_15	popcnt %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0x1	1010
+popcnt32_one_3_3	popcnt %ebx, %ebx	rbx=0x1	0000
+popcnt32_top_9_2	popcnt %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0x80000000	1111
+popcnt32_top_1_15	popcnt %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0x80000000	0101
+popcnt32_top_3_3	popcnt %ebx, %ebx	rbx=0x80000000	1010
+popcnt32_ones_9_2	popcnt %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0xffffffffffffffff	0000
+popcnt32_ones_1_15	popcnt %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0xffffffffffffffff	1111
+popcnt32_ones_3_3	popcnt %ebx, %ebx	rbx=0xffffffffffffffff	0101
+popcnt32_mix_9_2	popcnt %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0xf0f00f0000a5a00	1010
+popcnt32_mix_1_15	popcnt %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0xf0f00f0000a5a00	0000
+popcnt32_mix_3_3	popcnt %ebx, %ebx	rbx=0xf0f00f0000a5a00	1111
+popcnt32_hi_9_2	popcnt %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0x8000000000000000	0101
+popcnt32_hi_1_15	popcnt %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0x8000000000000000	1010
+popcnt32_hi_3_3	popcnt %ebx, %ebx	rbx=0x8000000000000000	0000
+popcnt32_m_ix_zero	popcnt 4(%r12,%rcx,2), %r9d	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	1111	0x7ffe00001024=0x00000000
+popcnt32_m_sp_zero	popcnt 16(%rsp), %eax	rax=0xdeadbeefcafef00d	1111	0x7ffecafee208=0x00000000
+popcnt32_m_ix_top	popcnt 4(%r12,%rcx,2), %r9d	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	0101	0x7ffe00001024=0x80000000
+popcnt32_m_sp_top	popcnt 16(%rsp), %eax	rax=0xdeadbeefcafef00d	0101	0x7ffecafee208=0x80000000
+popcnt32_m_ix_mix	popcnt 4(%r12,%rcx,2), %r9d	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	1010	0x7ffe00001024=0x000a5a00
+popcnt32_m_sp_mix	popcnt 16(%rsp), %eax	rax=0xdeadbeefcafef00d	1010	0x7ffecafee208=0x000a5a00
+popcnt64_zero_9_2	popcnt %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0x0	0000
+popcnt64_zero_1_15	popcnt %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0x0	1111
+popcnt64_zero_3_3	popcnt %rbx, %rbx	rbx=0x0	0101
+popcnt64_one_9_2	popcnt %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0x1	1010
+popcnt64_one_1_15	popcnt %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0x1	0000
+popcnt64_one_3_3	popcnt %rbx, %rbx	rbx=0x1	1111
+popcnt64_top_9_2	popcnt %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0x8000000000000000	0101
+popcnt64_top_1_15	popcnt %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0x8000000000000000	1010
+popcnt64_top_3_3	popcnt %rbx, %rbx	rbx=0x8000000000000000	0000
+popcnt64_ones_9_2	popcnt %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0xffffffffffffffff	1111
+popcnt64_ones_1_15	popcnt %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0xffffffffffffffff	0101
+popcnt64_ones_3_3	popcnt %rbx, %rbx	rbx=0xffffffffffffffff	1010
+popcnt64_mix_9_2	popcnt %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0xf0f00f0000a5a00	0000
+popcnt64_mix_1_15	popcnt %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0xf0f00f0000a5a00	1111
+popcnt64_mix_3_3	popcnt %rbx, %rbx	rbx=0xf0f00f0000a5a00	0101
+popcnt64_hi_9_2	popcnt %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0x8000000000000000	1010
+popcnt64_hi_1_15	popcnt %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0x8000000000000000	0000
+popcnt64_hi_3_3	popcnt %rbx, %rbx	rbx=0x8000000000000000	1111
+popcnt64_m_ix_zero	popcnt 4(%r12,%rcx,2), %r9	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	0101	0x7ffe00001024=0x0000000000000000
+popcnt64_m_sp_zero	popcnt 16(%rsp), %rax	rax=0xdeadbeefcafef00d	0101	0x7ffecafee208=0x0000000000000000
+popcnt64_m_ix_top	popcnt 4(%r12,%rcx,2), %r9	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	1010	0x7ffe00001024=0x8000000000000000
+popcnt64_m_sp_top	popcnt 16(%rsp), %rax	rax=0xdeadbeefcafef00d	1010	0x7ffecafee208=0x8000000000000000
+popcnt64_m_ix_mix	popcnt 4(%r12,%rcx,2), %r9	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	0000	0x7ffe00001024=0x0f0f00f0000a5a00
+popcnt64_m_sp_mix	popcnt 16(%rsp), %rax	rax=0xdeadbeefcafef00d	0000	0x7ffecafee208=0x0f0f00f0000a5a00
+bsr16_zero_9_2	bsr %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0x0	1111
+bsr16_zero_1_15	bsr %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0x0	0101
+bsr16_zero_3_3	bsr %bx, %bx	rbx=0x0	1010
+bsr16_one_9_2	bsr %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0x1	0000
+bsr16_one_1_15	bsr %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0x1	1111
+bsr16_one_3_3	bsr %bx, %bx	rbx=0x1	0101
+bsr16_top_9_2	bsr %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0x8000	1010
+bsr16_top_1_15	bsr %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0x8000	0000
+bsr16_top_3_3	bsr %bx, %bx	rbx=0x8000	1111
+bsr16_ones_9_2	bsr %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0xffffffffffffffff	0101
+bsr16_ones_1_15	bsr %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0xffffffffffffffff	1010
+bsr16_ones_3_3	bsr %bx, %bx	rbx=0xffffffffffffffff	0000
+bsr16_mix_9_2	bsr %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0xf0f00f0000a5a00	1111
+bsr16_mix_1_15	bsr %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0xf0f00f0000a5a00	0101
+bsr16_mix_3_3	bsr %bx, %bx	rbx=0xf0f00f0000a5a00	1010
+bsr16_hi_9_2	bsr %dx, %r9w	r9=0xdeadbeefcafef00d,rdx=0x8000000000000000	0000
+bsr16_hi_1_15	bsr %r15w, %cx	rcx=0xdeadbeefcafef00d,r15=0x8000000000000000	1111
+bsr16_hi_3_3	bsr %bx, %bx	rbx=0x8000000000000000	0101
+bsr16_m_ix_zero	bsr 4(%r12,%rcx,2), %r9w	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	1010	0x7ffe00001024=0x0000
+bsr16_m_sp_zero	bsr 16(%rsp), %ax	rax=0xdeadbeefcafef00d	1010	0x7ffecafee208=0x0000
+bsr16_m_ix_top	bsr 4(%r12,%rcx,2), %r9w	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	0000	0x7ffe00001024=0x8000
+bsr16_m_sp_top	bsr 16(%rsp), %ax	rax=0xdeadbeefcafef00d	0000	0x7ffecafee208=0x8000
+bsr16_m_ix_mix	bsr 4(%r12,%rcx,2), %r9w	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	1111	0x7ffe00001024=0x5a00
+bsr16_m_sp_mix	bsr 16(%rsp), %ax	rax=0xdeadbeefcafef00d	1111	0x7ffecafee208=0x5a00
+bsr32_zero_9_2	bsr %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0x0	0101
+bsr32_zero_1_15	bsr %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0x0	1010
+bsr32_zero_3_3	bsr %ebx, %ebx	rbx=0x0	0000
+bsr32_one_9_2	bsr %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0x1	1111
+bsr32_one_1_15	bsr %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0x1	0101
+bsr32_one_3_3	bsr %ebx, %ebx	rbx=0x1	1010
+bsr32_top_9_2	bsr %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0x80000000	0000
+bsr32_top_1_15	bsr %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0x80000000	1111
+bsr32_top_3_3	bsr %ebx, %ebx	rbx=0x80000000	0101
+bsr32_ones_9_2	bsr %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0xffffffffffffffff	1010
+bsr32_ones_1_15	bsr %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0xffffffffffffffff	0000
+bsr32_ones_3_3	bsr %ebx, %ebx	rbx=0xffffffffffffffff	1111
+bsr32_mix_9_2	bsr %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0xf0f00f0000a5a00	0101
+bsr32_mix_1_15	bsr %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0xf0f00f0000a5a00	1010
+bsr32_mix_3_3	bsr %ebx, %ebx	rbx=0xf0f00f0000a5a00	0000
+bsr32_hi_9_2	bsr %edx, %r9d	r9=0xdeadbeefcafef00d,rdx=0x8000000000000000	1111
+bsr32_hi_1_15	bsr %r15d, %ecx	rcx=0xdeadbeefcafef00d,r15=0x8000000000000000	0101
+bsr32_hi_3_3	bsr %ebx, %ebx	rbx=0x8000000000000000	1010
+bsr32_m_ix_zero	bsr 4(%r12,%rcx,2), %r9d	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	0000	0x7ffe00001024=0x00000000
+bsr32_m_sp_zero	bsr 16(%rsp), %eax	rax=0xdeadbeefcafef00d	0000	0x7ffecafee208=0x00000000
+bsr32_m_ix_top	bsr 4(%r12,%rcx,2), %r9d	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	1111	0x7ffe00001024=0x80000000
+bsr32_m_sp_top	bsr 16(%rsp), %eax	rax=0xdeadbeefcafef00d	1111	0x7ffecafee208=0x80000000
+bsr32_m_ix_mix	bsr 4(%r12,%rcx,2), %r9d	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	0101	0x7ffe00001024=0x000a5a00
+bsr32_m_sp_mix	bsr 16(%rsp), %eax	rax=0xdeadbeefcafef00d	0101	0x7ffecafee208=0x000a5a00
+bsr64_zero_9_2	bsr %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0x0	1010
+bsr64_zero_1_15	bsr %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0x0	0000
+bsr64_zero_3_3	bsr %rbx, %rbx	rbx=0x0	1111
+bsr64_one_9_2	bsr %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0x1	0101
+bsr64_one_1_15	bsr %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0x1	1010
+bsr64_one_3_3	bsr %rbx, %rbx	rbx=0x1	0000
+bsr64_top_9_2	bsr %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0x8000000000000000	1111
+bsr64_top_1_15	bsr %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0x8000000000000000	0101
+bsr64_top_3_3	bsr %rbx, %rbx	rbx=0x8000000000000000	1010
+bsr64_ones_9_2	bsr %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0xffffffffffffffff	0000
+bsr64_ones_1_15	bsr %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0xffffffffffffffff	1111
+bsr64_ones_3_3	bsr %rbx, %rbx	rbx=0xffffffffffffffff	0101
+bsr64_mix_9_2	bsr %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0xf0f00f0000a5a00	1010
+bsr64_mix_1_15	bsr %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0xf0f00f0000a5a00	0000
+bsr64_mix_3_3	bsr %rbx, %rbx	rbx=0xf0f00f0000a5a00	1111
+bsr64_hi_9_2	bsr %rdx, %r9	r9=0xdeadbeefcafef00d,rdx=0x8000000000000000	0101
+bsr64_hi_1_15	bsr %r15, %rcx	rcx=0xdeadbeefcafef00d,r15=0x8000000000000000	1010
+bsr64_hi_3_3	bsr %rbx, %rbx	rbx=0x8000000000000000	0000
+bsr64_m_ix_zero	bsr 4(%r12,%rcx,2), %r9	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	1111	0x7ffe00001024=0x0000000000000000
+bsr64_m_sp_zero	bsr 16(%rsp), %rax	rax=0xdeadbeefcafef00d	1111	0x7ffecafee208=0x0000000000000000
+bsr64_m_ix_top	bsr 4(%r12,%rcx,2), %r9	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	0101	0x7ffe00001024=0x8000000000000000
+bsr64_m_sp_top	bsr 16(%rsp), %rax	rax=0xdeadbeefcafef00d	0101	0x7ffecafee208=0x8000000000000000
+bsr64_m_ix_mix	bsr 4(%r12,%rcx,2), %r9	r12=0x7ffe00001000,rcx=0x10,r9=0xdeadbeefcafef00d	1010	0x7ffe00001024=0x0f0f00f0000a5a00
+bsr64_m_sp_mix	bsr 16(%rsp), %rax	rax=0xdeadbeefcafef00d	1010	0x7ffecafee208=0x0f0f00f0000a5a00
+xchg8_al_cl	xchg %al, %cl	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg8_al_ah	xchg %al, %ah	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg8_al_bh	xchg %al, %bh	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg8_al_sil	xchg %al, %sil	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg8_al_r8b	xchg %al, %r8b	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg8_cl_al	xchg %cl, %al	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg8_cl_ah	xchg %cl, %ah	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg8_cl_bh	xchg %cl, %bh	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg8_cl_sil	xchg %cl, %sil	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg8_cl_r8b	xchg %cl, %r8b	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg8_ah_al	xchg %ah, %al	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg8_ah_cl	xchg %ah, %cl	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg8_ah_bh	xchg %ah, %bh	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg8_bh_al	xchg %bh, %al	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg8_bh_cl	xchg %bh, %cl	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg8_bh_ah	xchg %bh, %ah	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg8_sil_al	xchg %sil, %al	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg8_sil_cl	xchg %sil, %cl	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg8_sil_r8b	xchg %sil, %r8b	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg8_r8b_al	xchg %r8b, %al	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg8_r8b_cl	xchg %r8b, %cl	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg8_r8b_sil	xchg %r8b, %sil	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg16_0_1	xchg %ax, %cx	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg16_0_1_swap	xchg %ax, %cx	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=swap
+xchg16_0_1_noacc	xchg %ax, %cx	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=noacc
+xchg16_11_0	xchg %r11w, %ax	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg16_11_0_swap	xchg %r11w, %ax	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=swap
+xchg16_11_0_noacc	xchg %r11w, %ax	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=noacc
+xchg16_0_0	xchg %ax, %ax	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg16_0_0_swap	xchg %ax, %ax	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=swap
+xchg16_0_0_noacc	xchg %ax, %ax	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=noacc
+xchg16_2_3	xchg %dx, %bx	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg16_2_3_swap	xchg %dx, %bx	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=swap
+xchg16_2_3_noacc	xchg %dx, %bx	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=noacc
+xchg16_9_10	xchg %r9w, %r10w	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg16_9_10_swap	xchg %r9w, %r10w	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=swap
+xchg16_9_10_noacc	xchg %r9w, %r10w	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=noacc
+xchg16_mem	xchg %r9w, 8(%r12)	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000,r12=0x7ffe00001000	0000
+xchg32_0_1	xchg %eax, %ecx	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg32_0_1_swap	xchg %eax, %ecx	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=swap
+xchg32_0_1_noacc	xchg %eax, %ecx	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=noacc
+xchg32_11_0	xchg %r11d, %eax	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg32_11_0_swap	xchg %r11d, %eax	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=swap
+xchg32_11_0_noacc	xchg %r11d, %eax	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=noacc
+xchg32_0_0	xchg %eax, %eax	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg32_0_0_swap	xchg %eax, %eax	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=swap
+xchg32_0_0_noacc	xchg %eax, %eax	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=noacc
+xchg32_2_3	xchg %edx, %ebx	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg32_2_3_swap	xchg %edx, %ebx	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=swap
+xchg32_2_3_noacc	xchg %edx, %ebx	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=noacc
+xchg32_9_10	xchg %r9d, %r10d	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg32_9_10_swap	xchg %r9d, %r10d	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=swap
+xchg32_9_10_noacc	xchg %r9d, %r10d	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=noacc
+xchg32_mem	xchg %r9d, 8(%r12)	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000,r12=0x7ffe00001000	0000
+xchg64_0_1	xchg %rax, %rcx	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg64_0_1_swap	xchg %rax, %rcx	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=swap
+xchg64_0_1_noacc	xchg %rax, %rcx	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=noacc
+xchg64_11_0	xchg %r11, %rax	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg64_11_0_swap	xchg %r11, %rax	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=swap
+xchg64_11_0_noacc	xchg %r11, %rax	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=noacc
+xchg64_0_0	xchg %rax, %rax	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg64_0_0_swap	xchg %rax, %rax	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=swap
+xchg64_0_0_noacc	xchg %rax, %rax	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=noacc
+xchg64_2_3	xchg %rdx, %rbx	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg64_2_3_swap	xchg %rdx, %rbx	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=swap
+xchg64_2_3_noacc	xchg %rdx, %rbx	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=noacc
+xchg64_9_10	xchg %r9, %r10	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000
+xchg64_9_10_swap	xchg %r9, %r10	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=swap
+xchg64_9_10_noacc	xchg %r9, %r10	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000	0000	hint=noacc
+xchg64_mem	xchg %r9, 8(%r12)	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000,r12=0x7ffe00001000	0000
+xchg8_mem	xchg %cl, 8(%r12)	rax=0x1111111111112211,rcx=0x3333333333334433,rbx=0x5555555555556655,rsi=0x7777777777778877,r8=0x9999999999990099,r15=0xbbbbbbbbbbbbccbb,rdx=0xddddddddddddeedd,r9=0x123456789abcdef,r10=0xfedcba9876543210,r11=0xffffffff,rbp=0x8000000000000001,rdi=0x7fffffff80000000,r12=0x7ffe00001000	0000

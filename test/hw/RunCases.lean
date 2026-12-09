@@ -15,7 +15,8 @@ One case per line: `name<TAB>instruction (AT&T)<TAB>reg=hex,...<TAB>CZSO[<TAB>FI
   `F`), the one data region below 2^32, which the address-size-32 memory cases (`addr32/`) access;
 - or memory writes after the random stack and heap (`Needs.memVals`, `extmisc/`):
   `0xADDR=0xVALUE,...` stores VALUE little-endian in as many bytes as it has pairs of hex digits
-  (`0x7ffe00001010=0x0000000000500000` writes 8 bytes).
+  (`0x7ffe00001010=0x0000000000500000` writes 8 bytes). Among them (stage S1, `s1/`), the entries
+  `hint=swap` and `hint=noacc` set the encoder hint's `swap` and `noAcc` for the case.
 -/
 
 open Lean KrakenRefinement KrakenRefinement.Check Lockstep3 Lockstep3.Forms
@@ -40,8 +41,10 @@ def casesMain : IO Unit := do
       | [k, v] => some (k, hexv v)
       | _ => none
     let isGot := mem == "got"
+    let ents := ((if isGot then "" else mem).splitOn ",").filter (· != "")
+    let hintE : Enc.Hint := { swap := ents.contains "hint=swap", noAcc := ents.contains "hint=noacc" }
     let memVals : List (Nat × List UInt8) ←
-        ((if isGot then "" else mem).splitOn ",").filter (· != "") |>.mapM fun kv =>
+        (ents.filter fun e => !e.startsWith "hint=") |>.mapM fun kv =>
       match kv.splitOn "=" with
       | [a, v] => pure (hexv a, le ((v.length - 2) / 2) (hexv v))
       | _ => throw (IO.userError s!"bad memory entry: {kv}")
@@ -51,7 +54,7 @@ def casesMain : IO Unit := do
     info.set (Json.mkObj [("suite", toJson "repro"), ("case", toJson name)])
     let src := s!"start:\n  {text}\nend:\n  nop\nF:\n  ret\n"
     let prog ← try Kraken.X64.Parser.parse src catch e => IO.eprintln s!"{name}: parse: {e}"; continue
-    let hintF : Nat → Enc.Hint := fun _ => {}
+    let hintF : Nat → Enc.Hint := fun _ => hintE
     let got : Label → Option Int64 := fun _ => some (Int64.ofNat gotAddr)
     match fixSizes prog codeStart hintF got (prog.toArray.map fun _ => 4) with
     | .error e => IO.eprintln s!"{name}: layout: {e}"
