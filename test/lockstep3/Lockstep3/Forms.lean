@@ -222,7 +222,7 @@ def runWith [Host] (key : String) (hintF : Nat → Enc.Hint) (needs : Needs) (se
   let enc := encodableB Enc.enc hintF
   let code : List (BitVec 64 × UInt8) := codeList Enc.enc hintF
   let labels : Labels := inferInstance
-  let lbl (l : String) : Nat := (labels.label l).toBitVec.toNat
+  let lbl (l : String) : Nat := (labels.label! l).toBitVec.toNat
   let ((s0, L), _) := (startState needs lbl).run (mix (seed + 77))
   let keys := Host.prog.filterMap fun d => match d with | .instr i => some (formKey i) | _ => none
   let mismatched := (keys.filter fun k => k != key && k != "nop a64 w64 " && k != "ret a64 w64 ").eraseDups
@@ -246,7 +246,7 @@ def runForm (key : String) (nStates K : Nat) (seed0 : Nat) (choices : List Strin
     let prog ← try Kraken.X64.Parser.parse src catch e =>
       out := out.push (Json.mkObj [("form", key), ("seed", toString seed), ("error", s!"parse: {e}"), ("src", src)]); continue
     let hintF : Nat → Enc.Hint := fun _ => {}
-    let got : Label → Int64 := fun _ => Int64.ofNat gotAddr
+    let got : Label → Option Int64 := fun _ => some (Int64.ofNat gotAddr)
     match fixSizes prog codeStart hintF got (prog.toArray.map fun _ => 4) with
     | .error e => out := out.push (Json.mkObj [("form", key), ("seed", toString seed), ("error", s!"layout: {e}"), ("src", src)])
     | .ok sizes =>

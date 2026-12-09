@@ -4,7 +4,6 @@ import Kraken.X64.PrintATT
 import KrakenRefinement.Check
 import KrakenRefinement.Encoder
 import KrakenRefinement.Exec.Mirror
-import KrakenRefinement.Exec.Straightline
 import Lockstep3.Runner
 import Lean.Data.Json
 
@@ -19,8 +18,9 @@ For every executed Kraken step from `(s, σ)` this file computes
 2. Kraken's executable interpreters on the same step: Kraken's own `eval` handler
    `Executable.eval.handleEffects` (resolving `undefined` with the hash of the block-start
    registers, as `eval` does) and the fuzz runner's `evalEffects` on the directive (real partial
-   functions), the total mirrors `handleEffectsT`/`evalEffectsT`, and at each block start the full
-   `Executable.eval` and `evalT` over the block;
+   functions), the total mirrors `handleEffectsT`/`evalEffectsT`, and the full `Executable.eval`
+   and `evalT` from the current state (upstream `eval` runs one `Executable.step` per call, so
+   every step starts a block);
 3. the model: `runN n σ` with `n` the number of x86 instructions the directive encodes to (one,
    or the number of NOPs of a padding directive), from a σ that holds only the bytes R names.
 
@@ -187,6 +187,16 @@ def opK {w} : Operation w → String × List String
   | .ret => ("ret", [])
   | .nop _ => ("nop", [])
   | .nopalign a p => ("nopalign", [s!"{a}", match p with | none => "none" | some p => s!"{p}"])
+  | .tzcnt d x => ("tzcnt", [regK d, rmK x])
+  | .lzcnt d x => ("lzcnt", [regK d, rmK x])
+  | .bsr d x => ("bsr", [regK d, rmK x])
+  | .popcnt d x => ("popcnt", [regK d, rmK x])
+  | .btc d x => ("btc", [rmK d, opndK x])
+  | .xchg d x => ("xchg", [rmK d, regK x])
+  | .rorx d x i => ("rorx", [regK d, rmK x, s!"imm:{cexprK i}"])
+  | .shlx d x c => ("shlx", [regK d, rmK x, regK c])
+  | .shrx d x c => ("shrx", [regK d, rmK x, regK c])
+  | .sarx d x c => ("sarx", [regK d, rmK x, regK c])
 
 def formKey : Instr → String
   | .regular aw w op =>
@@ -203,19 +213,20 @@ def directiveForm : Directive → String
 
 /-- Layout with the given sizes (an instruction's size is at least 1, as `Layout` requires;
 the harness rejects a size-0 instruction before building it). -/
-@[instance_reducible] def mkLayout (start : Nat) (sizes : Array Nat) : Layout where
+@[instance_reducible] def mkLayout (prog : Program) (start : Nat) (sizes : Array Nat) :
+    Kraken.Layout prog where
   start := Int64.ofNat start
   instrSize i := max 1 (sizes.getD i 1)
   instrSize_pos _ := Nat.lt_of_lt_of_le Nat.one_pos (Nat.le_max_left _ _)
 
 /-- Iterate `size k := length of Enc.encodeAt at addr k` to a fixed point (branch offsets and
 padding depend on addresses). `init` gives the first guess. -/
-def fixSizes (prog : Program) (start : Nat) (hint : Nat → Enc.Hint) (got : Label → Int64)
+def fixSizes (prog : Program) (start : Nat) (hint : Nat → Enc.Hint) (got : Label → Option Int64)
     (init : Array Nat) : Except String (Array Nat) := do
   let mut sizes := init
   for _ in List.range 30 do
-    let exe := (mkLayout start sizes).apply prog
-    let L := Executable.labels exe got
+    let exe := (mkLayout prog start sizes).apply prog
+    let L := Kraken.Executable.labels exe got
     let mut addr := start
     let mut next : Array Nat := #[]
     for (d, k) in prog.zip (List.range prog.length) do
@@ -232,17 +243,22 @@ def fixSizes (prog : Program) (start : Nat) (hint : Nat → Enc.Hint) (got : Lab
     sizes := next
   throw "layout did not reach a fixed point in 30 iterations"
 
-/-- The `Host` of a program, layout and GOT table. `addr_determines_offset` comes from
-`addrDeterminesOffset_of_lt` (Exec/Straightline.lean): the image must end below `2^64`. -/
-def mkHost (prog : Program) (start : Nat) (sizes : Array Nat) (got : Label → Int64) :
+/-- The `Host` of a program, layout and GOT table. Kraken's `WellFormedLayout` asks for a program
+shorter than `2^64` bytes with distinct labels; the harness also refuses an image that ends at or
+above `2^64`. -/
+def mkHost (prog : Program) (start : Nat) (sizes : Array Nat) (got : Label → Option Int64) :
     Except String Host := do
   for (d, k) in prog.zip (List.range prog.length) do
     if let .instr _ := d then
       if sizes.getD k 0 == 0 then throw s!"directive {k} is an instruction of size 0 (issue I-2)"
-  let layout := mkLayout start sizes
+  let layout := mkLayout prog start sizes
   let exe := layout.apply prog
-  if h : exe.startAddr.toBitVec.toNat + exe.sizeBefore exe.program.length < 2 ^ 64 then
-    return { prog, layout, gotSlot := got, addr_determines_offset := addrDeterminesOffset_of_lt exe h }
+  if exe.startAddr.toBitVec.toNat + exe.sizeBefore exe.program.length ≥ 2 ^ 64 then
+    throw "image reaches 2^64"
+  if h1 : @Kraken.Program.size _ _ prog layout < 2 ^ 64 then
+    if h2 : (Kraken.Program.labels prog).Nodup then
+      return { prog, layout := { layout with no_overflow := h1, unique_labels := h2 }, gotSlot := got }
+    else throw "a label is defined twice"
   else throw "image reaches 2^64"
 
 /-! ## The model state σ₀ = `userState` plus the values R names -/
@@ -505,28 +521,6 @@ def directiveAt [Host] (idx : Std.HashMap Int64 Nat) (pc : Int64) : Option (Nat 
   let c ← Host.exe.program[k]?
   pure (k, c.directive, c.size)
 
-/-- Eval's block from `bs`, computed step by step with Kraken's own handler (closed over `bs`,
-so `undefined` is resolved with `hash bs.data.regs`), until a jump is taken (the step tree whose
-`jmp` continuation is marked reaches the mark) or the program ends. -/
-def evalChain [Host] (idx : Std.HashMap Int64 Nat) (bs : MachineState) (maxLen : Nat) :
-    Except String MachineState := Id.run do
-  let labels : Labels := inferInstance
-  let mut c := bs
-  for _ in List.range maxLen do
-    let some (k, d, size) := directiveAt idx c.pc | return .ok c
-    let lo := Host.addrOf k
-    let hi := lo + Int64.ofNat size
-    let marked := d.interp c.data ⟨lo, hi⟩ (fun x => .done ⟨x, hi⟩) (fun t _ => .unimplemented s!"\x00JUMP {t.toBitVec.toNat}")
-    match Executable.eval.handleEffects Host.exe bs (fun _ => true) (some labels) marked with
-    | .ok c' => c := c'
-    | .error e =>
-      if e.startsWith "\x00JUMP" then
-        -- taken jump: the step tree's own leaf (the jump target)
-        return Executable.eval.handleEffects Host.exe bs (fun _ => true) (some labels)
-          (Executable.step Host.exe c .done labels)
-      else return .error e
-  return .error "evalChain: block longer than the bound"
-
 /-- One lockstep run. Returns the statistics and the stop reason. -/
 def lockstep [Host] [SailChoice] (name : String) (hints : Nat → Enc.Hint)
     (cl : List (BitVec 64 × UInt8)) (L : List (BitVec 64)) (s0 : MachineState) (ch : SailChoice.src.α)
@@ -544,7 +538,6 @@ def lockstep [Host] [SailChoice] (name : String) (hints : Nat → Enc.Hint)
   let mut s := s0
   let mut σ := σ0
   let mut bs := s0
-  let mut atBlockStart := true
   let mut stop := "max_steps"
   let mut detail : Json := Json.null
   let fixedW : List Nat := [0, 2 ^ 64 - 1]
@@ -566,7 +559,7 @@ def lockstep [Host] [SailChoice] (name : String) (hints : Nat → Enc.Hint)
     -- does eval's handler (resolving with `hash bs.data.regs`) take a jump here? Eval starts a
     -- new block after every taken jump, also one to the fall-through address
     let jumped : Bool :=
-      match Executable.eval.handleEffects Host.exe bs (fun _ => true) (some labels)
+      match Executable.eval.handleEffects Host.exe bs (fun _ => true) labels
           (d.interp s.data ⟨lo, fall⟩ (fun x => .done ⟨x, fall⟩) (fun _ _ => .unimplemented "\x00JUMP")) with
       | .error e => e.startsWith "\x00JUMP"
       | .ok _ => false
@@ -600,7 +593,7 @@ def lockstep [Host] [SailChoice] (name : String) (hints : Nat → Enc.Hint)
     st := { st with leafCount := st.leafCount + (leafList fixedW es).length }
     -- (2) Kraken's interpreters on this step, and (a)
     if o.kmut.isNone then
-      let hK := Executable.eval.handleEffects Host.exe bs (fun _ => true) (some labels) es
+      let hK := Executable.eval.handleEffects Host.exe bs (fun _ => true) labels es
       let hM := handleEffectsT (hashResolver bs) .ok es
       st := if resEq hK hM then { st with mirrorHandleEq := st.mirrorHandleEq + 1 }
         else ({ st with mirrorHandleNe := st.mirrorHandleNe + 1 }).fail (Json.mkObj [("kind", "mirror handleEffectsT"), ("step", st.ksteps), ("instr", text)])
@@ -622,22 +615,24 @@ def lockstep [Host] [SailChoice] (name : String) (hints : Nat → Enc.Hint)
           else st := ({ st with aRunnerFail := st.aRunnerFail + 1 }).fail (Json.mkObj [("kind", "(a) runner leaf not a step1 leaf"), ("step", st.ksteps), ("instr", text), ("hash", toString h)])
         | none => st := { st with aRunnerNone := st.aRunnerNone + 1 }
       -- block level: the real `Executable.eval` from the block start vs `evalT` vs the chain
-      if atBlockStart && o.blockEval then
+      if o.blockEval then
         st := { st with blocks := st.blocks + 1 }
         let untilF := fun t : MachineState => !stateEq t bs
-        let rT := evalT 2 Host.exe bs untilF (some labels)
+        let rT := evalT 2 Host.exe bs untilF labels
         match rT with
         | .error e =>
           if e == outOfFuel then st := { st with blockEvalSkipped := st.blockEvalSkipped + 1 }
           else
-            let rE := Executable.eval Host.exe bs untilF (some labels)
-            let rC := evalChain idx bs (Host.prog.length + 1)
+            let rE := Executable.eval Host.exe bs untilF labels
+            let rC := Executable.eval.handleEffects Host.exe bs (fun _ => true) labels
+              (Executable.step Host.exe bs .done labels)
             st := if resEq rE rT && resEq rE rC then { st with blockEvalEq := st.blockEvalEq + 1 }
               else ({ st with blockEvalNe := st.blockEvalNe + 1 }).fail (Json.mkObj [("kind", "block eval"), ("step", st.ksteps),
                   ("eval", resStr rE), ("evalT", resStr rT), ("chain", resStr rC)])
         | .ok _ =>
-          let rE := Executable.eval Host.exe bs untilF (some labels)
-          let rC := evalChain idx bs (Host.prog.length + 1)
+          let rE := Executable.eval Host.exe bs untilF labels
+          let rC := Executable.eval.handleEffects Host.exe bs (fun _ => true) labels
+              (Executable.step Host.exe bs .done labels)
           st := if resEq rE rT && resEq rE rC then { st with blockEvalEq := st.blockEvalEq + 1 }
             else ({ st with blockEvalNe := st.blockEvalNe + 1 }).fail (Json.mkObj [("kind", "block eval"), ("step", st.ksteps),
                 ("eval", resStr rE), ("evalT", resStr rT), ("chain", resStr rC)])
@@ -677,8 +672,7 @@ def lockstep [Host] [SailChoice] (name : String) (hints : Nat → Enc.Hint)
         h.putStrLn (Json.mkObj [("step", st.ksteps), ("pc", hex lo.toBitVec.toNat), ("instr", text), ("n", n),
           ("undef", undef)]).compress
       if jumped && s'.pc == fall then st := { st with jumpsToFall := st.jumpsToFall + 1 }
-      atBlockStart := jumped || s'.pc != fall
-      if atBlockStart then bs := s'
+      bs := s'
       s := s'
       σ := σ'
     | none =>

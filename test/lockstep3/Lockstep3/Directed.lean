@@ -374,7 +374,7 @@ def runFormD (key : String) (perClass K : Nat) (seed0 : Nat) (choices : List Str
     let prog ← try Kraken.X64.Parser.parse src catch e =>
       out := out.push (tag (Json.mkObj [("form", key), ("seed", toString seed), ("error", s!"parse: {e}"), ("src", src)])); continue
     let hintF : Nat → Enc.Hint := fun _ => {}
-    let got : Label → Int64 := fun _ => Int64.ofNat gotAddr
+    let got : Label → Option Int64 := fun _ => some (Int64.ofNat gotAddr)
     match fixSizes prog codeStart hintF got (prog.toArray.map fun _ => 4) with
     | .error e => out := out.push (tag (Json.mkObj [("form", key), ("seed", toString seed), ("error", s!"layout: {e}"), ("src", src)]))
     | .ok sizes =>
