@@ -334,7 +334,12 @@ def subst (n : Nat) : ConstExpr → ConstExpr
   | .sub x y => .sub (subst n x) (subst n y)
   | e => e
 
-def hasSlot (e : ConstExpr) : Bool := e.hasSlot
+/-- Whether a constant mentions a GOT slot. Defined here because upstream Kraken (unlike the
+fork's `ConstExpr.hasSlot`) has no such function; same clauses as the fork's. -/
+def hasSlot : ConstExpr → Bool
+  | .gotSlot _ => true
+  | .add a b | .sub a b => hasSlot a || hasSlot b
+  | .label _ | .int64 _ | .before_current_instruction | .after_current_instruction => false
 
 /-- Reference form of a constant: `none` if it holds a GOT slot (no assembler spelling). -/
 def refC (n : Nat) (e : ConstExpr) : Option ConstExpr :=
@@ -350,7 +355,7 @@ def refAddr (n : Nat) (a : AddrExpr) : Option AddrExpr :=
     if a.idx.isNone then some a else none
   | some .rip, .int64 _ => some a
   | some .rip, .sub x .after_current_instruction =>
-    if x.hasSlot || coef x != 1 || subst n x != x then refRip n a else
+    if hasSlot x || coef x != 1 || subst n x != x then refRip n a else
     some { a with disp := .sub (chain x) .after_current_instruction }
   | some .rip, _ => refRip n a
   | _, d => do some { a with disp := ← refV n d }
@@ -360,7 +365,7 @@ where
     -- Kraken's address is `after + d`. `X(%rip)` means address X when X is relocatable, so
     -- print X = `c_e + d`; that needs `d` to be a number (label coefficient 0). Otherwise the
     -- address is absolute or not an address, and AT&T has no rip-relative spelling for it.
-    if coef d != 0 || d.hasSlot then none
+    if coef d != 0 || hasSlot d then none
     some { a with disp := .sub (chain (.add (.label s!"c{n}_e") (subst n d))) .after_current_instruction }
 
 def refRM {w} (n : Nat) : RegOrMem w → Option (RegOrMem w)
@@ -377,7 +382,7 @@ def refCnt (n : Nat) : ShiftCountExpr → Option ShiftCountExpr
 
 def refTarget (n : Nat) : RelRegOrMem → Option RelRegOrMem
   | .rel (.sub x .after_current_instruction) =>
-    if !x.hasSlot && subst n x == x && (coef x == 0 || coef x == 1) then
+    if !(hasSlot x) && subst n x == x && (coef x == 0 || coef x == 1) then
       some (.rel (.sub (chain x) .after_current_instruction))
     else refRel n (.sub x .after_current_instruction)
   | .rel e => refRel n e
@@ -386,7 +391,7 @@ def refTarget (n : Nat) : RelRegOrMem → Option RelRegOrMem
 where
   /-- target = after + e: `c_e + e - after` prints as `c_e+e` (absolute or relocatable). -/
   refRel (n : Nat) (e : ConstExpr) : Option RelRegOrMem :=
-    if (coef e != 0 && coef e != -1) || e.hasSlot then none else
+    if (coef e != 0 && coef e != -1) || hasSlot e then none else
     some (.rel (.sub (chain (.add (.label s!"c{n}_e") (subst n e))) .after_current_instruction))
 
 /-- The same operation, with every constant rewritten so that Kraken's AT&T printer prints it
@@ -518,13 +523,13 @@ def features (i : Instr) : List String :=
   (if cs.any (fun (_, e) => nestedRight e) then ["nested(#291)"] else []) ++
   (if cs.any (fun (k, e) => k == "rip" && match e with
       | .sub (.gotSlot _) .after_current_instruction => false
-      | .sub x .after_current_instruction => !(x.hasSlot) && (match x with | .int64 _ => true | _ => false)
+      | .sub x .after_current_instruction => !(hasSlot x) && (match x with | .int64 _ => true | _ => false)
       | .int64 _ => false
       | _ => true) then ["rip-noncanonical"] else []) ++
   (if cs.any (fun (k, e) => k == "rel" && match e with
       | .sub _ .after_current_instruction => false
       | _ => true) then ["rel-noncanonical"] else []) ++
-  (if cs.any (fun (k, e) => e.hasSlot && !(k == "rip" && match e with
+  (if cs.any (fun (k, e) => hasSlot e && !(k == "rip" && match e with
       | .sub (.gotSlot _) .after_current_instruction => true | _ => false))
     then ["slot-noncanonical"] else []) ++
   (match i with | .regular _ _ (.nop k) => if k != 1 then ["nop-n(§5.5)"] else [] | _ => []) ++
@@ -720,7 +725,7 @@ def refData (c : DCase) : Option String :=
 def dataFeatures (c : DCase) : List String :=
   (if hasAfter c.e then ["after(#290)"] else []) ++
   (if nestedRight c.e then ["nested(#291)"] else []) ++
-  (if c.e.hasSlot then ["slot"] else []) ++
+  (if hasSlot c.e then ["slot"] else []) ++
   (if c.n != 1 && c.n != 2 && c.n != 4 && c.n != 8 then ["width"] else [])
 
 /-! ## Comparison -/
