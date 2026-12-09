@@ -11,17 +11,22 @@ Cells are counted as in EXTEND-ABC §1.7: operation × width × operand kind, at
 
 ## Stage S1 as landed
 
-**Proved (12 cells), batch `S_bitCount` in `S_A`** (`Sim/Forms/BitCount.lean`):
-`tzcnt`, `lzcnt`, `popcnt` and `bsr`, destination and source registers of the same width, at 64,
-32 and 16 bits (4 operations × 3 widths × `r,r`). Every destination and source register (the REX
-registers included) and every address-size tag. Encodings: `[66] [F3] [REX] 0F BC|BD|B8 /r` and
-`[66] [REX] 0F BD /r` with mod = 11.
+**Proved (24 cells), batch `S_bitCount` in `S_A`** (`Sim/Forms/BitCount.lean`):
+`tzcnt`, `lzcnt`, `popcnt` and `bsr` at 64, 32 and 16 bits, with a source register of the
+destination's width (4 operations × 3 widths × `r,r`: 12 cells; every destination and source
+register, the REX registers included, and every address-size tag) or a memory source
+`[b + e]` / `[b + x*s + e]` at address size 64 (4 × 3 × `r,[m]`: 12 cells; every destination,
+base, index other than `rsp`, scale, displacement and hint, through `krAddrIx`). Encodings:
+`[66] [F3] [REX] 0F BC|BD|B8 /r` and `[66] [REX] 0F BD /r`, mod = 11 or a memory ModRM with or
+without SIB.
 
 The predicates are `TzcntRR64`, `TzcntRR32`, `LzcntRR64`, `LzcntRR32`, `PopcntRR64`,
 `PopcntRR32`, `BsrRR64` and `BsrRR32` (`Sim/Forms/BitCount/Forms.lean`), and `TzcntRR16`,
-`LzcntRR16`, `PopcntRR16` and `BsrRR16` (`Sim/Forms/BitCount/Forms16.lean`, added in the second
-implementer pass). The count is the number of these predicates, each one operation, one width and
-one operand kind (`grep -c '^def .*RR\(64\|32\|16\) ' Sim/Forms/BitCount/Forms*.lean`: 8 + 4).
+`LzcntRR16`, `PopcntRR16` and `BsrRR16` (`Sim/Forms/BitCount/Forms16.lean`), and `TzcntRM64` …
+`BsrRM16` (`Sim/Forms/BitCount/MemForms.lean`); the 16-bit and memory forms were added in the
+second implementer pass. The count is the number of these predicates, each one operation, one
+width and one operand kind (`grep -c '^def .*R[RM]\(64\|32\|16\) ' Sim/Forms/BitCount/*.lean`:
+8 + 4 + 12).
 
 What the proofs show, per operation (Kraken `Semantics.lean`, model `Out/Bit.lean`):
 - `tzcnt`, `lzcnt`: the result is `BitVec.ctz`/`BitVec.clz` in Kraken and the model's fuelled
@@ -41,6 +46,12 @@ What the proofs show, per operation (Kraken `Semantics.lean`, model `Out/Bit.lea
   register, `nmerge_low16`; the model's `write_rgfi_size` at size 2, `mergeLow16`). The 16-bit
   `tzcnt`/`lzcnt`/`popcnt` carry `66 F3`: the model records `66` in `opr` and `F3` in `rep`, and
   `rep` decides the mandatory prefix (`F3`); `66 0F BD` has mandatory prefix none (`bsr`).
+- Memory source: the model reads with `rme_size` (its `inst_ac?` = true only asks for an
+  alignment check, which `UserMode64` turns off: `alignment_checking_enabled_p_run`), Kraken with
+  `MachineData.load` at `krAddrIx`; `operand_mem_bytes` and `rbAccN_ofBytes` identify the two
+  values. The model's exec lemmas (`*_m64/m32/m16_exec_run`, `Model/Forms/BitCount/Exec.lean`)
+  take the operand read as a hypothesis; the decode is `decode_mem` (`MemDecode.lean`), the
+  prefix scans of none, `F3`, `66`, `66 F3`, each with or without REX.
 - The model has no CPUID gating for `tzcnt` and `lzcnt` (its dispatch calls the handlers under
   `F3 0F BC/BD` unconditionally); `popcnt` is gated by `feature_flags_fn [":POPCNT"]`, which is
   the constant 1.
@@ -53,7 +64,7 @@ and `vmovaps`, `vmovdqa` (through `vexMove`, as `vmovups`/`vmovdqu`). The G-enc 
 `test/genc/s1/` (919 rows: every new encoder arm, registers 0-15, the high-byte registers,
 nine memory forms, `{vex3}`) compare the bytes with GNU as and LLVM MC: GNU 855 agree, 32 agree
 under another hint, 32 rejected by both; LLVM 732, 155, 32; no row differs
-(`test/genc/s1/check.out`). Only the twelve forms above are in a set; the others are encoded so
+(`test/genc/s1/check.out`). Only the 24 forms above are in a set; the others are encoded so
 that later stages can prove them.
 
 **Hardware vectors, run before the proofs** (`test/hw/s1/`):
@@ -70,21 +81,21 @@ that later stages can prove them.
   cases: 1,040 agree. Both self-tests fail as expected (288 and 1,025 differ).
 No form was found false, so S1 records no new issue.
 
-**Witness.** `Ext/BitCountWitness.lean` lays out `bitCountProg` (14 instructions, every form; the
-66 bytes equal GNU as output), discharges `ProgIn S_ext`, `Encodable` and `R`, and applies
+**Witness.** `Ext/BitCountWitness.lean` lays out `bitCountProg` (26 instructions, every form; the
+141 bytes equal GNU as output), discharges `ProgIn S_ext`, `Encodable` and `R`, and applies
 `headline_ext` to a Kraken step of `tzcnt rax, rcx` from rcx = 8 (rax := 3). This is
 `headline_ext_tzcnt_witness`; `test/headline/Axioms.lean` instantiates it with a concrete choice
 source.
 
-**Guard.** `KR/Ext/UpstreamOps.lean`: `upstreamOpB` no longer flags the twelve proved forms, and
+**Guard.** `KR/Ext/UpstreamOps.lean`: `upstreamOpB` no longer flags the 24 proved forms, and
 `not_extX_upstream_ops` keeps every conjunct except the four bit-count ones. Those are replaced
-by two narrower true ones each: no memory-source form and no 8-bit form is in `S_extX`.
+by two narrower true ones each: no 8-bit form, and no memory-source form at address size 32 or
+whose memory operand has no base register (rip-relative, index only), is in `S_extX`.
 `btc`, `xchg`, the BMI2 operations, `vmovaps` and `vmovdqa` stay excluded in full.
 
 **Not done in S1** (cells; blocker; estimate):
-- the four bit counts with a memory source (12 cells, W16/W32/W64). They need the memory-source
-  decode under `F3` and the exec lemmas over a memory read. The model reads with `inst_ac?` =
-  true (alignment checking, off in `UserMode64`). The hardware vectors agree. About one day.
+- the bit counts with a memory source at address size 32 or rip-relative (not counted above; not
+  asked for by the stage; `Ext/Addr32*.lean` and `RipRel` would carry them).
 - `xchg` r,r at 8 to 64 bits (4 cells) and `[m],r` (4 cells). Opcodes `86`/`87`/`90+r` need
   their dispatch and the two-register write. The hardware vectors agree, the memory form too.
   The memory form needs the read-modify-write library, and whether the model's `x86_xchg`

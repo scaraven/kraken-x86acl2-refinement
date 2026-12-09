@@ -245,3 +245,5 @@ import KrakenRefinement.Sim.Forms.BitCount.Sound
 import KrakenRefinement.Ext.BitCount
 import KrakenRefinement.Ext.BitCountWitness
 import KrakenRefinement.Sim.Forms.BitCount.Forms16
+import KrakenRefinement.Sim.Forms.BitCount.MemDecode
+import KrakenRefinement.Sim.Forms.BitCount.MemForms
