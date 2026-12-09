@@ -17,7 +17,8 @@ Pinned inputs (as of 2026-12-07):
 
 | Artifact | Revision | Path / evidence |
 |---|---|---|
-| Kraken (target: leanVM's fork) | `kevaundray/kraken@6930e39c`, Lean `v4.36.0` | `kraken-refinement/lakefile.toml` requires it; copies in `doc/evidence/fork/` |
+| Kraken (target) | `scaraven/kraken@f714b538` = AeneasVerif/kraken `main` 5b3a3cbd + PR #274 (branch `refinement/main-plus-274`), Lean `v4.36.0` | `kraken-refinement/lakefile.toml` requires it (since 2026-12-09; the port is `doc/PORT-KRAKEN-MAIN.md`) |
+| Kraken (leanVM's fork, previous target) | `kevaundray/kraken@6930e39c`, Lean `v4.36.0` | pinned by `compose/` (parked until leanVM moves to upstream Kraken); copies in `doc/evidence/fork/` |
 | Kraken (upstream, reference only) | `566929d1`, `nightly-2026-09-21` | `/home/devops/riscv-fuzz/kraken` |
 | leanVM | PR #992 on #990 on #989, head `554e31c203` | `/home/devops/leanEthereum/leanVM` |
 | x86isa model | ACL2 `78cd95e` → translator (**uncommitted**, §4.4) → Sail 0.20.3 → lean-sail v6 `c816ea7a` (+ `vendor/lean-sail-v4.36.patch`) → post-processing T1–T4 (`scripts/postprocess_model.py`) | `kraken-refinement/vendor/x86isa`, committed in `kraken-refinement` `fc9cfe4`; `PROVENANCE` records the input sha256 `68e4d98b…` |

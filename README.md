@@ -124,9 +124,13 @@ These are the main features of the development.
   hardware; it must never promise something the hardware does not do. One
   Kraken step is matched by some number `n` of model steps.
 - **Kraken is imported, never copied.** The theorem mentions Kraken's own
-  `step1`, `MachineState` and `Instr`, from the fork the leanXMSS proofs use
-  ([kevaundray/kraken@6930e39](https://github.com/kevaundray/kraken/tree/6930e39c710ac5e5307612e985f97520858023ab)).
-  A proof about Kraken's definitions transfers without a translation step.
+  `step1`, `MachineState` and `Instr`, from upstream Kraken: AeneasVerif/kraken `main` 5b3a3cbd
+  plus PR #274, pinned as
+  [scaraven/kraken@f714b538](https://github.com/scaraven/kraken/tree/f714b538699bffc53d9952dba293f700835dab68)
+  (branch `refinement/main-plus-274`). A proof about Kraken's definitions transfers without a
+  translation step. Until December 2026 the pin was the fork the leanXMSS proofs use,
+  [kevaundray/kraken@6930e39](https://github.com/kevaundray/kraken/tree/6930e39c710ac5e5307612e985f97520858023ab);
+  `doc/PORT-KRAKEN-MAIN.md` lists every statement the move changed.
 - **The model is regenerated, not hand-ported.** x86isa is translated ACL2 →
   Sail → Lean by the
   [sail-x86-from-acl2](https://github.com/rems-project/sail-x86-from-acl2)
@@ -158,7 +162,11 @@ These are the main features of the development.
 The headline theorem is proved and builds in the default target.
 
 **Composition with leanVM** (`compose/`, a separate Lake package,
-[doc/evidence/compose.md](doc/evidence/compose.md)). At leanVM PR #990's head 3a2085219b,
+[doc/evidence/compose.md](doc/evidence/compose.md)). *Parked:* leanVM's proofs are written
+against the fork `kevaundray/kraken@6930e39c`, which `compose/` still pins, while this package now
+pins upstream Kraken (`scaraven/kraken@f714b538`); the two do not build together. `compose/` is
+unchanged and is revived when leanVM moves to upstream Kraken. What follows describes it as it
+was built against the fork. At leanVM PR #990's head 3a2085219b,
 leanVM's `verify_correct` and its five callee contracts are composed with `headline_990_ret` on
 `verifyHost`:
 
@@ -286,13 +294,17 @@ proofs are checked by the leanVM build that produced the `.olean` files above.
 
 Requires `elan`. The toolchain is pinned in `lean-toolchain` (Lean v4.36.0).
 
+Kraken is pinned in `lakefile.toml` to `scaraven/kraken@f714b538` (upstream `main` 5b3a3cbd plus
+PR #274), which builds with the same Lean v4.36.0.
+
 ```sh
 lake build                                   # default target: KrakenRefinement
 lake env lean test/headline/Axioms.lean      # axiom audit of every headline theorem
 lake build Lockstep3 HwVec                   # lockstep harness (test/lockstep3/README.md), hw vectors
+test/hw/movmi32/run.sh W                     # model, Kraken and CPU on MovMI32 (test/hw/README.md)
+# parked until leanVM moves to upstream Kraken (compose/ pins the fork 6930e39c):
 compose/reuse-leanvm-build.sh LEANVM         # once: reuse a built leanVM checkout at 3a2085219b
 (cd compose && lake build)                   # leanVM's theorems on the model, with axiom audit
-test/hw/movmi32/run.sh W                     # model, Kraken and CPU on MovMI32 (test/hw/README.md)
 ```
 
 The vendored model (`vendor/x86isa`) is large and takes a while to build the
@@ -315,7 +327,7 @@ without one (Lake cloning the pinned revisions) is untested and needs mathlib's 
 | `vendor/x86isa/` | the regenerated x86isa model (Sail → Lean), with `PROVENANCE` |
 | `vendor/leanxmss/` | leanVM's leanXMSS programs at ae850bda and the stand-in ELF data |
 | `vendor/leanxmss3a20/` | leanVM's programs at 3a2085219b and the leanVM-recipe ELF data |
-| `compose/` | separate package: leanVM's x86-64 theorems composed with the refinement |
+| `compose/` | separate package: leanVM's x86-64 theorems composed with the refinement (parked: pins the Kraken fork) |
 | `scripts/` | importers, the model post-processor, `leanvm-elf.sh`, `check-layout.py` |
 | `test/` | axiom audits, census, lockstep and differential tests |
 | `test/hw/` | the model, Kraken and the CPU on the same inputs |

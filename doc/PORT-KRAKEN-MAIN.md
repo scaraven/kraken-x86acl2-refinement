@@ -1,0 +1,1154 @@
+# Port to upstream Kraken (December 2026)
+
+From `kevaundray/kraken@6930e39c` (leanVM's fork) to
+[`scaraven/kraken@f714b538`](https://github.com/scaraven/kraken/tree/f714b538699bffc53d9952dba293f700835dab68):
+AeneasVerif/kraken `main` 5b3a3cbd plus PR #274, branch `refinement/main-plus-274`. Lean stays at
+v4.36.0. The port starts at `a9d2873`.
+
+This file lists every theorem or definition statement the port changed. For each one it gives
+the old and new text and says why the new statement means the same or more. §1 covers the
+changes in Kraken that force edits. §2 covers the headline theorems. The appendices list every
+changed, removed and added declaration. They are generated from the declaration headers: the text
+up to the first `:=`.
+
+## 1. What changed in Kraken, and the rule each change forces
+
+| Kraken change | Fork (6930e39c) | Upstream (f714b538) | Rule applied here |
+|---|---|---|---|
+| Labels | `class Labels` with total `label : Label → Int64` (missing label: `-1`) and `gotSlot : Label → Int64` | `Kraken.Labels` with `label? : Label → Option Int64` and `gotSlot? : Label → Option Int64`. `label! l` / `gotSlot! l` return the opaque `unresolvedLabel l` / `unresolvedGotSlot l` on `none` | A statement that gave a label's address, `label l = a`, now reads `label? l = some a`. That is the same fact plus "it is defined". Semantics use sites read `label! l`. |
+| `ConstExpr.interp` | total, through `Labels.label` | `ConstExpr.interp!`, through `label!` / `gotSlot!` | renamed at every use |
+| `Layout` | one global `Layout` (`start`, `instrSize : Nat → Nat`); `Layout.size d i` | `Layout (p : Program)`, indexed by its program; `Layout.size i` reads `p[i]?`. `WellFormedLayout p` adds `no_overflow : p.size < 2^64` and `unique_labels : p.labels.Nodup` | Each layout is built over its own program. `Kraken.Layout.instrSize Instr ConstExpr k` becomes `Host.layout.instrSize k`. |
+| `Host` | `prog`, `layout : Layout`, `gotSlot : Label → Int64`, `addr_determines_offset` | `prog`, `layout : WellFormedLayout prog`, `gotSlot : Label → Option Int64 := fun _ => none` | Each concrete host proves `no_overflow` and `unique_labels` (by `decide`, or from `Image.WF`). It no longer proves `addr_determines_offset`, which follows from `no_overflow` (`Kraken.Program.sizeBefore_eq_of_addrOf_eq`). |
+| `step1` | `step1 [Layout] [Labels] e s post := (e.step s .done inferInstance).All post` | `step1 e (gotSlot := fun _ => none) s post := (e.step s .done (e.labels gotSlot)).All post` | `step1 Host.exe` becomes `step1 Host.exe Host.gotSlot` |
+| `Executable.eval` | runs `straightline` blocks; `labels : Option Labels` (`none`: compute them, refuse GOT accesses) | runs one `step` per call; `labels : Labels := e.labels` | The mirror `evalT` follows; see §3 |
+| removed | `Executable.straightline`, `directivesFromAddress`, `AvxOperand`, `hasSlot` | — | `Exec/Straightline.lean` deleted (§3) |
+| `BitOffset.interp` | CPS (`ret : Nat → Effects`) | returns `Nat` | proofs only; `S_bt`'s statement is unchanged |
+| `BitVec.cpop_` | local copy for Lean 4.27/4.28 | core `BitVec.cpop` | renamed (group D) |
+| new `Operation`s | — | `tzcnt`, `lzcnt`, `bsr`, `popcnt`, `btc`, `xchg`, `rorx`, `shlx`, `shrx`, `sarx`, `vmovaps`, `vmovdqa` | in no instruction set: `Ext/UpstreamOps.lean` proves `extX_not_upstreamOp`. The encoder returns `none` for them, by explicit arms. |
+
+Why `step1 Host.exe Host.gotSlot` is the same predicate as the fork's `step1 Host.exe`: under
+`[Host]` the fork's `Labels` instance was `Host.exe.labels Host.gotSlot`, and upstream's `step1`
+takes `e.labels gotSlot` explicitly. `Executable.step` is the same definition in both
+(`Directives.interp (e.directivesAtAddress s.pc) …`). `Effects.All` is unchanged, including
+`require_exec_access`, which upstream now wraps around each instruction and which `All` passes
+through.
+
+Semantics changes that touch the proved sets:
+- `bt` and `bts` (`S_bt`, `Ext/Bt.lean`). The only change is the non-CPS `BitOffset.interp`. The
+  bit index is the same expression, `(reg).toNat % w.bits` or `(imm.take 8).toNat % w.bits`. The
+  CF and ZF updates and the `bts` write are the same text. The `S_bt` simulation proofs build
+  unchanged except for that unfolding.
+- `bsr` and CF. `bsr`, `tzcnt`, `lzcnt`, `popcnt` and `btc` are new. They are outside every
+  proved set, so no CF proof depends on them.
+- How this was checked. `diff` compares the upstream `Kraken/X64/Semantics.lean`, with
+  `interp!`/`label!` renamed back, against `doc/evidence/fork/Semantics-fork.lean`. Inside
+  `Instr.interp` it shows only three kinds of change: the new operations, the `bt`/`bts`
+  unfolding above, and the reformatted `lea` (same expression). Outside `Instr.interp` it shows
+  the `Labels`, `Layout`, `eval` and `straightline` changes of the table, the removal of
+  `AvxOperand` (no operation used it), `cpop_` → `cpop`, and `@[kstep]` attributes.
+  `Kraken/X64/Syntax.lean` differs from the fork only by the new constructors and the removed
+  `AvxOperand` and `hasSlot`.
+
+## 2. The headline theorems
+
+The headers of these declarations are byte-identical to `a9d2873`: `headline`, `headline_sig`,
+`headline_990`, `headline_ext`, `headline_extX`, `headline_step1`, `headline_990_step1`,
+`headline_ext_step1`, `headline_ext_step1X`, `headline_extX_step1X`, `instrSim_transfer`,
+`refinementFor_enc_restrict`, `RefinementFor`, `RefinementSigFor`, `RefinementStep1For`,
+`RefinementStep1XFor`, `StepSimFor`, `R` and `step1C`.
+
+Three changes in their bodies and their quantifier domain come from Kraken:
+
+1. **`step1C` and the step1 premises** use `step1 Host.exe Host.gotSlot`, which is the same
+   predicate (§1).
+2. **`∀ [Host]` ranges over upstream's `Host`.** The old class needed `addr_determines_offset`.
+   The new one needs `no_overflow` and `unique_labels`, and `no_overflow` implies
+   `addr_determines_offset`. So every new `Host` gives an old one with the same program, start and sizes; its GOT
+   map becomes `gotSlot! ∘ Host.gotSlot`, and an old total map `g` corresponds to the new
+   `some ∘ g`. The old class also admitted hosts the new one
+   rejects: programs with a duplicate label, or with a total size of at least `2^64` where
+   addresses still determine offsets. The headline says nothing about those hosts now. This is
+   forced, since Kraken's own `Host` excludes them and no Kraken proof can be about one. Every
+   concrete host in this repository meets the new conditions: `six_wf`, `verify_wf`, the per-batch
+   `<x>_wf` witnesses, and `decide` for the small witnesses.
+3. **Unresolved labels.** For a label with no definition, `label!` is the opaque
+   `unresolvedLabel l` rather than `-1`. The headlines quantify over every host. The encoder and
+   Kraken read the same `label!` value, so the theorems hold whatever that value is. They do not
+   become vacuous: the real hosts never reach it. `Programs/Resolved.lean` proves that every label
+   any directive of `sixHost` (22 distinct) or `verifyHost` (40 distinct) uses has an address.
+   GOT slots of `Image.host` are total (`Image.slots l = some …`). `label_eq_neg_one` became
+   `label_eq_unresolved`.
+
+`headline_i2` and `ElfFn.noLayout` change shape only where Kraken's `Layout` became indexed by its
+program. "No layout gives the ELF sizes" now quantifies over `Kraken.Layout f.code` (group B).
+`headline_990_layout` states its label facts with `label?` (group A).
+
+## 3. The Exec layer (the executable `eval` against `step1`)
+
+Upstream removed `Executable.straightline`, so `Exec/Straightline.lean` and its block lemmas are
+gone. `evalT` mirrors the new `eval`: one `Executable.step` per call, with non-`Option` labels.
+- `evalT_ok` and `evalT_error` lose the hypothesis `AddrDeterminesOffset e`. That hypothesis
+  linked `straightline` to `step1`, and one step per call does not need it. The new statements
+  are stronger: they hold for every `Executable`.
+- `evalT_none_ok_host` and `evalT_none_error_host` now mean "`eval` with its default labels
+  `e.labels`", which is what upstream's `eval` does when no labels are passed. They drop the
+  `fuel + 1` offset and the GOT-refusal side condition, because upstream has no refusal path.
+  `evalT_none` is removed for the same reason.
+- `fakeLayout_addrDeterminesOffset` is replaced by `fakeLayout_size_lt`: the fake layout's
+  program size is below `2^16`, the bound `fakeHost` needs for `no_overflow`. `fakeHost` gains
+  `hlab : (Kraken.Program.labels prog).Nodup`, forced by `WellFormedLayout.unique_labels`. The
+  exec-diff harness checks the hypothesis on every program it builds.
+- `Steps.inv`, `Steps.eventually` and `Step1Leaf.post` are stated over `e.labels gotSlot` for a
+  `gotSlot`, so they meet the upstream `step1 e gotSlot`.
+
+## 4. compose/
+
+`compose/` is not changed. leanVM's proofs at 3a2085219b are written against the fork, and
+`compose/lakefile.toml` still pins `kevaundray/kraken@6930e39c`, so it does not build against this
+package's new pin. Composition is parked until leanVM moves to upstream Kraken. Then
+`compose/` needs its Kraken pin moved, and its `step1 Host.exe` premises become
+`step1 Host.exe Host.gotSlot` (or the default `none` slots, if leanVM's hosts have none).
+
+
+## Appendix 1: every statement whose text changed beyond the mechanical rules
+
+Generated from the declaration headers at `a9d2873` and at the port head (text up to the first `:=`). Grouped by the Kraken change of §1 that forced it. The line under each group heading says why the new statement means the same or more.
+
+
+### A. Labels became partial (`label?`, `label!`, `Option` GOT slots)
+
+A fact `label l = a` becomes `label? l = some a`: the same address, plus the fact that the label is defined (stronger). Functions that returned `-1` for a missing label now return `none`. `Image.slots` becomes `some …` for every label, so GOT slots stay total.
+
+- `Exec.Witness.w_end` (KrakenRefinement/Exec/Witness.lean)
+  ```lean
+  -- old
+  theorem w_end : wLabels.label "end" = 0x40100c
+  -- new
+  theorem w_end : wLabels.label? "end" = some 0x40100c
+  ```
+- `headline_990_layout` (KrakenRefinement/Headline990.lean)
+  ```lean
+  -- old
+  theorem headline_990_layout : Programs3a20.xmssVerifyFn.allPos = true ∧ verifyImage.allPos = true ∧ Programs3a20.xmssVerifyFn.labels.label Programs3a20.xmssVerifyFn.entry = .ofNat Programs3a20.xmssVerifyFn.start ∧ verifyImage.labels.label Programs3a20.xmssVerifyFn.entry = .ofNat Programs3a20.xmssVerifyFn.start ∧ Programs3a20.xmssVerifyFn.code.IsInfixAt Programs3a20.xmssVerifyFn.prog 13 ∧ Programs3a20.xmssVerifyFn.code.IsInfixAt verifyImage.prog 74
+  -- new
+  theorem headline_990_layout : Programs3a20.xmssVerifyFn.allPos = true ∧ verifyImage.allPos = true ∧ Programs3a20.xmssVerifyFn.labels.label? Programs3a20.xmssVerifyFn.entry = some (.ofNat Programs3a20.xmssVerifyFn.start) ∧ verifyImage.labels.label? Programs3a20.xmssVerifyFn.entry = some (.ofNat Programs3a20.xmssVerifyFn.start) ∧ Programs3a20.xmssVerifyFn.code.IsInfixAt Programs3a20.xmssVerifyFn.prog 13 ∧ Programs3a20.xmssVerifyFn.code.IsInfixAt verifyImage.prog 74
+  ```
+- `Programs.finalize_entry` (KrakenRefinement/Programs/EncFinalize.lean)
+  ```lean
+  -- old
+  theorem finalize_entry : finalizeFn.labels.label finalizeFn.entry = .ofNat finalizeFn.start
+  -- new
+  theorem finalize_entry : finalizeFn.labels.label? finalizeFn.entry = some (.ofNat finalizeFn.start)
+  ```
+- `Programs.keccakF_entry` (KrakenRefinement/Programs/EncKeccakF.lean)
+  ```lean
+  -- old
+  theorem keccakF_entry : keccakFFn.labels.label keccakFFn.entry = .ofNat keccakFFn.start
+  -- new
+  theorem keccakF_entry : keccakFFn.labels.label? keccakFFn.entry = some (.ofNat keccakFFn.start)
+  ```
+- `Programs.layerRead_entry` (KrakenRefinement/Programs/EncLayerRead.lean)
+  ```lean
+  -- old
+  theorem layerRead_entry : layerReadFn.labels.label layerReadFn.entry = .ofNat layerReadFn.start
+  -- new
+  theorem layerRead_entry : layerReadFn.labels.label? layerReadFn.entry = some (.ofNat layerReadFn.start)
+  ```
+- `Programs.memcpy_entry` (KrakenRefinement/Programs/EncMemcpy.lean)
+  ```lean
+  -- old
+  theorem memcpy_entry : memcpyFn.labels.label memcpyFn.entry = .ofNat memcpyFn.start
+  -- new
+  theorem memcpy_entry : memcpyFn.labels.label? memcpyFn.entry = some (.ofNat memcpyFn.start)
+  ```
+- `Programs.memset_entry` (KrakenRefinement/Programs/EncMemset.lean)
+  ```lean
+  -- old
+  theorem memset_entry : memsetFn.labels.label memsetFn.entry = .ofNat memsetFn.start
+  -- new
+  theorem memset_entry : memsetFn.labels.label? memsetFn.entry = some (.ofNat memsetFn.start)
+  ```
+- `Programs.update_entry` (KrakenRefinement/Programs/EncUpdate.lean)
+  ```lean
+  -- old
+  theorem update_entry : updateFn.labels.label updateFn.entry = .ofNat updateFn.start
+  -- new
+  theorem update_entry : updateFn.labels.label? updateFn.entry = some (.ofNat updateFn.start)
+  ```
+- `Programs.Image.slots` (KrakenRefinement/Programs/Layout.lean)
+  ```lean
+  -- old
+  def slots (l : Label) : Int64
+  -- new
+  def slots (l : Label) : Option Int64
+  ```
+- `Programs.labelAddr` (KrakenRefinement/Programs/Layout.lean)
+  ```lean
+  -- old
+  def labelAddr (l : Label) : Int64 → List (Kraken.Sized Directive) → Int64 | …
+  -- new
+  def labelAddr (l : Label) : Int64 → List (Kraken.Sized Directive) → Option Int64 | …
+  ```
+- `Programs.labelAddr_eq` (KrakenRefinement/Programs/Layout.lean)
+  ```lean
+  -- old
+  theorem labelAddr_eq (l : Label) : ∀ (cs : List (Kraken.Sized Directive)) (a : Int64), ((Kraken.Executable.withAddresses ⟨a, cs⟩).findSome? (fun {directive, addr, ..} => if directive = .label l then .some addr else .none)).getD (-1) = labelAddr l a cs | …
+  -- new
+  theorem labelAddr_eq (l : Label) : ∀ (cs : List (Kraken.Sized Directive)) (a : Int64), (Kraken.Executable.withAddresses ⟨a, cs⟩).findSome? (fun {directive, addr, ..} => if directive.isLabel l then .some addr else .none) = labelAddr l a cs | …
+  ```
+- `Programs.labels_eq` (KrakenRefinement/Programs/Layout.lean)
+  ```lean
+  -- old
+  theorem labels_eq (e : Executable) (slots : Label → Int64) : e.labels slots = ⟨fun l => labelAddr l e.startAddr e.program, slots⟩
+  -- new
+  theorem labels_eq (e : Executable) (slots : Label → Option Int64) : e.labels slots = ⟨fun l => labelAddr l e.startAddr e.program, slots⟩
+  ```
+- `Programs.six_entry` (KrakenRefinement/Programs/Six.lean)
+  ```lean
+  -- old
+  theorem six_entry : ∀ f ∈ sixSet.fns, sixImage.labels.label f.entry = .ofNat f.start
+  -- new
+  theorem six_entry : ∀ f ∈ sixSet.fns, sixImage.labels.label? f.entry = some (.ofNat f.start)
+  ```
+- `Programs.rodata_label` (KrakenRefinement/Programs/Start.lean)
+  ```lean
+  -- old
+  theorem rodata_label : sixImage.labels.label ".Lanon.d9de0f74e5092ce4fc2069d197adfd4c.5" = 0x2001c8 ∧ rodataBase.toNat = LeanXmssElf.Rodata.start
+  -- new
+  theorem rodata_label : sixImage.labels.label? ".Lanon.d9de0f74e5092ce4fc2069d197adfd4c.5" = some 0x2001c8 ∧ rodataBase.toNat = LeanXmssElf.Rodata.start
+  ```
+- `Programs.start_gotLabel` (KrakenRefinement/Programs/Start.lean)
+  ```lean
+  -- old
+  theorem start_gotLabel : sixImage.labels.label memcpyFn.entry = 0x2015e0 ∧ sixImage.labels.label memsetFn.entry = 0x201640
+  -- new
+  theorem start_gotLabel : sixImage.labels.label? memcpyFn.entry = some 0x2015e0 ∧ sixImage.labels.label? memsetFn.entry = some 0x201640
+  ```
+- `Programs.start_pc` (KrakenRefinement/Programs/Start.lean)
+  ```lean
+  -- old
+  theorem start_pc : startMemcpy.pc = sixImage.labels.label memcpyFn.entry ∧ startMemset.pc = sixImage.labels.label memsetFn.entry ∧ startKeccakF.pc = sixImage.labels.label keccakFFn.entry ∧ startUpdate.pc = sixImage.labels.label updateFn.entry ∧ startFinalize.pc = sixImage.labels.label finalizeFn.entry ∧ startLayerRead.pc = sixImage.labels.label layerReadFn.entry
+  -- new
+  theorem start_pc : sixImage.labels.label? memcpyFn.entry = some startMemcpy.pc ∧ sixImage.labels.label? memsetFn.entry = some startMemset.pc ∧ sixImage.labels.label? keccakFFn.entry = some startKeccakF.pc ∧ sixImage.labels.label? updateFn.entry = some startUpdate.pc ∧ sixImage.labels.label? finalizeFn.entry = some startFinalize.pc ∧ sixImage.labels.label? layerReadFn.entry = some startLayerRead.pc
+  ```
+- `Programs.start_ret` (KrakenRefinement/Programs/Start.lean)
+  ```lean
+  -- old
+  theorem start_ret : sixImage.labels.label "_start" = 0x2015c0 ∧ (letI
+  -- new
+  theorem start_ret : sixImage.labels.label? "_start" = some 0x2015c0 ∧ (letI
+  ```
+- `Programs3a20.finalize_entry` (KrakenRefinement/Programs3a20/EncFinalize.lean)
+  ```lean
+  -- old
+  theorem finalize_entry : finalizeFn.labels.label finalizeFn.entry = .ofNat finalizeFn.start
+  -- new
+  theorem finalize_entry : finalizeFn.labels.label? finalizeFn.entry = some (.ofNat finalizeFn.start)
+  ```
+- `Programs3a20.keccakF_entry` (KrakenRefinement/Programs3a20/EncKeccakF.lean)
+  ```lean
+  -- old
+  theorem keccakF_entry : keccakFFn.labels.label keccakFFn.entry = .ofNat keccakFFn.start
+  -- new
+  theorem keccakF_entry : keccakFFn.labels.label? keccakFFn.entry = some (.ofNat keccakFFn.start)
+  ```
+- `Programs3a20.memcpy_entry` (KrakenRefinement/Programs3a20/EncMemcpy.lean)
+  ```lean
+  -- old
+  theorem memcpy_entry : memcpyFn.labels.label memcpyFn.entry = .ofNat memcpyFn.start
+  -- new
+  theorem memcpy_entry : memcpyFn.labels.label? memcpyFn.entry = some (.ofNat memcpyFn.start)
+  ```
+- `Programs3a20.memset_entry` (KrakenRefinement/Programs3a20/EncMemset.lean)
+  ```lean
+  -- old
+  theorem memset_entry : memsetFn.labels.label memsetFn.entry = .ofNat memsetFn.start
+  -- new
+  theorem memset_entry : memsetFn.labels.label? memsetFn.entry = some (.ofNat memsetFn.start)
+  ```
+- `Programs3a20.update_entry` (KrakenRefinement/Programs3a20/EncUpdate.lean)
+  ```lean
+  -- old
+  theorem update_entry : updateFn.labels.label updateFn.entry = .ofNat updateFn.start
+  -- new
+  theorem update_entry : updateFn.labels.label? updateFn.entry = some (.ofNat updateFn.start)
+  ```
+- `Programs3a20.xmssVerify_entry` (KrakenRefinement/Programs3a20/EncXmssVerify.lean)
+  ```lean
+  -- old
+  theorem xmssVerify_entry : xmssVerifyFn.labels.label xmssVerifyFn.entry = .ofNat xmssVerifyFn.start
+  -- new
+  theorem xmssVerify_entry : xmssVerifyFn.labels.label? xmssVerifyFn.entry = some (.ofNat xmssVerifyFn.start)
+  ```
+- `Programs3a20.rodata_label` (KrakenRefinement/Programs3a20/Start.lean)
+  ```lean
+  -- old
+  theorem rodata_label : verifyImage.labels.label ".Lanon.d9de0f74e5092ce4fc2069d197adfd4c.5" = 0x200190 ∧ rodataBase.toNat = LeanXmss3a20Elf.Rodata.start
+  -- new
+  theorem rodata_label : verifyImage.labels.label? ".Lanon.d9de0f74e5092ce4fc2069d197adfd4c.5" = some 0x200190 ∧ rodataBase.toNat = LeanXmss3a20Elf.Rodata.start
+  ```
+- `Programs3a20.start_pc` (KrakenRefinement/Programs3a20/Start.lean)
+  ```lean
+  -- old
+  theorem start_pc : starts.map (·.pc) = fns.map (verifyImage.labels.label ·.entry)
+  -- new
+  theorem start_pc : starts.map (some ·.pc) = fns.map (verifyImage.labels.label? ·.entry)
+  ```
+- `Programs3a20.start_ret` (KrakenRefinement/Programs3a20/Start.lean)
+  ```lean
+  -- old
+  theorem start_ret : verifyImage.labels.label "_start" = 0x2014b0 ∧ (letI
+  -- new
+  theorem start_ret : verifyImage.labels.label? "_start" = some 0x2014b0 ∧ (letI
+  ```
+- `Programs3a20.verify_entry` (KrakenRefinement/Programs3a20/Verify.lean)
+  ```lean
+  -- old
+  theorem verify_entry : ∀ f ∈ verifySet.fns, verifyImage.labels.label f.entry = .ofNat f.start
+  -- new
+  theorem verify_entry : ∀ f ∈ verifySet.fns, verifyImage.labels.label? f.entry = some (.ofNat f.start)
+  ```
+
+### B. `Layout` is indexed by its program; `Host` carries a `WellFormedLayout`
+
+A layout is now built over its program, with the same `start` and `instrSize`, so every address and size is the same number. `NoWrap` hypotheses become `WF = NoWrap ∧ LabelsNodup`, because Kraken's `WellFormedLayout` asks for both. Every concrete image discharges `WF` by `decide` (`<x>_wf`). `fakeHost` gains the `Nodup` hypothesis for the same reason. The per-address `_next` lemmas only spell `instrSize` the new way.
+
+- `Exec.fakeHost` (KrakenRefinement/Exec/FakeLayout.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def fakeHost (prog : Program) (hsize : (prog.map fakeSizeBound).sum < 2 ^ 16) : Host where
+  -- new
+  @[instance_reducible] def fakeHost (prog : Program) (hsize : (prog.map fakeSizeBound).sum < 2 ^ 16) (hlab : (Kraken.Program.labels prog).Nodup) : Host where
+  ```
+- `Exec.fakeHost_exe` (KrakenRefinement/Exec/FakeLayout.lean)
+  ```lean
+  -- old
+  theorem fakeHost_exe (prog : Program) (hsize : (prog.map fakeSizeBound).sum < 2 ^ 16) : @Host.exe (fakeHost prog hsize) = prog.fakeLayout
+  -- new
+  theorem fakeHost_exe (prog : Program) (hsize : (prog.map fakeSizeBound).sum < 2 ^ 16) (hlab : (Kraken.Program.labels prog).Nodup) : @Host.exe (fakeHost prog hsize hlab) = prog.fakeLayout
+  ```
+- `Exec.fakeHost_labels` (KrakenRefinement/Exec/FakeLayout.lean)
+  ```lean
+  -- old
+  theorem fakeHost_labels (prog : Program) (hsize : (prog.map fakeSizeBound).sum < 2 ^ 16) : (@instLabelsOfHost (fakeHost prog hsize)) = prog.fakeLayout.labels panicSlots
+  -- new
+  theorem fakeHost_labels (prog : Program) (hsize : (prog.map fakeSizeBound).sum < 2 ^ 16) (hlab : (Kraken.Program.labels prog).Nodup) : (@instLabelsOfHost (fakeHost prog hsize hlab)) = prog.fakeLayout.labels
+  ```
+- `Exec.fakeLayoutOf` (KrakenRefinement/Exec/FakeLayout.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def fakeLayoutOf (prog : Program) : Layout
+  -- new
+  @[instance_reducible] def fakeLayoutOf (prog : Program) : Kraken.Layout prog
+  ```
+- `Exec.Witness.dLayout` (KrakenRefinement/Exec/Witness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def dLayout : Layout where
+  -- new
+  @[instance_reducible] def dLayout : Kraken.Layout dProg where
+  ```
+- `Exec.Witness.wLayout` (KrakenRefinement/Exec/Witness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def wLayout : Layout where
+  -- new
+  @[instance_reducible] def wLayout : Kraken.Layout wProg where
+  ```
+- `Ext.addr32_next_0` (KrakenRefinement/Ext/Addr32Witness.lean)
+  ```lean
+  -- old
+  private theorem addr32_next_0 : Host.addrOf 0 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 0) = Host.addrOf 1
+  -- new
+  private theorem addr32_next_0 : Host.addrOf 0 + Int64.ofNat (Host.layout.instrSize 0) = Host.addrOf 1
+  ```
+- `Ext.bt_next_0` (KrakenRefinement/Ext/BtWitness.lean)
+  ```lean
+  -- old
+  private theorem bt_next_0 : Host.addrOf 0 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 0) = Host.addrOf 1
+  -- new
+  private theorem bt_next_0 : Host.addrOf 0 + Int64.ofNat (Host.layout.instrSize 0) = Host.addrOf 1
+  ```
+- `e1_addrOf_1` (KrakenRefinement/Ext/E1/Witness.lean)
+  ```lean
+  -- old
+  private theorem e1_addrOf_1 : Host.addrOf 0 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 0) = Host.addrOf 1
+  -- new
+  private theorem e1_addrOf_1 : Host.addrOf 0 + Int64.ofNat (Host.layout.instrSize 0) = Host.addrOf 1
+  ```
+- `e1_addrOf_2` (KrakenRefinement/Ext/E1/Witness.lean)
+  ```lean
+  -- old
+  private theorem e1_addrOf_2 : Host.addrOf 1 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 1) = Host.addrOf 2
+  -- new
+  private theorem e1_addrOf_2 : Host.addrOf 1 + Int64.ofNat (Host.layout.instrSize 1) = Host.addrOf 2
+  ```
+- `Ext.extMisc_next_4` (KrakenRefinement/Ext/ExtMiscWitness.lean)
+  ```lean
+  -- old
+  private theorem extMisc_next_4 : Host.addrOf 4 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 4) = Host.addrOf 5
+  -- new
+  private theorem extMisc_next_4 : Host.addrOf 4 + Int64.ofNat (Host.layout.instrSize 4) = Host.addrOf 5
+  ```
+- `Programs.Image.checkX_host` (KrakenRefinement/Ext/LayoutX.lean)
+  ```lean
+  -- old
+  theorem checkX_host (hw : f.NoWrap) (h : f.checkX = true) : letI
+  -- new
+  theorem checkX_host (hw : f.WF) (h : f.checkX = true) : letI
+  ```
+- `Programs.Image.codeConsistentX` (KrakenRefinement/Ext/LayoutX.lean)
+  ```lean
+  -- old
+  theorem codeConsistentX (hw : f.NoWrap) (hints : Nat → encX.Hint) : @CodeConsistent (f.host hw) encX hints
+  -- new
+  theorem codeConsistentX (hw : f.WF) (hints : Nat → encX.Hint) : @CodeConsistent (f.host hw) encX hints
+  ```
+- `Programs.Image.encodableX` (KrakenRefinement/Ext/LayoutX.lean)
+  ```lean
+  -- old
+  theorem encodableX (hw : f.NoWrap) (h : f.checkX = true) : @Encodable (f.host hw) encX (fun _ => hintX0)
+  -- new
+  theorem encodableX (hw : f.WF) (h : f.checkX = true) : @Encodable (f.host hw) encX (fun _ => hintX0)
+  ```
+- `Ext.narrowRI_next_0` (KrakenRefinement/Ext/NarrowRIWitness.lean)
+  ```lean
+  -- old
+  private theorem narrowRI_next_0 : Host.addrOf 0 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 0) = Host.addrOf 1
+  -- new
+  private theorem narrowRI_next_0 : Host.addrOf 0 + Int64.ofNat (Host.layout.instrSize 0) = Host.addrOf 1
+  ```
+- `Ext.narrow_next_0` (KrakenRefinement/Ext/NarrowWitness.lean)
+  ```lean
+  -- old
+  private theorem narrow_next_0 : Host.addrOf 0 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 0) = Host.addrOf 1
+  -- new
+  private theorem narrow_next_0 : Host.addrOf 0 + Int64.ofNat (Host.layout.instrSize 0) = Host.addrOf 1
+  ```
+- `Ext.narrow_next_5` (KrakenRefinement/Ext/NarrowWitness.lean)
+  ```lean
+  -- old
+  private theorem narrow_next_5 : Host.addrOf 5 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 5) = Host.addrOf 6
+  -- new
+  private theorem narrow_next_5 : Host.addrOf 5 + Int64.ofNat (Host.layout.instrSize 5) = Host.addrOf 6
+  ```
+- `Ext.joint_next` (KrakenRefinement/Ext/RepJointWitness.lean)
+  ```lean
+  -- old
+  private theorem joint_next (k : Nat) (hk : k < 4) : Host.addrOf k + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr k) = Host.addrOf (k + 1)
+  -- new
+  private theorem joint_next (k : Nat) (hk : k < 4) : Host.addrOf k + Int64.ofNat (Host.layout.instrSize k) = Host.addrOf (k + 1)
+  ```
+- `Ext.image_byteAddr_lt` (KrakenRefinement/Ext/RepWitness.lean)
+  ```lean
+  -- old
+  theorem image_byteAddr_lt {f : Image} (hw : f.NoWrap) {e : Nat} (hend : f.base + (f.exeProg.map (·.size)).sum = e) (he : e < 2 ^ 64) (hints : Nat → Enc.enc.Hint) {k j : Nat} (hj : j < (@codeBytes (f.host hw) Enc.enc hints k).length) : (@byteAddr (f.host hw) k j).toNat < e
+  -- new
+  theorem image_byteAddr_lt {f : Image} (hw : f.WF) {e : Nat} (hend : f.base + (f.exeProg.map (·.size)).sum = e) (he : e < 2 ^ 64) (hints : Nat → Enc.enc.Hint) {k j : Nat} (hj : j < (@codeBytes (f.host hw) Enc.enc hints k).length) : (@byteAddr (f.host hw) k j).toNat < e
+  ```
+- `Ext.string_next_0` (KrakenRefinement/Ext/RepWitness.lean)
+  ```lean
+  -- old
+  private theorem string_next_0 : Host.addrOf 0 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 0) = Host.addrOf 1
+  -- new
+  private theorem string_next_0 : Host.addrOf 0 + Int64.ofNat (Host.layout.instrSize 0) = Host.addrOf 1
+  ```
+- `Ext.rot816_next_3` (KrakenRefinement/Ext/Rot816Witness.lean)
+  ```lean
+  -- old
+  private theorem rot816_next_3 : Host.addrOf 3 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 3) = Host.addrOf 4
+  -- new
+  private theorem rot816_next_3 : Host.addrOf 3 + Int64.ofNat (Host.layout.instrSize 3) = Host.addrOf 4
+  ```
+- `Ext.rot816_next_5` (KrakenRefinement/Ext/Rot816Witness.lean)
+  ```lean
+  -- old
+  private theorem rot816_next_5 : Host.addrOf 5 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 5) = Host.addrOf 6
+  -- new
+  private theorem rot816_next_5 : Host.addrOf 5 + Int64.ofNat (Host.layout.instrSize 5) = Host.addrOf 6
+  ```
+- `Ext.shift2_next_0` (KrakenRefinement/Ext/Shift2Witness.lean)
+  ```lean
+  -- old
+  private theorem shift2_next_0 : Host.addrOf 0 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 0) = Host.addrOf 1
+  -- new
+  private theorem shift2_next_0 : Host.addrOf 0 + Int64.ofNat (Host.layout.instrSize 0) = Host.addrOf 1
+  ```
+- `Ext.shift2_next_19` (KrakenRefinement/Ext/Shift2Witness.lean)
+  ```lean
+  -- old
+  private theorem shift2_next_19 : Host.addrOf 19 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 19) = Host.addrOf 20
+  -- new
+  private theorem shift2_next_19 : Host.addrOf 19 + Int64.ofNat (Host.layout.instrSize 19) = Host.addrOf 20
+  ```
+- `Ext.arith_next` (KrakenRefinement/Ext/SseArithWitness.lean)
+  ```lean
+  -- old
+  private theorem arith_next (k : Nat) (hk : k ≤ 2) : Host.addrOf k + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr k) = Host.addrOf (k + 1)
+  -- new
+  private theorem arith_next (k : Nat) (hk : k ≤ 2) : Host.addrOf k + Int64.ofNat (Host.layout.instrSize k) = Host.addrOf (k + 1)
+  ```
+- `Ext.image_byteAddrX_lt` (KrakenRefinement/Ext/SseMemWitness.lean)
+  ```lean
+  -- old
+  theorem image_byteAddrX_lt {f : Image} (hw : f.NoWrap) {e : Nat} (hend : f.base + (f.exeProg.map (·.size)).sum = e) (he : e < 2 ^ 64) (hints : Nat → Enc.encX.Hint) {k j : Nat} (hj : j < (@codeBytes (f.host hw) Enc.encX hints k).length) : (@byteAddr (f.host hw) k j).toNat < e
+  -- new
+  theorem image_byteAddrX_lt {f : Image} (hw : f.WF) {e : Nat} (hend : f.base + (f.exeProg.map (·.size)).sum = e) (he : e < 2 ^ 64) (hints : Nat → Enc.encX.Hint) {k j : Nat} (hj : j < (@codeBytes (f.host hw) Enc.encX hints k).length) : (@byteAddr (f.host hw) k j).toNat < e
+  ```
+- `Ext.mem_next` (KrakenRefinement/Ext/SseMemWitness.lean)
+  ```lean
+  -- old
+  private theorem mem_next (k : Nat) (hk : k ≤ 3) : Host.addrOf k + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr k) = Host.addrOf (k + 1)
+  -- new
+  private theorem mem_next (k : Nat) (hk : k ≤ 3) : Host.addrOf k + Int64.ofNat (Host.layout.instrSize k) = Host.addrOf (k + 1)
+  ```
+- `Ext.sse_next` (KrakenRefinement/Ext/SseWitness.lean)
+  ```lean
+  -- old
+  private theorem sse_next (k : Nat) (hk : k ≤ 2) : Host.addrOf k + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr k) = Host.addrOf (k + 1)
+  -- new
+  private theorem sse_next (k : Nat) (hk : k ≤ 2) : Host.addrOf k + Int64.ofNat (Host.layout.instrSize k) = Host.addrOf (k + 1)
+  ```
+- `Ext.unary2_next_0` (KrakenRefinement/Ext/Unary2Witness.lean)
+  ```lean
+  -- old
+  private theorem unary2_next_0 : Host.addrOf 0 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 0) = Host.addrOf 1
+  -- new
+  private theorem unary2_next_0 : Host.addrOf 0 + Int64.ofNat (Host.layout.instrSize 0) = Host.addrOf 1
+  ```
+- `Ext.unary2_next_4` (KrakenRefinement/Ext/Unary2Witness.lean)
+  ```lean
+  -- old
+  private theorem unary2_next_4 : Host.addrOf 4 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 4) = Host.addrOf 5
+  -- new
+  private theorem unary2_next_4 : Host.addrOf 4 + Int64.ofNat (Host.layout.instrSize 4) = Host.addrOf 5
+  ```
+- `Ext.vmem_next` (KrakenRefinement/Ext/VexMemWitness.lean)
+  ```lean
+  -- old
+  private theorem vmem_next (k : Nat) (hk : k ≤ 3) : Host.addrOf k + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr k) = Host.addrOf (k + 1)
+  -- new
+  private theorem vmem_next (k : Nat) (hk : k ≤ 3) : Host.addrOf k + Int64.ofNat (Host.layout.instrSize k) = Host.addrOf (k + 1)
+  ```
+- `Ext.vex_next` (KrakenRefinement/Ext/VexWitness.lean)
+  ```lean
+  -- old
+  private theorem vex_next (k : Nat) (hk : k ≤ 2) : Host.addrOf k + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr k) = Host.addrOf (k + 1)
+  -- new
+  private theorem vex_next (k : Nat) (hk : k ≤ 2) : Host.addrOf k + Int64.ofNat (Host.layout.instrSize k) = Host.addrOf (k + 1)
+  ```
+- `EncTransfer.addrOf_substProg` (KrakenRefinement/Glue/EncTransfer.lean)
+  ```lean
+  -- old
+  private theorem addrOf_substProg (he : Encodable E' hints) (j : Nat) : (Host.layout.apply (substProg E' hints k)).addrOf j = Host.addrOf j
+  -- new
+  private theorem addrOf_substProg (he : Encodable E' hints) (j : Nat) : ((substLayout E' hints k).apply (substProg E' hints k)).addrOf j = Host.addrOf j
+  ```
+- `EncTransfer.map_size_substProg` (KrakenRefinement/Glue/EncTransfer.lean)
+  ```lean
+  -- old
+  private theorem map_size_substProg (he : Encodable E' hints) : (Host.layout.apply (substProg E' hints k)).program.map (·.size) = Host.exe.program.map (·.size)
+  -- new
+  private theorem map_size_substProg (he : Encodable E' hints) : ((substLayout E' hints k).apply (substProg E' hints k)).program.map (·.size) = Host.exe.program.map (·.size)
+  ```
+- `EncTransfer.sizeBefore_substProg` (KrakenRefinement/Glue/EncTransfer.lean)
+  ```lean
+  -- old
+  private theorem sizeBefore_substProg (he : Encodable E' hints) (n : Nat) : (Host.layout.apply (substProg E' hints k)).sizeBefore n = Host.exe.sizeBefore n
+  -- new
+  private theorem sizeBefore_substProg (he : Encodable E' hints) (n : Nat) : ((substLayout E' hints k).apply (substProg E' hints k)).sizeBefore n = Host.exe.sizeBefore n
+  ```
+- `EncTransfer.size_substDir` (KrakenRefinement/Glue/EncTransfer.lean)
+  ```lean
+  -- old
+  private theorem size_substDir (he : Encodable E' hints) {j : Nat} {d : Directive} (hd : Host.prog[j]? = some d) : Host.layout.size (substDir E' hints k j d) j = Host.layout.size d j
+  -- new
+  private theorem size_substDir (he : Encodable E' hints) (j : Nat) : @Kraken.Layout.size _ _ (substProg E' hints k) (substLayout E' hints k) j = Host.size j
+  ```
+- `label_eq_addrOf` (KrakenRefinement/Glue/Unfold.lean)
+  ```lean
+  -- old
+  theorem label_eq_addrOf {k : Nat} {l : Kraken.Label} (hk : Host.prog[k]? = some (.label l : Directive)) (hfirst : ∀ j < k, Host.prog[j]? ≠ some (.label l : Directive)) : Labels.label l = Host.addrOf k
+  -- new
+  theorem label_eq_addrOf {k : Nat} {l : Kraken.Label} (hk : Host.prog[k]? = some (.label l : Directive)) (hfirst : ∀ j < k, Host.prog[j]? ≠ some (.label l : Directive)) : Kraken.label! l = Host.addrOf k
+  ```
+- `headline_i2` (KrakenRefinement/Headline.lean)
+  ```lean
+  -- old
+  theorem headline_i2 : ProgIn S_xmss xmssVerifyFn.code ∧ ProgIn S_xmss wotsLeafFn.code ∧ (¬ ∃ L : Layout, ∀ k i, xmssVerifyFn.code[k]? = some (.instr i : Directive) → L.instrSize k = (xmssVerifyFn.codeBytes.getD k []).length) ∧ (¬ ∃ L : Layout, ∀ k i, wotsLeafFn.code[k]? = some (.instr i : Directive) → L.instrSize k = (wotsLeafFn.codeBytes.getD k []).length) ∧ (∀ [Host] (hints : Nat → Enc.enc.Hint) (off : Nat), xmssVerifyFn.code.IsInfixAt Host.prog off → Host.addrOf (off + 52) = 0x204b40 → ¬ Encodable Enc.enc hints) ∧ (∀ [Host] (hints : Nat → Enc.enc.Hint) (off : Nat), wotsLeafFn.code.IsInfixAt Host.prog off → Host.addrOf (off + 447) = 0x2067f0 → ¬ Encodable Enc.enc hints) ∧ (∀ hints, ¬ @Encodable (xmssVerifyFn.host xmssVerify_noWrap) Enc.enc hints) ∧ (∀ hints, ¬ @Encodable (wotsLeafFn.host wotsLeaf_noWrap) Enc.enc hints)
+  -- new
+  theorem headline_i2 : ProgIn S_xmss xmssVerifyFn.code ∧ ProgIn S_xmss wotsLeafFn.code ∧ (¬ ∃ L : Kraken.Layout xmssVerifyFn.code, ∀ k i, xmssVerifyFn.code[k]? = some (.instr i : Directive) → L.instrSize k = (xmssVerifyFn.codeBytes.getD k []).length) ∧ (¬ ∃ L : Kraken.Layout wotsLeafFn.code, ∀ k i, wotsLeafFn.code[k]? = some (.instr i : Directive) → L.instrSize k = (wotsLeafFn.codeBytes.getD k []).length) ∧ (∀ [Host] (hints : Nat → Enc.enc.Hint) (off : Nat), xmssVerifyFn.code.IsInfixAt Host.prog off → Host.addrOf (off + 52) = 0x204b40 → ¬ Encodable Enc.enc hints) ∧ (∀ [Host] (hints : Nat → Enc.enc.Hint) (off : Nat), wotsLeafFn.code.IsInfixAt Host.prog off → Host.addrOf (off + 447) = 0x2067f0 → ¬ Encodable Enc.enc hints) ∧ (∀ hints, ¬ @Encodable (xmssVerifyFn.host xmssVerify_wf) Enc.enc hints) ∧ (∀ hints, ¬ @Encodable (wotsLeafFn.host wotsLeaf_wf) Enc.enc hints)
+  ```
+- `six_addrOf_9` (KrakenRefinement/Headline/Witness.lean)
+  ```lean
+  -- old
+  private theorem six_addrOf_9 : Host.addrOf 8 + Int64.ofNat (Kraken.Layout.instrSize Instr ConstExpr 8) = Host.addrOf 9
+  -- new
+  private theorem six_addrOf_9 : Host.addrOf 8 + Int64.ofNat (Host.layout.instrSize 8) = Host.addrOf 9
+  ```
+- `Programs.ElfFn.noLayout` (KrakenRefinement/Programs/I2.lean)
+  ```lean
+  -- old
+  theorem ElfFn.noLayout (f : ElfFn) {k : Nat} (h : f.EmptyAt k) : ¬ ∃ L : Layout, ∀ k i, f.code[k]? = some (.instr i : Directive) → L.instrSize k = (f.codeBytes.getD k []).length
+  -- new
+  theorem ElfFn.noLayout (f : ElfFn) {k : Nat} (h : f.EmptyAt k) : ¬ ∃ L : Kraken.Layout f.code, ∀ k i, f.code[k]? = some (.instr i : Directive) → L.instrSize k = (f.codeBytes.getD k []).length
+  ```
+- `Programs.wotsLeaf_noLayout` (KrakenRefinement/Programs/I2.lean)
+  ```lean
+  -- old
+  theorem wotsLeaf_noLayout : ¬ ∃ L : Layout, ∀ k i, wotsLeafFn.code[k]? = some (.instr i : Directive) → L.instrSize k = (wotsLeafFn.codeBytes.getD k []).length
+  -- new
+  theorem wotsLeaf_noLayout : ¬ ∃ L : Kraken.Layout wotsLeafFn.code, ∀ k i, wotsLeafFn.code[k]? = some (.instr i : Directive) → L.instrSize k = (wotsLeafFn.codeBytes.getD k []).length
+  ```
+- `Programs.xmssVerify_noLayout` (KrakenRefinement/Programs/I2.lean)
+  ```lean
+  -- old
+  theorem xmssVerify_noLayout : ¬ ∃ L : Layout, ∀ k i, xmssVerifyFn.code[k]? = some (.instr i : Directive) → L.instrSize k = (xmssVerifyFn.codeBytes.getD k []).length
+  -- new
+  theorem xmssVerify_noLayout : ¬ ∃ L : Kraken.Layout xmssVerifyFn.code, ∀ k i, xmssVerifyFn.code[k]? = some (.instr i : Directive) → L.instrSize k = (xmssVerifyFn.codeBytes.getD k []).length
+  ```
+- `Programs.ElfFn.codeConsistent` (KrakenRefinement/Programs/Layout.lean)
+  ```lean
+  -- old
+  theorem codeConsistent (hw : f.NoWrap) (hints : Nat → enc.Hint) : @CodeConsistent (f.host hw) enc hints
+  -- new
+  theorem codeConsistent (hw : f.WF) (hints : Nat → enc.Hint) : @CodeConsistent (f.host hw) enc hints
+  ```
+- `Programs.ElfFn.encodable` (KrakenRefinement/Programs/Layout.lean)
+  ```lean
+  -- old
+  theorem encodable (hw : f.NoWrap) (h : f.check = true) : @Encodable (f.host hw) enc (fun _ => {})
+  -- new
+  theorem encodable (hw : f.WF) (h : f.check = true) : @Encodable (f.host hw) enc (fun _ => {})
+  ```
+- `Programs.ElfFn.encode_eq_bytes` (KrakenRefinement/Programs/Layout.lean)
+  ```lean
+  -- old
+  theorem encode_eq_bytes (hw : f.NoWrap) (h : f.check = true) {k : Nat} {i : Instr} (hk : f.prog[k]? = some (.instr i : Directive)) : letI
+  -- new
+  theorem encode_eq_bytes (hw : f.WF) (h : f.check = true) {k : Nat} {i : Instr} (hk : f.prog[k]? = some (.instr i : Directive)) : letI
+  ```
+- `Programs.ElfFn.host` (KrakenRefinement/Programs/Layout.lean)
+  ```lean
+  -- old
+  abbrev host (h : f.NoWrap) : Host
+  -- new
+  abbrev host (h : f.WF) : Host
+  ```
+- `Programs.ElfFn.host_prog` (KrakenRefinement/Programs/Layout.lean)
+  ```lean
+  -- old
+  theorem host_prog (hw : f.NoWrap) : (letI
+  -- new
+  theorem host_prog (hw : f.WF) : (letI
+  ```
+- `Programs.ElfFn.layout` (KrakenRefinement/Programs/Layout.lean)
+  ```lean
+  -- old
+  abbrev layout : Layout
+  -- new
+  abbrev layout : Kraken.Layout f.toImage.prog
+  ```
+- `Programs.Image.check_host` (KrakenRefinement/Programs/Layout.lean)
+  ```lean
+  -- old
+  theorem check_host (hw : f.NoWrap) (h : f.check = true) : letI
+  -- new
+  theorem check_host (hw : f.WF) (h : f.check = true) : letI
+  ```
+- `Programs.Image.codeConsistent` (KrakenRefinement/Programs/Layout.lean)
+  ```lean
+  -- old
+  theorem codeConsistent (hw : f.NoWrap) (hints : Nat → enc.Hint) : @CodeConsistent (f.host hw) enc hints
+  -- new
+  theorem codeConsistent (hw : f.WF) (hints : Nat → enc.Hint) : @CodeConsistent (f.host hw) enc hints
+  ```
+- `Programs.Image.encodable` (KrakenRefinement/Programs/Layout.lean)
+  ```lean
+  -- old
+  theorem encodable (hw : f.NoWrap) (h : f.check = true) : @Encodable (f.host hw) enc (fun _ => {})
+  -- new
+  theorem encodable (hw : f.WF) (h : f.check = true) : @Encodable (f.host hw) enc (fun _ => {})
+  ```
+- `Programs.Image.encode_eq_bytes` (KrakenRefinement/Programs/Layout.lean)
+  ```lean
+  -- old
+  theorem encode_eq_bytes (hw : f.NoWrap) (h : f.check = true) {k : Nat} {i : Instr} (hk : f.prog[k]? = some (.instr i : Directive)) : letI
+  -- new
+  theorem encode_eq_bytes (hw : f.WF) (h : f.check = true) {k : Nat} {i : Instr} (hk : f.prog[k]? = some (.instr i : Directive)) : letI
+  ```
+- `Programs.Image.host` (KrakenRefinement/Programs/Layout.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def host (h : f.NoWrap) : Host where
+  -- new
+  @[instance_reducible] def host (h : f.WF) : Host where
+  ```
+- `Programs.Image.host_addrOf` (KrakenRefinement/Programs/Layout.lean)
+  ```lean
+  -- old
+  theorem host_addrOf (h : f.NoWrap) (k : Nat) : (letI
+  -- new
+  theorem host_addrOf (h : f.WF) (k : Nat) : (letI
+  ```
+- `Programs.Image.host_labels` (KrakenRefinement/Programs/Layout.lean)
+  ```lean
+  -- old
+  theorem host_labels (hw : f.NoWrap) : (letI
+  -- new
+  theorem host_labels (hw : f.WF) : (letI
+  ```
+- `Programs.Image.layout` (KrakenRefinement/Programs/Layout.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def layout : Layout where
+  -- new
+  @[instance_reducible] def layout : Kraken.Layout f.prog where
+  ```
+- `Sim.Witness.pilotLayout` (KrakenRefinement/Sim/Witness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def pilotLayout : Layout where
+  -- new
+  @[instance_reducible] def pilotLayout : Kraken.Layout pilotProg where
+  ```
+- `Witness.leafLayout` (KrakenRefinement/Statement/Witness.lean)
+  ```lean
+  -- old
+  @[instance_reducible] def leafLayout : Layout where
+  -- new
+  @[instance_reducible] def leafLayout (p : Program) : Layout p where
+  ```
+- `Witness.leaf_apply` (KrakenRefinement/Statement/Witness.lean)
+  ```lean
+  -- old
+  theorem leaf_apply : leafLayout.apply leafProg = leafExe
+  -- new
+  theorem leaf_apply : (leafLayout leafProg).apply leafProg = leafExe
+  ```
+- `Witness.rz_apply` (KrakenRefinement/Statement/Witness.lean)
+  ```lean
+  -- old
+  theorem rz_apply (D : Int64) : leafLayout.apply (rzProg D) = rzExe D
+  -- new
+  theorem rz_apply (D : Int64) : (leafLayout (rzProg D)).apply (rzProg D) = rzExe D
+  ```
+
+### C. `Executable.eval` steps one directive at a time; `straightline` is gone
+
+`eval` steps one directive per call and takes plain `Labels` (§3). `evalT_ok`/`evalT_error` drop `AddrDeterminesOffset` (stronger). The `_none_` forms mean `eval` with its default labels, since upstream has no `none` path. `Glue.step_eq_*` spell out the instance `Host.exe.labels Host.gotSlot`, which is definitionally the old `inferInstance`.
+
+- `Exec.Step1Leaf.post` (KrakenRefinement/Exec/Eval.lean)
+  ```lean
+  -- old
+  theorem Step1Leaf.post [Layout] [labels : Labels] {e : Executable} {s t : MachineState} {Q : MachineState → Prop} (h : step1 e s Q) (ht : Step1Leaf e labels s t) : Q t
+  -- new
+  theorem Step1Leaf.post {e : Executable} {gotSlot : Label → Option Int64} {s t : MachineState} {Q : MachineState → Prop} (h : step1 e gotSlot s Q) (ht : Step1Leaf e (e.labels gotSlot) s t) : Q t
+  ```
+- `Exec.Steps.eventually` (KrakenRefinement/Exec/Eval.lean)
+  ```lean
+  -- old
+  theorem Steps.eventually [Layout] [labels : Labels] {e : Executable} {post : MachineState → Prop} {s s' : MachineState} (h : Steps (fun a b => ¬ post a ∧ Step1Leaf e labels a b) s s') (hs : Eventually (step1 e) post s) : Eventually (step1 e) post s'
+  -- new
+  theorem Steps.eventually {e : Executable} {gotSlot : Label → Option Int64} {post : MachineState → Prop} {s s' : MachineState} (h : Steps (fun a b => ¬ post a ∧ Step1Leaf e (e.labels gotSlot) a b) s s') (hs : Eventually (step1 e gotSlot) post s) : Eventually (step1 e gotSlot) post s'
+  ```
+- `Exec.Steps.inv` (KrakenRefinement/Exec/Eval.lean)
+  ```lean
+  -- old
+  theorem Steps.inv [Layout] [labels : Labels] {e : Executable} {Inv : MachineState → Prop} (hinv : ∀ t, Inv t → step1 e t Inv) {s s' : MachineState} (h : Steps (Step1Leaf e labels) s s') (hs : Inv s) : Inv s'
+  -- new
+  theorem Steps.inv {e : Executable} {gotSlot : Label → Option Int64} {Inv : MachineState → Prop} (hinv : ∀ t, Inv t → step1 e gotSlot t Inv) {s s' : MachineState} (h : Steps (Step1Leaf e (e.labels gotSlot)) s s') (hs : Inv s) : Inv s'
+  ```
+- `Exec.evalT_error` (KrakenRefinement/Exec/Eval.lean)
+  ```lean
+  -- old
+  theorem evalT_error (hado : AddrDeterminesOffset e) (labels : Labels) : ∀ (fuel : Nat) (s : MachineState) (msg : String), evalT fuel e s until_ (some labels) = .error msg → msg ≠ outOfFuel → ∃ t, Steps (Step1Leaf e labels) s t ∧ Fails (e.step t .done labels)
+  -- new
+  theorem evalT_error (labels : Labels) : ∀ (fuel : Nat) (s : MachineState) (msg : String), evalT fuel e s until_ labels = .error msg → msg ≠ outOfFuel → ∃ t, Steps (Step1Leaf e labels) s t ∧ Fails (e.step t .done labels)
+  ```
+- `Exec.evalT_error_host` (KrakenRefinement/Exec/Eval.lean)
+  ```lean
+  -- old
+  theorem evalT_error_host {fuel : Nat} {s : MachineState} {msg : String} (h : evalT fuel Host.exe s until_ (some inferInstance) = .error msg) (hne : msg ≠ outOfFuel) : ∃ t, Steps (Step1Leaf Host.exe inferInstance) s t ∧ ∀ Q, ¬ step1 Host.exe t Q
+  -- new
+  theorem evalT_error_host {fuel : Nat} {s : MachineState} {msg : String} (h : evalT fuel Host.exe s until_ inferInstance = .error msg) (hne : msg ≠ outOfFuel) : ∃ t, Steps (Step1Leaf Host.exe inferInstance) s t ∧ ∀ Q, ¬ step1 Host.exe Host.gotSlot t Q
+  ```
+- `Exec.evalT_eventually` (KrakenRefinement/Exec/Eval.lean)
+  ```lean
+  -- old
+  theorem evalT_eventually {post : MachineState → Prop} {fuel : Nat} {s s' : MachineState} (h : evalT fuel Host.exe s until_ (some inferInstance) = .ok s') (hs : Eventually (step1 Host.exe) post s) : (∃ t, post t ∧ Steps (Step1Leaf Host.exe inferInstance) s t ∧ Steps (Step1Leaf Host.exe inferInstance) t s') ∨ Eventually (step1 Host.exe) post s'
+  -- new
+  theorem evalT_eventually {post : MachineState → Prop} {fuel : Nat} {s s' : MachineState} (h : evalT fuel Host.exe s until_ inferInstance = .ok s') (hs : Eventually (step1 Host.exe Host.gotSlot) post s) : (∃ t, post t ∧ Steps (Step1Leaf Host.exe inferInstance) s t ∧ Steps (Step1Leaf Host.exe inferInstance) t s') ∨ Eventually (step1 Host.exe Host.gotSlot) post s'
+  ```
+- `Exec.evalT_inv` (KrakenRefinement/Exec/Eval.lean)
+  ```lean
+  -- old
+  theorem evalT_inv {Inv : MachineState → Prop} (hinv : ∀ t, Inv t → step1 Host.exe t Inv) {fuel : Nat} {s s' : MachineState} (h : evalT fuel Host.exe s until_ (some inferInstance) = .ok s') (hs : Inv s) : Inv s'
+  -- new
+  theorem evalT_inv {Inv : MachineState → Prop} (hinv : ∀ t, Inv t → step1 Host.exe Host.gotSlot t Inv) {fuel : Nat} {s s' : MachineState} (h : evalT fuel Host.exe s until_ inferInstance = .ok s') (hs : Inv s) : Inv s'
+  ```
+- `Exec.evalT_none_error_host` (KrakenRefinement/Exec/Eval.lean)
+  ```lean
+  -- old
+  theorem evalT_none_error_host (hg : Host.gotSlot = panicSlots) {fuel : Nat} {s : MachineState} {msg : String} (h : evalT (fuel + 1) Host.exe s until_ none = .error msg) (hne : msg ≠ outOfFuel) (hgot : msg ≠ "No GOT slot address mapping supplied") : ∃ t, Steps (Step1Leaf Host.exe inferInstance) s t ∧ ∀ Q, ¬ step1 Host.exe t Q
+  -- new
+  theorem evalT_none_error_host (hg : Host.gotSlot = fun _ => none) {fuel : Nat} {s : MachineState} {msg : String} (h : evalT fuel Host.exe s until_ Host.exe.labels = .error msg) (hne : msg ≠ outOfFuel) : ∃ t, Steps (Step1Leaf Host.exe inferInstance) s t ∧ ∀ Q, ¬ step1 Host.exe Host.gotSlot t Q
+  ```
+- `Exec.evalT_none_ok_host` (KrakenRefinement/Exec/Eval.lean)
+  ```lean
+  -- old
+  theorem evalT_none_ok_host (hg : Host.gotSlot = panicSlots) {fuel : Nat} {s s' : MachineState} (h : evalT (fuel + 1) Host.exe s until_ none = .ok s') : Steps (Step1Leaf Host.exe inferInstance) s s' ∧ until_ s' = true
+  -- new
+  theorem evalT_none_ok_host (hg : Host.gotSlot = fun _ => none) {fuel : Nat} {s s' : MachineState} (h : evalT fuel Host.exe s until_ Host.exe.labels = .ok s') : Steps (Step1Leaf Host.exe inferInstance) s s' ∧ until_ s' = true
+  ```
+- `Exec.evalT_ok` (KrakenRefinement/Exec/Eval.lean)
+  ```lean
+  -- old
+  theorem evalT_ok (hado : AddrDeterminesOffset e) (labels : Labels) : ∀ (fuel : Nat) (s s' : MachineState), evalT fuel e s until_ (some labels) = .ok s' → Steps (Step1Leaf e labels) s s' ∧ until_ s' = true
+  -- new
+  theorem evalT_ok (labels : Labels) : ∀ (fuel : Nat) (s s' : MachineState), evalT fuel e s until_ labels = .ok s' → Steps (Step1Leaf e labels) s s' ∧ until_ s' = true
+  ```
+- `Exec.evalT_ok_host` (KrakenRefinement/Exec/Eval.lean)
+  ```lean
+  -- old
+  theorem evalT_ok_host {fuel : Nat} {s s' : MachineState} (h : evalT fuel Host.exe s until_ (some inferInstance) = .ok s') : Steps (Step1Leaf Host.exe inferInstance) s s' ∧ until_ s' = true
+  -- new
+  theorem evalT_ok_host {fuel : Nat} {s s' : MachineState} (h : evalT fuel Host.exe s until_ inferInstance = .ok s') : Steps (Step1Leaf Host.exe inferInstance) s s' ∧ until_ s' = true
+  ```
+- `Exec.host_labels_eq` (KrakenRefinement/Exec/Eval.lean)
+  ```lean
+  -- old
+  theorem host_labels_eq (hg : Host.gotSlot = panicSlots) : (inferInstance : Labels) = Host.exe.labels panicSlots
+  -- new
+  theorem host_labels_eq (hg : Host.gotSlot = fun _ => none) : (inferInstance : Labels) = Host.exe.labels
+  ```
+- `Exec.evalT` (KrakenRefinement/Exec/Mirror.lean)
+  ```lean
+  -- old
+  def evalT : Nat → (e : Executable) → (s : MachineState) → (until_ : MachineState → Bool) → (labels : Option Labels) → Except String MachineState | 0, _, _, _, _ => .error outOfFuel | fuel + 1, e, s, until_, labels => match labels with | some labels' => if until_ s then .ok s else handleEffectsT (hashResolver s) (fun s => evalT fuel e s until_ labels) (Executable.straightline e s .done labels') | none => if e.program.any (fun d => match d.directive with | .instr i => i.hasSlot | .word _ e => e.hasSlot | _ => false) then .error "No GOT slot address mapping supplied" else evalT fuel e s until_ (some (e.labels panicSlots))
+  -- new
+  def evalT : Nat → (e : Executable) → (s : MachineState) → (until_ : MachineState → Bool) → (labels : Labels) → Except String MachineState | 0, _, _, _, _ => .error outOfFuel | fuel + 1, e, s, until_, labels => if until_ s then .ok s else handleEffectsT (hashResolver s) (fun s => evalT fuel e s until_ labels) (Executable.step e s .done labels)
+  ```
+- `Exec.Witness.d_apply` (KrakenRefinement/Exec/Witness.lean)
+  ```lean
+  -- old
+  theorem d_apply : dLayout.apply [.byteArray ⟨#[0x90]⟩] = dExe
+  -- new
+  theorem d_apply : dLayout.apply dProg = dExe
+  ```
+- `Exec.Witness.d_error` (KrakenRefinement/Exec/Witness.lean)
+  ```lean
+  -- old
+  theorem d_error : ∃ msg, evalT 1 dExe s0 (fun _ => false) (some (dExe.labels panicSlots)) = .error msg ∧ msg ≠ outOfFuel
+  -- new
+  theorem d_error : ∃ msg, evalT 1 dExe s0 (fun _ => false) dExe.labels = .error msg ∧ msg ≠ outOfFuel
+  ```
+- `Exec.Witness.f_eval` (KrakenRefinement/Exec/Witness.lean)
+  ```lean
+  -- old
+  theorem f_eval : evalT 2 fExe f0 (fun s => s.data.regs.rax == 41) (some (fExe.labels panicSlots)) = .ok f1
+  -- new
+  theorem f_eval : evalT 2 fExe f0 (fun s => s.data.regs.rax == 41) fExe.labels = .ok f1
+  ```
+- `Exec.Witness.w_eval` (KrakenRefinement/Exec/Witness.lean)
+  ```lean
+  -- old
+  theorem w_eval : evalT 2 wExe s0 (fun s => s.pc == 0x40100c) (some wLabels) = .ok s1
+  -- new
+  theorem w_eval : evalT 3 wExe s0 (fun s => s.pc == 0x40100c) wLabels = .ok s1
+  ```
+- `Glue.step_eq_directive` (KrakenRefinement/Glue/Fetch.lean)
+  ```lean
+  -- old
+  theorem step_eq_directive {k : Nat} {c : Kraken.Sized Directive} (hc : Host.exe.program[k]? = some c) (hpos : 0 < c.size) (s : MachineState) (hpc : s.pc = Host.addrOf k) (ret : MachineState → Effects) : Host.exe.step s ret inferInstance = c.directive.interp s.data ⟨s.pc, s.pc + .ofNat c.size⟩ (fun d => ret ⟨d, s.pc + .ofNat c.size⟩) (fun pc d => ret ⟨d, pc⟩)
+  -- new
+  theorem step_eq_directive {k : Nat} {c : Kraken.Sized Directive} (hc : Host.exe.program[k]? = some c) (hpos : 0 < c.size) (s : MachineState) (hpc : s.pc = Host.addrOf k) (ret : MachineState → Effects) : Host.exe.step s ret (Host.exe.labels Host.gotSlot) = c.directive.interp s.data ⟨s.pc, s.pc + .ofNat c.size⟩ (fun d => ret ⟨d, s.pc + .ofNat c.size⟩) (fun pc d => ret ⟨d, pc⟩)
+  ```
+- `Glue.step_eq_ret_of_forall_size_eq_zero` (KrakenRefinement/Glue/Fetch.lean)
+  ```lean
+  -- old
+  theorem step_eq_ret_of_forall_size_eq_zero (s : MachineState) (ret : MachineState → Effects) (h : ∀ c ∈ Host.exe.directivesAtAddress s.pc, c.size = 0) : Host.exe.step s ret inferInstance = ret s
+  -- new
+  theorem step_eq_ret_of_forall_size_eq_zero (s : MachineState) (ret : MachineState → Effects) (h : ∀ c ∈ Host.exe.directivesAtAddress s.pc, c.size = 0) : Host.exe.step s ret (Host.exe.labels Host.gotSlot) = ret s
+  ```
+
+### D. Kraken renamed `cpop_`/`cpopNatRec_` to the core `cpop`/`cpopNatRec`
+
+Kraken dropped its private copies of `BitVec.cpop`; the statements name the core functions, which compute the same value.
+
+- `Sim.cpop8_eq_bitCount` (KrakenRefinement/Sim/Bridge/Flags.lean)
+  ```lean
+  -- old
+  theorem cpop8_eq_bitCount (x : BitVec 8) : BitVec.cpopNatRec_ x 8 0 = bitCount x.toNat
+  -- new
+  theorem cpop8_eq_bitCount (x : BitVec 8) : BitVec.cpopNatRec x 8 0 = bitCount x.toNat
+  ```
+- `Sim.pf_eq` (KrakenRefinement/Sim/Bridge/Flags.lean)
+  ```lean
+  -- old
+  theorem pf_eq (v : BitVec 64) : ((v.take 8).cpop_ % 2 == BitVec.zero _) = (bitCount (v.toNat % 256) % 2 == 0)
+  -- new
+  theorem pf_eq (v : BitVec 64) : ((v.take 8).cpop % 2 == BitVec.zero _) = (bitCount (v.toNat % 256) % 2 == 0)
+  ```
+- `Sim.pf32_eq'` (KrakenRefinement/Sim/Lib/AluRR32.lean)
+  ```lean
+  -- old
+  theorem pf32_eq' (v : BitVec 32) : ((v.take 8).cpop_ % 2 == BitVec.zero _) = (bitCount (v.toNat % 256) % 2 == 0)
+  -- new
+  theorem pf32_eq' (v : BitVec 32) : ((v.take 8).cpop % 2 == BitVec.zero _) = (bitCount (v.toNat % 256) % 2 == 0)
+  ```
+
+### E. `step1` takes the GOT-slot map
+
+`bothMentioned` takes the `gotSlot` map that `step1` now takes, in place of the `[Layout] [Labels]` instances.
+
+- `Smoke.bothMentioned` (KrakenRefinement/Smoke.lean)
+  ```lean
+  -- old
+  def bothMentioned [Layout] [Labels] (e : Executable) (post : MachineState → Prop) (s : MachineState) : Prop
+  -- new
+  def bothMentioned (e : Executable) (gotSlot : Label → Option Int64) (post : MachineState → Prop) (s : MachineState) : Prop
+  ```
+
+## Appendix 2: statements changed only by the mechanical rules
+
+These differ from the old text only by: `step1 Host.exe` → `step1 Host.exe Host.gotSlot`; `ConstExpr.interp` → `ConstExpr.interp!`; `Labels.label l`/`label l` → `label! l`; `<x>_noWrap` → `<x>_wf` in an argument. §1 says why each rule keeps the meaning.
+
+- `Check.step1_eq_all` (KrakenRefinement/Check/Step.lean)
+- `Exec.fuzzStep_unique` (KrakenRefinement/Exec/Determinism.lean)
+- `Exec.reach_iff` (KrakenRefinement/Exec/Eval.lean)
+- `Exec.Witness.d_fails` (KrakenRefinement/Exec/Witness.lean)
+- `Exec.Witness.f_step` (KrakenRefinement/Exec/Witness.lean)
+- `Exec.Witness.u_step` (KrakenRefinement/Exec/Witness.lean)
+- `headline_990_ret_of_ext` (KrakenRefinement/Ext/Lift/Headline.lean)
+- `headline_ext_retX` (KrakenRefinement/Ext/Lift/Headline.lean)
+- `headline_ret_of_ext` (KrakenRefinement/Ext/Lift/Headline.lean)
+- `Ext.Lift.eventually_step1C_of_step1X` (KrakenRefinement/Ext/Lift/Step1.lean)
+- `Ext.Lift.lift_stepX` (KrakenRefinement/Ext/Lift/Step1.lean)
+- `Ext.joint_run` (KrakenRefinement/Ext/RepJointWitness.lean)
+- `Ext.mulRet_run` (KrakenRefinement/Ext/RepJointWitness.lean)
+- `step1_eq_directive` (KrakenRefinement/Glue/Reduction.lean)
+- `step1_eq_instrEffect` (KrakenRefinement/Glue/Reduction.lean)
+- `step1_eq_of_forall_size_eq_zero` (KrakenRefinement/Glue/Reduction.lean)
+- `Witness.leaf_eventually_step1` (KrakenRefinement/Headline/Lift.lean)
+- `Witness.leaf_hinv` (KrakenRefinement/Headline/Lift.lean)
+- `Witness.step1_pop` (KrakenRefinement/Headline/Lift.lean)
+- `Witness.step1_push` (KrakenRefinement/Headline/Lift.lean)
+- `Witness.step1_ret` (KrakenRefinement/Headline/Lift.lean)
+- `Witness.lift_needs_canonPost` (KrakenRefinement/Headline/Step1.lean)
+- `Witness.lift_needs_margin` (KrakenRefinement/Headline/Step1.lean)
+- `headline_ret` (KrakenRefinement/Headline/Step1.lean)
+- `headline_990_ret` (KrakenRefinement/Headline990/Step1.lean)
+- `Lift.KindPost` (KrakenRefinement/Lift/Kinds.lean)
+- `Lift.eventually_inv` (KrakenRefinement/Lift/Step1.lean)
+- `Lift.eventually_step1C_of_step1` (KrakenRefinement/Lift/Step1.lean)
+- `Lift.label_addr` (KrakenRefinement/Lift/Step1.lean)
+- `Lift.lift_step` (KrakenRefinement/Lift/Step1.lean)
+- `Lift.pc_of_eventually` (KrakenRefinement/Lift/Step1.lean)
+- `Programs.wotsLeafDropped_encodable` (KrakenRefinement/Programs/I2.lean)
+- `Programs.wotsLeaf_host_not_encodable` (KrakenRefinement/Programs/I2.lean)
+- `Programs.xmssVerifyDropped_encodable` (KrakenRefinement/Programs/I2.lean)
+- `Programs.xmssVerify_host_not_encodable` (KrakenRefinement/Programs/I2.lean)
+- `Sim.krAddr_eq` (KrakenRefinement/Sim/Bridge/Mov.lean)
+- `Sim.memOperand` (KrakenRefinement/Sim/Bridge/Mov.lean)
+- `Sim.krAddrIdx_eq` (KrakenRefinement/Sim/Bridge/MovIdx.lean)
+- `Sim.memOperandIdx` (KrakenRefinement/Sim/Bridge/MovIdx.lean)
+- `Sim.Addr32.dispE_toInt` (KrakenRefinement/Sim/Forms/Addr32/Enc.lean)
+- `Sim.Addr32.enc_ashape32` (KrakenRefinement/Sim/Forms/Addr32/Enc.lean)
+- `Sim.Addr32.enc_ashape_ix32` (KrakenRefinement/Sim/Forms/Addr32/Enc.lean)
+- `Sim.Addr32.krAddrIx32_eq` (KrakenRefinement/Sim/Forms/Addr32/Enc.lean)
+- `Sim.Addr32.krAddrIx_dispE` (KrakenRefinement/Sim/Forms/Addr32/Enc.lean)
+- `Sim.AluImm.immK8_eq` (KrakenRefinement/Sim/Forms/AluImm/AluRI8.lean)
+- `Sim.Control.jmpRel_instrEffect` (KrakenRefinement/Sim/Forms/Control/JmpRel.lean)
+- `Sim.jcc_instrEffect` (KrakenRefinement/Sim/Forms/Jcc.lean)
+- `Sim.NarrowMem.operand_bd` (KrakenRefinement/Sim/Forms/NarrowMem/Fields.lean)
+- `Sim.NarrowMem.tail_num` (KrakenRefinement/Sim/Forms/NarrowMem/Fields.lean)
+- `Sim.NarrowMem.operand_nosib` (KrakenRefinement/Sim/Forms/NarrowMem/Operand.lean)
+- `Sim.NarrowMem.operand_sib` (KrakenRefinement/Sim/Forms/NarrowMem/Operand.lean)
+- `Sim.NarrowMem.operand_bi` (KrakenRefinement/Sim/Forms/NarrowMem/OperandIx.lean)
+- `Sim.Narrow.immK_eq` (KrakenRefinement/Sim/Forms/NarrowRI/RI.lean)
+- `Sim.Shift2.enc_shxd32_imm` (KrakenRefinement/Sim/Forms/Shift2/Enc.lean)
+- `Sim.Shift2.enc_shxd64_imm` (KrakenRefinement/Sim/Forms/Shift2/Enc.lean)
+- `Sim.memOperandAt` (KrakenRefinement/Sim/Lib/MovLoad32.lean)
+- `Sim.krAddrRip_eq` (KrakenRefinement/Sim/Lib/RipRel.lean)
+- `can` (KrakenRefinement/Statement/Main.lean)
+- `eventually_step1C_of_inv` (KrakenRefinement/Statement/Main.lean)
+- `not_reach_of_stuck` (KrakenRefinement/Statement/RedZone.lean)
+- `Witness.pop_step_eq` (KrakenRefinement/Statement/Witness.lean)
+- `Witness.push_step_eq` (KrakenRefinement/Statement/Witness.lean)
+- `Witness.ret_step_eq` (KrakenRefinement/Statement/Witness.lean)
+- `Witness.rz_end_eq` (KrakenRefinement/Statement/Witness.lean)
+- `Witness.rz_load_eq` (KrakenRefinement/Statement/Witness.lean)
+- `Witness.rz_store_eq` (KrakenRefinement/Statement/Witness.lean)
+- `Witness.rz_stuck` (KrakenRefinement/Statement/Witness.lean)
+
+## Appendix 3: declarations removed
+
+- `Exec.evalT_none` (KrakenRefinement/Exec/Eval.lean)
+- `Exec.host_addrDeterminesOffset` (KrakenRefinement/Exec/Eval.lean)
+- `Exec.fakeLayout_addrDeterminesOffset` (KrakenRefinement/Exec/FakeLayout.lean)
+- `Exec.start_le` (KrakenRefinement/Exec/FakeLayout.lean)
+- `Exec.panicSlots` (KrakenRefinement/Exec/Mirror.lean)
+- `Exec.avxOperand_rel` (KrakenRefinement/Exec/Param.lean)
+- `Exec.bitOffset_rel` (KrakenRefinement/Exec/Param.lean)
+- `Exec.AddrDeterminesOffset` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.Step1Leaf` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.Steps` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.Steps.single` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.Steps.trans` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.SubstRel` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.addrDeterminesOffset_of_lt` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.addrOf_eq_iff` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.drop_eq_take_append_drop` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.drop_fails` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.drop_leaf` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.drop_rel` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.endPc` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.endPc_take_drop` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.exists_least` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.getElem_withAddresses_addr` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.interpK` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.interpK_append` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.interpK_rel` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.interp_eq_interpK` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.length_withAddresses` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.map_toSized_withAddresses` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.sizeBefore_le_total` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.split_from` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.step_eq` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.straightline_cases` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.straightline_fails` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.straightline_leaf` (KrakenRefinement/Exec/Straightline.lean)
+- `Exec.Witness.f_eval_none` (KrakenRefinement/Exec/Witness.lean)
+- `Exec.Witness.f_from` (KrakenRefinement/Exec/Witness.lean)
+- `Exec.Witness.w_from` (KrakenRefinement/Exec/Witness.lean)
+- `Ext.addr32_noWrap` (KrakenRefinement/Ext/Addr32Witness.lean)
+- `Ext.bt_noWrap` (KrakenRefinement/Ext/BtWitness.lean)
+- `Ext.e1_noWrap` (KrakenRefinement/Ext/E1/Embed.lean)
+- `Ext.extMisc_noWrap` (KrakenRefinement/Ext/ExtMiscWitness.lean)
+- `Ext.narrowRI_noWrap` (KrakenRefinement/Ext/NarrowRIWitness.lean)
+- `Ext.narrow_noWrap` (KrakenRefinement/Ext/NarrowWitness.lean)
+- `Ext.joint_noWrap` (KrakenRefinement/Ext/RepJointWitness.lean)
+- `Ext.mulRet_noWrap` (KrakenRefinement/Ext/RepJointWitness.lean)
+- `Ext.string_noWrap` (KrakenRefinement/Ext/RepWitness.lean)
+- `Ext.rot816_noWrap` (KrakenRefinement/Ext/Rot816Witness.lean)
+- `Ext.shift2_noWrap` (KrakenRefinement/Ext/Shift2Witness.lean)
+- `Ext.arith_noWrap` (KrakenRefinement/Ext/SseArithWitness.lean)
+- `Ext.mem_noWrap` (KrakenRefinement/Ext/SseMemWitness.lean)
+- `Ext.sse_noWrap` (KrakenRefinement/Ext/SseWitness.lean)
+- `Ext.unary2_noWrap` (KrakenRefinement/Ext/Unary2Witness.lean)
+- `Ext.vexC_noWrap` (KrakenRefinement/Ext/VexCWitness.lean)
+- `Ext.vmem_noWrap` (KrakenRefinement/Ext/VexMemWitness.lean)
+- `Ext.vex_noWrap` (KrakenRefinement/Ext/VexWitness.lean)
+- `findSome?_eq_of_getElem?` (KrakenRefinement/Glue/Unfold.lean)
+- `labelSearch_eq_none` (KrakenRefinement/Glue/Unfold.lean)
+- `label_eq_neg_one` (KrakenRefinement/Glue/Unfold.lean)
+- `Lift.safe_bitOffset` (KrakenRefinement/Lift/Kinds.lean)
+- `Programs.finalize_noWrap` (KrakenRefinement/Programs/EncFinalize.lean)
+- `Programs.keccakF_noWrap` (KrakenRefinement/Programs/EncKeccakF.lean)
+- `Programs.layerRead_noWrap` (KrakenRefinement/Programs/EncLayerRead.lean)
+- `Programs.memcpy_noWrap` (KrakenRefinement/Programs/EncMemcpy.lean)
+- `Programs.memset_noWrap` (KrakenRefinement/Programs/EncMemset.lean)
+- `Programs.update_noWrap` (KrakenRefinement/Programs/EncUpdate.lean)
+- `Programs.wotsLeafDropped_noWrap` (KrakenRefinement/Programs/I2.lean)
+- `Programs.wotsLeaf_noWrap` (KrakenRefinement/Programs/I2.lean)
+- `Programs.xmssVerifyDropped_noWrap` (KrakenRefinement/Programs/I2.lean)
+- `Programs.xmssVerify_noWrap` (KrakenRefinement/Programs/I2.lean)
+- `Programs.Image.addrDeterminesOffset` (KrakenRefinement/Programs/Layout.lean)
+- `Programs.Image.mapIdx_eq_sized` (KrakenRefinement/Programs/Layout.lean)
+- `Programs.six_noWrap` (KrakenRefinement/Programs/Six.lean)
+- `Programs3a20.finalize_noWrap` (KrakenRefinement/Programs3a20/EncFinalize.lean)
+- `Programs3a20.keccakF_noWrap` (KrakenRefinement/Programs3a20/EncKeccakF.lean)
+- `Programs3a20.memcpy_noWrap` (KrakenRefinement/Programs3a20/EncMemcpy.lean)
+- `Programs3a20.memset_noWrap` (KrakenRefinement/Programs3a20/EncMemset.lean)
+- `Programs3a20.update_noWrap` (KrakenRefinement/Programs3a20/EncUpdate.lean)
+- `Programs3a20.xmssVerify_noWrap` (KrakenRefinement/Programs3a20/EncXmssVerify.lean)
+- `Programs3a20.verify_noWrap` (KrakenRefinement/Programs3a20/Verify.lean)
+- `Witness.leaf_sizeBefore` (KrakenRefinement/Statement/Witness.lean)
+- `Witness.popLayout` (KrakenRefinement/Statement/Witness.lean)
+- `Witness.rz_sizeBefore` (KrakenRefinement/Statement/Witness.lean)
+
+## Appendix 4: declarations added
+
+- `Exec.Step1Leaf` (KrakenRefinement/Exec/Eval.lean)
+- `Exec.Steps` (KrakenRefinement/Exec/Eval.lean)
+- `Exec.Steps.single` (KrakenRefinement/Exec/Eval.lean)
+- `Exec.Steps.trans` (KrakenRefinement/Exec/Eval.lean)
+- `Exec.fakeLayout_size_lt` (KrakenRefinement/Exec/FakeLayout.lean)
+- `Exec.Witness.at_start` (KrakenRefinement/Exec/Witness.lean)
+- `Exec.Witness.dProg` (KrakenRefinement/Exec/Witness.lean)
+- `Exec.Witness.d_at` (KrakenRefinement/Exec/Witness.lean)
+- `Exec.Witness.d_step` (KrakenRefinement/Exec/Witness.lean)
+- `Exec.Witness.f_at` (KrakenRefinement/Exec/Witness.lean)
+- `Exec.Witness.f_labels` (KrakenRefinement/Exec/Witness.lean)
+- `Exec.Witness.sm` (KrakenRefinement/Exec/Witness.lean)
+- `Exec.Witness.t_labels` (KrakenRefinement/Exec/Witness.lean)
+- `Exec.Witness.w_at0` (KrakenRefinement/Exec/Witness.lean)
+- `Exec.Witness.w_at4` (KrakenRefinement/Exec/Witness.lean)
+- `Exec.Witness.w_step0` (KrakenRefinement/Exec/Witness.lean)
+- `Exec.Witness.w_step1` (KrakenRefinement/Exec/Witness.lean)
+- `Ext.addr32_wf` (KrakenRefinement/Ext/Addr32Witness.lean)
+- `Ext.bt_wf` (KrakenRefinement/Ext/BtWitness.lean)
+- `Ext.e1_wf` (KrakenRefinement/Ext/E1/Embed.lean)
+- `Ext.extMisc_wf` (KrakenRefinement/Ext/ExtMiscWitness.lean)
+- `Ext.narrowRI_wf` (KrakenRefinement/Ext/NarrowRIWitness.lean)
+- `Ext.narrow_wf` (KrakenRefinement/Ext/NarrowWitness.lean)
+- `Ext.joint_wf` (KrakenRefinement/Ext/RepJointWitness.lean)
+- `Ext.mulRet_wf` (KrakenRefinement/Ext/RepJointWitness.lean)
+- `Ext.string_wf` (KrakenRefinement/Ext/RepWitness.lean)
+- `Ext.rot816_wf` (KrakenRefinement/Ext/Rot816Witness.lean)
+- `Ext.shift2_wf` (KrakenRefinement/Ext/Shift2Witness.lean)
+- `Ext.arith_wf` (KrakenRefinement/Ext/SseArithWitness.lean)
+- `Ext.mem_wf` (KrakenRefinement/Ext/SseMemWitness.lean)
+- `Ext.sse_wf` (KrakenRefinement/Ext/SseWitness.lean)
+- `Ext.unary2_wf` (KrakenRefinement/Ext/Unary2Witness.lean)
+- `Ext.extX_not_upstreamOp` (KrakenRefinement/Ext/UpstreamOps.lean)
+- `Ext.not_extX_upstream_ops` (KrakenRefinement/Ext/UpstreamOps.lean)
+- `Ext.upstreamOpB` (KrakenRefinement/Ext/UpstreamOps.lean)
+- `Ext.vexC_wf` (KrakenRefinement/Ext/VexCWitness.lean)
+- `Ext.vmem_wf` (KrakenRefinement/Ext/VexMemWitness.lean)
+- `Ext.vex_wf` (KrakenRefinement/Ext/VexWitness.lean)
+- `EncTransfer.filterMap_mapIdx_eq` (KrakenRefinement/Glue/EncTransfer.lean)
+- `EncTransfer.labels_substProg` (KrakenRefinement/Glue/EncTransfer.lean)
+- `EncTransfer.size_substProg` (KrakenRefinement/Glue/EncTransfer.lean)
+- `EncTransfer.substLayout` (KrakenRefinement/Glue/EncTransfer.lean)
+- `Host.addrOf_succ` (KrakenRefinement/Glue/Fetch.lean)
+- `Host.directivesAtAddress_addrOf` (KrakenRefinement/Glue/Fetch.lean)
+- `Host.exe_getElem?` (KrakenRefinement/Glue/Fetch.lean)
+- `Host.exe_getElem?_of` (KrakenRefinement/Glue/Fetch.lean)
+- `Host.mem_of_mem_directivesAtAddress` (KrakenRefinement/Glue/Fetch.lean)
+- `Host.size_byteArray` (KrakenRefinement/Glue/Fetch.lean)
+- `Host.size_instr` (KrakenRefinement/Glue/Fetch.lean)
+- `Host.size_label` (KrakenRefinement/Glue/Fetch.lean)
+- `Host.size_word` (KrakenRefinement/Glue/Fetch.lean)
+- `label?_eq_addrOf` (KrakenRefinement/Glue/Unfold.lean)
+- `label_eq_unresolved` (KrakenRefinement/Glue/Unfold.lean)
+- `Programs.finalize_wf` (KrakenRefinement/Programs/EncFinalize.lean)
+- `Programs.keccakF_wf` (KrakenRefinement/Programs/EncKeccakF.lean)
+- `Programs.layerRead_wf` (KrakenRefinement/Programs/EncLayerRead.lean)
+- `Programs.memcpy_wf` (KrakenRefinement/Programs/EncMemcpy.lean)
+- `Programs.memset_wf` (KrakenRefinement/Programs/EncMemset.lean)
+- `Programs.update_wf` (KrakenRefinement/Programs/EncUpdate.lean)
+- `Programs.wotsLeafDropped_wf` (KrakenRefinement/Programs/I2.lean)
+- `Programs.wotsLeaf_wf` (KrakenRefinement/Programs/I2.lean)
+- `Programs.xmssVerifyDropped_wf` (KrakenRefinement/Programs/I2.lean)
+- `Programs.xmssVerify_wf` (KrakenRefinement/Programs/I2.lean)
+- `Programs.ElfFn.WF` (KrakenRefinement/Programs/Layout.lean)
+- `Programs.Image.LabelsNodup` (KrakenRefinement/Programs/Layout.lean)
+- `Programs.Image.WF` (KrakenRefinement/Programs/Layout.lean)
+- `Programs.Image.size_eq` (KrakenRefinement/Programs/Layout.lean)
+- `Programs.Image.sized_getElem?` (KrakenRefinement/Programs/Layout.lean)
+- `Programs.Image.wfLayout` (KrakenRefinement/Programs/Layout.lean)
+- `Programs.sizeBefore_le_total` (KrakenRefinement/Programs/Layout.lean)
+- `Programs.sixHost_labels_resolved` (KrakenRefinement/Programs/Resolved.lean)
+- `Programs.usedLabels_count` (KrakenRefinement/Programs/Resolved.lean)
+- `Programs.verifyHost_labels_resolved` (KrakenRefinement/Programs/Resolved.lean)
+- `Programs.six_wf` (KrakenRefinement/Programs/Six.lean)
+- `Programs3a20.finalize_wf` (KrakenRefinement/Programs3a20/EncFinalize.lean)
+- `Programs3a20.keccakF_wf` (KrakenRefinement/Programs3a20/EncKeccakF.lean)
+- `Programs3a20.memcpy_wf` (KrakenRefinement/Programs3a20/EncMemcpy.lean)
+- `Programs3a20.memset_wf` (KrakenRefinement/Programs3a20/EncMemset.lean)
+- `Programs3a20.update_wf` (KrakenRefinement/Programs3a20/EncUpdate.lean)
+- `Programs3a20.xmssVerify_wf` (KrakenRefinement/Programs3a20/EncXmssVerify.lean)
+- `Programs3a20.verify_wf` (KrakenRefinement/Programs3a20/Verify.lean)
+- `Witness.popProg` (KrakenRefinement/Statement/Witness.lean)

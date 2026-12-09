@@ -9,7 +9,7 @@ Upstream Kraken evaluates a label with no definition to the opaque `unresolvedLa
 (`Kraken/Layout.lean`), about which nothing can be proved. The headline theorems quantify over
 every `Host`, so they stay true for a program that references an undefined label, but a Kraken
 proof about such a program would be about an unknown address. These guard theorems show that
-this does not happen on the real programs: under `sixHost` (PR #990 head, six functions) and
+this does not happen on the real programs: under `sixHost` (ae850bda, six function bodies) and
 `verifyHost` (3a2085219b, xmss_verify and its callees), every label any directive uses
 (`Program.usedLabels`; GOT slots are separate, `Host.gotSlot` gives every slot an address)
 has an address, so `label!` never reaches `unresolvedLabel`.
@@ -19,7 +19,7 @@ open Kraken (Labels label? gotSlot? label! gotSlot!)
 
 namespace KrakenRefinement.Programs
 
-/-- Every label the six PR #990 bodies use is defined in `sixHost`. -/
+/-- Every label the six ae850bda bodies use is defined in `sixHost`. -/
 theorem sixHost_labels_resolved :
     letI := sixHost
     ∀ l ∈ Program.usedLabels Host.prog, (label? l).isSome := by
