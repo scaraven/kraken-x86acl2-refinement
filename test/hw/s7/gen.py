@@ -10,9 +10,10 @@ Every scalar memory form of the stage, each with five operands that are not base
   ix1   0x10(,%rcx,1)      base-less with an index: rcx = heap (0x7ffe00001000)
   ix8x  -0x8(,%r13,8)      base-less, REX.X index, scale 8: r13 = heap/8 + 4 -> heap + 0x18
   ix2x  0x7f0(,%r12,2)     base-less, REX.X index r12 (index field 100 with REX.X), scale 2
-The four movsx forms also run at address size 32 (prefix 67), on the GOT slot:
+The four movsx forms (and, from pass 3, the forms in A32) also run at address size 32 (prefix 67), on the GOT slot:
   a32b  0x3(%edi)          rdi = 0xffffffff00600000: the upper half of the base is dropped
   a32i  -0x4(%esi,%r8d,4)  rsi = 0x5ffff0, r8 = 0xffffffff00000005: REX.X index, upper half dropped
+  (forms with an 8-byte operand use (%edi) for a32b: only the 8-byte GOT slot is mapped)
 The GOT slot holds the address of F (lockstep3's `got`); the heap is random. jmp/call targets:
 the slot or heap word read is a canonical address (the GOT's F; the heap word is written to
 0x500000). Usage: python3 -I gen.py > cases.tsv
@@ -29,7 +30,13 @@ MODES32 = [
     ("a32b", "0x3(%edi)", "rdi=0xffffffff00600000", "got"),
     ("a32i", "-0x4(%esi,%r8d,4)", "rsi=0x5ffff0,r8=0xffffffff00000005", "got"),
 ]
-A32 = {"movsx8_r32", "movsx16_r32", "movsx8_r64", "movsx16_r64"}
+A32 = {"movsx8_r32", "movsx16_r32", "movsx8_r64", "movsx16_r64",
+       # pass 3: the MemSrc forms and adc/sbb at address size 32
+       "movzx8_r64", "movzx16_r64", "cmov64_t", "cmov64_n", "cmov32_t", "cmov32_n",
+       "imul_rm64", "imul_rm32", "mul64", "mul32", "imul1_64", "imul1_32", "adc_rm64", "sbb_rm64"}
+# 8-byte operands: the GOT slot is the only mapped data (8 bytes), so the base form reads at 0
+A32Q = {"cmov64_t", "cmov64_n", "imul_rm64", "mul64", "imul1_64", "adc_rm64", "sbb_rm64"}
+MODES32Q = [("a32b", "(%edi)", "rdi=0xffffffff00600000", "got"), MODES32[1]]
 # heap address each base-less mode reads (for jmp/call targets)
 SLOT = {"ix1": HEAP + 0x10, "ix8x": HEAP + 0x18, "ix2x": HEAP + 0x7f0}
 
@@ -96,7 +103,7 @@ FORMS = [
 def main():
     print(__doc__.strip().replace("\n", "\n# ").join(["# ", ""]))
     for name, tmpl, regs, fl, kind in FORMS:
-        for mname, m, mregs, fifth in MODES + (MODES32 if name in A32 else []):
+        for mname, m, mregs, fifth in MODES + ((MODES32Q if name in A32Q else MODES32) if name in A32 else []):
             r = ",".join(x for x in (regs, mregs) if x)
             mem = fifth
             if kind == "branch" and mname in SLOT:
