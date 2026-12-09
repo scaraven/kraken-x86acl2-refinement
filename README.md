@@ -142,6 +142,16 @@ Each stage of round 2 is recorded in [doc/design/EXTEND-2.md](doc/design/EXTEND-
   `bts` forms at W16 and 6 `btc` forms); witnesses `headline_ext_btsRax_witness`,
   `headline_ext_btcR11_witness` and `headline_ext_bts16Ax_witness`; 58 hardware vectors
   (`test/hw/s3/`), all agree.
+- **Stage S4 (read-modify-write: the memory-operand family).** `S_rmwAlu`: `add or and sub xor cmp test` with a
+  memory operand (`[m],r`, `r,[m]`, `[m],imm`) at W8-W64, base + optional index + displacement at
+  address size 64; 80 cells, 76 new; `S_rmwCarry`: `adc`/`sbb` the same, 24 cells, 22 new
+  (`doc/design/EXTEND-2.md` "Stage S4 as landed" lists them); `S_rmwUnary`: `inc dec neg not [m]`
+  at W8-W64, 16 cells, all new; `S_rmwShift`: `rol ror rcl rcr shl shr sar [m]` by 1, `imm8` or
+  `cl` at W32/W64, 28 cells, all new; `S_rmwShiftN`: the same at W8/W16, 20 cells, all new
+  (`shl shr sar` every count; the rotates by a literal count up to the rotation width only; the
+  8 narrow rotates by `cl` excluded for I-6). One read-modify-write library (`rmw_finish`,
+  `rmw_finish_st`, `rmw_finish_keep`, `rmw_finish_wur`, `KR/Sim/Forms/Rmw/`) serves every cell.
+  Not yet: `shld`/`shrd` memory (8); 1532 hardware vectors for all S4 cells in `test/hw/s4/`.
 - **S5, memory-source forms** (18 cells): `movsx r32 ← [m8]/[m16]`, `movzx r64 ← [m8]/[m16]`,
   `cmovcc r,[m]`, `mul [m]`, one-operand `imul [m]`, `imul r,[m]` and `imul r,[m],imm`, at W64
   and W32 where they apply, are in `S_A` (`S_memSrc`). `mulx r,r,[m]` at W64 and W32
@@ -164,16 +174,6 @@ Each stage of round 2 is recorded in [doc/design/EXTEND-2.md](doc/design/EXTEND-
 - **S6, 16-bit `imul` r,r and r,r,imm** (`S_narrowImul`, appended to `S_A`): `imul r16, r16`,
   `imul r16, r16, imm` and `imul r16, imm`, every 16-bit register and immediate (2 cells; 176 of
   the S6 vectors, all agreeing). The other 16 provable cells of the S6 brief are not proved yet.
-- **Stage S4 (read-modify-write: the memory-operand family).** `S_rmwAlu`: `add or and sub xor cmp test` with a
-  memory operand (`[m],r`, `r,[m]`, `[m],imm`) at W8-W64, base + optional index + displacement at
-  address size 64; 80 cells, 76 new; `S_rmwCarry`: `adc`/`sbb` the same, 24 cells, 22 new
-  (`doc/design/EXTEND-2.md` "Stage S4 as landed" lists them); `S_rmwUnary`: `inc dec neg not [m]`
-  at W8-W64, 16 cells, all new; `S_rmwShift`: `rol ror rcl rcr shl shr sar [m]` by 1, `imm8` or
-  `cl` at W32/W64, 28 cells, all new; `S_rmwShiftN`: the same at W8/W16, 20 cells, all new
-  (`shl shr sar` every count; the rotates by a literal count up to the rotation width only; the
-  8 narrow rotates by `cl` excluded for I-6). One read-modify-write library (`rmw_finish`,
-  `rmw_finish_st`, `rmw_finish_keep`, `rmw_finish_wur`, `KR/Sim/Forms/Rmw/`) serves every cell.
-  Not yet: `shld`/`shrd` memory (8); 1532 hardware vectors for all S4 cells in `test/hw/s4/`.
 
 ## Design
 

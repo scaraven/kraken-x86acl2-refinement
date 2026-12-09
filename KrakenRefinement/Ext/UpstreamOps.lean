@@ -1,4 +1,5 @@
-import KrakenRefinement.Ext.SetX
+import KrakenRefinement.Ext.UpstreamOps.A
+import KrakenRefinement.Ext.UpstreamOps.BC
 
 /-!
 # The operations upstream Kraken added are in no instruction set
@@ -13,68 +14,40 @@ memory source `[b + ix + e]` at address size 64 (batch `S_bitCount`), and the re
 immediate offset; its memory forms and its 8-bit forms stay out.
 Every other form has no simulation proof, so none may be in an instruction set.
 `not_extX_upstream_ops` checks this against `S_extX`, the largest set (it contains `S_xmss`,
-`S_ext` and the AVX batches), by unfolding every instruction predicate, so a later batch that
-admits one of them breaks this file.
+`S_ext` and the AVX batches), so a later batch that admits one of them breaks its guard lemma.
+
+**Layout.** `upstreamOpB` and the tactics `upstream_guard`, `upstream_cases` are in
+`Ext/UpstreamOps/Guard.lean`. Each disjunct `P` of `S_xmss3a20`, `S_A`, `S_B`, `Sim.Sse.S_sse` and
+`S_C` has its own lemma `∀ i, P i → upstreamOpB i = false` by `upstream_guard`
+(`Ext/UpstreamOps/A.lean` for `S_A`, `Ext/UpstreamOps/BC.lean` for the rest), so the cost grows
+by one small lemma per batch and the files elaborate in parallel; `A_not_upstreamOp`,
+`B_not_upstreamOp`, `C_not_upstreamOp`, `xmss3a20_not_upstreamOp` and `sse_not_upstreamOp`
+combine them, and `extX_not_upstreamOp` below combines those.
+
+**Recipe for a batch `S_<b>` appended to `S_A` (or `S_B`, `S_C`).** Two appends, nothing else:
+1. in `Ext/UpstreamOps/A.lean` (`BC.lean` for `S_B`/`S_C`), before the combining theorem:
+   `theorem <b>_not_upstreamOp : ∀ i, <Ns>.S_<b> i → upstreamOpB i = false := by upstream_guard`;
+2. `<b>_not_upstreamOp` appended to the `upstream_cases [...]` list of `A_not_upstreamOp`
+   (`B_not_upstreamOp`, `C_not_upstreamOp`). The list's order does not matter: each case is closed
+   by the lemma whose predicate matches its hypothesis.
+If the batch admits an operation of `upstreamOpB` (true for it), its lemma fails: narrow
+`upstreamOpB` and `not_extX_upstream_ops` to what stays excluded, as stages S1 and S3 did. If
+`upstream_guard` is slow on the batch (more than a few seconds), split it into one lemma per form
+of the batch and combine them with `upstream_cases` the same way.
 -/
 
 namespace KrakenRefinement.Ext
 
-/-- The instructions whose operation upstream Kraken added after the fork, less the forms stage
-S1 proved (the bit counts at 64, 32 and 16 bits with a register source, or a memory source
-`[b + ix + e]` at address size 64; `shlx`/`sarx`/`shrx`/`rorx` at 64 and 32 bits with register
-operands), and the `btc` forms stage S3 proved (`S_bts`, `S_bts16`: a register destination at
-W64, W32 or W16 with a register or immediate offset). -/
-def upstreamOpB : Instr → Bool
-  | .regular _ .W64 (.tzcnt (.low _ .W64) (.reg (.low _ .W64)))
-  | .regular _ .W32 (.tzcnt (.low _ .W32) (.reg (.low _ .W32)))
-  | .regular _ .W64 (.lzcnt (.low _ .W64) (.reg (.low _ .W64)))
-  | .regular _ .W32 (.lzcnt (.low _ .W32) (.reg (.low _ .W32)))
-  | .regular _ .W64 (.popcnt (.low _ .W64) (.reg (.low _ .W64)))
-  | .regular _ .W32 (.popcnt (.low _ .W32) (.reg (.low _ .W32)))
-  | .regular _ .W64 (.bsr (.low _ .W64) (.reg (.low _ .W64)))
-  | .regular _ .W32 (.bsr (.low _ .W32) (.reg (.low _ .W32)))
-  | .regular _ .W16 (.tzcnt (.low _ .W16) (.reg (.low _ .W16)))
-  | .regular _ .W16 (.lzcnt (.low _ .W16) (.reg (.low _ .W16)))
-  | .regular _ .W16 (.popcnt (.low _ .W16) (.reg (.low _ .W16)))
-  | .regular _ .W16 (.bsr (.low _ .W16) (.reg (.low _ .W16)))
-  | .regular .W64 .W64 (.tzcnt (.low _ .W64) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular .W64 .W32 (.tzcnt (.low _ .W32) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular .W64 .W16 (.tzcnt (.low _ .W16) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular .W64 .W64 (.lzcnt (.low _ .W64) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular .W64 .W32 (.lzcnt (.low _ .W32) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular .W64 .W16 (.lzcnt (.low _ .W16) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular .W64 .W64 (.popcnt (.low _ .W64) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular .W64 .W32 (.popcnt (.low _ .W32) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular .W64 .W16 (.popcnt (.low _ .W16) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular .W64 .W64 (.bsr (.low _ .W64) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular .W64 .W32 (.bsr (.low _ .W32) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular .W64 .W16 (.bsr (.low _ .W16) (.mem ⟨some (.reg _), _, _⟩))
-  | .regular _ .W64 (.shlx (.low _ .W64) (.reg (.low _ .W64)) (.low _ .W64))
-  | .regular _ .W64 (.sarx (.low _ .W64) (.reg (.low _ .W64)) (.low _ .W64))
-  | .regular _ .W64 (.shrx (.low _ .W64) (.reg (.low _ .W64)) (.low _ .W64))
-  | .regular _ .W32 (.shlx (.low _ .W32) (.reg (.low _ .W32)) (.low _ .W32))
-  | .regular _ .W32 (.sarx (.low _ .W32) (.reg (.low _ .W32)) (.low _ .W32))
-  | .regular _ .W32 (.shrx (.low _ .W32) (.reg (.low _ .W32)) (.low _ .W32))
-  | .regular _ .W64 (.rorx (.low _ .W64) (.reg (.low _ .W64)) _)
-  | .regular _ .W32 (.rorx (.low _ .W32) (.reg (.low _ .W32)) _) => false
-  | .regular _ _ (.tzcnt ..) | .regular _ _ (.lzcnt ..) | .regular _ _ (.bsr ..)
-  | .regular _ _ (.popcnt ..) | .regular _ _ (.btc (.mem _) _)
-  | .regular _ _ (.btc _ (.regOrMem (.mem _))) | .regular _ .W8 (.btc ..)
-  | .regular _ _ (.xchg ..)
-  | .regular _ _ (.rorx ..) | .regular _ _ (.shlx ..) | .regular _ _ (.shrx ..)
-  | .regular _ _ (.sarx ..) | .avx _ _ (.vmovaps ..) | .avx _ _ (.vmovdqa ..) => true
-  | _ => false
-
 /-- No instruction of `S_extX` has an operation upstream Kraken added, except the forms stages S1
 and S3 proved. -/
 theorem extX_not_upstreamOp : ∀ i, S_extX i → upstreamOpB i = false := by
-  unfold_instr_preds
-  simp (maxSteps := 4000000) only
-    [or_imp, forall_and, forall_exists_index, forall_eq_apply_imp_iff, and_imp]
-  and_intros
-  all_goals (intros; first | contradiction | (subst_vars; simp [upstreamOpB]; done) | skip)
-  -- Forms over a parameter (`NarrowRR (o : BOp) w`): split one parameter at a time.
-  all_goals (repeat' (first | (subst_vars; exact rfl) | cases_finite_local))
+  intro i h
+  rcases h with (h | h | h) | h | h
+  · exact xmss3a20_not_upstreamOp i h
+  · exact A_not_upstreamOp i h
+  · exact B_not_upstreamOp i h
+  · exact sse_not_upstreamOp i h
+  · exact C_not_upstreamOp i h
 
 /-- No operation added by upstream Kraken after the fork is in `S_extX`, except the bit counts at
 64, 32 and 16 bits with a register source or a memory source `[b + ix + e]` at address size 64

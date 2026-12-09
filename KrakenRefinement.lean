@@ -390,3 +390,6 @@ import KrakenRefinement.Sim.Forms.Rmw.SoundShiftN
 import KrakenRefinement.Ext.RmwShiftN
 import KrakenRefinement.Ext.RmwShiftNWitness
 import KrakenRefinement.Ext.RmwKindsWitness
+import KrakenRefinement.Ext.UpstreamOps.Guard
+import KrakenRefinement.Ext.UpstreamOps.A
+import KrakenRefinement.Ext.UpstreamOps.BC
