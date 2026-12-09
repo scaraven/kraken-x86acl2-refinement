@@ -152,6 +152,12 @@ Each stage of round 2 is recorded in [doc/design/EXTEND-2.md](doc/design/EXTEND-
   8 narrow rotates by `cl` excluded for I-6). One read-modify-write library (`rmw_finish`,
   `rmw_finish_st`, `rmw_finish_keep`, `rmw_finish_wur`, `KR/Sim/Forms/Rmw/`) serves every cell.
   Not yet: `shld`/`shrd` memory (8); 1532 hardware vectors for all S4 cells in `test/hw/s4/`.
+- **Stage S4b (read-modify-write: `shld`/`shrd` on memory).** `S_rmwShxd`: `shld`/`shrd [m], r`
+  by `imm8` or `cl` at W32/W64, base + optional index + displacement at address size 64; 8 cells,
+  all new (the S4 residue; `doc/design/EXTEND-2.md` "Stage S4b as landed"). Masked count 0 stores
+  the loaded value and keeps the flags on both sides; Kraken's undefined `count > w` branch is
+  unreachable at these widths; W16 stays excluded. Witness `headline_ext_shxdMem_witness` runs one
+  `shld [m]` and one `shrd [m]` step; 448 hardware vectors in `test/hw/s4b/`, all agree.
 - **S5, memory-source forms** (18 cells): `movsx r32 ← [m8]/[m16]`, `movzx r64 ← [m8]/[m16]`,
   `cmovcc r,[m]`, `mul [m]`, one-operand `imul [m]`, `imul r,[m]` and `imul r,[m],imm`, at W64
   and W32 where they apply, are in `S_A` (`S_memSrc`). `mulx r,r,[m]` at W64 and W32

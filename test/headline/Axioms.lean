@@ -78,6 +78,8 @@ import KrakenRefinement.Ext.RmwShiftWitness
 import KrakenRefinement.Ext.RmwShiftN
 import KrakenRefinement.Ext.RmwShiftNWitness
 import KrakenRefinement.Ext.RmwKindsWitness
+import KrakenRefinement.Ext.RmwShxd
+import KrakenRefinement.Ext.RmwShxdWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -1656,3 +1658,33 @@ example := KrakenRefinement.Ext.headline_ext_sarCl_witness (⟨()⟩ : Nonempty 
 example := KrakenRefinement.Ext.headline_ext_notMem_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 example := KrakenRefinement.Ext.headline_ext_shl1Mem_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteRmwKinds
+-- Stage S4b (read-modify-write): shld/shrd [m], r, imm8|cl at widths 32 and 64
+#check_std_axioms KrakenRefinement.Model.Rmw.rmw_shxd_ib_run
+#check_std_axioms KrakenRefinement.Model.Rmw.rmw_shxd_cl_run
+#check_std_axioms KrakenRefinement.Sim.Rmw.shxd_mem_all
+#check_std_axioms KrakenRefinement.Sim.Rmw.xagree_shld64
+#check_std_axioms KrakenRefinement.Sim.Rmw.xagree_shrd64
+#check_std_axioms KrakenRefinement.Sim.Rmw.xagree_shld32
+#check_std_axioms KrakenRefinement.Sim.Rmw.xagree_shrd32
+#check_std_axioms KrakenRefinement.Sim.Rmw.xagree_all
+#check_std_axioms KrakenRefinement.Sim.Rmw.shxdByte_bv
+#check_std_axioms KrakenRefinement.Sim.Rmw.forms_shxd
+#check_std_axioms KrakenRefinement.Sim.Rmw.shxd_src_run
+#check_std_axioms KrakenRefinement.Sim.Rmw.instrSim_shxdM
+#check_std_axioms KrakenRefinement.Sim.Rmw.instrSim_rmwShxd
+#check_std_axioms KrakenRefinement.Sim.Rmw.Classify.rmwShxdB_sound
+#check_std_axioms KrakenRefinement.Ext.rmwShxd_le_ext
+#check_std_axioms KrakenRefinement.Ext.rmwShxdProg_progIn
+#check_std_axioms KrakenRefinement.Ext.rmwShxd_encodable
+#check_std_axioms KrakenRefinement.Ext.startShxd_R
+#check_std_axioms KrakenRefinement.Ext.shxd_steps
+#check_std_axioms KrakenRefinement.Ext.headline_ext_shxdMem_witness
+#check_std_axioms KrakenRefinement.Ext.rmwShxd_not_upstreamOp
+#check_std_axioms KrakenRefinement.Sim.Rmw.shxdByte_cr
+#check_axioms_le KrakenRefinement.Ext.rmwShxdProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.rmwShxdB_rejects [propext]
+section ConcreteRmwShxd
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_shxdMem_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteRmwShxd

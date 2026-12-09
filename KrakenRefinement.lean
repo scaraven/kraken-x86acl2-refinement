@@ -393,3 +393,13 @@ import KrakenRefinement.Ext.RmwKindsWitness
 import KrakenRefinement.Ext.UpstreamOps.Guard
 import KrakenRefinement.Ext.UpstreamOps.A
 import KrakenRefinement.Ext.UpstreamOps.BC
+import KrakenRefinement.Model.Forms.Rmw.Shxd
+import KrakenRefinement.Sim.Forms.Rmw.ShxdK
+import KrakenRefinement.Sim.Forms.Rmw.ShxdAgree
+import KrakenRefinement.Sim.Forms.Rmw.ShxdEnc
+import KrakenRefinement.Sim.Forms.Rmw.ShxdMem
+import KrakenRefinement.Sim.Forms.RmwShxd
+import KrakenRefinement.Sim.Forms.Rmw.ClassifyShxd
+import KrakenRefinement.Sim.Forms.Rmw.SoundShxd
+import KrakenRefinement.Ext.RmwShxd
+import KrakenRefinement.Ext.RmwShxdWitness

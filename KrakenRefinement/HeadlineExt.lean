@@ -28,6 +28,7 @@ import KrakenRefinement.Sim.Forms.RmwCarry
 import KrakenRefinement.Sim.Forms.RmwUnary
 import KrakenRefinement.Sim.Forms.RmwShift
 import KrakenRefinement.Sim.Forms.RmwShiftN
+import KrakenRefinement.Sim.Forms.RmwShxd
 
 /-!
 # The extended headline: `RefinementFor Enc.enc S_ext`
@@ -96,6 +97,7 @@ theorem instrSim_A : InstrSimFor Enc.enc S_A := by
     | exact Sim.Rmw.instrSim_rmwUnary
     | exact Sim.Rmw.instrSim_rmwShift
     | exact Sim.Rmw.instrSim_rmwShiftN
+    | exact Sim.Rmw.instrSim_rmwShxd
 
 /-- Every landed B batch is simulated. -/
 theorem instrSim_B : InstrSimFor Enc.enc S_B := by

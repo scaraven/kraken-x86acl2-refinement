@@ -57,6 +57,8 @@ theorem rmwShift_not_upstreamOp : ∀ i, Sim.Rmw.S_rmwShift i → upstreamOpB i 
 
 theorem rmwShiftN_not_upstreamOp : ∀ i, Sim.Rmw.S_rmwShiftN i → upstreamOpB i = false := by upstream_guard
 
+theorem rmwShxd_not_upstreamOp : ∀ i, Sim.Rmw.S_rmwShxd i → upstreamOpB i = false := by upstream_guard
+
 /-- No instruction of `S_A` has an operation upstream Kraken added, except the forms stages S1 and
 S3 proved. -/
 theorem A_not_upstreamOp : ∀ i, S_A i → upstreamOpB i = false := by
@@ -84,6 +86,7 @@ theorem A_not_upstreamOp : ∀ i, S_A i → upstreamOpB i = false := by
     rmwCarry_not_upstreamOp,
     rmwUnary_not_upstreamOp,
     rmwShift_not_upstreamOp,
-    rmwShiftN_not_upstreamOp]
+    rmwShiftN_not_upstreamOp,
+    rmwShxd_not_upstreamOp]
 
 end KrakenRefinement.Ext

@@ -645,6 +645,82 @@ rotates at counts up to the bound).
 - the 8 `shld`/`shrd` memory cells at W32/W64. Hardware vectors for them are in `test/hw/s4/`
   and agree.
 
+## Stage S4b as landed (`S_rmwShxd`: `shld`/`shrd` on memory at W32/W64)
+
+S4b closes the S4 residue above: the 8 `shld`/`shrd` memory cells at W32/W64. The batch
+`S_rmwShxd` (`KR/Sim/Forms/RmwShxd.lean`) is appended to `S_A` after `S_rmwShiftN`:
+
+```
+S_rmwShxd i := ∃ (l, W) : Bool × Bool, ShxdM l (sopW W) i     -- l = shld; sopW true = W64, false = W32
+ShxdM l w i := ∃ b ix e r c,
+  i = .regular .W64 w (shxdOperation l (.mem ⟨some (.reg b), ix, e⟩) (.low r w) c)
+```
+
+`shxdOperation l` is `.shld` when `l` and `.shrd` otherwise (stage A-4's `Shift2/Enc.lean`); `c`
+is any `ShiftCountExpr` (`imm8` or `cl`); `ix` is an optional index at any scale; the address
+size is 64. **Cells (EXTEND-ABC §1.7 count: operation × width × count kind): 8, all new**:
+
+- W32: shld-imm shld-cl shrd-imm shrd-cl (4)
+- W64: the same 4.
+
+This is the "memory at W32/W64 (8)" entry of the §1.7 `shld shrd` row. The 8 W16 cells (register
+and memory) are still excluded: there Kraken's result and flags are undefined for a masked count
+above 16 (`Sem:849, 855, 863, 868`).
+
+**Undefined results and flags.** At W32/W64 both sides mask the count to 5/6 bits (Kraken
+`interpMasked`; the model's `cmask`, 63 under REX.W, else 31), so Kraken's `count > w.bits` branch
+(undefined result and flags) cannot be reached. `shxd_mem_all` discharges it from the mask bound.
+For masked count 0, Kraken stores the loaded value back (`s.set dst a`) and keeps the status;
+the model's `shld/shrd_spec_*` at count 0 return the operand, `out = f` and `undef = 0`, and the
+handler stores the result. So both sides store the same bytes and keep every flag. For count
+≥ 1, CF is defined on both sides (the last bit shifted out), as are SF, ZF and PF (from the
+result). OF is defined at count 1 and drawn otherwise, and AF is always drawn. The model's
+result-undefined flag (the second component of the spec) is `false` for every masked count.
+
+Model side (`KR/Model/Forms/Rmw/Shxd.lean`): `rmw_shxd_ib_run` and `rmw_shxd_cl_run` run
+`x86_shld_shrd` (opcodes `0F A4`/`A5`/`AC`/`AD`) on a memory operand at operand size 4/8. The
+handler's order is: operand load, the source register, `add_to_iptr`, the count (`ib` after the
+displacement, or `cl`), the mask `cmask`, the spec, `write_user_rflags`, then the store at the
+same address and `write_iptr`. The conclusion is S4's `WurStore`. Sim side:
+- `shxd_mem_all` (`ShxdK.lean`): Kraken loads `w.bytes` at `kA` and, for every outcome
+  `ShxdKOut` (masked count 0: same value and status; otherwise the result `shxdV`, CF `shxdCF`, OF
+  pinned at count 1, AF and OF otherwise free), stores at the same address;
+- `XAgree l w` (`ShxdAgree.lean`, `xagree_shld64`, `xagree_shrd64`, `xagree_shld32`,
+  `xagree_shrd32`, `xagree_all`): the model spec `shxdSpec` agrees with `ShxdKOut` for every
+  masked count, from stage A-4's and `Shrd64`'s `shld/shrd{32,64}_spec_{zero,one,ge2}`;
+- `forms_shxd` (`ShxdEnc.lean`) is the encoder's shape (`0F A4/AC ib`, `0F A5/AD`); the encoder is
+  unchanged;
+- `instrSim_shxdM` (`ShxdMem.lean`) joins these with S4's `rmw_finish_wur`.
+
+Classifier `rmwShxdB` (`KR/Sim/Forms/Rmw/ClassifyShxd.lean`, imports only Kraken) and
+`rmwShxdB_sound`. `KR/Ext/RmwShxd.lean`: `rmwShxd_le_ext`, `rmwShxdProg` (8 instructions, one
+per cell; counts 4, 31, 63, 255 and `cl`; operands `[b]`, `[b + d8]`, `[b + x*s + d]` with scales
+1, 4 and 8, bases including `rsp`, `rbp`, `r12`, `r13`), `rmwShxdProg_classified`, and
+`rmwShxdB_rejects`. `rmwShxdB_rejects` rejects W16 by `cl` and `imm8`, address size 32 at W32
+and W64, a rip-relative and a base-less operand, the register form, and `shl [m]`. The guard is
+`rmwShxd_not_upstreamOp` (`KR/Ext/UpstreamOps/A.lean`).
+
+Witness `KR/Ext/RmwShxdWitness.lean`: the bytes of `rmwShxdProg` equal GNU `as --64` output
+(`rmwShxdImage_check`). `shxd_steps` runs two Kraken steps from `startShxd` (eax = 0xF0000000,
+rdx = 0xAB, cl = 8, the dword `1` at 0x600000):
+1. `shld dword [rsi], eax, 4` stores `0x1F`;
+2. then `shrd qword [rsi], rdx, cl` stores `0xAB00000000000000`.
+
+These results hold for every choice of the undefined flags. `headline_ext_shxdMem_witness` applies
+`headline_ext` to that run.
+
+**Hardware** (`test/hw/s4b/`, run before the proofs): 448 vectors, all agree (CPU, Kraken, model).
+S4's 72 `shld`/`shrd` vectors had no masked count 0 at a nonzero count and no flags set on input.
+The 448 add, per cell, counts 0, 1, 2, w−1, w, w+1, 2w−1, 96, 127, 128 and 255 (`imm8` also −1
+and −128), with input flags CF ZF SF OF = 0000 and 1111 and two (memory, source) pairs, on
+`8(%rdi)`. The shapes `3(%r12,%rbx,4)` and a page-straddling `D(%rsp)` run at counts 1, w−1, w
+and 255. Mutation self-test: the store mutation is caught on all 304 vectors where it applies
+(on the 144 others the step leaves memory unchanged, e.g. masked count 0, so there is no stored byte to flip). The flag
+mutation is caught on all 448.
+
+Count command: `grep -c . test/hw/s4b/cases.tsv` (449 = 448 vectors + header); cells from the
+`S_rmwShxd` definition above, 2 (`l`) × 2 (`W`) × 2 (`imm8`/`cl`).
+
 ## Stage S5 as landed (memory-source forms)
 
 **Scope.** Memory-source forms: the source is a read-only memory operand, the destination is a
