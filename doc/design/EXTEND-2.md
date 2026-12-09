@@ -117,12 +117,11 @@ disagreements, but they are not proved either. No model or Kraken defect was fou
 issue was opened.
 
 **Not done** (no blocker found on hardware; each cell needs its own model run and Kraken
-effect; the `adc`/`sbb` and one-operand `mul`/`imul` rows of the first pass's list landed as
-`S_narrowCarry` and `S_narrowMul`, below):
+effect; the `adc`/`sbb`, one-operand `mul`/`imul` and 16-bit `imul` rows of the first pass's
+list landed as `S_narrowCarry`, `S_narrowMul` and `S_narrowImul`, below):
 
 | cells | count | estimate |
 |---|---|---|
-| `imul` W16 r,r and r,r,imm | 2 | about half a day |
 | `shld`/`shrd` W16 imm and cl | 4 | about 1 day. For counts above 16, the model's `undef_read` result must be matched with Kraken's undefined word |
 | `movsx` r16←r8; `movzx` r16←r8, r64←r8, r64←r16 | 4 | about half a day |
 | `mov` W8/W16 r,r and r,imm | 4 | about half a day |
@@ -131,9 +130,9 @@ effect; the `adc`/`sbb` and one-operand `mul`/`imul` rows of the first pass's li
 | `lea r16` | 1 | about half a day |
 | `push`/`pop` W16 | 2 | recorded only, as the brief asks |
 
-Counted as §1.7 counts, S6 landed 22 of the 40 cells in its brief that were to be proved (42
-with the two recorded-only `push`/`pop` cells): the 10 shift cells, the 8 `adc`/`sbb` cells and the
-4 one-operand `mul`/`imul` cells. The list is the `cell` column of
+Counted as §1.7 counts, S6 landed 24 of the 40 cells in its brief that were to be proved (42
+with the two recorded-only `push`/`pop` cells): the 10 shift cells, the 8 `adc`/`sbb` cells, the
+4 one-operand `mul`/`imul` cells and the 2 two- and three-operand `imul` W16 cells. The list is the `cell` column of
 `test/hw/s6/run.out`, minus `push16` and `pop16`.
 
 §1.7's shift row says "Narrow `sar`/`shl`/`shr` (14)", but the cells it lists add up to 10
@@ -249,3 +248,57 @@ The encoder is unchanged, so no G-enc rows were added.
 as undefined. They cover products at the edges (0, 1, max·max, sign·sign, overflow by one) and the
 sources `bl`, `ch`, `sil`, `r9b`, `al` itself and `ah`, and at width 16 `bx`, `cx`, `si`, `r9w`,
 `ax` itself and `dx`.
+
+### `S_narrowImul` (two- and three-operand `imul` W16, 2 cells)
+
+**The set.** `KR/Sim/Forms/NarrowImul.lean` defines `S_narrowImul i := ImulRR16 i ∨ ImulRI16 i`,
+appended to `S_A` after `S_narrowMul`:
+
+| predicate | instruction | §1.7 cell |
+|---|---|---|
+| `ImulRR16` | `imul r16, r16` (`66 [REX] 0F AF /r`) | `imul` W16 r,r |
+| `ImulRI16` | `imul r16, r16, imm` and `imul r16, imm` (`66 [REX] 6B /r ib`, `66 [REX] 69 /r iw`) | `imul` W16 r,r,imm |
+
+- *Operands.* `ImulRR16 i := ∃ aw (d r : Reg .W16), i = .regular aw .W16 (.imul none (.reg d)
+  (.regOrMem (.reg r)))`. `ImulRI16` takes `od = some (.reg d)` (three operands) or `od = none`
+  with `d = r` (Kraken's two-operand spelling, destination = source), as round 1's `ImulRI32`.
+  Every 16-bit register, every immediate the encoder accepts (the byte form for values that are
+  the sign extension of their low byte modulo `2^16`, otherwise the word). Register sources only.
+- *Result.* Both sides write the low 16 bits of the product to the destination and keep bits
+  16..63 (`NCorr.write`, `set_narrow`). The model computes `rm * reg` (`imul_spec 2`), Kraken
+  `reg * rm`; `BitVec.mul_comm` and `Int.mul_comm` close the gap.
+- *Flags.* CF = OF = "the signed product does not fit in 16 bits" on both sides
+  (`imul_spec_2_eq`); SF, ZF, AF and PF are undefined on both, and the model's four draws
+  instantiate Kraken's universally quantified flags. No side condition.
+
+**Files.**
+- `KR/Model/Forms/NarrowImul/Exec.lean`: `nimul_rm16_exec_run` (`x86_imul_op_en_rm` after the
+  two-byte decode) and `nimul_rmi16_exec_run` (`x86_imul_op_en_rmi`), with the register reads,
+  the immediate read and the destination write as hypotheses, as `NarrowMul`'s handlers.
+- `KR/Sim/Forms/NarrowImul/Decode.lean`: the predicates; Kraken's steps
+  (`imulRR16_instrEffect`, `imulRI16_instrEffect`); the encoder shapes `enc_imul16_rr`,
+  `enc_imul16_ri` (every hint); `decode_66_0f` (`66 [REX] 0F op ModRM` up to
+  `two_byte_opcode_execute`, with the operand-size prefix in the prefix vector; E10's
+  `decode_sse` does not expose it); `rri_decode` (E8's `rr_decode` with an immediate tail).
+- `KR/Sim/Forms/NarrowImul/Sim.lean`: `instrSim_imulRR16`, `instrSim_imulRI16`. The model's
+  immediate is Kraken's `immK` modulo `2^16` by E11's `imm_short` (`6B`) and `imm_full` (`69`).
+- `NarrowImul.lean` (the set, `instrSim_narrowImul`), `Classify.lean` (`narrowImulB`),
+  `Sound.lean` (`narrowImulB_sound`).
+- `KR/Ext/NarrowImul.lean`: `narrowImul_le_ext`, `narrowImulProg` (6 instructions: both cells,
+  with and without REX, `6B` and `69`, the two-operand spelling with -2 and with 0xff80),
+  `narrowImulB_rejects` (memory operands, W8/W32/W64, one-operand `imul`).
+- `KR/Ext/NarrowImulWitness.lean`: the program at 0x401000 (`narrowImulImage_check` by
+  `decide +kernel`; GNU `as --64` emits the same 29 bytes for the six lines); `headline_ext`
+  applied to one Kraken step of `imul ax, bx` with ax = bx = 0x100 (ax = 0, CF = 1;
+  `headline_ext_imulRR_witness`) and of `imul si, r8w, 0x1234` with r8w = 2 (si = 0x2468, CF = 0;
+  `headline_ext_imulRI_witness`).
+
+The encoder is unchanged, so no G-enc rows were added.
+
+**Hardware.** The first pass's sweep covers the 2 cells with 176 vectors (`imul16rr` 36,
+`imul16rri` 140), all `agree` in `test/hw/s6/run.out`, SF ZF AF PF masked. `imul16rr`: the
+16-bit product edge pairs of `MP[16]` on `ax, bx`, `r9w, r10w` and `si, si`, with the flags all
+clear or all set before. `imul16rri`: sources 0, 1, 0x7fff, 0x8000, 0xffff, 0x100, 0xff times
+immediates 3, -1, 127, -128 (byte form) and 300, -300, 32767, -32768 (word form) and 0, on
+`ax, bx` and `bx, bx` (destination = source, the bytes of the two-operand spelling), and `r9w,
+r10w` for 3 and -300.
