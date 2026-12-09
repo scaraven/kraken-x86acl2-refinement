@@ -119,6 +119,10 @@ theorem headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX  -- KrakenRef
 
 ### Round 2
 
+- **Stage S2** (`S_memIx`, `doc/design/EXTEND-2.md`): the base+index residue (a) of EXTEND-ABC
+  §1.7, 7 (cell, mode) variants: `mov r32, [b + x*s + e]`, `mov [b + x*s + e], r32`,
+  `mov [b + x*s + e], imm` at widths 64/32/16/8 and `xor [b + x*s + e], r64`, appended to `S_A`;
+  witness `headline_ext_memIx_witness`; 35 hardware vectors (`test/hw/s2/`), all agree.
 - **Stage S3** (`S_bts`, `doc/design/EXTEND-2.md`): the vendored lean-sail moved from v6
   `c816ea7a` to `main` `e4745c82` (tag v10), which fixes `set_slice_int` (I-8); no proof changed. `bts`
   and `btc` with a 64-, 32- or 16-bit register base and a register or immediate offset, 12

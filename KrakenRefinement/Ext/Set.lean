@@ -11,6 +11,7 @@ import KrakenRefinement.Sim.Forms.Addr32
 import KrakenRefinement.Sim.Forms.NarrowRI
 import KrakenRefinement.Sim.Forms.Bt
 import KrakenRefinement.Sim.Forms.Rep
+import KrakenRefinement.Sim.Forms.MemIx
 import KrakenRefinement.Sim.Forms.Bts
 import KrakenRefinement.Sim.Forms.Bts16
 
@@ -79,6 +80,7 @@ def S_A (i : Instr) : Prop :=
   ∨ Sim.Narrow.S_narrow i
   ∨ Sim.Narrow.S_narrowRI i
   ∨ Sim.Bt.S_bt i
+  ∨ Sim.MemIx.S_memIx i
   ∨ Sim.Bts.S_bts i
   ∨ Sim.Bts.S_bts16 i
 

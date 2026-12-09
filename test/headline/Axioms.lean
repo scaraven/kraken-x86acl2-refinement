@@ -43,6 +43,8 @@ import KrakenRefinement.Ext.VexCWitness
 import KrakenRefinement.Ext.SseMemWitness
 import KrakenRefinement.Ext.VexMemWitness
 import KrakenRefinement.Ext.SseArithWitness
+import KrakenRefinement.Ext.MemIx
+import KrakenRefinement.Ext.MemIxWitness
 import KrakenRefinement.Ext.Bts
 import KrakenRefinement.Ext.BtsWitness
 import KrakenRefinement.Model.LeanSailMain
@@ -859,6 +861,37 @@ end ConcreteSseArith
 #check_std_axioms KrakenRefinement.Sim.Sse.instrSim_padddM
 #check_std_axioms KrakenRefinement.Sim.Sse.instrSim_pshufdM
 #check_std_axioms KrakenRefinement.Sim.Sse.instrSim_sseArithM
+
+-- Stage S2 (`MemIx`, round 2): base+index addressing residue (a)
+#check_std_axioms KrakenRefinement.Model.MemIx.mov_load32_pf_exec_run
+#check_std_axioms KrakenRefinement.Model.MemIx.mov_store32_pf_exec_run
+#check_std_axioms KrakenRefinement.Model.MemIx.alu_eg_mem_pf_run
+#check_std_axioms KrakenRefinement.Sim.MemIx.instrSim_movLoad32Ix
+#check_std_axioms KrakenRefinement.Sim.MemIx.instrSim_movStore32Ix
+#check_std_axioms KrakenRefinement.Sim.MemIx.instrSim_movMI64Ix
+#check_std_axioms KrakenRefinement.Sim.MemIx.instrSim_movMI32Ix
+#check_std_axioms KrakenRefinement.Sim.MemIx.instrSim_movMI16Ix
+#check_std_axioms KrakenRefinement.Sim.MemIx.instrSim_movMI8Ix
+#check_std_axioms KrakenRefinement.Sim.MemIx.instrSim_xorMR64Ix
+#check_std_axioms KrakenRefinement.Sim.MemIx.instrSim_movLoad64Ix
+#check_std_axioms KrakenRefinement.Sim.MemIx.instrSim_movStore64Ix
+#check_std_axioms KrakenRefinement.Sim.MemIx.instrSim_memIx
+#check_std_axioms KrakenRefinement.Ext.memIx_le_ext
+#check_std_axioms KrakenRefinement.Ext.memIxProg_progIn
+#check_std_axioms KrakenRefinement.Ext.memIx_encodable
+#check_std_axioms KrakenRefinement.Ext.memIx_seven_steps
+#check_std_axioms KrakenRefinement.Ext.memIxMem6_bytes
+#check_std_axioms KrakenRefinement.Ext.startMemIx_R
+#check_std_axioms KrakenRefinement.Ext.headline_ext_memIx_witness
+#check_axioms_le KrakenRefinement.Sim.MemIx.memIxB_sound [propext]
+#check_axioms_le KrakenRefinement.Ext.memIxProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.memIxB_cases [propext]
+#check_std_axioms KrakenRefinement.Ext.memIxImage_check
+section ConcreteMemIx
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_memIx_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteMemIx
 -- Stage S3 (round 2): `bts`, `btc` on a register base, after the lean-sail bump (I-8 fixed)
 #check_std_axioms KrakenRefinement.Model.LeanSail.set_slice_int_I8_main
 #check_std_axioms KrakenRefinement.Model.LeanSail.set_slice_int_I8_v6
