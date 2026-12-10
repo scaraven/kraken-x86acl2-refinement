@@ -54,21 +54,18 @@ macro "always_err" : tactic => `(tactic| repeat' first
     | with_reducible exact AlwaysErr.fault _
     | with_reducible exact AlwaysErr.model_error _)
 
-set_option maxRecDepth 100000 in
 theorem evex_0f_err (pm sr tr pf rex ep op modrm sib) :
     AlwaysErr (evex_0f_execute pm sr tr pf rex ep op modrm sib) := by
   unfold evex_0f_execute
   simp only [ext_evex_0f_execute, Bool.false_eq_true, ↓reduceIte]
   always_err
 
-set_option maxRecDepth 100000 in
 theorem evex_0f38_err (pm sr tr pf rex ep op modrm sib) :
     AlwaysErr (evex_0f38_execute pm sr tr pf rex ep op modrm sib) := by
   unfold evex_0f38_execute
   simp only [ext_evex_0f38_execute, Bool.false_eq_true, ↓reduceIte]
   always_err
 
-set_option maxRecDepth 100000 in
 theorem evex_0f3a_err (pm sr tr pf rex ep op modrm sib) :
     AlwaysErr (evex_0f3a_execute pm sr tr pf rex ep op modrm sib) := by
   unfold evex_0f3a_execute
