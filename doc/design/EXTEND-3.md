@@ -11,7 +11,7 @@ counts once whatever its addressing modes).
 imm8 and `cl` (8 cells); (3) `btc` with a memory destination (`btc [m], imm8`, `btc [m], r`),
 and `bts` with a memory base and `btc` with a memory source if Kraken has those forms.
 
-**Landed: 6 cells, batch `S_t4Mul` (appended to `S_A`).**
+**Landed: 10 cells. Pass 1: 6 cells, batch `S_t4Mul` (appended to `S_A`).**
 
 | cell | predicate | encoding | model lemma | simulation |
 |---|---|---|---|---|
@@ -38,6 +38,41 @@ the x86 definitions and checked by kernel evaluation). Shared-file appends: one 
 disjunct in `Ext/Set.lean`, one import and one `exact` in `HeadlineExt.lean`,
 `t4Mul_not_upstreamOp` in `Ext/UpstreamOps/A.lean` (no guard narrowed: no upstream operation
 is admitted), the axiom checks in `test/headline/Axioms.lean`, the root imports.
+
+**Pass 2: 4 more cells, batch `S_t4Shxd16` (appended to `S_A` after `S_t4Mul`).** `shld`/`shrd`
+with a 16-bit register destination and a 16-bit register source, by imm8 and by `cl`, at every
+count (no side condition on the count):
+
+| cell | predicate | encoding | model lemma | simulation |
+|---|---|---|---|---|
+| `shld r16, r16, imm8` | `ShxdI16 true` | `66 [REX] 0F A4 /r ib` | `Model.T4.shxd16_ib_exec_run` | `instrSim_shxdI16 true` |
+| `shld r16, r16, cl` | `ShxdCL16 true` | `66 [REX] 0F A5 /r` | `Model.T4.shxd16_cl_exec_run` | `instrSim_shxdCL16 true` |
+| `shrd r16, r16, imm8` | `ShxdI16 false` | `66 [REX] 0F AC /r ib` | `Model.T4.shxd16_ib_exec_run` | `instrSim_shxdI16 false` |
+| `shrd r16, r16, cl` | `ShxdCL16 false` | `66 [REX] 0F AD /r` | `Model.T4.shxd16_cl_exec_run` | `instrSim_shxdCL16 false` |
+
+The count splits four ways (`Sim.T4.shxd16_sim`): masked count 0 (nothing changes), 1 (OF
+defined), 2..16 (OF and AF undefined in both), 17..31. Above 16 Kraken's status and value are
+`undefined`, which `Effects.All` reads as "for every status and every 16-bit value"; the model's
+`shld_spec_16`/`shrd_spec_16` returns `result_undefined? = true` and `x86_shld_shrd` writes
+`undef_read`. The exec lemma exposes the model's choice state after the draw as an existential
+(`cs0`, `v`), and the proof instantiates Kraken's universally quantified status with the six
+flags the model writes and Kraken's value with the low word of the model's draw. Count command:
+`grep -c '^def .*B : Instr' KrakenRefinement/Sim/Forms/T4/ClassifyShxd16.lean` = 4, one
+classifier per disjunct of `S_t4Shxd16` (`KrakenRefinement/Sim/Forms/T4/Shxd16Forms.lean`).
+
+Files: `Model/Forms/T4/Shxd16Spec.lean` (spec lemmas `shld16_spec_*`, `shrd16_spec_*` at the
+four count classes), `Model/Forms/T4/Shxd16.lean` (the handler after decode, imm8 and `cl`),
+`Sim/Forms/T4/Shxd16K.lean` (Kraken effects by `Iff.rfl`), `Sim/Forms/T4/Shxd16.lean`
+(`shxd16_sim`), `Sim/Forms/T4/Shxd16Start.lean` (fetch and decode from the encoder's bytes),
+`Sim/Forms/T4/Shxd16Forms.lean` (`S_t4Shxd16`, `instrSim_t4Shxd16`),
+`Sim/Forms/T4/{ClassifyShxd16,SoundShxd16}.lean`, `Ext/T4Shxd16.lean` (embedding, test program,
+`t4Shxd16B_rejects`), `Ext/T4Shxd16Witness.lean` (`headline_ext_t4Shxd16_witness`: a Kraken run
+through `shld ax, cx, 4`, `shld dx, si, cl`, `shrd bx, dx, cl` and `shrd r9w, r10w, 20`, the
+last at a count above 16, so Kraken's result there is any value; register values computed
+independently in Python, `run-T4/wit2/w.py`, and the bytes checked against GNU `as`).
+Shared-file appends as for `S_t4Mul`: import and disjunct in `Ext/Set.lean`, import and `exact`
+in `HeadlineExt.lean`, `t4Shxd16_not_upstreamOp` in `Ext/UpstreamOps/A.lean`, axiom checks, root
+imports.
 
 **Encoder.** `Enc.btcAnyOp` (`Encoder/Core.lean`): the `btc` arm now also emits `btc [m], r`
 (`0F BB /r`) and `btc [m], imm8` (`0F BA /7 ib`); register destinations still go through S3's
@@ -73,14 +108,11 @@ No vector shows a Kraken defect.
   address at 2^32; the CPU and Kraken do (3 vectors where the model faults and the CPU and Kraken
   complete). A simulation proof of that form at address size 32 is false.
 
-**Not done** (of the 20 cells planned: 6 landed, 14 not):
-* `shld`/`shrd` W16, register and memory, imm8 and `cl` (8 cells). The hardware vectors are
-  recorded and agree (above); the proofs were not written. They need: 16-bit model spec lemmas
-  for `shld_spec_16`/`shrd_spec_16` at counts 0, 1, 2..16 and 17..31 (the last with
-  `result_undefined?` true: the model's `undef_read` value and its six undefined flags instantiate
-  Kraken's `undefined` value and status, so every count is provable, no side condition), Kraken
-  effect lemmas at W16, the register exec lemmas at operand size 2 with S6's narrow write, and
-  the memory forms on S4b's `ShxdMem` read-modify-write library.
+**Not done** (of the 20 cells planned: 10 landed, 10 not):
+* `shld`/`shrd` W16 with a memory destination, imm8 and `cl` (4 cells). The hardware vectors
+  agree; the proofs were not written. They reuse the spec lemmas above (`shld16_spec_*`,
+  `shrd16_spec_*`) and need the handler lemma on S4b's `ShxdMem` read-modify-write library at
+  operand size 2, with the same existential choice state for the count-above-16 store.
 * `btc [m], imm8` at W16/W32/W64 (3 cells). Vectors agree; the proof (S4's read-modify-write
   library with the `0F BA /7` dispatch) was not written.
 * `btc [m], r` at W16/W32/W64, address size 64 (3 cells). Vectors agree in range; the proof needs

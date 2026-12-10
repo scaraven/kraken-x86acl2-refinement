@@ -224,8 +224,11 @@ narrowed stage by stage to the forms that stay out.
   destination (G-enc rows `test/genc/t4/`). 914 hardware vectors (`test/hw/t4/`): every row of a
   proved cell agrees; the `shld`/`shrd` W16 rows agree or, at a count above 16, are undefined in
   Kraken; the `btc [m]` rows agree except 9 probes that found two model defects in
-  `btc [m], r` (I-110, I-111). Not done: `shld`/`shrd` W16 (8 cells) and `btc` with a memory
-  destination (6 cells).
+  `btc [m], r` (I-110, I-111). Pass 2: batch `S_t4Shxd16` in `S_A`, 4 cells: `shld`/`shrd`
+  r16, r16 by imm8 and by `cl` at every count (above 16 Kraken's undefined value and status are
+  instantiated with the model's draws); witness `headline_ext_t4Shxd16_witness`. Not done:
+  `shld`/`shrd` W16 with a memory destination (4 cells) and `btc` with a memory destination
+  (6 cells).
 
 ## Design
 

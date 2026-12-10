@@ -86,6 +86,8 @@ import KrakenRefinement.Sim.Forms.AddrAny.BitCount
 import KrakenRefinement.Ext.AddrAnyXWitness
 import KrakenRefinement.Ext.T4Mul
 import KrakenRefinement.Ext.T4MulWitness
+import KrakenRefinement.Ext.T4Shxd16
+import KrakenRefinement.Ext.T4Shxd16Witness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -2138,3 +2140,27 @@ end ConcreteAddrAnyX
 #check_std_axioms KrakenRefinement.Ext.t4MulImage_check
 #check_std_axioms KrakenRefinement.Ext.t4Mul_run
 #check_std_axioms KrakenRefinement.Ext.headline_ext_t4Mul_witness
+/-! Round 3, stage T4 pass 2: `S_t4Shxd16` (shld/shrd r16, r16, imm8/cl, every count). -/
+#check_std_axioms KrakenRefinement.Model.T4.shld16_spec_zero
+#check_std_axioms KrakenRefinement.Model.T4.shld16_spec_one
+#check_std_axioms KrakenRefinement.Model.T4.shld16_spec_mid
+#check_std_axioms KrakenRefinement.Model.T4.shld16_spec_big
+#check_std_axioms KrakenRefinement.Model.T4.shrd16_spec_zero
+#check_std_axioms KrakenRefinement.Model.T4.shrd16_spec_one
+#check_std_axioms KrakenRefinement.Model.T4.shrd16_spec_mid
+#check_std_axioms KrakenRefinement.Model.T4.shrd16_spec_big
+#check_std_axioms KrakenRefinement.Model.T4.shxd16_ib_exec_run
+#check_std_axioms KrakenRefinement.Model.T4.shxd16_cl_exec_run
+#check_std_axioms KrakenRefinement.Sim.T4.shxd16_sim
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_shxdI16
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_shxdCL16
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_t4Shxd16
+#check_std_axioms KrakenRefinement.Sim.T4.Classify.t4Shxd16B_sound
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16_le_ext
+#check_std_axioms KrakenRefinement.Ext.progIn_ext_of_t4Shxd16
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16Prog_classified
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16B_rejects
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16_not_upstreamOp
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16Image_check
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16_run
+#check_std_axioms KrakenRefinement.Ext.headline_ext_t4Shxd16_witness
