@@ -1,4 +1,8 @@
-source: /home/devops/riscv-fuzz/sail-x86-from-acl2/lean (Sail 0.20.3 --lean output of the sail-x86-from-acl2 pipeline, scripts-2026/leangen.sh)
-input sha256 (sorted sha256sum of Out/*.lean Out.lean, then sha256): 68e4d98b44de24d174ecc5d29359cb142e6ed103f6cb7f68156717028ea3945e
+source: /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-r4/run-U1/regen-master/lean1/out (Sail --lean output of the sail-x86-from-acl2 pipeline, scripts-2026/leangen.sh)
+input sha256 (sorted sha256sum of Out/*.lean Out.lean, then sha256): ff521e41e19ee648cb0297f2010bfccae74d1588a4cbbb431031726120ee0df9
 post-processing: scripts/postprocess_model.py (T1 assert-paren, T2 choice-generic, T3 unwrapValue, T4 legacy-do in Out.Logging)
-imported: 2026-12-07T12:50:22Z
+vendored sha256 (same, after post-processing): 237772bcf2792b20a3dd4cea3a834630e10fa4d899171469a065df6b95b3447a
+acl2: https://github.com/acl2/acl2 commit 7b6e9d0703 (master as fetched 2026-12-10), books/projects/x86isa unmodified; saved_acl2 built with SBCL 2.6.11
+translator: sail-x86-from-acl2 commit 0c6c023 + vendor/translator/nothreebyte.patch (sha256 bb3f407470abbf3c80a2b474c5cec297546da8006e47432e87534d990ef4de71); three-byte dispatch NOT translated (stub)
+sail: Sail 0.20.3 (sail @ opam-v2.1.5 0.20.3)
+imported: 2026-12-10T16:20:54Z

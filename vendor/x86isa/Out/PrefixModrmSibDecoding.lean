@@ -118,7 +118,7 @@ def vex_opcode_modr_m_p (vex_prefixes : (BitVec 24)) (opcode : (BitVec 8)) : Boo
   then true
   else (! (vex_prefixes_map_p 0x000F#16 vex_prefixes))
 
-/-- Type quantifiers: k_ex1100585_ : Bool -/
+/-- Type quantifiers: k_ex1100183_ : Bool -/
 def x86_decode_sib_p (modr_m : (BitVec 8)) (n16_bit_addressp : Bool) : Bool :=
   ((! n16_bit_addressp) && (let r_m : (BitVec 3) := (_get_modr_m_r_m modr_m)
     let mod_var : (BitVec 2) := (_get_modr_m_mod modr_m)

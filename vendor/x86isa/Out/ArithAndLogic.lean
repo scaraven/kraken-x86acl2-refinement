@@ -87,7 +87,7 @@ def x86_add_xadd_adc_sub_sbb_or_and_xor_cmp_test_e_g (operation : Nat) (proc_mod
   (write_user_rflags output_rflags undefined_flags)
   (write_iptr proc_mode temp_rip)
 
-/-- Type quantifiers: k_ex1100441_ : Bool -/
+/-- Type quantifiers: k_ex1100039_ : Bool -/
 def x86_adcx_adox (adcx : Bool) (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_rip : (BitVec 48)) (prefixes : (BitVec 52)) (rex_byte : (BitVec 8)) (opcode : (BitVec 8)) (modr_m : (BitVec 8)) (sib : (BitVec 8)) : SailM Unit := do
   let ctx : String := "X86-ADCX/ADOX"
   let r_m : (BitVec 3) := (_get_modr_m_r_m modr_m)

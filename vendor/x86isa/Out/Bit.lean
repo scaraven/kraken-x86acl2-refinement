@@ -821,12 +821,8 @@ def x86_blsi (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_rip : (BitV
     if ((n64_bit_mode? && ((vex_get_w vex_prefixes) == 1#1)) : Bool)
     then 8
     else 4
-  let src1_index ← (( do (pure (vex_vvvv_reg_index (← (vex_get_vvvv vex_prefixes)))) ) : SailM
-    (BitVec 4) )
-  let src1_index : (BitVec 4) :=
-    if (n64_bit_mode? : Bool)
-    then src1_index
-    else (Sail.BitVec.zeroExtend (loghead_bits 3 src1_index) 4)
+  let src1_index ← (( do (pure (vex_vvvv_reg_index proc_mode (← (vex_get_vvvv vex_prefixes)))) )
+    : SailM (BitVec 4) )
   let badlength? : (Option Int) := (check_instruction_length start_rip temp_rip 0b000#3)
   if ((is_some badlength?) : Bool)
   then (x86_fault "(!!FAULT-FRESH :GP 0 :INSTRUCTION-LENGTH BADLENGTH?)")
@@ -835,10 +831,7 @@ def x86_blsi (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_rip : (BitV
   let p4? : Bool := (0x67#8 == (_get_prefixes_adr prefixes))
   let seg_reg ← (( do (select_segment_register proc_mode prefixes mod_var r_m sib) ) : SailM
     seg_reg_idx )
-  let rex_byte ← (( do
-    if (n64_bit_mode? : Bool)
-    then (rex_byte_from_vex_prefixes vex_prefixes)
-    else (pure 0) ) : SailM Int )
+  let rex_byte ← (( do (rex_byte_from_vex_prefixes proc_mode vex_prefixes) ) : SailM Int )
   let inst_ac? : Bool := true
   let (src2_val, increment_rip_by, addr) ← (( do
     (x86_operand_from_modr_m_and_sib_bytes proc_mode 0 operand_size inst_ac? false seg_reg p4?

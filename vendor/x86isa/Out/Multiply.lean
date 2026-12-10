@@ -318,10 +318,7 @@ def x86_mulx (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_rip : (BitV
     if ((n64_bit_mode? && ((vex_get_w vex_prefixes) == 1#1)) : Bool)
     then 8
     else 4
-  let rex_byte ← (( do
-    if (n64_bit_mode? : Bool)
-    then (rex_byte_from_vex_prefixes vex_prefixes)
-    else (pure 0) ) : SailM Int )
+  let rex_byte ← (( do (rex_byte_from_vex_prefixes proc_mode vex_prefixes) ) : SailM Int )
   let (src2, increment_rip_by, _) ← (( do
     (x86_operand_from_modr_m_and_sib_bytes proc_mode 0 operand_size true false seg_reg p4? temp_rip
       (bits_of_int rex_byte 8) r_m mod_var sib 0b000#3) ) : SailM
@@ -336,12 +333,8 @@ def x86_mulx (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_rip : (BitV
     SailM (BitVec 64) )
   let (product_high, product_low, _) : ((BitVec 64) × (BitVec 64) × (BitVec 128)) :=
     (mul_spec operand_size src1 (Sail.BitVec.truncate src2 64))
-  let low_reg ← (( do (pure (vex_vvvv_reg_index (← (vex_get_vvvv vex_prefixes)))) ) : SailM
-    (BitVec 4) )
-  let low_reg : (BitVec 4) :=
-    if (n64_bit_mode? : Bool)
-    then low_reg
-    else (Sail.BitVec.zeroExtend (loghead_bits 3 low_reg) 4)
+  let low_reg ← (( do (pure (vex_vvvv_reg_index proc_mode (← (vex_get_vvvv vex_prefixes)))) ) :
+    SailM (BitVec 4) )
   (write_rgfi_size (bits_of_int operand_size 4) low_reg product_low (bits_of_int rex_byte 8))
   (write_rgfi_size (bits_of_int operand_size 4) (reg_index reg (bits_of_int rex_byte 8) 0b10#2)
     product_high (bits_of_int rex_byte 8))

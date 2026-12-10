@@ -52,16 +52,9 @@ def x86_andn (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_rip : (BitV
     if ((n64_bit_mode? && ((vex_get_w vex_prefixes) == 1#1)) : Bool)
     then 8
     else 4
-  let rex_byte ← (( do
-    if (n64_bit_mode? : Bool)
-    then (rex_byte_from_vex_prefixes vex_prefixes)
-    else (pure 0) ) : SailM Int )
-  let src1_index ← (( do (pure (vex_vvvv_reg_index (← (vex_get_vvvv vex_prefixes)))) ) : SailM
-    (BitVec 4) )
-  let src1_index : (BitVec 4) :=
-    if (n64_bit_mode? : Bool)
-    then src1_index
-    else (Sail.BitVec.zeroExtend (loghead_bits 3 src1_index) 4)
+  let rex_byte ← (( do (rex_byte_from_vex_prefixes proc_mode vex_prefixes) ) : SailM Int )
+  let src1_index ← (( do (pure (vex_vvvv_reg_index proc_mode (← (vex_get_vvvv vex_prefixes)))) )
+    : SailM (BitVec 4) )
   let src1 ← (( do (rgfi_size (bits_of_int operand_size 4) src1_index (bits_of_int rex_byte 8)) )
     : SailM (BitVec 64) )
   let (src2, increment_rip_by, _) ← (( do
@@ -180,13 +173,13 @@ def x86_vandp?_vandnp?_vorp?_vxorp?_vpand_vpandn_vpor_vpxor_vex (operation : Nat
   let p4? : Bool := (0x67#8 == (_get_prefixes_adr prefixes))
   let seg_reg ← (( do (select_segment_register proc_mode prefixes mod_var r_m sib) ) : SailM
     seg_reg_idx )
-  let rex_byte ← (( do (rex_byte_from_vex_prefixes vex_prefixes) ) : SailM Int )
+  let rex_byte ← (( do (rex_byte_from_vex_prefixes proc_mode vex_prefixes) ) : SailM Int )
   let operand_size ← (( do
     if (((← (vex_get_l vex_prefixes)) == 1#1) : Bool)
     then (pure 32)
     else (pure 16) ) : SailM Int )
-  let src1_index ← (( do (pure (vex_vvvv_reg_index (← (vex_get_vvvv vex_prefixes)))) ) : SailM
-    (BitVec 4) )
+  let src1_index ← (( do (pure (vex_vvvv_reg_index proc_mode (← (vex_get_vvvv vex_prefixes)))) )
+    : SailM (BitVec 4) )
   let src1 ← (( do
     (pure (Sail.BitVec.truncate
         (← (zmmi_size (bits_of_int operand_size 7) (Sail.BitVec.zeroExtend src1_index 5))) 256)) )

@@ -289,10 +289,7 @@ def x86_sarx_shlx_shrx (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_r
     if ((n64_bit_mode? && ((vex_get_w vex_prefixes) == 1#1)) : Bool)
     then 8
     else 4
-  let rex_byte ← (( do
-    if (n64_bit_mode? : Bool)
-    then (rex_byte_from_vex_prefixes vex_prefixes)
-    else (pure 0) ) : SailM Int )
+  let rex_byte ← (( do (rex_byte_from_vex_prefixes proc_mode vex_prefixes) ) : SailM Int )
   let inst_ac? : Bool := true
   let (val_to_shift, increment_rip_by, _) ← (( do
     (x86_operand_from_modr_m_and_sib_bytes proc_mode 0 operand_size inst_ac? false seg_reg p4?
@@ -304,12 +301,8 @@ def x86_sarx_shlx_shrx (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_r
   if ((is_some badlength?) : Bool)
   then (x86_fault "(!!FAULT-FRESH :GP 0 :INSTRUCTION-LENGTH BADLENGTH?)")
   else (pure ())
-  let cnt_reg ← (( do (pure (vex_vvvv_reg_index (← (vex_get_vvvv vex_prefixes)))) ) : SailM
-    (BitVec 4) )
-  let cnt_reg : (BitVec 4) :=
-    if (n64_bit_mode? : Bool)
-    then cnt_reg
-    else (Sail.BitVec.zeroExtend (loghead_bits 3 cnt_reg) 4)
+  let cnt_reg ← (( do (pure (vex_vvvv_reg_index proc_mode (← (vex_get_vvvv vex_prefixes)))) ) :
+    SailM (BitVec 4) )
   let cnt_to_shift ← (( do
     (rgfi_size (bits_of_int operand_size 4) cnt_reg (bits_of_int rex_byte 8)) ) : SailM (BitVec 64)
     )
@@ -354,10 +347,7 @@ def x86_rorx (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_rip : (BitV
     if ((n64_bit_mode? && ((vex_get_w vex_prefixes) == 1#1)) : Bool)
     then 8
     else 4
-  let rex_byte ← (( do
-    if (n64_bit_mode? : Bool)
-    then (rex_byte_from_vex_prefixes vex_prefixes)
-    else (pure 0) ) : SailM Int )
+  let rex_byte ← (( do (rex_byte_from_vex_prefixes proc_mode vex_prefixes) ) : SailM Int )
   let (src, increment_rip_by, _) ← (( do
     (x86_operand_from_modr_m_and_sib_bytes proc_mode 0 operand_size true false seg_reg p4? temp_rip
       (bits_of_int rex_byte 8) r_m mod_var sib 0b001#3) ) : SailM

@@ -37,7 +37,7 @@ open a64_barrier_type
 open a64_barrier_domain
 open Register
 
-/-- Type quantifiers: k_ex1100324_ : Bool, operand_size : Nat, List.elem operand_size
+/-- Type quantifiers: k_ex1099922_ : Bool, operand_size : Nat, List.elem operand_size
   [1, 2, 4, 6, 8, 10, 16, 32, 64] -/
 def address_aligned_p (addr : (BitVec 48)) (operand_size : Nat) (memory_ptr? : Bool) : SailM Bool := do
   match operand_size with
@@ -51,7 +51,7 @@ def address_aligned_p (addr : (BitVec 48)) (operand_size : Nat) (memory_ptr? : B
       else
         (pure ((addr &&& (bits_of_int (← (check_range 0 65 (operand_size -i 1))) 48)) == 0x000000000000#48)))
 
-/-- Type quantifiers: k_ex1100329_ : Bool, k_ex1100328_ : Bool, seg_reg : Nat, nbytes : Nat, addr_size
+/-- Type quantifiers: k_ex1099927_ : Bool, k_ex1099926_ : Bool, seg_reg : Nat, nbytes : Nat, addr_size
   : Nat, List.elem addr_size [2, 4, 8], List.elem nbytes [1, 2, 4, 6, 8, 10, 16], 0 ≤ seg_reg ∧
   seg_reg ≤ 5 -/
 def check_linear_memory_access (proc_mode : proc_mode) (addr_size : Nat) (nbytes : Nat) (lin_addr : (BitVec 64)) (base_reg : (Option Nat)) (seg_reg : Nat) (access_kind : String) (check_alignment? : Bool) (mem_ptr? : Bool) : SailM Unit := do
@@ -133,7 +133,7 @@ def select_segment_register (proc_mode : proc_mode) (prefixes : (BitVec 52)) (mo
                             then (pure 2)
                             else (pure 3))))))))
 
-/-- Type quantifiers: k_ex1100333_ : Bool, k_ex1100332_ : Bool, seg_reg : Nat, addr_size : Nat, nbytes
+/-- Type quantifiers: k_ex1099931_ : Bool, k_ex1099930_ : Bool, seg_reg : Nat, addr_size : Nat, nbytes
   : Nat, List.elem nbytes [1, 2, 4, 6, 8, 10, 16], List.elem addr_size [2, 4, 8], 0 ≤ seg_reg ∧
   seg_reg ≤ 5 -/
 def load_bytes_from_ea (proc_mode : proc_mode) (addr_size : Nat) (nbytes : Nat) (eff_addr : (BitVec 64)) (base_reg : (Option Nat)) (seg_reg : Nat) (r_x : String) (check_alignment? : Bool) (mem_ptr? : Bool) : SailM (BitVec (8 * nbytes)) := do
@@ -150,7 +150,7 @@ def load_bytes_from_ea (proc_mode : proc_mode) (addr_size : Nat) (nbytes : Nat) 
         check_alignment? mem_ptr?)
       (rb nbytes lin_addr r_x))
 
-/-- Type quantifiers: k_ex1100337_ : Bool, k_ex1100336_ : Bool, seg_reg : Nat, addr_size : Nat, nbytes
+/-- Type quantifiers: k_ex1099935_ : Bool, k_ex1099934_ : Bool, seg_reg : Nat, addr_size : Nat, nbytes
   : Nat, List.elem nbytes [1, 2, 4, 6, 8, 10, 16], List.elem addr_size [2, 4, 8], 0 ≤ seg_reg ∧
   seg_reg ≤ 5 -/
 def store_bytes_to_ea (proc_mode : proc_mode) (addr_size : Nat) (nbytes : Nat) (eff_addr : (BitVec 64)) (base_reg : (Option Nat)) (seg_reg : Nat) (data : (BitVec (8 * nbytes))) (check_alignment? : Bool) (mem_ptr? : Bool) : SailM Unit := do

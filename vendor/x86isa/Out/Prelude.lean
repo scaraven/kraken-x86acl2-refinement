@@ -59,7 +59,7 @@ def x86_fault (msg : String) : SailM k_a := do
 def undef_read_logic (_ : Unit) : SailM Nat := do
   (undefined_nat ())
 
-/-- Type quantifiers: k_ex1100195_ : Bool -/
+/-- Type quantifiers: k_ex1099793_ : Bool -/
 def bool_to_bits (b : Bool) : (BitVec 1) :=
   match b with
   | true => 1#1

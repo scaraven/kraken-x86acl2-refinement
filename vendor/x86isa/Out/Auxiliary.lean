@@ -151,7 +151,7 @@ def unimplemented_x86_endbr32_endbr64 (x_0 : proc_mode) (x_1 : (BitVec 48)) (x_2
 def unimplemented_x86_cvtsi2s?_op_en_rm (x_0 : Int) (x_1 : proc_mode) (x_2 : (BitVec 48)) (x_3 : (BitVec 48)) (x_4 : (BitVec 52)) (x_5 : (BitVec 8)) (x_6 : (BitVec 8)) (x_7 : (BitVec 8)) (x_8 : (BitVec 8)) : SailM Unit := do
   (x86_model_error "X86-CVTSI2S?-OP/EN-RM not in translated slice")
 
-/-- Type quantifiers: k_ex1100479_ : Bool, x_0 : Int -/
+/-- Type quantifiers: k_ex1100077_ : Bool, x_0 : Int -/
 def unimplemented_x86_cvts?2si_cvtts?2si_op_en_rm (x_0 : Int) (x_1 : Bool) (x_2 : proc_mode) (x_3 : (BitVec 48)) (x_4 : (BitVec 48)) (x_5 : (BitVec 52)) (x_6 : (BitVec 8)) (x_7 : (BitVec 8)) (x_8 : (BitVec 8)) (x_9 : (BitVec 8)) : SailM Unit := do
   (x86_model_error "X86-CVTS?2SI/CVTTS?2SI-OP/EN-RM not in translated slice")
 

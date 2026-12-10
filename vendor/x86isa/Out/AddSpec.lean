@@ -273,7 +273,7 @@ def gpr_adc_spec_8 (dst : (BitVec 64)) (src : (BitVec 64)) (input_rflags : (BitV
   let undefined_flags : rflagsbits := (Mk_rflagsbits 0x00000000#32)
   (pure (result, output_rflags, undefined_flags))
 
-/-- Type quantifiers: k_ex1100349_ : Bool -/
+/-- Type quantifiers: k_ex1099947_ : Bool -/
 def gpr_adcx_adox_spec_4 (adcx : Bool) (dst : (BitVec 32)) (src : (BitVec 32)) (input_rflags : (BitVec 32)) : SailM ((BitVec 32) × (BitVec 32) × (BitVec 32)) := do
   let input_cf : (BitVec 1) :=
     if (adcx : Bool)
@@ -290,7 +290,7 @@ def gpr_adcx_adox_spec_4 (adcx : Bool) (dst : (BitVec 32)) (src : (BitVec 32)) (
   let undefined_flags : rflagsbits := (Mk_rflagsbits 0x00000000#32)
   (pure (result, output_rflags, undefined_flags))
 
-/-- Type quantifiers: k_ex1100350_ : Bool -/
+/-- Type quantifiers: k_ex1099948_ : Bool -/
 def gpr_adcx_adox_spec_8 (adcx : Bool) (dst : (BitVec 64)) (src : (BitVec 64)) (input_rflags : (BitVec 32)) : SailM ((BitVec 64) × (BitVec 32) × (BitVec 32)) := do
   let input_cf : (BitVec 1) :=
     if (adcx : Bool)

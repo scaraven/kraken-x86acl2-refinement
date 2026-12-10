@@ -3,6 +3,7 @@ import Out.Prelude
 import Out.Structures
 import Out.Registers
 import Out.RegisterAccessors
+import Out.OpcodeExt
 
 set_option maxHeartbeats 1_000_000_000
 set_option maxRecDepth 1_000_000
@@ -40,8 +41,10 @@ def reg_index (reg : (BitVec 3)) (rex_byte : (BitVec 8)) (index : (BitVec 2)) : 
   then (0x8#4 ||| (Sail.BitVec.zeroExtend reg 4))
   else (Sail.BitVec.zeroExtend reg 4)
 
-def vex_vvvv_reg_index (vvvv : (BitVec 4)) : (BitVec 4) :=
-  (loghead_bits 4 (Complement.complement vvvv))
+def vex_vvvv_reg_index (proc_mode : proc_mode) (vvvv : (BitVec 4)) : (BitVec 4) :=
+  if ((in_64bit_mode proc_mode) : Bool)
+  then (loghead_bits 4 (Complement.complement vvvv))
+  else (Sail.BitVec.zeroExtend (loghead_bits 3 (Complement.complement vvvv)) 4)
 
 def rr08 (reg : (BitVec 4)) (rex : (BitVec 8)) : SailM (BitVec 8) := do
   let reg : Nat := (BitVec.toNatInt reg)

@@ -46,7 +46,7 @@ def x86_vmovups_vmovupd_vmovdqu_vex_a (proc_mode : proc_mode) (start_rip : (BitV
   let p4? : Bool := (0x67#8 == (_get_prefixes_adr prefixes))
   let seg_reg ← (( do (select_segment_register proc_mode prefixes mod_var r_m sib) ) : SailM
     seg_reg_idx )
-  let rex_byte ← (( do (rex_byte_from_vex_prefixes vex_prefixes) ) : SailM Int )
+  let rex_byte ← (( do (rex_byte_from_vex_prefixes proc_mode vex_prefixes) ) : SailM Int )
   let operand_size ← (( do
     if (((← (vex_get_l vex_prefixes)) == 1#1) : Bool)
     then (pure 32)
@@ -82,7 +82,7 @@ def x86_vmovups_vmovupd_vmovdqu_vex_b (proc_mode : proc_mode) (start_rip : (BitV
   let p4? : Bool := (0x67#8 == (_get_prefixes_adr prefixes))
   let seg_reg ← (( do (select_segment_register proc_mode prefixes mod_var r_m sib) ) : SailM
     seg_reg_idx )
-  let rex_byte ← (( do (rex_byte_from_vex_prefixes vex_prefixes) ) : SailM Int )
+  let rex_byte ← (( do (rex_byte_from_vex_prefixes proc_mode vex_prefixes) ) : SailM Int )
   let operand_size ← (( do
     if (((← (vex_get_l vex_prefixes)) == 1#1) : Bool)
     then (pure 32)
@@ -121,7 +121,7 @@ def x86_vmovaps_vmovapd_vmovdqa_vex_a (proc_mode : proc_mode) (start_rip : (BitV
   let p4? : Bool := (0x67#8 == (_get_prefixes_adr prefixes))
   let seg_reg ← (( do (select_segment_register proc_mode prefixes mod_var r_m sib) ) : SailM
     seg_reg_idx )
-  let rex_byte ← (( do (rex_byte_from_vex_prefixes vex_prefixes) ) : SailM Int )
+  let rex_byte ← (( do (rex_byte_from_vex_prefixes proc_mode vex_prefixes) ) : SailM Int )
   let operand_size ← (( do
     if (((← (vex_get_l vex_prefixes)) == 1#1) : Bool)
     then (pure 32)
@@ -157,7 +157,7 @@ def x86_vmovaps_vmovapd_vmovdqa_vex_b (proc_mode : proc_mode) (start_rip : (BitV
   let p4? : Bool := (0x67#8 == (_get_prefixes_adr prefixes))
   let seg_reg ← (( do (select_segment_register proc_mode prefixes mod_var r_m sib) ) : SailM
     seg_reg_idx )
-  let rex_byte ← (( do (rex_byte_from_vex_prefixes vex_prefixes) ) : SailM Int )
+  let rex_byte ← (( do (rex_byte_from_vex_prefixes proc_mode vex_prefixes) ) : SailM Int )
   let operand_size ← (( do
     if (((← (vex_get_l vex_prefixes)) == 1#1) : Bool)
     then (pure 32)
@@ -196,7 +196,7 @@ def x86_vmovddup_vex (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_rip
   let p4? : Bool := (0x67#8 == (_get_prefixes_adr prefixes))
   let seg_reg ← (( do (select_segment_register proc_mode prefixes mod_var r_m sib) ) : SailM
     seg_reg_idx )
-  let rex_byte ← (( do (rex_byte_from_vex_prefixes vex_prefixes) ) : SailM Int )
+  let rex_byte ← (( do (rex_byte_from_vex_prefixes proc_mode vex_prefixes) ) : SailM Int )
   let xmm_ymm_index : (BitVec 4) := (reg_index reg (bits_of_int rex_byte 8) 0b10#2)
   let operand_size ← (( do
     if (((← (vex_get_l vex_prefixes)) == 1#1) : Bool)
@@ -244,8 +244,9 @@ def x86_vmovmskps_vex (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_ri
   if ((is_some badlength?) : Bool)
   then (x86_fault "(!!FAULT-FRESH :GP 0 :INSTRUCTION-LENGTH BADLENGTH?)")
   else (pure ())
-  let xmm_ymm_index : (BitVec 4) := (reg_index reg rex_byte 0b10#2)
-  let reg_index_var : (BitVec 4) := (reg_index r_m rex_byte 0b00#2)
+  let rex_byte ← (( do (rex_byte_from_vex_prefixes proc_mode vex_prefixes) ) : SailM Int )
+  let xmm_ymm_index : (BitVec 4) := (reg_index r_m (bits_of_int rex_byte 8) 0b00#2)
+  let reg_index_var : (BitVec 4) := (reg_index reg (bits_of_int rex_byte 8) 0b10#2)
   let operand_size ← (( do
     if (((← (vex_get_l vex_prefixes)) == 1#1) : Bool)
     then (pure 32)
@@ -294,8 +295,9 @@ def x86_vmovmskpd_vex (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_ri
   if ((is_some badlength?) : Bool)
   then (x86_fault "(!!FAULT-FRESH :GP 0 :INSTRUCTION-LENGTH BADLENGTH?)")
   else (pure ())
-  let xmm_ymm_index : (BitVec 4) := (reg_index reg rex_byte 0b10#2)
-  let reg_index_var : (BitVec 4) := (reg_index r_m rex_byte 0b00#2)
+  let rex_byte ← (( do (rex_byte_from_vex_prefixes proc_mode vex_prefixes) ) : SailM Int )
+  let xmm_ymm_index : (BitVec 4) := (reg_index r_m (bits_of_int rex_byte 8) 0b00#2)
+  let reg_index_var : (BitVec 4) := (reg_index reg (bits_of_int rex_byte 8) 0b10#2)
   let operand_size ← (( do
     if (((← (vex_get_l vex_prefixes)) == 1#1) : Bool)
     then (pure 32)
