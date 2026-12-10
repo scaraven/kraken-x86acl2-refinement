@@ -84,6 +84,8 @@ import KrakenRefinement.Ext.AddrAny
 import KrakenRefinement.Ext.AddrAnyWitness
 import KrakenRefinement.Sim.Forms.AddrAny.BitCount
 import KrakenRefinement.Ext.AddrAnyXWitness
+import KrakenRefinement.Ext.T4Mul
+import KrakenRefinement.Ext.T4MulWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -2115,3 +2117,24 @@ end ConcreteAddrAnyX
 -- Integration of S7 on top of S4/S4b: the per-batch upstream-operation guards
 #check_std_axioms KrakenRefinement.Ext.addrAny_not_upstreamOp
 #check_std_axioms KrakenRefinement.Ext.addrAnyX_not_upstreamOp
+/-! Round 3, stage T4: `S_t4Mul` (mul/imul with a memory operand at widths 8 and 16). -/
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_nmulM8
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_nmulM16
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_imulRM16
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_imulRMI16
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_t4Mul
+#check_std_axioms KrakenRefinement.Sim.T4.Classify.t4MulB_sound
+#check_std_axioms KrakenRefinement.Model.T4.nmul8m_exec_run
+#check_std_axioms KrakenRefinement.Model.T4.nimul8m_exec_run
+#check_std_axioms KrakenRefinement.Model.T4.nmul16m_exec_run
+#check_std_axioms KrakenRefinement.Model.T4.nimul16m_exec_run
+#check_std_axioms KrakenRefinement.Model.T4.nimul_rm16m_exec_run
+#check_std_axioms KrakenRefinement.Model.T4.nimul_rmi16m_exec_run
+#check_std_axioms KrakenRefinement.Ext.t4Mul_le_ext
+#check_std_axioms KrakenRefinement.Ext.progIn_ext_of_t4Mul
+#check_std_axioms KrakenRefinement.Ext.t4MulProg_classified
+#check_std_axioms KrakenRefinement.Ext.t4MulB_rejects
+#check_std_axioms KrakenRefinement.Ext.t4Mul_not_upstreamOp
+#check_std_axioms KrakenRefinement.Ext.t4MulImage_check
+#check_std_axioms KrakenRefinement.Ext.t4Mul_run
+#check_std_axioms KrakenRefinement.Ext.headline_ext_t4Mul_witness

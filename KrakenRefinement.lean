@@ -447,3 +447,12 @@ import KrakenRefinement.Model.Lib.AddrAny32Misc
 import KrakenRefinement.Sim.Forms.AddrAny.Misc32A
 import KrakenRefinement.Model.Lib.AddrAny32Imm
 import KrakenRefinement.Sim.Forms.AddrAny.ImulRmi32A
+import KrakenRefinement.Model.Forms.T4.MulM
+import KrakenRefinement.Model.Forms.T4.ImulM
+import KrakenRefinement.Sim.Forms.T4.MulM
+import KrakenRefinement.Sim.Forms.T4.ImulM
+import KrakenRefinement.Sim.Forms.T4.Classify
+import KrakenRefinement.Sim.Forms.T4
+import KrakenRefinement.Sim.Forms.T4.Sound
+import KrakenRefinement.Ext.T4Mul
+import KrakenRefinement.Ext.T4MulWitness

@@ -1,0 +1,8 @@
+rows: 3630 encoded: 3597 encoder none: 33 by mnemonic: {'btcq': 1199, 'btcl': 1199, 'btcw': 1199}
+  encoder none: btcq %rax, 64(%rip)
+  encoder none: btcq %rcx, 64(%rip)
+  encoder none: btcq %r9, 64(%rip)
+  encoder none: btcq %r15, 64(%rip)
+  encoder none: btcq $0, 64(%rip)
+gnu: 3564 agree, 33 F4 (absolute address at address size 32: encodeAt = 67 + assembler bytes), 0 rejected, 0 differ
+llvm: 3564 agree, 33 F4 (absolute address at address size 32: encodeAt = 67 + assembler bytes), 0 rejected, 0 differ
