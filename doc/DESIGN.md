@@ -1123,6 +1123,18 @@ runs with OSXSAVE = 1, XCR0 = 0x2E7). The forms with manual semantics in a prove
 26 register cells of `S_D` (`headline_extM : RefinementForM Enc.encX (S_extX ∨ S_D)`): so
 `headline_extM` assumes SSSE3, SSE4.1, SHA, AVX, AVX2, AVX512F and AVX512VL.
 
+**Proved feature bounds (round 4, stage F).** `featuresNeeded` (`KrakenRefinement/Features/`,
+doc/design/EXTEND-4.md "Stage F as landed") lists the CPUID features an instruction needs beyond
+baseline x86-64, and the following theorems say which features each proved set can use:
+`features_xmss` and `features_xmss3a20` (`S_xmss`, `S_xmss3a20`: none), `features_ext` (`S_ext`:
+at most BMI1, LZCNT, POPCNT; the BMI2 forms are in `S_C`, so only in `S_extX`), `features_extX`
+(`S_extX`: at most BMI1, LZCNT, POPCNT, BMI2, AVX, AVX2) and `features_extM` (`S_extM`: at most
+those and SSSE3, SSE4.1, SHA, AVX512F, AVX512VL), with one lemma per batch and every feature of
+the three extension bounds attained (`features_*_attained`). They are outside the frozen
+statements: the CPU-feature assumptions above are unchanged; the theorems make them checkable per
+batch. `test/hw/intel-probe/` is the probe for the `bsr r32` idealisation (and I-130) to be run on
+an Intel CPU.
+
 ### 3.9 Signals and the red zone (extension; Kraken #92)
 
 `KrakenRefinement/Statement/RedZone.lean`. Nothing in §2–§3.8 changes.
