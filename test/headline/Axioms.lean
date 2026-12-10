@@ -2219,3 +2219,17 @@ end ConcreteT3b
 #check_std_axioms KrakenRefinement.Sim.NarrowMov.setccM_instrEffect
 #check_std_axioms KrakenRefinement.Sim.NarrowMov.setcc_mp
 #check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_setccM
+-- Stage T3, pass 2: `push r16` and `pop r16`.
+#check_std_axioms KrakenRefinement.Model.NarrowMov.add_ofInt_neg2
+#check_std_axioms KrakenRefinement.Model.NarrowMov.select_operand_size_push66
+#check_std_axioms KrakenRefinement.Model.NarrowMov.push16_exec_run
+#check_std_axioms KrakenRefinement.Model.NarrowMov.pop16_exec_run
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.push16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.enc_push16
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.decode_push
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.push16_decode
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_push16
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.pop16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.enc_pop16
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.decode_pop
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_pop16

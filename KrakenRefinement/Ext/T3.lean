@@ -11,7 +11,7 @@ import KrakenRefinement.Sim.Forms.T3.Sound
   `cmovne r10w, dx`, `mov ah, 0x80`, `mov r9w, -1`, `movzx r9w, byte [rip + 16]`,
   `movsx ax, byte [r13*8 - 8]`, `cmovb r11w, word [rbx + 2]`,
   `bt r10w, cx`, `bt si, 17`, `lea dx, [rbx + 8]`, `sete byte [rbx + 1]`,
-  `setb byte [r12 + rcx*2]`);
+  `setb byte [r12 + rcx*2]`, `push r9w`, `pop dx`);
   `t3Prog_classified` checks it by kernel evaluation;
 * `t3B_rejects`: the classifier rejects the neighbouring forms: `movzx r32, r8` (already in
   `S_narrowMem`, not this batch), `movsx r64, r8` and `movsx r32, r16` (stage S6, not this batch),
@@ -19,8 +19,8 @@ import KrakenRefinement.Sim.Forms.T3.Sound
   address size 32, a rip-relative load, `mov r32, imm` and `mov [m8], imm` (other batches),
   `cmovcc r16, [m]` at address size 32 and `cmovcc r32, [m]` (stage S5), `bts r16, imm8`
   (stage S3), `bt r32, imm8` (stage E11), `lea r16, m` at address size 32 (not covered),
-  `lea r32, m` (stage S7), `setcc [m8]` at address size 32 (not covered) and `setcc r8` (stage
-  C1).
+  `lea r32, m` (stage S7), `setcc [m8]` at address size 32 (not covered), `setcc r8` (stage
+  C1), `push r64` and `pop r64` (stage C1) and `pop word [m]` (not covered).
 -/
 
 namespace KrakenRefinement.Ext
@@ -62,7 +62,9 @@ def t3Prog : Program :=
    .instr (.regular .W64 .W16 (.bt (.low .rsi .W16) (.imm (.int64 17)))),
    .instr (.regular .W64 .W16 (.lea (.low .rdx .W16) ⟨some (.reg .rbx), none, .int64 8⟩)),
    .instr (.regular .W64 .W8 (.setcc .z (.mem ⟨some (.reg .rbx), none, .int64 1⟩))),
-   .instr (.regular .W64 .W8 (.setcc .c (.mem ⟨some (.reg .r12), some ⟨.rcx, .W16⟩, .int64 0⟩)))]
+   .instr (.regular .W64 .W8 (.setcc .c (.mem ⟨some (.reg .r12), some ⟨.rcx, .W16⟩, .int64 0⟩))),
+   .instr (.regular .W64 .W16 (.push (.regOrMem (.reg (.low .r9 .W16))))),
+   .instr (.regular .W64 .W16 (.pop (.reg (.low .rdx .W16))))]
 
 /-- The classifier accepts every instruction of `t3Prog` (and none is `pop rsp`). -/
 theorem t3Prog_classified : allInstrs t3B t3Prog = true := by
@@ -92,7 +94,10 @@ theorem t3B_rejects :
      .regular .W32 .W16 (.lea (.low .rax .W16) ⟨some (.reg .rbx), none, .int64 8⟩),
      .regular .W64 .W32 (.lea (.low .rax .W32) ⟨some (.reg .rbx), none, .int64 8⟩),
      .regular .W32 .W8 (.setcc .z (.mem ⟨some (.reg .rbx), none, .int64 1⟩)),
-     .regular .W64 .W8 (.setcc .z (.reg (.low .rax .W8)))].all
+     .regular .W64 .W8 (.setcc .z (.reg (.low .rax .W8))),
+     .regular .W64 .W64 (.push (.regOrMem (.reg (.low .rax .W64)))),
+     .regular .W64 .W64 (.pop (.reg (.low .rax .W64))),
+     .regular .W64 .W16 (.pop (.mem ⟨some (.reg .rbx), none, .int64 0⟩))].all
       (fun i => !t3B i) = true := by
   decide +kernel
 
