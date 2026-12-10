@@ -223,8 +223,9 @@ narrowed stage by stage to the forms that stay out.
   an optional index; witness `headline_ext_t4Mul_witness`. Encoder: `btc` with a memory
   destination (G-enc rows `test/genc/t4/`). 914 hardware vectors (`test/hw/t4/`): every row of a
   proved cell agrees; the `shld`/`shrd` W16 rows agree or, at a count above 16, are undefined in
-  Kraken; the `btc [m]` rows agree except 9 probes that found two model defects in `btc [m], r` (I-110, I-111). Not done: `shld`/`shrd` W16 (8 cells)
-  and `btc` with a memory destination (6 cells).
+  Kraken; the `btc [m]` rows agree except 9 probes that found two model defects in
+  `btc [m], r` (I-110, I-111). Not done: `shld`/`shrd` W16 (8 cells) and `btc` with a memory
+  destination (6 cells).
 
 ## Design
 
