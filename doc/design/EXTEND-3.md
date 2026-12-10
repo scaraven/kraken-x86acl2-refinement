@@ -11,7 +11,7 @@ counts once whatever its addressing modes).
 imm8 and `cl` (8 cells); (3) `btc` with a memory destination (`btc [m], imm8`, `btc [m], r`),
 and `bts` with a memory base and `btc` with a memory source if Kraken has those forms.
 
-**Landed: 10 cells. Pass 1: 6 cells, batch `S_t4Mul` (appended to `S_A`).**
+**Landed: 14 cells (pass 1: 6, pass 2: 4, pass 3: 4). Pass 1: 6 cells, batch `S_t4Mul` (appended to `S_A`).**
 
 | cell | predicate | encoding | model lemma | simulation |
 |---|---|---|---|---|
