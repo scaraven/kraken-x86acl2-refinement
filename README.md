@@ -340,6 +340,14 @@ Each stage of round 4 is recorded in [doc/design/EXTEND-4.md](doc/design/EXTEND-
   (`Ext/T3StepWitness.lean`; 21 of 21 now). `test/hw/intel-probe/` is a one-file C probe for
   `bsr r32` with a zero source and for I-130 on an Intel CPU, with this host's output and what
   each Intel answer would mean; it has not been run on Intel. No defect found.
+- **Stage P1 (`push imm`, `push [m]`, `pop [m]` at W64 and W16; "Stage P1 as landed").** The 6
+  remaining cells of the §1.7 `push`/`pop` row are under `headline_ext` (batch `S_p1`): `push imm`
+  at every address size, `push [m]` and `pop [m]` with any address-size-64 operand. `pop [m]`
+  with an rsp-based address stores after the increment and `push [rsp + d]` reads before the
+  decrement, on the CPU, in Kraken and in the model alike (`test/hw/r4-P1/`: 123 vectors, all
+  agree, 28 of them aliasing cases), so this is proved, not excluded. One `headline_ext` witness
+  step per cell. No issue, no encoder change. §1.7 residue: 25 → 19. **Not done:** `push [m]`,
+  `pop [m]` at address size 32 (vectors agree; no proof).
 
 ## Design
 

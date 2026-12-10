@@ -587,3 +587,113 @@ from the SDM, not derived from the encoder's bytes (the encoder link proved is o
 `usesHighVex_of_encodable`); the per-batch bounds are not proved minimal (the five set-level
 bounds are proved attained); no feature value was checked on hardware; the probe kit has not been
 run on an Intel CPU.
+
+## Stage P1 as landed (`push imm`, `push [m]`, `pop [m]` at W64 and W16)
+
+EXTEND-3 "Known gaps" and T3 "Not done" left 6 cells of the §1.7 `push`/`pop` row: `push imm`,
+`push [m]` and `pop [m]`, each at W64 and W16. Stage P1 proves all 6 as batch `S_p1`
+(`KrakenRefinement/Sim/Forms/PushPop/Batch.lean`), appended to `S_A`, so they are under
+`headline_ext` (and, through `S_ext ⊆ S_extX`, `headline_extX`).
+
+### What was checked before the proofs
+
+- **Kraken** (scaraven/kraken@f714b538). `.push src` evaluates `src` with the old registers,
+  then sets `rsp := rsp - w.bytes`, then stores. `.pop dst` loads at `rsp`, sets
+  `rsp := rsp + w.bytes`, then writes `dst`; for a memory `dst` the address is computed from the
+  updated registers. An immediate is `(e.interp! p).toBitVec.truncate w`.
+- **Encoder** (unchanged, no G-enc rows). `push imm`: `6A ib` when the value fits a signed byte,
+  else `68 id` (W64; the value must fit a signed 32-bit); W16 adds `66`, takes `6A ib` also for
+  0xff80..0xffff and otherwise `66 68 iw`; the `immLong` hint forces `68`. `push [m]`:
+  `[66] [REX] FF /6`; `pop [m]`: `[66] [REX] 8F /0`; every operand of `memMod` at address size 64
+  and 32 (`67`).
+- **Model** (`vendor/x86isa/Out/PushAndPop.lean`, unchanged). `x86_push_i` reads the immediate
+  sign-extended (`rime_size`), `x86_push_ev` reads the operand before `write_sptr`, `x86_pop_ev`
+  reads at the old rsp, writes rsp, and computes the effective address again in the new state.
+- **CPU** (SDM POP: "If the destination operand uses rsp as a base register, the value is
+  computed after the increment"). All three agree on the aliasing cases; see below.
+
+### Hardware vectors (`test/hw/r4-P1/`, written first)
+
+`gen.py` writes `cases.tsv` (115 rows) and `cases-immlong.tsv` (8 rows, run with
+`HW_HINT=immLong`); `run.sh` runs both through lockstep3's runner, compares CPU, Kraken and model
+(`hw.py`) and writes `run.out`, `cmp.jsonl.gz` and `mutate.out`. **123 vectors, all agree**:
+
+| form | rows | | form | rows |
+|---|---|---|---|---|
+| `push imm` W64 (`6A`/`68`) | 12 | | `push imm` W16 (`66 6A`/`66 68`) | 11 |
+| `push imm` W64 under `immLong` | 4 | | `push imm` W16 under `immLong` | 4 |
+| `push qword [m]` | 23 | | `push word [m]` | 23 |
+| `pop qword [m]` | 23 | | `pop word [m]` | 23 |
+
+Command: `tail -12 test/hw/r4-P1/run.out` (the per-form table and `total 123 {'agree': 123}`).
+Each memory form has 23 rows: the 10 address-size-64 modes of S7 (base+disp, base+index with and
+without REX, base+index+disp, zero disp, rip-relative, absolute, index only ×1, ×8 with REX.X, ×2
+with REX.X), 5 address-size-32 modes (on the GOT slot), 7 stack-aliasing rows (`d(%rsp)` with
+d = 0, 8, -8, -2, 2, 0x10 and `0x10(%rsp,%rax,8)`), and one row with all flags set. The aliasing
+rows test the order explicitly: `popm64-stk0` (`8f 04 24`, `pop qword [rsp]`) writes the popped
+value at the incremented rsp, and `pushm64-stk8` (`ff 74 24 08`) reads at the old rsp + 8; the
+CPU, Kraken and the model agree on all 28 aliasing rows (7 per memory form). Mutation self-test
+(`mutate.out`): 119 of 119 store mutations caught (4 rows are not applicable: `stkm8`/`stkm2`
+write back the bytes they read, so the store changes nothing), 123 of 123 flag and 123 of 123
+`rsp` mutations caught.
+
+**No disagreement, no new issue.** P1's issue range (I-170..) is unused; `issues/` is unchanged.
+Nothing needed excluding: the aliasing order is the same on all three sides, so it is proved,
+not excluded by a side condition.
+
+### Proofs
+
+| cell | predicate | model lemma (`Model/Forms/PushPop/`) | simulation (`Sim/Forms/PushPop/`) |
+|---|---|---|---|
+| `push imm` W64 | `PushI64` (any address size) | `pushi64_exec_run` | `instrSim_pushI64` |
+| `push imm` W16 | `PushI16` (any address size) | `pushi16_exec_run` | `instrSim_pushI16` |
+| `push qword [m]` | `PushM64Any` (address size 64, any operand) | `pushm64_exec_run` | `instrSim_pushM64Any` |
+| `push word [m]` | `PushM16Any` (address size 64, any operand) | `pushm16_exec_run` | `instrSim_pushM16Any` |
+| `pop qword [m]` | `PopM64Any` (address size 64, any operand) | `popm64_exec_run` | `instrSim_popM64Any` |
+| `pop word [m]` | `PopM16Any` (address size 64, any operand) | `popm16_exec_run` | `instrSim_popM16Any` |
+
+- The memory forms use S7's any-operand machinery (`enc_gshape`, `operand_any`, `decode_one`).
+  `pop [m]` decodes its operand twice: the model computes the effective address in the state after
+  `rsp` is written. `opAtG_same` moves the second computation to the first decode's ModRM/SIB
+  bytes, and `operand_any` applied to the state with the new `rsp` gives the same address as
+  Kraken's `krAddrAny` over the updated registers.
+- `push imm`: `enc_pushi64`/`enc_pushi16` split the encoder's two encodings; the model's
+  `rime_size` read is sign-extended, then truncated to 32 bits and cut to the operand size
+  (`pushi64_val`, `pushi16_val`).
+- The new `rsp` is canonical by `CanonSucc` (I-1b), which Kraken's step already requires of its
+  post state; no new hypothesis. The proofs use `UserMode64` only through `userMode64_rip_gpr`
+  (new wrapper `userMode64_gprSet`), not through its CR4/XCR0 constants.
+- Shared files, append-only: `Ext/Set.lean` (`∨ Sim.PushPop.S_p1 i`), `HeadlineExt.lean`
+  (`| exact Sim.PushPop.instrSim_p1`), `Ext/SetX.lean` (`notVex_p1`), `Ext/UpstreamOps/A.lean`
+  (`p1_not_upstreamOp`), `Features/A.lean` and `Features/Sets.lean` (`feat_p1`: no feature beyond
+  x86-64-v1), `test/headline/Axioms.lean`, `KrakenRefinement.lean`. No guard needed narrowing: no
+  existing `¬ S_ext …` statement names a `push imm`, `push [m]` or `pop [m]` form, and every
+  existing statement is byte-identical.
+- Classifier `p1B` with `p1B_sound`; `Ext/P1.lean`: `p1_le_ext` (by `ext_embed`),
+  `p1Prog_classified`, `p1B_rejects` (address size 32, widths 32 and 8, `push r64`, `push r16`,
+  `pop r16`).
+- **Witness** (`Ext/P1Witness.lean`): `p1Host` lays out 8 directives (bytes checked against the
+  encoder by `p1Image_check` and the same as GNU `as --64`), and one Kraken step per cell, each
+  through `headline_ext` (`headline_ext_pushI64_witness` … `headline_ext_popM16_witness`), with a
+  post that is false at the start state, so the model run has at least one step. Two of them are
+  the aliasing cases: `push qword [rsp + 8]` reads at the old rsp + 8, and `pop qword [rsp]` stores
+  at the new rsp.
+
+### Counts (EXTEND-ABC §1.7)
+
+- Cells: **6 new** under `RefinementFor` (`headline_ext`). Command:
+  `grep -A3 '^def S_p1' KrakenRefinement/Sim/Forms/PushPop/Batch.lean | grep -oE '\b(PushI|PushM|PopM)(64|16)(Any)?\b' | sort -u | wc -l`
+  → 6. The §1.7 `push`/`pop` row (10 cells) is now complete: `PushR`, `PopR` (planned set), `push
+  r16`, `pop r16` (T3), and these 6. The §1.7 residue goes from 25 (EXTEND-3 "Totals") to **19**:
+  the 8- and 16-bit rotates by `cl` (16; I-6), `bswap r16` (1), the ymm stores (2; I-7).
+- (cell, mode) variants: `push imm` is proved at every address size (the address size does not
+  change its encoding or meaning); no address-size-32 memory variant is proved (below).
+- Hardware vectors: 123 (above).
+
+### Not done
+
+- `push [m]` and `pop [m]` at address size 32 (`67`). The 20 address-size-32 vectors (5 modes × 4
+  forms) agree on hardware, but no proof: it needs T5's address-size-32 recipe (`scan_pre67`,
+  `decode_mem67`, the 32-bit `operand_any`), applied to both decodes of `pop [m]`. §1.7 counts
+  cells at address size 64, so these are mode variants, not cells. Estimate: half a day to a day.
+- Address size 16 (no Kraken encoding) is out, as everywhere.

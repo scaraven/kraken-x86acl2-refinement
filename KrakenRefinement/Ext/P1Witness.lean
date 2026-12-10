@@ -6,7 +6,7 @@ import KrakenRefinement.Ext.RepWitness
 
 `p1Host` lays out the first eight directives of `p1Prog` at 0x401000 with the bytes the encoder
 emits under the default hint (`p1Image_check`, by kernel evaluation; GNU `as --64` emits the same
-bytes, `test/hw/r4-P1`):
+bytes for these lines):
 
 ```
 0x401000  6a 80               push -128
