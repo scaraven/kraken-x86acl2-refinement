@@ -91,6 +91,9 @@ theorem bitCountAny32_not_upstreamOp :
     · rfl
     · exact absurd rfl hb
 
+theorem p2BtcMR_not_upstreamOp : ∀ i, Sim.P2.S_p2BtcMR i → upstreamOpB i = false := by
+  upstream_guard
+
 /-- No instruction of `S_A` has an operation upstream Kraken added, except the forms stages S1, S3,
 T1, T4 and T5 proved. -/
 theorem t3_not_upstreamOp : ∀ i, Sim.T3.S_t3 i → upstreamOpB i = false := by upstream_guard
@@ -142,6 +145,7 @@ theorem A_not_upstreamOp : ∀ i, S_A i → upstreamOpB i = false := by
     t4BtcM_not_upstreamOp,
     rmwAny_not_upstreamOp,
     rmwAny32_not_upstreamOp,
-    bitCountAny32_not_upstreamOp]
+    bitCountAny32_not_upstreamOp,
+    p2BtcMR_not_upstreamOp]
 
 end KrakenRefinement.Ext
