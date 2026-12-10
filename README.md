@@ -321,7 +321,9 @@ Each stage of round 4 is recorded in [doc/design/EXTEND-4.md](doc/design/EXTEND-
     the model fail, and MOVBE now executes. They are replaced by narrower lemmas on U2's six
     opcodes (I-140). `headline_extM` and every headline statement are unchanged.
   - The rerun hardware suites and lockstep give the same counts as before. Issues I-1b, I-6, I-7,
-    I-9, I-110 and I-111 are unchanged at ACL2 master.
+    I-9, I-110 and I-111 are unchanged at ACL2 master. Raw-byte vectors (`test/hw/r4-U1/`):
+    the new model agrees with this CPU on 11,000 MOVBE, ADCX, ADOX and (V)MOVMSKPS/PD cases; the
+    round-3 model differed on 2,864 of the 3,000 (V)MOVMSK cases.
   - The new dispatch makes Kraken's `adcx`/`adox` provable: 8 cells, left to stage P5.
   - I-3 is closed: `vendor/translator/` pins the translator and its full local patch, and
     `scripts/regen-model.sh` reproduces `vendor/x86isa` byte-for-byte from a clean copy.

@@ -224,7 +224,35 @@ Classical.choice, Quot.sound]` (`RUN/ls3/axioms.out`).
 **ModelSmoke**: `lake build ModelSmoke` passes, and its `#guard_msgs` fixes the output of all six
 cases, so the output is unchanged.
 
-**Not rerun:** the main run `test/hw/run.sh`, which needs `llvm.json` (see Not done).
+**Main run** (`test/hw/run.sh RUN/hwmain RUN/llvm.json 12`; log `RUN/logs/hwmain.out`). It used
+the `llvm.json` copy with the sha256 that `doc/evidence/hw-model.md` names (`94b017bd…`, taken
+from an earlier stage's scratch directory), so no leanVM checkout was needed. Result:
+`{"agree": 42088, "COMMON-MODE": 1, "MODEL WRONG": 436}`, the stored `test/hw/results/classes.json`
+exactly. `cmpcls.py test/hw/results/cmp.jsonl.gz RUN/hwmain/cmp.jsonl.gz`: 42,525 rows each,
+none only on one side, 0 rows whose class or model outcome differs. The class counts of the three
+mutation runs (`mut-flag`, `mut-store`, `mut-rip`) equal the stored ones
+(`RUN/logs/hwmain-cmpcls.txt`).
+
+### Raw-byte vectors for the changed instructions (`test/hw/r4-U1/`)
+
+The encoder-based suites above cannot emit MOVBE or (V)MOVMSKPS/PD (Kraken has neither) and
+emit no ADCX/ADOX yet (stage P5). `test/hw/r4-U1/run.sh` therefore runs raw bytes:
+`gen.py` draws random GPRs, rflags and a 64-byte data block, `ModelRaw.lean` runs the vendored
+model on them (the set-up of `test/ModelSmoke.lean`), `runner.c` runs the same bytes on this CPU,
+and `compare.py` compares the 16 GPRs, rip, rflags (CF PF AF ZF SF DF OF) and the data block.
+The (V)MOVMSK cases first load the XMM/YMM source with (V)MOVDQU from the data block (two
+instructions). 22 forms × 500 cases, seed 4; output `test/hw/r4-U1/run.out`:
+
+| model | forms | result |
+|---|---|---|
+| U1 (this head) | MOVBE load/store × 16/32/64 bits, ADCX/ADOX × 32/64 × reg/mem, MOVMSKPS/PD, VMOVMSKPS/PD × 128/256 (20 forms) | 10,000 agree |
+| U1 | MOVBE with a register operand (mod = 3), 32/64 bits (2 forms) | 1,000 agree-#UD (model `Fault: (:UD)`, CPU SIGILL) |
+| round 3 (`6b9744c`, main checkout) | the 16 three-byte forms | 8,000 model errors ("not in translated slice") |
+| round 3 | the 6 (V)MOVMSK forms | 2,864 DIFFER, 136 agree (the swapped ModRM fields; every one of the 136 agreeing cases has ModRM.reg = ModRM.rm, where the swap is invisible unless the REX/VEX extension bits differ) |
+
+Self-test: with every instruction byte replaced by NOP on the CPU, all 10,000 completing cases
+differ from the model. So ACL2 master's MOVMSKPS/PD fix is confirmed on hardware, and the model's
+ADCX/ADOX, which stage P5 will prove against, agree with this CPU on 4,000 random cases.
 
 ### Issue status on ACL2 master
 
@@ -240,6 +268,15 @@ cases, so the output is unchanged.
 None of the functions behind these issues is among the 21 changed definitions: `rotate_and_shift`
 changed only in `x86_rorx`/`x86_sarx_shlx_shrx`, and `move_vex` only in register-index plumbing.
 The reruns agree with that.
+
+### Per-file sha256 (DESIGN §4.4 item 4)
+
+`doc/evidence/x86isa-input-sha256.txt` (the generated Lean, `RUN/regen-3b/lean7/out`) and
+`doc/evidence/x86isa-vendored-sha256.txt` (`vendor/x86isa`) list the sha256 of all 78 files.
+Each is exactly the `sha256sum` output that `scripts/import-model.sh` hashes, so
+`sha256sum doc/evidence/x86isa-*-sha256.txt` prints `5bffcc0e…` and `386786d4…`, the two
+aggregates in `vendor/x86isa/PROVENANCE`. To check the vendored tree:
+`(cd vendor/x86isa && sha256sum -c ../../doc/evidence/x86isa-vendored-sha256.txt)`.
 
 ### The translator pin (I-3)
 
@@ -278,8 +315,5 @@ hand with exactly those commands (`RUN/logs/acl2-make.log`, `cert.log`).
 * No new forms were proved (adcx/adox are stage P5).
 * Nothing was reported upstream: neither the MOVMSKPD/S fix nor anything else (the user's
   decision).
-* The MOVMSKPD/S fix was not tested on hardware.
-* The main hardware run (`test/hw/run.sh`) was not rerun, because it needs the leanXMSS ELF's
-  `llvm.json` from `test/encoder-vs-elf/run.sh`, which needs a leanVM checkout.
 * The ACL2 image was built with SBCL 2.6.11 (`~/.local/sbcl`), the Lisp of the existing image,
   not `/usr/bin/sbcl` 2.2.9 as the task text says.
