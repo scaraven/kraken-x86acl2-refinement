@@ -8,8 +8,10 @@ adds its own section below.
 ## Stage T3 as landed
 
 **Scope.** The narrow and small register forms that S6 did not do (EXTEND-2, "Not done"), and the
-neighbouring `mov` and `cmovcc` cells of the §1.7 residue. Batch `S_t3`
-(`KR/Sim/Forms/T3.lean`) is appended to `S_A`. It is a `def` with 9 disjuncts:
+neighbouring `mov`, `movzx`/`movsx`, `cmovcc`, `bt`, `lea`, `setcc` and `push`/`pop` cells of the
+§1.7 residue. Batch `S_t3` (`KR/Sim/Forms/T3.lean`) is appended to `S_A`. It is a `def` with 21
+disjuncts. T3 landed in two passes; pass 2 appended its 12 disjuncts after pass 1's 9, so the
+batch only grew.
 
 | Predicate | Form | Encoding (`Enc.enc`) | Proof |
 |---|---|---|---|
@@ -20,51 +22,73 @@ neighbouring `mov` and `cmovcc` cells of the §1.7 residue. Batch `S_t3`
 | `NarrowMovRR .W8`, `.W16` | `mov r, r` at 8 bits (including `ah`..`bh`) and 16 bits | `[66] [REX] 88/89 /r`; under `swap` `8A/8B /r` | `Sim/Forms/NarrowMov/Forms.lean`; model `nmov_mr_exec_run`, `nmov_rm_exec_run` |
 | `NarrowMovLoad .W8`, `.W16` | `mov r, [b + ix + e]` at 8 bits (including `ah`..`bh`) and 16 bits, address size 64, every base, index and displacement | `[66] [REX] 8A/8B /r` | same; model `nmov_rm_exec_run` |
 | `Cmov16RR` | `cmovcc r16, r16`, all 16 conditions | `66 [REX] 0F 40+cc /r` | `Sim/Forms/NarrowMov/Cmov.lean`; model `ncmov16_exec_run` |
+| `NarrowMovRI .W8`, `.W16` (pass 2) | `mov r, imm` at 8 bits (including `ah`..`bh`) and 16 bits, every immediate the encoder admits, any address size | `B0+r ib`, `66 [REX] B8+r iw` | `Sim/Forms/NarrowMov/MovRI.lean`; model `nmovoi_exec_run` (`Model/Forms/NarrowMov/MovOI.lean`) |
+| `Movzx8M16`, `Movsx8M16` (pass 2) | `movzx`/`movsx r16, byte [m]`, any operand at address size 64 | `66 [REX] 0F B6/BE /r` | `Sim/Forms/NarrowMovx/Mem.lean`; pass 1's model lemmas through `rme_size1_run` |
+| `Cmov16M` (pass 2) | `cmovcc r16, word [m]`, all 16 conditions, any operand at address size 64 | `66 [REX] 0F 40+cc /r` | `Sim/Forms/NarrowMov/CmovMem.lean`; model `ncmov16m_exec_run` |
+| `Bt.BtRR16`, `Bt.BtRI16` (pass 2) | `bt r16, r16` and `bt r16, imm8`, any address size | `66 [REX] 0F A3 /r`, `66 [REX] 0F BA /4 ib` | `Sim/Forms/Bt/Forms16.lean`; model `bt16_a3_exec_run`, `bt16_ba_exec_run` |
+| `Lea16` (pass 2) | `lea r16, m`, any operand at address size 64 | `66 [REX] 8D /r` | `Sim/Forms/NarrowMov/Lea16.lean`; model `lea16_exec_run` |
+| `SetccM` (pass 2) | `setcc byte [m]`, all 16 conditions, any operand at address size 64 | `[REX] 0F 90+cc /0` | `Sim/Forms/NarrowMov/SetccMem.lean`; model `setcc_mem_exec_run` |
+| `Push16`, `Pop16` (pass 2) | `push r16`, `pop r16` (`pop sp` excluded by `¬ PopToRsp`, as `pop rsp` is), any address size | `66 [41] 50+r`, `66 [41] 58+r` | `Sim/Forms/NarrowMov/Push16.lean`, `Pop16.lean`; model `push16_exec_run`, `pop16_exec_run` |
+| `MovStore8R` (pass 2) | `mov byte [m], r8` from any byte register, `ah`..`bh` included, any operand at address size 64 | `[REX] 88 /r` | `Sim/Forms/NarrowMov/Store8.lean`; model `mov_store8r_exec_run` |
+
+The pass-2 memory forms use S7's any-operand lemmas (`enc_gshape`, `operand_any`). The `0F`
+memory forms decode with S1's `decode_mem` (prefix `66`, or none for `setcc`); the one-byte forms
+with `decode_one`. `MovStore8R` widens S7's `MovStore8Any` (low bytes only) to the high bytes; it
+is not a new cell.
 
 The classifier is `t3B` (`Sim/Forms/T3/Classify.lean`) and its soundness proof is `t3B_sound`. The
 embedding is `t3_le_ext` (`Ext/T3.lean`, by `ext_embed`). `t3Prog_classified` checks the test
 program and `t3B_rejects` checks the neighbouring forms. The witness is `Ext/T3Witness.lean`: a
-nine-instruction image whose bytes GNU `as --64` also emits. `headline_ext_movHigh_witness` applies
+22-instruction image whose bytes GNU `as --64` also emits. `headline_ext_movHigh_witness` applies
 `headline_ext` to one Kraken step of `mov ah, bl`. `headline_ext_movsx_witness` applies it to one
-step of `movsx cx, dh` with dh = 0x80. The upstream-operation guard gains
-`t3_not_upstreamOp`, appended to `A_not_upstreamOp`.
+step of `movsx cx, dh` with dh = 0x80. `headline_ext_movImm_witness` (pass 2) applies it to one
+step of `mov ah, 0x80` (rax 0x1111111111111111 becomes 0x1111111111118011). The upstream-operation
+guard gains `t3_not_upstreamOp`, appended to `A_not_upstreamOp`.
 
-**Counts.** 9 new cells. They are `movzx` r64←r8, r64←r16 and r16←r8 (3 of the 4 cells of the
-`movzx` row), `movsx` r16←r8 (1 of 2), `mov` W8/W16 `r,r` and `r,[m]` (4 of 6), and `cmovcc` W16
-`r,r` (1 of 2). The residue goes from 59 to 50 cells. Commands:
-- `sed -n '/^def S_t3/,/^$/p' KrakenRefinement/Sim/Forms/T3.lean` lists 9 disjuncts. They are
-  7 predicates, and `NarrowMovRR` and `NarrowMovLoad` each appear at 2 widths. Each disjunct is
-  one cell.
-- Hardware vectors: `grep -vc '^#' test/hw/t3/cases.tsv` gives 1070. The per-cell counts are the
-  `cut -f1 test/hw/t3/cases.tsv | grep -v '^#' | sed 's/-.*//' | sort | uniq -c` output, also at
-  the end of `test/hw/t3/run.out`.
+**Counts.** 20 new cells: 9 in pass 1 and 11 in pass 2.
+- Pass 1: `movzx` r64←r8, r64←r16 and r16←r8, `movsx` r16←r8, `mov` W8/W16 `r,r` and `r,[m]`
+  (4), and `cmovcc` W16 `r,r`.
+- Pass 2: `mov` W8/W16 `r,imm` (2), `movzx` r16←[m8], `movsx` r16←[m8], `cmovcc` W16 `r,[m]`,
+  `bt` W16 with a register and an immediate offset (2), `lea r16`, `setcc [m8]`, and `push r16` and
+  `pop r16` (2 of the 8 cells of the `push`/`pop` row).
 
-**Hardware.** `test/hw/t3/` was written before the proofs. It has 1070 one-instruction vectors,
-and CPU, Kraken and the executed model agree on all 1070 (`test/hw/t3/run.out`; run with
-`test/hw/t3/run.sh`, generator `gen.py`). The vectors cover every form T3 lists, including those
-it did not prove: `movzx/movsx r16, [m8]` (9 + 9), `mov r, imm` W8/W16 (36 + 42), `cmovcc r16,
-[m]` (145), `bt r16, r16` (82) and `bt r16, imm8` (64), `lea r16` (36), `setcc [m8]` (129), and
-`push/pop r16` (6 + 6, `pushw %sp` and `popw %sp` included). The proved cells have 55 + 30
-(`mov r,r`), 38 + 21 (`mov r,[m]`), 60 + 60 (`movzx`/`movsx r16`), 36 + 30 (`movzx r64`) and 176
-(`cmov r16`) vectors. The vectors include the high-byte registers (`ah`..`bh`) as source and
+This finishes the §1.7 rows `movsx` r16 (2 of 2), `movzx` (4 of 4), `mov` W8/W16 (6 of 6),
+`cmovcc` W16 (2 of 2), `setcc [m8]`, `lea r16` and `bt` W16 (2 of 2). The residue goes from 59 to
+39 cells. Commands:
+- `sed -n '/^def S_t3/,/^$/p' KrakenRefinement/Sim/Forms/T3.lean` lists 21 disjuncts. Each is one
+  cell except `MovStore8R`.
+- Hardware vectors: `grep -vc '^#' test/hw/t3/cases.tsv` gives 1070, `test/hw/t3/p2/cases.tsv` 72
+  and `test/hw/t3/p3/cases.tsv` 51. The per-cell counts are at the end of each directory's
+  `run.out`.
+
+**Hardware.** `test/hw/t3/` was written before the pass-1 proofs. It has 1070 one-instruction
+vectors, and CPU, Kraken and the executed model agree on all 1070 (`test/hw/t3/run.out`; run with
+`test/hw/t3/run.sh`, generator `gen.py`). They cover every form T3 lists: `mov r,r` 55 + 30,
+`mov r,[m]` 38 + 21, `movzx`/`movsx r16` 60 + 60, `movzx r64` 36 + 30, `cmov r16` 176,
+`movzx`/`movsx r16, [m8]` 9 + 9, `mov r, imm` W8/W16 36 + 42, `cmovcc r16, [m]` 145, `bt r16, r16`
+82 and `bt r16, imm8` 64, `lea r16` 36, `setcc [m8]` 129, and `push`/`pop r16` 6 + 6 (`pushw %sp`
+and `popw %sp` included). The vectors include the high-byte registers (`ah`..`bh`) as source and
 destination, `ah` with a base of `rsi`/`rdi` (a REX prefix cannot encode `ah`), and the cmov
-condition both true and false.
+condition both true and false. Pass 2 adds two sweeps on the addressing modes the pass-1 file did
+not use (rip-relative, absolute, and the base-less index modes of S7):
+- `test/hw/t3/p2/` (`gen.py`, `run.sh`): 72 vectors, `movzx`/`movsx r16, [m8]` 16 + 16 and
+  `cmovcc r16, [m]` 40 (`cmovo`/`cmovno`, flags all clear and all set). All 72 agree.
+- `test/hw/t3/p3/` (`gen.py`, `run.sh`): 51 vectors, `mov byte [m], r8` 29 (ah, bh, ch, dh, sil,
+  r9b, al; the high bytes only on modes with no REX prefix, since the others cannot be encoded),
+  `setcc [m8]` 12 and `lea r16` 10. All 51 agree.
 
 **No disagreement, no new issue.** No vector shows Kraken, the model or the CPU disagreeing, so T3
 records no issue (`issues/` is unchanged).
 
-**Not done** (all have hardware vectors that agree, so they are candidates for a later stage):
-- `mov r, imm` W8/W16 (`B0+r ib`, `66 B8+r iw`; 2 cells). It needs a size-1/2 variant of
-  `movoi32_exec_run` and a 66-prefixed no-ModRM decode lemma, which the repository does not
-  have yet.
-- `movzx`/`movsx r16, [m8]` (2 cells). They need a `66 0F` memory-operand decode (`decode_two`
-  has no 66).
-- `cmovcc r16, [m]` (1 cell), for the same reason.
-- `bt r16, r16` and `bt r16, imm8` (2 cells). These are the `Bts16` macros of S3 with the `bt`
-  model lemmas at size 2.
-- `lea r16` (1 cell) and `setcc [m8]` (1 cell).
-- `push`/`pop` W16 (the §1.7 `push`/`pop` row). The CPU, Kraken and the model agree on the 12
-  vectors, including `pushw %sp`/`popw %sp`, but T3 did not prove them.
+**Not done:**
+- The other 6 cells of the `push`/`pop` row: `push imm`, `push [m]` and `pop [m]` at W64, and
+  `push imm16`, `push word [m]` and `pop word [m]`. They have no hardware vectors yet. The memory
+  forms need a read-modify-stack variant of `push16_exec_run`/`pop16_exec_run`.
+- The memory forms at address size 32 (`lea r16`, `setcc [m8]`, `movzx`/`movsx r16, [m8]`,
+  `cmovcc r16, [m]`, a byte store from `ah`..`bh`). §1.7 counts cells at address size 64, so
+  these are mode variants, not cells.
+- `mov byte [m], ah` with a REX-requiring operand (a base or index in r8..r15) cannot be encoded,
+  so it is not a gap.
 
 **Encoder, model, Kraken.** None of them changed (no G-enc rows). The upstream-ops files changed
 only by the append above. T3 needs no new CPU feature.
