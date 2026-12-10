@@ -597,3 +597,4 @@ import KrakenRefinement.Features.A
 import KrakenRefinement.Features.BC
 import KrakenRefinement.Features.D
 import KrakenRefinement.Features.Sets
+import KrakenRefinement.Features.Enc

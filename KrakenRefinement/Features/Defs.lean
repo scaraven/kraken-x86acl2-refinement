@@ -5,7 +5,8 @@ import Kraken.X64.Syntax
 
 `featuresNeeded i` lists the CPUID feature flags an instruction `i` needs beyond baseline x86-64.
 It is a syntactic function of the operation and, for vector operations, of the vector width and of
-whether a vector register operand is among 16-31 (`usesHighVec`), so membership is decidable.
+whether a VEX-form operation has a register among 16-31 (`usesHighVex`), so membership is
+decidable.
 Nothing in the frozen statements mentions it: the refinement theorems assume a CPU with every
 feature the model implements (DESIGN §3.8); the theorems over `featuresNeeded`
 (`Features/*.lean`) say which features each proved set actually uses.
@@ -27,9 +28,7 @@ MOVUPS, MOVAPS, MOVDQA, MOVDQU, MOVD/MOVQ, VZEROUPPER, VPRORD, VPTERNLOGD, MOVDQ
 VEX and EVEX rows). The POPCNT page has no flag column: its bit is the one its #UD condition
 names, CPUID.01H:ECX.POPCNT[23], which is the leaf 01H entry. For the EVEX forms the SDM gives
 "(AVX512VL AND AVX512F) OR AVX10.1" (EVEX VMOVD/VMOVQ: "AVX512F OR AVX10.1"): the list below
-names the AVX-512 alternative. APX_F is not in SDM 093; its bit is the one glibc's
-`<bits/platform/x86.h>` gives (`x86_cpu_APX_F`, leaf 07H subleaf 1, EDX bit 21). The AMD column
-was not page-checked.
+names the AVX-512 alternative. The AMD column was not page-checked.
 
 | feature    | CPUID bit                          | operations here                          |
 |------------|------------------------------------|------------------------------------------|
@@ -41,11 +40,10 @@ was not page-checked.
 | `bmi2`     | CPUID.(07H,0):EBX.BMI2[bit 8]      | `mulx`, `rorx`, `shlx`, `shrx`, `sarx`   |
 | `adx`      | CPUID.(07H,0):EBX.ADX[bit 19]      | `adcx`, `adox`                           |
 | `avx`      | CPUID.01H:ECX.AVX[bit 28]          | VEX forms with registers 0-15            |
-| `avx2`     | CPUID.(07H,0):EBX.AVX2[bit 5]      | VEX.256 `vpaddd`, `vpsrld`               |
+| `avx2`     | CPUID.(07H,0):EBX.AVX2[bit 5]      | VEX.256 `vpaddd`, `vpsrld` (register)    |
 | `sha`      | CPUID.(07H,0):EBX.SHA[bit 29]      | `sha256rnds2`, `sha256msg1`, `sha256msg2` |
 | `avx512f`  | CPUID.(07H,0):EBX.AVX512F[bit 16]  | EVEX forms                               |
 | `avx512vl` | CPUID.(07H,0):EBX.AVX512VL[bit 31] | EVEX forms at 128 and 256 bits           |
-| `apxF`     | CPUID.(07H,1):EDX.APX_F[bit 21]    | SHA operations on registers 16-31        |
 
 `tzcnt` and `lzcnt` are the dangerous ones: on a CPU without BMI1 (LZCNT) the `f3` prefix is
 ignored and the bytes execute as `bsf` (`bsr`), which differ on a zero source and in the flags.
@@ -53,22 +51,25 @@ An AVX instruction also needs the OS to have enabled the vector state (CPUID.01H
 XCR0); that is a property of the machine state (issue I-131), not of the instruction, and is not
 a feature here.
 
-**Registers 16-31.** xmm/ymm/zmm16-31 are reachable only through an EVEX prefix, so the features
-of a vector instruction depend on whether it uses one (`usesHighVec`). With registers 0-15 a
-vector operation gets the features of its legacy or VEX encoding: legacy SSE for `movups` ..
-`pblendw` and the SHA operations, VEX for the `v`-operations at 128 and 256 bits (`vpsrld` at 512
-bits and the `…32`, `vprord`, `vpternlogd` operations are EVEX). With a register among 16-31 it
-gets what GNU as 2.42 assembles Kraken's text into (checked: `run-F/as-high.txt` of stage F):
-`vmovups`, `vmovaps`, `vpaddd`, `vpsrld` become EVEX (AVX512F, and AVX512VL below 512 bits),
-`vmovd`/`vmovq` become EVEX (AVX512F), the SHA operations become an EVEX map-4 (APX) encoding
-(`62 e4 7c 08 dc c1` for `sha256msg1 xmm16, xmm1`; SHA and APX_F; SDM 093 has no such encoding and
-no hardware here can run it). GNU as rejects `vmovdqa`/`vmovdqu` and every legacy SSE operation
-with such a register ("no EVEX encoding"); those keep the value of the operation (EVEX for
-`vmovdqa`/`vmovdqu`), but no assembled program contains them. The project's encoder `Enc.encX`
-encodes no VEX or legacy instruction with a register among 16-31 (`Enc.vecNum` is `none`), so the
-`_low` bounds (hypothesis `usesHighVec i = false`) are the ones that apply to every `Encodable`
-program; that is argued here, not proved. An operation at a width it does not exist at (`movups` on
-ymm, `mulx` at 8 bits) has no encoding and gets the value of the operation.
+**Registers 16-31.** xmm/ymm/zmm16-31 are reachable only through an EVEX prefix. With registers
+0-15 a vector operation gets the features of its legacy or VEX encoding: legacy SSE for `movups`
+.. `pblendw` and the SHA operations, VEX for the `v`-operations at 128 and 256 bits. `vpsrld` at
+512 bits or with a memory source (`EVEX.66.0f.W0 72 /2 ib`; the VEX form takes a register source)
+and the `…32`, `vprord`, `vpternlogd` operations exist only as EVEX and get its features whatever
+their registers. The features depend on the registers only for a VEX-form operation (`vmovups`,
+`vmovaps`, `vmovdqa`, `vmovdqu`, `vpaddd`, `vpsrld` at 128 or 256 bits, `vmovd`/`vmovq`) with a
+register among 16-31 (`usesHighVex`): it gets what GNU as 2.42 assembles Kraken's text into
+(checked: `run-F/as-high.txt` of stage F), EVEX, AVX512F and, below 512 bits, AVX512VL (`vmovd`,
+`vmovq`: AVX512F). GNU as rejects `vmovdqa`/`vmovdqu` with such a register ("no EVEX encoding");
+they keep the value of the EVEX form. Legacy SSE operations and the SHA operations have no
+encoding with such a register and keep the value of the operation (GNU as rejects the SSE ones;
+GNU as 2.42 emits an EVEX map-4 form for SHA, `62 e4 7c 08 dc c1` for `sha256msg1 xmm16, xmm1`,
+but that promotion was removed from the APX specification and from GNU as 2.43, so no CPU is known
+to run it), so `usesHighVex` is false for them. `Enc.encX` encodes no instruction with
+`usesHighVex i = true` (`usesHighVex_of_encodable`, `Features/Enc.lean`), so the `_low` bounds
+(hypothesis `usesHighVex i = false`) apply to every instruction of an `Encodable` program. An
+operation at a width it does not exist at (`movups` on ymm, `mulx` at 8 bits) has no encoding and
+gets the value of the operation.
 -/
 
 namespace KrakenRefinement.Features
@@ -76,7 +77,6 @@ namespace KrakenRefinement.Features
 /-- CPUID feature flags beyond baseline x86-64 (x86-64-v1). -/
 inductive Feature
   | ssse3 | sse41 | popcnt | lzcnt | bmi1 | bmi2 | adx | avx | avx2 | sha | avx512f | avx512vl
-  | apxF
   deriving DecidableEq, Repr
 
 /-- Features of a scalar operation: they depend on the operation only. Every constructor is listed,
@@ -111,23 +111,27 @@ def avxRmHigh {w : AvxWidth} : AvxRegOrMem w → Bool
   | .avx r => avxRegHigh r
   | .mem _ => false
 
-/-- Whether some vector register operand of a vector operation is among 16-31. -/
-def avxOpHigh {w : AvxWidth} : AvxOperation w → Bool
-  | .movups d s | .vmovups d s | .movaps d s | .vmovaps d s | .vmovdqa d s | .subps d s
-  | .addps d s | .movdqu d s | .movdqa d s | .paddd d s | .pshufb d s | .vmovdqu d s
-  | .sha256rnds2 d s | .sha256msg1 d s | .sha256msg2 d s | .vmovdqu32 d s | .vmovdqa32 d s =>
-    avxRmHigh d || avxRmHigh s
-  | .pshufd d s _ | .palignr d s _ | .pblendw d s _ | .vprord d s _ | .vpsrld d s _ =>
-    avxRmHigh d || avxRmHigh s
-  | .vpaddd d s₁ s₂ | .vpternlogd d s₁ s₂ _ => avxRmHigh d || avxRmHigh s₁ || avxRmHigh s₂
+/-- Whether a width is one a VEX encoding reaches (128 or 256 bits). -/
+def vexWidth : AvxWidth → Bool
+  | .W512 => false
+  | _ => true
+
+/-- Whether a vector operation has a VEX form at its width and a register operand among 16-31,
+which only EVEX reaches: then, and only then, its features depend on the register numbers. -/
+def avxOpHighVex {w : AvxWidth} : AvxOperation w → Bool
+  | .vmovups d s | .vmovaps d s | .vmovdqa d s | .vmovdqu d s =>
+    vexWidth w && (avxRmHigh d || avxRmHigh s)
+  | .vpsrld d (.avx s) _ => vexWidth w && (avxRmHigh d || avxRegHigh s)
+  | .vpaddd d s₁ s₂ => vexWidth w && (avxRmHigh d || avxRmHigh s₁ || avxRmHigh s₂)
   | .vmovIn _ r _ | .vmovOut _ _ r => avxRegHigh r
   | .vmovq a b => avxRegHigh a || avxRegHigh b
-  | .vzeroupper => false
+  | _ => false
 
-/-- Whether instruction `i` has a vector register operand among xmm/ymm/zmm16-31. -/
-def usesHighVec : Instr → Bool
+/-- Whether instruction `i` is a VEX-form vector operation with a register among
+xmm/ymm/zmm16-31 (so it needs an EVEX encoding instead). -/
+def usesHighVex : Instr → Bool
   | .regular .. => false
-  | .avx _ _ op => avxOpHigh op
+  | .avx _ _ op => avxOpHighVex op
 
 /-- A `v`-operation that has a VEX form at 128 and 256 bits: with registers 0-15, AVX at 128 and
 `f256` at 256; with a register among 16-31 (`high`), the EVEX form, AVX512F and AVX512VL; at 512
@@ -151,10 +155,12 @@ def avxOpFeatures (high : Bool) {w : AvxWidth} : AvxOperation w → List Feature
   | .pshufb .. | .palignr .. => [.ssse3]
   | .pblendw .. => [.sse41]
   | .vmovups .. | .vmovaps .. | .vmovdqa .. | .vmovdqu .. => vexFeatures high .avx w
+  -- `vpsrld` with a memory source exists only as EVEX (`EVEX.66.0f.W0 72 /2 ib`)
+  | .vpsrld _ (.mem _) _ => evexFeatures w
   | .vpaddd .. | .vpsrld .. => vexFeatures high .avx2 w
   | .vmovIn .. | .vmovOut .. | .vmovq .. => bif high then [.avx512f] else [.avx]
   | .vzeroupper => [.avx]
-  | .sha256rnds2 .. | .sha256msg1 .. | .sha256msg2 .. => bif high then [.sha, .apxF] else [.sha]
+  | .sha256rnds2 .. | .sha256msg1 .. | .sha256msg2 .. => [.sha]
   | .vmovdqu32 .. | .vmovdqa32 .. | .vprord .. | .vpternlogd .. => evexFeatures w
 
 /-- The features of `i` when `high` says whether it has a vector register among 16-31. -/
@@ -163,7 +169,7 @@ def featuresAt (high : Bool) : Instr → List Feature
   | .avx _ _ op => avxOpFeatures high op
 
 /-- The CPUID features instruction `i` needs beyond baseline x86-64. -/
-def featuresNeeded (i : Instr) : List Feature := featuresAt (usesHighVec i) i
+def featuresNeeded (i : Instr) : List Feature := featuresAt (usesHighVex i) i
 
 /-- `featuresNeeded i ⊆ F` from a Boolean check, for closing goals by computation. -/
 theorem subset_of_all {l F : List Feature} (h : l.all (fun f => decide (f ∈ F)) = true) :
@@ -179,7 +185,7 @@ theorem features_of_at {P : Instr → Prop} {F : List Feature}
 /-- A bound on `featuresNeeded` over the members of `P` with registers 0-15 only. -/
 theorem features_low_of_at {P : Instr → Prop} {F : List Feature}
     (h : ∀ i, P i → featuresAt false i ⊆ F) :
-    ∀ i, P i → usesHighVec i = false → featuresNeeded i ⊆ F := by
+    ∀ i, P i → usesHighVex i = false → featuresNeeded i ⊆ F := by
   intro i hi hl
   unfold featuresNeeded
   rw [hl]

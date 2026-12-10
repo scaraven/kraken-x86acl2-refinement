@@ -4,7 +4,8 @@ theorem statements in KrakenRefinement/Features/{A,BC,D,Sets}.lean.
 
 Run from the repository root: python3 -I test/features/table.py
 Each row is one theorem `name : ∀ i, P i → featuresNeeded i ⊆ [..]` (or `= []`), or a `_low` bound
-`name : ∀ i, P i → usesHighVec i = false → featuresNeeded i ⊆ [..]` (vector registers 0-15 only);
+`name : ∀ i, P i → usesHighVex i = false → featuresNeeded i ⊆ [..]` (no VEX-form operation on
+registers 16-31, which holds for every instruction Enc.encX encodes);
 the script reads the statements only, so it is correct exactly when `lake build` accepts the
 files."""
 import re
@@ -14,12 +15,12 @@ FILES = [("S_A", "KrakenRefinement/Features/A.lean"),
          ("S_B, S_sse, S_C", "KrakenRefinement/Features/BC.lean"),
          ("S_D", "KrakenRefinement/Features/D.lean"),
          ("sets", "KrakenRefinement/Features/Sets.lean")]
-STMT = re.compile(r"^theorem (\w+)\s*:\s*∀ i, (\S+) i →\s*(usesHighVec i = false →\s*)?"
+STMT = re.compile(r"^theorem (\w+)\s*:\s*∀ i, (\S+) i →\s*(usesHighVex i = false →\s*)?"
                   r"featuresNeeded i (⊆|=)\s*\[(.*?)\]", re.M | re.S)
 
 
 def main() -> int:
-    print("| group | theorem | predicate | vector registers | features needed (at most) |")
+    print("| group | theorem | predicate | `usesHighVex i` | features needed (at most) |")
     print("|---|---|---|---|---|")
     n = 0
     for group, path in FILES:
@@ -31,7 +32,7 @@ def main() -> int:
             shown = ", ".join(fs) if fs else "none"
             if rel == "=":
                 shown += " (exactly)"
-            regs = "0-15" if low else "any"
+            regs = "false" if low else "any"
             print(f"| {group} | `{name}` | `{pred}` | {regs} | {shown} |")
             n += 1
     print(f"\n{n} theorems", file=sys.stderr)

@@ -12,11 +12,11 @@ each form to be `∃ …, i = …` (or `False`), with side conditions, as `not_v
 
 `feat_cases [l₁, …, lₙ]` combines per-batch lemmas `lₖ : ∀ i, Pₖ i → featuresNeeded i ⊆ Fₖ` into
 `featuresNeeded i ⊆ F` from `h : P₁ i ∨ … ∨ Pₙ i`, checking `Fₖ ⊆ F` by `decide`. A lemma may also
-have the form `∀ i, Pₖ i → usesHighVec i = false → featuresNeeded i ⊆ Fₖ` (a `_low` bound); its
+have the form `∀ i, Pₖ i → usesHighVex i = false → featuresNeeded i ⊆ Fₖ` (a `_low` bound); its
 hypothesis is then taken from the context.
 
-A batch with a VEX or SHA operation on variable registers is proved through `featuresAt`
-(`features_of_at`, `features_low_of_at`): `featuresNeeded` there depends on `usesHighVec i`, which
+A batch with a VEX-form operation on variable registers is proved through `featuresAt`
+(`features_of_at`, `features_low_of_at`): `featuresNeeded` there depends on `usesHighVex i`, which
 `feat_guard` could only compute by splitting every register (32 cases per operand).
 -/
 

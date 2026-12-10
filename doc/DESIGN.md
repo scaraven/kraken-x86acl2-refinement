@@ -1128,14 +1128,18 @@ doc/design/EXTEND-4.md "Stage F as landed") lists the CPUID features an instruct
 baseline x86-64, and the following theorems say which features each proved set can use:
 `features_xmss` and `features_xmss3a20` (`S_xmss`, `S_xmss3a20`: none), `features_ext` (`S_ext`:
 at most BMI1, LZCNT, POPCNT; the BMI2 forms are in `S_C`, so only in `S_extX`), `features_extX_low`
-(`S_extX` with vector registers 0-15: at most BMI1, LZCNT, POPCNT, BMI2, AVX, AVX2) and
-`features_extM_low` (`S_extM` with registers 0-15: at most those and SSSE3, SSE4.1, SHA, AVX512F,
-AVX512VL), with one lemma per batch and every feature of each bound attained
-(`features_*_attained`). The sets also contain VEX and SHA instructions on xmm/ymm16-31, which GNU
-as assembles as EVEX: `features_extX` (all of `S_extX`) adds AVX512F and AVX512VL, `features_extM`
-adds APX_F (`sha256*` on xmm16-31). Such an instruction is not encodable by `Enc.encX`, so no
-headline theorem covers it, and the `_low` bounds are the ones that apply to the programs the
-headlines cover (argued, not proved). They are outside the frozen
+(`S_extX` with `usesHighVex i = false`: at most BMI1, LZCNT, POPCNT, BMI2, AVX, AVX2) and
+`features_extM_low` (`S_extM` with `usesHighVex i = false`: at most those and SSSE3, SSE4.1, SHA,
+AVX512F, AVX512VL), with one lemma per batch and every feature of each bound attained
+(`features_*_attained`). `usesHighVex i` says that a VEX-form operation has a register among
+xmm/ymm16-31, which GNU as assembles as EVEX; `usesHighVex_of_encodable` proves that every
+instruction of a program `Encodable` under `Enc.encX` has `usesHighVex i = false`, so the `_low`
+bounds hold for every program the `headline_extX` and `headline_extM` hypotheses admit (the
+EVEX-only operations of `S_D`, on any of the 32 registers, are included and give AVX512F and
+AVX512VL). `features_extX` (all of `S_extX`) adds AVX512F and AVX512VL for the VEX members on
+16-31 that no headline covers. SHA and legacy SSE operations on xmm16-31 have no encoding and keep
+the value of the operation (the EVEX map-4 SHA form GNU as 2.42 emits was removed from the APX
+specification and from GNU as 2.43). They are outside the frozen
 statements: the CPU-feature assumptions above are unchanged; the theorems make them checkable per
 batch. `test/hw/intel-probe/` is the probe for the `bsr r32` idealisation (and I-130) to be run on
 an Intel CPU.
