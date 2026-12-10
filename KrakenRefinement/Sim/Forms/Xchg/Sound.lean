@@ -14,7 +14,9 @@ theorem xchgB_sound {i : Instr} (h : xchgB i = true) : S_xchg i := by
   split at h <;>
     first
     | exact ⟨_, .inl ⟨_, _, _, rfl⟩⟩
-    | exact ⟨_, .inr ⟨_, _, _, _, rfl⟩⟩
+    | exact ⟨_, .inr (.inr (.inl ⟨_, _, rfl⟩))⟩
+    | exact ⟨_, .inr (.inr (.inr ⟨none, _, _, _, rfl⟩))⟩
+    | exact ⟨_, .inr (.inr (.inr ⟨some _, _, _, _, rfl⟩))⟩
     | cases h
 
 end KrakenRefinement.Sim.Xchg.Classify

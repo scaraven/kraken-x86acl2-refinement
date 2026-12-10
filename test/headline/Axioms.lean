@@ -86,6 +86,7 @@ import KrakenRefinement.Sim.Forms.AddrAny.BitCount
 import KrakenRefinement.Ext.AddrAnyXWitness
 import KrakenRefinement.Ext.Xchg
 import KrakenRefinement.Ext.XchgWitness
+import KrakenRefinement.Ext.XchgAnyWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -2155,3 +2156,28 @@ local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_xchgHigh_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 example := KrakenRefinement.Ext.headline_ext_xchgMem_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteXchg
+-- Stage T1 pass 2: `xchg [m], r` at every address-size-64 operand and at address size 32
+#check_std_axioms KrakenRefinement.Model.Xchg.xchg_mem_run67
+#check_std_axioms KrakenRefinement.Sim.Xchg.enc_xchg_mA
+#check_std_axioms KrakenRefinement.Sim.Xchg.xchg_mA_all
+#check_std_axioms KrakenRefinement.Sim.Xchg.xchg_mA_intro
+#check_std_axioms KrakenRefinement.Sim.Xchg.xchg_mA32_all
+#check_std_axioms KrakenRefinement.Sim.Xchg.xchg_mA32_intro
+#check_std_axioms KrakenRefinement.Sim.Xchg.mem_decode_any
+#check_std_axioms KrakenRefinement.Sim.Xchg.mem_decode_any32
+#check_std_axioms KrakenRefinement.Sim.Xchg.instrSim_xchgMRAny
+#check_std_axioms KrakenRefinement.Sim.Xchg.instrSim_xchgMR32Any
+#check_axioms_le KrakenRefinement.Ext.xchgAnyProg_classified [propext]
+#check_std_axioms KrakenRefinement.Ext.xchgAnyProg_progIn
+#check_std_axioms KrakenRefinement.Ext.xchgAnyImage_check
+#check_std_axioms KrakenRefinement.Ext.xchgAny_encodable
+#check_std_axioms KrakenRefinement.Ext.xchgRip_first_step
+#check_std_axioms KrakenRefinement.Ext.xchgA32_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_xchgRip_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_xchgA32_witness
+section ConcreteXchgAny
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_xchgRip_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_xchgA32_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteXchgAny

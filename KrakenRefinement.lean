@@ -457,3 +457,7 @@ import KrakenRefinement.Sim.Forms.Xchg
 import KrakenRefinement.Sim.Forms.Xchg.Sound
 import KrakenRefinement.Ext.Xchg
 import KrakenRefinement.Ext.XchgWitness
+import KrakenRefinement.Model.Forms.Xchg.Exec32
+import KrakenRefinement.Sim.Forms.Xchg.MRAny
+import KrakenRefinement.Sim.Forms.Xchg.MR32
+import KrakenRefinement.Ext.XchgAnyWitness

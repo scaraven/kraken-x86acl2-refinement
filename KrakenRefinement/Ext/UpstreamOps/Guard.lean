@@ -16,7 +16,8 @@ S1 proved (the bit counts at 64, 32 and 16 bits with a register source, or a mem
 address size 64, any operand since stage S7; `shlx`/`sarx`/`shrx`/`rorx` at 64 and 32 bits with
 register operands), and the `btc` forms stage S3 proved (`S_bts`, `S_bts16`: a register destination
 at W64, W32 or W16 with a register or immediate offset), and the `xchg` forms stage T1 proved
-(`S_xchg`: two registers, or a memory operand `[b + ix + e]` at address size 64). -/
+(`S_xchg`: two registers, any memory operand at address size 64, or a memory operand with a base
+register or no base at address size 32). -/
 def upstreamOpB : Instr → Bool
   | .regular _ .W64 (.tzcnt (.low _ .W64) (.reg (.low _ .W64)))
   | .regular _ .W32 (.tzcnt (.low _ .W32) (.reg (.low _ .W32)))
@@ -51,7 +52,9 @@ def upstreamOpB : Instr → Bool
   | .regular _ .W64 (.rorx (.low _ .W64) (.reg (.low _ .W64)) _)
   | .regular _ .W32 (.rorx (.low _ .W32) (.reg (.low _ .W32)) _)
   | .regular _ _ (.xchg (.reg _) _)
-  | .regular .W64 _ (.xchg (.mem ⟨some (.reg _), _, _⟩) _) => false
+  | .regular .W64 _ (.xchg (.mem _) _)
+  | .regular .W32 _ (.xchg (.mem ⟨none, _, _⟩) _)
+  | .regular .W32 _ (.xchg (.mem ⟨some (.reg _), _, _⟩) _) => false
   | .regular _ _ (.tzcnt ..) | .regular _ _ (.lzcnt ..) | .regular _ _ (.bsr ..)
   | .regular _ _ (.popcnt ..) | .regular _ _ (.btc (.mem _) _)
   | .regular _ _ (.btc _ (.regOrMem (.mem _))) | .regular _ .W8 (.btc ..)

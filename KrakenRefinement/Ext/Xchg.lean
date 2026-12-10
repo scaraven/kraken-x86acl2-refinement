@@ -12,8 +12,12 @@ import KrakenRefinement.Sim.Forms.Xchg.Sound
   (`xchg %rax, %rax`), `66 90` (`xchg %ax, %ax`), `87 c0` (`xchg %eax, %eax`), and the memory
   form at every width with an index and with the register as the base; `xchgProg_classified`
   checks it by kernel evaluation;
-* `xchgB_rejects`: the classifier rejects the neighbouring forms: `xchg` with a rip-relative or
-  absolute memory operand, or at address size 32, and `mov`.
+* `xchgAnyProg` (pass 2): the memory form at the other operands, at every width: rip-relative,
+  absolute and index-only at address size 64, and a base register, base and index, absolute and
+  index-only at address size 32, with the register as the base or the index;
+  `xchgAnyProg_classified` checks it;
+* `xchgB_rejects`: the classifier rejects the neighbouring forms: `xchg` with a `rip` base at
+  address size 32 (no encoding), `xchg` with a memory operand at address size 16, and `mov`.
 -/
 
 namespace KrakenRefinement.Ext
@@ -57,11 +61,31 @@ theorem xchgProg_classified : allInstrs xchgB xchgProg = true := by
 theorem xchgProg_progIn : ProgIn S_ext xchgProg :=
   progIn_ext_of_xchg xchgProg_classified
 
+/-- The memory form at the other operands (pass 2). -/
+def xchgAnyProg : Program :=
+  [.instr (.regular .W64 .W64 (.xchg (.mem ⟨some .rip, none, .int64 0x1feff9⟩) (.low .rax .W64))),
+   .instr (.regular .W64 .W8 (.xchg (.mem ⟨none, none, .int64 0x600000⟩) (.low .rdx .W8))),
+   .instr (.regular .W64 .W16 (.xchg (.mem ⟨none, some ⟨.rcx, .W8⟩, .int64 (-8)⟩)
+     (.low .rcx .W16))),
+   .instr (.regular .W64 .W32 (.xchg (.mem ⟨none, some ⟨.r13, .W64⟩, .int64 16⟩) (.low .r9 .W32))),
+   .instr (.regular .W32 .W8 (.xchg (.mem (xm .rdi none 3)) (.low .rdi .W8))),
+   .instr (.regular .W32 .W16 (.xchg (.mem (xm .rsi (some ⟨.r8, .W32⟩) (-4))) (.low .r8 .W16))),
+   .instr (.regular .W32 .W32 (.xchg (.mem ⟨none, none, .int64 0x600000⟩) (.low .rax .W32))),
+   .instr (.regular .W32 .W64 (.xchg (.mem ⟨none, some ⟨.rbp, .W8⟩, .int64 0x600010⟩)
+     (.low .rbp .W64)))]
+
+/-- The classifier accepts every instruction of `xchgAnyProg`. -/
+theorem xchgAnyProg_classified : allInstrs xchgB xchgAnyProg = true := by
+  decide +kernel
+
+theorem xchgAnyProg_progIn : ProgIn S_ext xchgAnyProg :=
+  progIn_ext_of_xchg xchgAnyProg_classified
+
 /-- The classifier rejects the neighbouring forms. -/
 theorem xchgB_rejects :
-    [Instr.regular .W64 .W64 (.xchg (.mem ⟨some .rip, none, .int64 8⟩) (.low .rax .W64)),
-     .regular .W64 .W32 (.xchg (.mem ⟨none, none, .int64 0x1000⟩) (.low .rax .W32)),
-     .regular .W32 .W32 (.xchg (.mem ⟨some (.reg .rsp), none, .int64 8⟩) (.low .rax .W32)),
+    [Instr.regular .W32 .W64 (.xchg (.mem ⟨some .rip, none, .int64 8⟩) (.low .rax .W64)),
+     .regular .W16 .W32 (.xchg (.mem ⟨some (.reg .rsp), none, .int64 8⟩) (.low .rax .W32)),
+     .regular .W16 .W32 (.xchg (.mem ⟨none, none, .int64 0x1000⟩) (.low .rax .W32)),
      .regular .W64 .W64 (.mov (.reg (.low .rax .W64)) (.regOrMem (.reg (.low .rbx .W64))))].all
       (fun i => !xchgB i) = true := by
   decide +kernel

@@ -61,7 +61,14 @@ theorem rmwShxd_not_upstreamOp : ∀ i, Sim.Rmw.S_rmwShxd i → upstreamOpB i = 
 
 theorem addrAny_not_upstreamOp : ∀ i, Sim.AddrAny.S_addrAny i → upstreamOpB i = false := by upstream_guard
 
-theorem xchg_not_upstreamOp : ∀ i, Sim.Xchg.S_xchg i → upstreamOpB i = false := by upstream_guard
+/-- By hand rather than `upstream_guard`: its splitting does not reach the `Option.map` base of
+`XchgMR32Any`. -/
+theorem xchg_not_upstreamOp : ∀ i, Sim.Xchg.S_xchg i → upstreamOpB i = false := by
+  rintro _ ⟨w, ⟨aw, d, s, rfl⟩ | ⟨b, ix, e, r, rfl⟩ | ⟨mA, r, rfl⟩ | ⟨bo, ix, e, r, rfl⟩⟩
+  · cases aw <;> cases w <;> rfl
+  · cases w <;> rfl
+  · cases w <;> rfl
+  · cases bo <;> cases w <;> rfl
 
 /-- No instruction of `S_A` has an operation upstream Kraken added, except the forms stages S1 and
 S3 proved. -/
