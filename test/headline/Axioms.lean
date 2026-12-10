@@ -2233,3 +2233,7 @@ end ConcreteT3b
 #check_std_axioms KrakenRefinement.Sim.NarrowMov.enc_pop16
 #check_std_axioms KrakenRefinement.Sim.NarrowMov.decode_pop
 #check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_pop16
+-- Stage T3, pass 2: `mov byte [m], r8` from any byte register.
+#check_std_axioms KrakenRefinement.Model.NarrowMov.mov_store8r_exec_run
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.movStore8R_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_movStore8R

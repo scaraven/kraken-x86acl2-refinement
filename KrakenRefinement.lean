@@ -473,3 +473,5 @@ import KrakenRefinement.Model.Forms.NarrowMov.Push16
 import KrakenRefinement.Model.Forms.NarrowMov.Pop16
 import KrakenRefinement.Sim.Forms.NarrowMov.Push16
 import KrakenRefinement.Sim.Forms.NarrowMov.Pop16
+import KrakenRefinement.Model.Forms.NarrowMov.Store8
+import KrakenRefinement.Sim.Forms.NarrowMov.Store8
