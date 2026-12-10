@@ -12,8 +12,8 @@
 # Environment: TRANSLATOR_UPSTREAM (default the GitHub repository; a local clone works),
 # TRANSLATOR_PATCH (default vendor/translator/local.patch), ACL2_PORT (default 11610),
 # ACL2_LISP / SBCL_HOME (for BUILD_ACL2), and Sail 0.20.3 in the opam switch `sail`.
-# An ACL2 checkout at another commit or another Sail version stops the script; ALLOW_UNPINNED=1
-# turns both into warnings (the provenance line then records the ACL2 commit actually used).
+# Another ACL2 commit, local changes in books/projects/x86isa or another Sail version stop it;
+# ALLOW_UNPINNED=1 makes them warnings (provenance records the commit used and any x86isa change).
 set -euo pipefail
 R=$(cd "$(dirname "$0")/.." && pwd)
 T=$R/vendor/translator
@@ -38,6 +38,11 @@ ssum() { (cd "$1" && find Out Out.lean -name '*.lean' -type f | LC_ALL=C sort | 
 # 1. ACL2
 rev=$(git -C "$ACL2" rev-parse HEAD)
 [ "$rev" = "$ACOMMIT" ] || unpinned "ACL2 at $rev, pinned $ACOMMIT"
+XSTATE=unmodified
+if [ -n "$(git -C "$ACL2" status --porcelain -- books/projects/x86isa)" ]; then
+  XSTATE="MODIFIED (git status lists local changes)"
+  unpinned "$ACL2/books/projects/x86isa has local changes"
+fi
 eval "$(opam env --switch=sail --set-switch 2>/dev/null)" || true
 gotsail=$(sail --version 2>/dev/null | cut -d' ' -f1-2 || true)
 [ "$gotsail" = "$SAILVER" ] || unpinned "sail --version is '$gotsail', pinned '$SAILVER'"
@@ -76,7 +81,7 @@ echo "sail sha256     $got_sail (vendor/translator/PROVENANCE: $(pin sail-output
 
 # 5. provenance lines for import-model.sh, and the comparison with the vendored model
 {
-echo "acl2: https://github.com/acl2/acl2 commit ${rev:0:10}, books/projects/x86isa unmodified; saved_acl2 and the execution books as in vendor/translator/PROVENANCE"
+echo "acl2: https://github.com/acl2/acl2 commit ${rev:0:10}, books/projects/x86isa $XSTATE; saved_acl2 and the execution books as in vendor/translator/PROVENANCE"
 echo "translator: sail-x86-from-acl2 commit $TCOMMIT + vendor/translator/local.patch (sha256 $(sha256sum < "$PATCH" | cut -d' ' -f1)), three-byte dispatch translated"
 echo "sail: $(sail --version)"
 echo "reproduce: scripts/regen-model.sh (vendor/translator/PROVENANCE)"

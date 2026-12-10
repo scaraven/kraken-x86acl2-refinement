@@ -1396,7 +1396,7 @@ Item 18 (the legacy three-byte maps) is translated since round 4 stage U1. What 
 is ACL2's own: CRC32 is a model error, and the `0F 38`/`0F 3A` cells ACL2 does not implement
 (PSHUFB, PALIGNR, PBLENDW, SHA256*, ...) are "Opcode Unimplemented" (doc/design/EXTEND-4.md).
 
-**Versioning (review B-3; settled decision 9 is not met yet):**
+**Versioning (review B-3; settled decision 9): the four items this section listed as missing are closed by round 4 stage U1 (below).**
 - **Done** (TOOLCHAIN agent, verified):
   - `vendor/x86isa/PROVENANCE` records the sha256 of the generated Lean input, the
     post-processing steps, and the import time.
@@ -1408,7 +1408,7 @@ is ACL2's own: CRC32 is a model error, and the `0F 38`/`0F 3A` cells ACL2 does n
     other than file headers; the round-3 file had 191 by that count, which TOOLCHAIN.md gives
     as 189; the new ones are one more `variable [SailChoice]` for the new module, and the
     `prelude.sail` line numbers in assert strings moved by `cpuid_flag_fn`) and `doc/evidence/lean-sail-v4.36.diff` (the patch of lean-sail v6; since round 2 stage S3 the vendored lean-sail is `main` `e4745c82` and its only local change, the toolchain line, is `vendor/lean-sail-v4.36.patch`).
-- **Missing, and required before the freeze:**
+- **Was missing before round 4 (all four closed by stage U1, next bullet):**
   1. commit the translator, `scripts-2026/` and the REGEN notes in `sail-x86-from-acl2`
      (`git status` lists 15 modified translator files and untracked `lean/`, `scripts-2026/`,
      `patches-2026/`);

@@ -12,7 +12,8 @@ there, so the escape bytes alone do not make the model fail. The opcode bytes of
 SSE forms of stage U2 (`U2Op3`: `pshufb`, `palignr`, `pblendw`, `sha256rnds2`, `sha256msg1`,
 `sha256msg2`) reach only `x86_fault` or `x86_model_error`, whatever the mandatory prefix, REX
 byte, ModRM and SIB (`three_byte_error`). Which of the two they reach (today "Opcode
-Unimplemented", the case `xstepM` relies on) is pinned by `test/ModelSmoke.lean`, not here. This
+Unimplemented", the case `xstepM` relies on) is pinned by `test/ModelSmoke.lean` on that file's
+start state, for register operands and the prefixes listed there, not here. This
 is the model-failure part of those forms, used by their simulations (`Manual/Sim/Legacy.lean`).
 -/
 

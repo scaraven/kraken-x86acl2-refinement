@@ -82,10 +82,12 @@ addps xmm0,xmm1: ERROR model exception: Model error: X86-ADDPS/SUBPS/MULPS/DIVPS
 #guard_msgs in
 #eval smoke
 
-/-! Three-byte maps `0F 38` / `0F 3A` (translated since round 4 stage U1). MOVBE, ADCX and ADOX
-execute; a MOVBE register operand is #UD; CRC32 is ACL2's own stub; the opcodes of the six
-legacy forms of stage U2 (`KR/Manual/Sim/LegacyDispatch.lean`, `U2Op3`), with and without the
-`66` prefix, reach "Opcode Unimplemented", the arm `xstepM` relies on. -/
+/-! Three-byte maps `0F 38` / `0F 3A`, which the model translates. On this file's start state,
+MOVBE, ADCX and ADOX execute; a MOVBE register operand is #UD; CRC32 is ACL2's own stub; the
+opcodes of the six legacy forms of stage U2 (`KR/Manual/Sim/LegacyDispatch.lean`, `U2Op3`),
+with register ModRM `C1` and no REX, F2 or F3 byte, reach "Opcode Unimplemented", the arm
+`xstepM` relies on, both with and without the `66` prefix. The one exception is `0F 3A 0E`
+without `66`, for which the SDM lists no form: the model raises #UD. -/
 def smoke3 : IO Unit := do
   -- adcx rax, rbx (66 48 0f 38 f6 c3), CF = 0
   runOne "adcx rax,rbx" [0x66, 0x48, 0x0f, 0x38, 0xf6, 0xc3] [(0, 0xffffffffffffffff), (3, 2)]
@@ -105,6 +107,9 @@ def smoke3 : IO Unit := do
   runOne "sha256msg1" [0x0f, 0x38, 0xcc, 0xc1] []
   runOne "sha256msg2" [0x0f, 0x38, 0xcd, 0xc1] []
   runOne "pblendw" [0x66, 0x0f, 0x3a, 0x0e, 0xc1, 0x00] []
+  runOne "66 sha256msg1" [0x66, 0x0f, 0x38, 0xcc, 0xc1] []
+  runOne "66 sha256msg2" [0x66, 0x0f, 0x38, 0xcd, 0xc1] []
+  runOne "pblendw no 66" [0x0f, 0x3a, 0x0e, 0xc1, 0x00] []
   runOne "palignr xmm0,xmm1" [0x66, 0x0f, 0x3a, 0x0f, 0xc1, 0x00] []
   runOne "palignr mm0,mm1" [0x0f, 0x3a, 0x0f, 0xc1, 0x00] []
 
@@ -121,6 +126,9 @@ sha256rnds2: ERROR model exception: Model error: Opcode Unimplemented in x86isa!
 sha256msg1: ERROR model exception: Model error: Opcode Unimplemented in x86isa!
 sha256msg2: ERROR model exception: Model error: Opcode Unimplemented in x86isa!
 pblendw: ERROR model exception: Model error: Opcode Unimplemented in x86isa!
+66 sha256msg1: ERROR model exception: Model error: Opcode Unimplemented in x86isa!
+66 sha256msg2: ERROR model exception: Model error: Opcode Unimplemented in x86isa!
+pblendw no 66: ERROR model exception: Fault: (X86-ILLEGAL-INSTRUCTION "#UD Encountered!" START-RIP TEMP-RIP X86)
 palignr xmm0,xmm1: ERROR model exception: Model error: Opcode Unimplemented in x86isa!
 palignr mm0,mm1: ERROR model exception: Model error: Opcode Unimplemented in x86isa!
 -/

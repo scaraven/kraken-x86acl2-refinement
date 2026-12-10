@@ -9,7 +9,7 @@ directory, which is not in the repository. The logs quoted below are in it.
 
 The x86isa model was regenerated at ACL2 master `7b6e9d0703`. The input before was `78cd95edcb`.
 The translator now also translates the legacy three-byte maps `0F 38` / `0F 3A`. The proofs
-were ported, and the translator is pinned in `vendor/translator/`, which closes I-3. There
+were ported, and the translator is pinned in `vendor/translator/`, which closes I-3. The
 main commits on top of `6b9744c`, the ones that change the model, the proofs or the pin, are:
 
 | commit | what |
@@ -174,12 +174,16 @@ guard statement changed.
   names, plus the 5 new ones;
 * `lake build Lockstep3 HwVec ModelSmoke`: "Build completed successfully (253 jobs)", and
   ModelSmoke's original `#guard_msgs` block is unchanged. The review round added a second block,
-  `smoke3`, which pins the three-byte maps: ADCX, ADOX and a MOVBE load execute with the right
-  result, MOVBE with a register operand is `Fault: (:UD)`, CRC32 is "CRC32 not modelled", and
-  the opcodes of the six U2 forms (with and without `66`) are "Opcode Unimplemented in x86isa!".
-  The lemmas of `KR/Manual/Sim/LegacyDispatch.lean` only say that these opcodes fail; which
-  failure they reach is pinned by this block, so a regeneration that turned one into #UD would
-  fail the gate.
+  `smoke3`, which pins the three-byte maps on ModelSmoke's own start state
+  (`initialise_64_bit_mode` with CR4 |= 0x600, not `UserMode64`): ADCX, ADOX and a MOVBE load
+  execute with the right result, MOVBE with a register operand is `Fault: (:UD)`, CRC32 is "CRC32
+  not modelled", and the opcodes of the six U2 forms, each with and without `66`, register ModRM
+  `C1`, no REX/F2/F3, are "Opcode Unimplemented in x86isa!". The exception is `0F 3A 0E` without
+  `66` (no such form in the SDM), which is #UD. That covers every encoding `xstepM` intercepts;
+  memory operands, REX and F2/F3 variants are not run. The lemmas of
+  `KR/Manual/Sim/LegacyDispatch.lean` only say that these opcodes fail; which failure they reach
+  is pinned by this block, so a regeneration that turned an intercepted one into #UD would fail
+  the gate.
 
 ### Hardware suites and lockstep on the new model
 
