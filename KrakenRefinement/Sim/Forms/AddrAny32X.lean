@@ -18,8 +18,9 @@ register or none, any index, any displacement; there is no rip-relative operand 
   stores (`VexMovALoad32`, `VexMovAStore32`), and `shlx`/`sarx`/`shrx`/`rorx` at 64 and 32 bits
   with a memory source (`Bmi2MA32`): 14 cells.
 
-34 cells. `addrAny32XB` is a Boolean classifier for the batch (two arms per cell: no base, a base
-register), sound for `S_addrAny32X` (`addrAny32XB_sound`).
+34 address-size-32 variants of existing cells (no new cells). `addrAny32XB` is a Boolean classifier
+for the batch (two arms per variant: no base, a base register), sound for `S_addrAny32X`
+(`addrAny32XB_sound`).
 -/
 
 namespace KrakenRefinement.Sim.AddrAny32X

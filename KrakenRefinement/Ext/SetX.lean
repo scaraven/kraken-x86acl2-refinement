@@ -37,7 +37,8 @@ Stage S7 appends `Sim.AddrAny.S_addrAnyX`: the memory forms of `S_sse` and `S_C`
 the sentence above on `[b + ix + e]` is about the other batches.
 Stage T2 appends `Sim.VexA.S_vexA` (`vmovaps`/`vmovdqa`, BMI2 with a memory source, address
 size 64) and `Sim.AddrAny32X.S_addrAny32X`: the memory forms of `S_addrAnyX` and `S_vexA` at
-address size 32 (the `67` prefix; a base register or none, no rip-relative operand), 34 cells.
+address size 32 (the `67` prefix; a base register or none, no rip-relative operand), 34
+address-size-32 variants of existing cells.
 
 * `ext_le_extX`: `S_ext ⊆ S_extX`;
 * `ext_not_vex`: no `S_ext` instruction is a VEX instruction (`Enc.IsVex`), so `Enc.encX` encodes
