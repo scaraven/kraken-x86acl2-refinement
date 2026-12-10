@@ -1087,6 +1087,21 @@ statement. Proved subsets are `S := fun i => ∃ f ∈ provedForms, formOf i = s
   landed"). Whether these assumptions are acceptable for the extension sets, or the forms
   should leave them, is an open decision for the coordinator.
 
+**Named idealisation: `bsr` (and `bsf`) with a zero source at 32 bits.** When the source is 0,
+Kraken (`.bsr` in `Kraken/X64/Semantics.lean`: `if zf then s else s.setReg dst …`) and the model
+(`x86_bsr`, `vendor/x86isa/Out/Bit.lean:489`: no register write when the source is 0) both leave
+the whole 64-bit destination unchanged, also for `bsr r32`. AMD documents the destination as
+unchanged, and this machine's AMD EPYC 9254 agrees: CPU, Kraken and the model agree on the three
+vectors `bsr32_zero_*` of `test/hw/s1/`, two of which start with the upper half of the
+destination set (the third uses one zero register as source and destination). Intel's SDM says the destination is undefined. The Linux kernel
+(`arch/x86/include/asm/bitops.h`) records an Intel architect's statement that Intel CPUs write the
+old value with the upper 32 bits cleared. So on an Intel CPU a `bsr
+r32` with a zero source would zero the upper half of the destination, and the theorem does not
+see this divergence: the proved `bsr` cells assume the AMD behaviour. It was not tested on an
+Intel CPU here (Intel SDE runs `bsr` natively on the host, so it cannot show this). The 64-bit and
+16-bit forms are not affected (a 64-bit destination has no upper half; a 16-bit write never
+touches bits 63:16). `bsf` is not a Kraken operation and is in no set; the same would hold for it.
+
 **Round 3 stage U2 (hand-written SDM semantics).** Statements over `xstepM`
 (`RefinementForM`, `headline_extX_M`; `Manual/`, doc/design/EXTEND-3.md) run the model extended
 by hand-written semantics for the register forms of `pshufb`, `palignr`, `pblendw` (SSSE3,
@@ -1362,6 +1377,7 @@ re-checked against ACL2 or covered by GT-acl2 for that family's instructions.
 - `bsr` with a zero source: Kraken and the model leave the destination unchanged (AMD's
   documented behaviour, seen on this machine's AMD CPU); Intel documents it as undefined. The 6
   `bsr` cells of `S_ext`/`S_extX` (round-2 stage S1) assume the CPU leaves it unchanged (§3.8);
+  at 32 bits an Intel CPU is reported to clear the upper half (§3.8, named idealisation);
 - alignment checks only under AC, which R pins to 0, so unaligned `movaps`/`movdqa` succeed in
   the model (§3.2);
 - canonicity of RSP: the model errors as soon as RSP would become non-canonical, hardware only on
