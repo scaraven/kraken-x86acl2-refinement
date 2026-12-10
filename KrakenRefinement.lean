@@ -474,3 +474,7 @@ import KrakenRefinement.Sim.Forms.T4.SoundShxd16M
 import KrakenRefinement.Ext.T4Shxd16M
 import KrakenRefinement.Ext.T4Shxd16MWitness
 import KrakenRefinement.Model.Forms.T4.BtcM
+import KrakenRefinement.Sim.Forms.T4.BtcMK
+import KrakenRefinement.Sim.Forms.T4.BtcM
+import KrakenRefinement.Sim.Forms.T4.ClassifyBtcM
+import KrakenRefinement.Sim.Forms.T4.SoundBtcM
