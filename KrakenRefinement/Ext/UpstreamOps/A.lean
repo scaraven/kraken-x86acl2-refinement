@@ -72,7 +72,7 @@ theorem t4BtcM_not_upstreamOp : ∀ i, Sim.T4.S_t4BtcM i → upstreamOpB i = fal
   upstream_guard
 
 /-- No instruction of `S_A` has an operation upstream Kraken added, except the forms stages S1 and
-S3 proved. -/
+S3 and round 3 stage T4 (`btc [m], imm8`) proved. -/
 theorem A_not_upstreamOp : ∀ i, S_A i → upstreamOpB i = false := by
   intro i h
   unfold S_A at h

@@ -44,7 +44,7 @@ of the batch and combine them with `upstream_cases` the same way.
 namespace KrakenRefinement.Ext
 
 /-- No instruction of `S_extX` has an operation upstream Kraken added, except the forms stages S1
-and S3 proved. -/
+and S3 and round 3 stage T4 (`btc [m], imm8`) proved. -/
 theorem extX_not_upstreamOp : ∀ i, S_extX i → upstreamOpB i = false := by
   intro i h
   rcases h with (h | h | h) | h | h
