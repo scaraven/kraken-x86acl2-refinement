@@ -1,0 +1,44 @@
+# Stage T3 pass 2: addressing-mode vectors for the memory forms T3 proves with any operand at
+# address size 64 (`enc_gshape`/`operand_any`). Writes cases.tsv (for RunCases.lean).
+# The base+disp and base+index operands ran in ../cases.tsv (pass 1); these are the five modes
+# stage S7 added (test/hw/s7/gen.py):
+#   rip   F@GOTPCREL(%rip)   rip-relative, reads the GOT slot (0x600000)
+#   abs   0x600000           base-less absolute (ModRM 04 + SIB 25 + disp32)
+#   ix1   0x10(,%rcx,1)      base-less with an index: rcx = heap (0x7ffe00001000)
+#   ix8x  -0x8(,%r13,8)      base-less, REX.X index, scale 8
+#   ix2x  0x7f0(,%r12,2)     base-less, REX.X index r12, scale 2
+# * `movzx`/`movsx r16, byte [m]` (`66 [REX] 0F B6/BE /r`), destinations ax, r9w (REX.R), sp, r15w.
+# The destination's upper 48 bits start nonzero, so a write that clobbers them shows.
+# Usage: python3 -I gen.py > cases.tsv
+movzx16_8m-rip-ax	movzbw F@GOTPCREL(%rip), %ax	rax=0xdeadbeefcafe1111	0000	got
+movzx16_8m-rip-r9w	movzbw F@GOTPCREL(%rip), %r9w	r9=0xdeadbeefcafe1111	0000	got
+movzx16_8m-rip-sp	movzbw F@GOTPCREL(%rip), %sp		0000	got
+movzx16_8m-rip-r15w	movzbw F@GOTPCREL(%rip), %r15w	r15=0xdeadbeefcafe1111	0000	got
+movzx16_8m-abs-ax	movzbw 0x600000, %ax	rax=0xdeadbeefcafe1111	0000	got
+movzx16_8m-abs-r9w	movzbw 0x600000, %r9w	r9=0xdeadbeefcafe1111	0000	got
+movzx16_8m-abs-r15w	movzbw 0x600000, %r15w	r15=0xdeadbeefcafe1111	0000	got
+movzx16_8m-ix1-ax	movzbw 0x10(,%rcx,1), %ax	rcx=0x7ffe00001000,rax=0xdeadbeefcafe1111	0000
+movzx16_8m-ix1-r9w	movzbw 0x10(,%rcx,1), %r9w	rcx=0x7ffe00001000,r9=0xdeadbeefcafe1111	0000
+movzx16_8m-ix1-r15w	movzbw 0x10(,%rcx,1), %r15w	rcx=0x7ffe00001000,r15=0xdeadbeefcafe1111	0000
+movzx16_8m-ix8x-ax	movzbw -0x8(,%r13,8), %ax	r13=0xfffc0000204,rax=0xdeadbeefcafe1111	0000
+movzx16_8m-ix8x-r9w	movzbw -0x8(,%r13,8), %r9w	r13=0xfffc0000204,r9=0xdeadbeefcafe1111	0000
+movzx16_8m-ix8x-r15w	movzbw -0x8(,%r13,8), %r15w	r13=0xfffc0000204,r15=0xdeadbeefcafe1111	0000
+movzx16_8m-ix2x-ax	movzbw 0x7f0(,%r12,2), %ax	r12=0x3fff00000800,rax=0xdeadbeefcafe1111	0000
+movzx16_8m-ix2x-r9w	movzbw 0x7f0(,%r12,2), %r9w	r12=0x3fff00000800,r9=0xdeadbeefcafe1111	0000
+movzx16_8m-ix2x-r15w	movzbw 0x7f0(,%r12,2), %r15w	r12=0x3fff00000800,r15=0xdeadbeefcafe1111	0000
+movsx16_8m-rip-ax	movsbw F@GOTPCREL(%rip), %ax	rax=0xdeadbeefcafe1111	0000	got
+movsx16_8m-rip-r9w	movsbw F@GOTPCREL(%rip), %r9w	r9=0xdeadbeefcafe1111	0000	got
+movsx16_8m-rip-sp	movsbw F@GOTPCREL(%rip), %sp		0000	got
+movsx16_8m-rip-r15w	movsbw F@GOTPCREL(%rip), %r15w	r15=0xdeadbeefcafe1111	0000	got
+movsx16_8m-abs-ax	movsbw 0x600000, %ax	rax=0xdeadbeefcafe1111	0000	got
+movsx16_8m-abs-r9w	movsbw 0x600000, %r9w	r9=0xdeadbeefcafe1111	0000	got
+movsx16_8m-abs-r15w	movsbw 0x600000, %r15w	r15=0xdeadbeefcafe1111	0000	got
+movsx16_8m-ix1-ax	movsbw 0x10(,%rcx,1), %ax	rcx=0x7ffe00001000,rax=0xdeadbeefcafe1111	0000
+movsx16_8m-ix1-r9w	movsbw 0x10(,%rcx,1), %r9w	rcx=0x7ffe00001000,r9=0xdeadbeefcafe1111	0000
+movsx16_8m-ix1-r15w	movsbw 0x10(,%rcx,1), %r15w	rcx=0x7ffe00001000,r15=0xdeadbeefcafe1111	0000
+movsx16_8m-ix8x-ax	movsbw -0x8(,%r13,8), %ax	r13=0xfffc0000204,rax=0xdeadbeefcafe1111	0000
+movsx16_8m-ix8x-r9w	movsbw -0x8(,%r13,8), %r9w	r13=0xfffc0000204,r9=0xdeadbeefcafe1111	0000
+movsx16_8m-ix8x-r15w	movsbw -0x8(,%r13,8), %r15w	r13=0xfffc0000204,r15=0xdeadbeefcafe1111	0000
+movsx16_8m-ix2x-ax	movsbw 0x7f0(,%r12,2), %ax	r12=0x3fff00000800,rax=0xdeadbeefcafe1111	0000
+movsx16_8m-ix2x-r9w	movsbw 0x7f0(,%r12,2), %r9w	r12=0x3fff00000800,r9=0xdeadbeefcafe1111	0000
+movsx16_8m-ix2x-r15w	movsbw 0x7f0(,%r12,2), %r15w	r12=0x3fff00000800,r15=0xdeadbeefcafe1111	0000

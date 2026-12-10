@@ -8,11 +8,12 @@ import KrakenRefinement.Sim.Forms.T3.Sound
 * `progIn_ext_of_t3`: `ProgIn S_ext p` from the Boolean classifier `t3B`;
 * `t3Prog`: one instruction of each `S_t3` cell (`mov ah, bl`, `movzx r9, r10w`, `movsx cx, dh`,
   `mov bx, si`, `mov r8w, [rsp + 8]`, `movzx rax, sil`, `movzx bx, ah`, `mov al, [rbx + rcx*4]`,
-  `cmovne r10w, dx`, `mov ah, 0x80`, `mov r9w, -1`);
+  `cmovne r10w, dx`, `mov ah, 0x80`, `mov r9w, -1`, `movzx r9w, byte [rip + 16]`,
+  `movsx ax, byte [r13*8 - 8]`);
   `t3Prog_classified` checks it by kernel evaluation;
 * `t3B_rejects`: the classifier rejects the neighbouring forms: `movzx r32, r8` (already in
   `S_narrowMem`, not this batch), `movsx r64, r8` and `movsx r32, r16` (stage S6, not this batch),
-  a memory source of `movzx r16`, a load at address size 32, a rip-relative load, `mov r32, imm`
+  a memory source of `movzx r16` at address size 32, `movsx r32, [m8]` (stage S5), a load at address size 32, a rip-relative load, `mov r32, imm`
   and `mov [m8], imm` (other batches), and `cmovcc r16, [m]`.
 -/
 
@@ -44,7 +45,11 @@ def t3Prog : Program :=
       (.regOrMem (.mem ⟨some (.reg .rbx), some ⟨.rcx, .W32⟩, .int64 0⟩)))),
    .instr (.regular .W64 .W16 (.cmovcc .nz (.low .r10 .W16) (.reg (.low .rdx .W16)))),
    .instr (.regular .W64 .W8 (.mov (.reg .ah) (.imm (.int64 0x80)))),
-   .instr (.regular .W64 .W16 (.mov (.reg (.low .r9 .W16)) (.imm (.int64 (-1)))))]
+   .instr (.regular .W64 .W16 (.mov (.reg (.low .r9 .W16)) (.imm (.int64 (-1))))),
+   .instr (.regular .W64 .W16 (.movzx (.reg (.low .r9 .W16))
+      (.mem ⟨some .rip, none, .int64 16⟩ : RegOrMem .W8))),
+   .instr (.regular .W64 .W16 (.movsx (.reg (.low .rax .W16))
+      (.mem ⟨none, some ⟨.r13, .W64⟩, .int64 (-8)⟩ : RegOrMem .W8)))]
 
 /-- The classifier accepts every instruction of `t3Prog` (and none is `pop rsp`). -/
 theorem t3Prog_classified : allInstrs t3B t3Prog = true := by
@@ -58,7 +63,9 @@ theorem t3B_rejects :
     [Instr.regular .W64 .W32 (.movzx (.reg (.low .rax .W32)) (.reg (.low .rbx .W8) : RegOrMem .W8)),
      .regular .W64 .W64 (.movsx (.reg (.low .rax .W64)) (.reg (.low .rbx .W8) : RegOrMem .W8)),
      .regular .W64 .W32 (.movsx (.reg (.low .rax .W32)) (.reg (.low .rbx .W16) : RegOrMem .W16)),
-     .regular .W64 .W16 (.movzx (.reg (.low .rax .W16))
+     .regular .W32 .W16 (.movzx (.reg (.low .rax .W16))
+        (.mem ⟨some (.reg .rsp), none, .int64 8⟩ : RegOrMem .W8)),
+     .regular .W64 .W32 (.movsx (.reg (.low .rax .W32))
         (.mem ⟨some (.reg .rsp), none, .int64 8⟩ : RegOrMem .W8)),
      .regular .W32 .W16 (.mov (.reg (.low .rax .W16))
         (.regOrMem (.mem ⟨some (.reg .rsp), none, .int64 8⟩))),

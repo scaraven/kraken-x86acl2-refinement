@@ -2185,3 +2185,12 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_movImm_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteT3b
+-- Stage T3, pass 2: `movzx`/`movsx r16, byte [m]`, any operand at address size 64.
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.movzx8M16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.movsx8M16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.zx_mem16
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.sx_mem16
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.movx66_mp
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.instrSim_movx8M16
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.instrSim_movzx8M16
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.instrSim_movsx8M16
