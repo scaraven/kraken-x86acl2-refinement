@@ -228,8 +228,10 @@ narrowed stage by stage to the forms that stay out.
   Kraken on 26,000 vectors (1,000 per form), computes the FIPS 180-4 SHA-256 known answers, and
   Kraken's data operations are proved equal to it for every input (`Manual/Agree.lean`). Encoder
   arms for the 26 forms (G-enc: 1,808 of 1,808 encodable rows agree with GNU as and LLVM MC). One
-  Kraken/CPU difference on memory forms: I-130. **Not done:** the per-form simulations against
-  `xstepM`, so no form with manual semantics is in a proved set yet.
+  Kraken/CPU difference on memory forms: I-130. `headline_extM : RefinementForM Enc.encX (S_extX ∨
+  S_D)` proves the seven VEX cells (`vpsrld` xmm/ymm by an immediate, `vmovq x, x`, `vmovd`/`vmovq`
+  to and from general registers) against `xstepM`, with a witness run through all seven. **Not
+  done:** the 6 legacy SSE and 13 EVEX cells.
 
 ## Design
 
