@@ -88,6 +88,8 @@ import KrakenRefinement.Ext.T4Mul
 import KrakenRefinement.Ext.T4MulWitness
 import KrakenRefinement.Ext.T4Shxd16
 import KrakenRefinement.Ext.T4Shxd16Witness
+import KrakenRefinement.Ext.T4Shxd16M
+import KrakenRefinement.Ext.T4Shxd16MWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -2164,3 +2166,22 @@ end ConcreteAddrAnyX
 #check_std_axioms KrakenRefinement.Ext.t4Shxd16Image_check
 #check_std_axioms KrakenRefinement.Ext.t4Shxd16_run
 #check_std_axioms KrakenRefinement.Ext.headline_ext_t4Shxd16_witness
+/-! Round 3, stage T4 pass 3: `S_t4Shxd16M` (shld/shrd word [m], r16, imm8/cl, every count). -/
+#check_std_axioms KrakenRefinement.Model.T4.rmw_shxd16_ib_run
+#check_std_axioms KrakenRefinement.Model.T4.rmw_shxd16_cl_run
+#check_std_axioms KrakenRefinement.Sim.T4.shxd16_mem_all
+#check_std_axioms KrakenRefinement.Sim.T4.xagree16
+#check_std_axioms KrakenRefinement.Sim.T4.shxd_66_mem
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_shxdM16
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_shxdMI16
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_shxdMCL16
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_t4Shxd16M
+#check_std_axioms KrakenRefinement.Sim.T4.Classify.t4Shxd16MB_sound
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16M_le_ext
+#check_std_axioms KrakenRefinement.Ext.progIn_ext_of_t4Shxd16M
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16MProg_classified
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16MB_rejects
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16M_not_upstreamOp
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16MImage_check
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16M_run
+#check_std_axioms KrakenRefinement.Ext.headline_ext_t4Shxd16M_witness

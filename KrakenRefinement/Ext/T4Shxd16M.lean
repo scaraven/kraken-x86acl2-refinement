@@ -26,12 +26,12 @@ theorem progIn_ext_of_t4Shxd16M {p : Program} (h : allInstrs t4Shxd16MB p = true
   Programs3a20.progIn_mono t4Shxd16M_le_ext (progIn_of_all (fun _ => t4Shxd16MB_sound) h)
 
 /-- One instruction of each `S_t4Shxd16M` cell: `shld word [rsi], cx, 4`,
-`shld word [rsi + 2], dx, cl`, `shrd word [rsi + r8*2 + 4], bx, cl`,
+`shld word [rsi + 2], dx, cl`, `shrd word [rsi + r8*2 + 2], bx, cl`,
 `shrd word [rsi + 6], r10w, 20` (a count above 16). -/
 def t4Shxd16MProg : Program :=
   [.instr (.regular .W64 .W16 (.shld (.mem (mRsi 0)) (.low .rcx .W16) (.imm8 (.int64 4)))),
    .instr (.regular .W64 .W16 (.shld (.mem (mRsi 2)) (.low .rdx .W16) .cl)),
-   .instr (.regular .W64 .W16 (.shrd (.mem (mRsiR8 .W16 4)) (.low .rbx .W16) .cl)),
+   .instr (.regular .W64 .W16 (.shrd (.mem (mRsiR8 .W16 2)) (.low .rbx .W16) .cl)),
    .instr (.regular .W64 .W16 (.shrd (.mem (mRsi 6)) (.low .r10 .W16) (.imm8 (.int64 20))))]
 
 /-- The classifier accepts every instruction of `t4Shxd16MProg` (and none is `pop rsp`). -/
