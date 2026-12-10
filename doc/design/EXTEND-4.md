@@ -986,7 +986,12 @@ The stage's check command, at `6b2228e` (`RUN/build-full.out`, `axioms-full.out`
   `[propext, Classical.choice, Quot.sound]` or fewer; nothing else after filtering;
 * `lake build Lockstep3 HwVec ModelSmoke`: "Build completed successfully (253 jobs)".
 
-GATE_FINAL_PLACEHOLDER
+Rerun at `2e80081` (after the docstring edits; `RUN/logs/final-build.out`, `final-axioms.out`,
+`final-lockstep.out`): `lake build` "Build completed successfully (2047 jobs)"; Axioms 2,533 `ok`
+lines, empty after filtering; `lake build Lockstep3 HwVec ModelSmoke` "Build completed
+successfully (253 jobs)". The commit after it changes only this document. The statement diff
+against `cb9cf48` (`run-U1/tools/stmtdiff.py`, `RUN/logs/stmtdiff-final.txt`) is unchanged from
+`6b2228e`: 8 changed, 19 missing, 246 added.
 
 ### Not done, and limits
 
