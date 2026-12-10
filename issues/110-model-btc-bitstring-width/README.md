@@ -40,5 +40,18 @@ The six cases fault in Kraken (`nonmem_load` / `nonmem_store`), so Kraken's step
 `False` and a simulation proof would hold vacuously at them; the model is *more* permissive, not
 less. A proof of `btc [m], r` would still have to relate a one-byte model store to Kraken's
 `w`-byte store of the toggled word (the other bytes unchanged). Stage T4 did not land that proof
-(`doc/design/EXTEND-3.md`, "Stage T4 as landed"); `btc` with a memory destination stays outside
-every instruction set (`not_extX_upstream_ops`, unchanged).
+(`doc/design/EXTEND-3.md`, "Stage T4 as landed"); `btc [m], r` stays outside every instruction set
+(`btc_mem_reg_not_extX`, a conjunct of `not_extX_upstream_ops`). Only `btc [m], imm8` (`0F BA /7`,
+which accesses the operand word in the model too) is proved, as batch `S_t4BtcM`.
+
+## Lean evaluation
+
+`test/hw/t4/issues/run.sh` runs `RunT4.lean` (`#eval` of the executed model and of Kraken) on the
+six rows of `test/hw/t4/issues/i110.tsv`; output `test/hw/t4/issues/i110.out`, e.g.
+
+```
+btcmr16-heapend-probe	660fbb0f	kraken fails	model completes, rip 0x401004, writes byte 0x7ffe00001fff := 0x0c
+```
+
+The model writes the single byte `0x7ffe00001fff` (the last mapped byte) and completes; Kraken's
+2-byte load at the same address fails; the CPU faults at 0x7ffe00002000 (`test/hw/t4/run.out`).

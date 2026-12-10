@@ -1,0 +1,6 @@
+btcmr16-heapend-probe	660fbb0f	kraken fails	model completes, rip 0x401004, writes byte 0x7ffe00001fff := 0x0c
+btcmr16-heapstart-probe	660fbb0f	kraken fails	model completes, rip 0x401004, writes byte 0x7ffe00001000 := 0x8b
+btcmr32-heapend-probe	0fbb0f	kraken fails	model completes, rip 0x401003, writes byte 0x7ffe00001fff := 0xd7
+btcmr32-heapstart-probe	0fbb0f	kraken fails	model completes, rip 0x401003, writes byte 0x7ffe00001000 := 0x65
+btcmr64-heapend-probe	480fbb0f	kraken fails	model completes, rip 0x401004, writes byte 0x7ffe00001fff := 0x80
+btcmr64-heapstart-probe	480fbb0f	kraken fails	model completes, rip 0x401004, writes byte 0x7ffe00001000 := 0xa6

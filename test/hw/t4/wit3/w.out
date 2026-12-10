@@ -1,0 +1,5 @@
+start 34127856bc9af0de
+after 0 4a237856bc9af0de
+after 1 4a23f1acbc9af0de
+after 2 4a23f1ac5e4df0de
+directive 3: shrd word [rsi+6], r10w, 20: masked count 20 > 16: word at 0x600006 undefined

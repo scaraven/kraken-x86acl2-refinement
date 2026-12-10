@@ -3,7 +3,9 @@
 
 A row is `agree` or one of hw.py's classes, with one refinement taken from s6/summarize.py: a
 `shld`/`shrd` W16 row whose masked count is above 16 and whose Kraken tree has a word-valued
-`undefined` (`kraken_word_undef`) is `kraken-undefined`, whatever hw.py called it: there Kraken's
+`undefined` (`kraken_word_undef`) is `kraken-undefined` if hw.py called it `agree` or `KRAKEN WRONG`,
+the model agrees with the CPU (`model_diff` empty) and Kraken differs from the CPU only in the
+destination (`dest_only`); otherwise hw.py's class stands. There Kraken's
 result is `undefined`, every value is one of its leaves, and hw.py compares against a finite
 sample of them. For those rows the script also reports whether the model's result is undefined
 too (the destination among the model's undefined registers, or undefined memory bytes), and
@@ -16,6 +18,21 @@ import json
 import re
 import sys
 from collections import Counter, defaultdict
+
+R16 = {"ax": "rax", "cx": "rcx", "dx": "rdx", "bx": "rbx", "sp": "rsp", "bp": "rbp", "si": "rsi",
+       "di": "rdi"}
+
+
+def dest_only(fam, r):
+    """Kraken's difference is confined to the destination: the 64-bit register holding the AT&T
+    destination (register forms), or one 2-byte memory word (memory forms)."""
+    kd = r.get("kraken_diff") or []
+    if fam.endswith("m"):
+        return len(kd) <= 1 and all(e.startswith("mem(2)@") for e in kd)
+    d = r["text"].split()[-1].lstrip("%")
+    d = R16.get(d, d[:-1] if d.endswith("w") else d)
+    return all(e == d for e in kd)
+
 
 path = sys.argv[1]
 op = gzip.open if path.endswith(".gz") else open
@@ -37,7 +54,8 @@ for l in op(path, "rt"):
                 und_model += 1
             if not r.get("model_diff"):
                 und_mdiff += 1
-            if r.get("kraken_word_undef"):
+            if (r.get("kraken_word_undef") and cls in ("agree", "KRAKEN WRONG")
+                    and not r.get("model_diff") and dest_only(fam, r)):
                 cls = "kraken-undefined"
     key = fam + (" probe" if name.endswith("-probe") else "")
     by[key][cls] += 1

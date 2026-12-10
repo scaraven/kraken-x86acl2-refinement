@@ -1,0 +1,8 @@
+0 {'rax': '0x11111111111111f3', 'rcx': '0xcccccccccccc0007', 'rdx': '0xdddddddddddddddd', 'rsi': '0x600000', 'r8': '0x1', 'r9': '0x9999999999999999'}
+1 {'rax': '0x1111111111117a73', 'rcx': '0xcccccccccccc0007', 'rdx': '0xdddddddddddddddd', 'rsi': '0x600000', 'r8': '0x1', 'r9': '0x9999999999999999'}
+2 {'rax': '0x111111111111fa9c', 'rcx': '0xcccccccccccc0007', 'rdx': '0xdddddddddddddddd', 'rsi': '0x600000', 'r8': '0x1', 'r9': '0x9999999999999999'}
+3 {'rax': '0x111111111111db0c', 'rcx': '0xcccccccccccc0007', 'rdx': '0xdddddddddddd83af', 'rsi': '0x600000', 'r8': '0x1', 'r9': '0x9999999999999999'}
+4 {'rax': '0x1111111111115d54', 'rcx': '0xcccccccccccc0007', 'rdx': '0xdddddddddddd1151', 'rsi': '0x600000', 'r8': '0x1', 'r9': '0x9999999999999999'}
+5 {'rax': '0x1111111111115d54', 'rcx': '0xccccccccccccc63f', 'rdx': '0xdddddddddddd1151', 'rsi': '0x600000', 'r8': '0x1', 'r9': '0x9999999999999999'}
+6 {'rax': '0x1111111111115d54', 'rcx': '0xccccccccccccc63f', 'rdx': '0xdddddddddddd1151', 'rsi': '0x600000', 'r8': '0x1', 'r9': '0x999999999999383c'}
+7 {'rax': '0x1111111111115d54', 'rcx': '0xccccccccccccc63f', 'rdx': '0xddddddddddddf87d', 'rsi': '0x600000', 'r8': '0x1', 'r9': '0x999999999999383c'}

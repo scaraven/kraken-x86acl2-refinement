@@ -22,7 +22,7 @@ four directives whose steps are not `False`: `t4Shxd16_run` goes from `startT4Sh
 undefined, and, at the last directive (masked count 20, above 16), for every status and every
 low word of r9 (Kraken's `undefined` result). It ends at directive 4 with the registers
 `t4xRegs 3` except r9's low word. The values were computed independently (Python,
-`run-T4/wit2/w.py`) from the x86 definitions. `headline_ext_t4Shxd16_witness` applies
+`test/hw/t4/wit2/w.py`) from the x86 definitions. `headline_ext_t4Shxd16_witness` applies
 `headline_ext`.
 -/
 

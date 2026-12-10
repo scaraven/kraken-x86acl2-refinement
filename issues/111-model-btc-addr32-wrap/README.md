@@ -33,4 +33,18 @@ All three are MODEL WRONG ("model faults, hardware does not"). Five further `btc
 Here Kraken completes, so a simulation proof of `btc [m], r` at address size 32 would be
 **false** at these states (the model must make a step and cannot). The form must stay outside
 every instruction set until the model wraps the address; stage T4 planned `btc [m], r` only at
-address size 64 and did not land it (`doc/design/EXTEND-3.md`, "Stage T4 as landed").
+address size 64 and did not land it (`doc/design/EXTEND-3.md`, "Stage T4 as landed"); every `btc`
+with a memory destination at address size 32 is outside every instruction set
+(`btc_mem_aw_not_extX`, a conjunct of `not_extX_upstream_ops`).
+
+## Lean evaluation
+
+`test/hw/t4/issues/run.sh` runs `RunT4.lean` (`#eval` of the executed model and of Kraken) on the
+three rows of `test/hw/t4/issues/i111.tsv`; output `test/hw/t4/issues/i111.out`, e.g.
+
+```
+btca32-reg-wrapdown-probe	670fbb08	kraken completes	model faults: model step 1 of 1 at rip (some 0x401000): 281474976710640 Out of Memory Range
+```
+
+281474976710640 = 0xfffffffffff0: the model's unwrapped address 0x10 − 0x20 (offset −0x100 bits)
+in 48 bits; the CPU and Kraken use 0xfffffff0, which is mapped.

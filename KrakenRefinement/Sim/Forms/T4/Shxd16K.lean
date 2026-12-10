@@ -21,7 +21,6 @@ namespace KrakenRefinement.Sim.T4
 
 /-- The common unfolding of the 16-bit effects. -/
 local macro "eff16" : tactic => `(tactic| (
-  set_option maxRecDepth 20000 in
   simp only [instrEffect, Instr.interp, Operation.interp, RegOrMem.interp, Reg.interp,
     MachineData.set, apply_ite (Effects.All _), Effects.All]))
 

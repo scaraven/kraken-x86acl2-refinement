@@ -1,0 +1,5 @@
+0000000000000000 <.text>:
+   0:	66 0f a4 c8 04       	shld   ax,cx,0x4
+   5:	66 0f a5 f2          	shld   dx,si,cl
+   9:	66 0f ad d3          	shrd   bx,dx,cl
+   d:	66 45 0f ac d1 14    	shrd   r9w,r10w,0x14
