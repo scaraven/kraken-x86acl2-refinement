@@ -354,6 +354,15 @@ Each stage of round 4 is recorded in [doc/design/EXTEND-4.md](doc/design/EXTEND-
   (`Model.XsavePin.chk_exc_fn_pin_agree`), so no per-form proof changed. New model issue I-160:
   x86isa never raises this #UD for the VEX vector forms it executes (harmless under the pin). No new
   cells, no Kraken defect.
+- **Stage P1 (`push imm`, `push [m]`, `pop [m]` at W64 and W16; "Stage P1 as landed").** The 6
+  remaining cells of the §1.7 `push`/`pop` row are under `headline_ext` (batch `S_p1`): `push imm`
+  at every address size, `push [m]` and `pop [m]` with any address-size-64 operand, and at
+  address size 32 with a base register or none (batch `S_p1a32`, mode variants). `pop [m]`
+  with an rsp-based address stores after the increment and `push [rsp + d]` reads before the
+  decrement, on the CPU, in Kraken and in the model alike (`test/hw/r4-P1/`: 127 vectors, all
+  agree, 32 of them aliasing cases), so this is proved, not excluded. One `headline_ext` witness
+  step per cell, and per address-size-32 variant. No issue, no encoder change. §1.7 residue:
+  25 → 19.
 
 ## Design
 
