@@ -340,6 +340,15 @@ Each stage of round 4 is recorded in [doc/design/EXTEND-4.md](doc/design/EXTEND-
   (`Ext/T3StepWitness.lean`; 21 of 21 now). `test/hw/intel-probe/` is a one-file C probe for
   `bsr r32` with a zero source and for I-130 on an Intel CPU, with this host's output and what
   each Intel answer would mean; it has not been run on Intel. No defect found.
+- **Stage P5 (`adcx`, `adox`; "Stage P5 as landed").** The 8 cells `adcx`/`adox` × W32/W64 ×
+  register/memory source (every address-size-64 operand) are proved against the model's
+  three-byte dispatch and appended to `S_A` as `S_adx`, so `headline_ext` covers them, with a
+  four-step witness (`headline_ext_adx_witness`). Hardware first: 768 cases, all 16 CF/ZF/SF/OF
+  presets, CPU = Kraken = model on all (`test/hw/r4-P5/`). They need ADX: ADX is appended to the
+  bounds of `features_A`, `features_ext`, `features_extX`, `features_extX_low` and
+  `features_extM` (the only statement changes, set-growth guards), attained by `adcx_ext_adx`.
+  The upstream-operation guard needed no change (`adcx`/`adox` are fork operations). Not done:
+  memory sources at address size 32. No defect found.
 
 ## Design
 

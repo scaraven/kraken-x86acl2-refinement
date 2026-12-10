@@ -470,6 +470,7 @@ The theorems (statements only; `python3 -I test/features/table.py` prints this t
 | S_A | `feat_rmwAny` | `Sim.Rmw.S_rmwAny` | any | none |
 | S_A | `feat_rmwAny32` | `Sim.Rmw.S_rmwAny32` | any | none |
 | S_A | `feat_bitCountAny32` | `Sim.BitCount32.S_bitCountAny32` | any | bmi1, lzcnt, popcnt |
+| S_A | `feat_adx` | `Sim.Adx.S_adx` | any | adx |
 | S_B, S_sse, S_C | `feat_rot816` | `Sim.Rot816.S_rot816` | any | none |
 | S_B, S_sse, S_C | `feat_addr32` | `Sim.Addr32.S_addr32` | any | none |
 | S_B, S_sse, S_C | `feat_string` | `Sim.Rep.S_string` | any | none |
@@ -506,16 +507,16 @@ The theorems (statements only; `python3 -I test/features/table.py` prints this t
 | sets | `feat_xmss3a20` | `Programs3a20.S_xmss3a20` | any | none |
 | sets | `features_xmss` | `S_xmss` | any | none (exactly) |
 | sets | `features_xmss3a20` | `Programs3a20.S_xmss3a20` | any | none (exactly) |
-| sets | `features_A` | `S_A` | any | bmi1, lzcnt, popcnt |
+| sets | `features_A` | `S_A` | any | bmi1, lzcnt, popcnt, adx |
 | sets | `features_B` | `S_B` | any | none |
 | sets | `features_sse` | `Sse.S_sse` | any | none |
 | sets | `features_C` | `S_C` | any | bmi2, avx, avx2, avx512f, avx512vl |
 | sets | `features_C_low` | `S_C` | false | bmi2, avx, avx2 |
 | sets | `features_D` | `S_D` | any | avx, avx2, ssse3, sse41, sha, avx512f, avx512vl |
-| sets | `features_ext` | `S_ext` | any | bmi1, lzcnt, popcnt |
-| sets | `features_extX` | `S_extX` | any | bmi1, lzcnt, popcnt, bmi2, avx, avx2, avx512f, avx512vl |
-| sets | `features_extX_low` | `S_extX` | false | bmi1, lzcnt, popcnt, bmi2, avx, avx2 |
-| sets | `features_extM` | `S_extM` | any | bmi1, lzcnt, popcnt, bmi2, avx, avx2, ssse3, sse41, sha, avx512f, avx512vl |
+| sets | `features_ext` | `S_ext` | any | bmi1, lzcnt, popcnt, adx |
+| sets | `features_extX` | `S_extX` | any | bmi1, lzcnt, popcnt, bmi2, avx, avx2, avx512f, avx512vl, adx |
+| sets | `features_extX_low` | `S_extX` | false | bmi1, lzcnt, popcnt, bmi2, avx, avx2, adx |
+| sets | `features_extM` | `S_extM` | any | bmi1, lzcnt, popcnt, bmi2, avx, avx2, ssse3, sse41, sha, avx512f, avx512vl, adx |
 
 The per-batch bounds are not claimed minimal; the tightness evidence is the five proved
 `*_attained` theorems for the set-level bounds.
@@ -528,6 +529,8 @@ operation on xmm/ymm16-31 would also need AVX512F and AVX512VL, but it is not `E
 `Enc.encX`, so no headline theorem covers it. A program `headline_extM` covers needs at most every
 feature here but ADX (`features_extM`, no hypothesis needed), AVX512F/AVX512VL coming from the
 EVEX operations of `S_D` on any register. ADX is needed by no proved instruction. DESIGN §3.8 points here.
+(Stage P5 changed this: `adcx`/`adox` are in `S_ext` and need ADX; the table above is regenerated
+with `python3 -I test/features/table.py`; see "Stage P5 as landed".)
 
 ### 2. T3: a Kraken step through `headline_ext` for every `S_t3` disjunct
 
@@ -587,3 +590,121 @@ from the SDM, not derived from the encoder's bytes (the encoder link proved is o
 `usesHighVex_of_encodable`); the per-batch bounds are not proved minimal (the five set-level
 bounds are proved attained); no feature value was checked on hardware; the probe kit has not been
 run on an Intel CPU.
+
+## Stage P5 as landed (`adcx`, `adox`)
+
+Stage U1 made the model execute the legacy three-byte maps; this stage proves Kraken's `adcx`
+and `adox` against it and adds them to `S_ext` as the batch `S_adx`, appended to `S_A`
+(`KR/Ext/Set.lean`, `KR/HeadlineExt.lean`). U1 lists no other Kraken operation as newly
+provable ("Kraken operations this makes provable", above), so `adcx`/`adox` are the whole stage.
+No hardware disagreement, no model or Kraken defect, no new issue.
+
+### Cells
+
+Counted as EXTEND-ABC §1.7 counts cells (operation × width × operand kind): **8 cells**,
+`adcx`/`adox` × W32/W64 × register/memory source, all proved. The list is the eight predicates
+`AdcxRR64 AdcxRR32 AdoxRR64 AdoxRR32` (`Sim/Forms/Adx/Reg.lean`) and `AdcxRM64Any AdcxRM32Any
+AdoxRM64Any AdoxRM32Any` (`Sim/Forms/Adx/Mem.lean`); `grep -h "^def Ad[co]x"
+KrakenRefinement/Sim/Forms/Adx/*.lean | wc -l` gives 8. A register cell covers every
+destination and source register (equal ones included) and every address-size tag (the operand
+bytes carry no `67`); a memory cell covers every operand the encoder emits at address size 64:
+base, base + index, index only, scale, displacement, `rip`-relative and absolute
+(`enc_gshape`/`operand_any`, `Sim/Lib/AddrAny.lean`). W8/W16 have no encoding (the encoder
+refuses them, `KR/Encoder/Core.lean:554-561`; `adx_narrow_unencodable`).
+
+### Semantics compared
+
+* Model: `x86_fetch_decode_execute` → legacy prefix scan (`66` or `F3`, optional REX) →
+  `0F` → `two_byte_opcode_execute` → `38` (no ModRM) → `three_byte_opcode_decode_and_execute`
+  → `first_three_byte_opcode_execute` with mandatory prefix `66`/`F3` and opcode `F6` → the lock
+  check and `feature_flags_fn [":ADX"]` (1) → `x86_adcx_adox` (`Out/ArithAndLogic.lean:91`):
+  operand size from REX.W only (8 or 4), source by `x86_operand_from_modr_m_and_sib_bytes`,
+  `gpr_adcx_adox_spec_8/_4`, the result written by `write_rgfi_size` (a 32-bit result
+  zero-extended), CF (`adcx`) or OF (`adox`) written, no other flag touched, no undefined flag.
+  Lemmas: `decode_adx`, `threebyte_F6_run`, `dispatch_adcx_run`/`dispatch_adox_run`
+  (`Model/Forms/Adx/Decode.lean`), `adx64_exec_run`/`adx32_exec_run`
+  (`Model/Forms/Adx/Exec.lean`), each generic over the source read (`hrd`), so one lemma serves
+  register and memory sources.
+* Kraken (`Semantics.lean`, `.adcx`/`.adox`): `v := src + dst + cf`, the carry-out
+  `v.unsigned != src.unsigned + dst.unsigned + cf`, every other flag kept
+  (`Sim/Forms/Adx/Kraken.lean`, eight `*_instrEffect` lemmas).
+* Values: `adc_res_comm` (the model adds destination first), `adx_carry` (the carry-out Booleans
+  agree), `rflagsMerge_cf`/`rflagsMerge_of` (the model's RFLAGS write changes only bit 0 or bit
+  11), `adxIn_cf`/`adxIn_of` (the carry-in is the `FlagsAgree` bit).
+
+The proofs do not unfold `UserMode64`: they use its accessor lemmas (`hR.mode`, `hR.pc`,
+`hR.flags`, `hR.regs`, `hR.dmem`) and the existing decode library, as the concurrency note asks.
+
+### Hardware first (`test/hw/r4-P5/`)
+
+`gen.py` → `cases.tsv`, 768 cases: the 8 cells at 12 kinds (`rr` with and without REX.R/REX.B,
+`same`, and the address-size-64 memory modes `(%rsi)`, `0x10(%rsi)`, `0x7f0(%r13)`,
+`0x8(%rsi,%r9,4)`, `F@GOTPCREL(%rip)`, `0x600000`, `0x10(,%rbx,1)`, `-0x8(,%r13,8)`) and two
+address-size-32 probes, each under all 16 presets of CF, ZF, SF and OF, with value pairs that
+carry only with the carry-in, always, never, and to zero (`PAIRS`). `run.sh` (model, Kraken and
+this AMD EPYC 9254 through the ptrace runner) → `run.out`: `{"agree": 768}`, 640 `-in` and 128
+probes; every cell agrees at all 16 presets; no case is missing. `mutate.out`: every flag
+mutation is caught (768), every applicable register mutation is caught (708; 60 not applicable),
+stores do not apply (no store). An earlier run had 32 COMMON-MODE vectors on the W64 address-size-32
+base probe `0x3(%edi)`, an 8-byte read that leaves the 8-byte GOT slot (the data-region limit of
+the runner); the probe now uses `(%edi)` at W64. These counts were taken before any proof.
+
+### Sets, guards, features
+
+* `S_adx` (`Sim/Forms/Adx.lean`), `instrSim_adx` by `instrSim_or`; Boolean classifier `adxB`
+  (`Sim/Forms/Adx/Classify.lean`, imports only Kraken) and `adxB_sound`; `Ext/Adx.lean`:
+  `adx_le_ext`, `progIn_ext_of_adx`, `adxProg` (40 instructions, every cell five times),
+  `adxProg_classified`, `adxProg_encodes`, `adxB_rejects` (W8/W16, memory at address size 32 and
+  16, `adc`), `adx_narrow_unencodable`, and `adx_aw32_encodable` (a memory source at address size
+  32 has an encoding and is not in the batch).
+* Appends: `S_A` disjunct, `instrSim_A` arm, `notVex_adx` (and its `ext_not_vex` entry,
+  `KR/Ext/SetX.lean`), `adx_not_upstreamOp` (and its `A_not_upstreamOp` entry), `feat_adx`
+  (`Features/A.lean`), root imports, `test/headline/Axioms.lean`.
+* Upstream-operation guard: nothing to narrow. `adcx`/`adox` are operations of the fork 6930e39c
+  (`doc/evidence/fork/Syntax-fork.lean:209-210`), not operations upstream Kraken added, so
+  `upstreamOpB` was never true on them (`grep -n adcx KrakenRefinement/Ext/UpstreamOps/*.lean` is
+  empty); the guard `not_extX_upstream_ops` is unchanged and still holds
+  (`adx_not_upstreamOp` by `upstream_guard`).
+* ADX: `featuresNeeded` already mapped `adcx`/`adox` to ADX (`Features/Defs.lean`, stage F).
+  Adding `S_adx` to `S_A` made five set-level bounds false, so ADX was appended to them:
+  `features_A`, `features_ext`, `features_extX`, `features_extX_low`, `features_extM`. These are
+  the stage's only statement changes, guard theorems that became false because a set grew (CONTEXT
+  exception (a)); each list gains `.adx` at its end and nothing else changes (`git diff cb9cf48 --
+  '*.lean' | grep '^-' | grep -v '^---'` shows only these five statement lines, four
+  docstring lines and three list ends). `adcx_ext_adx` (`adcx rax, rbx` is in `S_ext`, has
+  `usesHighVex = false` and needs exactly ADX) and `features_ext_adx_attained`,
+  `features_extX_adx_attained`, `features_extX_low_adx_attained`, `features_extM_adx_attained`
+  prove every feature of the grown bounds attained. Stage F's table above is regenerated by
+  `python3 -I test/features/table.py` (one new row, five changed rows); DESIGN §3.8 has an ADX
+  paragraph.
+
+### Witness (`Ext/AdxWitness.lean`)
+
+`headline_ext_adx_witness`: four directives at 0x401000, one per operation × width × source kind
+(`adcx rax, rbx`; `adox r9d, ecx`; `adcx rdx, [0x600000]`; `adox esi, [rbx + 0x600007]`), whose
+32 encoder bytes (`adxImage_check`) equal GNU `as` 2.42 output (`test/hw/r4-P5/witness-as.out`).
+The Kraken run `adx_run` tracks registers and status flags: CF goes 0 → 1 → 1 → 0 and OF
+1 → 1 → 1 → 0, PF/AF/ZF/SF stay; the model run exists by `headline_ext`, and the witness rules
+out a zero-step run. The theorem and a concrete `SailChoice` instance are in
+`test/headline/Axioms.lean`.
+
+### EXTEND-ABC §1.6
+
+Its "Where the D gaps are" paragraph already called the `adcx`/`adox` gap a translator-slice gap,
+not an ACL2 gap; it said no step reaches `x86_adcx_adox`, which U1 made false. One parenthetical
+and one table note now say that U1 closed the gap and P5 proved the cells.
+
+### Checks
+
+The gate (`timeout 7200 lake build`; `test/headline/Axioms.lean`, only the three standard axioms;
+`lake build Lockstep3 HwVec ModelSmoke`) passes. New lines in Axioms.lean: 72
+`#check_std_axioms` and 3 `#check_axioms_le … [propext]` lines under "Round 4 stage P5".
+
+### Not done
+
+* Memory sources at address size 32 (`67`): encodable (`adx_aw32_encodable`), the hardware
+  probes agree (128 cases: base and base-less, every operation, width and preset), but not
+  proved. This is a second operand mode of the 4 memory cells, not new cells. Cost: a
+  `decode_adx` with the `67` prefix and the address-size-32 operand lemmas of
+  `Sim/Forms/BitCount32/`, roughly `Mem.lean` plus one decode lemma.
+* The hardware vectors ran on this AMD CPU only; no Intel CPU was tested.

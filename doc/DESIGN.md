@@ -1145,6 +1145,17 @@ statements: the CPU-feature assumptions above are unchanged; the theorems make t
 batch. `test/hw/intel-probe/` is the probe for the `bsr r32` idealisation (and I-130) to be run on
 an Intel CPU.
 
+**ADX (round 4, stage P5).** `adcx` and `adox` (`66`/`F3 0F 38 F6`, 32 and 64 bits, register or
+address-size-64 memory source; batch `S_adx`, 8 cells) are in `S_ext`, so in `S_extX` and
+`S_extM`. They need the ADX feature (CPUID.(EAX=07H,ECX=0):EBX.ADX[bit 19]); without it they
+raise #UD. The model's dispatch checks `feature_flags_fn [":ADX"]`, which is 1 (§4.4), so a
+theorem about a program using them assumes a CPU with ADX, in addition to the assumptions
+above. The feature bounds of `features_A`, `features_ext`, `features_extX`, `features_extX_low`
+and `features_extM` now include ADX (the only statement changes of the stage, a set-growth
+change of kind (a)), attained by `adcx_ext_adx` (`features_*_adx_attained`); with this,
+every feature `featuresNeeded` knows is needed by some instruction of `S_extM`
+(doc/design/EXTEND-4.md, "Stage P5 as landed").
+
 ### 3.9 Signals and the red zone (extension; Kraken #92)
 
 `KrakenRefinement/Statement/RedZone.lean`. Nothing in §2–§3.8 changes.
