@@ -31,6 +31,8 @@ Families (case name prefix):
   1010 and 0101 (every other family starts with them clear): `xchg` must leave them as they were.
 * `both<w>` (close-out): `hint=swap,hint=noacc` together on every pair with the accumulator
   (`87 /r` with the fields exchanged).
+* `set-<family>` (round-3 integration): every vector of every other family (not `flags`) again,
+  started with CF ZF SF OF = 1111, so that every family shows `xchg` keeps set flags.
 Register values are distinct per register with bytes set in every lane, so a missed zero-extension,
 a merge into the wrong byte or a missed write shows. Memory operands are written by the fifth
 column. Usage: python3 -I test/hw/t1/gen.py > test/hw/t1/cases.tsv
@@ -231,6 +233,12 @@ for w in (16, 32, 64):
             continue
         for (x, y) in ((nm[0], nm[j]), (nm[j], nm[0])) if b != "rax" else ((nm[0], nm[0]),):
             add(f"both{w}_{x}_{y}", f"xchg %{x}, %{y}", BASEREGS, fifth="hint=swap,hint=noacc")
+
+# integration: every family again with CF ZF SF OF set
+for r in [r for r in rows if not r.startswith("flags_")]:
+    f = r.split("\t")
+    f[0], f[3] = "set-" + f[0], "1111"
+    rows.append("\t".join(f))
 
 print(__doc__.strip().replace("\n", "\n# ").join(["# ", ""]))
 print("\n".join(rows))

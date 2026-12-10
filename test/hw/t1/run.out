@@ -1,9 +1,17 @@
-vectors: 470
-vectors: 469
-vectors: 469
-vectors: 469
-vectors: 1877 of 1877 cases
-{"mutation": null, "classes": {"agree": 1877}, "missing_results": 0, "model_frame_false": 0}
+vectors: 309
+vectors: 308
+vectors: 308
+vectors: 308
+vectors: 308
+vectors: 308
+vectors: 308
+vectors: 308
+vectors: 308
+vectors: 308
+vectors: 308
+vectors: 308
+vectors: 3697 of 3697 cases
+{"mutation": null, "classes": {"agree": 3697}, "missing_results": 0, "model_frame_false": 0}
 alias16  {'agree': 3}  opcodes: {'87': 3}
 alias32  {'agree': 4}  opcodes: {'87': 4}
 alias64  {'agree': 6}  opcodes: {'87': 6}
@@ -11,7 +19,7 @@ alias8   {'agree': 5}  opcodes: {'86': 5}
 both16   {'agree': 29}  opcodes: {'87': 29}
 both32   {'agree': 29}  opcodes: {'87': 29}
 both64   {'agree': 29}  opcodes: {'87': 29}
-flags    {'agree': 57}  opcodes: {'87': 33, '90+r': 15, '86': 9}
+flags    {'agree': 57}  opcodes: {'90+r': 15, '86': 9, '87': 33}
 malias16 {'agree': 6}  opcodes: {'87': 6}
 malias32 {'agree': 6}  opcodes: {'87': 6}
 malias64 {'agree': 6}  opcodes: {'87': 6}
@@ -24,15 +32,42 @@ mode16   {'agree': 8}  opcodes: {'87': 8}
 mode32   {'agree': 8}  opcodes: {'87': 8}
 mode64   {'agree': 8}  opcodes: {'87': 8}
 mode8    {'agree': 8}  opcodes: {'86': 8}
-rr16     {'agree': 383}  opcodes: {'87': 325, '90+r': 58}
-rr32     {'agree': 383}  opcodes: {'90+r': 56, '87': 327}
+rr16     {'agree': 383}  opcodes: {'90+r': 58, '87': 325}
+rr32     {'agree': 383}  opcodes: {'87': 327, '90+r': 56}
 rr64     {'agree': 383}  opcodes: {'90+r': 58, '87': 325}
 rr8      {'agree': 338}  opcodes: {'86': 338}
-rrsp16   {'agree': 18}  opcodes: {'90+r': 4, '87': 14}
+rrsp16   {'agree': 18}  opcodes: {'87': 14, '90+r': 4}
 rrsp32   {'agree': 18}  opcodes: {'90+r': 4, '87': 14}
-rrsp64   {'agree': 18}  opcodes: {'90+r': 4, '87': 14}
+rrsp64   {'agree': 18}  opcodes: {'87': 14, '90+r': 4}
 rrsp8    {'agree': 18}  opcodes: {'86': 18}
-total: 1877 {'agree': 1877}
+set-alias16 {'agree': 3}  opcodes: {'87': 3}
+set-alias32 {'agree': 4}  opcodes: {'87': 4}
+set-alias64 {'agree': 6}  opcodes: {'87': 6}
+set-alias8 {'agree': 5}  opcodes: {'86': 5}
+set-both16 {'agree': 29}  opcodes: {'87': 29}
+set-both32 {'agree': 29}  opcodes: {'87': 29}
+set-both64 {'agree': 29}  opcodes: {'87': 29}
+set-malias16 {'agree': 6}  opcodes: {'87': 6}
+set-malias32 {'agree': 6}  opcodes: {'87': 6}
+set-malias64 {'agree': 6}  opcodes: {'87': 6}
+set-malias8 {'agree': 6}  opcodes: {'86': 6}
+set-mem16 {'agree': 24}  opcodes: {'87': 24}
+set-mem32 {'agree': 24}  opcodes: {'87': 24}
+set-mem64 {'agree': 24}  opcodes: {'87': 24}
+set-mem8 {'agree': 28}  opcodes: {'86': 28}
+set-mode16 {'agree': 8}  opcodes: {'87': 8}
+set-mode32 {'agree': 8}  opcodes: {'87': 8}
+set-mode64 {'agree': 8}  opcodes: {'87': 8}
+set-mode8 {'agree': 8}  opcodes: {'86': 8}
+set-rr16 {'agree': 383}  opcodes: {'87': 325, '90+r': 58}
+set-rr32 {'agree': 383}  opcodes: {'90+r': 56, '87': 327}
+set-rr64 {'agree': 383}  opcodes: {'90+r': 58, '87': 325}
+set-rr8  {'agree': 338}  opcodes: {'86': 338}
+set-rrsp16 {'agree': 18}  opcodes: {'87': 14, '90+r': 4}
+set-rrsp32 {'agree': 18}  opcodes: {'87': 14, '90+r': 4}
+set-rrsp64 {'agree': 18}  opcodes: {'87': 14, '90+r': 4}
+set-rrsp8 {'agree': 18}  opcodes: {'86': 18}
+total: 3697 {'agree': 3697}
 cases without a vector: 0 []
 not agree: 0
 

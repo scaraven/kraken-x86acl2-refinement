@@ -22,7 +22,7 @@ they disagree, it says which it used.
 
 | stage | batches (set) | new cells | new (cell, mode) variants | witnesses through a headline | hardware vectors | new issues |
 |---|---|---|---|---|---|---|
-| T1 | `S_xchg` (`S_A`) | 8: `xchg r, r` and `xchg [m], r` × W8-W64 | 16: the memory cells rip-relative and base-less at address size 64, base register and base-less at address size 32 | `headline_ext_xchgHigh_witness`, `…_xchgMem_…`, `…_xchgRip_…`, `…_xchgA32_…` | 1,877 (`test/hw/t1/`), all agree | none |
+| T1 | `S_xchg` (`S_A`) | 8: `xchg r, r` and `xchg [m], r` × W8-W64 | 16: the memory cells rip-relative and base-less at address size 64, base register and base-less at address size 32 | `headline_ext_xchgHigh_witness`, `…_xchgMem_…`, `…_xchgRip_…`, `…_xchgA32_…` | 3,697 (`test/hw/t1/`; 1,877 by the stage, 1,820 `set-*` at the integration), all agree | none |
 | T2 | `S_vexA`, `S_addrAny32X` (`S_C`) | 18: `vmovaps`/`vmovdqa` 10, `shlx sarx shrx rorx` with a memory source 8 | 34 at address size 32 (S7's 20 `Enc.encX` memory cells and T2's 14, base register or none) | `headline_extX_vexA_witness`, `headline_extX_a32x_witness` | 1,440 (`t2/vec/` 640, `t2/a32/` 800): 0 fail; 174 `gp-I9` and 48 `I-7`, both known | none (I-9 seen in a second handler family) |
 | T3 | `S_t3` (`S_A`, 21 disjuncts) | 20 residue cells: `movzx`/`movsx`, `mov` W8/W16, `cmovcc` W16, `bt` W16, `lea r16`, `setcc [m8]`, `push`/`pop r16` | 0 (the byte store from `ah`..`bh` widens S7's cell) | `headline_ext_movHigh_witness`, `…_movsx_…`, `…_movImm_…`, `…_cmov_…` | 1,193 (`t3/` 1,070, `t3/p2/` 72, `t3/p3/` 51), all agree | none |
 | T4 | `S_t4Mul`, `S_t4Shxd16`, `S_t4Shxd16M`, `S_t4BtcM` (`S_A`) | 17: one-operand `mul`/`imul` on memory W8/W16 4, `imul r16, [m]` and `imul r16, [m], imm` 2, `shld`/`shrd` W16 register 4 and memory 4, `btc [m], imm8` W16/W32/W64 3 | 0 | `headline_ext_t4Mul_witness`, `…_t4Shxd16_…`, `…_t4Shxd16M_…`, `…_t4BtcM_…` | 914 (`t4/`): 717 agree, 188 `kraken-undefined`, 9 MODEL WRONG probes on `btc [m], r` (not proved) | I-110, I-111 (model) |
@@ -51,7 +51,7 @@ How the counts were checked (each at the integration head):
 - Cells under the new `RefinementForM` (`headline_extM`, over `xstepM`): 26 (U2). They are in no
   set of `headline_extX` (`D_not_extX`, `not_extX_u2_ops`).
 - (cell, mode) variants: **754 new** (T1 16, T2 34, T5 704).
-- Hardware vectors: **34,278** (T1 1,877, T2 1,440, T3 1,193, T4 914, T5 2,700, U2 26,154), each
+- Hardware vectors: **36,098** (T1 3,697, T2 1,440, T3 1,193, T4 914, T5 2,700, U2 26,154), each
   run on this CPU (AMD EPYC 9254), through Kraken and through the model (U2: through `xstepM`).
   No vector of a proved cell disagrees.
 
@@ -140,10 +140,15 @@ No `maxHeartbeats` option was added.
   the model's one-byte store (I-110) equals Kraken's operand-size store of the toggled word. At
   address size 32 the form is false (I-111). It stays out (`not_extX_upstream_ops`). Its encoder
   arm exists and is checked only by G-enc (DESIGN §4.3).
-- **T1 flags.** Of T1's 1,877 vectors, the 1,820 outside the `flags` family start with CF ZF SF OF
-  clear; the 57 `flags` vectors (one per encoding shape, at 1111, 1010 and 0101) show that `xchg`
-  keeps set flags. (The brief for this section said every T1 vector starts with the flags clear;
-  `test/hw/t1/cases.tsv` has the 57.)
+- **T1 flags (closed at the integration).** Of the stage's 1,877 vectors, the 1,820 outside the
+  `flags` family started with CF ZF SF OF clear; only the 57 `flags` vectors (one per encoding
+  shape, at 1111, 1010 and 0101) showed that `xchg` keeps set flags. (The brief for this section
+  said every T1 vector started with the flags clear; `test/hw/t1/cases.tsv` had the 57.) The
+  integration added the family `set-*` to `test/hw/t1/gen.py`: each of the 1,820 vectors again,
+  started with CF ZF SF OF = 1111. The whole file was rerun on this CPU (`run.sh WORKDIR 12`,
+  3 min 19 s): 3,697 of 3,697 agree (`test/hw/t1/run.out`); the self-test catches 366 of 366
+  store, 3,503 of 3,503 register and 3,697 of 3,697 flag mutations (`mutate.out`). The stage's
+  1,877 rows are unchanged in `cases.tsv`.
 - **I-131** (above) is open.
 - **`bsr r32` with a zero source on Intel CPUs** (DESIGN §3.8, named idealisation): the theorem
   assumes the destination is unchanged, as AMD documents; Intel may clear its upper half.
@@ -341,6 +346,10 @@ caught in 192 of 192 vectors with a store; bit 8 of a register the model wrote i
 caught in 1,777 of 1,777 vectors (in the other 100 the exchange changes no register: a W8, W16 or
 W64 register with itself, or a low and a high byte that hold the same value); a flag flipped is
 caught in 1,877 of 1,877. `hw.py` gained the `reg` mutation for this.
+
+(Integration note: `run.out`, `cmp.jsonl.gz` and `mutate.out` now hold the rerun with the 1,820
+`set-*` vectors added at the integration, 3,697 in all; the figures in this section are the
+stage's. See "Round 3 as integrated", "Known gaps".)
 
 **Defects.** None. The hardware, the model and Kraken agree on every vector, including the
 aliasing, high-byte and set-flag cases. No issue was opened (I-80 and up are unused).

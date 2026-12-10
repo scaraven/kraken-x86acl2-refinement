@@ -230,7 +230,8 @@ section, "Round 3 as integrated", gives the totals, the statement changes and th
   mode) variants). Witnesses `headline_ext_xchgHigh_witness` (`xchg ah, al`),
   `headline_ext_xchgMem_witness` (`xchg [rbx], ebx`, the register as the base),
   `headline_ext_xchgRip_witness` (rip-relative) and `headline_ext_xchgA32_witness` (address size
-  32, the register as the index). 1,877 hardware vectors in `test/hw/t1/`, all agreeing. No
+  32, the register as the index). 3,697 hardware vectors in `test/hw/t1/` (1,877 by the stage, 1,820
+  more at the integration with the flags set), all agreeing. No
   defect was found. The upstream-operation guard is narrowed to `xchg` with a memory operand at
   address size 8 or 16, or with a `rip` base at address size 32.
 - **T2** (18 cells, batch `S_vexA` in `S_C`): `vmovaps`/`vmovdqa` register-register, loads and
