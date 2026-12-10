@@ -2214,3 +2214,8 @@ end ConcreteT3b
 #check_std_axioms KrakenRefinement.Model.NarrowMov.lea16_exec_run
 #check_std_axioms KrakenRefinement.Sim.NarrowMov.lea16_instrEffect
 #check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_lea16
+-- Stage T3, pass 2: `setcc byte [m]`.
+#check_std_axioms KrakenRefinement.Model.NarrowMov.setcc_mem_exec_run
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.setccM_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.setcc_mp
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_setccM

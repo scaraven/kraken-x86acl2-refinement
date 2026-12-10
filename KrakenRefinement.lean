@@ -467,3 +467,5 @@ import KrakenRefinement.Model.Forms.Bt.Exec16
 import KrakenRefinement.Sim.Forms.Bt.Forms16
 import KrakenRefinement.Model.Forms.NarrowMov.Lea16
 import KrakenRefinement.Sim.Forms.NarrowMov.Lea16
+import KrakenRefinement.Model.Forms.NarrowMov.SetccMem
+import KrakenRefinement.Sim.Forms.NarrowMov.SetccMem
