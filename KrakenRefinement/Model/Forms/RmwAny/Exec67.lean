@@ -256,10 +256,12 @@ theorem rmw_neg_run_67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (hmem : ∀ k < sz, σ.mem[memKey (ea + BitVec.ofNat 64 k)]? = some (g k))
     {f : BitVec 32} (hf : σ.regs.get? .rflags = some f)
     {r : BitVec 64} {out : BitVec 32}
-    (hspec : ∀ σ', (gpr_arith_logic_spec sz 4 0#64 ((rbAcc sz g sz).setWidth 64) f).run σ' = .ok (r, out, 0#32) σ') :
+    (hspec : ∀ σ', (gpr_arith_logic_spec sz 4 0#64 ((rbAcc sz g sz).setWidth 64) f).run σ' = .ok
+        (r, out, 0#32) σ') :
     (one_byte_opcode_execute .Mode_64bit (pc.setWidth 48) ((pc + BitVec.ofNat 64 L).setWidth 48)
         pf rex op modrm sib).run σ =
-      (do write_user_rflags (_update_rflagsbits_cf out (if (rbAcc sz g sz).setWidth 64 = 0 then 0#1 else 1#1)) 0#32
+      (do write_user_rflags (_update_rflagsbits_cf out (if (rbAcc sz g sz).setWidth 64 = 0 then 0#1
+          else 1#1)) 0#32
           write_iptr .Mode_64bit ((pc + BitVec.ofNat 64 (L + d)).setWidth 48)).run
         { σ with mem := wrN sz σ.mem ea (r.setWidth (8 * sz)) } := by
   rw [hdisp]
@@ -273,7 +275,8 @@ theorem rmw_neg_run_67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   have hcL : Canonical (pc + BitVec.ofNat 64 L) := hc L (by omega)
   have hcn : Canonical (pc + BitVec.ofNat 64 (L + d)) := hc (L + d) (Nat.le_refl _)
   have en := zeroExtend_bits_of_int_3 (show d < 8 by omega)
-  have h1 := userMode64_flags h hf (_update_rflagsbits_cf out (if (rbAcc sz g sz).setWidth 64 = 0 then 0#1 else 1#1))
+  have h1 := userMode64_flags h hf (_update_rflagsbits_cf out (if (rbAcc sz g sz).setWidth 64 = 0
+      then 0#1 else 1#1))
   have hrip1 : ∀ X, ({ σ with regs := σ.regs.insert .rflags X } : XState).regs.get? .rip =
       some pc := fun X => by rw [get?_insert_ne (by decide)]; exact hrip
   simp only [en, add_to_iptr_off σ pc L d hcL (by omega) hcn,

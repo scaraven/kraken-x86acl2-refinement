@@ -28,12 +28,12 @@ theorem shxd_op_factsA (l imm : Bool) (pn : BitVec 4) :
 
 /-- `shld` (`l`) or `shrd [mA], r, c` at width `w`, address size 32. -/
 def ShxdMAny32 (l : Bool) (w : Width) (i : Instr) : Prop :=
-  ∃ mA r c, i = .regular .W32 w (shxdOperation l (.mem mA) (.low r w) c)
+  ∃ mA r c, mA.base ≠ some .rip ∧ i = .regular .W32 w (shxdOperation l (.mem mA) (.low r w) c)
 
 theorem instrSim_shxdMAny32 (l : Bool) (w : Width) (hw : w = .W32 ∨ w = .W64)
     (hag : ∀ [SailChoice], XAgree l w) : InstrSimFor Enc.enc (ShxdMAny32 l w) := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
-  obtain ⟨mA, r, c, rfl⟩ := hS
+  obtain ⟨mA, r, c, -, rfl⟩ := hS
   obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
   have hw8 : w ≠ .W8 := by rcases hw with rfl | rfl <;> decide
   obtain ⟨hok, hnr, -, rx, T, hrex, hT, hsh⟩ := enc_gshape32 (forms_shxdAny32 l hw8 mA r c) hbs
@@ -134,7 +134,9 @@ theorem instrSim_shxdMAny32 (l : Bool) (w : Width) (hw : w = .W32 ∨ w = .W64)
     · rw [hpcl 0 (by simpa using hl'), Nat.add_zero]
       exact rmw_shxd_cl_run_k_67 l hm hrip M n hn (by simp at hl'; omega)
         (fun j hj => hcan j (by simp at hl'; omega)) (pfA_seg _ _) (pfA_adr _ _) (pfA_lck _ _)
-        (wsz w) hsz48 hsz hmod3 (by rw [effaddr_imm_irrel _ _ _ _ _ _ _ hn5]; exact hea M (by simp; omega)) hcw _ hmb hsrc hcx hf
+        (wsz w) hsz48 hsz hmod3
+        (by rw [effaddr_imm_irrel _ _ _ _ _ _ _ hn5]; exact hea M (by simp; omega))
+        hcw _ hmb hsrc hcx hf
         (fun σ' => by rw [hacc]; exact hspec σ')
   | imm8 ce =>
     obtain ⟨hTv, -⟩ := tail_num hT

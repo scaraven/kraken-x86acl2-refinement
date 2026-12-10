@@ -16,7 +16,8 @@ open KrakenRefinement.Sim.AddrAny
 
 namespace KrakenRefinement.Sim.Rmw
 
-theorem enc_bop_mrAny32 {L : Labels} {a : Int64} {h : Enc.Hint} (o : BOp) (w : Width) (mA : AddrExpr)
+theorem enc_bop_mrAny32 {L : Labels} {a : Int64} {h : Enc.Hint} (o : BOp) (w : Width) (mA :
+    AddrExpr)
     (r : Reg w) :
     Enc.encodeAt L a h (.regular .W32 w (o.mk (.mem mA) (.regOrMem (.reg r)))) =
       (Enc.memMod .W32 h.disp mA >>= fun m =>
@@ -131,7 +132,8 @@ theorem enc_bop_miAny32 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} (o : B
       simpa [Width.bits, show (Width.W32 != Width.W64) = true from rfl] using hv
     · exact sext8_64 _ (by simpa [show (Width.W64 != Width.W64) = false from rfl] using hv)
 
-theorem enc_cop_mrAny32 {L : Labels} {a : Int64} {h : Enc.Hint} (o : COp) (w : Width) (mA : AddrExpr)
+theorem enc_cop_mrAny32 {L : Labels} {a : Int64} {h : Enc.Hint} (o : COp) (w : Width) (mA :
+    AddrExpr)
     (r : Reg w) :
     Enc.encodeAt L a h (.regular .W32 w (o.mk (.mem mA) (.regOrMem (.reg r)))) =
       (Enc.memMod .W32 h.disp mA >>= fun m =>
@@ -368,7 +370,8 @@ theorem enc_sop_mwAny32 {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} (o : S
     · obtain ⟨rfl, hv⟩ := tail_num hT
       exact ⟨_, _, rx, hrex, hsh, .inr ⟨rfl, rfl, hv⟩⟩
 
-theorem forms_shxdAny32 {L : Labels} {a : Int64} {h : Enc.Hint} (l : Bool) {w : Width} (hw : w ≠ .W8)
+theorem forms_shxdAny32 {L : Labels} {a : Int64} {h : Enc.Hint} (l : Bool) {w : Width} (hw : w ≠
+    .W8)
     (mA : AddrExpr) (r : Reg64) (c : ShiftCountExpr) :
     Enc.encodeAt L a h (.regular .W32 w
         (shxdOperation l (.mem mA) (.low r w) c)) =

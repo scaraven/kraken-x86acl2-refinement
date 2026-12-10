@@ -20,12 +20,12 @@ namespace KrakenRefinement.Sim.Rmw
 
 /-- `o [mA], c` at width `w`, address size 32. -/
 def SopMAny32 (o : SOp) (w : Width) (i : Instr) : Prop :=
-  ∃ mA c, i = .regular .W32 w (o.mk (.mem mA) c)
+  ∃ mA c, mA.base ≠ some .rip ∧ i = .regular .W32 w (o.mk (.mem mA) c)
 
 theorem instrSim_sopMAny32 (o : SOp) (w : Width) (hw : w = .W32 ∨ w = .W64)
     (hag : ∀ [SailChoice], SAgree o w) : InstrSimFor Enc.enc (SopMAny32 o w) := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
-  obtain ⟨mA, c, rfl⟩ := hS
+  obtain ⟨mA, c, -, rfl⟩ := hS
   obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
   have hw8 : w ≠ .W8 := by rcases hw with rfl | rfl <;> decide
   obtain ⟨hok, hnr, -, opc, T, rx, hrex, hsh, hcnt⟩ := enc_sop_mAny32 o hw8 mA c hbs

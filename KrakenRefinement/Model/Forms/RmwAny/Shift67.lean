@@ -330,7 +330,8 @@ theorem rmw_grp2_one_run_67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     WurStore (one_byte_opcode_execute .Mode_64bit (pc.setWidth 48)
         ((pc + BitVec.ofNat 64 L).setWidth 48) pf rex 0xD1#8 modrm sib) σ f out undef
       (wrN sz σ.mem ea (res.setWidth (8 * sz))) (pc + BitVec.ofNat 64 (L + d)) := by
-  obtain ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1, hw⟩ := write_user_rflags_ex out undef hf
+  obtain ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1,
+      hw⟩ := write_user_rflags_ex out undef hf
   refine ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1, ?_⟩
   rw [dispatch_D1_raw, grp2_exec _ _ _ _ _ _ _ _ hlck (digit_ne6 hk hreg)]
   have hm3 : (_get_modr_m_mod modrm == 3#2) = false := by simpa using hmod3
@@ -386,12 +387,14 @@ theorem rmw_grp2_cl_run_67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     {f : BitVec 32} (hf : σ.regs.get? .rflags = some f)
     {res : BitVec 64} {out undef : BitVec 32}
     (hspec : ∀ σ', (shiftSpecX k sz ((rbAcc sz g sz).setWidth 64)
-      (Sail.BitVec.truncate (bits_of_int (cmask rex) 256 &&& Sail.BitVec.zeroExtend (cx.setWidth 8) 256) 6)
+      (Sail.BitVec.truncate (bits_of_int (cmask rex) 256 &&& Sail.BitVec.zeroExtend (cx.setWidth 8)
+          256) 6)
       f).run σ' = .ok (res, out, undef) σ') :
     WurStore (one_byte_opcode_execute .Mode_64bit (pc.setWidth 48)
         ((pc + BitVec.ofNat 64 L).setWidth 48) pf rex 0xD3#8 modrm sib) σ f out undef
       (wrN sz σ.mem ea (res.setWidth (8 * sz))) (pc + BitVec.ofNat 64 (L + d)) := by
-  obtain ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1, hw⟩ := write_user_rflags_ex out undef hf
+  obtain ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1,
+      hw⟩ := write_user_rflags_ex out undef hf
   refine ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1, ?_⟩
   rw [dispatch_D3_raw, grp2_exec _ _ _ _ _ _ _ _ hlck (digit_ne6 hk hreg)]
   have hm3 : (_get_modr_m_mod modrm == 3#2) = false := by simpa using hmod3
@@ -413,7 +416,8 @@ theorem rmw_grp2_cl_run_67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     h.of_regs (fun _ hk => get?_insert_ne (Model.not_tracked_ne hk).1.symm) hf
       Std.ExtDHashMap.get?_insert_self (updFlags_mask ..).symm
   have hcx' : gprGet? σ.regs (regOfIdx 1#4) = some cx := hcx
-  simp only [show eq_bits_nat (211#8) 208 = false from rfl, show eq_bits_nat (211#8) 209 = false from rfl,
+  simp only [show eq_bits_nat (211#8) 208 = false from rfl, show eq_bits_nat (211#8) 209 = false
+      from rfl,
     show eq_bits_nat (211#8) 210 = false from rfl, show eq_bits_nat (211#8) 211 = true from rfl,
     Bool.false_eq_true, ↓reduceIte]
   simp only [en, add_to_iptr_off σ pc L d hcL (by omega) hcn, eq_bits_nat, run_pure,
@@ -451,7 +455,8 @@ theorem rmw_grp2b_one_run_67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     WurStore (one_byte_opcode_execute .Mode_64bit (pc.setWidth 48)
         ((pc + BitVec.ofNat 64 L).setWidth 48) pf rex 0xD0#8 modrm sib) σ f out undef
       (wrN 1 σ.mem ea (res.setWidth (8 * 1))) (pc + BitVec.ofNat 64 (L + d)) := by
-  obtain ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1, hw⟩ := write_user_rflags_ex out undef hf
+  obtain ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1,
+      hw⟩ := write_user_rflags_ex out undef hf
   refine ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1, ?_⟩
   rw [dispatch_D0_raw, grp2_exec _ _ _ _ _ _ _ _ hlck (digit_ne6 hk hreg)]
   have hm3 : (_get_modr_m_mod modrm == 3#2) = false := by simpa using hmod3
@@ -510,7 +515,8 @@ theorem rmw_grp2b_cl_run_67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     WurStore (one_byte_opcode_execute .Mode_64bit (pc.setWidth 48)
         ((pc + BitVec.ofNat 64 L).setWidth 48) pf rex 0xD2#8 modrm sib) σ f out undef
       (wrN 1 σ.mem ea (res.setWidth (8 * 1))) (pc + BitVec.ofNat 64 (L + d)) := by
-  obtain ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1, hw⟩ := write_user_rflags_ex out undef hf
+  obtain ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1,
+      hw⟩ := write_user_rflags_ex out undef hf
   refine ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1, ?_⟩
   rw [dispatch_D2_raw, grp2_exec _ _ _ _ _ _ _ _ hlck (digit_ne6 hk hreg)]
   have hm3 : (_get_modr_m_mod modrm == 3#2) = false := by simpa using hmod3
@@ -534,7 +540,8 @@ theorem rmw_grp2b_cl_run_67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     h.of_regs (fun _ hk => get?_insert_ne (Model.not_tracked_ne hk).1.symm) hf
       Std.ExtDHashMap.get?_insert_self (updFlags_mask ..).symm
   have hcx' : gprGet? σ.regs (regOfIdx 1#4) = some cx := hcx
-  simp only [show eq_bits_nat (210#8) 208 = false from rfl, show eq_bits_nat (210#8) 209 = false from rfl,
+  simp only [show eq_bits_nat (210#8) 208 = false from rfl, show eq_bits_nat (210#8) 209 = false
+      from rfl,
     show eq_bits_nat (210#8) 210 = true from rfl,
     Bool.false_eq_true, ↓reduceIte]
   simp only [en, add_to_iptr_off σ pc L d hcL (by omega) hcn, eq_bits_nat, run_pure,

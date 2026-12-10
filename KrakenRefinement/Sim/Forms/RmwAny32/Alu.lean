@@ -19,21 +19,21 @@ open KrakenRefinement.Sim.Narrow KrakenRefinement.Sim.NarrowMem KrakenRefinement
 
 namespace KrakenRefinement.Sim.Rmw
 
-/-- `op [mA], r` at width `w`, address size 32, any operand `mA`. -/
+/-- `op [mA], r` at width `w`, address size 32, any operand `mA` but a `rip` base. -/
 def BopMRAny32 (o : BOp) (w : Width) (i : Instr) : Prop :=
-  ∃ mA r, i = .regular .W32 w (o.mk (.mem mA) (.regOrMem (.reg r)))
+  ∃ mA r, mA.base ≠ some .rip ∧ i = .regular .W32 w (o.mk (.mem mA) (.regOrMem (.reg r)))
 
-/-- `op r, [mA]` at width `w`, address size 32, any operand `mA`. -/
+/-- `op r, [mA]` at width `w`, address size 32, any operand `mA` but a `rip` base. -/
 def BopRMAny32 (o : BOp) (w : Width) (i : Instr) : Prop :=
-  ∃ r mA, i = .regular .W32 w (o.mk (.reg r) (.regOrMem (.mem mA)))
+  ∃ r mA, mA.base ≠ some .rip ∧ i = .regular .W32 w (o.mk (.reg r) (.regOrMem (.mem mA)))
 
-/-- `op [mA], imm` at width `w`, address size 32, any operand `mA`. -/
+/-- `op [mA], imm` at width `w`, address size 32, any operand `mA` but a `rip` base. -/
 def BopMIAny32 (o : BOp) (w : Width) (i : Instr) : Prop :=
-  ∃ mA c, i = .regular .W32 w (o.mk (.mem mA) (.imm c))
+  ∃ mA c, mA.base ≠ some .rip ∧ i = .regular .W32 w (o.mk (.mem mA) (.imm c))
 
 theorem instrSim_bopMRAny32 (o : BOp) (w : Width) : InstrSimFor Enc.enc (BopMRAny32 o w) := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
-  obtain ⟨mA, r, rfl⟩ := hS
+  obtain ⟨mA, r, -, rfl⟩ := hS
   obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
   obtain ⟨hok, hnr, -, rx, T, hrex, hT, hsh⟩ := enc_gshape32 (enc_bop_mrAny32 o w mA r) hbs
   have hT0 := tail_nil hT
@@ -72,7 +72,7 @@ theorem instrSim_bopMRAny32 (o : BOp) (w : Width) : InstrSimFor Enc.enc (BopMRAn
 
 theorem instrSim_bopRMAny32 (o : BOp) (w : Width) : InstrSimFor Enc.enc (BopRMAny32 o w) := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
-  obtain ⟨r, mA, rfl⟩ := hS
+  obtain ⟨r, mA, -, rfl⟩ := hS
   obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
   obtain ⟨hok, hnr, -, rx, T, hrex, hT, hsh⟩ := enc_gshape32 (enc_bop_rmAny32 o w r mA) hbs
   have hT0 := tail_nil hT
@@ -135,7 +135,7 @@ theorem instrSim_bopRMAny32 (o : BOp) (w : Width) : InstrSimFor Enc.enc (BopRMAn
 
 theorem instrSim_bopMIAny32 (o : BOp) (w : Width) : InstrSimFor Enc.enc (BopMIAny32 o w) := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
-  obtain ⟨mA, c, rfl⟩ := hS
+  obtain ⟨mA, c, -, rfl⟩ := hS
   obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
   obtain ⟨hok, hnr, -, opc, isz, rx, hrex, hsh, hmi⟩ := enc_bop_miAny32 o w mA c hbs
   generalize hv : (@ConstExpr.interp! _ c ⟨(ctxAt Enc.enc hints k).addr,

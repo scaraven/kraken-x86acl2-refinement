@@ -248,7 +248,8 @@ theorem sop_mem_any32 (k : Nat) {w : Width} (o : SOp) (mA : AddrExpr) (c : Shift
         Effects.All] at h
       exact h of
 
-theorem shxd_mem_any32 (k : Nat) {w : Width} (hw : w = .W32 ∨ w = .W64) (l : Bool) (mA : AddrExpr) (r
+theorem shxd_mem_any32 (k : Nat) {w : Width} (hw : w = .W32 ∨ w = .W64) (l : Bool) (mA :
+    AddrExpr) (r
     : Reg64) (c : ShiftCountExpr) (dat : MachineData)
     (P : MachineState → Prop)
     (h : (instrEffect k (.regular .W32 w

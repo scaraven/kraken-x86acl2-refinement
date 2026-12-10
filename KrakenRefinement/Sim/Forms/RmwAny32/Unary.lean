@@ -20,11 +20,11 @@ namespace KrakenRefinement.Sim.Rmw
 
 /-- `u [mA]` at width `w`, address size 32. -/
 def UopMAny32 (u : UOp) (w : Width) (i : Instr) : Prop :=
-  ∃ mA, i = .regular .W32 w (u.mk (.mem mA))
+  ∃ mA, mA.base ≠ some .rip ∧ i = .regular .W32 w (u.mk (.mem mA))
 
 theorem instrSim_uopMAny32 (u : UOp) (w : Width) : InstrSimFor Enc.enc (UopMAny32 u w) := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
-  obtain ⟨mA, rfl⟩ := hS
+  obtain ⟨mA, -, rfl⟩ := hS
   obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
   obtain ⟨hok, hnr, -, rx, T, hrex, hT, hsh⟩ := enc_gshape32 (enc_uop_memAny32 u w mA) hbs
   have hT0 := tail_nil hT

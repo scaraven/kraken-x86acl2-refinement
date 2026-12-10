@@ -20,19 +20,19 @@ namespace KrakenRefinement.Sim.Rmw
 
 /-- `op [mA], r` at width `w`, address size 32 (`adc`, `sbb`). -/
 def CopMRAny32 (o : COp) (w : Width) (i : Instr) : Prop :=
-  ∃ mA r, i = .regular .W32 w (o.mk (.mem mA) (.regOrMem (.reg r)))
+  ∃ mA r, mA.base ≠ some .rip ∧ i = .regular .W32 w (o.mk (.mem mA) (.regOrMem (.reg r)))
 
 /-- `op r, [mA]` at width `w`, address size 32. -/
 def CopRMAny32 (o : COp) (w : Width) (i : Instr) : Prop :=
-  ∃ r mA, i = .regular .W32 w (o.mk (.reg r) (.regOrMem (.mem mA)))
+  ∃ r mA, mA.base ≠ some .rip ∧ i = .regular .W32 w (o.mk (.reg r) (.regOrMem (.mem mA)))
 
 /-- `op [mA], imm` at width `w`, address size 32. -/
 def CopMIAny32 (o : COp) (w : Width) (i : Instr) : Prop :=
-  ∃ mA c, i = .regular .W32 w (o.mk (.mem mA) (.imm c))
+  ∃ mA c, mA.base ≠ some .rip ∧ i = .regular .W32 w (o.mk (.mem mA) (.imm c))
 
 theorem instrSim_copMRAny32 (o : COp) (w : Width) : InstrSimFor Enc.enc (CopMRAny32 o w) := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
-  obtain ⟨mA, r, rfl⟩ := hS
+  obtain ⟨mA, r, -, rfl⟩ := hS
   obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
   obtain ⟨hok, hnr, -, rx, T, hrex, hT, hsh⟩ := enc_gshape32 (enc_cop_mrAny32 o w mA r) hbs
   have hT0 := tail_nil hT
@@ -71,7 +71,7 @@ theorem instrSim_copMRAny32 (o : COp) (w : Width) : InstrSimFor Enc.enc (CopMRAn
 
 theorem instrSim_copRMAny32 (o : COp) (w : Width) : InstrSimFor Enc.enc (CopRMAny32 o w) := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
-  obtain ⟨r, mA, rfl⟩ := hS
+  obtain ⟨r, mA, -, rfl⟩ := hS
   obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
   obtain ⟨hok, hnr, -, rx, T, hrex, hT, hsh⟩ := enc_gshape32 (enc_cop_rmAny32 o w r mA) hbs
   have hT0 := tail_nil hT
@@ -110,7 +110,7 @@ theorem instrSim_copRMAny32 (o : COp) (w : Width) : InstrSimFor Enc.enc (CopRMAn
 
 theorem instrSim_copMIAny32 (o : COp) (w : Width) : InstrSimFor Enc.enc (CopMIAny32 o w) := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
-  obtain ⟨mA, c, rfl⟩ := hS
+  obtain ⟨mA, c, -, rfl⟩ := hS
   obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
   obtain ⟨hok, hnr, -, opc, isz, rx, hrex, hsh, hmi⟩ := enc_cop_miAny32 o w mA c hbs
   generalize hv : (@ConstExpr.interp! _ c ⟨(ctxAt Enc.enc hints k).addr,
