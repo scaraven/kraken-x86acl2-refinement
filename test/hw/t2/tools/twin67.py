@@ -14,7 +14,7 @@ The NEWNAME defaults to NAME + `67`. The output still has to be checked by Lean.
 import re
 import sys
 
-RENAME = ['operand_zmm_mem_run_ac', 'operand_zmm_mem_run', 'operand_xmm_mem_run', 'vex2_decode_run', 'vex3_decode_run',
+RENAME = ['operand_xmm_mem_run_imm', 'operand_zmm_mem_run_ac', 'operand_zmm_mem_run', 'operand_xmm_mem_run', 'vex2_decode_run', 'vex3_decode_run',
           'vex2_decode_sib_run', 'vex3_decode_sib_run', 'vex3_decode_run3', 'vex3_decode_sib_run3']
 STARTS = ('theorem ', 'def ', 'abbrev ', 'end ', '/--', '/-!', 'omit ', 'section', 'lemma ',
           '@[', 'private ', 'variable', 'namespace', 'open ', 'set_option')
