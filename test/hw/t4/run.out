@@ -1,0 +1,61 @@
+vectors: 914 of 914 cases
+{"mutation": null, "classes": {"agree": 785, "KRAKEN WRONG": 120, "MODEL WRONG": 9}, "missing_results": 0, "model_frame_false": 0}
+btca32 probe         8  {'agree': 5, 'MODEL WRONG': 3}
+btcmi16             26  {'agree': 26}
+btcmi16 probe        1  {'agree': 1}
+btcmi32             26  {'agree': 26}
+btcmi32 probe        1  {'agree': 1}
+btcmi64             26  {'agree': 26}
+btcmi64 probe        1  {'agree': 1}
+btcmr16             38  {'agree': 38}
+btcmr16 probe        2  {'MODEL WRONG': 2}
+btcmr32             32  {'agree': 32}
+btcmr32 probe        2  {'MODEL WRONG': 2}
+btcmr64             28  {'agree': 28}
+btcmr64 probe        8  {'MODEL WRONG': 2, 'agree': 6}
+imul16rm            23  {'agree': 23}
+imul16rmi           40  {'agree': 40}
+imulm16             28  {'agree': 28}
+imulm16 probe        1  {'agree': 1}
+imulm8              28  {'agree': 28}
+imulm8 probe         1  {'agree': 1}
+mulm16              28  {'agree': 28}
+mulm16 probe         1  {'agree': 1}
+mulm8               28  {'agree': 28}
+mulm8 probe          1  {'agree': 1}
+shld16m            134  {'agree': 87, 'kraken-undefined': 47}
+shld16r            134  {'agree': 87, 'kraken-undefined': 47}
+shrd16m            134  {'agree': 87, 'kraken-undefined': 47}
+shrd16r            134  {'agree': 87, 'kraken-undefined': 47}
+total 914 {'agree': 717, 'MODEL WRONG': 9, 'kraken-undefined': 188}
+shld/shrd W16 rows at a masked count above 16: 188; the model's result undefined (differs between choice sources) in 188; model = CPU off the undefined bits in 188
+-in rows neither agree nor kraken-undefined: 0
+
+probe rows: 27
+  btcmi32-heapend-probe              btcl $0, (%rdi)                    agree: hw fault sig11 code1 addr0x7ffe00002000, model fault [], kraken fails []
+  btca32-imm-probe                   btcl $5, (%eax)                    agree: hw ok, model ok [], kraken ok []
+  btca32-imm-hi-probe                btcq $63, (%eax)                   agree: hw ok, model ok [], kraken ok []
+  imulm8-fault-probe                 imulb (%rdi)                       agree: hw fault sig11 code1 addr0x7ffe00004000, model fault [], kraken fails []
+  btcmi64-heapend-probe              btcq $0, (%rdi)                    agree: hw fault sig11 code1 addr0x7ffe00002000, model fault [], kraken fails []
+  mulm8-fault-probe                  mulb (%rdi)                        agree: hw fault sig11 code1 addr0x7ffe00004000, model fault [], kraken fails []
+  btcmr32-heapend-probe              btcl %ecx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x7ffe00002000, model ok ['hardware faults, model does not'], kraken fails []
+  btcmr64-heapend-probe              btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x7ffe00002000, model ok ['hardware faults, model does not'], kraken fails []
+  btcmr32-heapstart-probe            btcl %ecx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x7ffe00000ffd, model ok ['hardware faults, model does not'], kraken fails []
+  btcmr64-heapstart-probe            btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x7ffe00000ff9, model ok ['hardware faults, model does not'], kraken fails []
+  btcmr16-heapend-probe              btcw %cx, (%rdi)                   MODEL WRONG: hw fault sig11 code1 addr0x7ffe00002000, model ok ['hardware faults, model does not'], kraken fails []
+  btca32-reg-probe                   btcl %ecx, (%eax)                  agree: hw ok, model ok [], kraken ok []
+  imulm16-fault-probe                imulw (%rdi)                       agree: hw fault sig11 code1 addr0x7ffe00004000, model fault [], kraken fails []
+  btcmr16-heapstart-probe            btcw %cx, (%rdi)                   MODEL WRONG: hw fault sig11 code1 addr0x7ffe00000fff, model ok ['hardware faults, model does not'], kraken fails []
+  btca32-reg-hi-probe                btcl %ecx, (%eax)                  agree: hw ok, model ok [], kraken ok []
+  btcmr64-o10000000000-0000-probe    btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x801e00001800, model fault [], kraken fails []
+  btca32-reg-neg-probe               btcl %ecx, (%eax)                  agree: hw ok, model ok [], kraken ok []
+  mulm16-fault-probe                 mulw (%rdi)                        agree: hw fault sig11 code1 addr0x7ffe00004000, model fault [], kraken fails []
+  btcmi16-heapend-probe              btcw $0, (%rdi)                    agree: hw fault sig11 code1 addr0x7ffe00002000, model fault [], kraken fails []
+  btcmr64-o10000000000-1111-probe    btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x801e00001800, model fault [], kraken fails []
+  btca32-reg-wrapdown-probe          btcl %ecx, (%eax)                  MODEL WRONG: hw ok, model fault ['model faults, hardware does not'], kraken ok []
+  btcmr64-o4000000000000000-0000-probe btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  btcmr64-om8000000000000000-0000-probe btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  btca32-regw-wrapdown-probe         btcw %cx, (%eax)                   MODEL WRONG: hw ok, model fault ['model faults, hardware does not'], kraken ok []
+  btcmr64-o4000000000000000-1111-probe btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  btcmr64-om8000000000000000-1111-probe btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  btca32-reg-wrapup-probe            btcl %ecx, (%eax)                  MODEL WRONG: hw ok, model fault ['model faults, hardware does not'], kraken ok []

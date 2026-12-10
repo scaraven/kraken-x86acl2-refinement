@@ -1,0 +1,5 @@
+0 {'rax': '0x11111111111181f3', 'rcx': '0xcccccccccccc0021', 'rdx': '0xdddddddddddda5c3', 'rbx': '0xbbbbbbbbbbbb7001', 'rsi': '0x123456789abc4de7', 'r9': '0x9999999999993c5a', 'r10': '0xaaaaaaaaaaaa0f0f'}
+1 {'rax': '0x1111111111111f30', 'rcx': '0xcccccccccccc0021', 'rdx': '0xdddddddddddda5c3', 'rbx': '0xbbbbbbbbbbbb7001', 'rsi': '0x123456789abc4de7', 'r9': '0x9999999999993c5a', 'r10': '0xaaaaaaaaaaaa0f0f'}
+2 {'rax': '0x1111111111111f30', 'rcx': '0xcccccccccccc0021', 'rdx': '0xdddddddddddd4b86', 'rbx': '0xbbbbbbbbbbbb7001', 'rsi': '0x123456789abc4de7', 'r9': '0x9999999999993c5a', 'r10': '0xaaaaaaaaaaaa0f0f'}
+3 {'rax': '0x1111111111111f30', 'rcx': '0xcccccccccccc0021', 'rdx': '0xdddddddddddd4b86', 'rbx': '0xbbbbbbbbbbbb3800', 'rsi': '0x123456789abc4de7', 'r9': '0x9999999999993c5a', 'r10': '0xaaaaaaaaaaaa0f0f'}
+directive 3: shrd r9w, r10w, 20: masked count 20 > 16: r9's low word undefined

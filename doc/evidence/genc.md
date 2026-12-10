@@ -273,6 +273,21 @@ directed and 2958 random (README, "Mode x").
   its own, on ten `{vex3}` texts (maps `0f`/`0f38`, VEX.R/X/B, SIB, `mulx`), and two negative
   `pshufd` immediates: `encodeAtX` equals GNU as and LLVM MC on all 12.
 
+## Stage T4 (round 3): `btc` with a memory destination (`test/genc/t4/`)
+
+Stage T4 added the encoder arm `Enc.btcAnyOp` (`0f bb /r` and `0f ba /7 ib` with a memory
+destination). `BtcMem.lean` prints 3,630 fixed rows: `btc` at widths 64, 32 and 16, address sizes
+64 and 32, on 51 memory operands (every base register with no displacement, a byte and a dword
+displacement; an index with each scale; `rip`-relative; index only; absolute), with the offset
+registers `rax`, `rcx`, `r9`, `r15` and the immediates 0, 1, 7, 31, 63, 127, 255.
+`btcm_check.py` (command in its header) assembles the texts with GNU as and LLVM MC; result
+`btcm_check.out`:
+* 3,597 rows encode; the 33 that do not are `64(%rip)` at address size 64, where the shared
+  `Enc.memMod` needs a label to resolve a `rip` displacement (the same for every operation).
+* GNU as and LLVM MC each agree with `encodeAt` on 3,564 rows and differ on none. The other 33
+  are the absolute rows at address size 32: the AT&T text cannot show the address size there,
+  and `encodeAt`'s bytes are the assembler's with a `67` prefix in front (cause F4 above).
+
 ## Caveats
 
 * Two seeds (1 and 2), 3000 instructions and 600 data words each. Shapes outside the generator

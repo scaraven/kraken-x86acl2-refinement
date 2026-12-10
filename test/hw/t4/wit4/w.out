@@ -1,0 +1,4 @@
+addr 0x600000 width 16 bit 3 cf 0 new 0x123c
+addr 0x600004 width 32 bit 1 cf 1 new 0x89abcded
+addr 0x600008 width 64 bit 63 cf 0 new 0x8123456789abcdef
+3c 12 00 00 ed cd ab 89 ef cd ab 89 67 45 23 81

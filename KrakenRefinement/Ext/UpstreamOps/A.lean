@@ -73,9 +73,18 @@ theorem xchg_not_upstreamOp : ∀ i, Sim.Xchg.S_xchg i → upstreamOpB i = false
 /-- No instruction of `S_A` has an operation upstream Kraken added, except the forms stages S1, S3
 and T1 proved. -/
 theorem t3_not_upstreamOp : ∀ i, Sim.T3.S_t3 i → upstreamOpB i = false := by upstream_guard
+theorem t4Mul_not_upstreamOp : ∀ i, Sim.T4.S_t4Mul i → upstreamOpB i = false := by upstream_guard
+
+theorem t4Shxd16_not_upstreamOp : ∀ i, Sim.T4.S_t4Shxd16 i → upstreamOpB i = false := by upstream_guard
+
+theorem t4Shxd16M_not_upstreamOp : ∀ i, Sim.T4.S_t4Shxd16M i → upstreamOpB i = false := by
+  upstream_guard
+
+theorem t4BtcM_not_upstreamOp : ∀ i, Sim.T4.S_t4BtcM i → upstreamOpB i = false := by
+  upstream_guard
 
 /-- No instruction of `S_A` has an operation upstream Kraken added, except the forms stages S1 and
-S3 proved. -/
+S3 and round 3 stage T4 (`btc [m], imm8`) proved. -/
 theorem A_not_upstreamOp : ∀ i, S_A i → upstreamOpB i = false := by
   intro i h
   unfold S_A at h
@@ -106,5 +115,9 @@ theorem A_not_upstreamOp : ∀ i, S_A i → upstreamOpB i = false := by
     addrAny_not_upstreamOp,
     xchg_not_upstreamOp,
     t3_not_upstreamOp]
+    t4Mul_not_upstreamOp,
+    t4Shxd16_not_upstreamOp,
+    t4Shxd16M_not_upstreamOp,
+    t4BtcM_not_upstreamOp]
 
 end KrakenRefinement.Ext

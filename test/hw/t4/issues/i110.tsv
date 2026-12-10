@@ -1,0 +1,6 @@
+btcmr16-heapend-probe	btcw %cx, (%rdi)	rdi=0x7ffe00001fff	0000
+btcmr16-heapstart-probe	btcw %cx, (%rdi)	rdi=0x7ffe00001001,rcx=0xffff	0000
+btcmr32-heapend-probe	btcl %ecx, (%rdi)	rdi=0x7ffe00001fff	0000
+btcmr32-heapstart-probe	btcl %ecx, (%rdi)	rdi=0x7ffe00001001,rcx=0xffffffff	0000
+btcmr64-heapend-probe	btcq %rcx, (%rdi)	rdi=0x7ffe00001fff	0000
+btcmr64-heapstart-probe	btcq %rcx, (%rdi)	rdi=0x7ffe00001001,rcx=0xffffffffffffffff	0000

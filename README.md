@@ -245,6 +245,21 @@ Each stage of round 3 is recorded in [doc/design/EXTEND-3.md](doc/design/EXTEND-
   Kraken step of `mov ah, bl`, of `movsx cx, dh` and of `mov ah, 0x80`. It adds 1193 hardware
   vectors (`test/hw/t3/`, `t3/p2/`, `t3/p3/`). CPU, Kraken and the model agree on all of them. It
   found no new defect.
+- **Stage T4** ([doc/design/EXTEND-3.md](doc/design/EXTEND-3.md), "Stage T4 as landed"): batch
+  `S_t4Mul` in `S_A`, 6 cells: one-operand `mul`/`imul` on a byte and on a word in memory, and
+  `imul r16, word [m]` and `imul r16, word [m], imm`, at address size 64 with a base register and
+  an optional index; witness `headline_ext_t4Mul_witness`. Encoder: `btc` with a memory
+  destination (G-enc rows `test/genc/t4/`). 914 hardware vectors (`test/hw/t4/`): every row of a
+  proved cell agrees; the `shld`/`shrd` W16 rows agree or, at a count above 16, are undefined in
+  Kraken; the `btc [m]` rows agree except 9 probes that found two model defects in
+  `btc [m], r` (I-110, I-111). Pass 2: batch `S_t4Shxd16` in `S_A`, 4 cells: `shld`/`shrd`
+  r16, r16 by imm8 and by `cl` at every count (above 16 Kraken's undefined value and status are
+  instantiated with the model's draws); witness `headline_ext_t4Shxd16_witness`. Pass 3: batch
+  `S_t4Shxd16M` in `S_A`, 4 cells: `shld`/`shrd word [m], r16` by imm8 and by `cl` at every
+  count; witness `headline_ext_t4Shxd16M_witness`. Also pass 3: batch `S_t4BtcM` in `S_A`, 3
+  cells, `btc [m], imm8` at 16, 32 and 64 bits (`upstreamOpB` and `not_extX_upstream_ops`
+  narrowed to the `btc [m]` forms that stay out); witness `headline_ext_t4BtcM_witness`. Not
+  done: `btc [m], r` (3 cells).
 
 ## Design
 

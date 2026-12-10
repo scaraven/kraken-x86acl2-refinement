@@ -1,0 +1,11 @@
+
+w.o:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000000000 <.text>:
+   0:	66 0f a4 0e 04       	shld   WORD PTR [rsi],cx,0x4
+   5:	66 0f a5 56 02       	shld   WORD PTR [rsi+0x2],dx,cl
+   a:	66 42 0f ad 5c 46 02 	shrd   WORD PTR [rsi+r8*2+0x2],bx,cl
+  11:	66 44 0f ac 56 06 14 	shrd   WORD PTR [rsi+0x6],r10w,0x14

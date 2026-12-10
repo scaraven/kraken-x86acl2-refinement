@@ -103,6 +103,14 @@ import KrakenRefinement.Sim.Lib.Sse67Decode
 import KrakenRefinement.Sim.Lib.Vec67Decode
 import KrakenRefinement.Ext.T3
 import KrakenRefinement.Ext.T3Witness
+import KrakenRefinement.Ext.T4Mul
+import KrakenRefinement.Ext.T4MulWitness
+import KrakenRefinement.Ext.T4Shxd16
+import KrakenRefinement.Ext.T4Shxd16Witness
+import KrakenRefinement.Ext.T4Shxd16M
+import KrakenRefinement.Ext.T4Shxd16MWitness
+import KrakenRefinement.Ext.T4BtcM
+import KrakenRefinement.Ext.T4BtcMWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -2589,3 +2597,88 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_cmov_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteT3c
+/-! Round 3, stage T4: `S_t4Mul` (mul/imul with a memory operand at widths 8 and 16). -/
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_nmulM8
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_nmulM16
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_imulRM16
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_imulRMI16
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_t4Mul
+#check_std_axioms KrakenRefinement.Sim.T4.Classify.t4MulB_sound
+#check_std_axioms KrakenRefinement.Model.T4.nmul8m_exec_run
+#check_std_axioms KrakenRefinement.Model.T4.nimul8m_exec_run
+#check_std_axioms KrakenRefinement.Model.T4.nmul16m_exec_run
+#check_std_axioms KrakenRefinement.Model.T4.nimul16m_exec_run
+#check_std_axioms KrakenRefinement.Model.T4.nimul_rm16m_exec_run
+#check_std_axioms KrakenRefinement.Model.T4.nimul_rmi16m_exec_run
+#check_std_axioms KrakenRefinement.Ext.t4Mul_le_ext
+#check_std_axioms KrakenRefinement.Ext.progIn_ext_of_t4Mul
+#check_std_axioms KrakenRefinement.Ext.t4MulProg_classified
+#check_std_axioms KrakenRefinement.Ext.t4MulB_rejects
+#check_std_axioms KrakenRefinement.Ext.t4Mul_not_upstreamOp
+#check_std_axioms KrakenRefinement.Ext.t4MulImage_check
+#check_std_axioms KrakenRefinement.Ext.t4Mul_run
+#check_std_axioms KrakenRefinement.Ext.headline_ext_t4Mul_witness
+/-! Round 3, stage T4 pass 2: `S_t4Shxd16` (shld/shrd r16, r16, imm8/cl, every count). -/
+#check_std_axioms KrakenRefinement.Model.T4.shld16_spec_zero
+#check_std_axioms KrakenRefinement.Model.T4.shld16_spec_one
+#check_std_axioms KrakenRefinement.Model.T4.shld16_spec_mid
+#check_std_axioms KrakenRefinement.Model.T4.shld16_spec_big
+#check_std_axioms KrakenRefinement.Model.T4.shrd16_spec_zero
+#check_std_axioms KrakenRefinement.Model.T4.shrd16_spec_one
+#check_std_axioms KrakenRefinement.Model.T4.shrd16_spec_mid
+#check_std_axioms KrakenRefinement.Model.T4.shrd16_spec_big
+#check_std_axioms KrakenRefinement.Model.T4.shxd16_ib_exec_run
+#check_std_axioms KrakenRefinement.Model.T4.shxd16_cl_exec_run
+#check_std_axioms KrakenRefinement.Sim.T4.shxd16_sim
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_shxdI16
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_shxdCL16
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_t4Shxd16
+#check_std_axioms KrakenRefinement.Sim.T4.Classify.t4Shxd16B_sound
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16_le_ext
+#check_std_axioms KrakenRefinement.Ext.progIn_ext_of_t4Shxd16
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16Prog_classified
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16B_rejects
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16_not_upstreamOp
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16Image_check
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16_run
+#check_std_axioms KrakenRefinement.Ext.headline_ext_t4Shxd16_witness
+/-! Round 3, stage T4 pass 3: `S_t4Shxd16M` (shld/shrd word [m], r16, imm8/cl, every count). -/
+#check_std_axioms KrakenRefinement.Model.T4.rmw_shxd16_ib_run
+#check_std_axioms KrakenRefinement.Model.T4.rmw_shxd16_cl_run
+#check_std_axioms KrakenRefinement.Sim.T4.shxd16_mem_all
+#check_std_axioms KrakenRefinement.Sim.T4.xagree16
+#check_std_axioms KrakenRefinement.Sim.T4.shxd_66_mem
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_shxdM16
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_shxdMI16
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_shxdMCL16
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_t4Shxd16M
+#check_std_axioms KrakenRefinement.Sim.T4.Classify.t4Shxd16MB_sound
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16M_le_ext
+#check_std_axioms KrakenRefinement.Ext.progIn_ext_of_t4Shxd16M
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16MProg_classified
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16MB_rejects
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16M_not_upstreamOp
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16MImage_check
+#check_std_axioms KrakenRefinement.Ext.t4Shxd16M_run
+#check_std_axioms KrakenRefinement.Ext.headline_ext_t4Shxd16M_witness
+/-! Round 3, stage T4 pass 3: `S_t4BtcM` (btc [m], imm8 at 16/32/64 bits), in `S_A`. -/
+#check_std_axioms KrakenRefinement.Model.T4.rmw_btc_ba_run
+#check_std_axioms KrakenRefinement.Model.T4.btc_val
+#check_std_axioms KrakenRefinement.Sim.T4.btcm_all
+#check_std_axioms KrakenRefinement.Sim.T4.forms_btcm
+#check_std_axioms KrakenRefinement.Sim.T4.btc_ba_dec
+#check_std_axioms KrakenRefinement.Sim.T4.rmw_finish_res
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_btcMI
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_t4BtcM
+#check_std_axioms KrakenRefinement.Sim.T4.Classify.t4BtcMB_sound
+#check_std_axioms KrakenRefinement.Ext.t4BtcM_le_ext
+#check_std_axioms KrakenRefinement.Ext.progIn_ext_of_t4BtcM
+#check_std_axioms KrakenRefinement.Ext.t4BtcM_not_upstreamOp
+#check_std_axioms KrakenRefinement.Ext.btc_mem_reg_not_extX
+#check_std_axioms KrakenRefinement.Ext.btc_mem_aw_not_extX
+#check_std_axioms KrakenRefinement.Ext.btc_mem_nobase_not_extX
+#check_std_axioms KrakenRefinement.Ext.t4BtcMProg_classified
+#check_std_axioms KrakenRefinement.Ext.t4BtcMB_rejects
+#check_std_axioms KrakenRefinement.Ext.t4BtcMImage_check
+#check_std_axioms KrakenRefinement.Ext.t4BtcM_run
+#check_std_axioms KrakenRefinement.Ext.headline_ext_t4BtcM_witness

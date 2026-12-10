@@ -444,6 +444,22 @@ def btcOp {w} (d : Dst w) (x : Operand w) : Option (List (List Piece)) :=
   | .reg b, .regOrMem (.reg r) => btOp 0xbb 7 b (.reg r)
   | .reg b, .imm e => btOp 0xbb 7 b (.imm e)
   | _, _ => none
+
+/-- `btc` at any destination (stage T4): a memory destination with a register bit offset
+(`0f bb /r`, bit-string addressing) or an immediate one (`0f ba /7 ib`); a register destination
+is `btcOp`. A memory source has no encoding (x86 has no `btc r, m`). -/
+def btcAnyOp {w} (aw : Width) (h : Hint) (d : Dst w) (x : Operand w) :
+    Option (List (List Piece)) := do
+  match d, x with
+  | .mem m, .regOrMem (.reg r) =>
+    if w = .W8 then none
+    let (pre, W) := opsz w
+    withModRM pre W (regCode r) (← memMod aw h.disp m) [0x0f, 0xbb] [[]]
+  | .mem m, .imm e =>
+    if w = .W8 then none
+    let (pre, W) := opsz w
+    withModRM pre W (digit 7) (← memMod aw h.disp m) [0x0f, 0xba] [[imm8 e]]
+  | _, _ => btcOp d x
 /-- `tzcnt`/`lzcnt`/`popcnt` (`f3 0f bc`/`f3 0f bd`/`f3 0f b8`) and `bsr` (`0f bd`), `r, r/m` at
 16, 32 or 64 bits: the operand-size prefix `66` comes before the mandatory `f3` (GNU as and
 LLVM MC order). -/
@@ -566,7 +582,7 @@ def operationForms {w} (aw : Width) (h : Hint) : Operation w → Option (List (L
     withOpReg [] (opsz w).2 (regCode d) 0xc8 [[]] (esc := [0x0f])
   | .bt b o => btOp 0xa3 4 b o
   | .bts b o => btOp 0xab 5 b o
-  | .btc d x => btcOp d x
+  | .btc d x => btcAnyOp aw h d x
   | .cld => some [lits [0xfc]]
   | .std => some [lits [0xfd]]
   | .jcc cc l =>

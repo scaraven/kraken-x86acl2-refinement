@@ -1242,6 +1242,11 @@ next to each family theorem. Any encoder change after a family's proof has start
 together with the assembler evidence. This closes the incentive problem: "fix the encoder to
 make the proof go through" now needs the assembler to agree.
 
+**Encoder arms for unproved forms.** `Enc.enc` may encode forms that no instruction set admits;
+they widen `Encodable` but carry no headline consequence, and G-enc is their only check. Round 3
+stage T4 added one: `Enc.btcAnyOp`'s `btc [m], r` arm (`0F BB /r`, `test/genc/t4/`), a form with
+two recorded model defects (I-110, I-111) that stays outside every set (`not_extX_upstream_ops`).
+
 **Options compared.** Round 0 analysed these; reviewers A and B upheld the analysis:
 - (A) encoder plus byte equality: **chosen**, with hints;
 - (B) a decoder relation: every admitted byte pattern must be proved;
