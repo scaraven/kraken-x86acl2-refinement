@@ -1,0 +1,17 @@
+## test/hw/vex/mem/run_vexmem.sh
+324 agree, 108 I-7 (ymm store: CPU = Kraken, model writes 16 bytes then 16 zero bytes), 0 FAIL, 0 not run
+# self-test: the same results against the legacy-SSE load / dropped-store expectation must fail:
+0 agree, 0 I-7 (ymm store: CPU = Kraken, model writes 16 bytes then 16 zero bytes), 432 FAIL, 0 not run
+#   ymm stores:     108 I-7
+## test/hw/t2/vec/run.sh
+# {'agree': 528, 'gp-I9': 84, 'I-7': 28, 'FAIL': 0}
+# self-test: restated 4 bytes further on (register moves: from the next register), must fail:
+# {'agree': 0, 'gp-I9': 84, 'I-7': 0, 'FAIL': 556}
+#   ymm stores:      28 I-7
+#   ymm stores:      28 gp-I9
+## test/hw/t2/a32/run.sh
+# {'agree': 690, 'gp-I9': 90, 'I-7': 20, 'FAIL': 0}
+# self-test: restated 4 bytes further on, every successful case must fail:
+# {'agree': 0, 'gp-I9': 90, 'I-7': 0, 'FAIL': 710}
+#   ymm stores:      20 I-7
+#   ymm stores:      20 gp-I9

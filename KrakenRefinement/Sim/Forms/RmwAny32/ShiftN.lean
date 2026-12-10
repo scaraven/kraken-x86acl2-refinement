@@ -22,8 +22,17 @@ namespace KrakenRefinement.Sim.Rmw
 def SopMNAny32 (o : SOp) (w : Width) (i : Instr) : Prop :=
   ∃ mA c, mA.base ≠ some .rip ∧ i = .regular .W32 w (o.mk (.mem mA) c) ∧ NCount o w c
 
-theorem instrSim_sopMNAny32 (o : SOp) (w : Width) (hw : w = .W8 ∨ w = .W16)
-    (hag : ∀ [SailChoice], SAgreeN o w) : InstrSimFor Enc.enc (SopMNAny32 o w) := by
+/-- `o [mA], c` at width `w`, address size 32, with a count `N` admits. -/
+def SopMNAny32P (N : ShiftCountExpr → Prop) (o : SOp) (w : Width) (i : Instr) : Prop :=
+  ∃ mA c, mA.base ≠ some .rip ∧ i = .regular .W32 w (o.mk (.mem mA) c) ∧ N c
+
+/-- The simulation of `SopMNAny32P N o w` from a bound `B` on the masked counts `N` admits and
+the agreement of the model's spec with Kraken's outcomes up to `B`. -/
+theorem instrSim_sopMNAny32B (o : SOp) (w : Width) (hw : w = .W8 ∨ w = .W16)
+    (N : ShiftCountExpr → Prop) (B : Nat)
+    (hN : ∀ [Host] (c : ShiftCountExpr), N c → ∀ (k : Nat) (dat : MachineData),
+      c.interpMasked dat ⟨Host.addrOf k, nxt k⟩ w ≤ B)
+    (hag : ∀ [SailChoice], SAgreeNB B o w) : InstrSimFor Enc.enc (SopMNAny32P N o w) := by
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨mA, c, -, rfl, hnc⟩ := hS
   obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
@@ -47,7 +56,9 @@ theorem instrSim_sopMNAny32 (o : SOp) (w : Width) (hw : w = .W8 ∨ w = .W16)
   obtain ⟨pf, M, d, modrm, sib, hfde, hlck, hadr, hseg, hopr, hW, -, -, -, hmod3, hreg,
     hd, hl, hl15, hea, htail⟩ := mem_decode_any32 hm hrip hfa hT4 hrex hsh hok hnr
         hbytes hcan hA
-  obtain ⟨hc32, hcb⟩ := ncount_le hw hnc k s.data
+  have hc32 : c.interpMasked s.data ⟨Host.addrOf k, nxt k⟩ w < 32 := by
+    rw [interpM_eqN w hw]; exact Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
+  have hcb := hN c hnc k s.data
   obtain ⟨bs1, hl1, hstep⟩ := sop_mem_any32 k o mA c s.data _ hstep
   rw [kAny32_ctx (hints := hints) k _ mA hlen] at hl1 hstep
   obtain ⟨hcw, hmb⟩ := MemAgree.loadN hR.dmem hl1
@@ -164,5 +175,10 @@ theorem instrSim_sopMNAny32 (o : SOp) (w : Width) (hw : w = .W8 ∨ w = .W16)
             hseg hadr hlck (wsz .W16) (wsz_cases .W16) (hsz16 rfl) hmod3 o.digit (sop_digit o)
             hreg (hea 1#3 (by rw [hT1]; rfl)) hcw _ hmb hib hf
             (fun σ' => by rw [hacc, hcm]; exact hspec σ')
+
+theorem instrSim_sopMNAny32 (o : SOp) (w : Width) (hw : w = .W8 ∨ w = .W16)
+    (hag : ∀ [SailChoice], SAgreeN o w) : InstrSimFor Enc.enc (SopMNAny32 o w) :=
+  instrSim_sopMNAny32B o w hw (NCount o w) (nBound o w)
+    (fun _ hc k dat => (ncount_le hw hc k dat).2) hag
 
 end KrakenRefinement.Sim.Rmw

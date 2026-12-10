@@ -1,0 +1,130 @@
+vectors: 2624
+{"mutation": null, "classes": {"agree": 1268, "MODEL WRONG": 1356}, "missing_results": 0, "model_frame_false": 0}
+rcl16-mem-cl       in   {'agree': 50}
+rcl16-mem-cl       out  {'agree': 1, 'MODEL WRONG': 31}
+rcl16-mem-imm      in   {'agree': 50}
+rcl16-mem-imm      out  {'agree': 1, 'MODEL WRONG': 31}
+rcl16-reg-cl       in   {'agree': 50}
+rcl16-reg-cl       out  {'agree': 1, 'MODEL WRONG': 31}
+rcl16-reg-imm      in   {'agree': 50}
+rcl16-reg-imm      out  {'agree': 1, 'MODEL WRONG': 31}
+rcl8-mem-cl        in   {'agree': 30}
+rcl8-mem-cl        out  {'agree': 1, 'MODEL WRONG': 51}
+rcl8-mem-imm       in   {'agree': 30}
+rcl8-mem-imm       out  {'agree': 1, 'MODEL WRONG': 51}
+rcl8-reg-cl        in   {'agree': 30}
+rcl8-reg-cl        out  {'agree': 1, 'MODEL WRONG': 51}
+rcl8-reg-imm       in   {'agree': 30}
+rcl8-reg-imm       out  {'agree': 1, 'MODEL WRONG': 51}
+rcr16-mem-cl       in   {'agree': 50}
+rcr16-mem-cl       out  {'MODEL WRONG': 31, 'agree': 1}
+rcr16-mem-imm      in   {'agree': 50}
+rcr16-mem-imm      out  {'MODEL WRONG': 31, 'agree': 1}
+rcr16-reg-cl       in   {'agree': 50}
+rcr16-reg-cl       out  {'MODEL WRONG': 31, 'agree': 1}
+rcr16-reg-imm      in   {'agree': 50}
+rcr16-reg-imm      out  {'MODEL WRONG': 31, 'agree': 1}
+rcr8-mem-cl        in   {'agree': 30}
+rcr8-mem-cl        out  {'MODEL WRONG': 51, 'agree': 1}
+rcr8-mem-imm       in   {'agree': 30}
+rcr8-mem-imm       out  {'MODEL WRONG': 51, 'agree': 1}
+rcr8-reg-cl        in   {'agree': 30}
+rcr8-reg-cl        out  {'MODEL WRONG': 51, 'agree': 1}
+rcr8-reg-imm       in   {'agree': 30}
+rcr8-reg-imm       out  {'MODEL WRONG': 51, 'agree': 1}
+rol16-mem-cl       in   {'agree': 46}
+rol16-mem-cl       out  {'MODEL WRONG': 33, 'agree': 3}
+rol16-mem-imm      in   {'agree': 46}
+rol16-mem-imm      out  {'MODEL WRONG': 33, 'agree': 3}
+rol16-reg-cl       in   {'agree': 46}
+rol16-reg-cl       out  {'MODEL WRONG': 33, 'agree': 3}
+rol16-reg-imm      in   {'agree': 46}
+rol16-reg-imm      out  {'MODEL WRONG': 33, 'agree': 3}
+rol8-mem-cl        in   {'agree': 26}
+rol8-mem-cl        out  {'MODEL WRONG': 54, 'agree': 2}
+rol8-mem-imm       in   {'agree': 26}
+rol8-mem-imm       out  {'MODEL WRONG': 54, 'agree': 2}
+rol8-reg-cl        in   {'agree': 26}
+rol8-reg-cl        out  {'MODEL WRONG': 54, 'agree': 2}
+rol8-reg-imm       in   {'agree': 26}
+rol8-reg-imm       out  {'MODEL WRONG': 54, 'agree': 2}
+ror16-mem-cl       in   {'agree': 46}
+ror16-mem-cl       out  {'MODEL WRONG': 34, 'agree': 2}
+ror16-mem-imm      in   {'agree': 46}
+ror16-mem-imm      out  {'MODEL WRONG': 34, 'agree': 2}
+ror16-reg-cl       in   {'agree': 46}
+ror16-reg-cl       out  {'MODEL WRONG': 34, 'agree': 2}
+ror16-reg-imm      in   {'agree': 46}
+ror16-reg-imm      out  {'MODEL WRONG': 34, 'agree': 2}
+ror8-mem-cl        in   {'agree': 26}
+ror8-mem-cl        out  {'MODEL WRONG': 54, 'agree': 2}
+ror8-mem-imm       in   {'agree': 26}
+ror8-mem-imm       out  {'MODEL WRONG': 54, 'agree': 2}
+ror8-reg-cl        in   {'agree': 26}
+ror8-reg-cl        out  {'MODEL WRONG': 54, 'agree': 2}
+ror8-reg-imm       in   {'agree': 26}
+ror8-reg-imm       out  {'MODEL WRONG': 54, 'agree': 2}
+classes by tag: {'in agree': 1216, 'out MODEL WRONG': 1356, 'out agree': 52}
+cases without a vector: 0 []
+vectors not agreeing: 1356
+  rol8-reg-cl-9-0-out        rolb %cl, %al          class: MODEL WRONG
+  rol8-reg-cl-10-0-out       rolb %cl, %sil         class: MODEL WRONG
+  rol8-reg-cl-10-1-out       rolb %cl, %sil         class: MODEL WRONG
+  rol8-reg-cl-11-0-out       rolb %cl, %r9b         class: MODEL WRONG
+  rol8-reg-cl-11-1-out       rolb %cl, %r9b         class: MODEL WRONG
+  rol8-reg-cl-12-0-out       rolb %cl, %al          class: MODEL WRONG
+  rol8-reg-cl-12-1-out       rolb %cl, %al          class: MODEL WRONG
+  rol8-reg-cl-13-0-out       rolb %cl, %sil         class: MODEL WRONG
+  rol8-reg-cl-13-1-out       rolb %cl, %sil         class: MODEL WRONG
+  rol8-reg-cl-14-0-out       rolb %cl, %r9b         class: MODEL WRONG
+  rol8-reg-cl-14-1-out       rolb %cl, %r9b         class: MODEL WRONG
+  rol8-reg-cl-15-0-out       rolb %cl, %al          class: MODEL WRONG
+  rol8-reg-cl-15-1-out       rolb %cl, %al          class: MODEL WRONG
+  rol8-reg-cl-16-0-out       rolb %cl, %sil         class: MODEL WRONG
+  rol8-reg-cl-16-1-out       rolb %cl, %sil         class: MODEL WRONG
+  rol8-reg-cl-17-0-out       rolb %cl, %r9b         class: MODEL WRONG
+  rol8-reg-cl-17-1-out       rolb %cl, %r9b         class: MODEL WRONG
+  rol8-reg-cl-18-0-out       rolb %cl, %al          class: MODEL WRONG
+  rol8-reg-cl-18-1-out       rolb %cl, %al          class: MODEL WRONG
+  rol8-reg-cl-19-0-out       rolb %cl, %sil         class: MODEL WRONG
+  rol8-reg-cl-19-1-out       rolb %cl, %sil         class: MODEL WRONG
+  rol8-reg-cl-20-0-out       rolb %cl, %r9b         class: MODEL WRONG
+  rol8-reg-cl-20-1-out       rolb %cl, %r9b         class: MODEL WRONG
+  rol8-reg-cl-21-0-out       rolb %cl, %al          class: MODEL WRONG
+  rol8-reg-cl-21-1-out       rolb %cl, %al          class: MODEL WRONG
+  rol8-reg-cl-22-0-out       rolb %cl, %sil         class: MODEL WRONG
+  rol8-reg-cl-22-1-out       rolb %cl, %sil         class: MODEL WRONG
+  rol8-reg-cl-23-0-out       rolb %cl, %r9b         class: MODEL WRONG
+  rol8-reg-cl-23-1-out       rolb %cl, %r9b         class: MODEL WRONG
+  rol8-reg-cl-24-0-out       rolb %cl, %al          class: MODEL WRONG
+  rol8-reg-cl-24-1-out       rolb %cl, %al          class: MODEL WRONG
+  rol8-reg-cl-25-0-out       rolb %cl, %sil         class: MODEL WRONG
+  rol8-reg-cl-25-1-out       rolb %cl, %sil         class: MODEL WRONG
+  rol8-reg-cl-26-0-out       rolb %cl, %r9b         class: MODEL WRONG
+  rol8-reg-cl-26-1-out       rolb %cl, %r9b         class: MODEL WRONG
+  rol8-reg-cl-27-0-out       rolb %cl, %al          class: MODEL WRONG
+  rol8-reg-cl-27-1-out       rolb %cl, %al          class: MODEL WRONG
+  rol8-reg-cl-28-0-out       rolb %cl, %sil         class: MODEL WRONG
+  rol8-reg-cl-28-1-out       rolb %cl, %sil         class: MODEL WRONG
+  rol8-reg-cl-29-0-out       rolb %cl, %r9b         class: MODEL WRONG
+  rol8-reg-cl-29-1-out       rolb %cl, %r9b         class: MODEL WRONG
+  rol8-reg-cl-30-0-out       rolb %cl, %al          class: MODEL WRONG
+  rol8-reg-cl-30-1-out       rolb %cl, %al          class: MODEL WRONG
+  rol8-reg-cl-31-0-out       rolb %cl, %sil         class: MODEL WRONG
+  rol8-reg-cl-31-1-out       rolb %cl, %sil         class: MODEL WRONG
+  rol8-reg-cl-41-0-out       rolb %cl, %r9b         class: MODEL WRONG
+  rol8-reg-cl-48-0-out       rolb %cl, %al          class: MODEL WRONG
+  rol8-reg-cl-48-1-out       rolb %cl, %al          class: MODEL WRONG
+  rol8-reg-cl-49-0-out       rolb %cl, %sil         class: MODEL WRONG
+  rol8-reg-cl-49-1-out       rolb %cl, %sil         class: MODEL WRONG
+  rol8-reg-cl-63-0-out       rolb %cl, %al          class: MODEL WRONG
+  rol8-reg-cl-63-1-out       rolb %cl, %al          class: MODEL WRONG
+  rol8-reg-cl-255-0-out      rolb %cl, %al          class: MODEL WRONG
+  rol8-reg-cl-255-1-out      rolb %cl, %al          class: MODEL WRONG
+  rol8-reg-imm-9-0-out       rolb $9, %al           class: MODEL WRONG
+  rol8-reg-imm-10-0-out      rolb $10, %sil         class: MODEL WRONG
+  rol8-reg-imm-10-1-out      rolb $10, %sil         class: MODEL WRONG
+  rol8-reg-imm-11-0-out      rolb $11, %r9b         class: MODEL WRONG
+  rol8-reg-imm-11-1-out      rolb $11, %r9b         class: MODEL WRONG
+  rol8-reg-imm-12-0-out      rolb $12, %al          class: MODEL WRONG
+  ...
