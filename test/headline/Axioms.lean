@@ -84,6 +84,8 @@ import KrakenRefinement.Ext.AddrAny
 import KrakenRefinement.Ext.AddrAnyWitness
 import KrakenRefinement.Sim.Forms.AddrAny.BitCount
 import KrakenRefinement.Ext.AddrAnyXWitness
+import KrakenRefinement.Ext.RmwAny
+import KrakenRefinement.Ext.RmwAnyWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -2115,3 +2117,54 @@ end ConcreteAddrAnyX
 -- Integration of S7 on top of S4/S4b: the per-batch upstream-operation guards
 #check_std_axioms KrakenRefinement.Ext.addrAny_not_upstreamOp
 #check_std_axioms KrakenRefinement.Ext.addrAnyX_not_upstreamOp
+-- Stage T5 (round 3): read-modify-write forms at any address-size-64 operand (`S_rmwAny`)
+#check_std_axioms KrakenRefinement.Sim.Rmw.kAny_ctx
+#check_std_axioms KrakenRefinement.Sim.Rmw.mem_decode_any
+#check_std_axioms KrakenRefinement.Sim.Rmw.ff_gshape
+#check_std_axioms KrakenRefinement.Sim.Rmw.instrSim_bopMRAny
+#check_std_axioms KrakenRefinement.Sim.Rmw.instrSim_bopRMAny
+#check_std_axioms KrakenRefinement.Sim.Rmw.instrSim_bopMIAny
+#check_std_axioms KrakenRefinement.Sim.Rmw.instrSim_copMRAny
+#check_std_axioms KrakenRefinement.Sim.Rmw.instrSim_copRMAny
+#check_std_axioms KrakenRefinement.Sim.Rmw.instrSim_copMIAny
+#check_std_axioms KrakenRefinement.Sim.Rmw.instrSim_uopMAny
+#check_std_axioms KrakenRefinement.Sim.Rmw.instrSim_sopMAny
+#check_std_axioms KrakenRefinement.Sim.Rmw.instrSim_sopMNAny
+#check_std_axioms KrakenRefinement.Sim.Rmw.instrSim_shxdMAny
+#check_std_axioms KrakenRefinement.Sim.Rmw.instrSim_rmwAny
+#check_std_axioms KrakenRefinement.Sim.Rmw.Classify.rmwAnyB_sound
+#check_std_axioms KrakenRefinement.Ext.rmwAny_le_ext
+#check_std_axioms KrakenRefinement.Ext.progIn_ext_of_rmwAny
+#check_std_axioms KrakenRefinement.Ext.rmwAnyProg_progIn
+#check_std_axioms KrakenRefinement.Ext.rmwAny_not_upstreamOp
+#check_std_axioms KrakenRefinement.Ext.A_not_upstreamOp
+#check_std_axioms KrakenRefinement.Ext.rmwAnyW_wf
+#check_std_axioms KrakenRefinement.Ext.rmwAnyWImage_check
+#check_std_axioms KrakenRefinement.Ext.rmwAnyW_encodable
+#check_std_axioms KrakenRefinement.Ext.rmwAnyWHost_progIn
+#check_std_axioms KrakenRefinement.Ext.rmwAnyW_end
+#check_std_axioms KrakenRefinement.Ext.rmwAnyWMem_codeDisjoint
+#check_std_axioms KrakenRefinement.Ext.rmwAnyW_headline
+#check_std_axioms KrakenRefinement.Ext.w_step_0
+#check_std_axioms KrakenRefinement.Ext.w_step_1
+#check_std_axioms KrakenRefinement.Ext.w_step_2
+#check_std_axioms KrakenRefinement.Ext.w_step_3
+#check_std_axioms KrakenRefinement.Ext.w_step_4
+#check_std_axioms KrakenRefinement.Ext.w_step_5
+#check_std_axioms KrakenRefinement.Ext.headline_ext_rmwAny_witness_0
+#check_std_axioms KrakenRefinement.Ext.headline_ext_rmwAny_witness_1
+#check_std_axioms KrakenRefinement.Ext.headline_ext_rmwAny_witness_2
+#check_std_axioms KrakenRefinement.Ext.headline_ext_rmwAny_witness_3
+#check_std_axioms KrakenRefinement.Ext.headline_ext_rmwAny_witness_4
+#check_std_axioms KrakenRefinement.Ext.headline_ext_rmwAny_witness_5
+#check_std_axioms KrakenRefinement.headline_ext
+#check_std_axioms KrakenRefinement.instrSim_A
+#check_axioms_le KrakenRefinement.Ext.rmwAnyProg_classified [propext]
+#check_std_axioms KrakenRefinement.Ext.rmwAnyProg_encodes
+#check_axioms_le KrakenRefinement.Ext.rmwAnyB_rejects [propext]
+#check_axioms_le KrakenRefinement.Ext.rmwAnyWProg_classified [propext]
+section ConcreteRmwAny
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_rmwAny_witness_5 (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteRmwAny
