@@ -14,7 +14,8 @@ and `bts` with a memory base and `btc` with a memory source if Kraken has those 
 **Landed: 17 cells, all in `S_A` (pass 1: 6, pass 2: 4, pass 3: 7).** Counting: every memory
 cell below has exactly one addressing variant, `[b + e]` or `[b + x*s + e]` with a register base
 at address size 64 (no rip-relative, absolute or index-only mode, no address size 32), so the 17
-cells are also 17 (cell, addressing-mode, address-size) variants; 10 of them have a memory operand.
+cells are also 17 (cell, addressing-mode, address-size) variants; 13 of them have a memory operand
+(6 `mul`/`imul`, 4 `shld`/`shrd`, 3 `btc`).
 
 **Pass 1: 6 cells, batch `S_t4Mul` (appended to `S_A`).**
 
