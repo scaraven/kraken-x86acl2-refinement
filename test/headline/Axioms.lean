@@ -125,6 +125,7 @@ import KrakenRefinement.Manual.Sim.LegacyDispatch
 import KrakenRefinement.Manual.WitnessLegacy
 import KrakenRefinement.Manual.Sim.EvexDispatch
 import KrakenRefinement.Manual.WitnessEvex
+import KrakenRefinement.Ext.T3StepWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -2932,3 +2933,71 @@ end ConcreteBitCountAny32
 #check_std_axioms KrakenRefinement.Manual.e_steps
 #check_std_axioms KrakenRefinement.Manual.headline_extM_e_witness
 #check_std_axioms KrakenRefinement.Manual.osxsave_gap
+/-! Round 4, stage F: a Kraken step through `headline_ext` for the 17 `S_t3` disjuncts
+`T3Witness` does not step (`Ext/T3StepWitness.lean`). -/
+#check_std_axioms KrakenRefinement.Ext.t3_end
+#check_std_axioms KrakenRefinement.Ext.t3Mem_codeDisjoint
+#check_std_axioms KrakenRefinement.Ext.t3m_start_R
+#check_std_axioms KrakenRefinement.Ext.t3RipProg_progIn
+#check_std_axioms KrakenRefinement.Ext.t3Rip_wf
+#check_std_axioms KrakenRefinement.Ext.t3RipImage_check
+#check_std_axioms KrakenRefinement.Ext.t3Rip_end
+#check_std_axioms KrakenRefinement.Ext.t3Rip_codeDisjoint
+#check_std_axioms KrakenRefinement.Ext.t3Rip_encodable
+#check_std_axioms KrakenRefinement.Ext.t3RipHost_progIn
+#check_std_axioms KrakenRefinement.Ext.t3Rip_start_R
+#check_std_axioms KrakenRefinement.Ext.movzx8R64_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movzx8R64_witness
+#check_std_axioms KrakenRefinement.Ext.movzx16R64_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movzx16R64_witness
+#check_std_axioms KrakenRefinement.Ext.movzx8R16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movzx8R16_witness
+#check_std_axioms KrakenRefinement.Ext.movRR16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movRR16_witness
+#check_std_axioms KrakenRefinement.Ext.movLoad16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movLoad16_witness
+#check_std_axioms KrakenRefinement.Ext.movLoad8_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movLoad8_witness
+#check_std_axioms KrakenRefinement.Ext.movRI16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movRI16_witness
+#check_std_axioms KrakenRefinement.Ext.movsx8M16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movsx8M16_witness
+#check_std_axioms KrakenRefinement.Ext.cmov16M_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_cmov16M_witness
+#check_std_axioms KrakenRefinement.Ext.btRR16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_btRR16_witness
+#check_std_axioms KrakenRefinement.Ext.btRI16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_btRI16_witness
+#check_std_axioms KrakenRefinement.Ext.lea16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_lea16_witness
+#check_std_axioms KrakenRefinement.Ext.setccM_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_setccM_witness
+#check_std_axioms KrakenRefinement.Ext.push16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_push16_witness
+#check_std_axioms KrakenRefinement.Ext.pop16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_pop16_witness
+#check_std_axioms KrakenRefinement.Ext.movStore8_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movStore8_witness
+#check_std_axioms KrakenRefinement.Ext.movzxRip_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movzxRip_witness
+section ConcreteF
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_movzx8R64_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_movzx16R64_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_movzx8R16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_movRR16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_movLoad16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_movLoad8_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_movRI16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_movsx8M16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_cmov16M_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_btRR16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_btRI16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_lea16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_setccM_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_push16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_pop16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_movStore8_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_movzxRip_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteF
