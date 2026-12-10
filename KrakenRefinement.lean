@@ -453,3 +453,4 @@ import KrakenRefinement.Ext.UpstreamOps.U2
 import KrakenRefinement.Manual.Agree
 import KrakenRefinement.Manual.Witness
 import KrakenRefinement.Manual.Sim.LegacyDispatch
+import KrakenRefinement.Manual.WitnessLegacy

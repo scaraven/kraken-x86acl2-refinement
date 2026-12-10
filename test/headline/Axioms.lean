@@ -89,6 +89,7 @@ import KrakenRefinement.Ext.UpstreamOps.U2
 import KrakenRefinement.Manual.Agree
 import KrakenRefinement.Manual.Witness
 import KrakenRefinement.Manual.Sim.LegacyDispatch
+import KrakenRefinement.Manual.WitnessLegacy
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -2157,3 +2158,15 @@ end ConcreteAddrAnyX
 #check_std_axioms KrakenRefinement.Manual.instrSimM_vexMovGpr
 #check_std_axioms KrakenRefinement.Manual.dispatch_three_byte_error
 #check_std_axioms KrakenRefinement.Manual.three_byte_no_modrm
+-- Stage U2 pass 3: the legacy SSE batches over `xstepM`, their witness
+#check_std_axioms KrakenRefinement.Manual.xstep_none_legacy
+#check_std_axioms KrakenRefinement.Manual.decodeM_legacy
+#check_std_axioms KrakenRefinement.Manual.instrSimM_legacyRow
+#check_std_axioms KrakenRefinement.Manual.instrSimM_sseShufRR
+#check_std_axioms KrakenRefinement.Manual.instrSimM_shaRR
+#check_std_axioms KrakenRefinement.Manual.sseShufRRB_sound
+#check_std_axioms KrakenRefinement.Manual.shaRRB_sound
+#check_std_axioms KrakenRefinement.Manual.extMB_cases_legacy
+#check_std_axioms KrakenRefinement.Manual.l_post
+#check_std_axioms KrakenRefinement.Manual.l_steps
+#check_std_axioms KrakenRefinement.Manual.headline_extM_l_witness

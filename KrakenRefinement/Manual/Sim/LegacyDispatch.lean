@@ -9,7 +9,7 @@ import KrakenRefinement.Model.Dispatch
 mandatory prefix, REX byte and following bytes (the model's decoder reads no ModRM for these
 escapes: `two_byte_opcode_modr_m_p` is false). This is the model-failure part of the six legacy
 SSE forms of stage U2 (`pshufb`, `palignr`, `pblendw`, `sha256rnds2`, `sha256msg1`,
-`sha256msg2`); their simulations are not landed (doc/design/EXTEND-3.md, "Not done").
+`sha256msg2`), used by their simulations (`Manual/Sim/Legacy.lean`).
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
