@@ -33,7 +33,7 @@ step of `movsx cx, dh` with dh = 0x80. The upstream-operation guard gains
 `movzx` row), `movsx` r16←r8 (1 of 2), `mov` W8/W16 `r,r` and `r,[m]` (4 of 6), and `cmovcc` W16
 `r,r` (1 of 2). The residue goes from 59 to 50 cells. Commands:
 - `sed -n '/^def S_t3/,/^$/p' KrakenRefinement/Sim/Forms/T3.lean` lists 9 disjuncts. They are
-  8 predicates, and `NarrowMovRR` and `NarrowMovLoad` each appear at 2 widths. Each disjunct is
+  7 predicates, and `NarrowMovRR` and `NarrowMovLoad` each appear at 2 widths. Each disjunct is
   one cell.
 - Hardware vectors: `grep -vc '^#' test/hw/t3/cases.tsv` gives 1070. The per-cell counts are the
   `cut -f1 test/hw/t3/cases.tsv | grep -v '^#' | sed 's/-.*//' | sort | uniq -c` output, also at
