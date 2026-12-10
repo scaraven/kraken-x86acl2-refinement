@@ -118,14 +118,170 @@ def S_extX (i : Instr) : Prop := S_ext i ∨ Sim.Sse.S_sse i ∨ S_C i
 /-- `S_ext` is contained in `S_extX`. -/
 theorem ext_le_extX : ∀ i, S_ext i → S_extX i := fun _ h => Or.inl h
 
-/-- No instruction of `S_ext` is a VEX instruction. -/
-theorem ext_not_vex : ∀ i, S_ext i → ¬ Enc.IsVex i := by
+open Lean Meta in
+/-- Split every hypothesis whose type is syntactically `_ ∨ _` (no unfolding: a batch predicate
+that is itself a disjunction stays whole), recursively, and close each goal that has a `False`
+hypothesis. -/
+partial def splitOrHyps (g : MVarId) : MetaM (List MVarId) := g.withContext do
+  for ld in ← getLCtx do
+    if ld.isImplementationDetail then continue
+    let ty ← instantiateMVars ld.type
+    if ty.isAppOfArity ``Or 2 then
+      let gs ← g.cases ld.fvarId
+      return (← gs.toList.mapM (splitOrHyps ·.mvarId)).flatten
+    if ty.isConstOf ``False then
+      g.assign (← mkFalseElim (← g.getType) ld.toExpr)
+      return []
+  return [g]
+
+open Lean Elab Tactic in
+/-- `split_or_hyps`: `splitOrHyps` on the main goal. -/
+elab "split_or_hyps" : tactic => do replaceMainGoal (← splitOrHyps (← getMainGoal))
+
+/-- `upstream_cases [l₁, …, lₙ]` closes `upstreamOpB i = false` from a hypothesis `h : P₁ i ∨ … ∨
+Pₙ i` (any order, any nesting, `False` disjuncts allowed) given lemmas `lₖ : ∀ i, Pₖ i →
+upstreamOpB i = false`: it splits the disjunctions and closes each case by the lemma whose
+predicate matches the hypothesis at reducible transparency (so a mismatch fails without
+unfolding). -/
+syntax "upstream_cases" " [" ident,* "]" : tactic
+macro_rules
+  | `(tactic| upstream_cases [$ls,*]) => do
+    let tacs ← ls.getElems.mapM fun l =>
+      `(tacticSeq| refine $l _ ?_; with_reducible assumption)
+    `(tactic| (split_or_hyps <;> first $[| $tacs]*))
+
+
+/-- Close `∀ i, P i → ¬ Enc.IsVex i` for one batch predicate `P`: unfold every instruction
+predicate, split the disjunctions and existentials, and compute `isVexB`, splitting enumeration
+and structure parameters (`cases_finite_local`) until it reduces. -/
+macro "not_vex_guard" : tactic => `(tactic| (
   unfold_instr_preds
   simp (maxSteps := 4000000) only [or_imp, forall_and, forall_exists_index, forall_eq_apply_imp_iff, and_imp]
   and_intros
   all_goals (intros; first | contradiction | (subst_vars; simp [Enc.isVexB]; done) | skip)
   -- Forms over a parameter (`NarrowRR (o : BOp) w`): split one parameter at a time, stopping as
   -- soon as `isVexB` of the instruction computes to `false`.
-  all_goals (repeat' (first | (subst_vars; exact Bool.eq_false_iff.mp rfl) | cases_finite_local))
+  all_goals (repeat' (first | (subst_vars; exact Bool.eq_false_iff.mp rfl) | cases_finite_local))))
+
+/-! One lemma per batch of `S_ext`: a single proof over the whole of `S_ext` exceeds the default
+heartbeat limit since round 3. A batch appended to `S_A` or `S_B` appends its lemma here and its
+name to the list in `ext_not_vex`. -/
+
+theorem notVex_xmss3a20 : ∀ i, Programs3a20.S_xmss3a20 i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_unary2 : ∀ i, Sim.Unary2.S_unary2 i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_shift2 : ∀ i, Sim.Shift2.S_shift2 i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_extMisc : ∀ i, Sim.ExtMisc.S_extMisc i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_aluCarry : ∀ i, Sim.AluCarry.S_aluCarry i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_reg32 : ∀ i, Sim.Reg32.S_reg32 i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_narrow : ∀ i, Sim.Narrow.S_narrow i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_narrowRI : ∀ i, Sim.Narrow.S_narrowRI i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_bt : ∀ i, Sim.Bt.S_bt i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_memSrc : ∀ i, Sim.MemSrc.S_memSrc i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_memIx : ∀ i, Sim.MemIx.S_memIx i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_bts : ∀ i, Sim.Bts.S_bts i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_bts16 : ∀ i, Sim.Bts.S_bts16 i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_narrowShift : ∀ i, Sim.NarrowShift.S_narrowShift i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_narrowCarry : ∀ i, Sim.NarrowCarry.S_narrowCarry i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_narrowMul : ∀ i, Sim.NarrowMul.S_narrowMul i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_narrowImul : ∀ i, Sim.NarrowImul.S_narrowImul i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_bitCount : ∀ i, Sim.BitCount.S_bitCount i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_rmwAlu : ∀ i, Sim.Rmw.S_rmwAlu i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_rmwCarry : ∀ i, Sim.Rmw.S_rmwCarry i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_rmwUnary : ∀ i, Sim.Rmw.S_rmwUnary i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_rmwShift : ∀ i, Sim.Rmw.S_rmwShift i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_rmwShiftN : ∀ i, Sim.Rmw.S_rmwShiftN i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_rmwShxd : ∀ i, Sim.Rmw.S_rmwShxd i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_addrAny : ∀ i, Sim.AddrAny.S_addrAny i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_xchg : ∀ i, Sim.Xchg.S_xchg i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_t3 : ∀ i, Sim.T3.S_t3 i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_t4Mul : ∀ i, Sim.T4.S_t4Mul i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_t4Shxd16 : ∀ i, Sim.T4.S_t4Shxd16 i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_t4Shxd16M : ∀ i, Sim.T4.S_t4Shxd16M i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_t4BtcM : ∀ i, Sim.T4.S_t4BtcM i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_rmwAny : ∀ i, Sim.Rmw.S_rmwAny i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_rmwAny32 : ∀ i, Sim.Rmw.S_rmwAny32 i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_bitCountAny32 : ∀ i, Sim.BitCount32.S_bitCountAny32 i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_rot816 : ∀ i, Sim.Rot816.S_rot816 i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_addr32 : ∀ i, Sim.Addr32.S_addr32 i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_string : ∀ i, Sim.Rep.S_string i → ¬ Enc.IsVex i := by not_vex_guard
+
+/-- No instruction of `S_ext` is a VEX instruction. -/
+theorem ext_not_vex : ∀ i, S_ext i → ¬ Enc.IsVex i := by
+  intro i h
+  unfold S_ext S_A S_B at h
+  upstream_cases [
+    notVex_xmss3a20,
+    notVex_unary2,
+    notVex_shift2,
+    notVex_extMisc,
+    notVex_aluCarry,
+    notVex_reg32,
+    notVex_narrow,
+    notVex_narrowRI,
+    notVex_bt,
+    notVex_memSrc,
+    notVex_memIx,
+    notVex_bts,
+    notVex_bts16,
+    notVex_narrowShift,
+    notVex_narrowCarry,
+    notVex_narrowMul,
+    notVex_narrowImul,
+    notVex_bitCount,
+    notVex_rmwAlu,
+    notVex_rmwCarry,
+    notVex_rmwUnary,
+    notVex_rmwShift,
+    notVex_rmwShiftN,
+    notVex_rmwShxd,
+    notVex_addrAny,
+    notVex_xchg,
+    notVex_t3,
+    notVex_t4Mul,
+    notVex_t4Shxd16,
+    notVex_t4Shxd16M,
+    notVex_t4BtcM,
+    notVex_rmwAny,
+    notVex_rmwAny32,
+    notVex_bitCountAny32,
+    notVex_rot816,
+    notVex_addr32,
+    notVex_string]
 
 end KrakenRefinement.Ext

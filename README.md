@@ -260,6 +260,22 @@ Each stage of round 3 is recorded in [doc/design/EXTEND-3.md](doc/design/EXTEND-
   cells, `btc [m], imm8` at 16, 32 and 64 bits (`upstreamOpB` and `not_extX_upstream_ops`
   narrowed to the `btc [m]` forms that stay out); witness `headline_ext_t4BtcM_witness`. Not
   done: `btc [m], r` (3 cells).
+- **Stage T5, read-modify-write forms at every operand (address sizes 64 and 32) and the bit
+  counts at address size 32** (`S_rmwAny`, `S_rmwAny32`, `S_bitCountAny32`, appended to `S_A`;
+  [doc/design/EXTEND-3.md](doc/design/EXTEND-3.md) "Stage T5 as landed"): the 176
+  read-modify-write cells of S4/S4b (ALU, `adc`/`sbb`, `inc dec neg not`, group 2, `shld`/`shrd`
+  on memory) restated over any memory operand `mA : AddrExpr`, one generic theorem per family
+  and operand kind, with one address for the load and the store. 340 new (cell, mode) variants
+  (170 cells × {rip-relative, base-less}; `python3 -I test/hw/t5/count.py`). Witnesses
+  `headline_ext_rmwAny_witness_0` … `_5` (one Kraken step per family at a new operand, including
+  rip-relative forms with an immediate after the displacement). 2,700 hardware vectors in
+  `test/hw/t5/` (address size 64 and 32), all `-in` cases agreeing. Pass 2: the same cells at
+  address size 32 (`S_rmwAny32`, any operand but `rip`), 340 more variants (170 cells × {base
+  register, base-less}), witnesses `headline_ext_rmwAny32_witness_0` … `_5`. Pass 3: the 12 bit
+  counts with a memory source at address size 32 (`S_bitCountAny32`, any operand but `rip`), 24
+  variants (12 cells × {base register, base-less}), witness `headline_ext_bitCountAny32_witness`;
+  the upstream-operation guard `not_extX_upstream_ops` is narrowed to the bit counts that stay out
+  (address sizes 16 and 8, and a `rip` base at address size 32).
 
 ## Design
 

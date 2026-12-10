@@ -9,7 +9,8 @@ The twelve `…RM…Any` predicates: the proofs of the `BitCount` memory forms
 `operand_any` (`Sim/Lib/AddrAny.lean`) in place of `enc_ashape_ix` and `operand_ix`. They are
 disjuncts of the batch `S_addrAny` (review round 1, issue I-70 closed); the guard
 `Ext.not_extX_upstream_ops` (`KR/Ext/UpstreamOps.lean`) now keeps out only the bit counts at
-address size 32 and at 8 bits.
+8 bits, at address sizes 16 and 8, and at address size 32 with a `rip` base (stage T5 admitted the
+other address-size-32 operands, `Sim/Forms/BitCount32.lean`).
 -/
 
 open Kraken (Labels label? gotSlot? label! gotSlot!)

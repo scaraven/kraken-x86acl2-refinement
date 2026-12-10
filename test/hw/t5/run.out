@@ -1,0 +1,53 @@
+vectors: 2700
+{"mutation": null, "classes": {"agree": 2699, "COMMON-MODE": 1}, "missing_results": 0, "model_frame_false": 0}
+alu a32b in            {'agree': 140}
+alu a32i in            {'agree': 140}
+alu a32n in            {'agree': 140}
+alu a32x in            {'agree': 140}
+alu a32xx in           {'agree': 140}
+alu abs in             {'agree': 140}
+alu ix1 in             {'agree': 140}
+alu ix2x in            {'agree': 140}
+alu ix8x in            {'agree': 140}
+alu rip in             {'agree': 140}
+alu ripc probe         {'agree': 1, 'COMMON-MODE': 1}
+bc a32b in             {'agree': 12}
+bc a32i in             {'agree': 12}
+bc a32n in             {'agree': 12}
+bc a32x in             {'agree': 12}
+bc a32xx in            {'agree': 12}
+sh a32b in             {'agree': 82}
+sh a32i in             {'agree': 96}
+sh a32n in             {'agree': 96}
+sh a32x in             {'agree': 96}
+sh a32xx in            {'agree': 92}
+sh abs in              {'agree': 96}
+sh ix1 in              {'agree': 92}
+sh ix2x in             {'agree': 96}
+sh ix8x in             {'agree': 76}
+sh rip in              {'agree': 96}
+shd a32b in            {'agree': 16}
+shd a32i in            {'agree': 16}
+shd a32n in            {'agree': 16}
+shd a32x in            {'agree': 16}
+shd a32xx in           {'agree': 16}
+shd abs in             {'agree': 16}
+shd ix1 in             {'agree': 16}
+shd ix2x in            {'agree': 16}
+shd ix8x in            {'agree': 16}
+shd rip in             {'agree': 16}
+un a32b in             {'agree': 16}
+un a32i in             {'agree': 16}
+un a32n in             {'agree': 16}
+un a32x in             {'agree': 16}
+un a32xx in            {'agree': 16}
+un abs in              {'agree': 16}
+un ix1 in              {'agree': 16}
+un ix2x in             {'agree': 16}
+un ix8x in             {'agree': 16}
+un rip in              {'agree': 16}
+classes by tag: {'in agree': 2698, 'probe COMMON-MODE': 1, 'probe agree': 1}
+cells with an agreeing vector, per mode: {'a32b': 188, 'a32i': 188, 'a32n': 188, 'a32x': 188, 'a32xx': 188, 'abs': 176, 'ix1': 176, 'ix2x': 176, 'ix8x': 176, 'rip': 176, 'ripc': 1}
+cases without a vector: 0 []
+-in vectors not agreeing: 0
+

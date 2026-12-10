@@ -11,7 +11,8 @@ register forms of `tzcnt`, `lzcnt`, `popcnt` and `bsr` at 64, 32 and 16 bits, an
 memory source `[b + ix + e]` at address size 64 (batch `S_bitCount`), and the register forms of
 `shlx`, `sarx`, `shrx` and `rorx` at 64 and 32 bits (batch `S_bmi2`). Stage S7 extended the
 bit-count memory sources to every address-size-64 operand (rip-relative, absolute, index only;
-batch `S_addrAny`, issue I-70). Stage S3 proved `btc`
+batch `S_addrAny`, issue I-70), and stage T5 to address size 32 with any operand but a `rip`
+base (batch `S_bitCountAny32`). Stage S3 proved `btc`
 (`S_bts`, `S_bts16`) only with a register destination at width 64, 32 or 16 and a register or
 immediate offset; its 8-bit forms stay out. Stage T4 proved `btc [b + ix + e], imm8` with a
 register base at address size 64 and width 16, 32 or 64 (batch `S_t4BtcM`); `btc [m], r` (issues
@@ -47,7 +48,7 @@ combine them, and `extX_not_upstreamOp` below combines those.
    (`B_not_upstreamOp`, `C_not_upstreamOp`). The list's order does not matter: each case is closed
    by the lemma whose predicate matches its hypothesis.
 If the batch admits an operation of `upstreamOpB` (true for it), its lemma fails: narrow
-`upstreamOpB` and `not_extX_upstream_ops` to what stays excluded, as stages S1, S3, T1, T2 and T4 did. If
+`upstreamOpB` and `not_extX_upstream_ops` to what stays excluded, as stages S1, S3, T1, T2, T4 and T5 did. If
 `upstream_guard` is slow on the batch (more than a few seconds), split it into one lemma per form
 of the batch and combine them with `upstream_cases` the same way.
 -/
@@ -55,7 +56,7 @@ of the batch and combine them with `upstream_cases` the same way.
 namespace KrakenRefinement.Ext
 
 /-- No instruction of `S_extX` has an operation upstream Kraken added, except the forms stages S1,
-S3, T1, T2 and T4 proved. -/
+S3, T1, T2, T4 and T5 proved. -/
 theorem extX_not_upstreamOp : ∀ i, S_extX i → upstreamOpB i = false := by
   intro i h
   rcases h with (h | h | h) | h | h
@@ -165,9 +166,48 @@ theorem btc_mem_nobase_not_extX (aw w : Width) :
   · exact hm _ rfl
   · cases aw <;> cases w <;> cases x <;> simp [upstreamOpB, upstreamOpM, a32ProvedB] at hb
 
+/-- The bit-count conjuncts of `not_extX_upstream_ops` (stages S1, S7 and T5), proved apart so that
+each declaration stays under the default heartbeat limit. -/
+theorem not_extX_bitcount_out (aw w : Width) :
+    (∀ d m, aw ≠ .W64 → (aw = .W32 → m.base = some .rip) →
+      ¬ S_extX (.regular aw w (.tzcnt d (.mem m)))) ∧
+    (w = .W8 → ∀ d x, ¬ S_extX (.regular aw w (.tzcnt d x))) ∧
+    (∀ d m, aw ≠ .W64 → (aw = .W32 → m.base = some .rip) →
+      ¬ S_extX (.regular aw w (.lzcnt d (.mem m)))) ∧
+    (w = .W8 → ∀ d x, ¬ S_extX (.regular aw w (.lzcnt d x))) ∧
+    (∀ d m, aw ≠ .W64 → (aw = .W32 → m.base = some .rip) →
+      ¬ S_extX (.regular aw w (.bsr d (.mem m)))) ∧
+    (w = .W8 → ∀ d x, ¬ S_extX (.regular aw w (.bsr d x))) ∧
+    (∀ d m, aw ≠ .W64 → (aw = .W32 → m.base = some .rip) →
+      ¬ S_extX (.regular aw w (.popcnt d (.mem m)))) ∧
+    (w = .W8 → ∀ d x, ¬ S_extX (.regular aw w (.popcnt d x))) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  all_goals first
+    | (rintro d (m : AddrExpr) (hm : aw ≠ .W64) (hr : aw = .W32 → m.base = some .rip) h
+       have hu := extX_not_upstreamOp _ h
+       revert hu
+       obtain ⟨bo, ix, e⟩ := m
+       cases aw <;> simp at hm
+       all_goals first
+         | (obtain rfl := hr rfl; cases w <;> cases d <;> simp [upstreamOpB, upstreamOpM, a32ProvedB])
+         | (cases w <;> cases d <;> simp [upstreamOpB, upstreamOpM, a32ProvedB]))
+    | (rintro rfl d x h; refine absurd (extX_not_upstreamOp _ h) ?_
+       cases x <;> simp [upstreamOpB, upstreamOpM, a32ProvedB] <;> done)
+
+/-- The `xchg` conjunct of `not_extX_upstream_ops` (stage T1), proved apart for the heartbeat
+limit. -/
+theorem not_extX_xchg_out (aw w : Width) :
+    ∀ m x, (aw = .W8 ∨ aw = .W16 ∨ aw = .W32 ∧ m.base = some .rip) →
+      ¬ S_extX (.regular aw w (.xchg (.mem m) x)) := by
+  rintro ⟨base, ix, e⟩ x (hm : _ ∨ _) h; have hb := extX_not_upstreamOp _ h
+  rcases hm with rfl | rfl | ⟨rfl, hr⟩
+  · cases w <;> cases base <;> (try rename_i y; cases y) <;> simp [upstreamOpB, upstreamOpM, a32ProvedB] at hb <;> done
+  · cases w <;> cases base <;> (try rename_i y; cases y) <;> simp [upstreamOpB, upstreamOpM, a32ProvedB] at hb <;> done
+  · simp only at hr; subst hr; cases w <;> simp [upstreamOpB, upstreamOpM, a32ProvedB] at hb <;> done
+
 /-- No operation added by upstream Kraken after the fork is in `S_extX`, except the bit counts at
 64, 32 and 16 bits with a register source or a memory source at address size 64 (stage S1; any
-operand, stage S7) and `shlx`/`sarx`/`shrx`/`rorx` with register operands at 64 and 32 bits (stage
+operand, stage S7) or at address size 32 with any operand but a `rip` base (stage T5) and `shlx`/`sarx`/`shrx`/`rorx` with register operands at 64 and 32 bits (stage
 S1) or a memory source at address size 64 or at address size 32 with a base register or none
 (stage T2), `btc` on a 64-, 32- or 16-bit register destination with a register or immediate offset
 (stage S3), and `vmovaps`/`vmovdqa` xmm and ymm register-register, loads and xmm stores at
@@ -183,13 +223,17 @@ or with a `rip` base at address size 32, and the `vmovaps`/`vmovdqa` ymm stores 
 memory forms at address size 16 or rip-relative at address size 32, W512 forms and
 memory-to-memory forms, are not. -/
 theorem not_extX_upstream_ops (aw w aw' : Width) (v : AvxWidth) :
-    (∀ d m, aw ≠ .W64 → ¬ S_extX (.regular aw w (.tzcnt d (.mem m)))) ∧
+    (∀ d m, aw ≠ .W64 → (aw = .W32 → m.base = some .rip) →
+      ¬ S_extX (.regular aw w (.tzcnt d (.mem m)))) ∧
     (w = .W8 → ∀ d x, ¬ S_extX (.regular aw w (.tzcnt d x))) ∧
-    (∀ d m, aw ≠ .W64 → ¬ S_extX (.regular aw w (.lzcnt d (.mem m)))) ∧
+    (∀ d m, aw ≠ .W64 → (aw = .W32 → m.base = some .rip) →
+      ¬ S_extX (.regular aw w (.lzcnt d (.mem m)))) ∧
     (w = .W8 → ∀ d x, ¬ S_extX (.regular aw w (.lzcnt d x))) ∧
-    (∀ d m, aw ≠ .W64 → ¬ S_extX (.regular aw w (.bsr d (.mem m)))) ∧
+    (∀ d m, aw ≠ .W64 → (aw = .W32 → m.base = some .rip) →
+      ¬ S_extX (.regular aw w (.bsr d (.mem m)))) ∧
     (w = .W8 → ∀ d x, ¬ S_extX (.regular aw w (.bsr d x))) ∧
-    (∀ d m, aw ≠ .W64 → ¬ S_extX (.regular aw w (.popcnt d (.mem m)))) ∧
+    (∀ d m, aw ≠ .W64 → (aw = .W32 → m.base = some .rip) →
+      ¬ S_extX (.regular aw w (.popcnt d (.mem m)))) ∧
     (w = .W8 → ∀ d x, ¬ S_extX (.regular aw w (.popcnt d x))) ∧
     (∀ m r, ¬ S_extX (.regular aw w (.btc (.mem m) (.regOrMem r)))) ∧
     (aw ≠ .W64 → ∀ m x, ¬ S_extX (.regular aw w (.btc (.mem m) x))) ∧
@@ -224,10 +268,11 @@ theorem not_extX_upstream_ops (aw w aw' : Width) (v : AvxWidth) :
     (∀ d s : AvxRegOrMem .W512, ¬ S_extX (.avx aw' .W512 (.vmovdqa d s))) ∧
     (∀ m m', ¬ S_extX (.avx aw' v (.vmovaps (.mem m) (.mem m')))) ∧
     (∀ m m', ¬ S_extX (.avx aw' v (.vmovdqa (.mem m) (.mem m')))) := by
+  obtain ⟨c1, c2, c3, c4, c5, c6, c7, c8⟩ := not_extX_bitcount_out aw w
   obtain ⟨b1, b2, b3, b4⟩ := not_extX_bmi2_mem_aw aw w
   obtain ⟨v1, v2, v3, v4, v5, v6, v7, v8, v9, v10⟩ := not_extX_vmova_out aw' v
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, b1, ?_, b2, ?_, b3, ?_, b4, ?_, v1, v2,
-    v3, v4, v5, v6, v7, v8, v9, v10⟩
+  refine ⟨c1, c2, c3, c4, c5, c6, c7, c8, ?_, ?_, ?_, ?_, ?_, not_extX_xchg_out aw w, b1, ?_, b2,
+    ?_, b3, ?_, b4, ?_, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10⟩
   all_goals first
     -- the `btc` memory-destination conjuncts (stage T4)
     | exact btc_mem_reg_not_extX aw w
@@ -238,27 +283,12 @@ theorem not_extX_upstream_ops (aw w aw' : Width) (v : AvxWidth) :
         cases x <;> simp [upstreamOpB, upstreamOpM, a32ProvedB])
     | (rintro (rfl | rfl) d x (c : ConstExpr) h <;> refine absurd (extX_not_upstreamOp _ h) ?_ <;>
         cases x <;> simp [upstreamOpB, upstreamOpM, a32ProvedB])
-    | (rintro d (m : AddrExpr) (hm : aw ≠ .W64) h
-       have hu := extX_not_upstreamOp _ h
-       revert hu
-       cases aw <;> simp at hm <;> cases w <;> cases d <;>
-         simp [upstreamOpB, upstreamOpM, a32ProvedB])
-    | (rintro rfl d x h; refine absurd (extX_not_upstreamOp _ h) ?_
-       cases x <;> simp [upstreamOpB, upstreamOpM, a32ProvedB] <;> done)
     -- the `btc` conjuncts (stage S3)
     | (rintro rfl d x h <;> have hb := extX_not_upstreamOp _ h <;>
         cases d <;> cases x <;> (try rename_i y; cases y) <;>
         simp [upstreamOpB, upstreamOpM, a32ProvedB] at hb <;> done)
     | (intro d m h; have hb := extX_not_upstreamOp _ h
        cases d <;> simp [upstreamOpB, upstreamOpM, a32ProvedB] at hb <;> done)
-    -- the `xchg` conjunct (stage T1)
-    | (rintro ⟨base, ix, e⟩ x (hm : _ ∨ _) h; have hb := extX_not_upstreamOp _ h
-       rcases hm with rfl | rfl | ⟨rfl, hr⟩
-       · cases w <;> cases base <;> (try rename_i y; cases y) <;>
-           simp [upstreamOpB, upstreamOpM, a32ProvedB] at hb <;> done
-       · cases w <;> cases base <;> (try rename_i y; cases y) <;>
-           simp [upstreamOpB, upstreamOpM, a32ProvedB] at hb <;> done
-       · simp only at hr; subst hr; cases w <;> simp [upstreamOpB, upstreamOpM, a32ProvedB] at hb <;> done)
     | (intros; intro h
        exact absurd (extX_not_upstreamOp _ h) (by simp [upstreamOpB, upstreamOpM, a32ProvedB]))
 

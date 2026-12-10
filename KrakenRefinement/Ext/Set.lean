@@ -33,6 +33,9 @@ import KrakenRefinement.Sim.Forms.T4
 import KrakenRefinement.Sim.Forms.T4.Shxd16Forms
 import KrakenRefinement.Sim.Forms.T4.Shxd16M
 import KrakenRefinement.Sim.Forms.T4.BtcM
+import KrakenRefinement.Sim.Forms.RmwAny
+import KrakenRefinement.Sim.Forms.RmwAny32
+import KrakenRefinement.Sim.Forms.BitCount32
 
 /-!
 # `S_ext`: the extended instruction set under the unchanged encoder `Enc.enc`
@@ -121,6 +124,9 @@ def S_A (i : Instr) : Prop :=
   ∨ Sim.T4.S_t4Shxd16 i
   ∨ Sim.T4.S_t4Shxd16M i
   ∨ Sim.T4.S_t4BtcM i
+  ∨ Sim.Rmw.S_rmwAny i
+  ∨ Sim.Rmw.S_rmwAny32 i
+  ∨ Sim.BitCount32.S_bitCountAny32 i
 
 set_option linter.unusedVariables false in
 /-- Group B (EXTEND-ABC §1.4): the disjunction of the landed B batches (string operations,
