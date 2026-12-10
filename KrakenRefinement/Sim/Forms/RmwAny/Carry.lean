@@ -42,7 +42,8 @@ theorem instrSim_copMRAny (o : COp) (w : Width) : InstrSimFor Enc.enc (CopMRAny 
   have hc := Sim.AluCarry.cfIn_eq h0
   have hA : ∀ q, gprGet? σ.regs q = some (s.data.regs.get64 q) := hR.regs.1
   obtain ⟨pf, M, d, modrm, sib, hfde, hlck, hadr, hseg, hopr, hW, hR2, hnd, hfb, hmod3, hreg,
-    hd, hl, hl15, hea, -⟩ := mem_decode_any hm hrip hfa (by rw [hpc]; rfl) (by simp) hrex hsh hok hbytes hcan hA
+    hd, hl, hl15, hea, -⟩ := mem_decode_any hm hrip hfa (by rw [hpc]; rfl) (by simp) hrex hsh hok
+        hbytes hcan hA
   obtain ⟨bs1, hl1, hstep⟩ := cop_mr_any k o mA r s.data _ hstep
   rw [kAny_ctx (hints := hints) k _ mA hlen] at hl1 hstep
   obtain ⟨hcw, hmb⟩ := MemAgree.loadN hR.dmem hl1
@@ -87,7 +88,8 @@ theorem instrSim_copRMAny (o : COp) (w : Width) : InstrSimFor Enc.enc (CopRMAny 
   have hcanL : Canonical (s.pc.toBitVec + BitVec.ofNat 64 (Host.layout.instrSize k)) := by
     rw [← hlen]; exact hcan _ (Nat.le_refl _)
   obtain ⟨pf, M, d, modrm, sib, hfde, hlck, hadr, hseg, hopr, hW, hR2, hnd, hfb, hmod3, hreg,
-    hd, hl, hl15, hea, -⟩ := mem_decode_any hm hrip hfa (by rw [hpc]; rfl) (by simp) hrex hsh hok hbytes hcan hA
+    hd, hl, hl15, hea, -⟩ := mem_decode_any hm hrip hfa (by rw [hpc]; rfl) (by simp) hrex hsh hok
+        hbytes hcan hA
   have hnc := ncorr_enc_all r (rex := rxv rx) (k := 2#2) hR2 hnd hfb
   rw [← hreg] at hnc
   refine rr_finish_st hR k r _ (fun _ : Unit => o.kst _ _ _) hf (cop_flags_st _) ?_ hcanL hpc

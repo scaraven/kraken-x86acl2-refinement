@@ -21,7 +21,8 @@ open KrakenRefinement.Sim.AddrAny
 
 namespace KrakenRefinement.Sim.Rmw
 
-theorem enc_bop_mrAny {L : Labels} {a : Int64} {h : Enc.Hint} (o : BOp) (w : Width) (mA : AddrExpr) (r : Reg w) :
+theorem enc_bop_mrAny {L : Labels} {a : Int64} {h : Enc.Hint} (o : BOp) (w : Width) (mA : AddrExpr)
+    (r : Reg w) :
     Enc.encodeAt L a h (.regular .W64 w (o.mk (.mem mA) (.regOrMem (.reg r)))) =
       (Enc.memMod .W64 h.disp mA >>= fun m =>
         Enc.withModRM (Enc.opsz w).1 (Enc.opsz w).2 (Enc.regCode r) m [egOpc o w] [[]]) >>=
@@ -40,7 +41,8 @@ theorem enc_bop_rmAny {L : Labels} {a : Int64} {h : Enc.Hint} (o : BOp) (w : Wid
     simp [Enc.encodeAt, Enc.operationForms, BOp.mk, Enc.aluOp, Enc.testOp, Enc.opsz, Enc.byteOr,
       egOpc, geOpc, BOp.base]
 
-theorem forms_miAny {L : Labels} {a : Int64} {h : Enc.Hint} (o : BOp) (w : Width) (mA : AddrExpr) (c : ConstExpr) :
+theorem forms_miAny {L : Labels} {a : Int64} {h : Enc.Hint} (o : BOp) (w : Width) (mA : AddrExpr)
+    (c : ConstExpr) :
     Enc.encodeAt L a h (.regular .W64 w (o.mk (.mem mA) (.imm c))) =
       (Enc.memMod .W64 h.disp mA >>= fun m => miG o w h.imm m c) >>=
         Enc.firstFit L a := by
@@ -102,13 +104,14 @@ theorem enc_bop_mi_ffAny {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} (o : 
     · cases he
   · cases he
 
-/-- The encoder's bytes of `op [b + ix + e], imm`: an `AShape` with the immediate as its tail. -/
+/-- The encoder's bytes of `op [mA], imm`: a `GShape` with the immediate as its tail. -/
 theorem enc_bop_miAny {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} (o : BOp) (w : Width)
     (mA : AddrExpr) (c : ConstExpr) {bs : List UInt8}
     (he : Enc.encode L a n h (.regular .W64 w (o.mk (.mem mA) (.imm c))) =
       some bs) :
     AOk mA ∧ n = bs.length ∧ ∃ opc isz rx,
-      Enc.rex (Enc.opsz w).2 (decide (8 ≤ (Enc.digit o.digit).num)) (ixX mA.idx) (baseB mA) (Enc.digit o.digit).needRex (Enc.digit o.digit).noRex =
+      Enc.rex (Enc.opsz w).2 (decide (8 ≤ (Enc.digit o.digit).num)) (ixX mA.idx) (baseB mA)
+          (Enc.digit o.digit).needRex (Enc.digit o.digit).noRex =
           some rx ∧
       GShape L a ((Enc.opsz w).1 ++ rx ++ [opc]) (Enc.digit o.digit).num mA
         (Enc.leBytes (@ConstExpr.interp! L c ⟨a, a + Int64.ofNat bs.length⟩).toInt isz) bs ∧
@@ -132,7 +135,8 @@ theorem enc_bop_miAny {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} (o : BOp
       simpa [Width.bits, show (Width.W32 != Width.W64) = true from rfl] using hv
     · exact sext8_64 _ (by simpa [show (Width.W64 != Width.W64) = false from rfl] using hv)
 
-theorem enc_cop_mrAny {L : Labels} {a : Int64} {h : Enc.Hint} (o : COp) (w : Width) (mA : AddrExpr) (r : Reg w) :
+theorem enc_cop_mrAny {L : Labels} {a : Int64} {h : Enc.Hint} (o : COp) (w : Width) (mA : AddrExpr)
+    (r : Reg w) :
     Enc.encodeAt L a h (.regular .W64 w (o.mk (.mem mA) (.regOrMem (.reg r)))) =
       (Enc.memMod .W64 h.disp mA >>= fun m =>
         Enc.withModRM (Enc.opsz w).1 (Enc.opsz w).2 (Enc.regCode r) m [cegOpc o w] [[]]) >>=
@@ -151,7 +155,8 @@ theorem enc_cop_rmAny {L : Labels} {a : Int64} {h : Enc.Hint} (o : COp) (w : Wid
     simp [Enc.encodeAt, Enc.operationForms, COp.mk, Enc.aluOp, Enc.opsz, Enc.byteOr, cgeOpc,
       COp.digit]
 
-theorem forms_miCAny {L : Labels} {a : Int64} {h : Enc.Hint} (o : COp) (w : Width) (mA : AddrExpr) (c : ConstExpr) :
+theorem forms_miCAny {L : Labels} {a : Int64} {h : Enc.Hint} (o : COp) (w : Width) (mA : AddrExpr)
+    (c : ConstExpr) :
     Enc.encodeAt L a h (.regular .W64 w (o.mk (.mem mA) (.imm c))) =
       (Enc.memMod .W64 h.disp mA >>= fun m => miGC o w h.imm m c) >>=
         Enc.firstFit L a := by
@@ -211,13 +216,14 @@ theorem enc_cop_mi_ffAny {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} (o : 
     · cases he
   · cases he
 
-/-- The encoder's bytes of `op [b + ix + e], imm` (`adc`, `sbb`): `enc_bop_mi` with `/2`, `/3`. -/
+/-- The encoder's bytes of `op [mA], imm` (`adc`, `sbb`): `enc_bop_miAny` with `/2`, `/3`. -/
 theorem enc_cop_miAny {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} (o : COp) (w : Width)
     (mA : AddrExpr) (c : ConstExpr) {bs : List UInt8}
     (he : Enc.encode L a n h (.regular .W64 w (o.mk (.mem mA) (.imm c))) =
       some bs) :
     AOk mA ∧ n = bs.length ∧ ∃ opc isz rx,
-      Enc.rex (Enc.opsz w).2 (decide (8 ≤ (Enc.digit o.digit).num)) (ixX mA.idx) (baseB mA) (Enc.digit o.digit).needRex (Enc.digit o.digit).noRex =
+      Enc.rex (Enc.opsz w).2 (decide (8 ≤ (Enc.digit o.digit).num)) (ixX mA.idx) (baseB mA)
+          (Enc.digit o.digit).needRex (Enc.digit o.digit).noRex =
           some rx ∧
       GShape L a ((Enc.opsz w).1 ++ rx ++ [opc]) (Enc.digit o.digit).num mA
         (Enc.leBytes (@ConstExpr.interp! L c ⟨a, a + Int64.ofNat bs.length⟩).toInt isz) bs ∧
@@ -241,7 +247,8 @@ theorem enc_cop_miAny {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} (o : COp
       simpa [Width.bits, show (Width.W32 != Width.W64) = true from rfl] using hv
     · exact sext8_64 _ (by simpa [show (Width.W64 != Width.W64) = false from rfl] using hv)
 
-theorem enc_uop_memAny {L : Labels} {a : Int64} {h : Enc.Hint} (u : UOp) (w : Width) (mA : AddrExpr) :
+theorem enc_uop_memAny {L : Labels} {a : Int64} {h : Enc.Hint} (u : UOp) (w : Width) (mA :
+    AddrExpr) :
     Enc.encodeAt L a h (.regular .W64 w (u.mk (.mem mA))) =
       (Enc.memMod .W64 h.disp mA >>= fun m =>
         Enc.withModRM (Enc.opsz w).1 (Enc.opsz w).2 (Enc.digit u.digit) m [uOpc u w] [[]]) >>=
@@ -250,7 +257,8 @@ theorem enc_uop_memAny {L : Labels} {a : Int64} {h : Enc.Hint} (u : UOp) (w : Wi
     simp [Enc.encodeAt, Enc.operationForms, UOp.mk, Enc.unaryOp, Enc.opsz, Enc.rmMod, uOpc,
       UOp.digit]
 
-theorem forms_sopAny {L : Labels} {a : Int64} {h : Enc.Hint} (o : SOp) (w : Width) (mA : AddrExpr) (c : ShiftCountExpr) :
+theorem forms_sopAny {L : Labels} {a : Int64} {h : Enc.Hint} (o : SOp) (w : Width) (mA : AddrExpr)
+    (c : ShiftCountExpr) :
     Enc.encodeAt L a h (.regular .W64 w (o.mk (.mem mA) c)) =
       (Enc.memMod .W64 h.disp mA >>= fun m => sopG o.digit w h.imm m c) >>=
         Enc.firstFit L a := by
@@ -312,7 +320,8 @@ theorem enc_sop_mAny {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} (o : SOp)
     (he : Enc.encode L a n h (.regular .W64 w (o.mk (.mem mA) c)) =
       some bs) :
     AOk mA ∧ n = bs.length ∧ ∃ opc T rx,
-      Enc.rex (Enc.opsz w).2 (decide (8 ≤ (Enc.digit o.digit).num)) (ixX mA.idx) (baseB mA) (Enc.digit o.digit).needRex (Enc.digit o.digit).noRex =
+      Enc.rex (Enc.opsz w).2 (decide (8 ≤ (Enc.digit o.digit).num)) (ixX mA.idx) (baseB mA)
+          (Enc.digit o.digit).needRex (Enc.digit o.digit).noRex =
           some rx ∧
       GShape L a ((Enc.opsz w).1 ++ rx ++ [opc]) (Enc.digit o.digit).num mA T bs ∧
       SCntB L ⟨a, a + Int64.ofNat bs.length⟩ c opc T := by
@@ -341,7 +350,8 @@ theorem enc_sop_mwAny {L : Labels} {a : Int64} {n : Nat} {h : Enc.Hint} (o : SOp
     (he : Enc.encode L a n h (.regular .W64 w (o.mk (.mem mA) c)) =
       some bs) :
     AOk mA ∧ n = bs.length ∧ ∃ opc T rx,
-      Enc.rex (Enc.opsz w).2 (decide (8 ≤ (Enc.digit o.digit).num)) (ixX mA.idx) (baseB mA) (Enc.digit o.digit).needRex (Enc.digit o.digit).noRex =
+      Enc.rex (Enc.opsz w).2 (decide (8 ≤ (Enc.digit o.digit).num)) (ixX mA.idx) (baseB mA)
+          (Enc.digit o.digit).needRex (Enc.digit o.digit).noRex =
           some rx ∧
       GShape L a ((Enc.opsz w).1 ++ rx ++ [opc]) (Enc.digit o.digit).num mA T bs ∧
       SCntW w L ⟨a, a + Int64.ofNat bs.length⟩ c opc T := by

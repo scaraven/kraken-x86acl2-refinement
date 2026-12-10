@@ -41,7 +41,8 @@ theorem rmw_ei_run_k {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
       x86_add_adc_sub_sbb_or_and_xor_cmp_test_e_i n .Mode_64bit sr tr pf rex op modrm sib)
     {ea : BitVec 64}
     (hea : (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 L).setWidth 48) rex
-      (_get_modr_m_r_m modrm) (_get_modr_m_mod modrm) sib (bits_of_int (isz : Int) 3)).run σ = .ok (ea, (d : Int)) σ)
+      (_get_modr_m_r_m modrm) (_get_modr_m_mod modrm) sib (bits_of_int (isz : Int) 3)).run σ = .ok
+          (ea, (d : Int)) σ)
     (hcea : ∀ k < sz, Canonical (ea + BitVec.ofNat 64 k)) (g : Nat → BitVec 8)
     (hmem : ∀ k < sz, σ.mem[memKey (ea + BitVec.ofNat 64 k)]? = some (g k))
     {imm : BitVec 256}
@@ -112,7 +113,8 @@ theorem rmw_grp2_ib_run_k {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     WurStore (one_byte_opcode_execute .Mode_64bit (pc.setWidth 48)
         ((pc + BitVec.ofNat 64 L).setWidth 48) pf rex 0xC1#8 modrm sib) σ f out undef
       (wrN sz σ.mem ea (res.setWidth (8 * sz))) (pc + BitVec.ofNat 64 (L + d + 1)) := by
-  obtain ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1, hw⟩ := write_user_rflags_ex out undef hf
+  obtain ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1, hw⟩ := write_user_rflags_ex out undef
+      hf
   refine ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1, ?_⟩
   rw [dispatch_C1_raw, grp2_exec _ _ _ _ _ _ _ _ hlck (digit_ne6 hk hreg)]
   have hm3 : (_get_modr_m_mod modrm == 3#2) = false := by simpa using hmod3
@@ -134,7 +136,8 @@ theorem rmw_grp2_ib_run_k {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
       choiceState := cs } : XState) :=
     h.of_regs (fun _ hk => get?_insert_ne (Model.not_tracked_ne hk).1.symm) hf
       Std.ExtDHashMap.get?_insert_self (updFlags_mask ..).symm
-  simp only [show eq_bits_nat (193#8) 208 = false from rfl, show eq_bits_nat (193#8) 209 = false from rfl,
+  simp only [show eq_bits_nat (193#8) 208 = false from rfl, show eq_bits_nat (193#8) 209 = false
+      from rfl,
     show eq_bits_nat (193#8) 210 = false from rfl, show eq_bits_nat (193#8) 211 = false from rfl,
     show eq_bits_nat (193#8) 192 = false from rfl, show eq_bits_nat (193#8) 193 = true from rfl,
     Bool.false_eq_true, ↓reduceIte]
@@ -177,7 +180,8 @@ theorem rmw_grp2b_ib_run_k {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     WurStore (one_byte_opcode_execute .Mode_64bit (pc.setWidth 48)
         ((pc + BitVec.ofNat 64 L).setWidth 48) pf rex 0xC0#8 modrm sib) σ f out undef
       (wrN 1 σ.mem ea (res.setWidth (8 * 1))) (pc + BitVec.ofNat 64 (L + d + 1)) := by
-  obtain ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1, hw⟩ := write_user_rflags_ex out undef hf
+  obtain ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1, hw⟩ := write_user_rflags_ex out undef
+      hf
   refine ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1, ?_⟩
   rw [dispatch_C0_raw, grp2_exec _ _ _ _ _ _ _ _ hlck (digit_ne6 hk hreg)]
   have hm3 : (_get_modr_m_mod modrm == 3#2) = false := by simpa using hmod3
@@ -201,7 +205,8 @@ theorem rmw_grp2b_ib_run_k {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
       choiceState := cs } : XState) :=
     h.of_regs (fun _ hk => get?_insert_ne (Model.not_tracked_ne hk).1.symm) hf
       Std.ExtDHashMap.get?_insert_self (updFlags_mask ..).symm
-  simp only [show eq_bits_nat (192#8) 208 = false from rfl, show eq_bits_nat (192#8) 209 = false from rfl,
+  simp only [show eq_bits_nat (192#8) 208 = false from rfl, show eq_bits_nat (192#8) 209 = false
+      from rfl,
     show eq_bits_nat (192#8) 210 = false from rfl, show eq_bits_nat (192#8) 211 = false from rfl,
     show eq_bits_nat (192#8) 192 = true from rfl,
     Bool.false_eq_true, ↓reduceIte]
@@ -237,7 +242,8 @@ theorem rmw_shxd_ib_run_k (l : Bool) {σ : XState} (h : UserMode64 σ) {pc : Bit
     (hmod3 : _get_modr_m_mod modrm ≠ 3#2)
     {ea : BitVec 64}
     (hea : (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 L).setWidth 48) rex
-      (_get_modr_m_r_m modrm) (_get_modr_m_mod modrm) sib (bits_of_int 1 3)).run σ = .ok (ea, (d : Int)) σ)
+      (_get_modr_m_r_m modrm) (_get_modr_m_mod modrm) sib (bits_of_int 1 3)).run σ = .ok (ea, (d :
+          Int)) σ)
     (hcea : ∀ k < sz, Canonical (ea + BitVec.ofNat 64 k)) (g : Nat → BitVec 8)
     (hmem : ∀ k < sz, σ.mem[memKey (ea + BitVec.ofNat 64 k)]? = some (g k))
     {src : BitVec 64}
@@ -252,7 +258,8 @@ theorem rmw_shxd_ib_run_k (l : Bool) {σ : XState} (h : UserMode64 σ) {pc : Bit
     WurStore (two_byte_opcode_execute .Mode_64bit (pc.setWidth 48)
         ((pc + BitVec.ofNat 64 L).setWidth 48) pf mp rex (shxdOpc l true) modrm sib) σ f out undef
       (wrN sz σ.mem ea (res.setWidth (8 * sz))) (pc + BitVec.ofNat 64 (L + d + 1)) := by
-  obtain ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1, hw⟩ := write_user_rflags_ex out undef hf
+  obtain ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1, hw⟩ := write_user_rflags_ex out undef
+      hf
   refine ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1, ?_⟩
   have hm3 : (_get_modr_m_mod modrm == 3#2) = false := by simpa using hmod3
   have hsz4 : sz = 1 ∨ sz = 2 ∨ sz = 4 ∨ sz = 8 := by omega
@@ -309,7 +316,8 @@ theorem rmw_shxd_cl_run_k (l : Bool) {σ : XState} (h : UserMode64 σ) {pc : Bit
     (hmod3 : _get_modr_m_mod modrm ≠ 3#2)
     {ea : BitVec 64}
     (hea : (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 L).setWidth 48) rex
-      (_get_modr_m_r_m modrm) (_get_modr_m_mod modrm) sib (bits_of_int 0 3)).run σ = .ok (ea, (d : Int)) σ)
+      (_get_modr_m_r_m modrm) (_get_modr_m_mod modrm) sib (bits_of_int 0 3)).run σ = .ok (ea, (d :
+          Int)) σ)
     (hcea : ∀ k < sz, Canonical (ea + BitVec.ofNat 64 k)) (g : Nat → BitVec 8)
     (hmem : ∀ k < sz, σ.mem[memKey (ea + BitVec.ofNat 64 k)]? = some (g k))
     {src : BitVec 64}
@@ -319,12 +327,14 @@ theorem rmw_shxd_cl_run_k (l : Bool) {σ : XState} (h : UserMode64 σ) {pc : Bit
     {f : BitVec 32} (hf : σ.regs.get? .rflags = some f)
     {res : BitVec 64} {out undef : BitVec 32}
     (hspec : ∀ σ', (shxdSpec l sz ((rbAcc sz g sz).setWidth 64) src
-      (Sail.BitVec.truncate (bits_of_int (cmask rex) 256 &&& Sail.BitVec.zeroExtend (cx.setWidth 8) 256) 6)
+      (Sail.BitVec.truncate (bits_of_int (cmask rex) 256 &&& Sail.BitVec.zeroExtend (cx.setWidth 8)
+          256) 6)
       f).run σ' = .ok (res, false, out, undef) σ') :
     WurStore (two_byte_opcode_execute .Mode_64bit (pc.setWidth 48)
         ((pc + BitVec.ofNat 64 L).setWidth 48) pf mp rex (shxdOpc l false) modrm sib) σ f out undef
       (wrN sz σ.mem ea (res.setWidth (8 * sz))) (pc + BitVec.ofNat 64 (L + d)) := by
-  obtain ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1, hw⟩ := write_user_rflags_ex out undef hf
+  obtain ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1, hw⟩ := write_user_rflags_ex out undef
+      hf
   refine ⟨c, p, a, z, s, o, cs, hc1, hp1, ha1, hz1, hs1, ho1, ?_⟩
   have hm3 : (_get_modr_m_mod modrm == 3#2) = false := by simpa using hmod3
   have hsz4 : sz = 1 ∨ sz = 2 ∨ sz = 4 ∨ sz = 8 := by omega

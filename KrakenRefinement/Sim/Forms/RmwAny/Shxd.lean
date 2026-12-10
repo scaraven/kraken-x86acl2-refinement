@@ -147,7 +147,8 @@ theorem instrSim_shxdMAny (l : Bool) (w : Width) (hw : w = .W32 ∨ w = .W64)
     · rw [hpcl 1 (by omega)]
       exact rmw_shxd_ib_run_k l hm hrip M n hn (by omega) (fun j hj => hcan j (by omega))
         (pfOf_seg _ _) (pfOf_adr _ _) (pfOf_lck _ _) (wsz w) hsz48 hsz hmod3
-        (hea M _ (by simp; omega) (by rw [hT1']; rfl)) hcw _ hmb hsrc (by rw [← Nat.add_zero (M + n)] at hib; simpa using hib) hf
+        (hea M _ (by simp; omega) (by rw [hT1']; rfl)) hcw _ hmb hsrc
+        (by rw [← Nat.add_zero (M + n)] at hib; simpa using hib) hf
         (fun σ' => by rw [hacc]; exact hspec σ')
 
 end KrakenRefinement.Sim.Rmw

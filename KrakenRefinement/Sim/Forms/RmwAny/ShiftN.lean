@@ -44,7 +44,8 @@ theorem instrSim_sopMNAny (o : SOp) (w : Width) (hw : w = .W8 ∨ w = .W16)
   obtain ⟨hfc, hfp, hfa', hfz, hfs, hfo⟩ := Sim.AluImm.flagsAgree_bits hR.flags hf
   have hA : ∀ q, gprGet? σ.regs q = some (s.data.regs.get64 q) := hR.regs.1
   obtain ⟨pf, M, d, modrm, sib, hfde, hlck, hadr, hseg, hopr, hW, -, -, -, hmod3, hreg,
-    hd, hl, hl15, hea, htail⟩ := mem_decode_any hm hrip hfa (by rw [hpc]; rfl) hT4 hrex hsh hok hbytes hcan hA
+    hd, hl, hl15, hea, htail⟩ := mem_decode_any hm hrip hfa (by rw [hpc]; rfl) hT4 hrex hsh hok
+        hbytes hcan hA
   obtain ⟨hc32, hcb⟩ := ncount_le hw hnc k s.data
   obtain ⟨bs1, hl1, hstep⟩ := sop_mem_any k o mA c s.data _ hstep
   rw [kAny_ctx (hints := hints) k _ mA hlen] at hl1 hstep
@@ -106,7 +107,8 @@ theorem instrSim_sopMNAny (o : SOp) (w : Width) (hw : w = .W8 ∨ w = .W16)
           hadr hlck hmod3 o.digit (sop_digit o) hreg (hea 0#3 rfl) hcw _ hmb hcx hf
           (fun σ' => by rw [hacc1]; exact hspec σ')
       · exact rmw_grp2_cl_run hm hrip M d hd (by omega) (fun j hj => hcan j (by omega)) hseg
-          hadr hlck (wsz .W16) (wsz_cases .W16) (hsz16 rfl) hmod3 o.digit (sop_digit o) hreg (hea 0#3 rfl)
+          hadr hlck (wsz .W16) (wsz_cases .W16) (hsz16 rfl) hmod3 o.digit (sop_digit o) hreg (hea
+              0#3 rfl)
           hcw _ hmb hcx hf (fun σ' => by rw [hacc, hcm]; exact hspec σ')
   | imm8 ce =>
     rcases hcnt with ⟨rfl, rfl, hv⟩ | ⟨rfl, rfl, hv⟩
@@ -159,6 +161,7 @@ theorem instrSim_sopMNAny (o : SOp) (w : Width) (hw : w = .W8 ∨ w = .W16)
             (fun σ' => by rw [hacc1]; exact hspec σ')
         · exact rmw_grp2_ib_run_k hm hrip M d hd (by omega) (fun j hj => hcan j (by omega))
             hseg hadr hlck (wsz .W16) (wsz_cases .W16) (hsz16 rfl) hmod3 o.digit (sop_digit o)
-            hreg (hea 1#3 (by rw [hT1]; rfl)) hcw _ hmb hib hf (fun σ' => by rw [hacc, hcm]; exact hspec σ')
+            hreg (hea 1#3 (by rw [hT1]; rfl)) hcw _ hmb hib hf
+            (fun σ' => by rw [hacc, hcm]; exact hspec σ')
 
 end KrakenRefinement.Sim.Rmw

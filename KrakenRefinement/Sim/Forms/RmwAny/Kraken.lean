@@ -27,7 +27,8 @@ def kAny (k : Nat) (regs : Reg64s) (mA : AddrExpr) : BitVec 64 :=
 theorem kAny_reg (k : Nat) (regs : Reg64s) (b : Reg64) (ix : Option AddrIndex) (e : ConstExpr) :
     kAny k regs ⟨some (.reg b), ix, e⟩ = kA k regs b ix e := rfl
 
-theorem bop_mr_any (k : Nat) {w : Width} (o : BOp) (mA : AddrExpr) (r : Reg w) (dat : MachineData) (P : MachineState → Prop)
+theorem bop_mr_any (k : Nat) {w : Width} (o : BOp) (mA : AddrExpr) (r : Reg w) (dat : MachineData)
+    (P : MachineState → Prop)
     (h : (instrEffect k (.regular .W64 w (o.mk (.mem mA)
       (.regOrMem (.reg r)))) dat).All P) :
     ∃ bs, Mem.loadBytes dat.dmem (kAny k dat.regs mA) w.bytes = some bs ∧
@@ -47,7 +48,8 @@ theorem bop_mr_any (k : Nat) {w : Width} (o : BOp) (mA : AddrExpr) (r : Reg w) (
   · exact h
   · exact h af
 
-theorem bop_mi_any (k : Nat) {w : Width} (o : BOp) (mA : AddrExpr) (c : ConstExpr) (dat : MachineData) (P : MachineState → Prop)
+theorem bop_mi_any (k : Nat) {w : Width} (o : BOp) (mA : AddrExpr) (c : ConstExpr) (dat :
+    MachineData) (P : MachineState → Prop)
     (h : (instrEffect k (.regular .W64 w (o.mk (.mem mA) (.imm c))) dat).All
       P) :
     ∃ bs, Mem.loadBytes dat.dmem (kAny k dat.regs mA) w.bytes = some bs ∧
@@ -67,7 +69,8 @@ theorem bop_mi_any (k : Nat) {w : Width} (o : BOp) (mA : AddrExpr) (c : ConstExp
   · exact h
   · exact h af
 
-theorem bop_rm_any (k : Nat) {w : Width} (o : BOp) (d : Reg w) (mA : AddrExpr) (dat : MachineData) (P : MachineState → Prop)
+theorem bop_rm_any (k : Nat) {w : Width} (o : BOp) (d : Reg w) (mA : AddrExpr) (dat : MachineData)
+    (P : MachineState → Prop)
     (h : (instrEffect k (.regular .W64 w (o.mk (.reg d) (.regOrMem (.mem mA))))
       dat).All P) :
     ∃ bs, Mem.loadBytes dat.dmem (kAny k dat.regs mA) w.bytes = some bs ∧
@@ -86,7 +89,8 @@ theorem bop_rm_any (k : Nat) {w : Width} (o : BOp) (d : Reg w) (mA : AddrExpr) (
   · exact h
   · exact h af
 
-theorem cop_mr_any (k : Nat) {w : Width} (o : COp) (mA : AddrExpr) (r : Reg w) (dat : MachineData) (P : MachineState → Prop)
+theorem cop_mr_any (k : Nat) {w : Width} (o : COp) (mA : AddrExpr) (r : Reg w) (dat : MachineData)
+    (P : MachineState → Prop)
     (h : (instrEffect k (.regular .W64 w (o.mk (.mem mA)
       (.regOrMem (.reg r)))) dat).All P) :
     ∃ bs, Mem.loadBytes dat.dmem (kAny k dat.regs mA) w.bytes = some bs ∧
@@ -99,7 +103,8 @@ theorem cop_mr_any (k : Nat) {w : Width} (o : COp) (mA : AddrExpr) (r : Reg w) (
     obtain ⟨bs, hl, h⟩ := loadW_all h
     exact ⟨bs, hl, h⟩
 
-theorem cop_mi_any (k : Nat) {w : Width} (o : COp) (mA : AddrExpr) (c : ConstExpr) (dat : MachineData) (P : MachineState → Prop)
+theorem cop_mi_any (k : Nat) {w : Width} (o : COp) (mA : AddrExpr) (c : ConstExpr) (dat :
+    MachineData) (P : MachineState → Prop)
     (h : (instrEffect k (.regular .W64 w (o.mk (.mem mA) (.imm c))) dat).All
       P) :
     ∃ bs, Mem.loadBytes dat.dmem (kAny k dat.regs mA) w.bytes = some bs ∧
@@ -112,7 +117,8 @@ theorem cop_mi_any (k : Nat) {w : Width} (o : COp) (mA : AddrExpr) (c : ConstExp
     obtain ⟨bs, hl, h⟩ := loadW_all h
     exact ⟨bs, hl, h⟩
 
-theorem cop_rm_any (k : Nat) {w : Width} (o : COp) (d : Reg w) (mA : AddrExpr) (dat : MachineData) (P : MachineState → Prop)
+theorem cop_rm_any (k : Nat) {w : Width} (o : COp) (d : Reg w) (mA : AddrExpr) (dat : MachineData)
+    (P : MachineState → Prop)
     (h : (instrEffect k (.regular .W64 w (o.mk (.reg d) (.regOrMem (.mem mA))))
       dat).All P) :
     ∃ bs, Mem.loadBytes dat.dmem (kAny k dat.regs mA) w.bytes = some bs ∧
@@ -124,7 +130,8 @@ theorem cop_rm_any (k : Nat) {w : Width} (o : COp) (d : Reg w) (mA : AddrExpr) (
     obtain ⟨bs, hl, h⟩ := loadW_all h
     exact ⟨bs, hl, h⟩
 
-theorem uop_mem_any (k : Nat) {w : Width} (u : UOp) (mA : AddrExpr) (dat : MachineData) (P : MachineState → Prop)
+theorem uop_mem_any (k : Nat) {w : Width} (u : UOp) (mA : AddrExpr) (dat : MachineData) (P :
+    MachineState → Prop)
     (h : (instrEffect k (.regular .W64 w (u.mk (.mem mA))) dat).All P) :
     ∃ bs, Mem.loadBytes dat.dmem (kAny k dat.regs mA) w.bytes = some bs ∧
       (memNextU k u (kAny k dat.regs mA) (BitVec.ofInt w.bits (Int.ofBytes bs)) dat).All P := by
@@ -135,7 +142,8 @@ theorem uop_mem_any (k : Nat) {w : Width} (u : UOp) (mA : AddrExpr) (dat : Machi
     obtain ⟨bs, hl, h⟩ := loadW_all h
     exact ⟨bs, hl, h⟩
 
-theorem sop_mem_any (k : Nat) {w : Width} (o : SOp) (mA : AddrExpr) (c : ShiftCountExpr) (dat : MachineData) (P : MachineState → Prop)
+theorem sop_mem_any (k : Nat) {w : Width} (o : SOp) (mA : AddrExpr) (c : ShiftCountExpr) (dat :
+    MachineData) (P : MachineState → Prop)
     (h : (instrEffect k (.regular .W64 w (o.mk (.mem mA) c)) dat).All P) :
     ∃ bs, Mem.loadBytes dat.dmem (kAny k dat.regs mA) w.bytes = some bs ∧
       ∀ t v, o.KOut (BitVec.ofInt w.bits (Int.ofBytes bs))
@@ -246,7 +254,8 @@ theorem sop_mem_any (k : Nat) {w : Width} (o : SOp) (mA : AddrExpr) (c : ShiftCo
         Effects.All] at h
       exact h of
 
-theorem shxd_mem_any (k : Nat) {w : Width} (hw : w = .W32 ∨ w = .W64) (l : Bool) (mA : AddrExpr) (r : Reg64) (c : ShiftCountExpr) (dat : MachineData)
+theorem shxd_mem_any (k : Nat) {w : Width} (hw : w = .W32 ∨ w = .W64) (l : Bool) (mA : AddrExpr) (r
+    : Reg64) (c : ShiftCountExpr) (dat : MachineData)
     (P : MachineState → Prop)
     (h : (instrEffect k (.regular .W64 w
       (shxdOperation l (.mem mA) (.low r w) c)) dat).All P) :

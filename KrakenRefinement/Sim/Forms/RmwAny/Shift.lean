@@ -42,7 +42,8 @@ theorem instrSim_sopMAny (o : SOp) (w : Width) (hw : w = .W32 ∨ w = .W64)
   obtain ⟨hfc, hfp, hfa', hfz, hfs, hfo⟩ := Sim.AluImm.flagsAgree_bits hR.flags hf
   have hA : ∀ q, gprGet? σ.regs q = some (s.data.regs.get64 q) := hR.regs.1
   obtain ⟨pf, M, d, modrm, sib, hfde, hlck, hadr, hseg, hopr, hW, -, -, -, hmod3, hreg,
-    hd, hl, hl15, hea, htail⟩ := mem_decode_any hm hrip hfa (by rw [hpc]; rfl) hT4 hrex hsh hok hbytes hcan hA
+    hd, hl, hl15, hea, htail⟩ := mem_decode_any hm hrip hfa (by rw [hpc]; rfl) hT4 hrex hsh hok
+        hbytes hcan hA
   obtain ⟨bs1, hl1, hstep⟩ := sop_mem_any k o mA c s.data _ hstep
   rw [kAny_ctx (hints := hints) k _ mA hlen] at hl1 hstep
   obtain ⟨hcw, hmb⟩ := MemAgree.loadN hR.dmem hl1
@@ -78,7 +79,8 @@ theorem instrSim_sopMAny (o : SOp) (w : Width) (hw : w = .W32 ∨ w = .W64)
     have hlt : c6.toNat < w.bits := by
       rw [hc6]; exact kmask_lt w hw _ _ _
     obtain ⟨res, out, undef, hspec, hK⟩ := hag x c6 hlt f s.data.status hfc hfp hfa' hfz hfs hfo
-    refine rmw_finish_wur (out := out) (undef := undef) hR he k _ (res.setWidth w.bits) hf hwin ?_ hcanL hpc
+    refine rmw_finish_wur (out := out) (undef := undef) hR he k _ (res.setWidth w.bits) hf hwin ?_
+        hcanL hpc
       (fun cf pf af zf sf of hWb => hstep _ _ ?_)
     · rw [res_wsz]; exact hrun hspec
     · rw [← hc6]; exact hK cf pf af zf sf of hWb
@@ -98,7 +100,8 @@ theorem instrSim_sopMAny (o : SOp) (w : Width) (hw : w = .W32 ∨ w = .W64)
       congr 2
     · rw [hpcl 0 (by simpa using hl), Nat.add_zero]
       exact rmw_grp2_cl_run hm hrip M d hd (by omega) (fun j hj => hcan j (by omega)) hseg hadr
-        hlck (wsz w) (wsz_cases w) hsz hmod3 o.digit (sop_digit o) hreg (hea 0#3 rfl) hcw _ hmb hcx hf
+        hlck (wsz w) (wsz_cases w) hsz hmod3 o.digit (sop_digit o) hreg (hea 0#3 rfl) hcw _ hmb hcx
+            hf
         (fun σ' => by rw [hacc]; exact hspec σ')
   | imm8 ce =>
     rcases hcnt with ⟨rfl, rfl, hv⟩ | ⟨rfl, rfl, hv⟩
@@ -116,7 +119,8 @@ theorem instrSim_sopMAny (o : SOp) (w : Width) (hw : w = .W32 ∨ w = .W64)
         rw [this]; split <;> rfl
       · rw [hpcl 0 (by simpa using hl), Nat.add_zero]
         exact rmw_grp2_one_run hm hrip M d hd (by omega) (fun j hj => hcan j (by omega)) hseg
-          hadr hlck (wsz w) (wsz_cases w) hsz hmod3 o.digit (sop_digit o) hreg (hea 0#3 rfl) hcw _ hmb hf
+          hadr hlck (wsz w) (wsz_cases w) hsz hmod3 o.digit (sop_digit o) hreg (hea 0#3 rfl) hcw _
+              hmb hf
           (fun σ' => by rw [hacc]; exact hspec σ')
     · have hT1 : (Enc.leBytes (@ConstExpr.interp! _ ce ⟨(ctxAt Enc.enc hints k).addr,
           (ctxAt Enc.enc hints k).addr + Int64.ofNat bs.length⟩).toInt 1).length = 1 := by

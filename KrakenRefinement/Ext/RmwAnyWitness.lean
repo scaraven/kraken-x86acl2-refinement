@@ -110,7 +110,8 @@ private theorem w_load1 {A : BitVec 64} (hA : A = 0x600000#64) :
   subst hA; rep_mem_eval [rmwMem4]
 
 private theorem w_store {A : BitVec 64} (hA : A = 0x600000#64) {n : Nat} {v : Int}
-    {bs : List UInt8} (h : Mem.loadBytes (Mem.storeInt rmwMem4 0x600000#64 n v) 0x600000 4 = some bs) :
+    {bs : List UInt8} (h : Mem.loadBytes (Mem.storeInt rmwMem4 0x600000#64 n v) 0x600000 4 = some
+        bs) :
     Mem.loadBytes (Mem.storeInt rmwMem4 A n v) 0x600000 4 = some bs := hA ▸ h
 
 private theorem w_prog_0 : Host.prog[0]? = some (.instr (.regular .W64 .W32
@@ -155,7 +156,8 @@ private theorem w_prog_2 : Host.prog[2]? = some (.instr (.regular .W64 .W32
     (.neg (.mem ⟨none, some ⟨.rcx, .W64⟩, .int64 0x10⟩))) : Directive) := rfl
 
 /-- `neg dword [rcx*8 + 0x10]` (index only, 0x600000) stores -1. -/
-theorem w_step_2 : Eventually step1C (wPost 3 [0xFF, 0xFF, 0xFF, 0xFF]) (wStart { rcx := 0xBFFFE } 2) := by
+theorem w_step_2 : Eventually step1C (wPost 3 [0xFF, 0xFF, 0xFF, 0xFF]) (wStart { rcx := 0xBFFFE }
+    2) := by
   refine .step _ _ ?_ fun s h => .done _ h
   unfold step1C
   rw [step1_eq_instrEffect w_prog_2 rfl]
@@ -173,8 +175,8 @@ theorem w_step_2 : Eventually step1C (wPost 3 [0xFF, 0xFF, 0xFF, 0xFF]) (wStart 
 private theorem w_prog_3 : Host.prog[3]? = some (.instr (.regular .W64 .W32
     (.shl (.mem ⟨some .rip, none, .int64 0x1FEFE4⟩) (.imm8 (.int64 3)))) : Directive) := rfl
 
-/-- `shl dword [rip + 0x1fefe4], 3` (rip-relative with an immediate after the displacement, 0x600000)
-stores 8. -/
+/-- `shl dword [rip + 0x1fefe4], 3` (rip-relative with an immediate after the displacement,
+0x600000) stores 8. -/
 theorem w_step_3 : Eventually step1C (wPost 4 [8, 0, 0, 0]) (wStart {} 3) := by
   refine .step _ _ ?_ fun s h => .done _ h
   unfold step1C
@@ -220,7 +222,8 @@ theorem w_step_4 : Eventually step1C (wPost 5 [8, 0, 0, 0]) (wStart { r13 := 0x1
   · exact (by decide +kernel : Canonical ((wStart { r13 := 0x180002 } 4).data.regs.get64 .rsp))
 
 private theorem w_prog_5 : Host.prog[5]? = some (.instr (.regular .W64 .W32
-    (.shld (.mem ⟨some .rip, none, .int64 0x1FEFD3⟩) (.low .rax .W32) (.imm8 (.int64 4)))) : Directive) := rfl
+    (.shld (.mem ⟨some .rip, none, .int64 0x1FEFD3⟩) (.low .rax .W32) (.imm8 (.int64 4)))) :
+        Directive) := rfl
 
 /-- `shld dword [rip + 0x1fefd3], eax, 4` (rip-relative with an immediate, 0x600000) with eax = 0
 stores 0x10. -/
@@ -286,7 +289,8 @@ theorem headline_ext_rmwAny_witness_1 [SailChoice] (hne : Nonempty SailChoice.sr
 
 theorem headline_ext_rmwAny_witness_2 [SailChoice] (hne : Nonempty SailChoice.src.α) :
     ∃ σ, R Enc.enc (fun _ => {}) (wStart { rcx := 0xBFFFE } 2) σ ∧
-      ∃ n σ' s', runN n σ = some σ' ∧ wPost 3 [0xFF, 0xFF, 0xFF, 0xFF] s' ∧ R Enc.enc (fun _ => {}) s' σ' :=
+      ∃ n σ' s', runN n σ = some σ' ∧ wPost 3 [0xFF, 0xFF, 0xFF, 0xFF] s' ∧ R Enc.enc (fun _ => {})
+          s' σ' :=
   rmwAnyW_headline hne _ 2 (by omega) _ w_step_2
 
 theorem headline_ext_rmwAny_witness_3 [SailChoice] (hne : Nonempty SailChoice.src.α) :

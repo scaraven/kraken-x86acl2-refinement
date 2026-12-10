@@ -32,7 +32,8 @@ theorem instrSim_uopMAny (u : UOp) (w : Width) : InstrSimFor Enc.enc (UopMAny u 
   obtain ⟨f, hf, hf0, -⟩ := hR.flags
   have hA : ∀ q, gprGet? σ.regs q = some (s.data.regs.get64 q) := hR.regs.1
   obtain ⟨pf, M, d, modrm, sib, hfde, hlck, hadr, hseg, hopr, hW, -, -, -, hmod3, hreg,
-    hd, hl, hl15, hea, -⟩ := mem_decode_any hm hrip hfa (by rw [hpc]; rfl) (by simp) hrex hsh hok hbytes hcan hA
+    hd, hl, hl15, hea, -⟩ := mem_decode_any hm hrip hfa (by rw [hpc]; rfl) (by simp) hrex hsh hok
+        hbytes hcan hA
   obtain ⟨bs1, hl1, hstep⟩ := uop_mem_any k u mA s.data _ hstep
   rw [kAny_ctx (hints := hints) k _ mA hlen] at hl1 hstep
   obtain ⟨hcw, hmb⟩ := MemAgree.loadN hR.dmem hl1
