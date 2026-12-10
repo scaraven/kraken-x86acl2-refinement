@@ -54,7 +54,7 @@ def xchgProg : Program :=
    .instr (.regular .W64 .W32 (.xchg (.mem (xm .rbx none 0)) (.low .rbx .W32))),
    .instr (.regular .W64 .W64 (.xchg (.mem (xm .rsp none (-8))) (.low .r12 .W64)))]
 
-/-- The classifier accepts every instruction of `xchgProg` (and none is `pop rsp`). -/
+/-- The classifier accepts every instruction of `xchgProg`. -/
 theorem xchgProg_classified : allInstrs xchgB xchgProg = true := by
   decide +kernel
 

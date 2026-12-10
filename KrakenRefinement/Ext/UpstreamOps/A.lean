@@ -4,9 +4,9 @@ import KrakenRefinement.Ext.UpstreamOps.Guard
 # Group A has no upstream-only operation, one batch at a time
 
 One lemma `<b>_not_upstreamOp : ∀ i, S_<b> i → upstreamOpB i = false` per batch of `S_A`
-(`Ext/Set.lean`), each by `upstream_guard`, and `A_not_upstreamOp` from them by
-`upstream_cases`. A batch appended to `S_A` appends its lemma and its name to the list (recipe in
-`Ext/UpstreamOps.lean`).
+(`Ext/Set.lean`), each by `upstream_guard` (`xchg_not_upstreamOp` by cases, see its docstring),
+and `A_not_upstreamOp` from them by `upstream_cases`. A batch appended to `S_A` appends its lemma
+and its name to the list (recipe in `Ext/UpstreamOps.lean`).
 -/
 
 namespace KrakenRefinement.Ext
@@ -70,8 +70,8 @@ theorem xchg_not_upstreamOp : ∀ i, Sim.Xchg.S_xchg i → upstreamOpB i = false
   · cases w <;> rfl
   · cases bo <;> cases w <;> rfl
 
-/-- No instruction of `S_A` has an operation upstream Kraken added, except the forms stages S1 and
-S3 proved. -/
+/-- No instruction of `S_A` has an operation upstream Kraken added, except the forms stages S1, S3
+and T1 proved. -/
 theorem A_not_upstreamOp : ∀ i, S_A i → upstreamOpB i = false := by
   intro i h
   unfold S_A at h

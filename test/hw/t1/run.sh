@@ -4,7 +4,7 @@
 # From the repository root, after `lake build Lockstep3 HwVec`:
 #   test/hw/t1/run.sh WORKDIR [SHARDS] > test/hw/t1/run.out
 # It also writes WORKDIR/cmp.jsonl.gz, the stored test/hw/t1/cmp.jsonl.gz, and WORKDIR/mutate.out,
-# the stored test/hw/t1/mutate.out (store and register mutation self-test).
+# the stored test/hw/t1/mutate.out (store, register and flag mutation self-test).
 set -euo pipefail
 W=$(mkdir -p "$1" && cd "$1" && pwd)
 N=${2:-4}
@@ -26,7 +26,7 @@ python3 -I $d/hw.py mkinput t1 "$W/t1.jsonl" 2>/dev/null | "$W/runner" > "$W/t1-
 python3 -I $d/hw.py compare "$W/t1-cmp.jsonl" t1 "$W/t1.jsonl" "$W/t1-res.txt"
 python3 -I $d/t1/summary.py "$d/t1/cases.tsv" "$W/t1-cmp.jsonl" "$W/t1.jsonl"
 gzip -nc "$W/t1-cmp.jsonl" > "$W/cmp.jsonl.gz"
-{ echo "# hw.py compare --mutate {store,reg} on the run of run.sh (self-test: mutated vectors are caught)"
-  for m in store reg; do
+{ echo "# hw.py compare --mutate {store,reg,flag} on the run of run.sh (self-test: mutated vectors are caught)"
+  for m in store reg flag; do
     python3 -I $d/hw.py compare --mutate $m "$W/mut-$m.jsonl" t1 "$W/t1.jsonl" "$W/t1-res.txt"
   done; } > "$W/mutate.out"

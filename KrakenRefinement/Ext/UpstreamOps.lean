@@ -36,15 +36,15 @@ combine them, and `extX_not_upstreamOp` below combines those.
    (`B_not_upstreamOp`, `C_not_upstreamOp`). The list's order does not matter: each case is closed
    by the lemma whose predicate matches its hypothesis.
 If the batch admits an operation of `upstreamOpB` (true for it), its lemma fails: narrow
-`upstreamOpB` and `not_extX_upstream_ops` to what stays excluded, as stages S1 and S3 did. If
+`upstreamOpB` and `not_extX_upstream_ops` to what stays excluded, as stages S1, S3 and T1 did. If
 `upstream_guard` is slow on the batch (more than a few seconds), split it into one lemma per form
 of the batch and combine them with `upstream_cases` the same way.
 -/
 
 namespace KrakenRefinement.Ext
 
-/-- No instruction of `S_extX` has an operation upstream Kraken added, except the forms stages S1
-and S3 proved. -/
+/-- No instruction of `S_extX` has an operation upstream Kraken added, except the forms stages S1,
+S3 and T1 proved. -/
 theorem extX_not_upstreamOp : ∀ i, S_extX i → upstreamOpB i = false := by
   intro i h
   rcases h with (h | h | h) | h | h

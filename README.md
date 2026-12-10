@@ -227,7 +227,7 @@ Each stage of round 3 is recorded in [doc/design/EXTEND-3.md](doc/design/EXTEND-
   mode) variants). Witnesses `headline_ext_xchgHigh_witness` (`xchg ah, al`),
   `headline_ext_xchgMem_witness` (`xchg [rbx], ebx`, the register as the base),
   `headline_ext_xchgRip_witness` (rip-relative) and `headline_ext_xchgA32_witness` (address size
-  32, the register as the index). 1,733 hardware vectors in `test/hw/t1/`, all agreeing. No
+  32, the register as the index). 1,877 hardware vectors in `test/hw/t1/`, all agreeing. No
   defect was found. The upstream-operation guard is narrowed to `xchg` with a memory operand at
   address size 8 or 16, or with a `rip` base at address size 32.
 

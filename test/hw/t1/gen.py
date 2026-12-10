@@ -3,9 +3,9 @@
 
 Families (case name prefix):
 * `rr8`: `xchg %a, %b` at 8 bits for every ordered pair (equal registers included) of al cl dl bl,
-  ah ch dh bh, spl bpl sil dil (empty REX), r8b r9b r12b r15b, except a high-byte register with a
-  register that needs REX (no encoding); default hint (`86 /r`, reg = a, rm = b) and `hint=swap`
-  (reg = b, rm = a).
+  ah ch dh bh, bpl sil dil (empty REX), r8b r9b r12b r15b (spl is in `rrsp`), except a high-byte
+  register with a register that needs REX (no encoding); default hint (`86 /r`, reg = a, rm = b)
+  and `hint=swap` (reg = b, rm = a).
 * `rr16`, `rr32`, `rr64`: every ordered pair of the 15 registers other than rsp, default hint
   (`90+r` when one operand is the accumulator, else `87 /r`); `hint=swap` for the pairs of
   rcx rdx rbx rbp rsi r8 r9 r12 r13 r15 and every accumulator pair; `hint=noacc` for every pair with
@@ -26,6 +26,11 @@ Families (case name prefix):
   `xchg %r8, -0x4(%esi,%r8d,4)`, `xchg %rsi, -0x4(%esi,%r8d,4)`, `xchg %rbp, 0x600010(,%ebp,1)`
   and their narrower registers): at address size 32 the address is the 32-bit sum of the full
   registers' low halves, computed before the exchange.
+* `flags` (close-out): one vector per encoding shape (86/87 /r, `swap`, `90+r`, `90`, `66 90`,
+  `87 c0`, both hints, memory, rip-relative, address size 32) started with CF ZF SF OF = 1111,
+  1010 and 0101 (every other family starts with them clear): `xchg` must leave them as they were.
+* `both<w>` (close-out): `hint=swap,hint=noacc` together on every pair with the accumulator
+  (`87 /r` with the fields exchanged).
 Register values are distinct per register with bytes set in every lane, so a missed zero-extension,
 a merge into the wrong byte or a missed write shows. Memory operands are written by the fifth
 column. Usage: python3 -I test/hw/t1/gen.py > test/hw/t1/cases.tsv
@@ -195,6 +200,37 @@ for i, w in enumerate((8, 16, 32, 64)):
         r = MREG[base][i]
         add(f"malias{w}_{tag}", f"xchg{SFX[w]} %{r}, {mt}", regs_with(ex),
             fifth="got" if got else memv(a, w))
+
+# close-out: start flags set (every other vector starts with CF ZF SF OF clear), so an `xchg`
+# that cleared a flag shows; and both hints at once on the accumulator pairs
+FLROWS = [
+    ("rr8hl", "xchg %ah, %al", BASEREGS, ""), ("rr8x", "xchg %cl, %r9b", BASEREGS, ""),
+    ("rr16", "xchg %cx, %dx", BASEREGS, ""), ("rr32", "xchg %ecx, %r12d", BASEREGS, ""),
+    ("rr64", "xchg %rsi, %r13", BASEREGS, ""), ("acc16", "xchg %ax, %cx", BASEREGS, ""),
+    ("acc32", "xchg %r9d, %eax", BASEREGS, ""), ("acc64", "xchg %rax, %r15", BASEREGS, ""),
+    ("nop64", "xchg %rax, %rax", BASEREGS, ""), ("nop16", "xchg %ax, %ax", BASEREGS, ""),
+    ("eaxeax", "xchg %eax, %eax", BASEREGS, ""),
+    ("swap64", "xchg %rcx, %rdx", BASEREGS, "hint=swap"),
+    ("both64", "xchg %rax, %rbx", BASEREGS, "hint=swap,hint=noacc"),
+    ("mem8", "xchgb %ah, 8(%rdi)", regs_with({"rdi": HEAP + 0x100}), memv(HEAP + 0x108, 8)),
+    ("mem16", "xchgw %r10w, 8(%rdi)", regs_with({"rdi": HEAP + 0x100}), memv(HEAP + 0x108, 16)),
+    ("mem32", "xchgl %esi, 8(%rdi)", regs_with({"rdi": HEAP + 0x100}), memv(HEAP + 0x108, 32)),
+    ("mem64", "xchgq %rax, 3(%r12,%rbx,4)", regs_with({"r12": HEAP, "rbx": 5}),
+     memv(HEAP + 0x17, 64)),
+    ("rip64", "xchgq %rdx, F@GOTPCREL(%rip)", BASEREGS, "got"),
+    ("a32w32", "xchgl %edx, -0x4(%esi,%r8d,4)",
+     regs_with({"rsi": 0x5FFFF0, "r8": 0xFFFFFFFF00000005}), "got"),
+]
+for fl in ("1111", "1010", "0101"):
+    for tag, text, regs, fifth in FLROWS:
+        add(f"flags_{tag}_{fl}", text, regs, flags=fl, fifth=fifth)
+for w in (16, 32, 64):
+    nm = NAMES[w]
+    for j, b in enumerate(R64):
+        if b == "rsp":
+            continue
+        for (x, y) in ((nm[0], nm[j]), (nm[j], nm[0])) if b != "rax" else ((nm[0], nm[0]),):
+            add(f"both{w}_{x}_{y}", f"xchg %{x}, %{y}", BASEREGS, fifth="hint=swap,hint=noacc")
 
 print(__doc__.strip().replace("\n", "\n# ").join(["# ", ""]))
 print("\n".join(rows))

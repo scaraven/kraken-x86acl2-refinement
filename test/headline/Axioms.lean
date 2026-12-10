@@ -2181,3 +2181,8 @@ local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_xchgRip_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 example := KrakenRefinement.Ext.headline_ext_xchgA32_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteXchgAny
+-- Stage T1 close-out: the pass-1 image check and the classifier bridge, listed directly
+#check_std_axioms KrakenRefinement.Ext.xchgImage_check
+#check_std_axioms KrakenRefinement.Ext.xchg_wf
+#check_std_axioms KrakenRefinement.Ext.xchgAny_wf
+#check_std_axioms KrakenRefinement.Ext.progIn_ext_of_xchg
