@@ -1,0 +1,5 @@
+instructions: 180
+cells: 176 {'alu': 80, 'carry': 24, 'shift': 28, 'shiftN': 20, 'shld': 8, 'unary': 16}
+cells already at every address-size-64 operand (S7): 6
+new cells at rip-relative and base-less operands: 170
+new (cell, mode) variants: 340

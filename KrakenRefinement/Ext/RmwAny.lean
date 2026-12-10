@@ -6,10 +6,12 @@ import KrakenRefinement.Sim.Forms.RmwAny.Sound
 
 * `rmwAny_le_ext`: `S_rmwAny ⊆ S_ext`, by `ext_embed`;
 * `progIn_ext_of_rmwAny`: `ProgIn S_ext p` from the Boolean classifier `rmwAnyB`;
-* `rmwAnyProg`: 156 instructions, every (operation, kind, width) of the batch once: `op [m], r`,
-  `op r, [m]`, `op [m], imm` for the seven ALU operations and `adc`/`sbb` at the four widths
-  (108), `inc dec neg not [m]` at the four widths (16), group 2 at the four widths (28, with the
-  counts `cl`, 1 and 3; the narrow rotates by 1 or 3 only) and `shld`/`shrd` at 32 and 64 bits (4).
+* `rmwAnyProg`: 180 instructions, every one of the 176 cells of the batch at least once:
+  `op [m], r`, `op r, [m]`, `op [m], imm` for the seven ALU operations and `adc`/`sbb` at the four
+  widths (108 instructions, 104 cells: `test r, [m]` is the cell of `test [m], r`), `inc dec neg
+  not [m]` at the four widths (16), group 2 at 32 and 64 bits by `cl` and by an `imm8` (28), at 8
+  and 16 bits (20: `shl shr sar` by `cl` and by an `imm8`, the rotates by an `imm8` within the
+  bound) and `shld`/`shrd` at 32 and 64 bits by `cl` and by an `imm8` (8).
   The operands cycle through rip-relative, absolute, index-only with a 64-bit and with a 32-bit
   index, and base + 16-bit index (the S4 kind). `rmwAnyProg_classified` checks it by kernel
   evaluation, `rmwAnyProg_encodes` that each has an encoding, and `rmwAnyB_rejects` that the
@@ -41,7 +43,7 @@ abbrev mIx4 : AddrExpr := ⟨none, some ⟨.r13, .W32⟩, .int64 (-8)⟩
 /-- `[rsi + r8*2 + 4]`. -/
 abbrev mBix : AddrExpr := ⟨some (.reg .rsi), some ⟨.r8, .W16⟩, .int64 4⟩
 
-/-- 156 instructions of `S_rmwAny`. -/
+/-- 180 instructions of `S_rmwAny`, every cell of the batch at least once. -/
 def rmwAnyProg : Program :=
   [.instr (.regular .W64 .W8 (.add (.mem mRip) (.reg (.low .rdx .W8)))),
    .instr (.regular .W64 .W8 (.add (.reg (.low .rdx .W8)) (.mem mAbs))),
@@ -168,37 +170,61 @@ def rmwAnyProg : Program :=
    .instr (.regular .W64 .W32 (.not (.mem mIx8))),
    .instr (.regular .W64 .W64 (.not (.mem mIx4))),
    .instr (.regular .W64 .W32 (.rol (.mem mBix) .cl)),
-   .instr (.regular .W64 .W64 (.rol (.mem mRip) (.imm8 (.int64 1)))),
-   .instr (.regular .W64 .W8 (.rol (.mem mAbs) (.imm8 (.int64 1)))),
-   .instr (.regular .W64 .W16 (.rol (.mem mIx8) (.imm8 (.int64 3)))),
-   .instr (.regular .W64 .W32 (.ror (.mem mIx4) (.imm8 (.int64 1)))),
-   .instr (.regular .W64 .W64 (.ror (.mem mBix) (.imm8 (.int64 3)))),
-   .instr (.regular .W64 .W8 (.ror (.mem mRip) (.imm8 (.int64 1)))),
-   .instr (.regular .W64 .W16 (.ror (.mem mAbs) (.imm8 (.int64 3)))),
+   .instr (.regular .W64 .W32 (.rol (.mem mRip) (.imm8 (.int64 1)))),
+   .instr (.regular .W64 .W64 (.rol (.mem mAbs) .cl)),
+   .instr (.regular .W64 .W64 (.rol (.mem mIx8) (.imm8 (.int64 3)))),
+   .instr (.regular .W64 .W8 (.rol (.mem mIx4) (.imm8 (.int64 5)))),
+   .instr (.regular .W64 .W16 (.rol (.mem mBix) (.imm8 (.int64 1)))),
+   .instr (.regular .W64 .W32 (.ror (.mem mRip) .cl)),
+   .instr (.regular .W64 .W32 (.ror (.mem mAbs) (.imm8 (.int64 2)))),
+   .instr (.regular .W64 .W64 (.ror (.mem mIx8) .cl)),
+   .instr (.regular .W64 .W64 (.ror (.mem mIx4) (.imm8 (.int64 4)))),
+   .instr (.regular .W64 .W8 (.ror (.mem mBix) (.imm8 (.int64 1)))),
+   .instr (.regular .W64 .W16 (.ror (.mem mRip) (.imm8 (.int64 2)))),
+   .instr (.regular .W64 .W32 (.rcl (.mem mAbs) .cl)),
    .instr (.regular .W64 .W32 (.rcl (.mem mIx8) (.imm8 (.int64 3)))),
    .instr (.regular .W64 .W64 (.rcl (.mem mIx4) .cl)),
-   .instr (.regular .W64 .W8 (.rcl (.mem mBix) (.imm8 (.int64 1)))),
-   .instr (.regular .W64 .W16 (.rcl (.mem mRip) (.imm8 (.int64 3)))),
-   .instr (.regular .W64 .W32 (.rcr (.mem mAbs) .cl)),
-   .instr (.regular .W64 .W64 (.rcr (.mem mIx8) (.imm8 (.int64 1)))),
-   .instr (.regular .W64 .W8 (.rcr (.mem mIx4) (.imm8 (.int64 1)))),
-   .instr (.regular .W64 .W16 (.rcr (.mem mBix) (.imm8 (.int64 3)))),
-   .instr (.regular .W64 .W32 (.shl (.mem mRip) (.imm8 (.int64 1)))),
-   .instr (.regular .W64 .W64 (.shl (.mem mAbs) (.imm8 (.int64 3)))),
+   .instr (.regular .W64 .W64 (.rcl (.mem mBix) (.imm8 (.int64 5)))),
+   .instr (.regular .W64 .W8 (.rcl (.mem mRip) (.imm8 (.int64 2)))),
+   .instr (.regular .W64 .W16 (.rcl (.mem mAbs) (.imm8 (.int64 3)))),
+   .instr (.regular .W64 .W32 (.rcr (.mem mIx8) .cl)),
+   .instr (.regular .W64 .W32 (.rcr (.mem mIx4) (.imm8 (.int64 4)))),
+   .instr (.regular .W64 .W64 (.rcr (.mem mBix) .cl)),
+   .instr (.regular .W64 .W64 (.rcr (.mem mRip) (.imm8 (.int64 1)))),
+   .instr (.regular .W64 .W8 (.rcr (.mem mAbs) (.imm8 (.int64 3)))),
+   .instr (.regular .W64 .W16 (.rcr (.mem mIx8) (.imm8 (.int64 4)))),
+   .instr (.regular .W64 .W32 (.shl (.mem mIx4) .cl)),
+   .instr (.regular .W64 .W32 (.shl (.mem mBix) (.imm8 (.int64 5)))),
+   .instr (.regular .W64 .W64 (.shl (.mem mRip) .cl)),
+   .instr (.regular .W64 .W64 (.shl (.mem mAbs) (.imm8 (.int64 2)))),
    .instr (.regular .W64 .W8 (.shl (.mem mIx8) .cl)),
-   .instr (.regular .W64 .W16 (.shl (.mem mIx4) (.imm8 (.int64 1)))),
-   .instr (.regular .W64 .W32 (.shr (.mem mBix) (.imm8 (.int64 3)))),
-   .instr (.regular .W64 .W64 (.shr (.mem mRip) .cl)),
-   .instr (.regular .W64 .W8 (.shr (.mem mAbs) (.imm8 (.int64 1)))),
-   .instr (.regular .W64 .W16 (.shr (.mem mIx8) (.imm8 (.int64 3)))),
-   .instr (.regular .W64 .W32 (.sar (.mem mIx4) .cl)),
-   .instr (.regular .W64 .W64 (.sar (.mem mBix) (.imm8 (.int64 1)))),
-   .instr (.regular .W64 .W8 (.sar (.mem mRip) (.imm8 (.int64 3)))),
-   .instr (.regular .W64 .W16 (.sar (.mem mAbs) .cl)),
-   .instr (.regular .W64 .W32 (.shld (.mem mIx8) (.low .rbx .W32) .cl)),
-   .instr (.regular .W64 .W64 (.shld (.mem mIx4) (.low .r15 .W64) (.imm8 (.int64 3)))),
-   .instr (.regular .W64 .W32 (.shrd (.mem mBix) (.low .rdi .W32) .cl)),
-   .instr (.regular .W64 .W64 (.shrd (.mem mRip) (.low .rax .W64) (.imm8 (.int64 3))))]
+   .instr (.regular .W64 .W8 (.shl (.mem mIx4) (.imm8 (.int64 4)))),
+   .instr (.regular .W64 .W16 (.shl (.mem mBix) .cl)),
+   .instr (.regular .W64 .W16 (.shl (.mem mRip) (.imm8 (.int64 1)))),
+   .instr (.regular .W64 .W32 (.shr (.mem mAbs) .cl)),
+   .instr (.regular .W64 .W32 (.shr (.mem mIx8) (.imm8 (.int64 3)))),
+   .instr (.regular .W64 .W64 (.shr (.mem mIx4) .cl)),
+   .instr (.regular .W64 .W64 (.shr (.mem mBix) (.imm8 (.int64 5)))),
+   .instr (.regular .W64 .W8 (.shr (.mem mRip) .cl)),
+   .instr (.regular .W64 .W8 (.shr (.mem mAbs) (.imm8 (.int64 2)))),
+   .instr (.regular .W64 .W16 (.shr (.mem mIx8) .cl)),
+   .instr (.regular .W64 .W16 (.shr (.mem mIx4) (.imm8 (.int64 4)))),
+   .instr (.regular .W64 .W32 (.sar (.mem mBix) .cl)),
+   .instr (.regular .W64 .W32 (.sar (.mem mRip) (.imm8 (.int64 1)))),
+   .instr (.regular .W64 .W64 (.sar (.mem mAbs) .cl)),
+   .instr (.regular .W64 .W64 (.sar (.mem mIx8) (.imm8 (.int64 3)))),
+   .instr (.regular .W64 .W8 (.sar (.mem mIx4) .cl)),
+   .instr (.regular .W64 .W8 (.sar (.mem mBix) (.imm8 (.int64 5)))),
+   .instr (.regular .W64 .W16 (.sar (.mem mRip) .cl)),
+   .instr (.regular .W64 .W16 (.sar (.mem mAbs) (.imm8 (.int64 2)))),
+   .instr (.regular .W64 .W32 (.shld (.mem mIx8) (.low .rdi .W32) .cl)),
+   .instr (.regular .W64 .W32 (.shld (.mem mIx4) (.low .rax .W32) (.imm8 (.int64 4)))),
+   .instr (.regular .W64 .W64 (.shld (.mem mBix) (.low .rdx .W64) .cl)),
+   .instr (.regular .W64 .W64 (.shld (.mem mRip) (.low .r9 .W64) (.imm8 (.int64 1)))),
+   .instr (.regular .W64 .W32 (.shrd (.mem mAbs) (.low .rbx .W32) .cl)),
+   .instr (.regular .W64 .W32 (.shrd (.mem mIx8) (.low .r15 .W32) (.imm8 (.int64 3)))),
+   .instr (.regular .W64 .W64 (.shrd (.mem mIx4) (.low .rdi .W64) .cl)),
+   .instr (.regular .W64 .W64 (.shrd (.mem mBix) (.low .rax .W64) (.imm8 (.int64 5))))]
 
 /-- The classifier accepts every instruction of `rmwAnyProg`. -/
 theorem rmwAnyProg_classified : allInstrs rmwAnyB rmwAnyProg = true := by decide +kernel
