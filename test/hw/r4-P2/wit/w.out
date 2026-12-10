@@ -1,0 +1,4 @@
+A 0x600004 width 16 offset -1 word 0x600002 bit 15 cf 0 new 0xb322
+A 0x600008 width 32 offset 33 word 0x60000c bit 1 cf 0 new 0xffeeddce
+A 0x600008 width 64 offset -52 word 0x600000 bit 12 cf 1 new 0x77665544b3220100
+00 01 22 b3 44 55 66 77 88 99 aa bb ce dd ee ff
