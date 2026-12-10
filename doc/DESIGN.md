@@ -1123,6 +1123,28 @@ runs with OSXSAVE = 1, XCR0 = 0x2E7). The forms with manual semantics in a prove
 26 register cells of `S_D` (`headline_extM : RefinementForM Enc.encX (S_extX ∨ S_D)`): so
 `headline_extM` assumes SSSE3, SSE4.1, SHA, AVX, AVX2, AVX512F and AVX512VL.
 
+**Proved feature bounds (round 4, stage F).** `featuresNeeded` (`KrakenRefinement/Features/`,
+doc/design/EXTEND-4.md "Stage F as landed") lists the CPUID features an instruction needs beyond
+baseline x86-64, and the following theorems say which features each proved set can use:
+`features_xmss` and `features_xmss3a20` (`S_xmss`, `S_xmss3a20`: none), `features_ext` (`S_ext`:
+at most BMI1, LZCNT, POPCNT; the BMI2 forms are in `S_C`, so only in `S_extX`), `features_extX_low`
+(`S_extX` with `usesHighVex i = false`: at most BMI1, LZCNT, POPCNT, BMI2, AVX, AVX2) and
+`features_extM` (all of `S_extM`, no hypothesis: at most those and SSSE3, SSE4.1, SHA, AVX512F,
+AVX512VL, each needed even with `usesHighVex i = false`), with one lemma per batch and every
+feature of each bound attained
+(`features_*_attained`). `usesHighVex i` says that a VEX-form operation has a register among
+xmm/ymm16-31, which GNU as assembles as EVEX; `usesHighVex_of_encodable` proves that every
+instruction of a program `Encodable` under `Enc.encX` has `usesHighVex i = false`, so
+`features_extX_low` holds for every program the `headline_extX` hypotheses admit (the EVEX-only
+operations of `S_D`, on any of the 32 registers, also have `usesHighVex i = false`; they give the
+AVX512F and AVX512VL of `features_extM`). `features_extX` (all of `S_extX`) adds AVX512F and AVX512VL for the VEX members on
+16-31 that no headline covers. SHA and legacy SSE operations on xmm16-31 have no encoding and keep
+the value of the operation (the EVEX map-4 SHA form GNU as 2.42 emits was removed from the APX
+specification and from GNU as 2.43). They are outside the frozen
+statements: the CPU-feature assumptions above are unchanged; the theorems make them checkable per
+batch. `test/hw/intel-probe/` is the probe for the `bsr r32` idealisation (and I-130) to be run on
+an Intel CPU.
+
 ### 3.9 Signals and the red zone (extension; Kraken #92)
 
 `KrakenRefinement/Statement/RedZone.lean`. Nothing in §2–§3.8 changes.

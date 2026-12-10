@@ -590,3 +590,11 @@ import KrakenRefinement.Manual.Sim.LegacyDispatch
 import KrakenRefinement.Manual.WitnessLegacy
 import KrakenRefinement.Manual.Sim.EvexDispatch
 import KrakenRefinement.Manual.WitnessEvex
+import KrakenRefinement.Ext.T3StepWitness
+import KrakenRefinement.Features.Defs
+import KrakenRefinement.Features.Guard
+import KrakenRefinement.Features.A
+import KrakenRefinement.Features.BC
+import KrakenRefinement.Features.D
+import KrakenRefinement.Features.Sets
+import KrakenRefinement.Features.Enc

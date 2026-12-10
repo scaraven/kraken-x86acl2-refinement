@@ -327,6 +327,19 @@ Each stage of round 4 is recorded in [doc/design/EXTEND-4.md](doc/design/EXTEND-
   - The new dispatch makes Kraken's `adcx`/`adox` provable: 8 cells, left to stage P5.
   - I-3 is closed: `vendor/translator/` pins the translator and its full local patch, and
     `scripts/regen-model.sh` reproduces `vendor/x86isa` byte-for-byte from a clean copy.
+- **Stage F (CPU features, T3 witnesses, Intel probe kit; "Stage F as landed")**, no new cells
+  and no statement changes. `featuresNeeded` (`KrakenRefinement/Features/`) lists the CPUID
+  features an instruction needs beyond x86-64-v1; `features_xmss`/`features_xmss3a20` prove the
+  leanXMSS sets need none, one lemma per batch bounds each batch of `S_A`, `S_B`, `S_sse`, `S_C`,
+  `S_D`, and `features_ext` (BMI1, LZCNT, POPCNT), `features_extX_low` (also BMI2, AVX, AVX2,
+  for every instruction `Enc.encX` encodes: `usesHighVex_of_encodable`) and `features_extM`
+  (every feature but ADX, with no hypothesis) bound the extension sets, each feature attained; a
+  VEX operation on xmm/ymm16-31, which no headline covers, would add AVX512F/AVX512VL to `S_extX`
+  (`features_extX`). The
+  17 `S_t3` disjuncts without a witness each get a Kraken step through `headline_ext`
+  (`Ext/T3StepWitness.lean`; 21 of 21 now). `test/hw/intel-probe/` is a one-file C probe for
+  `bsr r32` with a zero source and for I-130 on an Intel CPU, with this host's output and what
+  each Intel answer would mean; it has not been run on Intel. No defect found.
 
 ## Design
 

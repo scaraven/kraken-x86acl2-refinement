@@ -125,6 +125,9 @@ import KrakenRefinement.Manual.Sim.LegacyDispatch
 import KrakenRefinement.Manual.WitnessLegacy
 import KrakenRefinement.Manual.Sim.EvexDispatch
 import KrakenRefinement.Manual.WitnessEvex
+import KrakenRefinement.Ext.T3StepWitness
+import KrakenRefinement.Features.Sets
+import KrakenRefinement.Features.Enc
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -2937,3 +2940,168 @@ end ConcreteBitCountAny32
 #check_std_axioms KrakenRefinement.Manual.two_byte_three_byte
 #check_std_axioms KrakenRefinement.Manual.three_byte_error
 #check_std_axioms KrakenRefinement.Manual.xstep_none_legacy3
+/-! Round 4, stage F: a Kraken step through `headline_ext` for the 17 `S_t3` disjuncts
+`T3Witness` does not step (`Ext/T3StepWitness.lean`). -/
+#check_std_axioms KrakenRefinement.Ext.t3_end
+#check_std_axioms KrakenRefinement.Ext.t3Mem_codeDisjoint
+#check_std_axioms KrakenRefinement.Ext.t3m_start_R
+#check_std_axioms KrakenRefinement.Ext.t3RipProg_progIn
+#check_std_axioms KrakenRefinement.Ext.t3Rip_wf
+#check_std_axioms KrakenRefinement.Ext.t3RipImage_check
+#check_std_axioms KrakenRefinement.Ext.t3Rip_end
+#check_std_axioms KrakenRefinement.Ext.t3Rip_codeDisjoint
+#check_std_axioms KrakenRefinement.Ext.t3Rip_encodable
+#check_std_axioms KrakenRefinement.Ext.t3RipHost_progIn
+#check_std_axioms KrakenRefinement.Ext.t3Rip_start_R
+#check_std_axioms KrakenRefinement.Ext.movzx8R64_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movzx8R64_witness
+#check_std_axioms KrakenRefinement.Ext.movzx16R64_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movzx16R64_witness
+#check_std_axioms KrakenRefinement.Ext.movzx8R16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movzx8R16_witness
+#check_std_axioms KrakenRefinement.Ext.movRR16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movRR16_witness
+#check_std_axioms KrakenRefinement.Ext.movLoad16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movLoad16_witness
+#check_std_axioms KrakenRefinement.Ext.movLoad8_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movLoad8_witness
+#check_std_axioms KrakenRefinement.Ext.movRI16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movRI16_witness
+#check_std_axioms KrakenRefinement.Ext.movsx8M16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movsx8M16_witness
+#check_std_axioms KrakenRefinement.Ext.cmov16M_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_cmov16M_witness
+#check_std_axioms KrakenRefinement.Ext.btRR16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_btRR16_witness
+#check_std_axioms KrakenRefinement.Ext.btRI16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_btRI16_witness
+#check_std_axioms KrakenRefinement.Ext.lea16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_lea16_witness
+#check_std_axioms KrakenRefinement.Ext.setccM_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_setccM_witness
+#check_std_axioms KrakenRefinement.Ext.push16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_push16_witness
+#check_std_axioms KrakenRefinement.Ext.pop16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_pop16_witness
+#check_std_axioms KrakenRefinement.Ext.movStore8_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movStore8_witness
+#check_std_axioms KrakenRefinement.Ext.movzxRip_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movzxRip_witness
+section ConcreteF
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_movzx8R64_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_movzx16R64_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_movzx8R16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_movRR16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_movLoad16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_movLoad8_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_movRI16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_movsx8M16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_cmov16M_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_btRR16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_btRI16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_lea16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_setccM_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_push16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_pop16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_movStore8_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_movzxRip_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteF
+/-! Round 4, stage F: the CPU features each proved set needs (`Features/`). -/
+#check_std_axioms KrakenRefinement.Features.subset_of_all
+#check_std_axioms KrakenRefinement.Features.feat_unary2
+#check_std_axioms KrakenRefinement.Features.feat_shift2
+#check_std_axioms KrakenRefinement.Features.feat_extMisc
+#check_std_axioms KrakenRefinement.Features.feat_aluCarry
+#check_std_axioms KrakenRefinement.Features.feat_reg32
+#check_std_axioms KrakenRefinement.Features.feat_narrow
+#check_std_axioms KrakenRefinement.Features.feat_narrowRI
+#check_std_axioms KrakenRefinement.Features.feat_bt
+#check_std_axioms KrakenRefinement.Features.feat_memSrc
+#check_std_axioms KrakenRefinement.Features.feat_memIx
+#check_std_axioms KrakenRefinement.Features.feat_bts
+#check_std_axioms KrakenRefinement.Features.feat_bts16
+#check_std_axioms KrakenRefinement.Features.feat_narrowShift
+#check_std_axioms KrakenRefinement.Features.feat_narrowCarry
+#check_std_axioms KrakenRefinement.Features.feat_narrowMul
+#check_std_axioms KrakenRefinement.Features.feat_narrowImul
+#check_std_axioms KrakenRefinement.Features.feat_bitCount
+#check_std_axioms KrakenRefinement.Features.feat_rmwAlu
+#check_std_axioms KrakenRefinement.Features.feat_rmwCarry
+#check_std_axioms KrakenRefinement.Features.feat_rmwUnary
+#check_std_axioms KrakenRefinement.Features.feat_rmwShift
+#check_std_axioms KrakenRefinement.Features.feat_rmwShiftN
+#check_std_axioms KrakenRefinement.Features.feat_rmwShxd
+#check_std_axioms KrakenRefinement.Features.feat_addrAny
+#check_std_axioms KrakenRefinement.Features.feat_xchg
+#check_std_axioms KrakenRefinement.Features.feat_t3
+#check_std_axioms KrakenRefinement.Features.feat_t4Mul
+#check_std_axioms KrakenRefinement.Features.feat_t4Shxd16
+#check_std_axioms KrakenRefinement.Features.feat_t4Shxd16M
+#check_std_axioms KrakenRefinement.Features.feat_t4BtcM
+#check_std_axioms KrakenRefinement.Features.feat_rmwAny
+#check_std_axioms KrakenRefinement.Features.feat_rmwAny32
+#check_std_axioms KrakenRefinement.Features.feat_bitCountAny32
+#check_std_axioms KrakenRefinement.Features.feat_rot816
+#check_std_axioms KrakenRefinement.Features.feat_addr32
+#check_std_axioms KrakenRefinement.Features.feat_string
+#check_std_axioms KrakenRefinement.Features.feat_sse
+#check_std_axioms KrakenRefinement.Features.feat_vex
+#check_std_axioms KrakenRefinement.Features.feat_vexPadd
+#check_std_axioms KrakenRefinement.Features.feat_mulx
+#check_std_axioms KrakenRefinement.Features.feat_vexMem
+#check_std_axioms KrakenRefinement.Features.feat_mulxMem
+#check_std_axioms KrakenRefinement.Features.feat_vpadddMem
+#check_std_axioms KrakenRefinement.Features.feat_bmi2
+#check_std_axioms KrakenRefinement.Features.feat_addrAnyX
+#check_std_axioms KrakenRefinement.Features.feat_vexA
+#check_std_axioms KrakenRefinement.Features.feat_addrAny32X
+#check_std_axioms KrakenRefinement.Features.feat_vexPsrldRI
+#check_std_axioms KrakenRefinement.Features.feat_vexMovqRR
+#check_std_axioms KrakenRefinement.Features.feat_vexMovGpr
+#check_std_axioms KrakenRefinement.Features.feat_sseShufRR
+#check_std_axioms KrakenRefinement.Features.feat_shaRR
+#check_std_axioms KrakenRefinement.Features.feat_evexMovRR
+#check_std_axioms KrakenRefinement.Features.feat_evexProrRI
+#check_std_axioms KrakenRefinement.Features.feat_evexPsrldZ
+#check_std_axioms KrakenRefinement.Features.feat_evexTernRRI
+#check_std_axioms KrakenRefinement.Features.feat_xmss3a20
+#check_std_axioms KrakenRefinement.Features.features_xmss
+#check_std_axioms KrakenRefinement.Features.features_xmss3a20
+#check_std_axioms KrakenRefinement.Features.features_A
+#check_std_axioms KrakenRefinement.Features.features_B
+#check_std_axioms KrakenRefinement.Features.features_sse
+#check_std_axioms KrakenRefinement.Features.features_C
+#check_std_axioms KrakenRefinement.Features.features_D
+#check_std_axioms KrakenRefinement.Features.features_ext
+#check_std_axioms KrakenRefinement.Features.features_extX
+#check_std_axioms KrakenRefinement.Features.features_extM
+#check_std_axioms KrakenRefinement.Features.features_ext_attained
+#check_std_axioms KrakenRefinement.Features.features_extX_attained
+#check_std_axioms KrakenRefinement.Features.features_extM_attained
+
+/-! Round 4, stage F: bounds under `usesHighVex i = false` (registers 16-31). -/
+#check_std_axioms KrakenRefinement.Features.features_of_at
+#check_std_axioms KrakenRefinement.Features.features_low_of_at
+#check_std_axioms KrakenRefinement.Features.feat_vex_low
+#check_std_axioms KrakenRefinement.Features.feat_vexPadd_low
+#check_std_axioms KrakenRefinement.Features.feat_vexMem_low
+#check_std_axioms KrakenRefinement.Features.feat_vpadddMem_low
+#check_std_axioms KrakenRefinement.Features.feat_addrAnyX_low
+#check_std_axioms KrakenRefinement.Features.feat_vexA_low
+#check_std_axioms KrakenRefinement.Features.feat_addrAny32X_low
+#check_std_axioms KrakenRefinement.Features.feat_vexPsrldRI_low
+#check_std_axioms KrakenRefinement.Features.feat_vexMovqRR_low
+#check_std_axioms KrakenRefinement.Features.feat_vexMovGpr_low
+#check_std_axioms KrakenRefinement.Features.features_C_low
+#check_std_axioms KrakenRefinement.Features.features_extX_low
+#check_std_axioms KrakenRefinement.Features.features_extX_low_attained
+#check_std_axioms KrakenRefinement.Features.vpaddd_xmm16_extX
+#check_std_axioms KrakenRefinement.Features.features_extM_low_attained
+
+/-! Round 4, stage F: `Enc.encX` encodes no instruction with `usesHighVex`. -/
+#check_std_axioms KrakenRefinement.Features.avxOpHighVex_of_avxForms
+#check_std_axioms KrakenRefinement.Features.usesHighVex_of_encodeX
+#check_std_axioms KrakenRefinement.Features.usesHighVex_of_encodable
+#check_std_axioms KrakenRefinement.Features.vmovdqa32_zmm31_extM_low
