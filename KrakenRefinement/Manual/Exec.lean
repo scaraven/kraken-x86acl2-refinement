@@ -20,7 +20,8 @@ register operand the SDM's exception classes reduce to #UD and #NM:
   prefix #UD cases are never intercepted (`Manual/Decode.lean`).
   **Deviation from the SDM (issue I-131, decision D-K extended to this code):** the VEX/EVEX #UD
   for CR4.OSXSAVE = 0 or XCR0 not enabling the SSE/AVX (and, for EVEX, opmask/ZMM) state is not
-  modelled, although the state has both (CR4.OSXSAVE is bit 18 of `ctrs[4]`, XCR0 is `ctrs[16]`).
+  modelled, although the state has both (CR4.OSXSAVE is bit 18 of `ctrs[4]`, XCR0 is `ctrs[16]`:
+  ACL2 x86isa's `*XCR0*` = 16, `portcullis/sharp-dot-defuns.lisp` at 78cd95e).
   `UserMode64` pins both to 0, so in every state the statements over `xstepM` speak about the SDM
   raises #UD for the 20 VEX/EVEX cells and these handlers execute instead (`osxsave_gap`,
   `Manual/Sim/Common.lean`). The 6 legacy cells do not depend on it.

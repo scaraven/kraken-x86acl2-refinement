@@ -163,8 +163,10 @@ lemmas for the moves). `headline_extM : RefinementForM Enc.encX S_extM` combines
 `instrSimM_of_instrSim instrSim_extX`) and `S_D`; `headline_extX_M_of_extM` recovers
 `headline_extX_M` by monotonicity. Every existing statement is byte-identical; the new arms are
 appended. Witness: `dProg` (two `vpsrld`, both `vmovq x, x` encodings, `vmovd x, r32`,
-`vmovq r64, x`) runs in Kraken from `startD` to `dPost` (`d_steps`), and `headline_extM_d_witness`
-carries the run to `runNM`. The bytes of `dProg` are GNU `as`'s (`dImage_checkX`). Hardware vectors
+`vmovq r64, x`, `vmovq x, r64`, `vmovd r32, x`: every one of the seven cells) runs in Kraken from
+`startD` to `dPost` (`d_steps`), and `headline_extM_d_witness` carries the run to `runNM`. The
+literals of `dPost` are this CPU's values (`test/u2/witness/dw.c`, `dw.out`). The bytes of `dProg`
+are GNU `as`'s (`dImage_checkX`). Hardware vectors
 for these forms are `test/hw/u2/run_u2.out` (rows `vpsrld-x`, `vpsrld-y`, the `vmovq` and
 `vmovd` rows: 1,000 each, CPU = Kraken = manual, model fails).
 

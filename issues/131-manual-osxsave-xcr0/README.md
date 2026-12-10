@@ -15,10 +15,19 @@ cites an EVEX class of §2.8 (e.g. E1, Table 2-44, for `vmovdqa32`; E4, Table 2-
 requirement of §2.7 is not met (XCR0[2:1] = 11b and XCR0[7:5] = 111b: SSE, AVX, opmask,
 ZMM_Hi256, Hi16_ZMM state).
 
+For `vmovq xmm, xmm` (the `F3 0F 7E` / `66 0F D6` cell) the MOVQ page, as reproduced on
+felixcloutier.com/x86/movq, lists only "Other Exceptions: See Table 23-8" (the MMX table); the
+#UD for CR4.OSXSAVE = 0 / XCR0 on its VEX encodings comes from the general VEX rules of SDM Vol. 2
+§2.8 and Vol. 1 §14.3 (an AVX instruction requires OSXSAVE = 1 and XCR0[2:1] = 11b), not from a
+class table on that page. The Type 5 / Table 2-22 citation above is the MOVD/MOVQ page.
+
 ## What the model state and the statements fix
 
 The state has both registers: CR4 is `ctrs[4]` (OSXSAVE is bit 18) and XCR0 is `ctrs[16]`
-(`vendor/x86isa/Out/Defs.lean:344`, a 17-entry `ctrs`; `xcr0bits` at Defs.lean:160).
+(`vendor/x86isa/Out/Defs.lean:344`, a 17-entry `ctrs`; `xcr0bits` at Defs.lean:160). The
+vendored Lean names no entry of `ctrs`; the index is ACL2 x86isa's: `define-control-registers` in
+`books/projects/x86isa/portcullis/sharp-dot-defuns.lisp` at 78cd95e binds `*CR0*` .. `*CR15*`
+and then `*XCR0*` to `(increasing-list 0 1 17)`, so `*XCR0*` = 16.
 `R`/`UserMode64` pins the literal `userInitVal` (`KrakenRefinement/Statement/Defs.lean:223-224`):
 `ctrs[4] = 0x620` (PAE, OSFXSR, OSXMMEXCPT; **OSXSAVE = 0**) and `ctrs[16] = 0` (**XCR0 = 0**).
 So in every state `headline_extM` speaks about, the SDM mandates #UD for each of the 20 VEX and
@@ -49,8 +58,8 @@ bits.
 
 (a) Accept: keep `faultM` as is, record the deviation (done: Exec.lean docstring, DESIGN §3.8
     and §4.1, EXTEND-3, this issue). The 20 cells are proved in states where a real CPU would
-    raise #UD; read `headline_extM` as "an OS that has enabled the state, with the CR4/XCR0 bits
-    abstracted".
+    raise #UD; the statement abstracts CR4.OSXSAVE and XCR0 for these cells (it does not assume
+    an OS that enabled the state; DESIGN §3.8).
 (b) D-K (b)/(c): model the check in `faultM` (`!cr4.getLsbD 18 || xcr0 &&& mask != mask` for
     `.vex`/`.evex`, reading `ctrs[16]`) and prove the 20 cells under a separate statement whose
     pin has OSXSAVE = 1 and XCR0 = 0xE7 (a new `UserMode64X` / `RX`; the existing `R` and every

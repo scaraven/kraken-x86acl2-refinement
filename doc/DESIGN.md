@@ -1097,7 +1097,8 @@ but the model reports every feature present, so a theorem using these forms assu
 SSSE3, SSE4.1, SHA, AVX, AVX2, AVX512F and AVX512VL. **Deviation from the SDM (I-131, D-K
 extended to `Manual/`; decision needed):** the handlers do not model the VEX/EVEX #UD for
 CR4.OSXSAVE = 0 or XCR0 not enabling the SSE/AVX/opmask/ZMM state, although the state has both
-(CR4.OSXSAVE is bit 18 of `ctrs[4]`, XCR0 is `ctrs[16]`). `R`/`UserMode64` pins CR4 = 0x620
+(CR4.OSXSAVE is bit 18 of `ctrs[4]`; XCR0 is `ctrs[16]`, the index of ACL2 x86isa's `*XCR0*`,
+the 17th of the control-register constants in `portcullis/sharp-dot-defuns.lisp` at 78cd95e). `R`/`UserMode64` pins CR4 = 0x620
 (OSXSAVE = 0) and XCR0 = 0, so every state `headline_extM` speaks about is one where the SDM, and
 a CPU, raise #UD for the 20 VEX/EVEX cells of `S_D`; the handlers execute them instead
 (`osxsave_gap`). The theorem does not assume an OS that enabled the state: it abstracts the two
@@ -2281,6 +2282,10 @@ checked to type-check on upstream.
 
 **I-9. x86isa model as translated to Lean: a misaligned `movaps`/`movdqa` with a memory operand completes instead of raising #GP. CONFIRMED (native hardware, Kraken and the model executed; cause by reading).** The handlers (`vendor/x86isa/Out/MoveSse.lean`) pass `inst_ac? := true` to `x86_operand_from_modr_m_and_sib_bytes`/`x86_operand_to_xmm_mem`, which check alignment only when `inst_ac? && alignment_checking_enabled_p ()` (the #AC check, `Out/DecodingAndSpecUtils.lean:548`, `:592`); under `UserMode64` that is false, and no 16-byte check remains. The plan had already read this behaviour (EXTEND-ABC §1.3 row A-14). In `test/hw/sse/mem/run_mem.out`, all 128 misaligned `movaps`/`movdqa` loads and stores raise SIGSEGV (si_code 128, a #GP) on the CPU, Kraken's step is `gp_unaligned`, and the model completes the access. No exclusion: Kraken's step is `False` there, so `InstrSimFor` asks nothing, and the aligned forms are proved (EXTEND-ABC "Stage E13b as landed"). The same holds for `paddd` and `pshufd` with a memory source (stage E14: 96 misaligned vectors in `test/hw/sse/arith/run_arith_mem.out`, the same three-way result). Whether ACL2 x86isa or the translation drops the check is not established. `issues/9-model-sse-align/`.
 
+**I-130. Kraken vs this AMD CPU: `sha256rnds2`/`sha256msg1`/`sha256msg2` with a misaligned memory source (round 3, stage U2). CONFIRMED (native hardware).** Kraken raises #GP (`checkAlign`, as the SDM's Type 4 class says); the Zen 4 CPU completes (21 of 154 alignment cases). Kraken is the stricter side, so no proved property is contradicted; memory forms are outside stage U2. `issues/130-kraken-sha-align-amd/`.
+
+**I-131. Hand-written semantics (`KrakenRefinement/Manual/`, round 3, stage U2): the VEX/EVEX #UD for CR4.OSXSAVE = 0 or XCR0 not enabling the state is not modelled. FOUND BY REVIEW; OPEN, DECISION NEEDED.** `R` pins CR4.OSXSAVE = 0 and XCR0 = 0, so the 20 VEX/EVEX cells of `S_D` are proved in states where the SDM, and a CPU, raise #UD (`osxsave_gap`); the 6 legacy cells are unaffected. It extends decision D-K (a) (§8) to the manual handlers and to EVEX; the options are in `issues/131-manual-osxsave-xcr0/`.
+
 ## 8. Decisions (one table; replaces round 0's Q1–Q4)
 
 | ID | Question | Options (cost) | Recommendation | Default if no answer |
@@ -2295,7 +2300,7 @@ checked to type-check on upstream.
 | **D-H** | Narrow settled decision 5 to address size W64 — **DECISION NEEDED (user)** (reviews E-4, F-5, G-4, H-9) | Narrow (the corpus uses no addr32) / keep addr32 (cost: an encoder 0x67 path under G-enc, and a decision on repString's W32 count-0 `undefined` case) | Narrow, in `S` only (`formOf`/`targetForms`); compiled `ProgIn` unchanged | Narrow in `S` only |
 | **D-I** | Confirm fork `6930e39c` on v4.36.0 as the target (CONTEXT settled item 10 left it open; former Q3) — **confirm only** | Confirm / move to upstream (cost: port the statements, since `step1`, `Labels` and `Layout` change shape; R and the model side carry over) | Confirm (leanVM depends on the fork; §6.2) | Confirm |
 | D-J | Signals and the red zone (Kraken #92; §3.9) | (1) Keep `RefinementFor` only (no signals; the §4.2 idealisation). (2) Add `RefinementSigFor W` as an additional, stronger-hypothesis variant with `W` a parameter, clobbers at Kraken step boundaries, in the data-memory domain only (done; proved from `StepSimFor`). (3) Model signal delivery inside x86isa (not possible: the model has no signals). | (2), with `W` chosen per deployment (Linux x86-64 frames with AVX-512 XSAVE state are a few KB); the main theorem is unchanged | (2) as an option; leanVM may keep proving `Eventually step1C` |
-| D-K | R's CR4 pin for VEX (EXTEND-ABC §4.3) | (a) keep and document; (b) a parametric pin in a separate statement stage; (c) pin OSXSAVE = 1 | (a) | **Adopted (a)** (2026-12-08): the model's VEX path reads neither CR4.OSXSAVE nor XCR0; the gap is documented |
+| D-K | R's CR4 pin for VEX (EXTEND-ABC §4.3) | (a) keep and document; (b) a parametric pin in a separate statement stage; (c) pin OSXSAVE = 1 | (a) | **Adopted (a)** (2026-12-08): the model's VEX path reads neither CR4.OSXSAVE nor XCR0; the gap is documented. Round 3 stage U2 extends the same gap to the hand-written VEX/EVEX handlers (`Manual/`); whether (a) is kept for them is open (I-131, §7) |
 | D-L | I-6 policy | (i) static exclusion; (ii) a guarded `RefinementForG`; (iii) a postprocess patch | (i) | **Adopted (i)**: `S_rot816` (E7) |
 | D-H (re-opened) | Address size 32 (EXTEND-ABC §3.4) | include (B-3); keep narrowed | include | **Adopted: include**: `S_addr32` (E5), `S_string` at address size 32 (E6) |
 | D-M | Tier-2 widths (A-12/A-13) | yes, as E8; defer | yes | **Adopted: yes**: `S_narrow` (E8), `S_narrowRI` (E11) |
