@@ -1,0 +1,5 @@
+movbe rax,[rbx]: ERROR model exception: Model error: three-byte opcodes (0F 38 / 0F 3A) not in translated slice
+adcx rax,rbx: ERROR model exception: Model error: three-byte opcodes (0F 38 / 0F 3A) not in translated slice
+pshufb xmm0,xmm1: ERROR model exception: Model error: three-byte opcodes (0F 38 / 0F 3A) not in translated slice
+sha256msg1 xmm0,xmm1: ERROR model exception: Model error: three-byte opcodes (0F 38 / 0F 3A) not in translated slice
+palignr xmm0,xmm1,4: ERROR model exception: Model error: three-byte opcodes (0F 38 / 0F 3A) not in translated slice

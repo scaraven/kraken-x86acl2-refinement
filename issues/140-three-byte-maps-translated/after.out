@@ -1,0 +1,5 @@
+movbe rax,[rbx]: rax=0102030405060708 rip=000000401005 rflags=00000002
+adcx rax,rbx: rax=0000000000000005 rip=000000401006 rflags=00000002
+pshufb xmm0,xmm1: ERROR model exception: Model error: Opcode Unimplemented in x86isa!
+sha256msg1 xmm0,xmm1: ERROR model exception: Model error: Opcode Unimplemented in x86isa!
+palignr xmm0,xmm1,4: ERROR model exception: Model error: Opcode Unimplemented in x86isa!

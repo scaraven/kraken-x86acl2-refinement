@@ -1413,6 +1413,20 @@ re-checked against ACL2 or covered by GT-acl2 for that family's instructions.
 
   The model-edit check needs no regeneration: vendored hashes plus an idempotent
   `postprocess_model.py` with counted transformations.
+- **Round 4 stage U1 (doc/design/EXTEND-4.md, "Stage U1 as landed"): items 1-3 done.**
+  `vendor/translator/` pins the translator: the upstream commit `0c6c023`, the full local patch
+  (`local.patch`: the 2026 changes as found, the scripts made location-independent and the
+  three-byte dispatch), copies of `scripts-2026/`, a config template, and `PROVENANCE` with ACL2
+  `7b6e9d0703`, the ACL2 build commands (SBCL 2.6.11, `cert.pl` on
+  `projects/x86isa/tools/execution/top`), Sail 0.20.3 and the sha256 of the generated Sail.
+  `scripts/regen-model.sh ACL2_DIR WORKDIR` rebuilds `vendor/x86isa` from these inputs and from a
+  fresh clone. From a clean copy it reproduces the vendored model byte-for-byte: the Sail, input
+  and vendored sha256 match, and so does every file. The model is now generated at ACL2 master
+  `7b6e9d0703` with the legacy three-byte maps translated. Hand-written additions:
+  `cpuid_flag_fn` in `prelude.sail` (a transcription of ACL2's `default-cpuid-flag-fn`, used by the
+  INVPCID gate), and the out-of-slice stub for `0F 38`/`0F 3A` is removed from `opcode_ext.sail`.
+  Item 4 (a per-file sha256 table) stays open; the aggregate sha256s are in the two
+  `PROVENANCE` files.
 
 **Test gates for the model chain:**
 - **GT-acl2 (M3; round 1 called it T1):** a differential test of the Lean model against ACL2 x86isa execution, on random
@@ -2256,6 +2270,9 @@ hardware probe in its `hw/` folder.
   ae850bda and for any future empty align.
 
 **I-3. Reproducibility.** The translator and generated Sail are not under version control (§4.4).
+*Closed by round 4 stage U1:* `vendor/translator/` pins the translator and its patch, and
+`scripts/regen-model.sh` reproduces `vendor/x86isa` byte-for-byte from a clean copy (§4.4;
+doc/design/EXTEND-4.md, "Stage U1 as landed").
 
 **I-4. Kraken: `.align a, p` with a non-NOP fill byte is a no-op in Kraken, code on x86.
 CONFIRMED (Lean proof on the Kraken side, `R` proved, model executed, native hardware).**

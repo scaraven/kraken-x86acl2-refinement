@@ -304,6 +304,28 @@ section, "Round 3 as integrated", gives the totals, the statement changes and th
   (`test/u2/witness/lw.c`, `ew.c`, `dw.c`).
   **Not done:** memory operands of the 14 operations.
 
+### Round 4
+
+Each stage of round 4 is recorded in [doc/design/EXTEND-4.md](doc/design/EXTEND-4.md).
+
+- **Stage U1 (the model regenerated at ACL2 master with the three-byte maps; "Stage U1 as
+  landed").**
+  - `vendor/x86isa` is now generated from ACL2 x86isa `7b6e9d0703` (it was `78cd95edcb`) with
+    the legacy `0F 38` / `0F 3A` maps translated. MOVBE, ADCX and ADOX now execute in the model.
+    CRC32 reaches ACL2's own stub, and every other three-byte cell is "unimplemented" or #UD.
+  - Changes ACL2 master made: the VEX register-index helpers take the processor mode (no change
+    in 64-bit mode), and ACL2 fixed (V)MOVMSKPD/S, whose register operands were swapped.
+  - Every proof is ported. 27 proof-internal lemmas that name the VEX helpers gain a
+    `.Mode_64bit` argument. Every other existing statement is byte-identical, checked
+    mechanically, except two U2 lemmas that became false. They said the escape byte alone makes
+    the model fail, and MOVBE now executes. They are replaced by narrower lemmas on U2's six
+    opcodes (I-140). `headline_extM` and every headline statement are unchanged.
+  - The rerun hardware suites and lockstep give the same counts as before. Issues I-1b, I-6, I-7,
+    I-9, I-110 and I-111 are unchanged at ACL2 master.
+  - The new dispatch makes Kraken's `adcx`/`adox` provable: 8 cells, left to stage P5.
+  - I-3 is closed: `vendor/translator/` pins the translator and its full local patch, and
+    `scripts/regen-model.sh` reproduces `vendor/x86isa` byte-for-byte from a clean copy.
+
 ## Design
 
 These are the main features of the development.
