@@ -66,10 +66,10 @@ index 0000000..23b72f6
 +grep -v "Deprecated\|Old set syntax" $S/typecheck$1.log | grep -n "rror" -A12 | head -30
 diff --git a/translator/REGEN-2026-NOTES.md b/translator/REGEN-2026-NOTES.md
 new file mode 100644
-index 0000000..6da452e
+index 0000000..932009b
 --- /dev/null
 +++ b/translator/REGEN-2026-NOTES.md
-@@ -0,0 +1,161 @@
+@@ -0,0 +1,163 @@
 +# Regenerating the Sail model from current x86isa (2026)
 +
 +**Target:** ACL2 `master` at `78cd95e` (2026-12-04), `books/projects/x86isa`. The ACL2 sources are unmodified. Every change is in the translator or its hand-written Sail support.
@@ -175,6 +175,8 @@ index 0000000..6da452e
 +
 +    x86isa gives semantics to only three legacy three-byte instructions: MOVBE (0F 38 F0/F1), ADCX (66 0F 38 F6) and ADOX (F3 0F 38 F6). CRC32 (F2 0F 38 F0/F1) stays out of the slice (item 4). Every other cell, including PSHUFB, PALIGNR, PBLENDW and the SHA instructions, is "Opcode Unimplemented in x86isa!" after the decoder's exception checks, or #UD for a mandatory prefix the map does not list.
 +19. **SSE floating-point arithmetic (ADDPS, SUBPS, ...) is still out of the slice.** `fp/arithmetic` bottoms out in `rtl::sse-binary-spec` (ACL2 RTL library rel11, exact rational arithmetic), which the translator does not handle. The `topFP` restriction from 2023 still applies.
++20. **`rotate_left_bits` / `rotate_right_bits` reduce the count modulo the width (kraken-refinement round 4, stage P4; issue I-6 there).** x86isa's rotates call `fast-rotate-left` / `fast-rotate-right` (`centaur/bitops/fast-rotate`), which are logically `rotate-left` / `rotate-right`: both rotate by `(mod places width)`. The 2023 hand-written versions shifted by `places` and `width - places` directly, so for `places > width` (8- and 16-bit ROL/ROR with a masked count above 8 or 16, RCL/RCR above 9 or 17) the result was a shift by a negative amount, not a rotation. Intel SDM Vol. 2B, ROL/ROR/RCL/RCR, Operation: `tempCOUNT := (COUNT & COUNTMASK) MOD SIZE` (RCL/RCR: `MOD 9` / `MOD 17` at 8 / 16 bits). Both now rotate by `mod(places, width)`; for `places < width`, every 32/64-bit call and every narrow count within the bound, the result is unchanged.
++21. **`wme-size` takes a 256-bit value (kraken-refinement round 4, stage P4; issue I-7 there).** `forced_argument_types` gave `wme-size`'s `val` the type `bits(128)` (2022). x86isa's guard is `(n256p val)` at `nbytes = 32`, and `x86-operand-to-zmm/mem` passes a 256-bit YMM value there (VEX.256 stores: VMOVUPS/VMOVDQU/VMOVAPS/VMOVDQA `[m256], ymm`). With 128 bits the upper half was dropped and `wml256` wrote 16 zero bytes in its place. The forced type is now `bits(256)`; every other caller passes a value of at most 128 bits, zero-extended.
 +
 +## Hand-written memory primitives (`prelude.sail`)
 +
@@ -630,10 +632,10 @@ index d163cfe..01cab39 100644
  
  def loadManualEnv():
 diff --git a/translator/config_patterns.py b/translator/config_patterns.py
-index 727ffcb..4e54a4f 100644
+index 727ffcb..b484aa0 100644
 --- a/translator/config_patterns.py
 +++ b/translator/config_patterns.py
-@@ -49,14 +49,40 @@ forced_return_types = {
+@@ -49,16 +49,42 @@ forced_return_types = {
  	'bitcount8': Sail_t_nat(),
  	'zf-spec': Sail_t_bits(1),
  	'chk-exc-fn' : Sail_t_unit(),
@@ -674,8 +676,11 @@ index 727ffcb..4e54a4f 100644
 -        'gpr-arith/logic-spec': {'operand-size': Sail_t_member([1, 2, 4, 8]), 'dst': Sail_t_bits(64), 'src': Sail_t_bits(64)},
 +        'gpr-arith/logic-spec': {'operation': Sail_t_range(0, 38), 'operand-size': Sail_t_member([1, 2, 4, 8]), 'dst': Sail_t_bits(64), 'src': Sail_t_bits(64)},
          'page-fault-exception': {'addr': Sail_t_bits(48, signed=True), 'err-no': Sail_t_int()},
- 		'wme-size': {'val': Sail_t_bits(128)},
+-		'wme-size': {'val': Sail_t_bits(128)},
++		'wme-size': {'val': Sail_t_bits(256)},
  		'wime-size': {'val': Sail_t_bits(128)},
+ 		'!rgfi-size': {'val': Sail_t_bits(64)},
+ 		'x86-operand-to-reg/mem': {'operand': Sail_t_bits(128)},
 @@ -117,6 +143,7 @@ description at start of file for more information.
  exclude_lisp = {
  	# Functions which are used in very few places and would otherwise cause hassle
@@ -988,7 +993,7 @@ index 7efca24..a0a805c 100644
 +
  $endif
 diff --git a/translator/handwrittenSupport/prelude.sail b/translator/handwrittenSupport/prelude.sail
-index db136d6..2ac8966 100644
+index db136d6..1ab5036 100644
 --- a/translator/handwrittenSupport/prelude.sail
 +++ b/translator/handwrittenSupport/prelude.sail
 @@ -45,6 +45,20 @@ val feature_flag_fn : string -> int
@@ -1167,7 +1172,31 @@ index db136d6..2ac8966 100644
  
  /*-----------------------------------------------------------------*/
  /*
-@@ -600,14 +657,19 @@ Reading from and writing to memory
+@@ -508,8 +565,9 @@ Based loosely on:
+ */
+ val rotate_left_bits : forall 'n. (bits('n), int, int) -> bits('n)
+ function rotate_left_bits (x, width, places) = {
+-  let high = sail_shiftleft(x, places);
+-  let low = sail_shiftright(x, width-places);
++  let placesMod = mod(places, width);
++  let high = sail_shiftleft(x, placesMod);
++  let low = sail_shiftright(x, width-placesMod);
+   high | low
+ }
+ 
+@@ -526,8 +584,9 @@ overload rotate_left = {rotate_left_bits, rotate_left_int}
+ 
+ val rotate_right_bits : forall 'n. (bits('n), int, int) -> bits('n)
+ function rotate_right_bits (x, width, places) = {
+-  let low = sail_shiftright(x, places);
+-  let high = sail_shiftleft(x, width-places);
++  let placesMod = mod(places, width);
++  let low = sail_shiftright(x, placesMod);
++  let high = sail_shiftleft(x, width-placesMod);
+   high | low
+ }
+ 
+@@ -600,14 +659,19 @@ Reading from and writing to memory
  
  val log_memory_read : forall 'addr_width 'n, 'addr_width > 0 & 'n > 0. (bits('addr_width), int('n), bits(8 * 'n)) -> unit
  
@@ -1193,7 +1222,7 @@ index db136d6..2ac8966 100644
  	log_memory_read(addr, 1, result);
  	result
  }
-@@ -616,18 +678,7 @@ val log_memory_write : forall 'addr_width 'n, 'addr_width > 0 & 'n > 0. (bits('a
+@@ -616,18 +680,7 @@ val log_memory_write : forall 'addr_width 'n, 'addr_width > 0 & 'n > 0. (bits('a
  
  val bang_memi : forall 'addr_width, 'addr_width > 0. (bits('addr_width), bits(8)) -> unit
  function bang_memi (addr, valToWrite) = {
@@ -1213,7 +1242,7 @@ index db136d6..2ac8966 100644
  	log_memory_write(addr, 1, valToWrite);
  }
  
-@@ -644,6 +695,17 @@ scattered function __SetConfig
+@@ -644,6 +697,17 @@ scattered function __SetConfig
  register app_view : bool
  register marking_view : bool
  
@@ -1231,7 +1260,7 @@ index db136d6..2ac8966 100644
  /* Register logging helpers */
  register log_register_writes : bool
  
-@@ -682,7 +744,7 @@ function rb (n, addr, access_kind) = {
+@@ -682,7 +746,7 @@ function rb (n, addr, access_kind) = {
      if not_bool(canonical_address_p(signed(addr) + offset)) then x86_model_error("rb: non-canonical address");
      let lin_addr : bits(48) = add_bits_int(sail_mask_signed(48, addr), offset);
      let phys_addr : bits(52) =
@@ -1240,7 +1269,7 @@ index db136d6..2ac8966 100644
      in
      result[((8 * offset) + 7) .. (8 * offset)] = memi(phys_addr)
    };
-@@ -699,7 +761,7 @@ function wb (n, addr, access_kind, value) = {
+@@ -699,7 +763,7 @@ function wb (n, addr, access_kind, value) = {
      };
      let lin_addr : bits(48) = add_bits_int(sail_mask_signed(48, addr), offset);
      let phys_addr : bits(52) =

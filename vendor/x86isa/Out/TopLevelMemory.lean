@@ -531,7 +531,7 @@ def undefined_struct_wme_size (_ : Unit) : SailM struct_wme_size := do
 
 /-- Type quantifiers: k_ex1110494_ : Bool, seg_reg : Nat, nbytes : Nat, List.elem nbytes
   [1, 2, 4, 6, 8, 10, 16, 32], 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
-def wme_size (proc_mode : proc_mode) (nbytes : Nat) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sailval : (BitVec 128)) (check_alignment? : Bool) (keywords : struct_wme_size) : SailM Unit := do
+def wme_size (proc_mode : proc_mode) (nbytes : Nat) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sailval : (BitVec 256)) (check_alignment? : Bool) (keywords : struct_wme_size) : SailM Unit := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) || (← do
            let attr ← (( do
              (pure (loghead_bits 16 (GetElem?.getElem! (← readReg seg_hidden_attrs) seg_reg))) ) :

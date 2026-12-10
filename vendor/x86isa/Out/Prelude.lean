@@ -386,13 +386,14 @@ def mod (x : Int) (y : Int) : Int :=
 
 /-- Type quantifiers: places : Int, width : Int, k_n : Int -/
 def rotate_left_bits (x : (BitVec k_n)) (width : Int) (places : Int) : (BitVec k_n) :=
-  let high := (x <<< places)
-  let low := (x >>> (width -i places))
+  let placesMod := (mod places width)
+  let high := (x <<< placesMod)
+  let low := (x >>> (width -i placesMod))
   (high ||| low)
 
 /-- Type quantifiers: places : Int, width : Int, x : Int -/
 def rotate_left_int (x : Int) (width : Int) (places : Int) : SailM Int := do
-  (assert (0 ≤b places) "prelude.sail:575.19-575.20")
+  (assert (0 ≤b places) "prelude.sail:576.19-576.20")
   let placesMod := (mod places width)
   let low_num := (width -i placesMod)
   let xl := (get_slice_int low_num x 0)
@@ -401,13 +402,14 @@ def rotate_left_int (x : Int) (width : Int) (places : Int) : SailM Int := do
 
 /-- Type quantifiers: places : Int, width : Int, k_n : Int -/
 def rotate_right_bits (x : (BitVec k_n)) (width : Int) (places : Int) : (BitVec k_n) :=
-  let low := (x >>> places)
-  let high := (x <<< (width -i places))
+  let placesMod := (mod places width)
+  let low := (x >>> placesMod)
+  let high := (x <<< (width -i placesMod))
   (high ||| low)
 
 /-- Type quantifiers: places : Int, width : Int, x : Int -/
 def rotate_right_int (x : Int) (width : Int) (places : Int) : SailM Int := do
-  (assert (0 ≤b places) "prelude.sail:593.19-593.20")
+  (assert (0 ≤b places) "prelude.sail:595.19-595.20")
   let placesMod := (mod places width)
   let xl := (get_slice_int placesMod x 0)
   let xh := (get_slice_int (width -i placesMod) x placesMod)

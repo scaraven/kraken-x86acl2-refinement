@@ -85,8 +85,8 @@ def x86_movs (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_rip : (BitV
       if (((! counter_addr_size_2_4?) && (! (← (canonical_address_p (BitVec.toInt dst_addr))))) : Bool)
       then (x86_model_error ":DST-ADDR-NOT-CANONICAL")
       else (pure ())
-      (wme_size proc_mode operand_size (Sail.BitVec.truncate dst_addr 64) 0
-        (Sail.BitVec.truncate src 128) inst_ac? { mem_ptr? := false })
+      (wme_size proc_mode operand_size (Sail.BitVec.truncate dst_addr 64) 0 src inst_ac?
+        { mem_ptr? := false })
       if ((group_1_prefix == 0xF3#8) : Bool)
       then
         (write_rgfi_size (bits_of_int counter_addr_size 4) 0x1#4
@@ -377,7 +377,7 @@ def x86_stos (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_rip : (BitV
       else (pure ())
       let inst_ac? ← (( do (alignment_checking_enabled_p ()) ) : SailM Bool )
       (wme_size proc_mode operand_size (Sail.BitVec.truncate dst_addr 64) 0
-        (Sail.BitVec.zeroExtend al_ax_eax_rax 128) inst_ac? { mem_ptr? := false })
+        (Sail.BitVec.zeroExtend al_ax_eax_rax 256) inst_ac? { mem_ptr? := false })
       if ((group_1_prefix == 0xF3#8) : Bool)
       then
         (write_rgfi_size (bits_of_int counter_addr_size 4) 0x1#4

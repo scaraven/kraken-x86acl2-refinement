@@ -563,8 +563,8 @@ def x86_operand_to_reg_mem (proc_mode : proc_mode) (operand_size : Nat) (inst_ac
     (do
       let check_alignment? ← (( do (pure (inst_ac? && (← (alignment_checking_enabled_p ())))) )
         : SailM Bool )
-      (wme_size proc_mode operand_size addr seg_reg operand check_alignment?
-        { mem_ptr? := memory_ptr? }))
+      (wme_size proc_mode operand_size addr seg_reg (Sail.BitVec.zeroExtend operand 256)
+        check_alignment? { mem_ptr? := memory_ptr? }))
 
 /-- Type quantifiers: seg_reg : Nat, k_ex1110510_ : Bool, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def x86_operand_to_mmx_mem (proc_mode : proc_mode) (inst_ac? : Bool) (operand : (BitVec 64)) (seg_reg : Nat) (addr : (BitVec 64)) (r_m : (BitVec 3)) (mod_var : (BitVec 2)) : SailM Unit := do
@@ -577,7 +577,7 @@ def x86_operand_to_mmx_mem (proc_mode : proc_mode) (inst_ac? : Bool) (operand : 
     (do
       let check_alignment? ← (( do (pure (inst_ac? && (← (alignment_checking_enabled_p ())))) )
         : SailM Bool )
-      (wme_size proc_mode 8 addr seg_reg (Sail.BitVec.zeroExtend operand 128) check_alignment?
+      (wme_size proc_mode 8 addr seg_reg (Sail.BitVec.zeroExtend operand 256) check_alignment?
         { mem_ptr? := false }))
 
 /-- Type quantifiers: seg_reg : Nat, k_ex1110513_ : Bool, operand_size : Nat, List.elem operand_size
@@ -591,7 +591,8 @@ def x86_operand_to_xmm_mem (proc_mode : proc_mode) (operand_size : Nat) (inst_ac
     (do
       let check_alignment? ← (( do (pure (inst_ac? && (← (alignment_checking_enabled_p ())))) )
         : SailM Bool )
-      (wme_size proc_mode operand_size addr seg_reg operand check_alignment? { mem_ptr? := false }))
+      (wme_size proc_mode operand_size addr seg_reg (Sail.BitVec.zeroExtend operand 256)
+        check_alignment? { mem_ptr? := false }))
 
 /-- Type quantifiers: seg_reg : Nat, operand : Nat, k_ex1110517_ : Bool, operand_size : Nat, reg_type
   : Nat, List.elem reg_type [2, 3, 4], List.elem operand_size [4, 8, 16, 32], 0 ≤ operand, 0 ≤
@@ -605,7 +606,7 @@ def x86_operand_to_zmm_mem (proc_mode : proc_mode) (reg_type : Nat) (operand_siz
     (do
       let check_alignment? ← (( do (pure (inst_ac? && (← (alignment_checking_enabled_p ())))) )
         : SailM Bool )
-      (wme_size proc_mode operand_size addr seg_reg (bits_of_int operand 128) check_alignment?
+      (wme_size proc_mode operand_size addr seg_reg (bits_of_int operand 256) check_alignment?
         { mem_ptr? := false }))
 
 /-- Type quantifiers: k_ex1110524_ : Bool, k_ex1110523_ : Bool, k_ex1110522_ : Bool, k_ex1110521_ :
