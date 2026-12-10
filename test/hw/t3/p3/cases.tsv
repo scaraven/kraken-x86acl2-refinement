@@ -1,0 +1,65 @@
+# Stage T3 pass 2, second batch: vectors for the forms added after p2 (test/hw/t3/p2).
+# Writes cases.tsv (for RunCases.lean).
+# * `mov byte [m], r8` from every high byte (ah, bh, ch, dh), from REX-only low bytes (sil, r9b)
+#   and from al (`[REX] 88 /r`), on STORE_MODES (`bd`, `ix1`, `ix8x`, `ix2x`) and NOREX_MODES
+#   (`bd0`, `bix0`). A high byte cannot be encoded with a REX prefix, so the high bytes skip the
+#   STORE_MODES whose base or index is r8..r15 (`bd`, `ix8x`, `ix2x`) and run on `ix1`, `bd0` and
+#   `bix0`; the encoder rejects the skipped pairs, as the assembler does. No rip-relative or
+#   absolute store is generated;
+# * `setcc byte [m]` (`sete`, `setb`) on the base-less index modes (`ix1`, `ix8x`, `ix2x`), flags all
+#   clear and all set;
+# * `lea r16, m` (`66 [REX] 8D /r`) on all five S7 modes (no memory access), destinations dx and
+#   r11w with nonzero upper 48 bits.
+# The base+disp `setcc [m8]`, `lea r16` and `push`/`pop r16` vectors ran in ../cases.tsv (pass 1).
+# Usage: python3 -I gen.py > cases.tsv
+store8r-bd-sil	movb %sil, 8(%r12)	r12=0x7ffe00001000,rsi=0xc3	0000	0x7ffe00001008=0x5a5a
+store8r-bd-r9b	movb %r9b, 8(%r12)	r12=0x7ffe00001000,r9=0xffffffffffffff7e	0000	0x7ffe00001008=0x5a5a
+store8r-bd-al	movb %al, 8(%r12)	r12=0x7ffe00001000,rax=0x12e5	0000	0x7ffe00001008=0x5a5a
+store8r-ix1-ah	movb %ah, 0x10(,%rcx,1)	rcx=0x7ffe00001000,rax=0x1122334455667788	0000	0x7ffe00001010=0x5a5a
+store8r-ix1-bh	movb %bh, 0x10(,%rcx,1)	rcx=0x7ffe00001000,rbx=0x102030405069a0b	0000	0x7ffe00001010=0x5a5a
+store8r-ix1-dh	movb %dh, 0x10(,%rcx,1)	rcx=0x7ffe00001000,rdx=0x80ff	0000	0x7ffe00001010=0x5a5a
+store8r-ix1-sil	movb %sil, 0x10(,%rcx,1)	rcx=0x7ffe00001000,rsi=0xc3	0000	0x7ffe00001010=0x5a5a
+store8r-ix1-r9b	movb %r9b, 0x10(,%rcx,1)	rcx=0x7ffe00001000,r9=0xffffffffffffff7e	0000	0x7ffe00001010=0x5a5a
+store8r-ix1-al	movb %al, 0x10(,%rcx,1)	rcx=0x7ffe00001000,rax=0x12e5	0000	0x7ffe00001010=0x5a5a
+store8r-ix8x-sil	movb %sil, -0x8(,%r13,8)	r13=0xfffc0000204,rsi=0xc3	0000	0x7ffe00001018=0x5a5a
+store8r-ix8x-r9b	movb %r9b, -0x8(,%r13,8)	r13=0xfffc0000204,r9=0xffffffffffffff7e	0000	0x7ffe00001018=0x5a5a
+store8r-ix8x-al	movb %al, -0x8(,%r13,8)	r13=0xfffc0000204,rax=0x12e5	0000	0x7ffe00001018=0x5a5a
+store8r-ix2x-sil	movb %sil, 0x7f0(,%r12,2)	r12=0x3fff00000800,rsi=0xc3	0000	0x7ffe000017f0=0x5a5a
+store8r-ix2x-r9b	movb %r9b, 0x7f0(,%r12,2)	r12=0x3fff00000800,r9=0xffffffffffffff7e	0000	0x7ffe000017f0=0x5a5a
+store8r-ix2x-al	movb %al, 0x7f0(,%r12,2)	r12=0x3fff00000800,rax=0x12e5	0000	0x7ffe000017f0=0x5a5a
+store8r-bd0-ah	movb %ah, 8(%rdi)	rdi=0x7ffe00001000,rax=0x1122334455667788	0000	0x7ffe00001008=0x5a5a
+store8r-bd0-bh	movb %bh, 8(%rdi)	rdi=0x7ffe00001000,rbx=0x102030405069a0b	0000	0x7ffe00001008=0x5a5a
+store8r-bd0-ch	movb %ch, 8(%rdi)	rdi=0x7ffe00001000,rcx=0x8877665544332211	0000	0x7ffe00001008=0x5a5a
+store8r-bd0-dh	movb %dh, 8(%rdi)	rdi=0x7ffe00001000,rdx=0x80ff	0000	0x7ffe00001008=0x5a5a
+store8r-bd0-sil	movb %sil, 8(%rdi)	rdi=0x7ffe00001000,rsi=0xc3	0000	0x7ffe00001008=0x5a5a
+store8r-bd0-r9b	movb %r9b, 8(%rdi)	rdi=0x7ffe00001000,r9=0xffffffffffffff7e	0000	0x7ffe00001008=0x5a5a
+store8r-bd0-al	movb %al, 8(%rdi)	rdi=0x7ffe00001000,rax=0x12e5	0000	0x7ffe00001008=0x5a5a
+store8r-bix0-ah	movb %ah, 0x20(%rdi,%rbp,2)	rdi=0x7ffe00001000,rbp=0x8,rax=0x1122334455667788	0000	0x7ffe00001030=0x5a5a
+store8r-bix0-bh	movb %bh, 0x20(%rdi,%rbp,2)	rdi=0x7ffe00001000,rbp=0x8,rbx=0x102030405069a0b	0000	0x7ffe00001030=0x5a5a
+store8r-bix0-ch	movb %ch, 0x20(%rdi,%rbp,2)	rdi=0x7ffe00001000,rbp=0x8,rcx=0x8877665544332211	0000	0x7ffe00001030=0x5a5a
+store8r-bix0-dh	movb %dh, 0x20(%rdi,%rbp,2)	rdi=0x7ffe00001000,rbp=0x8,rdx=0x80ff	0000	0x7ffe00001030=0x5a5a
+store8r-bix0-sil	movb %sil, 0x20(%rdi,%rbp,2)	rdi=0x7ffe00001000,rbp=0x8,rsi=0xc3	0000	0x7ffe00001030=0x5a5a
+store8r-bix0-r9b	movb %r9b, 0x20(%rdi,%rbp,2)	rdi=0x7ffe00001000,rbp=0x8,r9=0xffffffffffffff7e	0000	0x7ffe00001030=0x5a5a
+store8r-bix0-al	movb %al, 0x20(%rdi,%rbp,2)	rdi=0x7ffe00001000,rbp=0x8,rax=0x12e5	0000	0x7ffe00001030=0x5a5a
+setccm-e-0000-ix1	sete 0x10(,%rcx,1)	rcx=0x7ffe00001000	0000	0x7ffe00001010=0x5a5a
+setccm-e-0000-ix8x	sete -0x8(,%r13,8)	r13=0xfffc0000204	0000	0x7ffe00001018=0x5a5a
+setccm-e-0000-ix2x	sete 0x7f0(,%r12,2)	r12=0x3fff00000800	0000	0x7ffe000017f0=0x5a5a
+setccm-e-1111-ix1	sete 0x10(,%rcx,1)	rcx=0x7ffe00001000	1111	0x7ffe00001010=0x5a5a
+setccm-e-1111-ix8x	sete -0x8(,%r13,8)	r13=0xfffc0000204	1111	0x7ffe00001018=0x5a5a
+setccm-e-1111-ix2x	sete 0x7f0(,%r12,2)	r12=0x3fff00000800	1111	0x7ffe000017f0=0x5a5a
+setccm-b-0000-ix1	setb 0x10(,%rcx,1)	rcx=0x7ffe00001000	0000	0x7ffe00001010=0x5a5a
+setccm-b-0000-ix8x	setb -0x8(,%r13,8)	r13=0xfffc0000204	0000	0x7ffe00001018=0x5a5a
+setccm-b-0000-ix2x	setb 0x7f0(,%r12,2)	r12=0x3fff00000800	0000	0x7ffe000017f0=0x5a5a
+setccm-b-1111-ix1	setb 0x10(,%rcx,1)	rcx=0x7ffe00001000	1111	0x7ffe00001010=0x5a5a
+setccm-b-1111-ix8x	setb -0x8(,%r13,8)	r13=0xfffc0000204	1111	0x7ffe00001018=0x5a5a
+setccm-b-1111-ix2x	setb 0x7f0(,%r12,2)	r12=0x3fff00000800	1111	0x7ffe000017f0=0x5a5a
+lea16-rip-dx	leaw F@GOTPCREL(%rip), %dx	rdx=0xdeadbeefcafe1111	0000
+lea16-rip-r11w	leaw F@GOTPCREL(%rip), %r11w	r11=0xdeadbeefcafe1111	0000
+lea16-abs-dx	leaw 0x600000, %dx	rdx=0xdeadbeefcafe1111	0000
+lea16-abs-r11w	leaw 0x600000, %r11w	r11=0xdeadbeefcafe1111	0000
+lea16-ix1-dx	leaw 0x10(,%rcx,1), %dx	rcx=0x7ffe00001000,rdx=0xdeadbeefcafe1111	0000
+lea16-ix1-r11w	leaw 0x10(,%rcx,1), %r11w	rcx=0x7ffe00001000,r11=0xdeadbeefcafe1111	0000
+lea16-ix8x-dx	leaw -0x8(,%r13,8), %dx	r13=0xfffc0000204,rdx=0xdeadbeefcafe1111	0000
+lea16-ix8x-r11w	leaw -0x8(,%r13,8), %r11w	r13=0xfffc0000204,r11=0xdeadbeefcafe1111	0000
+lea16-ix2x-dx	leaw 0x7f0(,%r12,2), %dx	r12=0x3fff00000800,rdx=0xdeadbeefcafe1111	0000
+lea16-ix2x-r11w	leaw 0x7f0(,%r12,2), %r11w	r12=0x3fff00000800,r11=0xdeadbeefcafe1111	0000

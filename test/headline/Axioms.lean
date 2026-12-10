@@ -101,6 +101,8 @@ import KrakenRefinement.Sim.Forms.AddrAny32X.Vpaddd
 import KrakenRefinement.Sim.Lib.AddrAny32X
 import KrakenRefinement.Sim.Lib.Sse67Decode
 import KrakenRefinement.Sim.Lib.Vec67Decode
+import KrakenRefinement.Ext.T3
+import KrakenRefinement.Ext.T3Witness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -2443,3 +2445,147 @@ end ConcreteXchgAny
 #check_std_axioms KrakenRefinement.Ext.a32_vexMovAStore32_not_upstreamOp
 #check_std_axioms KrakenRefinement.Ext.a32_bmi2MA32_not_upstreamOp
 #check_std_axioms KrakenRefinement.Ext.addrAny32X_not_upstreamOp
+
+/-! Stage T3 (`S_t3`): narrow and small forms of mov, movzx, movsx, cmovcc, bt, lea, setcc, push
+and pop. -/
+#check_std_axioms KrakenRefinement.Model.NarrowMovx.movzx16_exec_run
+#check_std_axioms KrakenRefinement.Model.NarrowMovx.movsx16_exec_run
+#check_std_axioms KrakenRefinement.Model.NarrowMov.dispatch_8A
+#check_std_axioms KrakenRefinement.Model.NarrowMov.nmov_mr_exec_run
+#check_std_axioms KrakenRefinement.Model.NarrowMov.nmov_rm_exec_run
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.movzx8R64_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.movzx16R64_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.movzx8R16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.movsx8R16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.movx16_decode
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.instrSim_movzx8R64
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.instrSim_movzx16R64
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.instrSim_movzx8R16
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.instrSim_movsx8R16
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.movRR_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.movLoad_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.enc_mov_rr
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.movOpc
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_movRR
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_movLoad8
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_movLoad16
+#check_std_axioms KrakenRefinement.Model.NarrowMov.ncmov16_exec_run
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.cmov16RR_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.set_get_self16
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.dispatch_cmovcc_run'
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_cmov16RR
+#check_std_axioms KrakenRefinement.Sim.T3.instrSim_t3
+#check_std_axioms KrakenRefinement.Ext.t3_le_ext
+#check_std_axioms KrakenRefinement.Ext.progIn_ext_of_t3
+#check_std_axioms KrakenRefinement.Ext.t3Prog_progIn
+#check_std_axioms KrakenRefinement.Ext.t3_encodable
+#check_std_axioms KrakenRefinement.Ext.movHigh_first_step
+#check_std_axioms KrakenRefinement.Ext.movsxHigh_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movHigh_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movsx_witness
+#check_std_axioms KrakenRefinement.Ext.t3_not_upstreamOp
+#check_std_axioms KrakenRefinement.Ext.A_not_upstreamOp
+#check_axioms_le KrakenRefinement.Sim.T3.Classify.t3B_sound [propext]
+#check_axioms_le KrakenRefinement.Ext.t3Prog_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.t3B_rejects [propext]
+section ConcreteT3
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_movHigh_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_movsx_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteT3
+-- Stage T3: `mov r, imm` at widths 8 and 16 (`NarrowMovRI`).
+#check_std_axioms KrakenRefinement.Model.NarrowMov.dispatch_movoi8
+#check_std_axioms KrakenRefinement.Model.NarrowMov.dispatch_movoiN
+#check_std_axioms KrakenRefinement.Model.NarrowMov.movoi_facts
+#check_std_axioms KrakenRefinement.Model.NarrowMov.nmovoi_exec_run
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.movRI_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.enc_mov_ri
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.riOp_facts
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.decode_oi
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.imm_read
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.imm_val
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.ri_size
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_movRI
+#check_std_axioms KrakenRefinement.Ext.movImmHigh_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movImm_witness
+section ConcreteT3b
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_movImm_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteT3b
+-- Stage T3: `movzx`/`movsx r16, byte [m]`, any operand at address size 64.
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.movzx8M16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.movsx8M16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.zx_mem16
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.sx_mem16
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.movx66_mp
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.instrSim_movx8M16
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.instrSim_movzx8M16
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.instrSim_movsx8M16
+-- Stage T3: `cmovcc r16, word [m]`, any operand at address size 64.
+#check_std_axioms KrakenRefinement.Model.NarrowMov.ncmov16m_exec_run
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.cmov16M_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.cmov66_mp
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.ld_val16
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_cmov16M
+-- Stage T3: `bt r16, r16` and `bt r16, imm8`.
+#check_std_axioms KrakenRefinement.Model.Bt.bt16_a3_exec_run
+#check_std_axioms KrakenRefinement.Model.Bt.bt16_ba_exec_run
+#check_std_axioms KrakenRefinement.Sim.Bt.btRR16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.Bt.btRI16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.Bt.dispatch16_bt_a3
+#check_std_axioms KrakenRefinement.Sim.Bt.dispatch16_bt_ba
+#check_std_axioms KrakenRefinement.Sim.Bt.instrSim_btRR16
+#check_std_axioms KrakenRefinement.Sim.Bt.instrSim_btRI16
+-- Stage T3: `lea r16, m`.
+#check_std_axioms KrakenRefinement.Model.NarrowMov.lea16_mask
+#check_std_axioms KrakenRefinement.Model.NarrowMov.lea16_exec_run
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.lea16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_lea16
+-- Stage T3: `setcc byte [m]`.
+#check_std_axioms KrakenRefinement.Model.NarrowMov.setcc_mem_exec_run
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.setccM_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.setcc_mp
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_setccM
+-- Stage T3: `push r16` and `pop r16`.
+#check_std_axioms KrakenRefinement.Model.NarrowMov.add_ofInt_neg2
+#check_std_axioms KrakenRefinement.Model.NarrowMov.select_operand_size_push66
+#check_std_axioms KrakenRefinement.Model.NarrowMov.push16_exec_run
+#check_std_axioms KrakenRefinement.Model.NarrowMov.pop16_exec_run
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.push16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.enc_push16
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.decode_push
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.push16_decode
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_push16
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.pop16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.enc_pop16
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.decode_pop
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_pop16
+-- Stage T3: `mov byte [m], r8` from any byte register.
+#check_std_axioms KrakenRefinement.Model.NarrowMov.mov_store8r_exec_run
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.movStore8R_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_movStore8R
+-- Stage T3: helper lemmas used by the checked theorems above, and the `cmovne r10w, dx` run.
+#check_std_axioms KrakenRefinement.Ext.t3_wf
+#check_std_axioms KrakenRefinement.Ext.t3Image_check
+#check_std_axioms KrakenRefinement.Ext.t3Host_progIn
+#check_std_axioms KrakenRefinement.Ext.t3_start_R
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.cmov_66
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.cmov16_op
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.sw_sw
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.load_val
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.bytesv_W16
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.setWidth8_64_8
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.zx_reg64
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.zx_reg16
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.sx_reg16
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.dispatch_B6_run
+#check_std_axioms KrakenRefinement.Sim.NarrowMovx.dispatch_BE_run
+#check_std_axioms KrakenRefinement.Ext.cmovNe_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_cmov_witness
+section ConcreteT3c
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_cmov_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteT3c

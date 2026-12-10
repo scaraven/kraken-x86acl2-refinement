@@ -1,0 +1,9 @@
+vectors: 51 of 51 cases
+{"mutation": null, "classes": {"agree": 51}, "missing_results": 0, "model_frame_false": 0}
+lea16           10  {'agree': 10}
+setccm          12  {'agree': 12}
+store8r         29  {'agree': 29}
+total 51 {'agree': 51}
+kraken-undefined rows that hw.py classed KRAKEN WRONG (the rest matched a sampled leaf): 0
+rows neither agree nor kraken-undefined: 0
+

@@ -237,6 +237,14 @@ Each stage of round 3 is recorded in [doc/design/EXTEND-3.md](doc/design/EXTEND-
   Pass 2 (batch `S_addrAny32X` in `S_C`, no new cells): 34 address-size-32 variants (`67` prefix;
   base register or none) of S7's 20 vector/`mulx` memory cells and this stage's 14 memory cells;
   guard narrowed again (`a32ProvedB`); 800 hardware vectors (`test/hw/t2/a32/`), no new defect.
+- **Stage T3** (`S_t3` in `S_A`) proves 20 more §1.7 residue cells, which leaves 39 of the 59.
+  The cells are `movzx r64, r8`, `movzx r64, r16`, `movzx r16, r8|[m8]`, `movsx r16, r8|[m8]`,
+  `mov r, r`, `mov r, [m]` and `mov r, imm` at 8 and 16 bits (the high-byte registers included),
+  `cmovcc r16, r16|[m]`, `bt r16, r16|imm8`, `lea r16`, `setcc [m8]`, `push r16` and `pop r16`.
+  It also extends the byte store `mov [m], r8` to `ah`..`bh`. The witness applies `headline_ext` to a
+  Kraken step of `mov ah, bl`, of `movsx cx, dh` and of `mov ah, 0x80`. It adds 1193 hardware
+  vectors (`test/hw/t3/`, `t3/p2/`, `t3/p3/`). CPU, Kraken and the model agree on all of them. It
+  found no new defect.
 
 ## Design
 
