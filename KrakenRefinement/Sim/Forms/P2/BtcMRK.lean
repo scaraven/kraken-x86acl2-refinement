@@ -5,17 +5,18 @@ open KrakenRefinement.Sim.Narrow KrakenRefinement.Sim.NarrowMem KrakenRefinement
 
 namespace KrakenRefinement.Sim.P2
 
-/-- `btcWord` on the integer offset. -/
+/-- Kraken's word address of `btc [A], r` on an integer offset `y`: `A` plus `y` floor-divided by
+the width, times the width in bytes (modulo `2 ^ 64`). -/
 def btcWord' (A : BitVec 64) (w : Width) (y : Int) : BitVec 64 :=
   A + BitVec.ofInt 64 (y.fdiv w.bits * w.bytes)
 
 section Kraken
 variable [Host]
 
-/-- Kraken's word address of `btc [A], r` (bit-string addressing): `A` plus the signed offset
-`y`, floor-divided by the width, times the width in bytes (modulo `2 ^ 64`). -/
+/-- Kraken's word address of `btc [A], r` (bit-string addressing), `btcWord'` at the offset
+register `y` read as signed. -/
 def btcWord (A : BitVec 64) {w : Width} (y : BitVec w.bits) : BitVec 64 :=
-  A + BitVec.ofInt 64 (y.toInt.fdiv w.bits * w.bytes)
+  btcWord' A w y.toInt
 
 /-- Kraken's `btc [A], r`: load the word at `btcWord A y` (`y` the offset register), then for
 every status the store of the word with bit `y mod w` complemented. -/

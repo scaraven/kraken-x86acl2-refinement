@@ -627,7 +627,9 @@ constant is unfolded.
   The rejected forms are W8, a memory offset, address size 32, no base, a `rip` base, the imm8 form
   and a register destination.
 
-**Guard narrowing (the one statement change).** The arms
+**Guard narrowing (the one statement whose text changed; the definitions `upstreamOpM` and `S_A`
+grew as described here and under "Scope", which changes the meaning of every statement that
+mentions `upstreamOpB`, `S_A`, `S_ext` or `S_extX` without changing its text).** The arms
 `.regular .W64 .W16/.W32/.W64 (.btc (.mem ⟨some (.reg _), _, _⟩) (.regOrMem (.reg _)))` were added
 to `upstreamOpM`'s `false` list, next to T4's imm8 arms. `Reg w` at W16, W32 and W64 has only the
 constructor `.low`, so the arms are exactly the proved cells. Two statements became false and were
@@ -641,26 +643,44 @@ Nothing else lost its exclusion. Address size 32 (`btc_mem_aw_not_extX`; I-111),
 (`btc_mem_nobase_not_extX`) and W8 (the `w = .W8` conjunct) are each still excluded by their own
 unchanged conjunct. The narrowed `btc_mem_reg_not_extX` is now implied by the existing conjunct
 `∀ d m, ¬ S_extX (… (.btc d (.regOrMem (.mem m))))`. It is kept so that the theorem's name and the
-number of conjuncts stay the same. Every other pre-existing statement is byte-identical. To check,
-run `git diff cb9cf48 --diff-filter=M | grep '^-' | grep -v '^---'`: it lists only docstring
-lines and these two statements.
+number of conjuncts stay the same. The text of every other pre-existing statement is
+byte-identical. To check, `git diff cb9cf48 -- '*.lean' | grep -E '^-.*(theorem|∀)'` prints
+exactly the two old statement lines. The broader `git diff cb9cf48 --diff-filter=M | grep '^-' |
+grep -v '^---'` also lists: docstring and Markdown lines (module docstrings of `Ext/T4BtcM.lean`,
+`Ext/UpstreamOps.lean` and `Ext/UpstreamOps/Guard.lean`, the `t3_not_upstreamOp` docstring in
+`Ext/UpstreamOps/A.lean`, the old docstring of `btc_mem_reg_not_extX`, and the "Handling"
+paragraph of `issues/110-*/README.md`); the two proof lines of `btc_mem_reg_not_extX`
+(`intro m r h` and the `cases aw <;> cases w <;> cases r …` line); and three tail lines rewritten
+by appends: `bitCountAny32_not_upstreamOp]` (`Ext/UpstreamOps/A.lean`), `feat_bitCountAny32]`
+(`Features/Sets.lean`) and the last `… (.imm _)) => false` arm of `upstreamOpM`
+(`Ext/UpstreamOps/Guard.lean`), each followed by the new entries.
 
-**Hardware (`test/hw/r4-P2/`, written before the proof).** `gen.py` writes `cases.tsv` with 494
-cases. `run.sh` reuses stage T4's `RunT4.lean` and `summarize.py`. The run was on this CPU (AMD
-EPYC 9254), and the output is in `run.out`, `cmp.jsonl.gz` and `mutate.out`.
+**Hardware (`test/hw/r4-P2/`, written before the proof).** `gen.py` writes `cases.tsv` with 520
+cases (494 before the proof; 26 added in review round 1, appended after the original rows).
+`run.sh` reuses stage T4's `RunT4.lean` and `summarize.py`. The run was on this CPU only (AMD
+EPYC 9254; there is no Intel run), with `test/hw/r4-P2/run.sh WORKDIR 16` (16 shards, the
+default), and the output is in `run.out`, `cmp.jsonl.gz` and `mutate.out`. A second run with the
+same command reproduced all three files byte for byte.
 - The families are fixed offsets including ±2^(w-1) (`p2mr`), seeded random offsets (`p2rnd`),
   addressing shapes (`p2sh`), page-crossing words (`p2pg`), a canonical high base wrapping
   (`p2wrap`), straddles into an unmapped page (`p2um`) and non-canonical addresses (`p2nc`).
-- 450 cases agree and 44 are MODEL WRONG.
-- All 369 in-range vectors agree, with CPU, Kraken and model all completing.
+  Added in round 1: words that end on the last mapped byte before an unmapped page or start on
+  the first mapped byte after one, at every width (`p2edge`, 18), and a non-canonical base whose
+  word is canonical and mapped (`p2ncb`, 2 at W32 and 6 at W64; impossible at W16, whose
+  ±2^15-bit offsets reach only ±4 KiB, and no page that close to the non-canonical range can be
+  mapped).
+- 476 cases agree and 44 are MODEL WRONG.
+- All 395 in-range vectors agree, with CPU, Kraken and model all completing.
 - In all 125 probe vectors the CPU faults and Kraken fails.
   - 81 of these agree, because the model also faults.
   - 44 are I-110 cases (`p2um`: 4 at W16, 12 at W32, 28 at W64), where the model completes.
-- The mutation self-test caught every mutated vector: stores 369/369, CF 125/125, ZF 123/123 and
-  DF 121/121.
+- The mutation self-test caught every mutated vector: stores 395/395, and one flipped defined
+  flag (CF, ZF or DF in rotation) 395/395. The CF/ZF/DF split (128/124/143 in `mutate.out`)
+  follows the row order, which depends on the shard count; with another SHARDS value only the
+  totals reproduce.
 - Counts:
-  - `grep -vc '^#' test/hw/r4-P2/cases.tsv` = 494.
-  - The `classes` line of `run.out` gives `{"agree": 450, "MODEL WRONG": 44}`.
+  - `grep -vc '^#' test/hw/r4-P2/cases.tsv` = 520.
+  - The `classes` line of `run.out` gives `{"agree": 476, "MODEL WRONG": 44}`.
   - The per-family table of `run.out` gives the rest.
 
 **Witness.** `headline_ext_p2BtcMR_witness` (`Ext/P2BtcMRWitness.lean`) runs Kraken through
@@ -681,7 +701,7 @@ rule by `test/hw/r4-P2/wit/w.py`, with output in `w.out`.
 - `Axioms.lean` checks 25 new declarations, all with axioms among `propext`, `Classical.choice`
   and `Quot.sound`. The 25 are the `#check_std_axioms` lines after the "Round 4, stage P2"
   comment in `test/headline/Axioms.lean`.
-- Hardware vectors: 494, as above.
+- Hardware vectors: 520, as above.
 - G-enc: the encoder is unchanged, so there are no new rows. Its `0F BB /r` arm was already
   covered by G-enc.
 
@@ -706,3 +726,15 @@ rule by `test/hw/r4-P2/wit/w.py`, with output in `w.out`.
   excluded by its own conjunct of `not_extX_upstream_ops`, and `p2BtcMRB_rejects` shows that the
   classifier rejects them.
 - I-110 itself is not fixed. Fixing it is a model change, which belongs to stages U1 and P4.
+
+**Left for the coordinator.** Present-tense text outside this stage's doc remit still says
+`btc [m], r` is unproved or in no set:
+- `README.md`, issue table row I-110: "`btc [m], r` is in no set";
+- `doc/DESIGN.md` §4.3 "Encoder arms for unproved forms" (lines 1306-1307): the `btc [m], r` arm
+  "stays outside every set";
+- `doc/DESIGN.md` §7 I-110: "`btc [m], r` is not proved ... and stays out of every set";
+- `doc/PORT-KRAKEN-MAIN.md:46`: "the forms still named in `not_extX_upstream_ops` (among them
+  `btc [m], r` ...)".
+After P2, `btc [m], r` at address size 64, widths 16, 32 and 64, with a register base is in
+`S_A`; the forms still excluded are address size 32 (I-111), no or `rip` base, 8 bits and a
+memory offset.

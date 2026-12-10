@@ -1,6 +1,9 @@
 model name	: AMD EPYC 9254 24-Core Processor
-vectors: 494 of 494 cases
-{"mutation": null, "classes": {"agree": 450, "MODEL WRONG": 44}, "missing_results": 0, "model_frame_false": 0}
+vectors: 520 of 520 cases
+{"mutation": null, "classes": {"agree": 476, "MODEL WRONG": 44}, "missing_results": 0, "model_frame_false": 0}
+p2edge16             6  {'agree': 6}
+p2edge32             6  {'agree': 6}
+p2edge64             6  {'agree': 6}
 p2mr16              40  {'agree': 40}
 p2mr32              48  {'agree': 48}
 p2mr64              48  {'agree': 48}
@@ -8,6 +11,8 @@ p2mr64 probe        16  {'agree': 16}
 p2nc16 probe         2  {'agree': 2}
 p2nc32 probe         2  {'agree': 2}
 p2nc64 probe         3  {'agree': 3}
+p2ncb32              2  {'agree': 2}
+p2ncb64              6  {'agree': 6}
 p2pg16               4  {'agree': 4}
 p2pg32              12  {'agree': 12}
 p2pg64              28  {'agree': 28}
@@ -24,7 +29,7 @@ p2um32 probe        24  {'agree': 12, 'MODEL WRONG': 12}
 p2um64 probe        56  {'MODEL WRONG': 28, 'agree': 28}
 p2wrap32             4  {'agree': 4}
 p2wrap64             4  {'agree': 4}
-total 494 {'agree': 450, 'MODEL WRONG': 44}
+total 520 {'agree': 476, 'MODEL WRONG': 44}
 shld/shrd W16 rows at a masked count above 16: 0; the model's result undefined (differs between choice sources) in 0; model = CPU off the undefined bits in 0
 -in rows neither agree nor kraken-undefined: 0
 

@@ -23,8 +23,8 @@ at W64, W32 or W16 with a register or immediate offset), and the forms stage T2 
 memory operand at address size 64, or a memory operand with a base register or no base at address
 size 32), and `btc [b + ix + e], imm8` with a register base at address size 64 and width 16, 32
 or 64 (stage T4, `S_t4BtcM`), and `btc [b + ix + e], r` with a register base at address size 64
-and width 16, 32 or 64 (round 4 stage P2, `S_p2BtcMR`). The address-size-32 forms T2 proved (`S_addrAny32X`) are still
-`true` here; `upstreamOpB` removes them with `a32ProvedB`. -/
+and width 16, 32 or 64 (round 4 stage P2, `S_p2BtcMR`). The address-size-32 forms T2 proved
+(`S_addrAny32X`) are still `true` here; `upstreamOpB` removes them with `a32ProvedB`. -/
 def upstreamOpM : Instr → Bool
   | .regular _ .W64 (.tzcnt (.low _ .W64) (.reg (.low _ .W64)))
   | .regular _ .W32 (.tzcnt (.low _ .W32) (.reg (.low _ .W32)))

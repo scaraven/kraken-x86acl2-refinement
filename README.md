@@ -347,11 +347,11 @@ Each stage of round 4 is recorded in [doc/design/EXTEND-4.md](doc/design/EXTEND-
     completes too. `wrN_one_btc` proves that the two stores give the same memory. CF is the old
     bit on both sides. No admitted disagreement was found, so no issue was opened.
   - Two guard statements became false and were narrowed to the memory-offset form:
-    `btc_mem_reg_not_extX` and the matching conjunct of `not_extX_upstream_ops`. Every other
-    statement is byte-identical.
-  - 494 hardware vectors (`test/hw/r4-P2/`): all 369 in-range vectors agree. In all 125 probes
-    the CPU faults and Kraken fails; the model also faults in 81 and completes in the other 44
-    (I-110).
+    `btc_mem_reg_not_extX` and the matching conjunct of `not_extX_upstream_ops`. The text of
+    every other statement is byte-identical; the definitions `upstreamOpM` and `S_A` grew.
+  - 520 hardware vectors (`test/hw/r4-P2/`, this AMD CPU only): all 395 in-range vectors agree.
+    In all 125 probes the CPU faults and Kraken fails; the model also faults in 81 and completes
+    in the other 44 (I-110).
   - Witness: `headline_ext_p2BtcMR_witness`.
   - Address size 32 stays out (I-111).
 

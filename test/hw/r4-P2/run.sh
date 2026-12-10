@@ -6,9 +6,13 @@
 #   test/hw/r4-P2/run.sh WORKDIR [SHARDS] > test/hw/r4-P2/run.out
 # It also writes WORKDIR/cmp.jsonl.gz (stored as test/hw/r4-P2/cmp.jsonl.gz) and
 # WORKDIR/mutate.out (stored as test/hw/r4-P2/mutate.out).
+# The committed outputs were made with the default SHARDS = 16. Vector ids and the row order of
+# cmp.jsonl.gz follow the shard order, and `hw.py compare --mutate flag` picks the flipped flag
+# by the row's position, so another SHARDS value gives the same classes and per-family table but
+# a different CF/ZF/DF split in mutate.out and a different cmp.jsonl.gz.
 set -euo pipefail
 W=$(mkdir -p "$1" && cd "$1" && pwd)
-N=${2:-12}
+N=${2:-16}
 d=test/hw
 grep -m1 "model name" /proc/cpuinfo
 gcc -O2 -Wall -Wextra -o "$W/runner" $d/runner.c

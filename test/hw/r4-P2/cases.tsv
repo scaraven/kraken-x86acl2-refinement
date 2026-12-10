@@ -493,3 +493,29 @@ p2wrap64-f000-bit63-in	btcq %rcx, (%rdi)	rdi=0xfffffffffffff000,rcx=0x8c03f	0000
 p2nc64-offfff8000-probe	btcq %rcx, (%rdi)	rdi=0x7ffe00001000,rcx=0xfffff8000	0000
 p2nc64-o4000000000000000-probe	btcq %rcx, (%rdi)	rdi=0x7ffe00001000,rcx=0x4000000000000000	0000
 p2nc64-om3fff000010040-probe	btcq %rcx, (%rdi)	rdi=0x7ffe00001000,rcx=0xfffc000ffffeffc0	0000
+p2edge16-end-bit0-in	btcw %cx, (%rdi)	rdi=0x5560001002,rcx=0xffffffffffffffe0	0000	map=0x5560000000+0x1000
+p2edge16-end-bit8-in	btcw %cx, (%rdi)	rdi=0x5560001002,rcx=0xffffffffffffffe8	0000	map=0x5560000000+0x1000
+p2edge16-end-bit15-in	btcw %cx, (%rdi)	rdi=0x5560001002,rcx=0xffffffffffffffef	0000	map=0x5560000000+0x1000
+p2edge16-start-bit0-in	btcw %cx, (%rdi)	rdi=0x5570000ffa,rcx=0x30	1111	map=0x5570001000+0x1000
+p2edge16-start-bit7-in	btcw %cx, (%rdi)	rdi=0x5570000ffa,rcx=0x37	1111	map=0x5570001000+0x1000
+p2edge16-start-bit15-in	btcw %cx, (%rdi)	rdi=0x5570000ffa,rcx=0x3f	1111	map=0x5570001000+0x1000
+p2edge32-end-bit0-in	btcl %ecx, (%rdi)	rdi=0x5560001004,rcx=0xffffffffffffffc0	0000	map=0x5560000000+0x1000
+p2edge32-end-bit24-in	btcl %ecx, (%rdi)	rdi=0x5560001004,rcx=0xffffffffffffffd8	0000	map=0x5560000000+0x1000
+p2edge32-end-bit31-in	btcl %ecx, (%rdi)	rdi=0x5560001004,rcx=0xffffffffffffffdf	0000	map=0x5560000000+0x1000
+p2edge32-start-bit0-in	btcl %ecx, (%rdi)	rdi=0x5570000ff4,rcx=0x60	1111	map=0x5570001000+0x1000
+p2edge32-start-bit7-in	btcl %ecx, (%rdi)	rdi=0x5570000ff4,rcx=0x67	1111	map=0x5570001000+0x1000
+p2edge32-start-bit31-in	btcl %ecx, (%rdi)	rdi=0x5570000ff4,rcx=0x7f	1111	map=0x5570001000+0x1000
+p2edge64-end-bit0-in	btcq %rcx, (%rdi)	rdi=0x5560001008,rcx=0xffffffffffffff80	0000	map=0x5560000000+0x1000
+p2edge64-end-bit56-in	btcq %rcx, (%rdi)	rdi=0x5560001008,rcx=0xffffffffffffffb8	0000	map=0x5560000000+0x1000
+p2edge64-end-bit63-in	btcq %rcx, (%rdi)	rdi=0x5560001008,rcx=0xffffffffffffffbf	0000	map=0x5560000000+0x1000
+p2edge64-start-bit0-in	btcq %rcx, (%rdi)	rdi=0x5570000fe8,rcx=0xc0	1111	map=0x5570001000+0x1000
+p2edge64-start-bit7-in	btcq %rcx, (%rdi)	rdi=0x5570000fe8,rcx=0xc7	1111	map=0x5570001000+0x1000
+p2edge64-start-bit63-in	btcq %rcx, (%rdi)	rdi=0x5570000fe8,rcx=0xff	1111	map=0x5570001000+0x1000
+p2ncb32-lo-bit0-in	btcl %ecx, (%rdi)	rdi=0x800000000010,rcx=0xffffffffa0000780	0000	map=0x7ffff4000000+0x1000
+p2ncb32-lo-bit31-in	btcl %ecx, (%rdi)	rdi=0x800000000010,rcx=0xffffffffa000079f	1111	map=0x7ffff4000000+0x1000
+p2ncb64-lo-bit0-in	btcq %rcx, (%rdi)	rdi=0x800000000010,rcx=0xffffffffa0000780	0000	map=0x7ffff4000000+0x1000
+p2ncb64-lo-bit63-in	btcq %rcx, (%rdi)	rdi=0x800000000010,rcx=0xffffffffa00007bf	1111	map=0x7ffff4000000+0x1000
+p2ncb64-loheap-bit0-in	btcq %rcx, (%rdi)	rdi=0x800000000010,rcx=0xfffffff000008780	0000
+p2ncb64-loheap-bit63-in	btcq %rcx, (%rdi)	rdi=0x800000000010,rcx=0xfffffff0000087bf	1111
+p2ncb64-hiwrap-bit0-in	btcq %rcx, (%rdi)	rdi=0xffff7ffffffffff0,rcx=0x7fff000009080	0000
+p2ncb64-hiwrap-bit63-in	btcq %rcx, (%rdi)	rdi=0xffff7ffffffffff0,rcx=0x7fff0000090bf	1111

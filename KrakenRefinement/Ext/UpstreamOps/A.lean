@@ -95,7 +95,7 @@ theorem p2BtcMR_not_upstreamOp : ∀ i, Sim.P2.S_p2BtcMR i → upstreamOpB i = f
   upstream_guard
 
 /-- No instruction of `S_A` has an operation upstream Kraken added, except the forms stages S1, S3,
-T1, T4 and T5 proved. -/
+T1, T4, T5 and P2 proved. -/
 theorem t3_not_upstreamOp : ∀ i, Sim.T3.S_t3 i → upstreamOpB i = false := by upstream_guard
 theorem t4Mul_not_upstreamOp : ∀ i, Sim.T4.S_t4Mul i → upstreamOpB i = false := by upstream_guard
 

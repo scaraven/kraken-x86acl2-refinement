@@ -13,7 +13,8 @@ import KrakenRefinement.Sim.Forms.P2.Sound
 * `p2BtcMRProg`: one instruction of each cell (one with an index register);
   `p2BtcMRProg_classified` checks it by kernel evaluation;
 * `p2BtcMRB_rejects`: the classifier rejects the 8-bit form, the memory-offset form, the
-  address-size-32 form (I-111), a memory form without a base, and the immediate form (`S_t4BtcM`).
+  address-size-32 form (I-111), a memory form without a base, a `rip` base, the immediate form
+  (`S_t4BtcM`) and a register destination.
 -/
 
 namespace KrakenRefinement.Ext
