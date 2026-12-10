@@ -466,3 +466,9 @@ import KrakenRefinement.Sim.Forms.T4.ClassifyShxd16
 import KrakenRefinement.Sim.Forms.T4.SoundShxd16
 import KrakenRefinement.Ext.T4Shxd16
 import KrakenRefinement.Ext.T4Shxd16Witness
+import KrakenRefinement.Model.Forms.T4.Shxd16M
+import KrakenRefinement.Sim.Forms.T4.Shxd16MK
+import KrakenRefinement.Sim.Forms.T4.Shxd16M
+import KrakenRefinement.Sim.Forms.T4.ClassifyShxd16M
+import KrakenRefinement.Sim.Forms.T4.SoundShxd16M
+import KrakenRefinement.Ext.T4Shxd16M

@@ -32,6 +32,7 @@ import KrakenRefinement.Sim.Forms.RmwShxd
 import KrakenRefinement.Sim.Forms.AddrAny
 import KrakenRefinement.Sim.Forms.T4
 import KrakenRefinement.Sim.Forms.T4.Shxd16Forms
+import KrakenRefinement.Sim.Forms.T4.Shxd16M
 
 /-!
 # The extended headline: `RefinementFor Enc.enc S_ext`
@@ -104,6 +105,7 @@ theorem instrSim_A : InstrSimFor Enc.enc S_A := by
     | exact Sim.AddrAny.instrSim_addrAny
     | exact Sim.T4.instrSim_t4Mul
     | exact Sim.T4.instrSim_t4Shxd16
+    | exact Sim.T4.instrSim_t4Shxd16M
 
 /-- Every landed B batch is simulated. -/
 theorem instrSim_B : InstrSimFor Enc.enc S_B := by
