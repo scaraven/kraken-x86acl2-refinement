@@ -167,7 +167,7 @@ theorem shxMem_front32 [SailChoice] {σ : XState} (h : UserMode64 σ) {pc : BitV
       n ≤ 4 ∧ M + n = bs.length ∧ M + n ≤ 15 ∧
       _get_prefixes_adr pf = 0x67#8 ∧ _get_prefixes_seg pf = 0 ∧ dc.Holds vp ∧ dc.w = vbit W ∧
       dc.pp = BitVec.ofNat 2 p ∧
-      vex_vvvv_reg_index dc.vvvv = BitVec.ofNat 4 (Enc.regNum r) ∧
+      vex_vvvv_reg_index .Mode_64bit dc.vvvv = BitVec.ofNat 4 (Enc.regNum r) ∧
       reg_index (_get_modr_m_reg modrm) (bits_of_int dc.rex 8) 2#2 =
         BitVec.ofNat 4 (Enc.regNum d) ∧
       _get_modr_m_mod modrm ≠ 3#2 ∧

@@ -65,7 +65,7 @@ theorem vpaddd_rr_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (L : Na
     (x86_vpaddb_vpaddw_vpaddd_vpaddq_vex .Mode_64bit (pc.setWidth 48)
         ((pc + BitVec.ofNat 64 L).setWidth 48) pf rex vp 0xFE#8 modrm sib).run σ = .ok ()
       (vecAdd σ Z (reg_index (_get_modr_m_reg modrm) (bits_of_int d.rex 8) 2#2)
-        (vex_vvvv_reg_index d.vvvv)
+        (vex_vvvv_reg_index .Mode_64bit d.vvvv)
         (reg_index (_get_modr_m_r_m modrm) (bits_of_int d.rex 8) 0#2) (lBits d.l)
         (pc + BitVec.ofNat 64 L)) := by
   have hc0 : Canonical pc := canonical_of_offsets hc
@@ -76,7 +76,7 @@ theorem vpaddd_rr_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (L : Na
   have e0 : bits_of_int (0 : Int) 48 = BitVec.ofNat 48 0 := rfl
   generalize hR : reg_index (_get_modr_m_reg modrm) (bits_of_int d.rex 8) 2#2 = iR
   generalize hM : reg_index (_get_modr_m_r_m modrm) (bits_of_int d.rex 8) 0#2 = iM
-  generalize hV : vex_vvvv_reg_index d.vvvv = iV
+  generalize hV : vex_vvvv_reg_index .Mode_64bit d.vvvv = iV
   have b16 : bits_of_int ((Int.toNat 16 : Nat) : Int) 7 = 16#7 := rfl
   have b32 : bits_of_int ((Int.toNat 32 : Nat) : Int) 7 = 32#7 := rfl
   have c16 : bits_of_int (16 : Int) 7 = 16#7 := rfl

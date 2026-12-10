@@ -83,7 +83,7 @@ theorem mulxMem_frontAny [SailChoice] {σ : XState} (h : UserMode64 σ) {pc : Bi
     ∃ (M n : Nat) (pf : BitVec 52) (vp : BitVec 24) (d : VexDec) (modrm sb : BitVec 8),
       n ≤ 4 ∧ M + n = bs.length ∧ M + n ≤ 15 ∧
       _get_prefixes_adr pf = 0 ∧ _get_prefixes_seg pf = 0 ∧ d.Holds vp ∧ d.w = vbit W ∧
-      vex_vvvv_reg_index d.vvvv = BitVec.ofNat 4 (Enc.regNum lo) ∧
+      vex_vvvv_reg_index .Mode_64bit d.vvvv = BitVec.ofNat 4 (Enc.regNum lo) ∧
       reg_index (_get_modr_m_reg modrm) (bits_of_int d.rex 8) 2#2 =
         BitVec.ofNat 4 (Enc.regNum hi) ∧
       _get_modr_m_mod modrm ≠ 3#2 ∧

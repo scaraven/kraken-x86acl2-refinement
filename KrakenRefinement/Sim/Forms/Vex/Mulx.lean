@@ -135,7 +135,7 @@ theorem mulx_fetch [SailChoice] {σ : XState} (h : UserMode64 σ) {pc : BitVec 6
     ∃ (pf : BitVec 52) (vp : BitVec 24) (d : VexDec),
       _get_prefixes_adr pf = 0 ∧ _get_prefixes_seg pf = 0 ∧ d.Holds vp ∧
       d.w = vbit W ∧
-      vex_vvvv_reg_index d.vvvv = BitVec.ofNat 4 (Enc.regNum lo) ∧
+      vex_vvvv_reg_index .Mode_64bit d.vvvv = BitVec.ofNat 4 (Enc.regNum lo) ∧
       reg_index (_get_modr_m_reg (Enc.modrm 3 (Enc.regNum hi) (Enc.regNum r)).toBitVec)
         (bits_of_int d.rex 8) 2#2 = BitVec.ofNat 4 (Enc.regNum hi) ∧
       reg_index (_get_modr_m_r_m (Enc.modrm 3 (Enc.regNum hi) (Enc.regNum r)).toBitVec)

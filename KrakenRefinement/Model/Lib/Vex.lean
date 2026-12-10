@@ -117,8 +117,9 @@ def VexDec.rex (d : VexDec) : Int :=
     ((if d.x == 1#1 then 0 else 2) + (if d.b == 1#1 then 0 else 1))))
 
 theorem rex_byte_from_vex_eq {d : VexDec} {vp : BitVec 24} (hd : d.Holds vp) :
-    rex_byte_from_vex_prefixes vp = pure d.rex := by
-  simp only [rex_byte_from_vex_prefixes, hd.w, hd.r, hd.x, hd.b, pure_bind, VexDec.rex]
+    rex_byte_from_vex_prefixes .Mode_64bit vp = pure d.rex := by
+  simp only [rex_byte_from_vex_prefixes, in_64bit_mode, Bool.not_true, Bool.false_eq_true,
+    ↓reduceIte, hd.w, hd.r, hd.x, hd.b, pure_bind, VexDec.rex]
 
 
 /-! ## Fetch and decode -/

@@ -73,7 +73,7 @@ theorem encX_vpaddd {w : AvxWidth} {l : Bool} (hl : Enc.vexL w = some l) (ctor :
 /-! ## Model-side facts -/
 
 theorem vvvv_index (n : Nat) (hn : n < 16) :
-    vex_vvvv_reg_index (BitVec.ofNat 4 (15 - n)) = BitVec.ofNat 4 n := by
+    vex_vvvv_reg_index .Mode_64bit (BitVec.ofNat 4 (15 - n)) = BitVec.ofNat 4 n := by
   obtain ⟨m, rfl⟩ : ∃ m : Fin 16, m.val = n := ⟨⟨n, hn⟩, rfl⟩
   clear hn; revert m; decide
 
@@ -126,7 +126,7 @@ theorem instrSim_vpadddRow (I : Width → RegMm → RegMm → RegMm → Instr) (
   obtain ⟨pf, vp, d, hadr, hseg, hlck, hd, hdo, hfde⟩ := decode_vex hm hrip (.inl rfl)
     hv16 (by decide) rfl hbytes hcan (by rw [hmd3]) (by decide)
   obtain ⟨iR, iB⟩ := vex_regIdx hdo.r hdo.b ha hn16 rfl rfl
-  have iV : vex_vvvv_reg_index d.vvvv = BitVec.ofNat 4 v := by rw [hdo.vvvv, vvvv_index v hv16]
+  have iV : vex_vvvv_reg_index .Mode_64bit d.vvvv = BitVec.ofNat 4 v := by rw [hdo.vvvv, vvvv_index v hv16]
   have hL : (Enc.vexPrefix (ctxAt Enc.encX hints k).hint.2.vex3 (decide (8 ≤ Enc.mmNum a)) false
       (decide (8 ≤ n)) 1 false v l 1 ++ [0xfe, Enc.modrm 3 (Enc.mmNum a) n]).length ≤ 15 := by
     rw [vexPrefix_eq]; split <;> simp

@@ -133,7 +133,7 @@ theorem shx_fetch [SailChoice] {σ : XState} (h : UserMode64 σ) {pc : BitVec 64
     ∃ (pf : BitVec 52) (vp : BitVec 24) (dc : VexDec),
       _get_prefixes_adr pf = 0 ∧ _get_prefixes_seg pf = 0 ∧ dc.Holds vp ∧
       dc.w = vbit W ∧ dc.pp = BitVec.ofNat 2 p ∧
-      vex_vvvv_reg_index dc.vvvv = BitVec.ofNat 4 (Enc.regNum r) ∧
+      vex_vvvv_reg_index .Mode_64bit dc.vvvv = BitVec.ofNat 4 (Enc.regNum r) ∧
       reg_index (_get_modr_m_reg (Enc.modrm 3 (Enc.regNum d) (Enc.regNum s)).toBitVec)
         (bits_of_int dc.rex 8) 2#2 = BitVec.ofNat 4 (Enc.regNum d) ∧
       reg_index (_get_modr_m_r_m (Enc.modrm 3 (Enc.regNum d) (Enc.regNum s)).toBitVec)

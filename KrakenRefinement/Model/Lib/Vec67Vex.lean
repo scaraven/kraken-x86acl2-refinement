@@ -485,7 +485,7 @@ theorem vpaddd_rm_run67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (L n 
     (x86_vpaddb_vpaddw_vpaddd_vpaddq_vex .Mode_64bit (pc.setWidth 48)
         ((pc + BitVec.ofNat 64 L).setWidth 48) pf rex vp 0xFE#8 modrm sib).run σ = .ok ()
       (vecAddM σ Z (reg_index (_get_modr_m_reg modrm) (bits_of_int d.rex 8) 2#2)
-        (vex_vvvv_reg_index d.vvvv) (w.setWidth B) (pc + BitVec.ofNat 64 (L + n))) := by
+        (vex_vvvv_reg_index .Mode_64bit d.vvvv) (w.setWidth B) (pc + BitVec.ofNat 64 (L + n))) := by
   have hc0 : Canonical pc := canonical_of_offsets hc
   have hcL : Canonical (pc + BitVec.ofNat 64 L) := hc L (by omega)
   have hcn : Canonical (pc + BitVec.ofNat 64 (L + n)) := hc (L + n) (Nat.le_refl _)
@@ -494,7 +494,7 @@ theorem vpaddd_rm_run67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (L n 
     add_to_iptr_off σ pc L n hcL (by omega) hcn
   have e48 : bits_of_int (n : Int) 48 = BitVec.ofNat 48 n := bits_of_int_natCast n 48
   generalize hR : reg_index (_get_modr_m_reg modrm) (bits_of_int d.rex 8) 2#2 = iR
-  generalize hV : vex_vvvv_reg_index d.vvvv = iV
+  generalize hV : vex_vvvv_reg_index .Mode_64bit d.vvvv = iV
   have c16 : bits_of_int (16 : Int) 7 = 16#7 := rfl
   have c32 : bits_of_int (32 : Int) 7 = 32#7 := rfl
   have t16 : Int.toNat 16 = 16 := rfl
@@ -553,7 +553,7 @@ theorem mulx64_exec_run67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (L 
     {b : BitVec 64} (hb : Sail.BitVec.truncate v 64 = b) :
     (x86_mulx .Mode_64bit (pc.setWidth 48) ((pc + BitVec.ofNat 64 L).setWidth 48) pf rex vp
         0xF6#8 modrm sib).run σ = .ok ()
-      { σ with regs := (gprSet (gprSet σ.regs (regOfIdx (vex_vvvv_reg_index d.vvvv)) (x * b))
+      { σ with regs := (gprSet (gprSet σ.regs (regOfIdx (vex_vvvv_reg_index .Mode_64bit d.vvvv)) (x * b))
           (regOfIdx (reg_index (_get_modr_m_reg modrm) (bits_of_int d.rex 8) 2#2))
           (mulHi64 x b)).insert .rip (pc + BitVec.ofNat 64 (L + n)) } := by
   have hc0 : Canonical pc := canonical_of_offsets hc
@@ -588,7 +588,7 @@ theorem mulx32_exec_run67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (L 
     {b : BitVec 64} (hb : Sail.BitVec.truncate v 64 = b) :
     (x86_mulx .Mode_64bit (pc.setWidth 48) ((pc + BitVec.ofNat 64 L).setWidth 48) pf rex vp
         0xF6#8 modrm sib).run σ = .ok ()
-      { σ with regs := (gprSet (gprSet σ.regs (regOfIdx (vex_vvvv_reg_index d.vvvv))
+      { σ with regs := (gprSet (gprSet σ.regs (regOfIdx (vex_vvvv_reg_index .Mode_64bit d.vvvv))
             ((x.setWidth 32 * b.setWidth 32).setWidth 64))
           (regOfIdx (reg_index (_get_modr_m_reg modrm) (bits_of_int d.rex 8) 2#2))
           ((mulHi32 (x.setWidth 32) (b.setWidth 32)).setWidth 64)).insert .rip (pc +
@@ -624,7 +624,7 @@ theorem shx64_exec_run67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (L n
     {rex modrm sib : BitVec 8} {v : BitVec 512} {a : BitVec 64}
     (hrd : OperandRead67 σ pc L 8 (bits_of_int d.rex 8) modrm sib v n a)
     {b : BitVec 64} (hb : Sail.BitVec.truncate v 64 = b) {c : BitVec 64}
-    (hcnt : gprGet? σ.regs (regOfIdx (vex_vvvv_reg_index d.vvvv)) = some c) :
+    (hcnt : gprGet? σ.regs (regOfIdx (vex_vvvv_reg_index .Mode_64bit d.vvvv)) = some c) :
     (x86_sarx_shlx_shrx .Mode_64bit (pc.setWidth 48) ((pc + BitVec.ofNat 64 L).setWidth 48) pf
         rex vp 0xF7#8 modrm sib).run σ = .ok ()
       { σ with regs := (gprSet σ.regs
@@ -665,7 +665,7 @@ theorem shx32_exec_run67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (L n
     {rex modrm sib : BitVec 8} {v : BitVec 512} {a : BitVec 64}
     (hrd : OperandRead67 σ pc L 4 (bits_of_int d.rex 8) modrm sib v n a)
     {b : BitVec 32} (hb : Sail.BitVec.truncate v 64 = b.setWidth 64) {c : BitVec 64}
-    (hcnt : gprGet? σ.regs (regOfIdx (vex_vvvv_reg_index d.vvvv)) = some c) :
+    (hcnt : gprGet? σ.regs (regOfIdx (vex_vvvv_reg_index .Mode_64bit d.vvvv)) = some c) :
     (x86_sarx_shlx_shrx .Mode_64bit (pc.setWidth 48) ((pc + BitVec.ofNat 64 L).setWidth 48) pf
         rex vp 0xF7#8 modrm sib).run σ = .ok ()
       { σ with regs := (gprSet σ.regs

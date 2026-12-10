@@ -107,7 +107,7 @@ theorem vpadddMem_front32 [SailChoice] {σ : XState} (h : UserMode64 σ) {pc : B
     ∃ (M n : Nat) (pf : BitVec 52) (vp : BitVec 24) (d : VexDec) (modrm sb : BitVec 8),
       n ≤ 4 ∧ M + n = bs.length ∧ M + n ≤ 15 ∧
       _get_prefixes_adr pf = 0x67#8 ∧ _get_prefixes_seg pf = 0 ∧ d.Holds vp ∧ d.l = vbit l ∧
-      vex_vvvv_reg_index d.vvvv = BitVec.ofNat 4 v ∧
+      vex_vvvv_reg_index .Mode_64bit d.vvvv = BitVec.ofNat 4 v ∧
       reg_index (_get_modr_m_reg modrm) (bits_of_int d.rex 8) 2#2 = BitVec.ofNat 4 a ∧
       _get_modr_m_mod modrm ≠ 3#2 ∧
       (x86_effective_addr .Mode_64bit true ((pc + BitVec.ofNat 64 M).setWidth 48)

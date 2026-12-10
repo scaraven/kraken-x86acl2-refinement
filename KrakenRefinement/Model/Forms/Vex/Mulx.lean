@@ -57,7 +57,7 @@ theorem mulx64_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (L : Nat) 
       (regOfIdx (reg_index (_get_modr_m_r_m modrm) (bits_of_int d.rex 8) 0#2)) = some b) :
     (x86_mulx .Mode_64bit (pc.setWidth 48) ((pc + BitVec.ofNat 64 L).setWidth 48) pf rex vp
         0xF6#8 modrm sib).run σ = .ok ()
-      { σ with regs := (gprSet (gprSet σ.regs (regOfIdx (vex_vvvv_reg_index d.vvvv)) (x * b))
+      { σ with regs := (gprSet (gprSet σ.regs (regOfIdx (vex_vvvv_reg_index .Mode_64bit d.vvvv)) (x * b))
           (regOfIdx (reg_index (_get_modr_m_reg modrm) (bits_of_int d.rex 8) 2#2))
           (mulHi64 x b)).insert .rip (pc + BitVec.ofNat 64 L) } := by
   have hc0 : Canonical pc := canonical_of_offsets hc
@@ -95,7 +95,7 @@ theorem mulx32_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (L : Nat) 
       (regOfIdx (reg_index (_get_modr_m_r_m modrm) (bits_of_int d.rex 8) 0#2)) = some b) :
     (x86_mulx .Mode_64bit (pc.setWidth 48) ((pc + BitVec.ofNat 64 L).setWidth 48) pf rex vp
         0xF6#8 modrm sib).run σ = .ok ()
-      { σ with regs := (gprSet (gprSet σ.regs (regOfIdx (vex_vvvv_reg_index d.vvvv))
+      { σ with regs := (gprSet (gprSet σ.regs (regOfIdx (vex_vvvv_reg_index .Mode_64bit d.vvvv))
             ((x.setWidth 32 * b.setWidth 32).setWidth 64))
           (regOfIdx (reg_index (_get_modr_m_reg modrm) (bits_of_int d.rex 8) 2#2))
           ((mulHi32 (x.setWidth 32) (b.setWidth 32)).setWidth 64)).insert .rip (pc +

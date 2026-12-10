@@ -52,7 +52,7 @@ theorem shx64_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (L : Nat) (
     {rex modrm sib : BitVec 8} (hmod : _get_modr_m_mod modrm = 3#2) {a c : BitVec 64}
     (hsrc : gprGet? σ.regs
       (regOfIdx (reg_index (_get_modr_m_r_m modrm) (bits_of_int d.rex 8) 0#2)) = some a)
-    (hcnt : gprGet? σ.regs (regOfIdx (vex_vvvv_reg_index d.vvvv)) = some c) :
+    (hcnt : gprGet? σ.regs (regOfIdx (vex_vvvv_reg_index .Mode_64bit d.vvvv)) = some c) :
     (x86_sarx_shlx_shrx .Mode_64bit (pc.setWidth 48) ((pc + BitVec.ofNat 64 L).setWidth 48) pf
         rex vp 0xF7#8 modrm sib).run σ = .ok ()
       { σ with regs := (gprSet σ.regs
@@ -96,7 +96,7 @@ theorem shx32_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64} (L : Nat) (
     {rex modrm sib : BitVec 8} (hmod : _get_modr_m_mod modrm = 3#2) {a c : BitVec 64}
     (hsrc : gprGet? σ.regs
       (regOfIdx (reg_index (_get_modr_m_r_m modrm) (bits_of_int d.rex 8) 0#2)) = some a)
-    (hcnt : gprGet? σ.regs (regOfIdx (vex_vvvv_reg_index d.vvvv)) = some c) :
+    (hcnt : gprGet? σ.regs (regOfIdx (vex_vvvv_reg_index .Mode_64bit d.vvvv)) = some c) :
     (x86_sarx_shlx_shrx .Mode_64bit (pc.setWidth 48) ((pc + BitVec.ofNat 64 L).setWidth 48) pf
         rex vp 0xF7#8 modrm sib).run σ = .ok ()
       { σ with regs := (gprSet σ.regs
