@@ -16,7 +16,15 @@ instructions (`bt`, `bts`, `btc`, `bsr`, `bswap`, `shld`, `shrd`) are baseline t
 
 **Sources.** Each feature cites the CPUID bit that the Intel SDM Vol. 2 instruction page names in
 its "CPUID Feature Flag" column (or the operation description) and that AMD's APM Vol. 3,
-Appendix D ("Instruction Subsets and CPUID Feature Flags") lists for the same instruction:
+Appendix D ("Instruction Subsets and CPUID Feature Flags") lists for the same instruction.
+The bits and the per-instruction flags below were checked against the Intel SDM, order number
+325462-093US (September 2026): the bits against Vol. 2A "CPUID—CPU Identification" (leaf 01H ECX
+and EDX, leaf 07H.00H EBX, leaf 80000001H ECX, PDF pages 450-451, 466-467 and 528), and the flags
+against the "CPUID Feature Flag" column of each instruction page (TZCNT, LZCNT, POPCNT, MULX,
+RORX, SHLX, ADCX, ADOX, PSHUFB, PALIGNR, PBLENDW, SHA256RNDS2/MSG1/MSG2, VPADDD, PSRLD, MOVUPS,
+MOVD/MOVQ, VZEROUPPER, VPRORD, VPTERNLOGD, MOVDQA32, MOVDQU32). For the EVEX forms the SDM gives
+"(AVX512VL AND AVX512F) OR AVX10.1": the list below names the AVX-512 alternative. The AMD
+column was not page-checked.
 
 | feature    | CPUID bit                          | operations here                          |
 |------------|------------------------------------|------------------------------------------|

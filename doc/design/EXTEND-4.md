@@ -16,7 +16,9 @@ width: `tzcnt` BMI1, `lzcnt` LZCNT, `popcnt` POPCNT, `mulx`/`rorx`/`shlx`/`shrx`
 `adcx`/`adox` ADX, `pshufb`/`palignr` SSSE3, `pblendw` SSE4.1, the SHA operations SHA, the VEX
 operations AVX (AVX2 for `vpaddd`/`vpsrld` on ymm), the EVEX operations AVX512F (and AVX512VL below
 512 bits). The module docstring cites the CPUID bit of each feature (Intel SDM Vol. 2 instruction
-pages, "CPUID Feature Flag" column; AMD APM Vol. 3 Appendix D) and records two choices:
+pages, "CPUID Feature Flag" column; AMD APM Vol. 3 Appendix D; the Intel bits and flags are
+checked against SDM 325462-093US, the AMD column is not page-checked; for the EVEX forms the SDM
+also accepts AVX10.1 in place of AVX512F/AVX512VL) and records two choices:
 
 * a vector operation gets the features of the encoding `Enc.encX` emits for it. An xmm16-31
   operand of a VEX or legacy operation has only an EVEX encoding, which `Enc.encX` never emits
