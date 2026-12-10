@@ -2209,3 +2209,8 @@ end ConcreteT3b
 #check_std_axioms KrakenRefinement.Sim.Bt.dispatch16_bt_ba
 #check_std_axioms KrakenRefinement.Sim.Bt.instrSim_btRR16
 #check_std_axioms KrakenRefinement.Sim.Bt.instrSim_btRI16
+-- Stage T3, pass 2: `lea r16, m`.
+#check_std_axioms KrakenRefinement.Model.NarrowMov.lea16_mask
+#check_std_axioms KrakenRefinement.Model.NarrowMov.lea16_exec_run
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.lea16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_lea16
