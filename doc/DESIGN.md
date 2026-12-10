@@ -1425,8 +1425,10 @@ re-checked against ACL2 or covered by GT-acl2 for that family's instructions.
   `7b6e9d0703` with the legacy three-byte maps translated. Hand-written additions:
   `cpuid_flag_fn` in `prelude.sail` (a transcription of ACL2's `default-cpuid-flag-fn`, used by the
   INVPCID gate), and the out-of-slice stub for `0F 38`/`0F 3A` is removed from `opcode_ext.sail`.
-  Item 4 (a per-file sha256 table) stays open; the aggregate sha256s are in the two
-  `PROVENANCE` files.
+  Item 4 is done too: `doc/evidence/x86isa-input-sha256.txt` and
+  `doc/evidence/x86isa-vendored-sha256.txt` list the sha256 of every generated and every vendored
+  file (78 each). Each list is the `sha256sum` output that `scripts/import-model.sh` hashes, so
+  `sha256sum` of the list file is the input or vendored sha256 in `vendor/x86isa/PROVENANCE`.
 
 **Test gates for the model chain:**
 - **GT-acl2 (M3; round 1 called it T1):** a differential test of the Lean model against ACL2 x86isa execution, on random
