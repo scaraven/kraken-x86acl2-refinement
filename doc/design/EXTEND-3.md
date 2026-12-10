@@ -74,6 +74,42 @@ Shared-file appends as for `S_t4Mul`: import and disjunct in `Ext/Set.lean`, imp
 in `HeadlineExt.lean`, `t4Shxd16_not_upstreamOp` in `Ext/UpstreamOps/A.lean`, axiom checks, root
 imports.
 
+**Pass 3: 4 more cells, batch `S_t4Shxd16M` (appended to `S_A` after `S_t4Shxd16`).**
+`shld`/`shrd` with a 16-bit memory destination `[b + ix + e]` (register base, optional index,
+address size 64) and a 16-bit register source, by imm8 and by `cl`, at every count:
+
+| cell | predicate | encoding | model lemma | simulation |
+|---|---|---|---|---|
+| `shld word [m], r16, imm8` | `ShxdMI16 true` | `66 [REX] 0F A4 /r ib` | `Model.T4.rmw_shxd16_ib_run` | `instrSim_shxdMI16 true` |
+| `shld word [m], r16, cl` | `ShxdMCL16 true` | `66 [REX] 0F A5 /r` | `Model.T4.rmw_shxd16_cl_run` | `instrSim_shxdMCL16 true` |
+| `shrd word [m], r16, imm8` | `ShxdMI16 false` | `66 [REX] 0F AC /r ib` | `Model.T4.rmw_shxd16_ib_run` | `instrSim_shxdMI16 false` |
+| `shrd word [m], r16, cl` | `ShxdMCL16 false` | `66 [REX] 0F AD /r` | `Model.T4.rmw_shxd16_cl_run` | `instrSim_shxdMCL16 false` |
+
+The model lemmas are S4b's `rmw_shxd_ib_run`/`rmw_shxd_cl_run` at operand size 2 for every spec
+result `(res, u, out, undef)`: the run is a `WurStore` (flags, then the 2-byte store at the
+effective address) of the low word of some `v` with `u = false → v = res`; for `u = true` (count
+above 16) `v` is the handler's `undef_read` draw, and the draw's advance of the choice state is
+absorbed by `WurStore`'s existential final choice state. Kraken's side is `ShxdKOut16`
+(`Sim/Forms/T4/Shxd16MK.lean`): S4b's `ShxdKOut` up to count 16, every status and every word
+above 16; `shxd16_mem_all` derives it from Kraken's `.shld`/`.shrd`; `xagree16` matches the
+model's spec (pass 2's `shxd16_spec_*`) against it for every count below 32, and the simulation
+(`instrSim_shxdM16`, `Sim/Forms/T4/Shxd16M.lean`) is S4b's `instrSim_shxdM` with BitCount's
+`decode_mem` under prefix `66` and S4b's `rmw_finish_wur`. Count command:
+`grep -c '^def .*B : Instr' KrakenRefinement/Sim/Forms/T4/ClassifyShxd16M.lean` = 4, one per
+disjunct of `S_t4Shxd16M`. Hardware: the `shld16m`/`shrd16m` rows of `test/hw/t4/run.out`
+(pass 1, imm8 and `cl`, with and without an index): 87 agree each, 47 each above count 16
+`kraken-undefined` with the model's `undef_read` value equal to the CPU off the undefined bits.
+
+Files: `Model/Forms/T4/Shxd16M.lean`, `Sim/Forms/T4/{Shxd16MK,Shxd16M,ClassifyShxd16M,
+SoundShxd16M}.lean`, `Ext/T4Shxd16M.lean` (embedding, test program, `t4Shxd16MB_rejects`:
+register form, 32-bit memory form, address size 32, no base), `Ext/T4Shxd16MWitness.lean`
+(`headline_ext_t4Shxd16M_witness`: `shld word [rsi], cx, 4`, `shld word [rsi + 2], dx, cl`,
+`shrd word [rsi + r8*2 + 2], bx, cl`, `shrd word [rsi + 6], r10w, 20` from memory
+`34 12 78 56 bc 9a f0 de`, cl = 0x21 (masked to 1); Kraken stores 0x234A, 0xACF1, 0x4D5E and
+then any word at 0x600006; values computed independently in Python, `run-T4/wit3/w.py`, bytes
+equal to GNU `as`). Shared-file appends as before (`Ext/Set.lean`, `HeadlineExt.lean`,
+`t4Shxd16M_not_upstreamOp` in `Ext/UpstreamOps/A.lean`, axiom checks, root imports).
+
 **Encoder.** `Enc.btcAnyOp` (`Encoder/Core.lean`): the `btc` arm now also emits `btc [m], r`
 (`0F BB /r`) and `btc [m], imm8` (`0F BA /7 ib`); register destinations still go through S3's
 `Enc.btcOp` unchanged (the S3 proofs build unmodified). It was needed for the hardware vectors of
@@ -108,11 +144,7 @@ No vector shows a Kraken defect.
   address at 2^32; the CPU and Kraken do (3 vectors where the model faults and the CPU and Kraken
   complete). A simulation proof of that form at address size 32 is false.
 
-**Not done** (of the 20 cells planned: 10 landed, 10 not):
-* `shld`/`shrd` W16 with a memory destination, imm8 and `cl` (4 cells). The hardware vectors
-  agree; the proofs were not written. They reuse the spec lemmas above (`shld16_spec_*`,
-  `shrd16_spec_*`) and need the handler lemma on S4b's `ShxdMem` read-modify-write library at
-  operand size 2, with the same existential choice state for the count-above-16 store.
+**Not done** (of the 20 cells planned: 14 landed, 6 not):
 * `btc [m], imm8` at W16/W32/W64 (3 cells). Vectors agree; the proof (S4's read-modify-write
   library with the `0F BA /7` dispatch) was not written.
 * `btc [m], r` at W16/W32/W64, address size 64 (3 cells). Vectors agree in range; the proof needs
