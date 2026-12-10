@@ -2,6 +2,7 @@ import KrakenRefinement.Sim.Forms.NarrowMov.Cmov
 import KrakenRefinement.Sim.Forms.NarrowMov.MovRI
 import KrakenRefinement.Sim.Forms.NarrowMovx.Mem
 import KrakenRefinement.Sim.Forms.NarrowMov.CmovMem
+import KrakenRefinement.Sim.Forms.Bt.Forms16
 
 /-!
 # Stage T3 (`S_t3`): narrow and small register forms of `mov`, `movzx` and `movsx`
@@ -16,7 +17,8 @@ The cells of `doc/design/EXTEND-3.md` ("Stage T3 as landed") that T3 proves:
 * `mov r, imm` at widths 8 and 16 (`NarrowMovRI`), the high-byte registers included;
 * `movzx r16, byte [m]` (`Movzx8M16`) and `movsx r16, byte [m]` (`Movsx8M16`), any operand at
   address size 64;
-* `cmovcc r16, word [m]` (`Cmov16M`), every condition, any operand at address size 64.
+* `cmovcc r16, word [m]` (`Cmov16M`), every condition, any operand at address size 64;
+* `bt r16, r16` (`Bt.BtRR16`) and `bt r16, imm8` (`Bt.BtRI16`).
 `instrSim_t3` is the one-step simulation. The batch enters `S_ext` through `S_A`.
 -/
 
@@ -29,7 +31,7 @@ def S_t3 (i : Instr) : Prop :=
   Movzx8R64 i ∨ Movzx16R64 i ∨ Movzx8R16 i ∨ Movsx8R16 i ∨
     NarrowMovRR .W8 i ∨ NarrowMovRR .W16 i ∨ NarrowMovLoad .W8 i ∨ NarrowMovLoad .W16 i ∨
     Cmov16RR i ∨ NarrowMovRI .W8 i ∨ NarrowMovRI .W16 i ∨ Movzx8M16 i ∨ Movsx8M16 i ∨
-    Cmov16M i
+    Cmov16M i ∨ Bt.BtRR16 i ∨ Bt.BtRI16 i
 
 theorem instrSim_t3 : InstrSimFor Enc.enc S_t3 :=
   instrSim_or instrSim_movzx8R64 <| instrSim_or instrSim_movzx16R64 <|
@@ -38,6 +40,7 @@ theorem instrSim_t3 : InstrSimFor Enc.enc S_t3 :=
     instrSim_or instrSim_movLoad8 <| instrSim_or instrSim_movLoad16 <|
     instrSim_or instrSim_cmov16RR <|
     instrSim_or (instrSim_movRI (.inl rfl)) <| instrSim_or (instrSim_movRI (.inr rfl)) <|
-    instrSim_or instrSim_movzx8M16 <| instrSim_or instrSim_movsx8M16 instrSim_cmov16M
+    instrSim_or instrSim_movzx8M16 <| instrSim_or instrSim_movsx8M16 <|
+    instrSim_or instrSim_cmov16M <| instrSim_or Bt.instrSim_btRR16 Bt.instrSim_btRI16
 
 end KrakenRefinement.Sim.T3

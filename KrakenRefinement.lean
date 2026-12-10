@@ -463,3 +463,5 @@ import KrakenRefinement.Sim.Forms.NarrowMov.MovRI
 import KrakenRefinement.Sim.Forms.NarrowMovx.Mem
 import KrakenRefinement.Model.Forms.NarrowMov.CmovMem
 import KrakenRefinement.Sim.Forms.NarrowMov.CmovMem
+import KrakenRefinement.Model.Forms.Bt.Exec16
+import KrakenRefinement.Sim.Forms.Bt.Forms16

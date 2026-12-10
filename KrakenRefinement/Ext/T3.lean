@@ -9,13 +9,15 @@ import KrakenRefinement.Sim.Forms.T3.Sound
 * `t3Prog`: one instruction of each `S_t3` cell (`mov ah, bl`, `movzx r9, r10w`, `movsx cx, dh`,
   `mov bx, si`, `mov r8w, [rsp + 8]`, `movzx rax, sil`, `movzx bx, ah`, `mov al, [rbx + rcx*4]`,
   `cmovne r10w, dx`, `mov ah, 0x80`, `mov r9w, -1`, `movzx r9w, byte [rip + 16]`,
-  `movsx ax, byte [r13*8 - 8]`, `cmovb r11w, word [rbx + 2]`);
+  `movsx ax, byte [r13*8 - 8]`, `cmovb r11w, word [rbx + 2]`,
+  `bt r10w, cx`, `bt si, 17`);
   `t3Prog_classified` checks it by kernel evaluation;
 * `t3B_rejects`: the classifier rejects the neighbouring forms: `movzx r32, r8` (already in
   `S_narrowMem`, not this batch), `movsx r64, r8` and `movsx r32, r16` (stage S6, not this batch),
   a memory source of `movzx r16` at address size 32, `movsx r32, [m8]` (stage S5), a load at
   address size 32, a rip-relative load, `mov r32, imm` and `mov [m8], imm` (other batches),
-  `cmovcc r16, [m]` at address size 32 and `cmovcc r32, [m]` (stage S5).
+  `cmovcc r16, [m]` at address size 32 and `cmovcc r32, [m]` (stage S5), `bts r16, imm8`
+  (stage S3) and `bt r32, imm8` (stage E11).
 -/
 
 namespace KrakenRefinement.Ext
@@ -52,7 +54,9 @@ def t3Prog : Program :=
    .instr (.regular .W64 .W16 (.movsx (.reg (.low .rax .W16))
       (.mem ⟨none, some ⟨.r13, .W64⟩, .int64 (-8)⟩ : RegOrMem .W8))),
    .instr (.regular .W64 .W16 (.cmovcc .c (.low .r11 .W16)
-      (.mem ⟨some (.reg .rbx), none, .int64 2⟩)))]
+      (.mem ⟨some (.reg .rbx), none, .int64 2⟩))),
+   .instr (.regular .W64 .W16 (.bt (.low .r10 .W16) (.reg (.low .rcx .W16)))),
+   .instr (.regular .W64 .W16 (.bt (.low .rsi .W16) (.imm (.int64 17))))]
 
 /-- The classifier accepts every instruction of `t3Prog` (and none is `pop rsp`). -/
 theorem t3Prog_classified : allInstrs t3B t3Prog = true := by
@@ -76,7 +80,9 @@ theorem t3B_rejects :
      .regular .W64 .W32 (.mov (.reg (.low .rax .W32)) (.imm (.int64 3))),
      .regular .W64 .W8 (.mov (.mem ⟨some (.reg .rsp), none, .int64 8⟩) (.imm (.int64 3))),
      .regular .W32 .W16 (.cmovcc .nz (.low .rax .W16) (.mem ⟨some (.reg .rsp), none, .int64 8⟩)),
-     .regular .W64 .W32 (.cmovcc .nz (.low .rax .W32) (.mem ⟨some (.reg .rsp), none, .int64 8⟩))].all
+     .regular .W64 .W32 (.cmovcc .nz (.low .rax .W32) (.mem ⟨some (.reg .rsp), none, .int64 8⟩)),
+     .regular .W64 .W16 (.bts (.low .rax .W16) (.imm (.int64 3))),
+     .regular .W64 .W32 (.bt (.low .rax .W32) (.imm (.int64 3)))].all
       (fun i => !t3B i) = true := by
   decide +kernel
 

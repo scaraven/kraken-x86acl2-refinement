@@ -28,8 +28,12 @@ theorem t3B_sound {i : Instr} (h : t3B i = true) : S_t3 i := by
   · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl ⟨_, _, rfl⟩)))))))))))
   · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl
       ⟨_, _, rfl⟩))))))))))))
-  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr
-      ⟨_, _, _, rfl⟩))))))))))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl
+      ⟨_, _, _, rfl⟩)))))))))))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr
+      (.inl ⟨_, _, _, rfl⟩))))))))))))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr
+      (.inr ⟨_, _, _, rfl⟩))))))))))))))
   · cases h
 
 end KrakenRefinement.Sim.T3.Classify

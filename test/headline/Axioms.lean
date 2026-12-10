@@ -2200,3 +2200,12 @@ end ConcreteT3b
 #check_std_axioms KrakenRefinement.Sim.NarrowMov.cmov66_mp
 #check_std_axioms KrakenRefinement.Sim.NarrowMov.ld_val16
 #check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_cmov16M
+-- Stage T3, pass 2: `bt r16, r16` and `bt r16, imm8`.
+#check_std_axioms KrakenRefinement.Model.Bt.bt16_a3_exec_run
+#check_std_axioms KrakenRefinement.Model.Bt.bt16_ba_exec_run
+#check_std_axioms KrakenRefinement.Sim.Bt.btRR16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.Bt.btRI16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.Bt.dispatch16_bt_a3
+#check_std_axioms KrakenRefinement.Sim.Bt.dispatch16_bt_ba
+#check_std_axioms KrakenRefinement.Sim.Bt.instrSim_btRR16
+#check_std_axioms KrakenRefinement.Sim.Bt.instrSim_btRI16
