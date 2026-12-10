@@ -229,6 +229,10 @@ OSXSAVE = 1 and XCR0 = 0xE7 (about a day), or stop intercepting VEX/EVEX.
 
 - `doc/evidence/genc.md` (outside this stage's file list) has no U2 rows yet: the U2 G-enc result
   is `test/genc/u2/check.out` (2,009 rows, 2,000 agree with both assemblers, 9 control rows).
+- `doc/design/EXTEND-ABC.md` (outside this stage's file list) says at lines 66 and 1092 "The model
+  has no XCR0 register". The model's `Register` inductive has none, but the state holds XCR0 as
+  `ctrs[16]` (ACL2 x86isa `*XCR0*` = 16), which no handler reads (I-131). Suggested wording at
+  landing: "no XCR0 in `Register`; it is `ctrs[16]`, which no handler reads".
 
 ### Not done
 
