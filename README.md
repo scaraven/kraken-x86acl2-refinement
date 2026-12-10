@@ -215,6 +215,19 @@ narrowed stage by stage to the forms that stay out.
   In all: 142 address-size-64 (cell, mode) variants (139 new) and 60 address-size-32 ones;
   `S_addrAny` 90 disjuncts, `S_addrAnyX` 10; 468 + 200 vectors.
 
+### Round 3
+
+- **Stage T5, read-modify-write forms at every address-size-64 operand** (`S_rmwAny`, appended
+  to `S_A`; [doc/design/EXTEND-3.md](doc/design/EXTEND-3.md) "Stage T5 as landed"): the 176
+  read-modify-write cells of S4/S4b (ALU, `adc`/`sbb`, `inc dec neg not`, group 2, `shld`/`shrd`
+  on memory) restated over any memory operand `mA : AddrExpr`, one generic theorem per family
+  and operand kind, with one address for the load and the store. 340 new (cell, mode) variants
+  (170 cells × {rip-relative, base-less}; `python3 -I test/hw/t5/count.py`). Witnesses
+  `headline_ext_rmwAny_witness_0` … `_5` (one Kraken step per family at a new operand, including
+  rip-relative forms with an immediate after the displacement). 2,700 hardware vectors in
+  `test/hw/t5/` (address size 64 and 32), all `-in` cases agreeing. Not done: the same cells at
+  address size 32 and the 12 bit counts at address size 32 (vectors exist and agree).
+
 ## Design
 
 These are the main features of the development.
