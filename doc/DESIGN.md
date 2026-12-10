@@ -1097,8 +1097,9 @@ but the model reports every feature present, so a theorem using these forms assu
 SSSE3, SSE4.1, SHA, AVX, AVX2, AVX512F and AVX512VL. The handlers also do not model the VEX/EVEX
 #UD for CR4.OSXSAVE = 0 or XCR0 not enabling the SSE/AVX/opmask/ZMM state (the model has no XCR0
 and its own VEX handlers do not check it either): such a theorem assumes an OS that has enabled
-that state, as Linux does on this machine. The forms with manual semantics in a proved set are the
-seven VEX cells of `S_D` (`headline_extM : RefinementForM Enc.encX (S_extX ∨ S_D)`, AVX and AVX2).
+that state, as Linux does on this machine. The forms with manual semantics in a proved set are all
+26 register cells of `S_D` (`headline_extM : RefinementForM Enc.encX (S_extX ∨ S_D)`): so
+`headline_extM` assumes SSSE3, SSE4.1, SHA, AVX, AVX2, AVX512F and AVX512VL.
 
 ### 3.9 Signals and the red zone (extension; Kraken #92)
 

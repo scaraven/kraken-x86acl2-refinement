@@ -23,8 +23,8 @@ where the model fails. The vendored model is not edited.
 | `KR/Manual/Agree.lean` | Kraken's data operations equal the transcription for every input (table below). |
 | `KR/HeadlineExtM.lean` | `headline_extX_M : RefinementForM Enc.encX S_extX` (from `headline_extX`); `headline_extM : RefinementForM Enc.encX S_extM` (pass 2, below) and `headline_extX_M_of_extM`. |
 | `KR/Manual/SetD.lean` | `S_D` (the batches proved over `xstepM`, append-only), `S_extM := S_extX ∨ S_D`, `instrSimM_D`, the classifier `dB` (`dB_sound`), `D_not_extX` (no `S_D` instruction is in `S_extX`). |
-| `KR/Manual/Sim/*.lean` | The per-form simulations over `xstepM` (pass 2): `Common.lean` (model failure, `interceptM`, `execM` under `UserMode64`, `sim_zmm_ripM`), `VexDecode.lean` (`decodeM` on the encoder's VEX bytes), `Zmm.lean`, `VexDispatch.lean`, `Vpsrld.lean`, `Vmovq.lean`, `VmovGpr.lean`. |
-| `KR/Manual/Witness.lean` | `headline_extM_d_witness`: a laid-out program through all seven proved cells, carried to `runNM` by `headline_extM`. |
+| `KR/Manual/Sim/*.lean` | The per-form simulations over `xstepM` (pass 2): `Common.lean` (model failure, `interceptM`, `execM` under `UserMode64`, `sim_zmm_ripM`), `VexDecode.lean` (`decodeM` on the encoder's VEX bytes), `Zmm.lean`, `VexDispatch.lean`, `Vpsrld.lean`, `Vmovq.lean`, `VmovGpr.lean`; (pass 3) `LegacyDispatch.lean`, `Legacy.lean` (the six legacy cells), `EvexDispatch.lean` (the model fails on every EVEX instruction), `EvexDecode.lean`, `Evex.lean` (the 13 EVEX cells). |
+| `KR/Manual/Witness.lean`, `WitnessLegacy.lean`, `WitnessEvex.lean` | `headline_extM_d_witness`, `headline_extM_l_witness`, `headline_extM_e_witness`: laid-out programs through the 7 VEX, 6 legacy and 13 EVEX cells, carried to `runNM` by `headline_extM`. |
 | `KR/Ext/UpstreamOps/U2.lean` | `not_extX_u2_ops`: no instruction of `S_extX` has one of the 14 operations, so the new encoder arms change no program `headline_extX` covers. |
 | `KR/Encoder/Vex.lean` | `u2Forms`: encoder arms for the 26 register forms; the `avxForms` arm that returned `none` for them now calls it (`subps`/`addps` stay `none`). |
 
@@ -158,6 +158,44 @@ carries the run to `runNM`. The bytes of `dProg` are GNU `as`'s (`dImage_checkX`
 for these forms are `test/hw/u2/run_u2.out` (rows `vpsrld-x`, `vpsrld-y`, the `vmovq` and
 `vmovd` rows: 1,000 each, CPU = Kraken = manual, model fails).
 
+### Pass 3: the legacy and EVEX forms proved over `xstepM`
+
+`S_D` gains six batches (appended), so all 26 cells with manual semantics are proved:
+
+| batch | cells | theorem |
+|---|---|---|
+| `SseShufRR`: `pshufb x, x`, `palignr x, x, imm`, `pblendw x, x, imm` (`66 [REX] 0F 38 00`, `0F 3A 0F`, `0F 3A 0E`) | 3 | `instrSimM_sseShufRR` |
+| `ShaRR`: `sha256rnds2 x, x` (implicit `xmm0`), `sha256msg1 x, x`, `sha256msg2 x, x` (`[REX] 0F 38 CB/CC/CD`) | 3 | `instrSimM_shaRR` |
+| `EvexMovRR`: `vmovdqu32`, `vmovdqa32` register to register at xmm, ymm, zmm (`6F`, or `7F` under `swap`) | 6 | `instrSimM_evexMovRR` |
+| `EvexProrRI`: `vprord` at xmm, ymm, zmm, any immediate | 3 | `instrSimM_evexProrRI` |
+| `EvexPsrldZ`: `vpsrld zmm, zmm, imm` | 1 | `instrSimM_evexPsrldZ` |
+| `EvexTernRRI`: `vpternlogd` at xmm, ymm, zmm, any immediate | 3 | `instrSimM_evexTernRRI` |
+
+Count command: `awk '/^def (SseShufRR|ShaRR|EvexMovRR|EvexProrRI|EvexPsrldZ|EvexTernRRI) /,/^$/'
+KrakenRefinement/Manual/Sim/*.lean | grep -c "i = .avx"` gives 19 (3 + 3 + 6 + 3 + 1 + 3); with
+pass 2's 7, 26 cells in `S_D`. Legacy forms: every address size, registers 0-15 (16-31 have no
+legacy encoding: `Encodable` excludes them). EVEX forms: every address size, registers 0-31.
+
+Proof shape, as in pass 2: (1) the model fails. Legacy: `xstep_none_legacy` runs the model's
+prefix scan (no prefix, `66`, with or without REX), its two-byte decoder on `0F 38`/`0F 3A`
+(no ModRM: `three_byte_no_modrm`) and `dispatch_three_byte_error`. EVEX: `fde_evex_run` reaches
+`evex_decode_and_execute`, and `evex_decode_err` shows it fails in every state for every argument:
+`evex_0f_err`, `evex_0f38_err`, `evex_0f3a_err` walk every branch of the three EVEX dispatchers
+(1,374 `chk_exc_fn` sites, every leaf `x86_model_error "Opcode Unimplemented in x86isa!"` or a
+fault; the extension hooks `ext_evex_*_execute` are `false`). (2) `decodeM` on the encoder's bytes
+(`decodeM_legacy` over the four REX cases and six opcodes; `decodeM_evexRR` with the EVEX field
+lemmas of `EvexDecode.lean`, checked by `decide` over all register numbers). (3) `execM` writes
+what Kraken writes, by the `Agree.lean` lemmas; the rows `instrSimM_legacyRow` and
+`instrSimM_evexRow` assemble the three parts.
+
+Witnesses: `lProg` (the six legacy cells, with REX.R, REX.B and both, `palignr` by 20 bytes) and
+`eProg` (the 13 EVEX cells, registers from both halves of the file, `vprord` by 0, 5, 37). Their
+bytes are GNU `as`'s (`lImage_checkX`, `eImage_checkX`); Kraken runs them to `lPost`/`ePost`,
+whose literals are the values this CPU computes for the same inputs (`test/u2/witness/lw.c`,
+`ew.c`, with their outputs; a changed digit makes `l_post`/`e_post` fail). `extMB_cases` (pass 2)
+listed zmm `vpsrld` and xmm `vprord` among the forms `extMB` rejects; both are now in `S_D`, so the
+guard was replaced by the narrower true one (they moved to the accepted list).
+
 ### Kraken/CPU disagreements
 
 I-130 (`issues/130-kraken-sha-align-amd/`): Kraken raises #GP for a misaligned SHA memory source,
@@ -166,16 +204,11 @@ are not intercepted and not proved. No disagreement on any register form.
 
 ### Not done
 
-- The per-form simulations for the 19 cells not in `S_D`: the 6 legacy SSE cells (`pshufb`,
-  `palignr`, `pblendw`, the three SHA instructions) and the 13 EVEX cells. Legacy: the model
-  decodes `0F 38`/`0F 3A` without ModRM (`two_byte_opcode_modr_m_p` is false) and dispatches to
-  `unimplemented_three_byte_opcode_decode_and_execute`, an `x86_model_error` (landed:
-  `dispatch_three_byte_error`, `three_byte_no_modrm`, `Manual/Sim/LegacyDispatch.lean`); the proof needs a
-  `decode_sse` variant over `twobyte_plain_run` (`Model/Forms/ExtMisc/Bswap.lean`), `decodeLegacy`
-  field lemmas, the `sseRR` encoding and `setLegacy_zmmVec` (landed). EVEX: no fetch/decode
-  lemma for the `62` prefix exists (the VEX ones are `fde_vex_run`, `vex2_decode_run`,
-  `vex3_decode_run`); it must be written for `evex_decode_and_execute` before any EVEX form.
-- Memory operands for the 14 operations (not intercepted).
-- EVEX masking, broadcast and rounding; EVEX `vpsrld` at 128/256 bits (Kraken's encoder uses VEX
-  for xmm0-15/ymm0-15, so these arise only with registers 16-31); `addps`/`subps`, `adcx`/`adox`
-  (out of scope).
+- Memory operands for the 14 operations (not intercepted; the model fails on them, so they stay
+  out of every proved set). They need effective addresses, alignment #GP (`vmovdqa32`, legacy
+  Type 4, where Kraken and this CPU already differ for the SHA forms, I-130), #SS/#PF and
+  canonical checks in the handlers, a second hardware campaign and the S4/S5 memory-operand
+  libraries over `xstepM`; estimate 2-3 days.
+- EVEX masking, broadcast and rounding (Kraken has no such forms); EVEX `vpsrld` at 128/256 bits
+  (Kraken's encoder uses VEX for xmm0-15/ymm0-15, so these arise only with registers 16-31, which
+  it does not encode); `addps`/`subps`, `adcx`/`adox` (out of scope).

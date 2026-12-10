@@ -9,8 +9,7 @@ import KrakenRefinement.Manual.SetD
 model extended with the hand-written SDM semantics (`Manual/`): every `S_extX` program, laid out
 with `Enc.encX`, refines the extended model. It follows from `headline_extX` because a successful
 model step is an `xstepM` step (`runNM_of_runN`). No instruction with manual semantics is in
-`S_extX`; the per-form simulations for those (`InstrSimForM` against `xstepM`) are not landed
-(doc/design/EXTEND-3.md, "Stage U2 as landed").
+`S_extX`; they are simulated against `xstepM` in `S_D` (below).
 
 `headline_extM` is the refinement theorem over `S_extM := S_extX ∨ S_D` (`Manual/SetD.lean`):
 the `S_extX` forms through `headline_extX` and `instrSimM_of_instrSim`, and the forms of `S_D`,
