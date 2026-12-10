@@ -2187,7 +2187,7 @@ end ConcreteAddrAnyX
 #check_std_axioms KrakenRefinement.Ext.t4Shxd16MImage_check
 #check_std_axioms KrakenRefinement.Ext.t4Shxd16M_run
 #check_std_axioms KrakenRefinement.Ext.headline_ext_t4Shxd16M_witness
-/-! Round 3, stage T4 pass 3: `S_t4BtcM` (btc [m], imm8 at 16/32/64 bits), in `S_ext4`. -/
+/-! Round 3, stage T4 pass 3: `S_t4BtcM` (btc [m], imm8 at 16/32/64 bits), in `S_A`. -/
 #check_std_axioms KrakenRefinement.Model.T4.rmw_btc_ba_run
 #check_std_axioms KrakenRefinement.Model.T4.btc_val
 #check_std_axioms KrakenRefinement.Sim.T4.btcm_all
@@ -2197,12 +2197,14 @@ end ConcreteAddrAnyX
 #check_std_axioms KrakenRefinement.Sim.T4.instrSim_btcMI
 #check_std_axioms KrakenRefinement.Sim.T4.instrSim_t4BtcM
 #check_std_axioms KrakenRefinement.Sim.T4.Classify.t4BtcMB_sound
-#check_std_axioms KrakenRefinement.Ext.instrSim_ext4
-#check_std_axioms KrakenRefinement.Ext.headline_ext4
-#check_std_axioms KrakenRefinement.Ext.headline_ext4_sig
-#check_std_axioms KrakenRefinement.Ext.progIn_ext4_of_t4BtcM
+#check_std_axioms KrakenRefinement.Ext.t4BtcM_le_ext
+#check_std_axioms KrakenRefinement.Ext.progIn_ext_of_t4BtcM
+#check_std_axioms KrakenRefinement.Ext.t4BtcM_not_upstreamOp
+#check_std_axioms KrakenRefinement.Ext.btc_mem_reg_not_extX
+#check_std_axioms KrakenRefinement.Ext.btc_mem_aw_not_extX
+#check_std_axioms KrakenRefinement.Ext.btc_mem_nobase_not_extX
 #check_std_axioms KrakenRefinement.Ext.t4BtcMProg_classified
 #check_std_axioms KrakenRefinement.Ext.t4BtcMB_rejects
 #check_std_axioms KrakenRefinement.Ext.t4BtcMImage_check
 #check_std_axioms KrakenRefinement.Ext.t4BtcM_run
-#check_std_axioms KrakenRefinement.Ext.headline_ext4_t4BtcM_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_t4BtcM_witness

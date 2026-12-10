@@ -21,7 +21,7 @@ prefix `0`, `btc_ba_dec`); the model runs `x86_bt_bts_btr_btc_0f_ba` on memory
 rip-relative addressing, `effective_addr_imm`). Kraken (`btcm_all`) loads the word, complements
 bit `imm8 mod width`, stores it and sets CF to the old bit, keeps ZF and leaves PF AF SF OF
 undefined (∀); the simulated outcome takes the model's four drawn bits, and `rmw_finish_res`
-closes the step. `S_t4BtcM` (three cells) enters `S_ext` through `S_A`.
+closes the step. `S_t4BtcM` (three cells) enters `S_ext` through `S_A` (`Ext/Set.lean`).
 -/
 
 namespace KrakenRefinement.Sim.T4

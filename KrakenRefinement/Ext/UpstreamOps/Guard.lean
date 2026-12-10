@@ -14,8 +14,9 @@ namespace KrakenRefinement.Ext
 /-- The instructions whose operation upstream Kraken added after the fork, less the forms stage
 S1 proved (the bit counts at 64, 32 and 16 bits with a register source, or a memory source at
 address size 64, any operand since stage S7; `shlx`/`sarx`/`shrx`/`rorx` at 64 and 32 bits with
-register operands), and the `btc` forms stage S3 proved (`S_bts`, `S_bts16`: a register destination
-at W64, W32 or W16 with a register or immediate offset). -/
+register operands), the `btc` forms stage S3 proved (`S_bts`, `S_bts16`: a register destination
+at W64, W32 or W16 with a register or immediate offset), and `btc [b + ix + e], imm8` with a
+register base at address size 64 and width 16, 32 or 64 (round 3 stage T4, `S_t4BtcM`). -/
 def upstreamOpB : Instr → Bool
   | .regular _ .W64 (.tzcnt (.low _ .W64) (.reg (.low _ .W64)))
   | .regular _ .W32 (.tzcnt (.low _ .W32) (.reg (.low _ .W32)))
@@ -48,7 +49,10 @@ def upstreamOpB : Instr → Bool
   | .regular _ .W32 (.sarx (.low _ .W32) (.reg (.low _ .W32)) (.low _ .W32))
   | .regular _ .W32 (.shrx (.low _ .W32) (.reg (.low _ .W32)) (.low _ .W32))
   | .regular _ .W64 (.rorx (.low _ .W64) (.reg (.low _ .W64)) _)
-  | .regular _ .W32 (.rorx (.low _ .W32) (.reg (.low _ .W32)) _) => false
+  | .regular _ .W32 (.rorx (.low _ .W32) (.reg (.low _ .W32)) _)
+  | .regular .W64 .W16 (.btc (.mem ⟨some (.reg _), _, _⟩) (.imm _))
+  | .regular .W64 .W32 (.btc (.mem ⟨some (.reg _), _, _⟩) (.imm _))
+  | .regular .W64 .W64 (.btc (.mem ⟨some (.reg _), _, _⟩) (.imm _)) => false
   | .regular _ _ (.tzcnt ..) | .regular _ _ (.lzcnt ..) | .regular _ _ (.bsr ..)
   | .regular _ _ (.popcnt ..) | .regular _ _ (.btc (.mem _) _)
   | .regular _ _ (.btc _ (.regOrMem (.mem _))) | .regular _ .W8 (.btc ..)

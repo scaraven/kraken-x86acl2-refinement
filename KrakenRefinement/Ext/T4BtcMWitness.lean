@@ -1,8 +1,9 @@
+import KrakenRefinement.HeadlineExt
 import KrakenRefinement.Ext.T4BtcM
 import KrakenRefinement.Ext.RepWitness
 
 /-!
-# Stage T4 (round 3, `S_t4BtcM`): non-vacuity of `headline_ext4` through every cell
+# Stage T4 (round 3, `S_t4BtcM`): non-vacuity of `headline_ext` through every cell
 
 `t4BtcMHost` lays out `t4BtcMProg` (`Ext/T4BtcM.lean`) at 0x401000 with the bytes the encoder
 emits under the default hint (`t4BtcMImage_check`, by kernel evaluation; GNU `as --64` emits the
@@ -14,14 +15,14 @@ same 16 bytes for these three lines):
 0x40100a  4a 0f ba 3c c6 ff  btc qword [rsi + r8*8], 255
 ```
 
-Every premise of `headline_ext4` holds on it: `ProgIn S_ext4` (`t4BtcMProg_progIn`),
+Every premise of `headline_ext` holds on it: `ProgIn S_ext` (`t4BtcMProg_progIn`),
 `Encodable`, `R` for the start state (`rTotal`, with the sixteen data bytes
 `34 12 00 00 ef cd ab 89 ef cd ab 89 67 45 23 01` at 0x600000), and a Kraken run through all three
 directives whose steps are not `False`: `t4BtcM_run` from `startT4bm` (rsi = 0x600000, r8 = 1)
 stores 0x123C at 0x600000 (bit 3), 0x89ABCDED at 0x600004 (bit 33 mod 32 = 1) and
 0x8123456789ABCDEF at 0x600008 (bit 255 mod 64 = 63), for every choice of the undefined flags.
 The values were computed independently (Python, from the SDM definition).
-`headline_ext4_t4BtcM_witness` applies `headline_ext4`.
+`headline_ext_t4BtcM_witness` applies `headline_ext`.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out
@@ -76,7 +77,7 @@ attribute [local instance] t4BtcMHost
 theorem t4BtcM_encodable : Encodable Enc.enc (fun _ => {}) :=
   t4BtcMImage.encodable t4BtcM_wf t4BtcMImage_check
 
-theorem t4BtcMHost_progIn : ProgIn S_ext4 Host.prog := t4BtcMProg_progIn
+theorem t4BtcMHost_progIn : ProgIn S_ext Host.prog := t4BtcMProg_progIn
 
 private theorem t4bm_prog_0 :
     Host.prog[0]? = some (.instr (.regular .W64 .W16 (.btc (.mem (mRsi 0))
@@ -205,10 +206,10 @@ theorem startT4bm_R [SailChoice] (hne : Nonempty SailChoice.src.α) :
 
 end
 
-/-- `headline_ext4` on `t4BtcMHost` from `startT4bm`: a model run of at least one step to a
+/-- `headline_ext` on `t4BtcMHost` from `startT4bm`: a model run of at least one step to a
 state `R`-related to a Kraken state at directive 3 whose memory is `t4bmMem3` (the three
 complemented bits stored). -/
-theorem headline_ext4_t4BtcM_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
+theorem headline_ext_t4BtcM_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := t4BtcMHost
     ∃ σ, R Enc.enc (fun _ => {}) startT4bm σ ∧
       ∃ n σ' s', 0 < n ∧ runN n σ = some σ' ∧ t4bmAt 3 s' ∧
@@ -216,7 +217,7 @@ theorem headline_ext4_t4BtcM_witness [SailChoice] (hne : Nonempty SailChoice.src
   letI := t4BtcMHost
   obtain ⟨σ, hR⟩ := startT4bm_R hne
   obtain ⟨n, σ', s', hrun, hpost, hR', -, hd⟩ :=
-    headline_ext4 (hints := fun _ => {}) startT4bm σ _ t4BtcMHost_progIn t4BtcM_encodable
+    headline_ext (hints := fun _ => {}) startT4bm σ _ t4BtcMHost_progIn t4BtcM_encodable
       hR t4BtcM_run
   refine ⟨σ, hR, n, σ', s', Nat.pos_of_ne_zero fun hn => ?_, hrun, hpost, hR'⟩
   subst hn
