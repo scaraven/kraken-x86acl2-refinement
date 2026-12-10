@@ -340,6 +340,17 @@ Each stage of round 4 is recorded in [doc/design/EXTEND-4.md](doc/design/EXTEND-
   (`Ext/T3StepWitness.lean`; 21 of 21 now). `test/hw/intel-probe/` is a one-file C probe for
   `bsr r32` with a zero source and for I-130 on an Intel CPU, with this host's output and what
   each Intel answer would mean; it has not been run on Intel. No defect found.
+- **Stage S (the fixed state is Linux's: CR4.OSXSAVE = 1, XCR0 = 0x2E7; "Stage S as landed").**
+  User decision: the pinned control state is what a Linux process on the reference host sees.
+  `userInitVal .ctrs` changes in two entries, CR4 `0x620` -> `0x40620` and XCR0 `0` -> `0x2E7`
+  (measured with `xgetbv`; another XCR0 is another instance). The headline statements keep their
+  text. The hand-written semantics now raises the SDM's VEX/EVEX #UD for CR4.OSXSAVE = 0 or a
+  missing XCR0 component (`faultM`), inactive under the pin and live otherwise
+  (`faultM_osxsave0`, `xstepM_osxsave0`); I-131 is closed. The model's two `ctrs`-reading checks
+  on the proved paths give the same outcome under the old and new pin
+  (`Model.XsavePin.chk_exc_fn_pin_agree`), so no per-form proof changed. New model issue I-160:
+  x86isa never raises this #UD for the VEX forms it executes (harmless under the pin). No new
+  cells, no Kraken defect.
 
 ## Design
 

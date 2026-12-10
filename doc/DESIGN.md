@@ -641,6 +641,7 @@ Evidence so far:
 | Kraken omits an SSE alignment check | `movaps` from an unaligned address succeeds in Kraken | **No.** x86isa checks alignment only under AC (CR0.AM ∧ rflags.AC ∧ CPL 3), and R pins AC = 0, so the model does not fault either. Only GT-hw catches it. The corpus is built with SSE off, so leanVM's programs are not affected (§3.2). |
 | Kraken matches a feature the target CPU lacks | `rep bsf` read as TZCNT | **No**, because `feature_flag_fn = 1` (§4.4). Handled by keeping such forms out of `targetForms` and `S_xmss`. Since round-2 stage S1, `S_ext`/`S_extX` contain `tzcnt`, `lzcnt`, `popcnt` and BMI2 forms: for those sets it is a stated assumption that the CPU has BMI1, LZCNT, POPCNT and BMI2 (§3.8, `doc/design/EXTEND-2.md`) |
 | Out-of-slice instruction | PSHUFB | No (excluded by `ProgIn S`) |
+| Kraken runs a VEX/EVEX form the OS has not enabled | AVX with CR4.OSXSAVE = 0 or XCR0[2] = 0 | **No.** `R` pins CR4.OSXSAVE = 1 and XCR0 = 0x2E7 (round 4 stage S, §3.3), and the model omits this #UD anyway (I-160); `faultM` models it for the manual cells. A host with another XCR0 is another instance |
 | Errors in R, `UserMode64`, the loader model | — | No (TCB, §4) |
 | Kraken skips bytes the CPU executes | `.align 16, 0` (I-4) | **Yes**: `step_sim` is refuted for `.align 16, 0` given the executed model run (`not_stepSim_of_run`, conditional on two `#eval` facts, §7 I-4), so such forms are to be excluded (`NopAlignFill`, §4.3; not yet used by a statement) |
 | Kraken code relies on memory below the red zone | live data at `rsp-200` across an instruction (Kraken #92) | **No** by `RefinementFor` (no signals); **yes** by `RefinementSigFor W` for `W ≥ 65` at that offset, as a Kraken-side obligation (`step1H W`, §3.9) |
@@ -882,8 +883,9 @@ generated updaters is **0x2FA** (`csAttr_eq`, proved), and it works. M2 adds the
 | `app_view` | `true` | app-view, no paging |
 | `ms_reg`, `fault_reg`, `handle_exceptions`, `enable_peripherals`, `inhibit_interrupts_one_instruction`, `implicit_supervisor_access`, `marking_view`, `log_register_writes` | `false` | all Booleans pinned |
 | `ctrs[0]` (CR0) | `0x8005_0033` (PE MP ET NE WP AM PG) | what a Linux process runs under |
-| `ctrs[4]` (CR4) | `0x0000_0620` (PAE, OSFXSR, OSXMMEXCPT) | SSE enabled; no OSXSAVE, because the corpus has no AVX |
-| other `ctrs` | `0` | |
+| `ctrs[4]` (CR4) | `0x0004_0620` (PAE, OSFXSR, OSXMMEXCPT, OSXSAVE) | SSE and XSAVE enabled, as Linux sets them (round 4 stage S; it was `0x620`, OSXSAVE = 0) |
+| `ctrs[16]` (XCR0) | `0x2E7` (x87, SSE, AVX, opmask, ZMM_Hi256, Hi16_ZMM, PKRU) | what `xgetbv` (ECX = 0) returns to a Linux user process on the reference host (AMD EPYC 9254, kernel 7.0.0-42-generic; `test/hw/r4-S/run.out`); it was 0. A host whose kernel enables other state components (e.g. no AVX-512 state, XCR0 = `0x7`) is a **different instance**: the theorems do not speak about it |
+| other `ctrs` | `0` | the other CR4 bits Linux sets (PGE, UMIP, FSGSBASE, SMEP, SMAP, PKE, PCIDE, ...) are left 0, see below |
 | `msrs[0]` (EFER) | `0xD01` (SCE, LME, LMA, NXE) | 64-bit mode |
 | `seg_visibles` (ES CS SS DS FS GS) | `0, 0x33, 0x2B, 0, 0, 0` | CS RPL = 3, so **CPL 3** |
 | `seg_hidden_attrs[1]` (CS) | `L=1, D=0, P=1, DPL=3, code/read` (built with the generated `_update_code_segment_descriptor_attributesbits_*`) | 64-bit code segment |
@@ -928,8 +930,9 @@ def userInitVal : (r : Register) → RegisterType r
   -- ES CS SS DS FS GS; CS RPL = 3, so CPL 3
   | .seg_visibles => #v[0, 0x33, 0x2B, 0, 0, 0]
   | .rflags => 0x202
-  -- CR0 = PE MP ET NE WP AM PG; CR4 = PAE OSFXSR OSXMMEXCPT
-  | .ctrs => #v[0x8005_0033, 0, 0, 0, 0x620, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  -- CR0 = PE MP ET NE WP AM PG; CR4 = PAE OSFXSR OSXMMEXCPT OSXSAVE; ctrs[16] = XCR0 = 0x2E7
+  -- (x87 SSE AVX opmask ZMM_Hi256 Hi16_ZMM PKRU: `xgetbv` on the reference host, DESIGN §3.3)
+  | .ctrs => #v[0x8005_0033, 0, 0, 0, 0x4_0620, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x2E7]
   | .fault_reg => false
   | .ms_reg => false
   | .log_register_writes => false
@@ -972,6 +975,24 @@ slow), so witnesses must go through closed-form lemmas (§5.2). `csAttr_eq : csA
 - **Risk.** CPL 3 might enable checks that CPL 0 skipped. The lockstep test covers this.
   `UserMode64` is still not the state of a real Linux process, whose CR4 has more bits; see
   Claim E's TCB (§4.2).
+- **The control bits Linux sets, and who reads them (round 4 stage S).** Every read of `ctrs` in
+  the vendored model is listed by `test/hw/r4-S/ctrs_census.out`. On the paths of the proved
+  forms the model reads CR0.TS, CR0.EM, CR4.OSFXSR (`chk_exc_fn`, and the x87 escapes of
+  `one_byte_opcode_execute`) and CR0.AM (`alignment_checking_enabled_p`); the hand-written
+  semantics (`Manual/Exec.lean` `faultM`) reads CR0.TS, CR0.EM, CR4.OSFXSR, CR4.OSXSAVE and XCR0.
+  The pin has the Linux values of all of them: TS = EM = 0 (eager FPU), AM = 1, OSFXSR = 1,
+  OSXSAVE = 1 (CPUID.1:ECX.OSXSAVE[27] = 1 on the host), XCR0 = `0x2E7` (measured). CR0.MP/NE and
+  CR4.OSXMMEXCPT are set and read by nobody. Bits the model reads only off the proved paths are
+  left 0, although Linux sets them on this host (CPUID.7 and `/proc/cpuinfo` show UMIP, FSGSBASE,
+  SMEP, SMAP, OSPKE): CR4.UMIP (`two_byte_opcode_execute`, SGDT/SIDT/SLDT/STR/SMSW), CR4.FSGSBASE
+  (RD/WRFSBASE), CR4.DE (MOV DR), CR4.PCE (RDPMC), CR4.OSXSAVE in the XSAVE-family opcodes,
+  CR0.PE, and CR0.WP/CR4.SMEP/SMAP/CR3 (`ia32e_la_to_pa_without_tlb`, paging, unused in the app
+  view). A user process cannot read CR4, so these values would be inferred, not measured; none
+  of them changes a step of a proved form. The model never reads XCR0 at a literal index and
+  never checks CR4.OSXSAVE/XCR0 for VEX/EVEX (I-160). `Model.XsavePin.chk_exc_fn_pin_agree` and
+  `alignment_checking_enabled_p_pin_agree` prove that the two `ctrs`-reading functions on the
+  proved paths have the same outcome under the round-3 pin (`ctrsR3`) and this one, and
+  `ctrs_pin_diff` states the exact change.
 - **Preservation.** A general "every `.ok` step preserves `UserMode64`" is false, because POPF
   sets TF and AC (`Out/PushAndPop.lean:285`). Preservation is therefore proved inside
   `step_sim` for `S` only. Kraken has no `popf`.
@@ -1109,17 +1130,16 @@ SSE4.1), `sha256rnds2`, `sha256msg1`, `sha256msg2` (SHA), VEX `vmovd`/`vmovq` an
 immediate (AVX, AVX2), and EVEX `vmovdqu32`, `vmovdqa32`, `vprord`, `vpternlogd`, `vpsrld`
 (AVX512F, AVX512VL). The handlers raise #UD when `feature_flags_fn` reports the feature absent,
 but the model reports every feature present, so a theorem using these forms assumes a CPU with
-SSSE3, SSE4.1, SHA, AVX, AVX2, AVX512F and AVX512VL. **Deviation from the SDM (I-131, D-K
-extended to `Manual/`; decision needed):** the handlers do not model the VEX/EVEX #UD for
-CR4.OSXSAVE = 0 or XCR0 not enabling the SSE/AVX/opmask/ZMM state, although the state has both
-(CR4.OSXSAVE is bit 18 of `ctrs[4]`; XCR0 is `ctrs[16]`, the index of ACL2 x86isa's `*XCR0*`,
-the 17th of the control-register constants in `portcullis/sharp-dot-defuns.lisp` at 78cd95e). `R`/`UserMode64` pins CR4 = 0x620
-(OSXSAVE = 0) and XCR0 = 0, so every state `headline_extM` speaks about is one where the SDM, and
-a CPU, raise #UD for the 20 VEX/EVEX cells of `S_D`; the handlers execute them instead
-(`osxsave_gap`). The theorem does not assume an OS that enabled the state: it abstracts the two
-registers away for these cells. The 6 legacy SSE cells do not depend on this (their Type 4 class
-has no OSXSAVE condition and CR4.OSFXSR is set). The hardware comparison cannot see it (the CPU
-runs with OSXSAVE = 1, XCR0 = 0x2E7). The forms with manual semantics in a proved set are all
+SSSE3, SSE4.1, SHA, AVX, AVX2, AVX512F and AVX512VL. Since round 4 stage S they also raise the
+SDM's VEX/EVEX #UD for CR4.OSXSAVE = 0 or XCR0 not enabling the state (XCR0[2:1] for VEX,
+XCR0[7:5] and [2:0] for EVEX; SDM Vol. 2A §2.8 exception classes and Table 2-39), reading CR4
+(`ctrs[4]`, OSXSAVE is bit 18) and XCR0 (`ctrs[16]`, ACL2 x86isa's `*XCR0*` = 16). `R` pins
+CR4.OSXSAVE = 1 and XCR0 = 0x2E7 (§3.3), where none of them fires (`Manual.faultM_user`,
+`pinned_xsave_enabled`); with OSXSAVE = 0 every VEX/EVEX cell faults (`faultM_osxsave0`,
+`xstepM_osxsave0`, `vmovdqu32_xsave_faults`). So `headline_extM` now also assumes an OS that
+enabled the x87/SSE/AVX/opmask/ZMM state, as Linux does on the reference host (I-131, closed).
+The vendored model itself still omits this #UD for the VEX forms it executes (I-160); under the
+pin it would not fire. The forms with manual semantics in a proved set are all
 26 register cells of `S_D` (`headline_extM : RefinementForM Enc.encX (S_extX ∨ S_D)`): so
 `headline_extM` assumes SSSE3, SSE4.1, SHA, AVX, AVX2, AVX512F and AVX512VL.
 
@@ -1240,7 +1260,7 @@ or any binary.
 | Translator (Python, ≈10k lines) **including what it sends to ACL2** for macro expansion | Mistranslation | FA if it coincides with a Kraken bug, else FN. In 2026 a lexer bug silently dropped code before ACL2 saw it (REGEN "Mechanical ports", Lexer row), so this row is translator risk, not ACL2 risk. | GT-acl2 (§4.4) |
 | x86isa guards at `78cd95e` | The translation relies on "unreachable under the guard" (REGEN items 14, 16, memory primitives) and on `mbt p := true` | FA if a guard is not actually established | GT-acl2 |
 | Hand-written Sail layer (§4.4 inventory; note that `canonical_address_p`, `read_rip`/`write_rip` and `x86_operation_mode`, on which I-1 and `Canonical` rest, are not re-checked) | Hand code | FA | Inventory table; re-check entry condition per family |
-| Hand-written SDM semantics, round 3 stage U2 (`KrakenRefinement/Manual/`: `Sdm.lean` transcription of the SDM Operation sections, December 2023 text; `Decode.lean` intercepted byte patterns; `Exec.lean` faults and register writes; `Step.lean` `xstepM`) | Hand code, in the TCB of the statements over `xstepM` only (`RefinementForM`, `headline_extX_M`, `headline_extM`); `RefinementFor` and every statement over `runN` do not mention it | FA if a handler and Kraken share a mistake; a pattern intercepted more widely than the SDM allows. Known deviation (I-131): the VEX/EVEX #UD for CR4.OSXSAVE = 0 / XCR0 is not modelled, and `R` pins both to 0, so the 20 VEX/EVEX cells are proved in states where the SDM faults (the 6 legacy cells are unaffected). `xstepM` runs a handler whenever the model fails on an intercepted pattern; that the model fails only because the form is unimplemented is proved per form for `R`-related states, and is not characterised for other states | Compared with an independent Python transcription (10,000 cases per operation), 26,000 CPU vectors, FIPS 180-4 known answers, decoder guard tests; Kraken's data operations proved equal to the transcription (`Manual/Agree.lean`) |
+| Hand-written SDM semantics, round 3 stage U2 (`KrakenRefinement/Manual/`: `Sdm.lean` transcription of the SDM Operation sections, December 2023 text; `Decode.lean` intercepted byte patterns; `Exec.lean` faults and register writes; `Step.lean` `xstepM`) | Hand code, in the TCB of the statements over `xstepM` only (`RefinementForM`, `headline_extX_M`, `headline_extM`); `RefinementFor` and every statement over `runN` do not mention it | FA if a handler and Kraken share a mistake; a pattern intercepted more widely than the SDM allows. The VEX/EVEX #UD for CR4.OSXSAVE = 0 / XCR0 is modelled since round 4 stage S (I-131 closed; compared with the SDM fault table on a 131,584-point CR0/CR4/XCR0 grid, `test/u2/ref/faults.py`), and `R` pins OSXSAVE = 1, XCR0 = 0x2E7, where it does not fire. `xstepM` runs a handler whenever the model fails on an intercepted pattern; that the model fails only because the form is unimplemented is proved per form for `R`-related states, and is not characterised for other states | Compared with an independent Python transcription (10,000 cases per operation), 26,000 CPU vectors, FIPS 180-4 known answers, decoder guard tests; Kraken's data operations proved equal to the transcription (`Manual/Agree.lean`) |
 | Sail 0.20.3 type-check and Lean backend | Code generation | FA in principle | GT-acl2 |
 | lean-sail `main` `e4745c82` (tag v10; v6 `c816ea7a` before round 2 stage S3) + `vendor/lean-sail-v4.36.patch` | Library semantics: `readBytes` order, `IntRange` bounds, `choose` | FA | Read (§1.2), pinned |
 | Post-processing T1–T4 (`scripts/postprocess_model.py`; diff `doc/evidence/model-postprocess.diff`) | Model edits. **T1** wraps 50 `assert` do-elements in parentheses (a v4.36 parse change). **T2** makes the model generic over `SailChoice` (`@[nospecialize]`, codegen only), and inserts `letI : SailChoice := ⟨trivialChoiceSource⟩` into `Out.lean`'s `main` (off the step path). **T3** retypes the unused `unwrapValue`. **T4** applies `backward.do.legacy` to `Out.Logging` only (print helpers; its terms come from the legacy elaborator). | FA if an edit changes meaning. The script asserts how many times each edit fires. `test/ModelSmoke.lean` reproduces the v4.29 outputs verbatim at `⟨trivialChoiceSource⟩`. The `rfl` recovery of the original `SailM` at that instance is in `KrakenRefinement/Smoke.lean:35` (review F-10). | Logged, idempotent, counted, regression-tested |
@@ -1261,7 +1281,7 @@ within `Frame`. It follows from Claim G, `verify_correct`, and the per-binary ch
 |---|---|
 | ELF → Lean transcription | Either the file's hash is computed in the kernel from a `ByteArray` literal, or the generating script is trusted. Recommended: hash in the kernel. |
 | Image loader model | PT_LOAD mapping, applying `R_X86_64_RELATIVE` at bias `b`, zero-fill. leanVM's checker rejects text relocations (`check-linked-elf.py:238-241, 459-460`, per reviewer B), so `.text` bytes do not depend on the bias. |
-| Process-environment idealisation | The real process is treated as an app-view x86isa run: no interrupts or signals between instructions (the red-zone variant, §3.9, relaxes this for signal-frame writes below the red zone, as a Kraken-side obligation), no page faults, W^X/RELRO keeping text, rodata and GOT constant (the model cannot express permissions), and control state = `userInit`, which differs from Linux's real CR4. |
+| Process-environment idealisation | The real process is treated as an app-view x86isa run: no interrupts or signals between instructions (the red-zone variant, §3.9, relaxes this for signal-frame writes below the red zone, as a Kraken-side obligation), no page faults, W^X/RELRO keeping text, rodata and GOT constant (the model cannot express permissions), and control state = `userInit`: CR0, CR4.OSFXSR/OSXSAVE and XCR0 (0x2E7, measured with `xgetbv` on the reference host) are Linux's; the CR4 bits read only off the proved paths (UMIP, FSGSBASE, SMEP, SMAP, PGE, PKE, ...) are 0, unlike Linux (§3.3). Another XCR0 is another instance. |
 | Data check definitions | ELF rodata and GOT contents equal the bytes leanVM's precondition puts in `dmem`. Trap directives excluded. |
 | Composition glue | A `Host` built from the ELF (layout = ELF sizes, `gotSlot` = the ELF's GOT). `verify_correct` (stated for every `[Host]`) is instantiated at it, with its `Placed`/`GotAt`/`BytesAt` hypotheses discharged by the per-binary checks. `elf_witness.py`'s Host is **not** used (review H-4; it is wrong for two functions, I-2). |
 | leanVM's statement | `verify_correct`'s own specification definitions. |
@@ -2358,7 +2378,9 @@ checked to type-check on upstream.
 
 **I-130. Kraken vs this AMD CPU: `sha256rnds2`/`sha256msg1`/`sha256msg2` with a misaligned memory source (round 3, stage U2). CONFIRMED (native hardware).** Kraken raises #GP (`checkAlign`, as the SDM's Type 4 class says); the Zen 4 CPU completes (21 of 154 alignment cases). Kraken is the stricter side, so no proved property is contradicted; memory forms are outside stage U2. `issues/130-kraken-sha-align-amd/`.
 
-**I-131. Hand-written semantics (`KrakenRefinement/Manual/`, round 3, stage U2): the VEX/EVEX #UD for CR4.OSXSAVE = 0 or XCR0 not enabling the state is not modelled. FOUND BY REVIEW; OPEN, DECISION NEEDED.** `R` pins CR4.OSXSAVE = 0 and XCR0 = 0, so the 20 VEX/EVEX cells of `S_D` are proved in states where the SDM, and a CPU, raise #UD (`osxsave_gap`); the 6 legacy cells are unaffected. It extends decision D-K (a) (§8) to the manual handlers and to EVEX; the options are in `issues/131-manual-osxsave-xcr0/`.
+**I-131. Hand-written semantics (`KrakenRefinement/Manual/`, round 3, stage U2): the VEX/EVEX #UD for CR4.OSXSAVE = 0 or XCR0 not enabling the state was not modelled. FOUND BY REVIEW; CLOSED (round 4 stage S, user decision 2026-12-10).** Round 3 pinned CR4.OSXSAVE = 0 and XCR0 = 0, so the 20 VEX/EVEX cells of `S_D` were proved in states where the SDM, and a CPU, raise #UD (`osxsave_gap`, removed). Stage S models the check in `faultM` and pins CR4.OSXSAVE = 1, XCR0 = 0x2E7 (§3.3); `pinned_xsave_enabled` replaces `osxsave_gap`. `issues/131-manual-osxsave-xcr0/`.
+
+**I-160. x86isa model (ACL2 x86isa 7b6e9d0703 and its translation): no VEX/EVEX #UD for CR4.OSXSAVE = 0 or XCR0 lacking the state (round 4, stage S). CONFIRMED (Lean, model execution); not observable on hardware.** `chk_exc_fn` reads neither, and the VEX/EVEX dispatchers call it with the context `":LEGACY"`; the model executes `vmovdqu xmm0, xmm1` with OSXSAVE = 0 and XCR0 = 0 (`Model.XsavePin.chk_exc_legacy_run_r3`; `test/hw/r4-S/`: 13 VEX forms, the same state under four CR4/XCR0 values). Harmless for the statements: the pin satisfies the SDM's condition. `issues/160-model-no-osxsave-ud/`.
 
 ## 8. Decisions (one table; replaces round 0's Q1–Q4)
 
@@ -2374,7 +2396,7 @@ checked to type-check on upstream.
 | **D-H** | Narrow settled decision 5 to address size W64 — **DECISION NEEDED (user)** (reviews E-4, F-5, G-4, H-9) | Narrow (the corpus uses no addr32) / keep addr32 (cost: an encoder 0x67 path under G-enc, and a decision on repString's W32 count-0 `undefined` case) | Narrow, in `S` only (`formOf`/`targetForms`); compiled `ProgIn` unchanged | Narrow in `S` only |
 | **D-I** | Confirm fork `6930e39c` on v4.36.0 as the target (CONTEXT settled item 10 left it open; former Q3) — **confirm only** | Confirm / move to upstream (cost: port the statements, since `step1`, `Labels` and `Layout` change shape; R and the model side carry over) | Confirm (leanVM depends on the fork; §6.2) | Confirm |
 | D-J | Signals and the red zone (Kraken #92; §3.9) | (1) Keep `RefinementFor` only (no signals; the §4.2 idealisation). (2) Add `RefinementSigFor W` as an additional, stronger-hypothesis variant with `W` a parameter, clobbers at Kraken step boundaries, in the data-memory domain only (done; proved from `StepSimFor`). (3) Model signal delivery inside x86isa (not possible: the model has no signals). | (2), with `W` chosen per deployment (Linux x86-64 frames with AVX-512 XSAVE state are a few KB); the main theorem is unchanged | (2) as an option; leanVM may keep proving `Eventually step1C` |
-| D-K | R's CR4 pin for VEX (EXTEND-ABC §4.3) | (a) keep and document; (b) a parametric pin in a separate statement stage; (c) pin OSXSAVE = 1 | (a) | **Adopted (a)** (2026-12-08): the model's VEX path reads neither CR4.OSXSAVE nor XCR0; the gap is documented. Round 3 stage U2 extends the same gap to the hand-written VEX/EVEX handlers (`Manual/`); whether (a) is kept for them is open (I-131, §7) |
+| D-K | R's CR4 pin for VEX (EXTEND-ABC §4.3) | (a) keep and document; (b) a parametric pin in a separate statement stage; (c) pin OSXSAVE = 1 | (a) | **Adopted (a)** (2026-12-08): the model's VEX path reads neither CR4.OSXSAVE nor XCR0; the gap is documented. Round 3 stage U2 extended the same gap to the hand-written VEX/EVEX handlers. **Superseded by (c) (2026-12-10, user decision; round 4 stage S):** the pin has OSXSAVE = 1 and XCR0 = 0x2E7 (§3.3), `Manual/` models the #UD (I-131 closed); the model's own omission is I-160 |
 | D-L | I-6 policy | (i) static exclusion; (ii) a guarded `RefinementForG`; (iii) a postprocess patch | (i) | **Adopted (i)**: `S_rot816` (E7) |
 | D-H (re-opened) | Address size 32 (EXTEND-ABC §3.4) | include (B-3); keep narrowed | include | **Adopted: include**: `S_addr32` (E5), `S_string` at address size 32 (E6) |
 | D-M | Tier-2 widths (A-12/A-13) | yes, as E8; defer | yes | **Adopted: yes**: `S_narrow` (E8), `S_narrowRI` (E11) |

@@ -587,3 +587,180 @@ from the SDM, not derived from the encoder's bytes (the encoder link proved is o
 `usesHighVex_of_encodable`); the per-batch bounds are not proved minimal (the five set-level
 bounds are proved attained); no feature value was checked on hardware; the probe kit has not been
 run on an Intel CPU.
+
+## Stage S as landed (the fixed state is Linux's CR4.OSXSAVE/XCR0; I-131 closed)
+
+User decision (2026-12-10): the main statements may change so that the pinned machine state is
+the one a Linux process sees. The headline statements (`headline`, `headline_ext`,
+`headline_extX`, `headline_extM`) keep their text byte for byte; what they mean changes through
+`userInitVal` (inside `UserMode64`, inside `R`) and, for `headline_extM`, through `faultM`.
+No new cells. No Kraken defect. One new model issue (I-160).
+
+### Where the XCR0 value comes from
+
+`test/hw/r4-S/xgetbv.c` (run by `test/hw/r4-S/run.sh`, output in `run.out`) on the reference host
+(AMD EPYC 9254, Linux 7.0.0-42-generic): `XCR0 = 0x2e7` (x87, SSE, AVX, opmask, ZMM_Hi256,
+Hi16_ZMM, PKRU), equal to the supported mask CPUID.(0DH,0):EAX; CPUID.01H:ECX.OSXSAVE = 1 (so
+CR4.OSXSAVE = 1). The task expected 0xE7 or 0x2E7; the measured value is used. A host whose
+kernel enables other state (e.g. no AVX-512 state, XCR0 = 0x7) is a different instance; the
+theorems do not speak about it (DESIGN §3.3).
+
+### Before and after (every changed definition, verbatim)
+
+`KrakenRefinement/Statement/Defs.lean`, `userInitVal`, one arm (all other arms unchanged):
+
+```lean
+-- before (cb9cf48)
+  -- CR0 = PE MP ET NE WP AM PG; CR4 = PAE OSFXSR OSXMMEXCPT
+  | .ctrs => #v[0x8005_0033, 0, 0, 0, 0x620, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+-- after
+  -- CR0 = PE MP ET NE WP AM PG; CR4 = PAE OSFXSR OSXMMEXCPT OSXSAVE; ctrs[16] = XCR0 = 0x2E7
+  -- (x87 SSE AVX opmask ZMM_Hi256 Hi16_ZMM PKRU: `xgetbv` on the reference host, DESIGN §3.3)
+  | .ctrs => #v[0x8005_0033, 0, 0, 0, 0x4_0620, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x2E7]
+```
+
+`KrakenRefinement/Manual/Exec.lean`, `faultM` (and the new `xcr0Need`; `execM` now passes
+`cr[16]`):
+
+```lean
+-- before
+def faultM (d : MDec) (cr0 cr4 : BitVec 64) : Bool :=
+  -- #NM: CR0.TS (bit 3)
+  cr0.getLsbD 3 ||
+  -- #UD (legacy SSE only): CR0.EM (bit 2) = 1 or CR4.OSFXSR (bit 9) = 0
+  (d.enc = .legacy && (cr0.getLsbD 2 || !cr4.getLsbD 9)) ||
+  -- #UD: CPUID feature flag 0
+  feature_flags_fn (features d) == 0
+-- after
+def xcr0Need (d : MDec) : BitVec 64 :=
+  match d.enc with
+  | .legacy => 0
+  | .vex => 0x06
+  | .evex => 0xE7
+
+def faultM (d : MDec) (cr0 cr4 xcr0 : BitVec 64) : Bool :=
+  -- #NM: CR0.TS (bit 3)
+  cr0.getLsbD 3 ||
+  -- #UD (legacy SSE only): CR0.EM (bit 2) = 1 or CR4.OSFXSR (bit 9) = 0
+  (d.enc = .legacy && (cr0.getLsbD 2 || !cr4.getLsbD 9)) ||
+  -- #UD (VEX/EVEX only): CR4.OSXSAVE (bit 18) = 0 or XCR0 lacks a required state component
+  (d.enc != .legacy && (!cr4.getLsbD 18 || xcr0 &&& xcr0Need d != xcr0Need d)) ||
+  -- #UD: CPUID feature flag 0
+  feature_flags_fn (features d) == 0
+```
+
+Sources of the masks: the VEX exception classes of SDM Vol. 2A §2.8 (Types 4, 5, 7: Tables 2-21,
+2-22, 2-24) list "#UD If XCR0[2:1] ≠ '11b'. If CR4.OSXSAVE[bit 18]=0."; the EVEX classes (E1,
+E4, E9NF) list "#UD If CR4.OSXSAVE[bit 18]=0" and "State requirement, Table 2-39 not met", and
+Table 2-39 (§2.7.11.1, rev. 093 `325462-093US`) requires XCR0[7:0] = 111xx111b for EVEX at
+every vector length. The independent reference's fault table (sdm-ref/README.md) says the same.
+
+Changed statements (the lemmas that spell the pin out):
+
+```lean
+-- KrakenRefinement/Model/Mode.lean, before / after
+theorem _root_.KrakenRefinement.UserMode64.ctrs : σ.regs.get? .ctrs =
+    some #v[0x8005_0033, 0, 0, 0, 0x620, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] :=
+theorem _root_.KrakenRefinement.UserMode64.ctrs : σ.regs.get? .ctrs =
+    some #v[0x8005_0033, 0, 0, 0, 0x4_0620, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x2E7] :=
+-- KrakenRefinement/Manual/Sim/Common.lean, before / after
+theorem faultM_user (d : MDec) : faultM d 0x8005_0033#64 0x620#64 = false := by
+theorem faultM_user (d : MDec) : faultM d 0x8005_0033#64 0x4_0620#64 0x2E7#64 = false := by
+```
+
+Removed: `Manual.osxsave_gap` (it stated OSXSAVE = 0, XCR0 = 0 and no fault: false now;
+replaced by `pinned_xsave_enabled`, and its `Axioms.lean` line by a comment), and the
+proof-internal `faultM_user'` of `Manual/Sim/VmovGpr.lean` (replaced by `faultM_user_ctrs`).
+Every other existing declaration header is unchanged; checked mechanically by a script comparing
+declaration headers of every file changed since `cb9cf48` (output: the 4 CHANGED entries
+`userInitVal`, `faultM`, `UserMode64.ctrs`, `faultM_user`; the 2 REMOVED; the rest ADDED). The
+proof of `Model.Sse.chk_exc_legacy_run` (statement unchanged) now goes through the new
+`chk_exc_legacy_run_of_ctrs`, which takes the `ctrs` value as a hypothesis.
+
+### Relation to the old statements
+
+* `Model.XsavePin.ctrs_pin_diff`: `userInitVal .ctrs = (ctrsR3.set 4 (ctrsR3[4] ||| 1 <<< 18)).set
+  16 0x2E7`, where `ctrsR3` is the round-3 value: exactly two entries change.
+* On the proved paths the model reads `ctrs` only in `chk_exc_fn` (CR0.TS, CR0.EM, CR4.OSFXSR) and
+  `alignment_checking_enabled_p` (CR0.AM) (`test/hw/r4-S/ctrs_census.out`: all 9 definitions of
+  the model that read `ctrs`; CR4.OSXSAVE only in `two_byte_opcode_execute`, for five
+  XSAVE-family cells of 0F 01 and 0F AE; `ctrs[16]` never at a literal index). The lemma family
+  `chk_exc_fn_pin_agree` (every context, type, feature list, prefix and opcode) and
+  `alignment_checking_enabled_p_pin_agree` proves these two have the same outcome under both
+  pins. So the model step of every proved form is the same under both pins; this is why no
+  per-form proof changed (the only proof edits are in `Sse/Decode.lean`, `Manual/Sim/Common.lean`
+  and `Manual/Sim/VmovGpr.lean`, where the literal appeared). A whole-step equation for every
+  instruction is not stated: the model step does read CR4.OSXSAVE (XSAVE family), so it is false
+  in general, and a per-form version would restate every form's step lemma.
+  `test/hw/r4-S/PinCheck.lean` checks it by execution: 16 model forms (13 VEX: moves, `vpaddd`,
+  BMI1/BMI2, `vzeroupper`; 3 legacy SSE), 200 states each, identical model outcomes under four
+  CR4/XCR0 values.
+* Manual semantics: `faultM_old_pin`: under the round-3 pin `faultM d = (d.enc != .legacy)`, i.e.
+  the 6 legacy cells behave as before and the 20 VEX/EVEX cells now fault there; under the new pin
+  none faults (`faultM_user`). So every `xstepM` step proved in round 3 is the same step now.
+
+### The checks are live (non-vacuity)
+
+* `Manual.faultM_osxsave0` (CR4.OSXSAVE = 0, VEX/EVEX: fault), `faultM_xcr0` (XCR0 lacks a needed
+  bit: fault), `execM_osxsave0` (the handler throws), `xstepM_osxsave0` (an intercepted VEX/EVEX
+  instruction on which the model fails has no `xstepM` step), `vmovdqu32_xsave_faults` (the bytes
+  `62 F1 7E 48 6F C1` decode to an EVEX `vmovdqu32` that faults with CR4 = 0x620/XCR0 = 0 and with
+  XCR0 = 0x7, and does not with the pin).
+* The model has no such check: `Model.XsavePin.chk_exc_legacy_run_r3` (the exception check of the
+  model's VEX forms passes with OSXSAVE = 0, XCR0 = 0), issue I-160. The task's planned negative
+  fact "the model raises #UD on a vmovdqu under OSXSAVE = 0" is false; it is recorded as I-160,
+  not forced. `xstepM` inherits the omission for the VEX forms the model executes (it takes the
+  model's step first): PinCheck's model-vex rows.
+* Witnesses with VEX/EVEX steps still go through under the new pin (full build):
+  `Ext.headline_extX_vex_witness` (`headline_extX`), `Manual.headline_extM_d_witness` (VEX
+  `vmovd`/`vmovq`/`vpsrld`, `headline_extM`) and `Manual.headline_extM_e_witness` (EVEX).
+  `headline` and `headline_ext` have no VEX form in their sets.
+
+### Tests (counts)
+
+All on the reference host, at the stage's head, `WORK` in the run directory.
+
+* `test/hw/r4-S/run.sh WORK 200 > test/hw/r4-S/run.out`: `xgetbv` as above; the census is
+  unchanged; PinCheck, 34 forms x 200 states x 4 variants: model-vex 13 forms 2,600 cases,
+  model-legacy 3 / 600, manual-legacy 6 / 1,200, manual-vex 6 / 1,200, manual-evex 6 / 1,200,
+  **0 deviations** (self-test: 1,200 reported); FaultGrid vs `test/u2/ref/faults.py` (the SDM
+  fault table of the independent reference's README, transcribed): 32 decoded forms x 4 CR0 x 4
+  CR4 x 257 XCR0 = 131,584 points, **0 disagreements** (self-test without the EVEX XCR0
+  condition: 19,152 reported).
+* Rerun, model side under the new pin, each output identical to the recorded one (`diff`,
+  ignoring the CPU-name line and a trailing `exit=0` in the recorded `test/u2/ref/run.out`):
+  `test/hw/u2/run_u2.sh` (26,000 cases: CPU = Kraken = xstepM, model fails on all; no-op
+  self-test 24,740 differ), `test/u2/ref/run.sh` (330,000 cases vs the Python reference, 0
+  disagreements; self-test 33/33), `test/hw/vex/run.sh` (82 agree), `test/hw/vex/run_padd.sh`
+  (56 agree, model = Kraken 56), `test/hw/vex/run_mulx.sh` (140 agree, model = Kraken 140),
+  `test/hw/vex/mem/run_vexmem.sh` (324 agree, 108 I-7), `test/hw/s1/run_bmi2.sh` (1,040 agree,
+  model = Kraken 1,040), `test/hw/s5/mulx/run.sh` (216 agree, model = Kraken 216),
+  `test/hw/s5/vpaddd/run.sh` (324 agree), `test/hw/s7/vec/run.sh` (170 agree, 30 gp-I9),
+  `test/hw/t2/vec/run.sh` (528 agree, 84 gp-I9, 28 I-7). The CPU side always ran with Linux's
+  state, so nothing changed there; the model side reads neither OSXSAVE nor XCR0 (I-160), and the
+  manual side now checks both and passes under the pin.
+
+### Other control bits
+
+DESIGN §3.3 lists every control bit the model or `faultM` reads, with its reader and its Linux
+value. CR0 (`0x80050033`: TS = EM = 0, AM = 1), CR4.OSFXSR and now CR4.OSXSAVE and XCR0 are
+Linux's. The CR4 bits read only off the proved paths (UMIP, FSGSBASE, DE, PCE, SMEP, SMAP; PGE,
+PKE, PCIDE, which nobody reads) stay 0: a user process cannot read CR4, so their values would be
+inferred rather than measured, and none of them changes a step of a proved form.
+
+### Docs outside this stage's sections that are stale (for the coordinator)
+
+* README.md "Bugs found" table, row I-131: still says OPEN; it is closed (DESIGN §7). I-160 has no
+  row.
+* doc/design/EXTEND-3.md (lines 103-106, 1302-1305, 1389, 1448-1451) and EXTEND-ABC.md (lines
+  1107-1114) mention `osxsave_gap` / CR4 = 0x620 as current; historical text, left unchanged.
+* `satisfiability/` (round-1/2 harness, not built by the gate) hard-codes CR4 = 0x620 in its
+  `UserMode64` checker (`XDriver.lean:140`, `Lockstep.lean:201, 1013`); outside this stage's files.
+* `test/ModelSmoke.lean` and `test/hw/r4-U1/ModelRaw.lean` build their own start state
+  (`initialise_64_bit_mode`, CR4 |= 0x600): unaffected and still valid (the model ignores
+  OSXSAVE/XCR0 on their paths).
+
+### Not done
+
+* No whole-step "old = new" theorem for every instruction (see above; false in general).
+* The CR4 bits Linux sets but no proved path reads are not pinned to Linux's values (see above).

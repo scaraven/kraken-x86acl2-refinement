@@ -1,0 +1,13 @@
+DecodingAndSpecUtils.lean	alignment_checking_enabled_p	reads [0]x1	bits cr0.amx1
+DispatchMacros.lean	chk_exc_fn	reads [0]x2 [4]x1	bits cr0.emx1 cr0.tsx1 cr4.osfxsrx1
+Main.lean	__SetConfig	reads [4]x1	bits -
+Move.lean	x86_mov_control_regs_op_en_mr	reads [var]x1	bits -
+Prelude.lean	ia32e_la_to_pa_without_tlb	reads [0]x1 [4]x1	bits cr0.wpx1 cr4.smapx1 cr4.smepx1
+Prelude.lean	ia32e_la_to_pa_without_tlb_internal	reads [3]x1	bits -
+RegisterReadersAndWriters.lean	write_ctri_write	reads [4]x1 [var]x1	bits -
+Step.lean	one_byte_opcode_execute	reads [0]x258	bits cr0.emx129 cr0.tsx129
+TwoByteOpcodesDispatch.lean	two_byte_opcode_execute	reads [0]x16 [4]x22	bits cr0.emx5 cr0.pex2 cr0.tsx9 cr4.dex2 cr4.fsgsbasex4 cr4.osfxsrx2 cr4.osxsavex5 cr4.pcex1 cr4.umipx8
+# totals: reads per entry: {'[0]': 278, '[3]': 1, '[4]': 26, '[var]': 2}
+# totals: named CR bits extracted (outside Structures.lean): {'cr0.am': 1, 'cr0.em': 135, 'cr0.pe': 2, 'cr0.ts': 139, 'cr0.wp': 2, 'cr4.de': 2, 'cr4.fsgsbase': 4, 'cr4.osfxsr': 3, 'cr4.osxsave': 5, 'cr4.pce': 1, 'cr4.smap': 2, 'cr4.smep': 2, 'cr4.umip': 8}
+# entry [16] (XCR0) read with a literal index: 0
+# definitions extracting cr4.osxsave: ['two_byte_opcode_execute']

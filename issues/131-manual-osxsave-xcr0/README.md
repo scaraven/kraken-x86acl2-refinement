@@ -1,6 +1,7 @@
 # Issue 131 (I-131): the VEX/EVEX manual handlers omit the SDM's #UD for CR4.OSXSAVE = 0 / XCR0
 
-Status: OPEN, DECISION NEEDED (user). A deviation of the hand-written semantics (`Manual/`) from
+Status: **CLOSED** (round 4 stage S, user decision 2026-12-10: option (c) of D-K, pin the state
+Linux sets; see "Resolution" at the end). Was: OPEN, DECISION NEEDED (user). A deviation of the hand-written semantics (`Manual/`) from
 the Intel SDM, and from task Design item 2 of stage U2 ("every fault the SDM lists for the form
 must be modelled or the pattern must not be intercepted"). Found by the round-1 review of U2
 (findings R1-1, R1-2-1). Not a Kraken defect and not a model defect: a choice in hand code.
@@ -67,3 +68,25 @@ bits.
     entries changed and the `*_user` lemmas re-proved for it; the per-form proofs use only
     `faultM_user`, so they carry over (estimate 1 day).
 (c) Stop intercepting VEX/EVEX: drops the 20 cells from `S_D` (only the 6 legacy cells remain).
+
+## Resolution (round 4 stage S)
+
+The user chose to switch the fixed state to what Linux sets (a variant of option (b) without a
+twin statement: the existing statements keep their form, only `userInitVal .ctrs` changes).
+
+* `userInitVal .ctrs` (`KrakenRefinement/Statement/Defs.lean`): CR4 `0x620` -> `0x40620`
+  (OSXSAVE set) and XCR0 `0` -> `0x2E7`, the value `xgetbv` (ECX = 0) returns on the reference
+  host (`test/hw/r4-S/run.out`). `Model.XsavePin.ctrs_pin_diff` states the exact change.
+* `faultM` (`KrakenRefinement/Manual/Exec.lean`) takes XCR0 as a fourth argument and raises #UD
+  for VEX/EVEX when CR4.OSXSAVE = 0 or `xcr0 &&& xcr0Need d != xcr0Need d` (`xcr0Need`: `0x06`
+  for VEX, `0xE7` for EVEX, from SDM Vol. 2A §2.8 and Table 2-39 of §2.7.11.1, rev. 093).
+* `faultM_user` (CR0 `0x80050033`, CR4 `0x40620`, XCR0 `0x2E7`) shows no form faults under the
+  pin; `pinned_xsave_enabled` replaces `osxsave_gap`; `faultM_osxsave0`, `faultM_xcr0`,
+  `execM_osxsave0`, `xstepM_osxsave0` and `vmovdqu32_xsave_faults` show the check is live;
+  `faultM_old_pin` shows that under the round-3 pin every VEX/EVEX cell would now fault and the
+  legacy cells would not.
+* Tested: `test/u2/ref/faults.py` (the fault table of the independent reference's README) agrees
+  with `faultM` on all 131,584 points of a CR0/CR4/XCR0 grid; `test/hw/r4-S/PinCheck.lean`
+  runs `xstepM` on the 26 cells under four CR4/XCR0 values.
+
+The model's own VEX/EVEX paths still omit the check: issue I-160.
