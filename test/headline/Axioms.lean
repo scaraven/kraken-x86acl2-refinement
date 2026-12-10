@@ -90,6 +90,7 @@ import KrakenRefinement.Manual.Agree
 import KrakenRefinement.Manual.Witness
 import KrakenRefinement.Manual.Sim.LegacyDispatch
 import KrakenRefinement.Manual.WitnessLegacy
+import KrakenRefinement.Manual.Sim.EvexDispatch
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -2170,3 +2171,9 @@ end ConcreteAddrAnyX
 #check_std_axioms KrakenRefinement.Manual.l_post
 #check_std_axioms KrakenRefinement.Manual.l_steps
 #check_std_axioms KrakenRefinement.Manual.headline_extM_l_witness
+-- Stage U2 pass 3: the model fails on every EVEX instruction
+#check_std_axioms KrakenRefinement.Manual.evex_0f_err
+#check_std_axioms KrakenRefinement.Manual.evex_0f38_err
+#check_std_axioms KrakenRefinement.Manual.evex_0f3a_err
+#check_std_axioms KrakenRefinement.Manual.evex_decode_err
+#check_std_axioms KrakenRefinement.Manual.xstep_none_evex

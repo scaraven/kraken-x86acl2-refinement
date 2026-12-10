@@ -454,3 +454,4 @@ import KrakenRefinement.Manual.Agree
 import KrakenRefinement.Manual.Witness
 import KrakenRefinement.Manual.Sim.LegacyDispatch
 import KrakenRefinement.Manual.WitnessLegacy
+import KrakenRefinement.Manual.Sim.EvexDispatch
