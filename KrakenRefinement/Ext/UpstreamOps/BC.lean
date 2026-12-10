@@ -88,42 +88,54 @@ theorem vexA_not_upstreamOp : ∀ i, Sim.VexA.S_vexA i → upstreamOpB i = false
 operand's base for the `vmovaps`/`vmovdqa`/BMI2 forms (upstream operations), so those also split
 `bo : Option Reg64`. -/
 
-theorem a32_sseMovLoadA32_not_upstreamOp : ∀ i, Sim.AddrAny32X.SseMovLoadA32 i → upstreamOpB i = false := by
+theorem a32_sseMovLoadA32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.SseMovLoadA32 i → upstreamOpB i = false := by
   upstream_guard
 
-theorem a32_sseMovStoreA32_not_upstreamOp : ∀ i, Sim.AddrAny32X.SseMovStoreA32 i → upstreamOpB i = false := by
+theorem a32_sseMovStoreA32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.SseMovStoreA32 i → upstreamOpB i = false := by
   upstream_guard
 
-theorem a32_sseArithMA32_not_upstreamOp : ∀ i, Sim.AddrAny32X.SseArithMA32 i → upstreamOpB i = false := by
+theorem a32_sseArithMA32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.SseArithMA32 i → upstreamOpB i = false := by
   upstream_guard
 
-theorem a32_vexMovLoad32_not_upstreamOp : ∀ i, Sim.AddrAny32X.VexMovLoad32 i → upstreamOpB i = false := by
+theorem a32_vexMovLoad32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.VexMovLoad32 i → upstreamOpB i = false := by
   upstream_guard
 
-theorem a32_vexMovStore32_not_upstreamOp : ∀ i, Sim.AddrAny32X.VexMovStore32 i → upstreamOpB i = false := by
+theorem a32_vexMovStore32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.VexMovStore32 i → upstreamOpB i = false := by
   upstream_guard
 
-theorem a32_vpadddMXA32_not_upstreamOp : ∀ i, Sim.AddrAny32X.VpadddMXA32 i → upstreamOpB i = false := by
+theorem a32_vpadddMXA32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.VpadddMXA32 i → upstreamOpB i = false := by
   upstream_guard
 
-theorem a32_vpadddMYA32_not_upstreamOp : ∀ i, Sim.AddrAny32X.VpadddMYA32 i → upstreamOpB i = false := by
+theorem a32_vpadddMYA32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.VpadddMYA32 i → upstreamOpB i = false := by
   upstream_guard
 
-theorem a32_mulxM64A32_not_upstreamOp : ∀ i, Sim.AddrAny32X.MulxM64A32 i → upstreamOpB i = false := by
+theorem a32_mulxM64A32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.MulxM64A32 i → upstreamOpB i = false := by
   upstream_guard
 
-theorem a32_mulxM32A32_not_upstreamOp : ∀ i, Sim.AddrAny32X.MulxM32A32 i → upstreamOpB i = false := by
+theorem a32_mulxM32A32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.MulxM32A32 i → upstreamOpB i = false := by
   upstream_guard
 
-theorem a32_vexMovALoad32_not_upstreamOp : ∀ i, Sim.AddrAny32X.VexMovALoad32 i → upstreamOpB i = false := by
+theorem a32_vexMovALoad32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.VexMovALoad32 i → upstreamOpB i = false := by
   upstream_guard
   all_goals (subst_vars; cases (‹Option Reg64›) <;> exact rfl)
 
-theorem a32_vexMovAStore32_not_upstreamOp : ∀ i, Sim.AddrAny32X.VexMovAStore32 i → upstreamOpB i = false := by
+theorem a32_vexMovAStore32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.VexMovAStore32 i → upstreamOpB i = false := by
   upstream_guard
   all_goals (subst_vars; cases (‹Option Reg64›) <;> exact rfl)
 
-theorem a32_bmi2MA32_not_upstreamOp : ∀ i, Sim.AddrAny32X.Bmi2MA32 i → upstreamOpB i = false := by
+theorem a32_bmi2MA32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.Bmi2MA32 i → upstreamOpB i = false := by
   rintro i (⟨d, c, bo, ix, e, rfl⟩ | ⟨d, c, bo, ix, e, rfl⟩ | ⟨d, c, bo, ix, e, rfl⟩ |
     ⟨d, c, bo, ix, e, rfl⟩ | ⟨d, c, bo, ix, e, rfl⟩ | ⟨d, c, bo, ix, e, rfl⟩ |
     ⟨d, bo, ix, e, v, rfl⟩ | ⟨d, bo, ix, e, v, rfl⟩) <;> cases bo <;> rfl
