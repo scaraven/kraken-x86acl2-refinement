@@ -288,6 +288,25 @@ registers `rax`, `rcx`, `r9`, `r15` and the immediates 0, 1, 7, 31, 63, 127, 255
   are the absolute rows at address size 32: the AT&T text cannot show the address size there,
   and `encodeAt`'s bytes are the assembler's with a `67` prefix in front (cause F4 above).
 
+## Stage U2 (round 3): the 26 register forms with hand-written semantics (`test/genc/u2/`)
+
+Stage U2 added the encoder arms `u2Forms` (`KrakenRefinement/Encoder/Vex.lean`) for the register
+forms of `pshufb`, `palignr`, `pblendw`, `sha256rnds2`, `sha256msg1`, `sha256msg2`, VEX
+`vmovd`/`vmovq` and `vpsrld` by an immediate, and EVEX `vmovdqu32`, `vmovdqa32`, `vprord`,
+`vpternlogd` and `vpsrld zmm`. `Rows.lean` prints 2,009 rows: the six legacy operations over 48
+register pairs and seven immediates; the VEX moves with all 16 general registers; `vmovq` and
+`vpsrld` over 48 pairs, with `{vex3}` rows; the EVEX operations at three widths over 96 register
+triples from 0-31; 192 `vmovdqu32`/`vmovdqa32` register moves under the `swap` hint, written
+`vmovdqu32.s`/`vmovdqa32.s` so that both assemblers emit the `7F` form; and 9 control rows.
+`check.py` (command in its header) assembles each text with GNU as 2.42 and LLVM MC; result
+`check.out`:
+* GNU as and LLVM MC each agree with the encoder on 2,000 rows (the 192 `swap` rows byte-equal to
+  the encoder's `7F` bytes) and differ on none.
+* The 9 control rows are `enc-none,asm-accepts` by design: memory operands, xmm16 and up in
+  VEX-only forms, and EVEX `vpsrld` on xmm, which the encoder refuses.
+* The first run found that both assemblers write `vmovq xmm, xmm` as `66 0F D6` when only that
+  form fits the two-byte VEX prefix; the encoder now does the same.
+
 ## Caveats
 
 * Two seeds (1 and 2), 3000 instructions and 600 data words each. Shapes outside the generator

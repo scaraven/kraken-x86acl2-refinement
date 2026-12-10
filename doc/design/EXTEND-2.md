@@ -194,6 +194,9 @@ a memory source, and no 8- or 16-bit form, is in `S_extX`. `btc`, `xchg`, `vmova
   started: no hardware vectors yet. The ymm stores (2 cells) stay out for I-7.
 - `btc` belongs to stage S3.
 
+Round 3: the bit counts at address size 32 were done by stage T5, `xchg` by stage T1, the BMI2
+memory sources and `vmovaps`/`vmovdqa` by stage T2 ([EXTEND-3.md](EXTEND-3.md)).
+
 **Note for later stages: cost of the guard file.** `KR/Ext/UpstreamOps.lean` costs about 56 to
 86 CPU-s and 2.3 GB after S1 (`/usr/bin/time lake env lean`, the higher figure on a loaded host),
 most of it `extX_not_upstreamOp`, whose proof case-splits over every disjunct of `S_extX` and so
@@ -421,7 +424,7 @@ Size: 715 counted lines (`Exec16` 268, `Forms16` 249, `Classify16` 27, `Sound16`
 `Bts16.lean` 14, `Ext/Bts16.lean` 43, `Ext/Bts16Witness.lean` 95).
 
 **Not done.** `btc` and `bts` with a memory base (bit-string addressing) and `btc` with a memory
-source.
+source. (Round 3, stage T4: `btc [m], imm8` done; `btc [m], r` not done, I-110 and I-111.)
 
 ## Stage S4 as landed (read-modify-write: the memory-operand family, ALU, unary, shifts and rotates)
 
@@ -1237,6 +1240,9 @@ list landed as `S_narrowCarry`, `S_narrowMul` and `S_narrowImul`, above):
 | `lea r16` | 1 | about half a day |
 | `push`/`pop` W16 | 2 | recorded only, as the brief asks |
 
+Round 3 did every row of this table: `shld`/`shrd` W16 in stage T4, the others in stage T3
+([EXTEND-3.md](EXTEND-3.md)).
+
 Counted as §1.7 counts, S6 landed 24 of the 40 cells in its brief that were to be proved (42
 with the two recorded-only `push`/`pop` cells): the 10 shift cells, the 8 `adc`/`sbb` cells, the
 4 one-operand `mul`/`imul` cells and the 2 two- and three-operand `imul` W16 cells. The list is
@@ -1570,7 +1576,8 @@ forms is covered only vacuously except through an `rsp` index (as in every `MemI
   cells with a base-register-or-none (absolute, index-only) predicate in S_addrAny: 39 of 39").
 - *Not done*: the 20 `Enc.encX` cells at address size 32 (unchanged estimate, about 1 day); the bit
   counts (I-70, admitted at address size 64 in review round 1; address size 32 open); eip-relative
-  operands (no Kraken encoding).
+  operands (no Kraken encoding). Done in round 3: the 20 `Enc.encX` cells by stage T2, the bit
+  counts at address size 32 by stage T5 ([EXTEND-3.md](EXTEND-3.md)).
 
 ### How to extend a memory form to address size 32 with any operand
 
@@ -1724,23 +1731,23 @@ From the stages' not-done lists, with their estimates where the stage gave one.
 
 | item | cells or variants | stage | estimate, blocker |
 |---|---|---|---|
-| `xchg` r,r at W8-W64 | 4 cells | S1 | about one day; hardware vectors agree |
-| `xchg [m], r` | 4 cells | S1 | needs the read-modify-write library (now there, S4); whether the model's `x86_xchg` matches Kraken without a LOCK assumption was not examined; no estimate |
-| `rorx shlx shrx sarx` with a memory source | 8 cells | S1 | about one day; `rorx` (map `0F3A`) needs a VEX memory decode; no memory hardware vectors yet |
-| `vmovaps`, `vmovdqa` (xmm and ymm register-register, loads, xmm stores) | 10 cells | S1 | not started, no hardware vectors; no estimate. Their ymm stores (2) stay out for I-7 |
-| `bts`/`btc` with a memory base (bit-string addressing), `btc` with a memory source | not counted | S3 | no estimate |
-| `shld`/`shrd` W16, register | 4 cells | S4b, S6 | about one day: for counts above 16 the model's `undef_read` result must be matched with Kraken's undefined word |
-| `shld`/`shrd` W16, memory | 4 cells | S4b | as above; no estimate |
-| `movsx r16←r8`; `movzx r16←r8`, `r64←r8`, `r64←r16` | 4 cells | S6 | about half a day |
-| `mov` W8/W16 r,r and r,imm | 4 cells | S6 | about half a day |
-| `mov` W8/W16 r,[m] loads | 2 cells | S6 | not swept on hardware, not started |
-| `cmovcc` W16 r,r | 1 cell | S6 | about half a day |
-| `bt` W16, register and immediate offset | 2 cells | S6 | about half a day, reusing E11's `bt` |
-| `lea r16` | 1 cell | S6 | about half a day |
-| `push`/`pop` W16 | 2 cells | S6 | recorded only |
-| the 20 `Enc.encX` memory cells at address size 32 | 20 variants | S7 | about one day: an `encX` twin of `enc_ashape_ix32` and `p4 = true` twins of the vector runs |
-| the 12 bit-count memory cells at address size 32 | 12 variants (base register), 12 more base-less | S7 | the guard `not_extX_upstream_ops` states them out; no estimate |
-| the read-modify-write cells of S4 and S4b at the other modes | 170 cells: rip-relative and base-less (340 variants) and address size 32 | S4, S4b, S7 | not restated over any addressing mode; S7's "How to extend a memory form to all modes" and "… to address size 32 with any operand" apply (one address for the load and the store); no estimate |
+| `xchg` r,r at W8-W64 | 4 cells | S1 | about one day; hardware vectors agree. **Done in round 3, stage T1** (`S_xchg`) |
+| `xchg [m], r` | 4 cells | S1 | needs the read-modify-write library (now there, S4); whether the model's `x86_xchg` matches Kraken without a LOCK assumption was not examined; no estimate. **Done in round 3, stage T1** (`S_xchg`, every operand; no LOCK assumption needed) |
+| `rorx shlx shrx sarx` with a memory source | 8 cells | S1 | about one day; `rorx` (map `0F3A`) needs a VEX memory decode; no memory hardware vectors yet. **Done in round 3, stage T2** (`S_vexA`; address size 32 in `S_addrAny32X`) |
+| `vmovaps`, `vmovdqa` (xmm and ymm register-register, loads, xmm stores) | 10 cells | S1 | not started, no hardware vectors; no estimate. Their ymm stores (2) stay out for I-7. **Done in round 3, stage T2** (`S_vexA`, `S_addrAny32X`); the ymm stores stay out |
+| `bts`/`btc` with a memory base (bit-string addressing), `btc` with a memory source | not counted | S3 | no estimate. **Round 3, stage T4:** `btc [m], imm8` done (`S_t4BtcM`); `btc [m], r` not done (I-110, I-111); `bts [m]` and `btc r, [m]` are not forms (no Kraken AST, no x86 encoding) |
+| `shld`/`shrd` W16, register | 4 cells | S4b, S6 | about one day: for counts above 16 the model's `undef_read` result must be matched with Kraken's undefined word. **Done in round 3, stage T4** (`S_t4Shxd16`) |
+| `shld`/`shrd` W16, memory | 4 cells | S4b | as above; no estimate. **Done in round 3, stage T4** (`S_t4Shxd16M`) |
+| `movsx r16←r8`; `movzx r16←r8`, `r64←r8`, `r64←r16` | 4 cells | S6 | about half a day. **Done in round 3, stage T3** (`S_t3`) |
+| `mov` W8/W16 r,r and r,imm | 4 cells | S6 | about half a day. **Done in round 3, stage T3** (`S_t3`) |
+| `mov` W8/W16 r,[m] loads | 2 cells | S6 | not swept on hardware, not started. **Done in round 3, stage T3** (`S_t3`) |
+| `cmovcc` W16 r,r | 1 cell | S6 | about half a day. **Done in round 3, stage T3** (`S_t3`) |
+| `bt` W16, register and immediate offset | 2 cells | S6 | about half a day, reusing E11's `bt`. **Done in round 3, stage T3** (`S_t3`) |
+| `lea r16` | 1 cell | S6 | about half a day. **Done in round 3, stage T3** (`S_t3`) |
+| `push`/`pop` W16 | 2 cells | S6 | recorded only. **Done in round 3, stage T3** (`Push16`, `Pop16` in `S_t3`) |
+| the 20 `Enc.encX` memory cells at address size 32 | 20 variants | S7 | about one day: an `encX` twin of `enc_ashape_ix32` and `p4 = true` twins of the vector runs. **Done in round 3, stage T2** (`S_addrAny32X`, base register or none) |
+| the 12 bit-count memory cells at address size 32 | 12 variants (base register), 12 more base-less | S7 | the guard `not_extX_upstream_ops` states them out; no estimate. **Done in round 3, stage T5** (`S_bitCountAny32`; guard narrowed) |
+| the read-modify-write cells of S4 and S4b at the other modes | 170 cells: rip-relative and base-less (340 variants) and address size 32 | S4, S4b, S7 | not restated over any addressing mode; S7's "How to extend a memory form to all modes" and "… to address size 32 with any operand" apply (one address for the load and the store); no estimate. **Done in round 3, stage T5** (`S_rmwAny`, `S_rmwAny32`: 340 + 340 variants) |
 | eip-relative operands | — | S7 | not possible: Kraken's encoder has no rip base at address size 32 |
 | a Kraken step through a headline for the store and read-modify-write forms and the aligned SSE moves at the new modes, and for 11 of the 12 bit counts there | — | S7 | they rest on the classifier tests, `addrAnyProg_encodes` and the vectors |
 
@@ -1749,4 +1756,7 @@ memory at W8/W16 (4); 2/3-operand `imul` W16 with a memory source (2); 8- and 16
 `cl`, register and memory (16; I-6); `shld`/`shrd` W16 (8); `movsx` r16 (2); `movzx` r16 and
 r64←r8/r16 (4); `mov` W8/W16 (6); `cmovcc` W16 (2); `setcc [m8]` (1); `push`/`pop` (8); `lea r16`
 (1); `bt` W16 (2); `bswap r16` (1; Kraken `undefined`); the ymm stores (2; I-7). The rows of the
-table above that are §1.7 cells are a subset of these.
+table above that are §1.7 cells are a subset of these. **Round 3** proved 34 of them (stage T3
+20, stage T4 14: the `mul`/`imul` memory, `shld`/`shrd` W16, `movsx`/`movzx`, `mov` W8/W16,
+`cmovcc` W16, `setcc [m8]`, `lea r16`, `bt` W16 rows and 2 of the 8 `push`/`pop` cells); 25
+remain ([EXTEND-3.md](EXTEND-3.md), "Round 3 as integrated").

@@ -37,9 +37,15 @@ source, and `shlx`, `sarx`, `shrx`, `rorx` with register operands; stage S3 `btc
 destination at W64/W32/W16; stage S7 the bit counts at every address-size-64 memory operand.
 Since S1, `Enc.enc` encodes `tzcnt`, `lzcnt`, `popcnt`, `bsr` and `xchg`, and `Enc.encX` encodes
 `rorx`, `shlx`, `shrx`, `sarx`, `vmovaps` and `vmovdqa`; since S3, `Enc.enc` encodes `btc` with a
-register destination. `xchg`, `vmovaps`, `vmovdqa` and the other forms named in
-`not_extX_upstream_ops` are still in no set. Appendix 5's `operationForms` and `avxForms` entries
-also describe the state at the port.
+register destination. Extension round 3 (`doc/design/EXTEND-3.md`, "Round 3 as integrated")
+narrowed the guard again: stage T1 for `xchg` (two registers; memory at address size 64, or with
+a base register or no base at address size 32), stage T2 for `shlx`, `sarx`, `shrx`, `rorx` with a
+memory source and for `vmovaps`/`vmovdqa` (register-register, loads, xmm stores; address sizes 64
+and 32), stage T4 for `btc [b + ix + e], imm8` at address size 64, and stage T5 for the bit counts
+at address size 32 (no `rip` base). Since T4, `Enc.enc` also encodes `btc` with a memory
+destination. The forms still named in `not_extX_upstream_ops` (among them `btc [m], r`, the ymm
+stores of `vmovaps`/`vmovdqa`, and address size 16) are in no set. Appendix 5's `operationForms`
+and `avxForms` entries also describe the state at the port.
 
 Why `step1 Host.exe Host.gotSlot` is the same predicate as the fork's `step1 Host.exe`: under
 `[Host]` the fork's `Labels` instance was `Host.exe.labels Host.gotSlot`, and upstream's `step1`

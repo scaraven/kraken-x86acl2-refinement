@@ -62,8 +62,9 @@ existing statement changed. The conclusions below are the plan's.
      only the low 128 bits and zeroes the upper 16 bytes (new issue **I-7**, §3.5). The
      ymm stores are not counted in the 216.
 2. **Corrections to the provisional grouping** (`CONTEXT.md`):
-   - (a) **C needs no change to R.** The model's VEX path never reads CR4.OSXSAVE, and the model
-     has no XCR0 register (§4.1). C is "needs VEX encoder code", not "needs a new pin".
+   - (a) **C needs no change to R.** The model's VEX path never reads CR4.OSXSAVE or XCR0
+     (§4.1; the state holds XCR0 as `ctrs[16]`, correction of round 3). C is "needs VEX encoder
+     code", not "needs a new pin".
    - (b) `rcl`/`rcr` at 32 and 64 bits move from B to A. The undefined OF uses the existing
      ∀-instantiation pattern, and these widths are outside I-6 (§1.1 A-5).
    - (c) `rcl`/`rcr` at 8 and 16 bits join I-6 in B (`Out/RotatesSpec.lean:36-62, 64-91,
@@ -268,13 +269,29 @@ these operations; §1.7 lists the rest.
 
 | group | item | why |
 |---|---|---|
-| D | `pshufb palignr pblendw sha256rnds2 sha256msg1 sha256msg2 adcx adox` | 0F 38 / 0F 3A → `unimplemented_three_byte_opcode` (`TwoByte:3152/3166`), which is `x86_model_error` |
-| D | `subps addps` | 0F 58/5C → `unimplemented_x86_addps…` (`TwoByte:4173/4663`); VEX 58/5C → model_error |
+| D | `pshufb palignr pblendw sha256rnds2 sha256msg1 sha256msg2 adcx adox` | 0F 38 / 0F 3A → `unimplemented_three_byte_opcode` (`TwoByte:3152/3166`), which is `x86_model_error` (a gap in the translator's slice, see below) |
+| D | `subps addps` | 0F 58/5C → `unimplemented_x86_addps…` (`TwoByte:4173/4663`); VEX 58/5C → model_error (a gap in the translator's slice, see below) |
 | D | `vmovIn vmovOut vmovq` (vmovd/vmovq) | VEX 0F 6E/7E/D6 → model_error (`brief/tools/vex0f.txt`) |
 | D | `vpsrld` | VEX 0F 72 → model_error |
 | D | `vmovdqu32 vmovdqa32 vprord vpternlogd`, and every zmm form | the EVEX dispatch has no instruction |
 | D | legacy SSE at ymm or zmm | not encodable |
-| E | `div idiv bsf bsr tzcnt lzcnt popcnt xchg cmpxchg movbe cmps scas lods andn blsi rorx sarx shlx shrx` | in the model, not in Kraken's `Operation` (`Syn:193-253`), so no Kraken program contains them. (Pointer, 2026-12-09: upstream Kraken has `bsr tzcnt lzcnt popcnt xchg rorx sarx shlx shrx`, and `btc`; round 2 proved forms of all but `xchg`, [EXTEND-2.md](EXTEND-2.md) stages S1, S3, S7.) |
+| E | `div idiv bsf bsr tzcnt lzcnt popcnt xchg cmpxchg movbe cmps scas lods andn blsi rorx sarx shlx shrx` | in the model, not in Kraken's `Operation` (`Syn:193-253`), so no Kraken program contains them. (Pointer, 2026-12-09: upstream Kraken has `bsr tzcnt lzcnt popcnt xchg rorx sarx shlx shrx`, and `btc`; round 2 proved forms of all but `xchg`, [EXTEND-2.md](EXTEND-2.md) stages S1, S3, S7; round 3 stage T1 proved `xchg`, [EXTEND-3.md](EXTEND-3.md).) |
+
+**Where the D gaps are (correction of round 3).** The first two D rows are gaps in the Sail
+translator's slice of ACL2 x86isa, not instructions missing from ACL2:
+- `adcx`/`adox` exist in ACL2 x86isa (since commit 00a21a525c, "Add adcx, adox, blsi
+  instructions") and are translated (`x86_adcx_adox`, `Out/ArithAndLogic.lean:91`), but no step
+  reaches them: the 0F 38 / 0F 3A maps go to the stub
+  `unimplemented_three_byte_opcode_decode_and_execute` (`Out/OpcodeExt.lean:236`), a
+  `x86_model_error`. The same stub stops `pshufb`, `palignr`, `pblendw` and the SHA
+  instructions.
+- legacy `addps`/`subps` are implemented in ACL2 x86isa through its RTL floating-point library,
+  which the translator cannot handle, so the translation has the stub
+  `unimplemented_x86_addps_subps_mulps_divps_maxps_minps_op_en_rm` (`Out/Auxiliary.lean:182`).
+Round 3 stage U2 gave the register forms of `pshufb`, `palignr`, `pblendw`, the SHA instructions,
+VEX `vmovd`/`vmovq`, VEX `vpsrld` by an immediate and four EVEX operations hand-written SDM
+semantics and proved them over the extended step `xstepM` (`headline_extM`,
+[EXTEND-3.md](EXTEND-3.md), "Stage U2 as landed"); the model itself is unchanged.
 
 A D form makes the refinement unprovable. The model stops with `x86_model_error`, so no `σ'`
 exists, while Kraken has a defined step. Kraken's own `unimplemented` cases are different: 8-bit
@@ -1089,8 +1106,12 @@ model does not, and report I-7 upstream together with I-6.
     and all three pass under R's pins.
 - `_get_cr4bits_osxsave` is read only at `TwoByteOpcodesDispatch.lean:432, 453, 8905, 8953, 9024`
   (xgetbv, xsetbv, xsave/xrstor). None of these is a Kraken operation.
-- The model has no XCR0 register. The `Register` inductive (`Out/Defs.lean:270-310`) has none,
-  and only the type `xcr0bits` exists (`Defs.lean:160`).
+- The model's `Register` inductive (`Out/Defs.lean:270-310`) has no XCR0 entry, and only the type
+  `xcr0bits` exists (`Defs.lean:160`). **Correction (round 3, stage U2):** the state does hold
+  XCR0, as `ctrs[16]` (`Defs.lean:344`, a 17-entry `ctrs`; the index of ACL2 x86isa's `*XCR0*` at
+  78cd95e). R pins it to 0 (`userInitVal`), and the model's handlers for Kraken's operations do
+  not read it, so the conclusion below stands. Earlier versions of this section said "the model
+  has no XCR0 register", which was wrong. See `issues/131-manual-osxsave-xcr0/`.
 
 **Conclusion.** Under the current R (`userInitVal`: CR4 = 0x620, OSXSAVE = 0,
 `KR/Statement/Defs.lean:222`), every C form executes in the model. Provability needs no R change.
@@ -1122,7 +1143,7 @@ hardware under the pin.
 **D-K options.**
 - **(a) Keep the pin and document the gap.** Default. No cost.
 - **(b) Generalise the pin.** Make `userInitVal`'s CR4 a parameter `cr4 ∈ {0x620, 0x40620}`
-  (only OSXSAVE added; XCR0 does not exist in the model). This changes `UserMode64`, which every
+  (only OSXSAVE added; XCR0, `ctrs[16]`, stays 0 because no handler on these paths reads it). This changes `UserMode64`, which every
   proof uses through `R.mode`. The ctrs literal is used in proofs only in
   `KR/Model/Mode.lean:45-47` (`UserMode64.ctrs`) and `:64-76`
   (`alignment_checking_enabled_p_run`). `userInitVal` is also used in `Model/Witness`,
@@ -1314,8 +1335,8 @@ E13a 4, E13b 8, E14 4, E15 6, EL 0 (step1 route), E0 0: 208.
 - **The D-P residue** of §1.7: the 269 further cells at address size 64 (178 of them the
   read-modify-write memory family) were not planned and are not proved (decision D-P: leave out,
   record).
-- **Beyond the plan**: no D form (§1.6: the model has no semantics for it) and no E form (not a
-  Kraken operation).
+- **Beyond the plan**: no D form (§1.6: the translated model has no semantics for it; round 3
+  stage U2 later proved some register forms over `xstepM`) and no E form (not a Kraken operation).
 
 ### 5.2 The pilot (measured)
 
