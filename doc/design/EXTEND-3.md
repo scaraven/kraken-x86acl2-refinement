@@ -86,12 +86,78 @@ Kraken agree, the model writes 16 bytes and zeroes (excluded). Every BMI2 memory
 The CPU-feature assumption is unchanged (§3.8 of `doc/DESIGN.md`: BMI1, LZCNT, POPCNT, BMI2;
 `vmovaps`/`vmovdqa` are AVX, which every VEX form of `S_C` already needs).
 
+### Item 3 (pass 2): the `Enc.encX` memory forms at address size 32
+
+**What is proved.** Batch `S_addrAny32X` (`KR/Sim/Forms/AddrAny32X.lean`), appended to `S_C` after
+`S_vexA` with its arm in `instrSim_C`: 34 cells at address size 32 (`Instr.avx .W32 …`,
+`Instr.regular .W32 …`; the encoder's `67` prefix first), each with a base register or none, any
+index, any displacement (there is no rip-relative operand at address size 32: the encoder
+refuses it, and the predicates state the base as `Option.map RegOrRip.reg bo`):
+* S7's 20 cells of `S_addrAnyX`: `movups`/`movaps`/`movdqu`/`movdqa` loads and stores
+  (`SseMovLoadA32`, `SseMovStoreA32`), `paddd`, `pshufd` (`SseArithMA32`), `vmovups`/`vmovdqu` xmm
+  and ymm loads and xmm stores (`VexMovLoad32`, `VexMovStore32`), `vpaddd` xmm/ymm
+  (`VpadddMXA32`, `VpadddMYA32`), `mulx` r64/r32 (`MulxM64A32`, `MulxM32A32`);
+* this stage's 14 memory cells: `vmovaps`/`vmovdqa` xmm and ymm loads and xmm stores
+  (`VexMovALoad32`, `VexMovAStore32`), `shlx`/`sarx`/`shrx`/`rorx` at 64 and 32 bits
+  (`Bmi2MA32`).
+
+Count: `grep -c '=> true' KrakenRefinement/Sim/Forms/AddrAny32X.lean` prints 68, two classifier
+arms per cell (no base; a base register). Each row theorem (`instrSim_*A32Any`, `…X32`) is stated
+over every `mA : AddrExpr`; the batch predicates are their restriction to a non-rip base by
+`instrSim_mono` (the encoder lemma supplies `mA.base ≠ some .rip` inside the proof).
+
+**Encoder side** (`KR/Sim/Lib/AddrAny32X.lean`). `memMod32_ff`: `Enc.memMod .W32` emits
+`addrPre = [0x67]`, no forced REX, and the S7 shape `GShape` with the displacement literal
+`dispA32 A v` (S7 pass 4's `enc_ashape_ix32` for `Enc.withModRM`'s head); `enc_sseMemAny32` and
+`enc_vexMemAny32` (with a tail, for `pshufd`'s and `rorx`'s immediate) give
+`GShape L ad ([0x67] ++ …)` and `A.base ≠ some .rip`.
+
+**Model side.** The handlers read their operand at `p4 = (adr == 67)`; everything else is the
+address-size-64 proof. `test/hw/t2/tools/twin67.py` generates the `67` twins of the
+address-size-64 lemmas (`hadr : _get_prefixes_adr pf = 0x67#8`, the effective address at
+`p4 = true`, `select_segment_register_pf67`): `KR/Model/Lib/Vec67Vex.lean` (VEX decode of maps
+0F/0F38/0F3A with and without SIB, `vmov*`/`vmova*` load and store, `vpaddd`, `mulx`,
+`shx`/`rorx`) and `KR/Model/Lib/Sse67.lean` (legacy SSE load/store, `paddd`, `pshufd`, and the
+prefix vector `pfAF3` of `67 F3` with its scans `pre67_F3_run`, `pre67_F3_rex_run`; S4 had `67`,
+`67 REX`, `67 66`, `67 66 REX`). Decode: `decode_vex_m67` (`KR/Sim/Lib/Vec67Decode.lean`, maps
+1/2 after `67`), `decode_sse_m67` (`KR/Sim/Lib/Sse67Decode.lean`) and, for `rorx` (map 0F3A,
+always `C4`), `rorxMem_front32` (`KR/Sim/Forms/AddrAny32X/Bmi2.lean`). The effective address is
+`operand_any32` (S7 pass 4), `krAddrAny32` on Kraken's side. With no rip-relative operand the
+immediate's length does not move the address (`effective_addr_nib`, used for `pshufd` and
+`rorx`). `test/hw/t2/tools/conv32.py` drafts each form file from its S7/T2 address-size-64 file;
+the drafts were finished by hand.
+
+**Guard.** `S_addrAny32X` admits upstream operations (`vmovaps`/`vmovdqa`, BMI2), so
+`upstreamOpB` (`KR/Ext/UpstreamOps/Guard.lean`) became `!a32ProvedB i && upstreamOpM i`:
+`upstreamOpM` is the previous match unchanged, `a32ProvedB` matches the 14 cells × 2 base kinds
+(added as arms of the one match, they pushed the `simp [upstreamOpB]` proofs of
+`not_extX_upstream_ops` over the heartbeat limit). The ten conjuncts of `not_extX_upstream_ops`
+(and of its parts `not_extX_bmi2_mem_aw`, `not_extX_vmova_out`) that said "at `aw ≠ .W64`" became
+false at address size 32; each gained the hypothesis `aw ≠ .W32 ∨ m.base = some .rip` (the
+address-size-16 forms and the rip-relative operand at address size 32 stay excluded). Every
+other conjunct is byte-identical. `C_not_upstreamOp` gained `addrAny32X_not_upstreamOp`, which
+combines one lemma per form group (`a32_*_not_upstreamOp`, `KR/Ext/UpstreamOps/BC.lean`; the BMI2
+one by `rintro … <;> cases bo <;> rfl`, as `upstream_guard` would split every register).
+`vexA_le_extX` now uses `true_or` and `or_true` (its statement is unchanged).
+
+**Witness** (`KR/Ext/AddrAny32XWitness.lean`). `a32xProg` (all 34 cells, `a32xProg_classified`)
+and `addrAny32XB_rejects` (rip-relative at address size 32, ymm stores, address size 16, `mulx`
+at 16 bits), by kernel evaluation. `headline_extX_a32x_witness` applies `headline_extX` to
+`shlx r8, [ecx*4], rdx`; `rorx r10d, [esi + 8], 37`; `vmovaps xmm2, [0x600000]`;
+`movdqu xmm3, [esi]` (bytes from `Enc.encX`, `tvbImage_checkX`; `objdump` decodes them to these
+four), from rcx = 0xFFFFFFFF00180000, rsi = 0x5A5A5A5A00600000 (garbage in the upper halves),
+rdx = 68: r8 = 0x8078685F40302810, r10 = 0x48605C50, xmm2 and xmm3 low 128 bits `aaxXmm2`.
+
+**Hardware** (`test/hw/t2/a32/`, before the proofs). `run.sh WORKDIR > run.out`: `EmitA32.lean`
+(Kraken's and the model's results), `a32_hw.c` (S7's runner with the address registers carrying
+garbage in their upper halves), `check_a32.py` (independent restatement). 40 form rows × 5
+operands (`[esi]`, `[r13d + ecx*8 - 16]`, `[disp32]`, `[r9d + b + 0x100]` wrapping past 2^32,
+`[r12d*2 + 0x40 - b]`) × offsets 0, 4, 16, 32: `grep -vc '^#' test/hw/t2/a32/run.out` prints 800.
+Result: `{'agree': 690, 'gp-I9': 90, 'I-7': 20, 'FAIL': 0}`; the self-test makes 710 fail.
+`gp-I9`: misaligned `movaps`/`movdqa`/`paddd`/`pshufd`/`vmovaps`/`vmovdqa` (CPU #GP, Kraken
+refuses, the model completes, I-9); `I-7`: the ymm stores (excluded).
+
 **Not done.**
-* Item 3 of the stage, the 20 `Enc.encX` memory cells of `S_addrAnyX` at address size 32 (and
-  the new memory forms of this stage at address size 32). Under `Enc.encX` this needs an
-  address-size-32 twin of `enc_vexMemAny`/`enc_sseMemAny` (the `67` prefix before the VEX or
-  legacy prefix), the decode lemmas with `_get_prefixes_adr pf ≠ 0` for maps 1-3, and the
-  address-size-32 effective address for the vector handlers (S4's scalar `Addr32` library does
-  this for `Enc.enc` only). Not started; estimate one stage of the size of S7 pass 4.
-* `vmovaps`/`vmovdqa` ymm stores: excluded (I-7), as for `vmovups`/`vmovdqu`.
-* No new issue: the hardware run found no Kraken or model defect beyond I-7 and I-9.
+* `vmovaps`/`vmovdqa` (and `vmovups`/`vmovdqu`) ymm stores: excluded (I-7) at every address size.
+* Address size 16 and the 8/16-bit BMI2 forms: no encoding in `Enc.encX`; guarded.
+* No new issue: neither hardware run found a Kraken or model defect beyond I-7 and I-9.

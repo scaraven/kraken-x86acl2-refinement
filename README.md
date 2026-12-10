@@ -223,6 +223,9 @@ Each stage of round 3 is recorded in [doc/design/EXTEND-3.md](doc/design/EXTEND-
   xmm stores (upstream Kraken operations; the ymm stores stay out, I-7) and
   `shlx`/`sarx`/`shrx`/`rorx` with a memory source, at every address-size-64 operand; guard
   `not_extX_upstream_ops` narrowed; 640 hardware vectors (`test/hw/t2/vec/`), no new defect.
+  Pass 2 (34 cells, batch `S_addrAny32X` in `S_C`): S7's 20 vector/`mulx` memory cells and this
+  stage's 14 memory cells at address size 32 (`67` prefix; base register or none); guard narrowed
+  again (`a32ProvedB`); 800 hardware vectors (`test/hw/t2/a32/`), no new defect.
 
 ## Design
 
