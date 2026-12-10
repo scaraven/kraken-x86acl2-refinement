@@ -425,8 +425,8 @@ theorem instrSim_bsrRM32Any32 : InstrSimFor Enc.enc BsrRM32Any32 := by
       (by simp [hlen, ← hpc]) hC.1
 
 theorem instrSim_tzcntRM16Any32 : InstrSimFor Enc.enc TzcntRM16Any32 := by
-  bcm_sim_pre32 [0x66, 0xf3] (Or.inr (Or.inr (Or.inr rfl))) false .W16 0xbc tzcntM16Any32_instrEffect
-      load16_all 2
+  bcm_sim_pre32 [0x66, 0xf3] (Or.inr (Or.inr (Or.inr rfl))) false .W16 0xbc
+      tzcntM16Any32_instrEffect load16_all 2
     rme_size2_run 0xF3#8
   obtain ⟨p, ac, sg, o, cs, hexec⟩ := tzcnt_m16_exec_run_67 hm M n hn (by omega)
     (fun j hj => hcan j (by omega)) hs0 ha0 hW (hopr := ho0) hf (hrd := hrd) (hold := hdst)
@@ -441,8 +441,8 @@ theorem instrSim_tzcntRM16Any32 : InstrSimFor Enc.enc TzcntRM16Any32 := by
     (by simp [hlen, ← hpc]) hC.1
 
 theorem instrSim_lzcntRM16Any32 : InstrSimFor Enc.enc LzcntRM16Any32 := by
-  bcm_sim_pre32 [0x66, 0xf3] (Or.inr (Or.inr (Or.inr rfl))) false .W16 0xbd lzcntM16Any32_instrEffect
-      load16_all 2
+  bcm_sim_pre32 [0x66, 0xf3] (Or.inr (Or.inr (Or.inr rfl))) false .W16 0xbd
+      lzcntM16Any32_instrEffect load16_all 2
     rme_size2_run 0xF3#8
   obtain ⟨p, ac, sg, o, cs, hexec⟩ := lzcnt_m16_exec_run_67 hm M n hn (by omega)
     (fun j hj => hcan j (by omega)) hs0 ha0 hW (hopr := ho0) hf (hrd := hrd) (hold := hdst)
@@ -457,8 +457,8 @@ theorem instrSim_lzcntRM16Any32 : InstrSimFor Enc.enc LzcntRM16Any32 := by
     (by simp [hlen, ← hpc]) hC.1
 
 theorem instrSim_popcntRM16Any32 : InstrSimFor Enc.enc PopcntRM16Any32 := by
-  bcm_sim_pre32 [0x66, 0xf3] (Or.inr (Or.inr (Or.inr rfl))) false .W16 0xb8 popcntM16Any32_instrEffect
-      load16_all 2
+  bcm_sim_pre32 [0x66, 0xf3] (Or.inr (Or.inr (Or.inr rfl))) false .W16 0xb8
+      popcntM16Any32_instrEffect load16_all 2
     rme_size2_run 0xF3#8
   have hexec := popcnt_m16_exec_run_67 hm M n hn (by omega)
     (fun j hj => hcan j (by omega)) hs0 ha0 hW (hopr := ho0) hf (hrd := hrd) (hold := hdst)
@@ -472,7 +472,8 @@ theorem instrSim_popcntRM16Any32 : InstrSimFor Enc.enc PopcntRM16Any32 := by
     rfl rfl rfl (by simp [hlen, ← hpc]) hC.1
 
 theorem instrSim_bsrRM16Any32 : InstrSimFor Enc.enc BsrRM16Any32 := by
-  bcm_sim_pre32 [0x66] (Or.inr (Or.inr (Or.inl rfl))) false .W16 0xbd bsrM16Any32_instrEffect load16_all 2
+  bcm_sim_pre32 [0x66] (Or.inr (Or.inr (Or.inl rfl))) false .W16 0xbd bsrM16Any32_instrEffect
+      load16_all 2
     rme_size2_run 0x00#8
   by_cases hz : BitVec.ofInt 16 (Int.ofBytes bs1) = 0
   · obtain ⟨c, p, ac, sg, o, cs, hexec⟩ := bsr0_m16_exec_run_67 hm M n hn (by omega)

@@ -65,6 +65,21 @@ theorem rmwAny_not_upstreamOp : ∀ i, Sim.Rmw.S_rmwAny i → upstreamOpB i = fa
 
 theorem rmwAny32_not_upstreamOp : ∀ i, Sim.Rmw.S_rmwAny32 i → upstreamOpB i = false := by upstream_guard
 
+/-- By hand, not `upstream_guard`: `upstreamOpB` flags a bit count at address size 32 with a `rip`
+base, so each case splits the operand's base and closes the `rip` case by the batch's no-rip
+conjunct. -/
+theorem bitCountAny32_not_upstreamOp :
+    ∀ i, Sim.BitCount32.S_bitCountAny32 i → upstreamOpB i = false := by
+  intro i h
+  unfold Sim.BitCount32.S_bitCountAny32 at h
+  rcases h with h | h | h | h | h | h | h | h | h | h | h | h
+  all_goals
+    obtain ⟨d, ⟨bo, ix, e⟩, hb, rfl⟩ := h
+    rcases bo with _ | (r | _)
+    · rfl
+    · rfl
+    · exact absurd rfl hb
+
 /-- No instruction of `S_A` has an operation upstream Kraken added, except the forms stages S1 and
 S3 proved. -/
 theorem A_not_upstreamOp : ∀ i, S_A i → upstreamOpB i = false := by
@@ -96,6 +111,7 @@ theorem A_not_upstreamOp : ∀ i, S_A i → upstreamOpB i = false := by
     rmwShxd_not_upstreamOp,
     addrAny_not_upstreamOp,
     rmwAny_not_upstreamOp,
-    rmwAny32_not_upstreamOp]
+    rmwAny32_not_upstreamOp,
+    bitCountAny32_not_upstreamOp]
 
 end KrakenRefinement.Ext

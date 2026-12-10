@@ -14,7 +14,8 @@ import KrakenRefinement.Sim.Forms.AddrAny.Sound
   `addrAnyB_rejects` checks that the classifier rejects neighbouring forms outside the batch
   (address size 32 with a rip-relative operand: `movsx`, `movzx r64`, `mul`, `mov`, `lea`, which
   have no encoding; address size 16; `cmov r16`, `xor m64, imm`; the bit counts at address size
-  32 and at 8 bits, which stay out of `S_ext` (`Ext.not_extX_upstream_ops`)).
+  32, not in this batch (stage T5 admits them, but a `rip` base, in `S_bitCountAny32`), and at 8
+  bits, which stay out of `S_ext` (`Ext.not_extX_upstream_ops`)).
 -/
 
 namespace KrakenRefinement.Ext
