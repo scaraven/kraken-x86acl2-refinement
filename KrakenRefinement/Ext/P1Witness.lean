@@ -293,7 +293,7 @@ theorem popM16_first_step : Eventually step1C p1PopM16Post startP1PopM16 := by
 end
 
 /-- `headline_ext` on `p1Host` from `startP1PushI64` (PushI64, `push -128`): a model run of at least
-one step to a state `R`-related to a Kraken state satisfying `p1PushI64Post`. -/
+  one step to a state `R`-related to a Kraken state satisfying `p1PushI64Post`. -/
 theorem headline_ext_pushI64_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := p1Host
     ∃ σ, R Enc.enc (fun _ => {}) startP1PushI64 σ ∧
@@ -311,8 +311,8 @@ theorem headline_ext_pushI64_witness [SailChoice] (hne : Nonempty SailChoice.src
   subst this
   exact absurd hpost.1 (by decide +kernel)
 
-/-- `headline_ext` on `p1Host` from `startP1PushI16` (PushI16, `push word 0x1234`): a model run of at least
-one step to a state `R`-related to a Kraken state satisfying `p1PushI16Post`. -/
+/-- `headline_ext` on `p1Host` from `startP1PushI16` (PushI16, `push word 0x1234`): a model run of
+  at least one step to a state `R`-related to a Kraken state satisfying `p1PushI16Post`. -/
 theorem headline_ext_pushI16_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := p1Host
     ∃ σ, R Enc.enc (fun _ => {}) startP1PushI16 σ ∧
@@ -330,8 +330,8 @@ theorem headline_ext_pushI16_witness [SailChoice] (hne : Nonempty SailChoice.src
   subst this
   exact absurd hpost.1 (by decide +kernel)
 
-/-- `headline_ext` on `p1Host` from `startP1PushM64` (PushM64Any, `push qword [rsp + 8]`): a model run of at least
-one step to a state `R`-related to a Kraken state satisfying `p1PushM64Post`. -/
+/-- `headline_ext` on `p1Host` from `startP1PushM64` (PushM64Any, `push qword [rsp + 8]`): a model
+  run of at least one step to a state `R`-related to a Kraken state satisfying `p1PushM64Post`. -/
 theorem headline_ext_pushM64_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := p1Host
     ∃ σ, R Enc.enc (fun _ => {}) startP1PushM64 σ ∧
@@ -349,8 +349,9 @@ theorem headline_ext_pushM64_witness [SailChoice] (hne : Nonempty SailChoice.src
   subst this
   exact absurd hpost.1 (by decide +kernel)
 
-/-- `headline_ext` on `p1Host` from `startP1PushM16` (PushM16Any, `push word [rbx + rcx*2 + 4]`): a model run of at least
-one step to a state `R`-related to a Kraken state satisfying `p1PushM16Post`. -/
+/-- `headline_ext` on `p1Host` from `startP1PushM16` (PushM16Any, `push word [rbx + rcx*2 + 4]`): a
+  model run of at least one step to a state `R`-related to a Kraken state satisfying
+  `p1PushM16Post`. -/
 theorem headline_ext_pushM16_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := p1Host
     ∃ σ, R Enc.enc (fun _ => {}) startP1PushM16 σ ∧
@@ -368,8 +369,8 @@ theorem headline_ext_pushM16_witness [SailChoice] (hne : Nonempty SailChoice.src
   subst this
   exact absurd hpost.1 (by decide +kernel)
 
-/-- `headline_ext` on `p1Host` from `startP1PopM64` (PopM64Any, `pop qword [rsp]`): a model run of at least
-one step to a state `R`-related to a Kraken state satisfying `p1PopM64Post`. -/
+/-- `headline_ext` on `p1Host` from `startP1PopM64` (PopM64Any, `pop qword [rsp]`): a model run of
+  at least one step to a state `R`-related to a Kraken state satisfying `p1PopM64Post`. -/
 theorem headline_ext_popM64_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := p1Host
     ∃ σ, R Enc.enc (fun _ => {}) startP1PopM64 σ ∧
@@ -387,8 +388,8 @@ theorem headline_ext_popM64_witness [SailChoice] (hne : Nonempty SailChoice.src.
   subst this
   exact absurd hpost.1 (by decide +kernel)
 
-/-- `headline_ext` on `p1Host` from `startP1PopM16` (PopM16Any, `pop word [rbx + 2]`): a model run of at least
-one step to a state `R`-related to a Kraken state satisfying `p1PopM16Post`. -/
+/-- `headline_ext` on `p1Host` from `startP1PopM16` (PopM16Any, `pop word [rbx + 2]`): a model run
+  of at least one step to a state `R`-related to a Kraken state satisfying `p1PopM16Post`. -/
 theorem headline_ext_popM16_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := p1Host
     ∃ σ, R Enc.enc (fun _ => {}) startP1PopM16 σ ∧

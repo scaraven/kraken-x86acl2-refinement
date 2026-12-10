@@ -3193,7 +3193,8 @@ example := KrakenRefinement.Ext.headline_ext_popM64_witness (⟨()⟩ : Nonempty
 example := KrakenRefinement.Ext.headline_ext_popM16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteP1
 
--- Round 4, stage P1 (pass 2): `push [m]`, `pop [m]` at widths 64 and 16, address size 32 (`S_p1a32`)
+-- Round 4, stage P1 (pass 2): `push [m]`, `pop [m]` at widths 64 and 16, address size 32
+-- (`S_p1a32`)
 #check_std_axioms KrakenRefinement.Model.PushPop.pushm64_67_exec_run
 #check_std_axioms KrakenRefinement.Model.PushPop.pushm16_67_exec_run
 #check_std_axioms KrakenRefinement.Model.PushPop.popm64_67_exec_run

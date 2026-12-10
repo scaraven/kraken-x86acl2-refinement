@@ -174,7 +174,8 @@ theorem popm64_67_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   exact write_iptr_run hcn (by
     rw [get?_gprSet_of_not_gpr _ _ _ (by intro q; cases q <;> decide)]; exact hlog)
 
-/-- `8F /0` after decode with `67` (address size 32) at operand size 2 (prefix `66`, no REX.W), memory operand. -/
+/-- `8F /0` after decode with `67` (address size 32) at operand size 2 (prefix `66`, no REX.W),
+  memory operand. -/
 theorem popm16_67_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (hrip : σ.regs.get? .rip = some pc) (L n : Nat) (hn : n < 8) (hL : L + n ≤ 15)
     (hc : ∀ k ≤ L + n, Canonical (pc + BitVec.ofNat 64 k)) {pf : BitVec 52}

@@ -21,8 +21,8 @@ import KrakenRefinement.Sim.Forms.T3.Sound
   `cmovcc r16, [m]` at address size 32 and `cmovcc r32, [m]` (stage S5), `bts r16, imm8`
   (stage S3), `bt r32, imm8` (stage E11), `lea r16, m` at address size 32 (not covered),
   `lea r32, m` (stage S7), `setcc [m8]` at address size 32 (not covered), `setcc r8` (stage
-  C1), `push r64` and `pop r64` (stage C1), `pop word [m]` (not covered), a byte store at
-  address size 32 (not covered) and `mov word [m], r16` (stage S7).
+  C1), `push r64` and `pop r64` (stage C1), `pop word [m]` (stage P1, batch `S_p1`), a byte
+  store at address size 32 (not covered) and `mov word [m], r16` (stage S7).
 -/
 
 namespace KrakenRefinement.Ext

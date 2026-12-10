@@ -128,7 +128,8 @@ def p1PushM64A32Post (s : MachineState) : Prop :=
     Mem.loadBytes s.data.dmem 0x600010 8 = some [0x09, 0x1A, 0x2B, 0x3C, 0x4D, 0x5E, 0x6F, 0x70] ∧
     s.pc = Host.addrOf 1
 
-/-- Kraken: one step of `push qword [ebx + 8]` reads at 0x600008 (ebx + 8: the upper half of rbx is dropped) and stores at 0x600010. -/
+/-- Kraken: one step of `push qword [ebx + 8]` reads at 0x600008 (ebx + 8: the upper half of rbx is
+  dropped) and stores at 0x600010. -/
 theorem pushM64A32_first_step : Eventually step1C p1PushM64A32Post startP1PushM64A32 := by
   refine .step _ p1PushM64A32Post ?_ fun s h => .done _ h
   unfold step1C
@@ -157,7 +158,8 @@ def p1PushM16A32Post (s : MachineState) : Prop :=
     Mem.loadBytes s.data.dmem 0x600016 2 = some [0xC5, 0xD6] ∧
     s.pc = Host.addrOf 2
 
-/-- Kraken: one step of `push word [0x600004]` reads `c5 d6` at 0x600004 and stores it at 0x600016. -/
+/-- Kraken: one step of `push word [0x600004]` reads `c5 d6` at 0x600004 and stores it at
+  0x600016. -/
 theorem pushM16A32_first_step : Eventually step1C p1PushM16A32Post startP1PushM16A32 := by
   refine .step _ p1PushM16A32Post ?_ fun s h => .done _ h
   unfold step1C
@@ -186,7 +188,8 @@ def p1PopM64A32Post (s : MachineState) : Prop :=
     Mem.loadBytes s.data.dmem 0x600008 8 = some [0x81, 0x92, 0xA3, 0xB4, 0xC5, 0xD6, 0xE7, 0xF8] ∧
     s.pc = Host.addrOf 3
 
-/-- Kraken: one step of `pop qword [esp]` loads at 0x600000 and stores at 0x600008, the low 32 bits of the incremented rsp. -/
+/-- Kraken: one step of `pop qword [esp]` loads at 0x600000 and stores at 0x600008, the low 32 bits
+  of the incremented rsp. -/
 theorem popM64A32_first_step : Eventually step1C p1PopM64A32Post startP1PopM64A32 := by
   refine .step _ p1PopM64A32Post ?_ fun s h => .done _ h
   unfold step1C
@@ -212,8 +215,8 @@ def p1PopM16A32Post (s : MachineState) : Prop :=
     Mem.loadBytes s.data.dmem 0x60000A 2 = some [0x81, 0x92] ∧
     s.pc = Host.addrOf 4
 
-/-- Kraken: one step of `pop word [ecx*2 + 0x600000]` loads `81 92` at 0x600000 and stores it at 0x60000a (ecx*2 + 0x600000: the upper half of rcx
-is dropped). -/
+/-- Kraken: one step of `pop word [ecx*2 + 0x600000]` loads `81 92` at 0x600000 and stores it at
+  0x60000a (ecx*2 + 0x600000: the upper half of rcx is dropped). -/
 theorem popM16A32_first_step : Eventually step1C p1PopM16A32Post startP1PopM16A32 := by
   refine .step _ p1PopM16A32Post ?_ fun s h => .done _ h
   unfold step1C
@@ -227,8 +230,9 @@ theorem popM16A32_first_step : Eventually step1C p1PopM16A32Post startP1PopM16A3
 
 end
 
-/-- `headline_ext` on `p1a32Host` from `startP1PushM64A32` (PushM64A32, `push qword [ebx + 8]`): a model run of
-at least one step to a state `R`-related to a Kraken state satisfying `p1PushM64A32Post`. -/
+/-- `headline_ext` on `p1a32Host` from `startP1PushM64A32` (PushM64A32, `push qword [ebx + 8]`): a
+  model run of at least one step to a state `R`-related to a Kraken state satisfying
+  `p1PushM64A32Post`. -/
 theorem headline_ext_pushM64A32_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := p1a32Host
     ∃ σ, R Enc.enc (fun _ => {}) startP1PushM64A32 σ ∧
@@ -247,8 +251,9 @@ theorem headline_ext_pushM64A32_witness [SailChoice] (hne : Nonempty SailChoice.
   subst this
   exact absurd hpost.1 (by decide +kernel)
 
-/-- `headline_ext` on `p1a32Host` from `startP1PushM16A32` (PushM16A32, `push word [0x600004]`): a model run of
-at least one step to a state `R`-related to a Kraken state satisfying `p1PushM16A32Post`. -/
+/-- `headline_ext` on `p1a32Host` from `startP1PushM16A32` (PushM16A32, `push word [0x600004]`): a
+  model run of at least one step to a state `R`-related to a Kraken state satisfying
+  `p1PushM16A32Post`. -/
 theorem headline_ext_pushM16A32_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := p1a32Host
     ∃ σ, R Enc.enc (fun _ => {}) startP1PushM16A32 σ ∧
@@ -267,8 +272,8 @@ theorem headline_ext_pushM16A32_witness [SailChoice] (hne : Nonempty SailChoice.
   subst this
   exact absurd hpost.1 (by decide +kernel)
 
-/-- `headline_ext` on `p1a32Host` from `startP1PopM64A32` (PopM64A32, `pop qword [esp]`): a model run of
-at least one step to a state `R`-related to a Kraken state satisfying `p1PopM64A32Post`. -/
+/-- `headline_ext` on `p1a32Host` from `startP1PopM64A32` (PopM64A32, `pop qword [esp]`): a model
+  run of at least one step to a state `R`-related to a Kraken state satisfying `p1PopM64A32Post`. -/
 theorem headline_ext_popM64A32_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := p1a32Host
     ∃ σ, R Enc.enc (fun _ => {}) startP1PopM64A32 σ ∧
@@ -287,8 +292,9 @@ theorem headline_ext_popM64A32_witness [SailChoice] (hne : Nonempty SailChoice.s
   subst this
   exact absurd hpost.1 (by decide +kernel)
 
-/-- `headline_ext` on `p1a32Host` from `startP1PopM16A32` (PopM16A32, `pop word [ecx*2 + 0x600000]`): a model run of
-at least one step to a state `R`-related to a Kraken state satisfying `p1PopM16A32Post`. -/
+/-- `headline_ext` on `p1a32Host` from `startP1PopM16A32` (PopM16A32, `pop word [ecx*2 +
+  0x600000]`): a model run of at least one step to a state `R`-related to a Kraken state satisfying
+  `p1PopM16A32Post`. -/
 theorem headline_ext_popM16A32_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := p1a32Host
     ∃ σ, R Enc.enc (fun _ => {}) startP1PopM16A32 σ ∧
