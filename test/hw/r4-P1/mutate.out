@@ -1,4 +1,4 @@
 # hw.py compare --mutate {store,flag,reg} on the run of run.sh (self-test: every mutated vector is caught)
-{"mutation": "store", "classes": {"MODEL WRONG": 119, "mutation-not-applicable": 4}, "missing_results": 0, "model_frame_false": 0, "baseline_agree": {"store": 119}, "caught_among_baseline_agree": {"store": 119}}
-{"mutation": "flag", "classes": {"MODEL WRONG": 123}, "missing_results": 0, "model_frame_false": 0, "baseline_agree": {"CF": 18, "PF": 18, "AF": 18, "ZF": 18, "SF": 17, "DF": 17, "OF": 17}, "caught_among_baseline_agree": {"CF": 18, "PF": 18, "AF": 18, "ZF": 18, "SF": 17, "DF": 17, "OF": 17}}
-{"mutation": "reg", "classes": {"MODEL WRONG": 123}, "missing_results": 0, "model_frame_false": 0, "baseline_agree": {"reg:rsp": 123}, "caught_among_baseline_agree": {"reg:rsp": 123}}
+{"mutation": "store", "classes": {"MODEL WRONG": 123, "mutation-not-applicable": 4}, "missing_results": 0, "model_frame_false": 0, "baseline_agree": {"store": 123}, "caught_among_baseline_agree": {"store": 123}}
+{"mutation": "flag", "classes": {"MODEL WRONG": 127}, "missing_results": 0, "model_frame_false": 0, "baseline_agree": {"CF": 19, "PF": 18, "AF": 18, "ZF": 18, "SF": 18, "DF": 18, "OF": 18}, "caught_among_baseline_agree": {"CF": 19, "PF": 18, "AF": 18, "ZF": 18, "SF": 18, "DF": 18, "OF": 18}}
+{"mutation": "reg", "classes": {"MODEL WRONG": 127}, "missing_results": 0, "model_frame_false": 0, "baseline_agree": {"reg:rsp": 127}, "caught_among_baseline_agree": {"reg:rsp": 127}}

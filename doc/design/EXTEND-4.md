@@ -614,28 +614,33 @@ EXTEND-3 "Known gaps" and T3 "Not done" left 6 cells of the §1.7 `push`/`pop` r
 
 ### Hardware vectors (`test/hw/r4-P1/`, written first)
 
-`gen.py` writes `cases.tsv` (115 rows) and `cases-immlong.tsv` (8 rows, run with
+`gen.py` writes `cases.tsv` (119 rows) and `cases-immlong.tsv` (8 rows, run with
 `HW_HINT=immLong`); `run.sh` runs both through lockstep3's runner, compares CPU, Kraken and model
-(`hw.py`) and writes `run.out`, `cmp.jsonl.gz` and `mutate.out`. **123 vectors, all agree**:
+(`hw.py`) and writes `run.out`, `cmp.jsonl.gz` and `mutate.out`. **127 vectors, all agree**:
 
 | form | rows | | form | rows |
 |---|---|---|---|---|
 | `push imm` W64 (`6A`/`68`) | 12 | | `push imm` W16 (`66 6A`/`66 68`) | 11 |
 | `push imm` W64 under `immLong` | 4 | | `push imm` W16 under `immLong` | 4 |
-| `push qword [m]` | 23 | | `push word [m]` | 23 |
-| `pop qword [m]` | 23 | | `pop word [m]` | 23 |
+| `push qword [m]` | 24 | | `push word [m]` | 24 |
+| `pop qword [m]` | 24 | | `pop word [m]` | 24 |
 
-Command: `tail -12 test/hw/r4-P1/run.out` (the per-form table and `total 123 {'agree': 123}`).
-Each memory form has 23 rows: the 10 address-size-64 modes of S7 (base+disp, base+index with and
-without REX, base+index+disp, zero disp, rip-relative, absolute, index only ×1, ×8 with REX.X, ×2
-with REX.X), 5 address-size-32 modes (on the GOT slot), 7 stack-aliasing rows (`d(%rsp)` with
-d = 0, 8, -8, -2, 2, 0x10 and `0x10(%rsp,%rax,8)`), and one row with all flags set. The aliasing
+Command: `tail -12 test/hw/r4-P1/run.out` (the per-form table and `total 127 {'agree': 127}`).
+Each memory form has 24 rows: the 10 address-size-64 modes of S7 (base+disp without and with REX,
+base+index+disp without and with REX, zero disp, rip-relative, absolute, index only ×1, ×8 with
+REX.X, ×2 with REX.X), 5 address-size-32 modes (on the GOT slot), 7 stack-aliasing rows (`d(%rsp)`
+with d = 0, 8, -8, -2, 2, 0x10 and `0x10(%rsp,%rax,8)`), 1 stack-aliasing row at address size 32
+(`a32esp`: esp base, with a disp32 that wraps the 32-bit sum onto the GOT slot), and one row with
+all flags set. The aliasing
 rows test the order explicitly: `popm64-stk0` (`8f 04 24`, `pop qword [rsp]`) writes the popped
 value at the incremented rsp, and `pushm64-stk8` (`ff 74 24 08`) reads at the old rsp + 8; the
-CPU, Kraken and the model agree on all 28 aliasing rows (7 per memory form). Mutation self-test
-(`mutate.out`): 119 of 119 store mutations caught (4 rows are not applicable: `stkm8`/`stkm2`
-write back the bytes they read, so the store changes nothing), 123 of 123 flag and 123 of 123
-`rsp` mutations caught.
+CPU, Kraken and the model agree on all 32 aliasing rows (8 per memory form). At address size 32,
+`popm64-a32esp` (`67 8f 84 24 00 1e 61 35`, `pop qword [esp + 0x35611e00]`) stores at
+low32(rsp0 + 8 + d) = 0x600000; the address before the increment (0x5ffff8) is unmapped, so the row
+fails unless the address uses the incremented rsp. Mutation self-test (`mutate.out`): 123 of 123
+store mutations caught (4 rows are not applicable: in `stkm8`/`stkm2` the push or pop stores the
+bytes it read back into the same slot, so the store changes nothing), 127 of 127 flag and 127 of
+127 `rsp` mutations caught.
 
 **No disagreement, no new issue.** P1's issue range (I-170..) is unused; `issues/` is unchanged.
 Nothing needed excluding: the aliasing order is the same on all three sides, so it is proved,
@@ -688,7 +693,7 @@ not excluded by a side condition.
   the 8- and 16-bit rotates by `cl` (16; I-6), `bswap r16` (1), the ymm stores (2; I-7).
 - (cell, mode) variants: `push imm` is proved at every address size (the address size does not
   change its encoding or meaning); the 4 memory cells also at address size 32 (pass 2, below).
-- Hardware vectors: 123 (above).
+- Hardware vectors: 127 (above).
 
 ### Pass 2: the memory cells at address size 32 (batch `S_p1a32`)
 
@@ -708,7 +713,7 @@ it). These are (cell, mode) variants of the 4 memory cells above, not new §1.7 
 - Only the operand's address is at 32 bits: Kraken's `krAddrAny32` (its `AddrExpr.interp` at
   `.W32`, zero-extended), the model's effective address at `p4 = true`. The stack pointer moves
   by 8 or 2 at 64 bits on both sides (Kraken uses `get64 .rsp`; the model's `read_sptr`/`write_sptr`
-  ignore the address size in 64-bit mode), as on the CPU (the 20 address-size-32 rows above).
+  ignore the address size in 64-bit mode), as on the CPU (the 24 address-size-32 rows above, 4 of them esp-based).
 - The model lemmas are those of address size 64 with `adr = 67`, `select_segment_register_pf67`
   and `p4 = true`. The simulations swap in S7 pass 4's `enc_gshape32`, `operand_any32` and
   `decode_one32`; `pop [m]` applies `operand_any32` in both register states, and `ea32_same`
@@ -734,3 +739,8 @@ it). These are (cell, mode) variants of the 4 memory cells above, not new §1.7 
 ### Not done
 
 - Address size 16 (no Kraken encoding) is out, as everywhere.
+- Witnesses step one encoding per cell: `push imm` is stepped as `6A ib` at W64 and `66 68 iw` at
+  W16; the `68 id` (W64) and `66 6A ib` (W16, including 0xff80..0xffff) encodings are covered by
+  the proof and the hardware rows, and their bytes by `p1Image_check`, but not by a stepped witness.
+- Stale texts of other stages, left for the coordinator: EXTEND-3 "Known gaps" and T3 "Not done"
+  still list these 6 cells as gaps. (The module docstring of `Ext/T3.lean` is updated here.)

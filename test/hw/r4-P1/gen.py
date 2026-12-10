@@ -11,7 +11,8 @@ Cells (each at W64 and W16, `pushq`/`pushw`, `popq`/`popw`):
 * `push [m]` (`[66] [REX] FF /6`) and `pop [m]` (`[66] [REX] 8F /0`) on every address-size-64
   operand mode (S7: base+disp, base+index with and without REX, rip-relative, absolute, index-only
   with and without REX.X) and the address-size-32 modes of S7 (`67`; on the GOT slot, the one
-  mapped data region below 2^32), with known memory contents.
+  mapped data region below 2^32), with known memory contents, plus one esp-based row per memory form
+  at address size 32 (`a32esp`: a disp32 wraps esp onto the GOT slot).
 * Stack aliasing (`stk*` rows): `push [rsp + d]` reads at the old rsp (before the decrement);
   `pop [rsp + d]` writes at the NEW rsp (after the increment, SDM POP) — d = 0, 8, -8, -2, 2,
   0x10 and base+index `0x10(%rsp,%rax,8)`. With d = -8 (W64) or -2 (W16) `pop` writes the popped
@@ -45,6 +46,14 @@ MODES32 = [
     ("a32x", "0x600010(,%ebp,1)", "rbp=0xfffffffffffffff0"),
     ("a32xx", "-0x10(,%r13d,4)", "r13=0xffffffff00180004"),
 ]
+# address size 32 with base esp, on the GOT slot: the sum wraps mod 2^32, so from rsp0 (low half
+# 0xcafee1f8) a disp32 reaches 0x600000. pop uses the NEW rsp (rsp0 + 8 or + 2): the before-increment
+# address (0x5ffff8, 0x5ffffe) is unmapped. push reads at the old rsp. (width suffix, push op, pop op)
+STACK32 = [
+    ("q", "0x35611e08(%esp)", "0x35611e00(%esp)"),
+    ("w", "0x35611e08(%esp)", "0x35611e06(%esp)"),
+]
+assert all((RSP0 + d) % 2**32 == 0x600000 for d in (0x35611e08, 0x35611e00 + 8, 0x35611e06 + 2))
 # operands relative to rsp: (name, operand, regs)
 STACK = [
     ("stk0", "(%rsp)", ""),
@@ -106,6 +115,10 @@ def main():
             a = "{a32} " if name == "a32n" else ""
             rows.append(row(f"pushm{w}-{name}", f"{a}push{sfx} {op}", regs, "got"))
             rows.append(row(f"popm{w}-{name}", f"{a}pop{sfx} {op}", regs, "got"))
+        for s32, pushop, popop in STACK32:
+            if s32 == sfx:
+                rows.append(row(f"pushm{w}-a32esp", f"push{sfx} {pushop}", "", "got"))
+                rows.append(row(f"popm{w}-a32esp", f"pop{sfx} {popop}", "", "got"))
         for name, op, regs in STACK:
             rows.append(row(f"pushm{w}-{name}", f"push{sfx} {op}", regs, STACKMEM))
             rows.append(row(f"popm{w}-{name}", f"pop{sfx} {op}", regs, STACKMEM))

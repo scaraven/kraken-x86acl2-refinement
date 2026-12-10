@@ -1,17 +1,17 @@
 model name	: AMD EPYC 9254 24-Core Processor
-vectors: 115
+vectors: 119
 vectors: 8
-vectors: 123
-{"mutation": null, "classes": {"agree": 123}, "missing_results": 0, "model_frame_false": 0}
-popm16          23  {'agree': 23}
-popm64          23  {'agree': 23}
+vectors: 127
+{"mutation": null, "classes": {"agree": 127}, "missing_results": 0, "model_frame_false": 0}
+popm16          24  {'agree': 24}
+popm64          24  {'agree': 24}
 pushi16         11  {'agree': 11}
 pushi64         12  {'agree': 12}
 pushiL16         4  {'agree': 4}
 pushiL64         4  {'agree': 4}
-pushm16         23  {'agree': 23}
-pushm64         23  {'agree': 23}
-total 123 {'agree': 123}
+pushm16         24  {'agree': 24}
+pushm64         24  {'agree': 24}
+total 127 {'agree': 127}
 kraken-undefined rows that hw.py classed KRAKEN WRONG (the rest matched a sampled leaf): 0
 rows neither agree nor kraken-undefined: 0
 

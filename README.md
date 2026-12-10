@@ -345,8 +345,8 @@ Each stage of round 4 is recorded in [doc/design/EXTEND-4.md](doc/design/EXTEND-
   at every address size, `push [m]` and `pop [m]` with any address-size-64 operand, and at
   address size 32 with a base register or none (batch `S_p1a32`, mode variants). `pop [m]`
   with an rsp-based address stores after the increment and `push [rsp + d]` reads before the
-  decrement, on the CPU, in Kraken and in the model alike (`test/hw/r4-P1/`: 123 vectors, all
-  agree, 28 of them aliasing cases), so this is proved, not excluded. One `headline_ext` witness
+  decrement, on the CPU, in Kraken and in the model alike (`test/hw/r4-P1/`: 127 vectors, all
+  agree, 32 of them aliasing cases), so this is proved, not excluded. One `headline_ext` witness
   step per cell, and per address-size-32 variant. No issue, no encoder change. §1.7 residue:
   25 → 19.
 
