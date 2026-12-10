@@ -22,7 +22,7 @@ MODE=${3:-check}
 UPSTREAM=${TRANSLATOR_UPSTREAM:-https://github.com/rems-project/sail-x86-from-acl2.git}
 PATCH=${TRANSLATOR_PATCH:-$T/local.patch}
 PORT=${ACL2_PORT:-11610}
-pin() { sed -n "s/^$1: //p" "$T/PROVENANCE"; }
+pin() { sed -n "s/^$1: //p" "$T/PROVENANCE" | head -1; }
 TCOMMIT=$(pin translator-commit)
 ACOMMIT=$(pin acl2-commit)
 ssum() { (cd "$1" && find Out Out.lean -name '*.lean' -type f | LC_ALL=C sort | xargs sha256sum |

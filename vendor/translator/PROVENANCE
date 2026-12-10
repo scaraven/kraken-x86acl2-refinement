@@ -19,8 +19,8 @@ nothreebyte.patch: git diff 0c6c023..263b857, sha256
   intermediate import b40d1c4 (ACL2 master without three-byte dispatch). Not used by regen-model.sh.
 scripts-2026/: copies of the patched tree's scripts-2026 (regen-model.sh checks they are equal).
 config.toml.in: the translator's config.toml with @ACL2@ and @PORT@ (git-ignored upstream).
-sail-output-sha256: the generated Sail (output/*.sail, sorted sha256sum, then sha256; output/ is
-  git-ignored upstream), the input of `sail --lean`.
+The sail-output-sha256 line hashes the generated Sail (output/*.sail, sorted sha256sum, then
+  sha256; output/ is git-ignored upstream), the input of `sail --lean`.
 
 acl2: https://github.com/acl2/acl2 commit 7b6e9d0703 (2026-12-10, master as fetched), unmodified.
   Built with SBCL 2.6.11 (the Lisp of the previous image):
