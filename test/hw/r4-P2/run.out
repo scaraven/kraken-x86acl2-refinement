@@ -1,0 +1,156 @@
+model name	: AMD EPYC 9254 24-Core Processor
+vectors: 494 of 494 cases
+{"mutation": null, "classes": {"agree": 450, "MODEL WRONG": 44}, "missing_results": 0, "model_frame_false": 0}
+p2mr16              40  {'agree': 40}
+p2mr32              48  {'agree': 48}
+p2mr64              48  {'agree': 48}
+p2mr64 probe        16  {'agree': 16}
+p2nc16 probe         2  {'agree': 2}
+p2nc32 probe         2  {'agree': 2}
+p2nc64 probe         3  {'agree': 3}
+p2pg16               4  {'agree': 4}
+p2pg32              12  {'agree': 12}
+p2pg64              28  {'agree': 28}
+p2rnd16             24  {'agree': 24}
+p2rnd32             24  {'agree': 24}
+p2rnd64             12  {'agree': 12}
+p2rnd64 probe       12  {'agree': 12}
+p2sh16              41  {'agree': 41}
+p2sh32              41  {'agree': 41}
+p2sh64              39  {'agree': 39}
+p2sh64 probe         2  {'agree': 2}
+p2um16 probe         8  {'agree': 4, 'MODEL WRONG': 4}
+p2um32 probe        24  {'agree': 12, 'MODEL WRONG': 12}
+p2um64 probe        56  {'MODEL WRONG': 28, 'agree': 28}
+p2wrap32             4  {'agree': 4}
+p2wrap64             4  {'agree': 4}
+total 494 {'agree': 450, 'MODEL WRONG': 44}
+shld/shrd W16 rows at a masked count above 16: 0; the model's result undefined (differs between choice sources) in 0; model = CPU off the undefined bits in 0
+-in rows neither agree nor kraken-undefined: 0
+
+probe rows: 125
+  p2um16-k1-bit15hi-probe            btcw %cx, (%rdi)                   agree: hw fault sig11 code1 addr0x5560001000, model fault [], kraken fails []
+  p2um32-dn2-bit0lo-probe            btcl %ecx, (%rdi)                  agree: hw fault sig11 code1 addr0x5570000ffe, model fault [], kraken fails []
+  p2nc32-base-probe                  btcl %ecx, (%rdi)                  agree: hw fault sig11 code1 addr0x800000000010, model fault [], kraken fails []
+  p2mr64-om3ffeffff8c001-0000-probe  btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0xfff8, model fault [], kraken fails []
+  p2um64-k1-bit55lo-probe            btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5560001000, model ok ['hardware faults, model does not'], kraken fails []
+  p2um64-k3-bit39lo-probe            btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5560001000, model ok ['hardware faults, model does not'], kraken fails []
+  p2um64-k5-bit23lo-probe            btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5560001000, model ok ['hardware faults, model does not'], kraken fails []
+  p2um64-k7-bit7lo-probe             btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5560001000, model ok ['hardware faults, model does not'], kraken fails []
+  p2um16-dn1-bit0lo-probe            btcw %cx, (%rdi)                   agree: hw fault sig11 code1 addr0x5570000fff, model fault [], kraken fails []
+  p2um32-dn2-bit15lo-probe           btcl %ecx, (%rdi)                  agree: hw fault sig11 code1 addr0x5570000ffe, model fault [], kraken fails []
+  p2nc32-basehi-probe                btcl %ecx, (%rdi)                  agree: hw fault sig11 code1 addr0xffff7fffffffffec, model fault [], kraken fails []
+  p2mr64-om3ffeffff8c001-1111-probe  btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0xfff8, model fault [], kraken fails []
+  p2um64-k1-bit56hi-probe            btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5560001000, model fault [], kraken fails []
+  p2um64-k3-bit40hi-probe            btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5560001000, model fault [], kraken fails []
+  p2um64-k5-bit24hi-probe            btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5560001000, model fault [], kraken fails []
+  p2um64-k7-bit8hi-probe             btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5560001000, model fault [], kraken fails []
+  p2um16-dn1-bit7lo-probe            btcw %cx, (%rdi)                   agree: hw fault sig11 code1 addr0x5570000fff, model fault [], kraken fails []
+  p2um32-dn2-bit16hi-probe           btcl %ecx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5570000ffe, model ok ['hardware faults, model does not'], kraken fails []
+  p2mr64-o7fffffffffffffff-0000-probe btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  p2rnd64-full0-1111-probe           btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  p2um64-k1-bit63hi-probe            btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5560001000, model fault [], kraken fails []
+  p2um64-k3-bit63hi-probe            btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5560001000, model fault [], kraken fails []
+  p2um64-k5-bit63hi-probe            btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5560001000, model fault [], kraken fails []
+  p2um64-k7-bit63hi-probe            btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5560001000, model fault [], kraken fails []
+  p2um16-dn1-bit8hi-probe            btcw %cx, (%rdi)                   MODEL WRONG: hw fault sig11 code1 addr0x5570000fff, model ok ['hardware faults, model does not'], kraken fails []
+  p2um32-dn2-bit31hi-probe           btcl %ecx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5570000ffe, model ok ['hardware faults, model does not'], kraken fails []
+  p2mr64-o7fffffffffffffff-1111-probe btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  p2rnd64-full1-0000-probe           btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  p2um64-dn1-bit0lo-probe            btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5570000fff, model fault [], kraken fails []
+  p2um64-dn3-bit0lo-probe            btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5570000ffd, model fault [], kraken fails []
+  p2um64-dn5-bit0lo-probe            btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5570000ffb, model fault [], kraken fails []
+  p2um64-dn7-bit0lo-probe            btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5570000ff9, model fault [], kraken fails []
+  p2um16-dn1-bit15hi-probe           btcw %cx, (%rdi)                   MODEL WRONG: hw fault sig11 code1 addr0x5570000fff, model ok ['hardware faults, model does not'], kraken fails []
+  p2um32-k1-bit0lo-probe             btcl %ecx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5560001000, model ok ['hardware faults, model does not'], kraken fails []
+  p2um32-k3-bit0lo-probe             btcl %ecx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5560001000, model ok ['hardware faults, model does not'], kraken fails []
+  p2mr64-om8000000000000000-0000-probe btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  p2rnd64-full2-1010-probe           btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  p2um64-dn1-bit7lo-probe            btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5570000fff, model fault [], kraken fails []
+  p2um64-dn3-bit23lo-probe           btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5570000ffd, model fault [], kraken fails []
+  p2um64-dn5-bit39lo-probe           btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5570000ffb, model fault [], kraken fails []
+  p2um64-dn7-bit55lo-probe           btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5570000ff9, model fault [], kraken fails []
+  p2nc16-base-probe                  btcw %cx, (%rdi)                   agree: hw fault sig11 code1 addr0x800000000010, model fault [], kraken fails []
+  p2um32-k1-bit23lo-probe            btcl %ecx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5560001000, model ok ['hardware faults, model does not'], kraken fails []
+  p2um32-k3-bit7lo-probe             btcl %ecx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5560001000, model ok ['hardware faults, model does not'], kraken fails []
+  p2mr64-om8000000000000000-1111-probe btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  p2rnd64-full3-0000-probe           btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  p2um64-dn1-bit8hi-probe            btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5570000fff, model ok ['hardware faults, model does not'], kraken fails []
+  p2um64-dn3-bit24hi-probe           btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5570000ffd, model ok ['hardware faults, model does not'], kraken fails []
+  p2um64-dn5-bit40hi-probe           btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5570000ffb, model ok ['hardware faults, model does not'], kraken fails []
+  p2um64-dn7-bit56hi-probe           btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5570000ff9, model ok ['hardware faults, model does not'], kraken fails []
+  p2nc16-basehi-probe                btcw %cx, (%rdi)                   agree: hw fault sig11 code1 addr0xffff7fffffffffee, model fault [], kraken fails []
+  p2um32-k1-bit24hi-probe            btcl %ecx, (%rdi)                  agree: hw fault sig11 code1 addr0x5560001000, model fault [], kraken fails []
+  p2um32-k3-bit8hi-probe             btcl %ecx, (%rdi)                  agree: hw fault sig11 code1 addr0x5560001000, model fault [], kraken fails []
+  p2mr64-o7ffffffffffffffa-0000-probe btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  p2mr64-o10000000000-0000-probe     btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x801e00001800, model fault [], kraken fails []
+  p2rnd64-full4-1111-probe           btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  p2um64-dn1-bit63hi-probe           btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5570000fff, model ok ['hardware faults, model does not'], kraken fails []
+  p2um64-dn3-bit63hi-probe           btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5570000ffd, model ok ['hardware faults, model does not'], kraken fails []
+  p2um64-dn5-bit63hi-probe           btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5570000ffb, model ok ['hardware faults, model does not'], kraken fails []
+  p2um64-dn7-bit63hi-probe           btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5570000ff9, model ok ['hardware faults, model does not'], kraken fails []
+  p2um32-k1-bit31hi-probe            btcl %ecx, (%rdi)                  agree: hw fault sig11 code1 addr0x5560001000, model fault [], kraken fails []
+  p2um32-k3-bit31hi-probe            btcl %ecx, (%rdi)                  agree: hw fault sig11 code1 addr0x5560001000, model fault [], kraken fails []
+  p2mr64-o7ffffffffffffffa-1111-probe btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  p2mr64-o10000000000-1111-probe     btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x801e00001800, model fault [], kraken fails []
+  p2rnd64-full5-0101-probe           btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  p2um64-k2-bit0lo-probe             btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5560001000, model ok ['hardware faults, model does not'], kraken fails []
+  p2um64-k4-bit0lo-probe             btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5560001000, model ok ['hardware faults, model does not'], kraken fails []
+  p2um64-k6-bit0lo-probe             btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5560001000, model ok ['hardware faults, model does not'], kraken fails []
+  p2um32-dn1-bit0lo-probe            btcl %ecx, (%rdi)                  agree: hw fault sig11 code1 addr0x5570000fff, model fault [], kraken fails []
+  p2um32-dn3-bit0lo-probe            btcl %ecx, (%rdi)                  agree: hw fault sig11 code1 addr0x5570000ffd, model fault [], kraken fails []
+  p2mr64-om7ffffffffffffffc-0000-probe btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  p2rnd64-full6-0000-probe           btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  p2um64-k2-bit47lo-probe            btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5560001000, model ok ['hardware faults, model does not'], kraken fails []
+  p2um64-k4-bit31lo-probe            btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5560001000, model ok ['hardware faults, model does not'], kraken fails []
+  p2um64-k6-bit15lo-probe            btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5560001000, model ok ['hardware faults, model does not'], kraken fails []
+  p2um32-dn1-bit7lo-probe            btcl %ecx, (%rdi)                  agree: hw fault sig11 code1 addr0x5570000fff, model fault [], kraken fails []
+  p2um32-dn3-bit23lo-probe           btcl %ecx, (%rdi)                  agree: hw fault sig11 code1 addr0x5570000ffd, model fault [], kraken fails []
+  p2mr64-om7ffffffffffffffc-1111-probe btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  p2rnd64-full7-1111-probe           btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  p2um64-k2-bit48hi-probe            btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5560001000, model fault [], kraken fails []
+  p2um64-k4-bit32hi-probe            btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5560001000, model fault [], kraken fails []
+  p2um64-k6-bit16hi-probe            btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5560001000, model fault [], kraken fails []
+  p2um32-dn1-bit8hi-probe            btcl %ecx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5570000fff, model ok ['hardware faults, model does not'], kraken fails []
+  p2um32-dn3-bit24hi-probe           btcl %ecx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5570000ffd, model ok ['hardware faults, model does not'], kraken fails []
+  p2rnd64-full8-1111-probe           btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  p2um64-k2-bit63hi-probe            btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5560001000, model fault [], kraken fails []
+  p2um64-k4-bit63hi-probe            btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5560001000, model fault [], kraken fails []
+  p2um64-k6-bit63hi-probe            btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5560001000, model fault [], kraken fails []
+  p2um32-dn1-bit31hi-probe           btcl %ecx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5570000fff, model ok ['hardware faults, model does not'], kraken fails []
+  p2um32-dn3-bit31hi-probe           btcl %ecx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5570000ffd, model ok ['hardware faults, model does not'], kraken fails []
+  p2rnd64-full9-1111-probe           btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0xff74d17dfc063040, model fault [], kraken fails []
+  p2um64-dn2-bit0lo-probe            btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5570000ffe, model fault [], kraken fails []
+  p2um64-dn4-bit0lo-probe            btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5570000ffc, model fault [], kraken fails []
+  p2um64-dn6-bit0lo-probe            btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5570000ffa, model fault [], kraken fails []
+  p2nc64-offfff8000-probe            btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x800000000000, model fault [], kraken fails []
+  p2um32-k2-bit0lo-probe             btcl %ecx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5560001000, model ok ['hardware faults, model does not'], kraken fails []
+  p2mr64-offfff4000-0000-probe       btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x800000000000, model fault [], kraken fails []
+  p2rnd64-full10-1010-probe          btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  p2um64-dn2-bit15lo-probe           btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5570000ffe, model fault [], kraken fails []
+  p2um64-dn4-bit31lo-probe           btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5570000ffc, model fault [], kraken fails []
+  p2um64-dn6-bit47lo-probe           btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x5570000ffa, model fault [], kraken fails []
+  p2nc64-o4000000000000000-probe     btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  p2um16-k1-bit0lo-probe             btcw %cx, (%rdi)                   MODEL WRONG: hw fault sig11 code1 addr0x5560001000, model ok ['hardware faults, model does not'], kraken fails []
+  p2um32-k2-bit15lo-probe            btcl %ecx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5560001000, model ok ['hardware faults, model does not'], kraken fails []
+  p2mr64-offfff4000-1111-probe       btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x800000000000, model fault [], kraken fails []
+  p2rnd64-full11-1010-probe          btcq %rcx, (%rdi)                  agree: hw fault sig11 code128 addr0x0, model fault [], kraken fails []
+  p2um64-dn2-bit16hi-probe           btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5570000ffe, model ok ['hardware faults, model does not'], kraken fails []
+  p2um64-dn4-bit32hi-probe           btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5570000ffc, model ok ['hardware faults, model does not'], kraken fails []
+  p2um64-dn6-bit48hi-probe           btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5570000ffa, model ok ['hardware faults, model does not'], kraken fails []
+  p2nc64-om3fff000010040-probe       btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0xffffffffffffeff8, model fault [], kraken fails []
+  p2um16-k1-bit7lo-probe             btcw %cx, (%rdi)                   MODEL WRONG: hw fault sig11 code1 addr0x5560001000, model ok ['hardware faults, model does not'], kraken fails []
+  p2um32-k2-bit16hi-probe            btcl %ecx, (%rdi)                  agree: hw fault sig11 code1 addr0x5560001000, model fault [], kraken fails []
+  p2mr64-om3fff00000c000-0000-probe  btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x0, model fault [], kraken fails []
+  p2sh64-selfbase-100-probe          btcq %rdi, (%rdi)                  agree: hw fault sig11 code1 addr0x8ffdc0001320, model fault [], kraken fails []
+  p2um64-dn2-bit63hi-probe           btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5570000ffe, model ok ['hardware faults, model does not'], kraken fails []
+  p2um64-dn4-bit63hi-probe           btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5570000ffc, model ok ['hardware faults, model does not'], kraken fails []
+  p2um64-dn6-bit63hi-probe           btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5570000ffa, model ok ['hardware faults, model does not'], kraken fails []
+  p2um16-k1-bit8hi-probe             btcw %cx, (%rdi)                   agree: hw fault sig11 code1 addr0x5560001000, model fault [], kraken fails []
+  p2um32-k2-bit31hi-probe            btcl %ecx, (%rdi)                  agree: hw fault sig11 code1 addr0x5560001000, model fault [], kraken fails []
+  p2mr64-om3fff00000c000-1111-probe  btcq %rcx, (%rdi)                  agree: hw fault sig11 code1 addr0x0, model fault [], kraken fails []
+  p2sh64-selfbase-7f3-probe          btcq %rdi, (%rdi)                  agree: hw fault sig11 code1 addr0x8ffdc0001aeb, model fault [], kraken fails []
+  p2um64-k1-bit0lo-probe             btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5560001000, model ok ['hardware faults, model does not'], kraken fails []
+  p2um64-k3-bit0lo-probe             btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5560001000, model ok ['hardware faults, model does not'], kraken fails []
+  p2um64-k5-bit0lo-probe             btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5560001000, model ok ['hardware faults, model does not'], kraken fails []
+  p2um64-k7-bit0lo-probe             btcq %rcx, (%rdi)                  MODEL WRONG: hw fault sig11 code1 addr0x5560001000, model ok ['hardware faults, model does not'], kraken fails []
