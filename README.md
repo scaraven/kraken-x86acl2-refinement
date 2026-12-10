@@ -225,8 +225,10 @@ narrowed stage by stage to the forms that stay out.
   (170 cells × {rip-relative, base-less}; `python3 -I test/hw/t5/count.py`). Witnesses
   `headline_ext_rmwAny_witness_0` … `_5` (one Kraken step per family at a new operand, including
   rip-relative forms with an immediate after the displacement). 2,700 hardware vectors in
-  `test/hw/t5/` (address size 64 and 32), all `-in` cases agreeing. Not done: the same cells at
-  address size 32 and the 12 bit counts at address size 32 (vectors exist and agree).
+  `test/hw/t5/` (address size 64 and 32), all `-in` cases agreeing. Pass 2: the same cells at
+  address size 32 (`S_rmwAny32`, any operand but `rip`), 340 more variants (170 cells × {base
+  register, base-less}), witnesses `headline_ext_rmwAny32_witness_0` … `_5`. Not done: the 12 bit
+  counts at address size 32 (vectors exist and agree).
 
 ## Design
 

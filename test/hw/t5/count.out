@@ -3,3 +3,8 @@ cells: 176 {'alu': 80, 'carry': 24, 'shift': 28, 'shiftN': 20, 'shld': 8, 'unary
 cells already at every address-size-64 operand (S7): 6
 new cells at rip-relative and base-less operands: 170
 new (cell, mode) variants: 340
+address size 32: instructions: 180
+address size 32: cells: 176
+address size 32: cells already with any operand (S7): 6
+address size 32: new cells: 170
+address size 32: new (cell, mode) variants: 340

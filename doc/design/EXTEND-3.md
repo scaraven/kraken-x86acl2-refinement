@@ -11,8 +11,8 @@ Stage T5 had three items:
 2. the same cells at address size 32 with any operand, if the budget allowed;
 3. the 12 bit-count memory cells at address size 32.
 
-**Item 1 is landed.** Items 2 and 3 are not done (see "Not done" below). Their hardware vectors
-are in `test/hw/t5/` and all agree.
+**Items 1 and 2 are landed** (item 2 in pass 2, `S_rmwAny32`, section "Pass 2" below). Item 3
+is not done (see "Not done" below). Its hardware vectors are in `test/hw/t5/` and all agree.
 
 ### What is proved
 
@@ -168,11 +168,96 @@ the undefined flags. `headline_ext_rmwAny_witness_0` … `_5` apply `headline_ex
 through `rmwAnyW_headline`, with every premise discharged: `ProgIn` from the classifier,
 `Encodable`, and `R` by `rTotal`.
 
+### Pass 2: item 2, the same cells at address size 32 (`S_rmwAny32`)
+
+The new batch is **`S_rmwAny32`**, appended to `S_A` after `S_rmwAny` (`Sim/Forms/RmwAny32.lean`).
+Its sub-batches are those of `S_rmwAny` at address size 32 (`Instr.regular .W32 w`, encoded
+`67 …`), with the same parameters: `BopMRAny32` … `ShxdMAny32` (`Sim/Forms/RmwAny32/`). Each
+predicate takes any operand `mA : AddrExpr` with `mA.base ≠ some .rip`: a base register with or
+without an index, absolute `[disp32]`, index-only `[x*s + disp32]`. A `rip` base at address size
+32 (eip-relative) has no Kraken encoding (`memMod .W32` refuses it; `rmwAny32_rip_unencodable`
+checks one instance by kernel evaluation), so the conjunct loses no encodable instruction; it is
+there so that the predicate admits no case the proof covers only through a failed encoding. S7's
+address-size-32 predicates exclude `rip` the same way (`Option.map RegOrRip.reg bo`).
+
+**How** (S7's "How to extend a memory form to address size 32 with any operand", applied to the
+pass-1 files):
+
+- **Model** (`Model/Forms/RmwAny/Exec67.lean`, `Shift67.lean`): the 14 runs the pass-1 proofs use
+  (`rmw_eg_run`, `rmw_ge_run`, `rmw_ei_run_k`, `rmw_incdec_run`, `rmw_neg_run`, `rmw_not_run`, the
+  group-2 runs by 1, `cl` and `ib` at W8 and wider, the two shift-double runs) get `_67` twins: the
+  prefix word has `adr = 67`, so the handler's `p4` is `true` and `hea` is taken at `p4 = true`;
+  the segment register comes from `select_segment_register_pf67`. The proofs are unchanged
+  otherwise (`test/hw/t5/tools/mk67.py`). The model's address-size-32 effective address is the
+  64-bit sum truncated to 32 bits and zero-extended.
+- **Kraken** (`RmwAny32/Kraken.lean`): `kAny32 k regs mA` is `krAddrAny32` (the 32-bit sum,
+  zero-extended) at directive `k`; `bop_mr_any32` … `shxd_mem_any32` are the pass-1 lemmas at
+  `.W32` with the same proofs. Load and store use the one address `kAny32`.
+- **Encoder and decode** (`RmwAny32/Decode.lean`, `Enc.lean`): `ff_gshape32` is `ff_gshape` at
+  address size 32 (bytes `67 ++ pre ++ REX ++ opc`, the `GShape` of `dispA32 mA`, the
+  displacement as its address-size-32 literal; `rip` refused), `ff_one67` its base-less case.
+  `mem_decode_any32` is `mem_decode_any` on S7's `operand_any32` and E5's `decode_one32`: `adr =
+  67`, and `hea` at `p4 = true` equal to Kraken's `krAddrAny32`, for every immediate count (the
+  operand is never rip-relative, so the count does not matter: `effaddr_imm_irrel`). The
+  encoder lemmas `enc_bop_mrAny32` … `forms_shxdAny32` are the pass-1 ones at `.W32`
+  (`enc32.py`).
+- **Forms** (`RmwAny32/{Alu,Carry,Unary,Shift,ShiftN,Shxd}.lean`): the pass-1 proofs with the
+  substitutions above (`sim32.py`, then `norip32.py` for the no-rip conjunct). The shift-double
+  proof was edited by hand: E5's `decode_two32` (prefix word `pfA`) and `operand_any32` in place
+  of `decode_two`/`operand_any`, and `shxd_op_factsA` for the mandatory prefix under `pfA`.
+- **Batch** (`batch32.py`): `instrSim_rmwAny32`, the classifier `rmwAny32B`
+  (`RmwAny32/Classify.lean`; each memory pattern of `rmwAnyB` split into `⟨none, _, _⟩` and
+  `⟨some (.reg _), _, _⟩`, so a `rip` base is rejected), `rmwAny32B_sound` (each lemma names its
+  own disjunct; the no-rip conjunct by `simp` on the matched base). `Ext/RmwAny32.lean`:
+  `rmwAny32_le_ext` (`ext_embed`), `progIn_ext_of_rmwAny32`, `rmwAny32Prog` (`rmwAnyProg` at
+  address size 32 with `[rbx - 0x10]` for the rip-relative operand: 180 instructions, the 176
+  cells), and by kernel evaluation `rmwAny32Prog_classified`, `rmwAny32Prog_encodes`,
+  `rmwAny32B_rejects` (a `rip` base at address size 32, address size 64, the narrow rotates by
+  `cl` or past their bound, `shld` W16, register forms, `mov`) and `rmwAny32_rip_unencodable`.
+
+**Shared files (appends only):** `Ext/Set.lean` (`import`, `∨ Sim.Rmw.S_rmwAny32 i` at the end of
+`S_A`), `HeadlineExt.lean` (`import`, `| exact Sim.Rmw.instrSim_rmwAny32`),
+`Ext/UpstreamOps/A.lean` (`rmwAny32_not_upstreamOp` by `upstream_guard`, appended to the
+`upstream_cases` list: the line `rmwAny_not_upstreamOp]` becomes `rmwAny_not_upstreamOp,` +
+`rmwAny32_not_upstreamOp]`), `test/headline/Axioms.lean` (2 imports, 47 lines and a concrete
+`SailChoice` instance of `headline_ext_rmwAny32_witness_0`), the root file. No existing statement
+changed; `Ext.not_extX_upstream_ops` is untouched (no new form is an upstream-only operation).
+
+**Counts** (`python3 -I test/hw/t5/count.py`, `count.out`, the lines "address size 32"; read from
+`rmwAny32Prog`): 176 cells at address size 32. S7 had 6 of them at address size 32 with any
+operand (`XorRM64AAny`, `XorMR64AAny`, `XorMI8AAny`, `CmpMI8AAny`, `AdcRM64AAny`, `SbbRM64AAny`
+in `S_addrAny`; `S_rmwAny32` covers them again). **170 new cells at address size 32, 340 new
+(cell, mode) variants**: each gains a base-register variant (with or without an index) and a
+base-less one (absolute or index-only), as S7 counted its address-size-32 variants. This closes
+the address-size-32 part of EXTEND-2's Not-done row "the read-modify-write cells of S4 and S4b at
+the other modes".
+
+**Hardware vectors** (written in pass 1, before the proofs): the `a32b`, `a32i`, `a32n`, `a32x`,
+`a32xx` rows of `run.out` for the families `alu`, `sh`, `shd`, `un`: 700 + 462 + 80 + 80 = 1,322
+vectors, all `agree` (CPU = Kraken = model, undefined-aware), every one of the 176 cells at every
+address-size-32 mode, including the 32-bit wrap (`a32x`) and a dropped upper half (`a32b`,
+`a32i`, `a32xx`).
+
+**Witness** (`Ext/RmwAny32Witness.lean`): `rmwAny32WProg`, six directives at address size 32,
+one per family, 42 bytes equal to GNU `as` (`rmwAny32WImage_check`; `addr32` for the absolute
+operand):
+
+- `add dword [ebx - 0x10], eax` with rbx = 0xffffffff00600010 (the upper half dropped);
+- `adc dword [0x600000], 5` (absolute);
+- `neg dword [ecx*8 + 0x10]` with rcx = 0x1000bfffe (the 64-bit sum 0x800600000 wraps);
+- `shl dword [esi + edi*2 + 4], 3` (base and index, `C1 ib`);
+- `rol byte [r13d*4 - 8], 3` (index only, REX.X);
+- `shld dword [ebx], eax, 4` (base only, `0F A4 ib`).
+
+Each addresses 0x600000 after the truncation; `w32_step_k` is one Kraken step storing 6, 6, -1,
+8, 8, 0x10 and reaching directive `k + 1`, for every choice of the undefined flags;
+`headline_ext_rmwAny32_witness_0` … `_5` apply `headline_ext` with every premise discharged.
+
 ### Not done
 
 | item | cells or variants | blocker, estimate |
 |---|---|---|
-| item 2: the 176 read-modify-write cells at address size 32 | 176 cells × {base register with or without an index, base-less} | Each model run needs an `adr = 0x67`, `p4 = true` twin: `rmw_eg_run`, `rmw_ge_run`, `rmw_ei_run`, the grp2 runs (`one`/`cl`/`ib`, W8 and wider) and the shxd runs, about 12 lemmas, as S7's pass 4 did for the loads. On the Kraken and encoder side, `enc_gshape32` and `operand_any32` exist (S7), and the S4 proofs then follow S7's "How to extend a memory form to address size 32 with any operand". Estimate 1-2 days. All the vectors exist and agree (`a32b` … `a32xx` rows of `run.out`). |
+| ~~item 2: the 176 read-modify-write cells at address size 32~~ | | done in pass 2 (above) |
 | item 3: the 12 bit-count memory cells at address size 32 | 12 cells × {base register, base-less} = 24 variants | The bit-count exec runs (`tzcnt_m64_exec_run` …, `Model/Forms/BitCount/Exec.lean`) fix `adr = 0` and read the operand with `p4 = false`; 12 `p4` twins are needed. `decode_mem` (`BitCount/MemDecode.lean`) needs a `67` + mandatory-prefix version, and the four bit-count conjuncts of `Ext.not_extX_upstream_ops` (`aw ≠ .W64 → ¬ S_extX …`) must be narrowed to exclude address size 32 as well, since they become false once the forms are in `S_extX`; `upstreamOpB` must stop flagging them. Estimate about one day. The vectors exist and agree (`bc a32*` rows, 60 vectors). |
 
 No new issue: the hardware run found no disagreement, and no form was found false.

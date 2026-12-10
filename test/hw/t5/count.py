@@ -45,3 +45,31 @@ print("cells:", len(cells), dict(sorted(by.items())))
 print("cells already at every address-size-64 operand (S7):", len(s7))
 print("new cells at rip-relative and base-less operands:", len(cells - s7))
 print("new (cell, mode) variants:", 2 * len(cells - s7))
+
+# Pass 2: `S_rmwAny32` (address size 32) from `rmwAny32Prog` (KrakenRefinement/Ext/RmwAny32.lean,
+# checked by `rmwAny32Prog_classified`). S7 proved the same 6 cells at address size 32 with any
+# operand (`XorRM64AAny`, `XorMR64AAny`, `XorMI8AAny`, `CmpMI8AAny`, `AdcRM64AAny`,
+# `SbbRM64AAny`); each new cell gains two (cell, mode) variants at address size 32, a base
+# register (with or without an index) and base-less (absolute or index only).
+src32 = open("KrakenRefinement/Ext/RmwAny32.lean").read()
+prog32 = src32.split("def rmwAny32Prog : Program :=")[1].split("/-- The classifier accepts")[0]
+cells32 = set()
+for m in re.finditer(r"\.instr \(\.regular \.W32 \.(W\d+) \(\.(\w+) (.*)\)\),?\]?$", prog32, re.M):
+    w, op, rest = m.groups()
+    if op in ("inc", "dec", "neg", "not"):
+        kind = "M"
+    elif op in ("rol", "ror", "rcl", "rcr", "shl", "shr", "sar", "shld", "shrd"):
+        kind = "cl" if rest.rstrip(")").endswith(".cl") else "imm"
+    elif rest.startswith("(.mem") and ".imm" in rest:
+        kind = "MI"
+    elif rest.startswith("(.mem"):
+        kind = "MR"
+    else:
+        kind = "MR" if op == "test" else "RM"
+    cells32.add((op, kind, w))
+assert cells32 == cells and s7 <= cells32
+print("address size 32: instructions:", len(re.findall(r"\.instr ", prog32)))
+print("address size 32: cells:", len(cells32))
+print("address size 32: cells already with any operand (S7):", len(s7))
+print("address size 32: new cells:", len(cells32 - s7))
+print("address size 32: new (cell, mode) variants:", 2 * len(cells32 - s7))
