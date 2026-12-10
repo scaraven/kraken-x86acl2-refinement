@@ -111,6 +111,7 @@ theorem p1_not_upstreamOp : ∀ i, Sim.PushPop.S_p1 i → upstreamOpB i = false 
 
 theorem p1a32_not_upstreamOp : ∀ i, Sim.PushPop.S_p1a32 i → upstreamOpB i = false := by
   upstream_guard
+
 theorem adx_not_upstreamOp : ∀ i, Sim.Adx.S_adx i → upstreamOpB i = false := by upstream_guard
 
 /-- No instruction of `S_A` has an operation upstream Kraken added, except the forms stages S1 and
@@ -153,8 +154,8 @@ theorem A_not_upstreamOp : ∀ i, S_A i → upstreamOpB i = false := by
     rmwAny32_not_upstreamOp,
     bitCountAny32_not_upstreamOp,
     p1_not_upstreamOp,
-    p1a32_not_upstreamOp]
-    p2BtcMR_not_upstreamOp]
+    p1a32_not_upstreamOp,
+    p2BtcMR_not_upstreamOp,
     adx_not_upstreamOp]
 
 end KrakenRefinement.Ext
