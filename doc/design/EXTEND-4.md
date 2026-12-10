@@ -34,15 +34,16 @@ choices:
   operation. For SHA, GNU as 2.42 does emit an EVEX map-4 form (`62 e4 7c 08 dc c1` for
   `sha256msg1 xmm16, xmm1`), but Intel removed the SHA promotions from the APX specification and
   GNU as 2.43 removed them too (gas/NEWS, 2.43: "Remove KEYLOCKER and SHA promotions from EVEX
-  MAP4"), so no CPU is known to run those bytes and no feature list covers them; fix round 1 had
-  given them SHA and APX_F, fix round 2 dropped that. Every bound comes in two forms where it
-  matters: `feat_<b>` holds for every member of the batch, and `feat_<b>_low` (hypothesis
+  MAP4"), so no CPU is known to run those bytes and no feature list covers them (the assembler
+  transcript is `test/features/as-high.out`, made by `test/features/as-high.sh`). Every bound
+  comes in two forms where it matters: `feat_<b>` holds for every member of the batch, and `feat_<b>_low` (hypothesis
   `usesHighVex i = false`) for the members with no VEX-form operation on 16-31. **Proved:**
   `usesHighVex_of_encodable` (`Features/Enc.lean`): every instruction of a program `Encodable`
   under `Enc.encX` has `usesHighVex i = false` (`Enc.vecNum` is `none` for 16-31; the encoder's
   EVEX forms are the EVEX-only operations). So the `_low` bounds cover every program the
-  `headline_extX` and `headline_extM` hypotheses admit, including EVEX instructions on 16-31 such
-  as those of `headline_extM`'s witness (`vmovdqa32_zmm31_extM_low`).
+  `headline_extX` and `headline_extM` hypotheses admit, including EVEX instructions on 16-31
+  (example: `vmovdqa32 zmm31, zmm31`, `vmovdqa32_zmm31_extM_low`); for the program of
+  `headline_extM`'s witness this is `usesHighVex_of_encodable` applied to its `e_encodableX`.
 * the AVX state enable (CPUID.OSXSAVE, XCR0) is a property of the machine state (I-131), not a
   feature here.
 
@@ -59,13 +60,16 @@ The theorems (statements only; `python3 -I test/features/table.py` prints this t
 * `features_A`, `features_B`, `features_sse`, `features_C`, `features_D`, and for the three
   extension headlines `features_ext` (`S_ext`: BMI1, LZCNT, POPCNT), `features_extX` (`S_extX`:
   those, BMI2, AVX, AVX2, and AVX512F/AVX512VL for registers 16-31) and `features_extM`
-  (`S_extM`: every feature here but ADX); `features_C_low`, `features_D_low`, `features_extX_low`
-  (`S_extX` with `usesHighVex i = false`: BMI1, LZCNT, POPCNT, BMI2, AVX, AVX2) and
-  `features_extM_low` (every feature but ADX, the same list as `features_extM`);
+  (`S_extM`: every feature here but ADX); `features_C_low` and `features_extX_low` (`S_extX`
+  with `usesHighVex i = false`: BMI1, LZCNT, POPCNT, BMI2, AVX, AVX2). `S_D` and `S_extM` have no
+  set-level `_low` bound: with `usesHighVex i = false` they need the same features
+  (`features_extM_low_attained`), so `features_D` and `features_extM` hold with or without it;
 * `features_ext_attained`, `features_extX_attained`, `features_extX_low_attained`,
-  `features_extM_attained`, `features_extM_low_attained`: every feature of those five bounds is
-  needed by some instruction of the set (with `usesHighVex i = false` for the `_low` ones; each
-  from the batch's Boolean classifier), so none of the five bounds can be shrunk. `vpaddd_xmm16_extX` is
+  `features_extM_attained`, `features_extM_low_attained`: every feature of the bounds of
+  `features_ext`, `features_extX`, `features_extX_low` and `features_extM` is needed by some
+  instruction of the set (with `usesHighVex i = false` for `features_extX_low_attained` and
+  `features_extM_low_attained`, the latter for `features_extM`'s bound; each from the batch's
+  Boolean classifier), so none of the four bounds can be shrunk. `vpaddd_xmm16_extX` is
   the member of `S_extX` that needs AVX512F and AVX512VL.
 
 | group | theorem | predicate | `usesHighVex i` | features needed (at most) |
@@ -145,12 +149,10 @@ The theorems (statements only; `python3 -I test/features/table.py` prints this t
 | sets | `features_C` | `S_C` | any | bmi2, avx, avx2, avx512f, avx512vl |
 | sets | `features_C_low` | `S_C` | false | bmi2, avx, avx2 |
 | sets | `features_D` | `S_D` | any | avx, avx2, ssse3, sse41, sha, avx512f, avx512vl |
-| sets | `features_D_low` | `S_D` | false | avx, avx2, ssse3, sse41, sha, avx512f, avx512vl |
 | sets | `features_ext` | `S_ext` | any | bmi1, lzcnt, popcnt |
 | sets | `features_extX` | `S_extX` | any | bmi1, lzcnt, popcnt, bmi2, avx, avx2, avx512f, avx512vl |
 | sets | `features_extX_low` | `S_extX` | false | bmi1, lzcnt, popcnt, bmi2, avx, avx2 |
 | sets | `features_extM` | `S_extM` | any | bmi1, lzcnt, popcnt, bmi2, avx, avx2, ssse3, sse41, sha, avx512f, avx512vl |
-| sets | `features_extM_low` | `S_extM` | false | bmi1, lzcnt, popcnt, bmi2, avx, avx2, ssse3, sse41, sha, avx512f, avx512vl |
 
 The per-batch bounds are not claimed minimal; the tightness evidence is the five proved
 `*_attained` theorems for the set-level bounds.
@@ -161,9 +163,8 @@ bit-count batches `S_bitCount`, `S_addrAny`, `S_bitCountAny32`); BMI2 enters wit
 AVX2 (`features_extX_low` with `usesHighVex_of_encodable`); an `S_extX` instruction with a VEX
 operation on xmm/ymm16-31 would also need AVX512F and AVX512VL, but it is not `Encodable` under
 `Enc.encX`, so no headline theorem covers it. A program `headline_extM` covers needs at most every
-feature here but ADX (`features_extM_low`), AVX512F/AVX512VL coming from the EVEX operations of
-`S_D` on any register. ADX is
-needed by no proved instruction. DESIGN §3.8 points here.
+feature here but ADX (`features_extM`, no hypothesis needed), AVX512F/AVX512VL coming from the
+EVEX operations of `S_D` on any register. ADX is needed by no proved instruction. DESIGN §3.8 points here.
 
 ### 2. T3: a Kraken step through `headline_ext` for every `S_t3` disjunct
 
@@ -201,19 +202,19 @@ what each possible Intel output means for which theorem and issue. It was run on
 G-enc rows (the encoder did not change). The T3 witnesses reuse `t3Image`'s bytes, already checked
 against GNU `as`; the one new byte string was checked with `as --64` (above).
 
-**Counts.** Cells (EXTEND-ABC §1.7): 0 new. Theorems: 87 in `A`, `BC`, `D`, `Sets` (56
-per-batch, 10 per-batch `_low`, 1 `feat_xmss3a20`, 14 `features_*` bounds, 5 `*_attained`, 1
+**Counts.** Cells (EXTEND-ABC §1.7): 0 new. Theorems: 85 in `A`, `BC`, `D`, `Sets` (56
+per-batch, 10 per-batch `_low`, 1 `feat_xmss3a20`, 12 `features_*` bounds, 5 `*_attained`, 1
 `vpaddd_xmm16_extX`), 3 in `Defs.lean` (`subset_of_all`, `features_of_at`, `features_low_of_at`)
 and 4 public in `Enc.lean` (`avxOpHighVex_of_avxForms`, `usesHighVex_of_encodeX`,
 `usesHighVex_of_encodable`, `vmovdqa32_zmm31_extM_low`; 2 private helpers);
-`grep -c "^theorem" KrakenRefinement/Features/*.lean`; all 94 in `Axioms.lean`
+`grep -c "^theorem" KrakenRefinement/Features/*.lean`; all 92 in `Axioms.lean`
 (`grep -c "^#check_std_axioms KrakenRefinement.Features\." test/headline/Axioms.lean`);
-`test/features/table.py` prints 81 rows (all but the `*_attained` theorems and
+`test/features/table.py` prints 79 rows (all but the `*_attained` theorems and
 `vpaddd_xmm16_extX`); 17 witnesses (`grep -c "^theorem headline_ext_"
 KrakenRefinement/Ext/T3StepWitness.lean`).
 
 **Files.** `KrakenRefinement/Features/{Defs,Guard,A,BC,D,Sets,Enc}.lean`,
-`KrakenRefinement/Ext/T3StepWitness.lean`, `test/features/table.py`,
+`KrakenRefinement/Ext/T3StepWitness.lean`, `test/features/{table.py,as-high.sh,as-high.out}`,
 `test/hw/intel-probe/{probe.c,README.md,amd-epyc-9254.out}`; appends to `test/headline/Axioms.lean`
 and the root `KrakenRefinement.lean`; a paragraph at the end of DESIGN §3.8; the README Round 4
 bullet.

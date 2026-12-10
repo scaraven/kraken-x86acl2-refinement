@@ -3076,7 +3076,7 @@ end ConcreteF
 #check_std_axioms KrakenRefinement.Features.features_extX_attained
 #check_std_axioms KrakenRefinement.Features.features_extM_attained
 
-/-! Round 4, stage F, fix rounds 1-2: bounds with registers 16-31 (`usesHighVex`). -/
+/-! Round 4, stage F: bounds under `usesHighVex i = false` (registers 16-31). -/
 #check_std_axioms KrakenRefinement.Features.features_of_at
 #check_std_axioms KrakenRefinement.Features.features_low_of_at
 #check_std_axioms KrakenRefinement.Features.feat_vex_low
@@ -3090,14 +3090,12 @@ end ConcreteF
 #check_std_axioms KrakenRefinement.Features.feat_vexMovqRR_low
 #check_std_axioms KrakenRefinement.Features.feat_vexMovGpr_low
 #check_std_axioms KrakenRefinement.Features.features_C_low
-#check_std_axioms KrakenRefinement.Features.features_D_low
 #check_std_axioms KrakenRefinement.Features.features_extX_low
-#check_std_axioms KrakenRefinement.Features.features_extM_low
 #check_std_axioms KrakenRefinement.Features.features_extX_low_attained
 #check_std_axioms KrakenRefinement.Features.vpaddd_xmm16_extX
 #check_std_axioms KrakenRefinement.Features.features_extM_low_attained
 
-/-! Round 4, stage F, fix round 2: `Enc.encX` encodes no instruction with `usesHighVex`. -/
+/-! Round 4, stage F: `Enc.encX` encodes no instruction with `usesHighVex`. -/
 #check_std_axioms KrakenRefinement.Features.avxOpHighVex_of_avxForms
 #check_std_axioms KrakenRefinement.Features.usesHighVex_of_encodeX
 #check_std_axioms KrakenRefinement.Features.usesHighVex_of_encodable

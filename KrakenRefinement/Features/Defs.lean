@@ -59,7 +59,8 @@ and the `…32`, `vprord`, `vpternlogd` operations exist only as EVEX and get it
 their registers. The features depend on the registers only for a VEX-form operation (`vmovups`,
 `vmovaps`, `vmovdqa`, `vmovdqu`, `vpaddd`, `vpsrld` at 128 or 256 bits, `vmovd`/`vmovq`) with a
 register among 16-31 (`usesHighVex`): it gets what GNU as 2.42 assembles Kraken's text into
-(checked: `run-F/as-high.txt` of stage F), EVEX, AVX512F and, below 512 bits, AVX512VL (`vmovd`,
+(checked: `test/features/as-high.out`, made by
+`test/features/as-high.sh`), EVEX, AVX512F and, below 512 bits, AVX512VL (`vmovd`,
 `vmovq`: AVX512F). GNU as rejects `vmovdqa`/`vmovdqu` with such a register ("no EVEX encoding");
 they keep the value of the EVEX form. Legacy SSE operations and the SHA operations have no
 encoding with such a register and keep the value of the operation (GNU as rejects the SSE ones;
@@ -116,8 +117,10 @@ def vexWidth : AvxWidth → Bool
   | .W512 => false
   | _ => true
 
-/-- Whether a vector operation has a VEX form at its width and a register operand among 16-31,
-which only EVEX reaches: then, and only then, its features depend on the register numbers. -/
+/-- Whether a vector operation is a VEX-form operation with a register operand among 16-31, which
+only EVEX reaches: the moves, `vpaddd` and register-source `vpsrld` at 128/256 bits, and
+`vmovd`/`vmovq` at any width (as `avxOpFeatures` reads `high`). Exactly then its features depend on
+the register numbers. -/
 def avxOpHighVex {w : AvxWidth} : AvxOperation w → Bool
   | .vmovups d s | .vmovaps d s | .vmovdqa d s | .vmovdqu d s =>
     vexWidth w && (avxRmHigh d || avxRmHigh s)
@@ -125,7 +128,14 @@ def avxOpHighVex {w : AvxWidth} : AvxOperation w → Bool
   | .vpaddd d s₁ s₂ => vexWidth w && (avxRmHigh d || avxRmHigh s₁ || avxRmHigh s₂)
   | .vmovIn _ r _ | .vmovOut _ _ r => avxRegHigh r
   | .vmovq a b => avxRegHigh a || avxRegHigh b
-  | _ => false
+  -- no VEX form at all (legacy SSE, SHA) or EVEX-only: the features do not depend on registers
+  | .vpsrld _ (.mem _) _ => false
+  | .movups .. | .movaps .. | .subps .. | .addps .. => false
+  | .movdqu .. | .movdqa .. | .paddd .. | .pshufd .. => false
+  | .pshufb .. | .palignr .. | .pblendw .. => false
+  | .vzeroupper => false
+  | .sha256rnds2 .. | .sha256msg1 .. | .sha256msg2 .. => false
+  | .vmovdqu32 .. | .vmovdqa32 .. | .vprord .. | .vpternlogd .. => false
 
 /-- Whether instruction `i` is a VEX-form vector operation with a register among
 xmm/ymm/zmm16-31 (so it needs an EVEX encoding instead). -/
@@ -146,8 +156,8 @@ def evexFeatures : AvxWidth → List Feature
   | .W512 => [.avx512f]
   | _ => [.avx512f, .avx512vl]
 
-/-- Features of a vector operation of width `w`, given whether it has an operand among
-registers 16-31 (`high`). -/
+/-- Features of a vector operation of width `w`, given whether it is a VEX-form operation with a
+register among 16-31 (`high`, as `avxOpHighVex`). -/
 def avxOpFeatures (high : Bool) {w : AvxWidth} : AvxOperation w → List Feature
   -- SSE and SSE2 (baseline); with a register among 16-31 GNU as rejects them
   | .movups .. | .movaps .. | .subps .. | .addps .. => []
@@ -163,7 +173,8 @@ def avxOpFeatures (high : Bool) {w : AvxWidth} : AvxOperation w → List Feature
   | .sha256rnds2 .. | .sha256msg1 .. | .sha256msg2 .. => [.sha]
   | .vmovdqu32 .. | .vmovdqa32 .. | .vprord .. | .vpternlogd .. => evexFeatures w
 
-/-- The features of `i` when `high` says whether it has a vector register among 16-31. -/
+/-- The features of `i` when `high` says whether it is a VEX-form operation with a register among
+16-31 (`usesHighVex`). -/
 def featuresAt (high : Bool) : Instr → List Feature
   | .regular _ _ op => opFeatures op
   | .avx _ _ op => avxOpFeatures high op
@@ -182,7 +193,8 @@ theorem features_of_at {P : Instr → Prop} {F : List Feature}
     (h : ∀ high i, P i → featuresAt high i ⊆ F) : ∀ i, P i → featuresNeeded i ⊆ F :=
   fun i hi => h _ i hi
 
-/-- A bound on `featuresNeeded` over the members of `P` with registers 0-15 only. -/
+/-- A bound on `featuresNeeded` over the members of `P` that are not a VEX-form operation with a
+register among 16-31 (`usesHighVex i = false`). -/
 theorem features_low_of_at {P : Instr → Prop} {F : List Feature}
     (h : ∀ i, P i → featuresAt false i ⊆ F) :
     ∀ i, P i → usesHighVex i = false → featuresNeeded i ⊆ F := by

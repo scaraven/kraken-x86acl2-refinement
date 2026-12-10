@@ -7,8 +7,8 @@ import KrakenRefinement.Manual.SetD
 One lemma per batch of `S_D` (`Manual/SetD.lean`): `feat_<b> : ∀ i, <B> i → featuresNeeded i ⊆ F`,
 by `feat_guard`; a batch with a VEX-form operation also has `feat_<b>_low` (hypothesis
 `usesHighVex i = false`), both through `featuresAt`. A batch appended to `S_D` appends its
-lemma(s) here and the names to the lists of `features_D` and `features_D_low`
-(`Features/Sets.lean`).
+lemma(s) here and its `feat_<b>` to the list of `features_D` (`Features/Sets.lean`; under the
+hypothesis `S_D` needs the same features, so there is no set-level `_low` bound for it).
 -/
 
 namespace KrakenRefinement.Features

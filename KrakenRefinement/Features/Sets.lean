@@ -12,13 +12,15 @@ import KrakenRefinement.Ext.BitCount
   groups, from the per-batch lemmas `feat_<b>` (`Features/{A,BC,D}.lean`);
 * `features_ext`, `features_extX`, `features_extM`: upper bounds for the sets of `headline_ext`,
   `headline_extX` and `headline_extM`;
-* `features_C_low`, `features_D_low`, `features_extX_low`, `features_extM_low`: the same under
-  the hypothesis `usesHighVex i = false` (no VEX-form operation on registers 16-31), which holds
-  for every instruction `Enc.encX` encodes (`usesHighVex_of_encodable`, `Features/Enc.lean`);
+* `features_C_low`, `features_extX_low`: smaller bounds under the hypothesis
+  `usesHighVex i = false` (no VEX-form operation on registers 16-31), which holds for every
+  instruction `Enc.encX` encodes (`usesHighVex_of_encodable`, `Features/Enc.lean`); `S_D` and
+  `S_extM` need no such bound: under the hypothesis they need the same features (attained:
+  `features_extM_low_attained`), so `features_D` and `features_extM` are their bounds;
 * `features_ext_attained`, `features_extX_attained`, `features_extM_attained`,
   `features_extX_low_attained`, `features_extM_low_attained`: each feature of those five bounds is
   needed by some instruction of the set (with `usesHighVex i = false` for the `_low` ones), so no
-  bound can drop a feature; `vpaddd_xmm16_extX` is the member that attains AVX512F/AVX512VL in
+  bound can drop a feature (`features_extM_low_attained` attains `features_extM`'s bound); `vpaddd_xmm16_extX` is the member that attains AVX512F/AVX512VL in
   `features_extX`.
 -/
 
@@ -136,23 +138,6 @@ theorem features_D :
     feat_evexPsrldZ,
     feat_evexTernRRI]
 
-/-- With no VEX-form operation on registers 16-31, `S_D` needs at most the same features. -/
-theorem features_D_low :
-    ∀ i, S_D i → usesHighVex i = false →
-      featuresNeeded i ⊆ [.avx, .avx2, .ssse3, .sse41, .sha, .avx512f, .avx512vl] := by
-  intro i h hl
-  unfold S_D at h
-  feat_cases [
-    feat_vexPsrldRI_low,
-    feat_vexMovqRR_low,
-    feat_vexMovGpr_low,
-    feat_sseShufRR,
-    feat_shaRR,
-    feat_evexMovRR,
-    feat_evexProrRI,
-    feat_evexPsrldZ,
-    feat_evexTernRRI]
-
 /-- The set of `headline_ext` needs at most BMI1 (`tzcnt`), LZCNT and POPCNT. -/
 theorem features_ext : ∀ i, S_ext i → featuresNeeded i ⊆ [.bmi1, .lzcnt, .popcnt] := by
   intro i h
@@ -185,15 +170,6 @@ theorem features_extM :
   intro i h
   unfold S_extM at h
   feat_cases [features_extX, features_D]
-
-/-- With no VEX-form operation on registers 16-31 (every instruction `Enc.encX` encodes), the set
-of `headline_extM` needs at most every feature here but ADX. -/
-theorem features_extM_low :
-    ∀ i, S_extM i → usesHighVex i = false → featuresNeeded i ⊆
-      [.bmi1, .lzcnt, .popcnt, .bmi2, .avx, .avx2, .ssse3, .sse41, .sha, .avx512f, .avx512vl] := by
-  intro i h hl
-  unfold S_extM at h
-  feat_cases [features_extX_low, features_D_low]
 
 /-- Every feature of `features_ext`'s bound is needed by an instruction of `S_ext`. -/
 theorem features_ext_attained :
@@ -263,8 +239,8 @@ theorem features_extX_attained :
   iterate 6 · exact hL (by decide)
   all_goals exact ⟨_, vpaddd_xmm16_extX.1, by rw [vpaddd_xmm16_extX.2]; decide⟩
 
-/-- Every feature of `features_extM_low`'s bound is needed by an instruction of `S_extM` with
-`usesHighVex i = false`. -/
+/-- Every feature of `features_extM`'s bound is needed by an instruction of `S_extM` with
+`usesHighVex i = false`, so the hypothesis does not shrink that bound. -/
 theorem features_extM_low_attained :
     ∀ f ∈ [Feature.bmi1, .lzcnt, .popcnt, .bmi2, .avx, .avx2, .ssse3, .sse41, .sha, .avx512f,
       .avx512vl], ∃ i, S_extM i ∧ usesHighVex i = false ∧ f ∈ featuresNeeded i := by

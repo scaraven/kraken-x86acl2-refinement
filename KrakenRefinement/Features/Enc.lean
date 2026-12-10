@@ -8,8 +8,8 @@ import KrakenRefinement.Glue.EncTransfer
 (`Enc.vecNum` is `none` for 16-31 and for zmm), and its EVEX forms are for operations whose
 features do not depend on the register numbers. So the hypothesis `usesHighVex i = false` of the
 `_low` bounds (`Features/Sets.lean`) holds for every instruction of an `Encodable` program:
-`usesHighVex_of_encodable`. `vmovdqa32_zmm31_extM_low` shows an EVEX member on registers 16-31
-that the `_low` bounds cover.
+`usesHighVex_of_encodable`. `vmovdqa32_zmm31_extM_low` shows an EVEX member of `S_extM` on
+registers 16-31 that satisfies the hypothesis.
 -/
 
 namespace KrakenRefinement.Features
@@ -33,6 +33,8 @@ private theorem vexMove_high {pp : Nat} {ld st : UInt8} {w : AvxWidth} {aw : Wid
     | (cases ha : avxRegHigh a <;> simp_all [Enc.vexMove, avxRmHigh, vecNum_of_high])
     | (cases hb : avxRegHigh b <;> simp_all [Enc.vexMove, avxRmHigh, vecNum_of_high])
     | simp_all [avxRmHigh]
+
+/-! ## Load-bearing lemmas -/
 
 /-- An operation `Enc.avxForms` gives forms for has no VEX form on registers 16-31. -/
 theorem avxOpHighVex_of_avxForms {w : AvxWidth} {aw : Width} {h : Enc.HintX}
@@ -67,8 +69,6 @@ theorem avxOpHighVex_of_avxForms {w : AvxWidth} {aw : Width} {h : Enc.HintX}
       simp_all [avxOpHighVex, Enc.avxForms, Enc.u2Forms, vecNum_of_high]
   | _ => rfl
 
-/-! ## Load-bearing lemmas -/
-
 /-- An instruction `Enc.encodeX` encodes has `usesHighVex i = false`. -/
 theorem usesHighVex_of_encodeX {L : Kraken.Labels} {addr : Int64} {size : Nat} {h : Enc.HintX}
     {i : Instr} {bs : List UInt8} (he : Enc.encodeX L addr size h i = some bs) :
@@ -92,7 +92,7 @@ theorem usesHighVex_of_encodable [Host] {hints : Nat → Enc.encX.Hint}
   exact usesHighVex_of_encodeX hbs
 
 /-- `vmovdqa32 zmm31, zmm31` (EVEX, encoded by `Enc.encX`) is in `S_extM`, has
-`usesHighVex = false`, and needs AVX512F: the `_low` bounds cover EVEX members on 16-31. -/
+`usesHighVex = false`, and needs AVX512F: an EVEX member on 16-31 satisfies the hypothesis. -/
 theorem vmovdqa32_zmm31_extM_low :
     S_extM (.avx .W64 .W512 (.vmovdqa32 (.avx (.zmm .mm31)) (.avx (.zmm .mm31)))) ∧
       usesHighVex (.avx .W64 .W512 (.vmovdqa32 (.avx (.zmm .mm31)) (.avx (.zmm .mm31)))) = false ∧
