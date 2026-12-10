@@ -227,8 +227,11 @@ narrowed stage by stage to the forms that stay out.
   rip-relative forms with an immediate after the displacement). 2,700 hardware vectors in
   `test/hw/t5/` (address size 64 and 32), all `-in` cases agreeing. Pass 2: the same cells at
   address size 32 (`S_rmwAny32`, any operand but `rip`), 340 more variants (170 cells × {base
-  register, base-less}), witnesses `headline_ext_rmwAny32_witness_0` … `_5`. Not done: the 12 bit
-  counts at address size 32 (vectors exist and agree).
+  register, base-less}), witnesses `headline_ext_rmwAny32_witness_0` … `_5`. Pass 3: the 12 bit
+  counts with a memory source at address size 32 (`S_bitCountAny32`, any operand but `rip`), 24
+  variants (12 cells × {base register, base-less}), witness `headline_ext_bitCountAny32_witness`;
+  the upstream-operation guard `not_extX_upstream_ops` is narrowed to the bit counts that stay out
+  (address sizes 16 and 8, and a `rip` base at address size 32).
 
 ## Design
 

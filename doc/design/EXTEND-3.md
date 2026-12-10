@@ -253,11 +253,97 @@ Each addresses 0x600000 after the truncation; `w32_step_k` is one Kraken step st
 8, 8, 0x10 and reaching directive `k + 1`, for every choice of the undefined flags;
 `headline_ext_rmwAny32_witness_0` … `_5` apply `headline_ext` with every premise discharged.
 
+### Pass 3: item 3, the 12 bit-count memory cells at address size 32 (`S_bitCountAny32`)
+
+The new batch is **`S_bitCountAny32`**, appended to `S_A` after `S_rmwAny32`
+(`Sim/Forms/BitCount32.lean`): the twelve predicates `TzcntRM64Any32` … `BsrRM16Any32`
+(`Sim/Forms/BitCount32/Forms.lean`), `tzcnt`, `lzcnt`, `popcnt`, `bsr` at 64, 32 and 16 bits
+with a memory source at address size 32 (`Instr.regular .W32 w`, encoded `67 [66] [F3] [REX] 0F
+op`), any operand `mA` with `mA.base ≠ some .rip`, as in pass 2 (`bitCountAny32_rip_unencodable`
+checks the four operations with a `rip` base by kernel evaluation: none encodes).
+
+**How** (the S7 any-operand proofs of `Sim/Forms/AddrAny/BitCount.lean`, at address size 32):
+
+- **Model** (`Model/Forms/BitCount/Exec67.lean`): the prefix vectors `pfAF3`, `pfA66F3` after `67
+  F3` and `67 66 F3` with their fields, and the four scans `pre67_F3_run`, `pre67_F3_rex_run`,
+  `pre67_66_F3_run`, `pre67_66_F3_rex_run` (E5 had `67` and `67 66`); the 15 `_67` twins of the
+  memory-source runs `tzcnt_m64_exec_run` … `bsr0_m16_exec_run` (`adr = 67`, the operand read
+  `hrd` at `p4 = true`, `select_segment_register_pf67`; `test/hw/t5/tools/bc67.py`).
+- **Decode** (`Sim/Forms/BitCount32/Decode.lean`): `pfAll67` (the four prefix strings after `67`),
+  `scan_pre67`, `decode_mem67` (`decode_mem` after `67`, through E5's `fde_pre67_plain_run` and
+  `twobyte67_modrm(_sib)_run`), `operand_mem_bytes67` (the read at `p4 = true`, E5's
+  `operand_mem67_run`).
+- **Forms** (`Sim/Forms/BitCount32/Forms.lean`): the S7 proofs with S7's `enc_gshape32` and
+  `operand_any32` (address-size-32 operand facts, Kraken's address `krAddrAny32`), `decode_mem67`
+  and the `_67` runs; the macro `bcm_sim_pre32` by hand, the rest by `bc32sim.py`.
+- **Batch**: `instrSim_bitCountAny32`; the classifier `bitCountAny32B`
+  (`BitCount32/Classify.lean`, each cell split into `⟨none, _, _⟩` and `⟨some (.reg _), _, _⟩`, so
+  a `rip` base is rejected) and `bitCountAny32B_sound` (`BitCount32/Sound.lean`; each case names
+  its own disjunct of `S_bitCountAny32`, and the batch enters `S_ext` by `ext_embed`, which does
+  not depend on its position). `Ext/BitCount32.lean`: `bitCountAny32_le_ext`,
+  `progIn_ext_of_bitCountAny32`, `bitCountAny32Prog` (24 instructions, every cell twice, operands
+  `[rbx - 0x10]`, absolute, index-only with a 64-bit and a 32-bit index, base + index), and by
+  kernel evaluation `bitCountAny32Prog_classified`, `bitCountAny32Prog_encodes`,
+  `bitCountAny32B_rejects` (a `rip` base, 8 bits, address sizes 64 and 16, a register source,
+  `add`).
+
+**The upstream-operation guard is narrowed** (the one statement change of this pass; CONTEXT.md
+allows it for a guard that the grown set makes false, as S1, S3 and S7 did). Before, the four
+bit-count conjuncts of `Ext.not_extX_upstream_ops` read `∀ d m, aw ≠ .W64 → ¬ S_extX
+(.regular aw w (.tzcnt d (.mem m)))`; with `S_bitCountAny32` in `S_A` that is false (a scratch
+proof `old_tzcnt_guard_false`, outside the repository like the earlier ones, derives `False` from
+it with `tzcnt rax, [rbx]` at address size 32; axioms `[propext]`). They now read `∀ d m, aw ≠
+.W64 → (aw = .W32 → m.base = some .rip) → ¬ S_extX (…)`: the bit counts with a memory source stay
+out at address sizes 16 and 8 and at address size 32 with a `rip` base. `upstreamOpB` stops
+flagging the twelve cells at address size 32 with a base register or none (24 patterns
+`⟨none, _, _⟩` / `⟨some (.reg _), _, _⟩` in its `false` block), so a `rip` base still falls to
+the `true` catch-all. The 8-bit conjuncts and all others are unchanged. The proof of the four
+conjuncts splits the operand and closes the `aw = .W32` case with the `rip` hypothesis.
+`bitCountAny32_not_upstreamOp` (`Ext/UpstreamOps/A.lean`) is proved by hand, not by
+`upstream_guard`: it splits the base and closes the `rip` case by the no-rip conjunct. A first
+attempt put four `rip` patterns returning `true` at the top of `upstreamOpB`; `simp [upstreamOpB]`
+then ran out of heartbeats on the guard's other conjuncts, so the patterns were moved into the
+`false` block instead (no `maxHeartbeats` option added).
+
+**Shared files:** `Ext/Set.lean` (`import`, `∨ Sim.BitCount32.S_bitCountAny32 i` at the end of
+`S_A`), `HeadlineExt.lean` (`import`, `| exact Sim.BitCount32.instrSim_bitCountAny32`),
+`Ext/UpstreamOps/A.lean` (the lemma, and the list line `rmwAny32_not_upstreamOp]` becomes
+`rmwAny32_not_upstreamOp,` + `bitCountAny32_not_upstreamOp]`), `Ext/UpstreamOps/Guard.lean` and
+`Ext/UpstreamOps.lean` (the narrowing above, with their docstrings), `test/headline/Axioms.lean`
+(2 imports, the checks and a concrete `SailChoice` instance of the witness), the root file; two
+docstrings that said the address-size-32 bit counts stay out (`Ext/AddrAny.lean`,
+`Sim/Forms/AddrAny/BitCount.lean`) are corrected.
+
+**Counts** (`python3 -I test/hw/t5/count.py`, the "bit counts at address size 32" lines of
+`count.out`, read from `bitCountAny32Prog`): 12 cells (4 operations × widths 64, 32, 16), none
+proved at address size 32 before; **24 new (cell, mode) variants** (12 × {base register with or
+without an index, base-less}), as S7 counted address-size-32 variants.
+
+**Hardware vectors** (written in pass 1): the `bc a32b`, `a32i`, `a32n`, `a32x`, `a32xx` rows of
+`run.out`, 60 vectors (every cell at every address-size-32 mode, including the 32-bit wrap and a
+dropped upper half), all `agree`. Rerun in pass 3 on this CPU: `run.out` reproduced (see the
+defence).
+
+**Witness** (`Ext/BitCount32Witness.lean`): `bc32Prog`, one directive per operation, 38 bytes
+equal to GNU `as` (`bc32Image_check`; `addr32` for the absolute operand):
+
+- `tzcnt rax, [ebx - 0x10]` with rbx = 0xffffffff00600011 (upper half dropped; reads 0x600001,
+  count 1);
+- `lzcnt edx, [0x600004]` (absolute; 0x88078685, count 0, upper half of rdx cleared);
+- `popcnt si, [ecx*8 + 0x10]` with rcx = 0x1000bffff (the 64-bit sum 0x800600008 wraps; 0x8a09,
+  5, into the low word of rsi);
+- `bsr r9, [r13d*4 - 8]` with r13 = 0xffffffff00180002 (index only, REX.X; 0x88078685f4030281,
+  63).
+
+`bc32_run` is a Kraken run through the four directives from `startBC32` (data `msBytes` at
+0x600000), not `False` for any choice of the undefined flags; `headline_ext_bitCountAny32_witness`
+applies `headline_ext` with every premise discharged and shows the model run is non-empty.
+
 ### Not done
 
 | item | cells or variants | blocker, estimate |
 |---|---|---|
 | ~~item 2: the 176 read-modify-write cells at address size 32~~ | | done in pass 2 (above) |
-| item 3: the 12 bit-count memory cells at address size 32 | 12 cells × {base register, base-less} = 24 variants | The bit-count exec runs (`tzcnt_m64_exec_run` …, `Model/Forms/BitCount/Exec.lean`) fix `adr = 0` and read the operand with `p4 = false`; 12 `p4` twins are needed. `decode_mem` (`BitCount/MemDecode.lean`) needs a `67` + mandatory-prefix version, and the four bit-count conjuncts of `Ext.not_extX_upstream_ops` (`aw ≠ .W64 → ¬ S_extX …`) must be narrowed to exclude address size 32 as well, since they become false once the forms are in `S_extX`; `upstreamOpB` must stop flagging them. Estimate about one day. The vectors exist and agree (`bc a32*` rows, 60 vectors). |
+| ~~item 3: the 12 bit-count memory cells at address size 32~~ | | done in pass 3 (above) |
 
 No new issue: the hardware run found no disagreement, and no form was found false.

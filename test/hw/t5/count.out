@@ -8,3 +8,6 @@ address size 32: cells: 176
 address size 32: cells already with any operand (S7): 6
 address size 32: new cells: 170
 address size 32: new (cell, mode) variants: 340
+bit counts at address size 32: instructions: 24
+bit counts at address size 32: cells: 12 operands: ['mAbs', 'mB32', 'mBix', 'mIx4', 'mIx8']
+bit counts at address size 32: new (cell, mode) variants: 24

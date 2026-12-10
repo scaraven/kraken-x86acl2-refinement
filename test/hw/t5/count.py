@@ -73,3 +73,16 @@ print("address size 32: cells:", len(cells32))
 print("address size 32: cells already with any operand (S7):", len(s7))
 print("address size 32: new cells:", len(cells32 - s7))
 print("address size 32: new (cell, mode) variants:", 2 * len(cells32 - s7))
+
+# Pass 3: `S_bitCountAny32` (bit counts with a memory source at address size 32) from
+# `bitCountAny32Prog` (KrakenRefinement/Ext/BitCount32.lean, checked by
+# `bitCountAny32Prog_classified`): cells (operation, width); none was proved at address size 32
+# before; each gains two (cell, mode) variants, a base register (with or without an index) and
+# base-less (absolute or index only).
+srcbc = open("KrakenRefinement/Ext/BitCount32.lean").read()
+progbc = srcbc.split("def bitCountAny32Prog : Program :=")[1].split("/-- The classifier accepts")[0]
+cellsbc = set(re.findall(r"\.instr \(\.regular \.W32 \.(W\d+) \(\.(tzcnt|lzcnt|popcnt|bsr) ", progbc))
+operands = set(re.findall(r"\(\.mem (m\w+)\)", progbc))
+print("bit counts at address size 32: instructions:", len(re.findall(r"\.instr ", progbc)))
+print("bit counts at address size 32: cells:", len(cellsbc), "operands:", sorted(operands))
+print("bit counts at address size 32: new (cell, mode) variants:", 2 * len(cellsbc))
