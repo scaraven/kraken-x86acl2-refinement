@@ -87,6 +87,7 @@ import KrakenRefinement.Ext.AddrAnyXWitness
 import KrakenRefinement.HeadlineExtM
 import KrakenRefinement.Ext.UpstreamOps.U2
 import KrakenRefinement.Manual.Agree
+import KrakenRefinement.Manual.Witness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -2140,3 +2141,14 @@ end ConcreteAddrAnyX
 #check_std_axioms KrakenRefinement.Manual.prord_eq
 #check_std_axioms KrakenRefinement.Manual.psrld_eq
 #check_std_axioms KrakenRefinement.Manual.ternaryLogic_eq_pternlogd
+-- Stage U2 pass 2: the first `S_D` batch over `xstepM`, `headline_extM`, its witness
+#check_std_axioms KrakenRefinement.Manual.instrSimM_vexPsrldRI
+#check_std_axioms KrakenRefinement.Manual.instrSimM_D
+#check_std_axioms KrakenRefinement.Manual.dB_sound
+#check_std_axioms KrakenRefinement.Manual.D_not_extX
+#check_std_axioms KrakenRefinement.instrSimM_extM
+#check_std_axioms KrakenRefinement.headline_extM
+#check_std_axioms KrakenRefinement.headline_extX_M_of_extM
+#check_std_axioms KrakenRefinement.Manual.extMB_cases
+#check_std_axioms KrakenRefinement.Manual.d_steps
+#check_std_axioms KrakenRefinement.Manual.headline_extM_d_witness
