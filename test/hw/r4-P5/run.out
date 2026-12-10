@@ -1,0 +1,55 @@
+vectors: 768
+{"mutation": null, "classes": {"agree": 768}, "missing_results": 0, "model_frame_false": 0}
+adcx32 a32b probe      {'agree': 16}
+adcx32 a32n probe      {'agree': 16}
+adcx32 abs in          {'agree': 16}
+adcx32 b0 in           {'agree': 16}
+adcx32 b32 in          {'agree': 16}
+adcx32 b8 in           {'agree': 16}
+adcx32 bix in          {'agree': 16}
+adcx32 ix1 in          {'agree': 16}
+adcx32 ix8x in         {'agree': 16}
+adcx32 rip in          {'agree': 16}
+adcx32 rr in           {'agree': 16}
+adcx32 same in         {'agree': 16}
+adcx64 a32b probe      {'agree': 16}
+adcx64 a32n probe      {'agree': 16}
+adcx64 abs in          {'agree': 16}
+adcx64 b0 in           {'agree': 16}
+adcx64 b32 in          {'agree': 16}
+adcx64 b8 in           {'agree': 16}
+adcx64 bix in          {'agree': 16}
+adcx64 ix1 in          {'agree': 16}
+adcx64 ix8x in         {'agree': 16}
+adcx64 rip in          {'agree': 16}
+adcx64 rr in           {'agree': 16}
+adcx64 same in         {'agree': 16}
+adox32 a32b probe      {'agree': 16}
+adox32 a32n probe      {'agree': 16}
+adox32 abs in          {'agree': 16}
+adox32 b0 in           {'agree': 16}
+adox32 b32 in          {'agree': 16}
+adox32 b8 in           {'agree': 16}
+adox32 bix in          {'agree': 16}
+adox32 ix1 in          {'agree': 16}
+adox32 ix8x in         {'agree': 16}
+adox32 rip in          {'agree': 16}
+adox32 rr in           {'agree': 16}
+adox32 same in         {'agree': 16}
+adox64 a32b probe      {'agree': 16}
+adox64 a32n probe      {'agree': 16}
+adox64 abs in          {'agree': 16}
+adox64 b0 in           {'agree': 16}
+adox64 b32 in          {'agree': 16}
+adox64 b8 in           {'agree': 16}
+adox64 bix in          {'agree': 16}
+adox64 ix1 in          {'agree': 16}
+adox64 ix8x in         {'agree': 16}
+adox64 rip in          {'agree': 16}
+adox64 rr in           {'agree': 16}
+adox64 same in         {'agree': 16}
+classes by tag: {'in agree': 640, 'probe agree': 128}
+cells (op width, reg/mem) with an agreeing vector at all 16 CZSO presets: ['adcx32 mem', 'adcx32 reg', 'adcx64 mem', 'adcx64 reg', 'adox32 mem', 'adox32 reg', 'adox64 mem', 'adox64 reg']
+cases without a vector: 0 []
+-in vectors not agreeing: 0
+
