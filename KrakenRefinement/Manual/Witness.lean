@@ -5,8 +5,9 @@ import KrakenRefinement.Ext.Bmi2Witness
 # Stage U2: a run through every `S_D` form, carried to the model with manual semantics
 
 * `extMB`: a classifier for `S_extM` (S1's `extXBB` or `dB`), sound (`extMB_sound`);
-  `extMB_cases` checks by kernel evaluation that it accepts the `S_D` forms and rejects their
-  zmm, memory-source and `vprord` neighbours;
+  `extMB_cases` checks by kernel evaluation that it accepts the `S_D` forms (with the EVEX
+  `vpsrld zmm` and `vprord` forms among them) and rejects their memory-source,
+  ymm `vmovq` and 16-bit/memory `vmovd` neighbours;
 * `dProg`: `vpsrld xmm1, xmm9, 3` (`C4` prefix: REX-range source), `vpsrld ymm12, ymm2, 40`
   (`C5`, a count above 31), `vmovq xmm3, xmm9` (the `66 D6` form) and `vmovq xmm10, xmm4` (the
   `F3 7E` form), `vmovd xmm5, r9d` and `vmovq r11, xmm1` (`C4` prefixes), then `ret`; `dImage_checkX` checks the encoder emits the bytes of GNU
@@ -36,14 +37,14 @@ theorem extMB_cases :
      .avx .W32 .W256 (.vpsrld (.avx (.ymm .mm15)) (.avx (.ymm .mm0)) (.int64 255)),
      .avx .W64 .W128 (.vmovq (.xmm .mm3) (.xmm .mm9)),
      .avx .W64 .W128 (.vmovIn .W32 (.xmm .mm5) (.reg (.low .r9 .W32))),
-     .avx .W32 .W128 (.vmovOut .W64 (.reg (.low .r11 .W64)) (.xmm .mm15))].all
+     .avx .W32 .W128 (.vmovOut .W64 (.reg (.low .r11 .W64)) (.xmm .mm15)),
+     .avx .W64 .W512 (.vpsrld (.avx (.zmm .mm1)) (.avx (.zmm .mm9)) (.int64 3)),
+     .avx .W64 .W128 (.vprord (.avx (.xmm .mm1)) (.avx (.xmm .mm9)) (.int64 3))].all
       extMB = true ∧
-    [Instr.avx .W64 .W512 (.vpsrld (.avx (.zmm .mm1)) (.avx (.zmm .mm9)) (.int64 3)),
-     .avx .W64 .W128 (.vpsrld (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)
+    [Instr.avx .W64 .W128 (.vpsrld (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)
        (.int64 3)),
      .avx .W64 .W256 (.vpsrld (.avx (.ymm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)
        (.int64 3)),
-     .avx .W64 .W128 (.vprord (.avx (.xmm .mm1)) (.avx (.xmm .mm9)) (.int64 3)),
      .avx .W64 .W256 (.vmovq (.ymm .mm3) (.ymm .mm9)),
      .avx .W64 .W128 (.vmovIn .W16 (.xmm .mm5) (.reg (.low .r9 .W16))),
      .avx .W64 .W128 (.vmovIn .W64 (.xmm .mm5) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)),

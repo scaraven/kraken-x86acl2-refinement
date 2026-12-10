@@ -6,6 +6,7 @@ import KrakenRefinement.Manual.Sim.Vpsrld
 import KrakenRefinement.Manual.Sim.Vmovq
 import KrakenRefinement.Manual.Sim.VmovGpr
 import KrakenRefinement.Manual.Sim.Legacy
+import KrakenRefinement.Manual.Sim.Evex
 
 /-!
 # Stage U2: `S_D`, the forms proved over the step with manual semantics
@@ -38,6 +39,10 @@ def S_D (i : Instr) : Prop :=
   ∨ VexMovGpr i
   ∨ SseShufRR i
   ∨ ShaRR i
+  ∨ EvexMovRR i
+  ∨ EvexProrRI i
+  ∨ EvexPsrldZ i
+  ∨ EvexTernRRI i
 
 theorem instrSimM_empty {E : Encoder} : InstrSimForM E (fun _ => False) :=
   fun _ _ _ _ _ _ _ h => h.elim
@@ -53,6 +58,10 @@ theorem instrSimM_D : InstrSimForM Enc.encX S_D := by
     | exact instrSimM_vexMovGpr
     | exact instrSimM_sseShufRR
     | exact instrSimM_shaRR
+    | exact instrSimM_evexMovRR
+    | exact instrSimM_evexProrRI
+    | exact instrSimM_evexPsrldZ
+    | exact instrSimM_evexTernRRI
 
 /-- Classifier for `VexPsrldRI`. -/
 def vexPsrldRIB : Instr → Bool
@@ -125,15 +134,78 @@ theorem shaRRB_sound {i : Instr} (h : shaRRB i = true) : ShaRR i := by
   · exact ⟨_, _, _, .inr (.inr rfl)⟩
   · cases h
 
+/-- Classifier for `EvexMovRR`. -/
+def evexMovRRB : Instr → Bool
+  | .avx _ .W128 (.vmovdqu32 (.avx (.xmm _)) (.avx (.xmm _))) => true
+  | .avx _ .W256 (.vmovdqu32 (.avx (.ymm _)) (.avx (.ymm _))) => true
+  | .avx _ .W512 (.vmovdqu32 (.avx (.zmm _)) (.avx (.zmm _))) => true
+  | .avx _ .W128 (.vmovdqa32 (.avx (.xmm _)) (.avx (.xmm _))) => true
+  | .avx _ .W256 (.vmovdqa32 (.avx (.ymm _)) (.avx (.ymm _))) => true
+  | .avx _ .W512 (.vmovdqa32 (.avx (.zmm _)) (.avx (.zmm _))) => true
+  | _ => false
+
+theorem evexMovRRB_sound {i : Instr} (h : evexMovRRB i = true) : EvexMovRR i := by
+  unfold evexMovRRB at h
+  split at h
+  · exact ⟨_, _, _, .inl rfl⟩
+  · exact ⟨_, _, _, .inr (.inl rfl)⟩
+  · exact ⟨_, _, _, .inr (.inr (.inl rfl))⟩
+  · exact ⟨_, _, _, .inr (.inr (.inr (.inl rfl)))⟩
+  · exact ⟨_, _, _, .inr (.inr (.inr (.inr (.inl rfl))))⟩
+  · exact ⟨_, _, _, .inr (.inr (.inr (.inr (.inr rfl))))⟩
+  · cases h
+
+/-- Classifier for `EvexProrRI`. -/
+def evexProrRIB : Instr → Bool
+  | .avx _ .W128 (.vprord (.avx (.xmm _)) (.avx (.xmm _)) _) => true
+  | .avx _ .W256 (.vprord (.avx (.ymm _)) (.avx (.ymm _)) _) => true
+  | .avx _ .W512 (.vprord (.avx (.zmm _)) (.avx (.zmm _)) _) => true
+  | _ => false
+
+theorem evexProrRIB_sound {i : Instr} (h : evexProrRIB i = true) : EvexProrRI i := by
+  unfold evexProrRIB at h
+  split at h
+  · exact ⟨_, _, _, _, .inl rfl⟩
+  · exact ⟨_, _, _, _, .inr (.inl rfl)⟩
+  · exact ⟨_, _, _, _, .inr (.inr rfl)⟩
+  · cases h
+
+/-- Classifier for `EvexPsrldZ`. -/
+def evexPsrldZB : Instr → Bool
+  | .avx _ .W512 (.vpsrld (.avx (.zmm _)) (.avx (.zmm _)) _) => true
+  | _ => false
+
+theorem evexPsrldZB_sound {i : Instr} (h : evexPsrldZB i = true) : EvexPsrldZ i := by
+  unfold evexPsrldZB at h
+  split at h
+  · exact ⟨_, _, _, _, rfl⟩
+  · cases h
+
+/-- Classifier for `EvexTernRRI`. -/
+def evexTernRRIB : Instr → Bool
+  | .avx _ .W128 (.vpternlogd (.avx (.xmm _)) (.avx (.xmm _)) (.avx (.xmm _)) _) => true
+  | .avx _ .W256 (.vpternlogd (.avx (.ymm _)) (.avx (.ymm _)) (.avx (.ymm _)) _) => true
+  | .avx _ .W512 (.vpternlogd (.avx (.zmm _)) (.avx (.zmm _)) (.avx (.zmm _)) _) => true
+  | _ => false
+
+theorem evexTernRRIB_sound {i : Instr} (h : evexTernRRIB i = true) : EvexTernRRI i := by
+  unfold evexTernRRIB at h
+  split at h
+  · exact ⟨_, _, _, _, _, .inl rfl⟩
+  · exact ⟨_, _, _, _, _, .inr (.inl rfl)⟩
+  · exact ⟨_, _, _, _, _, .inr (.inr rfl)⟩
+  · cases h
+
 /-- Classifier for `S_D`. -/
 def dB (i : Instr) : Bool :=
-  vexPsrldRIB i || vexMovqRRB i || vexMovGprB i || sseShufRRB i || shaRRB i
+  vexPsrldRIB i || vexMovqRRB i || vexMovGprB i || sseShufRRB i || shaRRB i || evexMovRRB i ||
+    evexProrRIB i || evexPsrldZB i || evexTernRRIB i
 
 -- The proof does not depend on the position of a batch in `S_D` (`true_or` and `or_true`).
 set_option linter.unusedSimpArgs false in
 theorem dB_sound {i : Instr} (h : dB i = true) : S_D i := by
   simp only [dB, Bool.or_eq_true] at h
-  rcases h with (((h | h) | h) | h) | h
+  rcases h with ((((((((h | h) | h) | h) | h) | h) | h) | h) | h)
   · have h := vexPsrldRIB_sound h
     simp only [S_D, h, true_or, or_true]
   · have h := vexMovqRRB_sound h
@@ -144,12 +216,21 @@ theorem dB_sound {i : Instr} (h : dB i = true) : S_D i := by
     simp only [S_D, h, true_or, or_true]
   · have h := shaRRB_sound h
     simp only [S_D, h, true_or, or_true]
+  · have h := evexMovRRB_sound h
+    simp only [S_D, h, true_or, or_true]
+  · have h := evexProrRIB_sound h
+    simp only [S_D, h, true_or, or_true]
+  · have h := evexPsrldZB_sound h
+    simp only [S_D, h, true_or, or_true]
+  · have h := evexTernRRIB_sound h
+    simp only [S_D, h, true_or, or_true]
 
 /-- Every `S_D` instruction has a stage-U2 operation. -/
 theorem D_u2Op : ∀ i, S_D i → u2OpB i = true := by
   intro i h
   rcases h with h | ⟨aw, a, b, e, h | h⟩ | ⟨aw, a, b, h⟩ | ⟨aw, x, r, h | h | h | h⟩ |
-    ⟨aw, a, b, e, h | h | h⟩ | ⟨aw, a, b, h | h | h⟩
+    ⟨aw, a, b, e, h | h | h⟩ | ⟨aw, a, b, h | h | h⟩ | ⟨aw, a, b, h | h | h | h | h | h⟩ |
+    ⟨aw, a, b, e, h | h | h⟩ | ⟨aw, a, b, e, h⟩ | ⟨aw, a, b, x, e, h | h | h⟩
   · exact h.elim
   all_goals (subst h; rfl)
 

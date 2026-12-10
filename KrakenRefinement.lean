@@ -455,3 +455,4 @@ import KrakenRefinement.Manual.Witness
 import KrakenRefinement.Manual.Sim.LegacyDispatch
 import KrakenRefinement.Manual.WitnessLegacy
 import KrakenRefinement.Manual.Sim.EvexDispatch
+import KrakenRefinement.Manual.WitnessEvex

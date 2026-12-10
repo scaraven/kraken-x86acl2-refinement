@@ -91,6 +91,7 @@ import KrakenRefinement.Manual.Witness
 import KrakenRefinement.Manual.Sim.LegacyDispatch
 import KrakenRefinement.Manual.WitnessLegacy
 import KrakenRefinement.Manual.Sim.EvexDispatch
+import KrakenRefinement.Manual.WitnessEvex
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -2177,3 +2178,17 @@ end ConcreteAddrAnyX
 #check_std_axioms KrakenRefinement.Manual.evex_0f3a_err
 #check_std_axioms KrakenRefinement.Manual.evex_decode_err
 #check_std_axioms KrakenRefinement.Manual.xstep_none_evex
+-- Stage U2 pass 3: the EVEX batches over `xstepM`, their witness
+#check_std_axioms KrakenRefinement.Manual.decodeM_evexRR
+#check_std_axioms KrakenRefinement.Manual.instrSimM_evexRow
+#check_std_axioms KrakenRefinement.Manual.instrSimM_evexMovRR
+#check_std_axioms KrakenRefinement.Manual.instrSimM_evexProrRI
+#check_std_axioms KrakenRefinement.Manual.instrSimM_evexPsrldZ
+#check_std_axioms KrakenRefinement.Manual.instrSimM_evexTernRRI
+#check_std_axioms KrakenRefinement.Manual.evexMovRRB_sound
+#check_std_axioms KrakenRefinement.Manual.evexProrRIB_sound
+#check_std_axioms KrakenRefinement.Manual.evexPsrldZB_sound
+#check_std_axioms KrakenRefinement.Manual.evexTernRRIB_sound
+#check_std_axioms KrakenRefinement.Manual.e_post
+#check_std_axioms KrakenRefinement.Manual.e_steps
+#check_std_axioms KrakenRefinement.Manual.headline_extM_e_witness
