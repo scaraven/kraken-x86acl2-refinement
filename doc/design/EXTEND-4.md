@@ -713,7 +713,8 @@ it). These are (cell, mode) variants of the 4 memory cells above, not new §1.7 
 - Only the operand's address is at 32 bits: Kraken's `krAddrAny32` (its `AddrExpr.interp` at
   `.W32`, zero-extended), the model's effective address at `p4 = true`. The stack pointer moves
   by 8 or 2 at 64 bits on both sides (Kraken uses `get64 .rsp`; the model's `read_sptr`/`write_sptr`
-  ignore the address size in 64-bit mode), as on the CPU (the 24 address-size-32 rows above, 4 of them esp-based).
+  ignore the address size in 64-bit mode), as on the CPU (the 24 address-size-32 rows above, 4 of
+  them esp-based).
 - The model lemmas are those of address size 64 with `adr = 67`, `select_segment_register_pf67`
   and `p4 = true`. The simulations swap in S7 pass 4's `enc_gshape32`, `operand_any32` and
   `decode_one32`; `pop [m]` applies `operand_any32` in both register states, and `ea32_same`

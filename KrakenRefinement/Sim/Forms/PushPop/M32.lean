@@ -17,7 +17,8 @@ index) or no base (absolute `[disp32]`, index-only). A `rip` base is in no predi
 `push [m]` reads the operand before `rsp` moves, and `pop [m]` computes the destination address
 from the registers after `rsp` moves (`operand_any32` in both register states, `ea32_same`).
 The proofs are those of the address-size-64 forms with S7 pass 4's swaps: `enc_gshape32`,
-`operand_any32`, `decode_one32`, and the model handlers at `adr = 67` (`Model/Forms/PushPop/M67.lean`).
+`operand_any32`, `decode_one32`, and the model handlers at `adr = 67`
+(`Model/Forms/PushPop/M67.lean`).
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions

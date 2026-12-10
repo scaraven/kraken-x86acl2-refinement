@@ -12,7 +12,8 @@ import KrakenRefinement.Sim.Forms.PushPop.Sound
   evaluation;
 * `p1B_rejects`: the classifier rejects the neighbouring forms: `push [m]` and `pop [m]` at
   address size 32 (batch `S_p1a32`, classifier `p1a32B`), `push imm`, `push [m]` and `pop [m]` at
-  width 32 and 8 (no encoding in 64-bit mode), `push r64` (stage C1), `push r16` and `pop r16` (stage T3).
+  width 32 and 8 (no encoding in 64-bit mode), `push r64` (stage C1), `push r16` and `pop r16`
+  (stage T3).
 -/
 
 namespace KrakenRefinement.Ext
