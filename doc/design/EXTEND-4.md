@@ -687,13 +687,50 @@ not excluded by a side condition.
   r16`, `pop r16` (T3), and these 6. The §1.7 residue goes from 25 (EXTEND-3 "Totals") to **19**:
   the 8- and 16-bit rotates by `cl` (16; I-6), `bswap r16` (1), the ymm stores (2; I-7).
 - (cell, mode) variants: `push imm` is proved at every address size (the address size does not
-  change its encoding or meaning); no address-size-32 memory variant is proved (below).
+  change its encoding or meaning); the 4 memory cells also at address size 32 (pass 2, below).
 - Hardware vectors: 123 (above).
+
+### Pass 2: the memory cells at address size 32 (batch `S_p1a32`)
+
+Batch `S_p1a32` (`KrakenRefinement/Sim/Forms/PushPop/Batch32.lean`), appended to `S_A` after
+`S_p1`: `push [m]` and `pop [m]` at W64 and W16 at address size 32 (`67 [66] [REX] FF /6`,
+`67 [66] [REX] 8F /0`), with a base register (with or without an index) or no base (absolute,
+index only). A `rip` base is in no predicate (eip-relative has no encoding; `memMod .W32` refuses
+it). These are (cell, mode) variants of the 4 memory cells above, not new §1.7 cells.
+
+| variant | predicate | model lemma (`Model/Forms/PushPop/M67.lean`) | simulation (`Sim/Forms/PushPop/M32.lean`) |
+|---|---|---|---|
+| `push qword [m]`, address size 32 | `PushM64A32` | `pushm64_67_exec_run` | `instrSim_pushM64A32` |
+| `push word [m]`, address size 32 | `PushM16A32` | `pushm16_67_exec_run` | `instrSim_pushM16A32` |
+| `pop qword [m]`, address size 32 | `PopM64A32` | `popm64_67_exec_run` | `instrSim_popM64A32` |
+| `pop word [m]`, address size 32 | `PopM16A32` | `popm16_67_exec_run` | `instrSim_popM16A32` |
+
+- Only the operand's address is at 32 bits: Kraken's `krAddrAny32` (its `AddrExpr.interp` at
+  `.W32`, zero-extended), the model's effective address at `p4 = true`. The stack pointer moves
+  by 8 or 2 at 64 bits on both sides (Kraken uses `get64 .rsp`; the model's `read_sptr`/`write_sptr`
+  ignore the address size in 64-bit mode), as on the CPU (the 20 address-size-32 rows above).
+- The model lemmas are those of address size 64 with `adr = 67`, `select_segment_register_pf67`
+  and `p4 = true`. The simulations swap in S7 pass 4's `enc_gshape32`, `operand_any32` and
+  `decode_one32`; `pop [m]` applies `operand_any32` in both register states, and `ea32_same`
+  (`opAtG_same` at `p4 = true`) moves the second run to the first decode's ModRM/SIB bytes.
+- Shared files, append-only: `Ext/Set.lean` (`∨ Sim.PushPop.S_p1a32 i`), `HeadlineExt.lean`
+  (`| exact Sim.PushPop.instrSim_p1a32`), `Ext/SetX.lean` (`notVex_p1a32`),
+  `Ext/UpstreamOps/A.lean` (`p1a32_not_upstreamOp`), `Features/A.lean` and `Features/Sets.lean`
+  (`feat_p1a32`), `test/headline/Axioms.lean`, `KrakenRefinement.lean`. No guard needed narrowing.
+- Classifier `p1a32B` (base-less and base-register patterns, so `rip` is rejected) with
+  `p1a32B_sound`; `Ext/P1A32.lean`: `p1a32_le_ext`, `p1a32Prog_classified`, `p1a32B_rejects`
+  (`rip` base at address size 32, address size 16, width 32, the address-size-64 forms, `push imm`,
+  register forms).
+- **Witness** (`Ext/P1A32Witness.lean`): `p1a32Host` lays out 4 directives (bytes checked by
+  `p1a32Image_check`, the same as GNU `as --64` with `addr32` on the absolute operand), one Kraken
+  step per variant through `headline_ext` (`headline_ext_pushM64A32_witness` …
+  `headline_ext_popM16A32_witness`), each post false at the start state. `push qword [ebx + 8]`
+  starts with rbx = 0xffffffff00600000 and `pop word [ecx*2 + 0x600000]` with rcx = 0x100000005,
+  so both drop the upper half of the register; `pop qword [esp]` stores at the incremented rsp.
+- Count: `grep -A2 '^def S_p1a32' KrakenRefinement/Sim/Forms/PushPop/Batch32.lean | grep -oE '\b(PushM|PopM)(64|16)A32\b' | sort -u | wc -l`
+  → 4 variants; each covers 2 §1.7 modes at address size 32 (base register, base-less), so 8
+  (cell, mode) variants.
 
 ### Not done
 
-- `push [m]` and `pop [m]` at address size 32 (`67`). The 20 address-size-32 vectors (5 modes × 4
-  forms) agree on hardware, but no proof: it needs T5's address-size-32 recipe (`scan_pre67`,
-  `decode_mem67`, the 32-bit `operand_any`), applied to both decodes of `pop [m]`. §1.7 counts
-  cells at address size 64, so these are mode variants, not cells. Estimate: half a day to a day.
 - Address size 16 (no Kraken encoding) is out, as everywhere.
