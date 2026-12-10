@@ -114,4 +114,7 @@ theorem feat_bitCountAny32 :
     ∀ i, Sim.BitCount32.S_bitCountAny32 i → featuresNeeded i ⊆ [.bmi1, .lzcnt, .popcnt] := by
   feat_guard
 
+theorem feat_rmwShiftNAll : ∀ i, Sim.Rmw.S_rmwShiftNAll i → featuresNeeded i ⊆ [] := by
+  feat_guard
+
 end KrakenRefinement.Features

@@ -92,4 +92,15 @@ theorem feat_addrAny32X_low :
       featuresNeeded i ⊆ [.bmi2, .avx, .avx2] :=
   features_low_of_at (by feat_guard)
 
+theorem feat_rot816X : ∀ i, Sim.Rot816X.S_rot816X i → featuresNeeded i ⊆ [] := by
+  feat_guard
+
+theorem feat_vexStoreY :
+    ∀ i, Sim.VexStoreY.S_vexStoreY i → featuresNeeded i ⊆ [.avx, .avx512f, .avx512vl] :=
+  features_of_at (by intro high; cases high <;> feat_guard)
+
+theorem feat_vexStoreY_low :
+    ∀ i, Sim.VexStoreY.S_vexStoreY i → usesHighVex i = false → featuresNeeded i ⊆ [.avx] :=
+  features_low_of_at (by feat_guard)
+
 end KrakenRefinement.Features

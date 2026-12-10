@@ -41,6 +41,7 @@ theorem instrSim_C : InstrSimFor Enc.encX S_C := by
     | exact Sim.AddrAny.instrSim_addrAnyX
     | exact Sim.VexA.instrSim_vexA
     | exact Sim.AddrAny32X.instrSim_addrAny32X
+    | exact Sim.VexStoreY.instrSim_vexStoreY
 
 /-- Every `S_extX` form is simulated under `Enc.encX`. -/
 theorem instrSim_extX : InstrSimFor Enc.encX S_extX :=

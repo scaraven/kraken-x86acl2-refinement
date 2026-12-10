@@ -12,6 +12,7 @@ import KrakenRefinement.Sim.Forms.VexBmi2
 import KrakenRefinement.Sim.Forms.AddrAnyX
 import KrakenRefinement.Sim.Forms.VexA
 import KrakenRefinement.Sim.Forms.AddrAny32X
+import KrakenRefinement.Sim.Forms.VexStoreY
 
 /-!
 # `S_extX`: the extended instruction set under the extended encoder `Enc.encX`
@@ -111,6 +112,7 @@ def S_C (i : Instr) : Prop :=
   ∨ Sim.AddrAny.S_addrAnyX i
   ∨ Sim.VexA.S_vexA i
   ∨ Sim.AddrAny32X.S_addrAny32X i
+  ∨ Sim.VexStoreY.S_vexStoreY i
 
 /-- Every proved instruction form under the extended encoder `Enc.encX`. -/
 def S_extX (i : Instr) : Prop := S_ext i ∨ Sim.Sse.S_sse i ∨ S_C i
@@ -241,6 +243,10 @@ theorem notVex_addr32 : ∀ i, Sim.Addr32.S_addr32 i → ¬ Enc.IsVex i := by no
 
 theorem notVex_string : ∀ i, Sim.Rep.S_string i → ¬ Enc.IsVex i := by not_vex_guard
 
+theorem notVex_rmwShiftNAll : ∀ i, Sim.Rmw.S_rmwShiftNAll i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_rot816X : ∀ i, Sim.Rot816X.S_rot816X i → ¬ Enc.IsVex i := by not_vex_guard
+
 /-- No instruction of `S_ext` is a VEX instruction. -/
 theorem ext_not_vex : ∀ i, S_ext i → ¬ Enc.IsVex i := by
   intro i h
@@ -282,6 +288,8 @@ theorem ext_not_vex : ∀ i, S_ext i → ¬ Enc.IsVex i := by
     notVex_bitCountAny32,
     notVex_rot816,
     notVex_addr32,
-    notVex_string]
+    notVex_string,
+    notVex_rmwShiftNAll,
+    notVex_rot816X]
 
 end KrakenRefinement.Ext

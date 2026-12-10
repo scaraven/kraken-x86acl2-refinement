@@ -19,7 +19,7 @@ register operands), and the `btc` forms stage S3 proved (`S_bts`, `S_bts16`: a r
 at W64, W32 or W16 with a register or immediate offset), and the forms stage T2 proved (`S_vexA`:
 `shlx`/`sarx`/`shrx`/`rorx` at 64 and 32 bits with a memory source at address size 64;
 `vmovaps`/`vmovdqa` xmm and ymm register-register, xmm and ymm loads and xmm stores at address size
-64; not the ymm stores, I-7), and the `xchg` forms stage T1 proved (`S_xchg`: two registers, any
+64; the ymm stores since stage P4 fixed I-7, `S_vexStoreY`), and the `xchg` forms stage T1 proved (`S_xchg`: two registers, any
 memory operand at address size 64, or a memory operand with a base register or no base at address
 size 32), and `btc [b + ix + e], imm8` with a register base at address size 64 and width 16, 32
 or 64 (stage T4, `S_t4BtcM`). The address-size-32 forms T2 proved (`S_addrAny32X`) are still
@@ -75,6 +75,8 @@ def upstreamOpM : Instr → Bool
   | .avx .W64 .W256 (.vmovdqa (.avx (.ymm _)) (.mem _))
   | .avx .W64 .W128 (.vmovaps (.mem _) (.avx (.xmm _)))
   | .avx .W64 .W128 (.vmovdqa (.mem _) (.avx (.xmm _)))
+  | .avx .W64 .W256 (.vmovaps (.mem _) (.avx (.ymm _)))
+  | .avx .W64 .W256 (.vmovdqa (.mem _) (.avx (.ymm _)))
   | .regular _ _ (.xchg (.reg _) _)
   | .regular .W64 _ (.xchg (.mem _) _)
   | .regular .W32 _ (.xchg (.mem ⟨none, _, _⟩) _)
@@ -92,7 +94,7 @@ def upstreamOpM : Instr → Bool
 
 /-- The upstream operations stages T2 and T5 proved at address size 32 (`S_addrAny32X`): `shlx`/`sarx`/
 `shrx`/`rorx` at 64 and 32 bits with a memory source, `vmovaps`/`vmovdqa` xmm and ymm loads and
-xmm stores, each with a base register or none; and the bit counts stage T5 proved at address size
+xmm stores (and the ymm stores, stage P4's `S_vexStoreY`), each with a base register or none; and the bit counts stage T5 proved at address size
 32 (`S_bitCountAny32`: `tzcnt`/`lzcnt`/`popcnt`/`bsr` at 64, 32 and 16 bits with a memory source
 with a base register or none). A separate match: added as arms of `upstreamOpM`
 they made the `simp [upstreamOpB]` guard proofs of `Ext/UpstreamOps.lean` exceed the heartbeat
@@ -112,6 +114,8 @@ def a32ProvedB : Instr → Bool
   | .avx .W32 .W128 (.vmovdqa (.avx (.xmm _)) (.mem ⟨none, _, _⟩))
   | .avx .W32 .W256 (.vmovdqa (.avx (.ymm _)) (.mem ⟨none, _, _⟩))
   | .avx .W32 .W128 (.vmovdqa (.mem ⟨none, _, _⟩) (.avx (.xmm _)))
+  | .avx .W32 .W256 (.vmovaps (.mem ⟨none, _, _⟩) (.avx (.ymm _)))
+  | .avx .W32 .W256 (.vmovdqa (.mem ⟨none, _, _⟩) (.avx (.ymm _)))
   | .regular .W32 .W64 (.shlx (.low _ .W64) (.mem ⟨some (.reg _), _, _⟩) (.low _ .W64))
   | .regular .W32 .W64 (.sarx (.low _ .W64) (.mem ⟨some (.reg _), _, _⟩) (.low _ .W64))
   | .regular .W32 .W64 (.shrx (.low _ .W64) (.mem ⟨some (.reg _), _, _⟩) (.low _ .W64))
@@ -126,6 +130,8 @@ def a32ProvedB : Instr → Bool
   | .avx .W32 .W128 (.vmovdqa (.avx (.xmm _)) (.mem ⟨some (.reg _), _, _⟩))
   | .avx .W32 .W256 (.vmovdqa (.avx (.ymm _)) (.mem ⟨some (.reg _), _, _⟩))
   | .avx .W32 .W128 (.vmovdqa (.mem ⟨some (.reg _), _, _⟩) (.avx (.xmm _)))
+  | .avx .W32 .W256 (.vmovaps (.mem ⟨some (.reg _), _, _⟩) (.avx (.ymm _)))
+  | .avx .W32 .W256 (.vmovdqa (.mem ⟨some (.reg _), _, _⟩) (.avx (.ymm _)))
   | .regular .W32 .W64 (.tzcnt (.low _ .W64) (.mem ⟨none, _, _⟩))
   | .regular .W32 .W64 (.tzcnt (.low _ .W64) (.mem ⟨some (.reg _), _, _⟩))
   | .regular .W32 .W64 (.lzcnt (.low _ .W64) (.mem ⟨none, _, _⟩))

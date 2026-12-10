@@ -36,6 +36,8 @@ import KrakenRefinement.Sim.Forms.T4.BtcM
 import KrakenRefinement.Sim.Forms.RmwAny
 import KrakenRefinement.Sim.Forms.RmwAny32
 import KrakenRefinement.Sim.Forms.BitCount32
+import KrakenRefinement.Sim.Forms.Rot816X
+import KrakenRefinement.Sim.Forms.RmwShiftNAll
 
 /-!
 # `S_ext`: the extended instruction set under the unchanged encoder `Enc.enc`
@@ -127,6 +129,7 @@ def S_A (i : Instr) : Prop :=
   ∨ Sim.Rmw.S_rmwAny i
   ∨ Sim.Rmw.S_rmwAny32 i
   ∨ Sim.BitCount32.S_bitCountAny32 i
+  ∨ Sim.Rmw.S_rmwShiftNAll i
 
 set_option linter.unusedVariables false in
 /-- Group B (EXTEND-ABC §1.4): the disjunction of the landed B batches (string operations,
@@ -136,6 +139,7 @@ def S_B (i : Instr) : Prop :=
   ∨ Sim.Rot816.S_rot816 i
   ∨ Sim.Addr32.S_addr32 i
   ∨ Sim.Rep.S_string i
+  ∨ Sim.Rot816X.S_rot816X i
 
 /-- Every proved scalar form, under the unchanged encoder `Enc.enc`. -/
 def S_ext (i : Instr) : Prop := S_xmss3a20 i ∨ S_A i ∨ S_B i
