@@ -84,6 +84,8 @@ import KrakenRefinement.Ext.AddrAny
 import KrakenRefinement.Ext.AddrAnyWitness
 import KrakenRefinement.Sim.Forms.AddrAny.BitCount
 import KrakenRefinement.Ext.AddrAnyXWitness
+import KrakenRefinement.HeadlineExtM
+import KrakenRefinement.Ext.UpstreamOps.U2
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -2115,3 +2117,15 @@ end ConcreteAddrAnyX
 -- Integration of S7 on top of S4/S4b: the per-batch upstream-operation guards
 #check_std_axioms KrakenRefinement.Ext.addrAny_not_upstreamOp
 #check_std_axioms KrakenRefinement.Ext.addrAnyX_not_upstreamOp
+-- Stage U2 (hand-written SDM semantics): the statements over `xstepM` and their relation to
+-- the existing ones
+#check_std_axioms KrakenRefinement.Manual.xstepM_of_not_intercepted
+#check_std_axioms KrakenRefinement.Manual.runNM_of_runN
+#check_std_axioms KrakenRefinement.refinementForM_of_refinementFor
+#check_std_axioms KrakenRefinement.instrSimM_of_instrSim
+#check_std_axioms KrakenRefinement.refinementM_of_stepSimM
+#check_std_axioms KrakenRefinement.stepSimM_of_instrSimM
+#check_std_axioms KrakenRefinement.instrSimM_or
+#check_std_axioms KrakenRefinement.headline_extX_M
+#check_std_axioms KrakenRefinement.Ext.extX_not_u2Op
+#check_std_axioms KrakenRefinement.Ext.not_extX_u2_ops
