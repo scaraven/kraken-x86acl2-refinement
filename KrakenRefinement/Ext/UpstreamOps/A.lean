@@ -104,7 +104,7 @@ theorem A_not_upstreamOp : ∀ i, S_A i → upstreamOpB i = false := by
     rmwShiftN_not_upstreamOp,
     rmwShxd_not_upstreamOp,
     addrAny_not_upstreamOp,
-    xchg_not_upstreamOp]
+    xchg_not_upstreamOp,
     t3_not_upstreamOp]
 
 end KrakenRefinement.Ext

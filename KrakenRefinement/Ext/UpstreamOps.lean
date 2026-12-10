@@ -16,8 +16,7 @@ batch `S_addrAny`, issue I-70). Stage S3 proved `btc`
 immediate offset; its memory forms and its 8-bit forms stay out. Stage T1 proved `xchg` with two
 registers, with any memory operand at address size 64, and with a memory operand with a base
 register or no base at address size 32 (batch `S_xchg`); `xchg` with a memory operand at address
-size 8 or 16, or with a `rip` base at address size 32 (no encoding), stays out.
-immediate offset; its memory forms and its 8-bit forms stay out. Stage T2 proved the BMI2
+size 8 or 16, or with a `rip` base at address size 32 (no encoding), stays out. Stage T2 proved the BMI2
 operations at 64 and 32 bits with a memory source and `vmovaps`/`vmovdqa` (xmm and ymm
 register-register, loads, xmm stores), the memory forms at address size 64 (any operand, batch
 `S_vexA`) and at address size 32 with a base register or none (batch `S_addrAny32X`); out stay
@@ -45,7 +44,7 @@ combine them, and `extX_not_upstreamOp` below combines those.
    (`B_not_upstreamOp`, `C_not_upstreamOp`). The list's order does not matter: each case is closed
    by the lemma whose predicate matches its hypothesis.
 If the batch admits an operation of `upstreamOpB` (true for it), its lemma fails: narrow
-`upstreamOpB` and `not_extX_upstream_ops` to what stays excluded, as stages S1, S3 and T1 did. If
+`upstreamOpB` and `not_extX_upstream_ops` to what stays excluded, as stages S1, S3, T1 and T2 did. If
 `upstream_guard` is slow on the batch (more than a few seconds), split it into one lemma per form
 of the batch and combine them with `upstream_cases` the same way.
 -/
@@ -53,8 +52,7 @@ of the batch and combine them with `upstream_cases` the same way.
 namespace KrakenRefinement.Ext
 
 /-- No instruction of `S_extX` has an operation upstream Kraken added, except the forms stages S1,
-S3 and T1 proved. -/
-S3 and T2 proved. -/
+S3, T1 and T2 proved. -/
 theorem extX_not_upstreamOp : ∀ i, S_extX i → upstreamOpB i = false := by
   intro i h
   rcases h with (h | h | h) | h | h
@@ -135,19 +133,16 @@ theorem not_extX_vmova_out (aw' : Width) (v : AvxWidth) :
 /-- No operation added by upstream Kraken after the fork is in `S_extX`, except the bit counts at
 64, 32 and 16 bits with a register source or a memory source at address size 64 (stage S1; any
 operand, stage S7) and `shlx`/`sarx`/`shrx`/`rorx` with register operands at 64 and 32 bits (stage
-S1), and `btc` on a 64-, 32- or 16-bit register destination with a register or immediate offset
-(stage S3), and `xchg` with two registers, with any memory operand at address size 64, or with a
-memory operand with a base register or no base at address size 32 (stage T1): the bit counts at
-8 bits or with a memory operand at address size 32, the BMI2 operations with a memory source or at
-8 or 16 bits, `btc` with a memory destination, a memory offset or at 8 bits, and `xchg` with a
-memory operand at address size 8 or 16 or with a `rip` base at address size 32, are not. -/
 S1) or a memory source at address size 64 or at address size 32 with a base register or none
 (stage T2), `btc` on a 64-, 32- or 16-bit register destination with a register or immediate offset
 (stage S3), and `vmovaps`/`vmovdqa` xmm and ymm register-register, loads and xmm stores at
-address size 64 or at address size 32 with a base register or none (stage T2): the bit counts at
+address size 64 or at address size 32 with a base register or none (stage T2), and `xchg` with two
+registers, with any memory operand at address size 64, or with a memory operand with a base
+register or no base at address size 32 (stage T1): the bit counts at
 8 bits or with a memory operand at address size 32, the BMI2 operations at 8 or 16 bits or with a
 memory source at address size 16 or rip-relative at address size 32, `btc` with a memory
-destination, a memory offset or at 8 bits, `xchg`, and the `vmovaps`/`vmovdqa` ymm stores (I-7),
+destination, a memory offset or at 8 bits, `xchg` with a memory operand at address size 8 or 16
+or with a `rip` base at address size 32, and the `vmovaps`/`vmovdqa` ymm stores (I-7),
 memory forms at address size 16 or rip-relative at address size 32, W512 forms and
 memory-to-memory forms, are not. -/
 theorem not_extX_upstream_ops (aw w aw' : Width) (v : AvxWidth) :
@@ -164,8 +159,6 @@ theorem not_extX_upstream_ops (aw w aw' : Width) (v : AvxWidth) :
     (w = .W8 → ∀ d x, ¬ S_extX (.regular aw w (.btc d x))) ∧
     (∀ m x, (aw = .W8 ∨ aw = .W16 ∨ aw = .W32 ∧ m.base = some .rip) →
       ¬ S_extX (.regular aw w (.xchg (.mem m) x))) ∧
-    (∀ d m i, ¬ S_extX (.regular aw w (.rorx d (.mem m) i))) ∧
-    (∀ d x, ¬ S_extX (.regular aw w (.xchg d x))) ∧
     (∀ d m i, aw ≠ .W64 → (aw ≠ .W32 ∨ m.base = some .rip) →
       ¬ S_extX (.regular aw w (.rorx d (.mem m) i))) ∧
     (w = .W8 ∨ w = .W16 → ∀ d x i, ¬ S_extX (.regular aw w (.rorx d x i))) ∧
@@ -214,15 +207,15 @@ theorem not_extX_upstream_ops (aw w aw' : Width) (v : AvxWidth) :
         cases d <;> cases x <;> (try rename_i y; cases y) <;>
         simp [upstreamOpB, upstreamOpM, a32ProvedB] at hb <;> done)
     | (intro d m h; have hb := extX_not_upstreamOp _ h
-       cases d <;> simp [upstreamOpB] at hb <;> done)
+       cases d <;> simp [upstreamOpB, upstreamOpM, a32ProvedB] at hb <;> done)
     -- the `xchg` conjunct (stage T1)
     | (rintro ⟨base, ix, e⟩ x (hm : _ ∨ _) h; have hb := extX_not_upstreamOp _ h
        rcases hm with rfl | rfl | ⟨rfl, hr⟩
-       · cases w <;> cases base <;> (try rename_i y; cases y) <;> simp [upstreamOpB] at hb <;> done
-       · cases w <;> cases base <;> (try rename_i y; cases y) <;> simp [upstreamOpB] at hb <;> done
-       · simp only at hr; subst hr; cases w <;> simp [upstreamOpB] at hb <;> done)
-    | (intros; intro h; exact absurd (extX_not_upstreamOp _ h) (by simp [upstreamOpB]))
-       cases d <;> simp [upstreamOpB, upstreamOpM, a32ProvedB] at hb <;> done)
+       · cases w <;> cases base <;> (try rename_i y; cases y) <;>
+           simp [upstreamOpB, upstreamOpM, a32ProvedB] at hb <;> done
+       · cases w <;> cases base <;> (try rename_i y; cases y) <;>
+           simp [upstreamOpB, upstreamOpM, a32ProvedB] at hb <;> done
+       · simp only at hr; subst hr; cases w <;> simp [upstreamOpB, upstreamOpM, a32ProvedB] at hb <;> done)
     | (intros; intro h
        exact absurd (extX_not_upstreamOp _ h) (by simp [upstreamOpB, upstreamOpM, a32ProvedB]))
 
