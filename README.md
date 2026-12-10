@@ -228,8 +228,10 @@ narrowed stage by stage to the forms that stay out.
   r16, r16 by imm8 and by `cl` at every count (above 16 Kraken's undefined value and status are
   instantiated with the model's draws); witness `headline_ext_t4Shxd16_witness`. Pass 3: batch
   `S_t4Shxd16M` in `S_A`, 4 cells: `shld`/`shrd word [m], r16` by imm8 and by `cl` at every
-  count; witness `headline_ext_t4Shxd16M_witness`. Not done: `btc` with a memory destination
-  (6 cells).
+  count; witness `headline_ext_t4Shxd16M_witness`. Also pass 3: batch `S_t4BtcM`, 3 cells,
+  `btc [m], imm8` at 16, 32 and 64 bits, in the new set `S_ext4 = S_ext ∨ S_t4BtcM` with its own
+  `headline_ext4` (`S_ext` and `not_extX_upstream_ops` unchanged); witness
+  `headline_ext4_t4BtcM_witness`. Not done: `btc [m], r` (3 cells).
 
 ## Design
 

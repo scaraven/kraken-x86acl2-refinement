@@ -11,7 +11,7 @@ counts once whatever its addressing modes).
 imm8 and `cl` (8 cells); (3) `btc` with a memory destination (`btc [m], imm8`, `btc [m], r`),
 and `bts` with a memory base and `btc` with a memory source if Kraken has those forms.
 
-**Landed: 14 cells (pass 1: 6, pass 2: 4, pass 3: 4). Pass 1: 6 cells, batch `S_t4Mul` (appended to `S_A`).**
+**Landed: 17 cells (pass 1: 6, pass 2: 4, pass 3: 7, of which 3 in `S_ext4`, not `S_ext`). Pass 1: 6 cells, batch `S_t4Mul` (appended to `S_A`).**
 
 | cell | predicate | encoding | model lemma | simulation |
 |---|---|---|---|---|
@@ -110,6 +110,38 @@ then any word at 0x600006; values computed independently in Python, `run-T4/wit3
 equal to GNU `as`). Shared-file appends as before (`Ext/Set.lean`, `HeadlineExt.lean`,
 `t4Shxd16M_not_upstreamOp` in `Ext/UpstreamOps/A.lean`, axiom checks, root imports).
 
+**Pass 3, continued: 3 cells, batch `S_t4BtcM`, in the new set `S_ext4`, not in `S_ext`.**
+`btc` with a memory destination `[b + ix + e]` (register base, optional index, address size 64)
+and an imm8 bit offset:
+
+| cell | predicate | encoding | model lemma | simulation |
+|---|---|---|---|---|
+| `btc word [m], imm8` | `BtcMI .W16` | `66 [REX] 0F BA /7 ib` | `Model.T4.rmw_btc_ba_run` (size 2) | `instrSim_btcMI .W16` |
+| `btc dword [m], imm8` | `BtcMI .W32` | `[REX] 0F BA /7 ib` | `Model.T4.rmw_btc_ba_run` (size 4) | `instrSim_btcMI .W32` |
+| `btc qword [m], imm8` | `BtcMI .W64` | `REX.W 0F BA /7 ib` | `Model.T4.rmw_btc_ba_run` (size 8) | `instrSim_btcMI .W64` |
+
+`btc` is an operation upstream Kraken added, and `not_extX_upstream_ops` states that no `btc`
+with a memory destination is in `S_extX`. That statement is unchanged, so the cells are not
+appended to `S_A`: `Ext/T4BtcM.lean` defines `S_ext4 i := S_ext i ∨ S_t4BtcM i` and proves
+`headline_ext4 : RefinementFor Enc.enc S_ext4` (and `headline_ext4_sig`) with the same generic
+theorems as `headline_ext`. The model lemma (`Model/Forms/T4/BtcM.lean`) runs
+`x86_bt_bts_btr_btc_0f_ba` on memory: load, imm8 fetch after the displacement, CF from bit
+`imm8 mod 8·sz`, four drawn flags (existential with the final choice state), store of the word
+with that bit complemented (`btc_val`). The model computes the effective address with one
+immediate byte; off rip-relative addressing that changes nothing (`Model.Sse.effective_addr_imm`).
+Kraken (`btcm_all`, `Sim/Forms/T4/BtcMK.lean`): the generic arm of `.btc` (an immediate offset is
+not bit-string addressed): load, toggle bit `imm mod width`, every status with CF the old bit and
+ZF kept, store; the simulated outcome takes the model's four drawn bits. The simulation
+(`instrSim_btcMI`, `Sim/Forms/T4/BtcM.lean`) uses BitCount's `decode_mem` with prefix `[]` or
+`66` and `rmw_finish_res` (S4's `rmw_finish_st` with the model's result state given). Count
+command: `grep -c '^def .*B : Instr' KrakenRefinement/Sim/Forms/T4/ClassifyBtcM.lean` = 3.
+Hardware: the `btc [m], imm8` rows of `test/hw/t4/run.out` (pass 1): 26 agree at each width.
+Witness `headline_ext4_t4BtcM_witness` (`Ext/T4BtcMWitness.lean`): `btc word [rsi], 3`,
+`btc dword [rsi + 4], 33`, `btc qword [rsi + r8*8], 255` from memory
+`34 12 00 00 ef cd ab 89 ef cd ab 89 67 45 23 01`; Kraken stores 0x123C, 0x89ABCDED and
+0x8123456789ABCDEF (bits 3, 1, 63); values computed independently in Python, `run-T4/wit4/w.py`,
+bytes equal to GNU `as` (which rejects `-1` as the imm8, hence 255).
+
 **Encoder.** `Enc.btcAnyOp` (`Encoder/Core.lean`): the `btc` arm now also emits `btc [m], r`
 (`0F BB /r`) and `btc [m], imm8` (`0F BA /7 ib`); register destinations still go through S3's
 `Enc.btcOp` unchanged (the S3 proofs build unmodified). It was needed for the hardware vectors of
@@ -144,13 +176,12 @@ No vector shows a Kraken defect.
   address at 2^32; the CPU and Kraken do (3 vectors where the model faults and the CPU and Kraken
   complete). A simulation proof of that form at address size 32 is false.
 
-**Not done** (of the 20 cells planned: 14 landed, 6 not):
-* `btc [m], imm8` at W16/W32/W64 (3 cells). Vectors agree; the proof (S4's read-modify-write
-  library with the `0F BA /7` dispatch) was not written.
+**Not done** (of the 20 cells planned: 17 landed, 3 not):
 * `btc [m], r` at W16/W32/W64, address size 64 (3 cells). Vectors agree in range; the proof needs
   a lemma that the model's 1-byte store (I-110) equals Kraken's `w`-byte store of the toggled
   word, and was not written. At address size 32 the form is excluded for I-111.
 * `bts` with a memory base and `btc` with a memory source: not planned, because neither is a form.
   Kraken's `bt`/`bts` take a register base (`base : Reg w`), so a `bts [m]` instruction has no
   Kraken AST; x86 has no `btc r, m` encoding (the `0F BB` memory operand is the bit base).
-* `not_extX_upstream_ops` is unchanged: `btc` with a memory destination stays outside every set.
+* `not_extX_upstream_ops` is unchanged: `btc` with a memory destination stays outside `S_extX`;
+  the proved `btc [m], imm8` cells are in `S_ext4` only.
