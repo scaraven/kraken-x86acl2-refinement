@@ -454,3 +454,15 @@ import KrakenRefinement.Sim.Forms.VexA.Move
 import KrakenRefinement.Sim.Forms.VexA.Bmi2Mem
 import KrakenRefinement.Sim.Forms.VexA
 import KrakenRefinement.Ext.VexAWitness
+import KrakenRefinement.Model.Lib.Vec67Vex
+import KrakenRefinement.Model.Lib.Sse67
+import KrakenRefinement.Sim.Lib.AddrAny32X
+import KrakenRefinement.Sim.Lib.Vec67Decode
+import KrakenRefinement.Sim.Lib.Sse67Decode
+import KrakenRefinement.Sim.Forms.AddrAny32X.VexMove
+import KrakenRefinement.Sim.Forms.AddrAny32X.Mulx
+import KrakenRefinement.Sim.Forms.AddrAny32X.Vpaddd
+import KrakenRefinement.Sim.Forms.AddrAny32X.Bmi2
+import KrakenRefinement.Sim.Forms.AddrAny32X.SseMove
+import KrakenRefinement.Sim.Forms.AddrAny32X.SseArith
+import KrakenRefinement.Sim.Forms.AddrAny32X

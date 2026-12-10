@@ -11,6 +11,7 @@ import KrakenRefinement.Sim.Forms.MemSrc.Vpaddd
 import KrakenRefinement.Sim.Forms.VexBmi2
 import KrakenRefinement.Sim.Forms.AddrAnyX
 import KrakenRefinement.Sim.Forms.VexA
+import KrakenRefinement.Sim.Forms.AddrAny32X
 
 /-!
 # `S_extX`: the extended instruction set under the extended encoder `Enc.encX`
@@ -34,6 +35,9 @@ address size 32 are not admitted. A new C batch predicate is appended to the bod
 Stage S7 appends `Sim.AddrAny.S_addrAnyX`: the memory forms of `S_sse` and `S_C` (moves, `paddd`,
 `pshufd`, `vpaddd`, `mulx`) with any address-size-64 operand, rip-relative and base-less included;
 the sentence above on `[b + ix + e]` is about the other batches.
+Stage T2 appends `Sim.VexA.S_vexA` (`vmovaps`/`vmovdqa`, BMI2 with a memory source, address
+size 64) and `Sim.AddrAny32X.S_addrAny32X`: the memory forms of `S_addrAnyX` and `S_vexA` at
+address size 32 (the `67` prefix; a base register or none, no rip-relative operand), 34 cells.
 
 * `ext_le_extX`: `S_ext ⊆ S_extX`;
 * `ext_not_vex`: no `S_ext` instruction is a VEX instruction (`Enc.IsVex`), so `Enc.encX` encodes
@@ -105,6 +109,7 @@ def S_C (i : Instr) : Prop :=
   ∨ Sim.Vex.S_bmi2 i
   ∨ Sim.AddrAny.S_addrAnyX i
   ∨ Sim.VexA.S_vexA i
+  ∨ Sim.AddrAny32X.S_addrAny32X i
 
 /-- Every proved instruction form under the extended encoder `Enc.encX`. -/
 def S_extX (i : Instr) : Prop := S_ext i ∨ Sim.Sse.S_sse i ∨ S_C i

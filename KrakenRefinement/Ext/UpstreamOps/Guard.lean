@@ -18,8 +18,8 @@ register operands), and the `btc` forms stage S3 proved (`S_bts`, `S_bts16`: a r
 at W64, W32 or W16 with a register or immediate offset), and the forms stage T2 proved (`S_vexA`:
 `shlx`/`sarx`/`shrx`/`rorx` at 64 and 32 bits with a memory source at address size 64;
 `vmovaps`/`vmovdqa` xmm and ymm register-register, xmm and ymm loads and xmm stores at address size
-64; not the ymm stores, I-7). -/
-def upstreamOpB : Instr → Bool
+64; not the ymm stores, I-7). Without the forms of `a32ProvedB`. -/
+def upstreamOpM : Instr → Bool
   | .regular _ .W64 (.tzcnt (.low _ .W64) (.reg (.low _ .W64)))
   | .regular _ .W32 (.tzcnt (.low _ .W32) (.reg (.low _ .W32)))
   | .regular _ .W64 (.lzcnt (.low _ .W64) (.reg (.low _ .W64)))
@@ -77,6 +77,46 @@ def upstreamOpB : Instr → Bool
   | .regular _ _ (.rorx ..) | .regular _ _ (.shlx ..) | .regular _ _ (.shrx ..)
   | .regular _ _ (.sarx ..) | .avx _ _ (.vmovaps ..) | .avx _ _ (.vmovdqa ..) => true
   | _ => false
+
+/-- The upstream operations stage T2 proved at address size 32 (`S_addrAny32X`): `shlx`/`sarx`/
+`shrx`/`rorx` at 64 and 32 bits with a memory source, `vmovaps`/`vmovdqa` xmm and ymm loads and
+xmm stores, each with a base register or none. A separate match: added as arms of `upstreamOpM`
+they made the `simp [upstreamOpB]` guard proofs of `Ext/UpstreamOps.lean` exceed the heartbeat
+limit. -/
+def a32ProvedB : Instr → Bool
+  | .regular .W32 .W64 (.shlx (.low _ .W64) (.mem ⟨none, _, _⟩) (.low _ .W64))
+  | .regular .W32 .W64 (.sarx (.low _ .W64) (.mem ⟨none, _, _⟩) (.low _ .W64))
+  | .regular .W32 .W64 (.shrx (.low _ .W64) (.mem ⟨none, _, _⟩) (.low _ .W64))
+  | .regular .W32 .W32 (.shlx (.low _ .W32) (.mem ⟨none, _, _⟩) (.low _ .W32))
+  | .regular .W32 .W32 (.sarx (.low _ .W32) (.mem ⟨none, _, _⟩) (.low _ .W32))
+  | .regular .W32 .W32 (.shrx (.low _ .W32) (.mem ⟨none, _, _⟩) (.low _ .W32))
+  | .regular .W32 .W64 (.rorx (.low _ .W64) (.mem ⟨none, _, _⟩) _)
+  | .regular .W32 .W32 (.rorx (.low _ .W32) (.mem ⟨none, _, _⟩) _)
+  | .avx .W32 .W128 (.vmovaps (.avx (.xmm _)) (.mem ⟨none, _, _⟩))
+  | .avx .W32 .W256 (.vmovaps (.avx (.ymm _)) (.mem ⟨none, _, _⟩))
+  | .avx .W32 .W128 (.vmovaps (.mem ⟨none, _, _⟩) (.avx (.xmm _)))
+  | .avx .W32 .W128 (.vmovdqa (.avx (.xmm _)) (.mem ⟨none, _, _⟩))
+  | .avx .W32 .W256 (.vmovdqa (.avx (.ymm _)) (.mem ⟨none, _, _⟩))
+  | .avx .W32 .W128 (.vmovdqa (.mem ⟨none, _, _⟩) (.avx (.xmm _)))
+  | .regular .W32 .W64 (.shlx (.low _ .W64) (.mem ⟨some (.reg _), _, _⟩) (.low _ .W64))
+  | .regular .W32 .W64 (.sarx (.low _ .W64) (.mem ⟨some (.reg _), _, _⟩) (.low _ .W64))
+  | .regular .W32 .W64 (.shrx (.low _ .W64) (.mem ⟨some (.reg _), _, _⟩) (.low _ .W64))
+  | .regular .W32 .W32 (.shlx (.low _ .W32) (.mem ⟨some (.reg _), _, _⟩) (.low _ .W32))
+  | .regular .W32 .W32 (.sarx (.low _ .W32) (.mem ⟨some (.reg _), _, _⟩) (.low _ .W32))
+  | .regular .W32 .W32 (.shrx (.low _ .W32) (.mem ⟨some (.reg _), _, _⟩) (.low _ .W32))
+  | .regular .W32 .W64 (.rorx (.low _ .W64) (.mem ⟨some (.reg _), _, _⟩) _)
+  | .regular .W32 .W32 (.rorx (.low _ .W32) (.mem ⟨some (.reg _), _, _⟩) _)
+  | .avx .W32 .W128 (.vmovaps (.avx (.xmm _)) (.mem ⟨some (.reg _), _, _⟩))
+  | .avx .W32 .W256 (.vmovaps (.avx (.ymm _)) (.mem ⟨some (.reg _), _, _⟩))
+  | .avx .W32 .W128 (.vmovaps (.mem ⟨some (.reg _), _, _⟩) (.avx (.xmm _)))
+  | .avx .W32 .W128 (.vmovdqa (.avx (.xmm _)) (.mem ⟨some (.reg _), _, _⟩))
+  | .avx .W32 .W256 (.vmovdqa (.avx (.ymm _)) (.mem ⟨some (.reg _), _, _⟩))
+  | .avx .W32 .W128 (.vmovdqa (.mem ⟨some (.reg _), _, _⟩) (.avx (.xmm _))) => true
+  | _ => false
+
+/-- The instructions whose operation upstream Kraken added after the fork and that no stage
+proved: `upstreamOpM` less `a32ProvedB`. -/
+def upstreamOpB (i : Instr) : Bool := !a32ProvedB i && upstreamOpM i
 
 open Lean Elab Tactic Meta in
 /-- Close `∀ i, P i → upstreamOpB i = false` for one batch predicate `P` (or any predicate whose

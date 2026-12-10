@@ -37,9 +37,12 @@ namespace KrakenRefinement.Ext
 
 /-! ## The batch in `S_extX` -/
 
+-- `true_or` once a batch follows `S_vexA` in `S_C` (`S_addrAny32X`), `or_true` while it is last;
+-- the linter flags whichever is unused.
+set_option linter.unusedSimpArgs false in
 /-- The batch `S_vexA` is contained in `S_extX`. -/
 theorem vexA_le_extX : ∀ i, S_vexA i → S_extX i := fun _ h => by
-  simp only [S_extX, S_C, h, or_true]
+  simp only [S_extX, S_C, h, true_or, or_true]
 
 /-- `ProgIn S_extX` from the batch classifier. -/
 theorem progIn_extX_of_vexA {p : Program} (h : allInstrs vexAB p = true) : ProgIn S_extX p :=
