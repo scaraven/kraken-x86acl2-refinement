@@ -90,6 +90,8 @@ import KrakenRefinement.Ext.T4Shxd16
 import KrakenRefinement.Ext.T4Shxd16Witness
 import KrakenRefinement.Ext.T4Shxd16M
 import KrakenRefinement.Ext.T4Shxd16MWitness
+import KrakenRefinement.Ext.T4BtcM
+import KrakenRefinement.Ext.T4BtcMWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -2185,3 +2187,22 @@ end ConcreteAddrAnyX
 #check_std_axioms KrakenRefinement.Ext.t4Shxd16MImage_check
 #check_std_axioms KrakenRefinement.Ext.t4Shxd16M_run
 #check_std_axioms KrakenRefinement.Ext.headline_ext_t4Shxd16M_witness
+/-! Round 3, stage T4 pass 3: `S_t4BtcM` (btc [m], imm8 at 16/32/64 bits), in `S_ext4`. -/
+#check_std_axioms KrakenRefinement.Model.T4.rmw_btc_ba_run
+#check_std_axioms KrakenRefinement.Model.T4.btc_val
+#check_std_axioms KrakenRefinement.Sim.T4.btcm_all
+#check_std_axioms KrakenRefinement.Sim.T4.forms_btcm
+#check_std_axioms KrakenRefinement.Sim.T4.btc_ba_dec
+#check_std_axioms KrakenRefinement.Sim.T4.rmw_finish_res
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_btcMI
+#check_std_axioms KrakenRefinement.Sim.T4.instrSim_t4BtcM
+#check_std_axioms KrakenRefinement.Sim.T4.Classify.t4BtcMB_sound
+#check_std_axioms KrakenRefinement.Ext.instrSim_ext4
+#check_std_axioms KrakenRefinement.Ext.headline_ext4
+#check_std_axioms KrakenRefinement.Ext.headline_ext4_sig
+#check_std_axioms KrakenRefinement.Ext.progIn_ext4_of_t4BtcM
+#check_std_axioms KrakenRefinement.Ext.t4BtcMProg_classified
+#check_std_axioms KrakenRefinement.Ext.t4BtcMB_rejects
+#check_std_axioms KrakenRefinement.Ext.t4BtcMImage_check
+#check_std_axioms KrakenRefinement.Ext.t4BtcM_run
+#check_std_axioms KrakenRefinement.Ext.headline_ext4_t4BtcM_witness
