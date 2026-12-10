@@ -55,3 +55,23 @@ btcmr16-heapend-probe	660fbb0f	kraken fails	model completes, rip 0x401004, write
 
 The model writes the single byte `0x7ffe00001fff` (the last mapped byte) and completes; Kraken's
 2-byte load at the same address fails; the CPU faults at 0x7ffe00002000 (`test/hw/t4/run.out`).
+
+## Round 4, stage P2: proved where Kraken has a step
+
+Stage P2 proved `btc [m], r` at address size 64, widths 16, 32 and 64, with a register base
+(batch `S_p2BtcMR`, `doc/design/EXTEND-4.md`, "Stage P2 as landed"). The defect is unchanged and
+still open against the CPU. It does not reach the refinement:
+- Kraken steps only if all `w/8` bytes of the word are in `dmem`.
+- Those bytes are canonical and present in the model's memory, and the model's byte is one of
+  them (`Sim.P2.btc_byte_addr`, `Sim.P2.btc_byte_range`).
+- So the model completes, and `Model.P2.wrN_one_btc` proves that its one-byte store equals
+  Kraken's store of the toggled word.
+
+`btc_mem_reg_not_extX` now excludes only a memory offset (`btc [m], [m']`). The paragraph under
+"Handling" above describes round 3.
+
+New vectors: `test/hw/r4-P2/` (494 cases).
+- All 369 in-range vectors agree.
+- In all 125 probes the CPU faults and Kraken fails. 44 of them show this defect: a word that
+  straddles into an unmapped page (`p2um`: 4 at W16, 12 at W32, 28 at W64), where the model
+  completes. In the other 81 the model also faults.

@@ -587,3 +587,122 @@ from the SDM, not derived from the encoder's bytes (the encoder link proved is o
 `usesHighVex_of_encodable`); the per-batch bounds are not proved minimal (the five set-level
 bounds are proved attained); no feature value was checked on hardware; the probe kit has not been
 run on an Intel CPU.
+
+## Stage P2 as landed (`btc [m], r` at address size 64)
+
+**Scope.** `btc [b + ix + e], r` (`0F BB /r`, a memory destination with a register bit offset)
+at address size 64, widths 16, 32 and 64, with a register base: 3 cells, batch `S_p2BtcMR`
+(appended to `S_A`, so covered by `headline_ext` and `headline_extX`). These are the 3 cells
+stage T4 left out (EXTEND-3, "Stage T4 as landed"). They belong to an operation only upstream
+Kraken has, so they are not §1.7 residue cells.
+
+**The model and Kraken access different bytes (I-110). Where Kraken has a step, the memory still
+agrees.** The model (`x86_btc_0f_bb`, `vendor/x86isa/Out/Bit.lean:285`) reads and writes the
+one byte at `ea + floor(off / 8)`. Kraken (`.btc`, `.mem a, .regOrMem (.reg _)`) loads and stores
+the `w`-bit word at `ea + floor(off / w) * (w / 8)`, with bit `off mod w` toggled. Here `off` is
+the offset register at the operand width, read as signed. Kraken steps only when all `w/8` bytes
+are in `dmem`. `MemAgree` then makes them canonical and present in the model memory. The model's
+byte is one of them: `btc_byte_addr` proves its address is the word address plus `btcBit / 8`.
+`btc_byte_range` proves that canonicity implies the model's signed-range check, so the model
+raises no EFFECTIVE-ADDRESS-ERROR. The model therefore completes, and
+`Model.P2.wrN_one_btc` proves that its one-byte store gives the same memory as Kraken's word
+store of the toggled word. The other bytes of the word are unchanged on both sides. CF is the old
+bit on both sides (`btc_byte_bit`: `off mod 8 = (off mod w) mod 8`). Kraken's ZF is kept, the
+model's is unchanged, and Kraken leaves the other flags undefined. The model is more permissive
+only where Kraken fails: a word that straddles into an unmapped page. There Kraken's step is
+`False` and the refinement holds vacuously. So **no admitted disagreement was found and no
+issue was opened (I-180.. unused)**. I-110 stays open as a model defect against the CPU (its
+README has a Stage P2 note).
+
+**Proof.** The proof is generic in `w` (W16, W32 or W64) and over `UserMode64`. No CR4 or XCR0
+constant is unfolded.
+- `Model/Forms/P2/BtcMR.lean`: `rmw_btc_bb_run` runs `two_byte_opcode_execute … 0xBB` to the
+  one-byte store and the `btFlags` update. `wrN_one_btc` is the byte-to-word reconciliation.
+- `Sim/Forms/P2/BtcMRK.lean`: Kraken's step (`btcmr_all`), plus the address, bit and range lemmas.
+- `Sim/Forms/P2/BtcMR.lean`: `instrSim_btcMR w` (`InstrSimFor Enc.enc (BtcMR w)`) and
+  `instrSim_p2BtcMR`. The offset register's value moves between `BitVec (8 * wsz w)` and
+  `BitVec w.bits` with `BitVec.cast`.
+- `Sim/Forms/P2/{Classify,Sound}.lean`: the Boolean classifier `p2BtcMRB` and its soundness proof.
+- `Ext/P2BtcMR.lean`: the `S_ext` embedding, a three-instruction program and `p2BtcMRB_rejects`.
+  The rejected forms are W8, a memory offset, address size 32, no base, a `rip` base, the imm8 form
+  and a register destination.
+
+**Guard narrowing (the one statement change).** The arms
+`.regular .W64 .W16/.W32/.W64 (.btc (.mem ⟨some (.reg _), _, _⟩) (.regOrMem (.reg _)))` were added
+to `upstreamOpM`'s `false` list, next to T4's imm8 arms. `Reg w` at W16, W32 and W64 has only the
+constructor `.low`, so the arms are exactly the proved cells. Two statements became false and were
+replaced by narrower true statements:
+- `btc_mem_reg_not_extX` keeps its name. It said `∀ m r, ¬ S_extX (… (.btc (.mem m) (.regOrMem r)))`
+  and now says `∀ m m', ¬ S_extX (… (.btc (.mem m) (.regOrMem (.mem m'))))`.
+- The same change was made in the matching conjunct of `not_extX_upstream_ops`, which still has
+  its other conjuncts unchanged.
+
+Nothing else lost its exclusion. Address size 32 (`btc_mem_aw_not_extX`; I-111), no register base
+(`btc_mem_nobase_not_extX`) and W8 (the `w = .W8` conjunct) are each still excluded by their own
+unchanged conjunct. The narrowed `btc_mem_reg_not_extX` is now implied by the existing conjunct
+`∀ d m, ¬ S_extX (… (.btc d (.regOrMem (.mem m))))`. It is kept so that the theorem's name and the
+number of conjuncts stay the same. Every other pre-existing statement is byte-identical. To check,
+run `git diff cb9cf48 --diff-filter=M | grep '^-' | grep -v '^---'`: it lists only docstring
+lines and these two statements.
+
+**Hardware (`test/hw/r4-P2/`, written before the proof).** `gen.py` writes `cases.tsv` with 494
+cases. `run.sh` reuses stage T4's `RunT4.lean` and `summarize.py`. The run was on this CPU (AMD
+EPYC 9254), and the output is in `run.out`, `cmp.jsonl.gz` and `mutate.out`.
+- The families are fixed offsets including ±2^(w-1) (`p2mr`), seeded random offsets (`p2rnd`),
+  addressing shapes (`p2sh`), page-crossing words (`p2pg`), a canonical high base wrapping
+  (`p2wrap`), straddles into an unmapped page (`p2um`) and non-canonical addresses (`p2nc`).
+- 450 cases agree and 44 are MODEL WRONG.
+- All 369 in-range vectors agree, with CPU, Kraken and model all completing.
+- In all 125 probe vectors the CPU faults and Kraken fails.
+  - 81 of these agree, because the model also faults.
+  - 44 are I-110 cases (`p2um`: 4 at W16, 12 at W32, 28 at W64), where the model completes.
+- The mutation self-test caught every mutated vector: stores 369/369, CF 125/125, ZF 123/123 and
+  DF 121/121.
+- Counts:
+  - `grep -vc '^#' test/hw/r4-P2/cases.tsv` = 494.
+  - The `classes` line of `run.out` gives `{"agree": 450, "MODEL WRONG": 44}`.
+  - The per-family table of `run.out` gives the rest.
+
+**Witness.** `headline_ext_p2BtcMR_witness` (`Ext/P2BtcMRWitness.lean`) runs Kraken through
+`headline_ext` on three instructions:
+- `btc word [rsi], cx` with cx = −1, which lands in the word below `rsi`;
+- `btc dword [rsi+4], edx` with edx = 33, which lands in the next dword;
+- `btc qword [rsi+r8*2], rbx` with rbx = −52.
+
+The bytes are `66 0f bb 0e | 0f bb 56 04 | 4a 0f bb 1c 46`, checked with GNU `as`/`objdump`
+(`test/hw/r4-P2/wit/w.s`, `w.objdump`). The final memory was computed independently from the SDM
+rule by `test/hw/r4-P2/wit/w.py`, with output in `w.out`.
+
+**Counts.**
+- Cells (EXTEND-ABC §1.7): 3 new.
+  - Command: `grep -c '^def btcMR.*B : Instr' KrakenRefinement/Sim/Forms/P2/Classify.lean` = 3.
+  - All 3 are under `RefinementFor` (`headline_ext`, `headline_extX`).
+  - They are not §1.7 residue cells, so the residue count does not change.
+- `Axioms.lean` checks 25 new declarations, all with axioms among `propext`, `Classical.choice`
+  and `Quot.sound`. The 25 are the `#check_std_axioms` lines after the "Round 4, stage P2"
+  comment in `test/headline/Axioms.lean`.
+- Hardware vectors: 494, as above.
+- G-enc: the encoder is unchanged, so there are no new rows. Its `0F BB /r` arm was already
+  covered by G-enc.
+
+**Files.**
+- New:
+  - `KrakenRefinement/Model/Forms/P2/BtcMR.lean`;
+  - `KrakenRefinement/Sim/Forms/P2/{BtcMRK,BtcMR,Classify,Sound}.lean`;
+  - `KrakenRefinement/Ext/{P2BtcMR,P2BtcMRWitness}.lean`;
+  - `test/hw/r4-P2/{gen.py,cases.tsv,run.sh,run.out,cmp.jsonl.gz,mutate.out}`;
+  - `test/hw/r4-P2/wit/{w.s,w.objdump,w.py,w.out}`.
+- Appended to:
+  - `Ext/Set.lean` (`S_A`), `HeadlineExt.lean`, `Ext/SetX.lean` and `Ext/UpstreamOps/A.lean`;
+  - `Features/{A,Sets}.lean`, `test/headline/Axioms.lean` and `KrakenRefinement.lean`.
+- Changed: the guard in `Ext/UpstreamOps/Guard.lean` and `Ext/UpstreamOps.lean`, as above.
+- Docs: this section, the README Round 4 bullet, and notes in `issues/110-*/README.md` and
+  `issues/111-*/README.md`.
+
+**Not done.**
+- `btc [m], r` at address size 32 (I-111: the model does not wrap the byte address at 32 bits,
+  so the form is false there).
+- `btc` with a memory offset, with no register base or a `rip` base, and at 8 bits. Each stays
+  excluded by its own conjunct of `not_extX_upstream_ops`, and `p2BtcMRB_rejects` shows that the
+  classifier rejects them.
+- I-110 itself is not fixed. Fixing it is a model change, which belongs to stages U1 and P4.

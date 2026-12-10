@@ -340,6 +340,20 @@ Each stage of round 4 is recorded in [doc/design/EXTEND-4.md](doc/design/EXTEND-
   (`Ext/T3StepWitness.lean`; 21 of 21 now). `test/hw/intel-probe/` is a one-file C probe for
   `bsr r32` with a zero source and for I-130 on an Intel CPU, with this host's output and what
   each Intel answer would mean; it has not been run on Intel. No defect found.
+- **Stage P2 (`btc [m], r` at address size 64; "Stage P2 as landed")**, 3 new cells (batch
+  `S_p2BtcMR` in `S_A`: widths 16, 32 and 64, a register base, any index and displacement).
+  - The model accesses one byte, while Kraken loads and stores the operand-size word (I-110).
+    Wherever Kraken has a step, all bytes of the word are canonical and present, so the model
+    completes too. `wrN_one_btc` proves that the two stores give the same memory. CF is the old
+    bit on both sides. No admitted disagreement was found, so no issue was opened.
+  - Two guard statements became false and were narrowed to the memory-offset form:
+    `btc_mem_reg_not_extX` and the matching conjunct of `not_extX_upstream_ops`. Every other
+    statement is byte-identical.
+  - 494 hardware vectors (`test/hw/r4-P2/`): all 369 in-range vectors agree. In all 125 probes
+    the CPU faults and Kraken fails; the model also faults in 81 and completes in the other 44
+    (I-110).
+  - Witness: `headline_ext_p2BtcMR_witness`.
+  - Address size 32 stays out (I-111).
 
 ## Design
 
