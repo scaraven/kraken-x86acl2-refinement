@@ -19,6 +19,8 @@ def t3B : Instr → Bool
   | .regular .W64 .W8 (.mov (.reg _) (.regOrMem (.mem ⟨some (.reg _), _, _⟩))) => true
   | .regular .W64 .W16 (.mov (.reg _) (.regOrMem (.mem ⟨some (.reg _), _, _⟩))) => true
   | .regular _ .W16 (.cmovcc _ _ (.reg _)) => true
+  | .regular _ .W8 (.mov (.reg _) (.imm _)) => true
+  | .regular _ .W16 (.mov (.reg _) (.imm _)) => true
   | _ => false
 
 end KrakenRefinement.Sim.T3.Classify

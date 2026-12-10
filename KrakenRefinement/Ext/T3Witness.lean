@@ -17,6 +17,8 @@ import KrakenRefinement.Ext.T3
 0x401017  66 0f b6 dc         movzx bx, ah
 0x40101b  8a 04 8b            mov al, [rbx + rcx*4]
 0x40101e  66 44 0f 45 d2      cmovne r10w, dx
+0x401023  b4 80               mov ah, 0x80
+0x401025  66 41 b9 ff ff      mov r9w, -1
 ```
 
 Every premise of `headline_ext` holds on it: `ProgIn S_ext` (`t3Prog_progIn`), `Encodable`
@@ -25,8 +27,11 @@ Every premise of `headline_ext` holds on it: `ProgIn S_ext` (`t3Prog_progIn`), `
 * `movHigh_first_step`: from `startMovHigh` (directive 0), one step of `mov ah, bl` writes bl into
   bits 8..15 of rax and keeps the rest: rax = 0x1111111111112211, at directive 1;
 * `movsxHigh_first_step`: from `startMovsx` (dh = 0x80, directive 2), one step of `movsx cx, dh`
-  gives rcx = 0x333333333333ff80 at directive 3.
-`headline_ext_movHigh_witness` and `headline_ext_movsx_witness` apply `headline_ext` to them.
+  gives rcx = 0x333333333333ff80 at directive 3;
+* `movImmHigh_first_step`: from `startMovImm` (directive 9), one step of `mov ah, 0x80` gives
+  rax = 0x1111111111118011 at directive 10.
+`headline_ext_movHigh_witness`, `headline_ext_movsx_witness` and `headline_ext_movImm_witness`
+apply `headline_ext` to them.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out
@@ -39,7 +44,8 @@ namespace KrakenRefinement.Ext
 def t3Bytes : List (List Nat) :=
   [[0x88, 0xDC], [0x4D, 0x0F, 0xB7, 0xCA], [0x66, 0x0F, 0xBE, 0xCE], [0x66, 0x89, 0xF3],
    [0x66, 0x44, 0x8B, 0x44, 0x24, 0x08], [0x48, 0x0F, 0xB6, 0xC6], [0x66, 0x0F, 0xB6, 0xDC],
-   [0x8A, 0x04, 0x8B], [0x66, 0x44, 0x0F, 0x45, 0xD2]]
+   [0x8A, 0x04, 0x8B], [0x66, 0x44, 0x0F, 0x45, 0xD2], [0xB4, 0x80],
+   [0x66, 0x41, 0xB9, 0xFF, 0xFF]]
 
 /-- `t3Prog` at 0x401000, no GOT. -/
 def t3Image : Image := ⟨0x401000, t3Prog, t3Bytes, []⟩
@@ -68,6 +74,14 @@ private theorem t3_prog_2 :
     Host.prog[2]? = some (.instr (.regular .W64 .W16 (.movsx (.reg (.low .rcx .W16))
       (.reg .dh : RegOrMem .W8))) : Directive) := rfl
 
+private theorem t3_prog_9 :
+    Host.prog[9]? = some (.instr (.regular .W64 .W8 (.mov (.reg .ah) (.imm (.int64 0x80)))) :
+      Directive) := rfl
+
+private theorem t3_next_9 :
+    Host.addrOf 9 + Int64.ofNat (Host.layout.instrSize 9) = Host.addrOf 10 := by
+  simp only [Image.host_addrOf]; decide +kernel
+
 private theorem t3_next_0 :
     Host.addrOf 0 + Int64.ofNat (Host.layout.instrSize 0) = Host.addrOf 1 := by
   simp only [Image.host_addrOf]; decide +kernel
@@ -76,11 +90,12 @@ private theorem t3_next_2 :
     Host.addrOf 2 + Int64.ofNat (Host.layout.instrSize 2) = Host.addrOf 3 := by
   simp only [Image.host_addrOf]; decide +kernel
 
-private theorem t3_canonical (k : Nat) (hk : k ≤ 9) : Canonical (Host.addrOf k).toBitVec := by
+private theorem t3_canonical (k : Nat) (hk : k ≤ 11) : Canonical (Host.addrOf k).toBitVec := by
   simp only [Image.host_addrOf]
   match k, hk with
-  | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _ | 7, _ | 8, _ | 9, _ => decide +kernel
-  | _ + 10, h => exact absurd h (by omega)
+  | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _ | 7, _ | 8, _ | 9, _ | 10, _ | 11, _ =>
+    decide +kernel
+  | _ + 12, h => exact absurd h (by omega)
 
 /-- Kraken's start state for the `mov ah, bl` run, directive 0. -/
 def startMovHigh : MachineState :=
@@ -92,7 +107,7 @@ def startMovsx : MachineState :=
 
 /-- `R` holds for a start state with no data memory at a directive address. -/
 theorem t3_start_R [SailChoice] (hne : Nonempty SailChoice.src.α) (d : Reg64s)
-    (st : StatusFlags) (k : Nat) (hk : k ≤ 9) :
+    (st : StatusFlags) (k : Nat) (hk : k ≤ 11) :
     ∃ σ, R Enc.enc (fun _ => {}) ⟨{ regs := d, status := st }, Host.addrOf k⟩ σ :=
   rTotal Enc.enc (fun _ => {}) _ hne t3_encodable
     (t3Image.codeConsistent t3_wf _)
@@ -127,6 +142,25 @@ theorem movsxHigh_first_step :
   · dsimp only; decide +kernel
   · dsimp only
     rw [t3_next_2]; exact t3_canonical 3 (by omega)
+  · dsimp only [rspOf]; decide +kernel
+
+/-- Kraken's start state for the `mov ah, 0x80` run, directive 9. -/
+def startMovImm : MachineState :=
+  ⟨{ regs := { rax := 0x1111111111111111 } }, Host.addrOf 9⟩
+
+/-- Kraken: one step of `mov ah, 0x80`. -/
+theorem movImmHigh_first_step :
+    Eventually step1C (fun s => s.data.regs.get64 .rax = 0x1111111111118011#64 ∧
+      s.pc = Host.addrOf 10) startMovImm := by
+  refine .step _ (fun s => s.data.regs.get64 .rax = 0x1111111111118011#64 ∧
+    s.pc = Host.addrOf 10) ?_ fun s h => .done _ h
+  unfold step1C
+  rw [step1_eq_instrEffect t3_prog_9 rfl]
+  refine (movRI_instrEffect 9 startMovImm.data _ .W64 .ah (.int64 0x80)).2
+    ⟨⟨?_, t3_next_9⟩, ?_, ?_⟩
+  · dsimp only; decide +kernel
+  · dsimp only
+    rw [t3_next_9]; exact t3_canonical 10 (by omega)
   · dsimp only [rspOf]; decide +kernel
 
 end
@@ -170,5 +204,25 @@ theorem headline_ext_movsx_witness [SailChoice] (hne : Nonempty SailChoice.src.�
   have := rDetermines Enc.enc (fun _ => {}) s' startMovsx σ hR' hR fun a => (hd a).symm
   subst this
   exact absurd hrcx (by decide +kernel)
+
+/-- `headline_ext` on `t3Host` from `startMovImm`: a model run of at least one step to a state
+`R`-related to a Kraken state with rax = 0x1111111111118011 at directive 10. -/
+theorem headline_ext_movImm_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
+    letI := t3Host
+    ∃ σ, R Enc.enc (fun _ => {}) startMovImm σ ∧
+      ∃ n σ' s', 0 < n ∧ runN n σ = some σ' ∧ s'.data.regs.get64 .rax = 0x1111111111118011#64 ∧
+        s'.pc = Host.addrOf 10 ∧ R Enc.enc (fun _ => {}) s' σ' := by
+  letI := t3Host
+  obtain ⟨σ, hR⟩ := t3_start_R hne { rax := 0x1111111111111111 } startMovImm.data.status 9
+    (by omega)
+  obtain ⟨n, σ', s', hrun, ⟨hrax, hpc⟩, hR', -, hd⟩ :=
+    headline_ext (hints := fun _ => {}) startMovImm σ _ t3Host_progIn t3_encodable hR
+      movImmHigh_first_step
+  refine ⟨σ, hR, n, σ', s', Nat.pos_of_ne_zero fun hn => ?_, hrun, hrax, hpc, hR'⟩
+  subst hn
+  cases hrun
+  have := rDetermines Enc.enc (fun _ => {}) s' startMovImm σ hR' hR fun a => (hd a).symm
+  subst this
+  exact absurd hrax (by decide +kernel)
 
 end KrakenRefinement.Ext

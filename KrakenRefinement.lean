@@ -458,3 +458,5 @@ import KrakenRefinement.Sim.Forms.T3.Classify
 import KrakenRefinement.Sim.Forms.T3.Sound
 import KrakenRefinement.Ext.T3
 import KrakenRefinement.Ext.T3Witness
+import KrakenRefinement.Model.Forms.NarrowMov.MovOI
+import KrakenRefinement.Sim.Forms.NarrowMov.MovRI

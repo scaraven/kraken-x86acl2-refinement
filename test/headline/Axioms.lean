@@ -2165,3 +2165,23 @@ local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_movHigh_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 example := KrakenRefinement.Ext.headline_ext_movsx_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteT3
+-- Stage T3, pass 2: `mov r, imm` at widths 8 and 16 (`NarrowMovRI`).
+#check_std_axioms KrakenRefinement.Model.NarrowMov.dispatch_movoi8
+#check_std_axioms KrakenRefinement.Model.NarrowMov.dispatch_movoiN
+#check_std_axioms KrakenRefinement.Model.NarrowMov.movoi_facts
+#check_std_axioms KrakenRefinement.Model.NarrowMov.nmovoi_exec_run
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.movRI_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.enc_mov_ri
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.riOp_facts
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.decode_oi
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.imm_read
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.imm_val
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.ri_size
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_movRI
+#check_std_axioms KrakenRefinement.Ext.movImmHigh_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_movImm_witness
+section ConcreteT3b
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_movImm_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteT3b
