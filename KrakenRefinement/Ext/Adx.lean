@@ -12,8 +12,9 @@ import KrakenRefinement.Sim.Forms.Adx.Sound
   rip-relative, absolute, index-only with a 64-bit and a 32-bit index register, base + index) and
   `[r13 + 0x7f0]`, `[rsp + 8]`. `adxProg_classified` checks it by kernel evaluation,
   `adxProg_encodes` that each has an encoding, and `adxB_rejects` that the classifier rejects
-  neighbouring forms outside the batch (the 8- and 16-bit forms, which have no encoding
-  (`adx_narrow_unencodable`), a memory source at address size 32 or 16, which has one, `adc`).
+  neighbouring forms outside the batch (the 8- and 16-bit forms, which have no encoding;
+  four samples in `adx_narrow_unencodable`), a memory source at address size 32 or 16, which
+  has one, `adc`).
 -/
 
 namespace KrakenRefinement.Ext
@@ -104,7 +105,8 @@ theorem adxB_rejects :
       (fun i => !adxB i) = true := by
   decide +kernel
 
-/-- `adcx`/`adox` at 8 or 16 bits have no encoding (the ISA has no such form). -/
+/-- Four sample `adcx`/`adox` forms at 8 or 16 bits have no encoding (the ISA has no such form;
+the encoder refuses every one, `Encoder/Core.lean`, the `adcx`/`adox` arms). -/
 theorem adx_narrow_unencodable :
     [Instr.regular .W64 .W16 (.adcx (.low .rax .W16) (.reg (.low .rbx .W16))),
      .regular .W64 .W8 (.adcx (.low .rax .W8) (.mem mAbs)),

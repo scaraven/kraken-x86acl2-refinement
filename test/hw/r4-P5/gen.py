@@ -18,7 +18,9 @@ Probes (`-probe`, not in the proved set): address size 32 (`67`), base (`0x3(%ed
 `(%edi)`, rdi = 0xffffffff00600000: the upper half is dropped) and base-less, on the GOT slot.
 For the heap modes the fifth column writes the source value; for the GOT modes the source is the
 GOT slot's value. The destination and source values cycle through pairs that carry with and
-without the carry-in. Case names: `<op><w>-<kind>-<CZSO>-in` or `-probe`.
+without the carry-in; the pair is selected by the ZF/SF bits of the preset. The register choice
+follows CF/OF: the destination has REX.R exactly when OF = 1, the `rr` source REX.B exactly when
+CF = 1, so each `rr` register combination meets one CF/OF state only. Case names: `<op><w>-<kind>-<CZSO>-in` or `-probe`.
 Usage: python3 -I gen.py
 """
 HEAP = 0x7FFE00001000
@@ -28,6 +30,7 @@ SRC = {32: ["eax", "r11d"], 64: ["rax", "r11"]}
 FULL = {"edx": "rdx", "r10d": "r10", "eax": "rax", "r11d": "r11",
         "rdx": "rdx", "r10": "r10", "rax": "rax", "r11": "r11"}
 # (destination, source) pairs: carry out only with the carry-in, always, never, zero result
+# (the last only at W32 with carry-in 0; at W64 it sums to 0xFFFFFFFF00000000)
 PAIRS = [(0xFFFFFFFFFFFFFFFF, 0x0), (0x8000000080000000, 0x8000000080000001),
          (0x0123456789ABCDEF, 0x1111111111111111), (0xFFFFFFFF00000001, 0xFFFFFFFFFFFFFFFF)]
 MODES = [

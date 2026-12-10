@@ -1127,12 +1127,12 @@ runs with OSXSAVE = 1, XCR0 = 0x2E7). The forms with manual semantics in a prove
 doc/design/EXTEND-4.md "Stage F as landed") lists the CPUID features an instruction needs beyond
 baseline x86-64, and the following theorems say which features each proved set can use:
 `features_xmss` and `features_xmss3a20` (`S_xmss`, `S_xmss3a20`: none), `features_ext` (`S_ext`:
-at most BMI1, LZCNT, POPCNT; the BMI2 forms are in `S_C`, so only in `S_extX`), `features_extX_low`
-(`S_extX` with `usesHighVex i = false`: at most BMI1, LZCNT, POPCNT, BMI2, AVX, AVX2) and
-`features_extM` (all of `S_extM`, no hypothesis: at most those and SSSE3, SSE4.1, SHA, AVX512F,
-AVX512VL, each needed even with `usesHighVex i = false`), with one lemma per batch and every
-feature of each bound attained
-(`features_*_attained`). `usesHighVex i` says that a VEX-form operation has a register among
+at most BMI1, LZCNT, POPCNT and, since stage P5, ADX; the BMI2 forms are in `S_C`, so only in
+`S_extX`), `features_extX_low` (`S_extX` with `usesHighVex i = false`: at most BMI1, LZCNT,
+POPCNT, BMI2, AVX, AVX2 and ADX) and `features_extM` (all of `S_extM`, no hypothesis: at most
+those and SSSE3, SSE4.1, SHA, AVX512F, AVX512VL, each needed even with `usesHighVex i = false`),
+with one lemma per batch and every feature of each bound attained (`features_*_attained` for
+every feature but ADX, `features_*_adx_attained` for all of them, ADX included). `usesHighVex i` says that a VEX-form operation has a register among
 xmm/ymm16-31, which GNU as assembles as EVEX; `usesHighVex_of_encodable` proves that every
 instruction of a program `Encodable` under `Enc.encX` has `usesHighVex i = false`, so
 `features_extX_low` holds for every program the `headline_extX` hypotheses admit (the EVEX-only

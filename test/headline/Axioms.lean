@@ -3164,6 +3164,7 @@ end ConcreteF
 #check_std_axioms KrakenRefinement.Features.features_extX_low_adx_attained
 #check_std_axioms KrakenRefinement.Features.features_extX_adx_attained
 #check_std_axioms KrakenRefinement.Features.features_extM_adx_attained
+#check_std_axioms KrakenRefinement.Features.features_extM_low_adx_attained
 #check_std_axioms KrakenRefinement.Ext.adx_wf
 #check_std_axioms KrakenRefinement.Ext.adxImage_check
 #check_std_axioms KrakenRefinement.Ext.adx_encodable
