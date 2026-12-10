@@ -1,0 +1,64 @@
+model name	: AMD EPYC 9254 24-Core Processor
+runner: 11000 vectors, 0 malformed
+# this model vs CPU
+movbe-load16       agree 500
+movbe-load32       agree 500
+movbe-load64       agree 500
+movbe-store16      agree 500
+movbe-store32      agree 500
+movbe-store64      agree 500
+movbe-reg32        agree-#UD 500
+movbe-reg64        agree-#UD 500
+adcx32-r           agree 500
+adcx32-m           agree 500
+adcx64-r           agree 500
+adcx64-m           agree 500
+adox32-r           agree 500
+adox32-m           agree 500
+adox64-r           agree 500
+adox64-m           agree 500
+movmskps           agree 500
+movmskpd           agree 500
+vmovmskps-128      agree 500
+vmovmskps-256      agree 500
+vmovmskpd-128      agree 500
+vmovmskpd-256      agree 500
+TOTAL 11000: agree 10000 agree-#UD 1000
+# model of /home/devops/riscv-fuzz/kraken-refinement (6b9744c) vs CPU
+  movbe-load16/0: model-error: model: model exception: Model error: three-byte opcodes (0F 38 / 0F 3A) not in translated slice; cpu: ok ['0']
+  movbe-load16/1: model-error: model: model exception: Model error: three-byte opcodes (0F 38 / 0F 3A) not in translated slice; cpu: ok ['0']
+  movbe-load16/2: model-error: model: model exception: Model error: three-byte opcodes (0F 38 / 0F 3A) not in translated slice; cpu: ok ['0']
+  movbe-load16/3: model-error: model: model exception: Model error: three-byte opcodes (0F 38 / 0F 3A) not in translated slice; cpu: ok ['0']
+  movbe-load16/4: model-error: model: model exception: Model error: three-byte opcodes (0F 38 / 0F 3A) not in translated slice; cpu: ok ['0']
+  movbe-load16/5: model-error: model: model exception: Model error: three-byte opcodes (0F 38 / 0F 3A) not in translated slice; cpu: ok ['0']
+  movbe-load16/6: model-error: model: model exception: Model error: three-byte opcodes (0F 38 / 0F 3A) not in translated slice; cpu: ok ['0']
+  movbe-load16/7: model-error: model: model exception: Model error: three-byte opcodes (0F 38 / 0F 3A) not in translated slice; cpu: ok ['0']
+  movbe-load16/8: model-error: model: model exception: Model error: three-byte opcodes (0F 38 / 0F 3A) not in translated slice; cpu: ok ['0']
+  movbe-load16/9: model-error: model: model exception: Model error: three-byte opcodes (0F 38 / 0F 3A) not in translated slice; cpu: ok ['0']
+  movbe-load16/10: model-error: model: model exception: Model error: three-byte opcodes (0F 38 / 0F 3A) not in translated slice; cpu: ok ['0']
+  movbe-load16/11: model-error: model: model exception: Model error: three-byte opcodes (0F 38 / 0F 3A) not in translated slice; cpu: ok ['0']
+old movbe-load16       model-error 500
+old movbe-load32       model-error 500
+old movbe-load64       model-error 500
+old movbe-store16      model-error 500
+old movbe-store32      model-error 500
+old movbe-store64      model-error 500
+old movbe-reg32        model-error 500
+old movbe-reg64        model-error 500
+old adcx32-r           model-error 500
+old adcx32-m           model-error 500
+old adcx64-r           model-error 500
+old adcx64-m           model-error 500
+old adox32-r           model-error 500
+old adox32-m           model-error 500
+old adox64-r           model-error 500
+old adox64-m           model-error 500
+old movmskps           DIFFER 474 agree 26
+old movmskpd           DIFFER 461 agree 39
+old vmovmskps-128      DIFFER 482 agree 18
+old vmovmskps-256      DIFFER 486 agree 14
+old vmovmskpd-128      DIFFER 481 agree 19
+old vmovmskpd-256      DIFFER 480 agree 20
+old TOTAL 11000: DIFFER 2864 agree 136 model-error 8000
+# self-test: CPU with the instruction bytes replaced by NOPs vs this model
+nop TOTAL 11000: DIFFER 10000 model-error 1000
