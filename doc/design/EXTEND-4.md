@@ -162,7 +162,8 @@ guard statement changed.
 * Nothing else relied on the three-byte model error. The other users of three-byte bytes were
   checked: `test/u2/Guards.lean` and `test/u2/ref/RefCmp.lean` test `decodeM`, the manual decoder,
   not the model. `Ext/NarrowCarry.lean` uses `adcx` only as a classifier rejection, which is set
-  level. ModelSmoke runs no three-byte instruction.
+  level. Before the review round ModelSmoke ran no three-byte instruction; its `smoke3` block
+  (Gate, below) now pins them.
 
 **Gate** (the stage's check command; logs `RUN/logs/build-kr-3b2.log`, `axioms-3b.out` and
 `smoke-3b.out`):
