@@ -1,0 +1,66 @@
+import KrakenRefinement.Ext.Set
+import KrakenRefinement.Sim.Forms.T3.Sound
+
+/-!
+# Stage T3 (`S_t3`): the batch in `S_ext`, and its classifier on a test program
+
+* `t3_le_ext`: `S_t3 ⊆ S_ext`, by `ext_embed`;
+* `progIn_ext_of_t3`: `ProgIn S_ext p` from the Boolean classifier `t3B`;
+* `t3Prog`: one instruction of each `S_t3` cell (`mov ah, bl`, `movzx r9, r10w`, `movsx cx, dh`,
+  `mov bx, si`, `mov r8w, [rsp + 8]`, `movzx rax, sil`, `movzx bx, ah`, `mov al, [rbx + rcx*4]`);
+  `t3Prog_classified` checks it by kernel evaluation;
+* `t3B_rejects`: the classifier rejects the neighbouring forms: `movzx r32, r8` (already in
+  `S_narrowMem`, not this batch), `movsx r64, r8` and `movsx r32, r16` (stage S6, not this batch),
+  a memory source of `movzx r16`, a load at address size 32, a rip-relative load, and `mov r, imm`.
+-/
+
+namespace KrakenRefinement.Ext
+
+open KrakenRefinement.Sim KrakenRefinement.Sim.Classify KrakenRefinement.Sim.T3
+open KrakenRefinement.Sim.T3.Classify
+
+/-- The batch `S_t3` is contained in `S_ext`. -/
+theorem t3_le_ext : ∀ i, S_t3 i → S_ext i := by ext_embed
+
+/-- `ProgIn S_ext` from the batch classifier. -/
+theorem progIn_ext_of_t3 {p : Program} (h : allInstrs t3B p = true) : ProgIn S_ext p :=
+  Programs3a20.progIn_mono t3_le_ext (progIn_of_all (fun _ => t3B_sound) h)
+
+/-- One instruction of each `S_t3` cell. The first five are the image of `T3Witness`. -/
+def t3Prog : Program :=
+  [.instr (.regular .W64 .W8 (.mov (.reg .ah) (.regOrMem (.reg (.low .rbx .W8))))),
+   .instr (.regular .W64 .W64 (.movzx (.reg (.low .r9 .W64))
+      (.reg (.low .r10 .W16) : RegOrMem .W16))),
+   .instr (.regular .W64 .W16 (.movsx (.reg (.low .rcx .W16)) (.reg .dh : RegOrMem .W8))),
+   .instr (.regular .W64 .W16 (.mov (.reg (.low .rbx .W16)) (.regOrMem (.reg (.low .rsi .W16))))),
+   .instr (.regular .W64 .W16 (.mov (.reg (.low .r8 .W16))
+      (.regOrMem (.mem ⟨some (.reg .rsp), none, .int64 8⟩)))),
+   .instr (.regular .W64 .W64 (.movzx (.reg (.low .rax .W64))
+      (.reg (.low .rsi .W8) : RegOrMem .W8))),
+   .instr (.regular .W64 .W16 (.movzx (.reg (.low .rbx .W16)) (.reg .ah : RegOrMem .W8))),
+   .instr (.regular .W64 .W8 (.mov (.reg (.low .rax .W8))
+      (.regOrMem (.mem ⟨some (.reg .rbx), some ⟨.rcx, .W32⟩, .int64 0⟩))))]
+
+/-- The classifier accepts every instruction of `t3Prog` (and none is `pop rsp`). -/
+theorem t3Prog_classified : allInstrs t3B t3Prog = true := by
+  decide +kernel
+
+theorem t3Prog_progIn : ProgIn S_ext t3Prog :=
+  progIn_ext_of_t3 t3Prog_classified
+
+/-- The classifier rejects the neighbouring forms. -/
+theorem t3B_rejects :
+    [Instr.regular .W64 .W32 (.movzx (.reg (.low .rax .W32)) (.reg (.low .rbx .W8) : RegOrMem .W8)),
+     .regular .W64 .W64 (.movsx (.reg (.low .rax .W64)) (.reg (.low .rbx .W8) : RegOrMem .W8)),
+     .regular .W64 .W32 (.movsx (.reg (.low .rax .W32)) (.reg (.low .rbx .W16) : RegOrMem .W16)),
+     .regular .W64 .W16 (.movzx (.reg (.low .rax .W16))
+        (.mem ⟨some (.reg .rsp), none, .int64 8⟩ : RegOrMem .W8)),
+     .regular .W32 .W16 (.mov (.reg (.low .rax .W16))
+        (.regOrMem (.mem ⟨some (.reg .rsp), none, .int64 8⟩))),
+     .regular .W64 .W8 (.mov (.reg (.low .rax .W8)) (.regOrMem (.mem ⟨some .rip, none, .int64 8⟩))),
+     .regular .W64 .W8 (.mov (.reg (.low .rax .W8)) (.imm (.int64 3))),
+     .regular .W64 .W16 (.mov (.reg (.low .rax .W16)) (.imm (.int64 3)))].all
+      (fun i => !t3B i) = true := by
+  decide +kernel
+
+end KrakenRefinement.Ext
