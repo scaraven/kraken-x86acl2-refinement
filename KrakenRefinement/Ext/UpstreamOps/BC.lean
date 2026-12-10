@@ -82,6 +82,82 @@ theorem bmi2_not_upstreamOp : ∀ i, Sim.Vex.S_bmi2 i → upstreamOpB i = false 
 
 theorem addrAnyX_not_upstreamOp : ∀ i, Sim.AddrAny.S_addrAnyX i → upstreamOpB i = false := by upstream_guard
 
+theorem vexA_not_upstreamOp : ∀ i, Sim.VexA.S_vexA i → upstreamOpB i = false := by upstream_guard
+
+/-! Stage T2's batch at address size 32, one lemma per form group: `upstreamOpB` matches on the
+operand's base for the `vmovaps`/`vmovdqa`/BMI2 forms (upstream operations), so those also split
+`bo : Option Reg64`. -/
+
+theorem a32_sseMovLoadA32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.SseMovLoadA32 i → upstreamOpB i = false := by
+  upstream_guard
+
+theorem a32_sseMovStoreA32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.SseMovStoreA32 i → upstreamOpB i = false := by
+  upstream_guard
+
+theorem a32_sseArithMA32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.SseArithMA32 i → upstreamOpB i = false := by
+  upstream_guard
+
+theorem a32_vexMovLoad32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.VexMovLoad32 i → upstreamOpB i = false := by
+  upstream_guard
+
+theorem a32_vexMovStore32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.VexMovStore32 i → upstreamOpB i = false := by
+  upstream_guard
+
+theorem a32_vpadddMXA32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.VpadddMXA32 i → upstreamOpB i = false := by
+  upstream_guard
+
+theorem a32_vpadddMYA32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.VpadddMYA32 i → upstreamOpB i = false := by
+  upstream_guard
+
+theorem a32_mulxM64A32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.MulxM64A32 i → upstreamOpB i = false := by
+  upstream_guard
+
+theorem a32_mulxM32A32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.MulxM32A32 i → upstreamOpB i = false := by
+  upstream_guard
+
+theorem a32_vexMovALoad32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.VexMovALoad32 i → upstreamOpB i = false := by
+  upstream_guard
+  all_goals (subst_vars; cases (‹Option Reg64›) <;> exact rfl)
+
+theorem a32_vexMovAStore32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.VexMovAStore32 i → upstreamOpB i = false := by
+  upstream_guard
+  all_goals (subst_vars; cases (‹Option Reg64›) <;> exact rfl)
+
+theorem a32_bmi2MA32_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.Bmi2MA32 i → upstreamOpB i = false := by
+  rintro i (⟨d, c, bo, ix, e, rfl⟩ | ⟨d, c, bo, ix, e, rfl⟩ | ⟨d, c, bo, ix, e, rfl⟩ |
+    ⟨d, c, bo, ix, e, rfl⟩ | ⟨d, c, bo, ix, e, rfl⟩ | ⟨d, c, bo, ix, e, rfl⟩ |
+    ⟨d, bo, ix, e, v, rfl⟩ | ⟨d, bo, ix, e, v, rfl⟩) <;> cases bo <;> rfl
+
+theorem addrAny32X_not_upstreamOp :
+    ∀ i, Sim.AddrAny32X.S_addrAny32X i → upstreamOpB i = false := by
+  intro i h
+  unfold Sim.AddrAny32X.S_addrAny32X at h
+  upstream_cases [
+    a32_sseMovLoadA32_not_upstreamOp,
+    a32_sseMovStoreA32_not_upstreamOp,
+    a32_sseArithMA32_not_upstreamOp,
+    a32_vexMovLoad32_not_upstreamOp,
+    a32_vexMovStore32_not_upstreamOp,
+    a32_vpadddMXA32_not_upstreamOp,
+    a32_vpadddMYA32_not_upstreamOp,
+    a32_mulxM64A32_not_upstreamOp,
+    a32_mulxM32A32_not_upstreamOp,
+    a32_vexMovALoad32_not_upstreamOp,
+    a32_vexMovAStore32_not_upstreamOp,
+    a32_bmi2MA32_not_upstreamOp]
+
 theorem C_not_upstreamOp : ∀ i, S_C i → upstreamOpB i = false := by
   intro i h
   unfold S_C at h
@@ -93,6 +169,7 @@ theorem C_not_upstreamOp : ∀ i, S_C i → upstreamOpB i = false := by
     mulxMem_not_upstreamOp,
     vpadddMem_not_upstreamOp,
     bmi2_not_upstreamOp,
-    addrAnyX_not_upstreamOp]
+    addrAnyX_not_upstreamOp,
+    vexA_not_upstreamOp, addrAny32X_not_upstreamOp]
 
 end KrakenRefinement.Ext

@@ -63,3 +63,12 @@ index-only operands. The 30 cases at offset 4 of the aligned forms (`movaps`/`mo
 store, `paddd`, `pshufd`) are the same gap (`gp-I9`: CPU #GP, Kraken no step, the model
 completes); the other 170 agree. Handling unchanged: no exclusion (`doc/design/EXTEND-2.md`,
 "Stage S7 as landed", pass 2).
+
+## Round 3, stage T2: the VEX aligned moves
+
+The VEX handlers `x86_vmovaps_vmovapd_vmovdqa_vex_a` and `_b` (`vendor/x86isa/Out/MoveVex.lean`)
+have the same behaviour: `inst_ac? := true`, checked only under #AC. `test/hw/t2/vec/run.out` has
+84 misaligned `vmovaps`/`vmovdqa` cases at address size 64 and `test/hw/t2/a32/run.out` 90
+misaligned aligned-move cases at address size 32 (legacy `movaps`/`movdqa`/`paddd`/`pshufd` and
+VEX `vmovaps`/`vmovdqa`), all `gp-I9`: CPU SIGSEGV si_code 128, Kraken `gp_unaligned`, model
+completes. Handling unchanged: no exclusion (`doc/design/EXTEND-3.md`, "Stage T2 as landed").

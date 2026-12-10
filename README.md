@@ -230,6 +230,13 @@ Each stage of round 3 is recorded in [doc/design/EXTEND-3.md](doc/design/EXTEND-
   32, the register as the index). 1,877 hardware vectors in `test/hw/t1/`, all agreeing. No
   defect was found. The upstream-operation guard is narrowed to `xchg` with a memory operand at
   address size 8 or 16, or with a `rip` base at address size 32.
+- **T2** (18 cells, batch `S_vexA` in `S_C`): `vmovaps`/`vmovdqa` register-register, loads and
+  xmm stores (upstream Kraken operations; the ymm stores stay out, I-7) and
+  `shlx`/`sarx`/`shrx`/`rorx` with a memory source, at every address-size-64 operand; guard
+  `not_extX_upstream_ops` narrowed; 640 hardware vectors (`test/hw/t2/vec/`), no new defect.
+  Pass 2 (batch `S_addrAny32X` in `S_C`, no new cells): 34 address-size-32 variants (`67` prefix;
+  base register or none) of S7's 20 vector/`mulx` memory cells and this stage's 14 memory cells;
+  guard narrowed again (`a32ProvedB`); 800 hardware vectors (`test/hw/t2/a32/`), no new defect.
 
 ## Design
 

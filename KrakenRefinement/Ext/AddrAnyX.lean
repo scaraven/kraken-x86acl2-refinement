@@ -10,17 +10,20 @@ import KrakenRefinement.Sim.Lib.Classify
   rip-relative, absolute, index-only (with an r8-r15 index, which needs REX.X or VEX.X) and
   base+index; `addrAnyXProg_classified` checks it by kernel evaluation, and `addrAnyXB_rejects`
   that the classifier rejects neighbouring forms outside the batch: the ymm stores (I-7), address
-  size 32, `vmovaps`/`vmovdqa` (upstream operations, `Ext/UpstreamOps.lean`) and `mulx` at
-  16 bits.
+  size 32, `vmovaps`/`vmovdqa` (upstream operations, `Ext/UpstreamOps.lean`; stage T2 put their
+  memory forms in its own batch `S_vexA`, `Ext/VexAWitness.lean`) and `mulx` at 16 bits.
 -/
 
 namespace KrakenRefinement.Ext
 
 open KrakenRefinement.Sim KrakenRefinement.Sim.Classify KrakenRefinement.Sim.AddrAny
 
+-- `or_true` closes the goal while `S_addrAnyX` is the last disjunct of `S_C`, `true_or` once a
+-- batch follows it (stage T2's `S_vexA`); the linter flags whichever is unused.
+set_option linter.unusedSimpArgs false in
 /-- The batch `S_addrAnyX` is contained in `S_extX`. -/
 theorem addrAnyX_le_extX : ∀ i, S_addrAnyX i → S_extX i := fun _ h => by
-  simp only [S_extX, S_C, h, or_true]
+  simp only [S_extX, S_C, h, true_or, or_true]
 
 /-- `ProgIn S_extX` from the batch classifier. -/
 theorem progIn_extX_of_addrAnyX {p : Program} (h : allInstrs addrAnyXB p = true) :
