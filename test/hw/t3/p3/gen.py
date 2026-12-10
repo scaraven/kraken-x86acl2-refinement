@@ -2,10 +2,13 @@
 """Stage T3 pass 2, second batch: vectors for the forms added after p2 (test/hw/t3/p2).
 Writes cases.tsv (for RunCases.lean).
 * `mov byte [m], r8` from every high byte (ah, bh, ch, dh), from REX-only low bytes (sil, r9b)
-  and from al (`[REX] 88 /r`), on base+disp and the base-less index modes of stage S7. A high
-  byte cannot be encoded with a REX prefix, so the high bytes run only on the modes without one
-  (`bd0`, `ix1`, `bix0`); the encoder rejects the others, as the assembler does;
-* `setcc byte [m]` (`sete`, `setb`) on the base-less index modes, flags all clear and all set;
+  and from al (`[REX] 88 /r`), on STORE_MODES (`bd`, `ix1`, `ix8x`, `ix2x`) and NOREX_MODES
+  (`bd0`, `bix0`). A high byte cannot be encoded with a REX prefix, so the high bytes skip the
+  STORE_MODES whose base or index is r8..r15 (`bd`, `ix8x`, `ix2x`) and run on `ix1`, `bd0` and
+  `bix0`; the encoder rejects the skipped pairs, as the assembler does. No rip-relative or
+  absolute store is generated;
+* `setcc byte [m]` (`sete`, `setb`) on the base-less index modes (`ix1`, `ix8x`, `ix2x`), flags all
+  clear and all set;
 * `lea r16, m` (`66 [REX] 8D /r`) on all five S7 modes (no memory access), destinations dx and
   r11w with nonzero upper 48 bits.
 The base+disp `setcc [m8]`, `lea r16` and `push`/`pop r16` vectors ran in ../cases.tsv (pass 1).

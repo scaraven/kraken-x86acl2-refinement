@@ -40,9 +40,12 @@ Every premise of `headline_ext` holds on it: `ProgIn S_ext` (`t3Prog_progIn`), `
 * `movsxHigh_first_step`: from `startMovsx` (dh = 0x80, directive 2), one step of `movsx cx, dh`
   gives rcx = 0x333333333333ff80 at directive 3;
 * `movImmHigh_first_step`: from `startMovImm` (directive 9), one step of `mov ah, 0x80` gives
-  rax = 0x1111111111118011 at directive 10.
-`headline_ext_movHigh_witness`, `headline_ext_movsx_witness` and `headline_ext_movImm_witness`
-apply `headline_ext` to them.
+  rax = 0x1111111111118011 at directive 10;
+* `cmovNe_first_step`: from `startCmov` (zf clear, directive 8), one step of `cmovne r10w, dx`
+  gives r10 = 0x5555555555551234 at directive 9.
+`headline_ext_movHigh_witness`, `headline_ext_movsx_witness`, `headline_ext_movImm_witness` and
+`headline_ext_cmov_witness` apply `headline_ext` to them. The start states have no data memory,
+so no memory or stack form is stepped here.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out
@@ -179,6 +182,35 @@ theorem movImmHigh_first_step :
     rw [t3_next_9]; exact t3_canonical 10 (by omega)
   · dsimp only [rspOf]; decide +kernel
 
+private theorem t3_prog_8 :
+    Host.prog[8]? = some (.instr (.regular .W64 .W16 (.cmovcc .nz (.low .r10 .W16)
+      (.reg (.low .rdx .W16)))) : Directive) := rfl
+
+private theorem t3_next_8 :
+    Host.addrOf 8 + Int64.ofNat (Host.layout.instrSize 8) = Host.addrOf 9 := by
+  simp only [Image.host_addrOf]; decide +kernel
+
+/-- Kraken's start state for the `cmovne r10w, dx` run: zf clear, directive 8. -/
+def startCmov : MachineState :=
+  ⟨{ regs := { r10 := 0x5555555555555555, rdx := 0x4444444444441234 },
+     status := { cf := false, pf := false, af := false, zf := false, sf := false, of := false } },
+   Host.addrOf 8⟩
+
+/-- Kraken: one step of `cmovne r10w, dx` with zf clear moves dx into r10w. -/
+theorem cmovNe_first_step :
+    Eventually step1C (fun s => s.data.regs.get64 .r10 = 0x5555555555551234#64 ∧
+      s.pc = Host.addrOf 9) startCmov := by
+  refine .step _ (fun s => s.data.regs.get64 .r10 = 0x5555555555551234#64 ∧
+    s.pc = Host.addrOf 9) ?_ fun s h => .done _ h
+  unfold step1C
+  rw [step1_eq_instrEffect t3_prog_8 rfl]
+  refine (cmov16RR_instrEffect 8 .W64 .nz (.low .r10 .W16) (.low .rdx .W16) startCmov.data _).2
+    ⟨⟨?_, t3_next_8⟩, ?_, ?_⟩
+  · dsimp only; decide +kernel
+  · dsimp only
+    rw [t3_next_8]; exact t3_canonical 9 (by omega)
+  · dsimp only [rspOf]; decide +kernel
+
 end
 
 /-- `headline_ext` on `t3Host` from `startMovHigh`: a model run of at least one step to a state
@@ -240,5 +272,25 @@ theorem headline_ext_movImm_witness [SailChoice] (hne : Nonempty SailChoice.src.
   have := rDetermines Enc.enc (fun _ => {}) s' startMovImm σ hR' hR fun a => (hd a).symm
   subst this
   exact absurd hrax (by decide +kernel)
+
+/-- `headline_ext` on `t3Host` from `startCmov`: a model run of at least one step to a state
+`R`-related to a Kraken state with r10 = 0x5555555555551234 at directive 9. -/
+theorem headline_ext_cmov_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
+    letI := t3Host
+    ∃ σ, R Enc.enc (fun _ => {}) startCmov σ ∧
+      ∃ n σ' s', 0 < n ∧ runN n σ = some σ' ∧ s'.data.regs.get64 .r10 = 0x5555555555551234#64 ∧
+        s'.pc = Host.addrOf 9 ∧ R Enc.enc (fun _ => {}) s' σ' := by
+  letI := t3Host
+  obtain ⟨σ, hR⟩ := t3_start_R hne { r10 := 0x5555555555555555, rdx := 0x4444444444441234 }
+    startCmov.data.status 8 (by omega)
+  obtain ⟨n, σ', s', hrun, ⟨hr10, hpc⟩, hR', -, hd⟩ :=
+    headline_ext (hints := fun _ => {}) startCmov σ _ t3Host_progIn t3_encodable hR
+      cmovNe_first_step
+  refine ⟨σ, hR, n, σ', s', Nat.pos_of_ne_zero fun hn => ?_, hrun, hr10, hpc, hR'⟩
+  subst hn
+  cases hrun
+  have := rDetermines Enc.enc (fun _ => {}) s' startCmov σ hR' hR fun a => (hd a).symm
+  subst this
+  exact absurd hr10 (by decide +kernel)
 
 end KrakenRefinement.Ext

@@ -9,7 +9,8 @@ import KrakenRefinement.Sim.Forms.NarrowMov.Pop16
 import KrakenRefinement.Sim.Forms.NarrowMov.Store8
 
 /-!
-# Stage T3 (`S_t3`): narrow and small register forms of `mov`, `movzx` and `movsx`
+# Stage T3 (`S_t3`): narrow and small forms of `mov`, `movzx`, `movsx`, `cmovcc`, `bt`, `lea`,
+  `setcc`, `push` and `pop`
 
 The cells of `doc/design/EXTEND-3.md` ("Stage T3 as landed") that T3 proves:
 * `movzx r64, r8` (`Movzx8R64`), `movzx r64, r16` (`Movzx16R64`), `movzx r16, r8` (`Movzx8R16`) and

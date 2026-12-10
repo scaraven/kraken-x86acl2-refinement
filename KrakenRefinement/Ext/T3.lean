@@ -37,7 +37,7 @@ theorem t3_le_ext : ∀ i, S_t3 i → S_ext i := by ext_embed
 theorem progIn_ext_of_t3 {p : Program} (h : allInstrs t3B p = true) : ProgIn S_ext p :=
   Programs3a20.progIn_mono t3_le_ext (progIn_of_all (fun _ => t3B_sound) h)
 
-/-- One instruction of each `S_t3` cell. The first five are the image of `T3Witness`. -/
+/-- One instruction of each `S_t3` disjunct. `T3Witness` lays out all of them, in this order. -/
 def t3Prog : Program :=
   [.instr (.regular .W64 .W8 (.mov (.reg .ah) (.regOrMem (.reg (.low .rbx .W8))))),
    .instr (.regular .W64 .W64 (.movzx (.reg (.low .r9 .W64))

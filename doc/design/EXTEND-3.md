@@ -42,8 +42,15 @@ program and `t3B_rejects` checks the neighbouring forms. The witness is `Ext/T3W
 22-instruction image whose bytes GNU `as --64` also emits. `headline_ext_movHigh_witness` applies
 `headline_ext` to one Kraken step of `mov ah, bl`. `headline_ext_movsx_witness` applies it to one
 step of `movsx cx, dh` with dh = 0x80. `headline_ext_movImm_witness` (pass 2) applies it to one
-step of `mov ah, 0x80` (rax 0x1111111111111111 becomes 0x1111111111118011). The upstream-operation
-guard gains `t3_not_upstreamOp`, appended to `A_not_upstreamOp`.
+step of `mov ah, 0x80` (rax 0x1111111111111111 becomes 0x1111111111118011).
+`headline_ext_cmov_witness` (review round 1) applies it to one step of `cmovne r10w, dx` with zf
+clear (r10 0x5555555555555555 becomes 0x5555555555551234). So 4 of the 21 disjuncts have a Kraken
+step through `headline_ext` (`NarrowMovRR .W8`, `Movsx8R16`, `NarrowMovRI .W8`, `Cmov16RR`), all
+register forms. `t3_start_R` builds only states with empty data memory, so no load, store, push or
+pop is stepped. For the other 17 disjuncts non-vacuity rests on `t3Image_check` (the form encodes),
+on the `*_instrEffect` lemmas (each an `Iff` to a plainly satisfiable condition) and on the
+hardware vectors (Kraken's step returns `ok`), not on a Lean run. S7 records the same gap in
+EXTEND-2. The upstream-operation guard gains `t3_not_upstreamOp`, appended to `A_not_upstreamOp`.
 
 **Counts.** 20 new cells: 9 in pass 1 and 11 in pass 2.
 - Pass 1: `movzx` r64←r8, r64←r16 and r16←r8, `movsx` r16←r8, `mov` W8/W16 `r,r` and `r,[m]`
@@ -75,7 +82,15 @@ not use (rip-relative, absolute, and the base-less index modes of S7):
   `cmovcc r16, [m]` 40 (`cmovo`/`cmovno`, flags all clear and all set). All 72 agree.
 - `test/hw/t3/p3/` (`gen.py`, `run.sh`): 51 vectors, `mov byte [m], r8` 29 (ah, bh, ch, dh, sil,
   r9b, al; the high bytes only on modes with no REX prefix, since the others cannot be encoded),
-  `setcc [m8]` 12 and `lea r16` 10. All 51 agree.
+  `setcc [m8]` 12 and `lea r16` 10. All 51 agree. Unlike the other two directories, p3 was
+  written after the `MovStore8R` proof, in the same commit (0399091); `setcc [m8]` and `lea r16`
+  had pass-1 base+disp vectors before their proofs.
+
+No T3 vector stores through a rip-relative or absolute operand: `setcc [m8]` runs on base+disp,
+base+index and the base-less index modes, and the byte store on base+disp, base+index (`bix0`) and
+the base-less index modes. For those two modes, `SetccM` and `MovStore8R` rest on S7's mode lemmas
+(`operand_any`) and S7's own vectors. "Cover every form T3 lists" above holds per cell, not per
+addressing mode.
 
 **No disagreement, no new issue.** No vector shows Kraken, the model or the CPU disagreeing, so T3
 records no issue (`issues/` is unchanged).
