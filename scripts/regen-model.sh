@@ -12,10 +12,12 @@
 # Environment: TRANSLATOR_UPSTREAM (default the GitHub repository; a local clone works),
 # TRANSLATOR_PATCH (default vendor/translator/local.patch), ACL2_PORT (default 11610),
 # ACL2_LISP / SBCL_HOME (for BUILD_ACL2), and Sail 0.20.3 in the opam switch `sail`.
+# An ACL2 checkout at another commit or another Sail version stops the script; ALLOW_UNPINNED=1
+# turns both into warnings (the provenance line then records the ACL2 commit actually used).
 set -euo pipefail
 R=$(cd "$(dirname "$0")/.." && pwd)
 T=$R/vendor/translator
-[ $# -ge 2 ] || { sed -n '2,14p' "$0"; exit 2; }
+[ $# -ge 2 ] || { sed -n '2,16p' "$0"; exit 2; }
 ACL2=$(cd "$1" && pwd)
 W=$(mkdir -p "$2" && cd "$2" && pwd)
 MODE=${3:-check}
@@ -25,12 +27,20 @@ PORT=${ACL2_PORT:-11610}
 pin() { sed -n "s/^$1: //p" "$T/PROVENANCE" | head -1; }
 TCOMMIT=$(pin translator-commit)
 ACOMMIT=$(pin acl2-commit)
+SAILVER=$(pin sail-version)
+unpinned() {
+  if [ "${ALLOW_UNPINNED:-0}" = 1 ]; then echo "warning: $1 (ALLOW_UNPINNED=1)"
+  else echo "error: $1 (set ALLOW_UNPINNED=1 to continue anyway)"; exit 1; fi
+}
 ssum() { (cd "$1" && find Out Out.lean -name '*.lean' -type f | LC_ALL=C sort | xargs sha256sum |
   sha256sum | cut -d' ' -f1); }
 
 # 1. ACL2
 rev=$(git -C "$ACL2" rev-parse HEAD)
-case $rev in "$ACOMMIT"*) ;; *) echo "warning: ACL2 at $rev, pinned $ACOMMIT" ;; esac
+[ "$rev" = "$ACOMMIT" ] || unpinned "ACL2 at $rev, pinned $ACOMMIT"
+eval "$(opam env --switch=sail --set-switch 2>/dev/null)" || true
+gotsail=$(sail --version 2>/dev/null | cut -d' ' -f1-2 || true)
+[ "$gotsail" = "$SAILVER" ] || unpinned "sail --version is '$gotsail', pinned '$SAILVER'"
 if [ "${BUILD_ACL2:-0}" = 1 ]; then
   (cd "$ACL2" && timeout 3600 make LISP="${ACL2_LISP:-sbcl}" > "$W/acl2-make.log" 2>&1)
   (cd "$ACL2/books" && timeout 10800 ./build/cert.pl --acl2 "$ACL2/saved_acl2" -j 16 \
@@ -65,7 +75,6 @@ got_sail=$(cd "$S/output" && ls *.sail | LC_ALL=C sort | xargs sha256sum | sha25
 echo "sail sha256     $got_sail (vendor/translator/PROVENANCE: $(pin sail-output-sha256))"
 
 # 5. provenance lines for import-model.sh, and the comparison with the vendored model
-eval "$(opam env --switch=sail --set-switch 2>/dev/null)" || true
 {
 echo "acl2: https://github.com/acl2/acl2 commit ${rev:0:10}, books/projects/x86isa unmodified; saved_acl2 and the execution books as in vendor/translator/PROVENANCE"
 echo "translator: sail-x86-from-acl2 commit $TCOMMIT + vendor/translator/local.patch (sha256 $(sha256sum < "$PATCH" | cut -d' ' -f1)), three-byte dispatch translated"

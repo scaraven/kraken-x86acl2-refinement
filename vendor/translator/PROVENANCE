@@ -1,5 +1,6 @@
 translator-commit: 0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf
 acl2-commit: 7b6e9d0703631f3a06a7639e6113acad5b34ced9
+sail-version: Sail 0.20.3
 sail-output-sha256: 75666166fddb7f5c76f048a60b0bdcbd8f615f80957450909f83c7caa1d247ae
 
 The pinned ACL2 -> Sail translator of vendor/x86isa (round 4 stage U1; closes I-3).
