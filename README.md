@@ -363,6 +363,20 @@ Each stage of round 4 is recorded in [doc/design/EXTEND-4.md](doc/design/EXTEND-
   agree, 32 of them aliasing cases), so this is proved, not excluded. One `headline_ext` witness
   step per cell, and per address-size-32 variant. No issue, no encoder change. §1.7 residue:
   25 → 19.
+- **Stage P2 (`btc [m], r` at address size 64; "Stage P2 as landed")**, 3 new cells (batch
+  `S_p2BtcMR` in `S_A`: widths 16, 32 and 64, a register base, any index and displacement).
+  - The model accesses one byte, while Kraken loads and stores the operand-size word (I-110).
+    Wherever Kraken has a step, all bytes of the word are canonical and present, so the model
+    completes too. `wrN_one_btc` proves that the two stores give the same memory. CF is the old
+    bit on both sides. No admitted disagreement was found, so no issue was opened.
+  - Two guard statements became false and were narrowed to the memory-offset form:
+    `btc_mem_reg_not_extX` and the matching conjunct of `not_extX_upstream_ops`. The text of
+    every other statement is byte-identical; the definitions `upstreamOpM` and `S_A` grew.
+  - 520 hardware vectors (`test/hw/r4-P2/`, this AMD CPU only): all 395 in-range vectors agree.
+    In all 125 probes the CPU faults and Kraken fails; the model also faults in 81 and completes
+    in the other 44 (I-110).
+  - Witness: `headline_ext_p2BtcMR_witness`.
+  - Address size 32 stays out (I-111).
 
 ## Design
 

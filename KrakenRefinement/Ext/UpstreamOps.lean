@@ -15,9 +15,10 @@ batch `S_addrAny`, issue I-70), and stage T5 to address size 32 with any operand
 base (batch `S_bitCountAny32`). Stage S3 proved `btc`
 (`S_bts`, `S_bts16`) only with a register destination at width 64, 32 or 16 and a register or
 immediate offset; its 8-bit forms stay out. Stage T4 proved `btc [b + ix + e], imm8` with a
-register base at address size 64 and width 16, 32 or 64 (batch `S_t4BtcM`); `btc [m], r` (issues
-I-110, I-111), `btc` with a memory offset, and `btc` with a memory destination at address size 32
-or without a register base stay out. Stage T1 proved `xchg` with two
+register base at address size 64 and width 16, 32 or 64 (batch `S_t4BtcM`); round 4 stage P2
+proved `btc [b + ix + e], r` likewise (batch `S_p2BtcMR`; the model's one-byte access, I-110, gives
+the same memory wherever Kraken has a step); `btc` with a memory offset, and `btc` with a memory
+destination at address size 32 (I-111 for a register offset) or without a register base stay out. Stage T1 proved `xchg` with two
 registers, with any memory operand at address size 64, and with a memory operand with a base
 register or no base at address size 32 (batch `S_xchg`); `xchg` with a memory operand at address
 size 8 or 16, or with a `rip` base at address size 32 (no encoding), stays out. Stage T2 proved the BMI2
@@ -48,7 +49,7 @@ combine them, and `extX_not_upstreamOp` below combines those.
    (`B_not_upstreamOp`, `C_not_upstreamOp`). The list's order does not matter: each case is closed
    by the lemma whose predicate matches its hypothesis.
 If the batch admits an operation of `upstreamOpB` (true for it), its lemma fails: narrow
-`upstreamOpB` and `not_extX_upstream_ops` to what stays excluded, as stages S1, S3, T1, T2, T4 and T5 did. If
+`upstreamOpB` and `not_extX_upstream_ops` to what stays excluded, as stages S1, S3, T1, T2, T4, T5 and P2 did. If
 `upstream_guard` is slow on the batch (more than a few seconds), split it into one lemma per form
 of the batch and combine them with `upstream_cases` the same way.
 -/
@@ -56,7 +57,7 @@ of the batch and combine them with `upstream_cases` the same way.
 namespace KrakenRefinement.Ext
 
 /-- No instruction of `S_extX` has an operation upstream Kraken added, except the forms stages S1,
-S3, T1, T2, T4 and T5 proved. -/
+S3, T1, T2, T4, T5 and P2 proved. -/
 theorem extX_not_upstreamOp : ∀ i, S_extX i → upstreamOpB i = false := by
   intro i h
   rcases h with (h | h | h) | h | h
@@ -134,14 +135,16 @@ theorem not_extX_vmova_out (aw' : Width) (v : AvxWidth) :
         -- the other operand is also memory: `a32ProvedB` matches on its base too
         | (rename_i b' _ _; rcases b' with _ | ⟨_ | _⟩ <;> exact fun hb => Bool.noConfusion hb)
 
-/-- `btc [m], r` and `btc [m], [m']` (a register or memory bit offset on a memory destination)
-are in no instruction set (stage T4). -/
+/-- `btc [m], [m']` (a memory bit offset on a memory destination) is in no instruction set.
+Stage T4 stated this for every `regOrMem` offset; round 4 stage P2 proved `btc [b + ix + e], r`
+(`S_p2BtcMR`), so only the memory offset stays (it is also a case of the conjunct
+`∀ d m, ¬ S_extX (.regular aw w (.btc d (.regOrMem (.mem m))))`). -/
 theorem btc_mem_reg_not_extX (aw w : Width) :
-    ∀ m r, ¬ S_extX (.regular aw w (.btc (.mem m) (.regOrMem r))) := by
-  intro m r h
+    ∀ m m', ¬ S_extX (.regular aw w (.btc (.mem m) (.regOrMem (.mem m')))) := by
+  intro m m' h
   have hb := extX_not_upstreamOp _ h
   obtain ⟨b, ix, e⟩ := m
-  cases aw <;> cases w <;> cases r <;> (try rcases b with _ | _ | _) <;>
+  cases aw <;> cases w <;> (try rcases b with _ | _ | _) <;>
     simp [upstreamOpB, upstreamOpM, a32ProvedB] at hb
 
 /-- `btc` with a memory destination at an address size other than 64 is in no instruction set
@@ -217,9 +220,9 @@ register or no base at address size 32 (stage T1): the bit counts at
 8 bits or with a memory operand at address size 16 or 8 or with a `rip` base at address size 32,
 the BMI2 operations at 8 or 16 bits or with a
 memory source at address size 16 or rip-relative at address size 32, `btc` with a memory
-destination and a register or memory offset, a memory destination at address size 32 or without a
-register base, a memory offset or at 8 bits (stage T4 proved `btc [b + ix + e], imm8` at address
-size 64), `xchg` with a memory operand at address size 8 or 16
+destination and a memory offset, a memory destination at address size 32 or without a
+register base, a memory offset or at 8 bits (stage T4 proved `btc [b + ix + e], imm8` and round 4
+stage P2 `btc [b + ix + e], r` at address size 64), `xchg` with a memory operand at address size 8 or 16
 or with a `rip` base at address size 32, and the `vmovaps`/`vmovdqa` ymm stores (I-7),
 memory forms at address size 16 or rip-relative at address size 32, W512 forms and
 memory-to-memory forms, are not. -/
@@ -236,7 +239,7 @@ theorem not_extX_upstream_ops (aw w aw' : Width) (v : AvxWidth) :
     (∀ d m, aw ≠ .W64 → (aw = .W32 → m.base = some .rip) →
       ¬ S_extX (.regular aw w (.popcnt d (.mem m)))) ∧
     (w = .W8 → ∀ d x, ¬ S_extX (.regular aw w (.popcnt d x))) ∧
-    (∀ m r, ¬ S_extX (.regular aw w (.btc (.mem m) (.regOrMem r)))) ∧
+    (∀ m m', ¬ S_extX (.regular aw w (.btc (.mem m) (.regOrMem (.mem m'))))) ∧
     (aw ≠ .W64 → ∀ m x, ¬ S_extX (.regular aw w (.btc (.mem m) x))) ∧
     (∀ m x, (∀ b, m.base ≠ some (.reg b)) → ¬ S_extX (.regular aw w (.btc (.mem m) x))) ∧
     (∀ d m, ¬ S_extX (.regular aw w (.btc d (.regOrMem (.mem m))))) ∧

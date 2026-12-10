@@ -134,6 +134,8 @@ import KrakenRefinement.Sim.Forms.PushPop.Sound
 import KrakenRefinement.Ext.P1Witness
 import KrakenRefinement.Sim.Forms.PushPop.Sound32
 import KrakenRefinement.Ext.P1A32Witness
+import KrakenRefinement.Ext.P2BtcMR
+import KrakenRefinement.Ext.P2BtcMRWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -3264,3 +3266,29 @@ example := KrakenRefinement.Ext.headline_ext_pushM16A32_witness (⟨()⟩ : None
 example := KrakenRefinement.Ext.headline_ext_popM64A32_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 example := KrakenRefinement.Ext.headline_ext_popM16A32_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteP1A32
+/-! Round 4, stage P2: `S_p2BtcMR` (btc [m], r at 16/32/64 bits, address size 64), in `S_A`. -/
+#check_std_axioms KrakenRefinement.Model.P2.floor2_eight
+#check_std_axioms KrakenRefinement.Model.P2.btc_byte_val
+#check_std_axioms KrakenRefinement.Model.P2.rmw_btc_bb_run
+#check_std_axioms KrakenRefinement.Model.P2.wbByte_flip
+#check_std_axioms KrakenRefinement.Model.P2.wrN_one_btc
+#check_std_axioms KrakenRefinement.Sim.P2.btcmr_all
+#check_std_axioms KrakenRefinement.Sim.P2.btcBit_lt
+#check_std_axioms KrakenRefinement.Sim.P2.btc_byte_addr
+#check_std_axioms KrakenRefinement.Sim.P2.btc_byte_bit
+#check_std_axioms KrakenRefinement.Sim.P2.btc_byte_range
+#check_std_axioms KrakenRefinement.Sim.P2.forms_btcmr
+#check_std_axioms KrakenRefinement.Sim.P2.btc_bb_dec
+#check_std_axioms KrakenRefinement.Sim.P2.instrSim_btcMR
+#check_std_axioms KrakenRefinement.Sim.P2.instrSim_p2BtcMR
+#check_std_axioms KrakenRefinement.Sim.P2.Classify.p2BtcMRB_sound
+#check_std_axioms KrakenRefinement.Ext.p2BtcMR_le_ext
+#check_std_axioms KrakenRefinement.Ext.progIn_ext_of_p2BtcMR
+#check_std_axioms KrakenRefinement.Ext.p2BtcMR_not_upstreamOp
+#check_std_axioms KrakenRefinement.Ext.notVex_p2BtcMR
+#check_std_axioms KrakenRefinement.Features.feat_p2BtcMR
+#check_std_axioms KrakenRefinement.Ext.p2BtcMRProg_classified
+#check_std_axioms KrakenRefinement.Ext.p2BtcMRB_rejects
+#check_std_axioms KrakenRefinement.Ext.p2BtcMRImage_check
+#check_std_axioms KrakenRefinement.Ext.p2BtcMR_run
+#check_std_axioms KrakenRefinement.Ext.headline_ext_p2BtcMR_witness

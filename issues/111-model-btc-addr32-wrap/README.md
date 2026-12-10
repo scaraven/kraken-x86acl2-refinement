@@ -48,3 +48,9 @@ btca32-reg-wrapdown-probe	670fbb08	kraken completes	model faults: model step 1 o
 
 281474976710640 = 0xfffffffffff0: the model's unwrapped address 0x10 − 0x20 (offset −0x100 bits)
 in 48 bits; the CPU and Kraken use 0xfffffff0, which is mapped.
+
+## Round 4, stage P2
+
+Stage P2 proved `btc [m], r` at address size 64 only (`doc/design/EXTEND-4.md`, "Stage P2 as
+landed"). This issue is unchanged. Address size 32 stays outside every instruction set
+(`btc_mem_aw_not_extX`, unchanged).

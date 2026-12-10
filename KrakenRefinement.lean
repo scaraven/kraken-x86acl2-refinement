@@ -620,3 +620,10 @@ import KrakenRefinement.Sim.Forms.PushPop.Classify32
 import KrakenRefinement.Sim.Forms.PushPop.Sound32
 import KrakenRefinement.Ext.P1A32
 import KrakenRefinement.Ext.P1A32Witness
+import KrakenRefinement.Model.Forms.P2.BtcMR
+import KrakenRefinement.Sim.Forms.P2.BtcMRK
+import KrakenRefinement.Sim.Forms.P2.BtcMR
+import KrakenRefinement.Sim.Forms.P2.Classify
+import KrakenRefinement.Sim.Forms.P2.Sound
+import KrakenRefinement.Ext.P2BtcMR
+import KrakenRefinement.Ext.P2BtcMRWitness

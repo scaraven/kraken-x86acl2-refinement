@@ -14,7 +14,8 @@ did for their upstream operations).
 * `t4BtcMProg`: one instruction of each cell (one with an index register, one with an
   imm8 above the operand width); `t4BtcMProg_classified` checks it by kernel evaluation;
 * `t4BtcMB_rejects`: the classifier rejects the register forms (`S_bts`), the 8-bit form, the
-  register-offset memory form (`btc [m], r`, not proved), the address-size-32 form and a memory
+  register-offset memory form (`btc [m], r`, proved later by round 4 stage P2 as `S_p2BtcMR`),
+  the address-size-32 form and a memory
   form without a base.
 -/
 

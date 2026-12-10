@@ -22,8 +22,9 @@ at W64, W32 or W16 with a register or immediate offset), and the forms stage T2 
 64; not the ymm stores, I-7), and the `xchg` forms stage T1 proved (`S_xchg`: two registers, any
 memory operand at address size 64, or a memory operand with a base register or no base at address
 size 32), and `btc [b + ix + e], imm8` with a register base at address size 64 and width 16, 32
-or 64 (stage T4, `S_t4BtcM`). The address-size-32 forms T2 proved (`S_addrAny32X`) are still
-`true` here; `upstreamOpB` removes them with `a32ProvedB`. -/
+or 64 (stage T4, `S_t4BtcM`), and `btc [b + ix + e], r` with a register base at address size 64
+and width 16, 32 or 64 (round 4 stage P2, `S_p2BtcMR`). The address-size-32 forms T2 proved
+(`S_addrAny32X`) are still `true` here; `upstreamOpB` removes them with `a32ProvedB`. -/
 def upstreamOpM : Instr → Bool
   | .regular _ .W64 (.tzcnt (.low _ .W64) (.reg (.low _ .W64)))
   | .regular _ .W32 (.tzcnt (.low _ .W32) (.reg (.low _ .W32)))
@@ -81,7 +82,10 @@ def upstreamOpM : Instr → Bool
   | .regular .W32 _ (.xchg (.mem ⟨some (.reg _), _, _⟩) _)
   | .regular .W64 .W16 (.btc (.mem ⟨some (.reg _), _, _⟩) (.imm _))
   | .regular .W64 .W32 (.btc (.mem ⟨some (.reg _), _, _⟩) (.imm _))
-  | .regular .W64 .W64 (.btc (.mem ⟨some (.reg _), _, _⟩) (.imm _)) => false
+  | .regular .W64 .W64 (.btc (.mem ⟨some (.reg _), _, _⟩) (.imm _))
+  | .regular .W64 .W16 (.btc (.mem ⟨some (.reg _), _, _⟩) (.regOrMem (.reg _)))
+  | .regular .W64 .W32 (.btc (.mem ⟨some (.reg _), _, _⟩) (.regOrMem (.reg _)))
+  | .regular .W64 .W64 (.btc (.mem ⟨some (.reg _), _, _⟩) (.regOrMem (.reg _))) => false
   | .regular _ _ (.tzcnt ..) | .regular _ _ (.lzcnt ..) | .regular _ _ (.bsr ..)
   | .regular _ _ (.popcnt ..) | .regular _ _ (.btc (.mem _) _)
   | .regular _ _ (.btc _ (.regOrMem (.mem _))) | .regular _ .W8 (.btc ..)
