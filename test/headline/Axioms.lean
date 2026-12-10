@@ -88,6 +88,7 @@ import KrakenRefinement.HeadlineExtM
 import KrakenRefinement.Ext.UpstreamOps.U2
 import KrakenRefinement.Manual.Agree
 import KrakenRefinement.Manual.Witness
+import KrakenRefinement.Manual.Sim.LegacyDispatch
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -2154,3 +2155,5 @@ end ConcreteAddrAnyX
 #check_std_axioms KrakenRefinement.Manual.headline_extM_d_witness
 #check_std_axioms KrakenRefinement.Manual.instrSimM_vexMovqRR
 #check_std_axioms KrakenRefinement.Manual.instrSimM_vexMovGpr
+#check_std_axioms KrakenRefinement.Manual.dispatch_three_byte_error
+#check_std_axioms KrakenRefinement.Manual.three_byte_no_modrm

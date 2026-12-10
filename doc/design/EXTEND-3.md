@@ -169,7 +169,8 @@ are not intercepted and not proved. No disagreement on any register form.
 - The per-form simulations for the 19 cells not in `S_D`: the 6 legacy SSE cells (`pshufb`,
   `palignr`, `pblendw`, the three SHA instructions) and the 13 EVEX cells. Legacy: the model
   decodes `0F 38`/`0F 3A` without ModRM (`two_byte_opcode_modr_m_p` is false) and dispatches to
-  `unimplemented_three_byte_opcode_decode_and_execute`, an `x86_model_error`; the proof needs a
+  `unimplemented_three_byte_opcode_decode_and_execute`, an `x86_model_error` (landed:
+  `dispatch_three_byte_error`, `three_byte_no_modrm`, `Manual/Sim/LegacyDispatch.lean`); the proof needs a
   `decode_sse` variant over `twobyte_plain_run` (`Model/Forms/ExtMisc/Bswap.lean`), `decodeLegacy`
   field lemmas, the `sseRR` encoding and `setLegacy_zmmVec` (landed). EVEX: no fetch/decode
   lemma for the `62` prefix exists (the VEX ones are `fde_vex_run`, `vex2_decode_run`,
