@@ -689,7 +689,7 @@ proof of `Model.Sse.chk_exc_legacy_run` (statement unchanged) now goes through t
   0F 01 and 0F AE; `ctrs[16]` never at a literal index), two are on the proved paths: `chk_exc_fn`
   (CR0.TS, CR0.EM, CR4.OSFXSR) and `alignment_checking_enabled_p` (CR0.AM). The others are off
   them: the x87 escapes of `one_byte_opcode_execute`, the inline checks of
-  `two_byte_opcode_execute` (EMMS, FXSAVE/FXRSTOR, MOVQ2DQ/MOVDQ2Q, HLE/RTM, XSAVE family, UMIP
+  `two_byte_opcode_execute` (EMMS, FXSAVE/FXRSTOR, MOVQ2DQ/MOVDQ2Q, a 0F 01 /3 register cell (rm = 111), XSAVE family, UMIP
   and FSGSBASE cells), paging, MOV CRn and `__SetConfig`. The lemma family
   `chk_exc_fn_pin_agree` (every context, type, feature list, prefix and opcode) and
   `alignment_checking_enabled_p_pin_agree` proves these two have the same outcome under both
@@ -741,7 +741,9 @@ All on the reference host, at the stage's head, `WORK` in the run directory.
   1,600 cases, model-vex-gpr (BMI1/BMI2, Type 13) 5 / 1,000, model-legacy 3 / 600, manual-legacy
   6 forms (6 cells) / 1,200, manual-vex 8 forms (7 cells) / 1,600, manual-evex 19 forms (13
   cells) / 3,800, **0 deviations**; the 33 manual byte strings cover all 26 cells of `S_D`
-  (`check.py` prints "manual cells 26"; the extra strings are the second opcode of `vmovq` xmm
+  (`check.py` prints "manual cells 26", counting the cell named by each row's name prefix, not a
+  decoded instruction; a disassembly of all 33 strings, compared by hand with the 26 rows of
+  `test/hw/u2/run_u2.out`, confirms each name matches its bytes; the extra strings are the second opcode of `vmovq` xmm
   <- xmm and the 7F store-form encodings of the six EVEX move cells) (self-test: 1,600 reported); FaultGrid vs `test/u2/ref/faults.py` (the SDM
   fault table of the independent reference's README, transcribed): 32 decoded forms x 4 CR0 x 4
   CR4 x 257 XCR0 = 131,584 points, **0 disagreements** (self-test without the EVEX XCR0
@@ -758,8 +760,9 @@ All on the reference host, at the stage's head, `WORK` in the run directory.
   `test/hw/t2/vec/run.sh` (528 agree, 84 gp-I9, 28 I-7), `test/hw/t2/a32/run.sh` (VEX and
   BMI2 memory forms at address size 32: 690 agree, 90 gp-I9, 20 I-7, 0 FAIL; self-test 710 FAIL;
   added in fix round 1). Not rerun: the legacy SSE suites (`test/hw/sse/`, `sse/arith`,
-  `sse/mem`; no VEX/EVEX form), `test/hw/s1/run.sh` (scalar) and `test/hw/u2/align/` (Kraken vs
-  CPU only, no model side). The CPU side always ran with Linux's
+  `sse/mem`; no VEX/EVEX form), `test/hw/s1/run.sh` (scalar), `test/hw/u2/align/` (Kraken vs
+  CPU only, no model side) and `test/hw/r4-U1/run.sh` (VEX `vmovmskps`/`vmovmskpd`; its model side,
+  `ModelRaw.lean`, builds its own state with CR4 |= 0x600, not `userState`, so the pin does not reach it). The CPU side always ran with Linux's
   state, so nothing changed there; the model side reads neither OSXSAVE nor XCR0 (I-160), and the
   manual side now checks both and passes under the pin.
 

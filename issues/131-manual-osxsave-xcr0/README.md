@@ -11,8 +11,8 @@ must be modelled or the pattern must not be intercepted"). Found by the round-1 
 Every VEX-encoded page of the stage cites an exception class of SDM Vol. 2 §2.5 (e.g. Type 5,
 Table 2-22, for `vmovd`/`vmovq`; Type 7, Table 2-24, for `vpsrld` by an immediate), whose VEX
 column lists **#UD if XCR0[2:1] != 11b or CR4.OSXSAVE[bit 18] = 0**; every EVEX page
-cites an EVEX class of §2.8 (e.g. E1, Table 2-44, for `vmovdqa32`; E4, Table 2-49, for
-`vpternlogd` and `vpsrld zmm`), which lists #UD if CR4.OSXSAVE = 0 and if the EVEX state
+cites an EVEX class of §2.8 (e.g. E1, Table 2-46, for `vmovdqa32`; E4, Table 2-51, for
+`vpternlogd` and `vpsrld zmm`; rev. 093 numbering, Tables 2-44 and 2-49 in rev. 084), which lists #UD if CR4.OSXSAVE = 0 and if the EVEX state
 requirement of §2.7 is not met (XCR0[2:1] = 11b and XCR0[7:5] = 111b: SSE, AVX, opmask,
 ZMM_Hi256, Hi16_ZMM state).
 

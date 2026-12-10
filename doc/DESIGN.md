@@ -985,7 +985,7 @@ slow), so witnesses must go through closed-form lemmas (§5.2). `csAttr_eq : csA
   scan) and on execution (`test/hw/r4-S/PinCheck.lean`), not on a theorem. The other readers of
   these bits are off the proved paths: the x87 escapes of `one_byte_opcode_execute` (CR0.TS/EM,
   under `":FPU"` feature tests) and the inline checks of `two_byte_opcode_execute` for EMMS,
-  FXSAVE/FXRSTOR, MOVQ2DQ/MOVDQ2Q (F3/F2 0F D6) and the HLE/RTM and XSAVE-family cells; the
+  FXSAVE/FXRSTOR, MOVQ2DQ/MOVDQ2Q (F3/F2 0F D6), a 0F 01 /3 register cell (rm = 111) and the XSAVE-family cells; the
   hand-written semantics (`Manual/Exec.lean` `faultM`) reads CR0.TS, CR0.EM, CR4.OSFXSR, CR4.OSXSAVE and XCR0.
   The pin has the Linux values of all of them: TS = EM = 0 (eager FPU), AM = 1, OSFXSR = 1,
   OSXSAVE = 1 (CPUID.1:ECX.OSXSAVE[27] = 1 on the host), XCR0 = `0x2E7` (measured). CR0.MP/NE and
