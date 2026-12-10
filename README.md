@@ -200,7 +200,9 @@ narrowed stage by stage to the forms that stay out.
   rip-relative and base-less (SIB without base) variants (78 (cell, mode) variants, 75 new),
   plus `movsx r64/r32 ← [m8]/[m16]` at address size 32 (4 cells). The 12 bit-count memory cells
   (`tzcnt`/`lzcnt`/`popcnt`/`bsr`) are in the set at every address-size-64 operand too (24 more
-  variants; S1's upstream-operation guard narrowed to address size 32 and 8 bits, I-70 closed).
+  variants; S1's upstream-operation guard narrowed to address size 32 and 8 bits, I-70 closed;
+  round 3 stage T5 narrowed it again to address sizes 16 and 8 and a `rip` base at address size
+  32).
   Witness `headline_ext_addrAny_witness` (rip-relative, index-only, absolute and
   address-size-32 loads, a rip-relative `cmp m8, imm8`, a base-less address-size-32 load);
   hardware vectors in `test/hw/s7/`.
@@ -217,7 +219,8 @@ narrowed stage by stage to the forms that stay out.
 
 ### Round 3
 
-Each stage of round 3 is recorded in [doc/design/EXTEND-3.md](doc/design/EXTEND-3.md).
+Each stage of round 3 is recorded in [doc/design/EXTEND-3.md](doc/design/EXTEND-3.md); its first
+section, "Round 3 as integrated", gives the totals, the statement changes and the known gaps.
 
 - **T1, `xchg`** (`S_xchg`, appended to `S_A`; "Stage T1 as landed"): `xchg r, r` at W8-W64
   (every register pair, `ah`..`bh` included, in every encoding the encoder picks: `86`/`87 /r`
@@ -241,8 +244,9 @@ Each stage of round 3 is recorded in [doc/design/EXTEND-3.md](doc/design/EXTEND-
   The cells are `movzx r64, r8`, `movzx r64, r16`, `movzx r16, r8|[m8]`, `movsx r16, r8|[m8]`,
   `mov r, r`, `mov r, [m]` and `mov r, imm` at 8 and 16 bits (the high-byte registers included),
   `cmovcc r16, r16|[m]`, `bt r16, r16|imm8`, `lea r16`, `setcc [m8]`, `push r16` and `pop r16`.
-  It also extends the byte store `mov [m], r8` to `ah`..`bh`. The witness applies `headline_ext` to a
-  Kraken step of `mov ah, bl`, of `movsx cx, dh` and of `mov ah, 0x80`. It adds 1193 hardware
+  It also extends the byte store `mov [m], r8` to `ah`..`bh`. The witnesses apply `headline_ext` to
+  a Kraken step of `mov ah, bl`, `movsx cx, dh`, `mov ah, 0x80` and `cmovne r10w, dx` (4 of the
+  21 disjuncts; the others rest on the image check and the vectors). It adds 1193 hardware
   vectors (`test/hw/t3/`, `t3/p2/`, `t3/p3/`). CPU, Kraken and the model agree on all of them. It
   found no new defect.
 - **Stage T4** ([doc/design/EXTEND-3.md](doc/design/EXTEND-3.md), "Stage T4 as landed"): batch
@@ -290,8 +294,9 @@ Each stage of round 3 is recorded in [doc/design/EXTEND-3.md](doc/design/EXTEND-
   Kraken/CPU difference on memory forms: I-130. One deviation of the handlers from the SDM,
   **decision needed**: I-131 (the VEX/EVEX #UD for CR4.OSXSAVE = 0 / XCR0 is not modelled, and
   `R` pins both to 0, so the 20 VEX/EVEX cells are proved in states where the SDM faults).
-  `headline_extM : RefinementForM Enc.encX (S_extX ∨ S_D)` proves all 26 register cells against `xstepM`: the seven VEX cells (`vpsrld` xmm/ymm by an
-  immediate, `vmovq x, x`, `vmovd`/`vmovq` to and from general registers), the six legacy SSE cells
+  `headline_extM : RefinementForM Enc.encX (S_extX ∨ S_D)` proves all 26 register cells against
+  `xstepM`: the seven VEX cells (`vpsrld` xmm/ymm by an immediate, `vmovq x, x`, `vmovd`/`vmovq`
+  to and from general registers), the six legacy SSE cells
   (`pshufb`, `palignr`, `pblendw`, the three SHA instructions) and the 13 EVEX cells
   (`vmovdqu32`, `vmovdqa32`, `vprord`, `vpternlogd` at 128/256/512 bits, `vpsrld zmm`), with
   three witness runs through every cell whose final values are the ones this CPU computes

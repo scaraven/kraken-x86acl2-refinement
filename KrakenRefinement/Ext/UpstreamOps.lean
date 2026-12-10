@@ -214,7 +214,8 @@ S1) or a memory source at address size 64 or at address size 32 with a base regi
 address size 64 or at address size 32 with a base register or none (stage T2), and `xchg` with two
 registers, with any memory operand at address size 64, or with a memory operand with a base
 register or no base at address size 32 (stage T1): the bit counts at
-8 bits or with a memory operand at address size 32, the BMI2 operations at 8 or 16 bits or with a
+8 bits or with a memory operand at address size 16 or 8 or with a `rip` base at address size 32,
+the BMI2 operations at 8 or 16 bits or with a
 memory source at address size 16 or rip-relative at address size 32, `btc` with a memory
 destination and a register or memory offset, a memory destination at address size 32 or without a
 register base, a memory offset or at 8 bits (stage T4 proved `btc [b + ix + e], imm8` at address

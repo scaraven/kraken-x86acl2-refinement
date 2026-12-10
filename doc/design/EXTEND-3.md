@@ -1,9 +1,16 @@
 # Extension round 3
 
-Round 3 works through the Not-done table of [EXTEND-2.md](EXTEND-2.md) ("Round 2 summary"). Each
-stage has its own "as landed" section below. Cells are counted as EXTEND-ABC §1.7 counts them:
-operation × width × operand kind. Addressing-mode and address-size variants of a memory cell are
-counted separately.
+Round 3 works through the Not-done table of [EXTEND-2.md](EXTEND-2.md) ("Round 2 summary"). The
+first section below states the round as integrated; then each stage has its own "as landed"
+section, written by the stage.
+
+**Counting rule** (CONTEXT.md of the round, as EXTEND-ABC §1.7 counts): a cell is operation ×
+width × operand kind at address size 64, with `cmovcc` one cell per width and operand kind.
+Addressing-mode and address-size variants of a memory cell are counted separately, as (cell,
+mode) variants.
+
+Paths: `KR/` = `KrakenRefinement/`, `Sem` = `.lake/packages/Kraken/Kraken/X64/Semantics.lean`,
+`Out/` = `vendor/x86isa/Out/`.
 
 ## Stage T1 as landed (`S_xchg`)
 
@@ -215,10 +222,6 @@ derives `False` from pass 1's conjunct with a rip-relative `xchg`) and restated 
 The review close-out added the `flags` and `both*` vectors and the flag self-test.
 
 **Not done.** Nothing of T1's list. Eip-relative operands have no Kraken encoding (S7).
-Paths: `KR/` = `KrakenRefinement/`, `Sem` = `.lake/packages/Kraken/Kraken/X64/Semantics.lean`,
-`Out/` = `vendor/x86isa/Out/`. Forms are counted as `doc/design/EXTEND-ABC.md` §1.7 counts them:
-a cell is operation × width × operand kind at address size 64; the addressing mode is a separate
-axis.
 
 ## Stage T2 as landed
 
@@ -392,12 +395,6 @@ the CPU.
 * `vmovaps`/`vmovdqa` (and `vmovups`/`vmovdqu`) ymm stores: excluded (I-7) at every address size.
 * Address size 16 and the 8/16-bit BMI2 forms: no encoding in `Enc.encX`; guarded.
 * No new issue: neither hardware run found a Kraken or model defect beyond I-7 and I-9.
-# EXTEND-3: extension round 3
-
-Round 3 proves more of the EXTEND-ABC §1.7 residue. EXTEND-2's "Round 2 summary" lists what was
-left after round 2: 59 residue cells. Cells are counted as EXTEND-ABC §1.7 counts them:
-operation × width × operand kind, with `cmovcc` one cell per width and operand kind. Each stage
-adds its own section below.
 
 ## Stage T3 as landed
 
@@ -501,11 +498,6 @@ records no issue (`issues/` is unchanged).
 
 **Encoder, model, Kraken.** None of them changed (no G-enc rows). The upstream-ops files changed
 only by the append above. T3 needs no new CPU feature.
-# EXTEND-3: round 3 of the extension
-
-Each stage of round 3 adds its own "Stage Tn as landed" section below. Forms are counted as
-EXTEND-ABC §1.7 counts cells (operation × width × operand kind; addressing-mode and address-size
-variants counted separately).
 
 ## Stage T4 as landed
 
@@ -704,7 +696,6 @@ The executed model's outcome on the nine probes, by Lean evaluation (`RunT4.lean
   Kraken AST; x86 has no `btc r, m` encoding (the `0F BB` memory operand is the bit base).
 * `btc [m], r`, `btc [m]` at address size 32 or without a register base, and `btc byte [m]` stay
   outside every instruction set (`not_extX_upstream_ops`, narrowed in pass 3).
-One section per stage, each written by its stage. The coordinator reconciles totals.
 
 ## Stage T5 as landed (`S_rmwAny`, `S_rmwAny32`, `S_bitCountAny32`)
 
@@ -1076,7 +1067,6 @@ bits", about line 203); `doc/PORT-KRAKEN-MAIN.md` lines 34-41 (the stages that n
 `not_extX_upstream_ops`, without T5); `doc/design/EXTEND-2.md` about line 1742 (Not-done rows
 for the bit counts at address size 32 and the read-modify-write cells at the other modes, now
 closed by T5).
-# Extension round 3: stages as landed
 
 ## Stage U2 as landed (hand-written SDM semantics)
 

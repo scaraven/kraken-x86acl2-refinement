@@ -2716,7 +2716,6 @@ end ConcreteT3c
 #check_std_axioms KrakenRefinement.Ext.progIn_ext_of_rmwAny
 #check_std_axioms KrakenRefinement.Ext.rmwAnyProg_progIn
 #check_std_axioms KrakenRefinement.Ext.rmwAny_not_upstreamOp
-#check_std_axioms KrakenRefinement.Ext.A_not_upstreamOp
 #check_std_axioms KrakenRefinement.Ext.rmwAnyW_wf
 #check_std_axioms KrakenRefinement.Ext.rmwAnyWImage_check
 #check_std_axioms KrakenRefinement.Ext.rmwAnyW_encodable
@@ -2736,8 +2735,6 @@ end ConcreteT3c
 #check_std_axioms KrakenRefinement.Ext.headline_ext_rmwAny_witness_3
 #check_std_axioms KrakenRefinement.Ext.headline_ext_rmwAny_witness_4
 #check_std_axioms KrakenRefinement.Ext.headline_ext_rmwAny_witness_5
-#check_std_axioms KrakenRefinement.headline_ext
-#check_std_axioms KrakenRefinement.instrSim_A
 #check_axioms_le KrakenRefinement.Ext.rmwAnyProg_classified [propext]
 #check_std_axioms KrakenRefinement.Ext.rmwAnyProg_encodes
 #check_axioms_le KrakenRefinement.Ext.rmwAnyB_rejects [propext]
@@ -2767,7 +2764,6 @@ end ConcreteRmwAny
 #check_std_axioms KrakenRefinement.Ext.progIn_ext_of_rmwAny32
 #check_std_axioms KrakenRefinement.Ext.rmwAny32Prog_progIn
 #check_std_axioms KrakenRefinement.Ext.rmwAny32_not_upstreamOp
-#check_std_axioms KrakenRefinement.Ext.A_not_upstreamOp
 #check_std_axioms KrakenRefinement.Ext.rmwAny32W_wf
 #check_std_axioms KrakenRefinement.Ext.rmwAny32WImage_check
 #check_std_axioms KrakenRefinement.Ext.rmwAny32W_encodable
@@ -2787,8 +2783,6 @@ end ConcreteRmwAny
 #check_std_axioms KrakenRefinement.Ext.headline_ext_rmwAny32_witness_3
 #check_std_axioms KrakenRefinement.Ext.headline_ext_rmwAny32_witness_4
 #check_std_axioms KrakenRefinement.Ext.headline_ext_rmwAny32_witness_5
-#check_std_axioms KrakenRefinement.headline_ext
-#check_std_axioms KrakenRefinement.instrSim_A
 #check_std_axioms KrakenRefinement.Ext.rmwAny32Prog_encodes
 #check_axioms_le KrakenRefinement.Ext.rmwAny32Prog_classified [propext]
 #check_axioms_le KrakenRefinement.Ext.rmwAny32B_rejects [propext]
@@ -2840,9 +2834,6 @@ end ConcreteRmwAny32
 #check_std_axioms KrakenRefinement.Ext.progIn_ext_of_bitCountAny32
 #check_std_axioms KrakenRefinement.Ext.bitCountAny32Prog_progIn
 #check_std_axioms KrakenRefinement.Ext.bitCountAny32_not_upstreamOp
-#check_std_axioms KrakenRefinement.Ext.A_not_upstreamOp
-#check_std_axioms KrakenRefinement.Ext.extX_not_upstreamOp
-#check_std_axioms KrakenRefinement.Ext.not_extX_upstream_ops
 #check_std_axioms KrakenRefinement.Ext.bc32_wf
 #check_std_axioms KrakenRefinement.Ext.bc32Image_check
 #check_std_axioms KrakenRefinement.Ext.bc32_encodable
@@ -2856,9 +2847,6 @@ end ConcreteRmwAny32
 #check_std_axioms KrakenRefinement.Ext.bc32_step_3
 #check_std_axioms KrakenRefinement.Ext.bc32_run
 #check_std_axioms KrakenRefinement.Ext.headline_ext_bitCountAny32_witness
-#check_std_axioms KrakenRefinement.headline_ext
-#check_std_axioms KrakenRefinement.headline_extX
-#check_std_axioms KrakenRefinement.instrSim_A
 #check_std_axioms KrakenRefinement.Ext.bitCountAny32Prog_encodes
 #check_axioms_le KrakenRefinement.Ext.bitCountAny32Prog_classified [propext]
 #check_axioms_le KrakenRefinement.Ext.bitCountAny32B_rejects [propext]
