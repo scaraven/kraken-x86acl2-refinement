@@ -66,7 +66,7 @@ index 0000000..23b72f6
 +grep -v "Deprecated\|Old set syntax" $S/typecheck$1.log | grep -n "rror" -A12 | head -30
 diff --git a/translator/REGEN-2026-NOTES.md b/translator/REGEN-2026-NOTES.md
 new file mode 100644
-index 0000000..932009b
+index 0000000..155f385
 --- /dev/null
 +++ b/translator/REGEN-2026-NOTES.md
 @@ -0,0 +1,163 @@
@@ -176,7 +176,7 @@ index 0000000..932009b
 +    x86isa gives semantics to only three legacy three-byte instructions: MOVBE (0F 38 F0/F1), ADCX (66 0F 38 F6) and ADOX (F3 0F 38 F6). CRC32 (F2 0F 38 F0/F1) stays out of the slice (item 4). Every other cell, including PSHUFB, PALIGNR, PBLENDW and the SHA instructions, is "Opcode Unimplemented in x86isa!" after the decoder's exception checks, or #UD for a mandatory prefix the map does not list.
 +19. **SSE floating-point arithmetic (ADDPS, SUBPS, ...) is still out of the slice.** `fp/arithmetic` bottoms out in `rtl::sse-binary-spec` (ACL2 RTL library rel11, exact rational arithmetic), which the translator does not handle. The `topFP` restriction from 2023 still applies.
 +20. **`rotate_left_bits` / `rotate_right_bits` reduce the count modulo the width (kraken-refinement round 4, stage P4; issue I-6 there).** x86isa's rotates call `fast-rotate-left` / `fast-rotate-right` (`centaur/bitops/fast-rotate`), which are logically `rotate-left` / `rotate-right`: both rotate by `(mod places width)`. The 2023 hand-written versions shifted by `places` and `width - places` directly, so for `places > width` (8- and 16-bit ROL/ROR with a masked count above 8 or 16, RCL/RCR above 9 or 17) the result was a shift by a negative amount, not a rotation. Intel SDM Vol. 2B, ROL/ROR/RCL/RCR, Operation: `tempCOUNT := (COUNT & COUNTMASK) MOD SIZE` (RCL/RCR: `MOD 9` / `MOD 17` at 8 / 16 bits). Both now rotate by `mod(places, width)`; for `places < width`, every 32/64-bit call and every narrow count within the bound, the result is unchanged.
-+21. **`wme-size` takes a 256-bit value (kraken-refinement round 4, stage P4; issue I-7 there).** `forced_argument_types` gave `wme-size`'s `val` the type `bits(128)` (2022). x86isa's guard is `(n256p val)` at `nbytes = 32`, and `x86-operand-to-zmm/mem` passes a 256-bit YMM value there (VEX.256 stores: VMOVUPS/VMOVDQU/VMOVAPS/VMOVDQA `[m256], ymm`). With 128 bits the upper half was dropped and `wml256` wrote 16 zero bytes in its place. The forced type is now `bits(256)`; every other caller passes a value of at most 128 bits, zero-extended.
++21. **`wme-size` takes a 256-bit value (kraken-refinement round 4, stage P4; issue I-7 there).** `forced_argument_types` gave `wme-size`'s `val` the type `bits(128)` (2022). x86isa's guard is `(n256p val)` at `nbytes = 32`, and `x86-operand-to-zmm/mem` passes a 256-bit YMM value there (VEX.256 stores: VMOVUPS/VMOVDQU/VMOVAPS/VMOVDQA `[m256], ymm`). With 128 bits the upper half was dropped and `wml256` wrote 16 zero bytes in its place. The forced type is now `bits(256)`. The other callers write at most 16 bytes, so only the low 128 bits of their value reach memory, as before: most pass a value of at most 128 bits, now zero-extended to 256; MOVS and ENTER's nested-frame copy pass the 256-bit result of `rme-size` unchanged (it was truncated to 128 bits), and `wme-size` writes only its low `nbytes` (at most 8) bytes.
 +
 +## Hand-written memory primitives (`prelude.sail`)
 +
