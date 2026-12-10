@@ -215,6 +215,22 @@ narrowed stage by stage to the forms that stay out.
   In all: 142 address-size-64 (cell, mode) variants (139 new) and 60 address-size-32 ones;
   `S_addrAny` 90 disjuncts, `S_addrAnyX` 10; 468 + 200 vectors.
 
+### Round 3
+
+- **Stage U2 (hand-written SDM semantics; [doc/design/EXTEND-3.md](doc/design/EXTEND-3.md)
+  "Stage U2 as landed").** The model has no semantics for `pshufb`, `palignr`, `pblendw`, the SHA
+  instructions, VEX `vmovd`/`vmovq`, `vpsrld` by an immediate or any EVEX instruction. `Manual/`
+  transcribes their SDM Operation sections and adds a step `xstepM` that runs the model and, where
+  the model fails on one of 26 register forms (cells), runs the transcription; the vendored model
+  is unchanged. New statements `RefinementForM` / `headline_extX_M` over `xstepM` (implied by the
+  existing ones; every existing statement is byte-identical). The transcription agrees with an
+  independent Python transcription on 10,000 random cases per operation and with this CPU and
+  Kraken on 26,000 vectors (1,000 per form), computes the FIPS 180-4 SHA-256 known answers, and
+  Kraken's data operations are proved equal to it for every input (`Manual/Agree.lean`). Encoder
+  arms for the 26 forms (G-enc: 1,808 of 1,808 encodable rows agree with GNU as and LLVM MC). One
+  Kraken/CPU difference on memory forms: I-130. **Not done:** the per-form simulations against
+  `xstepM`, so no form with manual semantics is in a proved set yet.
+
 ## Design
 
 These are the main features of the development.
@@ -338,6 +354,7 @@ lean-sail (not by running ACL2).
 | I-7 | Sail translation | the VEX.256 store `vmovups`/`vmovdqu [m], ymm` writes the low 16 bytes and 16 zero bytes (confirmed on hardware: all 108 ymm-store vectors, CPU = Kraken). ACL2's `x86-operand-to-zmm/mem` writes `operand-size` (32) bytes | filed: [rems-project/sail-x86-from-acl2#9](https://github.com/rems-project/sail-x86-from-acl2/issues/9) (latent in the published snapshot); ACL2 is correct. DESIGN §7, `issues/7-model-vex256-store/` |
 | I-8 | lean-sail v6 `c816ea7a` (`set_slice_int`) | `bts` with a register base writes 0 or −1 (the base is cut to one bit; `btr`/`btc` share the code) (confirmed on hardware: 3 of 4 vectors, the fourth agrees by coincidence). Sail's `set_slice_int('w, n, lo, bits('w))` takes `'w` as the slice width; lean-sail truncates `n` to it. ACL2 (`part-install … :width 1`) is correct. Unrelated to acl2/acl2#2066 (memory base, negative offset; fixed) | fixed upstream (rems-project/lean-sail `aa16711`) and consumed: the vendored lean-sail is `main` `e4745c82` since round 2 stage S3, the three vectors agree, and `bts`/`btc` on a register base are proved (`S_bts`, `S_bts16`). DESIGN §7, `issues/8-model-bts/` |
 | I-9 | ACL2 x86isa (executed) | a misaligned `movaps`/`movdqa` (and `paddd`/`pshufd`) memory operand completes where the CPU raises #GP (224 vectors: CPU #GP, Kraken `gp_unaligned`, model completes); a fidelity gap only, since Kraken's step is `False` there. ACL2 checks alignment only when #AC checking is enabled (`alignment-checking-enabled-p`), with no 16-byte #GP for exception-type-1 instructions | filed: [acl2/acl2#2122](https://github.com/acl2/acl2/issues/2122) (text: `issues/9-model-sse-align/drafts/acl2-issue.md`); ACL2 run `issues/acl2-runs/caseA.out`. No acl2/acl2 issue covers it (nearest: [#1528](https://github.com/acl2/acl2/issues/1528), other instructions). DESIGN §7, `issues/9-model-sse-align/` |
+| I-130 | Kraken (vs this AMD CPU) | `sha256rnds2`/`sha256msg1`/`sha256msg2` with a misaligned memory source: Kraken raises #GP (`checkAlign`, as the Intel SDM's Type 4 class says), the Zen 4 CPU completes (21 of 154 alignment cases; every other form agrees). Kraken is the stricter side, so no proved property is contradicted; memory forms are outside stage U2 | not filed; `issues/130-kraken-sha-align-amd/` |
 
 ## Model scope
 

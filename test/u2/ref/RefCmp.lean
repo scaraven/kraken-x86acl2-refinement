@@ -16,7 +16,10 @@ step `manualStep` (decode, faults, handler) and prints one line per case:
 registers, rflags) and set `rip` to the address after the instruction. `cmp.py` evaluates the
 reference on the arguments and compares. Run from the repository root:
 
-  HW_N=10000 timeout 3600 lake env lean test/u2/ref/RefCmp.lean > WORKDIR/cases.tsv
+  HW_N=1000 HW_SEED=k timeout 3600 lake env lean test/u2/ref/RefCmp.lean > WORKDIR/cases-k.tsv
+
+(`#eval` keeps the whole output in memory, so long runs are split into seeds `HW_SEED`; the
+recorded run is `run.sh`: seeds 1..10 of 1,000 cases, 10,000 per operation.)
 -/
 
 open KrakenRefinement KrakenRefinement.Manual Lockstep3
@@ -179,7 +182,8 @@ def immEdges : List Nat := [0, 1, 4, 8, 15, 16, 17, 24, 31, 32, 33, 63, 64, 127,
 def u2main : IO Unit := do
   let n := ((← IO.getEnv "HW_N").bind String.toNat?).getD 10000
   runChoice "trivial" (mix 7) fun c => do
-  let mut g : G := ⟨0x5eed_0002⟩
+  let seed := ((← IO.getEnv "HW_SEED").bind String.toNat?).getD 2
+  let mut g : G := ⟨0x5eed_0000 + seed.toUInt64⟩
   for i in List.range n do
     -- one random state, registers and immediate per case, shared by every operation
     let (s, g1) := randState g

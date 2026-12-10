@@ -86,6 +86,7 @@ import KrakenRefinement.Sim.Forms.AddrAny.BitCount
 import KrakenRefinement.Ext.AddrAnyXWitness
 import KrakenRefinement.HeadlineExtM
 import KrakenRefinement.Ext.UpstreamOps.U2
+import KrakenRefinement.Manual.Agree
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -2129,3 +2130,13 @@ end ConcreteAddrAnyX
 #check_std_axioms KrakenRefinement.headline_extX_M
 #check_std_axioms KrakenRefinement.Ext.extX_not_u2Op
 #check_std_axioms KrakenRefinement.Ext.not_extX_u2_ops
+-- Stage U2: Kraken's data operations equal the SDM transcription, for every input
+#check_std_axioms KrakenRefinement.Manual.shuffleBytes_eq_pshufb128
+#check_std_axioms KrakenRefinement.Manual.alignBytes_eq_palignr128
+#check_std_axioms KrakenRefinement.Manual.blendWords_eq_pblendw128
+#check_std_axioms KrakenRefinement.Manual.rounds2_eq
+#check_std_axioms KrakenRefinement.Manual.msg1_eq
+#check_std_axioms KrakenRefinement.Manual.msg2_eq
+#check_std_axioms KrakenRefinement.Manual.prord_eq
+#check_std_axioms KrakenRefinement.Manual.psrld_eq
+#check_std_axioms KrakenRefinement.Manual.ternaryLogic_eq_pternlogd

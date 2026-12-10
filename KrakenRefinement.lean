@@ -450,3 +450,4 @@ import KrakenRefinement.Sim.Forms.AddrAny.ImulRmi32A
 import KrakenRefinement.Manual.Statement
 import KrakenRefinement.HeadlineExtM
 import KrakenRefinement.Ext.UpstreamOps.U2
+import KrakenRefinement.Manual.Agree
