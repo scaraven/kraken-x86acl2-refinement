@@ -117,4 +117,7 @@ theorem feat_bitCountAny32 :
 theorem feat_p1 : ∀ i, Sim.PushPop.S_p1 i → featuresNeeded i ⊆ [] := by
   feat_guard
 
+theorem feat_p1a32 : ∀ i, Sim.PushPop.S_p1a32 i → featuresNeeded i ⊆ [] := by
+  feat_guard
+
 end KrakenRefinement.Features

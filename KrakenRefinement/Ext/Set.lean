@@ -37,6 +37,7 @@ import KrakenRefinement.Sim.Forms.RmwAny
 import KrakenRefinement.Sim.Forms.RmwAny32
 import KrakenRefinement.Sim.Forms.BitCount32
 import KrakenRefinement.Sim.Forms.PushPop.Batch
+import KrakenRefinement.Sim.Forms.PushPop.Batch32
 
 /-!
 # `S_ext`: the extended instruction set under the unchanged encoder `Enc.enc`
@@ -129,6 +130,7 @@ def S_A (i : Instr) : Prop :=
   ∨ Sim.Rmw.S_rmwAny32 i
   ∨ Sim.BitCount32.S_bitCountAny32 i
   ∨ Sim.PushPop.S_p1 i
+  ∨ Sim.PushPop.S_p1a32 i
 
 set_option linter.unusedVariables false in
 /-- Group B (EXTEND-ABC §1.4): the disjunction of the landed B batches (string operations,

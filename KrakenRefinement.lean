@@ -611,3 +611,10 @@ import KrakenRefinement.Sim.Forms.PushPop.Classify
 import KrakenRefinement.Sim.Forms.PushPop.Sound
 import KrakenRefinement.Ext.P1
 import KrakenRefinement.Ext.P1Witness
+import KrakenRefinement.Model.Forms.PushPop.M67
+import KrakenRefinement.Sim.Forms.PushPop.M32
+import KrakenRefinement.Sim.Forms.PushPop.Batch32
+import KrakenRefinement.Sim.Forms.PushPop.Classify32
+import KrakenRefinement.Sim.Forms.PushPop.Sound32
+import KrakenRefinement.Ext.P1A32
+import KrakenRefinement.Ext.P1A32Witness

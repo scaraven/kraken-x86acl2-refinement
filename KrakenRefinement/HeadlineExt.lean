@@ -40,6 +40,7 @@ import KrakenRefinement.Sim.Forms.RmwAny
 import KrakenRefinement.Sim.Forms.RmwAny32
 import KrakenRefinement.Sim.Forms.BitCount32
 import KrakenRefinement.Sim.Forms.PushPop.Batch
+import KrakenRefinement.Sim.Forms.PushPop.Batch32
 
 /-!
 # The extended headline: `RefinementFor Enc.enc S_ext`
@@ -120,6 +121,7 @@ theorem instrSim_A : InstrSimFor Enc.enc S_A := by
     | exact Sim.Rmw.instrSim_rmwAny32
     | exact Sim.BitCount32.instrSim_bitCountAny32
     | exact Sim.PushPop.instrSim_p1
+    | exact Sim.PushPop.instrSim_p1a32
 
 /-- Every landed B batch is simulated. -/
 theorem instrSim_B : InstrSimFor Enc.enc S_B := by
