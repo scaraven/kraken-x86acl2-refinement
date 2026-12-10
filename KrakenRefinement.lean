@@ -451,6 +451,8 @@ import KrakenRefinement.Model.Forms.NarrowMovx.Exec
 import KrakenRefinement.Model.Forms.NarrowMov.Exec
 import KrakenRefinement.Sim.Forms.NarrowMovx.Forms
 import KrakenRefinement.Sim.Forms.NarrowMov.Forms
+import KrakenRefinement.Model.Forms.NarrowMov.Cmov
+import KrakenRefinement.Sim.Forms.NarrowMov.Cmov
 import KrakenRefinement.Sim.Forms.T3
 import KrakenRefinement.Sim.Forms.T3.Classify
 import KrakenRefinement.Sim.Forms.T3.Sound

@@ -215,6 +215,18 @@ narrowed stage by stage to the forms that stay out.
   In all: 142 address-size-64 (cell, mode) variants (139 new) and 60 address-size-32 ones;
   `S_addrAny` 90 disjuncts, `S_addrAnyX` 10; 468 + 200 vectors.
 
+### Round 3
+
+Each stage of round 3 is recorded in [doc/design/EXTEND-3.md](doc/design/EXTEND-3.md).
+
+- **Stage T3** (`S_t3` in `S_A`) proves 9 more §1.7 residue cells, which leaves 50 of the 59.
+  The cells are `movzx r64, r8`, `movzx r64, r16`, `movzx r16, r8`, `movsx r16, r8`, `mov r, r`
+  and `mov r, [b + ix + e]` at 8 and 16 bits (the high-byte registers included), and
+  `cmovcc r16, r16`. The witness applies `headline_ext` to a Kraken step of `mov ah, bl` and of
+  `movsx cx, dh`. It adds 1070 hardware vectors (`test/hw/t3/`). CPU, Kraken and the model agree on
+  all of them, including on the forms T3 did not prove (`mov r, imm`, the r16 memory forms,
+  `bt r16`, `lea r16`, `setcc [m8]`, `push`/`pop` W16). It found no new defect.
+
 ## Design
 
 These are the main features of the development.

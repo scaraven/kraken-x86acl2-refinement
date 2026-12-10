@@ -16,6 +16,7 @@ import KrakenRefinement.Ext.T3
 0x401013  48 0f b6 c6         movzx rax, sil
 0x401017  66 0f b6 dc         movzx bx, ah
 0x40101b  8a 04 8b            mov al, [rbx + rcx*4]
+0x40101e  66 44 0f 45 d2      cmovne r10w, dx
 ```
 
 Every premise of `headline_ext` holds on it: `ProgIn S_ext` (`t3Prog_progIn`), `Encodable`
@@ -38,7 +39,7 @@ namespace KrakenRefinement.Ext
 def t3Bytes : List (List Nat) :=
   [[0x88, 0xDC], [0x4D, 0x0F, 0xB7, 0xCA], [0x66, 0x0F, 0xBE, 0xCE], [0x66, 0x89, 0xF3],
    [0x66, 0x44, 0x8B, 0x44, 0x24, 0x08], [0x48, 0x0F, 0xB6, 0xC6], [0x66, 0x0F, 0xB6, 0xDC],
-   [0x8A, 0x04, 0x8B]]
+   [0x8A, 0x04, 0x8B], [0x66, 0x44, 0x0F, 0x45, 0xD2]]
 
 /-- `t3Prog` at 0x401000, no GOT. -/
 def t3Image : Image := ⟨0x401000, t3Prog, t3Bytes, []⟩
@@ -75,11 +76,11 @@ private theorem t3_next_2 :
     Host.addrOf 2 + Int64.ofNat (Host.layout.instrSize 2) = Host.addrOf 3 := by
   simp only [Image.host_addrOf]; decide +kernel
 
-private theorem t3_canonical (k : Nat) (hk : k ≤ 8) : Canonical (Host.addrOf k).toBitVec := by
+private theorem t3_canonical (k : Nat) (hk : k ≤ 9) : Canonical (Host.addrOf k).toBitVec := by
   simp only [Image.host_addrOf]
   match k, hk with
-  | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _ | 7, _ | 8, _ => decide +kernel
-  | _ + 9, h => exact absurd h (by omega)
+  | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _ | 7, _ | 8, _ | 9, _ => decide +kernel
+  | _ + 10, h => exact absurd h (by omega)
 
 /-- Kraken's start state for the `mov ah, bl` run, directive 0. -/
 def startMovHigh : MachineState :=
@@ -91,7 +92,7 @@ def startMovsx : MachineState :=
 
 /-- `R` holds for a start state with no data memory at a directive address. -/
 theorem t3_start_R [SailChoice] (hne : Nonempty SailChoice.src.α) (d : Reg64s)
-    (st : StatusFlags) (k : Nat) (hk : k ≤ 8) :
+    (st : StatusFlags) (k : Nat) (hk : k ≤ 9) :
     ∃ σ, R Enc.enc (fun _ => {}) ⟨{ regs := d, status := st }, Host.addrOf k⟩ σ :=
   rTotal Enc.enc (fun _ => {}) _ hne t3_encodable
     (t3Image.codeConsistent t3_wf _)

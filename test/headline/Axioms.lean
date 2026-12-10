@@ -2140,6 +2140,11 @@ end ConcreteAddrAnyX
 #check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_movRR
 #check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_movLoad8
 #check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_movLoad16
+#check_std_axioms KrakenRefinement.Model.NarrowMov.ncmov16_exec_run
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.cmov16RR_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.set_get_self16
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.dispatch_cmovcc_run'
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_cmov16RR
 #check_std_axioms KrakenRefinement.Sim.T3.instrSim_t3
 #check_std_axioms KrakenRefinement.Ext.t3_le_ext
 #check_std_axioms KrakenRefinement.Ext.progIn_ext_of_t3
