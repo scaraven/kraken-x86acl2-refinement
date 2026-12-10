@@ -48,8 +48,10 @@ theorem wme_size1_run {σ : XState} (h : UserMode64 σ) {r : BitVec 64}
     (hs : (seg == 4 || seg == 5) = false) (v : BitVec 128) (ac : Bool) (kw) :
     (wme_size .Mode_64bit 1 x seg v ac kw).run σ =
       .ok () { σ with mem := wrN 1 σ.mem x (v.setWidth 8) } := by
-  have ev : bits_of_int ((v.toNatInt : Nat) : Int) 8 = v.setWidth 8 := by
-    rw [bits_of_int_eq]; apply BitVec.eq_of_toNat_eq; simp [BitVec.toNatInt]
+  have ev : bits_of_int (((v.setWidth 256).toNatInt : Nat) : Int) 8 = v.setWidth 8 := by
+    rw [BitVec.toNatInt, BitVec.toNat_setWidth,
+      Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le v.isLt (Nat.pow_le_pow_right (by decide) (by decide))),
+      bits_of_int_eq]; apply BitVec.eq_of_toNat_eq; simp
   simp only [wme_size, in_64bit_mode, Bool.not_true, Bool.false_and, Bool.false_eq_true,
     ↓reduceIte, run_bind, run_pure, ea_to_la_run x hc seg 1 hs, wml_size, Sail.BitVec.truncate,
     ev, readReg_run h.seg_hidden_attrs, address_aligned_p, Bool.or_true, Bool.not_true,
@@ -88,8 +90,10 @@ theorem wme_size2_run {σ : XState} (h : UserMode64 σ) {r : BitVec 64}
     (wme_size .Mode_64bit 2 x seg v false kw).run σ =
       .ok () { σ with mem := wrN 2 σ.mem x (v.setWidth 16) } := by
   have hc0 : Canonical x := canonical_of_offsets hc
-  have ev : bits_of_int ((v.toNatInt : Nat) : Int) 16 = v.setWidth 16 := by
-    rw [bits_of_int_eq]; apply BitVec.eq_of_toNat_eq; simp [BitVec.toNatInt]
+  have ev : bits_of_int (((v.setWidth 256).toNatInt : Nat) : Int) 16 = v.setWidth 16 := by
+    rw [BitVec.toNatInt, BitVec.toNat_setWidth,
+      Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le v.isLt (Nat.pow_le_pow_right (by decide) (by decide))),
+      bits_of_int_eq]; apply BitVec.eq_of_toNat_eq; simp
   simp only [wme_size, in_64bit_mode, Bool.not_true, Bool.false_and, Bool.false_eq_true,
     ↓reduceIte, run_bind, run_pure, ea_to_la_run x hc0 seg 2 hs, Bool.not_false, Bool.true_or,
     Bool.not_true, wml_size, Sail.BitVec.truncate, ev, readReg_run h.seg_hidden_attrs,

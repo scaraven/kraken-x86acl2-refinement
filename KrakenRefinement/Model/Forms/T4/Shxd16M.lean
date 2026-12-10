@@ -81,7 +81,7 @@ set_option hygiene false in
 local macro "rshxd16_fin_def" : tactic => `(tactic| (
   simp only [hw, x86_operand_to_reg_mem, hm3,
     alignment_checking_enabled_p_run h1, Bool.and_false, run_pure, run_bind, Bool.false_eq_true,
-    ↓reduceIte, Rep.wme_sizeN_run h1 hrip1 2 (by decide) hcea _ (seg_ok _),
+    ↓reduceIte, zeroExtend128_256, Rep.wme_sizeN_run h1 hrip1 2 (by decide) hcea _ (seg_ok _),
     mask_trunc_val 2 (by decide), hres]))
 
 set_option hygiene false in
@@ -109,7 +109,7 @@ local macro "rshxd16_fin_undef" : tactic => `(tactic| (
   simp only [undefNext] at hw
   simp only [hw, x86_operand_to_reg_mem, hm3,
     alignment_checking_enabled_p_run h1, Bool.and_false, run_pure, run_bind, Bool.false_eq_true,
-    ↓reduceIte, Rep.wme_sizeN_run h1 hrip1 2 (by decide) hcea _ (seg_ok _),
+    ↓reduceIte, zeroExtend128_256, Rep.wme_sizeN_run h1 hrip1 2 (by decide) hcea _ (seg_ok _),
     mask_trunc_val 2 (by decide)]))
 
 /-- `66 [REX] 0F A4/AC /r ib` with a memory operand at `ea`, operand size 2, every spec

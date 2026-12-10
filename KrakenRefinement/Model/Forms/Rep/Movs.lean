@@ -64,6 +64,15 @@ theorem rgfiN_run (i : BitVec 4) {σ : XState} {v : BitVec 64}
   rw [rgfi_run, hv]
 
 omit [SailChoice] in
+/-- `val_setWidth` for the value MOVS passes to `wme_size` since the I-7 translator fix (the
+256-bit read value, no longer truncated to 128 bits). -/
+theorem val_setWidth128 (n : Nat) (hn : n ≤ 16) (x : BitVec (8 * n)) :
+    (Sail.BitVec.zeroExtend x 128).setWidth (8 * n) = x := by
+  apply BitVec.eq_of_getLsbD_eq; intro i hi
+  simp only [Sail.BitVec.zeroExtend, BitVec.getLsbD_setWidth]
+  simp [hi, show i < 128 by omega]
+
+omit [SailChoice] in
 theorem trunc_zext65 (x : BitVec 64) :
     Sail.BitVec.truncate (Sail.BitVec.zeroExtend x 65) 64 = x := by
   apply BitVec.eq_of_toNat_eq
@@ -159,6 +168,9 @@ theorem movs_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   have hseg3 := select_segment_register_str hseg (by rcases ha with rfl | rfl <;> simp [hadr]) σ
   have hsrc := rme_sizeN_run h hrip n hn hcs f hm 3 rfl ":R"
   have hwr := wme_sizeN_run h hrip n hn hcd 0 rfl
+  have hzx : Sail.BitVec.zeroExtend (rbAcc n f n) 256 =
+      BitVec.setWidth 256 (Sail.BitVec.zeroExtend (rbAcc n f n) 128) :=
+    zeroExtend256 _ (by rcases hn with rfl | rfl | rfl | rfl <;> decide)
   have hn8 : (n : Int).toNat = n := rfl
   simp only [x86_movs, run_bind, hsel, rgfi_sizeA_run a ha 1#4 rex (σ := σ) hc, hcnt',
     Bool.false_eq_true, ↓reduceIte, hsz, hn8]
@@ -167,7 +179,7 @@ theorem movs_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     simp only [show ((4 : Nat) : Int) = 4 from rfl, Int.reduceBEq, Bool.or_true, Bool.not_true,
       Bool.false_and, Bool.false_eq_true, ↓reduceIte, rgfi_size4_run, hs, hd, run_bind, run_pure,
       canonical_address_p_run, alignment_checking_enabled_p_run h, trunc_zext65, hseg3, regOfIdx_6,
-      regOfIdx_7, hsrc, hwr, modrm0.1, modrm0.2, hrep]
+      regOfIdx_7, hsrc, hzx, hwr, modrm0.1, modrm0.2, hrep]
     cases rep <;> cases hdf : fl[10] <;> rcases hn with rfl | rfl | rfl | rfl <;>
     simp only [Bool.false_eq_true, ↓reduceIte, run_bind, run_pure, strDelta, write_rgfi_size4_run,
       hlog, write_rgfi_size4_run, BitVec.reduceBEq, natInt1, natInt2, natInt4, natInt8,
@@ -175,7 +187,7 @@ theorem movs_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     all_goals rw [readReg_run_with]
     all_goals simp only [hfl', hfl, get?_gprSet_rflags, df_beq, hdf, Bool.not_false, Bool.not_true,
       ↓reduceIte, Bool.false_eq_true, ptr4_next, write_rgfi_size4_run', hlog', hlog,
-      get?_gprSet_log, val_setWidth, regOfIdx_6, regOfIdx_7, Nat.reduceLeDiff, sw_64_32, ptrStep,
+      get?_gprSet_log, val_setWidth128, regOfIdx_6, regOfIdx_7, Nat.reduceLeDiff, sw_64_32, ptrStep,
       regOfIdx_1, cnt4_dec]
 
   · have h0 : 0 < n := by rcases hn with rfl | rfl | rfl | rfl <;> decide
@@ -185,7 +197,8 @@ theorem movs_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     simp only [natInt8, Int.reduceBEq, Bool.or_self, Bool.not_false, Bool.true_and,
       Bool.false_eq_true, ↓reduceIte, run_bind, run_pure, rgfi6_run hs, rgfi7_run hd,
       canonical_address_p_run, canon_sext hcs0, canon_sext hcd0, Bool.not_true,
-      alignment_checking_enabled_p_run h, trunc_sext65, hseg3, hsrc, hwr, modrm0.1, modrm0.2, hrep,
+      alignment_checking_enabled_p_run h, trunc_sext65, hseg3, hsrc, hzx, hwr, modrm0.1, modrm0.2,
+      hrep,
       cnt8_dec]
     cases rep <;> cases hdf : fl[10] <;> rcases hn with rfl | rfl | rfl | rfl <;>
     simp only [Bool.false_eq_true, ↓reduceIte, run_bind, run_pure, strDelta, hlog, natInt8,
@@ -194,7 +207,8 @@ theorem movs_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     all_goals rw [readReg_run_with]
     all_goals simp only [hfl', hfl, get?_gprSet_rflags, df_beq, hdf, Bool.not_false, Bool.not_true,
       ↓reduceIte, Bool.false_eq_true, ptr8_next hcs0, ptr8_next hcd0, write_rgfi6_run,
-      write_rgfi7_run, hlog', hlog, get?_gprSet_log, Int.reduceLE, Int.reduceNeg, val_setWidth,
+      write_rgfi7_run, hlog', hlog, get?_gprSet_log, Int.reduceLE, Int.reduceNeg,
+      val_setWidth128,
       Nat.reduceLeDiff, ptrStep, Nat.reduceEqDiff]
 
 /-- `x86_stos` with a nonzero count or without `rep`. -/
@@ -230,6 +244,7 @@ theorem stos_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   have hseg3 := select_segment_register_str hseg (by rcases ha with rfl | rfl <;> simp [hadr]) σ
   have hsrc := raxN_run n hn hax
   have hwr := wme_sizeN_run h hrip n hn hcd 0 rfl
+  have hzx := fun x : BitVec 64 => zeroExtend256 x (by decide)
   have hn8 : (n : Int).toNat = n := rfl
   simp only [x86_stos, run_bind, hsel, rgfi_sizeA_run a ha 1#4 rex (σ := σ) hc, hcnt',
     Bool.false_eq_true, ↓reduceIte, hsz, hn8]
@@ -238,6 +253,7 @@ theorem stos_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     simp only [show ((4 : Nat) : Int) = 4 from rfl, Int.reduceBEq, Bool.or_true, Bool.not_true,
       Bool.false_and, Bool.false_eq_true, ↓reduceIte, rgfi_size4_run, hd, run_bind, run_pure,
       canonical_address_p_run, alignment_checking_enabled_p_run h, trunc_zext65, regOfIdx_7, hsrc,
+      hzx,
       hwr, hrep]
     cases rep <;> cases hdf : fl[10] <;> rcases hn with rfl | rfl | rfl | rfl <;>
     simp only [natInt1, natInt2, natInt4, natInt8] at hsrc <;>
@@ -254,7 +270,8 @@ theorem stos_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     simp only [ptrOf, Nat.reduceEqDiff, ↓reduceIte] at hcnt hcd hsrc hwr ⊢
     simp only [natInt8, Int.reduceBEq, Bool.or_self, Bool.not_false, Bool.true_and,
       Bool.false_eq_true, ↓reduceIte, run_bind, run_pure, rgfi7_run hd, canonical_address_p_run,
-      canon_sext hcd0, Bool.not_true, alignment_checking_enabled_p_run h, trunc_sext65, hsrc, hwr,
+      canon_sext hcd0, Bool.not_true, alignment_checking_enabled_p_run h, trunc_sext65, hsrc, hzx,
+      hwr,
       hrep, cnt8_dec]
     cases rep <;> cases hdf : fl[10] <;> rcases hn with rfl | rfl | rfl | rfl <;>
     simp only [natInt1, natInt2, natInt4, natInt8] at hsrc <;>

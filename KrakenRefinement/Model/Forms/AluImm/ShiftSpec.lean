@@ -1,5 +1,6 @@
 import KrakenRefinement.Model.Forms.AluImm.Shift
 import KrakenRefinement.Model.Forms.AddFlags
+import KrakenRefinement.Model.Lib.Rotate
 
 /-!
 # Stage C2 (B2 `AluImm`): the 64-bit rotate and shift specs, by count
@@ -26,13 +27,7 @@ def afOfMask : BitVec 32 :=
 omit [SailChoice] in
 theorem rotate_left_bits_eq (a : BitVec 64) (c : BitVec 6) :
     rotate_left_bits a 64 (BitVec.toNatInt c) = a.rotateLeft c.toNat := by
-  have hc := c.isLt
-  simp only [rotate_left_bits, BitVec.toNatInt]
-  rw [BitVec.rotateLeft_def, Nat.mod_eq_of_lt (by omega : c.toNat < 64)]
-  simp only [HShiftLeft.hShiftLeft, HShiftRight.hShiftRight]
-  rw [show -(64 - Int.ofNat c.toNat) = Int.negSucc (63 - c.toNat) by
-    rw [Int.negSucc_eq, Int.ofNat_eq_natCast]; omega]
-  simp only [show 63 - c.toNat + 1 = 64 - c.toNat by omega]
+  exact rotate_left_bits_natCast a c.toNat (by decide)
 
 theorem b_xor_run (x y : BitVec 1) (σ : XState) :
     (b_xor (BitVec.toNatInt x) (BitVec.toNatInt y)).run σ =

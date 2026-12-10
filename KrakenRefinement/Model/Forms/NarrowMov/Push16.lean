@@ -50,7 +50,8 @@ theorem push16_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     check_instruction_length_ok n hn hc0 hcn, is_some, Bool.false_eq_true, ↓reduceIte,
     alignment_checking_enabled_p_run h,
     show Sail.BitVec.signExtend (Sail.BitVec.truncate (sp - 2#64) 48) 64 = sp - 2#64 from hsp2,
-    show Int.toNat 2 = 2 from rfl, wme_size2_run h hrip hs 2 (by decide)]
+    show Int.toNat 2 = 2 from rfl, zeroExtend256 ((v.setWidth 16).setWidth 64) (by decide),
+    wme_size2_run h hrip hs 2 (by decide)]
   have hz : (Sail.BitVec.zeroExtend ((v.setWidth 16).setWidth 64) 128).setWidth 16 =
       v.setWidth 16 := by
     apply BitVec.eq_of_toNat_eq; simp [Sail.BitVec.zeroExtend]

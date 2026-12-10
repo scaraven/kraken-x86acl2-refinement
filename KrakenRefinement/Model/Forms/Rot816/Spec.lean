@@ -1,4 +1,5 @@
 import KrakenRefinement.Model.Forms.Rot816.Grp2
+import KrakenRefinement.Model.Lib.Rotate
 
 /-!
 # Stage E7 (`S_rot816`): the 8- and 16-bit `rol`, `ror`, `rcl`, `rcr` specs, by count
@@ -28,33 +29,17 @@ omit [SailChoice] in
 /-- The model's left rotation is `rotateLeft` for every count up to the width. -/
 theorem rotate_left_bits_eqLe {w : Nat} (a : BitVec w) (c : Nat) (hc : c ≤ w) :
     rotate_left_bits a (w : Int) (c : Int) = a.rotateLeft c := by
-  rcases Nat.lt_or_eq_of_le hc with h | rfl
-  · exact rotate_left_bits_eqN a c h
-  · simp only [rotate_left_bits, Int.sub_self]
-    simp only [HShiftLeft.hShiftLeft, HShiftRight.hShiftRight]
-    rw [BitVec.rotateLeft_def, Nat.mod_self]
-    simp
-    have : a >>> c = 0#c := by
-      apply BitVec.eq_of_getLsbD_eq; intro i hi; simp
-    rw [this, BitVec.or_zero]
+  rcases Nat.eq_zero_or_pos w with rfl | hw
+  · exact Subsingleton.elim _ _
+  · exact rotate_left_bits_natCast a c hw
 
 omit [SailChoice] in
 /-- The model's right rotation is `rotateRight` for every count up to the width. -/
 theorem rotate_right_bits_eqLe {w : Nat} (a : BitVec w) (c : Nat) (hc : c ≤ w) :
     rotate_right_bits a (w : Int) (c : Int) = a.rotateRight c := by
-  rcases Nat.lt_or_eq_of_le hc with h | rfl
-  · exact rotate_right_bits_eqN a c h
-  · simp only [rotate_right_bits, Int.sub_self]
-    simp only [HShiftLeft.hShiftLeft, HShiftRight.hShiftRight]
-    rw [BitVec.rotateRight_def, Nat.mod_self]
-    simp
-    rcases Nat.eq_zero_or_pos c with rfl | hpos
-    · simp
-    · rw [show -((c : Int)) = Int.negSucc (c - 1) by rw [Int.negSucc_eq]; omega]
-      simp only [show c - 1 + 1 = c by omega]
-      have : a >>> c = 0#c := by
-        apply BitVec.eq_of_getLsbD_eq; intro i hi; simp
-      rw [this, BitVec.or_zero]
+  rcases Nat.eq_zero_or_pos w with rfl | hw
+  · exact Subsingleton.elim _ _
+  · exact rotate_right_bits_natCast a c hw
 
 omit [SailChoice] in
 theorem extractLsb_bitN {w : Nat} (r : BitVec w) (i : Nat) (hi : i < w) :

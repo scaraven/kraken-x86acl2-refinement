@@ -136,8 +136,8 @@ theorem vmov_b_mem_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   have hw := fun seg hs => Sse.wme_size16_run h hrip hcea seg hs
     ((Z[iR.toNat]'(by omega)).setWidth 128) { mem_ptr? := false }
   have hv : bits_of_int (((BitVec.toNatInt (Sail.BitVec.truncate (Sail.BitVec.zeroExtend
-      ((Z[iR.toNat]'(by omega)).setWidth 128) 512) 256)).toNat : Nat) : Int) 128 =
-      (Z[iR.toNat]'(by omega)).setWidth 128 := by
+      ((Z[iR.toNat]'(by omega)).setWidth 128) 512) 256)).toNat : Nat) : Int) 256 =
+      BitVec.setWidth 256 ((Z[iR.toNat]'(by omega)).setWidth 128) := by
     rw [bits_of_int_toNatInt_setWidth]
     apply BitVec.eq_of_getLsbD_eq; intro i hi
     simp [Sail.BitVec.truncate, Sail.BitVec.zeroExtend, hi]

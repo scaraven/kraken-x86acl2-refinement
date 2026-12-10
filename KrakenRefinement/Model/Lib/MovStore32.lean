@@ -67,8 +67,10 @@ theorem wme_size4_run {σ : XState} (h : UserMode64 σ) {r : BitVec 64}
     (wme_size .Mode_64bit 4 x seg v false kw).run σ =
       .ok () { σ with mem := wr32 σ.mem x (v.setWidth 32) } := by
   have hc0 : Canonical x := canonical_of_offsets hc
-  have ev : bits_of_int ((v.toNatInt : Nat) : Int) 32 = v.setWidth 32 := by
-    rw [bits_of_int_eq]; apply BitVec.eq_of_toNat_eq; simp [BitVec.toNatInt]
+  have ev : bits_of_int (((v.setWidth 256).toNatInt : Nat) : Int) 32 = v.setWidth 32 := by
+    rw [BitVec.toNatInt, BitVec.toNat_setWidth,
+      Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le v.isLt (Nat.pow_le_pow_right (by decide) (by decide))),
+      bits_of_int_eq]; apply BitVec.eq_of_toNat_eq; simp
   simp only [wme_size, in_64bit_mode, Bool.not_true, Bool.false_and, Bool.false_eq_true,
     ↓reduceIte, run_bind, run_pure, ea_to_la_run x hc0 seg 4 hs, Bool.not_false, Bool.true_or,
     Bool.not_true, wml_size, Sail.BitVec.truncate, ev, readReg_run h.seg_hidden_attrs,
@@ -112,7 +114,7 @@ theorem mov_store32_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   simp only [en, add_to_iptr_off σ pc L n hcL (by omega) hcn,
     check_instruction_length_ok (L + n) hLn hc0 hcn, is_some, Bool.false_eq_true, ↓reduceIte,
     run_bind, x86_operand_to_reg_mem, hm3, alignment_checking_enabled_p_run h, Bool.and_false,
-    run_pure, wme_size4_run h hrip hcea seg hseg, ev]
+    run_pure, zeroExtend128_256, wme_size4_run h hrip hcea seg hseg, ev]
   rw [write_iptr_run (σ := { σ with mem := wr32 σ.mem ea (v.setWidth 32) }) hcn
     h.log_register_writes]
 

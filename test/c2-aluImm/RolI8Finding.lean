@@ -1,7 +1,12 @@
 import KrakenRefinement.Sim.Forms.AluImm.Shift8
 
 /-!
-# Batch B2 (`AluImm`): FINDING, `rol r8, imm8` (`ShiftI 8 rol`) at counts 9..31
+# Batch B2 (`AluImm`): FINDING, `rol r8, imm8` (`ShiftI 8 rol`) at counts 9..31 (I-6, fixed)
+
+Round 4 stage P4 fixed the translator's rotation primitive (REGEN-2026-NOTES item 20): the model now
+rotates by the count modulo the width, and `model_rol8_9_fixed` checks that it gives Kraken's (and
+the CPU's) value at the counterexample below. The text below describes the round-3 model; its
+statement `model_rol8_9` (result `0x00`, CF = 0) is false for the fixed model and was removed.
 
 Counterexample: `rol al, 9` (`C0 C0 09`) with `al = 0x80`.
 * Both sides mask the count byte to 5 bits at operand size 1: the model's handler
@@ -33,10 +38,11 @@ theorem model_count_9 :
     Sail.BitVec.truncate (bits_of_int 31 256 &&& Sail.BitVec.zeroExtend (9#8) 256) 6 = 9#6 := by
   rw [count_mask31]; decide
 
-/-- The model's `rol` spec at size 1, count 9, on `0x80`: result 0, CF = 0, OF undefined. -/
-theorem model_rol8_9 [SailChoice] (f : BitVec 32) (σ : XState) :
+/-- The fixed model's `rol` spec at size 1, count 9, on `0x80`: result 0x01, CF = 1, OF
+undefined, Kraken's value (`kraken_value_9`). -/
+theorem model_rol8_9_fixed [SailChoice] (f : BitVec 32) (σ : XState) :
     (shiftSpec 0 1 ((0x80#8).setWidth 64) 9#6 f).run σ =
-      .ok (0#64, _update_rflagsbits_cf f 0#1, ofMask) σ := by
+      .ok (0x01#64, _update_rflagsbits_cf f 1#1, ofMask) σ := by
   simp only [shiftSpec_rol, rol_spec, rol_spec_8]
   rfl
 
@@ -66,11 +72,12 @@ theorem kraken_value_9 :
     (0x80#8).rotateLeft 9 = 0x01#8 ∧ ((0x80#8).rotateLeft 9).getLsbD 0 = true := by
   decide
 
-/-- The two results differ (the model's low byte of `0#64` is `0x00`). -/
+/-- The two results of the round-3 model and Kraken differed (that model's low byte of `0#64` was
+`0x00`). -/
 theorem results_differ : ((0#64 : BitVec 64).setWidth 8) ≠ (0x80#8).rotateLeft 9 := by
   decide
 
 end KrakenRefinement.Sim.AluImm.RolI8Finding
 
-#print axioms KrakenRefinement.Sim.AluImm.RolI8Finding.model_rol8_9
+#print axioms KrakenRefinement.Sim.AluImm.RolI8Finding.model_rol8_9_fixed
 #print axioms KrakenRefinement.Sim.AluImm.RolI8Finding.kraken_rol8_eff_ge2

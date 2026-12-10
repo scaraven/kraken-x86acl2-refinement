@@ -181,6 +181,7 @@ theorem xchg_mem_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     ↓reduceIte, run_bind, hreg, Rmw.trunc_ze_rbAcc sz hs8]
   simp only [x86_operand_to_reg_mem, hm3, Bool.false_eq_true, ↓reduceIte,
     alignment_checking_enabled_p_run h, Bool.and_false, run_bind, run_pure,
-    Rep.wme_sizeN_run h hrip sz hsz4 hcea _ (seg_ok _), Rmw.ze128_setWidth sz hs8, hw]
+    zeroExtend128_256, Rep.wme_sizeN_run h hrip sz hsz4 hcea _ (seg_ok _),
+    Rmw.ze128_setWidth sz hs8, hw]
 
 end KrakenRefinement.Model.Xchg

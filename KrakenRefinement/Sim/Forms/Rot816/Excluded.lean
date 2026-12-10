@@ -1,25 +1,26 @@
 import KrakenRefinement.Sim.Forms.Rot816.Forms
+import KrakenRefinement.Model.Lib.Rotate
 
 /-!
-# Stage E7 (`S_rot816`): the count bound is exact (issue I-6)
+# Stage E7 (`S_rot816`): the count bound, and issue I-6 fixed (round 4 stage P4)
 
 The model's `rol`/`ror` at 8 and 16 bits rotate with `rotate_left_bits x w m` /
-`rotate_right_bits x w m` (`vendor/x86isa/Out/Prelude.lean:370-388`) on the masked count `m`
-(0..31), and its `rcl`/`rcr` rotate the `w + 1`-bit value CF:x the same way at width `w + 1`.
-Kraken rotates with `BitVec.rotateLeft`/`rotateRight`, which reduce the count modulo the width.
+`rotate_right_bits x w m` (`vendor/x86isa/Out/Prelude.lean`) on the masked count `m` (0..31), and
+its `rcl`/`rcr` rotate the `w + 1`-bit value CF:x the same way at width `w + 1`. Kraken rotates
+with `BitVec.rotateLeft`/`rotateRight`, which reduce the count modulo the width.
 
-* `{rol,ror,rcl,rcr}{8,16}_exact_iff`: for a literal count `c`, the model's primitive equals
-  Kraken's rotation on every operand if and only if `rotCount c` is at most the rotation width,
-  which is the count condition of the batch predicate (`{Rol,…}I{8,16}_iff`). For every
-  excluded count the all-ones operand is a counterexample (`*_allOnes_ne`, by kernel evaluation
-  over the 32 masked counts); for `rcl`/`rcr` the differing `w + 1` bits are the result and CF.
+Until round 4 stage P4 the two primitives did not reduce the count (issue I-6): they were
+rotations exactly for `m ≤ w`, and this file proved that bound exact (`*_allOnes_ne`,
+`*_exact_iff`: the all-ones operand was a counterexample at every larger count). Stage P4 fixed
+the translator's primitives (`vendor/translator`, REGEN-2026-NOTES item 20); those 16 statements
+are false for the fixed model and were removed.
+
+* `{rol,ror,rcl,rcr}{8,16}_all`: the primitive equals Kraken's rotation on every operand at every
+  count (`Model/Lib/Rotate.lean`).
+* `{Rol,…}I{8,16}_iff`: the count condition of the batch predicates (unchanged; `S_rot816` keeps
+  its bound, the larger counts are the batch `S_rot816Hi` of `Sim/Forms/Rot816Hi.lean`).
 * `*_count_test`: the Boolean classifier, over all 256 values of the count's low byte, accepts
   exactly the counts whose masked value is at most the bound (kernel evaluation).
-
-What this file does not state: that the model's full step at an excluded count is the primitive
-on the unreduced count (`vendor/x86isa/Out/RotateAndShift.lean`; checked by inspection and by the
-hardware vectors in `test/hw/rot816`, where every excluded form has vectors on which the model is
-wrong). `test/c2-aluImm/RolI8Finding.lean` carries that step for `rol r8, 9`.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
@@ -30,24 +31,10 @@ namespace KrakenRefinement.Sim.Rot816.Excluded
 theorem rotCount_lt (c : Int64) : rotCount c < 32 :=
   Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
 
-/-- At an excluded masked count, the model's `rol` primitive at width 8 is not Kraken's rotation
-on the all-ones operand. -/
-theorem rol8_allOnes_ne : ∀ m : Fin 32, 8 < m.val →
-    rotate_left_bits (BitVec.allOnes 8) (8 : Int) ((m.val : Nat) : Int) ≠
-      (BitVec.allOnes 8).rotateLeft m.val := by
-  decide +kernel
-
-/-- The model's `rol r8` rotation is Kraken's on every operand exactly at the admitted counts. -/
-theorem rol8_exact_iff (c : Int64) :
-    (∀ x : BitVec 8,
-      rotate_left_bits x (8 : Int) ((rotCount c : Nat) : Int) = x.rotateLeft (rotCount c)) ↔
-      rotCount c ≤ 8 := by
-  constructor
-  · intro h
-    refine Nat.not_lt.mp fun hlt => ?_
-    exact rol8_allOnes_ne ⟨rotCount c, rotCount_lt c⟩ hlt (h _)
-  · intro hc x
-    exact rotate_left_bits_eqLe x _ hc
+/-- The model's `rol r8` rotation (width 8) is Kraken's on every operand at every count. -/
+theorem rol8_all (x : BitVec 8) (m : Nat) :
+    rotate_left_bits x (8 : Int) ((m : Nat) : Int) = x.rotateLeft m :=
+  Model.rotate_left_bits_natCast x m (by decide)
 
 /-- The count condition of `RolI8`. -/
 theorem RolI8_iff (aw : Width) (d : Reg64) (c : Int64) :
@@ -65,24 +52,10 @@ theorem rol8_count_test :
         decide (n &&& 31 ≤ 8)) = true := by
   decide +kernel
 
-/-- At an excluded masked count, the model's `ror` primitive at width 8 is not Kraken's rotation
-on the all-ones operand. -/
-theorem ror8_allOnes_ne : ∀ m : Fin 32, 8 < m.val →
-    rotate_right_bits (BitVec.allOnes 8) (8 : Int) ((m.val : Nat) : Int) ≠
-      (BitVec.allOnes 8).rotateRight m.val := by
-  decide +kernel
-
-/-- The model's `ror r8` rotation is Kraken's on every operand exactly at the admitted counts. -/
-theorem ror8_exact_iff (c : Int64) :
-    (∀ x : BitVec 8,
-      rotate_right_bits x (8 : Int) ((rotCount c : Nat) : Int) = x.rotateRight (rotCount c)) ↔
-      rotCount c ≤ 8 := by
-  constructor
-  · intro h
-    refine Nat.not_lt.mp fun hlt => ?_
-    exact ror8_allOnes_ne ⟨rotCount c, rotCount_lt c⟩ hlt (h _)
-  · intro hc x
-    exact rotate_right_bits_eqLe x _ hc
+/-- The model's `ror r8` rotation (width 8) is Kraken's on every operand at every count. -/
+theorem ror8_all (x : BitVec 8) (m : Nat) :
+    rotate_right_bits x (8 : Int) ((m : Nat) : Int) = x.rotateRight m :=
+  Model.rotate_right_bits_natCast x m (by decide)
 
 /-- The count condition of `RorI8`. -/
 theorem RorI8_iff (aw : Width) (d : Reg64) (c : Int64) :
@@ -100,24 +73,10 @@ theorem ror8_count_test :
         decide (n &&& 31 ≤ 8)) = true := by
   decide +kernel
 
-/-- At an excluded masked count, the model's `rcl` primitive at width 9 is not Kraken's rotation
-on the all-ones operand. -/
-theorem rcl8_allOnes_ne : ∀ m : Fin 32, 9 < m.val →
-    rotate_left_bits (BitVec.allOnes 9) (9 : Int) ((m.val : Nat) : Int) ≠
-      (BitVec.allOnes 9).rotateLeft m.val := by
-  decide +kernel
-
-/-- The model's `rcl r8` rotation is Kraken's on every operand exactly at the admitted counts. -/
-theorem rcl8_exact_iff (c : Int64) :
-    (∀ x : BitVec 9,
-      rotate_left_bits x (9 : Int) ((rotCount c : Nat) : Int) = x.rotateLeft (rotCount c)) ↔
-      rotCount c ≤ 9 := by
-  constructor
-  · intro h
-    refine Nat.not_lt.mp fun hlt => ?_
-    exact rcl8_allOnes_ne ⟨rotCount c, rotCount_lt c⟩ hlt (h _)
-  · intro hc x
-    exact rotate_left_bits_eqLe x _ hc
+/-- The model's `rcl r8` rotation (width 9) is Kraken's on every operand at every count. -/
+theorem rcl8_all (x : BitVec 9) (m : Nat) :
+    rotate_left_bits x (9 : Int) ((m : Nat) : Int) = x.rotateLeft m :=
+  Model.rotate_left_bits_natCast x m (by decide)
 
 /-- The count condition of `RclI8`. -/
 theorem RclI8_iff (aw : Width) (d : Reg64) (c : Int64) :
@@ -135,24 +94,10 @@ theorem rcl8_count_test :
         decide (n &&& 31 ≤ 9)) = true := by
   decide +kernel
 
-/-- At an excluded masked count, the model's `rcr` primitive at width 9 is not Kraken's rotation
-on the all-ones operand. -/
-theorem rcr8_allOnes_ne : ∀ m : Fin 32, 9 < m.val →
-    rotate_right_bits (BitVec.allOnes 9) (9 : Int) ((m.val : Nat) : Int) ≠
-      (BitVec.allOnes 9).rotateRight m.val := by
-  decide +kernel
-
-/-- The model's `rcr r8` rotation is Kraken's on every operand exactly at the admitted counts. -/
-theorem rcr8_exact_iff (c : Int64) :
-    (∀ x : BitVec 9,
-      rotate_right_bits x (9 : Int) ((rotCount c : Nat) : Int) = x.rotateRight (rotCount c)) ↔
-      rotCount c ≤ 9 := by
-  constructor
-  · intro h
-    refine Nat.not_lt.mp fun hlt => ?_
-    exact rcr8_allOnes_ne ⟨rotCount c, rotCount_lt c⟩ hlt (h _)
-  · intro hc x
-    exact rotate_right_bits_eqLe x _ hc
+/-- The model's `rcr r8` rotation (width 9) is Kraken's on every operand at every count. -/
+theorem rcr8_all (x : BitVec 9) (m : Nat) :
+    rotate_right_bits x (9 : Int) ((m : Nat) : Int) = x.rotateRight m :=
+  Model.rotate_right_bits_natCast x m (by decide)
 
 /-- The count condition of `RcrI8`. -/
 theorem RcrI8_iff (aw : Width) (d : Reg64) (c : Int64) :
@@ -170,24 +115,10 @@ theorem rcr8_count_test :
         decide (n &&& 31 ≤ 9)) = true := by
   decide +kernel
 
-/-- At an excluded masked count, the model's `rol` primitive at width 16 is not Kraken's rotation
-on the all-ones operand. -/
-theorem rol16_allOnes_ne : ∀ m : Fin 32, 16 < m.val →
-    rotate_left_bits (BitVec.allOnes 16) (16 : Int) ((m.val : Nat) : Int) ≠
-      (BitVec.allOnes 16).rotateLeft m.val := by
-  decide +kernel
-
-/-- The model's `rol r16` rotation is Kraken's on every operand exactly at the admitted counts. -/
-theorem rol16_exact_iff (c : Int64) :
-    (∀ x : BitVec 16,
-      rotate_left_bits x (16 : Int) ((rotCount c : Nat) : Int) = x.rotateLeft (rotCount c)) ↔
-      rotCount c ≤ 16 := by
-  constructor
-  · intro h
-    refine Nat.not_lt.mp fun hlt => ?_
-    exact rol16_allOnes_ne ⟨rotCount c, rotCount_lt c⟩ hlt (h _)
-  · intro hc x
-    exact rotate_left_bits_eqLe x _ hc
+/-- The model's `rol r16` rotation (width 16) is Kraken's on every operand at every count. -/
+theorem rol16_all (x : BitVec 16) (m : Nat) :
+    rotate_left_bits x (16 : Int) ((m : Nat) : Int) = x.rotateLeft m :=
+  Model.rotate_left_bits_natCast x m (by decide)
 
 /-- The count condition of `RolI16`. -/
 theorem RolI16_iff (aw : Width) (d : Reg64) (c : Int64) :
@@ -205,24 +136,10 @@ theorem rol16_count_test :
         decide (n &&& 31 ≤ 16)) = true := by
   decide +kernel
 
-/-- At an excluded masked count, the model's `ror` primitive at width 16 is not Kraken's rotation
-on the all-ones operand. -/
-theorem ror16_allOnes_ne : ∀ m : Fin 32, 16 < m.val →
-    rotate_right_bits (BitVec.allOnes 16) (16 : Int) ((m.val : Nat) : Int) ≠
-      (BitVec.allOnes 16).rotateRight m.val := by
-  decide +kernel
-
-/-- The model's `ror r16` rotation is Kraken's on every operand exactly at the admitted counts. -/
-theorem ror16_exact_iff (c : Int64) :
-    (∀ x : BitVec 16,
-      rotate_right_bits x (16 : Int) ((rotCount c : Nat) : Int) = x.rotateRight (rotCount c)) ↔
-      rotCount c ≤ 16 := by
-  constructor
-  · intro h
-    refine Nat.not_lt.mp fun hlt => ?_
-    exact ror16_allOnes_ne ⟨rotCount c, rotCount_lt c⟩ hlt (h _)
-  · intro hc x
-    exact rotate_right_bits_eqLe x _ hc
+/-- The model's `ror r16` rotation (width 16) is Kraken's on every operand at every count. -/
+theorem ror16_all (x : BitVec 16) (m : Nat) :
+    rotate_right_bits x (16 : Int) ((m : Nat) : Int) = x.rotateRight m :=
+  Model.rotate_right_bits_natCast x m (by decide)
 
 /-- The count condition of `RorI16`. -/
 theorem RorI16_iff (aw : Width) (d : Reg64) (c : Int64) :
@@ -240,24 +157,10 @@ theorem ror16_count_test :
         decide (n &&& 31 ≤ 16)) = true := by
   decide +kernel
 
-/-- At an excluded masked count, the model's `rcl` primitive at width 17 is not Kraken's rotation
-on the all-ones operand. -/
-theorem rcl16_allOnes_ne : ∀ m : Fin 32, 17 < m.val →
-    rotate_left_bits (BitVec.allOnes 17) (17 : Int) ((m.val : Nat) : Int) ≠
-      (BitVec.allOnes 17).rotateLeft m.val := by
-  decide +kernel
-
-/-- The model's `rcl r16` rotation is Kraken's on every operand exactly at the admitted counts. -/
-theorem rcl16_exact_iff (c : Int64) :
-    (∀ x : BitVec 17,
-      rotate_left_bits x (17 : Int) ((rotCount c : Nat) : Int) = x.rotateLeft (rotCount c)) ↔
-      rotCount c ≤ 17 := by
-  constructor
-  · intro h
-    refine Nat.not_lt.mp fun hlt => ?_
-    exact rcl16_allOnes_ne ⟨rotCount c, rotCount_lt c⟩ hlt (h _)
-  · intro hc x
-    exact rotate_left_bits_eqLe x _ hc
+/-- The model's `rcl r16` rotation (width 17) is Kraken's on every operand at every count. -/
+theorem rcl16_all (x : BitVec 17) (m : Nat) :
+    rotate_left_bits x (17 : Int) ((m : Nat) : Int) = x.rotateLeft m :=
+  Model.rotate_left_bits_natCast x m (by decide)
 
 /-- The count condition of `RclI16`. -/
 theorem RclI16_iff (aw : Width) (d : Reg64) (c : Int64) :
@@ -275,24 +178,10 @@ theorem rcl16_count_test :
         decide (n &&& 31 ≤ 17)) = true := by
   decide +kernel
 
-/-- At an excluded masked count, the model's `rcr` primitive at width 17 is not Kraken's rotation
-on the all-ones operand. -/
-theorem rcr16_allOnes_ne : ∀ m : Fin 32, 17 < m.val →
-    rotate_right_bits (BitVec.allOnes 17) (17 : Int) ((m.val : Nat) : Int) ≠
-      (BitVec.allOnes 17).rotateRight m.val := by
-  decide +kernel
-
-/-- The model's `rcr r16` rotation is Kraken's on every operand exactly at the admitted counts. -/
-theorem rcr16_exact_iff (c : Int64) :
-    (∀ x : BitVec 17,
-      rotate_right_bits x (17 : Int) ((rotCount c : Nat) : Int) = x.rotateRight (rotCount c)) ↔
-      rotCount c ≤ 17 := by
-  constructor
-  · intro h
-    refine Nat.not_lt.mp fun hlt => ?_
-    exact rcr16_allOnes_ne ⟨rotCount c, rotCount_lt c⟩ hlt (h _)
-  · intro hc x
-    exact rotate_right_bits_eqLe x _ hc
+/-- The model's `rcr r16` rotation (width 17) is Kraken's on every operand at every count. -/
+theorem rcr16_all (x : BitVec 17) (m : Nat) :
+    rotate_right_bits x (17 : Int) ((m : Nat) : Int) = x.rotateRight m :=
+  Model.rotate_right_bits_natCast x m (by decide)
 
 /-- The count condition of `RcrI16`. -/
 theorem RcrI16_iff (aw : Width) (d : Reg64) (c : Int64) :

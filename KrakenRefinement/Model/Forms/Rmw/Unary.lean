@@ -74,7 +74,8 @@ theorem rmw_incdec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     check_instruction_length_ok (L + d) hL hc0 hcn, is_some, Bool.false_eq_true,
     ↓reduceIte, run_bind, readReg_run hf, trunc_ze_rbAcc sz hs8, hspec,
     write_user_rflags_run _ hf, x86_operand_to_reg_mem, hm3, alignment_checking_enabled_p_run h1,
-    Bool.and_false, run_pure, Rep.wme_sizeN_run h1 (hrip1 _) sz hsz4 hcea _ (seg_ok _),
+    Bool.and_false, run_pure, zeroExtend128_256,
+    Rep.wme_sizeN_run h1 (hrip1 _) sz hsz4 hcea _ (seg_ok _),
     ze128_setWidth sz hs8]
   rw [write_user_rflags_run _ (show ({ σ with mem := wrN sz σ.mem ea (r.setWidth
     (8 * sz)) } : XState).regs.get? .rflags = some f from hf)]
@@ -137,7 +138,8 @@ theorem rmw_neg_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     check_instruction_length_ok (L + d) hL hc0 hcn, is_some, Bool.false_eq_true,
     ↓reduceIte, run_bind, readReg_run hf, trunc_ze_rbAcc sz hs8, hspec,
     write_user_rflags_run _ hf, x86_operand_to_reg_mem, hm3, alignment_checking_enabled_p_run h1,
-    Bool.and_false, run_pure, Rep.wme_sizeN_run h1 (hrip1 _) sz hsz4 hcea _ (seg_ok _),
+    Bool.and_false, run_pure, zeroExtend128_256,
+    Rep.wme_sizeN_run h1 (hrip1 _) sz hsz4 hcea _ (seg_ok _),
     ze128_setWidth sz hs8, show eq_bits_nat (3#3) 3 = true from rfl,
     ze_rbAcc_zero sz hs8, decide_eq_true_eq]
   rw [write_user_rflags_run _ (show ({ σ with mem := wrN sz σ.mem ea (r.setWidth
@@ -193,6 +195,6 @@ theorem rmw_not_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     check_instruction_length_ok (L + d) hL hc0 hcn, is_some, Bool.false_eq_true,
     ↓reduceIte, run_bind, readReg_run hf, show eq_bits_nat (2#3) 3 = false from rfl, run_pure,
     x86_operand_to_reg_mem, hm3, alignment_checking_enabled_p_run h, Bool.and_false,
-    Rep.wme_sizeN_run h hrip sz hsz4 hcea _ (seg_ok _), not_val sz hs8]
+    zeroExtend128_256, Rep.wme_sizeN_run h hrip sz hsz4 hcea _ (seg_ok _), not_val sz hs8]
 
 end KrakenRefinement.Model.Rmw

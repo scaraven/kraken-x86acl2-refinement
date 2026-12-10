@@ -642,21 +642,21 @@ end ConcreteExtMisc
 #check_std_axioms KrakenRefinement.Sim.Rot816.instrSim_rcrI16
 #check_std_axioms KrakenRefinement.Sim.Rot816.instrSim_rot816
 #check_axioms_le KrakenRefinement.Sim.Rot816.Classify.rot816B_sound [propext]
-#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.rol8_exact_iff
+#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.rol8_all
 #check_axioms_le KrakenRefinement.Sim.Rot816.Excluded.rol8_count_test [propext]
-#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.ror8_exact_iff
+#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.ror8_all
 #check_axioms_le KrakenRefinement.Sim.Rot816.Excluded.ror8_count_test [propext]
-#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.rcl8_exact_iff
+#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.rcl8_all
 #check_axioms_le KrakenRefinement.Sim.Rot816.Excluded.rcl8_count_test [propext]
-#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.rcr8_exact_iff
+#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.rcr8_all
 #check_axioms_le KrakenRefinement.Sim.Rot816.Excluded.rcr8_count_test [propext]
-#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.rol16_exact_iff
+#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.rol16_all
 #check_axioms_le KrakenRefinement.Sim.Rot816.Excluded.rol16_count_test [propext]
-#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.ror16_exact_iff
+#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.ror16_all
 #check_axioms_le KrakenRefinement.Sim.Rot816.Excluded.ror16_count_test [propext]
-#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.rcl16_exact_iff
+#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.rcl16_all
 #check_axioms_le KrakenRefinement.Sim.Rot816.Excluded.rcl16_count_test [propext]
-#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.rcr16_exact_iff
+#check_std_axioms KrakenRefinement.Sim.Rot816.Excluded.rcr16_all
 #check_axioms_le KrakenRefinement.Sim.Rot816.Excluded.rcr16_count_test [propext]
 #check_std_axioms KrakenRefinement.Ext.rot816_le_ext
 #check_std_axioms KrakenRefinement.Ext.rot816Prog_progIn
@@ -823,7 +823,7 @@ end ConcreteString
 #check_std_axioms KrakenRefinement.Ext.extX_not_upstreamOp
 #check_std_axioms KrakenRefinement.Ext.not_extX_upstream_ops
 #check_std_axioms KrakenRefinement.Model.Vex.logand_int_nat
-#check_std_axioms KrakenRefinement.Model.Vex.i7_store_step
+#check_std_axioms KrakenRefinement.Model.Vex.store_value_full
 #check_std_axioms KrakenRefinement.Model.Vex.i7_kraken_bytes
 #check_std_axioms KrakenRefinement.Ext.vexProg_progIn
 #check_axioms_le KrakenRefinement.Ext.vexProg_classified [propext]

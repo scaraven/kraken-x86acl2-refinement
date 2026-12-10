@@ -86,7 +86,8 @@ theorem rmw_grp2_ib_run_k_67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     rw [get?_insert_ne (by decide)]; exact hrip
   simp only [trunc_ze_rbAcc sz hs8, hspec, hw, x86_operand_to_reg_mem, hm3,
     alignment_checking_enabled_p_run h1, Bool.and_false, run_pure, run_bind, Bool.false_eq_true,
-    ↓reduceIte, Rep.wme_sizeN_run h1 hrip1 sz hsz4 hcea _ (seg_ok _), mask_trunc_val sz hs8]
+    ↓reduceIte, zeroExtend128_256, Rep.wme_sizeN_run h1 hrip1 sz hsz4 hcea _ (seg_ok _),
+    mask_trunc_val sz hs8]
 
 /-- `C0 /k ib` with a memory operand at `ea`, operand size 1. -/
 theorem rmw_grp2b_ib_run_k_67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
@@ -158,7 +159,8 @@ theorem rmw_grp2b_ib_run_k_67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   simp only [rbAcc_one] at hspec
   simp only [ht, hspec, hw, x86_operand_to_reg_mem, hm3,
     alignment_checking_enabled_p_run h1, Bool.and_false, run_pure, run_bind, Bool.false_eq_true,
-    ↓reduceIte, Rep.wme_sizeN_run h1 hrip1 1 (by decide) hcea _ (seg_ok _), mask_trunc_val 1 hs8]
+    ↓reduceIte, zeroExtend128_256, Rep.wme_sizeN_run h1 hrip1 1 (by decide) hcea _ (seg_ok _),
+    mask_trunc_val 1 hs8]
 
 /-- `0F A4/AC /r ib` with a memory operand at `ea`, operand size `sz` (4 or 8). -/
 theorem rmw_shxd_ib_run_k_67 (l : Bool) {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
@@ -231,7 +233,8 @@ theorem rmw_shxd_ib_run_k_67 (l : Bool) {σ : XState} (h : UserMode64 σ) {pc : 
     readReg_run hf, hcm] <;>
   simp only [trunc_ze_rbAcc sz hs8, hspec, hw, x86_operand_to_reg_mem, hm3,
     alignment_checking_enabled_p_run h1, Bool.and_false, run_pure, run_bind, Bool.false_eq_true,
-    ↓reduceIte, Rep.wme_sizeN_run h1 hrip1 sz hsz4 hcea _ (seg_ok _), mask_trunc_val sz hs8,
+    ↓reduceIte, zeroExtend128_256, Rep.wme_sizeN_run h1 hrip1 sz hsz4 hcea _ (seg_ok _),
+    mask_trunc_val sz hs8,
     hres]
 
 /-- `0F A5/AD /r` (count `cl`) with a memory operand at `ea`, operand size `sz` (4 or 8). -/
@@ -303,7 +306,8 @@ theorem rmw_shxd_cl_run_k_67 (l : Bool) {σ : XState} (h : UserMode64 σ) {pc : 
     readReg_run hf, hcm] <;>
   simp only [trunc_ze_rbAcc sz hs8, hspec, hw, x86_operand_to_reg_mem, hm3,
     alignment_checking_enabled_p_run h1, Bool.and_false, run_pure, run_bind, Bool.false_eq_true,
-    ↓reduceIte, Rep.wme_sizeN_run h1 hrip1 sz hsz4 hcea _ (seg_ok _), mask_trunc_val sz hs8,
+    ↓reduceIte, zeroExtend128_256, Rep.wme_sizeN_run h1 hrip1 sz hsz4 hcea _ (seg_ok _),
+    mask_trunc_val sz hs8,
     hres]
 
 /-- `D1 /k` (count 1) with a memory operand at `ea`, operand size `sz`. -/
@@ -365,7 +369,8 @@ theorem rmw_grp2_one_run_67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     rw [get?_insert_ne (by decide)]; exact hrip
   simp only [trunc_ze_rbAcc sz hs8, hspec, hw, x86_operand_to_reg_mem, hm3,
     alignment_checking_enabled_p_run h1, Bool.and_false, run_pure, run_bind, Bool.false_eq_true,
-    ↓reduceIte, Rep.wme_sizeN_run h1 hrip1 sz hsz4 hcea _ (seg_ok _), mask_trunc_val sz hs8]
+    ↓reduceIte, zeroExtend128_256, Rep.wme_sizeN_run h1 hrip1 sz hsz4 hcea _ (seg_ok _),
+    mask_trunc_val sz hs8]
 
 /-- `D3 /k` (count `cl`) with a memory operand at `ea`, operand size `sz`. -/
 theorem rmw_grp2_cl_run_67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
@@ -432,7 +437,8 @@ theorem rmw_grp2_cl_run_67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     rw [get?_insert_ne (by decide)]; exact hrip
   simp only [trunc_ze_rbAcc sz hs8, hspec, hw, x86_operand_to_reg_mem, hm3,
     alignment_checking_enabled_p_run h1, Bool.and_false, run_pure, run_bind, Bool.false_eq_true,
-    ↓reduceIte, Rep.wme_sizeN_run h1 hrip1 sz hsz4 hcea _ (seg_ok _), mask_trunc_val sz hs8]
+    ↓reduceIte, zeroExtend128_256, Rep.wme_sizeN_run h1 hrip1 sz hsz4 hcea _ (seg_ok _),
+    mask_trunc_val sz hs8]
 
 /-- `D0 /k` (count 1) with a memory operand at `ea`, operand size 1. -/
 theorem rmw_grp2b_one_run_67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
@@ -491,7 +497,8 @@ theorem rmw_grp2b_one_run_67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     rw [get?_insert_ne (by decide)]; exact hrip
   simp only [trunc_ze_rbAcc 1 hs8, hspec, hw, x86_operand_to_reg_mem, hm3,
     alignment_checking_enabled_p_run h1, Bool.and_false, run_pure, run_bind, Bool.false_eq_true,
-    ↓reduceIte, Rep.wme_sizeN_run h1 hrip1 1 (by decide) hcea _ (seg_ok _), mask_trunc_val 1 hs8]
+    ↓reduceIte, zeroExtend128_256, Rep.wme_sizeN_run h1 hrip1 1 (by decide) hcea _ (seg_ok _),
+    mask_trunc_val 1 hs8]
 
 /-- `D2 /k` (count `cl`) with a memory operand at `ea`, operand size 1. -/
 theorem rmw_grp2b_cl_run_67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
@@ -556,7 +563,8 @@ theorem rmw_grp2b_cl_run_67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     rw [get?_insert_ne (by decide)]; exact hrip
   simp only [trunc_ze_rbAcc 1 hs8, hspec, hw, x86_operand_to_reg_mem, hm3,
     alignment_checking_enabled_p_run h1, Bool.and_false, run_pure, run_bind, Bool.false_eq_true,
-    ↓reduceIte, Rep.wme_sizeN_run h1 hrip1 1 (by decide) hcea _ (seg_ok _), mask_trunc_val 1 hs8]
+    ↓reduceIte, zeroExtend128_256, Rep.wme_sizeN_run h1 hrip1 1 (by decide) hcea _ (seg_ok _),
+    mask_trunc_val 1 hs8]
 
 
 end KrakenRefinement.Model.Rmw
