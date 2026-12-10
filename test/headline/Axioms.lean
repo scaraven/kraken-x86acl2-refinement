@@ -126,6 +126,7 @@ import KrakenRefinement.Manual.WitnessLegacy
 import KrakenRefinement.Manual.Sim.EvexDispatch
 import KrakenRefinement.Manual.WitnessEvex
 import KrakenRefinement.Ext.T3StepWitness
+import KrakenRefinement.Features.Sets
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -3001,3 +3002,75 @@ example := KrakenRefinement.Ext.headline_ext_pop16_witness (⟨()⟩ : Nonempty 
 example := KrakenRefinement.Ext.headline_ext_movStore8_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 example := KrakenRefinement.Ext.headline_ext_movzxRip_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteF
+/-! Round 4, stage F: the CPU features each proved set needs (`Features/`). -/
+#check_std_axioms KrakenRefinement.Features.subset_of_all
+#check_std_axioms KrakenRefinement.Features.feat_unary2
+#check_std_axioms KrakenRefinement.Features.feat_shift2
+#check_std_axioms KrakenRefinement.Features.feat_extMisc
+#check_std_axioms KrakenRefinement.Features.feat_aluCarry
+#check_std_axioms KrakenRefinement.Features.feat_reg32
+#check_std_axioms KrakenRefinement.Features.feat_narrow
+#check_std_axioms KrakenRefinement.Features.feat_narrowRI
+#check_std_axioms KrakenRefinement.Features.feat_bt
+#check_std_axioms KrakenRefinement.Features.feat_memSrc
+#check_std_axioms KrakenRefinement.Features.feat_memIx
+#check_std_axioms KrakenRefinement.Features.feat_bts
+#check_std_axioms KrakenRefinement.Features.feat_bts16
+#check_std_axioms KrakenRefinement.Features.feat_narrowShift
+#check_std_axioms KrakenRefinement.Features.feat_narrowCarry
+#check_std_axioms KrakenRefinement.Features.feat_narrowMul
+#check_std_axioms KrakenRefinement.Features.feat_narrowImul
+#check_std_axioms KrakenRefinement.Features.feat_bitCount
+#check_std_axioms KrakenRefinement.Features.feat_rmwAlu
+#check_std_axioms KrakenRefinement.Features.feat_rmwCarry
+#check_std_axioms KrakenRefinement.Features.feat_rmwUnary
+#check_std_axioms KrakenRefinement.Features.feat_rmwShift
+#check_std_axioms KrakenRefinement.Features.feat_rmwShiftN
+#check_std_axioms KrakenRefinement.Features.feat_rmwShxd
+#check_std_axioms KrakenRefinement.Features.feat_addrAny
+#check_std_axioms KrakenRefinement.Features.feat_xchg
+#check_std_axioms KrakenRefinement.Features.feat_t3
+#check_std_axioms KrakenRefinement.Features.feat_t4Mul
+#check_std_axioms KrakenRefinement.Features.feat_t4Shxd16
+#check_std_axioms KrakenRefinement.Features.feat_t4Shxd16M
+#check_std_axioms KrakenRefinement.Features.feat_t4BtcM
+#check_std_axioms KrakenRefinement.Features.feat_rmwAny
+#check_std_axioms KrakenRefinement.Features.feat_rmwAny32
+#check_std_axioms KrakenRefinement.Features.feat_bitCountAny32
+#check_std_axioms KrakenRefinement.Features.feat_rot816
+#check_std_axioms KrakenRefinement.Features.feat_addr32
+#check_std_axioms KrakenRefinement.Features.feat_string
+#check_std_axioms KrakenRefinement.Features.feat_sse
+#check_std_axioms KrakenRefinement.Features.feat_vex
+#check_std_axioms KrakenRefinement.Features.feat_vexPadd
+#check_std_axioms KrakenRefinement.Features.feat_mulx
+#check_std_axioms KrakenRefinement.Features.feat_vexMem
+#check_std_axioms KrakenRefinement.Features.feat_mulxMem
+#check_std_axioms KrakenRefinement.Features.feat_vpadddMem
+#check_std_axioms KrakenRefinement.Features.feat_bmi2
+#check_std_axioms KrakenRefinement.Features.feat_addrAnyX
+#check_std_axioms KrakenRefinement.Features.feat_vexA
+#check_std_axioms KrakenRefinement.Features.feat_addrAny32X
+#check_std_axioms KrakenRefinement.Features.feat_vexPsrldRI
+#check_std_axioms KrakenRefinement.Features.feat_vexMovqRR
+#check_std_axioms KrakenRefinement.Features.feat_vexMovGpr
+#check_std_axioms KrakenRefinement.Features.feat_sseShufRR
+#check_std_axioms KrakenRefinement.Features.feat_shaRR
+#check_std_axioms KrakenRefinement.Features.feat_evexMovRR
+#check_std_axioms KrakenRefinement.Features.feat_evexProrRI
+#check_std_axioms KrakenRefinement.Features.feat_evexPsrldZ
+#check_std_axioms KrakenRefinement.Features.feat_evexTernRRI
+#check_std_axioms KrakenRefinement.Features.feat_xmss3a20
+#check_std_axioms KrakenRefinement.Features.features_xmss
+#check_std_axioms KrakenRefinement.Features.features_xmss3a20
+#check_std_axioms KrakenRefinement.Features.features_A
+#check_std_axioms KrakenRefinement.Features.features_B
+#check_std_axioms KrakenRefinement.Features.features_sse
+#check_std_axioms KrakenRefinement.Features.features_C
+#check_std_axioms KrakenRefinement.Features.features_D
+#check_std_axioms KrakenRefinement.Features.features_ext
+#check_std_axioms KrakenRefinement.Features.features_extX
+#check_std_axioms KrakenRefinement.Features.features_extM
+#check_std_axioms KrakenRefinement.Features.features_ext_attained
+#check_std_axioms KrakenRefinement.Features.features_extX_attained
+#check_std_axioms KrakenRefinement.Features.features_extM_attained
