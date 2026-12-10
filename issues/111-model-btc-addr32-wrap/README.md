@@ -1,0 +1,36 @@
+# Issue 111 (I-111): the model's `btc [m], r` at address size 32 does not wrap the bit address
+
+Status: CONFIRMED on hardware (round 3, stage T4, 2026-12-10). Cause by reading the Sail
+translation (`vendor/x86isa/Out/Bit.lean`); ACL2 x86isa was not read or run for this issue. Not
+filed anywhere. No proof depends on it.
+
+## The defect
+
+At address size 32 (`67` prefix), `btc r/m, r` with a memory operand computes
+`byte_addr = toInt(addr) + floor(offset / 8)` in `x86_btc_0f_bb` (`vendor/x86isa/Out/Bit.lean`,
+line 332) as an unbounded integer and only checks that it is a signed 64-bit value; it does not
+reduce the address modulo 2^32. The CPU (and Kraken: `(a.interp + ofInt addrbits wordOff)` at
+`addrbits = 32`, then zero-extended) wraps the effective address, offset included, at 2^32.
+Where the unwrapped address falls outside the mapped memory and the wrapped one inside it, the
+model faults and the CPU completes.
+
+## Evidence
+
+`test/hw/t4/` (`cases.tsv`, `run.out`, `cmp.jsonl.gz`); each case maps the pages named in its
+`map=` column:
+
+| case | instruction | start | CPU | Kraken | model |
+|---|---|---|---|---|---|
+| `btca32-reg-wrapdown-probe` | `addr32 btcl %ecx, (%eax)` | eax = 0x10, ecx = -0x100 (page 0xfffff000 mapped) | completes | completes | faults |
+| `btca32-regw-wrapdown-probe` | `addr32 btcw %cx, (%eax)` | eax = 0x10, cx = -0x100 (same) | completes | completes | faults |
+| `btca32-reg-wrapup-probe` | `addr32 btcl %ecx, (%eax)` | eax = 0xfffffff0, ecx = 0x80100 (pages 0xfffff000, 0x10000) | completes | completes | faults |
+
+All three are MODEL WRONG ("model faults, hardware does not"). Five further `btca32` probes
+(no wrap, register and immediate offsets, upper address bits set) agree.
+
+## Handling
+
+Here Kraken completes, so a simulation proof of `btc [m], r` at address size 32 would be
+**false** at these states (the model must make a step and cannot). The form must stay outside
+every instruction set until the model wraps the address; stage T4 planned `btc [m], r` only at
+address size 64 and did not land it (`doc/design/EXTEND-3.md`, "Stage T4 as landed").

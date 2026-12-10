@@ -215,6 +215,17 @@ narrowed stage by stage to the forms that stay out.
   In all: 142 address-size-64 (cell, mode) variants (139 new) and 60 address-size-32 ones;
   `S_addrAny` 90 disjuncts, `S_addrAnyX` 10; 468 + 200 vectors.
 
+### Round 3
+
+- **Stage T4** ([doc/design/EXTEND-3.md](doc/design/EXTEND-3.md), "Stage T4 as landed"): batch
+  `S_t4Mul` in `S_A`, 6 cells: one-operand `mul`/`imul` on a byte and on a word in memory, and
+  `imul r16, word [m]` and `imul r16, word [m], imm`, at address size 64 with a base register and
+  an optional index; witness `headline_ext_t4Mul_witness`. Encoder: `btc` with a memory
+  destination (G-enc rows `test/genc/t4/`). 914 hardware vectors (`test/hw/t4/`): every row of a
+  proved cell agrees; the `shld`/`shrd` W16 rows agree or, at a count above 16, are undefined in
+  Kraken; the `btc [m]` rows agree except 9 probes that found two model defects in `btc [m], r` (I-110, I-111). Not done: `shld`/`shrd` W16 (8 cells)
+  and `btc` with a memory destination (6 cells).
+
 ## Design
 
 These are the main features of the development.
