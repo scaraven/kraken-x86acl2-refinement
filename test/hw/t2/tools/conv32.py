@@ -22,10 +22,14 @@ t = t.replace('x86_effective_addr .Mode_64bit false', 'x86_effective_addr .Mode_
 t = re.sub(r'\bkrAddrAny\b', 'krAddrAny32', t)
 t = re.sub(r'\bdecode_vex_m\b', 'decode_vex_m67', t)
 t = t.replace('(hsh : GShape L ad (Enc.vexPrefix', '(hnr : A.base ≠ some .rip)\n    (hsh : GShape L ad ([0x67] ++ Enc.vexPrefix')
+t = re.sub(r'have (hPl|hbl) : \(Enc\.vexPrefix', r'have \1 : ([0x67] ++ Enc.vexPrefix', t)
+t = t.replace(').length ≤ 4 := by', ').length ≤ 5 := by')
+t = re.sub(r' A (\[\]|\(Enc\.leBytes v 1\)) bs\)\s*\(hpa : ad\.toBitVec = pc\)',
+           r'\n      (dispA32 A (@ConstExpr.interp! L A.disp ⟨ad, ad + Int64.ofNat bs.length⟩).toInt) \1 bs)', t)
 t = re.sub(r' A \[\] bs\) \(hpa : ad\.toBitVec = pc\)',
            '\n      (dispA32 A (@ConstExpr.interp! L A.disp ⟨ad, ad + Int64.ofNat bs.length⟩).toInt) [] bs)', t)
-t = re.sub(r'operand_any h hrip hpa hsh hb hc \(bits_of_int d\.rex 8\) hB hX hok hregs',
-           'operand_any32 h hrip hsh hb hc (bits_of_int d.rex 8) hB hX hok hnr hregs', t)
+t = re.sub(r'operand_any h hrip hpa hsh hb hc \(bits_of_int (d|dc)\.rex 8\) hB hX hok hregs',
+           r'operand_any32 h hrip hsh hb hc (bits_of_int \1.rex 8) hB hX hok hnr hregs', t)
 t = t.replace('⟨md, sN, n, sb, -, hn, hmbm, hsib, hmod3, hregf, hl, hea⟩',
               '⟨md, sN, n, sb, -, hn, hmbm, hsib, hmod3, -, hregf, hl, hea⟩')
 t = re.sub(r'hea _ \(?[0-9a-z#_ ]+\)? rfl rfl', 'hea _ rfl', t)
