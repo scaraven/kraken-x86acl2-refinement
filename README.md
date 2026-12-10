@@ -215,6 +215,15 @@ narrowed stage by stage to the forms that stay out.
   In all: 142 address-size-64 (cell, mode) variants (139 new) and 60 address-size-32 ones;
   `S_addrAny` 90 disjuncts, `S_addrAnyX` 10; 468 + 200 vectors.
 
+### Round 3
+
+Each stage of round 3 is recorded in [doc/design/EXTEND-3.md](doc/design/EXTEND-3.md).
+
+- **T2** (18 cells, batch `S_vexA` in `S_C`): `vmovaps`/`vmovdqa` register-register, loads and
+  xmm stores (upstream Kraken operations; the ymm stores stay out, I-7) and
+  `shlx`/`sarx`/`shrx`/`rorx` with a memory source, at every address-size-64 operand; guard
+  `not_extX_upstream_ops` narrowed; 640 hardware vectors (`test/hw/t2/vec/`), no new defect.
+
 ## Design
 
 These are the main features of the development.
