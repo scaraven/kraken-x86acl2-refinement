@@ -1,0 +1,41 @@
+cpu-vendor AuthenticAMD
+cpu-family-model-stepping 0x19 0x11 0x1
+cpu-brand AMD EPYC 9254 24-Core Processor                
+cpuid-sha 1
+bsr_16-reg-zero dest 0x1122334455667788 zf 1
+bsr_16-mem-zero dest 0x1122334455667788 zf 1
+bsr_32-reg-zero dest 0x1122334455667788 zf 1
+bsr_32-mem-zero dest 0x1122334455667788 zf 1
+bsr_64-reg-zero dest 0x1122334455667788 zf 1
+bsr_64-mem-zero dest 0x1122334455667788 zf 1
+bsf_16-reg-zero dest 0x1122334455667788 zf 1
+bsf_16-mem-zero dest 0x1122334455667788 zf 1
+bsf_32-reg-zero dest 0x1122334455667788 zf 1
+bsf_32-mem-zero dest 0x1122334455667788 zf 1
+bsf_64-reg-zero dest 0x1122334455667788 zf 1
+bsf_64-mem-zero dest 0x1122334455667788 zf 1
+bsr_32-reg-nonzero dest 0x0000000000000010
+sha256msg1 offset 0 ok same-as-aligned
+sha256msg1 offset 1 ok same-as-aligned
+sha256msg1 offset 4 ok same-as-aligned
+sha256msg1 offset 8 ok same-as-aligned
+sha256msg1 offset 12 ok same-as-aligned
+sha256msg1 offset 15 ok same-as-aligned
+sha256msg2 offset 0 ok same-as-aligned
+sha256msg2 offset 1 ok same-as-aligned
+sha256msg2 offset 4 ok same-as-aligned
+sha256msg2 offset 8 ok same-as-aligned
+sha256msg2 offset 12 ok same-as-aligned
+sha256msg2 offset 15 ok same-as-aligned
+sha256rnds2 offset 0 ok same-as-aligned
+sha256rnds2 offset 1 ok same-as-aligned
+sha256rnds2 offset 4 ok same-as-aligned
+sha256rnds2 offset 8 ok same-as-aligned
+sha256rnds2 offset 12 ok same-as-aligned
+sha256rnds2 offset 15 ok same-as-aligned
+pshufb-control offset 0 ok same-as-aligned
+pshufb-control offset 1 fault signal 11
+pshufb-control offset 4 fault signal 11
+pshufb-control offset 8 fault signal 11
+pshufb-control offset 12 fault signal 11
+pshufb-control offset 15 fault signal 11
