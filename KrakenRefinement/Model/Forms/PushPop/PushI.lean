@@ -35,6 +35,20 @@ theorem pushi_op_facts {op : BitVec 8} (hop : op = 0x68#8 ∨ op = 0x6A#8) :
     one_byte_opcode_modr_m_p .Mode_64bit op = false := by
   rcases hop with rfl | rfl <;> decide
 
+/-- A 2-byte signed read (`rime_size 2`), as `rime_size4_run`. -/
+theorem rime_size2_run {σ : XState} (h : UserMode64 σ) {r : BitVec 64}
+    (hrip : σ.regs.get? .rip = some r)
+    {x : BitVec 64} (hc : ∀ k ≤ 1, Canonical (x + BitVec.ofNat 64 k)) (f : Nat → BitVec 8)
+    (hmem : ∀ k < 2, σ.mem[memKey (x + BitVec.ofNat 64 k)]? = some (f k)) (seg : Nat)
+    (hs : (seg == 4 || seg == 5) = false) (rx : String) :
+    (rime_size .Mode_64bit 2 x seg rx false { mem_ptr? := false }).run σ =
+      .ok (Sail.BitVec.signExtend (rbAcc 2 f 2) 64) σ := by
+  have hc0 : Canonical x := canonical_of_offsets hc
+  simp only [rime_size, in_64bit_mode, Bool.not_true, Bool.false_and, Bool.false_eq_true,
+    ↓reduceIte, run_bind, run_pure, ea_to_la_run x hc0 seg 2 hs, Bool.not_false, Bool.true_or,
+    Bool.not_true, riml_size, riml16, Sail.BitVec.truncate, readReg_run h.seg_hidden_attrs,
+    address_aligned_p2_run, BitVec.truncate_eq_setWidth, rml16_run h hrip hc f hmem rx]
+
 /-- `push imm` at operand size 8 after decode. -/
 theorem pushi64_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (hrip : σ.regs.get? .rip = some pc) (L isz : Nat) (hisz4 : isz ≤ 4) (hL : L + isz ≤ 15)
