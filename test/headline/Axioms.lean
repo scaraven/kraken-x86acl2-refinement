@@ -84,6 +84,7 @@ import KrakenRefinement.Ext.AddrAny
 import KrakenRefinement.Ext.AddrAnyWitness
 import KrakenRefinement.Sim.Forms.AddrAny.BitCount
 import KrakenRefinement.Ext.AddrAnyXWitness
+import KrakenRefinement.Ext.VexAWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -2115,3 +2116,76 @@ end ConcreteAddrAnyX
 -- Integration of S7 on top of S4/S4b: the per-batch upstream-operation guards
 #check_std_axioms KrakenRefinement.Ext.addrAny_not_upstreamOp
 #check_std_axioms KrakenRefinement.Ext.addrAnyX_not_upstreamOp
+
+-- Stage T2: vmovaps/vmovdqa, BMI2 with a memory source (batch S_vexA), guards and witness
+#check_std_axioms KrakenRefinement.Model.Vex.dispatch_vmova
+#check_std_axioms KrakenRefinement.Model.Vex.vmova_a_rr_run
+#check_std_axioms KrakenRefinement.Model.Vex.vmova_b_rr_run
+#check_std_axioms KrakenRefinement.Model.Vex.operand_zmm_mem_run_ac
+#check_std_axioms KrakenRefinement.Model.Vex.vmova_a_mem_run
+#check_std_axioms KrakenRefinement.Model.Vex.vmova_b_mem_run
+#check_std_axioms KrakenRefinement.Model.Vex.shx64_exec_run
+#check_std_axioms KrakenRefinement.Model.Vex.shx32_exec_run
+#check_std_axioms KrakenRefinement.Model.Vex.rorx64_exec_run
+#check_std_axioms KrakenRefinement.Model.Vex.rorx32_exec_run
+#check_std_axioms KrakenRefinement.Model.Vex.vex3_decode_sib_run3
+#check_std_axioms KrakenRefinement.Sim.VexA.enc_vexMemAnyT
+#check_std_axioms KrakenRefinement.Sim.VexA.loadAvx_all256C
+#check_std_axioms KrakenRefinement.Sim.VexA.instrSim_vmovaRow
+#check_std_axioms KrakenRefinement.Sim.VexA.encX_vmova
+#check_std_axioms KrakenRefinement.Sim.VexA.instrSim_vmovapsX
+#check_std_axioms KrakenRefinement.Sim.VexA.instrSim_vmovdqaX
+#check_std_axioms KrakenRefinement.Sim.VexA.instrSim_vmovapsY
+#check_std_axioms KrakenRefinement.Sim.VexA.instrSim_vmovdqaY
+#check_std_axioms KrakenRefinement.Sim.VexA.instrSim_vexMovARR
+#check_std_axioms KrakenRefinement.Sim.VexA.vexMovA_mem_frontAny
+#check_std_axioms KrakenRefinement.Sim.VexA.instrSim_vexALoadRowXAny
+#check_std_axioms KrakenRefinement.Sim.VexA.instrSim_vexALoadRowYAny
+#check_std_axioms KrakenRefinement.Sim.VexA.instrSim_vexAStoreRowXAny
+#check_std_axioms KrakenRefinement.Sim.VexA.instrSim_vmovapsLoadXAny
+#check_std_axioms KrakenRefinement.Sim.VexA.instrSim_vmovdqaLoadXAny
+#check_std_axioms KrakenRefinement.Sim.VexA.instrSim_vmovapsLoadYAny
+#check_std_axioms KrakenRefinement.Sim.VexA.instrSim_vmovdqaLoadYAny
+#check_std_axioms KrakenRefinement.Sim.VexA.instrSim_vmovapsStoreXAny
+#check_std_axioms KrakenRefinement.Sim.VexA.instrSim_vmovdqaStoreXAny
+#check_std_axioms KrakenRefinement.Sim.VexA.instrSim_vexMovALoadAny
+#check_std_axioms KrakenRefinement.Sim.VexA.instrSim_vexMovAStoreAny
+#check_std_axioms KrakenRefinement.Sim.VexA.encX_shxMemAny
+#check_std_axioms KrakenRefinement.Sim.VexA.encX_rorxMemAny
+#check_std_axioms KrakenRefinement.Sim.VexA.shxM64Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.VexA.shxM32Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.VexA.rorxM64Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.VexA.rorxM32Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.VexA.shxMem_frontAny
+#check_std_axioms KrakenRefinement.Sim.VexA.rorxMem_frontAny
+#check_std_axioms KrakenRefinement.Sim.VexA.instrSim_shxM64Any
+#check_std_axioms KrakenRefinement.Sim.VexA.instrSim_shxM32Any
+#check_std_axioms KrakenRefinement.Sim.VexA.instrSim_rorxM64Any
+#check_std_axioms KrakenRefinement.Sim.VexA.instrSim_rorxM32Any
+#check_std_axioms KrakenRefinement.Sim.VexA.instrSim_bmi2MAny
+#check_std_axioms KrakenRefinement.Sim.VexA.instrSim_vexA
+#check_std_axioms KrakenRefinement.Sim.VexA.vexAB_sound
+#check_std_axioms KrakenRefinement.Ext.vexA_le_extX
+#check_std_axioms KrakenRefinement.Ext.progIn_extX_of_vexA
+#check_std_axioms KrakenRefinement.Ext.vexAProg_classified
+#check_std_axioms KrakenRefinement.Ext.vexAProg_progIn
+#check_std_axioms KrakenRefinement.Ext.vexAB_rejects
+#check_std_axioms KrakenRefinement.Ext.tvaProg_classified
+#check_std_axioms KrakenRefinement.Ext.tvaProg_progIn
+#check_std_axioms KrakenRefinement.Ext.tva_wf
+#check_std_axioms KrakenRefinement.Ext.tvaImage_checkX
+#check_std_axioms KrakenRefinement.Ext.tva_end
+#check_std_axioms KrakenRefinement.Ext.take_zx128
+#check_std_axioms KrakenRefinement.Ext.tva_codeDisjointX
+#check_std_axioms KrakenRefinement.Ext.tva_encodableX
+#check_std_axioms KrakenRefinement.Ext.tvaHost_progIn
+#check_std_axioms KrakenRefinement.Ext.startTVA_R
+#check_std_axioms KrakenRefinement.Ext.tva_step_0
+#check_std_axioms KrakenRefinement.Ext.tva_step_1
+#check_std_axioms KrakenRefinement.Ext.tva_step_2
+#check_std_axioms KrakenRefinement.Ext.tva_step_3
+#check_std_axioms KrakenRefinement.Ext.tva_run
+#check_std_axioms KrakenRefinement.Ext.headline_extX_vexA_witness
+#check_std_axioms KrakenRefinement.Ext.vexA_not_upstreamOp
+#check_std_axioms KrakenRefinement.Ext.not_extX_bmi2_mem_aw
+#check_std_axioms KrakenRefinement.Ext.not_extX_vmova_out

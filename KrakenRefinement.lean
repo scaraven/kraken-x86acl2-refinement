@@ -447,3 +447,10 @@ import KrakenRefinement.Model.Lib.AddrAny32Misc
 import KrakenRefinement.Sim.Forms.AddrAny.Misc32A
 import KrakenRefinement.Model.Lib.AddrAny32Imm
 import KrakenRefinement.Sim.Forms.AddrAny.ImulRmi32A
+import KrakenRefinement.Model.Forms.Vex.MoveA
+import KrakenRefinement.Model.Forms.Vex.ShxMem
+import KrakenRefinement.Sim.Forms.VexA.EncT
+import KrakenRefinement.Sim.Forms.VexA.Move
+import KrakenRefinement.Sim.Forms.VexA.Bmi2Mem
+import KrakenRefinement.Sim.Forms.VexA
+import KrakenRefinement.Ext.VexAWitness

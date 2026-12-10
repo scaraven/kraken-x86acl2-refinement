@@ -15,7 +15,10 @@ namespace KrakenRefinement.Ext
 S1 proved (the bit counts at 64, 32 and 16 bits with a register source, or a memory source at
 address size 64, any operand since stage S7; `shlx`/`sarx`/`shrx`/`rorx` at 64 and 32 bits with
 register operands), and the `btc` forms stage S3 proved (`S_bts`, `S_bts16`: a register destination
-at W64, W32 or W16 with a register or immediate offset). -/
+at W64, W32 or W16 with a register or immediate offset), and the forms stage T2 proved (`S_vexA`:
+`shlx`/`sarx`/`shrx`/`rorx` at 64 and 32 bits with a memory source at address size 64;
+`vmovaps`/`vmovdqa` xmm and ymm register-register, xmm and ymm loads and xmm stores at address size
+64; not the ymm stores, I-7). -/
 def upstreamOpB : Instr → Bool
   | .regular _ .W64 (.tzcnt (.low _ .W64) (.reg (.low _ .W64)))
   | .regular _ .W32 (.tzcnt (.low _ .W32) (.reg (.low _ .W32)))
@@ -48,7 +51,25 @@ def upstreamOpB : Instr → Bool
   | .regular _ .W32 (.sarx (.low _ .W32) (.reg (.low _ .W32)) (.low _ .W32))
   | .regular _ .W32 (.shrx (.low _ .W32) (.reg (.low _ .W32)) (.low _ .W32))
   | .regular _ .W64 (.rorx (.low _ .W64) (.reg (.low _ .W64)) _)
-  | .regular _ .W32 (.rorx (.low _ .W32) (.reg (.low _ .W32)) _) => false
+  | .regular _ .W32 (.rorx (.low _ .W32) (.reg (.low _ .W32)) _)
+  | .regular .W64 .W64 (.shlx (.low _ .W64) (.mem _) (.low _ .W64))
+  | .regular .W64 .W64 (.sarx (.low _ .W64) (.mem _) (.low _ .W64))
+  | .regular .W64 .W64 (.shrx (.low _ .W64) (.mem _) (.low _ .W64))
+  | .regular .W64 .W32 (.shlx (.low _ .W32) (.mem _) (.low _ .W32))
+  | .regular .W64 .W32 (.sarx (.low _ .W32) (.mem _) (.low _ .W32))
+  | .regular .W64 .W32 (.shrx (.low _ .W32) (.mem _) (.low _ .W32))
+  | .regular .W64 .W64 (.rorx (.low _ .W64) (.mem _) _)
+  | .regular .W64 .W32 (.rorx (.low _ .W32) (.mem _) _)
+  | .avx _ .W128 (.vmovaps (.avx (.xmm _)) (.avx (.xmm _)))
+  | .avx _ .W128 (.vmovdqa (.avx (.xmm _)) (.avx (.xmm _)))
+  | .avx _ .W256 (.vmovaps (.avx (.ymm _)) (.avx (.ymm _)))
+  | .avx _ .W256 (.vmovdqa (.avx (.ymm _)) (.avx (.ymm _)))
+  | .avx .W64 .W128 (.vmovaps (.avx (.xmm _)) (.mem _))
+  | .avx .W64 .W128 (.vmovdqa (.avx (.xmm _)) (.mem _))
+  | .avx .W64 .W256 (.vmovaps (.avx (.ymm _)) (.mem _))
+  | .avx .W64 .W256 (.vmovdqa (.avx (.ymm _)) (.mem _))
+  | .avx .W64 .W128 (.vmovaps (.mem _) (.avx (.xmm _)))
+  | .avx .W64 .W128 (.vmovdqa (.mem _) (.avx (.xmm _))) => false
   | .regular _ _ (.tzcnt ..) | .regular _ _ (.lzcnt ..) | .regular _ _ (.bsr ..)
   | .regular _ _ (.popcnt ..) | .regular _ _ (.btc (.mem _) _)
   | .regular _ _ (.btc _ (.regOrMem (.mem _))) | .regular _ .W8 (.btc ..)

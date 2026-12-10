@@ -82,6 +82,8 @@ theorem bmi2_not_upstreamOp : ∀ i, Sim.Vex.S_bmi2 i → upstreamOpB i = false 
 
 theorem addrAnyX_not_upstreamOp : ∀ i, Sim.AddrAny.S_addrAnyX i → upstreamOpB i = false := by upstream_guard
 
+theorem vexA_not_upstreamOp : ∀ i, Sim.VexA.S_vexA i → upstreamOpB i = false := by upstream_guard
+
 theorem C_not_upstreamOp : ∀ i, S_C i → upstreamOpB i = false := by
   intro i h
   unfold S_C at h
@@ -93,6 +95,7 @@ theorem C_not_upstreamOp : ∀ i, S_C i → upstreamOpB i = false := by
     mulxMem_not_upstreamOp,
     vpadddMem_not_upstreamOp,
     bmi2_not_upstreamOp,
-    addrAnyX_not_upstreamOp]
+    addrAnyX_not_upstreamOp,
+    vexA_not_upstreamOp]
 
 end KrakenRefinement.Ext
