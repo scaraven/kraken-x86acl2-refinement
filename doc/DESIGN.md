@@ -1127,10 +1127,15 @@ runs with OSXSAVE = 1, XCR0 = 0x2E7). The forms with manual semantics in a prove
 doc/design/EXTEND-4.md "Stage F as landed") lists the CPUID features an instruction needs beyond
 baseline x86-64, and the following theorems say which features each proved set can use:
 `features_xmss` and `features_xmss3a20` (`S_xmss`, `S_xmss3a20`: none), `features_ext` (`S_ext`:
-at most BMI1, LZCNT, POPCNT; the BMI2 forms are in `S_C`, so only in `S_extX`), `features_extX`
-(`S_extX`: at most BMI1, LZCNT, POPCNT, BMI2, AVX, AVX2) and `features_extM` (`S_extM`: at most
-those and SSSE3, SSE4.1, SHA, AVX512F, AVX512VL), with one lemma per batch and every feature of
-the three extension bounds attained (`features_*_attained`). They are outside the frozen
+at most BMI1, LZCNT, POPCNT; the BMI2 forms are in `S_C`, so only in `S_extX`), `features_extX_low`
+(`S_extX` with vector registers 0-15: at most BMI1, LZCNT, POPCNT, BMI2, AVX, AVX2) and
+`features_extM_low` (`S_extM` with registers 0-15: at most those and SSSE3, SSE4.1, SHA, AVX512F,
+AVX512VL), with one lemma per batch and every feature of each bound attained
+(`features_*_attained`). The sets also contain VEX and SHA instructions on xmm/ymm16-31, which GNU
+as assembles as EVEX: `features_extX` (all of `S_extX`) adds AVX512F and AVX512VL, `features_extM`
+adds APX_F (`sha256*` on xmm16-31). Such an instruction is not encodable by `Enc.encX`, so no
+headline theorem covers it, and the `_low` bounds are the ones that apply to the programs the
+headlines cover (argued, not proved). They are outside the frozen
 statements: the CPU-feature assumptions above are unchanged; the theorems make them checkable per
 batch. `test/hw/intel-probe/` is the probe for the `bsr r32` idealisation (and I-130) to be run on
 an Intel CPU.

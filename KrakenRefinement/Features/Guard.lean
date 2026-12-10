@@ -11,7 +11,13 @@ splitting enumeration and structure parameters (`cases_finite_local`) until it r
 each form to be `∃ …, i = …` (or `False`), with side conditions, as `not_vex_guard` does.
 
 `feat_cases [l₁, …, lₙ]` combines per-batch lemmas `lₖ : ∀ i, Pₖ i → featuresNeeded i ⊆ Fₖ` into
-`featuresNeeded i ⊆ F` from `h : P₁ i ∨ … ∨ Pₙ i`, checking `Fₖ ⊆ F` by `decide`.
+`featuresNeeded i ⊆ F` from `h : P₁ i ∨ … ∨ Pₙ i`, checking `Fₖ ⊆ F` by `decide`. A lemma may also
+have the form `∀ i, Pₖ i → usesHighVec i = false → featuresNeeded i ⊆ Fₖ` (a `_low` bound); its
+hypothesis is then taken from the context.
+
+A batch with a VEX or SHA operation on variable registers is proved through `featuresAt`
+(`features_of_at`, `features_low_of_at`): `featuresNeeded` there depends on `usesHighVec i`, which
+`feat_guard` could only compute by splitting every register (32 cases per operand).
 -/
 
 namespace KrakenRefinement.Features
@@ -32,7 +38,9 @@ syntax "feat_cases" " [" ident,* "]" : tactic
 macro_rules
   | `(tactic| feat_cases [$ls,*]) => do
     let tacs ← ls.getElems.mapM fun l =>
-      `(tacticSeq| refine List.Subset.trans ($l _ ?_) (by decide); with_reducible assumption)
+      `(tacticSeq| first
+        | refine List.Subset.trans ($l _ ?_) (by decide); with_reducible assumption
+        | refine List.Subset.trans ($l _ ?_ (by assumption)) (by decide); with_reducible assumption)
     `(tactic| (split_or_hyps <;> first $[| $tacs]*))
 
 end KrakenRefinement.Features

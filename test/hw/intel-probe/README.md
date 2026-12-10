@@ -21,7 +21,7 @@ Intel CPU by someone with access to one. It has not been run anywhere but the AM
 gcc -O1 -o probe probe.c && ./probe
 ```
 
-Send back the whole output (41 lines on a CPU with SHA, 23 without).
+Send back the whole output (41 lines on a CPU with SHA, 18 without).
 
 ## What it does
 

@@ -79,7 +79,9 @@ theorem features_B : ∀ i, S_B i → featuresNeeded i ⊆ [] := by
 
 theorem features_sse : ∀ i, Sse.S_sse i → featuresNeeded i ⊆ [] := feat_sse
 
-theorem features_C : ∀ i, S_C i → featuresNeeded i ⊆ [.bmi2, .avx, .avx2] := by
+/-- `S_C` needs at most BMI2, AVX, AVX2, and AVX512F/AVX512VL for an EVEX-only register. -/
+theorem features_C :
+    ∀ i, S_C i → featuresNeeded i ⊆ [.bmi2, .avx, .avx2, .avx512f, .avx512vl] := by
   intro i h
   unfold S_C at h
   feat_cases [
@@ -94,8 +96,26 @@ theorem features_C : ∀ i, S_C i → featuresNeeded i ⊆ [.bmi2, .avx, .avx2] 
     feat_vexA,
     feat_addrAny32X]
 
+/-- With vector registers 0-15 only, `S_C` needs at most BMI2, AVX and AVX2. -/
+theorem features_C_low :
+    ∀ i, S_C i → usesHighVec i = false → featuresNeeded i ⊆ [.bmi2, .avx, .avx2] := by
+  intro i h hl
+  unfold S_C at h
+  feat_cases [
+    feat_vex_low,
+    feat_vexPadd_low,
+    feat_mulx,
+    feat_vexMem_low,
+    feat_mulxMem,
+    feat_vpadddMem_low,
+    feat_bmi2,
+    feat_addrAnyX_low,
+    feat_vexA_low,
+    feat_addrAny32X_low]
+
 theorem features_D :
-    ∀ i, S_D i → featuresNeeded i ⊆ [.avx, .avx2, .ssse3, .sse41, .sha, .avx512f, .avx512vl] := by
+    ∀ i, S_D i → featuresNeeded i ⊆
+      [.avx, .avx2, .ssse3, .sse41, .sha, .avx512f, .avx512vl, .apxF] := by
   intro i h
   unfold S_D at h
   feat_cases [
@@ -109,26 +129,63 @@ theorem features_D :
     feat_evexPsrldZ,
     feat_evexTernRRI]
 
+theorem features_D_low :
+    ∀ i, S_D i → usesHighVec i = false →
+      featuresNeeded i ⊆ [.avx, .avx2, .ssse3, .sse41, .sha, .avx512f, .avx512vl] := by
+  intro i h hl
+  unfold S_D at h
+  feat_cases [
+    feat_vexPsrldRI_low,
+    feat_vexMovqRR_low,
+    feat_vexMovGpr_low,
+    feat_sseShufRR,
+    feat_shaRR_low,
+    feat_evexMovRR,
+    feat_evexProrRI,
+    feat_evexPsrldZ,
+    feat_evexTernRRI]
+
 /-- The set of `headline_ext` needs at most BMI1 (`tzcnt`), LZCNT and POPCNT. -/
 theorem features_ext : ∀ i, S_ext i → featuresNeeded i ⊆ [.bmi1, .lzcnt, .popcnt] := by
   intro i h
   unfold S_ext at h
   feat_cases [feat_xmss3a20, features_A, features_B]
 
-/-- The set of `headline_extX` needs at most BMI1, LZCNT, POPCNT, BMI2, AVX and AVX2. -/
+/-- The set of `headline_extX` needs at most BMI1, LZCNT, POPCNT, BMI2, AVX and AVX2, and
+AVX512F/AVX512VL for an instruction with a vector register among 16-31. -/
 theorem features_extX :
-    ∀ i, S_extX i → featuresNeeded i ⊆ [.bmi1, .lzcnt, .popcnt, .bmi2, .avx, .avx2] := by
+    ∀ i, S_extX i →
+      featuresNeeded i ⊆ [.bmi1, .lzcnt, .popcnt, .bmi2, .avx, .avx2, .avx512f, .avx512vl] := by
   intro i h
   unfold S_extX at h
   feat_cases [features_ext, features_sse, features_C]
 
+/-- With vector registers 0-15 only (every instruction `Enc.encX` encodes), the set of
+`headline_extX` needs at most BMI1, LZCNT, POPCNT, BMI2, AVX and AVX2. -/
+theorem features_extX_low :
+    ∀ i, S_extX i → usesHighVec i = false →
+      featuresNeeded i ⊆ [.bmi1, .lzcnt, .popcnt, .bmi2, .avx, .avx2] := by
+  intro i h hl
+  unfold S_extX at h
+  feat_cases [features_ext, features_sse, features_C_low]
+
 /-- The set of `headline_extM` needs at most every feature here but ADX. -/
 theorem features_extM :
     ∀ i, S_extM i → featuresNeeded i ⊆
-      [.bmi1, .lzcnt, .popcnt, .bmi2, .avx, .avx2, .ssse3, .sse41, .sha, .avx512f, .avx512vl] := by
+      [.bmi1, .lzcnt, .popcnt, .bmi2, .avx, .avx2, .ssse3, .sse41, .sha, .avx512f, .avx512vl,
+        .apxF] := by
   intro i h
   unfold S_extM at h
   feat_cases [features_extX, features_D]
+
+/-- With vector registers 0-15 only, the set of `headline_extM` needs at most every feature here
+but ADX and APX_F. -/
+theorem features_extM_low :
+    ∀ i, S_extM i → usesHighVec i = false → featuresNeeded i ⊆
+      [.bmi1, .lzcnt, .popcnt, .bmi2, .avx, .avx2, .ssse3, .sse41, .sha, .avx512f, .avx512vl] := by
+  intro i h hl
+  unfold S_extM at h
+  feat_cases [features_extX_low, features_D_low]
 
 /-- Every feature of `features_ext`'s bound is needed by an instruction of `S_ext`. -/
 theorem features_ext_attained :
@@ -141,56 +198,104 @@ theorem features_ext_attained :
     ⟨_, h (.regular .W64 .W64 (.popcnt (.low .r10 .W64) (.reg (.low .r11 .W64)))) rfl,
       by decide⟩⟩
 
-/-- Every feature of `features_extX`'s bound is needed by an instruction of `S_extX`. -/
-theorem features_extX_attained :
+/-- Every feature of `features_extX_low`'s bound is needed by an instruction of `S_extX` with
+vector registers 0-15 only. -/
+theorem features_extX_low_attained :
     ∀ f ∈ [Feature.bmi1, .lzcnt, .popcnt, .bmi2, .avx, .avx2],
-      ∃ i, S_extX i ∧ f ∈ featuresNeeded i := by
+      ∃ i, S_extX i ∧ usesHighVec i = false ∧ f ∈ featuresNeeded i := by
   intro f hf
   simp only [List.mem_cons, List.mem_nil_iff, or_false] at hf
+  have h := fun i hi =>
+    ext_le_extX i (bitCount_le_ext i (BitCount.Classify.bitCountB_sound (i := i) hi))
   rcases hf with rfl | rfl | rfl | rfl | rfl | rfl
-  · obtain ⟨i, hi, hf⟩ := features_ext_attained .bmi1 (by decide)
-    exact ⟨i, ext_le_extX i hi, hf⟩
-  · obtain ⟨i, hi, hf⟩ := features_ext_attained .lzcnt (by decide)
-    exact ⟨i, ext_le_extX i hi, hf⟩
-  · obtain ⟨i, hi, hf⟩ := features_ext_attained .popcnt (by decide)
-    exact ⟨i, ext_le_extX i hi, hf⟩
+  · exact ⟨_, h (.regular .W64 .W64 (.tzcnt (.low .rax .W64) (.reg (.low .rcx .W64)))) rfl, rfl,
+      by decide⟩
+  · exact ⟨_, h (.regular .W64 .W64 (.lzcnt (.low .rbx .W64) (.reg (.low .r15 .W64)))) rfl, rfl,
+      by decide⟩
+  · exact ⟨_, h (.regular .W64 .W64 (.popcnt (.low .r10 .W64) (.reg (.low .r11 .W64)))) rfl, rfl,
+      by decide⟩
   · refine ⟨.regular .W64 .W64 (.mulx (.low .rax .W64) (.low .rbx .W64) (.reg (.low .rcx .W64))),
-      ?_, by decide⟩
+      ?_, rfl, by decide⟩
     have h := Vex.mulxB_sound (i := .regular .W64 .W64 (.mulx (.low .rax .W64) (.low .rbx .W64)
       (.reg (.low .rcx .W64)))) rfl
     simp only [S_extX, S_C, h, true_or, or_true]
-  · refine ⟨.avx .W64 .W128 (.vmovups (.avx (.xmm .mm0)) (.avx (.xmm .mm1))), ?_, by decide⟩
+  · refine ⟨.avx .W64 .W128 (.vmovups (.avx (.xmm .mm0)) (.avx (.xmm .mm1))), ?_, rfl, by decide⟩
     have h := Vex.vexB_sound (i := .avx .W64 .W128 (.vmovups (.avx (.xmm .mm0))
       (.avx (.xmm .mm1)))) rfl
     simp only [S_extX, S_C, h, true_or, or_true]
   · refine ⟨.avx .W64 .W256 (.vpaddd (.avx (.ymm .mm0)) (.avx (.ymm .mm1)) (.avx (.ymm .mm2))),
-      ?_, by decide⟩
+      ?_, rfl, by decide⟩
     have h := Vex.vexPaddB_sound (i := .avx .W64 .W256 (.vpaddd (.avx (.ymm .mm0))
       (.avx (.ymm .mm1)) (.avx (.ymm .mm2)))) rfl
     simp only [S_extX, S_C, h, true_or, or_true]
 
-/-- Every feature of `features_extM`'s bound is needed by an instruction of `S_extM`. -/
-theorem features_extM_attained :
+/-- `vpaddd xmm16, xmm1, xmm2` is in `S_extX` and needs AVX512F and AVX512VL (GNU as encodes it
+with EVEX). -/
+theorem vpaddd_xmm16_extX :
+    S_extX (.avx .W64 .W128 (.vpaddd (.avx (.xmm .mm16)) (.avx (.xmm .mm1)) (.avx (.xmm .mm2))))
+      ∧ featuresNeeded
+        (.avx .W64 .W128 (.vpaddd (.avx (.xmm .mm16)) (.avx (.xmm .mm1)) (.avx (.xmm .mm2))))
+        = [.avx512f, .avx512vl] := by
+  refine ⟨?_, rfl⟩
+  have h := Vex.vexPaddB_sound (i := .avx .W64 .W128 (.vpaddd (.avx (.xmm .mm16))
+    (.avx (.xmm .mm1)) (.avx (.xmm .mm2)))) rfl
+  simp only [S_extX, S_C, h, true_or, or_true]
+
+/-- Every feature of `features_extX`'s bound is needed by an instruction of `S_extX`. -/
+theorem features_extX_attained :
+    ∀ f ∈ [Feature.bmi1, .lzcnt, .popcnt, .bmi2, .avx, .avx2, .avx512f, .avx512vl],
+      ∃ i, S_extX i ∧ f ∈ featuresNeeded i := by
+  intro f hf
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hf
+  have hL : f ∈ [Feature.bmi1, .lzcnt, .popcnt, .bmi2, .avx, .avx2] →
+      ∃ i, S_extX i ∧ f ∈ featuresNeeded i := fun h => by
+    obtain ⟨i, hi, -, hf⟩ := features_extX_low_attained f h
+    exact ⟨i, hi, hf⟩
+  rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  iterate 6 · exact hL (by decide)
+  all_goals exact ⟨_, vpaddd_xmm16_extX.1, by rw [vpaddd_xmm16_extX.2]; decide⟩
+
+/-- Every feature of `features_extM_low`'s bound is needed by an instruction of `S_extM` with
+vector registers 0-15 only. -/
+theorem features_extM_low_attained :
     ∀ f ∈ [Feature.bmi1, .lzcnt, .popcnt, .bmi2, .avx, .avx2, .ssse3, .sse41, .sha, .avx512f,
-      .avx512vl], ∃ i, S_extM i ∧ f ∈ featuresNeeded i := by
+      .avx512vl], ∃ i, S_extM i ∧ usesHighVec i = false ∧ f ∈ featuresNeeded i := by
   intro f hf
   have hX : f ∈ [Feature.bmi1, .lzcnt, .popcnt, .bmi2, .avx, .avx2] →
-      ∃ i, S_extM i ∧ f ∈ featuresNeeded i := fun h => by
-    obtain ⟨i, hi, hf⟩ := features_extX_attained f h
-    exact ⟨i, extX_le_extM i hi, hf⟩
-  have hD : ∀ i, dB i = true → f ∈ featuresNeeded i → ∃ i, S_extM i ∧ f ∈ featuresNeeded i :=
-    fun i hi hf => ⟨i, D_le_extM i (dB_sound hi), hf⟩
+      ∃ i, S_extM i ∧ usesHighVec i = false ∧ f ∈ featuresNeeded i := fun h => by
+    obtain ⟨i, hi, hl, hf⟩ := features_extX_low_attained f h
+    exact ⟨i, extX_le_extM i hi, hl, hf⟩
+  have hD : ∀ i, dB i = true → usesHighVec i = false → f ∈ featuresNeeded i →
+      ∃ i, S_extM i ∧ usesHighVec i = false ∧ f ∈ featuresNeeded i :=
+    fun i hi hl hf => ⟨i, D_le_extM i (dB_sound hi), hl, hf⟩
   simp only [List.mem_cons, List.mem_nil_iff, or_false] at hf
   rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   iterate 6 · exact hX (by decide)
-  · exact hD (.avx .W64 .W128 (.pshufb (.avx (.xmm .mm0)) (.avx (.xmm .mm1)))) rfl (by decide)
-  · exact hD (.avx .W64 .W128 (.pblendw (.avx (.xmm .mm0)) (.avx (.xmm .mm1)) (.int64 3))) rfl
+  · exact hD (.avx .W64 .W128 (.pshufb (.avx (.xmm .mm0)) (.avx (.xmm .mm1)))) rfl rfl
       (by decide)
-  · exact hD (.avx .W64 .W128 (.sha256msg1 (.avx (.xmm .mm0)) (.avx (.xmm .mm1)))) rfl
+  · exact hD (.avx .W64 .W128 (.pblendw (.avx (.xmm .mm0)) (.avx (.xmm .mm1)) (.int64 3))) rfl
+      rfl (by decide)
+  · exact hD (.avx .W64 .W128 (.sha256msg1 (.avx (.xmm .mm0)) (.avx (.xmm .mm1)))) rfl rfl
       (by decide)
   · exact hD (.avx .W64 .W512 (.vprord (.avx (.zmm .mm0)) (.avx (.zmm .mm1)) (.int64 3))) rfl
-      (by decide)
+      rfl (by decide)
   · exact hD (.avx .W64 .W128 (.vprord (.avx (.xmm .mm0)) (.avx (.xmm .mm1)) (.int64 3))) rfl
-      (by decide)
+      rfl (by decide)
+
+/-- Every feature of `features_extM`'s bound is needed by an instruction of `S_extM`. APX_F comes
+from `sha256msg1 xmm16, xmm1`, which GNU as encodes with an EVEX map-4 (APX) prefix. -/
+theorem features_extM_attained :
+    ∀ f ∈ [Feature.bmi1, .lzcnt, .popcnt, .bmi2, .avx, .avx2, .ssse3, .sse41, .sha, .avx512f,
+      .avx512vl, .apxF], ∃ i, S_extM i ∧ f ∈ featuresNeeded i := by
+  intro f hf
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hf
+  have hL : f ∈ [Feature.bmi1, .lzcnt, .popcnt, .bmi2, .avx, .avx2, .ssse3, .sse41, .sha, .avx512f,
+      .avx512vl] → ∃ i, S_extM i ∧ f ∈ featuresNeeded i := fun h => by
+    obtain ⟨i, hi, -, hf⟩ := features_extM_low_attained f h
+    exact ⟨i, hi, hf⟩
+  rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  iterate 11 · exact hL (by decide)
+  · exact ⟨_, D_le_extM _ (dB_sound (i := .avx .W64 .W128 (.sha256msg1 (.avx (.xmm .mm16))
+      (.avx (.xmm .mm1)))) rfl), by decide⟩
 
 end KrakenRefinement.Features

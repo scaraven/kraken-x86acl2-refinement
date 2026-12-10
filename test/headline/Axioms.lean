@@ -3074,3 +3074,25 @@ end ConcreteF
 #check_std_axioms KrakenRefinement.Features.features_ext_attained
 #check_std_axioms KrakenRefinement.Features.features_extX_attained
 #check_std_axioms KrakenRefinement.Features.features_extM_attained
+
+/-! Round 4, stage F, fix round 1: bounds with registers 16-31 (`usesHighVec`). -/
+#check_std_axioms KrakenRefinement.Features.features_of_at
+#check_std_axioms KrakenRefinement.Features.features_low_of_at
+#check_std_axioms KrakenRefinement.Features.feat_vex_low
+#check_std_axioms KrakenRefinement.Features.feat_vexPadd_low
+#check_std_axioms KrakenRefinement.Features.feat_vexMem_low
+#check_std_axioms KrakenRefinement.Features.feat_vpadddMem_low
+#check_std_axioms KrakenRefinement.Features.feat_addrAnyX_low
+#check_std_axioms KrakenRefinement.Features.feat_vexA_low
+#check_std_axioms KrakenRefinement.Features.feat_addrAny32X_low
+#check_std_axioms KrakenRefinement.Features.feat_vexPsrldRI_low
+#check_std_axioms KrakenRefinement.Features.feat_vexMovqRR_low
+#check_std_axioms KrakenRefinement.Features.feat_vexMovGpr_low
+#check_std_axioms KrakenRefinement.Features.feat_shaRR_low
+#check_std_axioms KrakenRefinement.Features.features_C_low
+#check_std_axioms KrakenRefinement.Features.features_D_low
+#check_std_axioms KrakenRefinement.Features.features_extX_low
+#check_std_axioms KrakenRefinement.Features.features_extM_low
+#check_std_axioms KrakenRefinement.Features.features_extX_low_attained
+#check_std_axioms KrakenRefinement.Features.vpaddd_xmm16_extX
+#check_std_axioms KrakenRefinement.Features.features_extM_low_attained

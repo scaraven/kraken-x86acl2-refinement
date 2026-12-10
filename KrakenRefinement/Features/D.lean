@@ -13,20 +13,36 @@ namespace KrakenRefinement.Features
 
 open KrakenRefinement KrakenRefinement.Sim
 
-theorem feat_vexPsrldRI : ∀ i, Manual.VexPsrldRI i → featuresNeeded i ⊆ [.avx, .avx2] := by
-  feat_guard
+theorem feat_vexPsrldRI :
+    ∀ i, Manual.VexPsrldRI i → featuresNeeded i ⊆ [.avx, .avx2, .avx512f, .avx512vl] :=
+  features_of_at (by intro high; cases high <;> feat_guard)
 
-theorem feat_vexMovqRR : ∀ i, Manual.VexMovqRR i → featuresNeeded i ⊆ [.avx] := by
-  feat_guard
+theorem feat_vexPsrldRI_low :
+    ∀ i, Manual.VexPsrldRI i → usesHighVec i = false → featuresNeeded i ⊆ [.avx, .avx2] :=
+  features_low_of_at (by feat_guard)
 
-theorem feat_vexMovGpr : ∀ i, Manual.VexMovGpr i → featuresNeeded i ⊆ [.avx] := by
-  feat_guard
+theorem feat_vexMovqRR : ∀ i, Manual.VexMovqRR i → featuresNeeded i ⊆ [.avx, .avx512f] :=
+  features_of_at (by intro high; cases high <;> feat_guard)
+
+theorem feat_vexMovqRR_low :
+    ∀ i, Manual.VexMovqRR i → usesHighVec i = false → featuresNeeded i ⊆ [.avx] :=
+  features_low_of_at (by feat_guard)
+
+theorem feat_vexMovGpr : ∀ i, Manual.VexMovGpr i → featuresNeeded i ⊆ [.avx, .avx512f] :=
+  features_of_at (by intro high; cases high <;> feat_guard)
+
+theorem feat_vexMovGpr_low :
+    ∀ i, Manual.VexMovGpr i → usesHighVec i = false → featuresNeeded i ⊆ [.avx] :=
+  features_low_of_at (by feat_guard)
 
 theorem feat_sseShufRR : ∀ i, Manual.SseShufRR i → featuresNeeded i ⊆ [.ssse3, .sse41] := by
   feat_guard
 
-theorem feat_shaRR : ∀ i, Manual.ShaRR i → featuresNeeded i ⊆ [.sha] := by
-  feat_guard
+theorem feat_shaRR : ∀ i, Manual.ShaRR i → featuresNeeded i ⊆ [.sha, .apxF] :=
+  features_of_at (by intro high; cases high <;> feat_guard)
+
+theorem feat_shaRR_low : ∀ i, Manual.ShaRR i → usesHighVec i = false → featuresNeeded i ⊆ [.sha] :=
+  features_low_of_at (by feat_guard)
 
 theorem feat_evexMovRR : ∀ i, Manual.EvexMovRR i → featuresNeeded i ⊆ [.avx512f, .avx512vl] := by
   feat_guard
@@ -37,7 +53,8 @@ theorem feat_evexProrRI : ∀ i, Manual.EvexProrRI i → featuresNeeded i ⊆ [.
 theorem feat_evexPsrldZ : ∀ i, Manual.EvexPsrldZ i → featuresNeeded i ⊆ [.avx512f] := by
   feat_guard
 
-theorem feat_evexTernRRI : ∀ i, Manual.EvexTernRRI i → featuresNeeded i ⊆ [.avx512f, .avx512vl] := by
+theorem feat_evexTernRRI :
+    ∀ i, Manual.EvexTernRRI i → featuresNeeded i ⊆ [.avx512f, .avx512vl] := by
   feat_guard
 
 end KrakenRefinement.Features

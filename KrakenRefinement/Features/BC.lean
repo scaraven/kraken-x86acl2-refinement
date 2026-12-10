@@ -24,34 +24,69 @@ theorem feat_string : ∀ i, Sim.Rep.S_string i → featuresNeeded i ⊆ [] := b
 theorem feat_sse : ∀ i, Sim.Sse.S_sse i → featuresNeeded i ⊆ [] := by
   feat_guard
 
-theorem feat_vex : ∀ i, Sim.Vex.S_vex i → featuresNeeded i ⊆ [.avx] := by
-  feat_guard
+theorem feat_vex : ∀ i, Sim.Vex.S_vex i → featuresNeeded i ⊆ [.avx, .avx512f, .avx512vl] :=
+  features_of_at (by intro high; cases high <;> feat_guard)
 
-theorem feat_vexPadd : ∀ i, Sim.Vex.S_vexPadd i → featuresNeeded i ⊆ [.avx, .avx2] := by
-  feat_guard
+theorem feat_vex_low : ∀ i, Sim.Vex.S_vex i → usesHighVec i = false → featuresNeeded i ⊆ [.avx] :=
+  features_low_of_at (by feat_guard)
+
+theorem feat_vexPadd :
+    ∀ i, Sim.Vex.S_vexPadd i → featuresNeeded i ⊆ [.avx, .avx2, .avx512f, .avx512vl] :=
+  features_of_at (by intro high; cases high <;> feat_guard)
+
+theorem feat_vexPadd_low :
+    ∀ i, Sim.Vex.S_vexPadd i → usesHighVec i = false → featuresNeeded i ⊆ [.avx, .avx2] :=
+  features_low_of_at (by feat_guard)
 
 theorem feat_mulx : ∀ i, Sim.Vex.S_mulx i → featuresNeeded i ⊆ [.bmi2] := by
   feat_guard
 
-theorem feat_vexMem : ∀ i, Sim.Vex.S_vexMem i → featuresNeeded i ⊆ [.avx] := by
-  feat_guard
+theorem feat_vexMem : ∀ i, Sim.Vex.S_vexMem i → featuresNeeded i ⊆ [.avx, .avx512f, .avx512vl] :=
+  features_of_at (by intro high; cases high <;> feat_guard)
+
+theorem feat_vexMem_low :
+    ∀ i, Sim.Vex.S_vexMem i → usesHighVec i = false → featuresNeeded i ⊆ [.avx] :=
+  features_low_of_at (by feat_guard)
 
 theorem feat_mulxMem : ∀ i, Sim.MemSrc.S_mulxMem i → featuresNeeded i ⊆ [.bmi2] := by
   feat_guard
 
-theorem feat_vpadddMem : ∀ i, Sim.MemSrc.S_vpadddMem i → featuresNeeded i ⊆ [.avx, .avx2] := by
-  feat_guard
+theorem feat_vpadddMem :
+    ∀ i, Sim.MemSrc.S_vpadddMem i → featuresNeeded i ⊆ [.avx, .avx2, .avx512f, .avx512vl] :=
+  features_of_at (by intro high; cases high <;> feat_guard)
+
+theorem feat_vpadddMem_low :
+    ∀ i, Sim.MemSrc.S_vpadddMem i → usesHighVec i = false → featuresNeeded i ⊆ [.avx, .avx2] :=
+  features_low_of_at (by feat_guard)
 
 theorem feat_bmi2 : ∀ i, Sim.Vex.S_bmi2 i → featuresNeeded i ⊆ [.bmi2] := by
   feat_guard
 
-theorem feat_addrAnyX : ∀ i, Sim.AddrAny.S_addrAnyX i → featuresNeeded i ⊆ [.bmi2, .avx, .avx2] := by
-  feat_guard
+theorem feat_addrAnyX :
+    ∀ i, Sim.AddrAny.S_addrAnyX i → featuresNeeded i ⊆ [.bmi2, .avx, .avx2, .avx512f, .avx512vl] :=
+  features_of_at (by intro high; cases high <;> feat_guard)
 
-theorem feat_vexA : ∀ i, Sim.VexA.S_vexA i → featuresNeeded i ⊆ [.bmi2, .avx] := by
-  feat_guard
+theorem feat_addrAnyX_low :
+    ∀ i, Sim.AddrAny.S_addrAnyX i → usesHighVec i = false →
+      featuresNeeded i ⊆ [.bmi2, .avx, .avx2] :=
+  features_low_of_at (by feat_guard)
 
-theorem feat_addrAny32X : ∀ i, Sim.AddrAny32X.S_addrAny32X i → featuresNeeded i ⊆ [.bmi2, .avx, .avx2] := by
-  feat_guard
+theorem feat_vexA :
+    ∀ i, Sim.VexA.S_vexA i → featuresNeeded i ⊆ [.bmi2, .avx, .avx512f, .avx512vl] :=
+  features_of_at (by intro high; cases high <;> feat_guard)
+
+theorem feat_vexA_low :
+    ∀ i, Sim.VexA.S_vexA i → usesHighVec i = false → featuresNeeded i ⊆ [.bmi2, .avx] :=
+  features_low_of_at (by feat_guard)
+
+theorem feat_addrAny32X :
+    ∀ i, Sim.AddrAny32X.S_addrAny32X i →
+      featuresNeeded i ⊆ [.bmi2, .avx, .avx2, .avx512f, .avx512vl] :=
+  features_of_at (by intro high; cases high <;> feat_guard)
+
+theorem feat_addrAny32X_low :
+    ∀ i, Sim.AddrAny32X.S_addrAny32X i → usesHighVec i = false →
+      featuresNeeded i ⊆ [.bmi2, .avx, .avx2] :=
+  features_low_of_at (by feat_guard)
 
 end KrakenRefinement.Features

@@ -60,7 +60,8 @@ theorem feat_narrowMul : ∀ i, Sim.NarrowMul.S_narrowMul i → featuresNeeded i
 theorem feat_narrowImul : ∀ i, Sim.NarrowImul.S_narrowImul i → featuresNeeded i ⊆ [] := by
   feat_guard
 
-theorem feat_bitCount : ∀ i, Sim.BitCount.S_bitCount i → featuresNeeded i ⊆ [.bmi1, .lzcnt, .popcnt] := by
+theorem feat_bitCount :
+    ∀ i, Sim.BitCount.S_bitCount i → featuresNeeded i ⊆ [.bmi1, .lzcnt, .popcnt] := by
   feat_guard
 
 theorem feat_rmwAlu : ∀ i, Sim.Rmw.S_rmwAlu i → featuresNeeded i ⊆ [] := by
@@ -81,7 +82,8 @@ theorem feat_rmwShiftN : ∀ i, Sim.Rmw.S_rmwShiftN i → featuresNeeded i ⊆ [
 theorem feat_rmwShxd : ∀ i, Sim.Rmw.S_rmwShxd i → featuresNeeded i ⊆ [] := by
   feat_guard
 
-theorem feat_addrAny : ∀ i, Sim.AddrAny.S_addrAny i → featuresNeeded i ⊆ [.bmi1, .lzcnt, .popcnt] := by
+theorem feat_addrAny :
+    ∀ i, Sim.AddrAny.S_addrAny i → featuresNeeded i ⊆ [.bmi1, .lzcnt, .popcnt] := by
   feat_guard
 
 theorem feat_xchg : ∀ i, Sim.Xchg.S_xchg i → featuresNeeded i ⊆ [] := by
@@ -108,7 +110,8 @@ theorem feat_rmwAny : ∀ i, Sim.Rmw.S_rmwAny i → featuresNeeded i ⊆ [] := b
 theorem feat_rmwAny32 : ∀ i, Sim.Rmw.S_rmwAny32 i → featuresNeeded i ⊆ [] := by
   feat_guard
 
-theorem feat_bitCountAny32 : ∀ i, Sim.BitCount32.S_bitCountAny32 i → featuresNeeded i ⊆ [.bmi1, .lzcnt, .popcnt] := by
+theorem feat_bitCountAny32 :
+    ∀ i, Sim.BitCount32.S_bitCountAny32 i → featuresNeeded i ⊆ [.bmi1, .lzcnt, .popcnt] := by
   feat_guard
 
 end KrakenRefinement.Features

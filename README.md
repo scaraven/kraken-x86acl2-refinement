@@ -312,8 +312,10 @@ Each stage of round 4 is recorded in [doc/design/EXTEND-4.md](doc/design/EXTEND-
   and no statement changes. `featuresNeeded` (`KrakenRefinement/Features/`) lists the CPUID
   features an instruction needs beyond x86-64-v1; `features_xmss`/`features_xmss3a20` prove the
   leanXMSS sets need none, one lemma per batch bounds each batch of `S_A`, `S_B`, `S_sse`, `S_C`,
-  `S_D`, and `features_ext` (BMI1, LZCNT, POPCNT), `features_extX` (also BMI2, AVX, AVX2) and
-  `features_extM` (every feature but ADX) bound the extension sets, each feature attained. The
+  `S_D`, and `features_ext` (BMI1, LZCNT, POPCNT), `features_extX_low` (with vector registers
+  0-15, as `Enc.encX` encodes them: also BMI2, AVX, AVX2) and `features_extM_low` (every feature
+  but ADX and APX_F) bound the extension sets, each feature attained; with xmm/ymm16-31 (EVEX
+  under GNU as) `features_extX` adds AVX512F/AVX512VL and `features_extM` APX_F. The
   17 `S_t3` disjuncts without a witness each get a Kraken step through `headline_ext`
   (`Ext/T3StepWitness.lean`; 21 of 21 now). `test/hw/intel-probe/` is a one-file C probe for
   `bsr r32` with a zero source and for I-130 on an Intel CPU, with this host's output and what
