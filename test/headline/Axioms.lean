@@ -128,6 +128,7 @@ import KrakenRefinement.Manual.WitnessEvex
 import KrakenRefinement.Ext.T3StepWitness
 import KrakenRefinement.Features.Sets
 import KrakenRefinement.Features.Enc
+import KrakenRefinement.Model.XsavePin
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -2932,7 +2933,7 @@ end ConcreteBitCountAny32
 #check_std_axioms KrakenRefinement.Manual.e_post
 #check_std_axioms KrakenRefinement.Manual.e_steps
 #check_std_axioms KrakenRefinement.Manual.headline_extM_e_witness
-#check_std_axioms KrakenRefinement.Manual.osxsave_gap
+-- Round 4 stage S: `osxsave_gap` became false (CR4.OSXSAVE = 1, XCR0 = 0x2E7; I-131 closed)
 -- Round 4 stage U1: the model translates the three-byte maps; `dispatch_three_byte_error` and
 -- `xstep_none_legacy` became false (issue I-140) and are replaced by these
 #check_std_axioms KrakenRefinement.Manual.first_three_byte_error
@@ -3105,3 +3106,20 @@ end ConcreteF
 #check_std_axioms KrakenRefinement.Features.usesHighVex_of_encodeX
 #check_std_axioms KrakenRefinement.Features.usesHighVex_of_encodable
 #check_std_axioms KrakenRefinement.Features.vmovdqa32_zmm31_extM_low
+
+/-! Round 4, stage S: the pinned state has CR4.OSXSAVE = 1 and XCR0 = 0x2E7; the manual
+semantics checks both (issue I-131 closed); the old and new pin agree on the model's checks. -/
+#check_std_axioms KrakenRefinement.Manual.faultM_user
+#check_std_axioms KrakenRefinement.Manual.faultM_user_ctrs
+#check_std_axioms KrakenRefinement.Manual.pinned_xsave_enabled
+#check_std_axioms KrakenRefinement.Manual.faultM_osxsave0
+#check_std_axioms KrakenRefinement.Manual.faultM_xcr0
+#check_std_axioms KrakenRefinement.Manual.faultM_old_pin
+#check_std_axioms KrakenRefinement.Manual.vmovdqu32_xsave_faults
+#check_std_axioms KrakenRefinement.Manual.execM_osxsave0
+#check_std_axioms KrakenRefinement.Manual.xstepM_osxsave0
+#check_std_axioms KrakenRefinement.Model.Sse.chk_exc_legacy_run_of_ctrs
+#check_std_axioms KrakenRefinement.Model.XsavePin.ctrs_pin_diff
+#check_std_axioms KrakenRefinement.Model.XsavePin.chk_exc_fn_pin_agree
+#check_std_axioms KrakenRefinement.Model.XsavePin.alignment_checking_enabled_p_pin_agree
+#check_std_axioms KrakenRefinement.Model.XsavePin.chk_exc_legacy_run_r3

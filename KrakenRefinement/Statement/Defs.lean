@@ -220,8 +220,9 @@ def userInitVal : (r : Register) → RegisterType r
   -- ES CS SS DS FS GS; CS RPL = 3, so CPL 3
   | .seg_visibles => #v[0, 0x33, 0x2B, 0, 0, 0]
   | .rflags => 0x202
-  -- CR0 = PE MP ET NE WP AM PG; CR4 = PAE OSFXSR OSXMMEXCPT
-  | .ctrs => #v[0x8005_0033, 0, 0, 0, 0x620, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  -- CR0 = PE MP ET NE WP AM PG; CR4 = PAE OSFXSR OSXMMEXCPT OSXSAVE; ctrs[16] = XCR0 = 0x2E7
+  -- (x87 SSE AVX opmask ZMM_Hi256 Hi16_ZMM PKRU: `xgetbv` on the reference host, DESIGN §3.3)
+  | .ctrs => #v[0x8005_0033, 0, 0, 0, 0x4_0620, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x2E7]
   | .fault_reg => false
   | .ms_reg => false
   | .log_register_writes => false

@@ -16,15 +16,17 @@ register operand the SDM's exception classes reduce to #UD and #NM:
 * legacy SSE, SDM Vol. 2 Table 2-21 ("Type 4 Class Exception Conditions", the class every legacy
   page of this stage cites): #UD if CR0.EM = 1, if CR4.OSFXSR = 0, if the CPUID feature flag is 0
   (or a LOCK prefix, which no intercepted pattern has); #NM if CR0.TS = 1;
-* VEX and EVEX: #NM if CR0.TS = 1; #UD if the CPUID feature flag is 0; the reserved-field and
-  prefix #UD cases are never intercepted (`Manual/Decode.lean`).
-  **Deviation from the SDM (issue I-131, decision D-K extended to this code):** the VEX/EVEX #UD
-  for CR4.OSXSAVE = 0 or XCR0 not enabling the SSE/AVX (and, for EVEX, opmask/ZMM) state is not
-  modelled, although the state has both (CR4.OSXSAVE is bit 18 of `ctrs[4]`, XCR0 is `ctrs[16]`:
-  ACL2 x86isa's `*XCR0*` = 16, `portcullis/sharp-dot-defuns.lisp` at 78cd95e).
-  `UserMode64` pins both to 0, so in every state the statements over `xstepM` speak about the SDM
-  raises #UD for the 20 VEX/EVEX cells and these handlers execute instead (`osxsave_gap`,
-  `Manual/Sim/Common.lean`). The 6 legacy cells do not depend on it.
+* VEX and EVEX: #NM if CR0.TS = 1; #UD if the CPUID feature flag is 0; #UD if CR4.OSXSAVE
+  (bit 18 of `ctrs[4]`) = 0; #UD if XCR0 (`ctrs[16]`: ACL2 x86isa's `*XCR0*` = 16,
+  `portcullis/sharp-dot-defuns.lisp`) does not enable the state the instruction needs
+  (`xcr0Need`). VEX: the Type 4/5/7 tables of SDM Vol. 2A §2.8 (Tables 2-21, 2-22, 2-24) list
+  "#UD If XCR0[2:1] ≠ '11b'. If CR4.OSXSAVE[bit 18]=0."; EVEX: the E1/E4/E9NF tables of §2.8 list
+  "#UD If CR4.OSXSAVE[bit 18]=0. If ... State requirement, Table 2-39 not met", and Table 2-39 of
+  §2.7.11.1 ("OS XSAVE Enabling Requirements of Instruction Categories", SDM rev. 093) requires
+  XCR0[7:0] = 111xx111b for EVEX at every vector length. The reserved-field and prefix #UD cases
+  are never intercepted (`Manual/Decode.lean`). Under the pinned state (`userInitVal`: CR4.OSXSAVE
+  = 1, XCR0 = 0x2E7) none of these fires (`faultM_user`, `Manual/Sim/Common.lean`); with
+  CR4.OSXSAVE = 0 every VEX/EVEX form faults (`faultM_osxsave0`). This closes issue I-131.
 The CPUID test uses the model's `feature_flags_fn`, which is 1 for every feature (the model's
 assumption that the processor has every feature, DESIGN §3.8).
 
@@ -63,12 +65,22 @@ def features (d : MDec) : List String :=
   | .vmovdqu32 _ | .vmovdqa32 _ | .vprord | .vpternlogd =>
     if d.KL = 16 then [":AVX512F"] else [":AVX512VL", ":AVX512F"]
 
+/-- The XCR0 bits the SDM requires set for `d` (module docstring): none for legacy SSE, bits 2:1
+(SSE, AVX) for VEX, bits 7:5 and 2:0 (x87, SSE, AVX, opmask, ZMM_Hi256, Hi16_ZMM) for EVEX. -/
+def xcr0Need (d : MDec) : BitVec 64 :=
+  match d.enc with
+  | .legacy => 0
+  | .vex => 0x06
+  | .evex => 0xE7
+
 /-- The faults of an intercepted register-operand instruction (module docstring). -/
-def faultM (d : MDec) (cr0 cr4 : BitVec 64) : Bool :=
+def faultM (d : MDec) (cr0 cr4 xcr0 : BitVec 64) : Bool :=
   -- #NM: CR0.TS (bit 3)
   cr0.getLsbD 3 ||
   -- #UD (legacy SSE only): CR0.EM (bit 2) = 1 or CR4.OSFXSR (bit 9) = 0
   (d.enc = .legacy && (cr0.getLsbD 2 || !cr4.getLsbD 9)) ||
+  -- #UD (VEX/EVEX only): CR4.OSXSAVE (bit 18) = 0 or XCR0 lacks a required state component
+  (d.enc != .legacy && (!cr4.getLsbD 18 || xcr0 &&& xcr0Need d != xcr0Need d)) ||
   -- #UD: CPUID feature flag 0
   feature_flags_fn (features d) == 0
 
@@ -115,7 +127,7 @@ variable [SailChoice]
 operation, then `rip := pc + length`. -/
 def execM (pc : BitVec 64) (d : MDec) : SailM Unit := do
   let cr ← readReg Register.ctrs
-  if faultM d cr[0] cr[4] then x86_fault "(:ud/:nm, manual semantics)" else pure ()
+  if faultM d cr[0] cr[4] cr[16] then x86_fault "(:ud/:nm, manual semantics)" else pure ()
   match d.op with
   -- VMOVD (VEX-Encoded Version when Destination is an XMM Register):
   --   DEST[31:0] := SRC[31:0]; DEST[MAXVL-1:32] := 0

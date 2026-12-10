@@ -119,10 +119,13 @@ theorem sse_decode_rr {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (by decide) (by decide) (by decide), dispatch_0F]
   exact twobyte_modrm_run h hrip (p + 1) (fun k hk => hc k (by omega)) hadr hb1 hb2 hmp hcr hns _
 
-/-- The model's exception check for the legacy (non-VEX) SSE forms passes under `UserMode64`:
-CR0.TS = CR0.EM = 0 and CR4.OSFXSR = 1 (`userInitVal`), no LOCK prefix, and the feature flags are
-the constant 1. -/
-theorem chk_exc_legacy_run {σ : XState} (h : UserMode64 σ) (ty : String)
+/-- The model's exception check `chk_exc_fn ":LEGACY"` passes in any state whose `ctrs` has
+CR0 = `0x80050033` (TS = EM = 0) and CR4.OSFXSR = 1, whatever the other bits of CR4 and the
+other entries (XCR0 = `ctrs[16]` included) hold: no LOCK prefix, feature flags the constant 1. -/
+theorem chk_exc_legacy_run_of_ctrs {σ : XState} {c : Vector (BitVec 64) 17}
+    (hc : σ.regs.get? .ctrs = some c) (h0 : c[0] = 0x8005_0033)
+    (hos : (_get_cr4bits_osfxsr (Mk_cr4bits (Sail.BitVec.zeroExtend (loghead_bits 22 c[4]) 33))
+      == 0#1) = false) (ty : String)
     (hty : (ty == ":TYPE-VEX-GPR" || ty == ":TYPE-13") = false) (ff : List String)
     {pf : BitVec 52} (hlck : _get_prefixes_lck pf = 0) (rex op modrm sib : BitVec 8) :
     (chk_exc_fn ":LEGACY" ty ff .Mode_64bit pf rex op modrm sib).run σ = .ok () σ := by
@@ -131,13 +134,23 @@ theorem chk_exc_legacy_run {σ : XState} (h : UserMode64 σ) (ty : String)
     induction ff with
     | nil => rfl
     | cons x xs ih => simp [feature_flags_fn, feature_flag_fn, ih]
+  have h0' : c[0]! = 0x8005_0033 := by rw [← h0]; simp
+  have h4' : c[4]! = c[4] := by simp
+  have hts : (_get_cr0bits_ts (Mk_cr0bits (loghead_bits 32 (0x8005_0033 : BitVec 64))) == 1#1)
+    = false := by decide
+  have hem : (_get_cr0bits_em (Mk_cr0bits (loghead_bits 32 (0x8005_0033 : BitVec 64))) == 1#1)
+    = false := by decide
   simp only [chk_exc_fn, h1, Bool.false_and, hty, Bool.false_eq_true, ↓reduceIte, run_bind,
-    readReg_run h.ctrs, hlck, hff]
-  have hos : (_get_cr4bits_osfxsr (Mk_cr4bits (Sail.BitVec.zeroExtend (loghead_bits 22
-      (#[2147811379, 0, 0, 0, 1568, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] : Array (BitVec 64))[4])
-      33)) == 0#1) = false := by decide
-  simp +decide only [readReg_run h.ctrs, getElem!_pos, Vector.getElem_mk, ↓reduceIte,
-    run_bind, hos, Bool.and_false, Bool.false_eq_true]
+    readReg_run hc, hlck, hff, h0', h4', hos, hts, hem, Bool.and_false]
   rfl
+
+/-- The model's exception check for the legacy (non-VEX) SSE forms passes under `UserMode64`:
+CR0.TS = CR0.EM = 0 and CR4.OSFXSR = 1 (`userInitVal`), no LOCK prefix, and the feature flags are
+the constant 1. -/
+theorem chk_exc_legacy_run {σ : XState} (h : UserMode64 σ) (ty : String)
+    (hty : (ty == ":TYPE-VEX-GPR" || ty == ":TYPE-13") = false) (ff : List String)
+    {pf : BitVec 52} (hlck : _get_prefixes_lck pf = 0) (rex op modrm sib : BitVec 8) :
+    (chk_exc_fn ":LEGACY" ty ff .Mode_64bit pf rex op modrm sib).run σ = .ok () σ :=
+  chk_exc_legacy_run_of_ctrs h.ctrs rfl (by decide) ty hty ff hlck rex op modrm sib
 
 end KrakenRefinement.Model.Sse

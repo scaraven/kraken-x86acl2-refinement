@@ -129,11 +129,6 @@ end Kraken
 
 variable [SailChoice]
 
-omit [SailChoice] in
-theorem faultM_user' (d : MDec) : faultM d (#v[0x8005_0033, 0, 0, 0, 0x620, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0] : Vector (BitVec 64) 17)[0] (#v[0x8005_0033, 0, 0, 0, 0x620, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0] : Vector (BitVec 64) 17)[4] = false := faultM_user d
-
 /-- `execM` of `vmovd`/`vmovq xmm, r` under `UserMode64`. -/
 theorem execM_run_toXmm {σ : XState} (hU : UserMode64 σ) {Z : Vector (BitVec 512) 32}
     (hz : σ.regs.get? .zmms = some Z) (pc : BitVec 64) (d : MDec) {w64 : Bool}
@@ -142,7 +137,7 @@ theorem execM_run_toXmm {σ : XState} (hU : UserMode64 σ) {Z : Vector (BitVec 5
     (execM pc d).run σ = .ok () { σ with regs := ((σ.regs.insert .zmms
       (if w64 then setZero Z d.reg v else setZero Z d.reg (v.extractLsb' 0 32))).insert .rip
       (pc + BitVec.ofNat 64 d.len)) } := by
-  simp only [execM, run_bind, readReg_run hU.ctrs, faultM_user', Bool.false_eq_true, ↓reduceIte,
+  simp only [execM, run_bind, readReg_run hU.ctrs, faultM_user_ctrs, Bool.false_eq_true, ↓reduceIte,
     hop, rgfi_run, hg, readReg_run hz]
   cases w64 <;> simp only [Bool.false_eq_true, ↓reduceIte, writeReg_run, run_bind]
 
@@ -154,7 +149,7 @@ theorem execM_run_fromXmm {σ : XState} (hU : UserMode64 σ) {Z : Vector (BitVec
       (if w64 then (zmmAt Z d.reg).extractLsb' 0 64
         else (((zmmAt Z d.reg).extractLsb' 0 64).extractLsb' 0 32).setWidth 64)).insert .rip
       (pc + BitVec.ofNat 64 d.len)) } := by
-  simp only [execM, run_bind, readReg_run hU.ctrs, faultM_user', Bool.false_eq_true, ↓reduceIte,
+  simp only [execM, run_bind, readReg_run hU.ctrs, faultM_user_ctrs, Bool.false_eq_true, ↓reduceIte,
     hop, readReg_run hz, write_rgfi_run _ _ hU.log_register_writes, writeReg_run]
 
 section Post

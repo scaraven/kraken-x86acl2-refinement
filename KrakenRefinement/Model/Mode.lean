@@ -43,7 +43,7 @@ theorem _root_.KrakenRefinement.UserMode64.seg_visibles :
     σ.regs.get? .seg_visibles = some #v[0, 0x33, 0x2B, 0, 0, 0] :=
   h.pinned (r := .seg_visibles) (by simp [Pinned, tracked])
 theorem _root_.KrakenRefinement.UserMode64.ctrs : σ.regs.get? .ctrs =
-    some #v[0x8005_0033, 0, 0, 0, 0x620, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] :=
+    some #v[0x8005_0033, 0, 0, 0, 0x4_0620, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x2E7] :=
   h.pinned (r := .ctrs) (by simp [Pinned, tracked])
 
 end Pins
