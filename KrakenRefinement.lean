@@ -461,3 +461,5 @@ import KrakenRefinement.Ext.T3Witness
 import KrakenRefinement.Model.Forms.NarrowMov.MovOI
 import KrakenRefinement.Sim.Forms.NarrowMov.MovRI
 import KrakenRefinement.Sim.Forms.NarrowMovx.Mem
+import KrakenRefinement.Model.Forms.NarrowMov.CmovMem
+import KrakenRefinement.Sim.Forms.NarrowMov.CmovMem

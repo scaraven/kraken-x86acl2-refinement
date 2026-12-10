@@ -2194,3 +2194,9 @@ end ConcreteT3b
 #check_std_axioms KrakenRefinement.Sim.NarrowMovx.instrSim_movx8M16
 #check_std_axioms KrakenRefinement.Sim.NarrowMovx.instrSim_movzx8M16
 #check_std_axioms KrakenRefinement.Sim.NarrowMovx.instrSim_movsx8M16
+-- Stage T3, pass 2: `cmovcc r16, word [m]`, any operand at address size 64.
+#check_std_axioms KrakenRefinement.Model.NarrowMov.ncmov16m_exec_run
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.cmov16M_instrEffect
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.cmov66_mp
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.ld_val16
+#check_std_axioms KrakenRefinement.Sim.NarrowMov.instrSim_cmov16M
