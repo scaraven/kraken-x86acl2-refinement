@@ -130,6 +130,12 @@ def decodeVexBody (b : Nat → Option (BitVec 8)) (R B W L : Bool) (vRaw : BitVe
   | 0x6E, 1 => if !L && vRaw = 0xF then some (mk (.vmovToXmm W) 4 0 (p + 2)) else none
   | 0x7E, 1 => if !L && vRaw = 0xF then some (mk (.vmovFromXmm W) 4 0 (p + 2)) else none
   | 0x7E, 2 => if !L && !W && vRaw = 0xF then some (mk .vmovqXmm 4 0 (p + 2)) else none
+  -- VMOVQ xmm1/m64, xmm2 (VEX.128.66.0F.WIG D6 /r, operand encoding MR): the destination is
+  -- ModRM.r/m, the source ModRM.reg; recorded with the two fields exchanged, so that `reg` is the
+  -- destination as for `7E`
+  | 0xD6, 1 =>
+    if !L && !W && vRaw = 0xF then some { mk .vmovqXmm 4 0 (p + 2) with reg := rm, rm := reg }
+    else none
   | 0x72, 1 =>
     if !W && regOf m = 2 then do some (mk .vpsrld (if L then 8 else 4) (← b (p + 2)) (p + 3))
     else none
