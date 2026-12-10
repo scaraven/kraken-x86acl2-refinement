@@ -269,7 +269,7 @@ these operations; §1.7 lists the rest.
 
 | group | item | why |
 |---|---|---|
-| D | `pshufb palignr pblendw sha256rnds2 sha256msg1 sha256msg2 adcx adox` | 0F 38 / 0F 3A → `unimplemented_three_byte_opcode` (`TwoByte:3152/3166`), which is `x86_model_error` (a gap in the translator's slice, see below) |
+| D | `pshufb palignr pblendw sha256rnds2 sha256msg1 sha256msg2 adcx adox` | 0F 38 / 0F 3A → `unimplemented_three_byte_opcode` (`TwoByte:3152/3166`), which is `x86_model_error` (a gap in the translator's slice, see below; round 4 stage U1 closed it, so `adcx`/`adox` left group D: stage P5 proved them, [EXTEND-4.md](EXTEND-4.md)) |
 | D | `subps addps` | 0F 58/5C → `unimplemented_x86_addps…` (`TwoByte:4173/4663`); VEX 58/5C → model_error (a gap in the translator's slice, see below) |
 | D | `vmovIn vmovOut vmovq` (vmovd/vmovq) | VEX 0F 6E/7E/D6 → model_error (`brief/tools/vex0f.txt`) |
 | D | `vpsrld` | VEX 0F 72 → model_error |
@@ -284,7 +284,10 @@ translator's slice of ACL2 x86isa, not instructions missing from ACL2:
   reaches them: the 0F 38 / 0F 3A maps go to the stub
   `unimplemented_three_byte_opcode_decode_and_execute` (`Out/OpcodeExt.lean:236`), a
   `x86_model_error`. The same stub stops `pshufb`, `palignr`, `pblendw` and the SHA
-  instructions.
+  instructions. (Round 4: stage U1 translated the three-byte maps and removed the stub, so
+  `adcx`/`adox` now execute in the model, and stage P5 proved their 8 cells in `S_ext`;
+  `pshufb`, `palignr`, `pblendw` and the SHA instructions still fail, because ACL2 x86isa has
+  none of them; [EXTEND-4.md](EXTEND-4.md), "Stage U1 as landed" and "Stage P5 as landed".)
 - legacy `addps`/`subps` are implemented in ACL2 x86isa through its RTL floating-point library,
   which the translator cannot handle, so the translation has the stub
   `unimplemented_x86_addps_subps_mulps_divps_maxps_minps_op_en_rm` (`Out/Auxiliary.lean:182`).

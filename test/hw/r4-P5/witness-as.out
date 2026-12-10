@@ -1,0 +1,15 @@
+$ cat adxw.s
+.intel_syntax noprefix
+adcx rax, rbx
+adox r9d, ecx
+adcx rdx, qword ptr [0x600000]
+adox esi, dword ptr [rbx + 0x600007]
+$ as --64 adxw.s -o adxw.o && objdump -d -M intel adxw.o
+GNU assembler (GNU Binutils for Ubuntu) 2.42
+0000000000000000 <.text>:
+   0:	66 48 0f 38 f6 c3    	adcx   rax,rbx
+   6:	f3 44 0f 38 f6 c9    	adox   r9d,ecx
+   c:	66 48 0f 38 f6 14 25 	adcx   rdx,QWORD PTR ds:0x600000
+  13:	00 00 60 00 
+  17:	f3 0f 38 f6 b3 07 00 	adox   esi,DWORD PTR [rbx+0x600007]
+  1e:	60 00 

@@ -119,6 +119,7 @@ theorem feat_p1 : ∀ i, Sim.PushPop.S_p1 i → featuresNeeded i ⊆ [] := by
 
 theorem feat_p1a32 : ∀ i, Sim.PushPop.S_p1a32 i → featuresNeeded i ⊆ [] := by
 theorem feat_p2BtcMR : ∀ i, Sim.P2.S_p2BtcMR i → featuresNeeded i ⊆ [] := by
+theorem feat_adx : ∀ i, Sim.Adx.S_adx i → featuresNeeded i ⊆ [.adx] := by
   feat_guard
 
 end KrakenRefinement.Features

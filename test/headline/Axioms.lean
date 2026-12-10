@@ -136,6 +136,8 @@ import KrakenRefinement.Sim.Forms.PushPop.Sound32
 import KrakenRefinement.Ext.P1A32Witness
 import KrakenRefinement.Ext.P2BtcMR
 import KrakenRefinement.Ext.P2BtcMRWitness
+import KrakenRefinement.Ext.Adx
+import KrakenRefinement.Ext.AdxWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -3292,3 +3294,85 @@ end ConcreteP1A32
 #check_std_axioms KrakenRefinement.Ext.p2BtcMRImage_check
 #check_std_axioms KrakenRefinement.Ext.p2BtcMR_run
 #check_std_axioms KrakenRefinement.Ext.headline_ext_p2BtcMR_witness
+-- Round 4 stage P5: `adcx`/`adox` (`S_adx`, ADX feature)
+#check_std_axioms KrakenRefinement.Model.Adx.dispatch_adcx
+#check_std_axioms KrakenRefinement.Model.Adx.dispatch_adox
+#check_std_axioms KrakenRefinement.Model.Adx.dispatch_adcx_run
+#check_std_axioms KrakenRefinement.Model.Adx.dispatch_adox_run
+#check_std_axioms KrakenRefinement.Model.Adx.adx_decode_facts
+#check_std_axioms KrakenRefinement.Model.Adx.threebyte_F6_run
+#check_std_axioms KrakenRefinement.Model.Adx.decode_adx
+#check_std_axioms KrakenRefinement.Model.Adx.gpr_adcx_adox_spec_8_run
+#check_std_axioms KrakenRefinement.Model.Adx.gpr_adcx_adox_spec_4_run
+#check_std_axioms KrakenRefinement.Model.Adx.adx64_exec_run
+#check_std_axioms KrakenRefinement.Model.Adx.adx32_exec_run
+#check_std_axioms KrakenRefinement.Sim.Adx.adcx64_instrEffect
+#check_std_axioms KrakenRefinement.Sim.Adx.adcx32_instrEffect
+#check_std_axioms KrakenRefinement.Sim.Adx.adcxM64_instrEffect
+#check_std_axioms KrakenRefinement.Sim.Adx.adcxM32_instrEffect
+#check_std_axioms KrakenRefinement.Sim.Adx.adox64_instrEffect
+#check_std_axioms KrakenRefinement.Sim.Adx.adox32_instrEffect
+#check_std_axioms KrakenRefinement.Sim.Adx.adoxM64_instrEffect
+#check_std_axioms KrakenRefinement.Sim.Adx.adoxM32_instrEffect
+#check_std_axioms KrakenRefinement.Sim.Adx.rflagsMerge_cf
+#check_std_axioms KrakenRefinement.Sim.Adx.rflagsMerge_of
+#check_std_axioms KrakenRefinement.Sim.Adx.adx_carry
+#check_std_axioms KrakenRefinement.Sim.Adx.instrSim_adcxRR64
+#check_std_axioms KrakenRefinement.Sim.Adx.instrSim_adcxRR32
+#check_std_axioms KrakenRefinement.Sim.Adx.instrSim_adoxRR64
+#check_std_axioms KrakenRefinement.Sim.Adx.instrSim_adoxRR32
+#check_std_axioms KrakenRefinement.Sim.Adx.instrSim_adcxRM64Any
+#check_std_axioms KrakenRefinement.Sim.Adx.instrSim_adcxRM32Any
+#check_std_axioms KrakenRefinement.Sim.Adx.instrSim_adoxRM64Any
+#check_std_axioms KrakenRefinement.Sim.Adx.instrSim_adoxRM32Any
+#check_std_axioms KrakenRefinement.Sim.Adx.instrSim_adx
+#check_std_axioms KrakenRefinement.Sim.Adx.Classify.adxB_sound
+#check_std_axioms KrakenRefinement.Ext.adx_le_ext
+#check_std_axioms KrakenRefinement.Ext.progIn_ext_of_adx
+#check_std_axioms KrakenRefinement.Ext.adxProg_progIn
+#check_std_axioms KrakenRefinement.Ext.adxProg_encodes
+#check_std_axioms KrakenRefinement.Ext.adx_narrow_unencodable
+#check_std_axioms KrakenRefinement.Ext.adx_aw32_encodable
+#check_std_axioms KrakenRefinement.Ext.adx_not_upstreamOp
+#check_std_axioms KrakenRefinement.Ext.A_not_upstreamOp
+#check_std_axioms KrakenRefinement.Ext.extX_not_upstreamOp
+#check_std_axioms KrakenRefinement.Ext.not_extX_upstream_ops
+#check_std_axioms KrakenRefinement.Ext.notVex_adx
+#check_std_axioms KrakenRefinement.Ext.ext_not_vex
+#check_std_axioms KrakenRefinement.Features.feat_adx
+#check_std_axioms KrakenRefinement.Features.features_A
+#check_std_axioms KrakenRefinement.Features.features_ext
+#check_std_axioms KrakenRefinement.Features.features_extX
+#check_std_axioms KrakenRefinement.Features.features_extX_low
+#check_std_axioms KrakenRefinement.Features.features_extM
+#check_std_axioms KrakenRefinement.Features.adcx_ext_adx
+#check_std_axioms KrakenRefinement.Features.features_ext_adx_attained
+#check_std_axioms KrakenRefinement.Features.features_extX_low_adx_attained
+#check_std_axioms KrakenRefinement.Features.features_extX_adx_attained
+#check_std_axioms KrakenRefinement.Features.features_extM_adx_attained
+#check_std_axioms KrakenRefinement.Features.features_extM_low_adx_attained
+#check_std_axioms KrakenRefinement.Ext.adx_wf
+#check_std_axioms KrakenRefinement.Ext.adxImage_check
+#check_std_axioms KrakenRefinement.Ext.adx_encodable
+#check_std_axioms KrakenRefinement.Ext.adxHost_progIn
+#check_std_axioms KrakenRefinement.Ext.adx_end
+#check_std_axioms KrakenRefinement.Ext.adx_codeDisjoint
+#check_std_axioms KrakenRefinement.Ext.startAdx_R
+#check_std_axioms KrakenRefinement.Ext.adx_step_0
+#check_std_axioms KrakenRefinement.Ext.adx_step_1
+#check_std_axioms KrakenRefinement.Ext.adx_step_2
+#check_std_axioms KrakenRefinement.Ext.adx_step_3
+#check_std_axioms KrakenRefinement.Ext.adx_run
+#check_std_axioms KrakenRefinement.Ext.headline_ext_adx_witness
+#check_std_axioms KrakenRefinement.headline_ext
+#check_std_axioms KrakenRefinement.headline_extX
+#check_std_axioms KrakenRefinement.headline_extM
+#check_std_axioms KrakenRefinement.instrSim_A
+#check_axioms_le KrakenRefinement.Ext.adxProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.adxB_rejects [propext]
+#check_axioms_le KrakenRefinement.Ext.adxWProg_classified [propext]
+section ConcreteAdx
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_adx_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteAdx

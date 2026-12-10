@@ -1159,12 +1159,12 @@ pin it would not fire. The forms with manual semantics in a proved set are all
 doc/design/EXTEND-4.md "Stage F as landed") lists the CPUID features an instruction needs beyond
 baseline x86-64, and the following theorems say which features each proved set can use:
 `features_xmss` and `features_xmss3a20` (`S_xmss`, `S_xmss3a20`: none), `features_ext` (`S_ext`:
-at most BMI1, LZCNT, POPCNT; the BMI2 forms are in `S_C`, so only in `S_extX`), `features_extX_low`
-(`S_extX` with `usesHighVex i = false`: at most BMI1, LZCNT, POPCNT, BMI2, AVX, AVX2) and
-`features_extM` (all of `S_extM`, no hypothesis: at most those and SSSE3, SSE4.1, SHA, AVX512F,
-AVX512VL, each needed even with `usesHighVex i = false`), with one lemma per batch and every
-feature of each bound attained
-(`features_*_attained`). `usesHighVex i` says that a VEX-form operation has a register among
+at most BMI1, LZCNT, POPCNT and, since stage P5, ADX; the BMI2 forms are in `S_C`, so only in
+`S_extX`), `features_extX_low` (`S_extX` with `usesHighVex i = false`: at most BMI1, LZCNT,
+POPCNT, BMI2, AVX, AVX2 and ADX) and `features_extM` (all of `S_extM`, no hypothesis: at most
+those and SSSE3, SSE4.1, SHA, AVX512F, AVX512VL, each needed even with `usesHighVex i = false`),
+with one lemma per batch and every feature of each bound attained (`features_*_attained` for
+every feature but ADX, `features_*_adx_attained` for all of them, ADX included). `usesHighVex i` says that a VEX-form operation has a register among
 xmm/ymm16-31, which GNU as assembles as EVEX; `usesHighVex_of_encodable` proves that every
 instruction of a program `Encodable` under `Enc.encX` has `usesHighVex i = false`, so
 `features_extX_low` holds for every program the `headline_extX` hypotheses admit (the EVEX-only
@@ -1176,6 +1176,17 @@ specification and from GNU as 2.43). They are outside the frozen
 statements: the CPU-feature assumptions above are unchanged; the theorems make them checkable per
 batch. `test/hw/intel-probe/` is the probe for the `bsr r32` idealisation (and I-130) to be run on
 an Intel CPU.
+
+**ADX (round 4, stage P5).** `adcx` and `adox` (`66`/`F3 0F 38 F6`, 32 and 64 bits, register or
+address-size-64 memory source; batch `S_adx`, 8 cells) are in `S_ext`, so in `S_extX` and
+`S_extM`. They need the ADX feature (CPUID.(EAX=07H,ECX=0):EBX.ADX[bit 19]); without it they
+raise #UD. The model's dispatch checks `feature_flags_fn [":ADX"]`, which is 1 (§4.4), so a
+theorem about a program using them assumes a CPU with ADX, in addition to the assumptions
+above. The feature bounds of `features_A`, `features_ext`, `features_extX`, `features_extX_low`
+and `features_extM` now include ADX (the only statement changes of the stage, a set-growth
+change of kind (a)), attained by `adcx_ext_adx` (`features_*_adx_attained`); with this,
+every feature `featuresNeeded` knows is needed by some instruction of `S_extM`
+(doc/design/EXTEND-4.md, "Stage P5 as landed").
 
 ### 3.9 Signals and the red zone (extension; Kraken #92)
 

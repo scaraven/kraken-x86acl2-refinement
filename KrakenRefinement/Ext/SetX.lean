@@ -239,6 +239,7 @@ theorem notVex_p1 : ∀ i, Sim.PushPop.S_p1 i → ¬ Enc.IsVex i := by not_vex_g
 
 theorem notVex_p1a32 : ∀ i, Sim.PushPop.S_p1a32 i → ¬ Enc.IsVex i := by not_vex_guard
 theorem notVex_p2BtcMR : ∀ i, Sim.P2.S_p2BtcMR i → ¬ Enc.IsVex i := by not_vex_guard
+theorem notVex_adx : ∀ i, Sim.Adx.S_adx i → ¬ Enc.IsVex i := by not_vex_guard
 
 theorem notVex_rot816 : ∀ i, Sim.Rot816.S_rot816 i → ¬ Enc.IsVex i := by not_vex_guard
 
@@ -290,6 +291,7 @@ theorem ext_not_vex : ∀ i, S_ext i → ¬ Enc.IsVex i := by
     notVex_p2BtcMR,
     notVex_rot816,
     notVex_addr32,
-    notVex_string]
+    notVex_string,
+    notVex_adx]
 
 end KrakenRefinement.Ext
