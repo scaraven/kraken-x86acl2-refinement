@@ -19,6 +19,9 @@ register-register, loads, xmm stores), the memory forms at address size 64 (any 
 `S_vexA`) and at address size 32 with a base register or none (batch `S_addrAny32X`); out stay
 address size 16, a rip-relative operand at address size 32, the ymm stores (I-7), the W512 and
 memory-to-memory `vmovaps`/`vmovdqa` forms, and BMI2 at 8 or 16 bits.
+The ten conjuncts of `not_extX_vmova_out` are meant to cover every `vmovaps`/`vmovdqa` form on
+which `upstreamOpB` is true; no lemma checks this, so a batch that narrows `upstreamOpB` again
+must re-read both matches of `Ext/UpstreamOps/Guard.lean` against them.
 Every other form has no simulation proof, so none may be in an instruction set.
 `not_extX_upstream_ops` checks this against `S_extX`, the largest set (it contains `S_xmss`,
 `S_ext` and the AVX batches), so a later batch that admits one of them breaks its guard lemma.
