@@ -8,7 +8,7 @@ must be modelled or the pattern must not be intercepted"). Found by the round-1 
 
 ## What the SDM says
 
-Every VEX-encoded page of the stage cites an exception class of SDM Vol. 2 §2.8 (e.g. Type 5,
+Every VEX-encoded page of the stage cites an exception class of SDM Vol. 2 §2.5 (e.g. Type 5,
 Table 2-22, for `vmovd`/`vmovq`; Type 7, Table 2-24, for `vpsrld` by an immediate), whose VEX
 column lists **#UD if XCR0[2:1] != 11b or CR4.OSXSAVE[bit 18] = 0**; every EVEX page
 cites an EVEX class of §2.8 (e.g. E1, Table 2-44, for `vmovdqa32`; E4, Table 2-49, for
@@ -19,7 +19,7 @@ ZMM_Hi256, Hi16_ZMM state).
 For `vmovq xmm, xmm` (the `F3 0F 7E` / `66 0F D6` cell) the MOVQ page, as reproduced on
 felixcloutier.com/x86/movq, lists only "Other Exceptions: See Table 23-8" (the MMX table); the
 #UD for CR4.OSXSAVE = 0 / XCR0 on its VEX encodings comes from the general VEX rules of SDM Vol. 2
-§2.8 and Vol. 1 §14.3 (an AVX instruction requires OSXSAVE = 1 and XCR0[2:1] = 11b), not from a
+§2.5 and Vol. 1 §14.3 (an AVX instruction requires OSXSAVE = 1 and XCR0[2:1] = 11b), not from a
 class table on that page. The Type 5 / Table 2-22 citation above is the MOVD/MOVQ page.
 
 ## What the model state and the statements fix
@@ -79,7 +79,9 @@ twin statement: the existing statements keep their form, only `userInitVal .ctrs
   host (`test/hw/r4-S/run.out`). `Model.XsavePin.ctrs_pin_diff` states the exact change.
 * `faultM` (`KrakenRefinement/Manual/Exec.lean`) takes XCR0 as a fourth argument and raises #UD
   for VEX/EVEX when CR4.OSXSAVE = 0 or `xcr0 &&& xcr0Need d != xcr0Need d` (`xcr0Need`: `0x06`
-  for VEX, `0xE7` for EVEX, from SDM Vol. 2A §2.8 and Table 2-39 of §2.7.11.1, rev. 093).
+  for VEX, from the Type 4/5/7 tables of SDM Vol. 2A §2.5 (bits 2:1; Table 2-39's bit 0 is
+  architecturally 1); `0xE7` for EVEX, from the classes of §2.8 and Table 2-39 of §2.7.11.1;
+  rev. 093).
 * `faultM_user` (CR0 `0x80050033`, CR4 `0x40620`, XCR0 `0x2E7`) shows no form faults under the
   pin; `pinned_xsave_enabled` replaces `osxsave_gap`; `faultM_osxsave0`, `faultM_xcr0`,
   `execM_osxsave0`, `xstepM_osxsave0` and `vmovdqu32_xsave_faults` show the check is live,
@@ -89,6 +91,8 @@ twin statement: the existing statements keep their form, only `userInitVal .ctrs
   legacy cells would not.
 * Tested: `test/u2/ref/faults.py` (the fault table of the independent reference's README) agrees
   with `faultM` on all 131,584 points of a CR0/CR4/XCR0 grid; `test/hw/r4-S/PinCheck.lean`
-  runs `xstepM` on the 26 cells under four CR4/XCR0 values.
+  runs `xstepM` on 33 byte strings covering all 26 cells (both opcodes of `vmovq` xmm <- xmm, and
+  the 6F and 7F encodings of the six EVEX move cells) under four CR4/XCR0 values, 200 states each:
+  0 deviations from the SDM's expectation (`test/hw/r4-S/run.out`).
 
 The model's own VEX/EVEX paths still omit the check: issue I-160.

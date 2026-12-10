@@ -6,14 +6,16 @@ cpuid.0xd.0: eax(supported XCR0 lo)=0x2e7 edx=0x0
 cpuid.7.0: ecx.OSPKE[4]=1 ecx.UMIP[2]=1 ebx.FSGSBASE[0]=1 ebx.SMEP[7]=1 ebx.SMAP[20]=1
 # ctrs census: unchanged (13 lines)
 # PinCheck: variants pin / r3 / noz / noy
-manual-evex	6 forms	1200 cases	0 deviations
-manual-legacy	6 forms	1200 cases	0 deviations
-manual-vex	6 forms	1200 cases	0 deviations
+manual-evex	19 forms	13 cells	3800 cases	0 deviations
+manual-legacy	6 forms	6 cells	1200 cases	0 deviations
+manual-vex	8 forms	7 cells	1600 cases	0 deviations
 model-legacy	3 forms	600 cases	0 deviations
-model-vex	13 forms	2600 cases	0 deviations
-TOTAL	34 forms	6800 cases	0 deviations
+model-vex	8 forms	1600 cases	0 deviations
+model-vex-gpr	5 forms	1000 cases	0 deviations
+manual cells	26
+TOTAL	49 forms	9800 cases	0 deviations
 # self-test (manual-vex expected to run under r3): deviations reported
-TOTAL	34 forms	6800 cases	1200 deviations
+TOTAL	49 forms	9800 cases	1600 deviations
 # FaultGrid: faultM vs the SDM fault table
 vpternlogd/evex/16	4112	0 disagreements
 vpternlogd/evex/4	4112	0 disagreements

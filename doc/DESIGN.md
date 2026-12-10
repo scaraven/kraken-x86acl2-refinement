@@ -868,7 +868,10 @@ single definition replaces both (A-5).
 
 `userInit` is a literal register file, independent of any choice source. These are proposed
 values; milestone M2 tests them (§5) by checking that `x86_operation_mode` returns `Mode_64bit`
-and that every form in `S` runs. **Tested by SATISFIABILITY-2** (§5.6):
+and that every form in `S` runs. **Tested by SATISFIABILITY-2** (§5.6), for the round-3 pin
+(CR4 = `0x620`, XCR0 = 0; those runs predate round 4 stage S and were not repeated with the
+current pin; `lake build Lockstep3`, whose `buildσ` uses the current `userState`, is part of the
+gate):
 - R(s₀, σ₀) held in all 533 runs, and the pin held at every step;
 - at σ₀, under all three sources, `n64_bit_modep = true`, CPL = 3, and alignment checking is off.
 
@@ -977,9 +980,13 @@ slow), so witnesses must go through closed-form lemmas (§5.2). `csAttr_eq : csA
   Claim E's TCB (§4.2).
 - **The control bits Linux sets, and who reads them (round 4 stage S).** Every read of `ctrs` in
   the vendored model is listed by `test/hw/r4-S/ctrs_census.out`. On the paths of the proved
-  forms the model reads CR0.TS, CR0.EM, CR4.OSFXSR (`chk_exc_fn`, and the x87 escapes of
-  `one_byte_opcode_execute`) and CR0.AM (`alignment_checking_enabled_p`); the hand-written
-  semantics (`Manual/Exec.lean` `faultM`) reads CR0.TS, CR0.EM, CR4.OSFXSR, CR4.OSXSAVE and XCR0.
+  forms the model reads CR0.TS, CR0.EM, CR4.OSFXSR (`chk_exc_fn`) and CR0.AM
+  (`alignment_checking_enabled_p`), and no other `ctrs` reader; this rests on the census (a regex
+  scan) and on execution (`test/hw/r4-S/PinCheck.lean`), not on a theorem. The other readers of
+  these bits are off the proved paths: the x87 escapes of `one_byte_opcode_execute` (CR0.TS/EM,
+  under `":FPU"` feature tests) and the inline checks of `two_byte_opcode_execute` for EMMS,
+  FXSAVE/FXRSTOR, MOVQ2DQ/MOVDQ2Q (F3/F2 0F D6) and the HLE/RTM and XSAVE-family cells; the
+  hand-written semantics (`Manual/Exec.lean` `faultM`) reads CR0.TS, CR0.EM, CR4.OSFXSR, CR4.OSXSAVE and XCR0.
   The pin has the Linux values of all of them: TS = EM = 0 (eager FPU), AM = 1, OSFXSR = 1,
   OSXSAVE = 1 (CPUID.1:ECX.OSXSAVE[27] = 1 on the host), XCR0 = `0x2E7` (measured). CR0.MP/NE and
   CR4.OSXMMEXCPT are set and read by nobody. Bits the model reads only off the proved paths are
@@ -988,10 +995,12 @@ slow), so witnesses must go through closed-form lemmas (§5.2). `csAttr_eq : csA
   (RD/WRFSBASE), CR4.DE (MOV DR), CR4.PCE (RDPMC), CR4.OSXSAVE in the XSAVE-family opcodes,
   CR0.PE, and CR0.WP/CR4.SMEP/SMAP/CR3 (`ia32e_la_to_pa_without_tlb`, paging, unused in the app
   view). A user process cannot read CR4, so these values would be inferred, not measured; none
-  of them changes a step of a proved form. The model never reads XCR0 at a literal index and
+  of them changes a step of a proved form. One consequence: the pin has XCR0.PKRU = 1 (bit 9,
+  measured) with CR4.PKE = 0, a combination Linux never runs with; nothing on a proved path reads
+  either bit. The model never reads XCR0 at a literal index and
   never checks CR4.OSXSAVE/XCR0 for VEX/EVEX (I-160). `Model.XsavePin.chk_exc_fn_pin_agree` and
-  `alignment_checking_enabled_p_pin_agree` prove that the two `ctrs`-reading functions on the
-  proved paths have the same outcome under the round-3 pin (`ctrsR3`) and this one, and
+  `alignment_checking_enabled_p_pin_agree` prove that these two `ctrs`-reading functions have
+  the same outcome under the round-3 pin (`ctrsR3`) and this one, and
   `ctrs_pin_diff` states the exact change.
 - **Preservation.** A general "every `.ok` step preserves `UserMode64`" is false, because POPF
   sets TF and AC (`Out/PushAndPop.lean:285`). Preservation is therefore proved inside
@@ -1132,7 +1141,9 @@ immediate (AVX, AVX2), and EVEX `vmovdqu32`, `vmovdqa32`, `vprord`, `vpternlogd`
 but the model reports every feature present, so a theorem using these forms assumes a CPU with
 SSSE3, SSE4.1, SHA, AVX, AVX2, AVX512F and AVX512VL. Since round 4 stage S they also raise the
 SDM's VEX/EVEX #UD for CR4.OSXSAVE = 0 or XCR0 not enabling the state (XCR0[2:1] for VEX,
-XCR0[7:5] and [2:0] for EVEX; SDM Vol. 2A §2.8 exception classes and Table 2-39), reading CR4
+XCR0[7:5] and [2:0] for EVEX; SDM Vol. 2A §2.5 exception Types 4/5/7 for VEX, §2.8 classes
+E1/E4/E9NF and Table 2-39 of §2.7.11.1 for EVEX; the VEX mask follows the exception tables'
+bits 2:1, not Table 2-39's bit 0, which is architecturally 1), reading CR4
 (`ctrs[4]`, OSXSAVE is bit 18) and XCR0 (`ctrs[16]`, ACL2 x86isa's `*XCR0*` = 16). `R` pins
 CR4.OSXSAVE = 1 and XCR0 = 0x2E7 (§3.3), where none of them fires (`Manual.faultM_user`,
 `pinned_xsave_enabled`); with OSXSAVE = 0 every VEX/EVEX cell faults (`faultM_osxsave0`,
@@ -2381,7 +2392,7 @@ checked to type-check on upstream.
 
 **I-131. Hand-written semantics (`KrakenRefinement/Manual/`, round 3, stage U2): the VEX/EVEX #UD for CR4.OSXSAVE = 0 or XCR0 not enabling the state was not modelled. FOUND BY REVIEW; CLOSED (round 4 stage S, user decision 2026-12-10).** Round 3 pinned CR4.OSXSAVE = 0 and XCR0 = 0, so the 20 VEX/EVEX cells of `S_D` were proved in states where the SDM, and a CPU, raise #UD (`osxsave_gap`, removed). Stage S models the check in `faultM` and pins CR4.OSXSAVE = 1, XCR0 = 0x2E7 (§3.3); `pinned_xsave_enabled` replaces `osxsave_gap`. `issues/131-manual-osxsave-xcr0/`.
 
-**I-160. x86isa model (ACL2 x86isa 7b6e9d0703 and its translation): no VEX/EVEX #UD for CR4.OSXSAVE = 0 or XCR0 lacking the state (round 4, stage S). CONFIRMED (Lean, model execution); not observable on hardware.** `chk_exc_fn` reads neither, and the VEX/EVEX dispatchers call it with the context `":LEGACY"`; the model executes `vmovdqu xmm0, xmm1` with OSXSAVE = 0 and XCR0 = 0 (`Model.XsavePin.chk_exc_legacy_run_r3`; `test/hw/r4-S/`: 13 VEX forms, the same state under four CR4/XCR0 values). Harmless for the statements: the pin satisfies the SDM's condition. `issues/160-model-no-osxsave-ud/`.
+**I-160. x86isa model (ACL2 x86isa 7b6e9d0703 and its translation): no VEX/EVEX #UD for CR4.OSXSAVE = 0 or XCR0 lacking the state (round 4, stage S). CONFIRMED (Lean, model execution); not observable on hardware.** `chk_exc_fn` reads neither, and the VEX/EVEX dispatchers call it with the context `":LEGACY"`; Lean: the model's exception check of these forms passes with OSXSAVE = 0 and XCR0 = 0 (`Model.XsavePin.chk_exc_legacy_run_r3`, a fact about `chk_exc_fn`, not a whole step); execution: the model completes the step of `vmovdqu xmm0, xmm1` and 7 other VEX vector forms with OSXSAVE = 0 and XCR0 = 0 (`test/hw/r4-S/`: 8 VEX vector forms, the same state under four CR4/XCR0 values; the 5 VEX GPR forms of the same run, BMI1/BMI2 of exception Type 13, have no such #UD in the SDM, so the model is right there). Harmless for the statements: the pin satisfies the SDM's condition. `issues/160-model-no-osxsave-ud/`.
 
 ## 8. Decisions (one table; replaces round 0's Q1–Q4)
 

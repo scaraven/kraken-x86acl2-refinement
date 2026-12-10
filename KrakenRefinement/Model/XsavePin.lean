@@ -8,14 +8,16 @@ CR4 (`ctrs[4]`) from `0x620` to `0x40620` (CR4.OSXSAVE, bit 18, set) and XCR0 (`
 0 to `0x2E7`, the value `xgetbv` reads on the reference host. `ctrsR3` is the round-3 value and
 `ctrs_pin_diff` the exact difference.
 
-On the paths of the proved forms the vendored model reads `ctrs` in two functions only
-(`test/hw/r4-S/ctrs_census.out`): `chk_exc_fn` (CR0.TS, CR0.EM, CR4.OSFXSR) and
-`alignment_checking_enabled_p` (CR0.AM). Both give the same value or exception under the two
-pins (`chk_exc_fn_pin_agree`, `alignment_checking_enabled_p_pin_agree`); this is why every
-per-form proof of rounds 1-3 carried over unchanged, and the model step of every proved form is
-the same under both pins. The model reads CR4.OSXSAVE only for XSAVE-family opcodes and XCR0
-never at a literal index, so its VEX/EVEX paths raise no #UD for CR4.OSXSAVE = 0 or XCR0
-(issue I-160; `chk_exc_legacy_run_r3`).
+Of the model's `ctrs` readers (`test/hw/r4-S/ctrs_census.out`), two are on the paths of the
+proved forms: `chk_exc_fn` (CR0.TS, CR0.EM, CR4.OSFXSR) and `alignment_checking_enabled_p`
+(CR0.AM). Both give the same value or exception under the two pins (`chk_exc_fn_pin_agree`,
+`alignment_checking_enabled_p_pin_agree`); this is why every per-form proof of rounds 1-3 carried
+over unchanged. That no other reader is on a proved path (the x87 escapes and the inline checks
+of `two_byte_opcode_execute` are not), and hence that the model step of every proved form is the
+same under both pins, rests on the census (a regex scan) and on execution
+(`test/hw/r4-S/PinCheck.lean`); it is not a theorem here. The model reads CR4.OSXSAVE only for
+XSAVE-family opcodes and XCR0 never at a literal index, so its VEX/EVEX paths raise no #UD for
+CR4.OSXSAVE = 0 or XCR0 (issue I-160; `chk_exc_legacy_run_r3`).
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions

@@ -340,8 +340,11 @@ Each stage of round 4 is recorded in [doc/design/EXTEND-4.md](doc/design/EXTEND-
   (`Ext/T3StepWitness.lean`; 21 of 21 now). `test/hw/intel-probe/` is a one-file C probe for
   `bsr r32` with a zero source and for I-130 on an Intel CPU, with this host's output and what
   each Intel answer would mean; it has not been run on Intel. No defect found.
-- **Stage S (the fixed state is Linux's: CR4.OSXSAVE = 1, XCR0 = 0x2E7; "Stage S as landed").**
-  User decision: the pinned control state is what a Linux process on the reference host sees.
+- **Stage S (CR4.OSXSAVE and XCR0 are now Linux's: CR4.OSXSAVE = 1, XCR0 = 0x2E7; "Stage S as
+  landed").** User decision: pin the control state a Linux process on the reference host runs
+  under. CR0, CR4.OSFXSR, CR4.OSXSAVE and XCR0 now have Linux's values; the other CR4 bits Linux
+  sets (UMIP, FSGSBASE, SMEP, SMAP, PKE, PGE, ...) are read by no proved path (by a census of
+  the model's `ctrs` reads) and stay 0 (DESIGN §3.3), so the pin is not the whole state of a Linux process.
   `userInitVal .ctrs` changes in two entries, CR4 `0x620` -> `0x40620` and XCR0 `0` -> `0x2E7`
   (measured with `xgetbv`; another XCR0 is another instance). The headline statements keep their
   text. The hand-written semantics now raises the SDM's VEX/EVEX #UD for CR4.OSXSAVE = 0 or a
@@ -349,7 +352,7 @@ Each stage of round 4 is recorded in [doc/design/EXTEND-4.md](doc/design/EXTEND-
   (`faultM_osxsave0`, `xstepM_osxsave0`); I-131 is closed. The model's two `ctrs`-reading checks
   on the proved paths give the same outcome under the old and new pin
   (`Model.XsavePin.chk_exc_fn_pin_agree`), so no per-form proof changed. New model issue I-160:
-  x86isa never raises this #UD for the VEX forms it executes (harmless under the pin). No new
+  x86isa never raises this #UD for the VEX vector forms it executes (harmless under the pin). No new
   cells, no Kraken defect.
 
 ## Design

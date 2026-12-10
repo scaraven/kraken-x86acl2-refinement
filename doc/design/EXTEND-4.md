@@ -649,8 +649,11 @@ def faultM (d : MDec) (cr0 cr4 xcr0 : BitVec 64) : Bool :=
   feature_flags_fn (features d) == 0
 ```
 
-Sources of the masks: the VEX exception classes of SDM Vol. 2A §2.8 (Types 4, 5, 7: Tables 2-21,
-2-22, 2-24) list "#UD If XCR0[2:1] ≠ '11b'. If CR4.OSXSAVE[bit 18]=0."; the EVEX classes (E1,
+Sources of the masks: the VEX exception classes of SDM Vol. 2A §2.5 (Types 4, 5, 7: §2.5.4,
+§2.5.5, §2.5.7, Tables 2-21, 2-22, 2-24) list "#UD If XCR0[2:1] ≠ '11b'. If CR4.OSXSAVE[bit
+18]=0.", so the VEX mask is bits 2:1 (0x06); Table 2-39 writes "xxxxx111b" for VEX, which also
+names bit 0, but XCR0 bit 0 is architecturally always 1 (XSETBV with bit 0 = 0 raises #GP), so
+the two masks agree on every reachable XCR0. The EVEX classes of §2.8 (E1,
 E4, E9NF) list "#UD If CR4.OSXSAVE[bit 18]=0" and "State requirement, Table 2-39 not met", and
 Table 2-39 (§2.7.11.1, rev. 093 `325462-093US`) requires XCR0[7:0] = 111xx111b for EVEX at
 every vector length. The independent reference's fault table (sdm-ref/README.md) says the same.
@@ -681,20 +684,24 @@ proof of `Model.Sse.chk_exc_legacy_run` (statement unchanged) now goes through t
 
 * `Model.XsavePin.ctrs_pin_diff`: `userInitVal .ctrs = (ctrsR3.set 4 (ctrsR3[4] ||| 1 <<< 18)).set
   16 0x2E7`, where `ctrsR3` is the round-3 value: exactly two entries change.
-* On the proved paths the model reads `ctrs` only in `chk_exc_fn` (CR0.TS, CR0.EM, CR4.OSFXSR) and
-  `alignment_checking_enabled_p` (CR0.AM) (`test/hw/r4-S/ctrs_census.out`: all 9 definitions of
-  the model that read `ctrs`; CR4.OSXSAVE only in `two_byte_opcode_execute`, for five
-  XSAVE-family cells of 0F 01 and 0F AE; `ctrs[16]` never at a literal index). The lemma family
+* Of the model's `ctrs` readers (`test/hw/r4-S/ctrs_census.out`: all 9 definitions of the model
+  that read `ctrs`; CR4.OSXSAVE only in `two_byte_opcode_execute`, for five XSAVE-family cells of
+  0F 01 and 0F AE; `ctrs[16]` never at a literal index), two are on the proved paths: `chk_exc_fn`
+  (CR0.TS, CR0.EM, CR4.OSFXSR) and `alignment_checking_enabled_p` (CR0.AM). The others are off
+  them: the x87 escapes of `one_byte_opcode_execute`, the inline checks of
+  `two_byte_opcode_execute` (EMMS, FXSAVE/FXRSTOR, MOVQ2DQ/MOVDQ2Q, HLE/RTM, XSAVE family, UMIP
+  and FSGSBASE cells), paging, MOV CRn and `__SetConfig`. The lemma family
   `chk_exc_fn_pin_agree` (every context, type, feature list, prefix and opcode) and
   `alignment_checking_enabled_p_pin_agree` proves these two have the same outcome under both
-  pins. So the model step of every proved form is the same under both pins; this is why no
-  per-form proof changed (the only proof edits are in `Sse/Decode.lean`, `Manual/Sim/Common.lean`
+  pins. That the model step of every proved form is therefore the same under both pins rests on
+  the census (a regex scan) and on execution (below), **not on a theorem**: no lemma states that
+  no other reader is reached. It is why no per-form proof changed (the only proof edits are in `Sse/Decode.lean`, `Manual/Sim/Common.lean`
   and `Manual/Sim/VmovGpr.lean`, where the literal appeared). A whole-step equation for every
   instruction is not stated: the model step does read CR4.OSXSAVE (XSAVE family), so it is false
   in general, and a per-form version would restate every form's step lemma.
-  `test/hw/r4-S/PinCheck.lean` checks it by execution: 16 model forms (13 VEX: moves, `vpaddd`,
-  BMI1/BMI2, `vzeroupper`; 3 legacy SSE), 200 states each, identical model outcomes under four
-  CR4/XCR0 values.
+  `test/hw/r4-S/PinCheck.lean` checks it by execution: 16 model forms (8 VEX vector forms: moves,
+  `vpaddd`, `vzeroupper`; 5 VEX GPR forms: BMI1/BMI2; 3 legacy SSE), 200 states each, identical
+  model outcomes under four CR4/XCR0 values.
 * Manual semantics: `faultM_old_pin`: under the round-3 pin `faultM d = (d.enc != .legacy)`, i.e.
   the 6 legacy cells behave as before and the 20 VEX/EVEX cells now fault there; under the new pin
   none faults (`faultM_user`). So every `xstepM` step proved in round 3 is the same step now.
@@ -730,9 +737,12 @@ proof of `Model.Sse.chk_exc_legacy_run` (statement unchanged) now goes through t
 All on the reference host, at the stage's head, `WORK` in the run directory.
 
 * `test/hw/r4-S/run.sh WORK 200 > test/hw/r4-S/run.out`: `xgetbv` as above; the census is
-  unchanged; PinCheck, 34 forms x 200 states x 4 variants: model-vex 13 forms 2,600 cases,
-  model-legacy 3 / 600, manual-legacy 6 / 1,200, manual-vex 6 / 1,200, manual-evex 6 / 1,200,
-  **0 deviations** (self-test: 1,200 reported); FaultGrid vs `test/u2/ref/faults.py` (the SDM
+  unchanged; PinCheck, 49 forms x 200 states x 4 variants: model-vex (VEX vector forms) 8 forms
+  1,600 cases, model-vex-gpr (BMI1/BMI2, Type 13) 5 / 1,000, model-legacy 3 / 600, manual-legacy
+  6 forms (6 cells) / 1,200, manual-vex 8 forms (7 cells) / 1,600, manual-evex 19 forms (13
+  cells) / 3,800, **0 deviations**; the 33 manual byte strings cover all 26 cells of `S_D`
+  (`check.py` prints "manual cells 26"; the extra strings are the second opcode of `vmovq` xmm
+  <- xmm and the 7F store-form encodings of the six EVEX move cells) (self-test: 1,600 reported); FaultGrid vs `test/u2/ref/faults.py` (the SDM
   fault table of the independent reference's README, transcribed): 32 decoded forms x 4 CR0 x 4
   CR4 x 257 XCR0 = 131,584 points, **0 disagreements** (self-test without the EVEX XCR0
   condition: 19,152 reported).
@@ -745,7 +755,11 @@ All on the reference host, at the stage's head, `WORK` in the run directory.
   `test/hw/vex/mem/run_vexmem.sh` (324 agree, 108 I-7), `test/hw/s1/run_bmi2.sh` (1,040 agree,
   model = Kraken 1,040), `test/hw/s5/mulx/run.sh` (216 agree, model = Kraken 216),
   `test/hw/s5/vpaddd/run.sh` (324 agree), `test/hw/s7/vec/run.sh` (170 agree, 30 gp-I9),
-  `test/hw/t2/vec/run.sh` (528 agree, 84 gp-I9, 28 I-7). The CPU side always ran with Linux's
+  `test/hw/t2/vec/run.sh` (528 agree, 84 gp-I9, 28 I-7), `test/hw/t2/a32/run.sh` (VEX and
+  BMI2 memory forms at address size 32: 690 agree, 90 gp-I9, 20 I-7, 0 FAIL; self-test 710 FAIL;
+  added in fix round 1). Not rerun: the legacy SSE suites (`test/hw/sse/`, `sse/arith`,
+  `sse/mem`; no VEX/EVEX form), `test/hw/s1/run.sh` (scalar) and `test/hw/u2/align/` (Kraken vs
+  CPU only, no model side). The CPU side always ran with Linux's
   state, so nothing changed there; the model side reads neither OSXSAVE nor XCR0 (I-160), and the
   manual side now checks both and passes under the pin.
 
@@ -760,7 +774,12 @@ inferred rather than measured, and none of them changes a step of a proved form.
 ### Docs outside this stage's sections that are stale (for the coordinator)
 
 * README.md "Bugs found" table, row I-131: still says OPEN; it is closed (DESIGN §7). I-160 has no
-  row.
+  row. README.md round-3 bullet (lines 295-297): "decision needed: I-131 ... `R` pins both to 0",
+  now historical.
+* doc/DESIGN.md §5.5/§5.6 cite the SATISFIABILITY / SATISFIABILITY-2 lockstep runs as evidence
+  for the frozen `R`; those runs used the round-3 pin (CR4 = `0x620`, XCR0 unchecked;
+  `doc/evidence/SATISFIABILITY-2.md:44`) and were not repeated. §3.3 now says so; §5.5/§5.6 need
+  the same sentence (`Lockstep3`'s `buildσ` uses the current `userState` and is in the gate).
 * doc/design/EXTEND-3.md (lines 103-106, 1302-1305, 1389, 1448-1451) and EXTEND-ABC.md (lines
   1107-1114) mention `osxsave_gap` / CR4 = 0x620 as current; historical text, left unchanged.
 * `satisfiability/` (round-1/2 harness, not built by the gate) hard-codes CR4 = 0x620 in its
@@ -773,3 +792,14 @@ inferred rather than measured, and none of them changes a step of a proved form.
 
 * No whole-step "old = new" theorem for every instruction (see above; false in general).
 * The CR4 bits Linux sets but no proved path reads are not pinned to Linux's values (see above).
+* Known debt (fix round 1): `Manual/OldPin.lean` has private lemmas (about 75 lines) that copy
+  the proofs of existing fetch/EVEX-dispatch lemmas with `FetchPins` for `UserMode64`:
+  `x86_operation_mode_run'` (of `Model/Mode.lean`), `rme08_fetch_run'` and
+  `get_prefixes_opcode_run'` (of `Model/Fetch.lean`), `pre_62_run'` (the byte-62 prefix scan,
+  after `pre_none_run`) and `xstep_none_evex'` (of `Manual/Sim/EvexDispatch.lean`, which also
+  inlines `fde_evex_run`). They can drift from the originals when the model is regenerated. The
+  cure keeps every statement: state the `FetchPins` versions next to the originals and derive the
+  `UserMode64` ones through `FetchPins.of_userMode`,
+  as `chk_exc_legacy_run` is derived from `chk_exc_legacy_run_of_ctrs`. Not done here because
+  `Model/Mode.lean` and `Model/Fetch.lean` sit low in the import graph (a rebuild of most of the
+  proofs) and nothing proved depends on it.

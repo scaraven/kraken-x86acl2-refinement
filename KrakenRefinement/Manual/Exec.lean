@@ -19,8 +19,10 @@ register operand the SDM's exception classes reduce to #UD and #NM:
 * VEX and EVEX: #NM if CR0.TS = 1; #UD if the CPUID feature flag is 0; #UD if CR4.OSXSAVE
   (bit 18 of `ctrs[4]`) = 0; #UD if XCR0 (`ctrs[16]`: ACL2 x86isa's `*XCR0*` = 16,
   `portcullis/sharp-dot-defuns.lisp`) does not enable the state the instruction needs
-  (`xcr0Need`). VEX: the Type 4/5/7 tables of SDM Vol. 2A §2.8 (Tables 2-21, 2-22, 2-24) list
-  "#UD If XCR0[2:1] ≠ '11b'. If CR4.OSXSAVE[bit 18]=0."; EVEX: the E1/E4/E9NF tables of §2.8 list
+  (`xcr0Need`). VEX: the Type 4/5/7 tables of SDM Vol. 2A §2.5 (§2.5.4, §2.5.5, §2.5.7: Tables
+  2-21, 2-22, 2-24) list "#UD If XCR0[2:1] ≠ '11b'. If CR4.OSXSAVE[bit 18]=0." (so the VEX mask
+  is bits 2:1, 0x06; Table 2-39's "xxxxx111b" for VEX also names bit 0, which is architecturally
+  always 1, so the two agree on every reachable XCR0); EVEX: the E1/E4/E9NF tables of §2.8 list
   "#UD If CR4.OSXSAVE[bit 18]=0. If ... State requirement, Table 2-39 not met", and Table 2-39 of
   §2.7.11.1 ("OS XSAVE Enabling Requirements of Instruction Categories", SDM rev. 093) requires
   XCR0[7:0] = 111xx111b for EVEX at every vector length. The reserved-field and prefix #UD cases

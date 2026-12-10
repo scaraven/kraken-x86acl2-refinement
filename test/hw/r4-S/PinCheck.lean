@@ -5,9 +5,10 @@ import KrakenRefinement.Model.Regs
 /-!
 Round 4 stage S: the model and the manual semantics under four values of CR4/XCR0.
 
-For every byte string of `forms` (VEX and EVEX forms the model executes, the legacy SSE forms the
-model executes, and the 26 cells with manual semantics) and `HW_PER` random start states (default
-200; `startState` of `test/hw/u2/EmitU2.lean`), it builds the start state with `buildσ` (the
+For every byte string of `forms` (VEX forms the model executes, the legacy SSE forms the model
+executes, and 33 byte strings covering all 26 cells with manual semantics, both opcodes where a
+cell has two) and `HW_PER` random start states (default 200; `startState` of
+`test/hw/u2/EmitU2.lean`), it builds the start state with `buildσ` (the
 pinned `userState`, so `ctrs` is `userInitVal .ctrs`) and runs one `xstep` (model) and one
 `xstepM` (model, else manual semantics) step with `ctrs` replaced by
 
@@ -105,10 +106,13 @@ def withCtrs [SailChoice] (σ : XState) (cr4 xcr0 : BitVec 64) : XState :=
   let c : Vector (BitVec 64) 17 := ((Vector.replicate 17 0).set 0 0x8005_0033).set 4 cr4
   { σ with regs := σ.regs.insert .ctrs (c.set 16 xcr0) }
 
-/-- name, bytes, class (`model-vex`, `model-legacy`, `manual-legacy`, `manual-vex`,
-`manual-evex`). -/
+/-- name, bytes, class (`model-vex`, `model-vex-gpr`, `model-legacy`, `manual-legacy`,
+`manual-vex`, `manual-evex`). For the manual classes the name is `cell` or `cell/variant`: the
+part before `/` names one of the 26 cells of `S_D` (EXTEND-3, U2 table: operation x width), and
+the variants are the second opcode of a cell (`vmovq` xmm <- xmm: D6 and 7E; the EVEX moves: the
+7F store-form encoding). `check.py` counts the cells. -/
 def forms : List (String × List UInt8 × String) :=
-  [ -- VEX forms the model executes (S_vex/S_C: moves, vpaddd, BMI1/BMI2, vzeroupper)
+  [ -- VEX vector forms the model executes (S_vex/S_C: moves, vpaddd, vzeroupper)
     ("vmovdqu-x", [0xc5, 0xfa, 0x6f, 0xc1], "model-vex"),
     ("vmovdqu-y", [0xc5, 0xfe, 0x6f, 0xc1], "model-vex"),
     ("vmovdqa-y", [0xc5, 0xfd, 0x6f, 0xd3], "model-vex"),
@@ -117,34 +121,51 @@ def forms : List (String × List UInt8 × String) :=
     ("vpaddd-x", [0xc5, 0xf1, 0xfe, 0xc2], "model-vex"),
     ("vpaddd-y", [0xc5, 0xf5, 0xfe, 0xc2], "model-vex"),
     ("vzeroupper", [0xc5, 0xf8, 0x77], "model-vex"),
-    ("mulx", [0xc4, 0xe2, 0xf3, 0xf6, 0xc2], "model-vex"),
-    ("shlx", [0xc4, 0xe2, 0xf1, 0xf7, 0xc2], "model-vex"),
-    ("shrx", [0xc4, 0xe2, 0xf3, 0xf7, 0xc2], "model-vex"),
-    ("rorx", [0xc4, 0xe3, 0xfb, 0xf0, 0xc1, 0x05], "model-vex"),
-    ("andn", [0xc4, 0xe2, 0xf0, 0xf2, 0xc2], "model-vex"),
+    -- VEX GPR forms the model executes (BMI1/BMI2, SDM exception Type 13: no OSXSAVE/XCR0 #UD)
+    ("mulx", [0xc4, 0xe2, 0xf3, 0xf6, 0xc2], "model-vex-gpr"),
+    ("shlx", [0xc4, 0xe2, 0xf1, 0xf7, 0xc2], "model-vex-gpr"),
+    ("shrx", [0xc4, 0xe2, 0xf3, 0xf7, 0xc2], "model-vex-gpr"),
+    ("rorx", [0xc4, 0xe3, 0xfb, 0xf0, 0xc1, 0x05], "model-vex-gpr"),
+    ("andn", [0xc4, 0xe2, 0xf0, 0xf2, 0xc2], "model-vex-gpr"),
     -- legacy SSE forms the model executes
     ("movdqu", [0xf3, 0x0f, 0x6f, 0xc1], "model-legacy"),
     ("paddd", [0x66, 0x0f, 0xfe, 0xc1], "model-legacy"),
     ("pshufd", [0x66, 0x0f, 0x70, 0xc1, 0x1b], "model-legacy"),
-    -- manual cells (bytes of test/u2/Guards.lean and test/genc/u2)
+    -- the 26 manual cells (bytes of test/u2/Guards.lean and test/genc/u2/check.out, where the
+    -- encoder, GNU as and LLVM MC agree; some immediates changed)
     ("pshufb", [0x66, 0x41, 0x0f, 0x38, 0x00, 0xc7], "manual-legacy"),
     ("palignr", [0x66, 0x0f, 0x3a, 0x0f, 0xd2, 0xff], "manual-legacy"),
     ("pblendw", [0x66, 0x0f, 0x3a, 0x0e, 0xc1, 0x5a], "manual-legacy"),
     ("sha256rnds2", [0x41, 0x0f, 0x38, 0xcb, 0xe1], "manual-legacy"),
     ("sha256msg1", [0x0f, 0x38, 0xcc, 0xc1], "manual-legacy"),
     ("sha256msg2", [0x0f, 0x38, 0xcd, 0xc1], "manual-legacy"),
+    ("vmovd-in", [0xc5, 0xf9, 0x6e, 0xc0], "manual-vex"),
     ("vmovq-in", [0xc4, 0x61, 0xf9, 0x6e, 0xdc], "manual-vex"),
     ("vmovd-out", [0xc4, 0xc1, 0x79, 0x7e, 0xce], "manual-vex"),
-    ("vmovq-xx-d6", [0xc5, 0x79, 0xd6, 0xf8], "manual-vex"),
-    ("vmovq-xx-7e", [0xc5, 0xfa, 0x7e, 0xc1], "manual-vex"),
-    ("vpsrld-y", [0xc5, 0xa5, 0x72, 0xd4, 0x1f], "manual-vex"),
+    ("vmovq-out", [0xc4, 0xe1, 0xf9, 0x7e, 0xc0], "manual-vex"),
+    ("vmovq-xx/d6", [0xc5, 0x79, 0xd6, 0xf8], "manual-vex"),
+    ("vmovq-xx/7e", [0xc5, 0xfa, 0x7e, 0xc1], "manual-vex"),
     ("vpsrld-x", [0xc5, 0xf1, 0x72, 0xd2, 0x03], "manual-vex"),
-    ("vmovdqu32-z", [0x62, 0xf1, 0x7e, 0x48, 0x6f, 0xc1], "manual-evex"),
-    ("vmovdqa32-z", [0x62, 0x01, 0x7d, 0x48, 0x6f, 0xff], "manual-evex"),
+    ("vpsrld-y", [0xc5, 0xa5, 0x72, 0xd4, 0x1f], "manual-vex"),
     ("vmovdqu32-x", [0x62, 0xf1, 0x7e, 0x08, 0x6f, 0xc1], "manual-evex"),
-    ("vpternlogd-x", [0x62, 0xd3, 0x25, 0x00, 0x25, 0xe7, 0x1f], "manual-evex"),
+    ("vmovdqu32-x/st", [0x62, 0x61, 0x7e, 0x08, 0x7f, 0xf8], "manual-evex"),
+    ("vmovdqu32-y", [0x62, 0x91, 0x7e, 0x28, 0x6f, 0xc7], "manual-evex"),
+    ("vmovdqu32-y/st", [0x62, 0x61, 0x7e, 0x28, 0x7f, 0xf8], "manual-evex"),
+    ("vmovdqu32-z", [0x62, 0xf1, 0x7e, 0x48, 0x6f, 0xc1], "manual-evex"),
+    ("vmovdqu32-z/st", [0x62, 0x61, 0x7e, 0x48, 0x7f, 0xf8], "manual-evex"),
+    ("vmovdqa32-x", [0x62, 0x91, 0x7d, 0x08, 0x6f, 0xc7], "manual-evex"),
+    ("vmovdqa32-x/st", [0x62, 0x61, 0x7d, 0x08, 0x7f, 0xf8], "manual-evex"),
+    ("vmovdqa32-y", [0x62, 0x91, 0x7d, 0x28, 0x6f, 0xc7], "manual-evex"),
+    ("vmovdqa32-y/st", [0x62, 0x61, 0x7d, 0x28, 0x7f, 0xf8], "manual-evex"),
+    ("vmovdqa32-z", [0x62, 0x01, 0x7d, 0x48, 0x6f, 0xff], "manual-evex"),
+    ("vmovdqa32-z/st", [0x62, 0x61, 0x7d, 0x48, 0x7f, 0xf8], "manual-evex"),
+    ("vprord-x", [0x62, 0x91, 0x7d, 0x08, 0x72, 0xc7, 0x05], "manual-evex"),
+    ("vprord-y", [0x62, 0x91, 0x7d, 0x28, 0x72, 0xc7, 0x0d], "manual-evex"),
     ("vprord-z", [0x62, 0xf1, 0x75, 0x48, 0x72, 0xc2, 0x07], "manual-evex"),
-    ("vpsrld-z", [0x62, 0xf1, 0x75, 0x48, 0x72, 0xd2, 0x07], "manual-evex") ]
+    ("vpsrld-z", [0x62, 0xf1, 0x75, 0x48, 0x72, 0xd2, 0x07], "manual-evex"),
+    ("vpternlogd-x", [0x62, 0xd3, 0x25, 0x00, 0x25, 0xe7, 0x1f], "manual-evex"),
+    ("vpternlogd-y", [0x62, 0xd3, 0x05, 0x20, 0x25, 0xc3, 0x96], "manual-evex"),
+    ("vpternlogd-z", [0x62, 0xd3, 0x05, 0x40, 0x25, 0xc3, 0xe8], "manual-evex") ]
 
 def main' : IO Unit := do
   let per := ((← IO.getEnv "HW_PER").bind String.toNat?).getD 200

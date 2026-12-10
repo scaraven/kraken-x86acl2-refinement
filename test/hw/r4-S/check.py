@@ -3,15 +3,19 @@
 
   python3 -I test/hw/r4-S/check.py pin.tsv [--mutate]
 
-Expected, per class (the SDM's #UD conditions, Vol. 2A section 2.8 Types 4/5/7 and E1/E4/E9NF
-with Table 2-39; the model's behaviour is issue I-160):
-* model-vex, model-legacy: the model step succeeds under `pin`, and the model's outcome and the
+Expected, per class (the SDM's #UD conditions: Vol. 2A section 2.5, Tables 2-21, 2-22, 2-24
+(exception Types 4, 5, 7) for VEX; section 2.8, classes E1/E4/E9NF, with Table 2-39 of
+section 2.7.11.1 for EVEX; the model's behaviour is issue I-160):
+* model-vex, model-vex-gpr, model-legacy: the model step succeeds under `pin`, and the model's outcome and the
   xstepM outcome are identical in all four variants (the model reads neither CR4.OSXSAVE nor
   XCR0 on these paths);
 * manual-*: the model step fails in all four variants; xstepM succeeds under `pin`;
   manual-legacy: xstepM gives the same outcome in all variants (no OSXSAVE/XCR0 condition);
   manual-vex: xstepM is `none` under `r3` (OSXSAVE = 0) and `noy` (XCR0[2] = 0), and equals
   `pin` under `noz`; manual-evex: xstepM is `none` under `r3`, `noz` and `noy`.
+model-vex-gpr (BMI1/BMI2, Type 13) has no OSXSAVE/XCR0 #UD in the SDM, so the model is right there;
+model-vex (vector forms) is the counterexample of I-160. For the manual classes the cell of a form
+is its name up to `/`; the cell count is printed.
 `--mutate` flips the expectation for manual-vex under `r3` (every such case must then be
 reported), the self-test of the checker. Exit status 1 on any deviation."""
 import sys
@@ -68,6 +72,9 @@ for (name, j), r in sorted(rows.items()):
 per = Counter(name for (name, j) in rows)
 for c in sorted(total):
     names = sorted(n for n in per if cls[n] == c)
-    print(f"{c}\t{len(names)} forms\t{total[c]} cases\t{bad[c]} deviations")
+    cells = f"\t{len({n.split('/')[0] for n in names})} cells" if c.startswith("manual") else ""
+    print(f"{c}\t{len(names)} forms{cells}\t{total[c]} cases\t{bad[c]} deviations")
+mcells = {n.split('/')[0] for n in per if cls[n].startswith("manual")}
+print(f"manual cells\t{len(mcells)}")
 print(f"TOTAL\t{len(per)} forms\t{sum(total.values())} cases\t{sum(bad.values())} deviations")
 sys.exit(1 if sum(bad.values()) else 0)

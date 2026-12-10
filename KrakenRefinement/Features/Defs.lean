@@ -48,8 +48,9 @@ names the AVX-512 alternative. The AMD column was not page-checked.
 `tzcnt` and `lzcnt` are the dangerous ones: on a CPU without BMI1 (LZCNT) the `f3` prefix is
 ignored and the bytes execute as `bsf` (`bsr`), which differ on a zero source and in the flags.
 An AVX instruction also needs the OS to have enabled the vector state (CPUID.01H:ECX.OSXSAVE and
-XCR0); that is a property of the machine state (issue I-131), not of the instruction, and is not
-a feature here.
+XCR0); that is a property of the machine state, not of the instruction, and is not a feature
+here. The pinned state enables it (CR4.OSXSAVE = 1, XCR0 = `0x2E7`; DESIGN §3.3, issue I-131
+closed by round 4 stage S).
 
 **Registers 16-31.** xmm/ymm/zmm16-31 are reachable only through an EVEX prefix. With registers
 0-15 a vector operation gets the features of its legacy or VEX encoding: legacy SSE for `movups`
