@@ -218,7 +218,8 @@ narrowed stage by stage to the forms that stay out.
 ### Round 3
 
 - **Stage T5, read-modify-write forms at every operand (address sizes 64 and 32) and the bit
-  counts at address size 32** (`S_rmwAny`, `S_rmwAny32`, `S_bitCountAny32`, appended to `S_A`; [doc/design/EXTEND-3.md](doc/design/EXTEND-3.md) "Stage T5 as landed"): the 176
+  counts at address size 32** (`S_rmwAny`, `S_rmwAny32`, `S_bitCountAny32`, appended to `S_A`;
+  [doc/design/EXTEND-3.md](doc/design/EXTEND-3.md) "Stage T5 as landed"): the 176
   read-modify-write cells of S4/S4b (ALU, `adc`/`sbb`, `inc dec neg not`, group 2, `shld`/`shrd`
   on memory) restated over any memory operand `mA : AddrExpr`, one generic theorem per family
   and operand kind, with one address for the load and the store. 340 new (cell, mode) variants

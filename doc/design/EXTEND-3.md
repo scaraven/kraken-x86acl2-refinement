@@ -2,7 +2,7 @@
 
 One section per stage, each written by its stage. The coordinator reconciles totals.
 
-## Stage T5 as landed (`S_rmwAny`, `S_rmwAny32`, `S_bitCountAny32`: read-modify-write forms at every operand, bit counts at address size 32)
+## Stage T5 as landed (`S_rmwAny`, `S_rmwAny32`, `S_bitCountAny32`)
 
 Stage T5 had three items:
 
@@ -30,8 +30,9 @@ operand kind, quantified over the operation, the width and `mA`, as S4's are. "A
 means any operand `Enc.memMod .W64` encodes: the predicates themselves admit every `mA`, including
 shapes with no encoding (a `rip` base with an index, an `rsp` index), which `ff_gshape` closes by
 contradiction from the failed encoding, as S4's predicates already do for an `rsp` index. Pass 2
-excludes its unencodable `rip` base in the predicate instead (D9 of the defence); the asymmetry
-is not a soundness matter.
+excludes its unencodable `rip` base in the predicate instead (D9 of the defence) but still admits
+an `rsp` index, closed by `ff_gshape32` from the failed encoding as here; the asymmetry is not a
+soundness matter.
 
 | sub-batch | predicates (`Sim/Forms/RmwAny/`) | S4/S4b original | cells |
 |---|---|---|---|
@@ -189,9 +190,11 @@ without an index, absolute `[disp32]`, index-only `[x*s + disp32]`. A `rip` base
 32 (eip-relative) has no Kraken encoding: `ff_gshape32` (`RmwAny32/Decode.lean`) derives
 `A.base ≠ some .rip` from any successful address-size-32 encoding, and
 `rmwAny32_rip_unencodable` checks one instance by kernel evaluation. So the conjunct loses no
-encodable instruction; it is
-there so that the predicate admits no case the proof covers only through a failed encoding. S7's
-address-size-32 predicates exclude `rip` the same way (`Option.map RegOrRip.reg bo`).
+encodable instruction; it removes the `rip` base only. The predicates still admit one shape with no
+encoding, an `rsp` index (they constrain `mA.base`, not `mA.idx`): `ff_gshape32` concludes
+`AOk A`, which rules out an `rsp` index, from a successful encoding, so that case is closed by
+contradiction from the failed encoding, as in pass 1 and S4. S7's address-size-32 predicates
+exclude `rip` the same way (`Option.map RegOrRip.reg bo`).
 
 **How** (S7's "How to extend a memory form to address size 32 with any operand", applied to the
 pass-1 files):
