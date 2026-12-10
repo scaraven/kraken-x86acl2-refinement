@@ -235,6 +235,8 @@ theorem notVex_rmwAny32 : ∀ i, Sim.Rmw.S_rmwAny32 i → ¬ Enc.IsVex i := by n
 
 theorem notVex_bitCountAny32 : ∀ i, Sim.BitCount32.S_bitCountAny32 i → ¬ Enc.IsVex i := by not_vex_guard
 
+theorem notVex_adx : ∀ i, Sim.Adx.S_adx i → ¬ Enc.IsVex i := by not_vex_guard
+
 theorem notVex_rot816 : ∀ i, Sim.Rot816.S_rot816 i → ¬ Enc.IsVex i := by not_vex_guard
 
 theorem notVex_addr32 : ∀ i, Sim.Addr32.S_addr32 i → ¬ Enc.IsVex i := by not_vex_guard
@@ -282,6 +284,7 @@ theorem ext_not_vex : ∀ i, S_ext i → ¬ Enc.IsVex i := by
     notVex_bitCountAny32,
     notVex_rot816,
     notVex_addr32,
-    notVex_string]
+    notVex_string,
+    notVex_adx]
 
 end KrakenRefinement.Ext
