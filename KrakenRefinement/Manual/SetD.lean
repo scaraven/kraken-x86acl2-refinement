@@ -3,6 +3,7 @@ import KrakenRefinement.Manual.Statement
 import KrakenRefinement.Ext.UpstreamOps.U2
 -- Batch predicates over `xstepM` (stage U2): one `import` line per batch.
 import KrakenRefinement.Manual.Sim.Vpsrld
+import KrakenRefinement.Manual.Sim.Vmovq
 
 /-!
 # Stage U2: `S_D`, the forms proved over the step with manual semantics
@@ -31,6 +32,7 @@ batches. -/
 def S_D (i : Instr) : Prop :=
   False
   ∨ VexPsrldRI i
+  ∨ VexMovqRR i
 
 theorem instrSimM_empty {E : Encoder} : InstrSimForM E (fun _ => False) :=
   fun _ _ _ _ _ _ _ h => h.elim
@@ -42,6 +44,7 @@ theorem instrSimM_D : InstrSimForM Enc.encX S_D := by
     | with_reducible apply instrSimM_or
     | exact instrSimM_empty
     | exact instrSimM_vexPsrldRI
+    | exact instrSimM_vexMovqRR
 
 /-- Classifier for `VexPsrldRI`. -/
 def vexPsrldRIB : Instr → Bool
@@ -56,21 +59,34 @@ theorem vexPsrldRIB_sound {i : Instr} (h : vexPsrldRIB i = true) : VexPsrldRI i 
   · exact ⟨_, _, _, _, .inr rfl⟩
   · cases h
 
-/-- Classifier for `S_D`. -/
-def dB (i : Instr) : Bool := vexPsrldRIB i
+/-- Classifier for `VexMovqRR`. -/
+def vexMovqRRB : Instr → Bool
+  | .avx _ .W128 (.vmovq (.xmm _) (.xmm _)) => true
+  | _ => false
 
--- `true_or` is unused while `VexPsrldRI` is the last disjunct of `S_D`; it keeps the proof
--- working when a later batch is appended after it.
+theorem vexMovqRRB_sound {i : Instr} (h : vexMovqRRB i = true) : VexMovqRR i := by
+  unfold vexMovqRRB at h
+  split at h
+  · exact ⟨_, _, _, rfl⟩
+  · cases h
+
+/-- Classifier for `S_D`. -/
+def dB (i : Instr) : Bool := vexPsrldRIB i || vexMovqRRB i
+
+-- The proof does not depend on the position of a batch in `S_D` (`true_or` and `or_true`).
 set_option linter.unusedSimpArgs false in
 theorem dB_sound {i : Instr} (h : dB i = true) : S_D i := by
-  simp only [dB] at h
-  have h := vexPsrldRIB_sound h
-  simp only [S_D, h, true_or, or_true]
+  simp only [dB, Bool.or_eq_true] at h
+  rcases h with h | h
+  · have h := vexPsrldRIB_sound h
+    simp only [S_D, h, true_or, or_true]
+  · have h := vexMovqRRB_sound h
+    simp only [S_D, h, true_or, or_true]
 
 /-- Every `S_D` instruction has a stage-U2 operation. -/
 theorem D_u2Op : ∀ i, S_D i → u2OpB i = true := by
   intro i h
-  rcases h with h | ⟨aw, a, b, e, h | h⟩
+  rcases h with h | ⟨aw, a, b, e, h | h⟩ | ⟨aw, a, b, h⟩
   · exact h.elim
   all_goals (subst h; rfl)
 

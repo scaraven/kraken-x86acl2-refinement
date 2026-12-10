@@ -7,10 +7,11 @@ import KrakenRefinement.Ext.Bmi2Witness
 * `extMB`: a classifier for `S_extM` (S1's `extXBB` or `dB`), sound (`extMB_sound`);
   `extMB_cases` checks by kernel evaluation that it accepts the `S_D` forms and rejects their
   zmm, memory-source and `vprord` neighbours;
-* `dProg`: `vpsrld xmm1, xmm9, 3` (`C4` prefix: REX-range source) and `vpsrld ymm12, ymm2, 40`
-  (`C5`, a count above 31), then `ret`; `dImage_checkX` checks the encoder emits the bytes of GNU
+* `dProg`: `vpsrld xmm1, xmm9, 3` (`C4` prefix: REX-range source), `vpsrld ymm12, ymm2, 40`
+  (`C5`, a count above 31), `vmovq xmm3, xmm9` (the `66 D6` form) and `vmovq xmm10, xmm4` (the
+  `F3 7E` form), then `ret`; `dImage_checkX` checks the encoder emits the bytes of GNU
   `as` for it;
-* `d_steps`: Kraken runs the two instructions from `startD` to `dPost`;
+* `d_steps`: Kraken runs the four instructions from `startD` to `dPost`;
   `headline_extM_d_witness` carries that run to the model extended with the manual semantics
   through `headline_extM`.
 -/
@@ -32,20 +33,24 @@ theorem extMB_sound {i : Instr} (h : extMB i = true) : S_extM i := by
 
 theorem extMB_cases :
     [Instr.avx .W64 .W128 (.vpsrld (.avx (.xmm .mm1)) (.avx (.xmm .mm9)) (.int64 3)),
-     .avx .W32 .W256 (.vpsrld (.avx (.ymm .mm15)) (.avx (.ymm .mm0)) (.int64 255))].all
+     .avx .W32 .W256 (.vpsrld (.avx (.ymm .mm15)) (.avx (.ymm .mm0)) (.int64 255)),
+     .avx .W64 .W128 (.vmovq (.xmm .mm3) (.xmm .mm9))].all
       extMB = true ∧
     [Instr.avx .W64 .W512 (.vpsrld (.avx (.zmm .mm1)) (.avx (.zmm .mm9)) (.int64 3)),
      .avx .W64 .W128 (.vpsrld (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)
        (.int64 3)),
      .avx .W64 .W256 (.vpsrld (.avx (.ymm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)
        (.int64 3)),
-     .avx .W64 .W128 (.vprord (.avx (.xmm .mm1)) (.avx (.xmm .mm9)) (.int64 3))].all
+     .avx .W64 .W128 (.vprord (.avx (.xmm .mm1)) (.avx (.xmm .mm9)) (.int64 3)),
+     .avx .W64 .W256 (.vmovq (.ymm .mm3) (.ymm .mm9))].all
       (fun i => !extMB i) = true := by decide +kernel
 
-/-- The two `S_D` forms, then `ret`. -/
+/-- The `S_D` forms, then `ret`. -/
 def dProg : Program :=
   [.instr (.avx .W64 .W128 (.vpsrld (.avx (.xmm .mm1)) (.avx (.xmm .mm9)) (.int64 3))),
    .instr (.avx .W64 .W256 (.vpsrld (.avx (.ymm .mm12)) (.avx (.ymm .mm2)) (.int64 40))),
+   .instr (.avx .W64 .W128 (.vmovq (.xmm .mm3) (.xmm .mm9))),
+   .instr (.avx .W64 .W128 (.vmovq (.xmm .mm10) (.xmm .mm4))),
    .instr (.regular .W64 .W64 .ret)]
 
 theorem dProg_classified : allInstrs extMB dProg = true := by decide +kernel
@@ -55,7 +60,8 @@ theorem dProg_progIn : ProgIn S_extM dProg :=
 
 /-- The bytes of each directive of `dProg` (GNU `as`, `objdump`). -/
 def dBytes : List (List Nat) :=
-  [[0xC4, 0xC1, 0x71, 0x72, 0xD1, 0x03], [0xC5, 0x9D, 0x72, 0xD2, 0x28], [0xC3]]
+  [[0xC4, 0xC1, 0x71, 0x72, 0xD1, 0x03], [0xC5, 0x9D, 0x72, 0xD2, 0x28], [0xC5, 0x79, 0xD6, 0xCB],
+   [0xC5, 0x7A, 0x7E, 0xD4], [0xC3]]
 
 /-- `dProg` at 0x401000, no GOT. -/
 def dImage : Image := ⟨0x401000, dProg, dBytes, []⟩
@@ -72,21 +78,27 @@ theorem dImage_checkX : dImage.checkX = true := by decide +kernel
 def dZmms0 : RegZmms :=
   { zmm1 := BitVec.allOnes 512, zmm12 := BitVec.allOnes 512,
     zmm9 := 0xDEADBEEF_DEADBEEF_DEADBEEF_DEADBEEF_80000001_FFFFFFFF_12345678_87654321#512,
-    zmm2 := BitVec.allOnes 512 }
+    zmm2 := BitVec.allOnes 512, zmm3 := BitVec.allOnes 512, zmm10 := BitVec.allOnes 512,
+    zmm4 := 0xFFFFFFFF_FFFFFFFF_01234567_89ABCDEF#512 }
 
 def dZmms1 : RegZmms := dZmms0.set512 .mm1
   ((psrldImm 4 ((dZmms0.get512 .mm9).extractLsb' 0 (32 * 4)) 3#8).setWidth 512)
 def dZmms2 : RegZmms := dZmms1.set512 .mm12
   ((psrldImm 8 ((dZmms1.get512 .mm2).extractLsb' 0 (32 * 8)) 40#8).setWidth 512)
+def dZmms3 : RegZmms := dZmms2.set512 .mm3 (((dZmms2.get512 .mm9).extractLsb' 0 64).setWidth 512)
+def dZmms4 : RegZmms := dZmms3.set512 .mm10 (((dZmms3.get512 .mm4).extractLsb' 0 64).setWidth 512)
 
-/-- The values the two instructions compute (as on hardware): each dword of `xmm9` shifted right
-by 3 in `xmm1`, bits 511:128 cleared; `ymm12` all zero (count 40 > 31), bits 511:256 cleared. -/
+/-- The values the four instructions compute (as on hardware): each dword of `xmm9` shifted right
+by 3 in `xmm1`, bits 511:128 cleared; `ymm12` all zero (count 40 > 31), bits 511:256 cleared;
+the low quadwords of `xmm9` and `xmm4` in `xmm3` and `xmm10`, bits 511:64 cleared. -/
 def dPost (s : MachineState) : Prop :=
   s.data.zmms.get512 .mm1 = 0x10000000_1FFFFFFF_02468ACF_10ECA864#512 ∧
-    s.data.zmms.get512 .mm12 = 0#512
+    s.data.zmms.get512 .mm12 = 0#512 ∧ s.data.zmms.get512 .mm3 = 0x12345678_87654321#512 ∧
+    s.data.zmms.get512 .mm10 = 0x01234567_89ABCDEF#512
 
-theorem dZmms2_post : dZmms2.get512 .mm1 = 0x10000000_1FFFFFFF_02468ACF_10ECA864#512 ∧
-    dZmms2.get512 .mm12 = 0#512 := by
+theorem dZmms4_post : dZmms4.get512 .mm1 = 0x10000000_1FFFFFFF_02468ACF_10ECA864#512 ∧
+    dZmms4.get512 .mm12 = 0#512 ∧ dZmms4.get512 .mm3 = 0x12345678_87654321#512 ∧
+    dZmms4.get512 .mm10 = 0x01234567_89ABCDEF#512 := by
   decide +kernel
 
 section
@@ -97,16 +109,16 @@ theorem d_encodableX : Encodable Enc.encX (fun _ => hintX0) :=
 
 theorem dHost_progIn : ProgIn S_extM Host.prog := dProg_progIn
 
-private theorem d_next (k : Nat) (hk : k ≤ 1) :
+private theorem d_next (k : Nat) (hk : k ≤ 3) :
     Host.addrOf k + Int64.ofNat (Host.layout.instrSize k) = Host.addrOf (k + 1) := by
   simp only [Image.host_addrOf]
   match k, hk with
-  | 0, _ | 1, _ => decide +kernel
+  | 0, _ | 1, _ | 2, _ | 3, _ => decide +kernel
 
-private theorem d_canonical (k : Nat) (hk : k ≤ 2) : Canonical (Host.addrOf k).toBitVec := by
+private theorem d_canonical (k : Nat) (hk : k ≤ 4) : Canonical (Host.addrOf k).toBitVec := by
   simp only [Image.host_addrOf]
   match k, hk with
-  | 0, _ | 1, _ | 2, _ => decide +kernel
+  | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ => decide +kernel
 
 /-- Kraken's start state, at directive 0. -/
 def startD : MachineState := ⟨{ zmms := dZmms0 }, Host.addrOf 0⟩
@@ -118,32 +130,52 @@ theorem startD_R [SailChoice] (hne : Nonempty SailChoice.src.α) :
     (fun _ ha => absurd ha (Std.ExtHashMap.not_mem_empty))
     (d_canonical 0 (by omega)) (fun _ _ _ h => Std.ExtHashMap.not_mem_empty h)
 
-/-- Kraken: the two `vpsrld` from `startD` reach `dPost`. -/
+/-- The state after step `k`: vector registers `z`, the start's general registers, at
+directive `k`. -/
+private def AtZ (z : RegZmms) (k : Nat) (s : MachineState) : Prop :=
+  s.data.zmms = z ∧ s.data.regs = startD.data.regs ∧ s.pc = Host.addrOf k
+
+/-- Kraken: the four instructions from `startD` reach `dPost`. -/
 theorem d_steps : Eventually step1C dPost startD := by
-  refine .step _ (fun s => s.data.zmms = dZmms1 ∧ s.data.regs = startD.data.regs ∧
-    s.pc = Host.addrOf 1) ?_ fun s ⟨hz1, hr1, hp1⟩ => ?_
+  refine .step _ (AtZ dZmms1 1) ?_ fun s ⟨hz1, hr1, hp1⟩ => ?_
   · unfold step1C
     rw [step1_eq_instrEffect (k := 0) rfl rfl, vpsrldX_instrEffect]
     have hi : Sse.immByte 0 (.int64 3) = 3#8 := by decide +kernel
     refine ⟨⟨by rw [hi]; rfl, rfl, d_next 0 (by omega)⟩, ?_, ?_⟩
     · rw [d_next 0 (by omega)]; exact d_canonical 1 (by omega)
     · decide +kernel
+  refine .step _ (AtZ dZmms2 2) ?_ fun s ⟨hz2, hr2, hp2⟩ => ?_
+  · unfold step1C
+    rw [step1_eq_instrEffect (k := 1) rfl hp1, vpsrldY_instrEffect]
+    have hi : Sse.immByte 1 (.int64 40) = 40#8 := by decide +kernel
+    refine ⟨⟨by dsimp only; rw [hz1, hi]; rfl, hr1, d_next 1 (by omega)⟩,
+      ?_, ?_⟩
+    · rw [d_next 1 (by omega)]; exact d_canonical 2 (by omega)
+    · show Canonical (rspOf { s.data with zmms := _ })
+      rw [rspOf]; dsimp only; rw [hr1]; decide +kernel
+  refine .step _ (AtZ dZmms3 3) ?_ fun s ⟨hz3, hr3, hp3⟩ => ?_
+  · unfold step1C
+    rw [step1_eq_instrEffect (k := 2) rfl hp2, vmovq_instrEffect]
+    refine ⟨⟨by dsimp only; rw [hz2]; rfl, hr2, d_next 2 (by omega)⟩,
+      ?_, ?_⟩
+    · rw [d_next 2 (by omega)]; exact d_canonical 3 (by omega)
+    · show Canonical (rspOf { s.data with zmms := _ })
+      rw [rspOf]; dsimp only; rw [hr2]; decide +kernel
   refine .step _ dPost ?_ fun s h => .done _ h
   unfold step1C
-  rw [step1_eq_instrEffect (k := 1) rfl hp1, vpsrldY_instrEffect]
-  have hi : Sse.immByte 1 (.int64 40) = 40#8 := by decide +kernel
+  rw [step1_eq_instrEffect (k := 3) rfl hp3, vmovq_instrEffect]
   refine ⟨?_, ?_, ?_⟩
   · show dPost ⟨{ s.data with zmms := _ }, _⟩
     simp only [dPost]
-    rw [hz1, hi]
-    exact dZmms2_post
-  · rw [d_next 1 (by omega)]; exact d_canonical 2 (by omega)
+    rw [hz3]
+    exact dZmms4_post
+  · rw [d_next 3 (by omega)]; exact d_canonical 4 (by omega)
   · show Canonical (rspOf { s.data with zmms := _ })
-    rw [rspOf]; dsimp only; rw [hr1]; decide +kernel
+    rw [rspOf]; dsimp only; rw [hr3]; decide +kernel
 end
 
 /-- `headline_extM` on `dHost` from `startD`: a run of at least one step of the model with manual
-semantics to a state `R`-related to a Kraken state with the two `vpsrld` results of `dPost`. -/
+semantics to a state `R`-related to a Kraken state with the results of `dPost`. -/
 theorem headline_extM_d_witness [SailChoice] (hne : Nonempty SailChoice.src.α) :
     letI := dHost
     ∃ σ, R Enc.encX (fun _ => hintX0) startD σ ∧
@@ -158,6 +190,6 @@ theorem headline_extM_d_witness [SailChoice] (hne : Nonempty SailChoice.src.α) 
   cases hrun
   have := rDetermines Enc.encX (fun _ => hintX0) s' startD σ hR' hR fun a => (hd a).symm
   subst this
-  exact absurd hp.2 (by decide +kernel)
+  exact absurd hp.1 (by decide +kernel)
 
 end KrakenRefinement.Manual
