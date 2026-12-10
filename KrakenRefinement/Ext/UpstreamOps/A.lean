@@ -61,9 +61,11 @@ theorem rmwShxd_not_upstreamOp : ∀ i, Sim.Rmw.S_rmwShxd i → upstreamOpB i = 
 
 theorem addrAny_not_upstreamOp : ∀ i, Sim.AddrAny.S_addrAny i → upstreamOpB i = false := by upstream_guard
 
-theorem rmwAny_not_upstreamOp : ∀ i, Sim.Rmw.S_rmwAny i → upstreamOpB i = false := by upstream_guard
+theorem rmwAny_not_upstreamOp : ∀ i, Sim.Rmw.S_rmwAny i → upstreamOpB i = false := by
+  upstream_guard
 
-theorem rmwAny32_not_upstreamOp : ∀ i, Sim.Rmw.S_rmwAny32 i → upstreamOpB i = false := by upstream_guard
+theorem rmwAny32_not_upstreamOp : ∀ i, Sim.Rmw.S_rmwAny32 i → upstreamOpB i = false := by
+  upstream_guard
 
 /-- By hand, not `upstream_guard`: `upstreamOpB` flags a bit count at address size 32 with a `rip`
 base, so each case splits the operand's base and closes the `rip` case by the batch's no-rip

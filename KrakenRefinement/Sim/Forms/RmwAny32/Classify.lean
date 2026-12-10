@@ -183,7 +183,7 @@ def rmwShxdAny32B : Instr → Bool
   | .regular .W32 .W64 (.shrd (.mem ⟨some (.reg _), _, _⟩) (.low _ _) _) => true
   | _ => false
 
-/-- The read-modify-write forms of S4 and S4b at any address-size-64 operand. -/
+/-- The read-modify-write forms of S4 and S4b at address size 32, any operand but a `rip` base. -/
 def rmwAny32B (i : Instr) : Bool :=
   rmwAluAny32B i || rmwCarryAny32B i || rmwUnaryAny32B i || rmwShiftAny32B i || rmwShiftNAny32B i ||
     rmwShxdAny32B i

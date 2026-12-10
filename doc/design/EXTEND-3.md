@@ -2,7 +2,7 @@
 
 One section per stage, each written by its stage. The coordinator reconciles totals.
 
-## Stage T5 as landed (`S_rmwAny`: read-modify-write forms at every address-size-64 operand)
+## Stage T5 as landed (`S_rmwAny`, `S_rmwAny32`, `S_bitCountAny32`: read-modify-write forms at every operand, bit counts at address size 32)
 
 Stage T5 had three items:
 
@@ -11,8 +11,13 @@ Stage T5 had three items:
 2. the same cells at address size 32 with any operand, if the budget allowed;
 3. the 12 bit-count memory cells at address size 32.
 
-**Items 1 and 2 are landed** (item 2 in pass 2, `S_rmwAny32`, section "Pass 2" below). Item 3
-is not done (see "Not done" below). Its hardware vectors are in `test/hw/t5/` and all agree.
+**All three items are landed**: item 1 in pass 1 (`S_rmwAny`, the sections up to "Pass 2"),
+item 2 in pass 2 (`S_rmwAny32`, section "Pass 2"), item 3 in pass 3 (`S_bitCountAny32`, section
+"Pass 3"). Their hardware vectors are in `test/hw/t5/` and all agree.
+
+**The one statement change of the stage** is in pass 3: the upstream-operation guard
+`Ext.not_extX_upstream_ops` and `upstreamOpB` are narrowed, because the bit counts at address
+size 32 (except with a `rip` base) are now in `S_A`. Passes 1 and 2 change no existing statement.
 
 ### What is proved
 
@@ -21,7 +26,12 @@ sub-batches, one per S4/S4b family. Each takes the parameters of its S4 batch, a
 its memory operand as **any `mA : AddrExpr`** at address size 64: a base register with an
 optional index (the S4 operands), rip-relative, absolute `[disp32]`, and index-only
 `[x*s + disp32]`. There is one generic predicate and one `InstrSimFor` theorem per family and
-operand kind, quantified over the operation, the width and `mA`, as S4's are.
+operand kind, quantified over the operation, the width and `mA`, as S4's are. "Any operand"
+means any operand `Enc.memMod .W64` encodes: the predicates themselves admit every `mA`, including
+shapes with no encoding (a `rip` base with an index, an `rsp` index), which `ff_gshape` closes by
+contradiction from the failed encoding, as S4's predicates already do for an `rsp` index. Pass 2
+excludes its unencodable `rip` base in the predicate instead (D9 of the defence); the asymmetry
+is not a soundness matter.
 
 | sub-batch | predicates (`Sim/Forms/RmwAny/`) | S4/S4b original | cells |
 |---|---|---|---|
@@ -97,8 +107,9 @@ pattern. Each soundness lemma names its own disjunct, so soundness does not depe
   plus a concrete `SailChoice` instance of the last witness.
 - The root `KrakenRefinement.lean`.
 
-No existing statement changed. `Ext.not_extX_upstream_ops` is untouched, because none of the new
-forms is an upstream-only operation.
+No existing statement changed in this pass. `Ext.not_extX_upstream_ops` is untouched by it,
+because none of its new forms is an upstream-only operation (pass 3 narrows the guard; see
+"Pass 3").
 
 **Overlap.** Six cells were already at every address-size-64 operand in S7's `S_addrAny`:
 `XorRM64Any`, `XorMR64Any`, `XorMI8Any`, `CmpMI8Any`, `AdcRM64Any` and `SbbRM64Any`. `S_rmwAny`
@@ -175,8 +186,10 @@ Its sub-batches are those of `S_rmwAny` at address size 32 (`Instr.regular .W32 
 `67 …`), with the same parameters: `BopMRAny32` … `ShxdMAny32` (`Sim/Forms/RmwAny32/`). Each
 predicate takes any operand `mA : AddrExpr` with `mA.base ≠ some .rip`: a base register with or
 without an index, absolute `[disp32]`, index-only `[x*s + disp32]`. A `rip` base at address size
-32 (eip-relative) has no Kraken encoding (`memMod .W32` refuses it; `rmwAny32_rip_unencodable`
-checks one instance by kernel evaluation), so the conjunct loses no encodable instruction; it is
+32 (eip-relative) has no Kraken encoding: `ff_gshape32` (`RmwAny32/Decode.lean`) derives
+`A.base ≠ some .rip` from any successful address-size-32 encoding, and
+`rmwAny32_rip_unencodable` checks one instance by kernel evaluation. So the conjunct loses no
+encodable instruction; it is
 there so that the predicate admits no case the proof covers only through a failed encoding. S7's
 address-size-32 predicates exclude `rip` the same way (`Option.map RegOrRip.reg bo`).
 
@@ -219,9 +232,10 @@ pass-1 files):
 `S_A`), `HeadlineExt.lean` (`import`, `| exact Sim.Rmw.instrSim_rmwAny32`),
 `Ext/UpstreamOps/A.lean` (`rmwAny32_not_upstreamOp` by `upstream_guard`, appended to the
 `upstream_cases` list: the line `rmwAny_not_upstreamOp]` becomes `rmwAny_not_upstreamOp,` +
-`rmwAny32_not_upstreamOp]`), `test/headline/Axioms.lean` (2 imports, 47 lines and a concrete
+`rmwAny32_not_upstreamOp]`), `test/headline/Axioms.lean` (2 imports, 46 lines and a concrete
 `SailChoice` instance of `headline_ext_rmwAny32_witness_0`), the root file. No existing statement
-changed; `Ext.not_extX_upstream_ops` is untouched (no new form is an upstream-only operation).
+changed in this pass; `Ext.not_extX_upstream_ops` is untouched by it (no form of this pass is an
+upstream-only operation; pass 3 narrows the guard, see "Pass 3").
 
 **Counts** (`python3 -I test/hw/t5/count.py`, `count.out`, the lines "address size 32"; read from
 `rmwAny32Prog`): 176 cells at address size 32. S7 had 6 of them at address size 32 with any
@@ -259,8 +273,9 @@ The new batch is **`S_bitCountAny32`**, appended to `S_A` after `S_rmwAny32`
 (`Sim/Forms/BitCount32.lean`): the twelve predicates `TzcntRM64Any32` … `BsrRM16Any32`
 (`Sim/Forms/BitCount32/Forms.lean`), `tzcnt`, `lzcnt`, `popcnt`, `bsr` at 64, 32 and 16 bits
 with a memory source at address size 32 (`Instr.regular .W32 w`, encoded `67 [66] [F3] [REX] 0F
-op`), any operand `mA` with `mA.base ≠ some .rip`, as in pass 2 (`bitCountAny32_rip_unencodable`
-checks the four operations with a `rip` base by kernel evaluation: none encodes).
+op`), any operand `mA` with `mA.base ≠ some .rip`, as in pass 2 (S7's `enc_gshape32` derives
+`A.base ≠ some .rip` from any successful address-size-32 encoding; `bitCountAny32_rip_unencodable`
+checks the four operations with a `rip` base by kernel evaluation as examples).
 
 **How** (the S7 any-operand proofs of `Sim/Forms/AddrAny/BitCount.lean`, at address size 32):
 
@@ -310,7 +325,7 @@ then ran out of heartbeats on the guard's other conjuncts, so the patterns were 
 `Ext/UpstreamOps/A.lean` (the lemma, and the list line `rmwAny32_not_upstreamOp]` becomes
 `rmwAny32_not_upstreamOp,` + `bitCountAny32_not_upstreamOp]`), `Ext/UpstreamOps/Guard.lean` and
 `Ext/UpstreamOps.lean` (the narrowing above, with their docstrings), `test/headline/Axioms.lean`
-(2 imports, the checks and a concrete `SailChoice` instance of the witness), the root file; two
+(2 imports, 64 check lines and a concrete `SailChoice` instance of the witness), the root file; two
 docstrings that said the address-size-32 bit counts stay out (`Ext/AddrAny.lean`,
 `Sim/Forms/AddrAny/BitCount.lean`) are corrected.
 
@@ -347,3 +362,10 @@ applies `headline_ext` with every premise discharged and shows the model run is 
 | ~~item 3: the 12 bit-count memory cells at address size 32~~ | | done in pass 3 (above) |
 
 No new issue: the hardware run found no disagreement, and no form was found false.
+
+**For the coordinator** (files outside this stage's edit list that still describe the guard and
+the Not-done list as before T5): `README.md`'s S7 bullet ("narrowed to address size 32 and 8
+bits", about line 203); `doc/PORT-KRAKEN-MAIN.md` lines 34-41 (the stages that narrowed
+`not_extX_upstream_ops`, without T5); `doc/design/EXTEND-2.md` about line 1742 (Not-done rows
+for the bit counts at address size 32 and the read-modify-write cells at the other modes, now
+closed by T5).
