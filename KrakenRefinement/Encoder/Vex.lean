@@ -144,7 +144,9 @@ def vexMove (pp : Nat) (load store : UInt8) {w} (aw : Width) (h : HintX) (d s : 
 
 /-! ## Stage U2: the operations with hand-written semantics
 
-Register operands only, as `Manual/Decode.lean` intercepts them (a memory operand gives `none`):
+Register operands, as `Manual/Decode.lean` intercepts them, and (stage P3) the memory forms
+`Manual/DecodeMem.lean` intercepts: the six legacy operations with an `m128` source (`sseRM`),
+`vmovd`/`vmovq` from and to `m32`/`m64`; every other memory operand gives `none`:
 * legacy SSE, xmm0-15: `pshufb` (`66 0f 38 00 /r`), `palignr` (`66 0f 3a 0f /r ib`), `pblendw`
   (`66 0f 3a 0e /r ib`), `sha256rnds2` (`0f 38 cb /r`), `sha256msg1`/`sha256msg2`
   (`0f 38 cc`/`cd /r`);
@@ -184,25 +186,46 @@ def sseRR {w} (pre : List UInt8) (esc opc : UInt8) (d s : AvxRegOrMem w)
     withModRM pre false { num := ← vecNum a } (vecMod (← vecNum b)) [0x0f, esc, opc] tails
   | _, _, _ => none
 
-/-- Candidate forms of the stage-U2 operations. -/
-def u2Forms {w} (h : HintX) : AvxOperation w → Option (List (List Piece))
-  | .pshufb d s => sseRR [0x66] 0x38 0x00 d s
-  | .palignr d s i => sseRR [0x66] 0x3a 0x0f d s [[imm8 i]]
-  | .pblendw d s i => sseRR [0x66] 0x3a 0x0e d s [[imm8 i]]
-  | .sha256rnds2 d s => sseRR [] 0x38 0xcb d s
-  | .sha256msg1 d s => sseRR [] 0x38 0xcc d s
-  | .sha256msg2 d s => sseRR [] 0x38 0xcd d s
+/-- Stage P3: a legacy SSE form with a memory source, `pre [REX] 0f esc opc /r tail`
+(xmm0-15 destination); on every other operand pair `sseRR`. -/
+def sseRM {w} (aw : Width) (h : Hint) (pre : List UInt8) (esc opc : UInt8) (d s : AvxRegOrMem w)
+    (tails : List (List Piece) := [[]]) : Option (List (List Piece)) :=
+  match w, d, s with
+  | .W128, .avx a, .mem m => do
+    withModRM pre false { num := ← vecNum a } (← memMod aw h.disp m) [0x0f, esc, opc] tails
+  | _, _, _ => sseRR pre esc opc d s tails
+
+/-- Candidate forms of the stage-U2 operations (stage P3: and their memory forms). -/
+def u2Forms {w} (aw : Width) (h : HintX) : AvxOperation w → Option (List (List Piece))
+  | .pshufb d s => sseRM aw h.1 [0x66] 0x38 0x00 d s
+  | .palignr d s i => sseRM aw h.1 [0x66] 0x3a 0x0f d s [[imm8 i]]
+  | .pblendw d s i => sseRM aw h.1 [0x66] 0x3a 0x0e d s [[imm8 i]]
+  | .sha256rnds2 d s => sseRM aw h.1 [] 0x38 0xcb d s
+  | .sha256msg1 d s => sseRM aw h.1 [] 0x38 0xcc d s
+  | .sha256msg2 d s => sseRM aw h.1 [] 0x38 0xcd d s
   | .vmovIn n d s => match w, n, s with
     | .W128, .W32, .reg r => do
       some (vexForms h.2 1 false 0 false 1 0x6e (← vecNum d) (regMod r))
     | .W128, .W64, .reg r => do
       some (vexForms h.2 1 true 0 false 1 0x6e (← vecNum d) (regMod r))
+    -- stage P3: `vmovd xmm, m32` (`VEX.128.66.0f.W0 6e /r`); `vmovq xmm, m64` as the assemblers
+    -- write it, `VEX.128.f3.0f 7e /r`
+    | .W128, .W32, .mem m => do
+      some (vexForms h.2 1 false 0 false 1 0x6e (← vecNum d) (← memMod aw h.1.disp m))
+    | .W128, .W64, .mem m => do
+      some (vexForms h.2 1 false 0 false 2 0x7e (← vecNum d) (← memMod aw h.1.disp m))
     | _, _, _ => none
   | .vmovOut n d s => match w, n, d with
     | .W128, .W32, .reg r => do
       some (vexForms h.2 1 false 0 false 1 0x7e (← vecNum s) (regMod r))
     | .W128, .W64, .reg r => do
       some (vexForms h.2 1 true 0 false 1 0x7e (← vecNum s) (regMod r))
+    -- stage P3: `vmovd m32, xmm` (`VEX.128.66.0f.W0 7e /r`); `vmovq m64, xmm` as the assemblers
+    -- write it, `VEX.128.66.0f d6 /r`
+    | .W128, .W32, .mem m => do
+      some (vexForms h.2 1 false 0 false 1 0x7e (← vecNum s) (← memMod aw h.1.disp m))
+    | .W128, .W64, .mem m => do
+      some (vexForms h.2 1 false 0 false 1 0xd6 (← vecNum s) (← memMod aw h.1.disp m))
     | _, _, _ => none
   | .vmovq d s => match w with
     | .W128 => do
@@ -284,7 +307,7 @@ def avxForms {w} (aw : Width) (h : HintX) : AvxOperation w → Option (List (Lis
   | op@(.vmovIn ..) | op@(.vmovOut ..) | op@(.vmovq ..) | op@(.sha256rnds2 ..)
   | op@(.sha256msg1 ..) | op@(.sha256msg2 ..)
   | op@(.vmovdqu32 ..) | op@(.vmovdqa32 ..) | op@(.vprord ..) | op@(.vpsrld ..)
-  | op@(.vpternlogd ..) => u2Forms h op
+  | op@(.vpternlogd ..) => u2Forms aw h op
   -- not covered
   | .subps .. | .addps .. => none
 

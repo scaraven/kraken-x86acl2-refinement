@@ -1,5 +1,6 @@
 import KrakenRefinement.Statement.Defs
 import KrakenRefinement.Manual.Exec
+import KrakenRefinement.Manual.ExecMem
 
 /-!
 # Stage U2: the step with manual semantics, `xstepM`
@@ -7,9 +8,13 @@ import KrakenRefinement.Manual.Exec
 `xstepM σ` is the model's step `xstep σ` whenever that succeeds. When the model fails (it has no
 semantics for any intercepted pattern: its decoder ends in `x86_model_error`), and the bytes at
 `rip` form an intercepted pattern (`Manual/Decode.lean`) in 64-bit mode with the application
-view, the step is the manual handler `execM` (`Manual/Exec.lean`). Otherwise it is `xstep σ`.
+view, the step is the manual handler `execM` (`Manual/Exec.lean`). Stage P3 adds the memory
+forms of the same operations: where `interceptM` finds no register form, `interceptMemM` decodes
+a memory form (`Manual/DecodeMem.lean`) and the step is `execMemM` (`Manual/ExecMem.lean`).
+Otherwise it is `xstep σ`.
 
-* `xstepM_of_not_intercepted`: on states whose bytes are not intercepted, `xstepM = xstep`;
+* `xstepM_of_not_intercepted`: on states whose bytes are intercepted by neither `interceptM` nor
+  `interceptMemM`, `xstepM = xstep`;
 * `xstepM_of_xstep`: a successful model step is an `xstepM` step (the manual semantics never
   overrides the model), hence `runNM_of_runN`.
 
@@ -48,14 +53,34 @@ def interceptM (σ : XState) : Option (BitVec 64 × MDec) :=
     else none
   | _, _ => none
 
-/-- The manual step: `execM` on the intercepted instruction. -/
+/-- The intercepted memory form at `rip`, with its start address, if any: the application view,
+64-bit mode, and the bytes up to ModRM and SIB a memory pattern of `decodeMemM`. The length and
+the canonical next `rip` are checked by `execMemM`, which reads the displacement. -/
+def interceptMemM (σ : XState) : Option (BitVec 64 × MemDec) :=
+  match σ.regs.get? .app_view, σ.regs.get? .rip with
+  | some true, some pc =>
+    if mode64 σ then
+      match decodeMemM (codeByteM σ pc) with
+      | some m => some (pc, m)
+      | none => none
+    else none
+  | _, _ => none
+
+/-- The manual step: `execM` on the intercepted register form, else `execMemM` on the intercepted
+memory form. -/
 def manualStep (σ : XState) : Option XState :=
   match interceptM σ with
   | some (pc, d) =>
     match (execM pc d).run σ with
     | .ok () σ' => some σ'
     | .error _ _ => none
-  | none => none
+  | none =>
+    match interceptMemM σ with
+    | some (pc, m) =>
+      match (execMemM pc m).run σ with
+      | .ok () σ' => some σ'
+      | .error _ _ => none
+    | none => none
 
 /-- One step with manual semantics: the model's step if it succeeds, else the manual handler on
 an intercepted instruction. -/
@@ -70,9 +95,10 @@ def runNM : Nat → XState → Option XState
   | n + 1, σ => (xstepM σ).bind (runNM n)
 
 /-- On a state whose bytes are not intercepted, `xstepM` is the model's step. -/
-theorem xstepM_of_not_intercepted {σ : XState} (h : interceptM σ = none) : xstepM σ = xstep σ := by
+theorem xstepM_of_not_intercepted {σ : XState} (h : interceptM σ = none)
+    (hm : interceptMemM σ = none) : xstepM σ = xstep σ := by
   unfold xstepM manualStep
-  cases xstep σ <;> simp [h]
+  cases xstep σ <;> simp [h, hm]
 
 /-- A successful model step is an `xstepM` step. -/
 theorem xstepM_of_xstep {σ σ' : XState} (h : xstep σ = some σ') : xstepM σ = some σ' := by

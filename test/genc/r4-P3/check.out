@@ -1,0 +1,569 @@
+agree        agree        pshufb (%rax), %xmm0                             enc 66 0f 38 00 00                 gnu 66 0f 38 00 00                 llvm 66 0f 38 00 00
+agree        agree        palignr $0, (%rax), %xmm0                        enc 66 0f 3a 0f 00 00              gnu 66 0f 3a 0f 00 00              llvm 66 0f 3a 0f 00 00
+agree        agree        pblendw $0, (%rax), %xmm0                        enc 66 0f 3a 0e 00 00              gnu 66 0f 3a 0e 00 00              llvm 66 0f 3a 0e 00 00
+agree        agree        sha256rnds2 %xmm0, (%rax), %xmm0                 enc 0f 38 cb 00                    gnu 0f 38 cb 00                    llvm 0f 38 cb 00
+agree        agree        sha256msg1 (%rax), %xmm0                         enc 0f 38 cc 00                    gnu 0f 38 cc 00                    llvm 0f 38 cc 00
+agree        agree        sha256msg2 (%rax), %xmm0                         enc 0f 38 cd 00                    gnu 0f 38 cd 00                    llvm 0f 38 cd 00
+agree        agree        vmovd (%rax), %xmm0                              enc c5 f9 6e 00                    gnu c5 f9 6e 00                    llvm c5 f9 6e 00
+agree        agree        vmovq (%rax), %xmm0                              enc c5 fa 7e 00                    gnu c5 fa 7e 00                    llvm c5 fa 7e 00
+agree        agree        vmovd %xmm0, (%rax)                              enc c5 f9 7e 00                    gnu c5 f9 7e 00                    llvm c5 f9 7e 00
+agree        agree        vmovq %xmm0, (%rax)                              enc c5 f9 d6 00                    gnu c5 f9 d6 00                    llvm c5 f9 d6 00
+agree        agree        pshufb 127(%rax), %xmm1                          enc 66 0f 38 00 48 7f              gnu 66 0f 38 00 48 7f              llvm 66 0f 38 00 48 7f
+agree        agree        palignr $37, 127(%rax), %xmm1                    enc 66 0f 3a 0f 48 7f 25           gnu 66 0f 3a 0f 48 7f 25           llvm 66 0f 3a 0f 48 7f 25
+agree        agree        pblendw $37, 127(%rax), %xmm1                    enc 66 0f 3a 0e 48 7f 25           gnu 66 0f 3a 0e 48 7f 25           llvm 66 0f 3a 0e 48 7f 25
+agree        agree        sha256rnds2 %xmm0, 127(%rax), %xmm1              enc 0f 38 cb 48 7f                 gnu 0f 38 cb 48 7f                 llvm 0f 38 cb 48 7f
+agree        agree        sha256msg1 127(%rax), %xmm1                      enc 0f 38 cc 48 7f                 gnu 0f 38 cc 48 7f                 llvm 0f 38 cc 48 7f
+agree        agree        sha256msg2 127(%rax), %xmm1                      enc 0f 38 cd 48 7f                 gnu 0f 38 cd 48 7f                 llvm 0f 38 cd 48 7f
+agree        agree        vmovd 127(%rax), %xmm1                           enc c5 f9 6e 48 7f                 gnu c5 f9 6e 48 7f                 llvm c5 f9 6e 48 7f
+agree        agree        vmovq 127(%rax), %xmm1                           enc c5 fa 7e 48 7f                 gnu c5 fa 7e 48 7f                 llvm c5 fa 7e 48 7f
+agree        agree        vmovd %xmm1, 127(%rax)                           enc c5 f9 7e 48 7f                 gnu c5 f9 7e 48 7f                 llvm c5 f9 7e 48 7f
+agree        agree        vmovq %xmm1, 127(%rax)                           enc c5 f9 d6 48 7f                 gnu c5 f9 d6 48 7f                 llvm c5 f9 d6 48 7f
+agree        agree        pshufb 8(%rcx), %xmm2                            enc 66 0f 38 00 51 08              gnu 66 0f 38 00 51 08              llvm 66 0f 38 00 51 08
+agree        agree        palignr $74, 8(%rcx), %xmm2                      enc 66 0f 3a 0f 51 08 4a           gnu 66 0f 3a 0f 51 08 4a           llvm 66 0f 3a 0f 51 08 4a
+agree        agree        pblendw $74, 8(%rcx), %xmm2                      enc 66 0f 3a 0e 51 08 4a           gnu 66 0f 3a 0e 51 08 4a           llvm 66 0f 3a 0e 51 08 4a
+agree        agree        sha256rnds2 %xmm0, 8(%rcx), %xmm2                enc 0f 38 cb 51 08                 gnu 0f 38 cb 51 08                 llvm 0f 38 cb 51 08
+agree        agree        sha256msg1 8(%rcx), %xmm2                        enc 0f 38 cc 51 08                 gnu 0f 38 cc 51 08                 llvm 0f 38 cc 51 08
+agree        agree        sha256msg2 8(%rcx), %xmm2                        enc 0f 38 cd 51 08                 gnu 0f 38 cd 51 08                 llvm 0f 38 cd 51 08
+agree        agree        vmovd 8(%rcx), %xmm2                             enc c5 f9 6e 51 08                 gnu c5 f9 6e 51 08                 llvm c5 f9 6e 51 08
+agree        agree        vmovq 8(%rcx), %xmm2                             enc c5 fa 7e 51 08                 gnu c5 fa 7e 51 08                 llvm c5 fa 7e 51 08
+agree        agree        vmovd %xmm2, 8(%rcx)                             enc c5 f9 7e 51 08                 gnu c5 f9 7e 51 08                 llvm c5 f9 7e 51 08
+agree        agree        vmovq %xmm2, 8(%rcx)                             enc c5 f9 d6 51 08                 gnu c5 f9 d6 51 08                 llvm c5 f9 d6 51 08
+agree        agree        pshufb 128(%rcx), %xmm3                          enc 66 0f 38 00 99 80 00 00 00     gnu 66 0f 38 00 99 80 00 00 00     llvm 66 0f 38 00 99 80 00 00 00
+agree        agree        palignr $111, 128(%rcx), %xmm3                   enc 66 0f 3a 0f 99 80 00 00 00 6f  gnu 66 0f 3a 0f 99 80 00 00 00 6f  llvm 66 0f 3a 0f 99 80 00 00 00 6f
+agree        agree        pblendw $111, 128(%rcx), %xmm3                   enc 66 0f 3a 0e 99 80 00 00 00 6f  gnu 66 0f 3a 0e 99 80 00 00 00 6f  llvm 66 0f 3a 0e 99 80 00 00 00 6f
+agree        agree        sha256rnds2 %xmm0, 128(%rcx), %xmm3              enc 0f 38 cb 99 80 00 00 00        gnu 0f 38 cb 99 80 00 00 00        llvm 0f 38 cb 99 80 00 00 00
+agree        agree        sha256msg1 128(%rcx), %xmm3                      enc 0f 38 cc 99 80 00 00 00        gnu 0f 38 cc 99 80 00 00 00        llvm 0f 38 cc 99 80 00 00 00
+agree        agree        sha256msg2 128(%rcx), %xmm3                      enc 0f 38 cd 99 80 00 00 00        gnu 0f 38 cd 99 80 00 00 00        llvm 0f 38 cd 99 80 00 00 00
+agree        agree        vmovd 128(%rcx), %xmm3                           enc c5 f9 6e 99 80 00 00 00        gnu c5 f9 6e 99 80 00 00 00        llvm c5 f9 6e 99 80 00 00 00
+agree        agree        vmovq 128(%rcx), %xmm3                           enc c5 fa 7e 99 80 00 00 00        gnu c5 fa 7e 99 80 00 00 00        llvm c5 fa 7e 99 80 00 00 00
+agree        agree        vmovd %xmm3, 128(%rcx)                           enc c5 f9 7e 99 80 00 00 00        gnu c5 f9 7e 99 80 00 00 00        llvm c5 f9 7e 99 80 00 00 00
+agree        agree        vmovq %xmm3, 128(%rcx)                           enc c5 f9 d6 99 80 00 00 00        gnu c5 f9 d6 99 80 00 00 00        llvm c5 f9 d6 99 80 00 00 00
+agree        agree        pshufb -128(%rdx), %xmm4                         enc 66 0f 38 00 62 80              gnu 66 0f 38 00 62 80              llvm 66 0f 38 00 62 80
+agree        agree        palignr $148, -128(%rdx), %xmm4                  enc 66 0f 3a 0f 62 80 94           gnu 66 0f 3a 0f 62 80 94           llvm 66 0f 3a 0f 62 80 94
+agree        agree        pblendw $148, -128(%rdx), %xmm4                  enc 66 0f 3a 0e 62 80 94           gnu 66 0f 3a 0e 62 80 94           llvm 66 0f 3a 0e 62 80 94
+agree        agree        sha256rnds2 %xmm0, -128(%rdx), %xmm4             enc 0f 38 cb 62 80                 gnu 0f 38 cb 62 80                 llvm 0f 38 cb 62 80
+agree        agree        sha256msg1 -128(%rdx), %xmm4                     enc 0f 38 cc 62 80                 gnu 0f 38 cc 62 80                 llvm 0f 38 cc 62 80
+agree        agree        sha256msg2 -128(%rdx), %xmm4                     enc 0f 38 cd 62 80                 gnu 0f 38 cd 62 80                 llvm 0f 38 cd 62 80
+agree        agree        {vex3} vmovd -128(%rdx), %xmm4                   enc c4 e1 79 6e 62 80              gnu c4 e1 79 6e 62 80              llvm c4 e1 79 6e 62 80
+agree        agree        {vex3} vmovq -128(%rdx), %xmm4                   enc c4 e1 7a 7e 62 80              gnu c4 e1 7a 7e 62 80              llvm c4 e1 7a 7e 62 80
+agree        agree        {vex3} vmovd %xmm4, -128(%rdx)                   enc c4 e1 79 7e 62 80              gnu c4 e1 79 7e 62 80              llvm c4 e1 79 7e 62 80
+agree        agree        {vex3} vmovq %xmm4, -128(%rdx)                   enc c4 e1 79 d6 62 80              gnu c4 e1 79 d6 62 80              llvm c4 e1 79 d6 62 80
+agree        agree        pshufb -129(%rdx), %xmm5                         enc 66 0f 38 00 aa 7f ff ff ff     gnu 66 0f 38 00 aa 7f ff ff ff     llvm 66 0f 38 00 aa 7f ff ff ff
+agree        agree        palignr $185, -129(%rdx), %xmm5                  enc 66 0f 3a 0f aa 7f ff ff ff b9  gnu 66 0f 3a 0f aa 7f ff ff ff b9  llvm 66 0f 3a 0f aa 7f ff ff ff b9
+agree        agree        pblendw $185, -129(%rdx), %xmm5                  enc 66 0f 3a 0e aa 7f ff ff ff b9  gnu 66 0f 3a 0e aa 7f ff ff ff b9  llvm 66 0f 3a 0e aa 7f ff ff ff b9
+agree        agree        sha256rnds2 %xmm0, -129(%rdx), %xmm5             enc 0f 38 cb aa 7f ff ff ff        gnu 0f 38 cb aa 7f ff ff ff        llvm 0f 38 cb aa 7f ff ff ff
+agree        agree        sha256msg1 -129(%rdx), %xmm5                     enc 0f 38 cc aa 7f ff ff ff        gnu 0f 38 cc aa 7f ff ff ff        llvm 0f 38 cc aa 7f ff ff ff
+agree        agree        sha256msg2 -129(%rdx), %xmm5                     enc 0f 38 cd aa 7f ff ff ff        gnu 0f 38 cd aa 7f ff ff ff        llvm 0f 38 cd aa 7f ff ff ff
+agree        agree        vmovd -129(%rdx), %xmm5                          enc c5 f9 6e aa 7f ff ff ff        gnu c5 f9 6e aa 7f ff ff ff        llvm c5 f9 6e aa 7f ff ff ff
+agree        agree        vmovq -129(%rdx), %xmm5                          enc c5 fa 7e aa 7f ff ff ff        gnu c5 fa 7e aa 7f ff ff ff        llvm c5 fa 7e aa 7f ff ff ff
+agree        agree        vmovd %xmm5, -129(%rdx)                          enc c5 f9 7e aa 7f ff ff ff        gnu c5 f9 7e aa 7f ff ff ff        llvm c5 f9 7e aa 7f ff ff ff
+agree        agree        vmovq %xmm5, -129(%rdx)                          enc c5 f9 d6 aa 7f ff ff ff        gnu c5 f9 d6 aa 7f ff ff ff        llvm c5 f9 d6 aa 7f ff ff ff
+agree        agree        pshufb 127(%rbx), %xmm6                          enc 66 0f 38 00 73 7f              gnu 66 0f 38 00 73 7f              llvm 66 0f 38 00 73 7f
+agree        agree        palignr $222, 127(%rbx), %xmm6                   enc 66 0f 3a 0f 73 7f de           gnu 66 0f 3a 0f 73 7f de           llvm 66 0f 3a 0f 73 7f de
+agree        agree        pblendw $222, 127(%rbx), %xmm6                   enc 66 0f 3a 0e 73 7f de           gnu 66 0f 3a 0e 73 7f de           llvm 66 0f 3a 0e 73 7f de
+agree        agree        sha256rnds2 %xmm0, 127(%rbx), %xmm6              enc 0f 38 cb 73 7f                 gnu 0f 38 cb 73 7f                 llvm 0f 38 cb 73 7f
+agree        agree        sha256msg1 127(%rbx), %xmm6                      enc 0f 38 cc 73 7f                 gnu 0f 38 cc 73 7f                 llvm 0f 38 cc 73 7f
+agree        agree        sha256msg2 127(%rbx), %xmm6                      enc 0f 38 cd 73 7f                 gnu 0f 38 cd 73 7f                 llvm 0f 38 cd 73 7f
+agree        agree        vmovd 127(%rbx), %xmm6                           enc c5 f9 6e 73 7f                 gnu c5 f9 6e 73 7f                 llvm c5 f9 6e 73 7f
+agree        agree        vmovq 127(%rbx), %xmm6                           enc c5 fa 7e 73 7f                 gnu c5 fa 7e 73 7f                 llvm c5 fa 7e 73 7f
+agree        agree        vmovd %xmm6, 127(%rbx)                           enc c5 f9 7e 73 7f                 gnu c5 f9 7e 73 7f                 llvm c5 f9 7e 73 7f
+agree        agree        vmovq %xmm6, 127(%rbx)                           enc c5 f9 d6 73 7f                 gnu c5 f9 d6 73 7f                 llvm c5 f9 d6 73 7f
+agree        agree        {disp32} pshufb 305419896(%rbx), %xmm7           enc 66 0f 38 00 bb 78 56 34 12     gnu 66 0f 38 00 bb 78 56 34 12     llvm 66 0f 38 00 bb 78 56 34 12
+agree        agree        {disp32} palignr $3, 305419896(%rbx), %xmm7      enc 66 0f 3a 0f bb 78 56 34 12 03  gnu 66 0f 3a 0f bb 78 56 34 12 03  llvm 66 0f 3a 0f bb 78 56 34 12 03
+agree        agree        {disp32} pblendw $3, 305419896(%rbx), %xmm7      enc 66 0f 3a 0e bb 78 56 34 12 03  gnu 66 0f 3a 0e bb 78 56 34 12 03  llvm 66 0f 3a 0e bb 78 56 34 12 03
+agree        agree        {disp32} sha256rnds2 %xmm0, 305419896(%rbx), %xmm7 enc 0f 38 cb bb 78 56 34 12        gnu 0f 38 cb bb 78 56 34 12        llvm 0f 38 cb bb 78 56 34 12
+agree        agree        {disp32} sha256msg1 305419896(%rbx), %xmm7       enc 0f 38 cc bb 78 56 34 12        gnu 0f 38 cc bb 78 56 34 12        llvm 0f 38 cc bb 78 56 34 12
+agree        agree        {disp32} sha256msg2 305419896(%rbx), %xmm7       enc 0f 38 cd bb 78 56 34 12        gnu 0f 38 cd bb 78 56 34 12        llvm 0f 38 cd bb 78 56 34 12
+agree        agree        {disp32} vmovd 305419896(%rbx), %xmm7            enc c5 f9 6e bb 78 56 34 12        gnu c5 f9 6e bb 78 56 34 12        llvm c5 f9 6e bb 78 56 34 12
+agree        agree        {disp32} vmovq 305419896(%rbx), %xmm7            enc c5 fa 7e bb 78 56 34 12        gnu c5 fa 7e bb 78 56 34 12        llvm c5 fa 7e bb 78 56 34 12
+agree        agree        {disp32} vmovd %xmm7, 305419896(%rbx)            enc c5 f9 7e bb 78 56 34 12        gnu c5 f9 7e bb 78 56 34 12        llvm c5 f9 7e bb 78 56 34 12
+agree        agree        {disp32} vmovq %xmm7, 305419896(%rbx)            enc c5 f9 d6 bb 78 56 34 12        gnu c5 f9 d6 bb 78 56 34 12        llvm c5 f9 d6 bb 78 56 34 12
+agree        agree        pshufb 128(%rsp), %xmm8                          enc 66 44 0f 38 00 84 24 80 00 00 00 gnu 66 44 0f 38 00 84 24 80 00 00 00 llvm 66 44 0f 38 00 84 24 80 00 00 00
+agree        agree        palignr $40, 128(%rsp), %xmm8                    enc 66 44 0f 3a 0f 84 24 80 00 00 00 28 gnu 66 44 0f 3a 0f 84 24 80 00 00 00 28 llvm 66 44 0f 3a 0f 84 24 80 00 00 00 28
+agree        agree        pblendw $40, 128(%rsp), %xmm8                    enc 66 44 0f 3a 0e 84 24 80 00 00 00 28 gnu 66 44 0f 3a 0e 84 24 80 00 00 00 28 llvm 66 44 0f 3a 0e 84 24 80 00 00 00 28
+agree        agree        sha256rnds2 %xmm0, 128(%rsp), %xmm8              enc 44 0f 38 cb 84 24 80 00 00 00  gnu 44 0f 38 cb 84 24 80 00 00 00  llvm 44 0f 38 cb 84 24 80 00 00 00
+agree        agree        sha256msg1 128(%rsp), %xmm8                      enc 44 0f 38 cc 84 24 80 00 00 00  gnu 44 0f 38 cc 84 24 80 00 00 00  llvm 44 0f 38 cc 84 24 80 00 00 00
+agree        agree        sha256msg2 128(%rsp), %xmm8                      enc 44 0f 38 cd 84 24 80 00 00 00  gnu 44 0f 38 cd 84 24 80 00 00 00  llvm 44 0f 38 cd 84 24 80 00 00 00
+agree        agree        vmovd 128(%rsp), %xmm8                           enc c5 79 6e 84 24 80 00 00 00     gnu c5 79 6e 84 24 80 00 00 00     llvm c5 79 6e 84 24 80 00 00 00
+agree        agree        vmovq 128(%rsp), %xmm8                           enc c5 7a 7e 84 24 80 00 00 00     gnu c5 7a 7e 84 24 80 00 00 00     llvm c5 7a 7e 84 24 80 00 00 00
+agree        agree        vmovd %xmm8, 128(%rsp)                           enc c5 79 7e 84 24 80 00 00 00     gnu c5 79 7e 84 24 80 00 00 00     llvm c5 79 7e 84 24 80 00 00 00
+agree        agree        vmovq %xmm8, 128(%rsp)                           enc c5 79 d6 84 24 80 00 00 00     gnu c5 79 d6 84 24 80 00 00 00     llvm c5 79 d6 84 24 80 00 00 00
+agree        agree        pshufb -2147483648(%rsp), %xmm9                  enc 66 44 0f 38 00 8c 24 00 00 00 80 gnu 66 44 0f 38 00 8c 24 00 00 00 80 llvm 66 44 0f 38 00 8c 24 00 00 00 80
+agree        agree        palignr $77, -2147483648(%rsp), %xmm9            enc 66 44 0f 3a 0f 8c 24 00 00 00 80 4d gnu 66 44 0f 3a 0f 8c 24 00 00 00 80 4d llvm 66 44 0f 3a 0f 8c 24 00 00 00 80 4d
+agree        agree        pblendw $77, -2147483648(%rsp), %xmm9            enc 66 44 0f 3a 0e 8c 24 00 00 00 80 4d gnu 66 44 0f 3a 0e 8c 24 00 00 00 80 4d llvm 66 44 0f 3a 0e 8c 24 00 00 00 80 4d
+agree        agree        sha256rnds2 %xmm0, -2147483648(%rsp), %xmm9      enc 44 0f 38 cb 8c 24 00 00 00 80  gnu 44 0f 38 cb 8c 24 00 00 00 80  llvm 44 0f 38 cb 8c 24 00 00 00 80
+agree        agree        sha256msg1 -2147483648(%rsp), %xmm9              enc 44 0f 38 cc 8c 24 00 00 00 80  gnu 44 0f 38 cc 8c 24 00 00 00 80  llvm 44 0f 38 cc 8c 24 00 00 00 80
+agree        agree        sha256msg2 -2147483648(%rsp), %xmm9              enc 44 0f 38 cd 8c 24 00 00 00 80  gnu 44 0f 38 cd 8c 24 00 00 00 80  llvm 44 0f 38 cd 8c 24 00 00 00 80
+agree        agree        vmovd -2147483648(%rsp), %xmm9                   enc c5 79 6e 8c 24 00 00 00 80     gnu c5 79 6e 8c 24 00 00 00 80     llvm c5 79 6e 8c 24 00 00 00 80
+agree        agree        vmovq -2147483648(%rsp), %xmm9                   enc c5 7a 7e 8c 24 00 00 00 80     gnu c5 7a 7e 8c 24 00 00 00 80     llvm c5 7a 7e 8c 24 00 00 00 80
+agree        agree        vmovd %xmm9, -2147483648(%rsp)                   enc c5 79 7e 8c 24 00 00 00 80     gnu c5 79 7e 8c 24 00 00 00 80     llvm c5 79 7e 8c 24 00 00 00 80
+agree        agree        vmovq %xmm9, -2147483648(%rsp)                   enc c5 79 d6 8c 24 00 00 00 80     gnu c5 79 d6 8c 24 00 00 00 80     llvm c5 79 d6 8c 24 00 00 00 80
+agree        agree        pshufb -129(%rbp), %xmm10                        enc 66 44 0f 38 00 95 7f ff ff ff  gnu 66 44 0f 38 00 95 7f ff ff ff  llvm 66 44 0f 38 00 95 7f ff ff ff
+agree        agree        palignr $114, -129(%rbp), %xmm10                 enc 66 44 0f 3a 0f 95 7f ff ff ff 72 gnu 66 44 0f 3a 0f 95 7f ff ff ff 72 llvm 66 44 0f 3a 0f 95 7f ff ff ff 72
+agree        agree        pblendw $114, -129(%rbp), %xmm10                 enc 66 44 0f 3a 0e 95 7f ff ff ff 72 gnu 66 44 0f 3a 0e 95 7f ff ff ff 72 llvm 66 44 0f 3a 0e 95 7f ff ff ff 72
+agree        agree        sha256rnds2 %xmm0, -129(%rbp), %xmm10            enc 44 0f 38 cb 95 7f ff ff ff     gnu 44 0f 38 cb 95 7f ff ff ff     llvm 44 0f 38 cb 95 7f ff ff ff
+agree        agree        sha256msg1 -129(%rbp), %xmm10                    enc 44 0f 38 cc 95 7f ff ff ff     gnu 44 0f 38 cc 95 7f ff ff ff     llvm 44 0f 38 cc 95 7f ff ff ff
+agree        agree        sha256msg2 -129(%rbp), %xmm10                    enc 44 0f 38 cd 95 7f ff ff ff     gnu 44 0f 38 cd 95 7f ff ff ff     llvm 44 0f 38 cd 95 7f ff ff ff
+agree        agree        vmovd -129(%rbp), %xmm10                         enc c5 79 6e 95 7f ff ff ff        gnu c5 79 6e 95 7f ff ff ff        llvm c5 79 6e 95 7f ff ff ff
+agree        agree        vmovq -129(%rbp), %xmm10                         enc c5 7a 7e 95 7f ff ff ff        gnu c5 7a 7e 95 7f ff ff ff        llvm c5 7a 7e 95 7f ff ff ff
+agree        agree        vmovd %xmm10, -129(%rbp)                         enc c5 79 7e 95 7f ff ff ff        gnu c5 79 7e 95 7f ff ff ff        llvm c5 79 7e 95 7f ff ff ff
+agree        agree        vmovq %xmm10, -129(%rbp)                         enc c5 79 d6 95 7f ff ff ff        gnu c5 79 d6 95 7f ff ff ff        llvm c5 79 d6 95 7f ff ff ff
+agree        agree        pshufb (%rbp), %xmm11                            enc 66 44 0f 38 00 5d 00           gnu 66 44 0f 38 00 5d 00           llvm 66 44 0f 38 00 5d 00
+agree        agree        palignr $151, (%rbp), %xmm11                     enc 66 44 0f 3a 0f 5d 00 97        gnu 66 44 0f 3a 0f 5d 00 97        llvm 66 44 0f 3a 0f 5d 00 97
+agree        agree        pblendw $151, (%rbp), %xmm11                     enc 66 44 0f 3a 0e 5d 00 97        gnu 66 44 0f 3a 0e 5d 00 97        llvm 66 44 0f 3a 0e 5d 00 97
+agree        agree        sha256rnds2 %xmm0, (%rbp), %xmm11                enc 44 0f 38 cb 5d 00              gnu 44 0f 38 cb 5d 00              llvm 44 0f 38 cb 5d 00
+agree        agree        sha256msg1 (%rbp), %xmm11                        enc 44 0f 38 cc 5d 00              gnu 44 0f 38 cc 5d 00              llvm 44 0f 38 cc 5d 00
+agree        agree        sha256msg2 (%rbp), %xmm11                        enc 44 0f 38 cd 5d 00              gnu 44 0f 38 cd 5d 00              llvm 44 0f 38 cd 5d 00
+agree        agree        vmovd (%rbp), %xmm11                             enc c5 79 6e 5d 00                 gnu c5 79 6e 5d 00                 llvm c5 79 6e 5d 00
+agree        agree        vmovq (%rbp), %xmm11                             enc c5 7a 7e 5d 00                 gnu c5 7a 7e 5d 00                 llvm c5 7a 7e 5d 00
+agree        agree        vmovd %xmm11, (%rbp)                             enc c5 79 7e 5d 00                 gnu c5 79 7e 5d 00                 llvm c5 79 7e 5d 00
+agree        agree        vmovq %xmm11, (%rbp)                             enc c5 79 d6 5d 00                 gnu c5 79 d6 5d 00                 llvm c5 79 d6 5d 00
+agree        agree        pshufb 305419896(%rsi), %xmm12                   enc 66 44 0f 38 00 a6 78 56 34 12  gnu 66 44 0f 38 00 a6 78 56 34 12  llvm 66 44 0f 38 00 a6 78 56 34 12
+agree        agree        palignr $188, 305419896(%rsi), %xmm12            enc 66 44 0f 3a 0f a6 78 56 34 12 bc gnu 66 44 0f 3a 0f a6 78 56 34 12 bc llvm 66 44 0f 3a 0f a6 78 56 34 12 bc
+agree        agree        pblendw $188, 305419896(%rsi), %xmm12            enc 66 44 0f 3a 0e a6 78 56 34 12 bc gnu 66 44 0f 3a 0e a6 78 56 34 12 bc llvm 66 44 0f 3a 0e a6 78 56 34 12 bc
+agree        agree        sha256rnds2 %xmm0, 305419896(%rsi), %xmm12       enc 44 0f 38 cb a6 78 56 34 12     gnu 44 0f 38 cb a6 78 56 34 12     llvm 44 0f 38 cb a6 78 56 34 12
+agree        agree        sha256msg1 305419896(%rsi), %xmm12               enc 44 0f 38 cc a6 78 56 34 12     gnu 44 0f 38 cc a6 78 56 34 12     llvm 44 0f 38 cc a6 78 56 34 12
+agree        agree        sha256msg2 305419896(%rsi), %xmm12               enc 44 0f 38 cd a6 78 56 34 12     gnu 44 0f 38 cd a6 78 56 34 12     llvm 44 0f 38 cd a6 78 56 34 12
+agree        agree        vmovd 305419896(%rsi), %xmm12                    enc c5 79 6e a6 78 56 34 12        gnu c5 79 6e a6 78 56 34 12        llvm c5 79 6e a6 78 56 34 12
+agree        agree        vmovq 305419896(%rsi), %xmm12                    enc c5 7a 7e a6 78 56 34 12        gnu c5 7a 7e a6 78 56 34 12        llvm c5 7a 7e a6 78 56 34 12
+agree        agree        vmovd %xmm12, 305419896(%rsi)                    enc c5 79 7e a6 78 56 34 12        gnu c5 79 7e a6 78 56 34 12        llvm c5 79 7e a6 78 56 34 12
+agree        agree        vmovq %xmm12, 305419896(%rsi)                    enc c5 79 d6 a6 78 56 34 12        gnu c5 79 d6 a6 78 56 34 12        llvm c5 79 d6 a6 78 56 34 12
+agree        agree        pshufb 8(%rsi), %xmm13                           enc 66 44 0f 38 00 6e 08           gnu 66 44 0f 38 00 6e 08           llvm 66 44 0f 38 00 6e 08
+agree        agree        palignr $225, 8(%rsi), %xmm13                    enc 66 44 0f 3a 0f 6e 08 e1        gnu 66 44 0f 3a 0f 6e 08 e1        llvm 66 44 0f 3a 0f 6e 08 e1
+agree        agree        pblendw $225, 8(%rsi), %xmm13                    enc 66 44 0f 3a 0e 6e 08 e1        gnu 66 44 0f 3a 0e 6e 08 e1        llvm 66 44 0f 3a 0e 6e 08 e1
+agree        agree        sha256rnds2 %xmm0, 8(%rsi), %xmm13               enc 44 0f 38 cb 6e 08              gnu 44 0f 38 cb 6e 08              llvm 44 0f 38 cb 6e 08
+agree        agree        sha256msg1 8(%rsi), %xmm13                       enc 44 0f 38 cc 6e 08              gnu 44 0f 38 cc 6e 08              llvm 44 0f 38 cc 6e 08
+agree        agree        sha256msg2 8(%rsi), %xmm13                       enc 44 0f 38 cd 6e 08              gnu 44 0f 38 cd 6e 08              llvm 44 0f 38 cd 6e 08
+agree        agree        {vex3} vmovd 8(%rsi), %xmm13                     enc c4 61 79 6e 6e 08              gnu c4 61 79 6e 6e 08              llvm c4 61 79 6e 6e 08
+agree        agree        {vex3} vmovq 8(%rsi), %xmm13                     enc c4 61 7a 7e 6e 08              gnu c4 61 7a 7e 6e 08              llvm c4 61 7a 7e 6e 08
+agree        agree        {vex3} vmovd %xmm13, 8(%rsi)                     enc c4 61 79 7e 6e 08              gnu c4 61 79 7e 6e 08              llvm c4 61 79 7e 6e 08
+agree        agree        {vex3} vmovq %xmm13, 8(%rsi)                     enc c4 61 79 d6 6e 08              gnu c4 61 79 d6 6e 08              llvm c4 61 79 d6 6e 08
+agree        agree        pshufb -2147483648(%rdi), %xmm14                 enc 66 44 0f 38 00 b7 00 00 00 80  gnu 66 44 0f 38 00 b7 00 00 00 80  llvm 66 44 0f 38 00 b7 00 00 00 80
+agree        agree        palignr $6, -2147483648(%rdi), %xmm14            enc 66 44 0f 3a 0f b7 00 00 00 80 06 gnu 66 44 0f 3a 0f b7 00 00 00 80 06 llvm 66 44 0f 3a 0f b7 00 00 00 80 06
+agree        agree        pblendw $6, -2147483648(%rdi), %xmm14            enc 66 44 0f 3a 0e b7 00 00 00 80 06 gnu 66 44 0f 3a 0e b7 00 00 00 80 06 llvm 66 44 0f 3a 0e b7 00 00 00 80 06
+agree        agree        sha256rnds2 %xmm0, -2147483648(%rdi), %xmm14     enc 44 0f 38 cb b7 00 00 00 80     gnu 44 0f 38 cb b7 00 00 00 80     llvm 44 0f 38 cb b7 00 00 00 80
+agree        agree        sha256msg1 -2147483648(%rdi), %xmm14             enc 44 0f 38 cc b7 00 00 00 80     gnu 44 0f 38 cc b7 00 00 00 80     llvm 44 0f 38 cc b7 00 00 00 80
+agree        agree        sha256msg2 -2147483648(%rdi), %xmm14             enc 44 0f 38 cd b7 00 00 00 80     gnu 44 0f 38 cd b7 00 00 00 80     llvm 44 0f 38 cd b7 00 00 00 80
+agree        agree        vmovd -2147483648(%rdi), %xmm14                  enc c5 79 6e b7 00 00 00 80        gnu c5 79 6e b7 00 00 00 80        llvm c5 79 6e b7 00 00 00 80
+agree        agree        vmovq -2147483648(%rdi), %xmm14                  enc c5 7a 7e b7 00 00 00 80        gnu c5 7a 7e b7 00 00 00 80        llvm c5 7a 7e b7 00 00 00 80
+agree        agree        vmovd %xmm14, -2147483648(%rdi)                  enc c5 79 7e b7 00 00 00 80        gnu c5 79 7e b7 00 00 00 80        llvm c5 79 7e b7 00 00 00 80
+agree        agree        vmovq %xmm14, -2147483648(%rdi)                  enc c5 79 d6 b7 00 00 00 80        gnu c5 79 d6 b7 00 00 00 80        llvm c5 79 d6 b7 00 00 00 80
+agree        agree        pshufb -128(%rdi), %xmm15                        enc 66 44 0f 38 00 7f 80           gnu 66 44 0f 38 00 7f 80           llvm 66 44 0f 38 00 7f 80
+agree        agree        palignr $43, -128(%rdi), %xmm15                  enc 66 44 0f 3a 0f 7f 80 2b        gnu 66 44 0f 3a 0f 7f 80 2b        llvm 66 44 0f 3a 0f 7f 80 2b
+agree        agree        pblendw $43, -128(%rdi), %xmm15                  enc 66 44 0f 3a 0e 7f 80 2b        gnu 66 44 0f 3a 0e 7f 80 2b        llvm 66 44 0f 3a 0e 7f 80 2b
+agree        agree        sha256rnds2 %xmm0, -128(%rdi), %xmm15            enc 44 0f 38 cb 7f 80              gnu 44 0f 38 cb 7f 80              llvm 44 0f 38 cb 7f 80
+agree        agree        sha256msg1 -128(%rdi), %xmm15                    enc 44 0f 38 cc 7f 80              gnu 44 0f 38 cc 7f 80              llvm 44 0f 38 cc 7f 80
+agree        agree        sha256msg2 -128(%rdi), %xmm15                    enc 44 0f 38 cd 7f 80              gnu 44 0f 38 cd 7f 80              llvm 44 0f 38 cd 7f 80
+agree        agree        vmovd -128(%rdi), %xmm15                         enc c5 79 6e 7f 80                 gnu c5 79 6e 7f 80                 llvm c5 79 6e 7f 80
+agree        agree        vmovq -128(%rdi), %xmm15                         enc c5 7a 7e 7f 80                 gnu c5 7a 7e 7f 80                 llvm c5 7a 7e 7f 80
+agree        agree        vmovd %xmm15, -128(%rdi)                         enc c5 79 7e 7f 80                 gnu c5 79 7e 7f 80                 llvm c5 79 7e 7f 80
+agree        agree        vmovq %xmm15, -128(%rdi)                         enc c5 79 d6 7f 80                 gnu c5 79 d6 7f 80                 llvm c5 79 d6 7f 80
+agree        agree        {disp32} pshufb (%r8), %xmm0                     enc 66 41 0f 38 00 80 00 00 00 00  gnu 66 41 0f 38 00 80 00 00 00 00  llvm 66 41 0f 38 00 80 00 00 00 00
+agree        agree        {disp32} palignr $80, (%r8), %xmm0               enc 66 41 0f 3a 0f 80 00 00 00 00 50 gnu 66 41 0f 3a 0f 80 00 00 00 00 50 llvm 66 41 0f 3a 0f 80 00 00 00 00 50
+agree        agree        {disp32} pblendw $80, (%r8), %xmm0               enc 66 41 0f 3a 0e 80 00 00 00 00 50 gnu 66 41 0f 3a 0e 80 00 00 00 00 50 llvm 66 41 0f 3a 0e 80 00 00 00 00 50
+agree        agree        {disp32} sha256rnds2 %xmm0, (%r8), %xmm0         enc 41 0f 38 cb 80 00 00 00 00     gnu 41 0f 38 cb 80 00 00 00 00     llvm 41 0f 38 cb 80 00 00 00 00
+agree        agree        {disp32} sha256msg1 (%r8), %xmm0                 enc 41 0f 38 cc 80 00 00 00 00     gnu 41 0f 38 cc 80 00 00 00 00     llvm 41 0f 38 cc 80 00 00 00 00
+agree        agree        {disp32} sha256msg2 (%r8), %xmm0                 enc 41 0f 38 cd 80 00 00 00 00     gnu 41 0f 38 cd 80 00 00 00 00     llvm 41 0f 38 cd 80 00 00 00 00
+agree        agree        {disp32} vmovd (%r8), %xmm0                      enc c4 c1 79 6e 80 00 00 00 00     gnu c4 c1 79 6e 80 00 00 00 00     llvm c4 c1 79 6e 80 00 00 00 00
+agree        agree        {disp32} vmovq (%r8), %xmm0                      enc c4 c1 7a 7e 80 00 00 00 00     gnu c4 c1 7a 7e 80 00 00 00 00     llvm c4 c1 7a 7e 80 00 00 00 00
+agree        agree        {disp32} vmovd %xmm0, (%r8)                      enc c4 c1 79 7e 80 00 00 00 00     gnu c4 c1 79 7e 80 00 00 00 00     llvm c4 c1 79 7e 80 00 00 00 00
+agree        agree        {disp32} vmovq %xmm0, (%r8)                      enc c4 c1 79 d6 80 00 00 00 00     gnu c4 c1 79 d6 80 00 00 00 00     llvm c4 c1 79 d6 80 00 00 00 00
+agree        agree        pshufb 127(%r8), %xmm1                           enc 66 41 0f 38 00 48 7f           gnu 66 41 0f 38 00 48 7f           llvm 66 41 0f 38 00 48 7f
+agree        agree        palignr $117, 127(%r8), %xmm1                    enc 66 41 0f 3a 0f 48 7f 75        gnu 66 41 0f 3a 0f 48 7f 75        llvm 66 41 0f 3a 0f 48 7f 75
+agree        agree        pblendw $117, 127(%r8), %xmm1                    enc 66 41 0f 3a 0e 48 7f 75        gnu 66 41 0f 3a 0e 48 7f 75        llvm 66 41 0f 3a 0e 48 7f 75
+agree        agree        sha256rnds2 %xmm0, 127(%r8), %xmm1               enc 41 0f 38 cb 48 7f              gnu 41 0f 38 cb 48 7f              llvm 41 0f 38 cb 48 7f
+agree        agree        sha256msg1 127(%r8), %xmm1                       enc 41 0f 38 cc 48 7f              gnu 41 0f 38 cc 48 7f              llvm 41 0f 38 cc 48 7f
+agree        agree        sha256msg2 127(%r8), %xmm1                       enc 41 0f 38 cd 48 7f              gnu 41 0f 38 cd 48 7f              llvm 41 0f 38 cd 48 7f
+agree        agree        vmovd 127(%r8), %xmm1                            enc c4 c1 79 6e 48 7f              gnu c4 c1 79 6e 48 7f              llvm c4 c1 79 6e 48 7f
+agree        agree        vmovq 127(%r8), %xmm1                            enc c4 c1 7a 7e 48 7f              gnu c4 c1 7a 7e 48 7f              llvm c4 c1 7a 7e 48 7f
+agree        agree        vmovd %xmm1, 127(%r8)                            enc c4 c1 79 7e 48 7f              gnu c4 c1 79 7e 48 7f              llvm c4 c1 79 7e 48 7f
+agree        agree        vmovq %xmm1, 127(%r8)                            enc c4 c1 79 d6 48 7f              gnu c4 c1 79 d6 48 7f              llvm c4 c1 79 d6 48 7f
+agree        agree        pshufb 8(%r9), %xmm2                             enc 66 41 0f 38 00 51 08           gnu 66 41 0f 38 00 51 08           llvm 66 41 0f 38 00 51 08
+agree        agree        palignr $154, 8(%r9), %xmm2                      enc 66 41 0f 3a 0f 51 08 9a        gnu 66 41 0f 3a 0f 51 08 9a        llvm 66 41 0f 3a 0f 51 08 9a
+agree        agree        pblendw $154, 8(%r9), %xmm2                      enc 66 41 0f 3a 0e 51 08 9a        gnu 66 41 0f 3a 0e 51 08 9a        llvm 66 41 0f 3a 0e 51 08 9a
+agree        agree        sha256rnds2 %xmm0, 8(%r9), %xmm2                 enc 41 0f 38 cb 51 08              gnu 41 0f 38 cb 51 08              llvm 41 0f 38 cb 51 08
+agree        agree        sha256msg1 8(%r9), %xmm2                         enc 41 0f 38 cc 51 08              gnu 41 0f 38 cc 51 08              llvm 41 0f 38 cc 51 08
+agree        agree        sha256msg2 8(%r9), %xmm2                         enc 41 0f 38 cd 51 08              gnu 41 0f 38 cd 51 08              llvm 41 0f 38 cd 51 08
+agree        agree        vmovd 8(%r9), %xmm2                              enc c4 c1 79 6e 51 08              gnu c4 c1 79 6e 51 08              llvm c4 c1 79 6e 51 08
+agree        agree        vmovq 8(%r9), %xmm2                              enc c4 c1 7a 7e 51 08              gnu c4 c1 7a 7e 51 08              llvm c4 c1 7a 7e 51 08
+agree        agree        vmovd %xmm2, 8(%r9)                              enc c4 c1 79 7e 51 08              gnu c4 c1 79 7e 51 08              llvm c4 c1 79 7e 51 08
+agree        agree        vmovq %xmm2, 8(%r9)                              enc c4 c1 79 d6 51 08              gnu c4 c1 79 d6 51 08              llvm c4 c1 79 d6 51 08
+agree        agree        pshufb 128(%r9), %xmm3                           enc 66 41 0f 38 00 99 80 00 00 00  gnu 66 41 0f 38 00 99 80 00 00 00  llvm 66 41 0f 38 00 99 80 00 00 00
+agree        agree        palignr $191, 128(%r9), %xmm3                    enc 66 41 0f 3a 0f 99 80 00 00 00 bf gnu 66 41 0f 3a 0f 99 80 00 00 00 bf llvm 66 41 0f 3a 0f 99 80 00 00 00 bf
+agree        agree        pblendw $191, 128(%r9), %xmm3                    enc 66 41 0f 3a 0e 99 80 00 00 00 bf gnu 66 41 0f 3a 0e 99 80 00 00 00 bf llvm 66 41 0f 3a 0e 99 80 00 00 00 bf
+agree        agree        sha256rnds2 %xmm0, 128(%r9), %xmm3               enc 41 0f 38 cb 99 80 00 00 00     gnu 41 0f 38 cb 99 80 00 00 00     llvm 41 0f 38 cb 99 80 00 00 00
+agree        agree        sha256msg1 128(%r9), %xmm3                       enc 41 0f 38 cc 99 80 00 00 00     gnu 41 0f 38 cc 99 80 00 00 00     llvm 41 0f 38 cc 99 80 00 00 00
+agree        agree        sha256msg2 128(%r9), %xmm3                       enc 41 0f 38 cd 99 80 00 00 00     gnu 41 0f 38 cd 99 80 00 00 00     llvm 41 0f 38 cd 99 80 00 00 00
+agree        agree        vmovd 128(%r9), %xmm3                            enc c4 c1 79 6e 99 80 00 00 00     gnu c4 c1 79 6e 99 80 00 00 00     llvm c4 c1 79 6e 99 80 00 00 00
+agree        agree        vmovq 128(%r9), %xmm3                            enc c4 c1 7a 7e 99 80 00 00 00     gnu c4 c1 7a 7e 99 80 00 00 00     llvm c4 c1 7a 7e 99 80 00 00 00
+agree        agree        vmovd %xmm3, 128(%r9)                            enc c4 c1 79 7e 99 80 00 00 00     gnu c4 c1 79 7e 99 80 00 00 00     llvm c4 c1 79 7e 99 80 00 00 00
+agree        agree        vmovq %xmm3, 128(%r9)                            enc c4 c1 79 d6 99 80 00 00 00     gnu c4 c1 79 d6 99 80 00 00 00     llvm c4 c1 79 d6 99 80 00 00 00
+agree        agree        pshufb -128(%r10), %xmm4                         enc 66 41 0f 38 00 62 80           gnu 66 41 0f 38 00 62 80           llvm 66 41 0f 38 00 62 80
+agree        agree        palignr $228, -128(%r10), %xmm4                  enc 66 41 0f 3a 0f 62 80 e4        gnu 66 41 0f 3a 0f 62 80 e4        llvm 66 41 0f 3a 0f 62 80 e4
+agree        agree        pblendw $228, -128(%r10), %xmm4                  enc 66 41 0f 3a 0e 62 80 e4        gnu 66 41 0f 3a 0e 62 80 e4        llvm 66 41 0f 3a 0e 62 80 e4
+agree        agree        sha256rnds2 %xmm0, -128(%r10), %xmm4             enc 41 0f 38 cb 62 80              gnu 41 0f 38 cb 62 80              llvm 41 0f 38 cb 62 80
+agree        agree        sha256msg1 -128(%r10), %xmm4                     enc 41 0f 38 cc 62 80              gnu 41 0f 38 cc 62 80              llvm 41 0f 38 cc 62 80
+agree        agree        sha256msg2 -128(%r10), %xmm4                     enc 41 0f 38 cd 62 80              gnu 41 0f 38 cd 62 80              llvm 41 0f 38 cd 62 80
+agree        agree        vmovd -128(%r10), %xmm4                          enc c4 c1 79 6e 62 80              gnu c4 c1 79 6e 62 80              llvm c4 c1 79 6e 62 80
+agree        agree        vmovq -128(%r10), %xmm4                          enc c4 c1 7a 7e 62 80              gnu c4 c1 7a 7e 62 80              llvm c4 c1 7a 7e 62 80
+agree        agree        vmovd %xmm4, -128(%r10)                          enc c4 c1 79 7e 62 80              gnu c4 c1 79 7e 62 80              llvm c4 c1 79 7e 62 80
+agree        agree        vmovq %xmm4, -128(%r10)                          enc c4 c1 79 d6 62 80              gnu c4 c1 79 d6 62 80              llvm c4 c1 79 d6 62 80
+agree        agree        pshufb -129(%r10), %xmm5                         enc 66 41 0f 38 00 aa 7f ff ff ff  gnu 66 41 0f 38 00 aa 7f ff ff ff  llvm 66 41 0f 38 00 aa 7f ff ff ff
+agree        agree        palignr $9, -129(%r10), %xmm5                    enc 66 41 0f 3a 0f aa 7f ff ff ff 09 gnu 66 41 0f 3a 0f aa 7f ff ff ff 09 llvm 66 41 0f 3a 0f aa 7f ff ff ff 09
+agree        agree        pblendw $9, -129(%r10), %xmm5                    enc 66 41 0f 3a 0e aa 7f ff ff ff 09 gnu 66 41 0f 3a 0e aa 7f ff ff ff 09 llvm 66 41 0f 3a 0e aa 7f ff ff ff 09
+agree        agree        sha256rnds2 %xmm0, -129(%r10), %xmm5             enc 41 0f 38 cb aa 7f ff ff ff     gnu 41 0f 38 cb aa 7f ff ff ff     llvm 41 0f 38 cb aa 7f ff ff ff
+agree        agree        sha256msg1 -129(%r10), %xmm5                     enc 41 0f 38 cc aa 7f ff ff ff     gnu 41 0f 38 cc aa 7f ff ff ff     llvm 41 0f 38 cc aa 7f ff ff ff
+agree        agree        sha256msg2 -129(%r10), %xmm5                     enc 41 0f 38 cd aa 7f ff ff ff     gnu 41 0f 38 cd aa 7f ff ff ff     llvm 41 0f 38 cd aa 7f ff ff ff
+agree        agree        vmovd -129(%r10), %xmm5                          enc c4 c1 79 6e aa 7f ff ff ff     gnu c4 c1 79 6e aa 7f ff ff ff     llvm c4 c1 79 6e aa 7f ff ff ff
+agree        agree        vmovq -129(%r10), %xmm5                          enc c4 c1 7a 7e aa 7f ff ff ff     gnu c4 c1 7a 7e aa 7f ff ff ff     llvm c4 c1 7a 7e aa 7f ff ff ff
+agree        agree        vmovd %xmm5, -129(%r10)                          enc c4 c1 79 7e aa 7f ff ff ff     gnu c4 c1 79 7e aa 7f ff ff ff     llvm c4 c1 79 7e aa 7f ff ff ff
+agree        agree        vmovq %xmm5, -129(%r10)                          enc c4 c1 79 d6 aa 7f ff ff ff     gnu c4 c1 79 d6 aa 7f ff ff ff     llvm c4 c1 79 d6 aa 7f ff ff ff
+agree        agree        pshufb 127(%r11), %xmm6                          enc 66 41 0f 38 00 73 7f           gnu 66 41 0f 38 00 73 7f           llvm 66 41 0f 38 00 73 7f
+agree        agree        palignr $46, 127(%r11), %xmm6                    enc 66 41 0f 3a 0f 73 7f 2e        gnu 66 41 0f 3a 0f 73 7f 2e        llvm 66 41 0f 3a 0f 73 7f 2e
+agree        agree        pblendw $46, 127(%r11), %xmm6                    enc 66 41 0f 3a 0e 73 7f 2e        gnu 66 41 0f 3a 0e 73 7f 2e        llvm 66 41 0f 3a 0e 73 7f 2e
+agree        agree        sha256rnds2 %xmm0, 127(%r11), %xmm6              enc 41 0f 38 cb 73 7f              gnu 41 0f 38 cb 73 7f              llvm 41 0f 38 cb 73 7f
+agree        agree        sha256msg1 127(%r11), %xmm6                      enc 41 0f 38 cc 73 7f              gnu 41 0f 38 cc 73 7f              llvm 41 0f 38 cc 73 7f
+agree        agree        sha256msg2 127(%r11), %xmm6                      enc 41 0f 38 cd 73 7f              gnu 41 0f 38 cd 73 7f              llvm 41 0f 38 cd 73 7f
+agree        agree        {vex3} vmovd 127(%r11), %xmm6                    enc c4 c1 79 6e 73 7f              gnu c4 c1 79 6e 73 7f              llvm c4 c1 79 6e 73 7f
+agree        agree        {vex3} vmovq 127(%r11), %xmm6                    enc c4 c1 7a 7e 73 7f              gnu c4 c1 7a 7e 73 7f              llvm c4 c1 7a 7e 73 7f
+agree        agree        {vex3} vmovd %xmm6, 127(%r11)                    enc c4 c1 79 7e 73 7f              gnu c4 c1 79 7e 73 7f              llvm c4 c1 79 7e 73 7f
+agree        agree        {vex3} vmovq %xmm6, 127(%r11)                    enc c4 c1 79 d6 73 7f              gnu c4 c1 79 d6 73 7f              llvm c4 c1 79 d6 73 7f
+agree        agree        pshufb 305419896(%r11), %xmm7                    enc 66 41 0f 38 00 bb 78 56 34 12  gnu 66 41 0f 38 00 bb 78 56 34 12  llvm 66 41 0f 38 00 bb 78 56 34 12
+agree        agree        palignr $83, 305419896(%r11), %xmm7              enc 66 41 0f 3a 0f bb 78 56 34 12 53 gnu 66 41 0f 3a 0f bb 78 56 34 12 53 llvm 66 41 0f 3a 0f bb 78 56 34 12 53
+agree        agree        pblendw $83, 305419896(%r11), %xmm7              enc 66 41 0f 3a 0e bb 78 56 34 12 53 gnu 66 41 0f 3a 0e bb 78 56 34 12 53 llvm 66 41 0f 3a 0e bb 78 56 34 12 53
+agree        agree        sha256rnds2 %xmm0, 305419896(%r11), %xmm7        enc 41 0f 38 cb bb 78 56 34 12     gnu 41 0f 38 cb bb 78 56 34 12     llvm 41 0f 38 cb bb 78 56 34 12
+agree        agree        sha256msg1 305419896(%r11), %xmm7                enc 41 0f 38 cc bb 78 56 34 12     gnu 41 0f 38 cc bb 78 56 34 12     llvm 41 0f 38 cc bb 78 56 34 12
+agree        agree        sha256msg2 305419896(%r11), %xmm7                enc 41 0f 38 cd bb 78 56 34 12     gnu 41 0f 38 cd bb 78 56 34 12     llvm 41 0f 38 cd bb 78 56 34 12
+agree        agree        vmovd 305419896(%r11), %xmm7                     enc c4 c1 79 6e bb 78 56 34 12     gnu c4 c1 79 6e bb 78 56 34 12     llvm c4 c1 79 6e bb 78 56 34 12
+agree        agree        vmovq 305419896(%r11), %xmm7                     enc c4 c1 7a 7e bb 78 56 34 12     gnu c4 c1 7a 7e bb 78 56 34 12     llvm c4 c1 7a 7e bb 78 56 34 12
+agree        agree        vmovd %xmm7, 305419896(%r11)                     enc c4 c1 79 7e bb 78 56 34 12     gnu c4 c1 79 7e bb 78 56 34 12     llvm c4 c1 79 7e bb 78 56 34 12
+agree        agree        vmovq %xmm7, 305419896(%r11)                     enc c4 c1 79 d6 bb 78 56 34 12     gnu c4 c1 79 d6 bb 78 56 34 12     llvm c4 c1 79 d6 bb 78 56 34 12
+agree        agree        pshufb 128(%r12), %xmm8                          enc 66 45 0f 38 00 84 24 80 00 00 00 gnu 66 45 0f 38 00 84 24 80 00 00 00 llvm 66 45 0f 38 00 84 24 80 00 00 00
+agree        agree        palignr $120, 128(%r12), %xmm8                   enc 66 45 0f 3a 0f 84 24 80 00 00 00 78 gnu 66 45 0f 3a 0f 84 24 80 00 00 00 78 llvm 66 45 0f 3a 0f 84 24 80 00 00 00 78
+agree        agree        pblendw $120, 128(%r12), %xmm8                   enc 66 45 0f 3a 0e 84 24 80 00 00 00 78 gnu 66 45 0f 3a 0e 84 24 80 00 00 00 78 llvm 66 45 0f 3a 0e 84 24 80 00 00 00 78
+agree        agree        sha256rnds2 %xmm0, 128(%r12), %xmm8              enc 45 0f 38 cb 84 24 80 00 00 00  gnu 45 0f 38 cb 84 24 80 00 00 00  llvm 45 0f 38 cb 84 24 80 00 00 00
+agree        agree        sha256msg1 128(%r12), %xmm8                      enc 45 0f 38 cc 84 24 80 00 00 00  gnu 45 0f 38 cc 84 24 80 00 00 00  llvm 45 0f 38 cc 84 24 80 00 00 00
+agree        agree        sha256msg2 128(%r12), %xmm8                      enc 45 0f 38 cd 84 24 80 00 00 00  gnu 45 0f 38 cd 84 24 80 00 00 00  llvm 45 0f 38 cd 84 24 80 00 00 00
+agree        agree        vmovd 128(%r12), %xmm8                           enc c4 41 79 6e 84 24 80 00 00 00  gnu c4 41 79 6e 84 24 80 00 00 00  llvm c4 41 79 6e 84 24 80 00 00 00
+agree        agree        vmovq 128(%r12), %xmm8                           enc c4 41 7a 7e 84 24 80 00 00 00  gnu c4 41 7a 7e 84 24 80 00 00 00  llvm c4 41 7a 7e 84 24 80 00 00 00
+agree        agree        vmovd %xmm8, 128(%r12)                           enc c4 41 79 7e 84 24 80 00 00 00  gnu c4 41 79 7e 84 24 80 00 00 00  llvm c4 41 79 7e 84 24 80 00 00 00
+agree        agree        vmovq %xmm8, 128(%r12)                           enc c4 41 79 d6 84 24 80 00 00 00  gnu c4 41 79 d6 84 24 80 00 00 00  llvm c4 41 79 d6 84 24 80 00 00 00
+agree        agree        {disp32} pshufb -2147483648(%r12), %xmm9         enc 66 45 0f 38 00 8c 24 00 00 00 80 gnu 66 45 0f 38 00 8c 24 00 00 00 80 llvm 66 45 0f 38 00 8c 24 00 00 00 80
+agree        agree        {disp32} palignr $157, -2147483648(%r12), %xmm9  enc 66 45 0f 3a 0f 8c 24 00 00 00 80 9d gnu 66 45 0f 3a 0f 8c 24 00 00 00 80 9d llvm 66 45 0f 3a 0f 8c 24 00 00 00 80 9d
+agree        agree        {disp32} pblendw $157, -2147483648(%r12), %xmm9  enc 66 45 0f 3a 0e 8c 24 00 00 00 80 9d gnu 66 45 0f 3a 0e 8c 24 00 00 00 80 9d llvm 66 45 0f 3a 0e 8c 24 00 00 00 80 9d
+agree        agree        {disp32} sha256rnds2 %xmm0, -2147483648(%r12), %xmm9 enc 45 0f 38 cb 8c 24 00 00 00 80  gnu 45 0f 38 cb 8c 24 00 00 00 80  llvm 45 0f 38 cb 8c 24 00 00 00 80
+agree        agree        {disp32} sha256msg1 -2147483648(%r12), %xmm9     enc 45 0f 38 cc 8c 24 00 00 00 80  gnu 45 0f 38 cc 8c 24 00 00 00 80  llvm 45 0f 38 cc 8c 24 00 00 00 80
+agree        agree        {disp32} sha256msg2 -2147483648(%r12), %xmm9     enc 45 0f 38 cd 8c 24 00 00 00 80  gnu 45 0f 38 cd 8c 24 00 00 00 80  llvm 45 0f 38 cd 8c 24 00 00 00 80
+agree        agree        {disp32} vmovd -2147483648(%r12), %xmm9          enc c4 41 79 6e 8c 24 00 00 00 80  gnu c4 41 79 6e 8c 24 00 00 00 80  llvm c4 41 79 6e 8c 24 00 00 00 80
+agree        agree        {disp32} vmovq -2147483648(%r12), %xmm9          enc c4 41 7a 7e 8c 24 00 00 00 80  gnu c4 41 7a 7e 8c 24 00 00 00 80  llvm c4 41 7a 7e 8c 24 00 00 00 80
+agree        agree        {disp32} vmovd %xmm9, -2147483648(%r12)          enc c4 41 79 7e 8c 24 00 00 00 80  gnu c4 41 79 7e 8c 24 00 00 00 80  llvm c4 41 79 7e 8c 24 00 00 00 80
+agree        agree        {disp32} vmovq %xmm9, -2147483648(%r12)          enc c4 41 79 d6 8c 24 00 00 00 80  gnu c4 41 79 d6 8c 24 00 00 00 80  llvm c4 41 79 d6 8c 24 00 00 00 80
+agree        agree        pshufb -129(%r13), %xmm10                        enc 66 45 0f 38 00 95 7f ff ff ff  gnu 66 45 0f 38 00 95 7f ff ff ff  llvm 66 45 0f 38 00 95 7f ff ff ff
+agree        agree        palignr $194, -129(%r13), %xmm10                 enc 66 45 0f 3a 0f 95 7f ff ff ff c2 gnu 66 45 0f 3a 0f 95 7f ff ff ff c2 llvm 66 45 0f 3a 0f 95 7f ff ff ff c2
+agree        agree        pblendw $194, -129(%r13), %xmm10                 enc 66 45 0f 3a 0e 95 7f ff ff ff c2 gnu 66 45 0f 3a 0e 95 7f ff ff ff c2 llvm 66 45 0f 3a 0e 95 7f ff ff ff c2
+agree        agree        sha256rnds2 %xmm0, -129(%r13), %xmm10            enc 45 0f 38 cb 95 7f ff ff ff     gnu 45 0f 38 cb 95 7f ff ff ff     llvm 45 0f 38 cb 95 7f ff ff ff
+agree        agree        sha256msg1 -129(%r13), %xmm10                    enc 45 0f 38 cc 95 7f ff ff ff     gnu 45 0f 38 cc 95 7f ff ff ff     llvm 45 0f 38 cc 95 7f ff ff ff
+agree        agree        sha256msg2 -129(%r13), %xmm10                    enc 45 0f 38 cd 95 7f ff ff ff     gnu 45 0f 38 cd 95 7f ff ff ff     llvm 45 0f 38 cd 95 7f ff ff ff
+agree        agree        vmovd -129(%r13), %xmm10                         enc c4 41 79 6e 95 7f ff ff ff     gnu c4 41 79 6e 95 7f ff ff ff     llvm c4 41 79 6e 95 7f ff ff ff
+agree        agree        vmovq -129(%r13), %xmm10                         enc c4 41 7a 7e 95 7f ff ff ff     gnu c4 41 7a 7e 95 7f ff ff ff     llvm c4 41 7a 7e 95 7f ff ff ff
+agree        agree        vmovd %xmm10, -129(%r13)                         enc c4 41 79 7e 95 7f ff ff ff     gnu c4 41 79 7e 95 7f ff ff ff     llvm c4 41 79 7e 95 7f ff ff ff
+agree        agree        vmovq %xmm10, -129(%r13)                         enc c4 41 79 d6 95 7f ff ff ff     gnu c4 41 79 d6 95 7f ff ff ff     llvm c4 41 79 d6 95 7f ff ff ff
+agree        agree        pshufb (%r13), %xmm11                            enc 66 45 0f 38 00 5d 00           gnu 66 45 0f 38 00 5d 00           llvm 66 45 0f 38 00 5d 00
+agree        agree        palignr $231, (%r13), %xmm11                     enc 66 45 0f 3a 0f 5d 00 e7        gnu 66 45 0f 3a 0f 5d 00 e7        llvm 66 45 0f 3a 0f 5d 00 e7
+agree        agree        pblendw $231, (%r13), %xmm11                     enc 66 45 0f 3a 0e 5d 00 e7        gnu 66 45 0f 3a 0e 5d 00 e7        llvm 66 45 0f 3a 0e 5d 00 e7
+agree        agree        sha256rnds2 %xmm0, (%r13), %xmm11                enc 45 0f 38 cb 5d 00              gnu 45 0f 38 cb 5d 00              llvm 45 0f 38 cb 5d 00
+agree        agree        sha256msg1 (%r13), %xmm11                        enc 45 0f 38 cc 5d 00              gnu 45 0f 38 cc 5d 00              llvm 45 0f 38 cc 5d 00
+agree        agree        sha256msg2 (%r13), %xmm11                        enc 45 0f 38 cd 5d 00              gnu 45 0f 38 cd 5d 00              llvm 45 0f 38 cd 5d 00
+agree        agree        vmovd (%r13), %xmm11                             enc c4 41 79 6e 5d 00              gnu c4 41 79 6e 5d 00              llvm c4 41 79 6e 5d 00
+agree        agree        vmovq (%r13), %xmm11                             enc c4 41 7a 7e 5d 00              gnu c4 41 7a 7e 5d 00              llvm c4 41 7a 7e 5d 00
+agree        agree        vmovd %xmm11, (%r13)                             enc c4 41 79 7e 5d 00              gnu c4 41 79 7e 5d 00              llvm c4 41 79 7e 5d 00
+agree        agree        vmovq %xmm11, (%r13)                             enc c4 41 79 d6 5d 00              gnu c4 41 79 d6 5d 00              llvm c4 41 79 d6 5d 00
+agree        agree        pshufb 305419896(%r14), %xmm12                   enc 66 45 0f 38 00 a6 78 56 34 12  gnu 66 45 0f 38 00 a6 78 56 34 12  llvm 66 45 0f 38 00 a6 78 56 34 12
+agree        agree        palignr $12, 305419896(%r14), %xmm12             enc 66 45 0f 3a 0f a6 78 56 34 12 0c gnu 66 45 0f 3a 0f a6 78 56 34 12 0c llvm 66 45 0f 3a 0f a6 78 56 34 12 0c
+agree        agree        pblendw $12, 305419896(%r14), %xmm12             enc 66 45 0f 3a 0e a6 78 56 34 12 0c gnu 66 45 0f 3a 0e a6 78 56 34 12 0c llvm 66 45 0f 3a 0e a6 78 56 34 12 0c
+agree        agree        sha256rnds2 %xmm0, 305419896(%r14), %xmm12       enc 45 0f 38 cb a6 78 56 34 12     gnu 45 0f 38 cb a6 78 56 34 12     llvm 45 0f 38 cb a6 78 56 34 12
+agree        agree        sha256msg1 305419896(%r14), %xmm12               enc 45 0f 38 cc a6 78 56 34 12     gnu 45 0f 38 cc a6 78 56 34 12     llvm 45 0f 38 cc a6 78 56 34 12
+agree        agree        sha256msg2 305419896(%r14), %xmm12               enc 45 0f 38 cd a6 78 56 34 12     gnu 45 0f 38 cd a6 78 56 34 12     llvm 45 0f 38 cd a6 78 56 34 12
+agree        agree        vmovd 305419896(%r14), %xmm12                    enc c4 41 79 6e a6 78 56 34 12     gnu c4 41 79 6e a6 78 56 34 12     llvm c4 41 79 6e a6 78 56 34 12
+agree        agree        vmovq 305419896(%r14), %xmm12                    enc c4 41 7a 7e a6 78 56 34 12     gnu c4 41 7a 7e a6 78 56 34 12     llvm c4 41 7a 7e a6 78 56 34 12
+agree        agree        vmovd %xmm12, 305419896(%r14)                    enc c4 41 79 7e a6 78 56 34 12     gnu c4 41 79 7e a6 78 56 34 12     llvm c4 41 79 7e a6 78 56 34 12
+agree        agree        vmovq %xmm12, 305419896(%r14)                    enc c4 41 79 d6 a6 78 56 34 12     gnu c4 41 79 d6 a6 78 56 34 12     llvm c4 41 79 d6 a6 78 56 34 12
+agree        agree        pshufb 8(%r14), %xmm13                           enc 66 45 0f 38 00 6e 08           gnu 66 45 0f 38 00 6e 08           llvm 66 45 0f 38 00 6e 08
+agree        agree        palignr $49, 8(%r14), %xmm13                     enc 66 45 0f 3a 0f 6e 08 31        gnu 66 45 0f 3a 0f 6e 08 31        llvm 66 45 0f 3a 0f 6e 08 31
+agree        agree        pblendw $49, 8(%r14), %xmm13                     enc 66 45 0f 3a 0e 6e 08 31        gnu 66 45 0f 3a 0e 6e 08 31        llvm 66 45 0f 3a 0e 6e 08 31
+agree        agree        sha256rnds2 %xmm0, 8(%r14), %xmm13               enc 45 0f 38 cb 6e 08              gnu 45 0f 38 cb 6e 08              llvm 45 0f 38 cb 6e 08
+agree        agree        sha256msg1 8(%r14), %xmm13                       enc 45 0f 38 cc 6e 08              gnu 45 0f 38 cc 6e 08              llvm 45 0f 38 cc 6e 08
+agree        agree        sha256msg2 8(%r14), %xmm13                       enc 45 0f 38 cd 6e 08              gnu 45 0f 38 cd 6e 08              llvm 45 0f 38 cd 6e 08
+agree        agree        vmovd 8(%r14), %xmm13                            enc c4 41 79 6e 6e 08              gnu c4 41 79 6e 6e 08              llvm c4 41 79 6e 6e 08
+agree        agree        vmovq 8(%r14), %xmm13                            enc c4 41 7a 7e 6e 08              gnu c4 41 7a 7e 6e 08              llvm c4 41 7a 7e 6e 08
+agree        agree        vmovd %xmm13, 8(%r14)                            enc c4 41 79 7e 6e 08              gnu c4 41 79 7e 6e 08              llvm c4 41 79 7e 6e 08
+agree        agree        vmovq %xmm13, 8(%r14)                            enc c4 41 79 d6 6e 08              gnu c4 41 79 d6 6e 08              llvm c4 41 79 d6 6e 08
+agree        agree        pshufb -2147483648(%r15), %xmm14                 enc 66 45 0f 38 00 b7 00 00 00 80  gnu 66 45 0f 38 00 b7 00 00 00 80  llvm 66 45 0f 38 00 b7 00 00 00 80
+agree        agree        palignr $86, -2147483648(%r15), %xmm14           enc 66 45 0f 3a 0f b7 00 00 00 80 56 gnu 66 45 0f 3a 0f b7 00 00 00 80 56 llvm 66 45 0f 3a 0f b7 00 00 00 80 56
+agree        agree        pblendw $86, -2147483648(%r15), %xmm14           enc 66 45 0f 3a 0e b7 00 00 00 80 56 gnu 66 45 0f 3a 0e b7 00 00 00 80 56 llvm 66 45 0f 3a 0e b7 00 00 00 80 56
+agree        agree        sha256rnds2 %xmm0, -2147483648(%r15), %xmm14     enc 45 0f 38 cb b7 00 00 00 80     gnu 45 0f 38 cb b7 00 00 00 80     llvm 45 0f 38 cb b7 00 00 00 80
+agree        agree        sha256msg1 -2147483648(%r15), %xmm14             enc 45 0f 38 cc b7 00 00 00 80     gnu 45 0f 38 cc b7 00 00 00 80     llvm 45 0f 38 cc b7 00 00 00 80
+agree        agree        sha256msg2 -2147483648(%r15), %xmm14             enc 45 0f 38 cd b7 00 00 00 80     gnu 45 0f 38 cd b7 00 00 00 80     llvm 45 0f 38 cd b7 00 00 00 80
+agree        agree        vmovd -2147483648(%r15), %xmm14                  enc c4 41 79 6e b7 00 00 00 80     gnu c4 41 79 6e b7 00 00 00 80     llvm c4 41 79 6e b7 00 00 00 80
+agree        agree        vmovq -2147483648(%r15), %xmm14                  enc c4 41 7a 7e b7 00 00 00 80     gnu c4 41 7a 7e b7 00 00 00 80     llvm c4 41 7a 7e b7 00 00 00 80
+agree        agree        vmovd %xmm14, -2147483648(%r15)                  enc c4 41 79 7e b7 00 00 00 80     gnu c4 41 79 7e b7 00 00 00 80     llvm c4 41 79 7e b7 00 00 00 80
+agree        agree        vmovq %xmm14, -2147483648(%r15)                  enc c4 41 79 d6 b7 00 00 00 80     gnu c4 41 79 d6 b7 00 00 00 80     llvm c4 41 79 d6 b7 00 00 00 80
+agree        agree        pshufb -128(%r15), %xmm15                        enc 66 45 0f 38 00 7f 80           gnu 66 45 0f 38 00 7f 80           llvm 66 45 0f 38 00 7f 80
+agree        agree        palignr $123, -128(%r15), %xmm15                 enc 66 45 0f 3a 0f 7f 80 7b        gnu 66 45 0f 3a 0f 7f 80 7b        llvm 66 45 0f 3a 0f 7f 80 7b
+agree        agree        pblendw $123, -128(%r15), %xmm15                 enc 66 45 0f 3a 0e 7f 80 7b        gnu 66 45 0f 3a 0e 7f 80 7b        llvm 66 45 0f 3a 0e 7f 80 7b
+agree        agree        sha256rnds2 %xmm0, -128(%r15), %xmm15            enc 45 0f 38 cb 7f 80              gnu 45 0f 38 cb 7f 80              llvm 45 0f 38 cb 7f 80
+agree        agree        sha256msg1 -128(%r15), %xmm15                    enc 45 0f 38 cc 7f 80              gnu 45 0f 38 cc 7f 80              llvm 45 0f 38 cc 7f 80
+agree        agree        sha256msg2 -128(%r15), %xmm15                    enc 45 0f 38 cd 7f 80              gnu 45 0f 38 cd 7f 80              llvm 45 0f 38 cd 7f 80
+agree        agree        {vex3} vmovd -128(%r15), %xmm15                  enc c4 41 79 6e 7f 80              gnu c4 41 79 6e 7f 80              llvm c4 41 79 6e 7f 80
+agree        agree        {vex3} vmovq -128(%r15), %xmm15                  enc c4 41 7a 7e 7f 80              gnu c4 41 7a 7e 7f 80              llvm c4 41 7a 7e 7f 80
+agree        agree        {vex3} vmovd %xmm15, -128(%r15)                  enc c4 41 79 7e 7f 80              gnu c4 41 79 7e 7f 80              llvm c4 41 79 7e 7f 80
+agree        agree        {vex3} vmovq %xmm15, -128(%r15)                  enc c4 41 79 d6 7f 80              gnu c4 41 79 d6 7f 80              llvm c4 41 79 d6 7f 80
+agree        agree        pshufb (%rbp,%rax,1), %xmm0                      enc 66 0f 38 00 44 05 00           gnu 66 0f 38 00 44 05 00           llvm 66 0f 38 00 44 05 00
+agree        agree        palignr $160, (%rbp,%rax,1), %xmm0               enc 66 0f 3a 0f 44 05 00 a0        gnu 66 0f 3a 0f 44 05 00 a0        llvm 66 0f 3a 0f 44 05 00 a0
+agree        agree        pblendw $160, (%rbp,%rax,1), %xmm0               enc 66 0f 3a 0e 44 05 00 a0        gnu 66 0f 3a 0e 44 05 00 a0        llvm 66 0f 3a 0e 44 05 00 a0
+agree        agree        sha256rnds2 %xmm0, (%rbp,%rax,1), %xmm0          enc 0f 38 cb 44 05 00              gnu 0f 38 cb 44 05 00              llvm 0f 38 cb 44 05 00
+agree        agree        sha256msg1 (%rbp,%rax,1), %xmm0                  enc 0f 38 cc 44 05 00              gnu 0f 38 cc 44 05 00              llvm 0f 38 cc 44 05 00
+agree        agree        sha256msg2 (%rbp,%rax,1), %xmm0                  enc 0f 38 cd 44 05 00              gnu 0f 38 cd 44 05 00              llvm 0f 38 cd 44 05 00
+agree        agree        vmovd (%rbp,%rax,1), %xmm0                       enc c5 f9 6e 44 05 00              gnu c5 f9 6e 44 05 00              llvm c5 f9 6e 44 05 00
+agree        agree        vmovq (%rbp,%rax,1), %xmm0                       enc c5 fa 7e 44 05 00              gnu c5 fa 7e 44 05 00              llvm c5 fa 7e 44 05 00
+agree        agree        vmovd %xmm0, (%rbp,%rax,1)                       enc c5 f9 7e 44 05 00              gnu c5 f9 7e 44 05 00              llvm c5 f9 7e 44 05 00
+agree        agree        vmovq %xmm0, (%rbp,%rax,1)                       enc c5 f9 d6 44 05 00              gnu c5 f9 d6 44 05 00              llvm c5 f9 d6 44 05 00
+agree        agree        pshufb 8(%rsi,%rcx,2), %xmm1                     enc 66 0f 38 00 4c 4e 08           gnu 66 0f 38 00 4c 4e 08           llvm 66 0f 38 00 4c 4e 08
+agree        agree        palignr $197, 8(%rsi,%rcx,2), %xmm1              enc 66 0f 3a 0f 4c 4e 08 c5        gnu 66 0f 3a 0f 4c 4e 08 c5        llvm 66 0f 3a 0f 4c 4e 08 c5
+agree        agree        pblendw $197, 8(%rsi,%rcx,2), %xmm1              enc 66 0f 3a 0e 4c 4e 08 c5        gnu 66 0f 3a 0e 4c 4e 08 c5        llvm 66 0f 3a 0e 4c 4e 08 c5
+agree        agree        sha256rnds2 %xmm0, 8(%rsi,%rcx,2), %xmm1         enc 0f 38 cb 4c 4e 08              gnu 0f 38 cb 4c 4e 08              llvm 0f 38 cb 4c 4e 08
+agree        agree        sha256msg1 8(%rsi,%rcx,2), %xmm1                 enc 0f 38 cc 4c 4e 08              gnu 0f 38 cc 4c 4e 08              llvm 0f 38 cc 4c 4e 08
+agree        agree        sha256msg2 8(%rsi,%rcx,2), %xmm1                 enc 0f 38 cd 4c 4e 08              gnu 0f 38 cd 4c 4e 08              llvm 0f 38 cd 4c 4e 08
+agree        agree        vmovd 8(%rsi,%rcx,2), %xmm1                      enc c5 f9 6e 4c 4e 08              gnu c5 f9 6e 4c 4e 08              llvm c5 f9 6e 4c 4e 08
+agree        agree        vmovq 8(%rsi,%rcx,2), %xmm1                      enc c5 fa 7e 4c 4e 08              gnu c5 fa 7e 4c 4e 08              llvm c5 fa 7e 4c 4e 08
+agree        agree        vmovd %xmm1, 8(%rsi,%rcx,2)                      enc c5 f9 7e 4c 4e 08              gnu c5 f9 7e 4c 4e 08              llvm c5 f9 7e 4c 4e 08
+agree        agree        vmovq %xmm1, 8(%rsi,%rcx,2)                      enc c5 f9 d6 4c 4e 08              gnu c5 f9 d6 4c 4e 08              llvm c5 f9 d6 4c 4e 08
+agree        agree        {disp32} pshufb -128(%rdi,%rdx,4), %xmm2         enc 66 0f 38 00 94 97 80 ff ff ff  gnu 66 0f 38 00 94 97 80 ff ff ff  llvm 66 0f 38 00 94 97 80 ff ff ff
+agree        agree        {disp32} palignr $234, -128(%rdi,%rdx,4), %xmm2  enc 66 0f 3a 0f 94 97 80 ff ff ff ea gnu 66 0f 3a 0f 94 97 80 ff ff ff ea llvm 66 0f 3a 0f 94 97 80 ff ff ff ea
+agree        agree        {disp32} pblendw $234, -128(%rdi,%rdx,4), %xmm2  enc 66 0f 3a 0e 94 97 80 ff ff ff ea gnu 66 0f 3a 0e 94 97 80 ff ff ff ea llvm 66 0f 3a 0e 94 97 80 ff ff ff ea
+agree        agree        {disp32} sha256rnds2 %xmm0, -128(%rdi,%rdx,4), %xmm2 enc 0f 38 cb 94 97 80 ff ff ff     gnu 0f 38 cb 94 97 80 ff ff ff     llvm 0f 38 cb 94 97 80 ff ff ff
+agree        agree        {disp32} sha256msg1 -128(%rdi,%rdx,4), %xmm2     enc 0f 38 cc 94 97 80 ff ff ff     gnu 0f 38 cc 94 97 80 ff ff ff     llvm 0f 38 cc 94 97 80 ff ff ff
+agree        agree        {disp32} sha256msg2 -128(%rdi,%rdx,4), %xmm2     enc 0f 38 cd 94 97 80 ff ff ff     gnu 0f 38 cd 94 97 80 ff ff ff     llvm 0f 38 cd 94 97 80 ff ff ff
+agree        agree        {disp32} vmovd -128(%rdi,%rdx,4), %xmm2          enc c5 f9 6e 94 97 80 ff ff ff     gnu c5 f9 6e 94 97 80 ff ff ff     llvm c5 f9 6e 94 97 80 ff ff ff
+agree        agree        {disp32} vmovq -128(%rdi,%rdx,4), %xmm2          enc c5 fa 7e 94 97 80 ff ff ff     gnu c5 fa 7e 94 97 80 ff ff ff     llvm c5 fa 7e 94 97 80 ff ff ff
+agree        agree        {disp32} vmovd %xmm2, -128(%rdi,%rdx,4)          enc c5 f9 7e 94 97 80 ff ff ff     gnu c5 f9 7e 94 97 80 ff ff ff     llvm c5 f9 7e 94 97 80 ff ff ff
+agree        agree        {disp32} vmovq %xmm2, -128(%rdi,%rdx,4)          enc c5 f9 d6 94 97 80 ff ff ff     gnu c5 f9 d6 94 97 80 ff ff ff     llvm c5 f9 d6 94 97 80 ff ff ff
+agree        agree        pshufb 127(%r8,%rbx,8), %xmm3                    enc 66 41 0f 38 00 5c d8 7f        gnu 66 41 0f 38 00 5c d8 7f        llvm 66 41 0f 38 00 5c d8 7f
+agree        agree        palignr $15, 127(%r8,%rbx,8), %xmm3              enc 66 41 0f 3a 0f 5c d8 7f 0f     gnu 66 41 0f 3a 0f 5c d8 7f 0f     llvm 66 41 0f 3a 0f 5c d8 7f 0f
+agree        agree        pblendw $15, 127(%r8,%rbx,8), %xmm3              enc 66 41 0f 3a 0e 5c d8 7f 0f     gnu 66 41 0f 3a 0e 5c d8 7f 0f     llvm 66 41 0f 3a 0e 5c d8 7f 0f
+agree        agree        sha256rnds2 %xmm0, 127(%r8,%rbx,8), %xmm3        enc 41 0f 38 cb 5c d8 7f           gnu 41 0f 38 cb 5c d8 7f           llvm 41 0f 38 cb 5c d8 7f
+agree        agree        sha256msg1 127(%r8,%rbx,8), %xmm3                enc 41 0f 38 cc 5c d8 7f           gnu 41 0f 38 cc 5c d8 7f           llvm 41 0f 38 cc 5c d8 7f
+agree        agree        sha256msg2 127(%r8,%rbx,8), %xmm3                enc 41 0f 38 cd 5c d8 7f           gnu 41 0f 38 cd 5c d8 7f           llvm 41 0f 38 cd 5c d8 7f
+agree        agree        vmovd 127(%r8,%rbx,8), %xmm3                     enc c4 c1 79 6e 5c d8 7f           gnu c4 c1 79 6e 5c d8 7f           llvm c4 c1 79 6e 5c d8 7f
+agree        agree        vmovq 127(%r8,%rbx,8), %xmm3                     enc c4 c1 7a 7e 5c d8 7f           gnu c4 c1 7a 7e 5c d8 7f           llvm c4 c1 7a 7e 5c d8 7f
+agree        agree        vmovd %xmm3, 127(%r8,%rbx,8)                     enc c4 c1 79 7e 5c d8 7f           gnu c4 c1 79 7e 5c d8 7f           llvm c4 c1 79 7e 5c d8 7f
+agree        agree        vmovq %xmm3, 127(%r8,%rbx,8)                     enc c4 c1 79 d6 5c d8 7f           gnu c4 c1 79 d6 5c d8 7f           llvm c4 c1 79 d6 5c d8 7f
+agree        agree        pshufb 128(%r9,%rbp,1), %xmm4                    enc 66 41 0f 38 00 a4 29 80 00 00 00 gnu 66 41 0f 38 00 a4 29 80 00 00 00 llvm 66 41 0f 38 00 a4 29 80 00 00 00
+agree        agree        palignr $52, 128(%r9,%rbp,1), %xmm4              enc 66 41 0f 3a 0f a4 29 80 00 00 00 34 gnu 66 41 0f 3a 0f a4 29 80 00 00 00 34 llvm 66 41 0f 3a 0f a4 29 80 00 00 00 34
+agree        agree        pblendw $52, 128(%r9,%rbp,1), %xmm4              enc 66 41 0f 3a 0e a4 29 80 00 00 00 34 gnu 66 41 0f 3a 0e a4 29 80 00 00 00 34 llvm 66 41 0f 3a 0e a4 29 80 00 00 00 34
+agree        agree        sha256rnds2 %xmm0, 128(%r9,%rbp,1), %xmm4        enc 41 0f 38 cb a4 29 80 00 00 00  gnu 41 0f 38 cb a4 29 80 00 00 00  llvm 41 0f 38 cb a4 29 80 00 00 00
+agree        agree        sha256msg1 128(%r9,%rbp,1), %xmm4                enc 41 0f 38 cc a4 29 80 00 00 00  gnu 41 0f 38 cc a4 29 80 00 00 00  llvm 41 0f 38 cc a4 29 80 00 00 00
+agree        agree        sha256msg2 128(%r9,%rbp,1), %xmm4                enc 41 0f 38 cd a4 29 80 00 00 00  gnu 41 0f 38 cd a4 29 80 00 00 00  llvm 41 0f 38 cd a4 29 80 00 00 00
+agree        agree        vmovd 128(%r9,%rbp,1), %xmm4                     enc c4 c1 79 6e a4 29 80 00 00 00  gnu c4 c1 79 6e a4 29 80 00 00 00  llvm c4 c1 79 6e a4 29 80 00 00 00
+agree        agree        vmovq 128(%r9,%rbp,1), %xmm4                     enc c4 c1 7a 7e a4 29 80 00 00 00  gnu c4 c1 7a 7e a4 29 80 00 00 00  llvm c4 c1 7a 7e a4 29 80 00 00 00
+agree        agree        vmovd %xmm4, 128(%r9,%rbp,1)                     enc c4 c1 79 7e a4 29 80 00 00 00  gnu c4 c1 79 7e a4 29 80 00 00 00  llvm c4 c1 79 7e a4 29 80 00 00 00
+agree        agree        vmovq %xmm4, 128(%r9,%rbp,1)                     enc c4 c1 79 d6 a4 29 80 00 00 00  gnu c4 c1 79 d6 a4 29 80 00 00 00  llvm c4 c1 79 d6 a4 29 80 00 00 00
+agree        agree        pshufb -129(%r10,%rsi,2), %xmm5                  enc 66 41 0f 38 00 ac 72 7f ff ff ff gnu 66 41 0f 38 00 ac 72 7f ff ff ff llvm 66 41 0f 38 00 ac 72 7f ff ff ff
+agree        agree        palignr $89, -129(%r10,%rsi,2), %xmm5            enc 66 41 0f 3a 0f ac 72 7f ff ff ff 59 gnu 66 41 0f 3a 0f ac 72 7f ff ff ff 59 llvm 66 41 0f 3a 0f ac 72 7f ff ff ff 59
+agree        agree        pblendw $89, -129(%r10,%rsi,2), %xmm5            enc 66 41 0f 3a 0e ac 72 7f ff ff ff 59 gnu 66 41 0f 3a 0e ac 72 7f ff ff ff 59 llvm 66 41 0f 3a 0e ac 72 7f ff ff ff 59
+agree        agree        sha256rnds2 %xmm0, -129(%r10,%rsi,2), %xmm5      enc 41 0f 38 cb ac 72 7f ff ff ff  gnu 41 0f 38 cb ac 72 7f ff ff ff  llvm 41 0f 38 cb ac 72 7f ff ff ff
+agree        agree        sha256msg1 -129(%r10,%rsi,2), %xmm5              enc 41 0f 38 cc ac 72 7f ff ff ff  gnu 41 0f 38 cc ac 72 7f ff ff ff  llvm 41 0f 38 cc ac 72 7f ff ff ff
+agree        agree        sha256msg2 -129(%r10,%rsi,2), %xmm5              enc 41 0f 38 cd ac 72 7f ff ff ff  gnu 41 0f 38 cd ac 72 7f ff ff ff  llvm 41 0f 38 cd ac 72 7f ff ff ff
+agree        agree        vmovd -129(%r10,%rsi,2), %xmm5                   enc c4 c1 79 6e ac 72 7f ff ff ff  gnu c4 c1 79 6e ac 72 7f ff ff ff  llvm c4 c1 79 6e ac 72 7f ff ff ff
+agree        agree        vmovq -129(%r10,%rsi,2), %xmm5                   enc c4 c1 7a 7e ac 72 7f ff ff ff  gnu c4 c1 7a 7e ac 72 7f ff ff ff  llvm c4 c1 7a 7e ac 72 7f ff ff ff
+agree        agree        vmovd %xmm5, -129(%r10,%rsi,2)                   enc c4 c1 79 7e ac 72 7f ff ff ff  gnu c4 c1 79 7e ac 72 7f ff ff ff  llvm c4 c1 79 7e ac 72 7f ff ff ff
+agree        agree        vmovq %xmm5, -129(%r10,%rsi,2)                   enc c4 c1 79 d6 ac 72 7f ff ff ff  gnu c4 c1 79 d6 ac 72 7f ff ff ff  llvm c4 c1 79 d6 ac 72 7f ff ff ff
+agree        agree        pshufb 305419896(%r11,%rdi,4), %xmm6             enc 66 41 0f 38 00 b4 bb 78 56 34 12 gnu 66 41 0f 38 00 b4 bb 78 56 34 12 llvm 66 41 0f 38 00 b4 bb 78 56 34 12
+agree        agree        palignr $126, 305419896(%r11,%rdi,4), %xmm6      enc 66 41 0f 3a 0f b4 bb 78 56 34 12 7e gnu 66 41 0f 3a 0f b4 bb 78 56 34 12 7e llvm 66 41 0f 3a 0f b4 bb 78 56 34 12 7e
+agree        agree        pblendw $126, 305419896(%r11,%rdi,4), %xmm6      enc 66 41 0f 3a 0e b4 bb 78 56 34 12 7e gnu 66 41 0f 3a 0e b4 bb 78 56 34 12 7e llvm 66 41 0f 3a 0e b4 bb 78 56 34 12 7e
+agree        agree        sha256rnds2 %xmm0, 305419896(%r11,%rdi,4), %xmm6 enc 41 0f 38 cb b4 bb 78 56 34 12  gnu 41 0f 38 cb b4 bb 78 56 34 12  llvm 41 0f 38 cb b4 bb 78 56 34 12
+agree        agree        sha256msg1 305419896(%r11,%rdi,4), %xmm6         enc 41 0f 38 cc b4 bb 78 56 34 12  gnu 41 0f 38 cc b4 bb 78 56 34 12  llvm 41 0f 38 cc b4 bb 78 56 34 12
+agree        agree        sha256msg2 305419896(%r11,%rdi,4), %xmm6         enc 41 0f 38 cd b4 bb 78 56 34 12  gnu 41 0f 38 cd b4 bb 78 56 34 12  llvm 41 0f 38 cd b4 bb 78 56 34 12
+agree        agree        vmovd 305419896(%r11,%rdi,4), %xmm6              enc c4 c1 79 6e b4 bb 78 56 34 12  gnu c4 c1 79 6e b4 bb 78 56 34 12  llvm c4 c1 79 6e b4 bb 78 56 34 12
+agree        agree        vmovq 305419896(%r11,%rdi,4), %xmm6              enc c4 c1 7a 7e b4 bb 78 56 34 12  gnu c4 c1 7a 7e b4 bb 78 56 34 12  llvm c4 c1 7a 7e b4 bb 78 56 34 12
+agree        agree        vmovd %xmm6, 305419896(%r11,%rdi,4)              enc c4 c1 79 7e b4 bb 78 56 34 12  gnu c4 c1 79 7e b4 bb 78 56 34 12  llvm c4 c1 79 7e b4 bb 78 56 34 12
+agree        agree        vmovq %xmm6, 305419896(%r11,%rdi,4)              enc c4 c1 79 d6 b4 bb 78 56 34 12  gnu c4 c1 79 d6 b4 bb 78 56 34 12  llvm c4 c1 79 d6 b4 bb 78 56 34 12
+agree        agree        pshufb -2147483648(%r12,%r8,8), %xmm7            enc 66 43 0f 38 00 bc c4 00 00 00 80 gnu 66 43 0f 38 00 bc c4 00 00 00 80 llvm 66 43 0f 38 00 bc c4 00 00 00 80
+agree        agree        palignr $163, -2147483648(%r12,%r8,8), %xmm7     enc 66 43 0f 3a 0f bc c4 00 00 00 80 a3 gnu 66 43 0f 3a 0f bc c4 00 00 00 80 a3 llvm 66 43 0f 3a 0f bc c4 00 00 00 80 a3
+agree        agree        pblendw $163, -2147483648(%r12,%r8,8), %xmm7     enc 66 43 0f 3a 0e bc c4 00 00 00 80 a3 gnu 66 43 0f 3a 0e bc c4 00 00 00 80 a3 llvm 66 43 0f 3a 0e bc c4 00 00 00 80 a3
+agree        agree        sha256rnds2 %xmm0, -2147483648(%r12,%r8,8), %xmm7 enc 43 0f 38 cb bc c4 00 00 00 80  gnu 43 0f 38 cb bc c4 00 00 00 80  llvm 43 0f 38 cb bc c4 00 00 00 80
+agree        agree        sha256msg1 -2147483648(%r12,%r8,8), %xmm7        enc 43 0f 38 cc bc c4 00 00 00 80  gnu 43 0f 38 cc bc c4 00 00 00 80  llvm 43 0f 38 cc bc c4 00 00 00 80
+agree        agree        sha256msg2 -2147483648(%r12,%r8,8), %xmm7        enc 43 0f 38 cd bc c4 00 00 00 80  gnu 43 0f 38 cd bc c4 00 00 00 80  llvm 43 0f 38 cd bc c4 00 00 00 80
+agree        agree        vmovd -2147483648(%r12,%r8,8), %xmm7             enc c4 81 79 6e bc c4 00 00 00 80  gnu c4 81 79 6e bc c4 00 00 00 80  llvm c4 81 79 6e bc c4 00 00 00 80
+agree        agree        vmovq -2147483648(%r12,%r8,8), %xmm7             enc c4 81 7a 7e bc c4 00 00 00 80  gnu c4 81 7a 7e bc c4 00 00 00 80  llvm c4 81 7a 7e bc c4 00 00 00 80
+agree        agree        vmovd %xmm7, -2147483648(%r12,%r8,8)             enc c4 81 79 7e bc c4 00 00 00 80  gnu c4 81 79 7e bc c4 00 00 00 80  llvm c4 81 79 7e bc c4 00 00 00 80
+agree        agree        vmovq %xmm7, -2147483648(%r12,%r8,8)             enc c4 81 79 d6 bc c4 00 00 00 80  gnu c4 81 79 d6 bc c4 00 00 00 80  llvm c4 81 79 d6 bc c4 00 00 00 80
+agree        agree        pshufb (%r13,%r9,1), %xmm8                       enc 66 47 0f 38 00 44 0d 00        gnu 66 47 0f 38 00 44 0d 00        llvm 66 47 0f 38 00 44 0d 00
+agree        agree        palignr $200, (%r13,%r9,1), %xmm8                enc 66 47 0f 3a 0f 44 0d 00 c8     gnu 66 47 0f 3a 0f 44 0d 00 c8     llvm 66 47 0f 3a 0f 44 0d 00 c8
+agree        agree        pblendw $200, (%r13,%r9,1), %xmm8                enc 66 47 0f 3a 0e 44 0d 00 c8     gnu 66 47 0f 3a 0e 44 0d 00 c8     llvm 66 47 0f 3a 0e 44 0d 00 c8
+agree        agree        sha256rnds2 %xmm0, (%r13,%r9,1), %xmm8           enc 47 0f 38 cb 44 0d 00           gnu 47 0f 38 cb 44 0d 00           llvm 47 0f 38 cb 44 0d 00
+agree        agree        sha256msg1 (%r13,%r9,1), %xmm8                   enc 47 0f 38 cc 44 0d 00           gnu 47 0f 38 cc 44 0d 00           llvm 47 0f 38 cc 44 0d 00
+agree        agree        sha256msg2 (%r13,%r9,1), %xmm8                   enc 47 0f 38 cd 44 0d 00           gnu 47 0f 38 cd 44 0d 00           llvm 47 0f 38 cd 44 0d 00
+agree        agree        {vex3} vmovd (%r13,%r9,1), %xmm8                 enc c4 01 79 6e 44 0d 00           gnu c4 01 79 6e 44 0d 00           llvm c4 01 79 6e 44 0d 00
+agree        agree        {vex3} vmovq (%r13,%r9,1), %xmm8                 enc c4 01 7a 7e 44 0d 00           gnu c4 01 7a 7e 44 0d 00           llvm c4 01 7a 7e 44 0d 00
+agree        agree        {vex3} vmovd %xmm8, (%r13,%r9,1)                 enc c4 01 79 7e 44 0d 00           gnu c4 01 79 7e 44 0d 00           llvm c4 01 79 7e 44 0d 00
+agree        agree        {vex3} vmovq %xmm8, (%r13,%r9,1)                 enc c4 01 79 d6 44 0d 00           gnu c4 01 79 d6 44 0d 00           llvm c4 01 79 d6 44 0d 00
+agree        agree        pshufb 8(%r14,%r10,2), %xmm9                     enc 66 47 0f 38 00 4c 56 08        gnu 66 47 0f 38 00 4c 56 08        llvm 66 47 0f 38 00 4c 56 08
+agree        agree        palignr $237, 8(%r14,%r10,2), %xmm9              enc 66 47 0f 3a 0f 4c 56 08 ed     gnu 66 47 0f 3a 0f 4c 56 08 ed     llvm 66 47 0f 3a 0f 4c 56 08 ed
+agree        agree        pblendw $237, 8(%r14,%r10,2), %xmm9              enc 66 47 0f 3a 0e 4c 56 08 ed     gnu 66 47 0f 3a 0e 4c 56 08 ed     llvm 66 47 0f 3a 0e 4c 56 08 ed
+agree        agree        sha256rnds2 %xmm0, 8(%r14,%r10,2), %xmm9         enc 47 0f 38 cb 4c 56 08           gnu 47 0f 38 cb 4c 56 08           llvm 47 0f 38 cb 4c 56 08
+agree        agree        sha256msg1 8(%r14,%r10,2), %xmm9                 enc 47 0f 38 cc 4c 56 08           gnu 47 0f 38 cc 4c 56 08           llvm 47 0f 38 cc 4c 56 08
+agree        agree        sha256msg2 8(%r14,%r10,2), %xmm9                 enc 47 0f 38 cd 4c 56 08           gnu 47 0f 38 cd 4c 56 08           llvm 47 0f 38 cd 4c 56 08
+agree        agree        vmovd 8(%r14,%r10,2), %xmm9                      enc c4 01 79 6e 4c 56 08           gnu c4 01 79 6e 4c 56 08           llvm c4 01 79 6e 4c 56 08
+agree        agree        vmovq 8(%r14,%r10,2), %xmm9                      enc c4 01 7a 7e 4c 56 08           gnu c4 01 7a 7e 4c 56 08           llvm c4 01 7a 7e 4c 56 08
+agree        agree        vmovd %xmm9, 8(%r14,%r10,2)                      enc c4 01 79 7e 4c 56 08           gnu c4 01 79 7e 4c 56 08           llvm c4 01 79 7e 4c 56 08
+agree        agree        vmovq %xmm9, 8(%r14,%r10,2)                      enc c4 01 79 d6 4c 56 08           gnu c4 01 79 d6 4c 56 08           llvm c4 01 79 d6 4c 56 08
+agree        agree        pshufb -128(%r15,%r11,4), %xmm10                 enc 66 47 0f 38 00 54 9f 80        gnu 66 47 0f 38 00 54 9f 80        llvm 66 47 0f 38 00 54 9f 80
+agree        agree        palignr $18, -128(%r15,%r11,4), %xmm10           enc 66 47 0f 3a 0f 54 9f 80 12     gnu 66 47 0f 3a 0f 54 9f 80 12     llvm 66 47 0f 3a 0f 54 9f 80 12
+agree        agree        pblendw $18, -128(%r15,%r11,4), %xmm10           enc 66 47 0f 3a 0e 54 9f 80 12     gnu 66 47 0f 3a 0e 54 9f 80 12     llvm 66 47 0f 3a 0e 54 9f 80 12
+agree        agree        sha256rnds2 %xmm0, -128(%r15,%r11,4), %xmm10     enc 47 0f 38 cb 54 9f 80           gnu 47 0f 38 cb 54 9f 80           llvm 47 0f 38 cb 54 9f 80
+agree        agree        sha256msg1 -128(%r15,%r11,4), %xmm10             enc 47 0f 38 cc 54 9f 80           gnu 47 0f 38 cc 54 9f 80           llvm 47 0f 38 cc 54 9f 80
+agree        agree        sha256msg2 -128(%r15,%r11,4), %xmm10             enc 47 0f 38 cd 54 9f 80           gnu 47 0f 38 cd 54 9f 80           llvm 47 0f 38 cd 54 9f 80
+agree        agree        vmovd -128(%r15,%r11,4), %xmm10                  enc c4 01 79 6e 54 9f 80           gnu c4 01 79 6e 54 9f 80           llvm c4 01 79 6e 54 9f 80
+agree        agree        vmovq -128(%r15,%r11,4), %xmm10                  enc c4 01 7a 7e 54 9f 80           gnu c4 01 7a 7e 54 9f 80           llvm c4 01 7a 7e 54 9f 80
+agree        agree        vmovd %xmm10, -128(%r15,%r11,4)                  enc c4 01 79 7e 54 9f 80           gnu c4 01 79 7e 54 9f 80           llvm c4 01 79 7e 54 9f 80
+agree        agree        vmovq %xmm10, -128(%r15,%r11,4)                  enc c4 01 79 d6 54 9f 80           gnu c4 01 79 d6 54 9f 80           llvm c4 01 79 d6 54 9f 80
+agree        agree        {disp32} pshufb 127(%rax,%r12,8), %xmm11         enc 66 46 0f 38 00 9c e0 7f 00 00 00 gnu 66 46 0f 38 00 9c e0 7f 00 00 00 llvm 66 46 0f 38 00 9c e0 7f 00 00 00
+agree        agree        {disp32} palignr $55, 127(%rax,%r12,8), %xmm11   enc 66 46 0f 3a 0f 9c e0 7f 00 00 00 37 gnu 66 46 0f 3a 0f 9c e0 7f 00 00 00 37 llvm 66 46 0f 3a 0f 9c e0 7f 00 00 00 37
+agree        agree        {disp32} pblendw $55, 127(%rax,%r12,8), %xmm11   enc 66 46 0f 3a 0e 9c e0 7f 00 00 00 37 gnu 66 46 0f 3a 0e 9c e0 7f 00 00 00 37 llvm 66 46 0f 3a 0e 9c e0 7f 00 00 00 37
+agree        agree        {disp32} sha256rnds2 %xmm0, 127(%rax,%r12,8), %xmm11 enc 46 0f 38 cb 9c e0 7f 00 00 00  gnu 46 0f 38 cb 9c e0 7f 00 00 00  llvm 46 0f 38 cb 9c e0 7f 00 00 00
+agree        agree        {disp32} sha256msg1 127(%rax,%r12,8), %xmm11     enc 46 0f 38 cc 9c e0 7f 00 00 00  gnu 46 0f 38 cc 9c e0 7f 00 00 00  llvm 46 0f 38 cc 9c e0 7f 00 00 00
+agree        agree        {disp32} sha256msg2 127(%rax,%r12,8), %xmm11     enc 46 0f 38 cd 9c e0 7f 00 00 00  gnu 46 0f 38 cd 9c e0 7f 00 00 00  llvm 46 0f 38 cd 9c e0 7f 00 00 00
+agree        agree        {disp32} vmovd 127(%rax,%r12,8), %xmm11          enc c4 21 79 6e 9c e0 7f 00 00 00  gnu c4 21 79 6e 9c e0 7f 00 00 00  llvm c4 21 79 6e 9c e0 7f 00 00 00
+agree        agree        {disp32} vmovq 127(%rax,%r12,8), %xmm11          enc c4 21 7a 7e 9c e0 7f 00 00 00  gnu c4 21 7a 7e 9c e0 7f 00 00 00  llvm c4 21 7a 7e 9c e0 7f 00 00 00
+agree        agree        {disp32} vmovd %xmm11, 127(%rax,%r12,8)          enc c4 21 79 7e 9c e0 7f 00 00 00  gnu c4 21 79 7e 9c e0 7f 00 00 00  llvm c4 21 79 7e 9c e0 7f 00 00 00
+agree        agree        {disp32} vmovq %xmm11, 127(%rax,%r12,8)          enc c4 21 79 d6 9c e0 7f 00 00 00  gnu c4 21 79 d6 9c e0 7f 00 00 00  llvm c4 21 79 d6 9c e0 7f 00 00 00
+agree        agree        pshufb 128(%rcx,%r13,1), %xmm12                  enc 66 46 0f 38 00 a4 29 80 00 00 00 gnu 66 46 0f 38 00 a4 29 80 00 00 00 llvm 66 46 0f 38 00 a4 29 80 00 00 00
+agree        agree        palignr $92, 128(%rcx,%r13,1), %xmm12            enc 66 46 0f 3a 0f a4 29 80 00 00 00 5c gnu 66 46 0f 3a 0f a4 29 80 00 00 00 5c llvm 66 46 0f 3a 0f a4 29 80 00 00 00 5c
+agree        agree        pblendw $92, 128(%rcx,%r13,1), %xmm12            enc 66 46 0f 3a 0e a4 29 80 00 00 00 5c gnu 66 46 0f 3a 0e a4 29 80 00 00 00 5c llvm 66 46 0f 3a 0e a4 29 80 00 00 00 5c
+agree        agree        sha256rnds2 %xmm0, 128(%rcx,%r13,1), %xmm12      enc 46 0f 38 cb a4 29 80 00 00 00  gnu 46 0f 38 cb a4 29 80 00 00 00  llvm 46 0f 38 cb a4 29 80 00 00 00
+agree        agree        sha256msg1 128(%rcx,%r13,1), %xmm12              enc 46 0f 38 cc a4 29 80 00 00 00  gnu 46 0f 38 cc a4 29 80 00 00 00  llvm 46 0f 38 cc a4 29 80 00 00 00
+agree        agree        sha256msg2 128(%rcx,%r13,1), %xmm12              enc 46 0f 38 cd a4 29 80 00 00 00  gnu 46 0f 38 cd a4 29 80 00 00 00  llvm 46 0f 38 cd a4 29 80 00 00 00
+agree        agree        vmovd 128(%rcx,%r13,1), %xmm12                   enc c4 21 79 6e a4 29 80 00 00 00  gnu c4 21 79 6e a4 29 80 00 00 00  llvm c4 21 79 6e a4 29 80 00 00 00
+agree        agree        vmovq 128(%rcx,%r13,1), %xmm12                   enc c4 21 7a 7e a4 29 80 00 00 00  gnu c4 21 7a 7e a4 29 80 00 00 00  llvm c4 21 7a 7e a4 29 80 00 00 00
+agree        agree        vmovd %xmm12, 128(%rcx,%r13,1)                   enc c4 21 79 7e a4 29 80 00 00 00  gnu c4 21 79 7e a4 29 80 00 00 00  llvm c4 21 79 7e a4 29 80 00 00 00
+agree        agree        vmovq %xmm12, 128(%rcx,%r13,1)                   enc c4 21 79 d6 a4 29 80 00 00 00  gnu c4 21 79 d6 a4 29 80 00 00 00  llvm c4 21 79 d6 a4 29 80 00 00 00
+agree        agree        pshufb -129(%rdx,%r14,2), %xmm13                 enc 66 46 0f 38 00 ac 72 7f ff ff ff gnu 66 46 0f 38 00 ac 72 7f ff ff ff llvm 66 46 0f 38 00 ac 72 7f ff ff ff
+agree        agree        palignr $129, -129(%rdx,%r14,2), %xmm13          enc 66 46 0f 3a 0f ac 72 7f ff ff ff 81 gnu 66 46 0f 3a 0f ac 72 7f ff ff ff 81 llvm 66 46 0f 3a 0f ac 72 7f ff ff ff 81
+agree        agree        pblendw $129, -129(%rdx,%r14,2), %xmm13          enc 66 46 0f 3a 0e ac 72 7f ff ff ff 81 gnu 66 46 0f 3a 0e ac 72 7f ff ff ff 81 llvm 66 46 0f 3a 0e ac 72 7f ff ff ff 81
+agree        agree        sha256rnds2 %xmm0, -129(%rdx,%r14,2), %xmm13     enc 46 0f 38 cb ac 72 7f ff ff ff  gnu 46 0f 38 cb ac 72 7f ff ff ff  llvm 46 0f 38 cb ac 72 7f ff ff ff
+agree        agree        sha256msg1 -129(%rdx,%r14,2), %xmm13             enc 46 0f 38 cc ac 72 7f ff ff ff  gnu 46 0f 38 cc ac 72 7f ff ff ff  llvm 46 0f 38 cc ac 72 7f ff ff ff
+agree        agree        sha256msg2 -129(%rdx,%r14,2), %xmm13             enc 46 0f 38 cd ac 72 7f ff ff ff  gnu 46 0f 38 cd ac 72 7f ff ff ff  llvm 46 0f 38 cd ac 72 7f ff ff ff
+agree        agree        vmovd -129(%rdx,%r14,2), %xmm13                  enc c4 21 79 6e ac 72 7f ff ff ff  gnu c4 21 79 6e ac 72 7f ff ff ff  llvm c4 21 79 6e ac 72 7f ff ff ff
+agree        agree        vmovq -129(%rdx,%r14,2), %xmm13                  enc c4 21 7a 7e ac 72 7f ff ff ff  gnu c4 21 7a 7e ac 72 7f ff ff ff  llvm c4 21 7a 7e ac 72 7f ff ff ff
+agree        agree        vmovd %xmm13, -129(%rdx,%r14,2)                  enc c4 21 79 7e ac 72 7f ff ff ff  gnu c4 21 79 7e ac 72 7f ff ff ff  llvm c4 21 79 7e ac 72 7f ff ff ff
+agree        agree        vmovq %xmm13, -129(%rdx,%r14,2)                  enc c4 21 79 d6 ac 72 7f ff ff ff  gnu c4 21 79 d6 ac 72 7f ff ff ff  llvm c4 21 79 d6 ac 72 7f ff ff ff
+agree        agree        pshufb 305419896(%rbx,%r15,4), %xmm14            enc 66 46 0f 38 00 b4 bb 78 56 34 12 gnu 66 46 0f 38 00 b4 bb 78 56 34 12 llvm 66 46 0f 38 00 b4 bb 78 56 34 12
+agree        agree        palignr $166, 305419896(%rbx,%r15,4), %xmm14     enc 66 46 0f 3a 0f b4 bb 78 56 34 12 a6 gnu 66 46 0f 3a 0f b4 bb 78 56 34 12 a6 llvm 66 46 0f 3a 0f b4 bb 78 56 34 12 a6
+agree        agree        pblendw $166, 305419896(%rbx,%r15,4), %xmm14     enc 66 46 0f 3a 0e b4 bb 78 56 34 12 a6 gnu 66 46 0f 3a 0e b4 bb 78 56 34 12 a6 llvm 66 46 0f 3a 0e b4 bb 78 56 34 12 a6
+agree        agree        sha256rnds2 %xmm0, 305419896(%rbx,%r15,4), %xmm14 enc 46 0f 38 cb b4 bb 78 56 34 12  gnu 46 0f 38 cb b4 bb 78 56 34 12  llvm 46 0f 38 cb b4 bb 78 56 34 12
+agree        agree        sha256msg1 305419896(%rbx,%r15,4), %xmm14        enc 46 0f 38 cc b4 bb 78 56 34 12  gnu 46 0f 38 cc b4 bb 78 56 34 12  llvm 46 0f 38 cc b4 bb 78 56 34 12
+agree        agree        sha256msg2 305419896(%rbx,%r15,4), %xmm14        enc 46 0f 38 cd b4 bb 78 56 34 12  gnu 46 0f 38 cd b4 bb 78 56 34 12  llvm 46 0f 38 cd b4 bb 78 56 34 12
+agree        agree        vmovd 305419896(%rbx,%r15,4), %xmm14             enc c4 21 79 6e b4 bb 78 56 34 12  gnu c4 21 79 6e b4 bb 78 56 34 12  llvm c4 21 79 6e b4 bb 78 56 34 12
+agree        agree        vmovq 305419896(%rbx,%r15,4), %xmm14             enc c4 21 7a 7e b4 bb 78 56 34 12  gnu c4 21 7a 7e b4 bb 78 56 34 12  llvm c4 21 7a 7e b4 bb 78 56 34 12
+agree        agree        vmovd %xmm14, 305419896(%rbx,%r15,4)             enc c4 21 79 7e b4 bb 78 56 34 12  gnu c4 21 79 7e b4 bb 78 56 34 12  llvm c4 21 79 7e b4 bb 78 56 34 12
+agree        agree        vmovq %xmm14, 305419896(%rbx,%r15,4)             enc c4 21 79 d6 b4 bb 78 56 34 12  gnu c4 21 79 d6 b4 bb 78 56 34 12  llvm c4 21 79 d6 b4 bb 78 56 34 12
+agree        agree        pshufb 64(%rip), %xmm15                          enc 66 44 0f 38 00 3d 40 00 00 00  gnu 66 44 0f 38 00 3d 40 00 00 00  llvm 66 44 0f 38 00 3d 40 00 00 00
+agree        agree        palignr $203, 64(%rip), %xmm15                   enc 66 44 0f 3a 0f 3d 40 00 00 00 cb gnu 66 44 0f 3a 0f 3d 40 00 00 00 cb llvm 66 44 0f 3a 0f 3d 40 00 00 00 cb
+agree        agree        pblendw $203, 64(%rip), %xmm15                   enc 66 44 0f 3a 0e 3d 40 00 00 00 cb gnu 66 44 0f 3a 0e 3d 40 00 00 00 cb llvm 66 44 0f 3a 0e 3d 40 00 00 00 cb
+agree        agree        sha256rnds2 %xmm0, 64(%rip), %xmm15              enc 44 0f 38 cb 3d 40 00 00 00     gnu 44 0f 38 cb 3d 40 00 00 00     llvm 44 0f 38 cb 3d 40 00 00 00
+agree        agree        sha256msg1 64(%rip), %xmm15                      enc 44 0f 38 cc 3d 40 00 00 00     gnu 44 0f 38 cc 3d 40 00 00 00     llvm 44 0f 38 cc 3d 40 00 00 00
+agree        agree        sha256msg2 64(%rip), %xmm15                      enc 44 0f 38 cd 3d 40 00 00 00     gnu 44 0f 38 cd 3d 40 00 00 00     llvm 44 0f 38 cd 3d 40 00 00 00
+agree        agree        vmovd 64(%rip), %xmm15                           enc c5 79 6e 3d 40 00 00 00        gnu c5 79 6e 3d 40 00 00 00        llvm c5 79 6e 3d 40 00 00 00
+agree        agree        vmovq 64(%rip), %xmm15                           enc c5 7a 7e 3d 40 00 00 00        gnu c5 7a 7e 3d 40 00 00 00        llvm c5 7a 7e 3d 40 00 00 00
+agree        agree        vmovd %xmm15, 64(%rip)                           enc c5 79 7e 3d 40 00 00 00        gnu c5 79 7e 3d 40 00 00 00        llvm c5 79 7e 3d 40 00 00 00
+agree        agree        vmovq %xmm15, 64(%rip)                           enc c5 79 d6 3d 40 00 00 00        gnu c5 79 d6 3d 40 00 00 00        llvm c5 79 d6 3d 40 00 00 00
+agree        agree        pshufb -4096(%rip), %xmm0                        enc 66 0f 38 00 05 00 f0 ff ff     gnu 66 0f 38 00 05 00 f0 ff ff     llvm 66 0f 38 00 05 00 f0 ff ff
+agree        agree        palignr $240, -4096(%rip), %xmm0                 enc 66 0f 3a 0f 05 00 f0 ff ff f0  gnu 66 0f 3a 0f 05 00 f0 ff ff f0  llvm 66 0f 3a 0f 05 00 f0 ff ff f0
+agree        agree        pblendw $240, -4096(%rip), %xmm0                 enc 66 0f 3a 0e 05 00 f0 ff ff f0  gnu 66 0f 3a 0e 05 00 f0 ff ff f0  llvm 66 0f 3a 0e 05 00 f0 ff ff f0
+agree        agree        sha256rnds2 %xmm0, -4096(%rip), %xmm0            enc 0f 38 cb 05 00 f0 ff ff        gnu 0f 38 cb 05 00 f0 ff ff        llvm 0f 38 cb 05 00 f0 ff ff
+agree        agree        sha256msg1 -4096(%rip), %xmm0                    enc 0f 38 cc 05 00 f0 ff ff        gnu 0f 38 cc 05 00 f0 ff ff        llvm 0f 38 cc 05 00 f0 ff ff
+agree        agree        sha256msg2 -4096(%rip), %xmm0                    enc 0f 38 cd 05 00 f0 ff ff        gnu 0f 38 cd 05 00 f0 ff ff        llvm 0f 38 cd 05 00 f0 ff ff
+agree        agree        vmovd -4096(%rip), %xmm0                         enc c5 f9 6e 05 00 f0 ff ff        gnu c5 f9 6e 05 00 f0 ff ff        llvm c5 f9 6e 05 00 f0 ff ff
+agree        agree        vmovq -4096(%rip), %xmm0                         enc c5 fa 7e 05 00 f0 ff ff        gnu c5 fa 7e 05 00 f0 ff ff        llvm c5 fa 7e 05 00 f0 ff ff
+agree        agree        vmovd %xmm0, -4096(%rip)                         enc c5 f9 7e 05 00 f0 ff ff        gnu c5 f9 7e 05 00 f0 ff ff        llvm c5 f9 7e 05 00 f0 ff ff
+agree        agree        vmovq %xmm0, -4096(%rip)                         enc c5 f9 d6 05 00 f0 ff ff        gnu c5 f9 d6 05 00 f0 ff ff        llvm c5 f9 d6 05 00 f0 ff ff
+agree        agree        pshufb 256(,%r9,8), %xmm1                        enc 66 42 0f 38 00 0c cd 00 01 00 00 gnu 66 42 0f 38 00 0c cd 00 01 00 00 llvm 66 42 0f 38 00 0c cd 00 01 00 00
+agree        agree        palignr $21, 256(,%r9,8), %xmm1                  enc 66 42 0f 3a 0f 0c cd 00 01 00 00 15 gnu 66 42 0f 3a 0f 0c cd 00 01 00 00 15 llvm 66 42 0f 3a 0f 0c cd 00 01 00 00 15
+agree        agree        pblendw $21, 256(,%r9,8), %xmm1                  enc 66 42 0f 3a 0e 0c cd 00 01 00 00 15 gnu 66 42 0f 3a 0e 0c cd 00 01 00 00 15 llvm 66 42 0f 3a 0e 0c cd 00 01 00 00 15
+agree        agree        sha256rnds2 %xmm0, 256(,%r9,8), %xmm1            enc 42 0f 38 cb 0c cd 00 01 00 00  gnu 42 0f 38 cb 0c cd 00 01 00 00  llvm 42 0f 38 cb 0c cd 00 01 00 00
+agree        agree        sha256msg1 256(,%r9,8), %xmm1                    enc 42 0f 38 cc 0c cd 00 01 00 00  gnu 42 0f 38 cc 0c cd 00 01 00 00  llvm 42 0f 38 cc 0c cd 00 01 00 00
+agree        agree        sha256msg2 256(,%r9,8), %xmm1                    enc 42 0f 38 cd 0c cd 00 01 00 00  gnu 42 0f 38 cd 0c cd 00 01 00 00  llvm 42 0f 38 cd 0c cd 00 01 00 00
+agree        agree        {vex3} vmovd 256(,%r9,8), %xmm1                  enc c4 a1 79 6e 0c cd 00 01 00 00  gnu c4 a1 79 6e 0c cd 00 01 00 00  llvm c4 a1 79 6e 0c cd 00 01 00 00
+agree        agree        {vex3} vmovq 256(,%r9,8), %xmm1                  enc c4 a1 7a 7e 0c cd 00 01 00 00  gnu c4 a1 7a 7e 0c cd 00 01 00 00  llvm c4 a1 7a 7e 0c cd 00 01 00 00
+agree        agree        {vex3} vmovd %xmm1, 256(,%r9,8)                  enc c4 a1 79 7e 0c cd 00 01 00 00  gnu c4 a1 79 7e 0c cd 00 01 00 00  llvm c4 a1 79 7e 0c cd 00 01 00 00
+agree        agree        {vex3} vmovq %xmm1, 256(,%r9,8)                  enc c4 a1 79 d6 0c cd 00 01 00 00  gnu c4 a1 79 d6 0c cd 00 01 00 00  llvm c4 a1 79 d6 0c cd 00 01 00 00
+agree        agree        pshufb (,%rbp,1), %xmm2                          enc 66 0f 38 00 14 2d 00 00 00 00  gnu 66 0f 38 00 14 2d 00 00 00 00  llvm 66 0f 38 00 14 2d 00 00 00 00
+agree        agree        palignr $58, (,%rbp,1), %xmm2                    enc 66 0f 3a 0f 14 2d 00 00 00 00 3a gnu 66 0f 3a 0f 14 2d 00 00 00 00 3a llvm 66 0f 3a 0f 14 2d 00 00 00 00 3a
+agree        agree        pblendw $58, (,%rbp,1), %xmm2                    enc 66 0f 3a 0e 14 2d 00 00 00 00 3a gnu 66 0f 3a 0e 14 2d 00 00 00 00 3a llvm 66 0f 3a 0e 14 2d 00 00 00 00 3a
+agree        agree        sha256rnds2 %xmm0, (,%rbp,1), %xmm2              enc 0f 38 cb 14 2d 00 00 00 00     gnu 0f 38 cb 14 2d 00 00 00 00     llvm 0f 38 cb 14 2d 00 00 00 00
+agree        agree        sha256msg1 (,%rbp,1), %xmm2                      enc 0f 38 cc 14 2d 00 00 00 00     gnu 0f 38 cc 14 2d 00 00 00 00     llvm 0f 38 cc 14 2d 00 00 00 00
+agree        agree        sha256msg2 (,%rbp,1), %xmm2                      enc 0f 38 cd 14 2d 00 00 00 00     gnu 0f 38 cd 14 2d 00 00 00 00     llvm 0f 38 cd 14 2d 00 00 00 00
+agree        agree        vmovd (,%rbp,1), %xmm2                           enc c5 f9 6e 14 2d 00 00 00 00     gnu c5 f9 6e 14 2d 00 00 00 00     llvm c5 f9 6e 14 2d 00 00 00 00
+agree        agree        vmovq (,%rbp,1), %xmm2                           enc c5 fa 7e 14 2d 00 00 00 00     gnu c5 fa 7e 14 2d 00 00 00 00     llvm c5 fa 7e 14 2d 00 00 00 00
+agree        agree        vmovd %xmm2, (,%rbp,1)                           enc c5 f9 7e 14 2d 00 00 00 00     gnu c5 f9 7e 14 2d 00 00 00 00     llvm c5 f9 7e 14 2d 00 00 00 00
+agree        agree        vmovq %xmm2, (,%rbp,1)                           enc c5 f9 d6 14 2d 00 00 00 00     gnu c5 f9 d6 14 2d 00 00 00 00     llvm c5 f9 d6 14 2d 00 00 00 00
+agree        agree        pshufb 4096, %xmm3                               enc 66 0f 38 00 1c 25 00 10 00 00  gnu 66 0f 38 00 1c 25 00 10 00 00  llvm 66 0f 38 00 1c 25 00 10 00 00
+agree        agree        palignr $95, 4096, %xmm3                         enc 66 0f 3a 0f 1c 25 00 10 00 00 5f gnu 66 0f 3a 0f 1c 25 00 10 00 00 5f llvm 66 0f 3a 0f 1c 25 00 10 00 00 5f
+agree        agree        pblendw $95, 4096, %xmm3                         enc 66 0f 3a 0e 1c 25 00 10 00 00 5f gnu 66 0f 3a 0e 1c 25 00 10 00 00 5f llvm 66 0f 3a 0e 1c 25 00 10 00 00 5f
+agree        agree        sha256rnds2 %xmm0, 4096, %xmm3                   enc 0f 38 cb 1c 25 00 10 00 00     gnu 0f 38 cb 1c 25 00 10 00 00     llvm 0f 38 cb 1c 25 00 10 00 00
+agree        agree        sha256msg1 4096, %xmm3                           enc 0f 38 cc 1c 25 00 10 00 00     gnu 0f 38 cc 1c 25 00 10 00 00     llvm 0f 38 cc 1c 25 00 10 00 00
+agree        agree        sha256msg2 4096, %xmm3                           enc 0f 38 cd 1c 25 00 10 00 00     gnu 0f 38 cd 1c 25 00 10 00 00     llvm 0f 38 cd 1c 25 00 10 00 00
+agree        agree        vmovd 4096, %xmm3                                enc c5 f9 6e 1c 25 00 10 00 00     gnu c5 f9 6e 1c 25 00 10 00 00     llvm c5 f9 6e 1c 25 00 10 00 00
+agree        agree        vmovq 4096, %xmm3                                enc c5 fa 7e 1c 25 00 10 00 00     gnu c5 fa 7e 1c 25 00 10 00 00     llvm c5 fa 7e 1c 25 00 10 00 00
+agree        agree        vmovd %xmm3, 4096                                enc c5 f9 7e 1c 25 00 10 00 00     gnu c5 f9 7e 1c 25 00 10 00 00     llvm c5 f9 7e 1c 25 00 10 00 00
+agree        agree        vmovq %xmm3, 4096                                enc c5 f9 d6 1c 25 00 10 00 00     gnu c5 f9 d6 1c 25 00 10 00 00     llvm c5 f9 d6 1c 25 00 10 00 00
+agree        agree        {disp32} pshufb 2147483632, %xmm4                enc 66 0f 38 00 24 25 f0 ff ff 7f  gnu 66 0f 38 00 24 25 f0 ff ff 7f  llvm 66 0f 38 00 24 25 f0 ff ff 7f
+agree        agree        {disp32} palignr $132, 2147483632, %xmm4         enc 66 0f 3a 0f 24 25 f0 ff ff 7f 84 gnu 66 0f 3a 0f 24 25 f0 ff ff 7f 84 llvm 66 0f 3a 0f 24 25 f0 ff ff 7f 84
+agree        agree        {disp32} pblendw $132, 2147483632, %xmm4         enc 66 0f 3a 0e 24 25 f0 ff ff 7f 84 gnu 66 0f 3a 0e 24 25 f0 ff ff 7f 84 llvm 66 0f 3a 0e 24 25 f0 ff ff 7f 84
+agree        agree        {disp32} sha256rnds2 %xmm0, 2147483632, %xmm4    enc 0f 38 cb 24 25 f0 ff ff 7f     gnu 0f 38 cb 24 25 f0 ff ff 7f     llvm 0f 38 cb 24 25 f0 ff ff 7f
+agree        agree        {disp32} sha256msg1 2147483632, %xmm4            enc 0f 38 cc 24 25 f0 ff ff 7f     gnu 0f 38 cc 24 25 f0 ff ff 7f     llvm 0f 38 cc 24 25 f0 ff ff 7f
+agree        agree        {disp32} sha256msg2 2147483632, %xmm4            enc 0f 38 cd 24 25 f0 ff ff 7f     gnu 0f 38 cd 24 25 f0 ff ff 7f     llvm 0f 38 cd 24 25 f0 ff ff 7f
+agree        agree        {disp32} vmovd 2147483632, %xmm4                 enc c5 f9 6e 24 25 f0 ff ff 7f     gnu c5 f9 6e 24 25 f0 ff ff 7f     llvm c5 f9 6e 24 25 f0 ff ff 7f
+agree        agree        {disp32} vmovq 2147483632, %xmm4                 enc c5 fa 7e 24 25 f0 ff ff 7f     gnu c5 fa 7e 24 25 f0 ff ff 7f     llvm c5 fa 7e 24 25 f0 ff ff 7f
+agree        agree        {disp32} vmovd %xmm4, 2147483632                 enc c5 f9 7e 24 25 f0 ff ff 7f     gnu c5 f9 7e 24 25 f0 ff ff 7f     llvm c5 f9 7e 24 25 f0 ff ff 7f
+agree        agree        {disp32} vmovq %xmm4, 2147483632                 enc c5 f9 d6 24 25 f0 ff ff 7f     gnu c5 f9 d6 24 25 f0 ff ff 7f     llvm c5 f9 d6 24 25 f0 ff ff 7f
+agree        agree        pshufb (%eax), %xmm15                            enc 67 66 44 0f 38 00 38           gnu 67 66 44 0f 38 00 38           llvm 67 66 44 0f 38 00 38
+agree        agree        palignr $3, (%eax), %xmm15                       enc 67 66 44 0f 3a 0f 38 03        gnu 67 66 44 0f 3a 0f 38 03        llvm 67 66 44 0f 3a 0f 38 03
+agree        agree        pblendw $3, (%eax), %xmm15                       enc 67 66 44 0f 3a 0e 38 03        gnu 67 66 44 0f 3a 0e 38 03        llvm 67 66 44 0f 3a 0e 38 03
+agree        agree        sha256rnds2 %xmm0, (%eax), %xmm15                enc 67 44 0f 38 cb 38              gnu 67 44 0f 38 cb 38              llvm 67 44 0f 38 cb 38
+agree        agree        sha256msg1 (%eax), %xmm15                        enc 67 44 0f 38 cc 38              gnu 67 44 0f 38 cc 38              llvm 67 44 0f 38 cc 38
+agree        agree        sha256msg2 (%eax), %xmm15                        enc 67 44 0f 38 cd 38              gnu 67 44 0f 38 cd 38              llvm 67 44 0f 38 cd 38
+agree        agree        vmovd (%eax), %xmm15                             enc 67 c5 79 6e 38                 gnu 67 c5 79 6e 38                 llvm 67 c5 79 6e 38
+agree        agree        vmovq (%eax), %xmm15                             enc 67 c5 7a 7e 38                 gnu 67 c5 7a 7e 38                 llvm 67 c5 7a 7e 38
+agree        agree        vmovd %xmm15, (%eax)                             enc 67 c5 79 7e 38                 gnu 67 c5 79 7e 38                 llvm 67 c5 79 7e 38
+agree        agree        vmovq %xmm15, (%eax)                             enc 67 c5 79 d6 38                 gnu 67 c5 79 d6 38                 llvm 67 c5 79 d6 38
+agree        agree        pshufb 8(%r13d), %xmm14                          enc 67 66 45 0f 38 00 75 08        gnu 67 66 45 0f 38 00 75 08        llvm 67 66 45 0f 38 00 75 08
+agree        agree        palignr $3, 8(%r13d), %xmm14                     enc 67 66 45 0f 3a 0f 75 08 03     gnu 67 66 45 0f 3a 0f 75 08 03     llvm 67 66 45 0f 3a 0f 75 08 03
+agree        agree        pblendw $3, 8(%r13d), %xmm14                     enc 67 66 45 0f 3a 0e 75 08 03     gnu 67 66 45 0f 3a 0e 75 08 03     llvm 67 66 45 0f 3a 0e 75 08 03
+agree        agree        sha256rnds2 %xmm0, 8(%r13d), %xmm14              enc 67 45 0f 38 cb 75 08           gnu 67 45 0f 38 cb 75 08           llvm 67 45 0f 38 cb 75 08
+agree        agree        sha256msg1 8(%r13d), %xmm14                      enc 67 45 0f 38 cc 75 08           gnu 67 45 0f 38 cc 75 08           llvm 67 45 0f 38 cc 75 08
+agree        agree        sha256msg2 8(%r13d), %xmm14                      enc 67 45 0f 38 cd 75 08           gnu 67 45 0f 38 cd 75 08           llvm 67 45 0f 38 cd 75 08
+agree        agree        vmovd 8(%r13d), %xmm14                           enc 67 c4 41 79 6e 75 08           gnu 67 c4 41 79 6e 75 08           llvm 67 c4 41 79 6e 75 08
+agree        agree        vmovq 8(%r13d), %xmm14                           enc 67 c4 41 7a 7e 75 08           gnu 67 c4 41 7a 7e 75 08           llvm 67 c4 41 7a 7e 75 08
+agree        agree        vmovd %xmm14, 8(%r13d)                           enc 67 c4 41 79 7e 75 08           gnu 67 c4 41 79 7e 75 08           llvm 67 c4 41 79 7e 75 08
+agree        agree        vmovq %xmm14, 8(%r13d)                           enc 67 c4 41 79 d6 75 08           gnu 67 c4 41 79 d6 75 08           llvm 67 c4 41 79 d6 75 08
+agree        agree        pshufb 256(%esp,%r10d,4), %xmm13                 enc 67 66 46 0f 38 00 ac 94 00 01 00 00 gnu 67 66 46 0f 38 00 ac 94 00 01 00 00 llvm 67 66 46 0f 38 00 ac 94 00 01 00 00
+agree        agree        palignr $3, 256(%esp,%r10d,4), %xmm13            enc 67 66 46 0f 3a 0f ac 94 00 01 00 00 03 gnu 67 66 46 0f 3a 0f ac 94 00 01 00 00 03 llvm 67 66 46 0f 3a 0f ac 94 00 01 00 00 03
+agree        agree        pblendw $3, 256(%esp,%r10d,4), %xmm13            enc 67 66 46 0f 3a 0e ac 94 00 01 00 00 03 gnu 67 66 46 0f 3a 0e ac 94 00 01 00 00 03 llvm 67 66 46 0f 3a 0e ac 94 00 01 00 00 03
+agree        agree        sha256rnds2 %xmm0, 256(%esp,%r10d,4), %xmm13     enc 67 46 0f 38 cb ac 94 00 01 00 00 gnu 67 46 0f 38 cb ac 94 00 01 00 00 llvm 67 46 0f 38 cb ac 94 00 01 00 00
+agree        agree        sha256msg1 256(%esp,%r10d,4), %xmm13             enc 67 46 0f 38 cc ac 94 00 01 00 00 gnu 67 46 0f 38 cc ac 94 00 01 00 00 llvm 67 46 0f 38 cc ac 94 00 01 00 00
+agree        agree        sha256msg2 256(%esp,%r10d,4), %xmm13             enc 67 46 0f 38 cd ac 94 00 01 00 00 gnu 67 46 0f 38 cd ac 94 00 01 00 00 llvm 67 46 0f 38 cd ac 94 00 01 00 00
+agree        agree        vmovd 256(%esp,%r10d,4), %xmm13                  enc 67 c4 21 79 6e ac 94 00 01 00 00 gnu 67 c4 21 79 6e ac 94 00 01 00 00 llvm 67 c4 21 79 6e ac 94 00 01 00 00
+agree        agree        vmovq 256(%esp,%r10d,4), %xmm13                  enc 67 c4 21 7a 7e ac 94 00 01 00 00 gnu 67 c4 21 7a 7e ac 94 00 01 00 00 llvm 67 c4 21 7a 7e ac 94 00 01 00 00
+agree        agree        vmovd %xmm13, 256(%esp,%r10d,4)                  enc 67 c4 21 79 7e ac 94 00 01 00 00 gnu 67 c4 21 79 7e ac 94 00 01 00 00 llvm 67 c4 21 79 7e ac 94 00 01 00 00
+agree        agree        vmovq %xmm13, 256(%esp,%r10d,4)                  enc 67 c4 21 79 d6 ac 94 00 01 00 00 gnu 67 c4 21 79 d6 ac 94 00 01 00 00 llvm 67 c4 21 79 d6 ac 94 00 01 00 00
+enc-none,asm-accepts enc-none,asm-accepts vmovdqu32 8(%rdi), %zmm1                         enc none                           gnu 62 f1 7e 48 6f 8f 08 00 00 00  llvm 62 f1 7e 48 6f 8f 08 00 00 00
+enc-none,asm-accepts enc-none,asm-accepts vmovdqa32 %zmm1, 8(%rdi)                         enc none                           gnu 62 f1 7d 48 7f 8f 08 00 00 00  llvm 62 f1 7d 48 7f 8f 08 00 00 00
+enc-none,asm-accepts enc-none,asm-accepts vmovdqu32 8(%rdi), %xmm1                         enc none                           gnu 62 f1 7e 08 6f 8f 08 00 00 00  llvm 62 f1 7e 08 6f 8f 08 00 00 00
+enc-none,asm-accepts enc-none,asm-accepts vprord $3, 8(%rdi), %ymm1                        enc none                           gnu 62 f1 75 28 72 87 08 00 00 00 03 llvm 62 f1 75 28 72 87 08 00 00 00 03
+enc-none,asm-accepts enc-none,asm-accepts vpternlogd $3, 8(%rdi), %zmm2, %zmm1             enc none                           gnu 62 f3 6d 48 25 8f 08 00 00 00 03 llvm 62 f3 6d 48 25 8f 08 00 00 00 03
+enc-none,asm-accepts enc-none,asm-accepts vpsrld $3, 8(%rdi), %xmm1                        enc none                           gnu 62 f1 75 08 72 97 08 00 00 00 03 llvm 62 f1 75 08 72 97 08 00 00 00 03
+rows: 566
+gnu {'agree': 560, 'enc-none,asm-accepts': 6}
+llvm {'agree': 560, 'enc-none,asm-accepts': 6}
