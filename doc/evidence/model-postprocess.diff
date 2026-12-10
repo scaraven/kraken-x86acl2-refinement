@@ -1,7 +1,6 @@
-Only in /home/devops/riscv-fuzz/sail-x86-from-acl2/lean: .gitignore
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/AddSpec.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/AddSpec.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/AddSpec.lean	2026-12-04 18:28:48.089599450 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/AddSpec.lean	2026-12-07 12:50:21.998536218 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/AddSpec.lean vendored/Out/AddSpec.lean
+--- generated/Out/AddSpec.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/AddSpec.lean	2026-12-10 16:29:06.715234758 +0000
 @@ -11,6 +11,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -10,9 +9,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/AndSpec.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/AndSpec.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/AndSpec.lean	2026-12-04 18:28:48.089706560 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/AndSpec.lean	2026-12-07 12:50:21.998639139 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/AndSpec.lean vendored/Out/AndSpec.lean
+--- generated/Out/AndSpec.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/AndSpec.lean	2026-12-10 16:29:06.715336468 +0000
 @@ -11,6 +11,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -21,9 +20,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/ApplicationLevelMemory.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/ApplicationLevelMemory.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/ApplicationLevelMemory.lean	2026-12-04 18:28:48.089812130 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/ApplicationLevelMemory.lean	2026-12-07 12:50:21.998724829 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/ApplicationLevelMemory.lean vendored/Out/ApplicationLevelMemory.lean
+--- generated/Out/ApplicationLevelMemory.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/ApplicationLevelMemory.lean	2026-12-10 16:29:06.715410778 +0000
 @@ -9,6 +9,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -32,9 +31,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Arith.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Arith.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Arith.lean	2026-12-04 18:28:48.088704478 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Arith.lean	2026-12-07 12:50:21.998811889 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Arith.lean vendored/Out/Arith.lean
+--- generated/Out/Arith.lean	2026-12-10 16:50:49.479858210 +0000
++++ vendored/Out/Arith.lean	2026-12-10 16:29:06.715490318 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -43,9 +42,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/ArithAndLogic.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/ArithAndLogic.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/ArithAndLogic.lean	2026-12-04 18:28:48.089940960 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/ArithAndLogic.lean	2026-12-07 12:50:21.998932920 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/ArithAndLogic.lean vendored/Out/ArithAndLogic.lean
+--- generated/Out/ArithAndLogic.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/ArithAndLogic.lean	2026-12-10 16:29:06.715594518 +0000
 @@ -20,6 +20,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -54,9 +53,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/ArithAndLogicSpec.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/ArithAndLogicSpec.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/ArithAndLogicSpec.lean	2026-12-04 18:28:48.089770680 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/ArithAndLogicSpec.lean	2026-12-07 12:50:21.999034130 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/ArithAndLogicSpec.lean vendored/Out/ArithAndLogicSpec.lean
+--- generated/Out/ArithAndLogicSpec.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/ArithAndLogicSpec.lean	2026-12-10 16:29:06.715682557 +0000
 @@ -14,6 +14,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -65,9 +64,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Auxiliary.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Auxiliary.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Auxiliary.lean	2026-12-04 18:28:48.090137441 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Auxiliary.lean	2026-12-07 12:50:21.999145050 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Auxiliary.lean vendored/Out/Auxiliary.lean
+--- generated/Out/Auxiliary.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Auxiliary.lean	2026-12-10 16:29:06.715814277 +0000
 @@ -10,6 +10,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -76,9 +75,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Bit.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Bit.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Bit.lean	2026-12-04 18:28:48.089978300 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Bit.lean	2026-12-07 12:50:21.999327581 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Bit.lean vendored/Out/Bit.lean
+--- generated/Out/Bit.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Bit.lean	2026-12-10 16:29:06.715998227 +0000
 @@ -17,6 +17,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -123,9 +122,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
        if ((i_plus_1 == 0) : Bool)
        then (pure bits)
        else
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Conditional.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Conditional.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Conditional.lean	2026-12-04 18:28:48.090023970 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Conditional.lean	2026-12-07 12:50:21.999468171 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Conditional.lean vendored/Out/Conditional.lean
+--- generated/Out/Conditional.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Conditional.lean	2026-12-10 16:29:06.716122967 +0000
 @@ -17,6 +17,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -134,9 +133,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Config.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Config.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Config.lean	2026-12-04 18:28:48.089492999 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Config.lean	2026-12-07 12:50:21.999557702 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Config.lean vendored/Out/Config.lean
+--- generated/Out/Config.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Config.lean	2026-12-10 16:29:06.716199807 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -145,9 +144,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/DecodingAndSpecUtils.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/DecodingAndSpecUtils.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/DecodingAndSpecUtils.lean	2026-12-04 18:28:48.089895440 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/DecodingAndSpecUtils.lean	2026-12-07 12:50:21.999694612 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/DecodingAndSpecUtils.lean vendored/Out/DecodingAndSpecUtils.lean
+--- generated/Out/DecodingAndSpecUtils.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/DecodingAndSpecUtils.lean	2026-12-10 16:29:06.716323427 +0000
 @@ -18,6 +18,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -156,9 +155,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Defs.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Defs.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Defs.lean	2026-12-04 18:28:48.088607318 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Defs.lean	2026-12-07 12:50:21.998331248 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Defs.lean vendored/Out/Defs.lean
+--- generated/Out/Defs.lean	2026-12-10 16:50:49.479858210 +0000
++++ vendored/Out/Defs.lean	2026-12-10 16:29:06.714883868 +0000
 @@ -11,6 +11,13 @@
  
  namespace Out
@@ -184,9 +183,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/DispatchMacros.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/DispatchMacros.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/DispatchMacros.lean	2026-12-04 18:28:48.091031403 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/DispatchMacros.lean	2026-12-07 12:50:21.999805412 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/DispatchMacros.lean vendored/Out/DispatchMacros.lean
+--- generated/Out/DispatchMacros.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/DispatchMacros.lean	2026-12-10 16:29:06.716410797 +0000
 @@ -11,6 +11,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -195,9 +194,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Divide.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Divide.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Divide.lean	2026-12-04 18:28:48.090095841 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Divide.lean	2026-12-07 12:50:21.999907013 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Divide.lean vendored/Out/Divide.lean
+--- generated/Out/Divide.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Divide.lean	2026-12-10 16:29:06.716493007 +0000
 @@ -16,6 +16,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -206,9 +205,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/DivideSpec.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/DivideSpec.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/DivideSpec.lean	2026-12-04 18:28:48.090060931 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/DivideSpec.lean	2026-12-07 12:50:22.000006243 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/DivideSpec.lean vendored/Out/DivideSpec.lean
+--- generated/Out/DivideSpec.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/DivideSpec.lean	2026-12-10 16:29:06.716579637 +0000
 @@ -9,6 +9,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -217,9 +216,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/EvexOpcodesDispatch.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/EvexOpcodesDispatch.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/EvexOpcodesDispatch.lean	2026-12-04 18:28:48.096165279 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/EvexOpcodesDispatch.lean	2026-12-07 12:50:22.046930388 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/EvexOpcodesDispatch.lean vendored/Out/EvexOpcodesDispatch.lean
+--- generated/Out/EvexOpcodesDispatch.lean	2026-12-10 16:50:49.477858207 +0000
++++ vendored/Out/EvexOpcodesDispatch.lean	2026-12-10 16:29:06.766864163 +0000
 @@ -17,6 +17,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -228,9 +227,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Exchange.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Exchange.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Exchange.lean	2026-12-04 18:28:48.090179201 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Exchange.lean	2026-12-07 12:50:22.074756861 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Exchange.lean vendored/Out/Exchange.lean
+--- generated/Out/Exchange.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Exchange.lean	2026-12-10 16:29:06.776853778 +0000
 @@ -18,6 +18,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -239,9 +238,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/FakeReal.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/FakeReal.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/FakeReal.lean	2026-12-04 18:28:48.088579307 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/FakeReal.lean	2026-12-07 12:50:22.074873361 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/FakeReal.lean vendored/Out/FakeReal.lean
+--- generated/Out/FakeReal.lean	2026-12-10 16:50:46.158853839 +0000
++++ vendored/Out/FakeReal.lean	2026-12-10 16:29:06.776949888 +0000
 @@ -2,6 +2,7 @@
  import Out.Defs
  
@@ -250,9 +249,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  abbrev real := Float
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Flags.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Flags.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Flags.lean	2026-12-04 18:28:48.090214971 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Flags.lean	2026-12-07 12:50:22.074949531 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Flags.lean vendored/Out/Flags.lean
+--- generated/Out/Flags.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Flags.lean	2026-12-10 16:29:06.777024488 +0000
 @@ -13,6 +13,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -261,9 +260,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Flow.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Flow.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Flow.lean	2026-12-04 18:28:48.088674168 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Flow.lean	2026-12-07 12:50:22.075020332 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Flow.lean vendored/Out/Flow.lean
+--- generated/Out/Flow.lean	2026-12-10 16:50:49.479858210 +0000
++++ vendored/Out/Flow.lean	2026-12-10 16:29:06.777094608 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -272,9 +271,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/GetPrefixes.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/GetPrefixes.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/GetPrefixes.lean	2026-12-04 18:28:48.097320036 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/GetPrefixes.lean	2026-12-07 12:50:22.075093172 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/GetPrefixes.lean vendored/Out/GetPrefixes.lean
+--- generated/Out/GetPrefixes.lean	2026-12-10 16:50:49.477858207 +0000
++++ vendored/Out/GetPrefixes.lean	2026-12-10 16:29:06.777166588 +0000
 @@ -13,6 +13,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -283,9 +282,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Halt.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Halt.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Halt.lean	2026-12-04 18:28:48.090252091 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Halt.lean	2026-12-07 12:50:22.075156312 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Halt.lean vendored/Out/Halt.lean
+--- generated/Out/Halt.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Halt.lean	2026-12-10 16:29:06.777235428 +0000
 @@ -10,6 +10,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -294,9 +293,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Init.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Init.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Init.lean	2026-12-04 18:28:48.089463019 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Init.lean	2026-12-07 12:50:22.075214082 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Init.lean vendored/Out/Init.lean
+--- generated/Out/Init.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Init.lean	2026-12-10 16:29:06.777293877 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -305,9 +304,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/JumpAndLoop.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/JumpAndLoop.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/JumpAndLoop.lean	2026-12-04 18:28:48.090284311 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/JumpAndLoop.lean	2026-12-07 12:50:22.075320762 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/JumpAndLoop.lean vendored/Out/JumpAndLoop.lean
+--- generated/Out/JumpAndLoop.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/JumpAndLoop.lean	2026-12-10 16:29:06.777395067 +0000
 @@ -21,6 +21,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -316,9 +315,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/LinearMemory.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/LinearMemory.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/LinearMemory.lean	2026-12-04 18:28:48.089339249 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/LinearMemory.lean	2026-12-07 12:50:22.075562673 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/LinearMemory.lean vendored/Out/LinearMemory.lean
+--- generated/Out/LinearMemory.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/LinearMemory.lean	2026-12-10 16:29:06.777620717 +0000
 @@ -11,6 +11,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -466,9 +465,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    let canonical_address_low_nat : (BitVec 32) := (Sail.BitVec.truncate canonical_address 32)
    let canonical_address_high_int : (sbits 32) :=
      (Sail.BitVec.signExtend
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Logging.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Logging.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Logging.lean	2026-12-04 18:28:48.089525089 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Logging.lean	2026-12-07 12:50:22.357826221 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Logging.lean vendored/Out/Logging.lean
+--- generated/Out/Logging.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Logging.lean	2026-12-10 16:29:07.092625271 +0000
 @@ -5,11 +5,13 @@
  set_option maxRecDepth 1_000_000
  set_option linter.unusedVariables false
@@ -483,9 +482,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Logical.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Logical.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Logical.lean	2026-12-04 18:28:48.090322961 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Logical.lean	2026-12-07 12:50:22.075750034 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Logical.lean vendored/Out/Logical.lean
+--- generated/Out/Logical.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Logical.lean	2026-12-10 16:29:06.777792627 +0000
 @@ -16,6 +16,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -494,9 +493,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Main.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Main.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Main.lean	2026-12-04 18:28:48.099397690 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Main.lean	2026-12-07 12:50:22.075839454 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Main.lean vendored/Out/Main.lean
+--- generated/Out/Main.lean	2026-12-10 16:50:49.477858207 +0000
++++ vendored/Out/Main.lean	2026-12-10 16:29:06.777878647 +0000
 @@ -17,6 +17,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -505,9 +504,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/MemoryAccessors.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/MemoryAccessors.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/MemoryAccessors.lean	2026-12-04 18:28:48.089429039 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/MemoryAccessors.lean	2026-12-07 12:50:22.075921344 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/MemoryAccessors.lean vendored/Out/MemoryAccessors.lean
+--- generated/Out/MemoryAccessors.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/MemoryAccessors.lean	2026-12-10 16:29:06.777955207 +0000
 @@ -15,6 +15,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -516,9 +515,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Move.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Move.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Move.lean	2026-12-04 18:28:48.090358881 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Move.lean	2026-12-07 12:50:22.076034955 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Move.lean vendored/Out/Move.lean
+--- generated/Out/Move.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Move.lean	2026-12-10 16:29:06.778067177 +0000
 @@ -17,6 +17,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -527,9 +526,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/MoveSse.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/MoveSse.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/MoveSse.lean	2026-12-04 18:28:48.090410271 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/MoveSse.lean	2026-12-07 12:50:22.076179965 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/MoveSse.lean vendored/Out/MoveSse.lean
+--- generated/Out/MoveSse.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/MoveSse.lean	2026-12-10 16:29:06.778196477 +0000
 @@ -15,6 +15,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -538,9 +537,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/MoveVex.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/MoveVex.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/MoveVex.lean	2026-12-04 18:28:48.092752736 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/MoveVex.lean	2026-12-07 12:50:22.076293356 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/MoveVex.lean vendored/Out/MoveVex.lean
+--- generated/Out/MoveVex.lean	2026-12-10 16:50:49.477858207 +0000
++++ vendored/Out/MoveVex.lean	2026-12-10 16:29:06.778297436 +0000
 @@ -15,6 +15,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -549,9 +548,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Multiply.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Multiply.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Multiply.lean	2026-12-04 18:28:48.090486701 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Multiply.lean	2026-12-07 12:50:22.076400636 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Multiply.lean vendored/Out/Multiply.lean
+--- generated/Out/Multiply.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Multiply.lean	2026-12-10 16:29:06.778401096 +0000
 @@ -17,6 +17,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -560,9 +559,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/MultiplySpec.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/MultiplySpec.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/MultiplySpec.lean	2026-12-04 18:28:48.090452271 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/MultiplySpec.lean	2026-12-07 12:50:22.076486366 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/MultiplySpec.lean vendored/Out/MultiplySpec.lean
+--- generated/Out/MultiplySpec.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/MultiplySpec.lean	2026-12-10 16:29:06.778483436 +0000
 @@ -9,6 +9,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -571,9 +570,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/NonArith.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/NonArith.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/NonArith.lean	2026-12-04 18:28:48.092805006 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/NonArith.lean	2026-12-07 12:50:22.076562396 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/NonArith.lean vendored/Out/NonArith.lean
+--- generated/Out/NonArith.lean	2026-12-10 16:50:49.477858207 +0000
++++ vendored/Out/NonArith.lean	2026-12-10 16:29:06.778558756 +0000
 @@ -14,6 +14,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -582,9 +581,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/OpcodeExt.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/OpcodeExt.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/OpcodeExt.lean	2026-12-04 18:28:48.089115799 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/OpcodeExt.lean	2026-12-07 12:50:22.076646187 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/OpcodeExt.lean vendored/Out/OpcodeExt.lean
+--- generated/Out/OpcodeExt.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/OpcodeExt.lean	2026-12-10 16:29:06.778652546 +0000
 @@ -11,6 +11,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -593,9 +592,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Option.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Option.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Option.lean	2026-12-04 18:28:48.088764588 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Option.lean	2026-12-07 12:50:22.076713537 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Option.lean vendored/Out/Option.lean
+--- generated/Out/Option.lean	2026-12-10 16:50:49.479858210 +0000
++++ vendored/Out/Option.lean	2026-12-10 16:29:06.778719186 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -604,9 +603,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/OrSpec.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/OrSpec.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/OrSpec.lean	2026-12-04 18:28:48.089673720 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/OrSpec.lean	2026-12-07 12:50:22.076784487 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/OrSpec.lean vendored/Out/OrSpec.lean
+--- generated/Out/OrSpec.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/OrSpec.lean	2026-12-10 16:29:06.778791636 +0000
 @@ -11,6 +11,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -615,9 +614,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Out.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Out.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Out.lean	2026-12-04 18:28:48.088643458 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Out.lean	2026-12-07 12:50:22.076852137 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Out.lean vendored/Out/Out.lean
+--- generated/Out/Out.lean	2026-12-10 16:50:49.479858210 +0000
++++ vendored/Out/Out.lean	2026-12-10 16:29:06.778859786 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -626,9 +625,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Padd.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Padd.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Padd.lean	2026-12-04 18:28:48.090523672 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Padd.lean	2026-12-07 12:50:22.076946248 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Padd.lean vendored/Out/Padd.lean
+--- generated/Out/Padd.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Padd.lean	2026-12-10 16:29:06.778949446 +0000
 @@ -16,6 +16,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -637,9 +636,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Paging.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Paging.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Paging.lean	2026-12-04 18:28:48.089306409 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Paging.lean	2026-12-07 12:50:22.077025418 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Paging.lean vendored/Out/Paging.lean
+--- generated/Out/Paging.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Paging.lean	2026-12-10 16:29:06.779030396 +0000
 @@ -9,6 +9,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -656,9 +655,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
 +  (assert ((← (canonical_address_p (BitVec.toInt lin_addr))) && (! (← readReg app_view))) "./paging.sail:415.71-415.72")
    (ia32e_la_to_pa lin_addr r_w_x)
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/PagingStructures.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/PagingStructures.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/PagingStructures.lean	2026-12-04 18:28:48.089202099 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/PagingStructures.lean	2026-12-07 12:50:22.077116298 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/PagingStructures.lean vendored/Out/PagingStructures.lean
+--- generated/Out/PagingStructures.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/PagingStructures.lean	2026-12-10 16:29:06.779119766 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -667,9 +666,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Pcmp.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Pcmp.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Pcmp.lean	2026-12-04 18:28:48.092709996 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Pcmp.lean	2026-12-07 12:50:22.077216888 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Pcmp.lean vendored/Out/Pcmp.lean
+--- generated/Out/Pcmp.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Pcmp.lean	2026-12-10 16:29:06.779215596 +0000
 @@ -16,6 +16,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -678,9 +677,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/PhysicalMemory.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/PhysicalMemory.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/PhysicalMemory.lean	2026-12-04 18:28:48.089275139 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/PhysicalMemory.lean	2026-12-07 12:50:22.077284849 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/PhysicalMemory.lean vendored/Out/PhysicalMemory.lean
+--- generated/Out/PhysicalMemory.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/PhysicalMemory.lean	2026-12-10 16:29:06.779279426 +0000
 @@ -9,6 +9,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -689,9 +688,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/PrefixModrmSibDecoding.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/PrefixModrmSibDecoding.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/PrefixModrmSibDecoding.lean	2026-12-04 18:28:48.091064503 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/PrefixModrmSibDecoding.lean	2026-12-07 12:50:22.077362029 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/PrefixModrmSibDecoding.lean vendored/Out/PrefixModrmSibDecoding.lean
+--- generated/Out/PrefixModrmSibDecoding.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/PrefixModrmSibDecoding.lean	2026-12-10 16:29:06.779380075 +0000
 @@ -13,6 +13,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -700,9 +699,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Prelude.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Prelude.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Prelude.lean	2026-12-04 18:28:48.088896308 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Prelude.lean	2026-12-07 12:50:22.077523569 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Prelude.lean vendored/Out/Prelude.lean
+--- generated/Out/Prelude.lean	2026-12-10 16:50:49.479858210 +0000
++++ vendored/Out/Prelude.lean	2026-12-10 16:29:06.795057290 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -711,115 +710,115 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-@@ -85,7 +86,7 @@
+@@ -103,7 +104,7 @@
  
  /-- Type quantifiers: k_n : Int, low : Int, width : Int -/
  def bitslice (x : (BitVec k_n)) (low : Int) (width : Int) : SailM (BitVec width) := do
--  assert (((Sail.BitVec.length x) ≥b 0) && ((low ≥b 0) && (width >b 0))) "prelude.sail:139.38-139.39"
-+  (assert (((Sail.BitVec.length x) ≥b 0) && ((low ≥b 0) && (width >b 0))) "prelude.sail:139.38-139.39")
-   if (((low +i width) ≤b (Sail.BitVec.length x)) : Bool)
-   then (pure (Sail.BitVec.extractLsb x ((low +i width) -i 1) low))
-   else
-@@ -97,7 +98,7 @@
- 
- /-- Type quantifiers: k_n : Int, low : Int, width : Int -/
- def signed_bitslice (x : (BitVec k_n)) (low : Int) (width : Int) : SailM (BitVec width) := do
 -  assert (((Sail.BitVec.length x) ≥b 0) && ((low ≥b 0) && (width >b 0))) "prelude.sail:153.38-153.39"
 +  (assert (((Sail.BitVec.length x) ≥b 0) && ((low ≥b 0) && (width >b 0))) "prelude.sail:153.38-153.39")
    if (((low +i width) ≤b (Sail.BitVec.length x)) : Bool)
    then (pure (Sail.BitVec.extractLsb x ((low +i width) -i 1) low))
    else
-@@ -110,7 +111,7 @@
+@@ -115,7 +116,7 @@
+ 
+ /-- Type quantifiers: k_n : Int, low : Int, width : Int -/
+ def signed_bitslice (x : (BitVec k_n)) (low : Int) (width : Int) : SailM (BitVec width) := do
+-  assert (((Sail.BitVec.length x) ≥b 0) && ((low ≥b 0) && (width >b 0))) "prelude.sail:167.38-167.39"
++  (assert (((Sail.BitVec.length x) ≥b 0) && ((low ≥b 0) && (width >b 0))) "prelude.sail:167.38-167.39")
+   if (((low +i width) ≤b (Sail.BitVec.length x)) : Bool)
+   then (pure (Sail.BitVec.extractLsb x ((low +i width) -i 1) low))
+   else
+@@ -128,7 +129,7 @@
  
  /-- Type quantifiers: i : Int -/
  def nat_of_int (i : Int) : SailM Nat := do
--  assert (i ≥b 0) "prelude.sail:166.15-166.16"
-+  (assert (i ≥b 0) "prelude.sail:166.15-166.16")
+-  assert (i ≥b 0) "prelude.sail:180.15-180.16"
++  (assert (i ≥b 0) "prelude.sail:180.15-180.16")
    (pure i)
  
  /-- Type quantifiers: i : Int -/
-@@ -121,7 +122,7 @@
+@@ -139,7 +140,7 @@
  
  /-- Type quantifiers: n : Int, m : Int, i : Int, n ≤ m -/
  def check_range (n : Int) (m : Int) (i : Int) : SailM Int := do
--  assert ((n ≤b i) && (i ≤b m)) "prelude.sail:175.23-175.24"
-+  (assert ((n ≤b i) && (i ≤b m)) "prelude.sail:175.23-175.24")
+-  assert ((n ≤b i) && (i ≤b m)) "prelude.sail:189.23-189.24"
++  (assert ((n ≤b i) && (i ≤b m)) "prelude.sail:189.23-189.24")
    (pure i)
  
  /-- Type quantifiers: x : Int, n : Nat, n ≥ 0 -/
-@@ -144,7 +145,7 @@
+@@ -162,7 +163,7 @@
  
  /-- Type quantifiers: j : Int, i : Int -/
  def b_xor (i : Int) (j : Int) : SailM Int := do
--  assert ((0 ≤b i) && ((i ≤b 1) && ((0 ≤b j) && (j ≤b 1)))) "prelude.sail:195.41-195.42"
-+  (assert ((0 ≤b i) && ((i ≤b 1) && ((0 ≤b j) && (j ≤b 1)))) "prelude.sail:195.41-195.42")
+-  assert ((0 ≤b i) && ((i ≤b 1) && ((0 ≤b j) && (j ≤b 1)))) "prelude.sail:209.41-209.42"
++  (assert ((0 ≤b i) && ((i ≤b 1) && ((0 ≤b j) && (j ≤b 1)))) "prelude.sail:209.41-209.42")
    if ((i == 0) : Bool)
    then
      (if ((j == 0) : Bool)
-@@ -177,7 +178,7 @@
+@@ -195,7 +196,7 @@
  
  /-- Type quantifiers: x : Int, bits : Int -/
  def unsigned_byte_p_int (bits : Int) (x : Int) : SailM Bool := do
--  assert (bits ≥b 0) "prelude.sail:224.17-224.18"
-+  (assert (bits ≥b 0) "prelude.sail:224.17-224.18")
+-  assert (bits ≥b 0) "prelude.sail:238.17-238.18"
++  (assert (bits ≥b 0) "prelude.sail:238.17-238.18")
    (pure ((0 ≤b x) && (x <b (2 ^i bits))))
  
  /-- Type quantifiers: bits : Int, k_n : Nat, k_n ≥ 0 -/
-@@ -186,7 +187,7 @@
+@@ -204,7 +205,7 @@
  
  /-- Type quantifiers: x : Int, bits : Int -/
  def signed_byte_p_int (bits : Int) (x : Int) : SailM Bool := do
--  assert (bits ≥b 0) "prelude.sail:238.17-238.18"
-+  (assert (bits ≥b 0) "prelude.sail:238.17-238.18")
+-  assert (bits ≥b 0) "prelude.sail:252.17-252.18"
++  (assert (bits ≥b 0) "prelude.sail:252.17-252.18")
    (pure (((Neg.neg (2 ^i (bits -i 1))) ≤b x) && (x <b (2 ^i (bits -i 1)))))
  
  /-- Type quantifiers: bits : Int, k_n : Nat, k_n > 0 -/
-@@ -227,7 +228,7 @@
+@@ -245,7 +246,7 @@
  
  /-- Type quantifiers: j : Int, i : Int -/
  def logbitp_int (i : Int) (j : Int) : SailM Bool := do
--  assert (i ≥b 0) "prelude.sail:317.14-317.15"
-+  (assert (i ≥b 0) "prelude.sail:317.14-317.15")
+-  assert (i ≥b 0) "prelude.sail:331.14-331.15"
++  (assert (i ≥b 0) "prelude.sail:331.14-331.15")
    (pure (bits_to_bool (get_slice_int 1 j i)))
  
  /-- Type quantifiers: k_n : Nat, pos : Int, k_n ≥ 0 -/
-@@ -238,7 +239,7 @@
+@@ -256,7 +257,7 @@
  
  /-- Type quantifiers: j : Int, pos : Int -/
  def logbit_int (pos : Int) (j : Int) : SailM (BitVec 1) := do
--  assert (pos ≥b 0) "prelude.sail:337.16-337.17"
-+  (assert (pos ≥b 0) "prelude.sail:337.16-337.17")
+-  assert (pos ≥b 0) "prelude.sail:351.16-351.17"
++  (assert (pos ≥b 0) "prelude.sail:351.16-351.17")
    (pure (get_slice_int 1 j pos))
  
  /-- Type quantifiers: k_n : Nat, pos : Int, k_n ≥ 0 -/
-@@ -335,7 +336,7 @@
+@@ -353,7 +354,7 @@
  
  /-- Type quantifiers: i : Int, size : Int -/
  def binary_logext (size : Int) (i : Int) : SailM Int := do
--  assert (0 <b size) "prelude.sail:486.16-486.17"
-+  (assert (0 <b size) "prelude.sail:486.16-486.17")
+-  assert (0 <b size) "prelude.sail:500.16-500.17"
++  (assert (0 <b size) "prelude.sail:500.16-500.17")
    (pure (binary_logapp (size -i 1) i
        (← do
          if ((← (logbitp_int (size -i 1) i)) : Bool)
-@@ -373,7 +374,7 @@
+@@ -391,7 +392,7 @@
  
  /-- Type quantifiers: places : Int, width : Int, x : Int -/
  def rotate_left_int (x : Int) (width : Int) (places : Int) : SailM Int := do
--  assert (0 ≤b places) "prelude.sail:561.19-561.20"
-+  (assert (0 ≤b places) "prelude.sail:561.19-561.20")
+-  assert (0 ≤b places) "prelude.sail:575.19-575.20"
++  (assert (0 ≤b places) "prelude.sail:575.19-575.20")
    let placesMod := (mod places width)
    let low_num := (width -i placesMod)
    let xl := (get_slice_int low_num x 0)
-@@ -388,7 +389,7 @@
+@@ -406,7 +407,7 @@
  
  /-- Type quantifiers: places : Int, width : Int, x : Int -/
  def rotate_right_int (x : Int) (width : Int) (places : Int) : SailM Int := do
--  assert (0 ≤b places) "prelude.sail:579.19-579.20"
-+  (assert (0 ≤b places) "prelude.sail:579.19-579.20")
+-  assert (0 ≤b places) "prelude.sail:593.19-593.20"
++  (assert (0 ≤b places) "prelude.sail:593.19-593.20")
    let placesMod := (mod places width)
    let xl := (get_slice_int placesMod x 0)
    let xh := (get_slice_int (width -i placesMod) x placesMod)
-@@ -563,7 +564,7 @@
+@@ -581,7 +582,7 @@
    (_get_ia32e_page_tablesbits_p (Mk_ia32e_page_tablesbits entry))
  
  def page_table_entry_addr (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) : SailM (BitVec 52) := do
@@ -828,7 +827,7 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    (pure (changeSlice_bits base_addr 3 9 (Sail.BitVec.extractLsb lin_addr 20 12)))
  
  def _get_ia32e_page_tablesbits_xd (v : (BitVec 64)) : (BitVec 1) :=
-@@ -692,7 +693,7 @@
+@@ -710,7 +711,7 @@
  
  /-- Type quantifiers: addr : Int -/
  def rm_low_32 (addr : Int) : SailM (BitVec 32) := do
@@ -837,7 +836,7 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    let byte0 ← (( do (pure (loghead_bits 8 (← (memi (bits_of_int addr 64))))) ) : SailM
      (BitVec 8) )
    let byte1 ← (( do (pure (loghead_bits 8 (← (memi (bits_of_int (1 +i addr) 64))))) ) : SailM
-@@ -710,7 +711,7 @@
+@@ -728,7 +729,7 @@
  
  /-- Type quantifiers: addr : Int -/
  def rm_low_64 (addr : Int) : SailM (BitVec 64) := do
@@ -846,7 +845,7 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    let dword0 ← (( do (rm_low_32 addr) ) : SailM (BitVec 32) )
    let dword1 ← (( do (rm_low_32 (4 +i addr)) ) : SailM (BitVec 32) )
    (pure ((bits_of_int (ash_left_int (BitVec.toNatInt dword1) 32) 64) ||| (Sail.BitVec.zeroExtend
-@@ -729,7 +730,7 @@
+@@ -747,7 +748,7 @@
    (_update_ia32e_page_tablesbits_d (Mk_ia32e_page_tablesbits entry) 1#1)
  
  def wm_low_32 (addr : (BitVec 52)) (sailval : (BitVec 32)) : SailM Unit := do
@@ -855,7 +854,7 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    let addr : Int := (BitVec.toNatInt addr)
    let byte0 : (BitVec 8) := (Sail.BitVec.extractLsb sailval 7 0)
    let byte1 : (BitVec 8) := (Sail.BitVec.extractLsb sailval 15 8)
-@@ -741,7 +742,7 @@
+@@ -759,7 +760,7 @@
    (bang_memi (bits_of_int (3 +i addr) 64) byte3)
  
  def wm_low_64 (addr : (BitVec 52)) (sailval : (BitVec 64)) : SailM Unit := do
@@ -864,7 +863,7 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    let addr : Int := (BitVec.toNatInt addr)
    let dword0 : (BitVec 32) := (Sail.BitVec.extractLsb sailval 31 0)
    let dword1 : (BitVec 32) := (Sail.BitVec.extractLsb sailval 63 32)
-@@ -749,7 +750,7 @@
+@@ -767,7 +768,7 @@
    (wm_low_32 (bits_of_int (4 +i addr) 52) dword1)
  
  def ia32e_la_to_pa_page_table (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) (u_s_acc : (BitVec 1)) (r_w_acc : (BitVec 1)) (x_d_acc : (BitVec 1)) (wp : (BitVec 1)) (smep : (BitVec 1)) (smap : (BitVec 1)) (ac : (BitVec 1)) (nxe : (BitVec 1)) (implicit_supervisor_access_var : (BitVec 1)) (r_w_x : String) (cpl : (BitVec 2)) : SailM Int := do
@@ -873,7 +872,7 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    let lin_addr ← (( do (binary_logext 48 (BitVec.toNatInt (loghead_bits 48 lin_addr))) ) : SailM
      Int )
    let base_addr : (BitVec 52) := (changeSlice_bits (loghead_bits 52 base_addr) 0 12 0x000#12)
-@@ -794,11 +795,11 @@
+@@ -812,11 +813,11 @@
            0 12 (BitVec.toNatInt (get_slice_int 12 lin_addr 0)))))
  
  def page_directory_entry_addr (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) : SailM (BitVec 52) := do
@@ -887,7 +886,7 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    let lin_addr ← (( do (binary_logext 48 (BitVec.toNatInt (loghead_bits 48 lin_addr))) ) : SailM
      Int )
    let base_addr : (BitVec 52) := (changeSlice_bits (loghead_bits 52 base_addr) 0 12 0x000#12)
-@@ -871,11 +872,11 @@
+@@ -889,11 +890,11 @@
            (pure (BitVec.toNatInt p_addr))))
  
  def page_dir_ptr_table_entry_addr (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) : SailM (BitVec 52) := do
@@ -901,7 +900,7 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    let lin_addr ← (( do (binary_logext 48 (BitVec.toNatInt (loghead_bits 48 lin_addr))) ) : SailM
      Int )
    let base_addr : (BitVec 52) := (changeSlice_bits (loghead_bits 52 base_addr) 0 12 0x000#12)
-@@ -948,11 +949,11 @@
+@@ -966,11 +967,11 @@
            (pure (BitVec.toNatInt p_addr))))
  
  def pml4_table_entry_addr (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) : SailM (BitVec 52) := do
@@ -915,7 +914,7 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    let lin_addr ← (( do (binary_logext 48 (BitVec.toNatInt (loghead_bits 48 lin_addr))) ) : SailM
      Int )
    let base_addr : (BitVec 52) := (changeSlice_bits (loghead_bits 52 base_addr) 0 12 0x000#12)
-@@ -999,7 +1000,7 @@
+@@ -1017,7 +1018,7 @@
        (pure p_addr))
  
  def ia32e_la_to_pa_without_tlb_internal (lin_addr : (BitVec 48)) (wp : (BitVec 1)) (smep : (BitVec 1)) (smap : (BitVec 1)) (ac : (BitVec 1)) (nxe : (BitVec 1)) (implicit_supervisor_access_var : (BitVec 1)) (r_w_x : String) (cpl : (BitVec 2)) : SailM (BitVec 52) := do
@@ -924,7 +923,7 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    let lin_addr ← (( do (binary_logext 48 (BitVec.toNatInt (loghead_bits 48 lin_addr))) ) : SailM
      Int )
    let r_w_x : String :=
-@@ -1017,7 +1018,7 @@
+@@ -1035,7 +1036,7 @@
    (pure (GetElem?.getElem! (← readReg msrs) idx))
  
  def ia32e_la_to_pa_without_tlb (lin_addr : (BitVec 48)) (r_w_x : String) : SailM (BitVec 52) := do
@@ -933,9 +932,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    let lin_addr ← (( do (binary_logext 48 (BitVec.toNatInt (loghead_bits 48 lin_addr))) ) : SailM
      Int )
    let r_w_x : String :=
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Pshuf.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Pshuf.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Pshuf.lean	2026-12-04 18:28:48.090996372 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Pshuf.lean	2026-12-07 12:50:22.077620850 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Pshuf.lean vendored/Out/Pshuf.lean
+--- generated/Out/Pshuf.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Pshuf.lean	2026-12-10 16:29:06.795165190 +0000
 @@ -16,6 +16,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -944,9 +943,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Psub.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Psub.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Psub.lean	2026-12-04 18:28:48.090560612 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Psub.lean	2026-12-07 12:50:22.077716390 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Psub.lean vendored/Out/Psub.lean
+--- generated/Out/Psub.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Psub.lean	2026-12-10 16:29:06.795265110 +0000
 @@ -16,6 +16,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -955,9 +954,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/PushAndPop.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/PushAndPop.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/PushAndPop.lean	2026-12-04 18:28:48.090597852 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/PushAndPop.lean	2026-12-07 12:50:22.077841740 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/PushAndPop.lean vendored/Out/PushAndPop.lean
+--- generated/Out/PushAndPop.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/PushAndPop.lean	2026-12-10 16:29:06.795381230 +0000
 @@ -17,6 +17,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -975,9 +974,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
                          throw Error.Exit))))) ) : SailM Int )
    let descriptor ← (( do (unimplemented_get_segment_descriptor seg_reg selector) ) : SailM
      (BitVec 64) )
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Regfp.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Regfp.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Regfp.lean	2026-12-04 18:28:48.088859908 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Regfp.lean	2026-12-07 12:50:22.077930271 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Regfp.lean vendored/Out/Regfp.lean
+--- generated/Out/Regfp.lean	2026-12-10 16:50:49.479858210 +0000
++++ vendored/Out/Regfp.lean	2026-12-10 16:29:06.795469580 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -986,9 +985,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RegisterAccessors.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RegisterAccessors.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RegisterAccessors.lean	2026-12-04 18:28:48.089084038 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RegisterAccessors.lean	2026-12-07 12:50:22.078000451 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/RegisterAccessors.lean vendored/Out/RegisterAccessors.lean
+--- generated/Out/RegisterAccessors.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/RegisterAccessors.lean	2026-12-10 16:29:06.795543950 +0000
 @@ -11,6 +11,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1006,10 +1005,10 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    (write_gpr regNum (regval_into_reg regval_to_write))
  
  def log_rip_write (_ : Unit) : SailM Unit := do
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RegisterReadersAndWriters.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RegisterReadersAndWriters.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RegisterReadersAndWriters.lean	2026-12-04 18:28:48.089238849 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RegisterReadersAndWriters.lean	2026-12-07 12:50:22.078093171 +0000
-@@ -13,6 +13,7 @@
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/RegisterReadersAndWriters.lean vendored/Out/RegisterReadersAndWriters.lean
+--- generated/Out/RegisterReadersAndWriters.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/RegisterReadersAndWriters.lean	2026-12-10 16:29:06.795639330 +0000
+@@ -14,6 +14,7 @@
  open Sail.ConcurrencyInterfaceV1
  
  namespace Out
@@ -1017,9 +1016,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RegisterTypes.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RegisterTypes.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RegisterTypes.lean	2026-12-04 18:28:48.088950328 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RegisterTypes.lean	2026-12-07 12:50:22.078162761 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/RegisterTypes.lean vendored/Out/RegisterTypes.lean
+--- generated/Out/RegisterTypes.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/RegisterTypes.lean	2026-12-10 16:29:06.795712290 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1028,9 +1027,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Registers.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Registers.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Registers.lean	2026-12-04 18:28:48.089052198 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Registers.lean	2026-12-07 12:50:22.078232312 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Registers.lean vendored/Out/Registers.lean
+--- generated/Out/Registers.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Registers.lean	2026-12-10 16:29:06.795783610 +0000
 @@ -9,6 +9,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1048,9 +1047,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    (pure (regval_from_reg (← (read_gpr regNum))))
  
  /-- Type quantifiers: k_n : Int -/
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RflagsSpec.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RflagsSpec.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RflagsSpec.lean	2026-12-04 18:28:48.089562239 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RflagsSpec.lean	2026-12-07 12:50:22.078317262 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/RflagsSpec.lean vendored/Out/RflagsSpec.lean
+--- generated/Out/RflagsSpec.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/RflagsSpec.lean	2026-12-10 16:29:06.795917609 +0000
 @@ -10,6 +10,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1059,9 +1058,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RotateAndShift.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RotateAndShift.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RotateAndShift.lean	2026-12-04 18:28:48.090732182 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RotateAndShift.lean	2026-12-07 12:50:22.078417682 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/RotateAndShift.lean vendored/Out/RotateAndShift.lean
+--- generated/Out/RotateAndShift.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/RotateAndShift.lean	2026-12-10 16:29:06.796024459 +0000
 @@ -20,6 +20,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1070,9 +1069,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RotatesSpec.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RotatesSpec.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/RotatesSpec.lean	2026-12-04 18:28:48.090689182 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/RotatesSpec.lean	2026-12-07 12:50:22.078556573 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/RotatesSpec.lean vendored/Out/RotatesSpec.lean
+--- generated/Out/RotatesSpec.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/RotatesSpec.lean	2026-12-10 16:29:06.796143839 +0000
 @@ -11,6 +11,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1081,9 +1080,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Segmentation.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Segmentation.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Segmentation.lean	2026-12-04 18:28:48.089393689 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Segmentation.lean	2026-12-07 12:50:22.078700033 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Segmentation.lean vendored/Out/Segmentation.lean
+--- generated/Out/Segmentation.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Segmentation.lean	2026-12-10 16:29:06.796241269 +0000
 @@ -13,6 +13,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1092,9 +1091,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/SegmentationStructures.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/SegmentationStructures.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/SegmentationStructures.lean	2026-12-04 18:28:48.089152239 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/SegmentationStructures.lean	2026-12-07 12:50:22.078918904 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/SegmentationStructures.lean vendored/Out/SegmentationStructures.lean
+--- generated/Out/SegmentationStructures.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/SegmentationStructures.lean	2026-12-10 16:29:06.796413159 +0000
 @@ -9,6 +9,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1103,9 +1102,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Segmentationinst.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Segmentationinst.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Segmentationinst.lean	2026-12-04 18:28:48.090770032 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Segmentationinst.lean	2026-12-07 12:50:22.079062504 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Segmentationinst.lean vendored/Out/Segmentationinst.lean
+--- generated/Out/Segmentationinst.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Segmentationinst.lean	2026-12-10 16:29:06.796522429 +0000
 @@ -19,6 +19,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1114,9 +1113,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/ShiftsSpec.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/ShiftsSpec.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/ShiftsSpec.lean	2026-12-04 18:28:48.090638012 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/ShiftsSpec.lean	2026-12-07 12:50:22.079294235 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/ShiftsSpec.lean vendored/Out/ShiftsSpec.lean
+--- generated/Out/ShiftsSpec.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/ShiftsSpec.lean	2026-12-10 16:29:06.796702879 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1125,9 +1124,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/ShuffleAndUnpack.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/ShuffleAndUnpack.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/ShuffleAndUnpack.lean	2026-12-04 18:28:48.090960612 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/ShuffleAndUnpack.lean	2026-12-07 12:50:22.079437116 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/ShuffleAndUnpack.lean vendored/Out/ShuffleAndUnpack.lean
+--- generated/Out/ShuffleAndUnpack.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/ShuffleAndUnpack.lean	2026-12-10 16:29:06.796815949 +0000
 @@ -17,6 +17,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1136,9 +1135,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Signextend.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Signextend.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Signextend.lean	2026-12-04 18:28:48.090810132 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Signextend.lean	2026-12-07 12:50:22.079518496 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Signextend.lean vendored/Out/Signextend.lean
+--- generated/Out/Signextend.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Signextend.lean	2026-12-10 16:29:06.796897028 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1147,9 +1146,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/SpecializationV1.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/SpecializationV1.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/SpecializationV1.lean	2026-12-04 18:28:48.088531427 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/SpecializationV1.lean	2026-12-07 12:50:22.330982845 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/SpecializationV1.lean vendored/Out/SpecializationV1.lean
+--- generated/Out/SpecializationV1.lean	2026-12-10 16:50:46.154853833 +0000
++++ vendored/Out/SpecializationV1.lean	2026-12-10 16:29:07.047692604 +0000
 @@ -4,6 +4,7 @@
  open Sail ConcurrencyInterfaceV1
  
@@ -1167,9 +1166,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    match x.run default with
    | .ok x _ => x
    | _ => default
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Step.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Step.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Step.lean	2026-12-04 18:28:48.098165285 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Step.lean	2026-12-07 12:50:22.099930593 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Step.lean vendored/Out/Step.lean
+--- generated/Out/Step.lean	2026-12-10 16:50:49.477858207 +0000
++++ vendored/Out/Step.lean	2026-12-10 16:29:06.817864148 +0000
 @@ -35,6 +35,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1178,9 +1177,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/String.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/String.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/String.lean	2026-12-04 18:28:48.088801448 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/String.lean	2026-12-07 12:50:22.119024941 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/String.lean vendored/Out/String.lean
+--- generated/Out/String.lean	2026-12-10 16:50:49.479858210 +0000
++++ vendored/Out/String.lean	2026-12-10 16:29:06.821832854 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1189,9 +1188,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/String0.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/String0.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/String0.lean	2026-12-04 18:28:48.090844092 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/String0.lean	2026-12-07 12:50:22.119165652 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/String0.lean vendored/Out/String0.lean
+--- generated/Out/String0.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/String0.lean	2026-12-10 16:29:06.821963464 +0000
 @@ -18,6 +18,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1200,9 +1199,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Structures.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Structures.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Structures.lean	2026-12-04 18:28:48.088982308 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Structures.lean	2026-12-07 12:50:22.119444763 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Structures.lean vendored/Out/Structures.lean
+--- generated/Out/Structures.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Structures.lean	2026-12-10 16:29:06.822240324 +0000
 @@ -9,6 +9,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1211,9 +1210,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/SubSpec.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/SubSpec.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/SubSpec.lean	2026-12-04 18:28:48.089638010 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/SubSpec.lean	2026-12-07 12:50:22.120184455 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/SubSpec.lean vendored/Out/SubSpec.lean
+--- generated/Out/SubSpec.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/SubSpec.lean	2026-12-10 16:29:06.835440681 +0000
 @@ -11,6 +11,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1222,9 +1221,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Subroutine.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Subroutine.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Subroutine.lean	2026-12-04 18:28:48.090922062 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Subroutine.lean	2026-12-07 12:50:22.120312295 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Subroutine.lean vendored/Out/Subroutine.lean
+--- generated/Out/Subroutine.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Subroutine.lean	2026-12-10 16:29:06.835556201 +0000
 @@ -20,6 +20,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1233,9 +1232,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Syscall.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Syscall.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Syscall.lean	2026-12-04 18:28:48.090885912 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Syscall.lean	2026-12-07 12:50:22.120424556 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Syscall.lean vendored/Out/Syscall.lean
+--- generated/Out/Syscall.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/Syscall.lean	2026-12-10 16:29:06.835656131 +0000
 @@ -18,6 +18,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1244,9 +1243,20 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/TopLevelMemory.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/TopLevelMemory.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/TopLevelMemory.lean	2026-12-04 18:28:48.089845650 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/TopLevelMemory.lean	2026-12-07 12:50:22.120567746 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/ThreeByteOpcodesDispatch.lean vendored/Out/ThreeByteOpcodesDispatch.lean
+--- generated/Out/ThreeByteOpcodesDispatch.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/ThreeByteOpcodesDispatch.lean	2026-12-10 16:29:06.836503020 +0000
+@@ -19,6 +19,7 @@
+ open Sail.ConcurrencyInterfaceV1
+ 
+ namespace Out
++variable [SailChoice]
+ 
+ open ConcurrencyInterfaceV1
+ 
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/TopLevelMemory.lean vendored/Out/TopLevelMemory.lean
+--- generated/Out/TopLevelMemory.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/TopLevelMemory.lean	2026-12-10 16:29:06.836784590 +0000
 @@ -16,6 +16,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1255,10 +1265,10 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/TwoByteOpcodesDispatch.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/TwoByteOpcodesDispatch.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/TwoByteOpcodesDispatch.lean	2026-12-04 18:28:48.092316915 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/TwoByteOpcodesDispatch.lean	2026-12-07 12:50:22.134930728 +0000
-@@ -34,6 +34,7 @@
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/TwoByteOpcodesDispatch.lean vendored/Out/TwoByteOpcodesDispatch.lean
+--- generated/Out/TwoByteOpcodesDispatch.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/TwoByteOpcodesDispatch.lean	2026-12-10 16:29:06.848864139 +0000
+@@ -35,6 +35,7 @@
  open Sail.ConcurrencyInterfaceV1
  
  namespace Out
@@ -1266,9 +1276,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Vector.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Vector.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/Vector.lean	2026-12-04 18:28:48.088734058 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/Vector.lean	2026-12-07 12:50:22.138208422 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Vector.lean vendored/Out/Vector.lean
+--- generated/Out/Vector.lean	2026-12-10 16:50:49.479858210 +0000
++++ vendored/Out/Vector.lean	2026-12-10 16:29:06.852276034 +0000
 @@ -9,6 +9,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1277,9 +1287,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/VexOpcodesDispatch.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/VexOpcodesDispatch.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/VexOpcodesDispatch.lean	2026-12-04 18:28:48.093165271 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/VexOpcodesDispatch.lean	2026-12-07 12:50:22.151930794 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/VexOpcodesDispatch.lean vendored/Out/VexOpcodesDispatch.lean
+--- generated/Out/VexOpcodesDispatch.lean	2026-12-10 16:50:49.477858207 +0000
++++ vendored/Out/VexOpcodesDispatch.lean	2026-12-10 16:29:06.864864135 +0000
 @@ -26,6 +26,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1288,9 +1298,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/XorSpec.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/XorSpec.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out/XorSpec.lean	2026-12-04 18:28:48.089737310 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out/XorSpec.lean	2026-12-07 12:50:22.154847485 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/XorSpec.lean vendored/Out/XorSpec.lean
+--- generated/Out/XorSpec.lean	2026-12-10 16:50:49.478858208 +0000
++++ vendored/Out/XorSpec.lean	2026-12-10 16:29:06.868225559 +0000
 @@ -11,6 +11,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1299,9 +1309,9 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  open ConcurrencyInterfaceV1
  
-diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out.lean /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out.lean
---- /home/devops/riscv-fuzz/sail-x86-from-acl2/lean/Out.lean	2026-12-04 18:28:48.099451720 +0000
-+++ /home/devops/riscv-fuzz/kraken-refinement/vendor/x86isa/Out.lean	2026-12-07 12:50:22.330779805 +0000
+diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out.lean vendored/Out.lean
+--- generated/Out.lean	2026-12-10 16:50:49.479858210 +0000
++++ vendored/Out.lean	2026-12-10 16:29:07.047516725 +0000
 @@ -13,6 +13,7 @@
  open Sail.ConcurrencyInterfaceV1
  

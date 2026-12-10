@@ -10,7 +10,7 @@ directory, which is not in the repository. The logs quoted below are in it.
 The x86isa model was regenerated at ACL2 master `7b6e9d0703`. The input before was `78cd95edcb`.
 The translator now also translates the legacy three-byte maps `0F 38` / `0F 3A`. The proofs
 were ported, and the translator is pinned in `vendor/translator/`, which closes I-3. There
-were five commits on top of `6b9744c`:
+main commits on top of `6b9744c`, the ones that change the model, the proofs or the pin, are:
 
 | commit | what |
 |---|---|
@@ -19,6 +19,10 @@ were five commits on top of `6b9744c`:
 | `b2c624b` | `vendor/x86isa` with three-byte dispatch (input `5bffcc0e…`, vendored `386786d4…`; 77 modules, new `Out/ThreeByteOpcodesDispatch.lean`); `postprocess_model.py` expects 77 files |
 | `2c8e1d4` | port to it (two U2 lemmas false, I-140) |
 | `ac7635f` | `vendor/translator/` and `scripts/regen-model.sh` |
+
+The other commits are `12a75a0` and the review-round commit (`regen-model.sh` fixes), `f1c8190`
+(the raw-byte vectors `test/hw/r4-U1`), `e98a94c` (per-file sha256 lists), the review-round
+`ModelSmoke` cases, and documentation (`git log --oneline 6b9744c..` lists them all).
 
 The first import was checked before any change. The translator copy at the old ACL2
 (`78cd95edcb`) reproduces the round-3 vendored input, sha256 `68e4d98b…`. Differences between
@@ -49,8 +53,9 @@ Each of these is behaviour-preserving in 64-bit mode, the only mode `R` admits.
 **A model bug fixed upstream.** `x86_movmskpd_sse` and `x86_movmskps_sse` (`66 0F 50`, `0F 50`)
 had ModRM.reg and ModRM.rm swapped, with the GPR destination read from r/m. `x86_vmovmskpd_vex`
 and `x86_vmovmskps_vex` had the same swap and also took REX bits outside 64-bit mode. Kraken has
-no `movmskps`/`movmskpd`, no proof or test mentions them (`grep -rli movmsk KR test` is empty),
-and it is not an I-number. This stage did not test the fix on hardware.
+no `movmskps`/`movmskpd`, no proof and no test before this stage mentions them (`grep -rli movmsk
+KR test` at `6b9744c` is empty), and it is not an I-number. This stage tested the fix on
+hardware (`test/hw/r4-U1`, "Raw-byte vectors" below).
 
 The Lean output shows the same picture (`RUN/tools/leannoise.py . 6b9744c b40d1c4`). After
 normalising the backend's fresh names (`v_NNN`, `k_exNNN_`) and the `.sail:line` strings of
@@ -80,7 +85,7 @@ as the rest of the model does (DESIGN §4.4).
 
 Sail diff (`sailfns.py translator/output translator-3b/output`, `RUN/logs/sailfns-3b.txt`):
 
-* 39 definitions added (`val` and `function` pairs):
+* 32 definitions added (16 `val` and `function` pairs):
   * `three_byte_opcode_decode_and_execute`, `first_three_byte_opcode_execute` and
     `second_three_byte_opcode_execute`;
   * the eight `*_three_byte_opcode_modr_m_p` / `compute_mandatory_prefix_for_*three_byte*`
@@ -121,8 +126,11 @@ compare. The U2 suite's model column is in the hardware table below.
 ### What the port touched
 
 **Statement changes.** `RUN/tools/stmtdiff.py . 6b9744c HEAD` compares every theorem header and
-every def/structure text under `KR/`, `KrakenRefinement.lean` and `test/`. It finds 10,090
-declarations at the base and 10,097 at the head. No headline, witness or guard statement changed.
+every def/structure text under `KR/`, `KrakenRefinement.lean` and `test/`. At the head of the
+review round it finds 10,090 declarations at the base and @HEADDECLS@ at the head: changed 0,
+missing 2, added @ADDED@ (the 9 of `KR/Manual` below; 9 in the raw-byte harness
+`test/hw/r4-U1/ModelRaw.lean`; `smoke3` in `test/ModelSmoke.lean`). No headline, witness or
+guard statement changed.
 
 * **27 statements differ only by `.Mode_64bit`** inserted after `vex_vvvv_reg_index` /
   `rex_byte_from_vex_prefixes`. These are model-level lemmas whose statements name the helper,
@@ -164,7 +172,13 @@ declarations at the base and 10,097 at the head. No headline, witness or guard s
   Classical.choice, Quot.sound]` or fewer. That is 2,247 at the master port, minus the 2 deleted
   names, plus the 5 new ones;
 * `lake build Lockstep3 HwVec ModelSmoke`: "Build completed successfully (253 jobs)", and
-  ModelSmoke's `#guard_msgs` output is unchanged.
+  ModelSmoke's original `#guard_msgs` block is unchanged. The review round added a second block,
+  `smoke3`, which pins the three-byte maps: ADCX, ADOX and a MOVBE load execute with the right
+  result, MOVBE with a register operand is `Fault: (:UD)`, CRC32 is "CRC32 not modelled", and
+  the opcodes of the six U2 forms (with and without `66`) are "Opcode Unimplemented in x86isa!".
+  The lemmas of `KR/Manual/Sim/LegacyDispatch.lean` only say that these opcodes fail; which
+  failure they reach is pinned by this block, so a regeneration that turned one into #UD would
+  fail the gate.
 
 ### Hardware suites and lockstep on the new model
 
@@ -291,8 +305,9 @@ aggregates in `vendor/x86isa/PROVENANCE`. To check the vendored tree:
 * `scripts-2026/`;
 * `config.toml.in`.
 
-`scripts/regen-model.sh ACL2_DIR WORKDIR` clones the translator, checks out the pin, applies the
-patch and starts an ACL2 server. It then translates, type-checks and generates the Lean, imports
+`scripts/regen-model.sh ACL2_DIR WORKDIR` stops unless the ACL2 checkout is at the pinned commit
+and `sail --version` is the pinned `Sail 0.20.3` (`ALLOW_UNPINNED=1` turns both into warnings).
+It clones the translator, checks out the pin, applies the patch and starts an ACL2 server. It then translates, type-checks and generates the Lean, imports
 into `WORKDIR/vendored`, and compares hashes and files with `vendor/x86isa`.
 
 Run from a `git archive` of the stage's head on the stage's ACL2 build, with
@@ -306,13 +321,40 @@ vendored sha256 386786d4363a125edf31f15b42fa6b2ac2dfff8ef00903570e957a7552ccd5d0
 REPRODUCED: vendor/x86isa/Out and Out.lean byte-for-byte
 ```
 
+After the pin checks were added (review round) the same run printed the same four lines again
+(`RUN/logs/regen-clean-r1.log`), and on the old ACL2 checkout (`78cd95edcb`) the script stopped
+with `error: ACL2 at 78cd95ed…, pinned 7b6e9d07… (set ALLOW_UNPINNED=1 to continue anyway)`
+before cloning anything (`RUN/logs/regen-wrongpin-r1.log`). Only a local clone of the
+translator was used as `TRANSLATOR_UPSTREAM`; the default GitHub URL was not exercised.
+
 The ACL2 build itself is not part of the script's default path; `BUILD_ACL2=1` runs the two
 build commands of PROVENANCE. The run did not exercise that path. The stage built ACL2 once by
 hand with exactly those commands (`RUN/logs/acl2-make.log`, `cert.log`).
 
+### Docs outside this stage's sections that are stale (for the coordinator)
+
+CONTEXT limits this stage's DESIGN/README edits to §4.4, §7 I-3 and its own bullet. These
+sentences elsewhere now disagree with the model:
+
+* DESIGN.md:24 (pins table): the model is still "ACL2 `78cd95e` → translator (**uncommitted**,
+  §4.4)" with input sha256 `68e4d98b…`; now ACL2 `7b6e9d0703`, `vendor/translator/`, input
+  `5bffcc0e…`.
+* DESIGN.md:321: "76 modules in `Out/`"; now 77 (`ls vendor/x86isa/Out | wc -l`).
+* DESIGN.md:504: PSHUFB "x86isa model-errors (REGEN item 18)"; it still model-errors, but
+  because ACL2 has no PSHUFB ("Opcode Unimplemented"), not because of item 18.
+* README.md:477: lists legacy three-byte-opcode instructions among those the model does not
+  implement; MOVBE, ADCX and ADOX now execute.
+* Round 4 exceptions to statement byte-identity: the 27 statements that gain `.Mode_64bit`
+  ("What the port touched") are a third kind, besides CONTEXT's (a) and (b).
+
 ### Not done
 
 * No new forms were proved (adcx/adox are stage P5).
+* The I-140 counterexample (the two deleted lemmas are false) is executed evidence: the
+  `smoke3` block of `test/ModelSmoke.lean` in the gate and `issues/140-…/after.out`; there is no
+  Lean theorem that MOVBE takes no error arm. Proving one means evaluating
+  `first_three_byte_opcode_execute` on concrete bytes in the kernel or symbolically through the
+  fetch and ModRM lemmas, roughly the cost of one P5 `adcx` front lemma.
 * Nothing was reported upstream: neither the MOVMSKPD/S fix nor anything else (the user's
   decision).
 * The ACL2 image was built with SBCL 2.6.11 (`~/.local/sbcl`), the Lisp of the existing image,

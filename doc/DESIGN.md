@@ -1391,7 +1391,10 @@ re-checked against ACL2 or covered by GT-acl2 for that family's instructions.
 - no interrupts;
 - the always-miss TLB (allowed by the ISA).
 
-**Where it is weaker:** REGEN items 3–5 and 18–19, and recursion fuel 1024. These cause FN only.
+**Where it is weaker:** REGEN items 3–5 and 19, and recursion fuel 1024. These cause FN only.
+Item 18 (the legacy three-byte maps) is translated since round 4 stage U1. What remains of it
+is ACL2's own: CRC32 is a model error, and the `0F 38`/`0F 3A` cells ACL2 does not implement
+(PSHUFB, PALIGNR, PBLENDW, SHA256*, ...) are "Opcode Unimplemented" (doc/design/EXTEND-4.md).
 
 **Versioning (review B-3; settled decision 9 is not met yet):**
 - **Done** (TOOLCHAIN agent, verified):
@@ -1400,7 +1403,11 @@ re-checked against ACL2 or covered by GT-acl2 for that family's instructions.
   - The vendored, post-processed model is **committed** (`git ls-files vendor/x86isa` lists
     `Out/*.lean`; commit `fc9cfe4`).
   - A fresh import, post-processed, is byte-identical to the vendored copy (TOOLCHAIN.md §2).
-  - The diffs are in `doc/evidence/model-postprocess.diff` (189 changed lines; the file has 1,318 lines) and `doc/evidence/lean-sail-v4.36.diff` (the patch of lean-sail v6; since round 2 stage S3 the vendored lean-sail is `main` `e4745c82` and its only local change, the toolchain line, is `vendor/lean-sail-v4.36.patch`).
+  - The diffs are in `doc/evidence/model-postprocess.diff` (since round 4 stage U1 the generated
+    input of the current model against `vendor/x86isa`: 1,328 lines, 192 of them `+`/`-` lines
+    other than file headers; the round-3 file had 191 by that count, which TOOLCHAIN.md gives
+    as 189; the new ones are one more `variable [SailChoice]` for the new module, and the
+    `prelude.sail` line numbers in assert strings moved by `cpuid_flag_fn`) and `doc/evidence/lean-sail-v4.36.diff` (the patch of lean-sail v6; since round 2 stage S3 the vendored lean-sail is `main` `e4745c82` and its only local change, the toolchain line, is `vendor/lean-sail-v4.36.patch`).
 - **Missing, and required before the freeze:**
   1. commit the translator, `scripts-2026/` and the REGEN notes in `sail-x86-from-acl2`
      (`git status` lists 15 modified translator files and untracked `lean/`, `scripts-2026/`,

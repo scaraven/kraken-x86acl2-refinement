@@ -81,3 +81,48 @@ addps xmm0,xmm1: ERROR model exception: Model error: X86-ADDPS/SUBPS/MULPS/DIVPS
 -/
 #guard_msgs in
 #eval smoke
+
+/-! Three-byte maps `0F 38` / `0F 3A` (translated since round 4 stage U1). MOVBE, ADCX and ADOX
+execute; a MOVBE register operand is #UD; CRC32 is ACL2's own stub; the opcodes of the six
+legacy forms of stage U2 (`KR/Manual/Sim/LegacyDispatch.lean`, `U2Op3`), with and without the
+`66` prefix, reach "Opcode Unimplemented", the arm `xstepM` relies on. -/
+def smoke3 : IO Unit := do
+  -- adcx rax, rbx (66 48 0f 38 f6 c3), CF = 0
+  runOne "adcx rax,rbx" [0x66, 0x48, 0x0f, 0x38, 0xf6, 0xc3] [(0, 0xffffffffffffffff), (3, 2)]
+  -- adox rax, rbx (f3 48 0f 38 f6 c3), OF = 0
+  runOne "adox rax,rbx" [0xf3, 0x48, 0x0f, 0x38, 0xf6, 0xc3] [(0, 0xffffffffffffffff), (3, 2)]
+  -- movbe rax, [rbx] (48 0f 38 f0 03, then 3 data bytes), rbx = rip: loads the 8 bytes at rip,
+  -- byte-reversed
+  runOne "movbe rax,[rbx]" [0x48, 0x0f, 0x38, 0xf0, 0x03, 0x11, 0x22, 0x33] [(3, 0x401000)]
+  -- movbe with a register operand (48 0f 38 f0 c3): #UD
+  runOne "movbe rax,rbx" [0x48, 0x0f, 0x38, 0xf0, 0xc3] []
+  -- crc32 eax, bl (f2 0f 38 f0 c3)
+  runOne "crc32 eax,bl" [0xf2, 0x0f, 0x38, 0xf0, 0xc3] []
+  runOne "pshufb xmm0,xmm1" [0x66, 0x0f, 0x38, 0x00, 0xc1] []
+  runOne "pshufb mm0,mm1" [0x0f, 0x38, 0x00, 0xc1] []
+  runOne "sha256rnds2" [0x0f, 0x38, 0xcb, 0xc1] []
+  runOne "66 sha256rnds2" [0x66, 0x0f, 0x38, 0xcb, 0xc1] []
+  runOne "sha256msg1" [0x0f, 0x38, 0xcc, 0xc1] []
+  runOne "sha256msg2" [0x0f, 0x38, 0xcd, 0xc1] []
+  runOne "pblendw" [0x66, 0x0f, 0x3a, 0x0e, 0xc1, 0x00] []
+  runOne "palignr xmm0,xmm1" [0x66, 0x0f, 0x3a, 0x0f, 0xc1, 0x00] []
+  runOne "palignr mm0,mm1" [0x0f, 0x3a, 0x0f, 0xc1, 0x00] []
+
+/--
+info: adcx rax,rbx: rax=0000000000000001 rbx=0000000000000002 rip=000000401006 rflags=00000003
+adox rax,rbx: rax=0000000000000001 rbx=0000000000000002 rip=000000401006 rflags=00000802
+movbe rax,[rbx]: rax=480f38f003112233 rbx=0000000000401000 rip=000000401005 rflags=00000002
+movbe rax,rbx: ERROR model exception: Fault: (:UD)
+crc32 eax,bl: ERROR model exception: Model error: CRC32 not modelled
+pshufb xmm0,xmm1: ERROR model exception: Model error: Opcode Unimplemented in x86isa!
+pshufb mm0,mm1: ERROR model exception: Model error: Opcode Unimplemented in x86isa!
+sha256rnds2: ERROR model exception: Model error: Opcode Unimplemented in x86isa!
+66 sha256rnds2: ERROR model exception: Model error: Opcode Unimplemented in x86isa!
+sha256msg1: ERROR model exception: Model error: Opcode Unimplemented in x86isa!
+sha256msg2: ERROR model exception: Model error: Opcode Unimplemented in x86isa!
+pblendw: ERROR model exception: Model error: Opcode Unimplemented in x86isa!
+palignr xmm0,xmm1: ERROR model exception: Model error: Opcode Unimplemented in x86isa!
+palignr mm0,mm1: ERROR model exception: Model error: Opcode Unimplemented in x86isa!
+-/
+#guard_msgs in
+#eval smoke3

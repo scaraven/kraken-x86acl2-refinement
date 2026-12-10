@@ -51,6 +51,9 @@ reaches `first_three_byte_opcode_execute … 0xF0`, which returns `ok`. It also 
 The counterexample is executed, not proved in Lean. A Lean refutation would have to build a
 `UserMode64` state and evaluate `x86_fetch_decode_execute` on it in the kernel. That is not done
 here.
+The gate checks the executed form: the `smoke3` block of `test/ModelSmoke.lean` (a
+`#guard_msgs` over `#eval`) runs `movbe rax,[rbx]` (`48 0F 38 F0 03`) to completion with the
+byte-reversed result, and ADCX/ADOX likewise.
 
 ## What replaces them (all in `test/headline/Axioms.lean`)
 

@@ -7,13 +7,13 @@ import KrakenRefinement.Model.Fetch
 
 `two_byte_opcode_execute` on the escape bytes `38` and `3A` reads no ModRM (`three_byte_no_modrm`)
 and calls `three_byte_opcode_decode_and_execute` (`two_byte_three_byte`), which fetches the third
-opcode byte and dispatches on the `0F 38` and `0F 3A` maps. Since round 4 stage U1 the model
-translates these maps (MOVBE, CRC32 and ADCX/ADOX have semantics), so the escape bytes alone no
-longer make the model fail. The opcode bytes of the six legacy SSE forms of stage U2 (`U2Op3`:
-`pshufb`, `palignr`, `pblendw`, `sha256rnds2`, `sha256msg1`, `sha256msg2`) still reach only
-`x86_fault` or `x86_model_error`, whatever the mandatory prefix, REX byte, ModRM and SIB
-(`three_byte_error`). This is the model-failure part of those forms, used by their simulations
-(`Manual/Sim/Legacy.lean`).
+opcode byte and dispatches on the `0F 38` and `0F 3A` maps. MOVBE, ADCX and ADOX have semantics
+there, so the escape bytes alone do not make the model fail. The opcode bytes of the six legacy
+SSE forms of stage U2 (`U2Op3`: `pshufb`, `palignr`, `pblendw`, `sha256rnds2`, `sha256msg1`,
+`sha256msg2`) reach only `x86_fault` or `x86_model_error`, whatever the mandatory prefix, REX
+byte, ModRM and SIB (`three_byte_error`). Which of the two they reach (today "Opcode
+Unimplemented", the case `xstepM` relies on) is pinned by `test/ModelSmoke.lean`, not here. This
+is the model-failure part of those forms, used by their simulations (`Manual/Sim/Legacy.lean`).
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
