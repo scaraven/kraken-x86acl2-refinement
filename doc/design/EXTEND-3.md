@@ -12,6 +12,158 @@ mode) variants.
 Paths: `KR/` = `KrakenRefinement/`, `Sem` = `.lake/packages/Kraken/Kraken/X64/Semantics.lean`,
 `Out/` = `vendor/x86isa/Out/`.
 
+## Round 3 as integrated
+
+Integration branch `ext3-int` (base `5267184`): the stages merged in the order T1, T2, T3, T4,
+T5, U2. This section takes its figures from the stage sections below and from the code; where
+they disagree, it says which it used.
+
+### What each stage proved
+
+| stage | batches (set) | new cells | new (cell, mode) variants | witnesses through a headline | hardware vectors | new issues |
+|---|---|---|---|---|---|---|
+| T1 | `S_xchg` (`S_A`) | 8: `xchg r, r` and `xchg [m], r` × W8-W64 | 16: the memory cells rip-relative and base-less at address size 64, base register and base-less at address size 32 | `headline_ext_xchgHigh_witness`, `…_xchgMem_…`, `…_xchgRip_…`, `…_xchgA32_…` | 1,877 (`test/hw/t1/`), all agree | none |
+| T2 | `S_vexA`, `S_addrAny32X` (`S_C`) | 18: `vmovaps`/`vmovdqa` 10, `shlx sarx shrx rorx` with a memory source 8 | 34 at address size 32 (S7's 20 `Enc.encX` memory cells and T2's 14, base register or none) | `headline_extX_vexA_witness`, `headline_extX_a32x_witness` | 1,440 (`t2/vec/` 640, `t2/a32/` 800): 0 fail; 174 `gp-I9` and 48 `I-7`, both known | none (I-9 seen in a second handler family) |
+| T3 | `S_t3` (`S_A`, 21 disjuncts) | 20 residue cells: `movzx`/`movsx`, `mov` W8/W16, `cmovcc` W16, `bt` W16, `lea r16`, `setcc [m8]`, `push`/`pop r16` | 0 (the byte store from `ah`..`bh` widens S7's cell) | `headline_ext_movHigh_witness`, `…_movsx_…`, `…_movImm_…`, `…_cmov_…` | 1,193 (`t3/` 1,070, `t3/p2/` 72, `t3/p3/` 51), all agree | none |
+| T4 | `S_t4Mul`, `S_t4Shxd16`, `S_t4Shxd16M`, `S_t4BtcM` (`S_A`) | 17: one-operand `mul`/`imul` on memory W8/W16 4, `imul r16, [m]` and `imul r16, [m], imm` 2, `shld`/`shrd` W16 register 4 and memory 4, `btc [m], imm8` W16/W32/W64 3 | 0 | `headline_ext_t4Mul_witness`, `…_t4Shxd16_…`, `…_t4Shxd16M_…`, `…_t4BtcM_…` | 914 (`t4/`): 717 agree, 188 `kraken-undefined`, 9 MODEL WRONG probes on `btc [m], r` (not proved) | I-110, I-111 (model) |
+| T5 | `S_rmwAny`, `S_rmwAny32`, `S_bitCountAny32` (`S_A`) | 0 | 704: 340 (170 read-modify-write cells × {rip-relative, base-less}) + 340 (the same at address size 32 × {base register, base-less}) + 24 (12 bit counts at address size 32 × {base register, base-less}) | `headline_ext_rmwAny_witness_0`…`_5`, `headline_ext_rmwAny32_witness_0`…`_5`, `headline_ext_bitCountAny32_witness` | 2,700 (`t5/`): 2,698 agree, 2 probes (1 agree, 1 COMMON-MODE: a read of a code byte, outside data memory) | none |
+| U2 | `S_D` (new; `S_extM := S_extX ∨ S_D`) | 26 register cells over `xstepM`: 6 legacy (`pshufb`, `palignr`, `pblendw`, three SHA), 7 VEX (`vpsrld` xmm/ymm, `vmovq x, x`, `vmovd`/`vmovq` to and from general registers), 13 EVEX (`vmovdqu32`, `vmovdqa32`, `vprord`, `vpternlogd` at 128/256/512, `vpsrld zmm`) | 0 | `headline_extM_d_witness`, `…_l_…`, `…_e_…` (through `headline_extM`) | 26,154 (`u2/` 26,000, all agree; `u2/align/` 154, 21 differ: I-130) | I-130 (Kraken vs AMD), I-131 (hand code) |
+
+How the counts were checked (each at the integration head):
+- T1: `grep -n 'def Xchg\|def S_xchg' KrakenRefinement/Sim/Forms/Xchg.lean KrakenRefinement/Sim/Forms/Xchg/*.lean`
+  (four predicates over every width; 4 widths × 2 operand kinds);
+- T2: `grep -c '=> true' KrakenRefinement/Sim/Forms/VexA.lean` = 18;
+  `grep -c '=> true' KrakenRefinement/Sim/Forms/AddrAny32X.lean` = 68, two arms per variant;
+- T3: `sed -n '/^def S_t3/,/^$/p' KrakenRefinement/Sim/Forms/T3.lean` lists 21 disjuncts, each
+  one cell except `MovStore8R`;
+- T4: `grep -c '^def .*B : Instr'` over `KrakenRefinement/Sim/Forms/T4/{Classify,ClassifyShxd16,ClassifyShxd16M,ClassifyBtcM}.lean`
+  = 6, 4, 4, 3;
+- T5: `python3 -I test/hw/t5/count.py` (`test/hw/t5/count.out`);
+- U2: the 26 rows of the per-form table in `test/hw/u2/run_u2.out`, and the two `awk` commands of
+  its section (7 + 19).
+
+**Totals.**
+- Cells under `RefinementFor` (`headline_ext`, `headline_extX`): **63 new**. 34 are §1.7
+  residue cells (T3 20, T4 14), so the residue goes from 59 to **25**: 8- and 16-bit rotates by
+  `cl` (16; I-6), `push imm`, `push [m]`, `pop [m]` at W64 and W16 (6), `bswap r16` (1; Kraken
+  `undefined`), the ymm stores (2; I-7). The other 29 belong to operations only upstream Kraken
+  has (T1 8, T2 18, T4 3).
+- Cells under the new `RefinementForM` (`headline_extM`, over `xstepM`): 26 (U2). They are in no
+  set of `headline_extX` (`D_not_extX`, `not_extX_u2_ops`).
+- (cell, mode) variants: **754 new** (T1 16, T2 34, T5 704).
+- Hardware vectors: **34,278** (T1 1,877, T2 1,440, T3 1,193, T4 914, T5 2,700, U2 26,154), each
+  run on this CPU (AMD EPYC 9254), through Kraken and through the model (U2: through `xstepM`).
+  No vector of a proved cell disagrees.
+
+### Statement changes
+
+Every pre-existing statement is byte-identical except the upstream-operation guard, which the
+grown set made false (CONTEXT.md allows exactly this). The check is in "Integration checks"
+below. The changes, all in `KR/Ext/UpstreamOps.lean` and `KR/Ext/UpstreamOps/Guard.lean`:
+
+- `upstreamOpB` (a `def`): now `!a32ProvedB i && upstreamOpM i`. `upstreamOpM` is the old match
+  with `false` arms added for the forms T1, T2, T4 and T5 proved (T1: `xchg` with two registers,
+  memory at address size 64, memory with no base or a base register at address size 32; T2: BMI2
+  with a memory source and `vmovaps`/`vmovdqa` register-register, loads and xmm stores at address
+  size 64; T4: `btc [reg + ix + e], imm` at address size 64, W16/W32/W64). `a32ProvedB` lists the
+  address-size-32 forms of T2 (14 cells) and T5 (12 bit counts), each with no base or a base
+  register. `extX_not_upstreamOp`'s statement text is unchanged; its meaning follows `upstreamOpB`.
+- `not_extX_upstream_ops`: 22 conjuncts became 32.
+  - T5: the four bit-count memory conjuncts `∀ d m, aw ≠ .W64 → ¬ S_extX (.regular aw w (.tzcnt d
+    (.mem m)))` (and `lzcnt`, `bsr`, `popcnt`) gained `(aw = .W32 → m.base = some .rip) →`.
+  - T4: `∀ m x, ¬ S_extX (.regular aw w (.btc (.mem m) x))` became three conjuncts: `∀ m r, ¬ S_extX
+    (.regular aw w (.btc (.mem m) (.regOrMem r)))`; `aw ≠ .W64 → ∀ m x, ¬ S_extX (.regular aw w
+    (.btc (.mem m) x))`; `∀ m x, (∀ b, m.base ≠ some (.reg b)) → ¬ S_extX (.regular aw w (.btc
+    (.mem m) x))`.
+  - T1: `∀ d x, ¬ S_extX (.regular aw w (.xchg d x))` became `∀ m x, (aw = .W8 ∨ aw = .W16 ∨ aw =
+    .W32 ∧ m.base = some .rip) → ¬ S_extX (.regular aw w (.xchg (.mem m) x))`.
+  - T2: the four BMI2 memory conjuncts `∀ d m c, ¬ S_extX (.regular aw w (.shlx d (.mem m) c))`
+    (and `shrx`, `sarx`, `rorx`) gained `aw ≠ .W64 → (aw ≠ .W32 ∨ m.base = some .rip) →`; the two
+    conjuncts `∀ d s, ¬ S_extX (.avx aw' v (.vmovaps d s))` (and `vmovdqa`) became ten: the ymm
+    stores at every address size, loads and stores at `aw' ≠ .W64` with `aw' ≠ .W32 ∨ m.base =
+    some .rip` (four), the W512 forms (two) and the memory-to-memory forms (two).
+  - Unchanged: the four 8-bit bit-count conjuncts, `btc` with a memory offset, `btc` at 8 bits and
+    the four 8/16-bit BMI2 conjuncts.
+
+No hypothesis was added to `RefinementFor`, `R` or any headline. U2 adds statements
+(`RefinementForM`, `headline_extX_M`, `headline_extM`) and changes none: `RefinementFor E S →
+RefinementForM E S` (`refinementForM_of_refinementFor`).
+
+### New issues
+
+- **I-110** (model, `issues/110-model-btc-bitstring-width/`): `btc [m], r` reads and writes the
+  one byte that holds the bit; the CPU and Kraken access the operand-size word. A word that
+  straddles into an unmapped page faults on the CPU and in Kraken but not in the model (6 vectors).
+- **I-111** (model, `issues/111-model-btc-addr32-wrap/`): `btc [m], r` at address size 32 does not
+  wrap the bit address at 2^32; the CPU and Kraken do (3 vectors where the model faults and the
+  others complete). The simulation of this form at address size 32 is false.
+- **I-130** (Kraken vs AMD, `issues/130-kraken-sha-align-amd/`): Kraken raises #GP for a misaligned
+  SHA memory source, as the Intel SDM's Type 4 class says; this Zen 4 CPU completes (21 of 154
+  alignment cases). Kraken is the stricter side; memory forms are not proved.
+- **I-131** (hand-written semantics, `issues/131-manual-osxsave-xcr0/`): the VEX/EVEX handlers of
+  `Manual/` omit the #UD for CR4.OSXSAVE = 0 or XCR0 not enabling the state, and `R` pins
+  OSXSAVE = 0 and XCR0 = 0, so the 20 VEX/EVEX cells of `S_D` are proved in states where the SDM
+  and a CPU raise #UD (`osxsave_gap`). **Open, user decision.** The coordinator recommends
+  accepting it this round as an extension of decision D-K (a), and switching `UserMode64` next
+  round to what Linux sets for a user process: CR4.OSXSAVE = 1 and XCR0 = 0xE7.
+
+No Kraken defect was found: I-130 is a difference between Kraken (which follows the SDM) and this
+CPU, on the safe side.
+
+### Integration hand fixes
+
+The union merge concatenates conflict hunks, earlier stage first. Four places needed a hand fix
+(`47a82b7`, `d0a2ba6`, and the T5 merge `99ccace`):
+- **Guard match.** `upstreamOpM` combines the `false` arms of T1, T2, T4 and T5 in one group with
+  one `=> false`. T5's twelve address-size-32 bit-count patterns (24 arms) went into
+  `a32ProvedB`, not `upstreamOpM`: as arms of `upstreamOpM` they made the `simp [upstreamOpB]`
+  proofs of `KR/Ext/UpstreamOps.lean` exceed the default heartbeat limit.
+- **`ext_not_vex`** (`KR/Ext/SetX.lean`) is split into one lemma per batch, `notVex_<batch>` (by
+  the tactic `not_vex_guard`), and `ext_not_vex` combines them; one proof over all of `S_ext` ran
+  out of heartbeats with the round-3 batches. `splitOrHyps` and `upstream_cases` moved from
+  `Guard.lean` to `SetX.lean`, which `ext_not_vex` needs and `Guard.lean` imports. Statement
+  unchanged.
+- **`not_extX_upstream_ops`** gets the helper lemmas `not_extX_bitcount_out` (its eight bit-count
+  conjuncts) and `not_extX_xchg_out` (the `xchg` conjunct), next to T2's `not_extX_bmi2_mem_aw`,
+  `not_extX_vmova_out` and T4's three `btc_mem_*_not_extX`; the theorem assembles them.
+- **`A_not_upstreamOp`**'s lemma list closes once after every stage's lemma.
+No `maxHeartbeats` option was added.
+
+### Known gaps
+
+- **T3 step coverage.** 4 of the 21 disjuncts of `S_t3` have a Kraken step through
+  `headline_ext` (`NarrowMovRR .W8`, `Movsx8R16`, `NarrowMovRI .W8`, `Cmov16RR`; all register
+  forms). The other 17 rest on `t3Image_check`, the `*_instrEffect` lemmas and the hardware
+  vectors. (The brief for this section said 3 of 21; the code and the T3 section have the fourth,
+  `headline_ext_cmov_witness`, from T3's review round 1. This section uses the code.)
+- **T4: `btc [m], r` is not proved** (3 cells at address size 64): the proof needs a lemma that
+  the model's one-byte store (I-110) equals Kraken's operand-size store of the toggled word. At
+  address size 32 the form is false (I-111). It stays out (`not_extX_upstream_ops`). Its encoder
+  arm exists and is checked only by G-enc (DESIGN §4.3).
+- **T1 flags.** Of T1's 1,877 vectors, the 1,820 outside the `flags` family start with CF ZF SF OF
+  clear; the 57 `flags` vectors (one per encoding shape, at 1111, 1010 and 0101) show that `xchg`
+  keeps set flags. (The brief for this section said every T1 vector starts with the flags clear;
+  `test/hw/t1/cases.tsv` has the 57.)
+- **I-131** (above) is open.
+- **`bsr r32` with a zero source on Intel CPUs** (DESIGN §3.8, named idealisation): the theorem
+  assumes the destination is unchanged, as AMD documents; Intel may clear its upper half.
+- From the stages' Not-done lists: `push imm`/`push [m]`/`pop [m]` at W64 and W16 (6 cells, T3);
+  T3's memory forms at address size 32 (variants); the vector and ymm-store exclusions (I-7);
+  address size 16 everywhere; U2's memory operands (estimate 2-3 days); eip-relative operands (no
+  Kraken encoding).
+
+### Integration checks
+
+- Statements: `python3 -I` on two scripts outside the repository compare, at `5267184` and at the
+  integration head, (a) the header (keyword to the first `:=`) of every `theorem`, `lemma`, `def`,
+  `abbrev`, `instance`, `structure` and `inductive` under `KrakenRefinement/`: 7,513 at the base,
+  of which 2 changed (`not_extX_upstream_ops`, `upstreamOpB`) and 1 moved file (`splitOrHyps`, a
+  tactic helper); (b) the full statements of `headline`, `headline_ext` and `headline_extX`:
+  byte-identical; and the bodies of `S_xmss`, `S_xmss3a20`, `S_sse`, `S_B`, `S_ext`, `S_extX`
+  (identical) and `S_A`, `S_C` (base body followed by appended `∨` disjuncts only).
+- The gate (`lake build`, `test/headline/Axioms.lean`, `lake build Lockstep3 HwVec ModelSmoke`)
+  passes; its output is in the integration report.
+
 ## Stage T1 as landed (`S_xchg`)
 
 This section states the final state of T1 (after both passes and the review close-out). The pass
