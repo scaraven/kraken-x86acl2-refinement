@@ -215,6 +215,18 @@ narrowed stage by stage to the forms that stay out.
   In all: 142 address-size-64 (cell, mode) variants (139 new) and 60 address-size-32 ones;
   `S_addrAny` 90 disjuncts, `S_addrAnyX` 10; 468 + 200 vectors.
 
+### Round 3
+
+Each stage of round 3 is recorded in [doc/design/EXTEND-3.md](doc/design/EXTEND-3.md).
+
+- **T1, `xchg`** (`S_xchg`, appended to `S_A`; "Stage T1 as landed"): `xchg r, r` at W8-W64
+  (every register pair, `ah`..`bh` included, in every encoding the encoder picks: `86`/`87 /r`
+  in either field order, `90+r`, and the `nop`s `90` and `66 90`) and `xchg [b + ix + e], r` at
+  address size 64, W8-W64 (8 cells). Witnesses `headline_ext_xchgHigh_witness` (`xchg ah, al`)
+  and `headline_ext_xchgMem_witness` (`xchg [rbx], ebx`, the register as the base). 1,709
+  hardware vectors in `test/hw/t1/`, all agreeing. No defect was found. The upstream-operation
+  guard is narrowed to `xchg` at address size 32 or without a base register.
+
 ## Design
 
 These are the main features of the development.

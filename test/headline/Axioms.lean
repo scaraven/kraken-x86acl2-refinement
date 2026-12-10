@@ -84,6 +84,8 @@ import KrakenRefinement.Ext.AddrAny
 import KrakenRefinement.Ext.AddrAnyWitness
 import KrakenRefinement.Sim.Forms.AddrAny.BitCount
 import KrakenRefinement.Ext.AddrAnyXWitness
+import KrakenRefinement.Ext.Xchg
+import KrakenRefinement.Ext.XchgWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -2115,3 +2117,41 @@ end ConcreteAddrAnyX
 -- Integration of S7 on top of S4/S4b: the per-batch upstream-operation guards
 #check_std_axioms KrakenRefinement.Ext.addrAny_not_upstreamOp
 #check_std_axioms KrakenRefinement.Ext.addrAnyX_not_upstreamOp
+-- Stage T1 (round 3), `xchg`
+#check_std_axioms KrakenRefinement.Model.Xchg.dispatch_xchg
+#check_std_axioms KrakenRefinement.Model.Xchg.dispatch_xchg_acc
+#check_std_axioms KrakenRefinement.Model.Xchg.xchg_rr_run
+#check_std_axioms KrakenRefinement.Model.Xchg.xchg_acc_run
+#check_std_axioms KrakenRefinement.Model.Xchg.xchg_nop_run
+#check_std_axioms KrakenRefinement.Model.Xchg.xchg_mem_run
+#check_std_axioms KrakenRefinement.Sim.Xchg.xchg_rr_instrEffect
+#check_std_axioms KrakenRefinement.Sim.Xchg.xchg_mr_all
+#check_std_axioms KrakenRefinement.Sim.Xchg.xchg_mr_intro
+#check_std_axioms KrakenRefinement.Sim.Xchg.set_low_high_comm
+#check_std_axioms KrakenRefinement.Sim.Xchg.xregs_comm
+#check_std_axioms KrakenRefinement.Sim.Xchg.xregs_self
+#check_std_axioms KrakenRefinement.Sim.Xchg.enc_xchg_rr
+#check_std_axioms KrakenRefinement.Sim.Xchg.enc_xchg_mr
+#check_std_axioms KrakenRefinement.Sim.Xchg.rr_decode_all
+#check_std_axioms KrakenRefinement.Sim.Xchg.acc_decode_x
+#check_std_axioms KrakenRefinement.Sim.Xchg.sim_storeN_gpr_rip
+#check_std_axioms KrakenRefinement.Sim.Xchg.instrSim_xchgRR
+#check_std_axioms KrakenRefinement.Sim.Xchg.instrSim_xchgMR
+#check_std_axioms KrakenRefinement.Sim.Xchg.instrSim_xchg
+#check_axioms_le KrakenRefinement.Sim.Xchg.Classify.xchgB_sound [propext]
+#check_std_axioms KrakenRefinement.Ext.xchg_le_ext
+#check_std_axioms KrakenRefinement.Ext.xchgProg_progIn
+#check_axioms_le KrakenRefinement.Ext.xchgProg_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.xchgB_rejects [propext]
+#check_std_axioms KrakenRefinement.Ext.xchg_not_upstreamOp
+#check_std_axioms KrakenRefinement.Ext.xchg_encodable
+#check_std_axioms KrakenRefinement.Ext.xchgHigh_first_step
+#check_std_axioms KrakenRefinement.Ext.xchgMem_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_xchgHigh_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_xchgMem_witness
+section ConcreteXchg
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_xchgHigh_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_xchgMem_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteXchg

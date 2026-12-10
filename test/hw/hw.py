@@ -2,7 +2,7 @@
 """Hardware vectors: runner input, comparison, classification (test/hw, doc/evidence/hw-model.md).
 
   hw.py mkinput TAG VECTORS.jsonl[.gz] > in.txt          runner input; ids are TAG/<id>
-  hw.py compare [--mutate flag|store|rip] OUT.jsonl (TAG VECTORS RESULTS)...
+  hw.py compare [--mutate flag|store|rip|reg] OUT.jsonl (TAG VECTORS RESULTS)...
                                                          one row per vector, summary on stdout
   hw.py undef (TAG VECTORS RESULTS)...                   the CPU's values of model-undefined flags
 
@@ -175,6 +175,17 @@ def mutate(kind, v, pre, posts, und_flags, und_mem, k=0):
         for p in oks:
             p["rip"] = (p["rip"] + 1) % 2 ** 64
         return "rip"
+    elif kind == "reg":
+        # stage T1: flip bit 8 of the first register the model's diff writes (the k-th one, when
+        # it writes several, so that both registers of an exchange are flipped on some vectors)
+        written = sorted(v["model"]["trivial"].get("regs", {}))
+        if not written:
+            return None
+        r = written[k % len(written)]
+        for p in oks:
+            if p["regs"].get(r) is not None:
+                p["regs"][r] ^= 1 << 8
+        return "reg:" + r
     elif kind == "store":
         written = [hx(a) for a, _ in v["model"]["trivial"].get("mem", []) if hx(a) not in und_mem]
         if not written:
