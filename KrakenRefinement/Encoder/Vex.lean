@@ -142,6 +142,106 @@ def vexMove (pp : Nat) (load store : UInt8) {w} (aw : Width) (h : HintX) (d s : 
     some (vexForms h.2 1 false 0 l pp store (← vecNum b) (← memMod aw h.1.disp m))
   | .mem _, .mem _ => none
 
+/-! ## Stage U2: the operations with hand-written semantics
+
+Register operands only, as `Manual/Decode.lean` intercepts them (a memory operand gives `none`):
+* legacy SSE, xmm0-15: `pshufb` (`66 0f 38 00 /r`), `palignr` (`66 0f 3a 0f /r ib`), `pblendw`
+  (`66 0f 3a 0e /r ib`), `sha256rnds2` (`0f 38 cb /r`), `sha256msg1`/`sha256msg2`
+  (`0f 38 cc`/`cd /r`);
+* VEX, xmm0-15: `vmovd`/`vmovq` from a 32/64-bit general register (`VEX.128.66.0f.W0/W1 6e /r`)
+  and to one (`VEX.128.66.0f.W0/W1 7e /r`, the general register in ModRM.rm), `vmovq xmm, xmm`
+  (`VEX.128.f3.0f 7e /r`, or `VEX.128.66.0f d6 /r` as the assemblers choose), `vpsrld` by an
+  immediate, xmm/ymm (`VEX.128/256.66.0f 72 /2 ib`, the destination in `VEX.vvvv`);
+* EVEX, no masking (`aaa = 0`, `z = 0`, `b = 0`), xmm/ymm/zmm 0-31: `vmovdqu32`
+  (`EVEX.f3.0f.W0 6f`/`7f`), `vmovdqa32` (`EVEX.66.0f.W0 6f`/`7f`), `vprord`
+  (`EVEX.66.0f.W0 72 /0 ib`), `vpsrld` zmm only (`EVEX.512.66.0f.W0 72 /2 ib`), `vpternlogd`
+  (`EVEX.66.0f3a.W0 25 /r ib`, the first source in `EVEX.vvvv`).
+The hint's `swap` picks the `7f` form of a register-register `vmovdqu32`/`vmovdqa32`. -/
+
+/-- Hardware number of any vector register (0-31) of a given width. -/
+def vecNum32 {w} : AvxReg w → Nat
+  | .xmm r | .ymm r | .zmm r => mmNum r
+
+/-- EVEX.L'L for a vector width. -/
+def evexLL : AvxWidth → Nat
+  | .W128 => 0 | .W256 => 1 | .W512 => 2
+
+/-- `62 P0 P1 P2 opc modrm(3, reg, rm)`, W0, no masking: `map` 1 (`0f`) or 3 (`0f3a`). -/
+def evexRR (map pp LL : Nat) (opc : UInt8) (reg rm vvvv : Nat) : List UInt8 :=
+  let nb (c : Bool) (v : Nat) := if c then 0 else v
+  [0x62,
+    UInt8.ofNat (nb (reg / 8 % 2 == 1) 0x80 + nb (rm / 16 % 2 == 1) 0x40 +
+      nb (rm / 8 % 2 == 1) 0x20 + nb (reg / 16 % 2 == 1) 0x10 + map),
+    UInt8.ofNat ((15 - vvvv % 16) * 8 + 4 + pp),
+    UInt8.ofNat (LL * 0x20 + nb (vvvv / 16 % 2 == 1) 8),
+    opc, modrm 3 reg rm]
+
+/-- A legacy SSE register-register form `pre [REX] 0f esc opc modrm tail`, xmm0-15. -/
+def sseRR {w} (pre : List UInt8) (esc opc : UInt8) (d s : AvxRegOrMem w)
+    (tails : List (List Piece) := [[]]) : Option (List (List Piece)) :=
+  match w, d, s with
+  | .W128, .avx a, .avx b => do
+    withModRM pre false { num := ← vecNum a } (vecMod (← vecNum b)) [0x0f, esc, opc] tails
+  | _, _, _ => none
+
+/-- Candidate forms of the stage-U2 operations. -/
+def u2Forms {w} (h : HintX) : AvxOperation w → Option (List (List Piece))
+  | .pshufb d s => sseRR [0x66] 0x38 0x00 d s
+  | .palignr d s i => sseRR [0x66] 0x3a 0x0f d s [[imm8 i]]
+  | .pblendw d s i => sseRR [0x66] 0x3a 0x0e d s [[imm8 i]]
+  | .sha256rnds2 d s => sseRR [] 0x38 0xcb d s
+  | .sha256msg1 d s => sseRR [] 0x38 0xcc d s
+  | .sha256msg2 d s => sseRR [] 0x38 0xcd d s
+  | .vmovIn n d s => match w, n, s with
+    | .W128, .W32, .reg r => do
+      some (vexForms h.2 1 false 0 false 1 0x6e (← vecNum d) (regMod r))
+    | .W128, .W64, .reg r => do
+      some (vexForms h.2 1 true 0 false 1 0x6e (← vecNum d) (regMod r))
+    | _, _, _ => none
+  | .vmovOut n d s => match w, n, d with
+    | .W128, .W32, .reg r => do
+      some (vexForms h.2 1 false 0 false 1 0x7e (← vecNum s) (regMod r))
+    | .W128, .W64, .reg r => do
+      some (vexForms h.2 1 true 0 false 1 0x7e (← vecNum s) (regMod r))
+    | _, _, _ => none
+  | .vmovq d s => match w with
+    | .W128 => do
+      let a ← vecNum d
+      let b ← vecNum s
+      -- `f3 0f 7e` (destination in ModRM.reg) or `66 0f d6` (destination in ModRM.rm); the
+      -- assemblers take `d6` when only it fits the two-byte prefix; `swap` picks the other one
+      let d6 := (decide (8 ≤ b) && decide (a < 8) && !h.2.vex3) != h.1.swap
+      if d6 then some (vexForms h.2 1 false 0 false 1 0xd6 b (vecMod a))
+      else some (vexForms h.2 1 false 0 false 2 0x7e a (vecMod b))
+    | _ => none
+  | .vpsrld d s i => match w, d, s with
+    | .W512, .avx a, .avx b =>
+      some [lits (evexRR 1 1 2 0x72 2 (vecNum32 b) (vecNum32 a)) ++ [imm8 i]]
+    | _, .avx a, .avx b => do
+      some (vexForms h.2 1 false (← vecNum a) (← vexL w) 1 0x72 2 (vecMod (← vecNum b))
+        [[imm8 i]])
+    | _, _, _ => none
+  | .vmovdqu32 d s => evexMov 2 d s
+  | .vmovdqa32 d s => evexMov 1 d s
+  | .vprord d s i => match d, s with
+    | .avx a, .avx b =>
+      some [lits (evexRR 1 1 (evexLL w) 0x72 0 (vecNum32 b) (vecNum32 a)) ++ [imm8 i]]
+    | _, _ => none
+  | .vpternlogd d b c i => match d, b, c with
+    | .avx x, .avx y, .avx z =>
+      some [lits (evexRR 3 1 (evexLL w) 0x25 (vecNum32 x) (vecNum32 z) (vecNum32 y)) ++ [imm8 i]]
+    | _, _, _ => none
+  | _ => none
+where
+  /-- `vmovdqu32`/`vmovdqa32` register-register: `6f` (destination in ModRM.reg) or, with
+  `swap`, `7f` (destination in ModRM.rm). -/
+  evexMov (pp : Nat) (d s : AvxRegOrMem w) : Option (List (List Piece)) :=
+    match d, s with
+    | .avx a, .avx b =>
+      if h.1.swap then some [lits (evexRR 1 pp (evexLL w) 0x7f (vecNum32 b) (vecNum32 a) 0)]
+      else some [lits (evexRR 1 pp (evexLL w) 0x6f (vecNum32 a) (vecNum32 b) 0)]
+    | _, _ => none
+
 /-- Candidate forms of the `.avx` operations this encoder covers. -/
 def avxForms {w} (aw : Width) (h : HintX) : AvxOperation w → Option (List (List Piece))
   | .movups d s => match w with
@@ -179,10 +279,14 @@ def avxForms {w} (aw : Width) (h : HintX) : AvxOperation w → Option (List (Lis
   -- the fork (stage S1)
   | .vmovaps d s => vexMove 0 0x28 0x29 aw h d s
   | .vmovdqa d s => vexMove 1 0x6f 0x7f aw h d s
+  -- stage U2 (hand-written semantics, `Manual/`): register forms only, `u2Forms`
+  | op@(.pshufb ..) | op@(.palignr ..) | op@(.pblendw ..)
+  | op@(.vmovIn ..) | op@(.vmovOut ..) | op@(.vmovq ..) | op@(.sha256rnds2 ..)
+  | op@(.sha256msg1 ..) | op@(.sha256msg2 ..)
+  | op@(.vmovdqu32 ..) | op@(.vmovdqa32 ..) | op@(.vprord ..) | op@(.vpsrld ..)
+  | op@(.vpternlogd ..) => u2Forms h op
   -- not covered
-  | .subps .. | .addps .. | .pshufb .. | .palignr .. | .pblendw ..
-  | .vmovIn .. | .vmovOut .. | .vmovq .. | .sha256rnds2 .. | .sha256msg1 .. | .sha256msg2 ..
-  | .vmovdqu32 .. | .vmovdqa32 .. | .vprord .. | .vpsrld .. | .vpternlogd .. => none
+  | .subps .. | .addps .. => none
 
 /-- Candidate forms of `mulx hi, lo, src` (Intel order): 32- and 64-bit only. At these widths
 `regCode` and `rmMod` never set `needRex`/`noRex` (they concern 8-bit registers only), so VEX,

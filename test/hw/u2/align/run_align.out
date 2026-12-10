@@ -1,0 +1,62 @@
+cases: 154; faults on the CPU: 73
+35,39c35,39
+< sha256rnds2 1 fault
+< sha256rnds2 4 fault
+< sha256rnds2 8 fault
+< sha256rnds2 12 fault
+< sha256rnds2 15 fault
+---
+> sha256rnds2 1 ok
+> sha256rnds2 4 ok
+> sha256rnds2 8 ok
+> sha256rnds2 12 ok
+> sha256rnds2 15 ok
+41c41
+< sha256rnds2 24 fault
+---
+> sha256rnds2 24 ok
+44c44
+< sha256rnds2 63 fault
+---
+> sha256rnds2 63 ok
+46,50c46,50
+< sha256msg1 1 fault
+< sha256msg1 4 fault
+< sha256msg1 8 fault
+< sha256msg1 12 fault
+< sha256msg1 15 fault
+---
+> sha256msg1 1 ok
+> sha256msg1 4 ok
+> sha256msg1 8 ok
+> sha256msg1 12 ok
+> sha256msg1 15 ok
+52c52
+< sha256msg1 24 fault
+---
+> sha256msg1 24 ok
+55c55
+< sha256msg1 63 fault
+---
+> sha256msg1 63 ok
+57,61c57,61
+< sha256msg2 1 fault
+< sha256msg2 4 fault
+< sha256msg2 8 fault
+< sha256msg2 12 fault
+< sha256msg2 15 fault
+---
+> sha256msg2 1 ok
+> sha256msg2 4 ok
+> sha256msg2 8 ok
+> sha256msg2 12 ok
+> sha256msg2 15 ok
+63c63
+< sha256msg2 24 fault
+---
+> sha256msg2 24 ok
+66c66
+< sha256msg2 63 fault
+---
+> sha256msg2 63 ok
+DIFFER

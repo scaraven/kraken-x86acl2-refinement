@@ -581,3 +581,12 @@ import KrakenRefinement.Sim.Forms.BitCount32.Classify
 import KrakenRefinement.Sim.Forms.BitCount32.Sound
 import KrakenRefinement.Ext.BitCount32
 import KrakenRefinement.Ext.BitCount32Witness
+import KrakenRefinement.Manual.Statement
+import KrakenRefinement.HeadlineExtM
+import KrakenRefinement.Ext.UpstreamOps.U2
+import KrakenRefinement.Manual.Agree
+import KrakenRefinement.Manual.Witness
+import KrakenRefinement.Manual.Sim.LegacyDispatch
+import KrakenRefinement.Manual.WitnessLegacy
+import KrakenRefinement.Manual.Sim.EvexDispatch
+import KrakenRefinement.Manual.WitnessEvex

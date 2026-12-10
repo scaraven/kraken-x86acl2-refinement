@@ -117,6 +117,14 @@ import KrakenRefinement.Ext.RmwAny32
 import KrakenRefinement.Ext.RmwAny32Witness
 import KrakenRefinement.Ext.BitCount32
 import KrakenRefinement.Ext.BitCount32Witness
+import KrakenRefinement.HeadlineExtM
+import KrakenRefinement.Ext.UpstreamOps.U2
+import KrakenRefinement.Manual.Agree
+import KrakenRefinement.Manual.Witness
+import KrakenRefinement.Manual.Sim.LegacyDispatch
+import KrakenRefinement.Manual.WitnessLegacy
+import KrakenRefinement.Manual.Sim.EvexDispatch
+import KrakenRefinement.Manual.WitnessEvex
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -2866,3 +2874,73 @@ end ConcreteBitCountAny32
 #check_std_axioms KrakenRefinement.Ext.not_extX_bitcount_out
 #check_std_axioms KrakenRefinement.Ext.not_extX_xchg_out
 #check_std_axioms KrakenRefinement.Ext.notVex_xmss3a20
+-- Stage U2 (hand-written SDM semantics): the statements over `xstepM` and their relation to
+-- the existing ones
+#check_std_axioms KrakenRefinement.Manual.xstepM_of_not_intercepted
+#check_std_axioms KrakenRefinement.Manual.runNM_of_runN
+#check_std_axioms KrakenRefinement.refinementForM_of_refinementFor
+#check_std_axioms KrakenRefinement.instrSimM_of_instrSim
+#check_std_axioms KrakenRefinement.refinementM_of_stepSimM
+#check_std_axioms KrakenRefinement.stepSimM_of_instrSimM
+#check_std_axioms KrakenRefinement.instrSimM_or
+#check_std_axioms KrakenRefinement.headline_extX_M
+#check_std_axioms KrakenRefinement.Ext.extX_not_u2Op
+#check_std_axioms KrakenRefinement.Ext.not_extX_u2_ops
+-- Stage U2: Kraken's data operations equal the SDM transcription, for every input
+#check_std_axioms KrakenRefinement.Manual.shuffleBytes_eq_pshufb128
+#check_std_axioms KrakenRefinement.Manual.alignBytes_eq_palignr128
+#check_std_axioms KrakenRefinement.Manual.blendWords_eq_pblendw128
+#check_std_axioms KrakenRefinement.Manual.rounds2_eq
+#check_std_axioms KrakenRefinement.Manual.msg1_eq
+#check_std_axioms KrakenRefinement.Manual.msg2_eq
+#check_std_axioms KrakenRefinement.Manual.prord_eq
+#check_std_axioms KrakenRefinement.Manual.psrld_eq
+#check_std_axioms KrakenRefinement.Manual.ternaryLogic_eq_pternlogd
+-- Stage U2 pass 2: the first `S_D` batch over `xstepM`, `headline_extM`, its witness
+#check_std_axioms KrakenRefinement.Manual.instrSimM_vexPsrldRI
+#check_std_axioms KrakenRefinement.Manual.instrSimM_D
+#check_std_axioms KrakenRefinement.Manual.dB_sound
+#check_std_axioms KrakenRefinement.Manual.D_not_extX
+#check_std_axioms KrakenRefinement.instrSimM_extM
+#check_std_axioms KrakenRefinement.headline_extM
+#check_std_axioms KrakenRefinement.headline_extX_M_of_extM
+#check_std_axioms KrakenRefinement.Manual.extMB_cases
+#check_std_axioms KrakenRefinement.Manual.d_steps
+#check_std_axioms KrakenRefinement.Manual.headline_extM_d_witness
+#check_std_axioms KrakenRefinement.Manual.instrSimM_vexMovqRR
+#check_std_axioms KrakenRefinement.Manual.instrSimM_vexMovGpr
+#check_std_axioms KrakenRefinement.Manual.dispatch_three_byte_error
+#check_std_axioms KrakenRefinement.Manual.three_byte_no_modrm
+-- Stage U2 pass 3: the legacy SSE batches over `xstepM`, their witness
+#check_std_axioms KrakenRefinement.Manual.xstep_none_legacy
+#check_std_axioms KrakenRefinement.Manual.decodeM_legacy
+#check_std_axioms KrakenRefinement.Manual.instrSimM_legacyRow
+#check_std_axioms KrakenRefinement.Manual.instrSimM_sseShufRR
+#check_std_axioms KrakenRefinement.Manual.instrSimM_shaRR
+#check_std_axioms KrakenRefinement.Manual.sseShufRRB_sound
+#check_std_axioms KrakenRefinement.Manual.shaRRB_sound
+#check_std_axioms KrakenRefinement.Manual.extMB_cases_legacy
+#check_std_axioms KrakenRefinement.Manual.l_post
+#check_std_axioms KrakenRefinement.Manual.l_steps
+#check_std_axioms KrakenRefinement.Manual.headline_extM_l_witness
+-- Stage U2 pass 3: the model fails on every EVEX instruction
+#check_std_axioms KrakenRefinement.Manual.evex_0f_err
+#check_std_axioms KrakenRefinement.Manual.evex_0f38_err
+#check_std_axioms KrakenRefinement.Manual.evex_0f3a_err
+#check_std_axioms KrakenRefinement.Manual.evex_decode_err
+#check_std_axioms KrakenRefinement.Manual.xstep_none_evex
+-- Stage U2 pass 3: the EVEX batches over `xstepM`, their witness
+#check_std_axioms KrakenRefinement.Manual.decodeM_evexRR
+#check_std_axioms KrakenRefinement.Manual.instrSimM_evexRow
+#check_std_axioms KrakenRefinement.Manual.instrSimM_evexMovRR
+#check_std_axioms KrakenRefinement.Manual.instrSimM_evexProrRI
+#check_std_axioms KrakenRefinement.Manual.instrSimM_evexPsrldZ
+#check_std_axioms KrakenRefinement.Manual.instrSimM_evexTernRRI
+#check_std_axioms KrakenRefinement.Manual.evexMovRRB_sound
+#check_std_axioms KrakenRefinement.Manual.evexProrRIB_sound
+#check_std_axioms KrakenRefinement.Manual.evexPsrldZB_sound
+#check_std_axioms KrakenRefinement.Manual.evexTernRRIB_sound
+#check_std_axioms KrakenRefinement.Manual.e_post
+#check_std_axioms KrakenRefinement.Manual.e_steps
+#check_std_axioms KrakenRefinement.Manual.headline_extM_e_witness
+#check_std_axioms KrakenRefinement.Manual.osxsave_gap
