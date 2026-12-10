@@ -52,7 +52,9 @@ predicates, one or two per stage (E1-E8, E11).
 E0, at which `S_ext i ↔ S_xmss3a20 i` held; every later stage only added disjuncts. `bts`
 (model defect I-8 under lean-sail v6) entered `S_A` with `btc` as `S_bts` and `S_bts16` (round 2,
 stage S3) after the vendored lean-sail moved to main; `S_B` admits 8- and 16-bit
-rotates only at literal counts at most the rotation width (model defect I-6). The legacy SSE and
+rotates only at literal counts at most the rotation width (model defect I-6; round 4 stage P4
+fixed it in the translator and appends `S_rot816X` to `S_B` and `S_rmwShiftNAll` to `S_A`: the
+narrow rotates of a register or memory operand at every count and by `cl`). The legacy SSE and
 VEX forms need `Enc.encX` and are in `S_extX` (`Ext/SetX.lean`), not here; the coverage table is
 EXTEND-ABC §5.1.
 

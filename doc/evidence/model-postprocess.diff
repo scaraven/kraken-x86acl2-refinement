@@ -1,6 +1,6 @@
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/AddSpec.lean vendored/Out/AddSpec.lean
---- generated/Out/AddSpec.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/AddSpec.lean	2026-12-10 16:29:06.715234758 +0000
+--- generated/Out/AddSpec.lean	2026-12-10 23:17:21.460724950 +0000
++++ vendored/Out/AddSpec.lean	2026-12-10 23:17:21.473644206 +0000
 @@ -11,6 +11,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -10,8 +10,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/AndSpec.lean vendored/Out/AndSpec.lean
---- generated/Out/AndSpec.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/AndSpec.lean	2026-12-10 16:29:06.715336468 +0000
+--- generated/Out/AndSpec.lean	2026-12-10 23:17:21.460827370 +0000
++++ vendored/Out/AndSpec.lean	2026-12-10 23:17:21.473735956 +0000
 @@ -11,6 +11,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -21,8 +21,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/ApplicationLevelMemory.lean vendored/Out/ApplicationLevelMemory.lean
---- generated/Out/ApplicationLevelMemory.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/ApplicationLevelMemory.lean	2026-12-10 16:29:06.715410778 +0000
+--- generated/Out/ApplicationLevelMemory.lean	2026-12-10 23:17:21.460913620 +0000
++++ vendored/Out/ApplicationLevelMemory.lean	2026-12-10 23:17:21.473826626 +0000
 @@ -9,6 +9,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -32,8 +32,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Arith.lean vendored/Out/Arith.lean
---- generated/Out/Arith.lean	2026-12-10 16:50:49.479858210 +0000
-+++ vendored/Out/Arith.lean	2026-12-10 16:29:06.715490318 +0000
+--- generated/Out/Arith.lean	2026-12-10 23:17:21.459972201 +0000
++++ vendored/Out/Arith.lean	2026-12-10 23:17:21.472871996 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -43,8 +43,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/ArithAndLogic.lean vendored/Out/ArithAndLogic.lean
---- generated/Out/ArithAndLogic.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/ArithAndLogic.lean	2026-12-10 16:29:06.715594518 +0000
+--- generated/Out/ArithAndLogic.lean	2026-12-10 23:17:21.461027800 +0000
++++ vendored/Out/ArithAndLogic.lean	2026-12-10 23:17:21.473944336 +0000
 @@ -20,6 +20,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -54,8 +54,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/ArithAndLogicSpec.lean vendored/Out/ArithAndLogicSpec.lean
---- generated/Out/ArithAndLogicSpec.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/ArithAndLogicSpec.lean	2026-12-10 16:29:06.715682557 +0000
+--- generated/Out/ArithAndLogicSpec.lean	2026-12-10 23:17:21.460883120 +0000
++++ vendored/Out/ArithAndLogicSpec.lean	2026-12-10 23:17:21.473792436 +0000
 @@ -14,6 +14,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -65,8 +65,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Auxiliary.lean vendored/Out/Auxiliary.lean
---- generated/Out/Auxiliary.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Auxiliary.lean	2026-12-10 16:29:06.715814277 +0000
+--- generated/Out/Auxiliary.lean	2026-12-10 23:17:21.461201480 +0000
++++ vendored/Out/Auxiliary.lean	2026-12-10 23:17:21.474122906 +0000
 @@ -10,6 +10,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -76,8 +76,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Bit.lean vendored/Out/Bit.lean
---- generated/Out/Bit.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Bit.lean	2026-12-10 16:29:06.715998227 +0000
+--- generated/Out/Bit.lean	2026-12-10 23:17:21.461062330 +0000
++++ vendored/Out/Bit.lean	2026-12-10 23:17:21.473977616 +0000
 @@ -17,6 +17,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -123,8 +123,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
        then (pure bits)
        else
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Conditional.lean vendored/Out/Conditional.lean
---- generated/Out/Conditional.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Conditional.lean	2026-12-10 16:29:06.716122967 +0000
+--- generated/Out/Conditional.lean	2026-12-10 23:17:21.461104740 +0000
++++ vendored/Out/Conditional.lean	2026-12-10 23:17:21.474018986 +0000
 @@ -17,6 +17,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -134,8 +134,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Config.lean vendored/Out/Config.lean
---- generated/Out/Config.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Config.lean	2026-12-10 16:29:06.716199807 +0000
+--- generated/Out/Config.lean	2026-12-10 23:17:21.460636120 +0000
++++ vendored/Out/Config.lean	2026-12-10 23:17:21.473558766 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -145,8 +145,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/DecodingAndSpecUtils.lean vendored/Out/DecodingAndSpecUtils.lean
---- generated/Out/DecodingAndSpecUtils.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/DecodingAndSpecUtils.lean	2026-12-10 16:29:06.716323427 +0000
+--- generated/Out/DecodingAndSpecUtils.lean	2026-12-10 23:17:21.460988990 +0000
++++ vendored/Out/DecodingAndSpecUtils.lean	2026-12-10 23:17:21.473903136 +0000
 @@ -18,6 +18,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -156,8 +156,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Defs.lean vendored/Out/Defs.lean
---- generated/Out/Defs.lean	2026-12-10 16:50:49.479858210 +0000
-+++ vendored/Out/Defs.lean	2026-12-10 16:29:06.714883868 +0000
+--- generated/Out/Defs.lean	2026-12-10 23:17:21.459881211 +0000
++++ vendored/Out/Defs.lean	2026-12-10 23:17:21.472778726 +0000
 @@ -11,6 +11,13 @@
  
  namespace Out
@@ -184,8 +184,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/DispatchMacros.lean vendored/Out/DispatchMacros.lean
---- generated/Out/DispatchMacros.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/DispatchMacros.lean	2026-12-10 16:29:06.716410797 +0000
+--- generated/Out/DispatchMacros.lean	2026-12-10 23:17:21.462040910 +0000
++++ vendored/Out/DispatchMacros.lean	2026-12-10 23:17:21.474962676 +0000
 @@ -11,6 +11,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -195,8 +195,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Divide.lean vendored/Out/Divide.lean
---- generated/Out/Divide.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Divide.lean	2026-12-10 16:29:06.716493007 +0000
+--- generated/Out/Divide.lean	2026-12-10 23:17:21.461168740 +0000
++++ vendored/Out/Divide.lean	2026-12-10 23:17:21.474086066 +0000
 @@ -16,6 +16,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -206,8 +206,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/DivideSpec.lean vendored/Out/DivideSpec.lean
---- generated/Out/DivideSpec.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/DivideSpec.lean	2026-12-10 16:29:06.716579637 +0000
+--- generated/Out/DivideSpec.lean	2026-12-10 23:17:21.461137460 +0000
++++ vendored/Out/DivideSpec.lean	2026-12-10 23:17:21.474052436 +0000
 @@ -9,6 +9,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -217,8 +217,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/EvexOpcodesDispatch.lean vendored/Out/EvexOpcodesDispatch.lean
---- generated/Out/EvexOpcodesDispatch.lean	2026-12-10 16:50:49.477858207 +0000
-+++ vendored/Out/EvexOpcodesDispatch.lean	2026-12-10 16:29:06.766864163 +0000
+--- generated/Out/EvexOpcodesDispatch.lean	2026-12-10 23:17:21.467103869 +0000
++++ vendored/Out/EvexOpcodesDispatch.lean	2026-12-10 23:17:21.480103874 +0000
 @@ -17,6 +17,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -228,8 +228,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Exchange.lean vendored/Out/Exchange.lean
---- generated/Out/Exchange.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Exchange.lean	2026-12-10 16:29:06.776853778 +0000
+--- generated/Out/Exchange.lean	2026-12-10 23:17:21.461248600 +0000
++++ vendored/Out/Exchange.lean	2026-12-10 23:17:21.474166326 +0000
 @@ -18,6 +18,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -239,8 +239,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/FakeReal.lean vendored/Out/FakeReal.lean
---- generated/Out/FakeReal.lean	2026-12-10 16:50:46.158853839 +0000
-+++ vendored/Out/FakeReal.lean	2026-12-10 16:29:06.776949888 +0000
+--- generated/Out/FakeReal.lean	2026-12-10 23:17:21.459853961 +0000
++++ vendored/Out/FakeReal.lean	2026-12-10 23:17:21.472750416 +0000
 @@ -2,6 +2,7 @@
  import Out.Defs
  
@@ -250,8 +250,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  abbrev real := Float
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Flags.lean vendored/Out/Flags.lean
---- generated/Out/Flags.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Flags.lean	2026-12-10 16:29:06.777024488 +0000
+--- generated/Out/Flags.lean	2026-12-10 23:17:21.461286360 +0000
++++ vendored/Out/Flags.lean	2026-12-10 23:17:21.474199446 +0000
 @@ -13,6 +13,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -261,8 +261,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Flow.lean vendored/Out/Flow.lean
---- generated/Out/Flow.lean	2026-12-10 16:50:49.479858210 +0000
-+++ vendored/Out/Flow.lean	2026-12-10 16:29:06.777094608 +0000
+--- generated/Out/Flow.lean	2026-12-10 23:17:21.459945011 +0000
++++ vendored/Out/Flow.lean	2026-12-10 23:17:21.472843886 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -272,8 +272,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/GetPrefixes.lean vendored/Out/GetPrefixes.lean
---- generated/Out/GetPrefixes.lean	2026-12-10 16:50:49.477858207 +0000
-+++ vendored/Out/GetPrefixes.lean	2026-12-10 16:29:06.777166588 +0000
+--- generated/Out/GetPrefixes.lean	2026-12-10 23:17:21.468816638 +0000
++++ vendored/Out/GetPrefixes.lean	2026-12-10 23:17:21.481698713 +0000
 @@ -13,6 +13,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -283,8 +283,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Halt.lean vendored/Out/Halt.lean
---- generated/Out/Halt.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Halt.lean	2026-12-10 16:29:06.777235428 +0000
+--- generated/Out/Halt.lean	2026-12-10 23:17:21.461323590 +0000
++++ vendored/Out/Halt.lean	2026-12-10 23:17:21.474237636 +0000
 @@ -10,6 +10,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -294,8 +294,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Init.lean vendored/Out/Init.lean
---- generated/Out/Init.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Init.lean	2026-12-10 16:29:06.777293877 +0000
+--- generated/Out/Init.lean	2026-12-10 23:17:21.460608551 +0000
++++ vendored/Out/Init.lean	2026-12-10 23:17:21.473528826 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -305,8 +305,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/JumpAndLoop.lean vendored/Out/JumpAndLoop.lean
---- generated/Out/JumpAndLoop.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/JumpAndLoop.lean	2026-12-10 16:29:06.777395067 +0000
+--- generated/Out/JumpAndLoop.lean	2026-12-10 23:17:21.461352370 +0000
++++ vendored/Out/JumpAndLoop.lean	2026-12-10 23:17:21.474266226 +0000
 @@ -21,6 +21,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -316,8 +316,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/LinearMemory.lean vendored/Out/LinearMemory.lean
---- generated/Out/LinearMemory.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/LinearMemory.lean	2026-12-10 16:29:06.777620717 +0000
+--- generated/Out/LinearMemory.lean	2026-12-10 23:17:21.460498631 +0000
++++ vendored/Out/LinearMemory.lean	2026-12-10 23:17:21.473412576 +0000
 @@ -11,6 +11,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -466,8 +466,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    let canonical_address_high_int : (sbits 32) :=
      (Sail.BitVec.signExtend
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Logging.lean vendored/Out/Logging.lean
---- generated/Out/Logging.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Logging.lean	2026-12-10 16:29:07.092625271 +0000
+--- generated/Out/Logging.lean	2026-12-10 23:17:21.460663850 +0000
++++ vendored/Out/Logging.lean	2026-12-10 23:17:21.473585476 +0000
 @@ -5,11 +5,13 @@
  set_option maxRecDepth 1_000_000
  set_option linter.unusedVariables false
@@ -483,8 +483,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Logical.lean vendored/Out/Logical.lean
---- generated/Out/Logical.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Logical.lean	2026-12-10 16:29:06.777792627 +0000
+--- generated/Out/Logical.lean	2026-12-10 23:17:21.461388640 +0000
++++ vendored/Out/Logical.lean	2026-12-10 23:17:21.474304356 +0000
 @@ -16,6 +16,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -494,8 +494,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Main.lean vendored/Out/Main.lean
---- generated/Out/Main.lean	2026-12-10 16:50:49.477858207 +0000
-+++ vendored/Out/Main.lean	2026-12-10 16:29:06.777878647 +0000
+--- generated/Out/Main.lean	2026-12-10 23:17:21.471117227 +0000
++++ vendored/Out/Main.lean	2026-12-10 23:17:21.483947063 +0000
 @@ -17,6 +17,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -505,8 +505,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/MemoryAccessors.lean vendored/Out/MemoryAccessors.lean
---- generated/Out/MemoryAccessors.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/MemoryAccessors.lean	2026-12-10 16:29:06.777955207 +0000
+--- generated/Out/MemoryAccessors.lean	2026-12-10 23:17:21.460578711 +0000
++++ vendored/Out/MemoryAccessors.lean	2026-12-10 23:17:21.473497976 +0000
 @@ -15,6 +15,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -516,8 +516,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Move.lean vendored/Out/Move.lean
---- generated/Out/Move.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Move.lean	2026-12-10 16:29:06.778067177 +0000
+--- generated/Out/Move.lean	2026-12-10 23:17:21.461421700 +0000
++++ vendored/Out/Move.lean	2026-12-10 23:17:21.474337006 +0000
 @@ -17,6 +17,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -527,8 +527,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/MoveSse.lean vendored/Out/MoveSse.lean
---- generated/Out/MoveSse.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/MoveSse.lean	2026-12-10 16:29:06.778196477 +0000
+--- generated/Out/MoveSse.lean	2026-12-10 23:17:21.461461050 +0000
++++ vendored/Out/MoveSse.lean	2026-12-10 23:17:21.474385616 +0000
 @@ -15,6 +15,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -538,8 +538,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/MoveVex.lean vendored/Out/MoveVex.lean
---- generated/Out/MoveVex.lean	2026-12-10 16:50:49.477858207 +0000
-+++ vendored/Out/MoveVex.lean	2026-12-10 16:29:06.778297436 +0000
+--- generated/Out/MoveVex.lean	2026-12-10 23:17:21.463882519 +0000
++++ vendored/Out/MoveVex.lean	2026-12-10 23:17:21.476807635 +0000
 @@ -15,6 +15,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -549,8 +549,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Multiply.lean vendored/Out/Multiply.lean
---- generated/Out/Multiply.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Multiply.lean	2026-12-10 16:29:06.778401096 +0000
+--- generated/Out/Multiply.lean	2026-12-10 23:17:21.461529610 +0000
++++ vendored/Out/Multiply.lean	2026-12-10 23:17:21.474452776 +0000
 @@ -17,6 +17,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -560,8 +560,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/MultiplySpec.lean vendored/Out/MultiplySpec.lean
---- generated/Out/MultiplySpec.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/MultiplySpec.lean	2026-12-10 16:29:06.778483436 +0000
+--- generated/Out/MultiplySpec.lean	2026-12-10 23:17:21.461497120 +0000
++++ vendored/Out/MultiplySpec.lean	2026-12-10 23:17:21.474421316 +0000
 @@ -9,6 +9,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -571,8 +571,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/NonArith.lean vendored/Out/NonArith.lean
---- generated/Out/NonArith.lean	2026-12-10 16:50:49.477858207 +0000
-+++ vendored/Out/NonArith.lean	2026-12-10 16:29:06.778558756 +0000
+--- generated/Out/NonArith.lean	2026-12-10 23:17:21.463918049 +0000
++++ vendored/Out/NonArith.lean	2026-12-10 23:17:21.476844215 +0000
 @@ -14,6 +14,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -582,8 +582,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/OpcodeExt.lean vendored/Out/OpcodeExt.lean
---- generated/Out/OpcodeExt.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/OpcodeExt.lean	2026-12-10 16:29:06.778652546 +0000
+--- generated/Out/OpcodeExt.lean	2026-12-10 23:17:21.460291601 +0000
++++ vendored/Out/OpcodeExt.lean	2026-12-10 23:17:21.473204356 +0000
 @@ -11,6 +11,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -593,8 +593,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Option.lean vendored/Out/Option.lean
---- generated/Out/Option.lean	2026-12-10 16:50:49.479858210 +0000
-+++ vendored/Out/Option.lean	2026-12-10 16:29:06.778719186 +0000
+--- generated/Out/Option.lean	2026-12-10 23:17:21.460027811 +0000
++++ vendored/Out/Option.lean	2026-12-10 23:17:21.472932666 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -604,8 +604,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/OrSpec.lean vendored/Out/OrSpec.lean
---- generated/Out/OrSpec.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/OrSpec.lean	2026-12-10 16:29:06.778791636 +0000
+--- generated/Out/OrSpec.lean	2026-12-10 23:17:21.460789300 +0000
++++ vendored/Out/OrSpec.lean	2026-12-10 23:17:21.473708076 +0000
 @@ -11,6 +11,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -615,8 +615,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Out.lean vendored/Out/Out.lean
---- generated/Out/Out.lean	2026-12-10 16:50:49.479858210 +0000
-+++ vendored/Out/Out.lean	2026-12-10 16:29:06.778859786 +0000
+--- generated/Out/Out.lean	2026-12-10 23:17:21.459918041 +0000
++++ vendored/Out/Out.lean	2026-12-10 23:17:21.472816986 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -626,8 +626,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Padd.lean vendored/Out/Padd.lean
---- generated/Out/Padd.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Padd.lean	2026-12-10 16:29:06.778949446 +0000
+--- generated/Out/Padd.lean	2026-12-10 23:17:21.461563980 +0000
++++ vendored/Out/Padd.lean	2026-12-10 23:17:21.474486656 +0000
 @@ -16,6 +16,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -637,8 +637,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Paging.lean vendored/Out/Paging.lean
---- generated/Out/Paging.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Paging.lean	2026-12-10 16:29:06.779030396 +0000
+--- generated/Out/Paging.lean	2026-12-10 23:17:21.460471031 +0000
++++ vendored/Out/Paging.lean	2026-12-10 23:17:21.473384356 +0000
 @@ -9,6 +9,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -656,8 +656,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    (ia32e_la_to_pa lin_addr r_w_x)
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/PagingStructures.lean vendored/Out/PagingStructures.lean
---- generated/Out/PagingStructures.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/PagingStructures.lean	2026-12-10 16:29:06.779119766 +0000
+--- generated/Out/PagingStructures.lean	2026-12-10 23:17:21.460371341 +0000
++++ vendored/Out/PagingStructures.lean	2026-12-10 23:17:21.473284226 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -667,8 +667,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Pcmp.lean vendored/Out/Pcmp.lean
---- generated/Out/Pcmp.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Pcmp.lean	2026-12-10 16:29:06.779215596 +0000
+--- generated/Out/Pcmp.lean	2026-12-10 23:17:21.463846149 +0000
++++ vendored/Out/Pcmp.lean	2026-12-10 23:17:21.476768955 +0000
 @@ -16,6 +16,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -678,8 +678,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/PhysicalMemory.lean vendored/Out/PhysicalMemory.lean
---- generated/Out/PhysicalMemory.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/PhysicalMemory.lean	2026-12-10 16:29:06.779279426 +0000
+--- generated/Out/PhysicalMemory.lean	2026-12-10 23:17:21.460443971 +0000
++++ vendored/Out/PhysicalMemory.lean	2026-12-10 23:17:21.473355736 +0000
 @@ -9,6 +9,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -689,8 +689,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/PrefixModrmSibDecoding.lean vendored/Out/PrefixModrmSibDecoding.lean
---- generated/Out/PrefixModrmSibDecoding.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/PrefixModrmSibDecoding.lean	2026-12-10 16:29:06.779380075 +0000
+--- generated/Out/PrefixModrmSibDecoding.lean	2026-12-10 23:17:21.462071170 +0000
++++ vendored/Out/PrefixModrmSibDecoding.lean	2026-12-10 23:17:21.474992786 +0000
 @@ -13,6 +13,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -700,8 +700,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Prelude.lean vendored/Out/Prelude.lean
---- generated/Out/Prelude.lean	2026-12-10 16:50:49.479858210 +0000
-+++ vendored/Out/Prelude.lean	2026-12-10 16:29:06.795057290 +0000
+--- generated/Out/Prelude.lean	2026-12-10 23:17:21.460113111 +0000
++++ vendored/Out/Prelude.lean	2026-12-10 23:17:21.473024736 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -800,25 +800,25 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    (pure (binary_logapp (size -i 1) i
        (← do
          if ((← (logbitp_int (size -i 1) i)) : Bool)
-@@ -391,7 +392,7 @@
+@@ -392,7 +393,7 @@
  
  /-- Type quantifiers: places : Int, width : Int, x : Int -/
  def rotate_left_int (x : Int) (width : Int) (places : Int) : SailM Int := do
--  assert (0 ≤b places) "prelude.sail:575.19-575.20"
-+  (assert (0 ≤b places) "prelude.sail:575.19-575.20")
+-  assert (0 ≤b places) "prelude.sail:576.19-576.20"
++  (assert (0 ≤b places) "prelude.sail:576.19-576.20")
    let placesMod := (mod places width)
    let low_num := (width -i placesMod)
    let xl := (get_slice_int low_num x 0)
-@@ -406,7 +407,7 @@
+@@ -408,7 +409,7 @@
  
  /-- Type quantifiers: places : Int, width : Int, x : Int -/
  def rotate_right_int (x : Int) (width : Int) (places : Int) : SailM Int := do
--  assert (0 ≤b places) "prelude.sail:593.19-593.20"
-+  (assert (0 ≤b places) "prelude.sail:593.19-593.20")
+-  assert (0 ≤b places) "prelude.sail:595.19-595.20"
++  (assert (0 ≤b places) "prelude.sail:595.19-595.20")
    let placesMod := (mod places width)
    let xl := (get_slice_int placesMod x 0)
    let xh := (get_slice_int (width -i placesMod) x placesMod)
-@@ -581,7 +582,7 @@
+@@ -583,7 +584,7 @@
    (_get_ia32e_page_tablesbits_p (Mk_ia32e_page_tablesbits entry))
  
  def page_table_entry_addr (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) : SailM (BitVec 52) := do
@@ -827,7 +827,7 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    (pure (changeSlice_bits base_addr 3 9 (Sail.BitVec.extractLsb lin_addr 20 12)))
  
  def _get_ia32e_page_tablesbits_xd (v : (BitVec 64)) : (BitVec 1) :=
-@@ -710,7 +711,7 @@
+@@ -712,7 +713,7 @@
  
  /-- Type quantifiers: addr : Int -/
  def rm_low_32 (addr : Int) : SailM (BitVec 32) := do
@@ -836,7 +836,7 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    let byte0 ← (( do (pure (loghead_bits 8 (← (memi (bits_of_int addr 64))))) ) : SailM
      (BitVec 8) )
    let byte1 ← (( do (pure (loghead_bits 8 (← (memi (bits_of_int (1 +i addr) 64))))) ) : SailM
-@@ -728,7 +729,7 @@
+@@ -730,7 +731,7 @@
  
  /-- Type quantifiers: addr : Int -/
  def rm_low_64 (addr : Int) : SailM (BitVec 64) := do
@@ -845,7 +845,7 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    let dword0 ← (( do (rm_low_32 addr) ) : SailM (BitVec 32) )
    let dword1 ← (( do (rm_low_32 (4 +i addr)) ) : SailM (BitVec 32) )
    (pure ((bits_of_int (ash_left_int (BitVec.toNatInt dword1) 32) 64) ||| (Sail.BitVec.zeroExtend
-@@ -747,7 +748,7 @@
+@@ -749,7 +750,7 @@
    (_update_ia32e_page_tablesbits_d (Mk_ia32e_page_tablesbits entry) 1#1)
  
  def wm_low_32 (addr : (BitVec 52)) (sailval : (BitVec 32)) : SailM Unit := do
@@ -854,7 +854,7 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    let addr : Int := (BitVec.toNatInt addr)
    let byte0 : (BitVec 8) := (Sail.BitVec.extractLsb sailval 7 0)
    let byte1 : (BitVec 8) := (Sail.BitVec.extractLsb sailval 15 8)
-@@ -759,7 +760,7 @@
+@@ -761,7 +762,7 @@
    (bang_memi (bits_of_int (3 +i addr) 64) byte3)
  
  def wm_low_64 (addr : (BitVec 52)) (sailval : (BitVec 64)) : SailM Unit := do
@@ -863,7 +863,7 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    let addr : Int := (BitVec.toNatInt addr)
    let dword0 : (BitVec 32) := (Sail.BitVec.extractLsb sailval 31 0)
    let dword1 : (BitVec 32) := (Sail.BitVec.extractLsb sailval 63 32)
-@@ -767,7 +768,7 @@
+@@ -769,7 +770,7 @@
    (wm_low_32 (bits_of_int (4 +i addr) 52) dword1)
  
  def ia32e_la_to_pa_page_table (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) (u_s_acc : (BitVec 1)) (r_w_acc : (BitVec 1)) (x_d_acc : (BitVec 1)) (wp : (BitVec 1)) (smep : (BitVec 1)) (smap : (BitVec 1)) (ac : (BitVec 1)) (nxe : (BitVec 1)) (implicit_supervisor_access_var : (BitVec 1)) (r_w_x : String) (cpl : (BitVec 2)) : SailM Int := do
@@ -872,7 +872,7 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    let lin_addr ← (( do (binary_logext 48 (BitVec.toNatInt (loghead_bits 48 lin_addr))) ) : SailM
      Int )
    let base_addr : (BitVec 52) := (changeSlice_bits (loghead_bits 52 base_addr) 0 12 0x000#12)
-@@ -812,11 +813,11 @@
+@@ -814,11 +815,11 @@
            0 12 (BitVec.toNatInt (get_slice_int 12 lin_addr 0)))))
  
  def page_directory_entry_addr (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) : SailM (BitVec 52) := do
@@ -886,7 +886,7 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    let lin_addr ← (( do (binary_logext 48 (BitVec.toNatInt (loghead_bits 48 lin_addr))) ) : SailM
      Int )
    let base_addr : (BitVec 52) := (changeSlice_bits (loghead_bits 52 base_addr) 0 12 0x000#12)
-@@ -889,11 +890,11 @@
+@@ -891,11 +892,11 @@
            (pure (BitVec.toNatInt p_addr))))
  
  def page_dir_ptr_table_entry_addr (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) : SailM (BitVec 52) := do
@@ -900,7 +900,7 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    let lin_addr ← (( do (binary_logext 48 (BitVec.toNatInt (loghead_bits 48 lin_addr))) ) : SailM
      Int )
    let base_addr : (BitVec 52) := (changeSlice_bits (loghead_bits 52 base_addr) 0 12 0x000#12)
-@@ -966,11 +967,11 @@
+@@ -968,11 +969,11 @@
            (pure (BitVec.toNatInt p_addr))))
  
  def pml4_table_entry_addr (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) : SailM (BitVec 52) := do
@@ -914,7 +914,7 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    let lin_addr ← (( do (binary_logext 48 (BitVec.toNatInt (loghead_bits 48 lin_addr))) ) : SailM
      Int )
    let base_addr : (BitVec 52) := (changeSlice_bits (loghead_bits 52 base_addr) 0 12 0x000#12)
-@@ -1017,7 +1018,7 @@
+@@ -1019,7 +1020,7 @@
        (pure p_addr))
  
  def ia32e_la_to_pa_without_tlb_internal (lin_addr : (BitVec 48)) (wp : (BitVec 1)) (smep : (BitVec 1)) (smap : (BitVec 1)) (ac : (BitVec 1)) (nxe : (BitVec 1)) (implicit_supervisor_access_var : (BitVec 1)) (r_w_x : String) (cpl : (BitVec 2)) : SailM (BitVec 52) := do
@@ -923,7 +923,7 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    let lin_addr ← (( do (binary_logext 48 (BitVec.toNatInt (loghead_bits 48 lin_addr))) ) : SailM
      Int )
    let r_w_x : String :=
-@@ -1035,7 +1036,7 @@
+@@ -1037,7 +1038,7 @@
    (pure (GetElem?.getElem! (← readReg msrs) idx))
  
  def ia32e_la_to_pa_without_tlb (lin_addr : (BitVec 48)) (r_w_x : String) : SailM (BitVec 52) := do
@@ -933,8 +933,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
      Int )
    let r_w_x : String :=
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Pshuf.lean vendored/Out/Pshuf.lean
---- generated/Out/Pshuf.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Pshuf.lean	2026-12-10 16:29:06.795165190 +0000
+--- generated/Out/Pshuf.lean	2026-12-10 23:17:21.462009390 +0000
++++ vendored/Out/Pshuf.lean	2026-12-10 23:17:21.474930526 +0000
 @@ -16,6 +16,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -944,8 +944,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Psub.lean vendored/Out/Psub.lean
---- generated/Out/Psub.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Psub.lean	2026-12-10 16:29:06.795265110 +0000
+--- generated/Out/Psub.lean	2026-12-10 23:17:21.461597980 +0000
++++ vendored/Out/Psub.lean	2026-12-10 23:17:21.474524636 +0000
 @@ -16,6 +16,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -955,8 +955,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/PushAndPop.lean vendored/Out/PushAndPop.lean
---- generated/Out/PushAndPop.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/PushAndPop.lean	2026-12-10 16:29:06.795381230 +0000
+--- generated/Out/PushAndPop.lean	2026-12-10 23:17:21.461632280 +0000
++++ vendored/Out/PushAndPop.lean	2026-12-10 23:17:21.474558956 +0000
 @@ -17,6 +17,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -975,8 +975,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    let descriptor ← (( do (unimplemented_get_segment_descriptor seg_reg selector) ) : SailM
      (BitVec 64) )
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Regfp.lean vendored/Out/Regfp.lean
---- generated/Out/Regfp.lean	2026-12-10 16:50:49.479858210 +0000
-+++ vendored/Out/Regfp.lean	2026-12-10 16:29:06.795469580 +0000
+--- generated/Out/Regfp.lean	2026-12-10 23:17:21.460081731 +0000
++++ vendored/Out/Regfp.lean	2026-12-10 23:17:21.472993506 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -986,8 +986,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/RegisterAccessors.lean vendored/Out/RegisterAccessors.lean
---- generated/Out/RegisterAccessors.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/RegisterAccessors.lean	2026-12-10 16:29:06.795543950 +0000
+--- generated/Out/RegisterAccessors.lean	2026-12-10 23:17:21.460263911 +0000
++++ vendored/Out/RegisterAccessors.lean	2026-12-10 23:17:21.473177376 +0000
 @@ -11,6 +11,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1006,8 +1006,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  def log_rip_write (_ : Unit) : SailM Unit := do
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/RegisterReadersAndWriters.lean vendored/Out/RegisterReadersAndWriters.lean
---- generated/Out/RegisterReadersAndWriters.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/RegisterReadersAndWriters.lean	2026-12-10 16:29:06.795639330 +0000
+--- generated/Out/RegisterReadersAndWriters.lean	2026-12-10 23:17:21.460409271 +0000
++++ vendored/Out/RegisterReadersAndWriters.lean	2026-12-10 23:17:21.473323756 +0000
 @@ -14,6 +14,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1017,8 +1017,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/RegisterTypes.lean vendored/Out/RegisterTypes.lean
---- generated/Out/RegisterTypes.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/RegisterTypes.lean	2026-12-10 16:29:06.795712290 +0000
+--- generated/Out/RegisterTypes.lean	2026-12-10 23:17:21.460157421 +0000
++++ vendored/Out/RegisterTypes.lean	2026-12-10 23:17:21.473072726 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1028,8 +1028,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Registers.lean vendored/Out/Registers.lean
---- generated/Out/Registers.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Registers.lean	2026-12-10 16:29:06.795783610 +0000
+--- generated/Out/Registers.lean	2026-12-10 23:17:21.460236511 +0000
++++ vendored/Out/Registers.lean	2026-12-10 23:17:21.473150726 +0000
 @@ -9,6 +9,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1048,8 +1048,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  
  /-- Type quantifiers: k_n : Int -/
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/RflagsSpec.lean vendored/Out/RflagsSpec.lean
---- generated/Out/RflagsSpec.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/RflagsSpec.lean	2026-12-10 16:29:06.795917609 +0000
+--- generated/Out/RflagsSpec.lean	2026-12-10 23:17:21.460692270 +0000
++++ vendored/Out/RflagsSpec.lean	2026-12-10 23:17:21.473612916 +0000
 @@ -10,6 +10,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1059,8 +1059,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/RotateAndShift.lean vendored/Out/RotateAndShift.lean
---- generated/Out/RotateAndShift.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/RotateAndShift.lean	2026-12-10 16:29:06.796024459 +0000
+--- generated/Out/RotateAndShift.lean	2026-12-10 23:17:21.461764990 +0000
++++ vendored/Out/RotateAndShift.lean	2026-12-10 23:17:21.474690296 +0000
 @@ -20,6 +20,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1070,8 +1070,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/RotatesSpec.lean vendored/Out/RotatesSpec.lean
---- generated/Out/RotatesSpec.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/RotatesSpec.lean	2026-12-10 16:29:06.796143839 +0000
+--- generated/Out/RotatesSpec.lean	2026-12-10 23:17:21.461727000 +0000
++++ vendored/Out/RotatesSpec.lean	2026-12-10 23:17:21.474650306 +0000
 @@ -11,6 +11,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1081,8 +1081,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Segmentation.lean vendored/Out/Segmentation.lean
---- generated/Out/Segmentation.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Segmentation.lean	2026-12-10 16:29:06.796241269 +0000
+--- generated/Out/Segmentation.lean	2026-12-10 23:17:21.460547401 +0000
++++ vendored/Out/Segmentation.lean	2026-12-10 23:17:21.473461816 +0000
 @@ -13,6 +13,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1092,8 +1092,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/SegmentationStructures.lean vendored/Out/SegmentationStructures.lean
---- generated/Out/SegmentationStructures.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/SegmentationStructures.lean	2026-12-10 16:29:06.796413159 +0000
+--- generated/Out/SegmentationStructures.lean	2026-12-10 23:17:21.460323761 +0000
++++ vendored/Out/SegmentationStructures.lean	2026-12-10 23:17:21.473236506 +0000
 @@ -9,6 +9,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1103,8 +1103,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Segmentationinst.lean vendored/Out/Segmentationinst.lean
---- generated/Out/Segmentationinst.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Segmentationinst.lean	2026-12-10 16:29:06.796522429 +0000
+--- generated/Out/Segmentationinst.lean	2026-12-10 23:17:21.461805740 +0000
++++ vendored/Out/Segmentationinst.lean	2026-12-10 23:17:21.474724356 +0000
 @@ -19,6 +19,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1114,8 +1114,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/ShiftsSpec.lean vendored/Out/ShiftsSpec.lean
---- generated/Out/ShiftsSpec.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/ShiftsSpec.lean	2026-12-10 16:29:06.796702879 +0000
+--- generated/Out/ShiftsSpec.lean	2026-12-10 23:17:21.461673500 +0000
++++ vendored/Out/ShiftsSpec.lean	2026-12-10 23:17:21.474595956 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1125,8 +1125,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/ShuffleAndUnpack.lean vendored/Out/ShuffleAndUnpack.lean
---- generated/Out/ShuffleAndUnpack.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/ShuffleAndUnpack.lean	2026-12-10 16:29:06.796815949 +0000
+--- generated/Out/ShuffleAndUnpack.lean	2026-12-10 23:17:21.461976470 +0000
++++ vendored/Out/ShuffleAndUnpack.lean	2026-12-10 23:17:21.474897716 +0000
 @@ -17,6 +17,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1136,8 +1136,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Signextend.lean vendored/Out/Signextend.lean
---- generated/Out/Signextend.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Signextend.lean	2026-12-10 16:29:06.796897028 +0000
+--- generated/Out/Signextend.lean	2026-12-10 23:17:21.461840060 +0000
++++ vendored/Out/Signextend.lean	2026-12-10 23:17:21.474757056 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1147,8 +1147,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/SpecializationV1.lean vendored/Out/SpecializationV1.lean
---- generated/Out/SpecializationV1.lean	2026-12-10 16:50:46.154853833 +0000
-+++ vendored/Out/SpecializationV1.lean	2026-12-10 16:29:07.047692604 +0000
+--- generated/Out/SpecializationV1.lean	2026-12-10 23:17:21.459818721 +0000
++++ vendored/Out/SpecializationV1.lean	2026-12-10 23:17:21.472709716 +0000
 @@ -4,6 +4,7 @@
  open Sail ConcurrencyInterfaceV1
  
@@ -1167,8 +1167,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
    | .ok x _ => x
    | _ => default
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Step.lean vendored/Out/Step.lean
---- generated/Out/Step.lean	2026-12-10 16:50:49.477858207 +0000
-+++ vendored/Out/Step.lean	2026-12-10 16:29:06.817864148 +0000
+--- generated/Out/Step.lean	2026-12-10 23:17:21.470103870 +0000
++++ vendored/Out/Step.lean	2026-12-10 23:17:21.483103875 +0000
 @@ -35,6 +35,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1178,8 +1178,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/String.lean vendored/Out/String.lean
---- generated/Out/String.lean	2026-12-10 16:50:49.479858210 +0000
-+++ vendored/Out/String.lean	2026-12-10 16:29:06.821832854 +0000
+--- generated/Out/String.lean	2026-12-10 23:17:21.460054691 +0000
++++ vendored/Out/String.lean	2026-12-10 23:17:21.472962766 +0000
 @@ -12,6 +12,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1189,8 +1189,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/String0.lean vendored/Out/String0.lean
---- generated/Out/String0.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/String0.lean	2026-12-10 16:29:06.821963464 +0000
+--- generated/Out/String0.lean	2026-12-10 23:17:21.461870000 +0000
++++ vendored/Out/String0.lean	2026-12-10 23:17:21.474786806 +0000
 @@ -18,6 +18,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1200,8 +1200,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Structures.lean vendored/Out/Structures.lean
---- generated/Out/Structures.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Structures.lean	2026-12-10 16:29:06.822240324 +0000
+--- generated/Out/Structures.lean	2026-12-10 23:17:21.460185581 +0000
++++ vendored/Out/Structures.lean	2026-12-10 23:17:21.473100426 +0000
 @@ -9,6 +9,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1211,8 +1211,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/SubSpec.lean vendored/Out/SubSpec.lean
---- generated/Out/SubSpec.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/SubSpec.lean	2026-12-10 16:29:06.835440681 +0000
+--- generated/Out/SubSpec.lean	2026-12-10 23:17:21.460757800 +0000
++++ vendored/Out/SubSpec.lean	2026-12-10 23:17:21.473676656 +0000
 @@ -11,6 +11,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1222,8 +1222,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Subroutine.lean vendored/Out/Subroutine.lean
---- generated/Out/Subroutine.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Subroutine.lean	2026-12-10 16:29:06.835556201 +0000
+--- generated/Out/Subroutine.lean	2026-12-10 23:17:21.461940930 +0000
++++ vendored/Out/Subroutine.lean	2026-12-10 23:17:21.474863016 +0000
 @@ -20,6 +20,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1233,8 +1233,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Syscall.lean vendored/Out/Syscall.lean
---- generated/Out/Syscall.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/Syscall.lean	2026-12-10 16:29:06.835656131 +0000
+--- generated/Out/Syscall.lean	2026-12-10 23:17:21.461907590 +0000
++++ vendored/Out/Syscall.lean	2026-12-10 23:17:21.474829066 +0000
 @@ -18,6 +18,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1244,8 +1244,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/ThreeByteOpcodesDispatch.lean vendored/Out/ThreeByteOpcodesDispatch.lean
---- generated/Out/ThreeByteOpcodesDispatch.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/ThreeByteOpcodesDispatch.lean	2026-12-10 16:29:06.836503020 +0000
+--- generated/Out/ThreeByteOpcodesDispatch.lean	2026-12-10 23:17:21.462119180 +0000
++++ vendored/Out/ThreeByteOpcodesDispatch.lean	2026-12-10 23:17:21.475039986 +0000
 @@ -19,6 +19,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1255,8 +1255,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/TopLevelMemory.lean vendored/Out/TopLevelMemory.lean
---- generated/Out/TopLevelMemory.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/TopLevelMemory.lean	2026-12-10 16:29:06.836784590 +0000
+--- generated/Out/TopLevelMemory.lean	2026-12-10 23:17:21.460942320 +0000
++++ vendored/Out/TopLevelMemory.lean	2026-12-10 23:17:21.473855366 +0000
 @@ -16,6 +16,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1266,8 +1266,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/TwoByteOpcodesDispatch.lean vendored/Out/TwoByteOpcodesDispatch.lean
---- generated/Out/TwoByteOpcodesDispatch.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/TwoByteOpcodesDispatch.lean	2026-12-10 16:29:06.848864139 +0000
+--- generated/Out/TwoByteOpcodesDispatch.lean	2026-12-10 23:17:21.463103868 +0000
++++ vendored/Out/TwoByteOpcodesDispatch.lean	2026-12-10 23:17:21.475183426 +0000
 @@ -35,6 +35,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1277,8 +1277,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/Vector.lean vendored/Out/Vector.lean
---- generated/Out/Vector.lean	2026-12-10 16:50:49.479858210 +0000
-+++ vendored/Out/Vector.lean	2026-12-10 16:29:06.852276034 +0000
+--- generated/Out/Vector.lean	2026-12-10 23:17:21.459998711 +0000
++++ vendored/Out/Vector.lean	2026-12-10 23:17:21.472902506 +0000
 @@ -9,6 +9,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1288,8 +1288,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/VexOpcodesDispatch.lean vendored/Out/VexOpcodesDispatch.lean
---- generated/Out/VexOpcodesDispatch.lean	2026-12-10 16:50:49.477858207 +0000
-+++ vendored/Out/VexOpcodesDispatch.lean	2026-12-10 16:29:06.864864135 +0000
+--- generated/Out/VexOpcodesDispatch.lean	2026-12-10 23:17:21.464103868 +0000
++++ vendored/Out/VexOpcodesDispatch.lean	2026-12-10 23:17:21.477103873 +0000
 @@ -26,6 +26,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1299,8 +1299,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out/XorSpec.lean vendored/Out/XorSpec.lean
---- generated/Out/XorSpec.lean	2026-12-10 16:50:49.478858208 +0000
-+++ vendored/Out/XorSpec.lean	2026-12-10 16:29:06.868225559 +0000
+--- generated/Out/XorSpec.lean	2026-12-10 23:17:21.460855040 +0000
++++ vendored/Out/XorSpec.lean	2026-12-10 23:17:21.473765386 +0000
 @@ -11,6 +11,7 @@
  open Sail.ConcurrencyInterfaceV1
  
@@ -1310,8 +1310,8 @@ diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x le
  open ConcurrencyInterfaceV1
  
 diff -ru -x .lake -x '*.json' -x Smoke.lean -x Probe.lean -x lakefile.toml -x lean-toolchain -x PROVENANCE -x .gitignore generated/Out.lean vendored/Out.lean
---- generated/Out.lean	2026-12-10 16:50:49.479858210 +0000
-+++ vendored/Out.lean	2026-12-10 16:29:07.047516725 +0000
+--- generated/Out.lean	2026-12-10 23:17:21.471156827 +0000
++++ vendored/Out.lean	2026-12-10 23:17:21.483987972 +0000
 @@ -13,6 +13,7 @@
  open Sail.ConcurrencyInterfaceV1
  

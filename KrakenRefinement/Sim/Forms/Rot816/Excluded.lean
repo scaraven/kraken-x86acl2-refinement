@@ -18,7 +18,8 @@ are false for the fixed model and were removed.
 * `{rol,ror,rcl,rcr}{8,16}_all`: the primitive equals Kraken's rotation on every operand at every
   count (`Model/Lib/Rotate.lean`).
 * `{Rol,…}I{8,16}_iff`: the count condition of the batch predicates (unchanged; `S_rot816` keeps
-  its bound, the larger counts are the batch `S_rot816Hi` of `Sim/Forms/Rot816Hi.lean`).
+  its bound; every count, and the `cl` forms, are the batch `S_rot816X` of
+  `Sim/Forms/Rot816X.lean`).
 * `*_count_test`: the Boolean classifier, over all 256 values of the count's low byte, accepts
   exactly the counts whose masked value is at most the bound (kernel evaluation).
 -/

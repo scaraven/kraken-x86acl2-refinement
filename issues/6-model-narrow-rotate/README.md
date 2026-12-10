@@ -1,7 +1,10 @@
 # Issue 6 (I-6, finding F1): the x86isa model rotates 8- and 16-bit operands wrongly when the count exceeds the width
 
-Status: CONFIRMED in Lean (`test/c2-aluImm/RolI8Finding.lean`, DESIGN §7) and, since
-2026-12-08, on hardware: AMD EPYC 9254 (Zen 4), `doc/evidence/hw-model.md`. Not filed anywhere.
+Status: FIXED LOCALLY in round 4 stage P4 (2026-12-10) by a translator patch, issue I-200
+(`issues/200-translator-rotate-mod-width/`, section "Round 4, stage P4" below). Before that:
+CONFIRMED in Lean (`test/c2-aluImm/RolI8Finding.lean`, DESIGN §7) and, since 2026-12-08, on
+hardware: AMD EPYC 9254 (Zen 4), `doc/evidence/hw-model.md`. Filed upstream as
+rems-project/sail-x86-from-acl2#8 (README "Bugs found"); the fix is drafted in I-200, not posted.
 
 ## The defect
 
@@ -61,3 +64,29 @@ and 56 by `imm8`, so the defect does not depend on how the count is given. Every
 count within the bound agrees. `S_rmwShiftN` admits the memory rotates by a literal count up to
 the bound only, as `S_rot816` does for registers; the narrow rotates by `cl` stay excluded (8
 register and 8 memory cells) (`doc/design/EXTEND-2.md`, "Stage S4 as landed").
+
+## Round 4, stage P4: fixed in the translator (2026-12-10)
+
+Stage U1's regeneration at ACL2 master left the defect in place (`test/hw/r4-P4/rot/run-before.out`:
+1,356 MODEL WRONG of the 1,408 vectors with a masked count above the rotation width, Kraken equal
+to the CPU in all of them). Stage P4 fixed the hand-written primitives in the translator: both now
+rotate by `mod(places, width)` (`vendor/translator/local.patch`, commit `f174cbd`, REGEN-2026-NOTES
+item 20; the upstream-ready text is I-200). `scripts/regen-model.sh` reproduces the regenerated
+`vendor/x86isa` byte-for-byte; the generated-Lean diff is in `doc/design/EXTEND-4.md` ("Stage P4
+as landed"): `rotate_left_bits`/`rotate_right_bits` in `Out/Prelude.lean` and the assert line
+numbers after them.
+
+* **Hardware** (`test/hw/r4-P4/rot/`): 2,624 vectors, `rol`/`ror`/`rcl`/`rcr` × 8/16 bits ×
+  register/memory × `imm8`/`cl`, every masked count and nine larger count bytes, two values each.
+  After the fix all 2,624 agree (`run.out`); the mutation self-test catches every mutated vector
+  (`mutate.out`).
+* **Lean.** The 16 statements of `Sim/Forms/Rot816/Excluded.lean` that proved the old bound exact
+  (`*_allOnes_ne`, `*_exact_iff`) and `model_rol8_9` (`test/c2-aluImm/RolI8Finding.lean`) are false
+  for the fixed model and were removed; `*_all` (the primitive is Kraken's rotation at every count)
+  and `model_rol8_9_fixed` replace them. The cells this issue blocked are proved: `S_rot816X`
+  (`S_B`: the 16 register forms, every imm8 count and `cl`) and `S_rmwShiftNAll` (`S_A`: the narrow
+  rotates on memory at every count, address size 64 with any operand and 32 with a base register
+  or none), with witnesses through `headline_ext` at a count above the width
+  (`Ext/Rot816XWitness.lean`: `rol al, cl` with cl = 9, `ror bl, 9`; `Ext/RmwShiftNAllWitness.lean`:
+  `rol byte [rsi], cl` with cl = 9). `S_rot816` and `S_rmwShiftN*` keep their old bounds and
+  statements.

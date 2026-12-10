@@ -1364,7 +1364,7 @@ encoder, checked by G-enc and not assumed.
 
 | File | Hand-written functions | Re-checked |
 |---|---|---|
-| `prelude.sail` (759 lines) | loghead/logtail/logbitp/logbit (int and bits), logapp, binary_logapp, logcons, lognot_int, logand_int, logior_int, logxor, logcount, binary_logext, ash_int, ash_left_int, abs, floor2, mod, trunc, trunc_signed, bitslice, signed_bitslice, bits_of_int, check_range, nat_of_int, nfix, pos_fix, pow2, changeSlice_int/bits (= part-install), genericBitstructAccessor/Updater (every bitfield: rflags, prefixes, modr/m, sib), rotate_*, merge_*, fits_in_*, signed/unsigned_byte_p, canonical_address_p, sail_mask_signed, eq_bits_nat, memi, bang_memi, rb, wb, x86_read_ram/x86_write_ram, ia32e_la_to_pa, ms, fault, x86_model_error, x86_fault, undef_read_logic, n64_bit_modep, **feature_flag_fn = 1** | rb, wb, memi (vs `rb-1`/`wb-1`); logcount and logand (200k random values vs Python). **All others: no.** |
+| `prelude.sail` (759 lines) | loghead/logtail/logbitp/logbit (int and bits), logapp, binary_logapp, logcons, lognot_int, logand_int, logior_int, logxor, logcount, binary_logext, ash_int, ash_left_int, abs, floor2, mod, trunc, trunc_signed, bitslice, signed_bitslice, bits_of_int, check_range, nat_of_int, nfix, pos_fix, pow2, changeSlice_int/bits (= part-install), genericBitstructAccessor/Updater (every bitfield: rflags, prefixes, modr/m, sib), rotate_*, merge_*, fits_in_*, signed/unsigned_byte_p, canonical_address_p, sail_mask_signed, eq_bits_nat, memi, bang_memi, rb, wb, x86_read_ram/x86_write_ram, ia32e_la_to_pa, ms, fault, x86_model_error, x86_fault, undef_read_logic, n64_bit_modep, **feature_flag_fn = 1** | rb, wb, memi (vs `rb-1`/`wb-1`); logcount and logand (200k random values vs Python); rotate_left_bits, rotate_right_bits (vs `rotate-left`/`rotate-right`, fixed in round 4 stage P4, TCB item P4-a below). **All others: no.** |
 | `memory_accessors.sail` | select_segment_register, select_address_size, select_base_register, select_moffset_size, load_bytes_from_ea, store_bytes_to_ea, check_linear_memory_access, address_aligned_p (declaration only) | select_segment_register, select_address_size: yes. Others: no. |
 | `registers.sail` | read_gpr, write_gpr (**GPR index → register map**, `:46-88`) | no |
 | `register_accessors.sail` | rgfi, write_rgfi, read_rip, write_rip, read_msr, write_msr | no |
@@ -1383,6 +1383,26 @@ The Python side also holds hand-written semantics:
 - The forced types.
 - **`zp x` is translated as `x == 0`.** This is FA-capable for negative `x`, since ACL2's
   `(zp -1)` is `t`.
+
+**Round 4 stage P4: two translator fixes (TCB items P4-a, P4-b).** Both are in
+`vendor/translator/local.patch` (translator commit `f174cbd`), so `scripts/regen-model.sh`
+reproduces the model with them; doc/design/EXTEND-4.md ("Stage P4 as landed") has the diff of the
+generated Lean and the hardware vectors before and after.
+- **P4-a, `rotate_left_bits` / `rotate_right_bits` (`prelude.sail`, hand-written).** They now
+  rotate by `mod(places, width)`, as ACL2's `rotate-left`/`rotate-right` (behind
+  `fast-rotate-left`/`-right`) and the SDM's `tempCOUNT := (COUNT & COUNTMASK) MOD SIZE` do. The
+  2023 versions shifted by `places` and `width - places`, which is not a rotation for
+  `places > width` (issue I-6; the fix is I-200). Trusted: the transcription of the two functions
+  and Sail's `mod`; checked by 2,624 hardware vectors (`test/hw/r4-P4/rot/`) and by the Lean
+  lemmas that equate both with `BitVec.rotateLeft`/`rotateRight` at every count
+  (`KR/Model/Lib/Rotate.lean`).
+- **P4-b, the forced type of `wme-size`'s `val` (`config_patterns.py`): `bits(256)`, was
+  `bits(128)`.** ACL2's guard admits 256 bits at `nbytes = 32`, and the VEX.256 stores pass the
+  full ymm value there; with 128 bits the generated code wrote 16 zero bytes (issue I-7; the fix is
+  I-201). Trusted: that forced type, like every entry of `forced_argument_types`; checked by the
+  156 VEX.256 store vectors of `test/hw/r4-P4/ymm/` and by the model run lemmas of
+  `KR/Model/Forms/Vex/StoreY.lean` (the store writes `wrN 32` of the full register). The other
+  callers write at most 16 bytes and pass the same low bits as before.
 
 **Entry condition for every family (M5/M6):** each hand-written piece under the family is either
 re-checked against ACL2 or covered by GT-acl2 for that family's instructions.
@@ -1467,7 +1487,7 @@ is ACL2's own: CRC32 is a model error, and the `0F 38`/`0F 3A` cells ACL2 does n
   criterion: no mismatch except values that x86isa leaves undefined. (Partly delivered by stage
   HW, `doc/evidence/hw-model.md`: every census form of the ae850bda programs, the shift/rotate
   count space and sampled leanXMSS states on one AMD Zen 4 CPU, by ptrace single-step rather than
-  native runs; the only semantic mismatch is I-6. Not run: ≥ 10,000 cases per form, other CPUs, fault kinds beyond a
+  native runs; the only semantic mismatch is I-6. Round 4 stage P4 fixed I-6 in the translator, P4-a above. Not run: ≥ 10,000 cases per form, other CPUs, fault kinds beyond a
   few `mov` vectors.)
 
 ### 4.5 Layout ↔ ELF addresses, labels, relocations, load bias

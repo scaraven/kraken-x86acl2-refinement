@@ -10,10 +10,10 @@ up to the rotation width (8 or 16 for `rol`/`ror`, 9 or 17 for `rcl`/`rcr`, whic
 the operand): the result, output flags and undefined mask, as `Shift2/Spec32.lean` does at 32
 bits.
 
-The count bound is where issue I-6 is avoided: `rotate_left_bits`/`rotate_right_bits`
-(`vendor/x86isa/Out/Prelude.lean:370-388`) are rotations only for `places ≤ width`
-(`rotate_left_bits_eqLe`, `rotate_right_bits_eqLe`); above it they shift by a negative amount
-and are not rotations (`Sim/Forms/Rot816/Excluded.lean`).
+The count bound was where issue I-6 was avoided: until round 4 stage P4,
+`rotate_left_bits`/`rotate_right_bits` (`vendor/x86isa/Out/Prelude.lean`) were rotations only for
+`places ≤ width` and shifted by a negative amount above it. The P4 translator fix reduces the
+count modulo the width; the lemmas for every count are in `Rot816/SpecAll.lean`.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions

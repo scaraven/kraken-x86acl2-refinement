@@ -9,8 +9,8 @@ VEX.256 loads `vmovups`/`vmovdqu ymm, [m]`:
 * `rml256_run`: the 32-byte read (the model's `app_view` branch), as `rbAcc 32`;
 * `rme_size32_run`: the 32-byte effective-address read without an alignment check.
 
-There is no 32-byte write lemma: the only VEX.256 stores of Kraken's operations are the ymm stores
-excluded by I-7 (`Model/Forms/Vex/StoreI7.lean`).
+The 32-byte write lemmas, for the ymm stores that the I-7 translator fix made provable (round 4
+stage P4), are in `Model/Forms/Vex/StoreY.lean`.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions

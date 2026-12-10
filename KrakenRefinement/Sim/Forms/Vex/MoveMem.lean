@@ -12,8 +12,9 @@ the bytes at `[b + e]` or `[b + x*s + e]` (address size 64), under `Enc.encX`:
 * `VexMovLoad`: `xmm ← [m]` (16 bytes) and `ymm ← [m]` (32 bytes), the load opcode;
 * `VexMovStore`: `[m] ← xmm` (16 bytes), the store opcode.
 
-The ymm stores `[m] ← ymm` are not here and must not be added: the model stores only the low 16
-of their 32 bytes (issue I-7, `Ext/VexI7.lean`).
+The ymm stores `[m] ← ymm` are not here: until round 4 stage P4 the model stored only the low 16
+of their 32 bytes (issue I-7, `Ext/VexI7.lean`); since the translator fix they are the batch
+`S_vexStoreY` (`Sim/Forms/VexStoreY.lean`).
 
 Neither side checks alignment: Kraken's `vmovups`/`vmovdqu` call `loadAvx`/`storeAvx` without
 `checkAlign`, the model's handlers pass `inst_ac? = false`. Kraken writes a loaded value with

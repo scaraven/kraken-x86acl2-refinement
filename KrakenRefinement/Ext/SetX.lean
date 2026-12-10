@@ -32,7 +32,9 @@ import KrakenRefinement.Sim.Forms.VexStoreY
 address size 32 are not admitted. A new C batch predicate is appended to the body of `S_C` (as
 `S_A`/`S_B` grow in `Ext/Set.lean`). The VEX.256 stores `vmovups`/`vmovdqu [m], ymm` stay out of
 `S_C` whatever lands: the model stores only 16 of their 32 bytes (issue I-7,
-`not_extX_ymm_store` in `Ext/VexI7.lean`).
+`not_extX_ymm_store` in `Ext/VexI7.lean`). Round 4 stage P4 fixed I-7 in the translator and
+appends `Sim.VexStoreY.S_vexStoreY` (the four VEX.256 stores at address size 64, and at 32 with a
+base register or none); `not_extX_ymm_store` now states that the rest stays out.
 Stage S7 appends `Sim.AddrAny.S_addrAnyX`: the memory forms of `S_sse` and `S_C` (moves, `paddd`,
 `pshufd`, `vpaddd`, `mulx`) with any address-size-64 operand, rip-relative and base-less included;
 the sentence above on `[b + ix + e]` is about the other batches.
