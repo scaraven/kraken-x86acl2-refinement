@@ -1,0 +1,38 @@
+translator-commit: 0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf
+acl2-commit: 7b6e9d0703631f3a06a7639e6113acad5b34ced9
+sail-output-sha256: 75666166fddb7f5c76f048a60b0bdcbd8f615f80957450909f83c7caa1d247ae
+
+The pinned ACL2 -> Sail translator of vendor/x86isa (round 4 stage U1; closes I-3).
+
+upstream: https://github.com/rems-project/sail-x86-from-acl2 commit 0c6c023 (2024-11-29, "Update README.md")
+local.patch: git diff 0c6c023..195688b of the stage's translator worktree, sha256
+  f9d8f71f2b5d61ef4d07865a4bf013d822e4505d1f498f75f5b262bbc1c2ba70; three commits:
+  5bbec24 the 2026 local changes as found, uncommitted, in /home/devops/riscv-fuzz/sail-x86-from-acl2
+          (tracked diff sha256 edb7032f..., plus the untracked scripts-2026/ and
+          translator/REGEN-2026-NOTES.md, which document every change);
+  263b857 scripts-2026 made location-independent (ROOT, LOGDIR, output/ created, Lean output left
+          in LOGDIR instead of copied into ../lean);
+  195688b the legacy three-byte maps 0F 38 / 0F 3A translated (three-byte-opcodes-dispatch,
+          the cpuid-flag-fn transcription; REGEN-2026-NOTES item 18).
+nothreebyte.patch: git diff 0c6c023..263b857, sha256
+  bb3f407470abbf3c80a2b474c5cec297546da8006e47432e87534d990ef4de71; the input of the
+  intermediate import b40d1c4 (ACL2 master without three-byte dispatch). Not used by regen-model.sh.
+scripts-2026/: copies of the patched tree's scripts-2026 (regen-model.sh checks they are equal).
+config.toml.in: the translator's config.toml with @ACL2@ and @PORT@ (git-ignored upstream).
+sail-output-sha256: the generated Sail (output/*.sail, sorted sha256sum, then sha256; output/ is
+  git-ignored upstream), the input of `sail --lean`.
+
+acl2: https://github.com/acl2/acl2 commit 7b6e9d0703 (2026-12-10, master as fetched), unmodified.
+  Built with SBCL 2.6.11 (the Lisp of the previous image):
+    cd ACL2 && SBCL_HOME=.../lib/sbcl make LISP=.../bin/sbcl
+    cd ACL2/books && ./build/cert.pl --acl2 ACL2/saved_acl2 -j 16 projects/x86isa/tools/execution/top.lisp
+sail: Sail 0.20.3 (opam switch `sail`); python3 3.12.3.
+
+reproduce (from the repository root):
+  scripts/regen-model.sh ACL2_DIR WORKDIR
+  imports into WORKDIR/vendored and compares the generated Sail sha256, the input and vendored
+  sha256 and every file with vendor/x86isa; prints REPRODUCED or MISMATCH. `--import` replaces
+  vendor/x86isa instead.
+shown (2026-12-10): a clean clone of the local sail-x86-from-acl2 (TRANSLATOR_UPSTREAM) on the
+  stage's ACL2 build printed sail 7566..47ae, input 5bffcc0e..33da, vendored 386786d4..d5d0,
+  REPRODUCED (doc/design/EXTEND-4.md, "Stage U1 as landed").

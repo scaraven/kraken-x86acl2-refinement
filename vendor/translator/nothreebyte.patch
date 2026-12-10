@@ -1,0 +1,1836 @@
+diff --git a/scripts-2026/full.sh b/scripts-2026/full.sh
+new file mode 100755
+index 0000000..cc3432e
+--- /dev/null
++++ b/scripts-2026/full.sh
+@@ -0,0 +1,13 @@
++#!/bin/bash
++# usage: full.sh N : translate, type-check, generate Lean into $LOGDIR/leanN/out
++# (the 2026 original also copied the result into ../lean and ran lake build there; the
++# kraken-refinement scripts/regen-model.sh imports $LOGDIR/leanN/out instead)
++H=$(cd "$(dirname "$0")" && pwd); ROOT=${ROOT:-$(dirname "$H")}
++S=${LOGDIR:-/tmp/x86-regen}; mkdir -p $S
++ROOT=$ROOT $H/run.sh $((100+$1)) | head -1
++diff -q $ROOT/translator/handwrittenSupport/prelude.sail $ROOT/output/prelude.sail || echo "PRELUDE NOT COPIED"
++TC=$(ROOT=$ROOT $H/tc.sh $((100+$1))); echo "$TC" | head -20
++echo "$TC" | grep -q "tc-exit=0" || { echo STOP-typecheck; exit 1; }
++ROOT=$ROOT $H/leangen.sh $1 | head -20
++[ -f $S/lean$1/out/Out.lean ] || { echo STOP-leangen; exit 1; }
++echo "lean output: $S/lean$1/out"
+diff --git a/scripts-2026/leangen.sh b/scripts-2026/leangen.sh
+new file mode 100755
+index 0000000..2997420
+--- /dev/null
++++ b/scripts-2026/leangen.sh
+@@ -0,0 +1,10 @@
++#!/bin/bash
++# usage: leangen.sh N -> sail --lean of ../output into $S/leanN, log leangenN.log
++H=$(cd "$(dirname "$0")" && pwd); ROOT=${ROOT:-$(dirname "$H")}
++S=${LOGDIR:-/tmp/x86-regen}; mkdir -p $S
++cd $ROOT/output
++eval $(opam env --switch=sail --set-switch 2>/dev/null)
++mkdir -p $S/lean$1
++timeout 1200 sail --lean --lean-output-dir $S/lean$1 --lean-force-output prelude.sail register_types.sail registers.sail register_accessors.sail opcode_ext.sail memory_accessors.sail init.sail config.sail logging.sail step.sail main.sail > $S/leangen$1.log 2>&1
++echo "leangen-exit=$?"
++grep -v "Deprecated\|Old set syntax" $S/leangen$1.log | sed 's/\x1b\[[0-9;]*m//g' | grep -n "rror\|Internal" -A8 | head -30
+diff --git a/scripts-2026/run.sh b/scripts-2026/run.sh
+new file mode 100755
+index 0000000..9c20a91
+--- /dev/null
++++ b/scripts-2026/run.sh
+@@ -0,0 +1,10 @@
++#!/bin/bash
++# usage: run.sh N  -> runs translator, logs to transformN.log, prints summary
++# ROOT: the sail-x86-from-acl2 tree (default: this script's parent); LOGDIR: log directory.
++H=$(cd "$(dirname "$0")" && pwd); ROOT=${ROOT:-$(dirname "$H")}
++S=${LOGDIR:-/tmp/x86-regen}; mkdir -p $S
++mkdir -p $ROOT/output; cd $ROOT/translator
++timeout ${TRANSFORM_TIMEOUT:-3000} python3 -u transform.py > $S/transform$1.log 2>&1; echo "exit=$?"
++grep -c "^Including\|Translating file\|include-book" $S/transform$1.log
++grep -E "^(Error|KeyError|.*Error:)|^Error:" $S/transform$1.log | tail -3
++tail -4 $S/transform$1.log
+diff --git a/scripts-2026/tc.sh b/scripts-2026/tc.sh
+new file mode 100755
+index 0000000..23b72f6
+--- /dev/null
++++ b/scripts-2026/tc.sh
+@@ -0,0 +1,9 @@
++#!/bin/bash
++# usage: tc.sh N -> sail type-check of ../output, log typecheckN.log
++H=$(cd "$(dirname "$0")" && pwd); ROOT=${ROOT:-$(dirname "$H")}
++S=${LOGDIR:-/tmp/x86-regen}; mkdir -p $S
++cd $ROOT/output
++eval $(opam env --switch=sail --set-switch 2>/dev/null)
++timeout 900 sail prelude.sail register_types.sail registers.sail register_accessors.sail opcode_ext.sail memory_accessors.sail init.sail config.sail logging.sail step.sail main.sail > $S/typecheck$1.log 2>&1
++echo "tc-exit=$?"
++grep -v "Deprecated\|Old set syntax" $S/typecheck$1.log | grep -n "rror" -A12 | head -30
+diff --git a/translator/REGEN-2026-NOTES.md b/translator/REGEN-2026-NOTES.md
+new file mode 100644
+index 0000000..7d830f6
+--- /dev/null
++++ b/translator/REGEN-2026-NOTES.md
+@@ -0,0 +1,153 @@
++# Regenerating the Sail model from current x86isa (2026)
++
++**Target:** ACL2 `master` at `78cd95e` (2026-12-04), `books/projects/x86isa`. The ACL2 sources are unmodified. Every change is in the translator or its hand-written Sail support.
++
++**Rule for changes:** never change semantics silently.
++- When a construct can't be translated faithfully, the translator stops (`sys.exit`), or the generated Sail raises an explicit model error.
++- Every deliberate semantic choice is listed below.
++
++## Hand patches from 2023
++
++`config.toml` now points `patch_folder` at `patches-2026/`, which is empty. The 44 function-level Sail patches in `patches/` were written against x86isa from 2023 and would replace current function bodies, including their signatures. Each one must be re-reviewed against current x86isa before it is reinstated.
++
++The interventions in `manualInterventions.py` are disabled here as stale:
++- `insert_one_byte_nop`
++- the `call_one_byte_nop` override of opcode `#x90`
++
++x86isa now defines `x86-one-byte-nop` itself, and `x86-xchg` already handles `#x90` without REX.B as a NOP.
++
++Still to review in `manualInterventions.py`: the lists of excluded opcodes (`casesToExcludeOneByte` and `casesToExcludeTwoByte`) date from 2023.
++
++## Mechanical ports (no semantic choice)
++
++| Change | Where |
++|---|---|
++| `:dir :utils` now resolves from the x86isa root, not from the current file | `specialTokens.tr_include_book` |
++| `:dir :system` includes are skipped (proof libraries) | same |
++| `halt` and `flags` books are included, because those instructions moved there | `config_patterns.only_translate['top']` |
++| Expression-valued doc strings are ignored | `tr_define`, `tr_defsection` |
++| Bit-struct fields may be of any `<N>bits` width | bitstruct width lookup |
++| Proof, theory and doc events are ignored: `set-case-split-limitations`, `defthm-using-gl`, `assert-event`, `globally-disable`, `push-untouchable`, `defruled(l)`, `add-to-ruleset`, `set-waterfall-parallelism`, `defxdoc+`, `set-rewrite-stack-limit` | `config_function_maps` |
++| `:prepwork` helpers are translated: nested `define`, `defun` and `defund` forms are emitted before the parent; proof-only forms are skipped; any other form stops the translator | `tr_define` |
++| `>=` | `config_function_maps` |
++| Lexer: a single `;` glued to a word (e.g. `(;foo`) is now a comment. Before, it became a symbol and, once a form was flattened for ACL2, commented out the rest of it, which hung the server | `lex_parse.lexLispString` |
++| Keyword arguments whose value is a compound form (e.g. `:regtype (if ...)`) are unwrapped | `apply_fn_inner` |
++| Guards on compound expressions (e.g. `(integerp (/ a b))`) are skipped during type extraction | `SailTypes.dictAddOrInit` |
++| Formal types: `posp` gives `nat`; `(unsigned-byte-p n x)` with a non-literal `n` gives `nat` (`int` if signed) | `SailTypes.parseGuard` |
++| Quoted `'t` and `'nil` are translated like `t` and `nil` (they are self-evaluating) | `transform.transformACL2asttoSail` |
++| Nil resolution aligns tuples that differ by a dropped leading error flag, as `mergeTypes` already does | `SailASTelems.resolveNils` |
++| A `!` in the middle of a name becomes `write_` (e.g. `struct_write_zmmi_size`) | `utils.sanitiseSymbol` |
++| `get-prefixes` is translated from its new book, `get-prefixes.lisp` | `only_translate['x86']` |
++| `!` and `*` inside names become `write_`/`bang_` and `star_`; `|` is stripped, `^` becomes `_pow_`, any other invalid character becomes `_`; a `-` binder becomes `_` | `utils.sanitiseSymbol`, `SailASTelems.sanitiseBindingName` |
++| Names of user-defined functions are shadowed for local binders (e.g. a local `tzcnt` vs the function) | `utils.definedFunctionNames` |
++| A `case` clause on processor mode that lists several modes, or uses `t`, becomes an OR of mode tests | `manualInterventions` (proc-mode hook) |
++| `part-install` with a non-literal `:low` takes the integer path | `tr_part_install` |
++| A b* `(the type x)` binder respects a forced variable type (e.g. the `modr/m` bitfield). The forced type must fit inside the `the` type, otherwise the translator stops | `_bstar_helper` |
++| The operand of `gpr-arith/logic-spec(-N)` is forced to `range(0, 38)`, because XADD passes 38 | `config_patterns.forced_argument_types` |
++| Out-of-slice stub arguments of a numeric non-bits type are widened to `int` | `transform.outOfSliceStub` |
++| x86isa's error helpers (`x86-step-unimplemented`, `x86-illegal-instruction`, `x86-general-protection`, `x86-device-not-available`) moved into `decoding-and-spec-utils`. Their `define`s are excluded so the existing inline-exception translations still apply | `exclude_lisp` |
++
++## Primitive translations (hand-written, checked against the ACL2 definitions)
++
++| ACL2 | Sail translation | ACL2 definition |
++|---|---|---|
++| `logapp size i j` | `loghead(size,i) + j*2^size` | `(+ (loghead size i) (* j (expt 2 size)))` |
++| `logcons b i` | `bfix(b) + 2*i` | `(+ (bfix b) (* 2 (ifix i)))` |
++| `b-not i` | `if i == 1 then 0 else 1` | `:logic (if (zbp i) 1 0)` |
++| `logcdr i`, `logcar i` | `logtail 1 i`, `loghead 1 i` | ihs definitions |
++| `install-bit n v x` | `part-install v x :width 1 :low n` | equal for a bit `v` (its guard) |
++| `member x '(numerals or #.consts)` | `x == e1 \| ... \| x == en` (boolean) | faithful in boolean contexts; Sail type-checking catches any other use |
++| `natp x` / `posp x` | `x >= 0` / `x > 0` | exact when `x` has a numeric Sail type; otherwise the translator stops |
++| `integerp x` | `true` | exact when `x` has a numeric Sail type; otherwise the translator stops |
++| `(prog2$ (acl2::impossible) x)` | model error "impossible case" | any other `prog2$` stops the translator |
++| `expt 2 n` | `pow2(n)` | other bases stop the translator |
++| `pos-fix x` | `if x > 0 then x else 1` | `(if (posp x) x 1)` |
++| `lnfix`, `lifix` | `nfix`, `ifix` | `:logic` definitions |
++| `logappn n1 x1 ... [rest]` | nested `logapp` | expanded as ihs `logappn-fn` does |
++| `mbt p` | `true`, without translating `p` | `p` is proved true under the guard. The `(if (mbt p) ...)` form still emits `assert(p)`, from the 2023 code |
++
++## Deliberate semantic choices (scope)
++
++1. **TLB.** The model's TLB always misses. This is allowed by the ISA, since a TLB may drop entries at any time, but stale-TLB behaviours are not modelled.
++   - The body of `ia32e-la-to-pa` is replaced by its `:logic` branch, `(ia32e-la-to-pa-without-tlb lin-addr r-w-x x86)`, via `config_patterns.replaced_bodies`.
++   - `tlb`, `!tlb` and `fast-alist-free` translate to `()`, so flushes are no-ops.
++2. **New state field `implicit-supervisor-access`.** It is a boolean register, `implicit_supervisor_access` in `prelude.sail`.
++3. **MMX/x87 is out of the slice, as in 2023.** `mmx`, `!mmx` and `mmx-instruction-updates` raise model errors (`opcode_ext.sail`).
++4. **CRC32 is out of the slice.** It is new in x86isa (2026) and absent from Kraken, and its helper `gf2-mod` uses non-structural recursion. `crc32-spec` and `x86-crc32` are excluded, and the instruction raises a model error.
++5. **Segment-register loads through descriptor tables are out of the slice.** This covers MOV and POP to Sreg. `get-segment-descriptor` and `load-segment-reg` raise model errors.
++6. **Untyped MSR helpers.** `valid-msr-addr-p` and `msr-addr-to-index` have `:guard t`. Their argument is forced to `int`; callers pass addresses derived from ECX.
++7. **ZMM accessors are now translated, no longer excluded.** These are `rz256`, `rz512`, `wz256`, `wz512` and `(!)zmmi-size`. `vector-access-type-p` is still excluded, because it is only a guard predicate.
++8. **A `nil` in a numeric position** becomes `undefined : <type>`. An example is an ignorable `mv` component in a branch that doesn't produce it, such as `byte-addr` in BTS/BTR/BTC with a register operand. This over-approximates rather than inventing a value. Each case is logged as `AUDIT:` in the translator log.
++9. **Recursive bit-scan helpers** (`bsr`, `bsf`, `tzcnt`, `lzcnt`) have their return type forced to `nat`. The Lean backend will need termination measures for them.
++
++10. **Instructions the dispatchers name but the slice lacks.** Inside the opcode-dispatch functions, any `x86-*` semantic function that isn't translated becomes a generated stub `unimplemented_<name>` in `auxiliary.sail`. The stub raises the model error "`<NAME>` not in translated slice". Each one is logged as `AUDIT: out-of-slice instruction` (85 in run 50; 85 in run 68). The 2023 opcode-exclusion lists in `manualInterventions.implemented_opcode` still apply on top of this.
++11. **Recursive functions** with no forced return type take one from their `:returns` predicate (natp/posp/unsigned-byte-p give `nat`; integerp/signed-byte-p give `int`; booleanp gives `bool`). Each is logged as `AUDIT: recursive function`. If the predicate isn't recognised, the translator stops.
++12. **Step-function state** (x86isa 2024+). `inhibit-interrupts-one-instruction`, `enable-peripherals` and `handle-exceptions` are boolean registers. `x86-exec-peripherals` (TTY/clock) and `handle-faults` (interrupt servicing) raise model errors. These are only reached outside app-view. **x86isa starts `enable-peripherals` and `handle-exceptions` as t, so a harness running outside app-view must set both to false.**
++13. **System instructions** LTR, SGDT, INVLPG and SWAPGS, among others, are out of slice. They are stubbed, either explicitly or through item 10.
++
++14. **Narrowing to a finite set.** When an `int` or range value flows into a position typed with a finite set (e.g. `{|1, 2, 4, 8|}` operand sizes), the translator emits a call to a generated function `member_check_<k1>_..._<kn>` in `auxiliary.sail`. That function returns its argument if it is one of the `ki`, and otherwise raises the model error "value outside {...}" (`SailMemberCheck`). An inline `match` or `assert` block type-checked, but Sail's Lean rewriter rejected it. Under x86isa's guards this cannot happen.
++15. **The Isla memory hooks (`ext_memory_hooks`) from 2023 are disabled.** They injected extra arguments that only the 2023 patches expected. The memory stack is now translated from x86isa (`rme*`/`wme*`, `rml*`/`wml*`, paging); only `rb`, `wb` and `memi` are hand-written.
++16. **ACL2 `case` with no default**, where the omitted cases are unreachable (BTR/BTS/BTC `reg`, POP Sreg `opcode`), becomes an incomplete Sail `match`. Reaching an omitted case is a Sail match failure, i.e. an explicit error, where ACL2 would return `nil`. Sail reports 2 such warnings.
++
++17. **SSE slice (2026).** The books `logical`, `move-sse`, `padd`, `psub` and `pshuf` are translated. This adds MOVAPS/MOVAPD, MOVUPS/MOVUPD/MOVDQU, MOVDQA, MOVSS/MOVSD, MOVQ/MOVD (XMM), PSHUFD/PSHUFLW/PSHUFHW, PADDx, PSUBx and PAND/PANDN/POR/PXOR/ANDPS/... . The MMX forms in these books call the `mmx` stubs (item 3).
++   - `pshuf-body-gen` is excluded: it is a `:program`-mode generator used only inside the `pshuf-gen` macro, which ACL2 expands.
++   - The 2023 two-byte opcode exclusion list is now **empty**. Anything not in the slice goes through the generic stubs (item 10), so every opcode either runs x86isa's semantics or raises a named model error.
++   - Bare `t`/`nil` arguments to generic stubs are typed `bool`.
++18. **Three-byte opcodes (0F 38, 0F 3A) are out of the slice.** `three-byte-opcode-decode-and-execute` raises a model error. **PSHUFB (0F 38 00), which Kraken implements, is not in x86isa at all**, so Kraken's PSHUFB can't be checked against this model.
++19. **SSE floating-point arithmetic (ADDPS, SUBPS, ...) is still out of the slice.** `fp/arithmetic` bottoms out in `rtl::sse-binary-spec` (ACL2 RTL library rel11, exact rational arithmetic), which the translator does not handle. The `topFP` restriction from 2023 still applies.
++
++## Hand-written memory primitives (`prelude.sail`)
++
++Checked against `linear-memory.lisp` (`rb`, `rb-1`, `wb`, `wb-1`) and `application-level-memory.lisp` (`rvm08`, `wvm08`).
++- **App-view (the configuration used for the Kraken comparison).** Byte `i` of an `n`-byte access is at memory index `n48(addr + i)` and is placed little-endian. This matches `rb-1`/`wb-1`.
++  - **Fixed (2026):** the 2023 code sign-extended the 48-bit address to 52 bits. That gave upper-half canonical addresses (e.g. stack addresses with bit 47 set) a different memory index from x86isa's `n48`.
++  - A non-canonical address raises a model error where ACL2 returns a flag. This is unreachable under the guard `(canonical-address-p (+ -1 n addr))`, which callers establish by checking both ends.
++- **System-view (not yet reviewed, not used).** ACL2 translates every address (`las-to-pas`) before reading or writing anything. The hand-written `wb` translates and writes byte by byte, so a fault part-way through would leave a partial write.
++
++## Lean port of the hand-written prelude (2026)
++
++The Lean output is in `sail-x86-from-acl2/lean`. It uses Sail 0.20.3 `--lean` and lean-sail v6, on Lean v4.29.0.
++- **Memory.** `memi` and `!memi` use lean-sail's `read_ram`/`write_ram` (a sparse byte map), not the Isla `__read_mem`/`__write_mem`. **Reading a byte that was never written raises `OutOfMemoryRange`, where x86isa's memory is total. A harness must load every byte the program reads.**
++- **Loops instead of recursion.** `logcount_int`, `logcount_bits` and `logand_int` are rewritten as loops, so Lean needs no termination proof. Both were checked against Python's `&` and `popcount` (which match ACL2's `logand`/`logcount`) on 200k random values, including negative and over 64-bit ones.
++- **`ash_bits` removed.** Every translated `ash` call is on integers. `ash_bits` used an arithmetic right shift, which would be wrong for unsigned fields.
++
++- **Recursion fuel.** Every self-recursive translated function `f` (16 in total: `bsr`, `bsf`, `tzcnt`, `lzcnt`, the `simd-*-spec` helpers, `pcmpeq`/`pcmpgt`, `movbe-reverse-bytes`, `bitcount8`, the ENTER frame copy, ...) is emitted as a wrapper around `f_fuel(fuel, ...)`, with `termination_measure f_fuel(fuel, ...) = fuel` (`SailFn.pp`, `RECURSION_FUEL = 1024`).
++  - These x86isa recursions are over bit widths, lanes or ENTER's 5-bit nesting level, so their depth is at most 512.
++  - Running out of fuel raises the model error "recursion fuel exhausted in f".
++  - Each one is logged as `AUDIT: recursive function ... given explicit fuel`.
++- The hand-written run loop `x86_run_halt` (`main.sail`) has a `termination_measure` on `maxSteps`. Its stop test is now `maxSteps <= 0`, which is the same as before for every non-negative step count.
++- `logging.sail` uses `x86_print_bits` (via `print_endline`), because lean-sail has no `print_bits`. Logging has no effect on the model's state.
++- **Build.** `lake build` in `sail-x86-from-acl2/lean` builds all 83 modules, with no `sorry`, `axiom`, `partial` or `noncomputable`.
++- **Smoke test.** `lake env lean Smoke.lean` executes ADD/SUB (checking the result and flags), PADDD and PSHUFD, and ADDPS (which raises the out-of-slice error). All results match the Intel SDM.
++
++### What a harness must set up (app-view, 64-bit)
++
++`Smoke.lean` shows all of these.
++- Call `sail_model_init` (registers start as lean-sail `undefined`), then zero the GPRs.
++- Set `app_view` to true. Set `ms_reg`, `fault_reg`, `enable_peripherals`, `handle_exceptions` and `inhibit_interrupts_one_instruction` to false.
++- Set `rflags` to 0x2.
++- Call `initialise_64_bit_mode` (sets EFER.LMA and CS.L).
++- Set **CR4.OSFXSR and CR4.OSXMMEXCPT** (`ctrs[4] |= 0x600`), as Linux does. Otherwise x86isa (correctly) raises #UD on every SSE instruction.
++- Load every memory byte the program reads (see "Memory" above).
++
++## Hand-written addressing helpers (`memory_accessors.sail`)
++
++- **`select_segment_register`: fixed (2026).** It now matches x86isa's `select-segment-register` exactly. The 2023 version chose DS instead of SS for two cases:
++  - `[bp+disp]` (16-bit addressing, R/M 110, Mod 01/10);
++  - SIB base = rBP with Mod 01/10 (32/64-bit addressing).
++
++  In 64-bit mode, DS and SS both have base 0, so only the fault kind for a bad address (#SS vs #GP) was affected.
++- `select_address_size` matches x86isa's `select-address-size`.
++- `address_aligned_p` is translated from x86isa (`top_level_memory.sail`); the hand-written file only declares it.
++- **Not yet re-checked:** the 2023 hand-written `logext`, `floor`, `mod`, `fast-rotate-*` and `merge-*`.
++
++## Known approximations inherited from 2023 (to review)
++
++- `zp x` is translated as `x == 0`. This is exact only for natural-number `x`.
++
++## Status
++
++- Run 107 translates the full slice, with 73 out-of-slice stubs.
++- The Lean model builds and executes (see "Lean port" above).
++- `sail` 0.20.3 type-checks the full model with no errors. The remaining warnings are unused variables and the incomplete matches in item 16.
++Pipeline: scripts-2026/full.sh N  (needs the ACL2 server: cd translator && python3 callACL2.py)
+diff --git a/translator/SailASTelems.py b/translator/SailASTelems.py
+index 6c2b767..0fb8f28 100644
+--- a/translator/SailASTelems.py
++++ b/translator/SailASTelems.py
+@@ -3,6 +3,7 @@ from SailTypes import *
+ import utils
+ 
+ import sys
++import re
+ import os
+ from pathlib import Path
+ 
+@@ -57,6 +58,9 @@ Most AST elements should also implement:
+ ################################################################################
+ 
+ 
++# Fuel for self-recursive functions (see SailFn.pp)
++RECURSION_FUEL = 1024
++
+ class SailASTelem():
+ 	"""
+ 	Superclass for Sail AST elements.
+@@ -162,9 +166,37 @@ class SailFn(SailASTelem):
+ 		sanitisedName = utils.sanitiseSymbol(self.name)
+ 
+ 		typeSig = [f"val {sanitisedName} : {self.getType().pp()}"] if not self.already_declared else []
+-		header = f"function {sanitisedName} ({', '.join([utils.sanitiseSymbol(item.getName(), includeFnNames=True) for item in self.formals])}) ="
++		formalNames = [utils.sanitiseSymbol(item.getName(), includeFnNames=True) for item in self.formals]
++		header = f"function {sanitisedName} ({', '.join(formalNames)}) ="
+ 		body = "\n".join([elem.pp() for elem in self.body])
+ 
++		# Self-recursive functions get explicit fuel, so the Lean backend can
++		# prove termination (`termination_measure` on the fuel).  The x86isa
++		# recursions are over bit widths, lanes or a 5-bit ENTER nesting
++		# level, so their depth is far below RECURSION_FUEL; running out
++		# raises an explicit model error, never a silent result.
++		selfCall = re.compile(r'(?<![A-Za-z0-9_?])' + re.escape(sanitisedName) + r'\(')
++		if selfCall.search(body):
++			fuelName = f"{sanitisedName}_fuel"
++			print(f"AUDIT: recursive function {sanitisedName} given explicit fuel {RECURSION_FUEL} ({fuelName})")
++			fnType = self.getType()
++			fuelType = Sail_t_fn([Sail_t_int()] + list(fnType.getLHS()), fnType.getRHS(), fnType.getEffects())
++			fuelBody = selfCall.sub(f"{fuelName}(fuel - 1, ", body)
++			args = ', '.join(formalNames)
++			wrapperArgs = f"{RECURSION_FUEL}, {args}" if formalNames else f"{RECURSION_FUEL}"
++			fuelFormals = f"fuel, {args}" if formalNames else "fuel"
++			measurePats = ', '.join(['fuel'] + ['_' for _ in formalNames])
++			return "\n".join([
++				f"val {fuelName} : {fuelType.pp()}",
++				f"function {fuelName} ({fuelFormals}) =",
++				f'if fuel <= 0 then x86_model_error("recursion fuel exhausted in {sanitisedName}") else {{',
++				fuelBody,
++				"}",
++				f"termination_measure {fuelName}({measurePats}) = fuel",
++				""] + typeSig + [
++				header,
++				f"{fuelName}({wrapperArgs})"]) + "\n"
++
+ 		return "\n".join(typeSig + [header, body]) + "\n"
+ 
+ class SailHandwrittenFn(SailASTelem):
+@@ -447,7 +479,11 @@ class SailPlaceholderNil(SailASTelem):
+ 	DEFAULT = 1
+ 	BOOL = 2
+ 	UNKNOWN = 3
+-	nilTypes = (DEFAULT, BOOL, UNKNOWN)
++	# A nil in a numeric position (e.g. an ignorable mv component in a branch
++	# that does not produce it).  Translated as `undefined` of that type:
++	# an over-approximation, never an invented concrete value.
++	NUMERIC_UNDEF = 4
++	nilTypes = (DEFAULT, BOOL, UNKNOWN, NUMERIC_UNDEF)
+ 
+ 	def __init__(self, nilType=1):
+ 		super().__init__()
+@@ -461,6 +497,10 @@ class SailPlaceholderNil(SailASTelem):
+ 			self.nilType = SailPlaceholderNil.DEFAULT
+ 		elif isinstance(resolvedType, Sail_t_bool):
+ 			self.nilType = SailPlaceholderNil.BOOL
++		elif isNumeric(resolvedType):
++			self.nilType = SailPlaceholderNil.NUMERIC_UNDEF
++			self.numericType = resolvedType
++			print(f"AUDIT: nil in numeric position translated as undefined : {resolvedType.pp()}")
+ 		else:
+ 			self.nilType = SailPlaceholderNil.UNKNOWN
+ 			# print(f"Warning: tried setting SailPlaceholderNil to invalid type - {resolvedType}, {resolvedType.pp()} - will keep as default")
+@@ -473,6 +513,8 @@ class SailPlaceholderNil(SailASTelem):
+ 			return Sail_t_bool()
+ 		elif self.nilType == SailPlaceholderNil.UNKNOWN:
+ 			return Sail_t_unknown()
++		elif self.nilType == SailPlaceholderNil.NUMERIC_UNDEF:
++			return self.numericType
+ 		else:
+ 			return Sail_t_PlaceholderNil()
+ 
+@@ -488,6 +530,8 @@ class SailPlaceholderNil(SailASTelem):
+ 			return 'false'
+ 		elif self.nilType == SailPlaceholderNil.UNKNOWN:
+ 			return 'None()'
++		elif self.nilType == SailPlaceholderNil.NUMERIC_UNDEF:
++			return f'(undefined : {self.numericType.pp()})'
+ 		else:
+ 			sys.exit("Error: Tried to pp unresolved nil")
+ 
+@@ -817,6 +861,47 @@ class SailUnderScoreLit(SailASTelem):
+ 		return "_"
+ 
+ 
++# Narrowing functions requested by SailMemberCheck: name -> Sail definition text.
++# `memberChecksPending` holds the names used since the last flush (see
++# specialTokens.flushMemberChecks), which emits them into auxiliary.sail.
++memberCheckDefs = {}
++memberChecksPending = set()
++
++class SailMemberCheck(SailASTelem):
++	"""
++	`member_check_<k1>_..._<kn>(e)`: narrows an integer expression to a finite
++	set of integers at runtime; a value outside the set is a model error.
++	Each set gets one generated function in auxiliary.sail.  (An inline
++	`match` or `assert` block was rejected by Sail's Lean rewriter, which
++	loses the narrowing when it lifts blocks out of call arguments.)
++	"""
++	def __init__(self, expr, typ):
++		super().__init__()
++		self.expr = expr
++		self.typ = typ
++		ks = self.typ.members
++		self.fnName = 'member_check_' + '_'.join(str(k).replace('-', 'm') for k in ks)
++		if self.fnName not in memberCheckDefs:
++			t = self.typ.pp()
++			chain = ' else '.join(f'if x == {k} then {k}' for k in ks)
++			memberCheckDefs[self.fnName] = (self.typ,
++				f'val {self.fnName} : int -> {t}\n'
++				f'function {self.fnName}(x) = {chain} else {{ x86_model_error_unit("value outside {t}"); {ks[0]} }}\n')
++		memberChecksPending.add(self.fnName)
++
++	def getType(self):
++		return self.typ
++
++	def getEffects(self, ctx):
++		return self.expr.getEffects(ctx) | {'escape'}
++
++	def getChildrenByPred(self, p):
++		return (({self} if p(self) else set())).union(self.expr.getChildrenByPred(p))
++
++	def pp(self):
++		return f'{self.fnName}({self.expr.pp()})'
++
++
+ class SailIf(SailASTelem):
+ 	"""An `if` statement"""
+ 	def __init__(self, ifTerm, thenTerm, elseTerm):
+@@ -1653,10 +1738,8 @@ def is_acl2_case_match(acl2, match_var=None):
+ def sanitiseBindingName(name):
+ 	# See 'Side Effects and Ignoring Variables' section here:
+ 	# http://www.cs.utexas.edu/users/moore/acl2/manuals/current/manual/?topic=ACL2____B_A2
+-	if name == '-':
+-		# TODO: really ought to fix this as there may be side effects
+-		print(f"Warning: '-' binder for b* not implemented")
+-	if name == '&':
++	if name == '-' or name == '&':
++		# `(- form)`: evaluate form for effect, discard the value -> `let _ = form in`
+ 		# TODO: we really want to use SailUnderScoreLit somehow, but this will do for now
+ 		name = '_'
+ 	if name.startswith('?!'):
+@@ -1819,7 +1902,21 @@ def resolveNils(exprs):
+ 		elif isinstance(e, SailTuple):
+ 			for (j, sub_e) in enumerate(e.getItems()):
+ 				if isinstance(sub_e, SailPlaceholderNil):
+-					otherTypes = [oe.getType().getSubTypes()[j] for oe in otherExprs if isinstance(oe.getType(), Sail_t_tuple)]
++					otherTuples = [oe.getType() for oe in otherExprs if isinstance(oe.getType(), Sail_t_tuple)]
++					n = len(e.getItems())
++					otherTypes = []
++					for t in otherTuples:
++						ts = t.getSubTypes()
++						if len(ts) == n:
++							otherTypes.append(ts[j])
++						# Mirror mergeTypes' error-flag dropping: this tuple has a
++						# leading flag (nil / option(string)) the other lacks
++						elif len(ts) == n - 1 and j >= 1 and (isinstance(e.getItems()[0], SailPlaceholderNil) or isStringOptionType(e.getItems()[0].getType())):
++							otherTypes.append(ts[j - 1])
++						elif len(ts) == n + 1 and isStringOptionType(ts[0]):
++							otherTypes.append(ts[j + 1])
++						else:
++							print(f"Warning: tuple arity mismatch while resolving nils ({n} vs {len(ts)})")
+ 					resolveNilsInner(otherTypes, sub_e)
+ 
+ 		# Otherwise we don't know what to do so don't do anything
+@@ -1902,6 +1999,11 @@ def coerceExpr(expr, typ, exact=True):
+ 	elif isNumeric(etyp) and not isNonnegativeType(etyp) and isinstance(typ, Sail_t_nat):
+ 		fntyp = Sail_t_fn([Sail_t_int()], typ)
+ 		return SailApp(SailHandwrittenFn("nat_of_int", fntyp), [expr])
++	elif isNumeric(etyp) and isinstance(typ, Sail_t_member) and typ.subType == Sail_t_member.INT \
++			and not (isinstance(etyp, Sail_t_member) and set(etyp.members) <= set(typ.members)):
++		# Runtime membership check (the ACL2 guard guarantees membership):
++		# match on the allowed values, model error otherwise.
++		return SailMemberCheck(expr, typ)
+ 	elif isNumeric(etyp) and isRangeType(typ):
+ 		(low, high) = getRangeOfType(typ)
+ 		# Preserve existing constraints on the expression type, e.g. if
+diff --git a/translator/SailTypes.py b/translator/SailTypes.py
+index a845d6f..787e33f 100644
+--- a/translator/SailTypes.py
++++ b/translator/SailTypes.py
+@@ -105,7 +105,12 @@ def dictAddOrInit(d, k, v):
+ 	If k in d
+ 	then add v to eqSet d[k]
+ 	else initialise d[k] to eqSet(v)
++
++	Guards on compound expressions (e.g. `(integerp (/ a b))`) give no type
++	for a variable and are skipped.
+ 	"""
++	if not isinstance(k, str):
++		return
+ 	if k in d:
+ 		d[k].add(v)
+ 	else:
+@@ -223,6 +228,9 @@ def parseGuard(guard):
+ 		if len(guard) != 2: sys.exit(f"Error: guard for natp has unexpected number of elements: {guard}")
+ 		name = guard[1]
+ 		dictAddOrInit(possibilities, name, Sail_t_nat())
++	elif switch.lower() == 'posp':
++		if len(guard) != 2: sys.exit(f"Error: guard for posp has unexpected number of elements: {guard}")
++		dictAddOrInit(possibilities, guard[1], Sail_t_nat())
+ 	elif switch.lower() == 'integerp':
+ 		if len(guard) != 2: sys.exit(f"Error: guard for integerp has unexpected number of elements: {guard}")
+ 		name = guard[1]
+@@ -233,7 +241,10 @@ def parseGuard(guard):
+ 		hiBits = utils.convertLiteral(guard[1])
+ 		signed = (switch.lower() == 'signed-byte-p')
+ 		if hiBits is None or isinstance(hiBits, float) or hiBits <= 0:
++			# Width is not a literal (e.g. `(unsigned-byte-p total-size x)`):
++			# still know x is a natural (resp. an integer)
+ 			print(f"Warning: none-integer value supplied for unsigned-byte-p argument: {guard}")
++			dictAddOrInit(possibilities, name, Sail_t_int() if signed else Sail_t_nat())
+ 		else:
+ 			dictAddOrInit(possibilities, name, Sail_t_bits(hiBits, signed=signed)) # Sail_t_range(0, 2 ^ hiBits - 1))
+ 	elif switch.lower() == 'n01p':
+diff --git a/translator/config_function_maps.py b/translator/config_function_maps.py
+index d163cfe..eeed229 100644
+--- a/translator/config_function_maps.py
++++ b/translator/config_function_maps.py
+@@ -62,6 +62,7 @@ def specialTokens():
+ 		'<': 				num_op_gen('<', Sail_t_bool(), operandType=Sail_t_int(), numOfArgs=2, infix=True),
+ 		'>': 				num_op_gen('>', Sail_t_bool(), operandType=Sail_t_int(), numOfArgs=2, infix=True),
+ 		'<=': 				num_op_gen('<=', Sail_t_bool(), operandType=Sail_t_int(), numOfArgs=2, infix=True),
++		'>=': 				num_op_gen('>=', Sail_t_bool(), operandType=Sail_t_int(), numOfArgs=2, infix=True),
+ 		'and': 				num_op_gen('&', Sail_t_bool(), operandType=Sail_t_bool(), infix=True),
+ 		'or': 				tr_or, # num_op_gen('|', Sail_t_bool(), operandType=Sail_t_bool(), infix=True),
+ 		'logior':			bitwise_op_gen('logior'),
+@@ -73,6 +74,20 @@ def specialTokens():
+ 		'zp': 				tr_zp,
+ 		'part-select': 		tr_part_select,
+ 		'part-install': 	tr_part_install,
++		'install-bit': 		tr_install_bit,
++		'expt': 			tr_expt,
++		'logappn': 			tr_logappn,
++		'acl2::logappn': 	tr_logappn,
++		# lnfix / lifix are nfix / ifix logically (mbe :logic)
++		'lnfix': 			tr_rewrite_gen(1, lambda a: ['nfix', a[0]]),
++		'lifix': 			tr_rewrite_gen(1, lambda a: ['ifix', a[0]]),
++		# TLB (always-miss model): flushes are no-ops
++		'tlb': 				tr_unit,
++		'!tlb': 			tr_unit,
++		'fast-alist-free': 	tr_unit,
++		# ihs: (logcdr i) = (floor (ifix i) 2) = (logtail 1 i); (logcar i) = (loghead 1 i)
++		'logcdr': 			tr_rewrite_gen(1, lambda a: ['logtail', '1', a[0]]),
++		'logcar': 			tr_rewrite_gen(1, lambda a: ['loghead', '1', a[0]]),
+ 		'b*': 				tr_bstar,
+ 		'mv': 				tr_mv,
+ 		'case': 			tr_case,
+@@ -84,9 +99,13 @@ def specialTokens():
+ 		'list': 			tr_list,
+ 		'mv-let': 			tr_mv_let,
+ 		'mbt': 				tr_mbt,
++		'integerp': 			tr_integerp,
++		'natp': 			tr_int_sign_pred_gen('>='),
++		'posp': 			tr_int_sign_pred_gen('>'),
+ 		'cons': 			tr_cons,
+ 		'defbitstruct': 	tr_defbitstruct,
+ 		'er': 				tr_er,
++		'prog2$':			tr_prog2,
+ 		'!!ms-fresh': 		tr_ms_fresh,  # `!!ms-fresh` etc. are macros defined in `decoding-and-spec-utils.lisp`
+ 		'!!fault-fresh': 	tr_fault_fresh,  # Again, macro defined in `decoding-and-spec-utils.lisp`
+ 		'!fault':		tr_fault_fresh,  # TODO: More proper fault handling
+@@ -97,6 +116,7 @@ def specialTokens():
+ 		'aref1': 			tr_aref1,
+ 		'with-output': 		tr_with_output,
+ 		'member-eq': 		tr_member_eq,
++		'member': 			tr_member,
+ 		't':				tr_t,
+ 		'nil':				tr_nil,
+ 		'64-bit-compute-mandatory-prefix-for-two-byte-opcode': 	tr_pe,
+@@ -127,6 +147,18 @@ def specialTokens():
+ 		'defxdoc': 					tr_ignore,
+ 		'defun-nx': 					tr_ignore,
+ 		'defconst': 					tr_ignore,
++		# x86isa 2024+: further proof-, theory- and doc-only events
++		'set-case-split-limitations': 				tr_ignore,
++		'defthm-using-gl': 				tr_ignore,
++		'assert-event': 				tr_ignore,
++		'globally-disable': 				tr_ignore,
++		'push-untouchable': 				tr_ignore,
++		'defruled': 				tr_ignore,
++		'defruledl': 				tr_ignore,
++		'add-to-ruleset': 				tr_ignore,
++		'set-waterfall-parallelism': 				tr_ignore,
++		'defxdoc+': 				tr_ignore,
++		'set-rewrite-stack-limit': 				tr_ignore,
+ 
+ 		# The following ACL2 tokens are functions which return various errors
+ 		'x86-illegal-instruction': 	tr_fault_fresh,
+@@ -167,6 +199,10 @@ def specialTokens():
+ 		'stri',
+ 		'app-view',
+ 		'marking-view',
++		'implicit-supervisor-access',
++		'inhibit-interrupts-one-instruction',
++		'enable-peripherals',
++		'handle-exceptions',
+ 		'os-info'
+ 	]
+ 	for r in register_accessors:
+@@ -192,6 +228,8 @@ def handwritten():
+ 		'signed-byte-p'			: signed_byte_p,
+ 		'not'					: not_fn,
+ 		'logtail'				: logtail_fn,
++		'logapp'				: logapp_fn,
++		'logcons'				: logcons_fn,
+ 		'logcount'				: logcount_fn,
+ 		'logext'				: binary_logext_fn,
+ 		'rgfi'					: rgfi_fn,
+@@ -208,6 +246,8 @@ def handwritten():
+ 		'ms'					: ms_fn,
+ 		'fault'					: fault_fn,
+ 		'b-xor'					: b_xor_fn,
++		'b-not'					: b_not_fn,
++		'pos-fix'				: pos_fix_fn,
+ #		'fast-rotate-left'		: rotate_left_fn,
+ #		'fast-rotate-right'		: rotate_right_fn,
+ 		'merge-2-u64s'			: merge_2_u64s_fn,
+@@ -272,6 +312,22 @@ def unimplemented():
+ 		#	Name					numOfArgs	Type
+ 		# ('vex-decode-and-execute', 6, Sail_t_fn([Sail_t_int()] * 6, Sail_t_unit(), {'escape'})),
+ 		# ('evex-decode-and-execute', 6, Sail_t_fn([Sail_t_int()] * 6, Sail_t_unit(), {'escape'})),
++		# MMX/x87 state is outside the translated slice (as in the 2023 model);
++		# the stubs raise a model error (see handwrittenSupport/opcode_ext.sail).
++		('mmx', 1, Sail_t_fn([Sail_t_int()], Sail_t_bits(64), {'escape'})),
++		('!mmx', 2, Sail_t_fn([Sail_t_int(), Sail_t_bits(64)], Sail_t_unit(), {'escape'})),
++		('mmx-instruction-updates', 0, Sail_t_fn([], Sail_t_unit(), {'escape'})),
++		# Segment-register loading via descriptor tables (MOV/POP Sreg, x86isa
++		# 2024+) is system-level and outside the slice.
++		('get-segment-descriptor', 2, Sail_t_fn([Sail_t_int(), Sail_t_bits(16)], Sail_t_bits(64), {'escape'})),
++		('load-segment-reg', 3, Sail_t_fn([Sail_t_int(), Sail_t_bits(16), Sail_t_bits(64)], Sail_t_unit(), {'escape'})),
++		# LTR (descriptor-table system instructions, x86isa 2024+) are outside the slice
++		('three-byte-opcode-decode-and-execute', 7, Sail_t_fn([Sail_t_int()] + ([Sail_t_bits(48, True)] * 2) + [Sail_t_bitfield("prefixes", 52)] + ([Sail_t_bits(8)] * 2) + [Sail_t_unit()], Sail_t_unit(), {'escape'})),
++		('x86-ltr', 8, Sail_t_fn([Sail_t_int()] + ([Sail_t_bits(48, True)] * 2) + [Sail_t_bits(52)] + ([Sail_t_bits(8)] * 4), Sail_t_unit(), {'escape'})),
++		# Peripherals (TTY, clock) and fault/interrupt servicing (x86isa 2024+) are not modelled
++		('x86-exec-peripherals', 0, Sail_t_fn([], Sail_t_unit(), {'escape'})),
++		('handle-faults', 0, Sail_t_fn([], Sail_t_unit(), {'escape'})),
++		('x86-crc32', 8, Sail_t_fn([Sail_t_int()] + ([Sail_t_bits(48, True)] * 2) + [Sail_t_bits(52)] + ([Sail_t_bits(8)] * 4), Sail_t_unit(), {'escape'})),
+ 		('x86-syscall-app-view', 8, Sail_t_fn([Sail_t_int()] + ([Sail_t_bits(48, True)] * 2) + [Sail_t_bits(52)] + ([Sail_t_bits(8)] * 4), Sail_t_unit(), {'escape'})),
+ 	]
+ 
+@@ -293,7 +349,7 @@ def unimplementedFunctionGen(fnName, numOfArgs, typ=None):
+ 	Helper function for generating unimplemented translation functions.
+ 	"""
+ 	return SailHandwrittenFn(
+-		name=f'unimplemented_{fnName}',
++		name=f'unimplemented_{fnName}'.replace('!', 'bang_'),
+ 		typ=typ)
+ 
+ def loadManualEnv():
+diff --git a/translator/config_patterns.py b/translator/config_patterns.py
+index 727ffcb..929858b 100644
+--- a/translator/config_patterns.py
++++ b/translator/config_patterns.py
+@@ -49,14 +49,37 @@ forced_return_types = {
+ 	'bitcount8': Sail_t_nat(),
+ 	'zf-spec': Sail_t_bits(1),
+ 	'chk-exc-fn' : Sail_t_unit(),
+-	'add-to-*ip': Sail_t_bits(48, signed=True)
++	'add-to-*ip': Sail_t_bits(48, signed=True),
++	# Recursive bit-scan helpers (bit.lisp, :returns natp); recursion needs a declared return type
++	'bsr': Sail_t_nat(), 'bsf': Sail_t_nat(), 'tzcnt': Sail_t_nat(), 'lzcnt': Sail_t_nat(),
++	# Recursive ENTER helper (subroutine.lisp): (mv flg new-rsp x86) with the error flag stripped
++	'x86-enter-copy-nested-frame-pointers': Sail_t_bits(64, signed=True),
+ }
+ 
+ 
++'''
++Replace the ACL2 body of these functions (written as an ACL2 string, parsed by
++the translator) before translation.  Every entry is a deliberate semantic
++choice and must say why it is sound.
++'''
++replaced_bodies = {
++	# x86isa 2024+ caches translations in a TLB (a fast alist in the state).
++	# The :logic branch of ia32e-la-to-pa is exactly the no-TLB walk; we model
++	# a TLB that always misses (permitted by the ISA: a TLB may drop entries
++	# at any time), so stale-TLB behaviours are not modelled.
++	'ia32e-la-to-pa': '(ia32e-la-to-pa-without-tlb lin-addr r-w-x x86)',
++}
++
+ forced_argument_types = {
++	'gpr-arith/logic-spec-1': {'operation': Sail_t_range(0, 38)},	# operation member-set includes *OP-XADD* (38); case has otherwise
++	'gpr-arith/logic-spec-2': {'operation': Sail_t_range(0, 38)},	# operation member-set includes *OP-XADD* (38); case has otherwise
++	'gpr-arith/logic-spec-4': {'operation': Sail_t_range(0, 38)},	# operation member-set includes *OP-XADD* (38); case has otherwise
++	'gpr-arith/logic-spec-8': {'operation': Sail_t_range(0, 38)},	# operation member-set includes *OP-XADD* (38); case has otherwise
+         'wb-1': {'value': Sail_t_int()},
++        'valid-msr-addr-p': {'msr-addr': Sail_t_int()},	# :guard t; callers pass ECX-derived addresses
++        'msr-addr-to-index': {'msr-addr': Sail_t_int()},
+         'canonical-address-p': {'lin-addr': Sail_t_int()},
+-        'gpr-arith/logic-spec': {'operand-size': Sail_t_member([1, 2, 4, 8]), 'dst': Sail_t_bits(64), 'src': Sail_t_bits(64)},
++        'gpr-arith/logic-spec': {'operation': Sail_t_range(0, 38), 'operand-size': Sail_t_member([1, 2, 4, 8]), 'dst': Sail_t_bits(64), 'src': Sail_t_bits(64)},
+         'page-fault-exception': {'addr': Sail_t_bits(48, signed=True), 'err-no': Sail_t_int()},
+ 		'wme-size': {'val': Sail_t_bits(128)},
+ 		'wime-size': {'val': Sail_t_bits(128)},
+@@ -117,6 +140,7 @@ description at start of file for more information.
+ exclude_lisp = {
+ 	# Functions which are used in very few places and would otherwise cause hassle
+ 	'rflags-spec': [
++		['include-book', ACL2String('../utils/utilities')],	# proof/macro helpers only
+ 		['defun', 'power-of-2p-measure'],	# Only used in `defn is-power-of-2p`, which we also ignore
+ 		['defn', 'is-power-of-2p'],			# Only used once: in a `defthm` - we ignore `defthm`s
+ 		['defun', 'find-best-fitting-m'],	# Only used once: in a `defthm'
+@@ -159,7 +183,13 @@ exclude_lisp = {
+ 		['define', 'rip-guard-okp'],
+ 		['defmacro', 'def-inst'],
+ 		['define', 'select-address-size'],
+-		['define', 'select-segment-register']
++		['define', 'select-segment-register'],
++		# x86isa 2024+ moved these error helpers here; they are translated as
++		# inline exceptions by config_function_maps (tr_ms_fresh / tr_fault_fresh)
++		['define', 'x86-step-unimplemented'],
++		['define', 'x86-illegal-instruction'],
++		['define', 'x86-general-protection'],
++		['define', 'x86-device-not-available'],
+ 	],
+ 
+         'dispatch-macros' : [
+@@ -173,13 +203,7 @@ exclude_lisp = {
+ 		['define', 'mmx'],
+ 		['define', '!mmx'],
+ 		['define', 'mmx-instruction-updates'],
+-		['define', 'rz256'],
+-		['define', 'rz512'],
+-		['define', 'vector-access-type-p'],
+-		['define', 'wz256'],
+-		['define', 'wz512'],
+-		['define', 'zmmi-size'],
+-		['define', '!zmmi-size'],
++		['define', 'vector-access-type-p'],	# guard predicate only
+ 		['define', 'unsafe-!undef'],
+ 		['define', 'undef-read-logic'],
+ 		['push-untouchable'],
+@@ -188,6 +212,17 @@ exclude_lisp = {
+ 		['include-raw', ACL2String('register-readers-and-writers-raw.lsp')],
+ 	],
+ 
++	# CRC32 (added to x86isa in 2026) is outside the slice: Kraken lacks it and
++	# its GF(2) polynomial-division helper needs non-structural recursion.
++	# The instruction is stubbed as unimplemented (config_function_maps.py).
++	'pshuf': [
++		['define', 'pshuf-body-gen'],	# :program-mode code generator used only by the pshuf-gen macro (expanded by ACL2)
++	],
++	'bit': [
++		['include-book', ACL2String('crc32-spec')],
++		['def-inst', 'x86-crc32'],
++	],
++
+ 	'syscall': [
+ 		['def-inst', 'x86-syscall-app-view']
+ 	],
+@@ -258,7 +293,7 @@ only_translate = {
+ 		['include-book', ACL2String('three-byte-opcodes-dispatch')],
+ 		['include-book', ACL2String('vex-opcodes-dispatch')],
+ 		['include-book', ACL2String('evex-opcodes-dispatch')],
+-		['define', 'get-prefixes'],
++		['include-book', ACL2String('get-prefixes')],	# x86isa 2024+: get-prefixes moved to its own book
+ 		['define', 'x86-fetch-decode-execute'],
+ 		['make-event'], # Deceptive, but actually the main route into the semantic functions, makes one-byte-opcode-execute
+ 	],
+@@ -280,10 +315,15 @@ only_translate = {
+ 		['include-book', ACL2String('fp/top')],
+ 		['include-book', ACL2String('syscall')],
+ 
+-		['def-inst', 'x86-hlt'],
+-		['def-inst', 'x86-cmc/clc/stc/cld/std'],
+-		['def-inst', 'x86-sahf'],
+-		['def-inst', 'x86-lahf'],
++		# x86isa (2024+) moved these instructions into their own books
++		['include-book', ACL2String('halt')],
++		['include-book', ACL2String('flags')],
++		# 2026: SSE integer and SSE move books (Kraken's SIMD subset)
++		['include-book', ACL2String('logical')],
++		['include-book', ACL2String('move-sse')],
++		['include-book', ACL2String('padd')],
++		['include-book', ACL2String('psub')],
++		['include-book', ACL2String('pshuf')],
+ 
+ 		# The following forms are not included:
+ 		# include-book syscall
+diff --git a/translator/handwrittenSupport/logging.sail b/translator/handwrittenSupport/logging.sail
+index d1f6068..069ec14 100644
+--- a/translator/handwrittenSupport/logging.sail
++++ b/translator/handwrittenSupport/logging.sail
+@@ -1,57 +1,61 @@
+ $ifndef __X86_LOGGING
+ $define __X86_LOGGING
+ 
++/* lean-sail has no print_bits; print_endline exists in every backend. */
++val x86_print_bits : forall 'n. (string, bits('n)) -> unit
++function x86_print_bits(s, b) = print_endline(s + bits_str(b))
++
+ val printState : unit -> unit
+ function printState () = {
+-	print_bits("rax = ", rgfi(0));
+-	print_bits("rbx = ", rgfi(3));
+-	print_bits("rcx = ", rgfi(1));
+-	print_bits("rdx = ", rgfi(2));
+-	print_bits("rsi = ", rgfi(6));
+-	print_bits("rdi = ", rgfi(7));
+-	print_bits("rbp = ", rgfi(5));
+-	print_bits("rsp = ", rgfi(4));
+-	print_bits("r8 = ", rgfi(8));
+-	print_bits("r9 = ", rgfi(9));
+-	print_bits("r10 = ", rgfi(10));
+-	print_bits("r11 = ", rgfi(11));
+-	print_bits("r12 = ", rgfi(12));
+-	print_bits("r13 = ", rgfi(13));
+-	print_bits("r14 = ", rgfi(14));
+-	print_bits("r15 = ", rgfi(15));
++	x86_print_bits("rax = ", rgfi(0));
++	x86_print_bits("rbx = ", rgfi(3));
++	x86_print_bits("rcx = ", rgfi(1));
++	x86_print_bits("rdx = ", rgfi(2));
++	x86_print_bits("rsi = ", rgfi(6));
++	x86_print_bits("rdi = ", rgfi(7));
++	x86_print_bits("rbp = ", rgfi(5));
++	x86_print_bits("rsp = ", rgfi(4));
++	x86_print_bits("r8 = ", rgfi(8));
++	x86_print_bits("r9 = ", rgfi(9));
++	x86_print_bits("r10 = ", rgfi(10));
++	x86_print_bits("r11 = ", rgfi(11));
++	x86_print_bits("r12 = ", rgfi(12));
++	x86_print_bits("r13 = ", rgfi(13));
++	x86_print_bits("r14 = ", rgfi(14));
++	x86_print_bits("r15 = ", rgfi(15));
+ 
+-	print_bits("rflags = ", rflags.bits);
++	x86_print_bits("rflags = ", rflags.bits);
+ 
+-	print_bits("rip = ", read_rip());
++	x86_print_bits("rip = ", read_rip());
+ }
+ 
+ function log_gpr_write(idx) = {
+     match idx {
+-        0 => print_bits("rax = ", rgfi(0)),
+-        1 => print_bits("rcx = ", rgfi(1)),
+-        2 => print_bits("rdx = ", rgfi(2)),
+-        3 => print_bits("rbx = ", rgfi(3)),
+-        4 => print_bits("rsp = ", rgfi(4)),
+-        5 => print_bits("rbp = ", rgfi(5)),
+-        6 => print_bits("rsi = ", rgfi(6)),
+-        7 => print_bits("rdi = ", rgfi(7)),
+-        8 => print_bits("r8 = ", rgfi(8)),
+-        9 => print_bits("r9 = ", rgfi(9)),
+-        10 => print_bits("r10 = ", rgfi(10)),
+-        11 => print_bits("r11 = ", rgfi(11)),
+-        12 => print_bits("r12 = ", rgfi(12)),
+-        13 => print_bits("r13 = ", rgfi(13)),
+-        14 => print_bits("r14 = ", rgfi(14)),
+-        15 => print_bits("r15 = ", rgfi(15))
++        0 => x86_print_bits("rax = ", rgfi(0)),
++        1 => x86_print_bits("rcx = ", rgfi(1)),
++        2 => x86_print_bits("rdx = ", rgfi(2)),
++        3 => x86_print_bits("rbx = ", rgfi(3)),
++        4 => x86_print_bits("rsp = ", rgfi(4)),
++        5 => x86_print_bits("rbp = ", rgfi(5)),
++        6 => x86_print_bits("rsi = ", rgfi(6)),
++        7 => x86_print_bits("rdi = ", rgfi(7)),
++        8 => x86_print_bits("r8 = ", rgfi(8)),
++        9 => x86_print_bits("r9 = ", rgfi(9)),
++        10 => x86_print_bits("r10 = ", rgfi(10)),
++        11 => x86_print_bits("r11 = ", rgfi(11)),
++        12 => x86_print_bits("r12 = ", rgfi(12)),
++        13 => x86_print_bits("r13 = ", rgfi(13)),
++        14 => x86_print_bits("r14 = ", rgfi(14)),
++        15 => x86_print_bits("r15 = ", rgfi(15))
+     }
+ }
+ 
+ function log_rflags_write() = {
+-    print_bits("rflags = ", rflags.bits);
++    x86_print_bits("rflags = ", rflags.bits);
+ }
+ 
+ function log_rip_write() = {
+-    print_bits("rip = ", read_rip());
++    x86_print_bits("rip = ", read_rip());
+ }
+ 
+ function log_memory_read(addr, len, value) = {
+diff --git a/translator/handwrittenSupport/main.sail b/translator/handwrittenSupport/main.sail
+index 7bc3605..33a62eb 100644
+--- a/translator/handwrittenSupport/main.sail
++++ b/translator/handwrittenSupport/main.sail
+@@ -34,7 +34,7 @@ function x86_step_print_halt(haltAddr, printEachStep, printCount, count) = {
+ // Simulates the same ACL2 function
+ val x86_run_halt : (sbits(48), int, bool, bool, int) -> int
+ function x86_run_halt (haltAddr, maxSteps, printEachStep, printCount, count) = {
+-	if maxSteps == 0 then {
++	if maxSteps <= 0 then {
+ 		return count
+ 	} else {
+ 		try {
+@@ -51,6 +51,8 @@ function x86_run_halt (haltAddr, maxSteps, printEachStep, printCount, count) = {
+ 	}
+ }
+ 
++termination_measure x86_run_halt(_, maxSteps, _, _, _) = maxSteps
++
+ // A main function for C compilation
+ val main : unit -> unit
+ function main () = {
+diff --git a/translator/handwrittenSupport/memory_accessors.sail b/translator/handwrittenSupport/memory_accessors.sail
+index 1bf34a6..e9f5fb2 100644
+--- a/translator/handwrittenSupport/memory_accessors.sail
++++ b/translator/handwrittenSupport/memory_accessors.sail
+@@ -70,9 +70,15 @@ function select_segment_register (proc_mode, prefixes, mod_var, r_m, sib) = {
+       101 => 5,
+       _ => {
+           let addr_size : {|2, 4, 8|} = select_address_size(proc_mode, Some(prefixes));
++          /* Exactly x86isa's select-segment-register (decoding-and-spec-utils.lisp,
++           * 2026).  The 2023 version lacked the [bp+disp] case (16-bit) and the
++           * SIB base = rBP case with Mod 01/10 (32/64-bit), choosing DS for them. */
+           if addr_size == 2 then {
+-              if not_bool(mod_var == 0b11) & (r_m == 0b010 | r_m == 0b011) then 2 else 3
+-          } else if (mod_var == 0b01 | mod_var == 0b10) & r_m == 0b101 | not_bool(mod_var == 0b11) & r_m == 0b100 & sib[base] == 0b100 then 2 else 3
++              if (not_bool(mod_var == 0b11) & (r_m == 0b010 | r_m == 0b011))
++                 | ((mod_var == 0b01 | mod_var == 0b10) & r_m == 0b110) then 2 else 3
++          } else if ((mod_var == 0b01 | mod_var == 0b10) & r_m == 0b101)
++                  | (not_bool(mod_var == 0b11) & r_m == 0b100 & sib[base] == 0b100)
++                  | ((mod_var == 0b01 | mod_var == 0b10) & r_m == 0b100 & sib[base] == 0b101) then 2 else 3
+       }
+     }
+ }
+diff --git a/translator/handwrittenSupport/opcode_ext.sail b/translator/handwrittenSupport/opcode_ext.sail
+index 7efca24..8c6a53b 100644
+--- a/translator/handwrittenSupport/opcode_ext.sail
++++ b/translator/handwrittenSupport/opcode_ext.sail
+@@ -78,4 +78,41 @@ function ext_evex_0f3a_execute(proc_mode, start_rip, temp_rip, prefixes, rex_byt
+ val unimplemented_x86_syscall_app_view : (proc_mode, sbits(48), sbits(48), bits(52), bits(8), bits(8), bits(8), bits(8)) -> unit
+ function unimplemented_x86_syscall_app_view (_, _, _, _, _, _, _, _) = throw(Syscall())
+ 
++
++/* MMX register state is not modelled (outside the translated slice). */
++val unimplemented_mmx : int -> bits(64)
++function unimplemented_mmx(_) = x86_model_error("MMX registers not modelled")
++
++val unimplemented_bang_mmx : (int, bits(64)) -> unit
++function unimplemented_bang_mmx(_, _) = x86_model_error("MMX registers not modelled")
++
++val unimplemented_mmx_instruction_updates : unit -> unit
++function unimplemented_mmx_instruction_updates() = x86_model_error("MMX registers not modelled")
++
++/* CRC32 (x86isa 2026) is outside the translated slice. */
++val unimplemented_x86_crc32 : (proc_mode, sbits(48), sbits(48), bits(52), bits(8), bits(8), bits(8), bits(8)) -> unit
++function unimplemented_x86_crc32 (_, _, _, _, _, _, _, _) = x86_model_error("CRC32 not modelled")
++
++/* Segment-register loads through descriptor tables are not modelled. */
++val unimplemented_get_segment_descriptor : (int, bits(16)) -> bits(64)
++function unimplemented_get_segment_descriptor(_, _) = x86_model_error("segment descriptor loads not modelled")
++
++val unimplemented_load_segment_reg : (int, bits(16), bits(64)) -> unit
++function unimplemented_load_segment_reg(_, _, _) = x86_model_error("segment descriptor loads not modelled")
++
++val unimplemented_x86_ltr : (proc_mode, sbits(48), sbits(48), bits(52), bits(8), bits(8), bits(8), bits(8)) -> unit
++function unimplemented_x86_ltr (_, _, _, _, _, _, _, _) = x86_model_error("LTR not modelled")
++
++/* Three-byte opcodes (0F 38 xx, 0F 3A xx) are out of the slice (2026). Kraken's
++ * only three-byte instruction, PSHUFB, is not in x86isa. */
++val unimplemented_three_byte_opcode_decode_and_execute : (proc_mode, sbits(48), sbits(48), prefixes, bits(8), bits(8), unit) -> unit
++function unimplemented_three_byte_opcode_decode_and_execute (_, _, _, _, _, _, _) = x86_model_error("three-byte opcodes (0F 38 / 0F 3A) not in translated slice")
++
++/* Peripherals and fault servicing (x86isa 2024+) are not modelled. */
++val unimplemented_x86_exec_peripherals : unit -> unit
++function unimplemented_x86_exec_peripherals() = x86_model_error("peripherals not modelled")
++
++val unimplemented_handle_faults : unit -> unit
++function unimplemented_handle_faults() = x86_model_error("fault servicing not modelled")
++
+ $endif
+diff --git a/translator/handwrittenSupport/prelude.sail b/translator/handwrittenSupport/prelude.sail
+index db136d6..74fa996 100644
+--- a/translator/handwrittenSupport/prelude.sail
++++ b/translator/handwrittenSupport/prelude.sail
+@@ -66,6 +66,10 @@ union exception = {
+ val x86_model_error : forall ('a : Type). string -> 'a
+ function x86_model_error(msg) = throw(Emsg("Model error: " + msg))
+ 
++// Monomorphic variant, for positions where the result type cannot be inferred
++val x86_model_error_unit : string -> unit
++function x86_model_error_unit(msg) = throw(Emsg("Model error: " + msg))
++
+ val x86_fault : forall ('a : Type). string -> 'a
+ function x86_fault(msg) = throw(Emsg("Fault: " + msg))
+ 
+@@ -194,6 +198,14 @@ function b_xor (i, j) = {
+ 		else if j == 0 then 1 else 0
+ }
+ 
++// b-not (ihs/basic-definitions): :logic (if (zbp i) 1 0), zbp i <=> (bfix i) = 0
++val b_not : int -> int
++function b_not (i) = if i == 1 then 0 else 1
++
++// pos-fix (ACL2): (if (posp x) x 1)
++val pos_fix : int -> int
++function pos_fix (x) = if x > 0 then x else 1
++
+ val in_list : (string, list(string)) -> bool
+ function in_list (x, xs) = match xs {
+ 	y :: ys => if x == y then true else in_list(x, ys),
+@@ -273,6 +285,22 @@ function logtail_bits (pos, x) = x[('n - 1) .. pos]
+ 
+ overload logtail = {logtail_bits, logtail_int}
+ 
++/*-----------------------------------------------------------------*/
++/*
++`logapp size i j` concatenates the low `size` bits of i below j.
++
++See: https://www.cs.utexas.edu/users/moore/acl2/manuals/current/manual/?topic=ACL2____LOGAPP
++*/
++val logapp : forall 'n, 'n >= 0. (int('n), int, int) -> int
++function logapp (size, i, j) = loghead_int(size, i) + j * pow2(size)
++
++// ACL2: (logcons b i) = (+ (bfix b) (* 2 (ifix i)))
++val logcons_int : (int, int) -> int
++function logcons_int (b, i) = (if b == 1 then 1 else 0) + 2 * i
++val logcons_bits : (bits(1), int) -> int
++function logcons_bits (b, i) = unsigned(b) + 2 * i
++overload logcons = {logcons_bits, logcons_int}
++
+ /*-----------------------------------------------------------------*/
+ /*
+ "For a nonnegative integer i and an integer j, (logbitp i j) is a
+@@ -333,19 +361,6 @@ function lognot_int x = negate(x) - 1
+ 
+ overload lognot = {not_vec, lognot_int}
+ 
+-val logcount_int : (int) -> int
+-function logcount_int(x) =
+-	if x == 0 then 0 else
+-	if x < 0  then logcount_int(lognot(x)) else
+-	if isEven (x)
+-		then logcount_int (shr_int (x, 1))
+-		else logcount_int (shr_int (x, 1)) + 1
+-
+-val logcount_bits : forall 'n, 'n >= 0. (bits('n)) -> int
+-function logcount_bits (x) = logcount_int(unsigned(x))
+-
+-overload logcount = {logcount_bits, logcount_int}
+-
+ /*-----------------------------------------------------------------*/
+ /*
+ floor
+@@ -364,6 +379,30 @@ function floor2 (i, j) = {
+ 	else tdiv - 1
+ }
+ 
++val logcount_int : (int) -> int
++/* ACL2 logcount: number of 1 bits of x >= 0, of 0 bits of x < 0.
++ * Written as a loop (not recursion) so the Lean output needs no termination proof. */
++function logcount_int(x) = {
++	var y : int = if x < 0 then lognot_int(x) else x;
++	var c : int = 0;
++	while y > 0 do {
++		if not_bool(isEven(y)) then c = c + 1;
++		y = floor2(y, 2)
++	};
++	c
++}
++
++val logcount_bits : forall 'n, 'n >= 0. (bits('n)) -> int
++function logcount_bits (x) = {
++	var c : int = 0;
++	foreach (i from 0 to (length(x) - 1)) {
++		if x[i] == bitone then c = c + 1
++	};
++	c
++}
++
++overload logcount = {logcount_bits, logcount_int}
++
+ /*-----------------------------------------------------------------*/
+ /*
+ logand
+@@ -381,15 +420,22 @@ See: http://www.cs.utexas.edu/users/moore/acl2/manuals/current/manual/?topic=COM
+ */
+ 
+ val logand_int : (int, int) -> int
+-function logand_int (i, j) =
+-	if i == 0 then 0 else
+-	if j == 0 then 0 else
+-	if i == -1 then j else
+-	if j == -1 then i else
+-	let x = 2 * (logand_int (floor2 (i, 2), (floor2 (j, 2)))) in
+-	x + (	if isEven (i) then 0 else
+-			if isEven (j) then 0 else
+-			1)
++/* Bit by bit, low to high, until both remaining parts are 0 or -1 (all
++ * remaining bits equal).  If both are -1 the result has ones from bit p
++ * upwards, i.e. adds -p.  A loop, so the Lean output needs no termination proof. */
++function logand_int (i, j) = {
++	var a : int = i;
++	var b : int = j;
++	var r : int = 0;
++	var p : int = 1;
++	while not_bool((a == 0 | a == -1) & (b == 0 | b == -1)) do {
++		if not_bool(isEven(a)) & not_bool(isEven(b)) then r = r + p;
++		a = floor2(a, 2);
++		b = floor2(b, 2);
++		p = 2 * p
++	};
++	if a == -1 & b == -1 then r - p else r
++}
+ 
+ overload logand = {and_vec, logand_int}
+ 
+@@ -454,11 +500,8 @@ See: http://www.cs.utexas.edu/users/moore/acl2/manuals/current/manual/?topic=COM
+ 
+ TODO: check this implementation matches the spec
+ */
+-val ash_bits : forall 'n, 'n >= 0. (bits('n), int) -> bits('n)
+-function ash_bits (i, c) =
+-	if c == 0 then i else
+-	if c > 0 then	sail_shiftleft(i, c)
+-	else			sail_arith_shiftright(i, negate(c))
++/* (2026) ash_bits removed: every translated `ash` is on integers, and an
++ * arithmetic right shift of a bitvector is wrong for unsigned fields. */
+ 
+ val ash_left_int : forall 'x 'n, 'n >= 0. (int('x), int('n)) -> int('x * (2 ^ 'n))
+ function ash_left_int (x, n) = x * pow2(n)
+@@ -469,7 +512,7 @@ function ash_int (i, c) =
+ 	if c > 0 then	_shl_int(i, c)
+ 	else			_shr_int(i, negate(c))
+ 
+-overload ash = {ash_bits, ash_left_int, ash_int}
++overload ash = {ash_left_int, ash_int}
+ 
+ /*-----------------------------------------------------------------*/
+ /*
+@@ -600,14 +643,19 @@ Reading from and writing to memory
+ 
+ val log_memory_read : forall 'addr_width 'n, 'addr_width > 0 & 'n > 0. (bits('addr_width), int('n), bits(8 * 'n)) -> unit
+ 
+-// TODO: Rename these
++/* Byte memory (2026): lean-sail's `read_ram`/`write_ram`, which keep a sparse
++ * byte map in the Lean state.  Reading a byte that was never written raises
++ * lean-sail's `OutOfMemoryRange`: a harness must load every byte the program
++ * reads (x86isa's memory is total).  The 2023 Isla primitives `__read_mem` and
++ * `__write_mem` have no Lean implementation. */
++val x86_read_ram = impure {lean: "read_ram", _: "read_ram"} : forall 'n 'm, 'n >= 0 & 'm >= 0.
++  (int('m), int('n), bits('m), bits('m)) -> bits(8 * 'n)
++val x86_write_ram = impure {lean: "write_ram", _: "write_ram"} : forall 'n 'm, 'n >= 0 & 'm >= 0.
++  (int('m), int('n), bits('m), bits('m), bits(8 * 'n)) -> unit
++
+ val memi : forall 'addr_width, 'addr_width > 0. (bits('addr_width)) -> bits(8)
+ function memi (addr) = {
+-	result = __read_mem( Read_plain,					// Read type
+-					64,							// Address size
+-					sail_mask(64, addr),	// Address to read
+-					1							// Number of bytes to read
+-				);
++	let result : bits(8) = x86_read_ram(64, 1, sail_zeros(64), sail_mask(64, addr));
+ 	log_memory_read(addr, 1, result);
+ 	result
+ }
+@@ -616,18 +664,7 @@ val log_memory_write : forall 'addr_width 'n, 'addr_width > 0 & 'n > 0. (bits('a
+ 
+ val bang_memi : forall 'addr_width, 'addr_width > 0. (bits('addr_width), bits(8)) -> unit
+ function bang_memi (addr, valToWrite) = {
+-	dummy = 
+-		__write_mem_ea(	Write_plain,				// Write type
+-						64,							// Address size
+-						sail_mask(64, addr),	// Address to write to (0 here)
+-						1);							// Number of bytes to write
+-	dummy2 =
+-		__write_mem(Write_plain,					// Write type
+-					64,								// Address size
+-					sail_mask(64, addr),		// Address to write to (0 here)
+-					1,								// Number of bytes to write
+-					valToWrite	// Value to write
+-					);
++	x86_write_ram(64, 1, sail_zeros(64), sail_mask(64, addr), valToWrite);
+ 	log_memory_write(addr, 1, valToWrite);
+ }
+ 
+@@ -644,6 +681,17 @@ scattered function __SetConfig
+ register app_view : bool
+ register marking_view : bool
+ 
++// x86isa (2024+) state field: when true, address translation treats every
++// access as an implicit supervisor access (initially false in x86isa).
++register implicit_supervisor_access : bool
++// x86isa (2024+) state fields used by x86-fetch-decode-execute.  NB x86isa
++// initialises enable-peripherals and handle-exceptions to t; peripherals and
++// fault servicing are not modelled (stubs raise model errors), so harnesses
++// running outside app-view must set both to false.
++register inhibit_interrupts_one_instruction : bool
++register enable_peripherals : bool
++register handle_exceptions : bool
++
+ /* Register logging helpers */
+ register log_register_writes : bool
+ 
+@@ -682,7 +730,7 @@ function rb (n, addr, access_kind) = {
+     if not_bool(canonical_address_p(signed(addr) + offset)) then x86_model_error("rb: non-canonical address");
+     let lin_addr : bits(48) = add_bits_int(sail_mask_signed(48, addr), offset);
+     let phys_addr : bits(52) =
+-      if app_view then sail_mask_signed(52, lin_addr) else ia32e_la_to_pa(lin_addr, access_kind)
++      if app_view then sail_zero_extend(lin_addr, 52) /* x86isa rvm08/wvm08: (memi (n48 addr)) */ else ia32e_la_to_pa(lin_addr, access_kind)
+     in
+     result[((8 * offset) + 7) .. (8 * offset)] = memi(phys_addr)
+   };
+@@ -699,7 +747,7 @@ function wb (n, addr, access_kind, value) = {
+     };
+     let lin_addr : bits(48) = add_bits_int(sail_mask_signed(48, addr), offset);
+     let phys_addr : bits(52) =
+-      if app_view then sail_mask_signed(52, lin_addr) else ia32e_la_to_pa(lin_addr, access_kind)
++      if app_view then sail_zero_extend(lin_addr, 52) /* x86isa rvm08/wvm08: (memi (n48 addr)) */ else ia32e_la_to_pa(lin_addr, access_kind)
+     in
+     bang_memi(phys_addr, value[((8 * offset) + 7) .. (8 * offset)])
+   };
+diff --git a/translator/handwritten_tokens.py b/translator/handwritten_tokens.py
+index 3435f0e..50c5a09 100644
+--- a/translator/handwritten_tokens.py
++++ b/translator/handwritten_tokens.py
+@@ -59,6 +59,14 @@ def loghead_fn(args, _):
+ 		retType = Sail_t_int()
+ 	return SailHandwrittenFn('loghead', Sail_t_fn([getType(args[0]), argType], retType))
+ 
++logapp_fn = SailHandwrittenFn(
++				'logapp',
++				Sail_t_fn([Sail_t_nat(), Sail_t_int(), Sail_t_int()], Sail_t_int()))
++
++logcons_fn = SailHandwrittenFn(
++				'logcons',
++				Sail_t_fn([Sail_t_int(), Sail_t_int()], Sail_t_int()))
++
+ logtail_fn = SailHandwrittenFn(
+ 				'logtail',
+ 				Sail_t_fn([Sail_t_int(), Sail_t_int()], Sail_t_int()))
+@@ -315,6 +323,10 @@ b_xor_fn = SailHandwrittenFn(
+ 	Sail_t_fn([Sail_t_int(), Sail_t_int()], Sail_t_int(), {'escape'})
+ )
+ 
++b_not_fn = SailHandwrittenFn('b_not', Sail_t_fn([Sail_t_int()], Sail_t_int()))
++
++pos_fix_fn = SailHandwrittenFn('pos_fix', Sail_t_fn([Sail_t_int()], Sail_t_int()))
++
+ def rotate_left_fn(args, _):
+ 	if isinstance(args[0], SailApp) and args[0].getFn().getName() == 'unsigned':
+ 		arg = args[0].getActuals()[0]
+diff --git a/translator/lex_parse.py b/translator/lex_parse.py
+index f012877..00ad61c 100644
+--- a/translator/lex_parse.py
++++ b/translator/lex_parse.py
+@@ -202,7 +202,23 @@ def lexLispString(rawLisp):
+ 		nlSplit.extend(toAdd)
+ 
+ 	# Remove extraneous empty strings
+-	return [x for x in nlSplit if x != '']
++	tokens = [x for x in nlSplit if x != '']
++
++	# Split a single-semicolon line comment glued to the following word
++	# (e.g. `(;foo bar`), outside strings, so the comment parser sees `;`.
++	# Otherwise `;foo` becomes a symbol and, when a form is flattened onto one
++	# line for the ACL2 server, comments out the rest of the form.
++	result = []
++	inString = False
++	for t in tokens:
++		if isinstance(t, str) and t == '"':
++			inString = not inString
++		if not inString and isinstance(t, str) and t.startswith(';') and t not in (';', ';;'):
++			rest = t.lstrip(';')
++			result.extend([';' * (len(t) - len(rest)) if len(t) - len(rest) <= 2 else ';;', rest] if rest else [t])
++		else:
++			result.append(t)
++	return result
+ 
+ def lexLispFile(file):
+ 	"""
+diff --git a/translator/manualInterventions.py b/translator/manualInterventions.py
+index e750270..4f1de55 100644
+--- a/translator/manualInterventions.py
++++ b/translator/manualInterventions.py
+@@ -149,7 +149,11 @@ def implemented_opcode(ACL2ast, env):
+ 	# Note #3:	Floating point opcodes we implement: 16, 17, 18, 19, 20, 21,
+ 	#           22, 23, 40, 41, 111, 127, 198
+ 	# Note #4:  56 and 58 are the three-byte opcode escape codes
+-	casesToExcludeTwoByte = [42, 44, 45, 46, 47, 56, 58, 81, 84, 85, 86, 87, 88, 89, 90, 92, 93, 94, 95, 116, 174, 188, 194, 199, 215, 219, 223, 235, 239]
++	# 2026: the 2023 list was
++	#   [42, 44, 45, 46, 47, 56, 58, 81, 84, 85, 86, 87, 88, 89, 90, 92, 93, 94, 95, 116, 174, 188, 194, 199, 215, 219, 223, 235, 239]
++	# It is now empty: instructions missing from the slice become explicit
++	# out-of-slice stubs (transform.outOfSliceStub), so no hand-kept list is needed.
++	casesToExcludeTwoByte = []
+ 
+ 	if env.getDefineSlot().lower() in ['one-byte-opcode-execute', 'two-byte-opcode-execute'] and \
+ 			is_acl2_case_match(ACL2ast, match_var='opcode'):
+@@ -162,7 +166,7 @@ def implemented_opcode(ACL2ast, env):
+ 
+ 		# Exclude the opcodes listed above
+ 		newACL2ast = ACL2ast[:2] + [case for case in ACL2ast[2:-1] if int(case[0]) not in casesToExclude] + [ACL2ast[-1]]
+-		sailAST, env, _ = specialTokens.tr_case(newACL2ast, env, caseOverride=call_one_byte_nop)
++		sailAST, env, _ = specialTokens.tr_case(newACL2ast, env)  # call_one_byte_nop override stale (see insert_one_byte_nop)
+ 
+ 		# Make the missing opcodes throw exceptions
+ 		matchesList = sailAST[0].getMatches()
+@@ -380,15 +384,25 @@ def proc_mode_hooks(ACL2ast, env):
+ 				rest = clauses[1:]
+ 				if not is_acl2_list(clause, min_len=2):
+ 					return (None, env)
+-				is_proc_mode_const = (isinstance(clause[0], str) and getConstName(clause[0].lower()) in hooks)
+-				is_proc_mode_num = (isinstance(clause[0], str) and clause[0].isdecimal() and 0 <= int(clause[0]) and int(clause[0]) <= 4)
+-				is_wildcard = is_acl2_symbol(clause[0], 'otherwise')
++				def mode_of(k):
++					if isinstance(k, str) and getConstName(k.lower()) in hooks:
++						return getConstName(k.lower())
++					if isinstance(k, str) and k.isdecimal() and 0 <= int(k) <= 4:
++						return proc_modes[int(k)]
++					return None
++				# A clause key is a mode or a list of modes (`((m1 m2) rhs)`)
++				keys = [k for k in clause[0] if isinstance(k, str)] if isinstance(clause[0], list) else [clause[0]]
++				modes = [mode_of(k) for k in keys]
++				is_mode_clause = len(modes) > 0 and all(m is not None for m in modes)
++				is_wildcard = is_acl2_symbol(clause[0], 'otherwise') or is_acl2_symbol(clause[0], 't')
+ 				(clause_rhs, env, _) = transform.transformACL2asttoSail(clause[1], env)
+-				if is_proc_mode_const or is_proc_mode_num:
+-					proc_mode = getConstName(clause[0].lower()) if is_proc_mode_const else proc_modes[int(clause[0])]
+-					fnName = hooks[proc_mode]
++				if is_mode_clause:
+ 					fnTyp = Sail_t_fn([handwritten_tokens.proc_mode_typ], Sail_t_bool())
+-					call = SailApp(SailHandwrittenFn(fnName, fnTyp), match_exp)
++					calls = [SailApp(SailHandwrittenFn(hooks[m], fnTyp), match_exp) for m in modes]
++					call = calls[0]
++					orFn = SailHandwrittenFn('|', Sail_t_fn([Sail_t_bool(), Sail_t_bool()], Sail_t_bool()), infix=True)
++					for c in calls[1:]:
++						call = SailApp(fn=orFn, actuals=[call, c], infix=True)
+ 					if len(rest) == 0:
+ 						return (clause_rhs, env)
+ 					else:
+@@ -480,10 +494,10 @@ interventionsList = [
+ 	ext_opcode_hooks,
+ 	get_prefixes_flag,
+ 	proc_mode_hooks,
+-	ext_memory_hooks,
++	# ext_memory_hooks,  # disabled 2026: injected Isla-oriented extra args matched by 2023 hand patches; memory now translated from x86isa
+ 	push_and_pop_errors,
+ 	x86_hlt_return_type,
+-	insert_one_byte_nop,
++	# insert_one_byte_nop,  # stale: x86isa 2024+ defines x86-one-byte-nop and x86-xchg handles #x90 itself
+ 	seg_descriptor_type,
+ 	div_type,
+ 	chk_exc_fn_type,
+diff --git a/translator/patches-2026/.keep b/translator/patches-2026/.keep
+new file mode 100644
+index 0000000..e69de29
+diff --git a/translator/specialTokens.py b/translator/specialTokens.py
+index bd3517a..2a181ac 100644
+--- a/translator/specialTokens.py
++++ b/translator/specialTokens.py
+@@ -6,6 +6,7 @@ import config_patterns
+ import handwritten_tokens
+ 
+ import os
++import re
+ import sys
+ 
+ '''
+@@ -260,8 +261,17 @@ def tr_include_book(ACL2ast, env):
+ 	else:
+ 		keywordDir = keywordDirs[0]
+ 		if keywordDir == ':utils':
+-			thisPath = '../utils'
++			# Resolve relative to the x86isa root, not the current file: newer
++			# x86isa books outside machine/ also use `:dir :utils`.
++			machineDir = os.path.dirname(os.path.abspath(env.config.top_level_file))
++			thisPath = os.path.normpath(os.path.join(machineDir, '..', 'utils'))
+ 			thisFile = ACL2ast[1].getString()
++		elif keywordDir == ':system':
++			# ACL2 system books (proof libraries, bitops) are not part of
++			# the x86 semantics; anything the model really needs from them
++			# surfaces later as a token lookup failure.
++			print(f"Skipping `include` of system book: {ACL2ast[1].getString()}")
++			return [None], env, len(ACL2ast)
+ 		else:
+ 			sys.exit(f"Error: unknown :dir - {keywordDir}")
+ 
+@@ -350,7 +360,7 @@ def tr_defsection(ACL2ast, env):
+ 	keywords, remainder = _extractAllKeywords(ACL2ast, failOnRedef=False)
+ 	for kw in [':short', ':long']:
+ 		if kw.upper() in keywords:
+-			SailAST.extend([ACL2Comment(comment.getString()) for comment in keywords[kw.upper()]])
++			SailAST.extend([ACL2Comment(comment.getString()) for comment in keywords[kw.upper()] if hasattr(comment, 'getString')])  # docs built by expressions are dropped
+ 
+ 	# Remove the first two items ('defsection name') from the AST with
+ 	# keywords removed
+@@ -519,6 +529,48 @@ def _parseFormals(fnFormals, mode, env):
+ 		sys.exit(f"Error: unrecognised formal parsing mode {mode}")
+ 
+ 
++def _mentionsSymbol(ast, name):
++	if isinstance(ast, str):
++		return ast.lower() == name.lower()
++	if isinstance(ast, list):
++		return any(_mentionsSymbol(a, name) for a in ast)
++	return False
++
++def _returnTypeFromReturns(returnsOpt, fnName):
++	"""
++	Sail return type for a recursive function from its `:returns` spec,
++	`(name pred ...)`: natp/posp/(unsigned-byte-p ..) -> nat,
++	integerp/(signed-byte-p ..) -> int, booleanp -> bool.  Anything else
++	aborts (add an entry to config_patterns.forced_return_types).
++	"""
++	spec = None
++	if isinstance(returnsOpt, list) and len(returnsOpt) >= 1:
++		spec = [x for x in returnsOpt[0] if not isinstance(x, (NewLine, ACL2Comment))] if isinstance(returnsOpt[0], list) else None
++	pred = spec[1] if spec is not None and len(spec) >= 2 else None
++	head = (pred if isinstance(pred, str) else pred[0] if isinstance(pred, list) and pred and isinstance(pred[0], str) else '').lower()
++	if head in ('natp', 'posp', 'unsigned-byte-p'):
++		return Sail_t_nat()
++	if head in ('integerp', 'signed-byte-p'):
++		return Sail_t_int()
++	if head == 'booleanp':
++		return Sail_t_bool()
++	sys.exit(f"Error: recursive function {fnName} needs a forced return type (config_patterns.forced_return_types); :returns = {returnsOpt}")
++
++_memberChecksEmitted = set()
++def flushMemberChecks(env):
++	"""Emit narrowing functions used by the define just translated into
++	auxiliary.sail, and make the current file include auxiliary.sail."""
++	import SailASTelems
++	if not SailASTelems.memberChecksPending:
++		return
++	for name in sorted(SailASTelems.memberChecksPending):
++		if name not in _memberChecksEmitted:
++			_memberChecksEmitted.add(name)
++			(typ, text) = SailASTelems.memberCheckDefs[name]
++			env.addToAuxiliary([SailPatchedDefinition(name, Sail_t_fn([Sail_t_int()], typ, {'escape'}), text)])
++	env.auxiliaryInclude.add(utils.sanitiseSymbol(env.getFile()))
++	SailASTelems.memberChecksPending.clear()
++
+ def tr_define(ACL2ast, env):
+ 	"""
+ 	Function definitions (via `define` or `defun`) are one of the more
+@@ -561,7 +613,29 @@ def tr_define(ACL2ast, env):
+ 
+ 	for kw in [':short', ':long']:
+ 		if kw.upper() in extendedOpts:
+-			SailAST.extend([ACL2Comment(comment.getString()) for comment in extendedOpts[kw.upper()]])
++			SailAST.extend([ACL2Comment(comment.getString()) for comment in extendedOpts[kw.upper()] if hasattr(comment, 'getString')])
++
++	# `:prepwork` may introduce helper functions used by the body: translate
++	# those (they are emitted before this function).  Proof-only forms are
++	# skipped; anything else aborts so nothing semantic is silently dropped.
++	if ':prepwork'.upper() in extendedOpts:
++		proofOnly = {'local', 'in-theory', 'defthm', 'defthmd', 'defrule', 'defrulel', 'defruled', 'defthm-signed-byte-p', 'defthm-unsigned-byte-p'}
++		for prepForms in extendedOpts[':prepwork'.upper()]:
++			if not isinstance(prepForms, list):
++				sys.exit(f"Error: unexpected :prepwork value {pp_acl2(prepForms)}")
++			for form in prepForms:
++				if isinstance(form, (NewLine, ACL2Comment)):
++					continue
++				head = form[0].lower() if isinstance(form, list) and len(form) > 0 and isinstance(form[0], str) else None
++				if head in proofOnly or env.try_lookup(head) is tr_ignore:
++					continue
++				elif head in ('define', 'defun', 'defund'):
++					outerSlot = env.defineSlot
++					(prepSail, env, _) = transform.transformACL2asttoSail(form, env)
++					env.setDefineSlot(outerSlot)
++					SailAST.extend([x for x in prepSail if x is not None])
++				else:
++					sys.exit(f"Error: unsupported :prepwork form {pp_acl2(form)}")
+ 
+ 	guardTypes = {}
+ 	if ':guard'.upper() in extendedOpts:
+@@ -585,6 +659,12 @@ def tr_define(ACL2ast, env):
+ 	fnBody = preSlashes[-1]
+ 
+ 	print(f"Name: {fnName}")
++	if isinstance(fnName, str):
++		utils.definedFunctionNames.add(fnName.lower())
++	if isinstance(fnName, str) and fnName.lower() in config_patterns.replaced_bodies:
++		print(f"Replacing body of {fnName} per config_patterns.replaced_bodies")
++		(replacement, _) = parseACL2(lexLispString(config_patterns.replaced_bodies[fnName.lower()]), 0, 0)
++		fnBody = replacement[0]
+ 	# print(f"Formals: {fnFormals}")
+ 	# print(f"Rest: {fnRest}")
+ 	# print(f"Body: {fnBody}")
+@@ -606,6 +686,12 @@ def tr_define(ACL2ast, env):
+ 	if fnName.lower() in config_patterns.forced_return_types:
+ 		forced_return_type = config_patterns.forced_return_types[fnName.lower()]
+ 		thisSailFn.setForceRHSType(config_patterns.forced_return_types[fnName.lower()])
++	elif _mentionsSymbol(fnBody, fnName):
++		# Recursive function: the return type cannot be inferred from the body
++		# before the body is translated, so take it from `:returns`
++		forced_return_type = _returnTypeFromReturns(extendedOpts.get(':returns'.upper()), fnName)
++		thisSailFn.setForceRHSType(forced_return_type)
++		print(f"AUDIT: recursive function {fnName} given return type {forced_return_type.pp()} from :returns")
+ 	else:
+ 		forced_return_type = None
+ 
+@@ -725,6 +811,7 @@ def tr_define(ACL2ast, env):
+ 		return [None], env, len(ACL2ast)
+ 
+ 	# Return
++	flushMemberChecks(env)
+ 	env.setDefineSlot("")
+ 	return SailAST, env, len(ACL2ast)
+ 
+@@ -1248,7 +1335,9 @@ def tr_part_install(ACL2ast, env):
+ 	srcType = xSail[0].getType()
+ 	low = lowASTsail[0].getNum() if isinstance(lowASTsail[0], SailNumLit) else None
+ 
+-	if isinstance(srcType, Sail_t_bits) and width is not None:
++	# With a non-literal :low the bitvector form needs bounds Sail cannot prove;
++	# use the integer form (set_slice_int, exactly ACL2's part-install).
++	if isinstance(srcType, Sail_t_bits) and width is not None and low is not None:
+ 		cvalSail = coerceExpr(valSail[0], Sail_t_bits(width))
+ 		if cvalSail is None:
+ 			sys.exit(f"Error: failed to coerce {valSail[0].pp()} to bits({width}) in part_install expression")
+@@ -1545,12 +1634,29 @@ def _bstar_helper(bindersRemaining, results, env):
+ 
+ 			# Encapsulate in correct `the`
+ 			theType = translateType(env, typeSpec[0], typeSpec[1:])
+-			bodySail = _the_helper(theType, bodySail)
+-
+-			# Determine the actual type (which, in particular in
+-			# the case of check_range, might be inferred to be more
+-			# precise, e.g. {|1, 2, 4|} instead of range(1, 4)
+-			actualType = bodySail[0].getType()
++			forcedType = getForcedVariableType(env, name)
++			if forcedType is None:
++				bodySail = _the_helper(theType, bodySail)
++
++				# Determine the actual type (which, in particular in
++				# the case of check_range, might be inferred to be more
++				# precise, e.g. {|1, 2, 4|} instead of range(1, 4)
++				actualType = bodySail[0].getType()
++			else:
++				# A forced variable type (e.g. the modr/m bitfield) takes
++				# precedence, as for plain-symbol binders.  The forced type
++				# must be a subtype of the `the` type, so the check is implied.
++				fits = isSubType(forcedType, theType)
++				if isinstance(forcedType, Sail_t_bitfield):
++					fits = fits or (isinstance(theType, Sail_t_bits) and theType.length == forcedType.length) \
++						or (isinstance(theType, Sail_t_range) and theType.low == 0 and theType.high == 2**forcedType.length - 1)
++				if not fits:
++					sys.exit(f"Error: forced type {forcedType.pp()} of {name} not within `the` type {theType.pp()}")
++				coerced = coerceExpr(bodySail[0], forcedType)
++				if coerced is None:
++					sys.exit(f"Error: Could not coerce {bodySail[0].pp()} to forced type {forcedType.pp()}")
++				bodySail = [coerced]
++				actualType = forcedType
+ 
+ 			# Register name with env and boundNames,
+ 			bv = env.pushToBindings([name], [actualType])
+@@ -1809,6 +1915,10 @@ def get_register_info(env, name):
+ 		'str':			(Sail_t_bits(80,    signed=False),	2),
+ 		'app-view':		(Sail_t_bool(),				None),
+ 		'marking-view':		(Sail_t_bool(),				None),
++		'implicit-supervisor-access':	(Sail_t_bool(),			None),
++		'inhibit-interrupts-one-instruction':	(Sail_t_bool(),	None),
++		'enable-peripherals':	(Sail_t_bool(),			None),
++		'handle-exceptions':	(Sail_t_bool(),			None),
+ 		'os-info':		(Sail_t_string(),			None),
+ 	}
+ 
+@@ -2004,12 +2114,103 @@ def tr_mbt(ACL2ast, env):
+ 
+ 	See: http://www.cs.utexas.edu/users/moore/acl2/manuals/current/manual/?topic=ACL2____MBT
+ 	"""
+-	# We'd better translate the body just in case it modifies the env in some way
+-	(_, env, _) = transform.transformACL2asttoSail(ACL2ast[1], env)
++	# The argument is a pure predicate proved true under the guard: it binds
++	# nothing, so it is not translated (it often uses type predicates such as
++	# natp/posp that have no Sail counterpart).
+ 
+ 	# Other that than, just return true
+ 	return [SailBoolLit(True)], env, len(ACL2ast)
+ 
++def tr_integerp(ACL2ast, env):
++	"""
++	`(integerp x)` is decided statically from the Sail type of `x`: values of
++	numeric Sail types (int, nat, range, bits, ...) are integers in the ACL2
++	model, so the test is `true`.  Any other type aborts translation rather
++	than guessing.  In the current slice it only occurs inside `mbt`.
++	"""
++	(xSail, env, _) = transform.transformACL2asttoSail(ACL2ast[1], env)
++	if len(xSail) == 1 and isNumeric(xSail[0].getType()):
++		return [SailBoolLit(True)], env, len(ACL2ast)
++	sys.exit(f"Error: cannot decide integerp statically in {pp_acl2(ACL2ast)}")
++
++def tr_int_sign_pred_gen(op):
++	"""
++	`natp` / `posp` on an argument whose Sail type is numeric (i.e. an
++	integer in the model) are exactly `x >= 0` / `x > 0`.  Non-numeric
++	arguments abort translation.
++	"""
++	def tr(ACL2ast, env):
++		(xSail, env, _) = transform.transformACL2asttoSail(ACL2ast[1], env)
++		if len(ACL2ast) != 2 or len(xSail) != 1 or not isNumeric(xSail[0].getType()):
++			sys.exit(f"Error: cannot translate type predicate {pp_acl2(ACL2ast)}")
++		x = coerceExpr(xSail[0], Sail_t_int())
++		if x is None:
++			sys.exit(f"Error: cannot coerce argument of {pp_acl2(ACL2ast)} to int")
++		fn = SailHandwrittenFn(op, Sail_t_fn([Sail_t_int(), Sail_t_int()], Sail_t_bool()), infix=True)
++		return [SailApp(fn=fn, actuals=[x, SailNumLit(0)], infix=True)], env, len(ACL2ast)
++	return tr
++
++def tr_rewrite_gen(nArgs, rewrite):
++	"""
++	Translate `(f a1 ... an)` by translating the ACL2 form `rewrite(args)`,
++	for functions that equal a composition of already-supported primitives.
++	"""
++	def tr(ACL2ast, env):
++		if len(ACL2ast) != nArgs + 1:
++			sys.exit(f"Error: unexpected arity in {pp_acl2(ACL2ast)}")
++		sailAST, env, _ = transform.transformACL2asttoSail(rewrite(ACL2ast[1:]), env)
++		return sailAST, env, len(ACL2ast)
++	return tr
++
++def tr_unit(ACL2ast, env):
++	"""
++	Translate a call as `()`.  Used for TLB state operations: the model's TLB
++	always misses (see config_patterns.replaced_bodies), so reading, freeing
++	or resetting it has no observable effect.
++	"""
++	return [SailUnitLit()], env, len(ACL2ast)
++
++def tr_expt(ACL2ast, env):
++	"""
++	`(expt 2 n)` translates to `pow2(n)`; other bases abort translation.
++	"""
++	if len(ACL2ast) != 3 or not (isinstance(ACL2ast[1], str) and ACL2ast[1] == '2'):
++		sys.exit(f"Error: only (expt 2 n) is supported: {pp_acl2(ACL2ast)}")
++	(nSail, env, _) = transform.transformACL2asttoSail(ACL2ast[2], env)
++	n = coerceExpr(nSail[0], Sail_t_int())
++	if n is None:
++		sys.exit(f"Error: cannot coerce exponent in {pp_acl2(ACL2ast)} to int")
++	fn = SailHandwrittenFn('pow2', Sail_t_fn([Sail_t_int()], Sail_t_int()))
++	return [SailApp(fn=fn, actuals=[n])], env, len(ACL2ast)
++
++def tr_logappn(ACL2ast, env):
++	"""
++	`(logappn n1 x1 n2 x2 ... [rest])` is the ihs macro expanding to
++	`(logapp n1 x1 (logapp n2 x2 ... rest))`, with rest 0 when absent
++	(ihs/basic-definitions logappn-fn).  Expand and translate.
++	"""
++	def expand(args):
++		if len(args) == 0:
++			return '0'
++		if len(args) == 1:
++			return args[0]
++		return ['logapp', args[0], args[1], expand(args[2:])]
++	args = [a for a in ACL2ast[1:] if not isinstance(a, (NewLine, ACL2Comment))]
++	sailAST, env, _ = transform.transformACL2asttoSail(expand(args), env)
++	return sailAST, env, len(ACL2ast)
++
++def tr_install_bit(ACL2ast, env):
++	"""
++	`(bitops::install-bit n val x)` sets bit `n` of `x` to `val`.  For a bit
++	`val` (its guard) this equals `(part-install val x :width 1 :low n)`,
++	which we translate instead.
++	"""
++	if len(ACL2ast) != 4:
++		sys.exit(f"Error: unexpected install-bit form {pp_acl2(ACL2ast)}")
++	rewritten = ['part-install', ACL2ast[2], ACL2ast[3], ':width', '1', ':low', ACL2ast[1]]
++	sailAST, env, _ = transform.transformACL2asttoSail(rewritten, env)
++	return sailAST, env, len(ACL2ast)
++
+ def tr_cons(ACL2ast, env):
+ 	"""
+ 	Heterogeneous data lists are translated as nested tuples.  This translates
+@@ -2050,8 +2251,13 @@ def _parseBitstructFieldWidth(typeName):
+ 	}
+ 
+ 	# Parse the field
+-	if typeName.lower() not in typeWidths: sys.exit(f"Error: unrecognised type in defbitstruct - {type}")
+-	return typeWidths[typeName.lower()]
++	if typeName.lower() in typeWidths:
++		return typeWidths[typeName.lower()]
++	# Newer x86isa uses further fixed-width types such as `14bits`
++	m = re.fullmatch(r'(\d+)bits', typeName.lower())
++	if m:
++		return int(m.group(1))
++	sys.exit(f"Error: unrecognised type in defbitstruct - {typeName}")
+ 
+ 
+ def register_bitfield_accessors(type, env):
+@@ -2236,6 +2442,20 @@ def tr_er(ACL2ast, env):
+ 	return [toReturn], env, len(ACL2ast)
+ 
+ 
++def tr_prog2(ACL2ast, env):
++	"""
++	Translate `(prog2$ a b)`.  Newer x86isa uses it only as
++	`(prog2$ (acl2::impossible) default)` to mark branches the guards rule
++	out; translate that as a model error.  Refuse any other use loudly so a
++	side effect in `a` is never silently dropped.
++	"""
++	first = ACL2ast[1]
++	head = first[0].lower() if isinstance(first, list) and len(first) > 0 and isinstance(first[0], str) else ''
++	if head in ('acl2::impossible', 'impossible'):
++		return [errorHelper(f"Impossible case reached in function: {env.defineSlot}")], env, len(ACL2ast)
++	sys.exit(f"Error: unsupported prog2$ form: {pp_acl2(ACL2ast)}")
++
++
+ def tr_ms_fresh(ACL2ast, env):
+ 	"""
+ 	Translate `ms-fresh` as an inline exception.  See errorHelper() docstring
+@@ -2703,6 +2923,30 @@ def tr_member_eq(ACL2ast, env):
+ 	return [sailAST], env, len(ACL2ast)
+ 
+ 
++def tr_member(ACL2ast, env):
++	"""
++	`(member x '(e1 ... en))`.  ACL2 returns the tail of the list starting at
++	`x` (or nil); as with `member-eq` we translate to a boolean, which is only
++	faithful in boolean contexts (Sail type-checking catches other uses).
++
++	String-literal lists go through `tr_member_eq`.  Lists of numerals or
++	`#.*CONST*` constants are rewritten to `(or (eql x e1) ... (eql x en))`.
++	Anything else aborts translation.
++	"""
++	if len(ACL2ast) != 3 or not isinstance(ACL2ast[2], ACL2quote):
++		sys.exit(f"Error: unsupported member form {pp_acl2(ACL2ast)}")
++	ys = ACL2ast[2].getAST()
++	if transform.isStringList(ys):
++		return tr_member_eq(ACL2ast, env)
++	def isNumAtom(y):
++		return isinstance(y, str) and (y.isdecimal() or y.startswith('#.*') or y.lower().startswith(('#x', '#b')))
++	if not isinstance(ys, list) or not all(isNumAtom(y) for y in ys):
++		sys.exit(f"Error: unsupported member list in {pp_acl2(ACL2ast)}")
++	rewritten = ['or'] + [['eql', ACL2ast[1], y] for y in ys]
++	sailAST, env, _ = transform.transformACL2asttoSail(rewritten, env)
++	return sailAST, env, len(ACL2ast)
++
++
+ def tr_t(ACL2ast, env):
+ 	"""
+ 	Most of the time the token `t` should translate to boolean True.
+@@ -2878,6 +3122,11 @@ def apply_dependent_fn_gen(funcToApply_gen, numOfArgs, keywordStruct=None, coerc
+ 				else:
+ 					if isinstance(keywordStruct.getTypeOfName(kw), Sail_t_bool):
+ 						env.setCurrentType(SailPlaceholderNil.BOOL)
++					# Keyword values arrive as a list of value forms; a single
++					# compound value (e.g. `:regtype (if ...)`) must be unwrapped
++					vals = [v for v in ACL2val if not isinstance(v, (NewLine, ACL2Comment))] if isinstance(ACL2val, list) else None
++					if vals is not None and len(vals) == 1 and isinstance(vals[0], list):
++						ACL2val = vals[0]
+ 					(sailVal, env, _) = transform.transformACL2asttoSail(ACL2val, env)
+ 					env.clearCurrentType()
+ 					defaults[kw] = sailVal[0]
+diff --git a/translator/transform.py b/translator/transform.py
+index 2ac15f4..e297bd7 100644
+--- a/translator/transform.py
++++ b/translator/transform.py
+@@ -150,6 +150,7 @@ class Env:
+ 		'''
+ 		self.auxiliaryInclude = set()
+ 		self.auxiliaryFns = []
++		self.outOfSliceStubs = set()
+ 
+ 
+ 		'''
+@@ -218,6 +219,49 @@ class Env:
+ 
+ 		return None
+ 
++	def isOutOfSliceSemanticFn(self, token):
++		"""
++		Inside the opcode dispatch functions, an `x86-...` instruction
++		semantic function that is not part of the translated slice.
++		"""
++		slot = self.defineSlot.lower() if isinstance(self.defineSlot, str) else ''
++		return isinstance(token, str) and token.lower().startswith('x86-') and \
++			('opcode-execute' in slot or slot.endswith('-execute'))
++
++	def outOfSliceStub(self, token):
++		"""
++		Translate a call to an out-of-slice instruction as a call to a generated
++		stub `unimplemented_<name>` that raises a model error.  The stub's type
++		comes from the actual arguments (the `x86` state argument is dropped).
++		Each stub is emitted once into auxiliary.sail and logged.
++		"""
++		def tr(ACL2ast, env):
++			args = [a for a in ACL2ast[1:] if not (isinstance(a, str) and a.lower() == 'x86')]
++			argsSail = []
++			for a in args:
++				# A bare t/nil argument is a boolean flag (e.g. the trunc
++				# flag of CVT*2SI); typing it as bool keeps call sites consistent
++				if isinstance(a, str) and a.lower() in ['t', 'nil']:
++					argsSail.append(SailBoolLit(a.lower() == 't'))
++					continue
++				(aSail, env, _) = transformACL2asttoSail(a, env)
++				argsSail.extend(aSail)
++			# Numeric literals/ranges from the first call site must not fix the
++			# stub's parameter type (other call sites pass other values)
++			argTypes = [Sail_t_int() if (isNumeric(getType(a)) and not isinstance(getType(a), Sail_t_bits)) else getType(a) for a in argsSail]
++			name = utils.sanitiseSymbol('unimplemented_' + token)
++			fnType = Sail_t_fn(argTypes, Sail_t_unit(), {'escape'})
++			if name not in env.outOfSliceStubs:
++				env.outOfSliceStubs.add(name)
++				print(f"AUDIT: out-of-slice instruction {token.upper()} stubbed as {name}")
++				sig = ', '.join(t.pp() for t in argTypes) if argTypes else 'unit'
++				pats = ', '.join('_' for _ in argTypes) if argTypes else ''
++				body = (f'val {name} : ({sig}) -> unit\n'
++						f'function {name}({pats}) = x86_model_error("{token.upper()} not in translated slice")\n')
++				env.addToAuxiliary([SailPatchedDefinition(name, fnType, body)])
++			return [SailApp(SailHandwrittenFn(name, fnType), argsSail)], env, len(ACL2ast)
++		return tr
++
+ 	def lookup(self, token, ignoreBindings=False):
+ 		result = self.try_lookup(token, ignoreBindings)
+ 
+@@ -225,6 +269,8 @@ class Env:
+ 			# Hack: If we encounter an error flag variable that was previously removed from the translation, return False
+ 			if is_acl2_flag_symbol(token):
+ 				return lambda _, env: ([SailBoolLit(False)], env, 1)
++			elif self.isOutOfSliceSemanticFn(token):
++				return self.outOfSliceStub(token)
+ 			else:
+ 				# If lookup fails, abort and print debug information.
+ 				print()
+@@ -764,8 +810,11 @@ def transformACL2asttoSail(ACL2ast, env):
+ 		except:
+ 			innerASTNumeric = False
+ 
++		# 't and 'nil are self-evaluating: translate exactly like t and nil
++		if isinstance(innerAST, str) and innerAST.lower() in ('t', 'nil'):
++			(SailItem, env, _) = transformACL2asttoSail(innerAST, env)
+ 		# If the contents is a string, translate as such
+-		if isinstance(innerAST, str) and not innerASTNumeric:
++		elif isinstance(innerAST, str) and not innerASTNumeric:
+ 			SailItem = SailStringLit(innerAST)
+ 			SailItem = [SailItem]
+ 		else:
+diff --git a/translator/utils.py b/translator/utils.py
+index 763a45a..7bdd7a1 100644
+--- a/translator/utils.py
++++ b/translator/utils.py
+@@ -1,3 +1,4 @@
++import re
+ """
+ Misc. utility functions.  The most important is sanitiseSymbol() which
+ changes Lisp names into valid Sail names.
+@@ -25,6 +26,11 @@ def convertLiteral(s):
+ 	except TypeError:
+ 		return None
+ 
++# Names (ACL2 spelling, lower case) of every function the translator has
++# defined so far; local variables with these names are renamed (`_var`)
++# because Sail forbids shadowing function names.
++definedFunctionNames = set()
++
+ def sanitiseSymbol(symbol, lower=True, includeFnNames=False, avoidShadowed=True, infix=False):
+ 	"""
+ 	Lisp names are unusually permissive and can contain many characters that
+@@ -65,10 +71,13 @@ def sanitiseSymbol(symbol, lower=True, includeFnNames=False, avoidShadowed=True,
+ 	regNames = ['register', 'rflags', 'rip', 'msrs',
+ 				'seg-visibles', 'seg-hidden-attrs', 'seg-hidden-bases', 'seg-hidden-limits', 'zmms', 'ctrs',
+ 				'rax', 'rbx', 'rcx', 'rdx', 'rsi', 'rdi', 'rsp', 'rbp',
+-				'r8', 'r9', 'r10', 'r11', 'r12', 'r13', 'r14', 'r15']
+-	functionNames = ['n64-bit-modep', 'mod', 'page-present', 'page-size']
++				'r8', 'r9', 'r10', 'r11', 'r12', 'r13', 'r14', 'r15',
++				# x86isa 2024+ state fields modelled as registers (prelude.sail)
++				'implicit-supervisor-access', 'inhibit-interrupts-one-instruction',
++				'enable-peripherals', 'handle-exceptions']
++	functionNames = ['n64-bit-modep', 'mod', 'page-present', 'page-size', 'reg-index']
+ 	if includeFnNames:
+-		shadowedNames = regNames + functionNames
++		shadowedNames = regNames + functionNames + list(definedFunctionNames)
+ 	else:
+ 		shadowedNames = regNames
+ 	if symbol.lower() in shadowedNames and avoidShadowed:
+@@ -82,12 +91,22 @@ def sanitiseSymbol(symbol, lower=True, includeFnNames=False, avoidShadowed=True,
+ 					.replace("/", "_")\
+ 					.replace(".", "_")\
+ 					.replace("+", "_plus_")\
++					.replace("!", "write_")\
+ 
+ 	if lower:
+ 		symbol = symbol.lower()\
+ 						.replace("*ip", "iptr")\
+ 						.replace("*sp", "sptr")
+ 
++	# Any remaining `*` inside a name (e.g. ACL2 variable `*ax`) is invalid in Sail
++	if len(symbol) > 1 and '*' in symbol and not infix:
++		symbol = symbol.replace('*', 'star_')
++
++	# |...| quoting and other characters Sail identifiers cannot contain
++	if not infix and len(symbol) > 1:
++		symbol = symbol.replace('|', '').replace('^', '_pow_')
++		symbol = re.sub(r"[^A-Za-z0-9_?'#]", '_', symbol)
++
+ 	if not symbol[0].isalpha() and symbol[0] not in ['_', '#'] and not infix:
+ 		symbol = '_' + symbol
+ 
