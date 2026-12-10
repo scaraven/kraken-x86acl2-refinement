@@ -5,7 +5,8 @@
 
 Per form: cases; CPU = Kraken (destination register and the hash of all 32 zmm and 16 general
 registers); manual = Kraken (EmitU2.lean's `manual` column: xstepM reached Kraken's registers,
-rip and rflags); model fails (`xstep` gives none). Prints every disagreement (up to 40) and exits
+rip and rflags); CPU flags kept (u2_hw.c's last column: the six status flags, preset, unchanged
+on the CPU); model fails (`xstep` gives none). Prints every disagreement (up to 40) and exits
 1 on any. With --noop (results of `U2_NOOP=1 u2_hw`), prints how many cases differ from the start
 state instead (the self-test: every case whose Kraken result changes a register must differ)."""
 import sys
@@ -41,15 +42,18 @@ def main():
             st["differ"] += not cpu_ok
             continue
         st["cpu=kraken"] += cpu_ok
+        flags_ok = len(r) > 3 and r[3] == "flags-kept"
+        st["cpu-flags-kept"] += flags_ok
         st["manual=kraken"] += c[7] == "ok"
         st["model-fails"] += c[8] == "model-fails"
-        if not cpu_ok or c[7] != "ok" or c[8] != "model-fails":
+        if not cpu_ok or not flags_ok or c[7] != "ok" or c[8] != "model-fails":
             bad += 1
             if shown < 40:
                 shown += 1
                 print(f"DISAGREE {name} bytes={c[2]} dst={c[3]}{c[4]} kraken={c[5]} {c[6]} "
-                      f"cpu={r[1]} {r[2]} manual={c[7]} model={c[8]}")
-    cols = ["cases", "differ"] if noop else ["cases", "cpu=kraken", "manual=kraken", "model-fails"]
+                      f"cpu={r[1]} {r[2]} {r[3] if len(r) > 3 else '-'} manual={c[7]} model={c[8]}")
+    cols = ["cases", "differ"] if noop else ["cases", "cpu=kraken", "cpu-flags-kept", "manual=kraken",
+                                             "model-fails"]
     print("form\t" + "\t".join(cols))
     tot = Counter()
     for form, st in stats.items():

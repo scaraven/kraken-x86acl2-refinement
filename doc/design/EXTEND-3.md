@@ -32,8 +32,10 @@ where the model fails. The vendored model is not edited.
 fails on an intercepted pattern (rejected alternative: intercept first, which would let a manual
 handler override a model step and change the meaning of existing statements). Hence a successful
 model run is an `xstepM` run (`runNM_of_runN`), and `RefinementFor E S → RefinementForM E S` for
-every encoder and set. Every existing statement is unchanged (`git diff 5267184 -- KrakenRefinement`
-touches only `KrakenRefinement.lean` imports and the `avxForms` arm in `Encoder/Vex.lean`).
+every encoder and set. Every existing statement is unchanged: the only pre-existing Lean files changed are the root
+`KrakenRefinement.lean` (imports) and `KrakenRefinement/Encoder/Vex.lean` (the `avxForms` arm), and
+`git diff 5267184 -- KrakenRefinement.lean KrakenRefinement | grep '^-' | grep -v '^---'` prints
+only the three lines of the old `avxForms` `none` arm.
 
 ### The intercepted patterns (register operands only, ModRM.mod = 11)
 
@@ -65,9 +67,13 @@ through to the model, whose step fails (`none`), as the CPU's #UD does for the r
 
 **Faults.** For a register operand the SDM's classes reduce to: legacy (Type 4) #NM if CR0.TS,
 #UD if CR0.EM, CR4.OSFXSR = 0 or the CPUID flag is 0; VEX/EVEX #NM if CR0.TS, #UD if the CPUID flag
-is 0. `execM` raises them with `x86_fault`. Not modelled: the VEX/EVEX #UD for CR4.OSXSAVE = 0 or
-XCR0 (the model has no XCR0, and its own VEX handlers do not check it); DESIGN §3.8 states the
-assumption. The CPUID flags come from the model's `feature_flags_fn`, which reports every feature.
+is 0. `execM` raises them with `x86_fault`. **Not modelled, a deviation from the SDM (I-131):** the
+VEX/EVEX #UD for CR4.OSXSAVE = 0 or XCR0 not enabling the state. The state has both (CR4.OSXSAVE is
+bit 18 of `ctrs[4]`, XCR0 is `ctrs[16]`), and `UserMode64` pins both to 0, so the 20 VEX/EVEX
+cells are proved in states where the SDM raises #UD (`osxsave_gap` pins this); the 6 legacy cells
+are unaffected. This extends decision D-K (a), taken for the model's own VEX path, to hand-written
+code and to EVEX; whether to accept it or to prove the cells under a separate pin with
+OSXSAVE = 1, XCR0 = 0xE7 is an open decision (issues/131-manual-osxsave-xcr0). The CPUID flags come from the model's `feature_flags_fn`, which reports every feature.
 
 ### Comparisons
 
@@ -98,9 +104,11 @@ all, each with random zmm0-31 and general registers (structured values one time 
 first 256 of each immediate form sweeping every immediate (so `palignr` 0/15/16/31/32+, every
 `pblendw` mask, every `vprord` count, `vpsrld` counts ≥ 32 and all 256 `vpternlogd` immediates),
 `swap` and `vex3` hints mixed in (the `7F` and `D6` opcodes, C4 prefixes). Per case the CPU's
-full register file (hash of zmm0-31 and the 16 general registers) equals Kraken's, `xstepM` reaches
+full register file (hash of zmm0-31 and the 16 general registers) equals Kraken's, the CPU keeps the
+six status flags (preset all set or all clear by seed parity, read back with `pushfq`; added in
+review round 1), `xstepM` reaches
 Kraken's registers with rip advanced and rflags kept, and the model alone fails: 26,000 of 26,000
-on all three counts (`test/hw/u2/run_u2.out`). Self-test: run without the instruction, 24,740 of
+on all four counts (`test/hw/u2/run_u2.out`). Self-test: run without the instruction, 24,740 of
 the 26,000 cases differ (the rest are no-ops on their inputs, such as a move of a register onto
 itself or a zero source). Misaligned `vmovdqa32` and the other memory forms (outside the manual
 semantics): `test/hw/u2/align/run_align.out`, 154 cases, Kraken = CPU on 133; the 21 misaligned
@@ -118,11 +126,13 @@ operation of each Kraken instruction equals the transcription: `shuffleBytes_eq_
 `alignBytes_eq_palignr128`, `blendWords_eq_pblendw128`, `rounds2_eq`, `msg1_eq`, `msg2_eq`, and at
 every width `prord_eq`, `psrld_eq`, `ternaryLogic_eq_pternlogd`.
 
-**Encoder.** `test/genc/u2/` (`check.py` on `Rows.lean`): 1,817 rows (the six legacy operations
+**Encoder.** `test/genc/u2/` (`check.py` on `Rows.lean`): 2,009 rows (the six legacy operations
 over 48 register pairs and seven immediates, the VEX moves with all 16 general registers, `vmovq`
 and `vpsrld` over 48 pairs with `{vex3}` rows, the EVEX operations at three widths over 96 triples
-of registers 0-31, and 9 control rows). GNU as 2.42 and LLVM MC: 1,808 agree under the row's
-hint, and the 9 control rows (memory operands, xmm16+ in VEX-only forms, EVEX `vpsrld` xmm) are
+of registers 0-31, 192 rows of `vmovdqu32`/`vmovdqa32` register moves at three widths under the
+`swap` hint, written `vmovdqu32.s`/`vmovdqa32.s` so that both assemblers emit the `7F` form, and 9
+control rows). GNU as 2.42 and LLVM MC: 2,000 agree under the row's hint (the 192 `swap` rows
+byte-equal to the encoder's `7F` bytes), and the 9 control rows (memory operands, xmm16+ in VEX-only forms, EVEX `vpsrld` xmm) are
 `enc-none,asm-accepts` by design. The first run found that both assemblers write `vmovq xmm, xmm`
 as `66 0F D6` when only that form fits the two-byte VEX prefix; the encoder now does the same
 (and `D6` was added to the intercepted patterns, with the same SDM pseudocode as `F3 0F 7E`;
@@ -201,6 +211,22 @@ guard was replaced by the narrower true one (they moved to the accepted list).
 I-130 (`issues/130-kraken-sha-align-amd/`): Kraken raises #GP for a misaligned SHA memory source,
 as the SDM's Type 4 class says; the Zen 4 CPU completes. Kraken is the stricter side; memory forms
 are not intercepted and not proved. No disagreement on any register form.
+
+### Deviation from the SDM (decision needed)
+
+I-131 (`issues/131-manual-osxsave-xcr0/`, review round 1): the VEX/EVEX handlers omit the SDM's
+#UD for CR4.OSXSAVE = 0 / XCR0 not enabling the state, and `R` pins CR4 = 0x620 (OSXSAVE = 0) and
+XCR0 = 0, so the 20 VEX/EVEX cells (7 VEX, 13 EVEX) are proved in states where the SDM, and a CPU,
+raise #UD; the 6 legacy cells do not depend on it. `osxsave_gap` (`Manual/Sim/Common.lean`) pins
+the gap in Lean. This departs from task Design item 2 ("modelled or not intercepted"): modelling
+the fault under the existing pin would make the 20 cells unprovable, and the pin is part of an
+existing statement. Options: accept (D-K (a) extended), prove the cells under a separate pin with
+OSXSAVE = 1 and XCR0 = 0xE7 (about a day), or stop intercepting VEX/EVEX.
+
+### Notes for the coordinator
+
+- `doc/evidence/genc.md` (outside this stage's file list) has no U2 rows yet: the U2 G-enc result
+  is `test/genc/u2/check.out` (2,009 rows, 2,000 agree with both assemblers, 9 control rows).
 
 ### Not done
 

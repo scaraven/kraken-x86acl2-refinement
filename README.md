@@ -227,13 +227,16 @@ narrowed stage by stage to the forms that stay out.
   independent Python transcription on 10,000 random cases per operation and with this CPU and
   Kraken on 26,000 vectors (1,000 per form), computes the FIPS 180-4 SHA-256 known answers, and
   Kraken's data operations are proved equal to it for every input (`Manual/Agree.lean`). Encoder
-  arms for the 26 forms (G-enc: 1,808 of 1,808 encodable rows agree with GNU as and LLVM MC). One
-  Kraken/CPU difference on memory forms: I-130. `headline_extM : RefinementForM Enc.encX (S_extX ∨
-  S_D)` proves all 26 register cells against `xstepM`: the seven VEX cells (`vpsrld` xmm/ymm by an
+  arms for the 26 forms (G-enc: 2,000 of 2,000 encodable rows agree with GNU as and LLVM MC). One
+  Kraken/CPU difference on memory forms: I-130. One deviation of the handlers from the SDM,
+  **decision needed**: I-131 (the VEX/EVEX #UD for CR4.OSXSAVE = 0 / XCR0 is not modelled, and
+  `R` pins both to 0, so the 20 VEX/EVEX cells are proved in states where the SDM faults).
+  `headline_extM : RefinementForM Enc.encX (S_extX ∨ S_D)` proves all 26 register cells against `xstepM`: the seven VEX cells (`vpsrld` xmm/ymm by an
   immediate, `vmovq x, x`, `vmovd`/`vmovq` to and from general registers), the six legacy SSE cells
   (`pshufb`, `palignr`, `pblendw`, the three SHA instructions) and the 13 EVEX cells
   (`vmovdqu32`, `vmovdqa32`, `vprord`, `vpternlogd` at 128/256/512 bits, `vpsrld zmm`), with
-  three witness runs through every cell whose final values are the ones this CPU computes.
+  three witness runs through every cell whose final values are the ones this CPU computes
+  (`test/u2/witness/lw.c`, `ew.c`, `dw.c`).
   **Not done:** memory operands of the 14 operations.
 
 ## Design

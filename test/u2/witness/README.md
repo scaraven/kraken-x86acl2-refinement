@@ -9,3 +9,7 @@
   each destination's 512 bits (the literals of `ePost`). Reproduce:
   `gcc -O1 -mavx512f -mavx512vl ew.c -o ew && ./ew | diff - ew.out`;
   `as e.s -o e.o && objdump -d e.o` gives the bytes of `eBytes`.
+* `dw.c` runs the six VEX instructions of `dProg` (`KrakenRefinement/Manual/Witness.lean`; the
+  bytes are `dBytes`, emitted with `.byte`) with the start values of `dZmms0`/`dRegs0` and prints
+  each destination's 512 bits and `r11`; `dw.out` is its output, the literals of `dPost`.
+  Reproduce: `gcc -O1 -mavx512f dw.c -o dw && ./dw | diff - dw.out`.

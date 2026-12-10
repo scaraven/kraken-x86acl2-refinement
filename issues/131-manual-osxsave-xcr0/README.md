@@ -1,0 +1,60 @@
+# Issue 131 (I-131): the VEX/EVEX manual handlers omit the SDM's #UD for CR4.OSXSAVE = 0 / XCR0
+
+Status: OPEN, DECISION NEEDED (user). A deviation of the hand-written semantics (`Manual/`) from
+the Intel SDM, and from task Design item 2 of stage U2 ("every fault the SDM lists for the form
+must be modelled or the pattern must not be intercepted"). Found by the round-1 review of U2
+(findings R1-1, R1-2-1). Not a Kraken defect and not a model defect: a choice in hand code.
+
+## What the SDM says
+
+Every VEX-encoded page of the stage cites an exception class of SDM Vol. 2 §2.8 (e.g. Type 5,
+Table 2-22, for `vmovd`/`vmovq`; Type 7, Table 2-24, for `vpsrld` by an immediate), whose VEX
+column lists **#UD if XCR0[2:1] != 11b or CR4.OSXSAVE[bit 18] = 0**; every EVEX page
+cites an EVEX class of §2.8 (e.g. E1, Table 2-44, for `vmovdqa32`; E4, Table 2-49, for
+`vpternlogd` and `vpsrld zmm`), which lists #UD if CR4.OSXSAVE = 0 and if the EVEX state
+requirement of §2.7 is not met (XCR0[2:1] = 11b and XCR0[7:5] = 111b: SSE, AVX, opmask,
+ZMM_Hi256, Hi16_ZMM state).
+
+## What the model state and the statements fix
+
+The state has both registers: CR4 is `ctrs[4]` (OSXSAVE is bit 18) and XCR0 is `ctrs[16]`
+(`vendor/x86isa/Out/Defs.lean:344`, a 17-entry `ctrs`; `xcr0bits` at Defs.lean:160).
+`R`/`UserMode64` pins the literal `userInitVal` (`KrakenRefinement/Statement/Defs.lean:223-224`):
+`ctrs[4] = 0x620` (PAE, OSFXSR, OSXMMEXCPT; **OSXSAVE = 0**) and `ctrs[16] = 0` (**XCR0 = 0**).
+So in every state `headline_extM` speaks about, the SDM mandates #UD for each of the 20 VEX and
+EVEX cells of `S_D`, while `faultM` (`KrakenRefinement/Manual/Exec.lean`) checks only CR0.TS,
+(legacy only) CR0.EM and CR4.OSFXSR, and the CPUID flags, and the handler executes.
+`osxsave_gap` (`KrakenRefinement/Manual/Sim/Common.lean`) pins this in Lean: bit 18 of
+`userInitVal .ctrs[4]` is clear, `userInitVal .ctrs[16] = 0`, and `faultM` is `false` there for
+every decoded instruction.
+
+Cells that depend on the omission (20): VEX `vpsrld` xmm/ymm, `vmovq xmm, xmm`, `vmovd`/`vmovq`
+xmm <- r32/r64, `vmovd`/`vmovq` r32/r64 <- xmm (7); EVEX `vmovdqu32`, `vmovdqa32`, `vprord`,
+`vpternlogd` at 128/256/512 and `vpsrld zmm` (13). Cells that do not (6): the legacy SSE
+`pshufb`, `palignr`, `pblendw`, `sha256rnds2`, `sha256msg1`, `sha256msg2` (Type 4: #UD on
+CR4.OSFXSR = 0, which is set; no OSXSAVE condition).
+
+This is decision D-K (a) (DESIGN §8: "the model's VEX path reads neither CR4.OSXSAVE nor XCR0;
+the gap is documented"), which was taken for the vendored model's own VEX handlers. Stage U2
+extends it, without a new decision, to hand-written code and to EVEX (XCR0 bits 1, 2, 5, 6, 7).
+
+## Why the hardware comparison cannot see it
+
+The CPU runs under Linux with CR4.OSXSAVE = 1 and XCR0 = 0x2E7 (measured with `xgetbv`; x87, SSE, AVX, opmask,
+ZMM_Hi256, Hi16_ZMM, PKRU); user code cannot clear either. The hardware vectors (`test/hw/u2/`)
+therefore compare the handlers with a CPU whose state differs from `buildσ`'s in exactly these
+bits.
+
+## Options (for the user)
+
+(a) Accept: keep `faultM` as is, record the deviation (done: Exec.lean docstring, DESIGN §3.8
+    and §4.1, EXTEND-3, this issue). The 20 cells are proved in states where a real CPU would
+    raise #UD; read `headline_extM` as "an OS that has enabled the state, with the CR4/XCR0 bits
+    abstracted".
+(b) D-K (b)/(c): model the check in `faultM` (`!cr4.getLsbD 18 || xcr0 &&& mask != mask` for
+    `.vex`/`.evex`, reading `ctrs[16]`) and prove the 20 cells under a separate statement whose
+    pin has OSXSAVE = 1 and XCR0 = 0xE7 (a new `UserMode64X` / `RX`; the existing `R` and every
+    existing statement unchanged). Cost: a twin of `UserMode64`/`R`/`buildσ` with the two
+    entries changed and the `*_user` lemmas re-proved for it; the per-form proofs use only
+    `faultM_user`, so they carry over (estimate 1 day).
+(c) Stop intercepting VEX/EVEX: drops the 20 cells from `S_D` (only the 6 legacy cells remain).

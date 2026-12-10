@@ -1094,10 +1094,16 @@ SSE4.1), `sha256rnds2`, `sha256msg1`, `sha256msg2` (SHA), VEX `vmovd`/`vmovq` an
 immediate (AVX, AVX2), and EVEX `vmovdqu32`, `vmovdqa32`, `vprord`, `vpternlogd`, `vpsrld`
 (AVX512F, AVX512VL). The handlers raise #UD when `feature_flags_fn` reports the feature absent,
 but the model reports every feature present, so a theorem using these forms assumes a CPU with
-SSSE3, SSE4.1, SHA, AVX, AVX2, AVX512F and AVX512VL. The handlers also do not model the VEX/EVEX
-#UD for CR4.OSXSAVE = 0 or XCR0 not enabling the SSE/AVX/opmask/ZMM state (the model has no XCR0
-and its own VEX handlers do not check it either): such a theorem assumes an OS that has enabled
-that state, as Linux does on this machine. The forms with manual semantics in a proved set are all
+SSSE3, SSE4.1, SHA, AVX, AVX2, AVX512F and AVX512VL. **Deviation from the SDM (I-131, D-K
+extended to `Manual/`; decision needed):** the handlers do not model the VEX/EVEX #UD for
+CR4.OSXSAVE = 0 or XCR0 not enabling the SSE/AVX/opmask/ZMM state, although the state has both
+(CR4.OSXSAVE is bit 18 of `ctrs[4]`, XCR0 is `ctrs[16]`). `R`/`UserMode64` pins CR4 = 0x620
+(OSXSAVE = 0) and XCR0 = 0, so every state `headline_extM` speaks about is one where the SDM, and
+a CPU, raise #UD for the 20 VEX/EVEX cells of `S_D`; the handlers execute them instead
+(`osxsave_gap`). The theorem does not assume an OS that enabled the state: it abstracts the two
+registers away for these cells. The 6 legacy SSE cells do not depend on this (their Type 4 class
+has no OSXSAVE condition and CR4.OSFXSR is set). The hardware comparison cannot see it (the CPU
+runs with OSXSAVE = 1, XCR0 = 0x2E7). The forms with manual semantics in a proved set are all
 26 register cells of `S_D` (`headline_extM : RefinementForM Enc.encX (S_extX ∨ S_D)`): so
 `headline_extM` assumes SSSE3, SSE4.1, SHA, AVX, AVX2, AVX512F and AVX512VL.
 
@@ -1196,7 +1202,7 @@ or any binary.
 | Translator (Python, ≈10k lines) **including what it sends to ACL2** for macro expansion | Mistranslation | FA if it coincides with a Kraken bug, else FN. In 2026 a lexer bug silently dropped code before ACL2 saw it (REGEN "Mechanical ports", Lexer row), so this row is translator risk, not ACL2 risk. | GT-acl2 (§4.4) |
 | x86isa guards at `78cd95e` | The translation relies on "unreachable under the guard" (REGEN items 14, 16, memory primitives) and on `mbt p := true` | FA if a guard is not actually established | GT-acl2 |
 | Hand-written Sail layer (§4.4 inventory; note that `canonical_address_p`, `read_rip`/`write_rip` and `x86_operation_mode`, on which I-1 and `Canonical` rest, are not re-checked) | Hand code | FA | Inventory table; re-check entry condition per family |
-| Hand-written SDM semantics, round 3 stage U2 (`KrakenRefinement/Manual/`: `Sdm.lean` transcription of the SDM Operation sections, December 2023 text; `Decode.lean` intercepted byte patterns; `Exec.lean` faults and register writes; `Step.lean` `xstepM`) | Hand code, in the TCB of the statements over `xstepM` only (`RefinementForM`, `headline_extX_M`, `headline_extM`); `RefinementFor` and every statement over `runN` do not mention it | FA if a handler and Kraken share a mistake; a pattern intercepted more widely than the SDM allows | Compared with an independent Python transcription (10,000 cases per operation), 26,000 CPU vectors, FIPS 180-4 known answers, decoder guard tests; Kraken's data operations proved equal to the transcription (`Manual/Agree.lean`) |
+| Hand-written SDM semantics, round 3 stage U2 (`KrakenRefinement/Manual/`: `Sdm.lean` transcription of the SDM Operation sections, December 2023 text; `Decode.lean` intercepted byte patterns; `Exec.lean` faults and register writes; `Step.lean` `xstepM`) | Hand code, in the TCB of the statements over `xstepM` only (`RefinementForM`, `headline_extX_M`, `headline_extM`); `RefinementFor` and every statement over `runN` do not mention it | FA if a handler and Kraken share a mistake; a pattern intercepted more widely than the SDM allows. Known deviation (I-131): the VEX/EVEX #UD for CR4.OSXSAVE = 0 / XCR0 is not modelled, and `R` pins both to 0, so the 20 VEX/EVEX cells are proved in states where the SDM faults (the 6 legacy cells are unaffected). `xstepM` runs a handler whenever the model fails on an intercepted pattern; that the model fails only because the form is unimplemented is proved per form for `R`-related states, and is not characterised for other states | Compared with an independent Python transcription (10,000 cases per operation), 26,000 CPU vectors, FIPS 180-4 known answers, decoder guard tests; Kraken's data operations proved equal to the transcription (`Manual/Agree.lean`) |
 | Sail 0.20.3 type-check and Lean backend | Code generation | FA in principle | GT-acl2 |
 | lean-sail `main` `e4745c82` (tag v10; v6 `c816ea7a` before round 2 stage S3) + `vendor/lean-sail-v4.36.patch` | Library semantics: `readBytes` order, `IntRange` bounds, `choose` | FA | Read (§1.2), pinned |
 | Post-processing T1–T4 (`scripts/postprocess_model.py`; diff `doc/evidence/model-postprocess.diff`) | Model edits. **T1** wraps 50 `assert` do-elements in parentheses (a v4.36 parse change). **T2** makes the model generic over `SailChoice` (`@[nospecialize]`, codegen only), and inserts `letI : SailChoice := ⟨trivialChoiceSource⟩` into `Out.lean`'s `main` (off the step path). **T3** retypes the unused `unwrapValue`. **T4** applies `backward.do.legacy` to `Out.Logging` only (print helpers; its terms come from the legacy elaborator). | FA if an edit changes meaning. The script asserts how many times each edit fires. `test/ModelSmoke.lean` reproduces the v4.29 outputs verbatim at `⟨trivialChoiceSource⟩`. The `rfl` recovery of the original `SailM` at that instance is in `KrakenRefinement/Smoke.lean:35` (review F-10). | Logged, idempotent, counted, regression-tested |

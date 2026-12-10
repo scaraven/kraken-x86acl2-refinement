@@ -17,6 +17,8 @@ Rows (register operands; `encodeAtX` covers no memory form of these operations):
   `vpsrld` xmm/ymm with immediates, and `{vex3}` rows;
 * EVEX `vmovdqu32`, `vmovdqa32` (both opcodes), `vprord`, `vpternlogd`, at 128/256/512 bits, and
   `vpsrld` zmm, with registers 0-31 in every field;
+* EVEX `vmovdqu32`, `vmovdqa32` register to register under the `swap` hint (the `7F` form), as
+  `vmovdqu32.s`/`vmovdqa32.s`, the store-form spelling both assemblers accept;
 * control rows the encoder rejects: memory operands, xmm16+ in a VEX-only form, `vpsrld` xmm16.
 -/
 
@@ -88,6 +90,20 @@ private def evexRows : List (HintX × Instr) := Id.run do
       [(dflt, .avx .W64 .W512 (.vpsrld (.avx (.zmm a)) (.avx (.zmm b)) i))]
   return out
 
+private def swp : HintX := ({ swap := true }, {})
+
+/-- The `7F` (store-form) encoding of the register moves, selected by `swap`. -/
+private def swapRows : List (HintX × Instr) := Id.run do
+  let mut out := []
+  for (a, b) in (pairs mmAll).take 32 do
+    out := out ++ [(swp, .avx .W64 .W128 (.vmovdqu32 (.avx (.xmm a)) (.avx (.xmm b)))),
+      (swp, .avx .W64 .W128 (.vmovdqa32 (.avx (.xmm a)) (.avx (.xmm b)))),
+      (swp, .avx .W64 .W256 (.vmovdqu32 (.avx (.ymm a)) (.avx (.ymm b)))),
+      (swp, .avx .W64 .W256 (.vmovdqa32 (.avx (.ymm a)) (.avx (.ymm b)))),
+      (swp, .avx .W64 .W512 (.vmovdqu32 (.avx (.zmm a)) (.avx (.zmm b)))),
+      (swp, .avx .W64 .W512 (.vmovdqa32 (.avx (.zmm a)) (.avx (.zmm b))))]
+  return out
+
 private def mem0 : AddrExpr := ⟨some (.reg .rdi), none, .int64 8⟩
 
 private def controlRows : List (HintX × Instr) :=
@@ -102,8 +118,11 @@ private def controlRows : List (HintX × Instr) :=
    (dflt, .avx .W64 .W128 (.vmovIn .W32 (.xmm .mm20) (.reg (.low .rax .W32))))]
 
 #eval do
-  for ((h : HintX), (i : Instr)) in legacyRows ++ vexRows ++ evexRows ++ controlRows do
+  for ((h : HintX), (i : Instr)) in legacyRows ++ vexRows ++ evexRows ++ controlRows ++ swapRows do
     let t := Kraken.X64.ATT.instr i
+    -- the `swap` rows: `vmovdqa32 %x, %y` -> `vmovdqa32.s %x, %y`
+    let t := if h.1.swap then (t.splitOn " ").head! ++ ".s " ++ " ".intercalate (t.splitOn " ").tail
+      else t
     let t := if h.2.vex3 then "{vex3} " ++ t else t
     let enc (h : HintX) := (encodeAtX L0 0 h i).map hex |>.getD "none"
     IO.println s!"{t}|{enc h}|{";".intercalate (alts.map enc)}"

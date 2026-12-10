@@ -4,7 +4,10 @@
    the seed (`startState` in EmitU2.lean, the same generator), the bytes run from an executable
    page and jump back, and every register is read back.
    Output: name \t dst value (hex, most significant digit first) \t FNV-1a 64 of zmm0..31 (64
-   bytes each, byte 0 first) then the general registers in encoding order (8 bytes each).
+   bytes each, byte 0 first) then the general registers in encoding order (8 bytes each) \t
+   `flags-kept` or `flags-changed`: rflags is set to a pattern before the bytes run (status flags
+   CF PF AF ZF SF OF all set for an odd seed, all clear for an even one) and read back after; no
+   operation of the stage writes a flag (SDM: "Flags Affected: None"), so all six must be kept.
    With U2_NOOP=1 the bytes are not run (self-test: the registers come back unchanged). */
 #define _GNU_SOURCE
 #include <stdint.h>
@@ -21,15 +24,20 @@ struct state {
 static struct state st __attribute__((aligned(64)));
 void u2_call(struct state *s, void *code);
 void u2_back(void);
+extern uint64_t u2_flags_in, u2_flags_out;
+#define STATUS_FLAGS 0x8d5ULL /* CF PF AF ZF SF OF */
 
 __asm__(
   ".intel_syntax noprefix\n"
   ".data\n.balign 8\n"
   "u2_saved_rsp: .quad 0\nu2_state: .quad 0\nu2_code: .quad 0\nu2_tmp: .quad 0\n"
+  ".globl u2_flags_in\n.globl u2_flags_out\nu2_flags_in: .quad 0\nu2_flags_out: .quad 0\n"
   ".text\n.globl u2_call\n.globl u2_back\n"
   "u2_call:\n"
   "  push rbx\n push rbp\n push r12\n push r13\n push r14\n push r15\n"
   "  mov [rip+u2_saved_rsp], rsp\n mov [rip+u2_state], rdi\n mov [rip+u2_code], rsi\n"
+  /* rflags := u2_flags_in; only mov/vmovdqu64 (which write no flag) follow until the bytes */
+  "  push qword ptr [rip+u2_flags_in]\n popfq\n"
 #define LD(k) "  vmovdqu64 zmm" #k ", [rdi+128+64*" #k "]\n"
   LD(0) LD(1) LD(2) LD(3) LD(4) LD(5) LD(6) LD(7) LD(8) LD(9) LD(10) LD(11) LD(12) LD(13)
   LD(14) LD(15) LD(16) LD(17) LD(18) LD(19) LD(20) LD(21) LD(22) LD(23) LD(24) LD(25) LD(26)
@@ -52,6 +60,8 @@ __asm__(
   ST(14) ST(15) ST(16) ST(17) ST(18) ST(19) ST(20) ST(21) ST(22) ST(23) ST(24) ST(25) ST(26)
   ST(27) ST(28) ST(29) ST(30) ST(31)
   "  mov rsp, [rip+u2_saved_rsp]\n"
+  /* only mov/vmovdqu64 since the bytes ran: rflags is still theirs */
+  "  pushfq\n pop qword ptr [rip+u2_flags_out]\n"
   "  pop r15\n pop r14\n pop r13\n pop r12\n pop rbp\n pop rbx\n"
   "  vzeroupper\n ret\n"
   ".att_syntax prefix\n");
@@ -105,7 +115,9 @@ int main(void) {
     page[n] = 0xff; page[n + 1] = 0x25; memset(page + n + 2, 0, 4);
     uint64_t back = (uint64_t)(uintptr_t)&u2_back;
     memcpy(page + n + 6, &back, 8);
-    start_state(strtoull(seedh, NULL, 16), &st);
+    uint64_t seed = strtoull(seedh, NULL, 16);
+    start_state(seed, &st);
+    u2_flags_in = 0x202 | ((seed & 1) ? STATUS_FLAGS : 0);
     u2_call(&st, page);
     printf("%s\t", name);
     if (kind[0] == 'z')
@@ -115,7 +127,8 @@ int main(void) {
     uint64_t h = 0xcbf29ce484222325ULL;
     for (int k = 0; k < 32; k++) h = fnv(h, st.zmm[k], 64);
     for (int k = 0; k < 16; k++) h = fnv(h, (uint8_t *)&st.gpr[k], 8);
-    printf("\t%016llx\n", (unsigned long long)h);
+    printf("\t%016llx\t%s\n", (unsigned long long)h,
+           ((u2_flags_out ^ u2_flags_in) & STATUS_FLAGS) ? "flags-changed" : "flags-kept");
   }
   return 0;
 }

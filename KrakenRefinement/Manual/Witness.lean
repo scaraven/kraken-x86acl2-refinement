@@ -102,10 +102,11 @@ def dZmms4 : RegZmms := dZmms3.set512 .mm10 (((dZmms3.get512 .mm4).extractLsb' 0
 def dZmms5 : RegZmms := dZmms4.set512 .mm5 (((dRegs0.get64 .r9).extractLsb' 0 32).setWidth 512)
 def dRegs6 : Reg64s := dRegs0.set64 .r11 ((dZmms5.get512 .mm1).extractLsb' 0 64)
 
-/-- The values the four instructions compute (as on hardware): each dword of `xmm9` shifted right
-by 3 in `xmm1`, bits 511:128 cleared; `ymm12` all zero (count 40 > 31), bits 511:256 cleared;
-the low quadwords of `xmm9` and `xmm4` in `xmm3` and `xmm10`, bits 511:64 cleared; the low
-dword of `r9` in `xmm5`, bits 511:32 cleared; the low quadword of `xmm1` in `r11`. -/
+/-- The values the six instructions compute (this CPU's values: `test/u2/witness/dw.c`,
+`dw.out`): each dword of `xmm9` shifted right by 3 in `xmm1`, bits 511:128 cleared; `ymm12` all
+zero (count 40 > 31), bits 511:256 cleared; the low quadwords of `xmm9` and `xmm4` in `xmm3` and
+`xmm10`, bits 511:64 cleared; the low dword of `r9` in `xmm5`, bits 511:32 cleared; the low
+quadword of `xmm1` in `r11`. -/
 def dPost (s : MachineState) : Prop :=
   s.data.zmms.get512 .mm1 = 0x10000000_1FFFFFFF_02468ACF_10ECA864#512 ∧
     s.data.zmms.get512 .mm12 = 0#512 ∧ s.data.zmms.get512 .mm3 = 0x12345678_87654321#512 ∧

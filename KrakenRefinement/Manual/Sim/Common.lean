@@ -31,6 +31,14 @@ theorem feature_flags_fn_eq (l : List String) : feature_flags_fn l = 1 := by
 theorem faultM_user (d : MDec) : faultM d 0x8005_0033#64 0x620#64 = false := by
   simp [faultM, feature_flags_fn_eq]
 
+/-- The SDM deviation the statements over `xstepM` rest on (decision D-K extended to `Manual/`,
+issue I-131): `UserMode64` pins CR4.OSXSAVE (bit 18 of `ctrs[4]`) and XCR0 (`ctrs[16]`) to 0,
+where the SDM raises #UD for every VEX and EVEX instruction, yet `faultM` raises nothing. -/
+theorem osxsave_gap :
+    (userInitVal .ctrs)[4].getLsbD 18 = false ∧ (userInitVal .ctrs)[16] = 0#64 ∧
+      ∀ d : MDec, faultM d (userInitVal .ctrs)[0] (userInitVal .ctrs)[4] = false :=
+  ⟨by decide, by decide, faultM_user⟩
+
 variable [SailChoice]
 
 /-- A model run ending in an error is a failed step. -/

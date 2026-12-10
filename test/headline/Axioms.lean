@@ -2192,3 +2192,4 @@ end ConcreteAddrAnyX
 #check_std_axioms KrakenRefinement.Manual.e_post
 #check_std_axioms KrakenRefinement.Manual.e_steps
 #check_std_axioms KrakenRefinement.Manual.headline_extM_e_witness
+#check_std_axioms KrakenRefinement.Manual.osxsave_gap

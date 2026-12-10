@@ -17,9 +17,13 @@ register operand the SDM's exception classes reduce to #UD and #NM:
   page of this stage cites): #UD if CR0.EM = 1, if CR4.OSFXSR = 0, if the CPUID feature flag is 0
   (or a LOCK prefix, which no intercepted pattern has); #NM if CR0.TS = 1;
 * VEX and EVEX: #NM if CR0.TS = 1; #UD if the CPUID feature flag is 0; the reserved-field and
-  prefix #UD cases are never intercepted (`Manual/Decode.lean`). The #UD for CR4.OSXSAVE = 0 or
-  XCR0 not enabling the state is not modelled: the model has no XCR0 register and its own VEX
-  handlers do not check it either (DESIGN §3.8 states the assumption).
+  prefix #UD cases are never intercepted (`Manual/Decode.lean`).
+  **Deviation from the SDM (issue I-131, decision D-K extended to this code):** the VEX/EVEX #UD
+  for CR4.OSXSAVE = 0 or XCR0 not enabling the SSE/AVX (and, for EVEX, opmask/ZMM) state is not
+  modelled, although the state has both (CR4.OSXSAVE is bit 18 of `ctrs[4]`, XCR0 is `ctrs[16]`).
+  `UserMode64` pins both to 0, so in every state the statements over `xstepM` speak about the SDM
+  raises #UD for the 20 VEX/EVEX cells and these handlers execute instead (`osxsave_gap`,
+  `Manual/Sim/Common.lean`). The 6 legacy cells do not depend on it.
 The CPUID test uses the model's `feature_flags_fn`, which is 1 for every feature (the model's
 assumption that the processor has every feature, DESIGN §3.8).
 
@@ -86,6 +90,9 @@ def vecResult (d : MDec) (Z : Vector (BitVec 512) 32) : Vector (BitVec 512) 32 :
   | .sha256msg2 => setLegacy Z d.reg (sha256msg2 (low128 d.reg) (low128 d.rm))
   -- VMOVQ (VEX.128.F3.0F 7E) With XMM Register Source and Destination:
   --   DEST[63:0] := SRC[63:0]; DEST[MAXVL-1:64] := 0
+  -- VMOVQ (VEX.128.66.0F D6) With XMM Register Source and Destination:
+  --   DEST[63:0] := SRC[63:0]; DEST[MAXVL-1:64] := 0
+  -- (for D6 `decodeM` stores the destination ModRM.r/m in `reg`, the source ModRM.reg in `rm`)
   | .vmovqXmm => setZero Z d.reg ((zmmAt Z d.rm).extractLsb' 0 64)
   -- VPSRLD xmm1/ymm1/zmm1 (vvvv), xmm2/ymm2/zmm2 (r/m), imm8 (`psrldImm`); DEST[MAXVL-1:VL] := 0
   | .vpsrld => setZero Z d.vvvv (psrldImm d.KL (lowKL d.rm) d.imm)

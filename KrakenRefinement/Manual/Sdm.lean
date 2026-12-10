@@ -1,5 +1,5 @@
 /-!
-# Stage U2: the Operation sections of the Intel SDM, transcribed (Category A)
+# Stage U2: the Operation sections of the Intel SDM, transcribed (Category B)
 
 The x86isa model (`vendor/x86isa`) has no semantics for `pshufb`, `palignr`, `pblendw`,
 `sha256rnds2`, `sha256msg1`, `sha256msg2`, the VEX `vmovd`/`vmovq` forms, `vpsrld` by an

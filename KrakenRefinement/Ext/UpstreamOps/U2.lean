@@ -9,8 +9,9 @@ semantics (`Manual/`) and whose encoder arms it added to `Enc.encX`: `pshufb`, `
 `vmovdqa32`, `vprord`, `vpsrld`, `vpternlogd`. `not_extX_u2_ops`: no instruction of `S_extX` has
 one of these operations, at any width, address size or operand, so the new encoder arms change
 the bytes of no program `headline_extX` speaks about. The scalar part is `ext_not_vex`; the SSE
-and VEX batches are checked one by one with `upstream_guard`. A batch appended to `S_sse` or
-`S_C` appends its lemma here too.
+and VEX batches are checked one by one with `upstream_guard`, after `split_or_hyps` splits the
+disjunction whatever its length, so a batch appended to `S_sse` or `S_C` needs no edit here (if it
+admits one of these operations, the proof fails).
 -/
 
 namespace KrakenRefinement.Ext
@@ -35,13 +36,12 @@ theorem isVexB_of_u2OpB : ∀ i, u2OpB i = true → Enc.isVexB i = true := by
 theorem sse_not_u2Op' : ∀ i, Sim.Sse.S_sse i → u2OpB i = false := by
   intro i h
   unfold Sim.Sse.S_sse at h
-  rcases h with h | h | h | h | h <;> revert h <;> revert i <;> upstream_guard
+  split_or_hyps <;> revert i <;> upstream_guard
 
 theorem C_not_u2Op : ∀ i, S_C i → u2OpB i = false := by
   intro i h
   unfold S_C at h
-  rcases h with h | h | h | h | h | h | h | h | h <;> (try exact absurd h id) <;>
-    revert h <;> revert i <;> upstream_guard
+  split_or_hyps <;> revert i <;> upstream_guard
 
 theorem extX_not_u2Op : ∀ i, S_extX i → u2OpB i = false := by
   intro i h

@@ -49,7 +49,8 @@ inductive MOp where
   | vmovToXmm (w64 : Bool)
   /-- `VMOVD r32, xmm1` (`w64 = false`) or `VMOVQ r64, xmm1`. -/
   | vmovFromXmm (w64 : Bool)
-  /-- `VMOVQ xmm1, xmm2` (`VEX.128.F3.0F 7E`). -/
+  /-- `VMOVQ xmm1, xmm2` (`VEX.128.F3.0F 7E`, or `VEX.128.66.0F D6` with the operands
+  exchanged). -/
   | vmovqXmm
   | vpsrld
   /-- `VMOVDQU32`; `store`: the `7F` form (destination ModRM.r/m). -/
