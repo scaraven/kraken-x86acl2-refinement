@@ -22,7 +22,7 @@ main commits on top of `6b9744c`, the ones that change the model, the proofs or 
 
 The other commits are `12a75a0` and the review-round commit (`regen-model.sh` fixes), `f1c8190`
 (the raw-byte vectors `test/hw/r4-U1`), `e98a94c` (per-file sha256 lists), the review-round
-`ModelSmoke` cases, and documentation (`git log --oneline 6b9744c..` lists them all).
+`ModelSmoke` cases, and documentation (`git log --oneline 6b9744c..` lists them all; `RUN/logs/stmtdiff-r1.txt` is the declaration count at the review round).
 
 The first import was checked before any change. The translator copy at the old ACL2
 (`78cd95edcb`) reproduces the round-3 vendored input, sha256 `68e4d98b…`. Differences between
@@ -127,8 +127,8 @@ compare. The U2 suite's model column is in the hardware table below.
 
 **Statement changes.** `RUN/tools/stmtdiff.py . 6b9744c HEAD` compares every theorem header and
 every def/structure text under `KR/`, `KrakenRefinement.lean` and `test/`. At the head of the
-review round it finds 10,090 declarations at the base and @HEADDECLS@ at the head: changed 0,
-missing 2, added @ADDED@ (the 9 of `KR/Manual` below; 9 in the raw-byte harness
+review round it finds 10,090 declarations at the base and 10,107 at the head: changed 0,
+missing 2, added 19 (the 9 of `KR/Manual` below; 9 in the raw-byte harness
 `test/hw/r4-U1/ModelRaw.lean`; `smoke3` in `test/ModelSmoke.lean`). No headline, witness or
 guard statement changed.
 
