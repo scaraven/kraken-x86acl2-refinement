@@ -21,6 +21,11 @@ Families (case name prefix):
 * `mode<w>`: the other addressing modes (S7's): rip-relative `F@GOTPCREL(%rip)`, absolute
   `0x600000`, index-only `0x10(,%rcx,1)`, `-0x8(,%r13,8)`; address size 32 `0x3(%edi)`
   (upper half of rdi set), `-0x4(%esi,%r8d,4)`, `{a32} 0x600000`, `0x600010(,%ebp,1)` (wraps).
+* `malias<w>` (pass 2): those modes with the register operand the base or the index of the address
+  (`xchg %rcx, 0x10(,%rcx,1)`, `xchg %r13, -0x8(,%r13,8)`, `xchg %rdi, (%edi)`,
+  `xchg %r8, -0x4(%esi,%r8d,4)`, `xchg %rsi, -0x4(%esi,%r8d,4)`, `xchg %rbp, 0x600010(,%ebp,1)`
+  and their narrower registers): at address size 32 the address is the 32-bit sum of the full
+  registers' low halves, computed before the exchange.
 Register values are distinct per register with bytes set in every lane, so a missed zero-extension,
 a merge into the wrong byte or a missed write shows. Memory operands are written by the fifth
 column. Usage: python3 -I test/hw/t1/gen.py > test/hw/t1/cases.tsv
@@ -172,6 +177,24 @@ for w in (8, 16, 32, 64):
                                    else f"xchg{SFX[w]} %{r}, {mt}"), regs_with(ex), fifth="got")
         else:
             add(f"mode{w}_{tag}", f"xchg{SFX[w]} %{r}, {mt}", regs_with(ex), fifth=memv(a, w))
+
+# pass 2: the other modes with the register operand the base or the index of the address
+MREG = {"rcx": ["cl", "cx", "ecx", "rcx"], "r13": ["r13b", "r13w", "r13d", "r13"],
+        "rdi": ["dil", "di", "edi", "rdi"], "r8": ["r8b", "r8w", "r8d", "r8"],
+        "rsi": ["sil", "si", "esi", "rsi"], "rbp": ["bpl", "bp", "ebp", "rbp"]}
+MALIAS = [
+    ("ix1", "rcx", "0x10(,%rcx,1)", {"rcx": HEAP}, HEAP + 0x10, None),
+    ("ix8x", "r13", "-0x8(,%r13,8)", {"r13": HEAP // 8 + 4}, HEAP + 0x18, None),
+    ("a32b", "rdi", "(%edi)", {"rdi": 0xFFFFFFFF00600000}, GOT, "got"),
+    ("a32i", "r8", "-0x4(%esi,%r8d,4)", {"rsi": 0x5FFFF0, "r8": 0xFFFFFFFF00000005}, GOT, "got"),
+    ("a32ib", "rsi", "-0x4(%esi,%r8d,4)", {"rsi": 0x5FFFF0, "r8": 0xFFFFFFFF00000005}, GOT, "got"),
+    ("a32x", "rbp", "0x600010(,%ebp,1)", {"rbp": 0xFFFFFFFFFFFFFFF0}, GOT, "got"),
+]
+for i, w in enumerate((8, 16, 32, 64)):
+    for tag, base, mt, ex, a, got in MALIAS:
+        r = MREG[base][i]
+        add(f"malias{w}_{tag}", f"xchg{SFX[w]} %{r}, {mt}", regs_with(ex),
+            fifth="got" if got else memv(a, w))
 
 print(__doc__.strip().replace("\n", "\n# ").join(["# ", ""]))
 print("\n".join(rows))

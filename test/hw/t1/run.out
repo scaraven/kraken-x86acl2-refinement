@@ -1,13 +1,17 @@
-vectors: 428
-vectors: 427
-vectors: 427
-vectors: 427
-vectors: 1709 of 1709 cases
-{"mutation": null, "classes": {"agree": 1709}, "missing_results": 0, "model_frame_false": 0}
+vectors: 434
+vectors: 433
+vectors: 433
+vectors: 433
+vectors: 1733 of 1733 cases
+{"mutation": null, "classes": {"agree": 1733}, "missing_results": 0, "model_frame_false": 0}
 alias16  {'agree': 3}  opcodes: {'87': 3}
 alias32  {'agree': 4}  opcodes: {'87': 4}
 alias64  {'agree': 6}  opcodes: {'87': 6}
 alias8   {'agree': 5}  opcodes: {'86': 5}
+malias16 {'agree': 6}  opcodes: {'87': 6}
+malias32 {'agree': 6}  opcodes: {'87': 6}
+malias64 {'agree': 6}  opcodes: {'87': 6}
+malias8  {'agree': 6}  opcodes: {'86': 6}
 mem16    {'agree': 24}  opcodes: {'87': 24}
 mem32    {'agree': 24}  opcodes: {'87': 24}
 mem64    {'agree': 24}  opcodes: {'87': 24}
@@ -24,7 +28,7 @@ rrsp16   {'agree': 18}  opcodes: {'90+r': 4, '87': 14}
 rrsp32   {'agree': 18}  opcodes: {'90+r': 4, '87': 14}
 rrsp64   {'agree': 18}  opcodes: {'90+r': 4, '87': 14}
 rrsp8    {'agree': 18}  opcodes: {'86': 18}
-total: 1709 {'agree': 1709}
+total: 1733 {'agree': 1733}
 cases without a vector: 0 []
 not agree: 0
 

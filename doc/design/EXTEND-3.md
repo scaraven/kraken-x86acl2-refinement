@@ -19,8 +19,8 @@ T1 proves all 8 cells. They form one batch, `S_xchg`, appended to `S_A`:
 `S_xchg i := ∃ w, XchgRR w i ∨ XchgMR w i` (`KR/Sim/Forms/Xchg.lean`). The predicates take every
 width, so the count is 4 widths × 2 operand kinds = 8 cells (`grep -n 'def Xchg\|def S_xchg'
 KrakenRefinement/Sim/Forms/Xchg.lean KrakenRefinement/Sim/Forms/Xchg/Kraken.lean`). The memory
-cells have their base+index variant only (the S4 shape). The rip-relative, absolute, index-only
-and address-size-32 variants are not proved; see "Not done".
+cells have their base+index variant only (the S4 shape). Pass 2 (below) proves the rip-relative,
+absolute, index-only and address-size-32 variants.
 
 **Encodings.** `Enc.xchgOp` (unchanged) emits, for two registers:
 - `86`/`87 /r` with `s` in `reg` and `d` in `rm`, or with the fields exchanged under the hint
@@ -87,15 +87,16 @@ cases. So does the witness: `xchg [rbx], ebx`.
   `xchgB_sound` proves it sound.
 - `xchg_le_ext` is proved by `ext_embed`, so it does not depend on where the disjunct sits.
 - `Ext/Xchg.lean` checks the classifier on one program of 15 instructions (`xchgProg`: every cell
-  and every register encoding) and checks its rejects: rip-relative, absolute and address-size-32
-  `xchg`, and `mov`.
+  and every register encoding) and checks its rejects (pass 1: rip-relative, absolute and
+  address-size-32 `xchg`, and `mov`; pass 2 admitted those and changed the rejects, below).
 - The upstream-operation guard follows the two-append recipe (`xchg_not_upstreamOp` in
   `Ext/UpstreamOps/A.lean`). `upstreamOpB` gains two `false` patterns, one for each proved
   `xchg` form.
 - The guard conjunct `∀ d x, ¬ S_extX (.regular aw w (.xchg d x))` became false. Its replacement
   is the narrower true guard `∀ m x, (aw ≠ .W64 ∨ ∀ b, m.base ≠ some (.reg b)) → ¬ S_extX
   (.regular aw w (.xchg (.mem m) x))`: `xchg` with a memory operand without a base register, or
-  at address size 32, stays out. No other existing statement changed.
+  at address size 32, stays out (pass 2 narrowed it again, below). No other existing statement
+  changed.
 
 **Witness.** `Ext/XchgWitness.lean` lays out `xchgProg` at 0x401000. The encoder's bytes
 (`xchgImage_check`) are byte-identical to GNU `as` on the Intel-syntax listing in the file's
@@ -155,11 +156,93 @@ aliasing and high-byte cases. No issue was opened (I-80 and up are unused).
 Each new file elaborates in under 3 s on its own (`lake env lean`). `Ext/UpstreamOps/A.lean`
 takes 7.8 s in `lake build`.
 
-**Not done.**
+**Not done (pass 1).** The memory form at the other operands; done in pass 2 below.
 
-| item | cells / variants | blocker | estimate |
-|---|---|---|---|
-| `xchg [m], r` at rip-relative, absolute and index-only operands, address size 64 | 4 cells × 3 modes = 12 variants | not started. S7's recipe applies: restate `XchgMR` over `enc_gshape`/`operand_any`, then reuse `xchg_mem_run` unchanged. Hardware already agrees (`mode*` vectors) | about half a day |
-| `xchg [m], r` at address size 32 | 4 cells, base(+index) and base-less | not started. S7's `enc_gshape32`/`operand_any32` recipe; hardware agrees (`a32*` vectors) | about half a day |
+### Pass 2: `xchg [m], r` at every operand
 
-The upstream guard keeps these variants out of every set.
+**Scope.** The memory cells at the operands S7 covers (EXTEND-2 "How to extend a memory form to
+all modes" and "… to address size 32 with any operand"), counted as S7 counts (cell, mode)
+variants:
+- address size 64, {rip-relative, base-less (absolute, index-only)}: 4 cells × 2 = 8 new
+  variants;
+- address size 32, {base register (with or without an index), base-less}: 4 cells × 2 = 8 new
+  variants.
+
+16 new (cell, mode) variants; no new cell. Two predicates are appended to `S_xchg` (the batch
+itself, `KR/Sim/Forms/Xchg.lean`; no shared set file changed):
+
+| predicate | instruction | file |
+|---|---|---|
+| `XchgMRAny w` | `xchg [m], r`, address size 64, any `m : AddrExpr` | `KR/Sim/Forms/Xchg/MRAny.lean` |
+| `XchgMR32Any w` | `xchg [m], r`, address size 32, `m = ⟨Option.map RegOrRip.reg bo, ix, e⟩` (no `rip`) | `KR/Sim/Forms/Xchg/MR32.lean` |
+
+`S_xchg i := ∃ w, XchgRR w i ∨ XchgMR w i ∨ XchgMRAny w i ∨ XchgMR32Any w i`. `XchgMR w` is
+contained in `XchgMRAny w` (take `m` with a base register); it stays so that the set only grows.
+Operands the encoder refuses (an `rsp` index; `rip` with an index at address size 64) satisfy the
+predicates and are covered only vacuously through `Encodable`, as in S7's `…Any` forms.
+
+**Proofs.** `instrSim_xchgMR` with S7's swaps:
+- address size 64: `enc_xchg_mA` (the encoder's bytes for any operand and address size) with
+  `enc_gshape`; `mem_decode_any`, the `GShape`/`operand_any` twin of `Rmw.mem_decode` for a form
+  without bytes after the displacement (the effective address at `k = 0`, so a rip-relative
+  address is relative to the end of the instruction on both sides); Kraken's `xchg_mA_all` at
+  `krAddrAny`; the model's `xchg_mem_run` and `sim_storeN_gpr_rip` unchanged;
+- address size 32: `enc_gshape32`, `mem_decode_any32` (`operand_any32`, `decode_one32`; the
+  prefix vector has `adr = 67`), Kraken's `xchg_mA32_all` at `krAddrAny32` (the 32-bit sum,
+  zero-extended), and the model run `xchg_mem_run67` (`KR/Model/Forms/Xchg/Exec32.lean`):
+  `xchg_mem_run` with `adr = 67`, under which the handler's `p4?` is `true`; that changes only
+  the effective address (`hea` at `p4 = true`), the segment register is the same
+  (`select_segment_register_pf67`).
+
+Aliasing is as in pass 1: both sides compute the address once from the registers before the
+instruction; at address size 32 the address is the 32-bit sum of the registers' low halves, so a
+register operand that is the base or the index is read in full before it is written.
+
+**Classifier and guard.**
+- `xchgB` accepts `xchg` with a memory operand at address size 64 (any operand) and at address
+  size 32 with a base register or none; `xchgB_sound` covers the new patterns.
+- `upstreamOpB`'s `xchg` pattern at address size 64 now takes any operand, and two patterns for
+  address size 32 (base register, none) are added.
+- The `xchg` conjunct of `not_extX_upstream_ops` became false again (a scratch proof
+  `old_xchg_guard_false`, outside the repository, derives `False` from pass 1's conjunct with the
+  rip-relative `xchg`). It is replaced by the exact complement of what is proved:
+  `∀ m x, (aw = .W8 ∨ aw = .W16 ∨ aw = .W32 ∧ m.base = some .rip) → ¬ S_extX (.regular aw w
+  (.xchg (.mem m) x))`. No other conjunct changed.
+- `xchg_not_upstreamOp` (`Ext/UpstreamOps/A.lean`) is a four-line proof by cases instead of
+  `upstream_guard`, whose case splitting does not reach the `Option.map` base of `XchgMR32Any`.
+  Its statement is unchanged.
+- `Ext/Xchg.lean`: `xchgAnyProg` (8 instructions: rip-relative, absolute, index-only with scale 1
+  and 8 at address size 64; base, base+index, absolute and index-only at address size 32; the
+  register as the index in three of them), `xchgAnyProg_classified`. `xchgB_rejects` now lists the
+  neighbours that stay out: a `rip` base at address size 32, `xchg` with a memory operand at
+  address size 16, and `mov`.
+
+**Witness.** `Ext/XchgAnyWitness.lean` lays out `xchgAnyProg` at 0x401000. The encoder's bytes
+(`xchgAnyImage_check`) equal GNU `as` on the AT&T listing (the file's header has the Intel
+listing; `as --64 xa.s && objdump -d -M intel xa.o`). Two runs through `headline_ext`:
+- `headline_ext_xchgRip_witness`: `xchg [rip + 0x1feff9], rax` at 0x401000 (the address is
+  0x401007 + 0x1feff9 = 0x600000) stores `11 × 8` and loads 0x0807060504030201 into rax;
+- `headline_ext_xchgA32_witness`: `xchg [ebp*1 + 0x600010], rbp` at address size 32 with rbp =
+  0xfffffffffffffff0: the register is the index, and the 32-bit sum 0xfffffff0 + 0x600010 wraps
+  to 0x600000. It stores `f0 ff × 7` there and loads 0x0807060504030201 into rbp.
+
+Both are in `test/headline/Axioms.lean`, with a concrete `SailChoice` instance.
+
+**Hardware.** Pass 1's `mode*` vectors (32) already ran these operands. Pass 2 adds `malias*`
+(24): the same operands with the register operand the base or the index (`xchg %rcx,
+0x10(,%rcx,1)`, `xchg %r13, -0x8(,%r13,8)`, `xchg %rdi, (%edi)` with the upper half of rdi set,
+`xchg %r8, -0x4(%esi,%r8d,4)`, `xchg %rsi, -0x4(%esi,%r8d,4)`, `xchg %rbp, 0x600010(,%ebp,1)`,
+each at W8-W64). `test/hw/t1/run.sh` on the final tree: "vectors: 1733 of 1733 cases",
+`{"agree": 1733}`, `malias*` 24 agree, `mode*` 32 agree. `mutate.out`: store 174 of 174, reg
+1,641 of 1,641.
+
+**Defects.** None; no issue opened.
+
+**Files.** `KR/Model/Forms/Xchg/Exec32.lean`, `KR/Sim/Forms/Xchg/{MRAny,MR32}.lean`,
+`KR/Ext/XchgAnyWitness.lean`; edits to T1's own `Sim/Forms/Xchg.lean`,
+`Sim/Forms/Xchg/{Classify,Sound}.lean` and `Ext/Xchg.lean`; the guard edits above; appends to
+`test/headline/Axioms.lean` and the root `KrakenRefinement.lean`; `test/hw/t1/gen.py` (new
+family), `cases.tsv`, `run.out`, `cmp.jsonl.gz`, `mutate.out`. Each new file elaborates in about
+1 s with `lake env lean`.
+
+**Not done.** Nothing of T1's list. Eip-relative operands have no Kraken encoding (S7).
