@@ -1,0 +1,26 @@
+vectors: 1070 of 1070 cases
+{"mutation": null, "classes": {"agree": 1070}, "missing_results": 0, "model_frame_false": 0}
+bt16i           64  {'agree': 64}
+bt16r           82  {'agree': 82}
+cmov16         176  {'agree': 176}
+cmov16m        145  {'agree': 145}
+lea16           36  {'agree': 36}
+mov16ri         42  {'agree': 42}
+mov16rm         21  {'agree': 21}
+mov16rr         30  {'agree': 30}
+mov8ri          36  {'agree': 36}
+mov8rm          38  {'agree': 38}
+mov8rr          55  {'agree': 55}
+movsx16_8       60  {'agree': 60}
+movsx16_8m       9  {'agree': 9}
+movzx16_8       60  {'agree': 60}
+movzx16_8m       9  {'agree': 9}
+movzx64_16      30  {'agree': 30}
+movzx64_8       36  {'agree': 36}
+pop16            6  {'agree': 6}
+push16           6  {'agree': 6}
+setccm         129  {'agree': 129}
+total 1070 {'agree': 1070}
+kraken-undefined rows that hw.py classed KRAKEN WRONG (the rest matched a sampled leaf): 0
+rows neither agree nor kraken-undefined: 0
+
