@@ -1136,7 +1136,8 @@ XCR0[7:5] and [2:0] for EVEX; SDM Vol. 2A §2.8 exception classes and Table 2-39
 (`ctrs[4]`, OSXSAVE is bit 18) and XCR0 (`ctrs[16]`, ACL2 x86isa's `*XCR0*` = 16). `R` pins
 CR4.OSXSAVE = 1 and XCR0 = 0x2E7 (§3.3), where none of them fires (`Manual.faultM_user`,
 `pinned_xsave_enabled`); with OSXSAVE = 0 every VEX/EVEX cell faults (`faultM_osxsave0`,
-`xstepM_osxsave0`, `vmovdqu32_xsave_faults`). So `headline_extM` now also assumes an OS that
+`xstepM_osxsave0`, `vmovdqu32_xsave_faults`; on a concrete `R`-related state of the EVEX witness:
+`Manual.OldPin.headline_extM_e_old_pin`). So `headline_extM` now also assumes an OS that
 enabled the x87/SSE/AVX/opmask/ZMM state, as Linux does on the reference host (I-131, closed).
 The vendored model itself still omits this #UD for the VEX forms it executes (I-160); under the
 pin it would not fire. The forms with manual semantics in a proved set are all

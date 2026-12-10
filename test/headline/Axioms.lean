@@ -129,6 +129,7 @@ import KrakenRefinement.Ext.T3StepWitness
 import KrakenRefinement.Features.Sets
 import KrakenRefinement.Features.Enc
 import KrakenRefinement.Model.XsavePin
+import KrakenRefinement.Manual.OldPin
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -3123,3 +3124,7 @@ semantics checks both (issue I-131 closed); the old and new pin agree on the mod
 #check_std_axioms KrakenRefinement.Model.XsavePin.chk_exc_fn_pin_agree
 #check_std_axioms KrakenRefinement.Model.XsavePin.alignment_checking_enabled_p_pin_agree
 #check_std_axioms KrakenRefinement.Model.XsavePin.chk_exc_legacy_run_r3
+#check_std_axioms KrakenRefinement.Manual.OldPin.FetchPins.of_userMode
+#check_std_axioms KrakenRefinement.Manual.OldPin.FetchPins.withCtrs
+#check_std_axioms KrakenRefinement.Manual.OldPin.xstepM_evex_pin
+#check_std_axioms KrakenRefinement.Manual.OldPin.headline_extM_e_old_pin

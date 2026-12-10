@@ -82,7 +82,9 @@ twin statement: the existing statements keep their form, only `userInitVal .ctrs
   for VEX, `0xE7` for EVEX, from SDM Vol. 2A §2.8 and Table 2-39 of §2.7.11.1, rev. 093).
 * `faultM_user` (CR0 `0x80050033`, CR4 `0x40620`, XCR0 `0x2E7`) shows no form faults under the
   pin; `pinned_xsave_enabled` replaces `osxsave_gap`; `faultM_osxsave0`, `faultM_xcr0`,
-  `execM_osxsave0`, `xstepM_osxsave0` and `vmovdqu32_xsave_faults` show the check is live;
+  `execM_osxsave0`, `xstepM_osxsave0` and `vmovdqu32_xsave_faults` show the check is live,
+  and `Manual.OldPin.headline_extM_e_old_pin` shows it on a concrete state (the EVEX witness's
+  start state steps under the pin and has no `xstepM` step with the round-3 `ctrs`);
   `faultM_old_pin` shows that under the round-3 pin every VEX/EVEX cell would now fault and the
   legacy cells would not.
 * Tested: `test/u2/ref/faults.py` (the fault table of the independent reference's README) agrees

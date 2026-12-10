@@ -706,6 +706,15 @@ proof of `Model.Sse.chk_exc_legacy_run` (statement unchanged) now goes through t
   instruction on which the model fails has no `xstepM` step), `vmovdqu32_xsave_faults` (the bytes
   `62 F1 7E 48 6F C1` decode to an EVEX `vmovdqu32` that faults with CR4 = 0x620/XCR0 = 0 and with
   XCR0 = 0x7, and does not with the pin).
+* Closed instance (`Manual.OldPin`, pass 2): `xstepM_evex_pin` shows, for every `UserMode64` state
+  at the bytes of an EVEX `S_D` form (an `EvexSpec`), that `xstepM` steps, and that on the same
+  state with the round-3 `ctrs` (`XsavePin.withCtrs σ ctrsR3`: CR4.OSXSAVE = 0, XCR0 = 0) it has
+  no step. `headline_extM_e_old_pin` instantiates it at the start state of the EVEX witness
+  (`R`-related to `startE`, first instruction `vmovdqu32 %xmm2, %xmm17`, `62 E1 7E 08 6F CA`), so
+  the hypotheses of `xstepM_osxsave0` are met by a real state and the #UD is reached. Because the
+  round-3 state is not `UserMode64`, the model's fetch and EVEX prefix scan are restated over
+  `FetchPins` (the six registers they read; `ctrs` is not among them), as private copies of the
+  lemmas in `Model/Fetch.lean` and `Manual/Sim/EvexDispatch.lean`.
 * The model has no such check: `Model.XsavePin.chk_exc_legacy_run_r3` (the exception check of the
   model's VEX forms passes with OSXSAVE = 0, XCR0 = 0), issue I-160. The task's planned negative
   fact "the model raises #UD on a vmovdqu under OSXSAVE = 0" is false; it is recorded as I-160,
