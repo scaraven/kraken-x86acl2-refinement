@@ -88,6 +88,8 @@ import KrakenRefinement.Ext.RmwAny
 import KrakenRefinement.Ext.RmwAnyWitness
 import KrakenRefinement.Ext.RmwAny32
 import KrakenRefinement.Ext.RmwAny32Witness
+import KrakenRefinement.Ext.BitCount32
+import KrakenRefinement.Ext.BitCount32Witness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -2222,3 +2224,73 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_rmwAny32_witness_0 (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteRmwAny32
+-- Stage T5 pass 3 (round 3): bit counts with a memory source at address size 32 (`S_bitCountAny32`)
+#check_std_axioms KrakenRefinement.Model.BitCount.pre67_F3_run
+#check_std_axioms KrakenRefinement.Model.BitCount.pre67_F3_rex_run
+#check_std_axioms KrakenRefinement.Model.BitCount.pre67_66_F3_run
+#check_std_axioms KrakenRefinement.Model.BitCount.pre67_66_F3_rex_run
+#check_std_axioms KrakenRefinement.Model.BitCount.tzcnt_m64_exec_run_67
+#check_std_axioms KrakenRefinement.Model.BitCount.lzcnt_m64_exec_run_67
+#check_std_axioms KrakenRefinement.Model.BitCount.popcnt_m64_exec_run_67
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr_m64_exec_run_67
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr0_m64_exec_run_67
+#check_std_axioms KrakenRefinement.Model.BitCount.tzcnt_m32_exec_run_67
+#check_std_axioms KrakenRefinement.Model.BitCount.lzcnt_m32_exec_run_67
+#check_std_axioms KrakenRefinement.Model.BitCount.popcnt_m32_exec_run_67
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr_m32_exec_run_67
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr0_m32_exec_run_67
+#check_std_axioms KrakenRefinement.Model.BitCount.tzcnt_m16_exec_run_67
+#check_std_axioms KrakenRefinement.Model.BitCount.lzcnt_m16_exec_run_67
+#check_std_axioms KrakenRefinement.Model.BitCount.popcnt_m16_exec_run_67
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr_m16_exec_run_67
+#check_std_axioms KrakenRefinement.Model.BitCount.bsr0_m16_exec_run_67
+#check_std_axioms KrakenRefinement.Sim.BitCount.scan_pre67
+#check_std_axioms KrakenRefinement.Sim.BitCount.decode_mem67
+#check_std_axioms KrakenRefinement.Sim.BitCount.operand_mem_bytes67
+#check_std_axioms KrakenRefinement.Sim.BitCount32.instrSim_tzcntRM64Any32
+#check_std_axioms KrakenRefinement.Sim.BitCount32.instrSim_lzcntRM64Any32
+#check_std_axioms KrakenRefinement.Sim.BitCount32.instrSim_popcntRM64Any32
+#check_std_axioms KrakenRefinement.Sim.BitCount32.instrSim_bsrRM64Any32
+#check_std_axioms KrakenRefinement.Sim.BitCount32.instrSim_tzcntRM32Any32
+#check_std_axioms KrakenRefinement.Sim.BitCount32.instrSim_lzcntRM32Any32
+#check_std_axioms KrakenRefinement.Sim.BitCount32.instrSim_popcntRM32Any32
+#check_std_axioms KrakenRefinement.Sim.BitCount32.instrSim_bsrRM32Any32
+#check_std_axioms KrakenRefinement.Sim.BitCount32.instrSim_tzcntRM16Any32
+#check_std_axioms KrakenRefinement.Sim.BitCount32.instrSim_lzcntRM16Any32
+#check_std_axioms KrakenRefinement.Sim.BitCount32.instrSim_popcntRM16Any32
+#check_std_axioms KrakenRefinement.Sim.BitCount32.instrSim_bsrRM16Any32
+#check_std_axioms KrakenRefinement.Sim.BitCount32.instrSim_bitCountAny32
+#check_std_axioms KrakenRefinement.Sim.BitCount32.Classify.bitCountAny32B_sound
+#check_std_axioms KrakenRefinement.Ext.bitCountAny32_le_ext
+#check_std_axioms KrakenRefinement.Ext.progIn_ext_of_bitCountAny32
+#check_std_axioms KrakenRefinement.Ext.bitCountAny32Prog_progIn
+#check_std_axioms KrakenRefinement.Ext.bitCountAny32_not_upstreamOp
+#check_std_axioms KrakenRefinement.Ext.A_not_upstreamOp
+#check_std_axioms KrakenRefinement.Ext.extX_not_upstreamOp
+#check_std_axioms KrakenRefinement.Ext.not_extX_upstream_ops
+#check_std_axioms KrakenRefinement.Ext.bc32_wf
+#check_std_axioms KrakenRefinement.Ext.bc32Image_check
+#check_std_axioms KrakenRefinement.Ext.bc32_encodable
+#check_std_axioms KrakenRefinement.Ext.bc32Host_progIn
+#check_std_axioms KrakenRefinement.Ext.bc32_end
+#check_std_axioms KrakenRefinement.Ext.bc32_codeDisjoint
+#check_std_axioms KrakenRefinement.Ext.startBC32_R
+#check_std_axioms KrakenRefinement.Ext.bc32_step_0
+#check_std_axioms KrakenRefinement.Ext.bc32_step_1
+#check_std_axioms KrakenRefinement.Ext.bc32_step_2
+#check_std_axioms KrakenRefinement.Ext.bc32_step_3
+#check_std_axioms KrakenRefinement.Ext.bc32_run
+#check_std_axioms KrakenRefinement.Ext.headline_ext_bitCountAny32_witness
+#check_std_axioms KrakenRefinement.headline_ext
+#check_std_axioms KrakenRefinement.headline_extX
+#check_std_axioms KrakenRefinement.instrSim_A
+#check_std_axioms KrakenRefinement.Ext.bitCountAny32Prog_encodes
+#check_axioms_le KrakenRefinement.Ext.bitCountAny32Prog_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.bitCountAny32B_rejects [propext]
+#check_axioms_le KrakenRefinement.Ext.bc32Prog_classified [propext]
+#check_std_axioms KrakenRefinement.Ext.bitCountAny32_rip_unencodable
+section ConcreteBitCountAny32
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_bitCountAny32_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteBitCountAny32

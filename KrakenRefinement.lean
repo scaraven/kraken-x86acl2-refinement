@@ -478,3 +478,11 @@ import KrakenRefinement.Sim.Forms.RmwAny32.Classify
 import KrakenRefinement.Sim.Forms.RmwAny32.Sound
 import KrakenRefinement.Ext.RmwAny32
 import KrakenRefinement.Ext.RmwAny32Witness
+import KrakenRefinement.Model.Forms.BitCount.Exec67
+import KrakenRefinement.Sim.Forms.BitCount32.Decode
+import KrakenRefinement.Sim.Forms.BitCount32.Forms
+import KrakenRefinement.Sim.Forms.BitCount32
+import KrakenRefinement.Sim.Forms.BitCount32.Classify
+import KrakenRefinement.Sim.Forms.BitCount32.Sound
+import KrakenRefinement.Ext.BitCount32
+import KrakenRefinement.Ext.BitCount32Witness
