@@ -2897,10 +2897,8 @@ end ConcreteBitCountAny32
 #check_std_axioms KrakenRefinement.Manual.headline_extM_d_witness
 #check_std_axioms KrakenRefinement.Manual.instrSimM_vexMovqRR
 #check_std_axioms KrakenRefinement.Manual.instrSimM_vexMovGpr
-#check_std_axioms KrakenRefinement.Manual.dispatch_three_byte_error
 #check_std_axioms KrakenRefinement.Manual.three_byte_no_modrm
 -- Stage U2 pass 3: the legacy SSE batches over `xstepM`, their witness
-#check_std_axioms KrakenRefinement.Manual.xstep_none_legacy
 #check_std_axioms KrakenRefinement.Manual.decodeM_legacy
 #check_std_axioms KrakenRefinement.Manual.instrSimM_legacyRow
 #check_std_axioms KrakenRefinement.Manual.instrSimM_sseShufRR
@@ -2932,3 +2930,10 @@ end ConcreteBitCountAny32
 #check_std_axioms KrakenRefinement.Manual.e_steps
 #check_std_axioms KrakenRefinement.Manual.headline_extM_e_witness
 #check_std_axioms KrakenRefinement.Manual.osxsave_gap
+-- Round 4 stage U1: the model translates the three-byte maps; `dispatch_three_byte_error` and
+-- `xstep_none_legacy` became false (issue I-140) and are replaced by these
+#check_std_axioms KrakenRefinement.Manual.first_three_byte_error
+#check_std_axioms KrakenRefinement.Manual.second_three_byte_error
+#check_std_axioms KrakenRefinement.Manual.two_byte_three_byte
+#check_std_axioms KrakenRefinement.Manual.three_byte_error
+#check_std_axioms KrakenRefinement.Manual.xstep_none_legacy3

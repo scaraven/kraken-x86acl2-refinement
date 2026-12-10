@@ -11,8 +11,9 @@ import KrakenRefinement.Model.Forms.NopAlign.Prefix
 /r`, `sha256rnds2` reading xmm0 implicitly) between two xmm registers, under `Enc.encX`: the
 destination in ModRM.reg, the source in ModRM.rm.
 * the model fails on these bytes: its decoder reaches `two_byte_opcode_execute` on the escape
-  byte `38`/`3A` without reading a ModRM (`xstep_none_legacy`), which is `x86_model_error`
-  (`dispatch_three_byte_error`);
+  byte `38`/`3A` without reading a ModRM, which fetches the third opcode byte and reaches only
+  `x86_fault` or `x86_model_error` for these six opcodes (`xstep_none_legacy3`,
+  `three_byte_error`);
 * `decodeM` intercepts them (`decodeM_legacy`), and `execM` replaces bits 127:0 of the
   destination by the SDM operation (`Manual/Sdm.lean`) and keeps bits 511:128;
 * Kraken's `setAvxLegacy` writes its operation to bits 127:0 and keeps the rest; its operations
@@ -155,24 +156,30 @@ end Kraken
 
 variable [SailChoice]
 
-/-- The model fails on `pre [REX] 0F esc …` with `pre` empty or `66` and `esc` = `38` or `3A`. -/
-theorem xstep_none_legacy {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
-    (hrip : σ.regs.get? .rip = some pc) {pre rx rest bs : List UInt8} {esc : UInt8}
+/-- The model fails on `pre [REX] 0F esc opc …` with `pre` empty or `66` and `esc opc` one of
+stage U2's three-byte opcodes (`U2Op3`). -/
+theorem xstep_none_legacy3 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
+    (hrip : σ.regs.get? .rip = some pc) {pre rx rest bs : List UInt8} {esc opc : UInt8}
     (hpre : pre = [] ∨ pre = [0x66])
     (hrx : rx = [] ∨ ∃ y, rx = [y] ∧ 0x40 ≤ y.toBitVec.toNat ∧ y.toBitVec.toNat ≤ 0x4F)
-    (hesc : esc.toBitVec = 0x38#8 ∨ esc.toBitVec = 0x3A#8)
-    (hbs : bs = pre ++ rx ++ [0x0F, esc] ++ rest)
+    (hop : U2Op3 esc.toBitVec opc.toBitVec)
+    (hbs : bs = pre ++ rx ++ [0x0F, esc] ++ opc :: rest)
     (hb : ∀ j (hj : j < bs.length),
       σ.mem[memKey (pc + BitVec.ofNat 64 j)]? = some (bs[j]).toBitVec)
     (hc : ∀ j ≤ bs.length, Canonical (pc + BitVec.ofNat 64 j)) :
     xstep σ = none := by
+  have hesc : esc.toBitVec = 0x38#8 ∨ esc.toBitVec = 0x3A#8 := by
+    rcases hop with ⟨he, -⟩ | ⟨he, -⟩ <;> simp [he]
+  replace hbs : bs = pre ++ rx ++ [0x0F, esc] ++ (opc :: rest) := hbs
+  generalize hrest : opc :: rest = rest' at hbs
+  have hr1 : 1 ≤ rest'.length := by rw [← hrest]; simp
   subst hbs
   have hpl : pre.length ≤ 1 := by rcases hpre with rfl | rfl <;> simp
   have hrl : rx.length ≤ 1 := by rcases hrx with rfl | ⟨y, rfl, -⟩ <;> simp
-  have hlen : (pre ++ rx ++ [(0x0F : UInt8), esc] ++ rest).length =
-      pre.length + rx.length + 2 + rest.length := by simp; omega
-  have hb' : ∀ j (hj : j < pre.length + rx.length + 2 + rest.length) (v : UInt8),
-      (pre ++ rx ++ [(0x0F : UInt8), esc] ++ rest)[j]'(by omega) = v →
+  have hlen : (pre ++ rx ++ [(0x0F : UInt8), esc] ++ rest').length =
+      pre.length + rx.length + 2 + rest'.length := by simp; omega
+  have hb' : ∀ j (hj : j < pre.length + rx.length + 2 + rest'.length) (v : UInt8),
+      (pre ++ rx ++ [(0x0F : UInt8), esc] ++ rest')[j]'(by omega) = v →
       σ.mem[memKey (pc + BitVec.ofNat 64 j)]? = some v.toBitVec := fun j hj v hv => by
     rw [hb j (by omega), hv]
   rw [hlen] at hc
@@ -198,10 +205,15 @@ theorem xstep_none_legacy {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
         esc.toBitVec == 35#8))) = false := by rcases hesc with he | he <;> rw [he] <;> decide
     rw [dispatch_0F, twobyte_plain_run h hrip (p + 1) (fun k hk => hc k (by omega)) hadr hesc'
       hmp hcr] at hf
-    obtain ⟨e, σ', he⟩ := dispatch_three_byte_error .Mode_64bit (pc.setWidth 48)
-      ((pc + BitVec.ofNat 64 (p + 1 + 1)).setWidth 48) pf _ rex 0#8 0#8 σ hesc
+    have hopc : σ.mem[memKey (pc + BitVec.ofNat 64 (p + 1 + 1))]? = some opc.toBitVec :=
+      hb' (p + 1 + 1) (by omega) opc (by
+        subst hp hrest
+        rw [List.getElem_append_right (by simp; omega)]
+        simp [show pre.length + rx.length + 1 + 1 - (pre.length + (rx.length + 2)) = 0 by omega])
+    rw [two_byte_three_byte _ _ _ _ _ _ _ _ hesc] at hf
+    obtain ⟨e, σ', he⟩ := three_byte_error h hrip _ hopc hop _ pf rex
     exact xstep_none_of_error (hf.trans he)
-  have h0 : ∀ (v : UInt8), (pre ++ rx ++ [(0x0F : UInt8), esc] ++ rest)[0]'(by simp; omega) = v →
+  have h0 : ∀ (v : UInt8), (pre ++ rx ++ [(0x0F : UInt8), esc] ++ rest')[0]'(by simp; omega) = v →
       σ.mem[memKey pc]? = some v.toBitVec := fun v hv => by simpa using hb' 0 (by omega) v hv
   rcases hpre with rfl | rfl <;> rcases hrx with rfl | ⟨y, rfl, hy1, hy2⟩
   · have hp := pre_none_run h hrip (op := 0x0F#8) (h0 0x0F rfl) (by decide) (by decide)
@@ -302,8 +314,10 @@ theorem instrSimM_legacyRow (I : Width → RegMm → RegMm → ConstExpr → Ins
   have hnl : nimm ≤ 1 := by rcases htl with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> simp
   have hbl : bs.length = pre.length + rx.length + 4 + tail.length := by rw [hbs']; simp; omega
   -- the model fails
-  have hx : xstep σ = none := xstep_none_legacy hR.mode hR.pc.1 hpre hrx hesc
-    (rest := [opc, Enc.modrm 3 (Enc.mmNum a) (Enc.mmNum b)] ++ tail) (by rw [hbs']; simp)
+  have hop : U2Op3 esc.toBitVec opc.toBitVec := by
+    rcases hform with h | h | h | h | h | h <;> simp [U2Op3, h.2.1, h.2.2.1]
+  have hx : xstep σ = none := xstep_none_legacy3 hR.mode hR.pc.1 hpre hrx hop
+    (rest := [Enc.modrm 3 (Enc.mmNum a) (Enc.mmNum b)] ++ tail) (by rw [hbs']; simp)
     hbytes hcan
   -- the manual semantics intercepts the bytes
   have hdm := decodeM_legacy ha hb hrex hform htlen hbs' (codeByteM_eq hbytes hcan)
