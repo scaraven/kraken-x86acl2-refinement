@@ -2153,3 +2153,4 @@ end ConcreteAddrAnyX
 #check_std_axioms KrakenRefinement.Manual.d_steps
 #check_std_axioms KrakenRefinement.Manual.headline_extM_d_witness
 #check_std_axioms KrakenRefinement.Manual.instrSimM_vexMovqRR
+#check_std_axioms KrakenRefinement.Manual.instrSimM_vexMovGpr
