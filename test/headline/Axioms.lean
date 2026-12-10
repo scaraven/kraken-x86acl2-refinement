@@ -128,6 +128,8 @@ import KrakenRefinement.Manual.WitnessEvex
 import KrakenRefinement.Ext.T3StepWitness
 import KrakenRefinement.Features.Sets
 import KrakenRefinement.Features.Enc
+import KrakenRefinement.Sim.Forms.PushPop.Sound
+import KrakenRefinement.Ext.P1Witness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -3105,3 +3107,86 @@ end ConcreteF
 #check_std_axioms KrakenRefinement.Features.usesHighVex_of_encodeX
 #check_std_axioms KrakenRefinement.Features.usesHighVex_of_encodable
 #check_std_axioms KrakenRefinement.Features.vmovdqa32_zmm31_extM_low
+
+-- Round 4, stage P1: `push imm`, `push [m]`, `pop [m]` at widths 64 and 16 (`S_p1`)
+#check_std_axioms KrakenRefinement.Model.PushPop.insert_rip_self
+#check_std_axioms KrakenRefinement.Model.PushPop.userMode64_gprSet
+#check_std_axioms KrakenRefinement.Model.PushPop.dispatch_8F_0
+#check_std_axioms KrakenRefinement.Model.PushPop.popm64_exec_run
+#check_std_axioms KrakenRefinement.Model.PushPop.popm16_exec_run
+#check_std_axioms KrakenRefinement.Model.PushPop.dispatch_push_i
+#check_std_axioms KrakenRefinement.Model.PushPop.pushi_op_facts
+#check_std_axioms KrakenRefinement.Model.PushPop.rime_size2_run
+#check_std_axioms KrakenRefinement.Model.PushPop.pushi64_exec_run
+#check_std_axioms KrakenRefinement.Model.PushPop.pushi16_exec_run
+#check_std_axioms KrakenRefinement.Model.PushPop.dispatch_FF_6
+#check_std_axioms KrakenRefinement.Model.PushPop.pushm64_exec_run
+#check_std_axioms KrakenRefinement.Model.PushPop.pushm16_exec_run
+#check_std_axioms KrakenRefinement.Sim.PushPop.sim_rsp_storeN_rip
+#check_std_axioms KrakenRefinement.Sim.PushPop.loghead_bits128_64
+#check_std_axioms KrakenRefinement.Sim.PushPop.loghead_bits128_16
+#check_std_axioms KrakenRefinement.Sim.PushPop.pushi64_val
+#check_std_axioms KrakenRefinement.Sim.PushPop.pushi16_val
+#check_std_axioms KrakenRefinement.Sim.PushPop.setWidth16_ofInt64
+#check_std_axioms KrakenRefinement.Sim.PushPop.signExtend_setWidth16
+#check_std_axioms KrakenRefinement.Sim.PushPop.signExtend_byte16
+#check_std_axioms KrakenRefinement.Sim.PushPop.forms_pushi64
+#check_std_axioms KrakenRefinement.Sim.PushPop.forms_pushi16
+#check_std_axioms KrakenRefinement.Sim.PushPop.enc_pushi64
+#check_std_axioms KrakenRefinement.Sim.PushPop.enc_pushi16
+#check_std_axioms KrakenRefinement.Sim.PushPop.pushI64_instrEffect
+#check_std_axioms KrakenRefinement.Sim.PushPop.pushI16_instrEffect
+#check_std_axioms KrakenRefinement.Sim.PushPop.decode_pushi
+#check_std_axioms KrakenRefinement.Sim.PushPop.inS_8_32
+#check_std_axioms KrakenRefinement.Sim.PushPop.instrSim_pushI64
+#check_std_axioms KrakenRefinement.Sim.PushPop.instrSim_pushI16
+#check_std_axioms KrakenRefinement.Sim.PushPop.pushM64Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.PushPop.pushM16Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.PushPop.instrSim_pushM64Any
+#check_std_axioms KrakenRefinement.Sim.PushPop.instrSim_pushM16Any
+#check_std_axioms KrakenRefinement.Sim.PushPop.popM64Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.PushPop.popM16Any_instrEffect
+#check_std_axioms KrakenRefinement.Sim.PushPop.gprGet?_gprSet_agree
+#check_std_axioms KrakenRefinement.Sim.PushPop.opAtG_same
+#check_std_axioms KrakenRefinement.Sim.PushPop.instrSim_popM64Any
+#check_std_axioms KrakenRefinement.Sim.PushPop.instrSim_popM16Any
+#check_std_axioms KrakenRefinement.Sim.PushPop.instrSim_p1
+#check_std_axioms KrakenRefinement.Sim.PushPop.Classify.p1B_sound
+#check_std_axioms KrakenRefinement.Ext.p1_le_ext
+#check_std_axioms KrakenRefinement.Ext.progIn_ext_of_p1
+#check_std_axioms KrakenRefinement.Ext.p1Prog_progIn
+#check_std_axioms KrakenRefinement.Ext.notVex_p1
+#check_std_axioms KrakenRefinement.Ext.p1_not_upstreamOp
+#check_std_axioms KrakenRefinement.Ext.p1WProg_progIn
+#check_std_axioms KrakenRefinement.Ext.p1_wf
+#check_std_axioms KrakenRefinement.Ext.p1Image_check
+#check_std_axioms KrakenRefinement.Ext.p1_end
+#check_std_axioms KrakenRefinement.Ext.p1Mem_codeDisjoint
+#check_std_axioms KrakenRefinement.Ext.p1_encodable
+#check_std_axioms KrakenRefinement.Ext.p1Host_progIn
+#check_std_axioms KrakenRefinement.Ext.p1_start_R
+#check_std_axioms KrakenRefinement.Ext.pushI64_first_step
+#check_std_axioms KrakenRefinement.Ext.pushI16_first_step
+#check_std_axioms KrakenRefinement.Ext.pushM64_first_step
+#check_std_axioms KrakenRefinement.Ext.pushM16_first_step
+#check_std_axioms KrakenRefinement.Ext.popM64_first_step
+#check_std_axioms KrakenRefinement.Ext.popM16_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_ext_pushI64_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_pushI16_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_pushM64_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_pushM16_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_popM64_witness
+#check_std_axioms KrakenRefinement.Ext.headline_ext_popM16_witness
+#check_std_axioms KrakenRefinement.Features.feat_p1
+#check_axioms_le KrakenRefinement.Ext.p1Prog_classified [propext]
+#check_axioms_le KrakenRefinement.Ext.p1B_rejects [propext]
+section ConcreteP1
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_ext_pushI64_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_pushI16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_pushM64_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_pushM16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_popM64_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+example := KrakenRefinement.Ext.headline_ext_popM16_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteP1

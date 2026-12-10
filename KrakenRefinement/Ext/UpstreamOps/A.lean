@@ -104,6 +104,8 @@ theorem t4Shxd16M_not_upstreamOp : ∀ i, Sim.T4.S_t4Shxd16M i → upstreamOpB i
 theorem t4BtcM_not_upstreamOp : ∀ i, Sim.T4.S_t4BtcM i → upstreamOpB i = false := by
   upstream_guard
 
+theorem p1_not_upstreamOp : ∀ i, Sim.PushPop.S_p1 i → upstreamOpB i = false := by upstream_guard
+
 /-- No instruction of `S_A` has an operation upstream Kraken added, except the forms stages S1 and
 S3 and round 3 stage T4 (`btc [m], imm8`) proved. -/
 theorem A_not_upstreamOp : ∀ i, S_A i → upstreamOpB i = false := by
@@ -142,6 +144,7 @@ theorem A_not_upstreamOp : ∀ i, S_A i → upstreamOpB i = false := by
     t4BtcM_not_upstreamOp,
     rmwAny_not_upstreamOp,
     rmwAny32_not_upstreamOp,
-    bitCountAny32_not_upstreamOp]
+    bitCountAny32_not_upstreamOp,
+    p1_not_upstreamOp]
 
 end KrakenRefinement.Ext
