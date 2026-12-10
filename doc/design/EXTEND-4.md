@@ -364,9 +364,6 @@ sentences elsewhere now disagree with the model:
   decision).
 * The ACL2 image was built with SBCL 2.6.11 (`~/.local/sbcl`), the Lisp of the existing image,
   not `/usr/bin/sbcl` 2.2.9 as the task text says.
-# Round 4 of the extension
-
-Each stage of round 4 has its own "Stage <X> as landed" section below.
 
 ## Stage F as landed (CPU features, T3 witnesses, Intel probe kit)
 
