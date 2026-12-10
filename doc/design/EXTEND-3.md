@@ -47,7 +47,8 @@ case). `KR/Sim/Forms/VexA/EncT.lean`: `enc_vexMemAnyT`, S7's `enc_vexMemAny` wit
 the operand (the `rorx` immediate). `rorxMem_frontAny` is the map-`0F3A` fetch/decode/dispatch
 with any memory operand; the immediate byte is read after the displacement.
 
-**Guard.** `upstreamOpB` (`KR/Ext/UpstreamOps/Guard.lean`) is narrowed by the 18 cells;
+**Guard.** The guard match (`upstreamOpB` then; `upstreamOpM` since pass 2,
+`KR/Ext/UpstreamOps/Guard.lean`) is narrowed by the 18 cells;
 `vexA_not_upstreamOp` (`KR/Ext/UpstreamOps/BC.lean`) is appended to `C_not_upstreamOp`. The
 guard statement `not_extX_upstream_ops` had six conjuncts that became false; they are replaced by
 the narrower true ones (stated and proved as `not_extX_bmi2_mem_aw` and `not_extX_vmova_out`, in
@@ -89,20 +90,23 @@ The CPU-feature assumption is unchanged (§3.8 of `doc/DESIGN.md`: BMI1, LZCNT, 
 ### Item 3 (pass 2): the `Enc.encX` memory forms at address size 32
 
 **What is proved.** Batch `S_addrAny32X` (`KR/Sim/Forms/AddrAny32X.lean`), appended to `S_C` after
-`S_vexA` with its arm in `instrSim_C`: 34 cells at address size 32 (`Instr.avx .W32 …`,
+`S_vexA` with its arm in `instrSim_C`: 34 address-size-32 variants (`Instr.avx .W32 …`,
 `Instr.regular .W32 …`; the encoder's `67` prefix first), each with a base register or none, any
 index, any displacement (there is no rip-relative operand at address size 32: the encoder
 refuses it, and the predicates state the base as `Option.map RegOrRip.reg bo`):
-* S7's 20 cells of `S_addrAnyX`: `movups`/`movaps`/`movdqu`/`movdqa` loads and stores
+* of S7's 20 cells of `S_addrAnyX`: `movups`/`movaps`/`movdqu`/`movdqa` loads and stores
   (`SseMovLoadA32`, `SseMovStoreA32`), `paddd`, `pshufd` (`SseArithMA32`), `vmovups`/`vmovdqu` xmm
   and ymm loads and xmm stores (`VexMovLoad32`, `VexMovStore32`), `vpaddd` xmm/ymm
   (`VpadddMXA32`, `VpadddMYA32`), `mulx` r64/r32 (`MulxM64A32`, `MulxM32A32`);
-* this stage's 14 memory cells: `vmovaps`/`vmovdqa` xmm and ymm loads and xmm stores
+* of this stage's 14 memory cells: `vmovaps`/`vmovdqa` xmm and ymm loads and xmm stores
   (`VexMovALoad32`, `VexMovAStore32`), `shlx`/`sarx`/`shrx`/`rorx` at 64 and 32 bits
   (`Bmi2MA32`).
 
+These are address-size variants of existing cells, not new cells (§1.7 counting): stage T2's new
+cells are the 18 of `S_vexA`.
+
 Count: `grep -c '=> true' KrakenRefinement/Sim/Forms/AddrAny32X.lean` prints 68, two classifier
-arms per cell (no base; a base register). Each row theorem (`instrSim_*A32Any`, `…X32`) is stated
+arms per variant (no base; a base register). Each row theorem (`instrSim_*A32Any`, `…X32`) is stated
 over every `mA : AddrExpr`; the batch predicates are their restriction to a non-rip base by
 `instrSim_mono` (the encoder lemma supplies `mA.base ≠ some .rip` inside the proof).
 
@@ -131,16 +135,20 @@ the drafts were finished by hand.
 `upstreamOpB` (`KR/Ext/UpstreamOps/Guard.lean`) became `!a32ProvedB i && upstreamOpM i`:
 `upstreamOpM` is the previous match unchanged, `a32ProvedB` matches the 14 cells × 2 base kinds
 (added as arms of the one match, they pushed the `simp [upstreamOpB]` proofs of
-`not_extX_upstream_ops` over the heartbeat limit). The ten conjuncts of `not_extX_upstream_ops`
-(and of its parts `not_extX_bmi2_mem_aw`, `not_extX_vmova_out`) that said "at `aw ≠ .W64`" became
+`not_extX_upstream_ops` over the heartbeat limit). The eight conjuncts of `not_extX_upstream_ops` (four BMI2, four `vmovaps`/`vmovdqa` memory)
+(the same eight in its parts `not_extX_bmi2_mem_aw`, `not_extX_vmova_out`) that said "at
+`aw ≠ .W64`" became
 false at address size 32; each gained the hypothesis `aw ≠ .W32 ∨ m.base = some .rip` (the
 address-size-16 forms and the rip-relative operand at address size 32 stay excluded). Every
-other conjunct is byte-identical. `C_not_upstreamOp` gained `addrAny32X_not_upstreamOp`, which
+other conjunct is byte-identical. Four conjuncts were appended (review round 1) to restore
+exclusions the base statement's `∀ d s, ¬ S_extX (.avx aw' v (.vmovaps d s))` had and pass 1's
+replacement no longer named: the W512 forms (`∀ d s : AvxRegOrMem .W512`) and the
+memory-to-memory forms (`∀ m m'`, any address size), for both mnemonics. `C_not_upstreamOp` gained `addrAny32X_not_upstreamOp`, which
 combines one lemma per form group (`a32_*_not_upstreamOp`, `KR/Ext/UpstreamOps/BC.lean`; the BMI2
 one by `rintro … <;> cases bo <;> rfl`, as `upstream_guard` would split every register).
 `vexA_le_extX` now uses `true_or` and `or_true` (its statement is unchanged).
 
-**Witness** (`KR/Ext/AddrAny32XWitness.lean`). `a32xProg` (all 34 cells, `a32xProg_classified`)
+**Witness** (`KR/Ext/AddrAny32XWitness.lean`). `a32xProg` (all 34 variants, `a32xProg_classified`)
 and `addrAny32XB_rejects` (rip-relative at address size 32, ymm stores, address size 16, `mulx`
 at 16 bits), by kernel evaluation. `headline_extX_a32x_witness` applies `headline_extX` to
 `shlx r8, [ecx*4], rdx`; `rorx r10d, [esi + 8], 37`; `vmovaps xmm2, [0x600000]`;
@@ -155,7 +163,12 @@ operands (`[esi]`, `[r13d + ecx*8 - 16]`, `[disp32]`, `[r9d + b + 0x100]` wrappi
 `[r12d*2 + 0x40 - b]`) × offsets 0, 4, 16, 32: `grep -vc '^#' test/hw/t2/a32/run.out` prints 800.
 Result: `{'agree': 690, 'gp-I9': 90, 'I-7': 20, 'FAIL': 0}`; the self-test makes 710 fail.
 `gp-I9`: misaligned `movaps`/`movdqa`/`paddd`/`pshufd`/`vmovaps`/`vmovdqa` (CPU #GP, Kraken
-refuses, the model completes, I-9); `I-7`: the ymm stores (excluded).
+refuses, the model completes, I-9; the VEX aligned moves are a second handler family with this
+behaviour, recorded under I-9); `I-7`: the `vmovaps`/`vmovdqa` ymm stores (excluded; the
+`vmovups`/`vmovdqu` ymm stores, also excluded, have no address-size-32 vector). Neither run
+compares `rflags`: the runners report zmm0-15, the buffer and eight general registers, so that
+the BMI2 memory forms leave the flags unchanged is proved against the model but not observed on
+the CPU.
 
 **Not done.**
 * `vmovaps`/`vmovdqa` (and `vmovups`/`vmovdqu`) ymm stores: excluded (I-7) at every address size.

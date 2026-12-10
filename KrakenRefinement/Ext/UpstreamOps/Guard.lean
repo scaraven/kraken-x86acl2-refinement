@@ -18,7 +18,8 @@ register operands), and the `btc` forms stage S3 proved (`S_bts`, `S_bts16`: a r
 at W64, W32 or W16 with a register or immediate offset), and the forms stage T2 proved (`S_vexA`:
 `shlx`/`sarx`/`shrx`/`rorx` at 64 and 32 bits with a memory source at address size 64;
 `vmovaps`/`vmovdqa` xmm and ymm register-register, xmm and ymm loads and xmm stores at address size
-64; not the ymm stores, I-7). Without the forms of `a32ProvedB`. -/
+64; not the ymm stores, I-7). The address-size-32 forms T2 proved (`S_addrAny32X`) are still
+`true` here; `upstreamOpB` removes them with `a32ProvedB`. -/
 def upstreamOpM : Instr → Bool
   | .regular _ .W64 (.tzcnt (.low _ .W64) (.reg (.low _ .W64)))
   | .regular _ .W32 (.tzcnt (.low _ .W32) (.reg (.low _ .W32)))
