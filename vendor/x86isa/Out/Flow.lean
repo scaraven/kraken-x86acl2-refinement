@@ -34,7 +34,7 @@ open a64_barrier_type
 open a64_barrier_domain
 open Register
 
-/-- Type quantifiers: k_ex1099744_ : Bool, k_ex1099743_ : Bool -/
+/-- Type quantifiers: k_ex1110226_ : Bool, k_ex1110225_ : Bool -/
 def neq_bool (x : Bool) (y : Bool) : Bool :=
   (! (x == y))
 

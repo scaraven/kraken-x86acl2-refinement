@@ -91,19 +91,19 @@ def x86_pcmpeqb_pcmpeqw_pcmpeqd_mmx (proc_mode : proc_mode) (start_rip : (BitVec
   then (x86_fault "(!!FAULT-FRESH :GP 0 :INSTRUCTION-LENGTH BADLENGTH?)")
   else (pure ())
   let result ← (( do
-    let v_484 := opcode
-    if ((eq_bits_nat v_484 116) : Bool)
+    let v_588 := opcode
+    if ((eq_bits_nat v_588 116) : Bool)
     then
       (pcmpeq (← (nat_of_int (8 *i operand_size))) 8 (BitVec.toNatInt src1) (BitVec.toNatInt src2))
     else
       (do
-        if ((eq_bits_nat v_484 117) : Bool)
+        if ((eq_bits_nat v_588 117) : Bool)
         then
           (pcmpeq (← (nat_of_int (8 *i operand_size))) 16 (BitVec.toNatInt src1)
             (BitVec.toNatInt src2))
         else
           (do
-            if ((eq_bits_nat v_484 118) : Bool)
+            if ((eq_bits_nat v_588 118) : Bool)
             then
               (pcmpeq (← (nat_of_int (8 *i operand_size))) 32 (BitVec.toNatInt src1)
                 (BitVec.toNatInt src2))
@@ -137,19 +137,19 @@ def x86_pcmpeqb_pcmpeqw_pcmpeqd_sse (proc_mode : proc_mode) (start_rip : (BitVec
   then (x86_fault "(!!FAULT-FRESH :GP 0 :INSTRUCTION-LENGTH BADLENGTH?)")
   else (pure ())
   let result ← (( do
-    let v_487 := opcode
-    if ((eq_bits_nat v_487 116) : Bool)
+    let v_591 := opcode
+    if ((eq_bits_nat v_591 116) : Bool)
     then
       (pcmpeq (← (nat_of_int (8 *i operand_size))) 8 (BitVec.toNatInt src1) (BitVec.toNatInt src2))
     else
       (do
-        if ((eq_bits_nat v_487 117) : Bool)
+        if ((eq_bits_nat v_591 117) : Bool)
         then
           (pcmpeq (← (nat_of_int (8 *i operand_size))) 16 (BitVec.toNatInt src1)
             (BitVec.toNatInt src2))
         else
           (do
-            if ((eq_bits_nat v_487 118) : Bool)
+            if ((eq_bits_nat v_591 118) : Bool)
             then
               (pcmpeq (← (nat_of_int (8 *i operand_size))) 32 (BitVec.toNatInt src1)
                 (BitVec.toNatInt src2))
@@ -192,25 +192,25 @@ def x86_vpcmpeqb_vpcmpeqw_vpcmpeqd_vpcmpeqq_vex (proc_mode : proc_mode) (start_r
   then (x86_fault "(!!FAULT-FRESH :GP 0 :INSTRUCTION-LENGTH BADLENGTH?)")
   else (pure ())
   let result ← (( do
-    let v_490 := opcode
-    if ((eq_bits_nat v_490 116) : Bool)
+    let v_594 := opcode
+    if ((eq_bits_nat v_594 116) : Bool)
     then
       (pcmpeq (← (nat_of_int (8 *i operand_size))) 8 (BitVec.toNatInt src1) (BitVec.toNatInt src2))
     else
       (do
-        if ((eq_bits_nat v_490 117) : Bool)
+        if ((eq_bits_nat v_594 117) : Bool)
         then
           (pcmpeq (← (nat_of_int (8 *i operand_size))) 16 (BitVec.toNatInt src1)
             (BitVec.toNatInt src2))
         else
           (do
-            if ((eq_bits_nat v_490 118) : Bool)
+            if ((eq_bits_nat v_594 118) : Bool)
             then
               (pcmpeq (← (nat_of_int (8 *i operand_size))) 32 (BitVec.toNatInt src1)
                 (BitVec.toNatInt src2))
             else
               (do
-                if ((eq_bits_nat v_490 41) : Bool)
+                if ((eq_bits_nat v_594 41) : Bool)
                 then
                   (pcmpeq (← (nat_of_int (8 *i operand_size))) 64 (BitVec.toNatInt src1)
                     (BitVec.toNatInt src2))
@@ -277,19 +277,19 @@ def x86_pcmpgtb_pcmpgtw_pcmpgtd_mmx (proc_mode : proc_mode) (start_rip : (BitVec
   then (x86_fault "(!!FAULT-FRESH :GP 0 :INSTRUCTION-LENGTH BADLENGTH?)")
   else (pure ())
   let result ← (( do
-    let v_494 := opcode
-    if ((eq_bits_nat v_494 100) : Bool)
+    let v_598 := opcode
+    if ((eq_bits_nat v_598 100) : Bool)
     then
       (pcmpgt (← (nat_of_int (8 *i operand_size))) 8 (BitVec.toNatInt src1) (BitVec.toNatInt src2))
     else
       (do
-        if ((eq_bits_nat v_494 101) : Bool)
+        if ((eq_bits_nat v_598 101) : Bool)
         then
           (pcmpgt (← (nat_of_int (8 *i operand_size))) 16 (BitVec.toNatInt src1)
             (BitVec.toNatInt src2))
         else
           (do
-            if ((eq_bits_nat v_494 102) : Bool)
+            if ((eq_bits_nat v_598 102) : Bool)
             then
               (pcmpgt (← (nat_of_int (8 *i operand_size))) 32 (BitVec.toNatInt src1)
                 (BitVec.toNatInt src2))
@@ -323,19 +323,19 @@ def x86_pcmpgtb_pcmpgtw_pcmpgtd_sse (proc_mode : proc_mode) (start_rip : (BitVec
   then (x86_fault "(!!FAULT-FRESH :GP 0 :INSTRUCTION-LENGTH BADLENGTH?)")
   else (pure ())
   let result ← (( do
-    let v_497 := opcode
-    if ((eq_bits_nat v_497 100) : Bool)
+    let v_601 := opcode
+    if ((eq_bits_nat v_601 100) : Bool)
     then
       (pcmpgt (← (nat_of_int (8 *i operand_size))) 8 (BitVec.toNatInt src1) (BitVec.toNatInt src2))
     else
       (do
-        if ((eq_bits_nat v_497 101) : Bool)
+        if ((eq_bits_nat v_601 101) : Bool)
         then
           (pcmpgt (← (nat_of_int (8 *i operand_size))) 16 (BitVec.toNatInt src1)
             (BitVec.toNatInt src2))
         else
           (do
-            if ((eq_bits_nat v_497 102) : Bool)
+            if ((eq_bits_nat v_601 102) : Bool)
             then
               (pcmpgt (← (nat_of_int (8 *i operand_size))) 32 (BitVec.toNatInt src1)
                 (BitVec.toNatInt src2))
@@ -378,25 +378,25 @@ def x86_vpcmpgtb_vpcmpgtw_vpcmpgtd_vpcmpgtq_vex (proc_mode : proc_mode) (start_r
   then (x86_fault "(!!FAULT-FRESH :GP 0 :INSTRUCTION-LENGTH BADLENGTH?)")
   else (pure ())
   let result ← (( do
-    let v_500 := opcode
-    if ((eq_bits_nat v_500 100) : Bool)
+    let v_604 := opcode
+    if ((eq_bits_nat v_604 100) : Bool)
     then
       (pcmpgt (← (nat_of_int (8 *i operand_size))) 8 (BitVec.toNatInt src1) (BitVec.toNatInt src2))
     else
       (do
-        if ((eq_bits_nat v_500 101) : Bool)
+        if ((eq_bits_nat v_604 101) : Bool)
         then
           (pcmpgt (← (nat_of_int (8 *i operand_size))) 16 (BitVec.toNatInt src1)
             (BitVec.toNatInt src2))
         else
           (do
-            if ((eq_bits_nat v_500 102) : Bool)
+            if ((eq_bits_nat v_604 102) : Bool)
             then
               (pcmpgt (← (nat_of_int (8 *i operand_size))) 32 (BitVec.toNatInt src1)
                 (BitVec.toNatInt src2))
             else
               (do
-                if ((eq_bits_nat v_500 55) : Bool)
+                if ((eq_bits_nat v_604 55) : Bool)
                 then
                   (pcmpgt (← (nat_of_int (8 *i operand_size))) 64 (BitVec.toNatInt src1)
                     (BitVec.toNatInt src2))

@@ -233,9 +233,6 @@ def unimplemented_load_segment_reg (x_0 : Int) (x_1 : (BitVec 16)) (x_2 : (BitVe
 def unimplemented_x86_ltr (x_0 : proc_mode) (x_1 : (BitVec 48)) (x_2 : (BitVec 48)) (x_3 : (BitVec 52)) (x_4 : (BitVec 8)) (x_5 : (BitVec 8)) (x_6 : (BitVec 8)) (x_7 : (BitVec 8)) : SailM Unit := do
   (x86_model_error "LTR not modelled")
 
-def unimplemented_three_byte_opcode_decode_and_execute (x_0 : proc_mode) (x_1 : (BitVec 48)) (x_2 : (BitVec 48)) (x_3 : (BitVec 52)) (x_4 : (BitVec 8)) (x_5 : (BitVec 8)) (x_6 : Unit) : SailM Unit := do
-  (x86_model_error "three-byte opcodes (0F 38 / 0F 3A) not in translated slice")
-
 def unimplemented_x86_exec_peripherals (_ : Unit) : SailM Unit := do
   (x86_model_error "peripherals not modelled")
 

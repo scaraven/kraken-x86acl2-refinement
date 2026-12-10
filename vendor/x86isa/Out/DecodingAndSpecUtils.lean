@@ -403,7 +403,7 @@ def x86_effective_addr_16 (proc_mode : proc_mode) (temp_rip : (BitVec 48)) (r_m 
                                       16), increment_rip_by)))
                               else (x86_model_error ":R/M-OUT-OF-RANGE"))))))))
 
-/-- Type quantifiers: k_ex1100011_ : Bool -/
+/-- Type quantifiers: k_ex1110498_ : Bool -/
 def x86_effective_addr_32_64 (proc_mode : proc_mode) (p4 : Bool) (temp_rip : (BitVec 48)) (rex_byte : (BitVec 8)) (r_m : (BitVec 3)) (mod_var : (BitVec 2)) (sib : (BitVec 8)) (num_imm_bytes : (BitVec 3)) : SailM ((BitVec 64) × Int) := do
   let (addr, displacement, increment_rip_by) ← (( do
     let v_65 := mod_var
@@ -495,7 +495,7 @@ def x86_effective_addr_32_64 (proc_mode : proc_mode) (p4 : Bool) (temp_rip : (Bi
     else (Sail.BitVec.zeroExtend (bits_of_int dst_base 32) 64)
   (pure (dst_base, increment_rip_by))
 
-/-- Type quantifiers: k_ex1100012_ : Bool -/
+/-- Type quantifiers: k_ex1110499_ : Bool -/
 def x86_effective_addr (proc_mode : proc_mode) (p4 : Bool) (temp_rip : (BitVec 48)) (rex_byte : (BitVec 8)) (r_m : (BitVec 3)) (mod_var : (BitVec 2)) (sib : (BitVec 8)) (num_imm_bytes : (BitVec 3)) : SailM ((BitVec 64) × Int) := do
   if ((2 == (← (select_address_size proc_mode none))) : Bool)
   then
@@ -518,7 +518,7 @@ def alignment_checking_enabled_p (_ : Unit) : SailM Bool := do
     (BitVec 2) )
   (pure ((am == 1#1) && ((ac == 1#1) && (cpl == 0b11#2))))
 
-/-- Type quantifiers: k_ex1100018_ : Bool, seg_reg : Nat, k_ex1100016_ : Bool, k_ex1100015_ : Bool, operand_size
+/-- Type quantifiers: k_ex1110505_ : Bool, seg_reg : Nat, k_ex1110503_ : Bool, k_ex1110502_ : Bool, operand_size
   : Nat, reg_type : Nat, List.elem reg_type [0, 1, 2, 3, 5], List.elem operand_size
   [1, 2, 4, 6, 8, 10, 16, 32], 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def x86_operand_from_modr_m_and_sib_bytes (proc_mode : proc_mode) (reg_type : Nat) (operand_size : Nat) (inst_ac? : Bool) (memory_ptr? : Bool) (seg_reg : Nat) (p4? : Bool) (temp_rip : (BitVec 48)) (rex_byte : (BitVec 8)) (r_m : (BitVec 3)) (mod_var : (BitVec 2)) (sib : (BitVec 8)) (num_imm_bytes : (BitVec 3)) : SailM ((BitVec 512) × Int × (BitVec 64)) := do
@@ -552,7 +552,7 @@ def x86_operand_from_modr_m_and_sib_bytes (proc_mode : proc_mode) (reg_type : Na
                 { mem_ptr? := memory_ptr? })) 512))) ) : SailM (BitVec 512) )
   (pure (operand, increment_rip_by, addr))
 
-/-- Type quantifiers: seg_reg : Nat, k_ex1100021_ : Bool, k_ex1100020_ : Bool, operand_size : Nat, List.elem
+/-- Type quantifiers: seg_reg : Nat, k_ex1110508_ : Bool, k_ex1110507_ : Bool, operand_size : Nat, List.elem
   operand_size [1, 2, 4, 6, 8, 10, 16], 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def x86_operand_to_reg_mem (proc_mode : proc_mode) (operand_size : Nat) (inst_ac? : Bool) (memory_ptr? : Bool) (operand : (BitVec 128)) (seg_reg : Nat) (addr : (BitVec 64)) (rex_byte : (BitVec 8)) (r_m : (BitVec 3)) (mod_var : (BitVec 2)) : SailM Unit := do
   if ((mod_var == 0b11#2) : Bool)
@@ -566,7 +566,7 @@ def x86_operand_to_reg_mem (proc_mode : proc_mode) (operand_size : Nat) (inst_ac
       (wme_size proc_mode operand_size addr seg_reg operand check_alignment?
         { mem_ptr? := memory_ptr? }))
 
-/-- Type quantifiers: seg_reg : Nat, k_ex1100023_ : Bool, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
+/-- Type quantifiers: seg_reg : Nat, k_ex1110510_ : Bool, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def x86_operand_to_mmx_mem (proc_mode : proc_mode) (inst_ac? : Bool) (operand : (BitVec 64)) (seg_reg : Nat) (addr : (BitVec 64)) (r_m : (BitVec 3)) (mod_var : (BitVec 2)) : SailM Unit := do
   if ((mod_var == 0b11#2) : Bool)
   then
@@ -580,7 +580,7 @@ def x86_operand_to_mmx_mem (proc_mode : proc_mode) (inst_ac? : Bool) (operand : 
       (wme_size proc_mode 8 addr seg_reg (Sail.BitVec.zeroExtend operand 128) check_alignment?
         { mem_ptr? := false }))
 
-/-- Type quantifiers: seg_reg : Nat, k_ex1100026_ : Bool, operand_size : Nat, List.elem operand_size
+/-- Type quantifiers: seg_reg : Nat, k_ex1110513_ : Bool, operand_size : Nat, List.elem operand_size
   [4, 8, 16], 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def x86_operand_to_xmm_mem (proc_mode : proc_mode) (operand_size : Nat) (inst_ac? : Bool) (operand : (BitVec 128)) (seg_reg : Nat) (addr : (BitVec 64)) (rex_byte : (BitVec 8)) (r_m : (BitVec 3)) (mod_var : (BitVec 2)) : SailM Unit := do
   if ((mod_var == 0b11#2) : Bool)
@@ -593,7 +593,7 @@ def x86_operand_to_xmm_mem (proc_mode : proc_mode) (operand_size : Nat) (inst_ac
         : SailM Bool )
       (wme_size proc_mode operand_size addr seg_reg operand check_alignment? { mem_ptr? := false }))
 
-/-- Type quantifiers: seg_reg : Nat, operand : Nat, k_ex1100030_ : Bool, operand_size : Nat, reg_type
+/-- Type quantifiers: seg_reg : Nat, operand : Nat, k_ex1110517_ : Bool, operand_size : Nat, reg_type
   : Nat, List.elem reg_type [2, 3, 4], List.elem operand_size [4, 8, 16, 32], 0 ≤ operand, 0 ≤
   seg_reg ∧ seg_reg ≤ 5 -/
 def x86_operand_to_zmm_mem (proc_mode : proc_mode) (reg_type : Nat) (operand_size : Nat) (inst_ac? : Bool) (operand : Nat) (seg_reg : Nat) (addr : (BitVec 64)) (rex_byte : (BitVec 8)) (r_m : (BitVec 3)) (mod_var : (BitVec 2)) : SailM Unit := do
@@ -608,8 +608,8 @@ def x86_operand_to_zmm_mem (proc_mode : proc_mode) (reg_type : Nat) (operand_siz
       (wme_size proc_mode operand_size addr seg_reg (bits_of_int operand 128) check_alignment?
         { mem_ptr? := false }))
 
-/-- Type quantifiers: k_ex1100037_ : Bool, k_ex1100036_ : Bool, k_ex1100035_ : Bool, k_ex1100034_ :
-  Bool, k_ex1100033_ : Bool -/
+/-- Type quantifiers: k_ex1110524_ : Bool, k_ex1110523_ : Bool, k_ex1110522_ : Bool, k_ex1110521_ :
+  Bool, k_ex1110520_ : Bool -/
 def select_operand_size (proc_mode : proc_mode) (byte_operand? : Bool) (rex_byte : (BitVec 8)) (imm? : Bool) (prefixes : (BitVec 52)) (default64? : Bool) (ignore_rex? : Bool) (ignore_p3_64? : Bool) : SailM Int := do
   if (byte_operand? : Bool)
   then (pure 1)

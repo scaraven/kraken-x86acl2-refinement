@@ -244,7 +244,7 @@ def x86_leave (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_rip : (Bit
   (write_sptr proc_mode new_rsp)
   (write_iptr proc_mode temp_rip)
 
-/-- Type quantifiers: k_ex1100175_ : Bool, operand_size : Nat, count : Nat, fuel : Int, 0 ≤ count
+/-- Type quantifiers: k_ex1110662_ : Bool, operand_size : Nat, count : Nat, fuel : Int, 0 ≤ count
   ∧ count ≤ 31, 2 ≤ operand_size ∧ operand_size ≤ 8 -/
 def x86_enter_copy_nested_frame_pointers_fuel (fuel : Int) (proc_mode : proc_mode) (count : Nat) (operand_size : Nat) (frame_ptr : (BitVec 64)) (rsp_var : (BitVec 64)) (check_alignment? : Bool) : SailM (BitVec 64) := do
   if ((fuel ≤b 0) : Bool)
@@ -272,7 +272,7 @@ termination_by (let (fuel, _, _, _, _, _, _) :=
   (fuel, proc_mode, count, operand_size, frame_ptr, rsp_var, check_alignment?)
 fuel).toNat
 
-/-- Type quantifiers: k_ex1100179_ : Bool, operand_size : Nat, count : Nat, 0 ≤ count ∧
+/-- Type quantifiers: k_ex1110666_ : Bool, operand_size : Nat, count : Nat, 0 ≤ count ∧
   count ≤ 31, 2 ≤ operand_size ∧ operand_size ≤ 8 -/
 def x86_enter_copy_nested_frame_pointers (proc_mode : proc_mode) (count : Nat) (operand_size : Nat) (frame_ptr : (BitVec 64)) (rsp_var : (BitVec 64)) (check_alignment? : Bool) : SailM (BitVec 64) := do
   (x86_enter_copy_nested_frame_pointers_fuel 1024 proc_mode count operand_size frame_ptr rsp_var

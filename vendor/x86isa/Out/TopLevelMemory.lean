@@ -68,7 +68,7 @@ def rime08 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (r_x
   let lin_addr ← (( do (ea_to_la proc_mode eff_addr seg_reg 1) ) : SailM (sbits 64) )
   (riml08 (Sail.BitVec.truncate lin_addr 48) r_x)
 
-/-- Type quantifiers: k_ex1099958_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
+/-- Type quantifiers: k_ex1110445_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def rme16 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (r_x : String) (check_alignment? : Bool) : SailM (BitVec 16) := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) && ((r_x == ":R") && (← do
              let attr ← (( do
@@ -86,7 +86,7 @@ def rme16 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (r_x 
   else (pure ())
   (rml16 (Sail.BitVec.truncate lin_addr 48) r_x)
 
-/-- Type quantifiers: k_ex1099960_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
+/-- Type quantifiers: k_ex1110447_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def rime16 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (r_x : String) (check_alignment? : Bool) : SailM (BitVec 16) := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) && ((r_x == ":R") && (← do
              let attr ← (( do
@@ -107,7 +107,7 @@ def rime16 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (r_x
 def undefined_struct_rme32 (_ : Unit) : SailM struct_rme32 := do
   (pure { mem_ptr? := ← (undefined_bool ()) })
 
-/-- Type quantifiers: k_ex1099962_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
+/-- Type quantifiers: k_ex1110449_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def rme32 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (r_x : String) (check_alignment? : Bool) (keywords : struct_rme32) : SailM (BitVec 32) := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) && ((r_x == ":R") && (← do
              let attr ← (( do
@@ -129,7 +129,7 @@ def rme32 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (r_x 
 def undefined_struct_rime32 (_ : Unit) : SailM struct_rime32 := do
   (pure { mem_ptr? := ← (undefined_bool ()) })
 
-/-- Type quantifiers: k_ex1099964_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
+/-- Type quantifiers: k_ex1110451_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def rime32 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (r_x : String) (check_alignment? : Bool) (keywords : struct_rime32) : SailM (BitVec 32) := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) && ((r_x == ":R") && (← do
              let attr ← (( do
@@ -148,7 +148,7 @@ def rime32 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (r_x
   else (pure ())
   (riml32 (Sail.BitVec.truncate lin_addr 48) r_x)
 
-/-- Type quantifiers: k_ex1099966_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
+/-- Type quantifiers: k_ex1110453_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def rme48 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (r_x : String) (check_alignment? : Bool) : SailM (BitVec 48) := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) && ((r_x == ":R") && (← do
              let attr ← (( do
@@ -166,7 +166,7 @@ def rme48 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (r_x 
   else (pure ())
   (rml48 (Sail.BitVec.truncate lin_addr 48) r_x)
 
-/-- Type quantifiers: k_ex1099968_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
+/-- Type quantifiers: k_ex1110455_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def rme64 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (r_x : String) (check_alignment? : Bool) : SailM (BitVec 64) := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) && ((r_x == ":R") && (← do
              let attr ← (( do
@@ -184,7 +184,7 @@ def rme64 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (r_x 
   else (pure ())
   (rml64 (Sail.BitVec.truncate lin_addr 48) r_x)
 
-/-- Type quantifiers: k_ex1099970_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
+/-- Type quantifiers: k_ex1110457_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def rime64 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (r_x : String) (check_alignment? : Bool) : SailM (BitVec 64) := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) && ((r_x == ":R") && (← do
              let attr ← (( do
@@ -202,7 +202,7 @@ def rime64 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (r_x
   else (pure ())
   (riml64 (Sail.BitVec.truncate lin_addr 48) r_x)
 
-/-- Type quantifiers: k_ex1099972_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
+/-- Type quantifiers: k_ex1110459_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def rme80 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (r_x : String) (check_alignment? : Bool) : SailM (BitVec 80) := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) && ((r_x == ":R") && (← do
              let attr ← (( do
@@ -221,7 +221,7 @@ def rme80 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (r_x 
   else (pure ())
   (rml80 (Sail.BitVec.truncate lin_addr 48) r_x)
 
-/-- Type quantifiers: k_ex1099974_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
+/-- Type quantifiers: k_ex1110461_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def rme128 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (r_x : String) (check_alignment? : Bool) : SailM (BitVec 128) := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) && ((r_x == ":R") && (← do
              let attr ← (( do
@@ -240,7 +240,7 @@ def rme128 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (r_x
   else (pure ())
   (rml128 (Sail.BitVec.truncate lin_addr 48) r_x)
 
-/-- Type quantifiers: k_ex1099976_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
+/-- Type quantifiers: k_ex1110463_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def rme256 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (r_x : String) (check_alignment? : Bool) : SailM (BitVec 256) := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) && ((r_x == ":R") && (← do
              let attr ← (( do
@@ -262,7 +262,7 @@ def rme256 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (r_x
 def undefined_struct_rme_size (_ : Unit) : SailM struct_rme_size := do
   (pure { mem_ptr? := ← (undefined_bool ()) })
 
-/-- Type quantifiers: k_ex1099979_ : Bool, seg_reg : Nat, nbytes : Nat, List.elem nbytes
+/-- Type quantifiers: k_ex1110466_ : Bool, seg_reg : Nat, nbytes : Nat, List.elem nbytes
   [1, 2, 4, 6, 8, 10, 16, 32], 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def rme_size (proc_mode : proc_mode) (nbytes : Nat) (eff_addr : (BitVec 64)) (seg_reg : Nat) (r_x : String) (check_alignment? : Bool) (keywords : struct_rme_size) : SailM (BitVec 256) := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) && ((r_x == ":R") && (← do
@@ -285,7 +285,7 @@ def rme_size (proc_mode : proc_mode) (nbytes : Nat) (eff_addr : (BitVec 64)) (se
 def undefined_struct_rime_size (_ : Unit) : SailM struct_rime_size := do
   (pure { mem_ptr? := ← (undefined_bool ()) })
 
-/-- Type quantifiers: k_ex1099982_ : Bool, seg_reg : Nat, nbytes : Nat, List.elem nbytes
+/-- Type quantifiers: k_ex1110469_ : Bool, seg_reg : Nat, nbytes : Nat, List.elem nbytes
   [1, 2, 4, 8], 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def rime_size (proc_mode : proc_mode) (nbytes : Nat) (eff_addr : (BitVec 64)) (seg_reg : Nat) (r_x : String) (check_alignment? : Bool) (keywords : struct_rime_size) : SailM (BitVec 64) := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) && ((r_x == ":R") && (← do
@@ -335,7 +335,7 @@ def wime08 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sai
   let lin_addr ← (( do (ea_to_la proc_mode eff_addr seg_reg 1) ) : SailM (sbits 64) )
   (wiml08 (Sail.BitVec.truncate lin_addr 48) sailval)
 
-/-- Type quantifiers: k_ex1099986_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
+/-- Type quantifiers: k_ex1110473_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def wme16 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sailval : (BitVec 16)) (check_alignment? : Bool) : SailM Unit := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) || (← do
            let attr ← (( do
@@ -353,7 +353,7 @@ def wme16 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sail
   else (pure ())
   (wml16 (Sail.BitVec.truncate lin_addr 48) sailval)
 
-/-- Type quantifiers: k_ex1099988_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
+/-- Type quantifiers: k_ex1110475_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def wime16 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sailval : (BitVec 16)) (check_alignment? : Bool) : SailM Unit := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) || (← do
            let attr ← (( do
@@ -374,7 +374,7 @@ def wime16 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sai
 def undefined_struct_wme32 (_ : Unit) : SailM struct_wme32 := do
   (pure { mem_ptr? := ← (undefined_bool ()) })
 
-/-- Type quantifiers: k_ex1099990_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
+/-- Type quantifiers: k_ex1110477_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def wme32 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sailval : (BitVec 32)) (check_alignment? : Bool) (keywords : struct_wme32) : SailM Unit := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) || (← do
            let attr ← (( do
@@ -396,7 +396,7 @@ def wme32 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sail
 def undefined_struct_wime32 (_ : Unit) : SailM struct_wime32 := do
   (pure { mem_ptr? := ← (undefined_bool ()) })
 
-/-- Type quantifiers: k_ex1099992_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
+/-- Type quantifiers: k_ex1110479_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def wime32 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sailval : (BitVec 32)) (check_alignment? : Bool) (keywords : struct_wime32) : SailM Unit := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) || (← do
            let attr ← (( do
@@ -415,7 +415,7 @@ def wime32 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sai
   else (pure ())
   (wiml32 (Sail.BitVec.truncate lin_addr 48) sailval)
 
-/-- Type quantifiers: k_ex1099994_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
+/-- Type quantifiers: k_ex1110481_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def wme48 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sailval : (BitVec 48)) (check_alignment? : Bool) : SailM Unit := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) || (← do
            let attr ← (( do
@@ -433,7 +433,7 @@ def wme48 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sail
   else (pure ())
   (wml48 (Sail.BitVec.truncate lin_addr 48) sailval)
 
-/-- Type quantifiers: k_ex1099996_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
+/-- Type quantifiers: k_ex1110483_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def wme64 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sailval : (BitVec 64)) (check_alignment? : Bool) : SailM Unit := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) || (← do
            let attr ← (( do
@@ -451,7 +451,7 @@ def wme64 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sail
   else (pure ())
   (wml64 (Sail.BitVec.truncate lin_addr 48) sailval)
 
-/-- Type quantifiers: k_ex1099998_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
+/-- Type quantifiers: k_ex1110485_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def wime64 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sailval : (BitVec 64)) (check_alignment? : Bool) : SailM Unit := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) || (← do
            let attr ← (( do
@@ -469,7 +469,7 @@ def wime64 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sai
   else (pure ())
   (wiml64 (Sail.BitVec.truncate lin_addr 48) sailval)
 
-/-- Type quantifiers: k_ex1100000_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
+/-- Type quantifiers: k_ex1110487_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def wme80 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sailval : (BitVec 80)) (check_alignment? : Bool) : SailM Unit := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) || (← do
            let attr ← (( do
@@ -488,7 +488,7 @@ def wme80 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sail
   else (pure ())
   (wml80 (Sail.BitVec.truncate lin_addr 48) sailval)
 
-/-- Type quantifiers: k_ex1100002_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
+/-- Type quantifiers: k_ex1110489_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def wme128 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sailval : (BitVec 128)) (check_alignment? : Bool) : SailM Unit := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) || (← do
            let attr ← (( do
@@ -507,7 +507,7 @@ def wme128 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sai
   else (pure ())
   (wml128 (Sail.BitVec.truncate lin_addr 48) sailval)
 
-/-- Type quantifiers: k_ex1100004_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
+/-- Type quantifiers: k_ex1110491_ : Bool, seg_reg : Nat, 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def wme256 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sailval : (BitVec 256)) (check_alignment? : Bool) : SailM Unit := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) || (← do
            let attr ← (( do
@@ -529,7 +529,7 @@ def wme256 (proc_mode : proc_mode) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sai
 def undefined_struct_wme_size (_ : Unit) : SailM struct_wme_size := do
   (pure { mem_ptr? := ← (undefined_bool ()) })
 
-/-- Type quantifiers: k_ex1100007_ : Bool, seg_reg : Nat, nbytes : Nat, List.elem nbytes
+/-- Type quantifiers: k_ex1110494_ : Bool, seg_reg : Nat, nbytes : Nat, List.elem nbytes
   [1, 2, 4, 6, 8, 10, 16, 32], 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def wme_size (proc_mode : proc_mode) (nbytes : Nat) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sailval : (BitVec 128)) (check_alignment? : Bool) (keywords : struct_wme_size) : SailM Unit := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) || (← do
@@ -552,7 +552,7 @@ def wme_size (proc_mode : proc_mode) (nbytes : Nat) (eff_addr : (BitVec 64)) (se
 def undefined_struct_wime_size (_ : Unit) : SailM struct_wime_size := do
   (pure { mem_ptr? := ← (undefined_bool ()) })
 
-/-- Type quantifiers: k_ex1100010_ : Bool, seg_reg : Nat, nbytes : Nat, List.elem nbytes
+/-- Type quantifiers: k_ex1110497_ : Bool, seg_reg : Nat, nbytes : Nat, List.elem nbytes
   [1, 2, 4, 8], 0 ≤ seg_reg ∧ seg_reg ≤ 5 -/
 def wime_size (proc_mode : proc_mode) (nbytes : Nat) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sailval : (BitVec 128)) (check_alignment? : Bool) (keywords : struct_wime_size) : SailM Unit := do
   if (((! (in_64bit_mode proc_mode)) && ((seg_reg == 1) || (← do

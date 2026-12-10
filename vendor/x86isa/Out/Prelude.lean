@@ -37,6 +37,24 @@ open Register
 def feature_flag_fn (feature : String) : Int :=
   1
 
+/-- Type quantifiers: width : Int, bit_idx : Int, reg : Int, ecx : Int, eax : Int -/
+def cpuid_flag_fn (eax : Int) (ecx : Int) (reg : Int) (bit_idx : Int) (width : Int) : Int :=
+  if ((eax == 2147483656) : Bool)
+  then
+    (if ((reg == 0) : Bool)
+    then
+      (if ((width == 8) : Bool)
+      then
+        (if ((bit_idx == 0) : Bool)
+        then 52
+        else
+          (if ((bit_idx == 8) : Bool)
+          then 48
+          else 0))
+      else 0)
+    else 1)
+  else 1
+
 def feature_flags_fn (features : (List String)) : Int :=
   match features with
   | [] => 1
@@ -59,7 +77,7 @@ def x86_fault (msg : String) : SailM k_a := do
 def undef_read_logic (_ : Unit) : SailM Nat := do
   (undefined_nat ())
 
-/-- Type quantifiers: k_ex1099793_ : Bool -/
+/-- Type quantifiers: k_ex1110280_ : Bool -/
 def bool_to_bits (b : Bool) : (BitVec 1) :=
   match b with
   | true => 1#1
@@ -86,7 +104,7 @@ def trunc_signed (n : Nat) (x : (BitVec k_m)) : (BitVec (8 * n)) :=
 
 /-- Type quantifiers: k_n : Int, low : Int, width : Int -/
 def bitslice (x : (BitVec k_n)) (low : Int) (width : Int) : SailM (BitVec width) := do
-  (assert (((Sail.BitVec.length x) ≥b 0) && ((low ≥b 0) && (width >b 0))) "prelude.sail:139.38-139.39")
+  (assert (((Sail.BitVec.length x) ≥b 0) && ((low ≥b 0) && (width >b 0))) "prelude.sail:153.38-153.39")
   if (((low +i width) ≤b (Sail.BitVec.length x)) : Bool)
   then (pure (Sail.BitVec.extractLsb x ((low +i width) -i 1) low))
   else
@@ -98,7 +116,7 @@ def bitslice (x : (BitVec k_n)) (low : Int) (width : Int) : SailM (BitVec width)
 
 /-- Type quantifiers: k_n : Int, low : Int, width : Int -/
 def signed_bitslice (x : (BitVec k_n)) (low : Int) (width : Int) : SailM (BitVec width) := do
-  (assert (((Sail.BitVec.length x) ≥b 0) && ((low ≥b 0) && (width >b 0))) "prelude.sail:153.38-153.39")
+  (assert (((Sail.BitVec.length x) ≥b 0) && ((low ≥b 0) && (width >b 0))) "prelude.sail:167.38-167.39")
   if (((low +i width) ≤b (Sail.BitVec.length x)) : Bool)
   then (pure (Sail.BitVec.extractLsb x ((low +i width) -i 1) low))
   else
@@ -111,7 +129,7 @@ def signed_bitslice (x : (BitVec k_n)) (low : Int) (width : Int) : SailM (BitVec
 
 /-- Type quantifiers: i : Int -/
 def nat_of_int (i : Int) : SailM Nat := do
-  (assert (i ≥b 0) "prelude.sail:166.15-166.16")
+  (assert (i ≥b 0) "prelude.sail:180.15-180.16")
   (pure i)
 
 /-- Type quantifiers: i : Int -/
@@ -122,7 +140,7 @@ def nfix (i : Int) : Nat :=
 
 /-- Type quantifiers: n : Int, m : Int, i : Int, n ≤ m -/
 def check_range (n : Int) (m : Int) (i : Int) : SailM Int := do
-  (assert ((n ≤b i) && (i ≤b m)) "prelude.sail:175.23-175.24")
+  (assert ((n ≤b i) && (i ≤b m)) "prelude.sail:189.23-189.24")
   (pure i)
 
 /-- Type quantifiers: x : Int, n : Nat, n ≥ 0 -/
@@ -145,7 +163,7 @@ def isEven (x : Int) : Bool :=
 
 /-- Type quantifiers: j : Int, i : Int -/
 def b_xor (i : Int) (j : Int) : SailM Int := do
-  (assert ((0 ≤b i) && ((i ≤b 1) && ((0 ≤b j) && (j ≤b 1)))) "prelude.sail:195.41-195.42")
+  (assert ((0 ≤b i) && ((i ≤b 1) && ((0 ≤b j) && (j ≤b 1)))) "prelude.sail:209.41-209.42")
   if ((i == 0) : Bool)
   then
     (if ((j == 0) : Bool)
@@ -178,7 +196,7 @@ def in_list (x : String) (xs : (List String)) : Bool :=
 
 /-- Type quantifiers: x : Int, bits : Int -/
 def unsigned_byte_p_int (bits : Int) (x : Int) : SailM Bool := do
-  (assert (bits ≥b 0) "prelude.sail:224.17-224.18")
+  (assert (bits ≥b 0) "prelude.sail:238.17-238.18")
   (pure ((0 ≤b x) && (x <b (2 ^i bits))))
 
 /-- Type quantifiers: bits : Int, k_n : Nat, k_n ≥ 0 -/
@@ -187,7 +205,7 @@ def unsigned_byte_p_bits (bits : Int) (x : (BitVec k_n)) : SailM Bool := do
 
 /-- Type quantifiers: x : Int, bits : Int -/
 def signed_byte_p_int (bits : Int) (x : Int) : SailM Bool := do
-  (assert (bits ≥b 0) "prelude.sail:238.17-238.18")
+  (assert (bits ≥b 0) "prelude.sail:252.17-252.18")
   (pure (((Neg.neg (2 ^i (bits -i 1))) ≤b x) && (x <b (2 ^i (bits -i 1)))))
 
 /-- Type quantifiers: bits : Int, k_n : Nat, k_n > 0 -/
@@ -228,7 +246,7 @@ def logcons_bits (b : (BitVec 1)) (i : Int) : Int :=
 
 /-- Type quantifiers: j : Int, i : Int -/
 def logbitp_int (i : Int) (j : Int) : SailM Bool := do
-  (assert (i ≥b 0) "prelude.sail:317.14-317.15")
+  (assert (i ≥b 0) "prelude.sail:331.14-331.15")
   (pure (bits_to_bool (get_slice_int 1 j i)))
 
 /-- Type quantifiers: k_n : Nat, pos : Int, k_n ≥ 0 -/
@@ -239,7 +257,7 @@ def logbitp_bits (pos : Int) (x : (BitVec k_n)) : Bool :=
 
 /-- Type quantifiers: j : Int, pos : Int -/
 def logbit_int (pos : Int) (j : Int) : SailM (BitVec 1) := do
-  (assert (pos ≥b 0) "prelude.sail:337.16-337.17")
+  (assert (pos ≥b 0) "prelude.sail:351.16-351.17")
   (pure (get_slice_int 1 j pos))
 
 /-- Type quantifiers: k_n : Nat, pos : Int, k_n ≥ 0 -/
@@ -336,7 +354,7 @@ def binary_logapp (size : Int) (i : Int) (j : Int) : Int :=
 
 /-- Type quantifiers: i : Int, size : Int -/
 def binary_logext (size : Int) (i : Int) : SailM Int := do
-  (assert (0 <b size) "prelude.sail:486.16-486.17")
+  (assert (0 <b size) "prelude.sail:500.16-500.17")
   (pure (binary_logapp (size -i 1) i
       (← do
         if ((← (logbitp_int (size -i 1) i)) : Bool)
@@ -374,7 +392,7 @@ def rotate_left_bits (x : (BitVec k_n)) (width : Int) (places : Int) : (BitVec k
 
 /-- Type quantifiers: places : Int, width : Int, x : Int -/
 def rotate_left_int (x : Int) (width : Int) (places : Int) : SailM Int := do
-  (assert (0 ≤b places) "prelude.sail:561.19-561.20")
+  (assert (0 ≤b places) "prelude.sail:575.19-575.20")
   let placesMod := (mod places width)
   let low_num := (width -i placesMod)
   let xl := (get_slice_int low_num x 0)
@@ -389,7 +407,7 @@ def rotate_right_bits (x : (BitVec k_n)) (width : Int) (places : Int) : (BitVec 
 
 /-- Type quantifiers: places : Int, width : Int, x : Int -/
 def rotate_right_int (x : Int) (width : Int) (places : Int) : SailM Int := do
-  (assert (0 ≤b places) "prelude.sail:579.19-579.20")
+  (assert (0 ≤b places) "prelude.sail:593.19-593.20")
   let placesMod := (mod places width)
   let xl := (get_slice_int placesMod x 0)
   let xh := (get_slice_int (width -i placesMod) x placesMod)

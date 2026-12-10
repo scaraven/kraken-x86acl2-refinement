@@ -83,7 +83,7 @@ def __SetConfig (arg0 : String) (arg1 : Int) : SailM Unit := do
   | ("set64bit", value) => (initialise_64_bit_mode ())
   | (c, _) => sailThrow ((Emsg (HAppend.hAppend "Unrecognised config " c)))
 
-/-- Type quantifiers: count : Int, k_ex1100212_ : Bool, k_ex1100211_ : Bool -/
+/-- Type quantifiers: count : Int, k_ex1110699_ : Bool, k_ex1110698_ : Bool -/
 def x86_step_print_halt (haltAddr : (BitVec 48)) (printEachStep : Bool) (printCount : Bool) (count : Int) : SailM Bool := do
   if (((← (read_rip ())) == haltAddr) : Bool)
   then (pure true)
@@ -99,7 +99,7 @@ def x86_step_print_halt (haltAddr : (BitVec 48)) (printEachStep : Bool) (printCo
         else ()
       (pure false))
 
-/-- Type quantifiers: count : Int, k_ex1100216_ : Bool, k_ex1100215_ : Bool, maxSteps : Int -/
+/-- Type quantifiers: count : Int, k_ex1110703_ : Bool, k_ex1110702_ : Bool, maxSteps : Int -/
 def x86_run_halt (haltAddr : (BitVec 48)) (maxSteps : Int) (printEachStep : Bool) (printCount : Bool) (count : Int) : SailM Int := SailME.run do
   if ((maxSteps ≤b 0) : Bool)
   then SailME.throw (count : Int)

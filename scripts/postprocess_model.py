@@ -44,7 +44,7 @@ import pathlib, re, sys
 
 root = pathlib.Path(sys.argv[1])
 files = sorted((root / "Out").glob("*.lean"))
-assert len(files) == 76, len(files)
+assert len(files) == 77, len(files)  # 76 until round 4 stage U1 added Out/ThreeByteOpcodesDispatch.lean
 
 # T1
 ASSERT = re.compile(r'^(\s*)assert (.*"[^"]*")\s*$', re.M)
