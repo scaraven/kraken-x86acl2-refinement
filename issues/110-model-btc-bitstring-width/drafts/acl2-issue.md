@@ -1,10 +1,12 @@
 **Title:** x86isa: `bt`/`bts`/`btr`/`btc` with a memory bit base access one byte, so an operand straddling into an unmapped or non-canonical address does not fault
 
-With a register bit offset and a memory bit base, x86isa reads, and for `bts`/`btr`/`btc` writes, only the byte that holds the selected bit. Real processors access the operand-size word that holds the bit. A word that runs past the end of mapped memory therefore faults on the CPU, while x86isa completes the instruction. The SDM allows a one-byte access ("may access"), so this is a question of fidelity to real processors rather than a contradiction of the SDM. I am raising it because x86isa misses a fault that hardware raises.
+When executing `bt`/`bts`/`btr`/`btc` with a memory bit base and a register bit offset, x86isa will only fetch/read/write the byte that holds the selected bit. However, real processors will access the operand-size word that holds the bit. Therefore a word that spills over into unmapped/non-canonical memory will fault on a CPU, while x86isa completes. 
+
+Intel's SDM states that the CPU "may access 4 bytes, ... even when only a single byte needs to be accessed", so this is a vague issue, however, my hardware does indeed fault and I'm treating the real behaviour as the ground truth.  
 
 **Evidence:** found while comparing x86isa with the [Kraken x86 semantics](https://github.com/AeneasVerif/kraken). Confirmed on an AMD EPYC 9254 under Linux 7.0, and by running the ACL2 model at acl2 `7b6e9d0703`.
 
-**Disclosure:** <<your own sentence on what you checked yourself>> I found this with Claude Code (Claude Opus 5.5), which read the source, wrote the reproducers and drafted the rest of the text. I reviewed it and reran the reproducers. Corrections are welcome.
+**Disclosure:** I found this with Claude Code (Claude Opus 5.5), which read the source, wrote the reproducers and drafted the rest of the text. I reviewed the issue and wrote most of the text above. Corrections are welcome.
 
 See the AI-generated report below.
 

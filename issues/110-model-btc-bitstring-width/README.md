@@ -89,3 +89,7 @@ The SDM allows this: "the processor *may* access 4 bytes … It may do so even w
 - **ACL2 run:** `issues/acl2-runs/caseC.lsp`, cases C1–C3. A qword `btc`/`bt` at 0x7FFFFFFFFFFF completes, because only the canonical byte is accessed.
 - **Silicon:** `drafts/btc_word_access.c` (`.out`). `bt`/`bts`/`btr`/`btc` on the last byte of a page fault on the next page at every operand size tested.
 - **Draft:** `drafts/acl2-issue.md`, not posted. Duplicate check on 2026-12-11: no matching issue.
+
+## Posted
+
+2026-12-11 as [acl2/acl2#2126](https://github.com/acl2/acl2/issues/2126). The body as posted is `drafts/posted-body.md`; the ACL2 script in it is `issues/acl2-runs/caseCw.lsp` (cut from `caseC.lsp`), rerun with output `caseCw.out`.

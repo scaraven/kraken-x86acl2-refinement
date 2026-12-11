@@ -64,3 +64,7 @@ context); it would make an instance with another CR4/XCR0 provable.
 The draft also notes that `chk-exc-vex`/`chk-exc-evex` (`dispatch-macros.lisp`) have no caller. A legacy prefix before VEX still gets #UD, but from `vex-decode-and-execute` (checked: `66 C5 …` and `F3 C5 …` give `:ud`).
 
 Duplicate check on 2026-12-11: acl2/acl2 and rems-project/sail-x86-from-acl2 have no issue mentioning OSXSAVE, XCR0 or `chk-exc`.
+
+## Posted
+
+2026-12-11 as [acl2/acl2#2127](https://github.com/acl2/acl2/issues/2127). The body as posted is `drafts/posted-body.md`; the ACL2 script in it is `issues/acl2-runs/caseE.lsp` (cut from `caseC.lsp`), rerun with output `caseE.out`.

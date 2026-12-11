@@ -1,10 +1,8 @@
 **Title:** x86isa: VEX (and EVEX) vector instructions do not raise #UD when CR4.OSXSAVE = 0 or XCR0 does not enable the register state
 
-The SDM requires #UD for every VEX-encoded vector instruction when CR4.OSXSAVE = 0 or XCR0[2:1] ≠ 11b. EVEX instructions also need the AVX-512 state bits in XCR0. x86isa's exception check reads neither CR4.OSXSAVE nor XCR0, so these instructions run in states where the processor raises #UD.
+Intel's SDM requires the CPU to fault on vector intructions with #UD whenever the OS/kernel does not set CR4.OSXSAVE and XCR0 correctly. However, x86isa never reads CR4.OSXSAVE or XCR0 when running vector instructions and so incorrectly completes on programs which are not running in user-mode (or in an environment with the correct control flags set).
 
-**Evidence:** found while comparing x86isa with the [Kraken x86 semantics](https://github.com/AeneasVerif/kraken). Confirmed by reading the source and by running the ACL2 model at acl2 `7b6e9d0703`. It cannot be shown on hardware from user space, because a user process cannot clear CR4.OSXSAVE or XCR0 bits.
-
-**Disclosure:** <<your own sentence on what you checked yourself>> I found this with Claude Code (Claude Opus 5.5), which read the source, ran the model and drafted the rest of the text. I reviewed it and reran the ACL2 script. Corrections are welcome.
+Note that this quite an edge case, it's quite rare to run any vector instructions without these flags set, and I did not reproduce the fault locally, but the SDM is quite clear on this.  
 
 See the AI-generated report below.
 
