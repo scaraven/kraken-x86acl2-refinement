@@ -2311,8 +2311,10 @@ The following are not counted above:
 - P2: with 8 shards in place of 16, the output has the same lines in another order, and the same
   classes (`{"agree": 476, "MODEL WRONG": 44}`).
 
-The suites of S, P5 and P3 were not rerun on the P4 model; their forms' proofs are rebuilt on it
-by the gate.
+The suites of S, P5 and P3 were then rerun on the integrated model (head `3317342`) with their
+scripts (`test/hw/r4-P5/run.sh`, `test/hw/r4-S/run.sh`, `test/hw/r4-P3/run_p3{,e,i}.sh`): all five
+exit 0, and each output is identical to the committed `.out` file apart from lines naming the CPU or
+timings (`diff` after `grep -v -i 'cpu\|model name\|elapsed\|seconds'`).
 
 ### Gate (at `7869f07`, this worktree)
 
@@ -2366,8 +2368,8 @@ The build was cached, so the gate took a few minutes.
   - The SATISFIABILITY runs of DESIGN §5.5/§5.6 and the `satisfiability/` checkers still use
     CR4 = `0x620`.
 - **Evidence not repeated on the fixed model.** `doc/evidence/hw-model.md`'s main run (42,525
-  vectors, 436 I-6 MODEL WRONG) was repeated on U1's model but not after P4. The suites of S, P5
-  and P3 were not rerun after P4 (above).
+  vectors, 436 I-6 MODEL WRONG) was repeated on U1's model but not after P4. (The suites of S, P5
+  and P3 were rerun after P4 and agree; above.)
 - **F.** `featuresNeeded` is transcribed from the SDM, not derived from the encoder's bytes, and
   the per-batch bounds are not proved minimal (the set-level bounds are proved attained).
 - **U1.** The default GitHub URL of `scripts/regen-model.sh` and its `BUILD_ACL2=1` path were not
