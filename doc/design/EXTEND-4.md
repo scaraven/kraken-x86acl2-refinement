@@ -801,6 +801,10 @@ vendored sha256 334c1d3df3814d0f806fbef227efaaefb9cbabe3bd2a3f34569062cf571dd4dd
 REPRODUCED: vendor/x86isa/Out and Out.lean byte-for-byte
 ```
 
+Review round 1 (translator `43eafd7`, `local.patch` sha256 `95343b06…`, documentation only): the
+same command from a `git archive` of `ea6871d` printed the same three sha256 lines and
+"REPRODUCED: vendor/x86isa/Out and Out.lean byte-for-byte", exit 0 (`RUN/logs/regen-clean3.log`).
+
 ### Hardware vectors, before and after (`test/hw/r4-P4/`; AMD EPYC 9254, Zen 4)
 
 "Before" is the model of the base `cb9cf48` (stage U1's), run from a copy of the base

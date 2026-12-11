@@ -49,3 +49,5 @@ shown (2026-12-10, stage P4, at local.patch 151568a2...): a clean clone of the l
   sail-x86-from-acl2 on the same ACL2 build, from a git archive of the stage's head, printed sail
   b58f..1375, input a0868a9a..ff37, vendored 334c1d3d..d4dd, REPRODUCED (doc/design/EXTEND-4.md,
   "Stage P4 as landed").
+shown (2026-12-11, stage P4 review round 1, at local.patch 95343b06...): the same, from a git
+  archive of ea6871d: the same three sha256s, REPRODUCED.
