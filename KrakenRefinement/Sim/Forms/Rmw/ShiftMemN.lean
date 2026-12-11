@@ -8,14 +8,15 @@ import KrakenRefinement.Model.Forms.Rmw.Shift8M
 # Stage S4: `rol ror rcl rcr shl shr sar [m]` at 8 and 16 bits
 
 `instrSim_sopMN o w`: Kraken's `o [b + ix + e], count` (address size 64) at width 8 or 16 is
-simulated by one model step, for the counts `NCount o w` admits: every count (1, `imm8`, `cl`)
-for `shl shr sar`; for the rotates only a literal `imm8` whose masked value (`rotCount`) is at
-most the rotation width (`nBound`: 8 or 16 for `rol`/`ror`, 9 or 17 for `rcl`/`rcr`), because the
-model's narrow rotation was wrong above it until the round 4 stage P4 translator fix (issue I-6,
-which `test/hw/s4` showed for `imm8` as well as `cl` counts; `S_rmwShiftNAll` now has every count). The model runs the `D0`/`C0`/`D2` handler at width 8 (`rmw_grp2b_*_run`) and the
-`D1`/`C1`/`D3` handler under `66` at width 16 (`rmw_grp2_*_run`); both mask the count to 5 bits.
-The spec's result against Kraken's outcomes is `SAgreeN` (`ShiftAgreeN.lean`); the store and
-flags are closed by `rmw_finish_wur`, as in `instrSim_sopM`.
+simulated by one model step, for the counts `NCount o w` admits: every count (1, `imm8`, `cl`) for
+`shl shr sar`; for the rotates only a literal `imm8` whose masked value (`rotCount`) is at most the
+rotation width (`nBound`: 8 or 16 for `rol`/`ror`, 9 or 17 for `rcl`/`rcr`), because the model's
+narrow rotation was wrong above it until the round 4 stage P4 translator fix (issue I-6, which
+`test/hw/s4` showed for `imm8` as well as `cl` counts; `S_rmwShiftNAll` now has every count). The
+model runs the `D0`/`C0`/`D2` handler at width 8 (`rmw_grp2b_*_run`) and the `D1`/`C1`/`D3` handler
+under `66` at width 16 (`rmw_grp2_*_run`); both mask the count to 5 bits. The spec's result against
+Kraken's outcomes is `SAgreeN` (`ShiftAgreeN.lean`); the store and flags are closed by
+`rmw_finish_wur`, as in `instrSim_sopM`.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions

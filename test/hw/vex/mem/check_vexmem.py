@@ -7,9 +7,10 @@ Expected classes:
             result is the restated effect: an xmm (ymm) load sets bytes 0-15 (0-31) of the
             destination to the buffer bytes at `off` and clears the rest of the zmm register; an
             xmm store writes the low 16 bytes of the source to the buffer at `off`.
-  I-7       ymm stores only (not in S_extX): CPU and Kraken write the low 32 bytes of the source
-            (the restated effect), the model writes the low 16 bytes and then 16 zero bytes;
-            the registers agree.
+  I-7       ymm stores only: CPU and Kraken write the low 32 bytes of the source (the restated
+            effect), the model writes the low 16 bytes and then 16 zero bytes; the registers
+            agree. This was the model before the I-7 fix of stage P4 (round 4); the fixed model
+            gives agree, so the class should now be empty.
 Anything else is a failure, as is an I-7 result on a load or an xmm store.
 Usage: check_vexmem.py cases.tsv results.txt [--mutate]; with --mutate the restated load keeps
 bytes 16-63 (32-63) of the destination (the legacy SSE behaviour) and the restated store leaves
@@ -61,6 +62,6 @@ for l in open(sys.argv[2]):
                 cls = 'I-7'
     counts[cls] += 1
     print(f"{name:34} {hx:18} {cls}")
-print(f"{counts['agree']} agree, {counts['I-7']} I-7 (ymm store: CPU = Kraken, model writes 16 "
-      f"bytes then 16 zero bytes), {counts['FAIL']} FAIL, {len(cases)} not run")
+print(f"{counts['agree']} agree, {counts['I-7']} I-7 (the pre-fix model's ymm store: 16 bytes "
+      f"then 16 zero bytes), {counts['FAIL']} FAIL, {len(cases)} not run")
 sys.exit(1 if counts['FAIL'] or cases else 0)

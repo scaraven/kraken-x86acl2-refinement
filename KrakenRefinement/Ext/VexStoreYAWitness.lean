@@ -5,18 +5,20 @@ import KrakenRefinement.Ext.VexStoreYWitness
 
 The aligned moves `vmovaps`/`vmovdqa [m], ymm` are the rows of `S_vexStoreY` where Kraken's step
 checks alignment (`storeAvx … true`: `#GP` at an address that is not a multiple of 32, so
-`Eventually` cannot be met there). This file shows the aligned case is not vacuous:
-`vsaHost` lays out `vmovaps [rsi], ymm2` at 0x401000 with the bytes `Enc.encX` emits, `c5 fc 29 16`
-(`vsaImage_checkX`). From `startVSA` (rsi = 0x600000, 32-aligned, the 32 bytes there all `ee`,
-zmm2 = `vsaV` as in `VexStoreYWitness.lean`) `vsa_first_step` is a Kraken step storing the low 32
-bytes of zmm2 at 0x600000; `headline_extX_vexStoreYA_witness` applies `headline_extX`. The
-second section does the same for `vmovdqa [esi], ymm2` at address size 32 (`67 c5 fd 7f 16`,
-`vsd*`, `headline_extX_vexStoreYD_witness`), so the address-size-32 rows are not vacuous either.
+`Eventually` cannot be met there). This file shows the aligned case is not vacuous: `vsaHost` lays
+out `vmovaps [rsi], ymm2` at 0x401000 with the bytes `Enc.encX` emits, `c5 fc 29 16`
+(`vsaImage_checkX`). From `startVSA` (rsi = 0x600000, 32-aligned, the 32 bytes there all `ee`; zmm2
+= `vsyV` and the memory `vsyMem` of `VexStoreYWitness.lean`) `vsa_first_step` is a Kraken step
+storing the low 32 bytes of zmm2 at 0x600000; `headline_extX_vexStoreYA_witness` applies
+`headline_extX`. The second section does the same for `vmovdqa [esi], ymm2` at address size 32 (`67
+c5 fd 7f 16`, `vsd*`, `headline_extX_vexStoreYD_witness`), so the address-size-32 rows are not
+vacuous either.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out
 open KrakenRefinement.Sim KrakenRefinement.Programs KrakenRefinement.Sim.Classify
-  KrakenRefinement.Sim.VexStoreY KrakenRefinement.Sim.VexStoreY.Classify KrakenRefinement.Sim.AddrAny
+  KrakenRefinement.Sim.VexStoreY KrakenRefinement.Sim.VexStoreY.Classify
+  KrakenRefinement.Sim.AddrAny
 
 namespace KrakenRefinement.Ext
 
@@ -24,7 +26,8 @@ namespace KrakenRefinement.Ext
 
 /-- The witness directive. -/
 def vsaProg : Program :=
-  [.instr (.avx .W64 .W256 (.vmovaps (.mem ⟨some (.reg .rsi), none, .int64 0⟩) (.avx (.ymm .mm2))))]
+  [.instr (.avx .W64 .W256
+    (.vmovaps (.mem ⟨some (.reg .rsi), none, .int64 0⟩) (.avx (.ymm .mm2))))]
 
 theorem vsaProg_classified : allInstrs vexStoreYB vsaProg = true := by decide +kernel
 
@@ -47,18 +50,25 @@ theorem vsaImage_checkX : vsaImage.checkX = true := by decide +kernel
 theorem vsa_end : vsaImage.base + (vsaImage.exeProg.map (·.size)).sum = 0x401004 := by
   decide +kernel
 
-/-- zmm2 of the start state: bits 300-331 are `deadbeef`, the low 32 bytes `01 02 .. 20`. -/
-def vsaV : BitVec 512 :=
-  0xdeadbeef00000000000201f1e1d1c1b1a191817161514131211100f0e0d0c0b0a090807060504030201#512
-
-/-- The data memory of `startVSA`: 32 bytes `ee` at 0x600000. -/
-def vsaMem : DataMem := (List.replicate 32 (0xEE : UInt8)).At (0x600000 : BitVec 64)
+/-- Kraken's aligned 256-bit store at a 32-aligned address whose 32 bytes are readable: the
+memory with the value stored, then the continuation. -/
+private theorem storeAvx_intro256A {d : MachineData} {addr : BitVec 64} {v : BitVec 256}
+    {ret : MachineData → Effects} {P : MachineState → Prop} {bs : List UInt8}
+    (ha : isAligned 32 addr = true) (hl : Mem.loadBytes d.dmem addr 32 = some bs)
+    (h : (ret { d with dmem := Mem.storeInt d.dmem addr 32 v.toInt }).All P) :
+    (d.storeAvx addr (w := .W256) v ret true).All P := by
+  unfold MachineData.storeAvx
+  rw [show AvxWidth.W256.bytes = 32 from rfl, ha]
+  simp only [Bool.not_true, Bool.and_false, Bool.false_eq_true, ↓reduceIte,
+    Effects.All_require_write_access, Mem.loadInt]
+  simp only [hl, Option.map_some]
+  exact h
 
 section
 attribute [local instance] vsaHost
 
-/-- No code byte is in `vsaMem` (0x600000-0x60001f). -/
-theorem vsa_codeDisjointX (hints : Nat → Enc.encX.Hint) : CodeDisjoint Enc.encX hints vsaMem :=
+/-- No code byte is in `vsyMem` (0x600000-0x60001f). -/
+theorem vsa_codeDisjointX (hints : Nat → Enc.encX.Hint) : CodeDisjoint Enc.encX hints vsyMem :=
   fun _ _ hj hm => by
     have h1 := image_byteAddrX_lt vsa_wf vsa_end (by decide) hints hj
     have h2 := range_of_mem_At (by decide) hm
@@ -85,7 +95,7 @@ private theorem vsa_canonical (k : Nat) (hk : k ≤ 1) : Canonical (Host.addrOf 
 
 /-- Kraken's start state, at directive 0. -/
 def startVSA : MachineState :=
-  ⟨{ regs := { rsi := 0x600000 }, zmms := ({} : RegZmms).set512 .mm2 vsaV, dmem := vsaMem },
+  ⟨{ regs := { rsi := 0x600000 }, zmms := ({} : RegZmms).set512 .mm2 vsyV, dmem := vsyMem },
    Host.addrOf 0⟩
 
 /-- `R` holds for `startVSA`. -/
@@ -104,18 +114,6 @@ def vsaPost (s : MachineState) : Prop :=
   Mem.loadBytes s.data.dmem 0x600000 32 = some ((List.range 32).map fun j => (j + 1).toUInt8) ∧
     s.pc = Host.addrOf 1
 
-private theorem storeAvx_intro256A {d : MachineData} {addr : BitVec 64} {v : BitVec 256}
-    {ret : MachineData → Effects} {P : MachineState → Prop} {bs : List UInt8}
-    (ha : isAligned 32 addr = true) (hl : Mem.loadBytes d.dmem addr 32 = some bs)
-    (h : (ret { d with dmem := Mem.storeInt d.dmem addr 32 v.toInt }).All P) :
-    (d.storeAvx addr (w := .W256) v ret true).All P := by
-  unfold MachineData.storeAvx
-  rw [show AvxWidth.W256.bytes = 32 from rfl, ha]
-  simp only [Bool.not_true, Bool.and_false, Bool.false_eq_true, ↓reduceIte,
-    Effects.All_require_write_access, Mem.loadInt]
-  simp only [hl, Option.map_some]
-  exact h
-
 private theorem vsa_addr :
     krAddrAny startVSA.data.regs ⟨some (.reg .rsi), none, .int64 0⟩ (Sse.rngOf 0) =
       0x600000#64 := by
@@ -131,9 +129,9 @@ theorem vsa_first_step : Eventually step1C vsaPost startVSA := by
   simp only [storeEffYAny]
   rw [vsa_addr]
   refine storeAvx_intro256A (bs := List.replicate 32 0xEE) (by decide)
-    (by rep_mem_eval [startVSA, vsaMem]) ?_
+    (by rep_mem_eval [startVSA, vsyMem]) ?_
   refine ⟨⟨?_, vsa_next_0⟩, ?_, ?_⟩
-  · rep_mem_eval [startVSA, vsaMem, vsaV]
+  · rep_mem_eval [startVSA, vsyMem, vsyV]
   · dsimp only
     rw [vsa_next_0]; exact vsa_canonical 1 (by omega)
   · decide +kernel
@@ -158,13 +156,14 @@ theorem headline_extX_vexStoreYA_witness [SailChoice] (hne : Nonempty SailChoice
   cases hrun
   have := rDetermines Enc.encX (fun _ => hintX0) s' startVSA σ hR' hR fun a => (hd a).symm
   subst this
-  exact absurd hpost.1 (by rep_mem_eval [startVSA, vsaMem])
+  exact absurd hpost.1 (by rep_mem_eval [startVSA, vsyMem])
 
 /-! ## `vmovdqa [esi], ymm2` at address size 32 through `headline_extX` -/
 
 /-- The witness directive. -/
 def vsdProg : Program :=
-  [.instr (.avx .W32 .W256 (.vmovdqa (.mem ⟨some (.reg .rsi), none, .int64 0⟩) (.avx (.ymm .mm2))))]
+  [.instr (.avx .W32 .W256
+    (.vmovdqa (.mem ⟨some (.reg .rsi), none, .int64 0⟩) (.avx (.ymm .mm2))))]
 
 theorem vsdProg_classified : allInstrs vexStoreYB vsdProg = true := by decide +kernel
 
@@ -187,18 +186,11 @@ theorem vsdImage_checkX : vsdImage.checkX = true := by decide +kernel
 theorem vsd_end : vsdImage.base + (vsdImage.exeProg.map (·.size)).sum = 0x401005 := by
   decide +kernel
 
-/-- zmm2 of the start state: bits 300-331 are `deadbeef`, the low 32 bytes `01 02 .. 20`. -/
-def vsdV : BitVec 512 :=
-  0xdeadbeef00000000000201f1e1d1c1b1a191817161514131211100f0e0d0c0b0a090807060504030201#512
-
-/-- The data memory of `startVSD`: 32 bytes `ee` at 0x600000. -/
-def vsdMem : DataMem := (List.replicate 32 (0xEE : UInt8)).At (0x600000 : BitVec 64)
-
 section
 attribute [local instance] vsdHost
 
-/-- No code byte is in `vsdMem` (0x600000-0x60001f). -/
-theorem vsd_codeDisjointX (hints : Nat → Enc.encX.Hint) : CodeDisjoint Enc.encX hints vsdMem :=
+/-- No code byte is in `vsyMem` (0x600000-0x60001f). -/
+theorem vsd_codeDisjointX (hints : Nat → Enc.encX.Hint) : CodeDisjoint Enc.encX hints vsyMem :=
   fun _ _ hj hm => by
     have h1 := image_byteAddrX_lt vsd_wf vsd_end (by decide) hints hj
     have h2 := range_of_mem_At (by decide) hm
@@ -225,7 +217,7 @@ private theorem vsd_canonical (k : Nat) (hk : k ≤ 1) : Canonical (Host.addrOf 
 
 /-- Kraken's start state, at directive 0. -/
 def startVSD : MachineState :=
-  ⟨{ regs := { rsi := 0x600000 }, zmms := ({} : RegZmms).set512 .mm2 vsdV, dmem := vsdMem },
+  ⟨{ regs := { rsi := 0x600000 }, zmms := ({} : RegZmms).set512 .mm2 vsyV, dmem := vsyMem },
    Host.addrOf 0⟩
 
 /-- `R` holds for `startVSD`. -/
@@ -244,18 +236,6 @@ def vsdPost (s : MachineState) : Prop :=
   Mem.loadBytes s.data.dmem 0x600000 32 = some ((List.range 32).map fun j => (j + 1).toUInt8) ∧
     s.pc = Host.addrOf 1
 
-private theorem storeAvx_intro256D {d : MachineData} {addr : BitVec 64} {v : BitVec 256}
-    {ret : MachineData → Effects} {P : MachineState → Prop} {bs : List UInt8}
-    (ha : isAligned 32 addr = true) (hl : Mem.loadBytes d.dmem addr 32 = some bs)
-    (h : (ret { d with dmem := Mem.storeInt d.dmem addr 32 v.toInt }).All P) :
-    (d.storeAvx addr (w := .W256) v ret true).All P := by
-  unfold MachineData.storeAvx
-  rw [show AvxWidth.W256.bytes = 32 from rfl, ha]
-  simp only [Bool.not_true, Bool.and_false, Bool.false_eq_true, ↓reduceIte,
-    Effects.All_require_write_access, Mem.loadInt]
-  simp only [hl, Option.map_some]
-  exact h
-
 private theorem vsd_addr :
     krAddrAny32 startVSD.data.regs ⟨some (.reg .rsi), none, .int64 0⟩ (Sse.rngOf 0) =
       0x600000#64 := by
@@ -270,10 +250,10 @@ theorem vsd_first_step : Eventually step1C vsdPost startVSD := by
   show (storeEffY32 0 .mm2 ⟨some (.reg .rsi), none, .int64 0⟩ startVSD.data true).All _
   simp only [storeEffY32]
   rw [vsd_addr]
-  refine storeAvx_intro256D (bs := List.replicate 32 0xEE) (by decide)
-    (by rep_mem_eval [startVSD, vsdMem]) ?_
+  refine storeAvx_intro256A (bs := List.replicate 32 0xEE) (by decide)
+    (by rep_mem_eval [startVSD, vsyMem]) ?_
   refine ⟨⟨?_, vsd_next_0⟩, ?_, ?_⟩
-  · rep_mem_eval [startVSD, vsdMem, vsdV]
+  · rep_mem_eval [startVSD, vsyMem, vsyV]
   · dsimp only
     rw [vsd_next_0]; exact vsd_canonical 1 (by omega)
   · decide +kernel
@@ -298,6 +278,6 @@ theorem headline_extX_vexStoreYD_witness [SailChoice] (hne : Nonempty SailChoice
   cases hrun
   have := rDetermines Enc.encX (fun _ => hintX0) s' startVSD σ hR' hR fun a => (hd a).symm
   subst this
-  exact absurd hpost.1 (by rep_mem_eval [startVSD, vsdMem])
+  exact absurd hpost.1 (by rep_mem_eval [startVSD, vsyMem])
 
 end KrakenRefinement.Ext

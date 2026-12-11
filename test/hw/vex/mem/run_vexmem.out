@@ -430,6 +430,6 @@ vmovdqu-st-x9-rcx+r9x1-2-off4      c4217a7f4c09fe     agree
 vmovdqu-st-y9-rcx+r9x1-2-off4      c4217e7f4c09fe     agree
 vmovdqu-st-x9-rcx+r9x1-2-off8      c4217a7f4c09fe     agree
 vmovdqu-st-y9-rcx+r9x1-2-off8      c4217e7f4c09fe     agree
-432 agree, 0 I-7 (ymm store: CPU = Kraken, model writes 16 bytes then 16 zero bytes), 0 FAIL, 0 not run
+432 agree, 0 I-7 (the pre-fix model's ymm store: 16 bytes then 16 zero bytes), 0 FAIL, 0 not run
 # self-test: the same results against the legacy-SSE load / dropped-store expectation must fail:
-0 agree, 0 I-7 (ymm store: CPU = Kraken, model writes 16 bytes then 16 zero bytes), 432 FAIL, 0 not run
+0 agree, 0 I-7 (the pre-fix model's ymm store: 16 bytes then 16 zero bytes), 432 FAIL, 0 not run

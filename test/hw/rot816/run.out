@@ -18,7 +18,7 @@ ror8   in   {'agree': 56}
 ror8   out  {'agree': 52}
 admitted (-in) vectors not agreeing: 0
 
-excluded (-out) vectors agreeing (by coincidence of values): 280
+above-width (-out, in S_rot816X since the I-6 fix) vectors agreeing: 280
   rol8-0-9-0-out           rolb $9, %al          
   rol8-0-9-1-out           rolb $9, %al          
   ror8-0-9-0-out           rorb $9, %al          

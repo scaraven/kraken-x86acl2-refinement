@@ -6,12 +6,12 @@ rolw17   rolw $17, %ax    model (rax, rflags) per source: {'ones': ('0x1', '0xa1
 rorw255  rorw $255, %ax   model (rax, rflags) per source: {'ones': ('0x2', '0xa16'), 'random1': ('0x2', '0x216'), 'random2': ('0x2', '0xa16'), 'trivial': ('0x2', '0x216')}  Kraken (rax, CF): [('0x2', 0)]  class: agree  model differs on: []
 rolbcl   rolb %cl, %al    model (rax, rflags) per source: {'ones': ('0x1', '0xa03'), 'random1': ('0x1', '0x203'), 'random2': ('0x1', '0xa03'), 'trivial': ('0x1', '0x203')}  Kraken (rax, CF): [('0x1', 1)]  class: agree  model differs on: []
 rorwcl   rorw %cl, %ax    model (rax, rflags) per source: {'ones': ('0x2', '0xa16'), 'random1': ('0x2', '0x216'), 'random2': ('0x2', '0xa16'), 'trivial': ('0x2', '0x216')}  Kraken (rax, CF): [('0x2', 0)]  class: agree  model differs on: []
-rolb $9, %al     al=0x80           CPU: 0x0001 CF=1 flags=0x801 | expected CPU 0x0001 CF=1 | model 000000 CF=0 | Kraken 0x0001  ok
-rorb $9, %al     al=0x01           CPU: 0x0080 CF=1 flags=0x801 | expected CPU 0x0080 CF=1 | model 000000 CF=0 | Kraken 0x0080  ok
-rolw $17, %ax    ax=0x8000         CPU: 0x0001 CF=1 flags=0x801 | expected CPU 0x0001 CF=1 | model 000000 CF=0 | Kraken 0x0001  ok
-rorw $255, %ax   ax=0x0001         CPU: 0x0002 CF=0 flags=00000 | expected CPU 0x0002 CF=0 | model 000000 CF=0 | Kraken 0x0002  ok
-rolb %cl, %al    al=0x80 cl=9      CPU: 0x0001 CF=1 flags=0x801 | expected CPU 0x0001 CF=1 | model 000000 CF=0 | Kraken 0x0001  ok
-rorw %cl, %ax    ax=0x0001 cl=31   CPU: 0x0002 CF=0 flags=00000 | expected CPU 0x0002 CF=0 | model 000000 CF=0 | Kraken 0x0002  ok
+rolb $9, %al     al=0x80           CPU: 0x0001 CF=1 flags=0x801 | expected CPU 0x0001 CF=1 | pre-fix model 000000 CF=0 | Kraken 0x0001  ok
+rorb $9, %al     al=0x01           CPU: 0x0080 CF=1 flags=0x801 | expected CPU 0x0080 CF=1 | pre-fix model 000000 CF=0 | Kraken 0x0080  ok
+rolw $17, %ax    ax=0x8000         CPU: 0x0001 CF=1 flags=0x801 | expected CPU 0x0001 CF=1 | pre-fix model 000000 CF=0 | Kraken 0x0001  ok
+rorw $255, %ax   ax=0x0001         CPU: 0x0002 CF=0 flags=00000 | expected CPU 0x0002 CF=0 | pre-fix model 000000 CF=0 | Kraken 0x0002  ok
+rolb %cl, %al    al=0x80 cl=9      CPU: 0x0001 CF=1 flags=0x801 | expected CPU 0x0001 CF=1 | pre-fix model 000000 CF=0 | Kraken 0x0001  ok
+rorw %cl, %ax    ax=0x0001 cl=31   CPU: 0x0002 CF=0 flags=00000 | expected CPU 0x0002 CF=0 | pre-fix model 000000 CF=0 | Kraken 0x0002  ok
 native exit status: 0
 --- faults.tsv
 vectors: 6

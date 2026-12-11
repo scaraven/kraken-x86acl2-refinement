@@ -9,7 +9,8 @@ Classes:
           `gp_unaligned` (`False` in `Effects.All`, nothing asked of the model), the model
           completes the access (its alignment check needs rflags.AC, issue I-9).
   I-7     an aligned ymm store at an aligned address: CPU = Kraken = the restated effect, while
-          the model writes the low 16 bytes and 16 zero bytes (issue I-7; these forms stay out).
+          the model writes the low 16 bytes and 16 zero bytes (issue I-7, the model before stage
+          P4's fix of round 4; the fixed model gives agree, so the class should now be empty).
 Anything else is FAIL. Restated effects: a load sets the destination's low 16 (xmm) or 32 (ymm)
 bytes to the buffer bytes at `off` and clears the rest up to 64; a store writes the source's low
 16 (32) bytes to the buffer at `off`; a register move copies the source's low 16 (32) bytes and

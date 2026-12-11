@@ -3,13 +3,13 @@ import KrakenRefinement.Ext.SetX
 /-!
 # I-7's static exclusion, stated for `S_extX`
 
-Decision D-Q (i) kept the VEX.256 stores `vmovups`/`vmovdqu [m], ymm` out of the extended set
-(issue I-7; the model's side is in `Model/Forms/Vex/StoreI7.lean`). Stage P4 fixed the model
-(the translator's `wme-size` override, `Model/Forms/Vex/StoreY.lean`) and proved these stores at
-address size 64 and at address size 32 with a base register or none (`Sim.VexStoreY.S_vexStoreY`).
+Decision D-Q (i) kept the VEX.256 stores `vmovups`/`vmovdqu [m], ymm` out of the extended set (issue
+I-7; the model's side is in `Model/Forms/Vex/StoreI7.lean`). Stage P4 fixed the model (the
+translator's `wme-size` override, `Model/Forms/Vex/StoreY.lean`) and proved these stores at address
+size 64 and at address size 32 with a base register or none (`Sim.VexStoreY.S_vexStoreY`).
 `not_extX_ymm_store` checks against the whole of `S_extX` that the rest (a memory source at any
-address size, address size 16, and a `rip` base at address size 32) stays out, so a batch appended to `S_C` (or to `S_sse`) that admits
-such a store breaks this file.
+address size, address size 16, and a `rip` base at address size 32) stays out, so a batch appended
+to `S_C` (or to `S_sse`) that admits such a store breaks this file.
 -/
 
 namespace KrakenRefinement.Ext
