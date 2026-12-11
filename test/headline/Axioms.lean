@@ -2942,9 +2942,9 @@ end ConcreteBitCountAny32
 #check_std_axioms KrakenRefinement.Manual.evexProrRIB_sound
 #check_std_axioms KrakenRefinement.Manual.evexPsrldZB_sound
 #check_std_axioms KrakenRefinement.Manual.evexTernRRIB_sound
-#check_std_axioms KrakenRefinement.Manual.em_post
-#check_std_axioms KrakenRefinement.Manual.em_steps
-#check_std_axioms KrakenRefinement.Manual.headline_extM_em_witness
+#check_std_axioms KrakenRefinement.Manual.e_post
+#check_std_axioms KrakenRefinement.Manual.e_steps
+#check_std_axioms KrakenRefinement.Manual.headline_extM_e_witness
 -- Round 4 stage S: `osxsave_gap` became false (CR4.OSXSAVE = 1, XCR0 = 0x2E7; I-131 closed)
 -- Round 4 stage U1: the model translates the three-byte maps; `dispatch_three_byte_error` and
 -- `xstep_none_legacy` became false (issue I-140) and are replaced by these

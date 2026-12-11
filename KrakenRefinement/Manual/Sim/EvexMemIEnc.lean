@@ -119,6 +119,12 @@ theorem evP0_memI (reg : Nat) (hr : reg < 32) (x b : Bool) (map : Nat) (hmap : m
   obtain ⟨a, rfl⟩ : ∃ a : Fin 32, a.val = reg := ⟨⟨reg, hr⟩, rfl⟩
   rcases hmap with rfl | rfl <;> revert a x b <;> decide
 
+theorem evP0_memI_R (reg : Nat) (hr : reg < 8) (x b : Bool) (map : Nat) (hmap : map = 1 ∨ map = 3) :
+    (evP0 reg (xbNum x b) map).toBitVec.getLsbD 7 = true ∧
+      (evP0 reg (xbNum x b) map).toBitVec.getLsbD 4 = true := by
+  obtain ⟨a, rfl⟩ : ∃ a : Fin 8, a.val = reg := ⟨⟨reg, hr⟩, rfl⟩
+  rcases hmap with rfl | rfl <;> revert a x b <;> decide
+
 theorem evP2_KL (LL vvvv : Nat) (hl : LL < 3) (hv : vvvv < 32) :
     4 * 2 ^ ((evP2 LL vvvv).toNat >>> 5 % 4) = 4 * 2 ^ LL := by
   obtain ⟨c, rfl⟩ : ∃ c : Fin 32, c.val = vvvv := ⟨⟨vvvv, hv⟩, rfl⟩
@@ -143,6 +149,10 @@ theorem decode_evexMemI {b : Nat → Option (BitVec 8)} {map LL : Nat} {opc : UI
   have hmap : map = 1 ∨ map = 3 := by
     rcases hform with h | h | h <;> simp [h.1]
   obtain ⟨p1, p2, p3, p4, p5, p6⟩ := evP0_memI reg hr x bb map hmap
+  have pR : reg < 8 → (evP0 reg (xbNum x bb) map).toBitVec[7] = true := fun h => by
+    simpa using (evP0_memI_R reg h x bb map hmap).1
+  have pR' : reg < 8 → (evP0 reg (xbNum x bb) map).toBitVec[4] = true := fun h => by
+    simpa using (evP0_memI_R reg h x bb map hmap).2
   obtain ⟨q1, q2, q3, q4⟩ := evP1_dec vvvv 1 hv (by decide)
   obtain ⟨r1, r2, r3, r4, r5⟩ := evP2_dec LL vvvv hl hv
   have hm3' : ¬ modOf mb = 3#2 := hmod
@@ -170,13 +180,14 @@ theorem decode_evexMemI {b : Nat → Option (BitVec 8)} {map LL : Nat} {opc : UI
       rcases hform with ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ <;>
       simp [decodeMemM, decodeEvexMem, decodeEvexMemI, h0, h1, h2, h3, h4, hm, guard, hm3', hm1',
         p1, p2, p3', p4', p5', p6', q1', q2', q3, q4, r1', r2', r3, r4, r5', hLL', h4', hs, hreg,
-        Option.pure_def] <;> simp only [hK2, true_and] <;> simpa using p6'
+        pR, pR',
+        Option.pure_def] <;> simp only [hK2, true_and] <;> simpa [pR, pR'] using p6'
     · have hs := hsb0 h4'
       subst hs
       rcases hform with ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ <;>
       simp [decodeMemM, decodeEvexMem, decodeEvexMemI, h0, h1, h2, h3, h4, hm, guard, hm3', hm1',
         p1, p2, p3', p4', p5', p6', q1', q2', q3, q4, r1', r2', r3, r4, r5', hLL', h4', hreg,
-        Option.pure_def] <;> simp only [hK2, true_and] <;> simpa using p6'
+        pR, pR', Option.pure_def] <;> simp only [hK2, true_and] <;> simpa [pR, pR'] using p6'
 
 /-! ## The model fails, the manual semantics intercepts -/
 

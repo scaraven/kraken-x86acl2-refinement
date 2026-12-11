@@ -28,4 +28,3 @@ TOTAL		12000	fault/fault/MANUAL-RUNS 300, fault/fault/fault 900, ok/ok/ok 10800	
 unexpected: 0
 # self-test: the CPU without the instruction (P3_NOOP=1); in-cases equal to Kraken:
 TOTAL		12000	0
-exit 0

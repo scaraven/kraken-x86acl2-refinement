@@ -47,8 +47,9 @@ EVEX with an immediate (stage P3, pass 3; pages `VPRORD/VPRORVD/VPRORQ/VPRORVQ`,
 * `EVEX.{128,256,512}.66.0F.W0 72 /2 ib`   `VPSRLD xmm1/ymm1/zmm1 (vvvv), m128/m256/m512, imm8`
 * `EVEX.{128,256,512}.66.0F3A.W0 25 /r ib` `VPTERNLOGD xmm1 (reg), xmm2 (vvvv), m128/m256/m512,
   imm8`
-This decoder is tried only where `decodeEvexMem` finds no move. As in `decodeEvex` for the
-register forms, EVEX.R̄ and R̄' are not checked on the `/0` and `/2` forms.
+This decoder is tried only where `decodeEvexMem` finds no move. On the `/0` and `/2` forms it
+requires EVEX.R̄ = R̄' = 1 (the encoder's bytes); other values are not intercepted, since no
+hardware vector covers them (unlike `decodeEvex` for the register forms, which ignores them).
 
 `rex` is the byte `x86_effective_addr` reads its base and index extension bits from: the REX
 byte (0 without one) for legacy SSE, `0100 0RXB` built from VEX.R̄X̄B̄ for VEX and from
@@ -197,7 +198,8 @@ def decodeEvexMemI (b : Nat → Option (BitVec 8)) : Option MemDec := do
     { op, enc := .evex, KL, reg, rex, modrm := m, sib, M, immLen := 1, vvvv }
   match P0.extractLsb' 0 2, opc with
   | 1, 0x72 =>
-    if regOf m = 0 then some (mk .vprord)
+    if !(P0.getLsbD 7 && P0.getLsbD 4) then none
+    else if regOf m = 0 then some (mk .vprord)
     else if regOf m = 2 then some (mk .vpsrld)
     else none
   | 3, 0x25 => some (mk .vpternlogd)
