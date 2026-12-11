@@ -826,8 +826,8 @@ same command from a `git archive` of `ea6871d` printed the same three sha256 lin
   `test/hw/t5/gen.py`: rip-relative, base-less absolute and three base-less indexed shapes at
   address size 64, and the five address-size-32 shapes (`a32b`, `a32i`, `a32n`, `a32x`, `a32xx`).
   `a32b` is `(%edi)` (T5's 64-bit shape), not T5's `0x3(%edi)`: bytes 3.. of the GOT slot are
-  zero, so rotations there were trivial and the old model agreed on most of them (review round 1,
-  R1-1; the suite was rerun before and after with this shape).
+  zero, so rotations there were trivial and the old model agreed on most of them (both runs below
+  use `(%edi)`).
   `rol`/`ror`/`rcl`/`rcr` × 8/16 bits × `imm8`/`cl` × 10 modes, count 3 (`in`) and the counts
   9, 10, 13, 17, 18, 24, 31, 41, 63, 255 whose masked value is above the width (`out`), CF 0 and 1:
   2,640 vectors (320 `in`, 2,320 `out`).
@@ -861,7 +861,14 @@ this model with U1's runner (`RUN/hwrerun.sh`, outputs `RUN/hwall/`), and its su
 compared with U1's run on the old model (`RUN/hwcmp.py` -> `RUN/logs/hwcmp.txt`, committed as
 `test/hw/r4-P4/hwcmp.txt` with the per-suite exit codes). All 45 exited 0.
 44 have a U1 baseline (`r4-U1` has none; its run reports 10,000 agree and 1,000 agree-#UD of
-11,000, self-test failing every case). 38 are unchanged. The 6 that changed only moved from a
+11,000, self-test failing every case). 38 are unchanged. Of these, 33 write output byte-identical
+to the committed file; `t4/issues` rewrites `i110.out`/`i111.out` identically; `extmisc`'s output
+equals `test/hw/s3/rerun-extmisc.out`, its stored run on the current model (its `run.out` is the
+lean-sail v6 run kept as I-8's evidence, as `run.sh` says); `s6` and `s6/hint` differ only in
+dictionary print order and `t1` only in its per-shard `vectors:` lines (another parallelism).
+This run's `r4-U1` output also has gen.py's stderr line (stderr was captured), and the committed
+file has the optional old-model section (`OLD_REPO` argument, not given here); the current-model
+section is identical. The 6 that changed only moved from a
 model disagreement to agreement:
 
 | suite | before (U1) | after |
@@ -876,8 +883,13 @@ model disagreement to agreement:
 No agree count fell; no suite outside the narrow rotates and the ymm
 stores changed a summary line. The six suites' committed outputs (`repro/repro.out`,
 `rot816/run.out` and `cmp.jsonl.gz`, `s4/run.out`, `cmp.jsonl.gz` and `mutate.out`,
-`t2/vec/run.out`, `t2/a32/run.out`, `vex/mem/run_vexmem.out`) are replaced by this run's
-(review round 1), so each `run.sh` reproduces its stored file on this model.
+`t2/vec/run.out`, `t2/a32/run.out`, `vex/mem/run_vexmem.out`) are replaced by this run's, so
+each `run.sh` reproduces its stored file on this model. Labels that still described the defects as
+current were reworded and the affected text regenerated from this run's stored work files (no
+hardware rerun): `rot816/run.sh` calls the `-out` vectors "above-width (-out, in S_rot816X since the
+I-6 fix)", no longer "excluded ... by coincidence of values"; `check_vexmem.py`'s summary and
+docstring and `check_t2.py`'s docstring call `I-7` the pre-fix model's class, now expected empty;
+`repro/native.c` labels its hard-coded model column "pre-fix model" (`repro.out` rerun).
 
 ### What is proved
 
@@ -922,7 +934,7 @@ How:
 * `Ext/VexStoreYWitness.lean`: `headline_extX_vexStoreY_witness` (`vmovups [rsi], ymm2`, zmm2 with
   `deadbeef` at bits 300-331 and bytes `01..20` low, over 32 bytes `ee`: all 32 bytes become
   `01..20`);
-* `Ext/VexStoreYAWitness.lean` (review round 1): `headline_extX_vexStoreYA_witness`, the same
+* `Ext/VexStoreYAWitness.lean`: `headline_extX_vexStoreYA_witness`, the same
   store by the aligned `vmovaps [rsi], ymm2` (`c5 fc 29 16`; Kraken's step checks alignment and
   0x600000 is 32-aligned), and `headline_extX_vexStoreYD_witness`, by `vmovdqa [esi], ymm2` at
   address size 32 (`67 c5 fd 7f 16`), so the aligned and the address-size-32 rows each have a
@@ -982,8 +994,7 @@ T5's `S_rmwShiftNAny{,32}`: a literal count within the rotation bound).
     destination is in `S_extX`"; now the same conclusion under the hypothesis
     `(∃ m', src = .mem m') ∨ (aw ≠ .W64 ∧ (aw ≠ .W32 ∨ m.base = some .rip))`: a memory source
     stays excluded at every address size, a ymm source at address size 16 or 8 and with a `rip`
-    base at 32. (Pass 1 had put the address hypotheses on both sources, which dropped the
-    memory-to-memory forms at address size 64; review round 1, R2-1.)
+    base at 32.
   * `not_extX_vmova_out` and `not_extX_upstream_ops`: their first two conjuncts (the `vmovaps` /
     `vmovdqa` stores at W256) gain the same two hypotheses. The other conjuncts are unchanged.
     The narrowed conjuncts are now implied by the address-size conjuncts next to them; they are
@@ -997,9 +1008,7 @@ T5's `S_rmwShiftNAny{,32}`: a literal count within the rotation bound).
   (none is possible). The fixed behaviour is stated by the 16 bound-free rotate lemmas `*_all`
   (`Model/Forms/Rot816/SpecAll.lean`), by `vmov_b_mem_run_y`/`vmova_b_mem_run_y`
   (`Model/Forms/Vex/StoreY.lean`: the store step writes all 32 bytes), and by
-  `model_rol8_9_fixed`. Their `Axioms.lean` lines went with them. (Pass 1 also added
-  `store_value_full`, `bits_of_int (v.toNat) 256 = v`, as the store's counterpart; it mentions no
-  model step and was dropped in review round 1, R1-2/R2-5.)
+  `model_rol8_9_fixed`. Their `Axioms.lean` lines went with them.
 * **Byte-identical but now coerced.** The store run lemmas whose statement passes a 128-bit value
   to `wme_size` (e.g. the xmm stores, `MovStore`, `Push`) are textually unchanged; since
   `wme_size` takes `BitVec 256`, the elaborated statement has a `setWidth 256` coercion there.
@@ -1026,26 +1035,37 @@ are no new G-enc rows.
 
 ### Gate
 
-The stage's check command, at `6b2228e` (`RUN/build-full.out`, `axioms-full.out`, `lockstep.out`):
+The current head's results are the last paragraph of this section; the two paragraphs before it
+are superseded and kept as the record of the earlier commits.
+
+Superseded: the stage's check command, at `6b2228e` (`RUN/build-full.out`, `axioms-full.out`, `lockstep.out`):
 
 * `lake build`: "Build completed successfully (2047 jobs)";
 * `lake env lean test/headline/Axioms.lean`: 2,533 `ok` lines (the base's 2,387 plus 146), each
   `[propext, Classical.choice, Quot.sound]` or fewer; nothing else after filtering;
 * `lake build Lockstep3 HwVec ModelSmoke`: "Build completed successfully (253 jobs)".
 
-Rerun at `2e80081` (after the docstring edits; `RUN/logs/final-build.out`, `final-axioms.out`,
+Superseded: rerun at `2e80081` (after the docstring edits; `RUN/logs/final-build.out`, `final-axioms.out`,
 `final-lockstep.out`): `lake build` "Build completed successfully (2047 jobs)"; Axioms 2,533 `ok`
 lines, empty after filtering; `lake build Lockstep3 HwVec ModelSmoke` "Build completed
 successfully (253 jobs)". The commit after it changes only this document. The statement diff
 against `cb9cf48` (`run-U1/tools/stmtdiff.py`, `RUN/logs/stmtdiff-final.txt`) is unchanged from
 `6b2228e`: 8 changed, 19 missing, 246 added.
 
-Review round 1 (`0f003b8`; `RUN/logs/fix1-check.out`, `r1-axioms-full.out`): `lake build`
+Superseded: review round 1 (`0f003b8`; `RUN/logs/fix1-check.out`, `r1-axioms-full.out`): `lake build`
 "Build completed successfully (2049 jobs)"; Axioms 2,554 `ok` lines (one fewer for the dropped
 `store_value_full`, 22 more for `VexStoreYAWitness.lean`, plus its two `example` sections), empty
 after filtering; `lake build Lockstep3 HwVec ModelSmoke` "Build completed successfully (253
 jobs)". Statement diff (`RUN/logs/stmtdiff-r1.txt`): base 10,316, head 10,590; changed 8 (the
 same eight, `not_extX_ymm_store` restated as above), missing 19 (the same), added 293.
+
+Current head (review round 2, `288f0dc`, the last commit touching anything built;
+`RUN/logs/r2-check.out`, `r2-axioms-full.out`): `lake build` "Build completed successfully (2049
+jobs)"; `lake env lean test/headline/Axioms.lean`: 2,554 `ok` lines, empty after filtering;
+`lake build Lockstep3 HwVec ModelSmoke` "Build completed successfully (253 jobs)" (the two
+pre-existing module-system warnings). Statement diff against `cb9cf48`
+(`RUN/logs/stmtdiff-r2.txt`): base 10,316, head 10,585; changed 8, missing 19 (both as listed
+above), added 288.
 
 ### Not done, and limits
 
@@ -1071,4 +1091,4 @@ same eight, `not_extX_ymm_store` restated as above), missing 19 (the same), adde
   * DESIGN §7, the entries I-6 and I-7 (they name `store_ignores_upper`, `i7_store_step` and the
     exactness lemmas, now removed), and the decision rows D-L and D-Q (static exclusion);
   * `doc/evidence/hw-model.md`: presents I-6 as the only live model mismatch and the old counts of
-    the six suites below (review round 1, R1-3).
+    the six suites above.
