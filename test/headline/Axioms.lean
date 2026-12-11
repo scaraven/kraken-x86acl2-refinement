@@ -139,6 +139,7 @@ import KrakenRefinement.Ext.P2BtcMRWitness
 import KrakenRefinement.Ext.Adx
 import KrakenRefinement.Ext.AdxWitness
 import KrakenRefinement.Manual.WitnessMem
+import KrakenRefinement.Manual.WitnessEvexMem
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -2940,9 +2941,9 @@ end ConcreteBitCountAny32
 #check_std_axioms KrakenRefinement.Manual.evexProrRIB_sound
 #check_std_axioms KrakenRefinement.Manual.evexPsrldZB_sound
 #check_std_axioms KrakenRefinement.Manual.evexTernRRIB_sound
-#check_std_axioms KrakenRefinement.Manual.e_post
-#check_std_axioms KrakenRefinement.Manual.e_steps
-#check_std_axioms KrakenRefinement.Manual.headline_extM_e_witness
+#check_std_axioms KrakenRefinement.Manual.em_post
+#check_std_axioms KrakenRefinement.Manual.em_steps
+#check_std_axioms KrakenRefinement.Manual.headline_extM_em_witness
 -- Round 4 stage S: `osxsave_gap` became false (CR4.OSXSAVE = 1, XCR0 = 0x2E7; I-131 closed)
 -- Round 4 stage U1: the model translates the three-byte maps; `dispatch_three_byte_error` and
 -- `xstep_none_legacy` became false (issue I-140) and are replaced by these
@@ -3426,3 +3427,40 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Manual.headline_extM_m_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteP3
+-- Stage P3, pass 2: the EVEX vmovdqu32/vmovdqa32 memory forms over `xstepM`
+#check_std_axioms KrakenRefinement.Manual.decode_evexMem
+#check_std_axioms KrakenRefinement.Manual.evexMem_intercept
+#check_std_axioms KrakenRefinement.Manual.enc_evexMemL
+#check_std_axioms KrakenRefinement.Manual.load_bytes_runW
+#check_std_axioms KrakenRefinement.Manual.store_bytes_runW
+#check_std_axioms KrakenRefinement.Manual.execMemM_run_evexLoad
+#check_std_axioms KrakenRefinement.Manual.execMemM_run_evexStore
+#check_std_axioms KrakenRefinement.Manual.sim_storeN64_ripM
+#check_std_axioms KrakenRefinement.Manual.loadAvxW_all
+#check_std_axioms KrakenRefinement.Manual.storeAvxW_all
+#check_std_axioms KrakenRefinement.Manual.encX_evexLoad
+#check_std_axioms KrakenRefinement.Manual.encX_evexStore
+#check_std_axioms KrakenRefinement.Manual.evexLoad_instrEffect
+#check_std_axioms KrakenRefinement.Manual.evexStore_instrEffect
+#check_std_axioms KrakenRefinement.Manual.instrSimM_evexLoadM
+#check_std_axioms KrakenRefinement.Manual.instrSimM_evexStoreM
+#check_std_axioms KrakenRefinement.Manual.instrSimM_evexMovMem
+#check_std_axioms KrakenRefinement.Manual.evexMovMemB_sound
+#check_std_axioms KrakenRefinement.Manual.instrSimM_D
+#check_std_axioms KrakenRefinement.Manual.dB_sound
+#check_std_axioms KrakenRefinement.Manual.D_not_extX
+#check_std_axioms KrakenRefinement.Features.feat_evexMovMem
+#check_std_axioms KrakenRefinement.Features.features_D
+#check_std_axioms KrakenRefinement.Features.features_extM
+#check_std_axioms KrakenRefinement.Manual.extMB_cases_evexMem
+#check_std_axioms KrakenRefinement.Manual.emProg_classified
+#check_std_axioms KrakenRefinement.Manual.emImage_checkX
+#check_std_axioms KrakenRefinement.Manual.em_post
+#check_std_axioms KrakenRefinement.Manual.startEM_R
+#check_std_axioms KrakenRefinement.Manual.em_steps
+#check_std_axioms KrakenRefinement.Manual.headline_extM_em_witness
+section ConcreteP3EM
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Manual.headline_extM_em_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteP3EM

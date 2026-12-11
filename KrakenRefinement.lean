@@ -638,3 +638,4 @@ import KrakenRefinement.Sim.Forms.Adx.Sound
 import KrakenRefinement.Ext.Adx
 import KrakenRefinement.Ext.AdxWitness
 import KrakenRefinement.Manual.WitnessMem
+import KrakenRefinement.Manual.WitnessEvexMem
