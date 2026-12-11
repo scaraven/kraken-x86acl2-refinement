@@ -1,0 +1,24 @@
+model name	: AMD EPYC 9254 24-Core Processor
+form	class	cases	outcomes CPU/Kraken/manual	model-fails
+vprord-x	in	900	ok/ok/ok 900	900
+vpsrld-x	in	900	ok/ok/ok 900	900
+vpternlogd-x	in	900	ok/ok/ok 900	900
+vprord-y	in	900	ok/ok/ok 900	900
+vpsrld-y	in	900	ok/ok/ok 900	900
+vpternlogd-y	in	900	ok/ok/ok 900	900
+vprord-z	in	900	ok/ok/ok 900	900
+vpsrld-z	in	900	ok/ok/ok 900	900
+vpternlogd-z	in	900	ok/ok/ok 900	900
+vprord-x	end	100	fault/fault/fault 100	100
+vpsrld-x	end	100	fault/fault/fault 100	100
+vpternlogd-x	end	100	fault/fault/fault 100	100
+vprord-y	end	100	fault/fault/fault 100	100
+vpsrld-y	end	100	fault/fault/fault 100	100
+vpternlogd-y	end	100	fault/fault/fault 100	100
+vprord-z	end	100	fault/fault/fault 100	100
+vpsrld-z	end	100	fault/fault/fault 100	100
+vpternlogd-z	end	100	fault/fault/fault 100	100
+TOTAL		9000	fault/fault/fault 900, ok/ok/ok 8100	9000
+unexpected: 0
+# self-test: the CPU without the instruction (P3_NOOP=1); in-cases equal to Kraken:
+TOTAL		9000	377

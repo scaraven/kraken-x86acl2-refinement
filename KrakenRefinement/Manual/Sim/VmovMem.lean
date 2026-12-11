@@ -113,7 +113,7 @@ theorem decodeVexMemBody_eq {b : Nat → Option (BitVec 8)} {rex : BitVec 8} {R 
       (opc = 0x7E ∧ pp = 1 ∧ op = .vmovFromXmm false) ∨
       (opc = 0xD6 ∧ pp = 1 ∧ op = .vmovFromXmm true)) :
     decodeVexMemBody b rex R false false 0xF pp p = some (MemDec.mk op .vex 4
-      (regNum false R (regOf mb)) rex mb sb (p + 2 + (if rmOf mb = 4 then 1 else 0)) 0) ∧
+      (regNum false R (regOf mb)) rex mb sb (p + 2 + (if rmOf mb = 4 then 1 else 0)) 0 0) ∧
     decodeVexBody b R B false false 0xF pp p = none := by
   have hm3 : ¬ modOf mb = 3#2 := hmod
   unfold decodeVexMemBody decodeVexBody
@@ -148,7 +148,7 @@ theorem decode_vexMem {b : Nat → Option (BitVec 8)} {vex3 R X B : Bool} {pp : 
     (hsb0 : ¬ rmOf mb = 4#3 → sb = 0) :
     decodeM b = none ∧ decodeMemM b = some (MemDec.mk op .vex 4 (regNum false R (regOf mb))
       (rexOf R X B) mb sb ((Enc.vexPrefix vex3 R X B 1 false 0 false pp ++ [opc]).length + 1 +
-        (if rmOf mb = 4 then 1 else 0)) 0) := by
+        (if rmOf mb = 4 then 1 else 0)) 0 0) := by
   have hpp : pp = 1 ∨ pp = 2 := by
     rcases hform with ⟨-, h, -⟩ | ⟨-, h, -⟩ | ⟨-, h, -⟩ | ⟨-, h, -⟩ <;> simp [h]
   have hform' : (opc.toBitVec = 0x6E ∧ BitVec.ofNat 2 pp = 1 ∧ op = .vmovToXmm false) ∨

@@ -561,9 +561,9 @@ agree        agree        vmovq %xmm13, 256(%esp,%r10d,4)                  enc 6
 agree        agree        vmovdqu32 8(%rdi), %zmm1                         enc 62 f1 7e 48 6f 8f 08 00 00 00  gnu 62 f1 7e 48 6f 8f 08 00 00 00  llvm 62 f1 7e 48 6f 8f 08 00 00 00
 agree        agree        vmovdqa32 %zmm1, 8(%rdi)                         enc 62 f1 7d 48 7f 8f 08 00 00 00  gnu 62 f1 7d 48 7f 8f 08 00 00 00  llvm 62 f1 7d 48 7f 8f 08 00 00 00
 agree        agree        vmovdqu32 8(%rdi), %xmm1                         enc 62 f1 7e 08 6f 8f 08 00 00 00  gnu 62 f1 7e 08 6f 8f 08 00 00 00  llvm 62 f1 7e 08 6f 8f 08 00 00 00
-enc-none,asm-accepts enc-none,asm-accepts vprord $3, 8(%rdi), %ymm1                        enc none                           gnu 62 f1 75 28 72 87 08 00 00 00 03 llvm 62 f1 75 28 72 87 08 00 00 00 03
-enc-none,asm-accepts enc-none,asm-accepts vpternlogd $3, 8(%rdi), %zmm2, %zmm1             enc none                           gnu 62 f3 6d 48 25 8f 08 00 00 00 03 llvm 62 f3 6d 48 25 8f 08 00 00 00 03
-enc-none,asm-accepts enc-none,asm-accepts vpsrld $3, 8(%rdi), %xmm1                        enc none                           gnu 62 f1 75 08 72 97 08 00 00 00 03 llvm 62 f1 75 08 72 97 08 00 00 00 03
+agree        agree        vprord $3, 8(%rdi), %ymm1                        enc 62 f1 75 28 72 87 08 00 00 00 03 gnu 62 f1 75 28 72 87 08 00 00 00 03 llvm 62 f1 75 28 72 87 08 00 00 00 03
+agree        agree        vpternlogd $3, 8(%rdi), %zmm2, %zmm1             enc 62 f3 6d 48 25 8f 08 00 00 00 03 gnu 62 f3 6d 48 25 8f 08 00 00 00 03 llvm 62 f3 6d 48 25 8f 08 00 00 00 03
+agree        agree        vpsrld $3, 8(%rdi), %xmm1                        enc 62 f1 75 08 72 97 08 00 00 00 03 gnu 62 f1 75 08 72 97 08 00 00 00 03 llvm 62 f1 75 08 72 97 08 00 00 00 03
 rows: 566
-gnu {'agree': 563, 'enc-none,asm-accepts': 3}
-llvm {'agree': 563, 'enc-none,asm-accepts': 3}
+gnu {'agree': 566}
+llvm {'agree': 566}

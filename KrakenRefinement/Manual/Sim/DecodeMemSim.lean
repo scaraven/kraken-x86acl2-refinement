@@ -43,7 +43,7 @@ theorem decodeLegacyMem_eq {b : Nat → Option (BitVec 8)} {np : Bool} {p q : Na
       (np = true ∧ esc = 0x38 ∧ opc = 0xCC ∧ op = .sha256msg1 ∧ nimm = 0) ∨
       (np = true ∧ esc = 0x38 ∧ opc = 0xCD ∧ op = .sha256msg2 ∧ nimm = 0)) :
     decodeLegacyMem b np p = some (MemDec.mk op .legacy 4 (regNum false (rex.getLsbD 2) (regOf mb))
-      rex mb sb (q + 4 + (if rmOf mb = 4 then 1 else 0)) nimm) ∧
+      rex mb sb (q + 4 + (if rmOf mb = 4 then 1 else 0)) nimm 0) ∧
     decodeLegacy b np p = none := by
   obtain ⟨r, hp, hif⟩ : ∃ r, b p = some r ∧
       (if r.extractLsb' 3 5 = 0b01000#5 then (r, p + 1) else (0#8, p)) = (rex, q) := by
@@ -96,7 +96,7 @@ theorem decode_legMem {b : Nat → Option (BitVec 8)} {pre rx : List UInt8} {esc
     (hsib : rmOf mb = 4 → b (pre.length + rx.length + 4) = some sb)
     (hsb0 : rmOf mb ≠ 4 → sb = 0) :
     decodeM b = none ∧ decodeMemM b = some (MemDec.mk op .legacy 4 (regNum false R (regOf mb))
-      (rxv rx) mb sb (pre.length + rx.length + 4 + (if rmOf mb = 4 then 1 else 0)) nimm) := by
+      (rxv rx) mb sb (pre.length + rx.length + 4 + (if rmOf mb = 4 then 1 else 0)) nimm 0) := by
   have hform' : (pre = [0x66] ∧ ((false = false ∧ esc.toBitVec = 0x38 ∧ opc.toBitVec = 0x00 ∧
       op = .pshufb ∧ nimm = 0) ∨
       (false = false ∧ esc.toBitVec = 0x3A ∧ opc.toBitVec = 0x0F ∧ op = .palignr ∧ nimm = 1) ∨

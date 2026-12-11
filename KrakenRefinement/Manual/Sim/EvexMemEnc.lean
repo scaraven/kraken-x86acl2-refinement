@@ -144,7 +144,7 @@ theorem decode_evexMem {b : Nat → Option (BitVec 8)} {pp LL : Nat} {opc : UInt
     (hmod1 : modOf mb ≠ 1) (hreg : regOf mb = BitVec.ofNat 3 reg)
     (hsib : rmOf mb = 4#3 → b 6 = some sb) (hsb0 : ¬ rmOf mb = 4#3 → sb = 0) :
     decodeM b = none ∧ decodeMemM b = some (MemDec.mk op .evex (4 * 2 ^ LL) (BitVec.ofNat 5 reg)
-      (rexOf (reg / 8 % 2 == 1) x bb) mb sb (6 + if rmOf mb = 4 then 1 else 0) 0) := by
+      (rexOf (reg / 8 % 2 == 1) x bb) mb sb (6 + if rmOf mb = 4 then 1 else 0) 0 0) := by
   have hpp : pp = 1 ∨ pp = 2 := by
     rcases hform with h | h | h | h <;> simp [h.1]
   obtain ⟨p1, p2, p3, p4, p5, p6⟩ := evP0_mem reg hr x bb

@@ -52,6 +52,13 @@ import KrakenRefinement.Statement.Defs
 * `VMOVDQU32`/`VMOVDQA32` (EVEX encoded versions, no writemask; `KL` = 4, 8, 16, `VL` = 32·KL):
   load `DEST[VL-1:0] := SRC[VL-1:0]; DEST[MAXVL-1:VL] := 0` (`setZero`); store
   `DEST[VL-1:0] := SRC[VL-1:0]` (`4·KL` little-endian bytes).
+* stage P3, pass 3, `VPRORD`/`VPSRLD` (`EVEX.66.0F.W0 72 /0 ib`, `/2 ib`; DEST = `vvvv`, SRC =
+  the `4·KL` bytes at the address, no broadcast or writemask) and `VPTERNLOGD`
+  (`EVEX.66.0F3A.W0 25 /r ib`; DEST = SRC1 = ModRM.reg, SRC2 = `vvvv`, SRC3 = the bytes): the
+  functions of `Manual/Sdm.lean` the register forms use (`prordImm`, `psrldImm`, `pternlogd`),
+  `DEST[MAXVL-1:VL] := 0` (`setZero`). No alignment requirement: the three pages cite Exceptions
+  Type E4 (§2.8), whose only alignment row is #AC(0), so `check_alignment?` is the model's
+  `alignment_checking_enabled_p` as for `VMOVDQU32`.
 
 The model's accessors are typed in the Sail source for `nbytes ∈ {1, 2, 4, 6, 8, 10, 16}` (the
 comment above `load_bytes_from_ea`); the Lean functions are total in `nbytes`, and the EVEX forms
@@ -135,6 +142,21 @@ def execMemM (pc : BitVec 64) (m : MemDec) : SailM Unit := do
     let Z ← readReg Register.zmms
     store_bytes_to_ea .Mode_64bit 8 (4 * m.KL) ea none seg
       ((zmmAt Z m.reg).extractLsb' 0 (8 * (4 * m.KL))) true false
+  -- stage P3, pass 3: no alignment requirement (Exceptions Type E4, #AC as for `VMOVDQU32`)
+  | .vprord => do
+    let v ← load_bytes_from_ea .Mode_64bit 8 (4 * m.KL) ea none seg ":R" ac false
+    let Z ← readReg Register.zmms
+    writeReg Register.zmms (setZero Z m.vvvv (prordImm m.KL (v.setWidth (32 * m.KL)) imm))
+  | .vpsrld => do
+    let v ← load_bytes_from_ea .Mode_64bit 8 (4 * m.KL) ea none seg ":R" ac false
+    let Z ← readReg Register.zmms
+    writeReg Register.zmms (setZero Z m.vvvv (psrldImm m.KL (v.setWidth (32 * m.KL)) imm))
+  | .vpternlogd => do
+    let v ← load_bytes_from_ea .Mode_64bit 8 (4 * m.KL) ea none seg ":R" ac false
+    let Z ← readReg Register.zmms
+    writeReg Register.zmms (setZero Z m.reg (pternlogd m.KL
+      ((zmmAt Z m.reg).extractLsb' 0 (32 * m.KL)) ((zmmAt Z m.vvvv).extractLsb' 0 (32 * m.KL))
+      (v.setWidth (32 * m.KL)) imm))
   | _ => x86_model_error "(manual semantics: no memory form)"
   writeReg Register.rip next
 

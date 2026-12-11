@@ -63,7 +63,9 @@ def features (d : MDec) : List String :=
   | .pblendw => [":SSE4.1"]
   | .sha256rnds2 | .sha256msg1 | .sha256msg2 => [":SHA"]
   | .vmovToXmm _ | .vmovFromXmm _ | .vmovqXmm => [":AVX"]
-  | .vpsrld => if d.enc = .evex then [":AVX512F"] else if d.KL = 8 then [":AVX2"] else [":AVX"]
+  | .vpsrld =>
+    if d.enc = .evex then (if d.KL = 16 then [":AVX512F"] else [":AVX512VL", ":AVX512F"])
+    else if d.KL = 8 then [":AVX2"] else [":AVX"]
   | .vmovdqu32 _ | .vmovdqa32 _ | .vprord | .vpternlogd =>
     if d.KL = 16 then [":AVX512F"] else [":AVX512VL", ":AVX512F"]
 

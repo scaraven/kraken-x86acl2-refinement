@@ -40,6 +40,16 @@ ModRM.mod = 01 is not intercepted: EVEX scales its 8-bit displacement by the acc
 number of ModRM.reg is extended by EVEX.R̄ and R̄' (0-31); EVEX.X̄ and B̄ extend the index and
 base (the REX-layout byte below).
 
+EVEX with an immediate (stage P3, pass 3; pages `VPRORD/VPRORVD/VPRORQ/VPRORVQ`,
+`PSRLW/PSRLD/PSRLQ`, `VPTERNLOGD/VPTERNLOGQ`), the same fields except: pp `66`, W0, the register
+`V̄'vvvv` read (`vvvv`), one immediate byte after the displacement:
+* `EVEX.{128,256,512}.66.0F.W0 72 /0 ib`   `VPRORD xmm1/ymm1/zmm1 (vvvv), m128/m256/m512, imm8`
+* `EVEX.{128,256,512}.66.0F.W0 72 /2 ib`   `VPSRLD xmm1/ymm1/zmm1 (vvvv), m128/m256/m512, imm8`
+* `EVEX.{128,256,512}.66.0F3A.W0 25 /r ib` `VPTERNLOGD xmm1 (reg), xmm2 (vvvv), m128/m256/m512,
+  imm8`
+This decoder is tried only where `decodeEvexMem` finds no move. As in `decodeEvex` for the
+register forms, EVEX.R̄ and R̄' are not checked on the `/0` and `/2` forms.
+
 `rex` is the byte `x86_effective_addr` reads its base and index extension bits from: the REX
 byte (0 without one) for legacy SSE, `0100 0RXB` built from VEX.R̄X̄B̄ for VEX and from
 EVEX.R̄X̄B̄ for EVEX.
@@ -64,6 +74,8 @@ structure MemDec where
   M : Nat
   /-- Number of immediate bytes after the displacement (0 or 1). -/
   immLen : Nat
+  /-- Stage P3, pass 3: the register in `EVEX.V̄'vvvv` (inverted back), 0 for the other forms. -/
+  vvvv : BitVec 5 := 0
   deriving DecidableEq, Repr
 
 /-- The register-form record with the same operation, encoding and width: what `faultM` reads. -/
@@ -162,12 +174,44 @@ def decodeEvexMem (b : Nat → Option (BitVec 8)) : Option MemDec := do
   | 1, 0x7F => some (mk (.vmovdqa32 true))
   | _, _ => none
 
+/-- EVEX memory form with an immediate (stage P3, pass 3): `62 P0 P1 P2 opcode modrm [sib]` at
+byte 0, mod = 00 or 10, pp `66`, W0, the register `V̄'vvvv` free (module docstring). -/
+def decodeEvexMemI (b : Nat → Option (BitVec 8)) : Option MemDec := do
+  guard ((← b 0) = 0x62)
+  let P0 ← b 1
+  let P1 ← b 2
+  let P2 ← b 3
+  let opc ← b 4
+  let m ← b 5
+  guard (modOf m != 3 && modOf m != 1)
+  -- P0[3:2] = 00, P1[2] = 1, z = 0, b = 0, aaa = 000, L'L ≠ 11, W0, pp = 66
+  guard (P0.extractLsb' 2 2 = 0 && P1.getLsbD 2 && !P2.getLsbD 7 && !P2.getLsbD 4 &&
+    P2.extractLsb' 0 3 = 0 && P2.extractLsb' 5 2 != 3 && !P1.getLsbD 7 && P1.extractLsb' 0 2 = 1)
+  let sib ← if rmOf m = 4 then b 6 else pure 0#8
+  let M := 6 + (if rmOf m = 4 then 1 else 0)
+  let reg := regNum (!P0.getLsbD 4) (!P0.getLsbD 7) (regOf m)
+  let rex := rexOf (!P0.getLsbD 7) (!P0.getLsbD 6) (!P0.getLsbD 5)
+  let KL := 4 * 2 ^ (P2.extractLsb' 5 2).toNat
+  let vvvv := BitVec.ofBool (!P2.getLsbD 3) ++ ~~~(P1.extractLsb' 3 4)
+  let mk (op : MOp) : MemDec :=
+    { op, enc := .evex, KL, reg, rex, modrm := m, sib, M, immLen := 1, vvvv }
+  match P0.extractLsb' 0 2, opc with
+  | 1, 0x72 =>
+    if regOf m = 0 then some (mk .vprord)
+    else if regOf m = 2 then some (mk .vpsrld)
+    else none
+  | 3, 0x25 => some (mk .vpternlogd)
+  | _, _ => none
+
 /-- The intercepted memory patterns (module docstring). -/
 def decodeMemM (b : Nat → Option (BitVec 8)) : Option MemDec := do
   let b0 ← b 0
   if b0 = 0x66 then decodeLegacyMem b false 1
   else if b0 = 0xC4 || b0 = 0xC5 then decodeVexMem b
-  else if b0 = 0x62 then decodeEvexMem b
+  else if b0 = 0x62 then
+    match decodeEvexMem b with
+    | some m => some m
+    | none => decodeEvexMemI b
   else decodeLegacyMem b true 0
 
 end KrakenRefinement.Manual

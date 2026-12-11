@@ -334,7 +334,7 @@ theorem instrSimM_legMemRow (I : RegMm → AddrExpr → ConstExpr → Instr) {pr
     rcases hform with h | h | h | h | h | h <;> simp [h.2.2.2.1]
   have hrun := execMemM_run_leg hm hrip hz (MemDec.mk op .legacy 4
     (regNum false (decide (8 ≤ Enc.mmNum a)) (regOf mb)) (rxv rx) mb sb
-    (pre.length + rx.length + 4 + (if rmOf mb = 4 then 1 else 0)) nimm) hop' hea'
+    (pre.length + rx.length + 4 + (if rmOf mb = 4 then 1 else 0)) nimm 0) hop' hea'
     (by dsimp only; omega)
     (by dsimp only; rw [← hblen]; exact hcan _ (Nat.le_refl _)) himm
     (isAligned16_mod hal') hcw (fun j => (bs1[j]?.getD 0).toBitVec) hmb
