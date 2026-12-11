@@ -146,7 +146,8 @@ def vexMove (pp : Nat) (load store : UInt8) {w} (aw : Width) (h : HintX) (d s : 
 
 Register operands, as `Manual/Decode.lean` intercepts them, and (stage P3) the memory forms
 `Manual/DecodeMem.lean` intercepts: the six legacy operations with an `m128` source (`sseRM`),
-`vmovd`/`vmovq` from and to `m32`/`m64`; every other memory operand gives `none`:
+`vmovd`/`vmovq` from and to `m32`/`m64`, `vmovdqu32`/`vmovdqa32` from and to memory at every
+width (`evexMemForms`); every other memory operand gives `none`:
 * legacy SSE, xmm0-15: `pshufb` (`66 0f 38 00 /r`), `palignr` (`66 0f 3a 0f /r ib`), `pblendw`
   (`66 0f 3a 0e /r ib`), `sha256rnds2` (`0f 38 cb /r`), `sha256msg1`/`sha256msg2`
   (`0f 38 cc`/`cd /r`);
@@ -177,6 +178,23 @@ def evexRR (map pp LL : Nat) (opc : UInt8) (reg rm vvvv : Nat) : List UInt8 :=
     UInt8.ofNat ((15 - vvvv % 16) * 8 + 4 + pp),
     UInt8.ofNat (LL * 0x20 + nb (vvvv / 16 % 2 == 1) 8),
     opc, modrm 3 reg rm]
+
+/-- Stage P3: `62 P0 P1 P2 opc` of an EVEX form with a memory operand, W0, `vvvv` = 1111b,
+V̄' = 1, no masking or broadcast: `Enc.evexRR`'s head with EVEX.X̄ and EVEX.B̄ from the operand's
+index and base (`x`, `b`). -/
+def evexMemHead (map pp LL : Nat) (opc : UInt8) (reg : Nat) (x b : Bool) : List UInt8 :=
+  let nb (c : Bool) (v : Nat) := if c then 0 else v
+  [0x62,
+    UInt8.ofNat (nb (reg / 8 % 2 == 1) 0x80 + nb x 0x40 + nb b 0x20 + nb (reg / 16 % 2 == 1) 0x10 +
+      map),
+    UInt8.ofNat (15 * 8 + 4 + pp), UInt8.ofNat (LL * 0x20 + 8), opc]
+
+/-- Stage P3: candidate forms of `EVEX opc /r` with `reg` in ModRM.reg and the memory operand
+`m`. The callers pass `memMod aw .long _`, so a base register always takes a 32-bit displacement:
+the encoder never emits ModRM.mod = 01, whose 8-bit displacement EVEX scales (`disp8*N`, SDM
+Vol. 2A §2.7.5). -/
+def evexMemForms (map pp LL : Nat) (opc : UInt8) (reg : Nat) (m : Mod) : List (List Piece) :=
+  (m.body reg).map fun body => lits (m.addrPre ++ evexMemHead map pp LL opc reg m.x m.b) ++ body
 
 /-- A legacy SSE register-register form `pre [REX] 0f esc opc modrm tail`, xmm0-15. -/
 def sseRR {w} (pre : List UInt8) (esc opc : UInt8) (d s : AvxRegOrMem w)
@@ -263,6 +281,12 @@ where
     | .avx a, .avx b =>
       if h.1.swap then some [lits (evexRR 1 pp (evexLL w) 0x7f (vecNum32 b) (vecNum32 a) 0)]
       else some [lits (evexRR 1 pp (evexLL w) 0x6f (vecNum32 a) (vecNum32 b) 0)]
+    -- stage P3: the load (`6f`) and store (`7f`) forms, always with a 32-bit displacement after a
+    -- base register (`evexMemForms`)
+    | .avx a, .mem m => do
+      some (evexMemForms 1 pp (evexLL w) 0x6f (vecNum32 a) (← memMod aw .long m))
+    | .mem m, .avx b => do
+      some (evexMemForms 1 pp (evexLL w) 0x7f (vecNum32 b) (← memMod aw .long m))
     | _, _ => none
 
 /-- Candidate forms of the `.avx` operations this encoder covers. -/

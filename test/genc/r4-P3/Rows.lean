@@ -19,7 +19,9 @@ Rows:
   Kraken's AT&T printer writes without an address-size mark, so the text is the 64-bit form);
 * `{disp32}` rows (the hint `disp := long`) and `{vex3}` rows (VEX forms only);
 * control rows the encoder rejects: EVEX memory forms (not intercepted), a memory destination of a
-  legacy operation, `vmovq` between an xmm register and memory through `.vmovq`.
+  legacy operation, `vmovq` between an xmm register and memory through `.vmovq`. Since pass 2 the
+  first three (`vmovdqu32`/`vmovdqa32` with memory) are emitted and agree; their rows are in
+  `RowsE.lean`.
 -/
 
 open Kraken (Labels label? gotSlot? label! gotSlot!)

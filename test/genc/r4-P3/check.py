@@ -5,13 +5,15 @@ rejects), agree(hint) (the assembler's bytes are the encoder's under another hin
 `noAcc`, `vex3`, or `swap` with `vex3`), DIFFER, asm-rejects (encoder bytes, assembler rejects)
 or enc-none,asm-accepts.
 Usage (repo root, after `lake build KrakenRefinement.Encoder.Vex KrakenRefinement.Encoder.Hints`):
-  python3 -I test/genc/r4-P3/check.py WORKDIR > test/genc/r4-P3/check.out"""
+  python3 -I test/genc/r4-P3/check.py WORKDIR > test/genc/r4-P3/check.out
+  python3 -I test/genc/r4-P3/check.py WORKDIR RowsE.lean > test/genc/r4-P3/checkE.out  (pass 2)"""
 import os, subprocess, sys, collections, concurrent.futures
 here = os.path.dirname(os.path.abspath(__file__))
 repo = os.path.abspath(os.path.join(here, "..", "..", ".."))
 work = os.path.abspath(sys.argv[1])
 os.makedirs(work, exist_ok=True)
-r = subprocess.run(["timeout", "900", "lake", "env", "lean", os.path.join(here, "Rows.lean")],
+rows_file = sys.argv[2] if len(sys.argv) > 2 else "Rows.lean"
+r = subprocess.run(["timeout", "900", "lake", "env", "lean", os.path.join(here, rows_file)],
                    cwd=repo, capture_output=True, text=True)
 rows = [l.split("|") for l in r.stdout.splitlines() if l.count("|") >= 2]
 if r.returncode != 0 or not rows:

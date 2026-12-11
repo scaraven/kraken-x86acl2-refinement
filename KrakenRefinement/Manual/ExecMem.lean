@@ -10,7 +10,8 @@ import KrakenRefinement.Statement.Defs
 
 1. the #UD/#NM checks of the register forms, `faultM` (`Manual/Exec.lean`): the SDM's exception
    tables (Vol. 2A Table 2-21, Type 4, for the legacy pages; Table 2-22, Type 5, for
-   `VMOVD`/`VMOVQ`) list the same #UD and #NM conditions for a memory operand;
+   `VMOVD`/`VMOVQ`; the Type E1 and E4.nb tables of §2.8 for `VMOVDQA32`/`VMOVDQU32`) list the
+   same #UD and #NM conditions for a memory operand;
 2. the effective address and the displacement length: the model's `x86_effective_addr` in 64-bit
    mode without an address-size override (`p4 = false`), on the ModRM and SIB bytes and the
    displacement at `pc + M`; for a `rip`-relative operand the model adds the displacement to the
@@ -27,6 +28,14 @@ import KrakenRefinement.Statement.Defs
    * legacy SSE `m128`: alignment checked (`check_alignment? = true`, 16 bytes): Table 2-21,
      "#GP(0) ... If a memory operand is not aligned on a 16-byte boundary" (the legacy SSE
      version; `SHA256*` cite the same class, see issue I-130 for this CPU);
+   * `VMOVDQA32` (stage P3, pass 2) `m128`/`m256`/`m512`: alignment checked to the access size
+     (`check_alignment? = true`, 16, 32 or 64 bytes; the model's `address_aligned_p` masks the
+     address with `nbytes - 1`): the page's "EVEX-encoded instruction, see Exceptions Type E1"
+     (SDM Vol. 2A §2.8), #GP(0) "EVEX.512 encoded instruction, if memory operand is not aligned
+     at 64-byte boundary", likewise at 32 (EVEX.256) and 16 (EVEX.128) bytes;
+   * `VMOVDQU32` (stage P3, pass 2): no alignment requirement, `check_alignment?` the model's
+     `alignment_checking_enabled_p` as for `VMOVD`/`VMOVQ` below (the #AC(0) row of the page's
+     Type E4.nb class);
    * `VMOVD`/`VMOVQ` `m32`/`m64`: no alignment requirement; #AC(0) "If alignment checking is
      enabled and an unaligned memory reference is made while the current privilege level is 3"
      (Table 2-22): `check_alignment?` is the model's `alignment_checking_enabled_p` (CR0.AM,
@@ -39,7 +48,15 @@ import KrakenRefinement.Statement.Defs
 * `VMOVD xmm1, m32`: `DEST[31:0] := SRC; DEST[MAXVL-1:32] := 0`; `VMOVQ xmm1, m64`:
   `DEST[63:0] := SRC; DEST[MAXVL-1:64] := 0` (`setZero`);
 * `VMOVD m32, xmm1`: `DEST := SRC[31:0]`; `VMOVQ m64, xmm1`: `DEST := SRC[63:0]` (4 or 8
-  little-endian bytes stored).
+  little-endian bytes stored);
+* `VMOVDQU32`/`VMOVDQA32` (EVEX encoded versions, no writemask; `KL` = 4, 8, 16, `VL` = 32·KL):
+  load `DEST[VL-1:0] := SRC[VL-1:0]; DEST[MAXVL-1:VL] := 0` (`setZero`); store
+  `DEST[VL-1:0] := SRC[VL-1:0]` (`4·KL` little-endian bytes).
+
+The model's accessors are typed in the Sail source for `nbytes ∈ {1, 2, 4, 6, 8, 10, 16}` (the
+comment above `load_bytes_from_ea`); the Lean functions are total in `nbytes`, and the EVEX forms
+call them with 32 and 64 as well, where they read and write `nbytes` bytes and check alignment to
+`nbytes` exactly as for 16 (`Manual/Sim/ExecMemRun.lean` runs them).
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
@@ -102,6 +119,22 @@ def execMemM (pc : BitVec 64) (m : MemDec) : SailM Unit := do
   | .vmovFromXmm false => do
     let Z ← readReg Register.zmms
     store_bytes_to_ea .Mode_64bit 8 4 ea none seg ((zmmAt Z m.reg).extractLsb' 0 32) ac false
+  | .vmovdqu32 false => do
+    let v ← load_bytes_from_ea .Mode_64bit 8 (4 * m.KL) ea none seg ":R" ac false
+    let Z ← readReg Register.zmms
+    writeReg Register.zmms (setZero Z m.reg v)
+  | .vmovdqa32 false => do
+    let v ← load_bytes_from_ea .Mode_64bit 8 (4 * m.KL) ea none seg ":R" true false
+    let Z ← readReg Register.zmms
+    writeReg Register.zmms (setZero Z m.reg v)
+  | .vmovdqu32 true => do
+    let Z ← readReg Register.zmms
+    store_bytes_to_ea .Mode_64bit 8 (4 * m.KL) ea none seg
+      ((zmmAt Z m.reg).extractLsb' 0 (8 * (4 * m.KL))) ac false
+  | .vmovdqa32 true => do
+    let Z ← readReg Register.zmms
+    store_bytes_to_ea .Mode_64bit 8 (4 * m.KL) ea none seg
+      ((zmmAt Z m.reg).extractLsb' 0 (8 * (4 * m.KL))) true false
   | _ => x86_model_error "(manual semantics: no memory form)"
   writeReg Register.rip next
 
