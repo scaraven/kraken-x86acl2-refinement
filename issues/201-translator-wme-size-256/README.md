@@ -1,7 +1,8 @@
 # Issue 201 (I-201): translator fix for I-7, `wme-size` takes a 256-bit value
 
 Status: FIXED LOCALLY (round 4 stage P4): translator commit `f174cbd` in `vendor/translator/local.patch`
-(REGEN-2026-NOTES item 21; the note's wording on the other callers corrected in `1834cfa`),
+(REGEN-2026-NOTES item 21; the note's wording on the other callers corrected in `1834cfa` and
+`43eafd7`),
 `vendor/x86isa` regenerated, hardware agrees (below). The text under "Report" is ready to post,
 **not posted** (the user decided upstream reports wait). The defect is already reported upstream as
 I-7: [rems-project/sail-x86-from-acl2#9](https://github.com/rems-project/sail-x86-from-acl2/issues/9)
@@ -34,9 +35,11 @@ Fix (the patch we apply, `vendor/translator/local.patch`, commit `f174cbd`):
 Effect on the generated code: every caller now passes a 256-bit value. The VEX.256 store passes the
 full register (`bits_of_int operand 256`). The other callers write at most 16 bytes, so only the low
 128 bits of their value reach memory, as before: most pass a value of at most 128 bits, now
-zero-extended to 256 instead of 128; `MOVS` and `ENTER`'s nested-frame copy pass the 256-bit result
-of `rme-size` unchanged instead of truncating it to 128 bits, and `wme-size` writes only its low
-`nbytes` (at most 8) bytes. We checked this on the Lean output (diff below in
+zero-extended to 256 instead of 128. Three callers now pass bits above 128 that used to be
+truncated away: `MOVS` and `ENTER`'s nested-frame copy pass the 256-bit result of `rme-size`
+unchanged, and `PUSH Ev` (`x86-push-Ev`, FF /6) passes its 512-bit operand truncated to 256 bits
+instead of 128. Each writes at most 8 bytes, and `wme-size` writes only the low `nbytes` bytes of
+its value, so the bytes written are unchanged. We checked this on the Lean output (diff below in
 our `doc/design/EXTEND-4.md`) and by rerunning our hardware differential suites (45 suites): the only
 verdicts that changed were the ymm-store disagreements (and the narrow-rotate ones fixed by the
 rotate patch), which now agree; no other summary line changed.

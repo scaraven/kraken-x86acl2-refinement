@@ -69,7 +69,7 @@ CPU (52 agree by coincidence), all 1,216 within the width agree. After: all 2,62
 
 ## Evidence in this repository
 
-* Translator commit and patch: `vendor/translator/local.patch` (`git diff 0c6c023..1834cfa`), its
+* Translator commit and patch: `vendor/translator/local.patch` (`git diff 0c6c023..43eafd7`), its
   `PROVENANCE`; generated-Lean diff in `doc/design/EXTEND-4.md` ("Stage P4 as landed").
 * Hardware: `test/hw/r4-P4/rot/` (`gen.py`, `cases.tsv`, `run.sh`; `run-before.out` on the
   round-3/U1 model, `run.out` after; `mutate.out`: the comparator catches every mutated vector).

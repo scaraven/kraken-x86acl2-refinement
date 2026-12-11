@@ -602,6 +602,7 @@ not edited by hand.
 | `094e2ad` | the new simulations: `S_rot816X`, `S_rmwShiftNAll`, `S_vexStoreY`, their classifiers, the hardware vectors `test/hw/r4-P4/{rot,ymm}` |
 | `6b2228e` | the three batches appended to `S_A`, `S_B`, `S_C`; witnesses; feature and upstream-operation guards; the two narrowed I-7 guards |
 | `42ed7d3` | translator commit `1834cfa` (REGEN-2026-NOTES item 21 reworded; no change to the generated Sail); patch and provenance refreshed |
+| review round 1 | translator commit `43eafd7` (item 21 names PUSH Ev as well; no change to the generated Sail); patch (sha256 `95343b06…`) and provenance refreshed |
 
 The last commit (documentation, issues, this section, `test/hw/r4-P4/count.py`, the stale
 docstrings) follows these.
@@ -624,11 +625,14 @@ are logically `rotate-left`/`rotate-right` and reduce `places` modulo the width
 at `nbytes = 32` (`books/projects/x86isa/machine/top-level-memory.lisp:1026, 1046`), and the
 VEX.256 stores pass the full ymm value there. Intel SDM Vol. 2B, MOVUPS/MOVDQU/MOVAPS/MOVDQA,
 Operation, VEX.256 store form: `DEST[255:0] := SRC[255:0]`. The other callers write at most 16
-bytes and pass the same low bits as before: most pass a value of at most 128 bits, now
-zero-extended to 256; MOVS and ENTER's nested-frame copy pass `rme_size`'s 256-bit result
-unchanged where it was truncated to 128, and `wme_size` writes only its low `nbytes` (at most 8)
-bytes. Item 21 said "every other caller passes a value of at most 128 bits", which missed those
-two; commit `1834cfa` rewords it.
+bytes and write the same bytes as before: most pass a value of at most 128 bits, now
+zero-extended to 256. Three callers now pass bits above 128 that were truncated away before:
+MOVS and ENTER's nested-frame copy pass `rme_size`'s 256-bit result unchanged, and PUSH Ev
+(`x86_push_ev`, FF /6) passes its 512-bit operand truncated to 256 bits instead of 128 (found by
+reading every `wme_size` hunk of the generated diff below). Each writes at most 8 bytes, and
+`wme_size` writes only the low `nbytes` bytes of its value. Item 21 said "every other caller
+passes a value of at most 128 bits"; commit `1834cfa` reworded it naming MOVS and ENTER, which
+still missed PUSH Ev (review round 1, R2-2); commit `43eafd7` adds it.
 
 The translator diff replaces 4 lines of `prelude.sail` by 6 and changes 1 line of `config_patterns.py` (`git -C
 TRANSLATOR show f174cbd`; it is the tail of `vendor/translator/local.patch`). Issues

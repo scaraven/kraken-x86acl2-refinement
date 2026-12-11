@@ -6,9 +6,9 @@ sail-output-sha256: b58f944036ff6b47a78f1e233a662e496eb3a9997efd1203177e349f3899
 The pinned ACL2 -> Sail translator of vendor/x86isa (round 4 stage U1; closes I-3).
 
 upstream: https://github.com/rems-project/sail-x86-from-acl2 commit 0c6c023 (2024-11-29, "Update README.md")
-local.patch: git diff 0c6c023..1834cfa of the translator worktree, sha256
-  151568a218db8e19145ee2d181476e84ab356d05312e0a147d3b3bce5d904932; five commits (the first three
-  are round 4 stage U1's local.patch, sha256 f9d8f71f...; the last two are stage P4's):
+local.patch: git diff 0c6c023..43eafd7 of the translator worktree, sha256
+  95343b061ea0b12958d680990e2a6bbc1c00834bf2ac48bd12900a6f02143399; six commits (the first three
+  are round 4 stage U1's local.patch, sha256 f9d8f71f...; the last three are stage P4's):
   5bbec24 the 2026 local changes as found, uncommitted, in /home/devops/riscv-fuzz/sail-x86-from-acl2
           (tracked diff sha256 edb7032f..., plus the untracked scripts-2026/ and
           translator/REGEN-2026-NOTES.md, which document every change);
@@ -20,6 +20,8 @@ local.patch: git diff 0c6c023..1834cfa of the translator worktree, sha256
           rotate_right_bits rotate by places mod width (issue I-6, REGEN-2026-NOTES item 20), and
           wme-size's forced value type is bits(256), not bits(128) (issue I-7, item 21);
   1834cfa REGEN-2026-NOTES item 21 corrected (MOVS and ENTER pass rme-size's 256-bit value);
+          documentation only, the generated Sail is unchanged;
+  43eafd7 item 21 corrected again (PUSH Ev passes its operand truncated to 256 bits, not 128);
           documentation only, the generated Sail is unchanged.
 nothreebyte.patch: git diff 0c6c023..263b857, sha256
   bb3f407470abbf3c80a2b474c5cec297546da8006e47432e87534d990ef4de71; the input of the

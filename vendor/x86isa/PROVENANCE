@@ -3,7 +3,7 @@ input sha256 (sorted sha256sum of Out/*.lean Out.lean, then sha256): a0868a9a56d
 post-processing: scripts/postprocess_model.py (T1 assert-paren, T2 choice-generic, T3 unwrapValue, T4 legacy-do in Out.Logging)
 vendored sha256 (same, after post-processing): 334c1d3df3814d0f806fbef227efaaefb9cbabe3bd2a3f34569062cf571dd4dd
 acl2: https://github.com/acl2/acl2 commit 7b6e9d0703, books/projects/x86isa unmodified; saved_acl2 and the execution books as in vendor/translator/PROVENANCE
-translator: sail-x86-from-acl2 commit 0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf + vendor/translator/local.patch (sha256 151568a218db8e19145ee2d181476e84ab356d05312e0a147d3b3bce5d904932), three-byte dispatch translated
+translator: sail-x86-from-acl2 commit 0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf + vendor/translator/local.patch (sha256 95343b061ea0b12958d680990e2a6bbc1c00834bf2ac48bd12900a6f02143399), three-byte dispatch translated
 sail: Sail 0.20.3 (sail @ opam-v2.1.5 0.20.3)
 reproduce: scripts/regen-model.sh (vendor/translator/PROVENANCE)
 imported: 2026-12-10T22:10:10Z

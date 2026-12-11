@@ -62,7 +62,7 @@ bytes. The checker's self-test (the same results checked against a wrong expecta
 The cause is in the translator, not in ACL2: `config_patterns.py` forced `wme-size`'s `val` to
 `bits(128)`, while x86isa's guard accepts 256 bits at `nbytes = 32`. Stage P4 forces `bits(256)`
 (`vendor/translator/local.patch`, commit `f174cbd`, REGEN-2026-NOTES item 21, wording corrected in
-`1834cfa`; the upstream-ready text is I-201). `scripts/regen-model.sh` reproduces the regenerated
+`1834cfa` and `43eafd7`; the upstream-ready text is I-201). `scripts/regen-model.sh` reproduces the regenerated
 `vendor/x86isa` byte-for-byte; the generated-Lean diff is in `doc/design/EXTEND-4.md` ("Stage P4
 as landed"): `wme_size`'s parameter becomes `BitVec 256`, the VEX.256 store passes
 `bits_of_int operand 256`, and every other caller passes the same low bits as before.
