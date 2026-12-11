@@ -1040,6 +1040,13 @@ successfully (253 jobs)". The commit after it changes only this document. The st
 against `cb9cf48` (`run-U1/tools/stmtdiff.py`, `RUN/logs/stmtdiff-final.txt`) is unchanged from
 `6b2228e`: 8 changed, 19 missing, 246 added.
 
+Review round 1 (`0f003b8`; `RUN/logs/fix1-check.out`, `r1-axioms-full.out`): `lake build`
+"Build completed successfully (2049 jobs)"; Axioms 2,554 `ok` lines (one fewer for the dropped
+`store_value_full`, 22 more for `VexStoreYAWitness.lean`, plus its two `example` sections), empty
+after filtering; `lake build Lockstep3 HwVec ModelSmoke` "Build completed successfully (253
+jobs)". Statement diff (`RUN/logs/stmtdiff-r1.txt`): base 10,316, head 10,590; changed 8 (the
+same eight, `not_extX_ymm_store` restated as above), missing 19 (the same), added 293.
+
 ### Not done, and limits
 
 * **Hardware coverage of the new cells.** The rotate sweep `rot/` uses register destinations and
