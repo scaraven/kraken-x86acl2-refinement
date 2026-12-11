@@ -158,7 +158,7 @@ theorem decode_vexMem {b : Nat → Option (BitVec 8)} {vex3 R X B : Bool} {pp : 
     rcases hform with ⟨rfl, rfl, h⟩ | ⟨rfl, rfl, h⟩ | ⟨rfl, rfl, h⟩ | ⟨rfl, rfl, h⟩ <;> simp [h]
   rw [vexPrefix_eq] at hP hm hsib ⊢
   by_cases hc : (!vex3 && 1 == 1 && !X && !B && !false) = true
-  · rw [if_pos hc] at hP hm hsib ⊢
+  · rw [ite_eq_left hc] at hP hm hsib ⊢
     have hXB : X = false ∧ B = false := by
       cases X <;> cases B <;> simp_all
     obtain ⟨rfl, rfl⟩ := hXB
@@ -181,7 +181,7 @@ theorem decode_vexMem {b : Nat → Option (BitVec 8)} {vex3 R X B : Bool} {pp : 
     · simp only [decodeMemM, h0, Option.bind_eq_bind, Option.bind_some]
       simp [decodeVexMem, h0, h1, f1, f2, f3, f4]
       simpa using d1
-  · rw [if_neg hc] at hP hm hsib ⊢
+  · rw [ite_eq_right hc] at hP hm hsib ⊢
     have h0 := hP 0 (by simp)
     have h1 := hP 1 (by simp)
     have h2 := hP 2 (by simp)

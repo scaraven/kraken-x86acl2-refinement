@@ -325,8 +325,7 @@ theorem instrSimM_legMemRow (I : RegMm → AddrExpr → ConstExpr → Instr) {pr
         congr 2
         simp only [hXT]
         rw [List.getElem_append_right (by omega)]
-        simp [hXl, Enc.leBytes, show pre.length + rx.length + 4 + (if rmOf mb = 4 then 1 else 0)
-          + n - (bs.length - 1) = 0 by omega]
+        simp [hXl, Enc.leBytes]
       · congr 1
         rw [← hvv, Narrow.immV, Int64.toInt, ofInt8_toInt_take, hlen]
         rfl

@@ -139,18 +139,18 @@ theorem execMemM_run_leg {σ : XState} (hU : UserMode64 σ) {pc : BitVec 64}
   have hseg := select_segment_register_pf (pf := 0#52) rfl rfl (modOf m.modrm) (rmOf m.modrm)
     m.sib σ
   simp only [execMemM, run_bind, readReg_run hU.ctrs, faultM_user_ctrs, Bool.false_eq_true,
-    ↓reduceIte, hea, Int.toNat_natCast, h15, decide_eq_true hcn, run_pure]
+    ↓reduceIte, hea, Int.toNat_natCast, h15, decide_eq_true hcn]
   rcases himm with ⟨h0, rfl⟩ | ⟨h1, hb⟩
   · simp only [h0, Nat.zero_ne_one, ↓reduceIte, pure_bind, run_bind, hseg,
       alignment_checking_enabled_p_run hU]
     rcases hop with h | h | h | h | h | h <;>
     simp only [h, run_bind, load_bytes16_run hU hrip hal hcea f hmem _ (seg_ok _), readReg_run hz,
-      writeReg_run, h0] <;> rfl
+      writeReg_run] <;> rfl
   · simp only [h1, ↓reduceIte, run_bind, rme08_fetch_run hU hrip _ hb, hseg,
       alignment_checking_enabled_p_run hU]
     rcases hop with h | h | h | h | h | h <;>
     simp only [h, run_bind, load_bytes16_run hU hrip hal hcea f hmem _ (seg_ok _), readReg_run hz,
-      writeReg_run, h1]
+      writeReg_run]
 
 /-- `execMemM` of a VEX `vmovd`/`vmovq xmm, m32/m64` under `UserMode64`: `nb` bytes (4 or 8) at
 the model's effective address `ea`, a canonical range, their values `f`. -/
@@ -174,7 +174,7 @@ theorem execMemM_run_toXmm {σ : XState} (hU : UserMode64 σ) {pc : BitVec 64}
     simpa using hcea 0 (by rcases hw with ⟨-, rfl⟩ | ⟨-, rfl⟩ <;> decide)
   have hcn' : Canonical (pc + BitVec.ofNat 64 (m.M + n + 0)) := hcn
   simp only [execMemM, h0, run_bind, readReg_run hU.ctrs, faultM_user_ctrs, Bool.false_eq_true,
-    ↓reduceIte, show BitVec.ofNat 3 0 = 0#3 from rfl, hea, Int.toNat_natCast, h15,
+    ↓reduceIte, hea, Int.toNat_natCast, h15,
     decide_eq_true hcn', Nat.zero_ne_one, pure_bind, hseg, alignment_checking_enabled_p_run hU,
     hop]
   rcases hw with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
@@ -202,7 +202,7 @@ theorem execMemM_run_fromXmm {σ : XState} (hU : UserMode64 σ) {pc : BitVec 64}
     simpa using hcea 0 (by rcases hw with ⟨-, rfl⟩ | ⟨-, rfl⟩ <;> decide)
   have hcn' : Canonical (pc + BitVec.ofNat 64 (m.M + n + 0)) := hcn
   simp only [execMemM, h0, run_bind, readReg_run hU.ctrs, faultM_user_ctrs, Bool.false_eq_true,
-    ↓reduceIte, show BitVec.ofNat 3 0 = 0#3 from rfl, hea, Int.toNat_natCast, h15,
+    ↓reduceIte, hea, Int.toNat_natCast, h15,
     decide_eq_true hcn', Nat.zero_ne_one, pure_bind, hseg, alignment_checking_enabled_p_run hU,
     hop]
   rcases hw with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>

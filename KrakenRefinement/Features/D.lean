@@ -56,4 +56,17 @@ theorem feat_evexTernRRI :
     ∀ i, Manual.EvexTernRRI i → featuresNeeded i ⊆ [.avx512f, .avx512vl] := by
   feat_guard
 
+theorem feat_sseShufM : ∀ i, Manual.SseShufM i → featuresNeeded i ⊆ [.ssse3, .sse41] := by
+  feat_guard
+
+theorem feat_shaM : ∀ i, Manual.ShaM i → featuresNeeded i ⊆ [.sha] := by
+  feat_guard
+
+theorem feat_vexMovMem : ∀ i, Manual.VexMovMem i → featuresNeeded i ⊆ [.avx, .avx512f] :=
+  features_of_at (by intro high; cases high <;> feat_guard)
+
+theorem feat_vexMovMem_low :
+    ∀ i, Manual.VexMovMem i → usesHighVex i = false → featuresNeeded i ⊆ [.avx] :=
+  features_low_of_at (by feat_guard)
+
 end KrakenRefinement.Features

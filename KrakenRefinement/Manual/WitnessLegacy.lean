@@ -3,8 +3,9 @@ import KrakenRefinement.Manual.Witness
 /-!
 # Stage U2: a run through the six legacy `S_D` forms, carried to the model with manual semantics
 
-* `extMB_cases_legacy`: `extMB` accepts the six legacy register forms and rejects their memory-
-  source and ymm neighbours;
+* `extMB_cases_legacy`: `extMB` accepts the six legacy register forms and their address-size-64
+  memory-source forms (stage P3) and rejects their address-size-32 memory-source and ymm
+  neighbours;
 * `lProg`: `pshufb xmm1, xmm9` (REX.B), `palignr xmm10, xmm2, 20` (REX.R, a shift above 16
   bytes), `pblendw xmm3, xmm4, 0xA5`, `sha256rnds2 xmm5, xmm6` (implicit `xmm0`),
   `sha256msg1 xmm11, xmm12` (REX.RB), `sha256msg2 xmm7, xmm8` (REX.B), then `ret`;
@@ -28,10 +29,8 @@ theorem extMB_cases_legacy :
      .avx .W64 .W128 (.pblendw (.avx (.xmm .mm3)) (.avx (.xmm .mm4)) (.int64 0xA5)),
      .avx .W64 .W128 (.sha256rnds2 (.avx (.xmm .mm5)) (.avx (.xmm .mm6))),
      .avx .W64 .W128 (.sha256msg1 (.avx (.xmm .mm11)) (.avx (.xmm .mm12))),
-     .avx .W64 .W128 (.sha256msg2 (.avx (.xmm .mm7)) (.avx (.xmm .mm8)))].all
-      extMB = true ∧
-    [Instr.avx .W64 .W128 (.pshufb (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)),
-     .avx .W64 .W256 (.pshufb (.avx (.ymm .mm1)) (.avx (.ymm .mm9))),
+     .avx .W64 .W128 (.sha256msg2 (.avx (.xmm .mm7)) (.avx (.xmm .mm8))),
+     .avx .W64 .W128 (.pshufb (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)),
      .avx .W64 .W128 (.palignr (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)
        (.int64 3)),
      .avx .W64 .W128 (.pblendw (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)
@@ -39,6 +38,16 @@ theorem extMB_cases_legacy :
      .avx .W64 .W128 (.sha256rnds2 (.avx (.xmm .mm5)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)),
      .avx .W64 .W128 (.sha256msg1 (.avx (.xmm .mm5)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)),
      .avx .W64 .W128 (.sha256msg2 (.avx (.xmm .mm5)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩))].all
+      extMB = true ∧
+    [Instr.avx .W32 .W128 (.pshufb (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)),
+     .avx .W64 .W256 (.pshufb (.avx (.ymm .mm1)) (.avx (.ymm .mm9))),
+     .avx .W32 .W128 (.palignr (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)
+       (.int64 3)),
+     .avx .W32 .W128 (.pblendw (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)
+       (.int64 3)),
+     .avx .W32 .W128 (.sha256rnds2 (.avx (.xmm .mm5)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)),
+     .avx .W32 .W128 (.sha256msg1 (.avx (.xmm .mm5)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)),
+     .avx .W32 .W128 (.sha256msg2 (.avx (.xmm .mm5)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩))].all
       (fun i => !extMB i) = true := by decide +kernel
 
 /-- The six legacy `S_D` forms, then `ret`. -/

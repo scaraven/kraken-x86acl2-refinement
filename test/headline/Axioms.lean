@@ -138,6 +138,7 @@ import KrakenRefinement.Ext.P2BtcMR
 import KrakenRefinement.Ext.P2BtcMRWitness
 import KrakenRefinement.Ext.Adx
 import KrakenRefinement.Ext.AdxWitness
+import KrakenRefinement.Manual.WitnessMem
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -3376,3 +3377,52 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_ext_adx_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteAdx
+-- Stage P3: the address-size-64 memory forms of the hand-written instructions over `xstepM`
+#check_std_axioms KrakenRefinement.Manual.execMemM_run_leg
+#check_std_axioms KrakenRefinement.Manual.execMemM_run_toXmm
+#check_std_axioms KrakenRefinement.Manual.execMemM_run_fromXmm
+#check_std_axioms KrakenRefinement.Manual.xstepM_manualMem
+#check_std_axioms KrakenRefinement.Manual.intercept_mem
+#check_std_axioms KrakenRefinement.Manual.decode_legMem
+#check_std_axioms KrakenRefinement.Manual.decode_vexMem
+#check_std_axioms KrakenRefinement.Manual.instrSimM_legMemRow
+#check_std_axioms KrakenRefinement.Manual.instrSimM_pshufbM
+#check_std_axioms KrakenRefinement.Manual.instrSimM_palignrM
+#check_std_axioms KrakenRefinement.Manual.instrSimM_pblendwM
+#check_std_axioms KrakenRefinement.Manual.instrSimM_sha256rnds2M
+#check_std_axioms KrakenRefinement.Manual.instrSimM_sha256msg1M
+#check_std_axioms KrakenRefinement.Manual.instrSimM_sha256msg2M
+#check_std_axioms KrakenRefinement.Manual.instrSimM_vmovIn32M
+#check_std_axioms KrakenRefinement.Manual.instrSimM_vmovIn64M
+#check_std_axioms KrakenRefinement.Manual.instrSimM_vmovOut32M
+#check_std_axioms KrakenRefinement.Manual.instrSimM_vmovOut64M
+#check_std_axioms KrakenRefinement.Manual.instrSimM_sseShufM
+#check_std_axioms KrakenRefinement.Manual.instrSimM_shaM
+#check_std_axioms KrakenRefinement.Manual.instrSimM_vexMovMem
+#check_std_axioms KrakenRefinement.Manual.sseShufMB_sound
+#check_std_axioms KrakenRefinement.Manual.shaMB_sound
+#check_std_axioms KrakenRefinement.Manual.vexMovMemB_sound
+#check_std_axioms KrakenRefinement.Manual.instrSimM_D
+#check_std_axioms KrakenRefinement.Manual.dB_sound
+#check_std_axioms KrakenRefinement.Manual.D_not_extX
+#check_std_axioms KrakenRefinement.Manual.xstepM_of_not_intercepted
+#check_std_axioms KrakenRefinement.Manual.extMB_cases
+#check_std_axioms KrakenRefinement.Manual.extMB_cases_legacy
+#check_std_axioms KrakenRefinement.Features.feat_sseShufM
+#check_std_axioms KrakenRefinement.Features.feat_shaM
+#check_std_axioms KrakenRefinement.Features.feat_vexMovMem
+#check_std_axioms KrakenRefinement.Features.feat_vexMovMem_low
+#check_std_axioms KrakenRefinement.Features.features_D
+#check_std_axioms KrakenRefinement.Features.features_extM
+#check_std_axioms KrakenRefinement.Manual.mProg_classified
+#check_std_axioms KrakenRefinement.Manual.mImage_checkX
+#check_std_axioms KrakenRefinement.Manual.m_post
+#check_std_axioms KrakenRefinement.Manual.startM_R
+#check_std_axioms KrakenRefinement.Manual.m_steps
+#check_std_axioms KrakenRefinement.Manual.headline_extM_m_witness
+#check_std_axioms KrakenRefinement.headline_extM
+section ConcreteP3
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Manual.headline_extM_m_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteP3
