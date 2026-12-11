@@ -1135,6 +1135,11 @@ see this divergence: the proved `bsr` cells assume the AMD behaviour. It was not
 Intel CPU here (Intel SDE runs `bsr` natively on the host, so it cannot show this). The 64-bit and
 16-bit forms are not affected (a 64-bit destination has no upper half; a 16-bit write never
 touches bits 63:16). `bsf` is not a Kraken operation and is in no set; the same would hold for it.
+*Intel run (2026-12-11):* on a 12th Gen Intel Core i7-12650H (Alder Lake, under WSL2) `bsr r32` and
+`bsf r32` with a zero source leave the whole 64-bit destination unchanged, register and memory
+source alike (`test/hw/intel-probe/intel-i7-12650h.out`). That is the AMD behaviour, not the
+kernel comment's. The idealisation holds on both CPUs tested; Intel still documents the value as
+undefined, so other Intel generations are not covered by this.
 
 **Round 3 stage U2 (hand-written SDM semantics).** Statements over `xstepM`
 (`RefinementForM`, `headline_extX_M`; `Manual/`, doc/design/EXTEND-3.md) run the model extended

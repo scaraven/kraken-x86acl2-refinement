@@ -72,3 +72,12 @@ operation, but `tzcnt` executes as `bsf` on a CPU without BMI1 (`featuresNeeded`
 Neither answer to (b) changes a proved theorem: no proved set contains a SHA memory form (`S_D`'s
 `ShaRR` is register-register), and where Kraken is stricter than the CPU a Kraken proof never
 reaches the faulting branch.
+
+## Intel result (2026-12-11)
+
+`intel-i7-12650h.out`: 12th Gen Intel Core i7-12650H (family 0x6, model 0x9a, stepping 3, Alder Lake), run under WSL2. WSL2 runs user-mode instructions directly on the CPU. The file is the probe's complete output.
+
+* **(a)** Every zero-source `bsr`/`bsf` row, `bsr_32-reg-zero` and `bsr_32-mem-zero` included, leaves the destination at `0x1122334455667788` with ZF = 1, as on AMD. The named idealisation of DESIGN §3.8 holds on this CPU. The upper half is not cleared, contrary to the kernel comment.
+* **(b)** All three SHA instructions complete at offset 0 and raise #GP (`fault signal 11`) at offsets 1, 4, 8, 12 and 15, as Kraken and the SDM say. `pshufb-control` faults at 1-15, so the handler works. I-130 is therefore an AMD-only difference: Kraken models Intel.
+
+Caveat: the i7-12650H is a hybrid CPU with P-cores (Golden Cove) and E-cores (Gracemont). The run does not record which core type executed it, and WSL gives no control over that. One Intel microarchitecture is covered for certain; the other probably is but is not shown.

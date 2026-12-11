@@ -45,3 +45,9 @@ Kraken: #GP on a misaligned `m128`. The theorem's content is therefore the align
 Kraken admits; on a misaligned one Kraken's step is `False`. `test/hw/r4-P3/run_p3.out` shows the
 disagreement again on 300 misaligned SHA cases (CPU `ok`, Kraken and manual `fault`). Status
 unchanged.
+
+## Intel run (2026-12-11)
+
+`test/hw/intel-probe/intel-i7-12650h.out`: on a 12th Gen Intel Core i7-12650H, `sha256msg1`, `sha256msg2` and `sha256rnds2` raise #GP (SIGSEGV) at every misaligned offset tested (1, 4, 8, 12, 15) and complete when aligned. Kraken's `checkAlign := true` matches this Intel CPU and the SDM.
+
+Status: **AMD-only difference**. Kraken models Intel. It does not describe Zen 4, where the misaligned forms complete. Nothing to file against Kraken unless Kraken wants to cover AMD; that would take a nondeterministic alignment check.

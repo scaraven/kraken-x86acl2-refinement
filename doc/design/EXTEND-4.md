@@ -2331,7 +2331,9 @@ The build was cached, so the gate took a few minutes.
 ### Known gaps / not done (from every stage's Not-done list)
 
 - **Intel runs.** `bsr r32` with a zero source (DESIGN §3.8, named idealisation) and I-130 need a
-  run of `test/hw/intel-probe/` on an Intel CPU. Every hardware vector of round 4 ran on one AMD
+  run of `test/hw/intel-probe/` on an Intel CPU. *Done on 2026-12-11* on an Intel Core i7-12650H
+  (`test/hw/intel-probe/intel-i7-12650h.out`): `bsr r32` with a zero source keeps the destination,
+  as on AMD, and the misaligned SHA forms raise #GP, as Kraken says. Every hardware vector of round 4 ran on one AMD
   Zen 4 only. No CPU-feature value was checked on hardware (F).
 - **I-160** stays open. The model raises no OSXSAVE/XCR0 #UD; `xstepM` inherits that for the VEX
   forms the model executes. It is harmless under the pin.
