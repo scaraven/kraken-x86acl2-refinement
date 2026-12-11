@@ -8,8 +8,9 @@ import KrakenRefinement.Sim.Forms.Rot816.Classify
 literal count `.imm8 (.int64 c)` whose masked count `rotCount c` (Kraken's: the low byte, masked
 to 5 bits) is at most the rotation width: 8 or 16 for `rol`/`ror`, 9 or 17 for `rcl`/`rcr`.
 Encodings `[REX] D0/C0 /k [ib]` and `66 [REX] D1/C1 /k [ib]`. Larger counts are excluded
-because the model computes a wrong value there (I-6; `Sim/Forms/Rot816/Excluded.lean`); `%cl`
-counts are excluded because their value is not static.
+because the model computed a wrong value there (I-6; `Sim/Forms/Rot816/Excluded.lean`); `%cl`
+counts are excluded because their value is not static. Since the round 4 stage P4 translator fix
+the batch `S_rot816X` (`Sim/Forms/Rot816X.lean`) has every count and the `%cl` forms.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions

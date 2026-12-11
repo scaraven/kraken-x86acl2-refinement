@@ -77,8 +77,8 @@ def x86_call_e8_op_en_m (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_
     (wme_size proc_mode addr_size (Sail.BitVec.signExtend (Sail.BitVec.truncate new_rsp 48) 64) 2
       (if ((addr_size == 2) : Bool)
       then
-        (Sail.BitVec.zeroExtend (Sail.BitVec.zeroExtend (Sail.BitVec.truncate next_rip 16) 32) 128)
-      else (Sail.BitVec.zeroExtend (Sail.BitVec.truncate next_rip 32) 128))
+        (Sail.BitVec.zeroExtend (Sail.BitVec.zeroExtend (Sail.BitVec.truncate next_rip 16) 32) 256)
+      else (Sail.BitVec.zeroExtend (Sail.BitVec.truncate next_rip 32) 256))
       (← (alignment_checking_enabled_p ())) { mem_ptr? := false })
   (write_iptr proc_mode call_rip)
   (write_sptr proc_mode new_rsp)
@@ -149,11 +149,11 @@ def x86_call_ff_2_op_en_m (proc_mode : proc_mode) (start_rip : (BitVec 48)) (tem
       (Sail.BitVec.signExtend next_rip 128) check_alignment? { mem_ptr? := false })
   | 4 =>
     (wme_size proc_mode (← (member_check_1_2_4_6_8_10_16_32 rip_size)) new_rsp 2
-      (Sail.BitVec.zeroExtend (Sail.BitVec.truncate next_rip 32) 128) check_alignment?
+      (Sail.BitVec.zeroExtend (Sail.BitVec.truncate next_rip 32) 256) check_alignment?
       { mem_ptr? := false })
   | 2 =>
     (wme_size proc_mode (← (member_check_1_2_4_6_8_10_16_32 rip_size)) new_rsp 2
-      (Sail.BitVec.zeroExtend (Sail.BitVec.truncate next_rip 16) 128) check_alignment?
+      (Sail.BitVec.zeroExtend (Sail.BitVec.truncate next_rip 16) 256) check_alignment?
       { mem_ptr? := false })
   | _ => (x86_model_error ":NOT-IMPLEMENTED")
   (write_iptr proc_mode (Sail.BitVec.truncate call_rip 48))
@@ -264,8 +264,8 @@ def x86_enter_copy_nested_frame_pointers_fuel (fuel : Int) (proc_mode : proc_mod
           let rsp_var ← (( do
             (add_to_sptr proc_mode rsp_var (bits_of_int (Neg.neg operand_size) 64)) ) : SailM
             (sbits 64) )
-          (wme_size proc_mode (← (member_check_1_2_4_6_8_10_16_32 operand_size)) rsp_var 2
-            (Sail.BitVec.truncate sailval 128) check_alignment? { mem_ptr? := false })
+          (wme_size proc_mode (← (member_check_1_2_4_6_8_10_16_32 operand_size)) rsp_var 2 sailval
+            check_alignment? { mem_ptr? := false })
           (x86_enter_copy_nested_frame_pointers_fuel (fuel -i 1) proc_mode
             (← (check_range 0 31 (count -i 1))) operand_size frame_ptr rsp_var check_alignment?)))
 termination_by (let (fuel, _, _, _, _, _, _) :=
@@ -301,7 +301,7 @@ def x86_enter (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_rip : (Bit
   let rsp_var ← (( do (read_sptr proc_mode) ) : SailM (sbits 64) )
   let rsp_var ← (( do (add_to_sptr proc_mode rsp_var (bits_of_int (Neg.neg operand_size) 64)) ) :
     SailM (sbits 64) )
-  (wme_size proc_mode operand_size rsp_var 2 (Sail.BitVec.zeroExtend rbp_var 128) check_alignment?
+  (wme_size proc_mode operand_size rsp_var 2 (Sail.BitVec.zeroExtend rbp_var 256) check_alignment?
     { mem_ptr? := false })
   let frame_temp : (sbits 64) := rsp_var
   let rsp_var ← (( do
@@ -320,7 +320,7 @@ def x86_enter (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_rip : (Bit
           (add_to_sptr proc_mode rsp_var (bits_of_int (Neg.neg operand_size) 64)) ) : SailM
           (sbits 64) )
         (wme_size proc_mode operand_size rsp_var 2
-          (bits_of_int (loghead_int (ash_left_int operand_size 3) (BitVec.toInt frame_temp)) 128)
+          (bits_of_int (loghead_int (ash_left_int operand_size 3) (BitVec.toInt frame_temp)) 256)
           check_alignment? { mem_ptr? := false })
         (pure rsp_var)) ) : SailM (sbits 64) )
   let rsp_var ← (( do

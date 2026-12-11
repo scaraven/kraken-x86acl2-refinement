@@ -68,7 +68,8 @@ theorem movmi32_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     add_to_iptr_off σ pc (L + n) 4 hcn (by decide) hcn4,
     check_instruction_length_ok (L + n + 4) hLn hc0 hcn4, is_some, Bool.false_eq_true, ↓reduceIte,
     run_bind, x86_operand_to_reg_mem, hm3, alignment_checking_enabled_p_run h, Bool.and_false,
-    run_pure, Int.reduceBEq, Bool.and_false, wme_size4_run h hrip hcea _ (seg_ok _), ev]
+    run_pure, Int.reduceBEq, Bool.and_false, zeroExtend128_256,
+    wme_size4_run h hrip hcea _ (seg_ok _), ev]
   rw [write_iptr_run (σ := { σ with mem := wr32 σ.mem ea (rbAcc 4 f 4) }) hcn4
     h.log_register_writes]
 

@@ -96,7 +96,7 @@ theorem alu_eg_mem_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     check_instruction_length_ok (L + n) (by omega) hc0 hcn, is_some, Bool.false_eq_true,
     ↓reduceIte, run_bind, readReg_run hf, ev, hspec, hm, hm78, x86_operand_to_reg_mem, hm3,
     alignment_checking_enabled_p_run h, Bool.and_false, run_pure,
-    wme_size8_run h hrip hcea seg hseg, e5]
+    zeroExtend128_256, wme_size8_run h hrip hcea seg hseg, e5]
 
 /-- G-E ALU operation `m` with a memory source at `ea`, REX.W. -/
 theorem alu_ge_mem_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}

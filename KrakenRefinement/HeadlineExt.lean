@@ -43,6 +43,8 @@ import KrakenRefinement.Sim.Forms.PushPop.Batch
 import KrakenRefinement.Sim.Forms.PushPop.Batch32
 import KrakenRefinement.Sim.Forms.P2.BtcMR
 import KrakenRefinement.Sim.Forms.Adx
+import KrakenRefinement.Sim.Forms.Rot816X
+import KrakenRefinement.Sim.Forms.RmwShiftNAll
 
 /-!
 # The extended headline: `RefinementFor Enc.enc S_ext`
@@ -126,6 +128,7 @@ theorem instrSim_A : InstrSimFor Enc.enc S_A := by
     | exact Sim.PushPop.instrSim_p1a32
     | exact Sim.P2.instrSim_p2BtcMR
     | exact Sim.Adx.instrSim_adx
+    | exact Sim.Rmw.instrSim_rmwShiftNAll
 
 /-- Every landed B batch is simulated. -/
 theorem instrSim_B : InstrSimFor Enc.enc S_B := by
@@ -136,6 +139,7 @@ theorem instrSim_B : InstrSimFor Enc.enc S_B := by
     | exact Sim.Rot816.instrSim_rot816
     | exact Sim.Addr32.instrSim_addr32
     | exact Sim.Rep.instrSim_string
+    | exact Sim.Rot816X.instrSim_rot816X
 
 /-- Every `S_ext` form is simulated. Fixed from E0: the batches enter through `instrSim_A` and
 `instrSim_B`. -/

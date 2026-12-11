@@ -1,0 +1,446 @@
+# Stage P4 (round 4): full rerun of every test/hw suite on the fixed model (scratch script hwrerun.sh,
+# U1's rerun script pointed at this worktree, P=4), compared summary line by summary line with stage U1's
+# rerun (scratch hwcmp.py; timings and /tmp paths normalised). The six suites marked DIFF changed only by
+# MODEL WRONG / I-7 verdicts becoming agree; their committed outputs are this run's. Per-suite exit codes:
+#   movmi32_run exit 0 7s
+#   addr32_run exit 0 15s
+#   narrow_run exit 0 17s
+#   bt_run exit 0 23s
+#   narrowri_run exit 0 16s
+#   extmisc_run exit 0 26s
+#   rep_run exit 0 13s
+#   repro_repro exit 0 9s
+#   s1_run_bmi2 exit 0 4s
+#   s2_run exit 0 15s
+#   e1_run exit 0 53s
+#   r4-U1_run exit 0 67s
+#   s5_mulx_run exit 0 3s
+#   s3_run exit 0 66s
+#   s5_vpaddd_run exit 0 2s
+#   s5_run exit 0 32s
+#   s1_run exit 0 121s
+#   s6_hint_run exit 0 61s
+#   s7_vec_run exit 0 3s
+#   s4b_run exit 0 207s
+#   sse_arith_run_arith exit 0 4s
+#   sse_arith_run_arith_mem exit 0 1s
+#   sse_mem_run_mem exit 0 2s
+#   sse_run exit 0 1s
+#   rot816_run exit 0 294s
+#   t2_a32_run exit 0 3s
+#   t2_vec_run exit 0 4s
+#   t3_p2_run exit 0 16s
+#   t3_p3_run exit 0 9s
+#   s7_run exit 0 242s
+#   t4_issues_run exit 0 21s
+#   t3_run exit 0 90s
+#   shift2_run exit 0 484s
+#   u2_align_run_align exit 0 2s
+#   s4_run exit 0 692s
+#   unary2_run exit 0 16s
+#   vex_mem_run_vexmem exit 0 3s
+#   vex_run exit 0 1s
+#   vex_run_mulx exit 0 3s
+#   vex_run_padd exit 0 4s
+#   u2_run_u2 exit 0 116s
+#   t1_run exit 0 594s
+#   t4_run exit 0 674s
+#   s6_run exit 0 975s
+#   t5_run exit 0 1023s
+#   ALLDONE
+NO-U1 r4-U1_run
+DIFF repro_repro
+    -{"mutation": null, "classes": {"MODEL WRONG": 6}, "missing_results": 0, "model_frame_false": 0}
+    -rolb9    rolb $9, %al     model (rax, rflags) per source: {'ones': ('0x0', '0xa16'), 'random1': ('0x0', '0x216'), 'random2': ('0x0', '0xa16'), 'trivial': ('0x0', '0x216')}  Kraken (rax, CF): [('0x1', 1)]  class: MODEL W
+    -rorb9    rorb $9, %al     model (rax, rflags) per source: {'ones': ('0x0', '0xa12'), 'random1': ('0x0', '0x212'), 'random2': ('0x0', '0xa12'), 'trivial': ('0x0', '0x212')}  Kraken (rax, CF): [('0x80', 1)]  class: MODEL 
+    -rolw17   rolw $17, %ax    model (rax, rflags) per source: {'ones': ('0x0', '0xa16'), 'random1': ('0x0', '0x216'), 'random2': ('0x0', '0xa16'), 'trivial': ('0x0', '0x216')}  Kraken (rax, CF): [('0x1', 1)]  class: MODEL W
+    -rorw255  rorw $255, %ax   model (rax, rflags) per source: {'ones': ('0x0', '0xa16'), 'random1': ('0x0', '0x216'), 'random2': ('0x0', '0xa16'), 'trivial': ('0x0', '0x216')}  Kraken (rax, CF): [('0x2', 0)]  class: MODEL W
+    -rolbcl   rolb %cl, %al    model (rax, rflags) per source: {'ones': ('0x0', '0xa02'), 'random1': ('0x0', '0x202'), 'random2': ('0x0', '0xa02'), 'trivial': ('0x0', '0x202')}  Kraken (rax, CF): [('0x1', 1)]  class: MODEL W
+    -rorwcl   rorw %cl, %ax    model (rax, rflags) per source: {'ones': ('0x0', '0xa16'), 'random1': ('0x0', '0x216'), 'random2': ('0x0', '0xa16'), 'trivial': ('0x0', '0x216')}  Kraken (rax, CF): [('0x2', 0)]  class: MODEL W
+    +{"mutation": null, "classes": {"agree": 6}, "missing_results": 0, "model_frame_false": 0}
+    +rolb9    rolb $9, %al     model (rax, rflags) per source: {'ones': ('0x1', '0xa17'), 'random1': ('0x1', '0x217'), 'random2': ('0x1', '0xa17'), 'trivial': ('0x1', '0x217')}  Kraken (rax, CF): [('0x1', 1)]  class: agree  
+    +rorb9    rorb $9, %al     model (rax, rflags) per source: {'ones': ('0x80', '0xa13'), 'random1': ('0x80', '0x213'), 'random2': ('0x80', '0xa13'), 'trivial': ('0x80', '0x213')}  Kraken (rax, CF): [('0x80', 1)]  class: ag
+    +rolw17   rolw $17, %ax    model (rax, rflags) per source: {'ones': ('0x1', '0xa17'), 'random1': ('0x1', '0x217'), 'random2': ('0x1', '0xa17'), 'trivial': ('0x1', '0x217')}  Kraken (rax, CF): [('0x1', 1)]  class: agree  
+    +rorw255  rorw $255, %ax   model (rax, rflags) per source: {'ones': ('0x2', '0xa16'), 'random1': ('0x2', '0x216'), 'random2': ('0x2', '0xa16'), 'trivial': ('0x2', '0x216')}  Kraken (rax, CF): [('0x2', 0)]  class: agree  
+    +rolbcl   rolb %cl, %al    model (rax, rflags) per source: {'ones': ('0x1', '0xa03'), 'random1': ('0x1', '0x203'), 'random2': ('0x1', '0xa03'), 'trivial': ('0x1', '0x203')}  Kraken (rax, CF): [('0x1', 1)]  class: agree  
+    +rorwcl   rorw %cl, %ax    model (rax, rflags) per source: {'ones': ('0x2', '0xa16'), 'random1': ('0x2', '0x216'), 'random2': ('0x2', '0xa16'), 'trivial': ('0x2', '0x216')}  Kraken (rax, CF): [('0x2', 0)]  class: agree  
+DIFF rot816_run
+    -{"mutation": null, "classes": {"agree": 481, "MODEL WRONG": 247}, "missing_results": 0, "model_frame_false": 0}
+    +{"mutation": null, "classes": {"agree": 728}, "missing_results": 0, "model_frame_false": 0}
+    -rcl16  out  {'agree': 4, 'MODEL WRONG': 16}
+    +rcl16  out  {'agree': 20}
+    -rcl8   out  {'agree': 5, 'MODEL WRONG': 31}
+    +rcl8   out  {'agree': 36}
+    -rcr16  out  {'MODEL WRONG': 20}
+    +rcr16  out  {'agree': 20}
+    -rcr8   out  {'MODEL WRONG': 34, 'agree': 2}
+    +rcr8   out  {'agree': 36}
+    -rol16  out  {'MODEL WRONG': 32}
+    +rol16  out  {'agree': 32}
+    -rol8   out  {'agree': 14, 'MODEL WRONG': 38}
+    +rol8   out  {'agree': 52}
+    -ror16  out  {'MODEL WRONG': 32}
+    +ror16  out  {'agree': 32}
+    -ror8   out  {'MODEL WRONG': 44, 'agree': 8}
+    +ror8   out  {'agree': 52}
+    -excluded (-out) vectors agreeing (by coincidence of values): 33
+    +excluded (-out) vectors agreeing (by coincidence of values): 280
+DIFF s4_run
+    -{"mutation": null, "classes": {"agree": 1442, "MODEL WRONG": 90}, "missing_results": 0, "model_frame_false": 0}
+    +{"mutation": null, "classes": {"agree": 1532}, "missing_results": 0, "model_frame_false": 0}
+    -sh-rcl16-cl out          {'MODEL WRONG': 3}
+    +sh-rcl16-cl out          {'agree': 3}
+    -sh-rcl16-imm out         {'MODEL WRONG': 5}
+    +sh-rcl16-imm out         {'agree': 5}
+    -sh-rcl8-cl out           {'MODEL WRONG': 5}
+    +sh-rcl8-cl out           {'agree': 5}
+    -sh-rcl8-imm out          {'MODEL WRONG': 7}
+    +sh-rcl8-imm out          {'agree': 7}
+    -sh-rcr16-cl out          {'MODEL WRONG': 3}
+    +sh-rcr16-cl out          {'agree': 3}
+    -sh-rcr16-imm out         {'MODEL WRONG': 5}
+    +sh-rcr16-imm out         {'agree': 5}
+    -sh-rcr8-cl out           {'MODEL WRONG': 5}
+    +sh-rcr8-cl out           {'agree': 5}
+    -sh-rcr8-imm out          {'MODEL WRONG': 7}
+    +sh-rcr8-imm out          {'agree': 7}
+    -sh-rol16-cl out          {'MODEL WRONG': 4, 'agree': 1}
+    +sh-rol16-cl out          {'agree': 5}
+    -sh-rol16-imm out         {'MODEL WRONG': 6, 'agree': 1}
+    +sh-rol16-imm out         {'agree': 7}
+    -sh-rol8-cl out           {'agree': 2, 'MODEL WRONG': 5}
+    +sh-rol8-cl out           {'agree': 7}
+    -sh-rol8-imm out          {'agree': 2, 'MODEL WRONG': 7}
+    +sh-rol8-imm out          {'agree': 9}
+    -sh-ror16-cl out          {'MODEL WRONG': 5}
+    +sh-ror16-cl out          {'agree': 5}
+    -sh-ror16-imm out         {'MODEL WRONG': 7}
+    +sh-ror16-imm out         {'agree': 7}
+    -sh-ror8-cl out           {'MODEL WRONG': 7}
+    +sh-ror8-cl out           {'agree': 7}
+    -sh-ror8-imm out          {'MODEL WRONG': 9}
+    +sh-ror8-imm out          {'agree': 9}
+    -classes by tag: {'in agree': 1436, 'out MODEL WRONG': 90, 'out agree': 6}
+    +classes by tag: {'in agree': 1436, 'out agree': 96}
+DIFF t2_a32_run
+    -vmovaps-sty-a32b-off0        67c57c290e                   I-7
+    +vmovaps-sty-a32b-off0        67c57c290e                   agree
+    -vmovaps-sty-a32b-off32       67c57c290e                   I-7
+    -vmovaps-sty-a32bix-off0      67c4417c294ccdf0             I-7
+    +vmovaps-sty-a32b-off32       67c57c290e                   agree
+    +vmovaps-sty-a32bix-off0      67c4417c294ccdf0             agree
+    -vmovaps-sty-a32bix-off32     67c4417c294ccdf0             I-7
+    -vmovaps-sty-a32n-off0        67c57c290c2500000100         I-7
+    +vmovaps-sty-a32bix-off32     67c4417c294ccdf0             agree
+    +vmovaps-sty-a32n-off0        67c57c290c2500000100         agree
+    -vmovaps-sty-a32n-off32       67c57c290c2520000100         I-7
+    -vmovaps-sty-a32x-off0        67c4217c290c0d00010100       I-7
+    +vmovaps-sty-a32n-off32       67c57c290c2520000100         agree
+    +vmovaps-sty-a32x-off0        67c4217c290c0d00010100       agree
+    -vmovaps-sty-a32x-off32       67c4217c290c0d20010100       I-7
+    -vmovaps-sty-a32xx-off0       67c4217c290c654000ffff       I-7
+    +vmovaps-sty-a32x-off32       67c4217c290c0d20010100       agree
+    +vmovaps-sty-a32xx-off0       67c4217c290c654000ffff       agree
+    -vmovaps-sty-a32xx-off32      67c4217c290c652000ffff       I-7
+    -vmovdqa-sty-a32b-off0        67c5fd7f1e                   I-7
+    +vmovaps-sty-a32xx-off32      67c4217c290c652000ffff       agree
+    +vmovdqa-sty-a32b-off0        67c5fd7f1e                   agree
+    -vmovdqa-sty-a32b-off32       67c5fd7f1e                   I-7
+    -vmovdqa-sty-a32bix-off0      67c4c17d7f5ccdf0             I-7
+    +vmovdqa-sty-a32b-off32       67c5fd7f1e                   agree
+    +vmovdqa-sty-a32bix-off0      67c4c17d7f5ccdf0             agree
+    -vmovdqa-sty-a32bix-off32     67c4c17d7f5ccdf0             I-7
+    -vmovdqa-sty-a32n-off0        67c5fd7f1c2500000100         I-7
+    +vmovdqa-sty-a32bix-off32     67c4c17d7f5ccdf0             agree
+    +vmovdqa-sty-a32n-off0        67c5fd7f1c2500000100         agree
+    -vmovdqa-sty-a32n-off32       67c5fd7f1c2520000100         I-7
+    -vmovdqa-sty-a32x-off0        67c4a17d7f1c0d00010100       I-7
+    +vmovdqa-sty-a32n-off32       67c5fd7f1c2520000100         agree
+    +vmovdqa-sty-a32x-off0        67c4a17d7f1c0d00010100       agree
+    -vmovdqa-sty-a32x-off32       67c4a17d7f1c0d20010100       I-7
+    -vmovdqa-sty-a32xx-off0       67c4a17d7f1c654000ffff       I-7
+    +vmovdqa-sty-a32x-off32       67c4a17d7f1c0d20010100       agree
+    +vmovdqa-sty-a32xx-off0       67c4a17d7f1c654000ffff       agree
+    -vmovdqa-sty-a32xx-off32      67c4a17d7f1c652000ffff       I-7
+    +vmovdqa-sty-a32xx-off32      67c4a17d7f1c652000ffff       agree
+    -# {'agree': 690, 'gp-I9': 90, 'I-7': 20, 'FAIL': 0}
+    +# {'agree': 710, 'gp-I9': 90, 'I-7': 0, 'FAIL': 0}
+DIFF t2_vec_run
+    -vmovaps-sty-b-off0           c57c290e                     I-7
+    +vmovaps-sty-b-off0           c57c290e                     agree
+    -vmovaps-sty-b-off32          c57c290e                     I-7
+    -vmovaps-sty-bix-off0         c4417c294ccdf0               I-7
+    +vmovaps-sty-b-off32          c57c290e                     agree
+    +vmovaps-sty-bix-off0         c4417c294ccdf0               agree
+    -vmovaps-sty-bix-off32        c4417c294ccdf0               I-7
+    -vmovaps-sty-rip-off0         c57c290df8efc0ff             I-7
+    +vmovaps-sty-bix-off32        c4417c294ccdf0               agree
+    +vmovaps-sty-rip-off0         c57c290df8efc0ff             agree
+    -vmovaps-sty-rip-off32        c57c290d18f0c0ff             I-7
+    -vmovaps-sty-abs-off0         c57c290c2500000100           I-7
+    +vmovaps-sty-rip-off32        c57c290d18f0c0ff             agree
+    +vmovaps-sty-abs-off0         c57c290c2500000100           agree
+    -vmovaps-sty-abs-off32        c57c290c2520000100           I-7
+    -vmovaps-sty-rcx8-off0        c57c290ccdf0ff0000           I-7
+    +vmovaps-sty-abs-off32        c57c290c2520000100           agree
+    +vmovaps-sty-rcx8-off0        c57c290ccdf0ff0000           agree
+    -vmovaps-sty-rcx8-off32       c57c290ccd10000100           I-7
+    -vmovaps-sty-r9x1-off0        c4217c290c0d00000000         I-7
+    +vmovaps-sty-rcx8-off32       c57c290ccd10000100           agree
+    +vmovaps-sty-r9x1-off0        c4217c290c0d00000000         agree
+    -vmovaps-sty-r9x1-off32       c4217c290c0d00000000         I-7
+    -vmovaps-sty-r12x2-off0       c4217c290c654000ffff         I-7
+    +vmovaps-sty-r9x1-off32       c4217c290c0d00000000         agree
+    +vmovaps-sty-r12x2-off0       c4217c290c654000ffff         agree
+    -vmovaps-sty-r12x2-off32      c4217c290c652000ffff         I-7
+    -vmovdqa-sty-b-off0           c5fd7f1e                     I-7
+    +vmovaps-sty-r12x2-off32      c4217c290c652000ffff         agree
+    +vmovdqa-sty-b-off0           c5fd7f1e                     agree
+    -vmovdqa-sty-b-off32          c5fd7f1e                     I-7
+    -vmovdqa-sty-bix-off0         c4c17d7f5ccdf0               I-7
+    +vmovdqa-sty-b-off32          c5fd7f1e                     agree
+    +vmovdqa-sty-bix-off0         c4c17d7f5ccdf0               agree
+    -vmovdqa-sty-bix-off32        c4c17d7f5ccdf0               I-7
+    -vmovdqa-sty-rip-off0         c5fd7f1df8efc0ff             I-7
+    +vmovdqa-sty-bix-off32        c4c17d7f5ccdf0               agree
+    +vmovdqa-sty-rip-off0         c5fd7f1df8efc0ff             agree
+    -vmovdqa-sty-rip-off32        c5fd7f1d18f0c0ff             I-7
+    -vmovdqa-sty-abs-off0         c5fd7f1c2500000100           I-7
+    +vmovdqa-sty-rip-off32        c5fd7f1d18f0c0ff             agree
+    +vmovdqa-sty-abs-off0         c5fd7f1c2500000100           agree
+    -vmovdqa-sty-abs-off32        c5fd7f1c2520000100           I-7
+    -vmovdqa-sty-rcx8-off0        c5fd7f1ccdf0ff0000           I-7
+    +vmovdqa-sty-abs-off32        c5fd7f1c2520000100           agree
+    +vmovdqa-sty-rcx8-off0        c5fd7f1ccdf0ff0000           agree
+    -vmovdqa-sty-rcx8-off32       c5fd7f1ccd10000100           I-7
+    -vmovdqa-sty-r9x1-off0        c4a17d7f1c0d00000000         I-7
+    +vmovdqa-sty-rcx8-off32       c5fd7f1ccd10000100           agree
+    +vmovdqa-sty-r9x1-off0        c4a17d7f1c0d00000000         agree
+    -vmovdqa-sty-r9x1-off32       c4a17d7f1c0d00000000         I-7
+    -vmovdqa-sty-r12x2-off0       c4a17d7f1c654000ffff         I-7
+    +vmovdqa-sty-r9x1-off32       c4a17d7f1c0d00000000         agree
+    +vmovdqa-sty-r12x2-off0       c4a17d7f1c654000ffff         agree
+    -vmovdqa-sty-r12x2-off32      c4a17d7f1c652000ffff         I-7
+    +vmovdqa-sty-r12x2-off32      c4a17d7f1c652000ffff         agree
+    -# {'agree': 528, 'gp-I9': 84, 'I-7': 28, 'FAIL': 0}
+    +# {'agree': 556, 'gp-I9': 84, 'I-7': 0, 'FAIL': 0}
+DIFF vex_mem_run_vexmem
+    -vmovups-st-y3-rsi-off0             c5fc111e           I-7
+    +vmovups-st-y3-rsi-off0             c5fc111e           agree
+    -vmovups-st-y3-rsi-off4             c5fc111e           I-7
+    +vmovups-st-y3-rsi-off4             c5fc111e           agree
+    -vmovups-st-y3-rsi-off8             c5fc111e           I-7
+    +vmovups-st-y3-rsi-off8             c5fc111e           agree
+    -vmovups-st-y3-rdi-8-off0           c5fc115ff8         I-7
+    +vmovups-st-y3-rdi-8-off0           c5fc115ff8         agree
+    -vmovups-st-y3-rdi-8-off4           c5fc115ff8         I-7
+    +vmovups-st-y3-rdi-8-off4           c5fc115ff8         agree
+    -vmovups-st-y3-rdi-8-off8           c5fc115ff8         I-7
+    +vmovups-st-y3-rdi-8-off8           c5fc115ff8         agree
+    -vmovups-st-y3-r12+rcx8+16-off0     c4c17c115ccc10     I-7
+    +vmovups-st-y3-r12+rcx8+16-off0     c4c17c115ccc10     agree
+    -vmovups-st-y3-r12+rcx8+16-off4     c4c17c115ccc10     I-7
+    +vmovups-st-y3-r12+rcx8+16-off4     c4c17c115ccc10     agree
+    -vmovups-st-y3-r12+rcx8+16-off8     c4c17c115ccc10     I-7
+    +vmovups-st-y3-r12+rcx8+16-off8     c4c17c115ccc10     agree
+    -vmovups-st-y3-rbp-off0             c5fc115d00         I-7
+    +vmovups-st-y3-rbp-off0             c5fc115d00         agree
+    -vmovups-st-y3-rbp-off4             c5fc115d00         I-7
+    +vmovups-st-y3-rbp-off4             c5fc115d00         agree
+    -vmovups-st-y3-rbp-off8             c5fc115d00         I-7
+    +vmovups-st-y3-rbp-off8             c5fc115d00         agree
+    -vmovups-st-y3-r13-off0             c4c17c115d00       I-7
+    +vmovups-st-y3-r13-off0             c4c17c115d00       agree
+    -vmovups-st-y3-r13-off4             c4c17c115d00       I-7
+    +vmovups-st-y3-r13-off4             c4c17c115d00       agree
+    -vmovups-st-y3-r13-off8             c4c17c115d00       I-7
+    +vmovups-st-y3-r13-off8             c4c17c115d00       agree
+    -vmovups-st-y3-rsp+16-off0          c5fc115c2410       I-7
+    +vmovups-st-y3-rsp+16-off0          c5fc115c2410       agree
+    -vmovups-st-y3-rsp+16-off4          c5fc115c2410       I-7
+    +vmovups-st-y3-rsp+16-off4          c5fc115c2410       agree
+    -vmovups-st-y3-rsp+16-off8          c5fc115c2410       I-7
+    +vmovups-st-y3-rsp+16-off8          c5fc115c2410       agree
+    -vmovups-st-y3-rdi+rcx1-10-off0     c5fc115c0ff6       I-7
+    +vmovups-st-y3-rdi+rcx1-10-off0     c5fc115c0ff6       agree
+    -vmovups-st-y3-rdi+rcx1-10-off4     c5fc115c0ff6       I-7
+    +vmovups-st-y3-rdi+rcx1-10-off4     c5fc115c0ff6       agree
+    -vmovups-st-y3-rdi+rcx1-10-off8     c5fc115c0ff6       I-7
+    +vmovups-st-y3-rdi+rcx1-10-off8     c5fc115c0ff6       agree
+    -vmovups-st-y3-rdx+4096-off0        c5fc119a00100000   I-7
+    +vmovups-st-y3-rdx+4096-off0        c5fc119a00100000   agree
+    -vmovups-st-y3-rdx+4096-off4        c5fc119a00100000   I-7
+    +vmovups-st-y3-rdx+4096-off4        c5fc119a00100000   agree
+    -vmovups-st-y3-rdx+4096-off8        c5fc119a00100000   I-7
+    +vmovups-st-y3-rdx+4096-off8        c5fc119a00100000   agree
+    -vmovups-st-y3-rcx+r9x1-2-off0      c4a17c115c09fe     I-7
+    +vmovups-st-y3-rcx+r9x1-2-off0      c4a17c115c09fe     agree
+    -vmovups-st-y3-rcx+r9x1-2-off4      c4a17c115c09fe     I-7
+    +vmovups-st-y3-rcx+r9x1-2-off4      c4a17c115c09fe     agree
+    -vmovups-st-y3-rcx+r9x1-2-off8      c4a17c115c09fe     I-7
+    +vmovups-st-y3-rcx+r9x1-2-off8      c4a17c115c09fe     agree
+    -vmovups-st-y9-rsi-off0             c57c110e           I-7
+    +vmovups-st-y9-rsi-off0             c57c110e           agree
+    -vmovups-st-y9-rsi-off4             c57c110e           I-7
+    +vmovups-st-y9-rsi-off4             c57c110e           agree
+    -vmovups-st-y9-rsi-off8             c57c110e           I-7
+    +vmovups-st-y9-rsi-off8             c57c110e           agree
+    -vmovups-st-y9-rdi-8-off0           c57c114ff8         I-7
+    +vmovups-st-y9-rdi-8-off0           c57c114ff8         agree
+    -vmovups-st-y9-rdi-8-off4           c57c114ff8         I-7
+    +vmovups-st-y9-rdi-8-off4           c57c114ff8         agree
+    -vmovups-st-y9-rdi-8-off8           c57c114ff8         I-7
+    +vmovups-st-y9-rdi-8-off8           c57c114ff8         agree
+    -vmovups-st-y9-r12+rcx8+16-off0     c4417c114ccc10     I-7
+    +vmovups-st-y9-r12+rcx8+16-off0     c4417c114ccc10     agree
+    -vmovups-st-y9-r12+rcx8+16-off4     c4417c114ccc10     I-7
+    +vmovups-st-y9-r12+rcx8+16-off4     c4417c114ccc10     agree
+    -vmovups-st-y9-r12+rcx8+16-off8     c4417c114ccc10     I-7
+    +vmovups-st-y9-r12+rcx8+16-off8     c4417c114ccc10     agree
+    -vmovups-st-y9-rbp-off0             c57c114d00         I-7
+    +vmovups-st-y9-rbp-off0             c57c114d00         agree
+    -vmovups-st-y9-rbp-off4             c57c114d00         I-7
+    +vmovups-st-y9-rbp-off4             c57c114d00         agree
+    -vmovups-st-y9-rbp-off8             c57c114d00         I-7
+    +vmovups-st-y9-rbp-off8             c57c114d00         agree
+    -vmovups-st-y9-r13-off0             c4417c114d00       I-7
+    +vmovups-st-y9-r13-off0             c4417c114d00       agree
+    -vmovups-st-y9-r13-off4             c4417c114d00       I-7
+    +vmovups-st-y9-r13-off4             c4417c114d00       agree
+    -vmovups-st-y9-r13-off8             c4417c114d00       I-7
+    +vmovups-st-y9-r13-off8             c4417c114d00       agree
+    -vmovups-st-y9-rsp+16-off0          c57c114c2410       I-7
+    +vmovups-st-y9-rsp+16-off0          c57c114c2410       agree
+    -vmovups-st-y9-rsp+16-off4          c57c114c2410       I-7
+    +vmovups-st-y9-rsp+16-off4          c57c114c2410       agree
+    -vmovups-st-y9-rsp+16-off8          c57c114c2410       I-7
+    +vmovups-st-y9-rsp+16-off8          c57c114c2410       agree
+    -vmovups-st-y9-rdi+rcx1-10-off0     c57c114c0ff6       I-7
+    +vmovups-st-y9-rdi+rcx1-10-off0     c57c114c0ff6       agree
+    -vmovups-st-y9-rdi+rcx1-10-off4     c57c114c0ff6       I-7
+    +vmovups-st-y9-rdi+rcx1-10-off4     c57c114c0ff6       agree
+    -vmovups-st-y9-rdi+rcx1-10-off8     c57c114c0ff6       I-7
+    +vmovups-st-y9-rdi+rcx1-10-off8     c57c114c0ff6       agree
+    -vmovups-st-y9-rdx+4096-off0        c57c118a00100000   I-7
+    +vmovups-st-y9-rdx+4096-off0        c57c118a00100000   agree
+    -vmovups-st-y9-rdx+4096-off4        c57c118a00100000   I-7
+    +vmovups-st-y9-rdx+4096-off4        c57c118a00100000   agree
+    -vmovups-st-y9-rdx+4096-off8        c57c118a00100000   I-7
+    +vmovups-st-y9-rdx+4096-off8        c57c118a00100000   agree
+    -vmovups-st-y9-rcx+r9x1-2-off0      c4217c114c09fe     I-7
+    +vmovups-st-y9-rcx+r9x1-2-off0      c4217c114c09fe     agree
+    -vmovups-st-y9-rcx+r9x1-2-off4      c4217c114c09fe     I-7
+    +vmovups-st-y9-rcx+r9x1-2-off4      c4217c114c09fe     agree
+    -vmovups-st-y9-rcx+r9x1-2-off8      c4217c114c09fe     I-7
+    +vmovups-st-y9-rcx+r9x1-2-off8      c4217c114c09fe     agree
+    -vmovdqu-st-y3-rsi-off0             c5fe7f1e           I-7
+    +vmovdqu-st-y3-rsi-off0             c5fe7f1e           agree
+    -vmovdqu-st-y3-rsi-off4             c5fe7f1e           I-7
+    +vmovdqu-st-y3-rsi-off4             c5fe7f1e           agree
+    -vmovdqu-st-y3-rsi-off8             c5fe7f1e           I-7
+    +vmovdqu-st-y3-rsi-off8             c5fe7f1e           agree
+    -vmovdqu-st-y3-rdi-8-off0           c5fe7f5ff8         I-7
+    +vmovdqu-st-y3-rdi-8-off0           c5fe7f5ff8         agree
+    -vmovdqu-st-y3-rdi-8-off4           c5fe7f5ff8         I-7
+    +vmovdqu-st-y3-rdi-8-off4           c5fe7f5ff8         agree
+    -vmovdqu-st-y3-rdi-8-off8           c5fe7f5ff8         I-7
+    +vmovdqu-st-y3-rdi-8-off8           c5fe7f5ff8         agree
+    -vmovdqu-st-y3-r12+rcx8+16-off0     c4c17e7f5ccc10     I-7
+    +vmovdqu-st-y3-r12+rcx8+16-off0     c4c17e7f5ccc10     agree
+    -vmovdqu-st-y3-r12+rcx8+16-off4     c4c17e7f5ccc10     I-7
+    +vmovdqu-st-y3-r12+rcx8+16-off4     c4c17e7f5ccc10     agree
+    -vmovdqu-st-y3-r12+rcx8+16-off8     c4c17e7f5ccc10     I-7
+    +vmovdqu-st-y3-r12+rcx8+16-off8     c4c17e7f5ccc10     agree
+    -vmovdqu-st-y3-rbp-off0             c5fe7f5d00         I-7
+    +vmovdqu-st-y3-rbp-off0             c5fe7f5d00         agree
+    -vmovdqu-st-y3-rbp-off4             c5fe7f5d00         I-7
+    +vmovdqu-st-y3-rbp-off4             c5fe7f5d00         agree
+    -vmovdqu-st-y3-rbp-off8             c5fe7f5d00         I-7
+    +vmovdqu-st-y3-rbp-off8             c5fe7f5d00         agree
+    -vmovdqu-st-y3-r13-off0             c4c17e7f5d00       I-7
+    +vmovdqu-st-y3-r13-off0             c4c17e7f5d00       agree
+    -vmovdqu-st-y3-r13-off4             c4c17e7f5d00       I-7
+    +vmovdqu-st-y3-r13-off4             c4c17e7f5d00       agree
+    -vmovdqu-st-y3-r13-off8             c4c17e7f5d00       I-7
+    +vmovdqu-st-y3-r13-off8             c4c17e7f5d00       agree
+    -vmovdqu-st-y3-rsp+16-off0          c5fe7f5c2410       I-7
+    +vmovdqu-st-y3-rsp+16-off0          c5fe7f5c2410       agree
+    -vmovdqu-st-y3-rsp+16-off4          c5fe7f5c2410       I-7
+    +vmovdqu-st-y3-rsp+16-off4          c5fe7f5c2410       agree
+    -vmovdqu-st-y3-rsp+16-off8          c5fe7f5c2410       I-7
+    +vmovdqu-st-y3-rsp+16-off8          c5fe7f5c2410       agree
+    -vmovdqu-st-y3-rdi+rcx1-10-off0     c5fe7f5c0ff6       I-7
+    +vmovdqu-st-y3-rdi+rcx1-10-off0     c5fe7f5c0ff6       agree
+    -vmovdqu-st-y3-rdi+rcx1-10-off4     c5fe7f5c0ff6       I-7
+    +vmovdqu-st-y3-rdi+rcx1-10-off4     c5fe7f5c0ff6       agree
+    -vmovdqu-st-y3-rdi+rcx1-10-off8     c5fe7f5c0ff6       I-7
+    +vmovdqu-st-y3-rdi+rcx1-10-off8     c5fe7f5c0ff6       agree
+    -vmovdqu-st-y3-rdx+4096-off0        c5fe7f9a00100000   I-7
+    +vmovdqu-st-y3-rdx+4096-off0        c5fe7f9a00100000   agree
+    -vmovdqu-st-y3-rdx+4096-off4        c5fe7f9a00100000   I-7
+    +vmovdqu-st-y3-rdx+4096-off4        c5fe7f9a00100000   agree
+    -vmovdqu-st-y3-rdx+4096-off8        c5fe7f9a00100000   I-7
+    +vmovdqu-st-y3-rdx+4096-off8        c5fe7f9a00100000   agree
+    -vmovdqu-st-y3-rcx+r9x1-2-off0      c4a17e7f5c09fe     I-7
+    +vmovdqu-st-y3-rcx+r9x1-2-off0      c4a17e7f5c09fe     agree
+    -vmovdqu-st-y3-rcx+r9x1-2-off4      c4a17e7f5c09fe     I-7
+    +vmovdqu-st-y3-rcx+r9x1-2-off4      c4a17e7f5c09fe     agree
+    -vmovdqu-st-y3-rcx+r9x1-2-off8      c4a17e7f5c09fe     I-7
+    +vmovdqu-st-y3-rcx+r9x1-2-off8      c4a17e7f5c09fe     agree
+    -vmovdqu-st-y9-rsi-off0             c57e7f0e           I-7
+    +vmovdqu-st-y9-rsi-off0             c57e7f0e           agree
+    -vmovdqu-st-y9-rsi-off4             c57e7f0e           I-7
+    +vmovdqu-st-y9-rsi-off4             c57e7f0e           agree
+    -vmovdqu-st-y9-rsi-off8             c57e7f0e           I-7
+    +vmovdqu-st-y9-rsi-off8             c57e7f0e           agree
+    -vmovdqu-st-y9-rdi-8-off0           c57e7f4ff8         I-7
+    +vmovdqu-st-y9-rdi-8-off0           c57e7f4ff8         agree
+    -vmovdqu-st-y9-rdi-8-off4           c57e7f4ff8         I-7
+    +vmovdqu-st-y9-rdi-8-off4           c57e7f4ff8         agree
+    -vmovdqu-st-y9-rdi-8-off8           c57e7f4ff8         I-7
+    +vmovdqu-st-y9-rdi-8-off8           c57e7f4ff8         agree
+    -vmovdqu-st-y9-r12+rcx8+16-off0     c4417e7f4ccc10     I-7
+    +vmovdqu-st-y9-r12+rcx8+16-off0     c4417e7f4ccc10     agree
+    -vmovdqu-st-y9-r12+rcx8+16-off4     c4417e7f4ccc10     I-7
+    +vmovdqu-st-y9-r12+rcx8+16-off4     c4417e7f4ccc10     agree
+    -vmovdqu-st-y9-r12+rcx8+16-off8     c4417e7f4ccc10     I-7
+    +vmovdqu-st-y9-r12+rcx8+16-off8     c4417e7f4ccc10     agree
+    -vmovdqu-st-y9-rbp-off0             c57e7f4d00         I-7
+    +vmovdqu-st-y9-rbp-off0             c57e7f4d00         agree
+    -vmovdqu-st-y9-rbp-off4             c57e7f4d00         I-7
+    +vmovdqu-st-y9-rbp-off4             c57e7f4d00         agree
+    -vmovdqu-st-y9-rbp-off8             c57e7f4d00         I-7
+    +vmovdqu-st-y9-rbp-off8             c57e7f4d00         agree
+    -vmovdqu-st-y9-r13-off0             c4417e7f4d00       I-7
+    +vmovdqu-st-y9-r13-off0             c4417e7f4d00       agree
+    -vmovdqu-st-y9-r13-off4             c4417e7f4d00       I-7
+    +vmovdqu-st-y9-r13-off4             c4417e7f4d00       agree
+    -vmovdqu-st-y9-r13-off8             c4417e7f4d00       I-7
+    +vmovdqu-st-y9-r13-off8             c4417e7f4d00       agree
+    -vmovdqu-st-y9-rsp+16-off0          c57e7f4c2410       I-7
+    +vmovdqu-st-y9-rsp+16-off0          c57e7f4c2410       agree
+    -vmovdqu-st-y9-rsp+16-off4          c57e7f4c2410       I-7
+    +vmovdqu-st-y9-rsp+16-off4          c57e7f4c2410       agree
+    -vmovdqu-st-y9-rsp+16-off8          c57e7f4c2410       I-7
+    +vmovdqu-st-y9-rsp+16-off8          c57e7f4c2410       agree
+    -vmovdqu-st-y9-rdi+rcx1-10-off0     c57e7f4c0ff6       I-7
+    +vmovdqu-st-y9-rdi+rcx1-10-off0     c57e7f4c0ff6       agree
+    -vmovdqu-st-y9-rdi+rcx1-10-off4     c57e7f4c0ff6       I-7
+    +vmovdqu-st-y9-rdi+rcx1-10-off4     c57e7f4c0ff6       agree
+    -vmovdqu-st-y9-rdi+rcx1-10-off8     c57e7f4c0ff6       I-7
+    +vmovdqu-st-y9-rdi+rcx1-10-off8     c57e7f4c0ff6       agree
+    -vmovdqu-st-y9-rdx+4096-off0        c57e7f8a00100000   I-7
+    +vmovdqu-st-y9-rdx+4096-off0        c57e7f8a00100000   agree
+    -vmovdqu-st-y9-rdx+4096-off4        c57e7f8a00100000   I-7
+    +vmovdqu-st-y9-rdx+4096-off4        c57e7f8a00100000   agree
+    -vmovdqu-st-y9-rdx+4096-off8        c57e7f8a00100000   I-7
+    +vmovdqu-st-y9-rdx+4096-off8        c57e7f8a00100000   agree
+    -vmovdqu-st-y9-rcx+r9x1-2-off0      c4217e7f4c09fe     I-7
+    +vmovdqu-st-y9-rcx+r9x1-2-off0      c4217e7f4c09fe     agree
+    -vmovdqu-st-y9-rcx+r9x1-2-off4      c4217e7f4c09fe     I-7
+    +vmovdqu-st-y9-rcx+r9x1-2-off4      c4217e7f4c09fe     agree
+    -vmovdqu-st-y9-rcx+r9x1-2-off8      c4217e7f4c09fe     I-7
+    -324 agree, 108 I-7 (ymm store: CPU = Kraken, model writes 16 bytes then 16 zero bytes), 0 FAIL, 0 not run
+    +vmovdqu-st-y9-rcx+r9x1-2-off8      c4217e7f4c09fe     agree
+    +432 agree, 0 I-7 (ymm store: CPU = Kraken, model writes 16 bytes then 16 zero bytes), 0 FAIL, 0 not run
+same 38 diff 6

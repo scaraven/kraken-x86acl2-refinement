@@ -9,8 +9,9 @@ import KrakenRefinement.Model.Forms.Rmw.ShiftSpecN
 count (5 bits) can exceed the width: it holds for every masked count `c6 < 32` up to `nBound o w`,
 which is 31 for `shl shr sar` and the rotation width for the rotates (8 or 16 for `rol`/`ror`,
 9 or 17 for `rcl`/`rcr`, which rotate CF with the operand). Above that bound the model's rotation
-primitives are not rotations (issue I-6, `Sim/Forms/Rot816/Excluded.lean`), so the bound is
-where the batch predicate restricts the rotates to literal counts.
+primitives were not rotations until the round 4 stage P4 translator fix (issue I-6,
+`Sim/Forms/Rot816/Excluded.lean`), so the bound is where the batch predicate restricts the rotates
+to literal counts; `SAgreeNB` (`ShiftAgreeNB.lean`) lifts it.
 
 The proofs per count class (0, 1, 2 up to below the width, the width and above for the shifts)
 use the model's spec lemmas (`shl8_spec_*`/`shr8_spec_*` of stage C2, `Rot816/Spec.lean` of

@@ -6,7 +6,8 @@ import KrakenRefinement.Sim.Forms.Rot816.Forms
 Batch B-2 of `doc/design/EXTEND-ABC.md` §1.4: `rol`, `ror`, `rcl`, `rcr` of an 8- or 16-bit
 register by a literal count whose masked value (`rotCount`) is at most the rotation width (8 or
 16 for `rol`/`ror`, 9 or 17 for `rcl`/`rcr`). Larger literal counts and `%cl` counts are not in
-the set (decision D-L (i)): for them the model's rotation is wrong (I-6). `instrSim_rot816` is the
+the set (decision D-L (i)): for them the model's rotation was wrong (I-6; fixed in round 4 stage
+P4, whose batch `S_rot816X` has them). `instrSim_rot816` is the
 one-step simulation for the eight forms, assembled with `instrSim_or`.
 -/
 

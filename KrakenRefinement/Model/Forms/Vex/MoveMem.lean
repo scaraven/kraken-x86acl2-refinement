@@ -16,7 +16,8 @@ effective-address run `hea` (any ModRM/SIB/displacement form, `n` displacement b
   (VEX.L = 0) or 256 (VEX.L = 1) bits;
 * `vmov_b_mem_run` (store, `VEX 11`/`7F`) at VEX.L = 0: the handler first reads the 16
   destination bytes (and drops the value), then writes the low 128 bits of `xmm[reg]` there. The
-  VEX.L = 1 store is not stated: it writes the low 128 bits and 16 zero bytes (issue I-7).
+  VEX.L = 1 store is stated in `Model/Forms/Vex/StoreY.lean` (`vmov_b_mem_run_y`): until the
+  round 4 stage P4 translator fix it wrote the low 128 bits and 16 zero bytes (issue I-7).
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions
@@ -136,8 +137,8 @@ theorem vmov_b_mem_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   have hw := fun seg hs => Sse.wme_size16_run h hrip hcea seg hs
     ((Z[iR.toNat]'(by omega)).setWidth 128) { mem_ptr? := false }
   have hv : bits_of_int (((BitVec.toNatInt (Sail.BitVec.truncate (Sail.BitVec.zeroExtend
-      ((Z[iR.toNat]'(by omega)).setWidth 128) 512) 256)).toNat : Nat) : Int) 128 =
-      (Z[iR.toNat]'(by omega)).setWidth 128 := by
+      ((Z[iR.toNat]'(by omega)).setWidth 128) 512) 256)).toNat : Nat) : Int) 256 =
+      BitVec.setWidth 256 ((Z[iR.toNat]'(by omega)).setWidth 128) := by
     rw [bits_of_int_toNatInt_setWidth]
     apply BitVec.eq_of_getLsbD_eq; intro i hi
     simp [Sail.BitVec.truncate, Sail.BitVec.zeroExtend, hi]

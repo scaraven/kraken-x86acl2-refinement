@@ -7,7 +7,8 @@ import KrakenRefinement.Sim.Forms.Narrow
 `S_rmwShiftN`: `rol ror rcl rcr shl shr sar [m], count` (`SOp`) at widths 8 and 16, address size
 64, memory operand `[b + ix + e]`, with the counts `NCount` admits: any count (1, `imm8`, `cl`)
 for `shl shr sar`; a literal `imm8` with masked value at most 8/16 (`rol ror`) or 9/17
-(`rcl rcr`) for the rotates (issue I-6). `instrSim_rmwShiftN` is the one-step simulation, from
+(`rcl rcr`) for the rotates (issue I-6; round 4 stage P4 fixed it and adds every count in
+`S_rmwShiftNAll`). `instrSim_rmwShiftN` is the one-step simulation, from
 `instrSim_sopMN` and the fourteen agreement lemmas (`sagree_*8`, `sagree_*16`). The batch enters
 `S_ext` through `S_A` (`KR/Ext/Set.lean`), after `S_rmwShift`.
 -/

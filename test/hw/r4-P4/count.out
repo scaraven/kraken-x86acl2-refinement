@@ -1,0 +1,80 @@
+S_rot816X: 16 cells at address size 64 (8 new, 8 extended to every count); 0 (cell, mode) variants at address size 32 (0 new, 0 extended to every count)
+  new       rcl W16 r,cl
+  new       rcl W8 r,cl
+  new       rcr W16 r,cl
+  new       rcr W8 r,cl
+  new       rol W16 r,cl
+  new       rol W8 r,cl
+  new       ror W16 r,cl
+  new       ror W8 r,cl
+  extended  rcl W16 r,imm
+  extended  rcl W8 r,imm
+  extended  rcr W16 r,imm
+  extended  rcr W8 r,imm
+  extended  rol W16 r,imm
+  extended  rol W8 r,imm
+  extended  ror W16 r,imm
+  extended  ror W8 r,imm
+S_rmwShiftNAll: 16 cells at address size 64 (8 new, 8 extended to every count); 32 (cell, mode) variants at address size 32 (16 new, 16 extended to every count)
+  new       rcl W16 [m],cl
+  new       rcl W8 [m],cl
+  new       rcr W16 [m],cl
+  new       rcr W8 [m],cl
+  new       rol W16 [m],cl
+  new       rol W8 [m],cl
+  new       ror W16 [m],cl
+  new       ror W8 [m],cl
+  extended  rcl W16 [m],imm
+  extended  rcl W8 [m],imm
+  extended  rcr W16 [m],imm
+  extended  rcr W8 [m],imm
+  extended  rol W16 [m],imm
+  extended  rol W8 [m],imm
+  extended  ror W16 [m],imm
+  extended  ror W8 [m],imm
+  aw32      rcl W16 [m],cl base
+  aw32      rcl W16 [m],cl nobase
+  aw32      rcl W16 [m],imm base
+  aw32      rcl W16 [m],imm nobase
+  aw32      rcl W8 [m],cl base
+  aw32      rcl W8 [m],cl nobase
+  aw32      rcl W8 [m],imm base
+  aw32      rcl W8 [m],imm nobase
+  aw32      rcr W16 [m],cl base
+  aw32      rcr W16 [m],cl nobase
+  aw32      rcr W16 [m],imm base
+  aw32      rcr W16 [m],imm nobase
+  aw32      rcr W8 [m],cl base
+  aw32      rcr W8 [m],cl nobase
+  aw32      rcr W8 [m],imm base
+  aw32      rcr W8 [m],imm nobase
+  aw32      rol W16 [m],cl base
+  aw32      rol W16 [m],cl nobase
+  aw32      rol W16 [m],imm base
+  aw32      rol W16 [m],imm nobase
+  aw32      rol W8 [m],cl base
+  aw32      rol W8 [m],cl nobase
+  aw32      rol W8 [m],imm base
+  aw32      rol W8 [m],imm nobase
+  aw32      ror W16 [m],cl base
+  aw32      ror W16 [m],cl nobase
+  aw32      ror W16 [m],imm base
+  aw32      ror W16 [m],imm nobase
+  aw32      ror W8 [m],cl base
+  aw32      ror W8 [m],cl nobase
+  aw32      ror W8 [m],imm base
+  aw32      ror W8 [m],imm nobase
+S_vexStoreY: 4 cells at address size 64 (4 new, 0 extended to every count); 8 (cell, mode) variants at address size 32 (8 new, 0 extended to every count)
+  new       vmovaps W256 [m],ymm
+  new       vmovdqa W256 [m],ymm
+  new       vmovdqu W256 [m],ymm
+  new       vmovups W256 [m],ymm
+  aw32      vmovaps W256 [m],ymm base
+  aw32      vmovaps W256 [m],ymm nobase
+  aw32      vmovdqa W256 [m],ymm base
+  aw32      vmovdqa W256 [m],ymm nobase
+  aw32      vmovdqu W256 [m],ymm base
+  aw32      vmovdqu W256 [m],ymm nobase
+  aw32      vmovups W256 [m],ymm base
+  aw32      vmovups W256 [m],ymm nobase
+total: 20 new cells, 16 cells extended to every count; 40 address-size-32 (cell, mode) variants, 24 of them new

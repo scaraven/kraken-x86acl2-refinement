@@ -25,8 +25,9 @@ size 8 or 16, or with a `rip` base at address size 32 (no encoding), stays out. 
 operations at 64 and 32 bits with a memory source and `vmovaps`/`vmovdqa` (xmm and ymm
 register-register, loads, xmm stores), the memory forms at address size 64 (any operand, batch
 `S_vexA`) and at address size 32 with a base register or none (batch `S_addrAny32X`); out stay
-address size 16, a rip-relative operand at address size 32, the ymm stores (I-7), the W512 and
-memory-to-memory `vmovaps`/`vmovdqa` forms, and BMI2 at 8 or 16 bits.
+address size 16, a rip-relative operand at address size 32, the ymm stores (I-7; stage P4 fixed the
+model and proved them at address size 64 and at 32 with a base register or none, `S_vexStoreY`),
+the W512 and memory-to-memory `vmovaps`/`vmovdqa` forms, and BMI2 at 8 or 16 bits.
 The ten conjuncts of `not_extX_vmova_out` are meant to cover every `vmovaps`/`vmovdqa` form on
 which `upstreamOpB` is true; no lemma checks this, so a batch that narrows `upstreamOpB` again
 must re-read both matches of `Ext/UpstreamOps/Guard.lean` against them.
@@ -50,6 +51,7 @@ combine them, and `extX_not_upstreamOp` below combines those.
    by the lemma whose predicate matches its hypothesis.
 If the batch admits an operation of `upstreamOpB` (true for it), its lemma fails: narrow
 `upstreamOpB` and `not_extX_upstream_ops` to what stays excluded, as stages S1, S3, T1, T2, T4, T5 and P2 did. If
+`upstreamOpB` and `not_extX_upstream_ops` to what stays excluded, as stages S1, S3, T1, T2, T4, T5 and P4 did. If
 `upstream_guard` is slow on the batch (more than a few seconds), split it into one lemma per form
 of the batch and combine them with `upstream_cases` the same way.
 -/
@@ -91,12 +93,14 @@ theorem not_extX_bmi2_mem_aw (aw w : Width) :
     cases aw <;> simp at hm hm2 <;> (try subst hm2) <;> cases w <;> cases d <;> cases c <;>
       simp [upstreamOpB, upstreamOpM, a32ProvedB]
 
-/-- The `vmovaps`/`vmovdqa` forms stage T2 left out are not in `S_extX`: the ymm stores (I-7), the
-memory forms at address size 16 or rip-relative at address size 32 (address size 64, and 32 with a
+/-- The `vmovaps`/`vmovdqa` forms stages T2 and P4 left out are not in `S_extX`: the ymm stores at
+address size 16 or rip-relative at address size 32 (stage P4 proved the others), the memory forms at address size 16 or rip-relative at address size 32 (address size 64, and 32 with a
 base register or none, are proved), the W512 forms and the memory-to-memory forms. -/
 theorem not_extX_vmova_out (aw' : Width) (v : AvxWidth) :
-    (∀ m (s : AvxRegOrMem .W256), ¬ S_extX (.avx aw' .W256 (.vmovaps (.mem m) s))) ∧
-    (∀ m (s : AvxRegOrMem .W256), ¬ S_extX (.avx aw' .W256 (.vmovdqa (.mem m) s))) ∧
+    (∀ m (s : AvxRegOrMem .W256), aw' ≠ .W64 → (aw' ≠ .W32 ∨ m.base = some .rip) →
+      ¬ S_extX (.avx aw' .W256 (.vmovaps (.mem m) s))) ∧
+    (∀ m (s : AvxRegOrMem .W256), aw' ≠ .W64 → (aw' ≠ .W32 ∨ m.base = some .rip) →
+      ¬ S_extX (.avx aw' .W256 (.vmovdqa (.mem m) s))) ∧
     (aw' ≠ .W64 → ∀ d m, (aw' ≠ .W32 ∨ m.base = some .rip) →
       ¬ S_extX (.avx aw' v (.vmovaps d (.mem m)))) ∧
     (aw' ≠ .W64 → ∀ d m, (aw' ≠ .W32 ∨ m.base = some .rip) →
@@ -110,12 +114,13 @@ theorem not_extX_vmova_out (aw' : Width) (v : AvxWidth) :
     (∀ m m', ¬ S_extX (.avx aw' v (.vmovaps (.mem m) (.mem m')))) ∧
     (∀ m m', ¬ S_extX (.avx aw' v (.vmovdqa (.mem m) (.mem m')))) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro m s h; have hb := extX_not_upstreamOp _ h; revert hb
-    cases aw' <;> cases s <;> (try rename_i y; cases y) <;>
-      exact fun hb => Bool.noConfusion hb
-  · intro m s h; have hb := extX_not_upstreamOp _ h; revert hb
-    cases aw' <;> cases s <;> (try rename_i y; cases y) <;>
-      exact fun hb => Bool.noConfusion hb
+  iterate 2
+    · rintro ⟨b, ix, e⟩ s hm hm2 h; have hb := extX_not_upstreamOp _ h; revert hb
+      cases aw' <;> simp at hm hm2 <;> (try subst hm2) <;> cases s <;>
+        (try rename_i y; cases y) <;>
+        first
+          | exact fun hb => Bool.noConfusion hb
+          | (rename_i b' _ _; rcases b' with _ | ⟨_ | _⟩ <;> exact fun hb => Bool.noConfusion hb)
   rotate_right 4
   iterate 2
     · intro d s h; have hb := extX_not_upstreamOp _ h; revert hb
@@ -225,6 +230,12 @@ register base, a memory offset or at 8 bits (stage T4 proved `btc [b + ix + e], 
 stage P2 `btc [b + ix + e], r` at address size 64), `xchg` with a memory operand at address size 8 or 16
 or with a `rip` base at address size 32, and the `vmovaps`/`vmovdqa` ymm stores (I-7),
 memory forms at address size 16 or rip-relative at address size 32, W512 forms and
+destination and a register or memory offset, a memory destination at address size 32 or without a
+register base, a memory offset or at 8 bits (stage T4 proved `btc [b + ix + e], imm8` at address
+size 64), `xchg` with a memory operand at address size 8 or 16
+or with a `rip` base at address size 32, and the `vmovaps`/`vmovdqa` ymm stores at address size
+16 or rip-relative at address size 32 (stage P4 proved the ymm stores at address size 64 and at 32
+with a base register or none), memory forms at address size 16 or rip-relative at address size 32, W512 forms and
 memory-to-memory forms, are not. -/
 theorem not_extX_upstream_ops (aw w aw' : Width) (v : AvxWidth) :
     (∀ d m, aw ≠ .W64 → (aw = .W32 → m.base = some .rip) →
@@ -258,8 +269,10 @@ theorem not_extX_upstream_ops (aw w aw' : Width) (v : AvxWidth) :
     (∀ d m c, aw ≠ .W64 → (aw ≠ .W32 ∨ m.base = some .rip) →
       ¬ S_extX (.regular aw w (.sarx d (.mem m) c))) ∧
     (w = .W8 ∨ w = .W16 → ∀ d x c, ¬ S_extX (.regular aw w (.sarx d x c))) ∧
-    (∀ m (s : AvxRegOrMem .W256), ¬ S_extX (.avx aw' .W256 (.vmovaps (.mem m) s))) ∧
-    (∀ m (s : AvxRegOrMem .W256), ¬ S_extX (.avx aw' .W256 (.vmovdqa (.mem m) s))) ∧
+    (∀ m (s : AvxRegOrMem .W256), aw' ≠ .W64 → (aw' ≠ .W32 ∨ m.base = some .rip) →
+      ¬ S_extX (.avx aw' .W256 (.vmovaps (.mem m) s))) ∧
+    (∀ m (s : AvxRegOrMem .W256), aw' ≠ .W64 → (aw' ≠ .W32 ∨ m.base = some .rip) →
+      ¬ S_extX (.avx aw' .W256 (.vmovdqa (.mem m) s))) ∧
     (aw' ≠ .W64 → ∀ d m, (aw' ≠ .W32 ∨ m.base = some .rip) →
       ¬ S_extX (.avx aw' v (.vmovaps d (.mem m)))) ∧
     (aw' ≠ .W64 → ∀ d m, (aw' ≠ .W32 ∨ m.base = some .rip) →

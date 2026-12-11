@@ -195,7 +195,7 @@ def x86_bts_0f_ab (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_rip : 
       (bits_of_int sailval 64) rex_byte)
   else
     (wme_size proc_mode 1 (bits_of_int byte_addr 64) seg_reg
-      (bits_of_int (loghead_int 8 sailval) 128) inst_ac? { mem_ptr? := false })
+      (bits_of_int (loghead_int 8 sailval) 256) inst_ac? { mem_ptr? := false })
   (write_iptr proc_mode temp_rip)
 
 def x86_btr_0f_b3 (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_rip : (BitVec 48)) (prefixes : (BitVec 52)) (rex_byte : (BitVec 8)) (opcode : (BitVec 8)) (modr_m : (BitVec 8)) (sib : (BitVec 8)) : SailM Unit := do
@@ -279,7 +279,7 @@ def x86_btr_0f_b3 (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_rip : 
       (bits_of_int sailval 64) rex_byte)
   else
     (wme_size proc_mode 1 (bits_of_int byte_addr 64) seg_reg
-      (bits_of_int (loghead_int 8 sailval) 128) inst_ac? { mem_ptr? := false })
+      (bits_of_int (loghead_int 8 sailval) 256) inst_ac? { mem_ptr? := false })
   (write_iptr proc_mode temp_rip)
 
 def x86_btc_0f_bb (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_rip : (BitVec 48)) (prefixes : (BitVec 52)) (rex_byte : (BitVec 8)) (opcode : (BitVec 8)) (modr_m : (BitVec 8)) (sib : (BitVec 8)) : SailM Unit := do
@@ -365,7 +365,7 @@ def x86_btc_0f_bb (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_rip : 
       (bits_of_int sailval 64) rex_byte)
   else
     (wme_size proc_mode 1 (bits_of_int byte_addr 64) seg_reg
-      (bits_of_int (loghead_int 8 sailval) 128) inst_ac? { mem_ptr? := false })
+      (bits_of_int (loghead_int 8 sailval) 256) inst_ac? { mem_ptr? := false })
   (write_iptr proc_mode temp_rip)
 
 def x86_bt_bts_btr_btc_0f_ba (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_rip : (BitVec 48)) (prefixes : (BitVec 52)) (rex_byte : (BitVec 8)) (opcode : (BitVec 8)) (modr_m : (BitVec 8)) (sib : (BitVec 8)) : SailM Unit := do

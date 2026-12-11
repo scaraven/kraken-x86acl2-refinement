@@ -386,6 +386,29 @@ Each stage of round 4 is recorded in [doc/design/EXTEND-4.md](doc/design/EXTEND-
   `features_extM` (the only statement changes, set-growth guards), attained by `adcx_ext_adx`.
   The upstream-operation guard needed no change (`adcx`/`adox` are fork operations). Not done:
   memory sources at address size 32. No defect found.
+- **Stage P4 (model bugs I-6 and I-7 fixed in the translator; "Stage P4 as landed").**
+  - Both defects were in the Sail translator, not in ACL2: the hand-written
+    `rotate_left_bits`/`rotate_right_bits` did not reduce the count modulo the width (I-6), and
+    `wme-size`'s value was forced to 128 bits, so VEX.256 stores wrote 16 zero bytes (I-7). The
+    fixes (I-200, I-201: two hunks of `prelude.sail` and one line of `config_patterns.py`, in
+    `vendor/translator/local.patch`) are
+    reproduced byte-for-byte by `scripts/regen-model.sh`; `vendor/x86isa` was not edited by hand.
+    Upstream-ready texts are in `issues/200-…` and `issues/201-…`, not posted.
+  - Hardware (`test/hw/r4-P4/`): of 2,624 narrow-rotate vectors the old model got 1,356 wrong,
+    the new one none (and of 2,640 at the rip-relative, base-less and address-size-32 memory
+    shapes, `rotmodes/`, 1,962 wrong before, none after); the 156 VEX.256 store vectors that complete on the CPU went from all `I-7`
+    to all agree.
+  - New cells (EXTEND-ABC §1.7, `python3 -I test/hw/r4-P4/count.py`): 20, the 8- and 16-bit
+    rotates by `cl` of a register (8) and of memory (8) and the four ymm stores
+    `vmovups`/`vmovdqu`/`vmovaps`/`vmovdqa [m], ymm`; 16 narrow `imm8` rotate cells now hold at
+    every count; 24 new address-size-32 variants. Batches `S_rot816X` (`S_B`), `S_rmwShiftNAll`
+    (`S_A`), `S_vexStoreY` (`S_C`), each with a witness through `headline_ext`/`headline_extX`.
+  - Statement changes: the three I-7 guards (`not_extX_ymm_store`, and the ymm-store conjuncts of
+    `not_extX_vmova_out` and `not_extX_upstream_ops`) are narrowed to the ymm stores still
+    excluded (address size 16, `rip` at address size 32; `not_extX_ymm_store` also keeps every
+    memory-to-memory form). 19 lemmas that stated the old defects are false for the fixed model and
+    were removed; the fixed behaviour is stated by the new rotate and store lemmas (16 `*_all`,
+    `vmov_b_mem_run_y`/`vmova_b_mem_run_y`, `model_rol8_9_fixed`). No headline changed.
 
 ## Design
 

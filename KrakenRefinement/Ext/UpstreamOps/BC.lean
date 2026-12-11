@@ -34,13 +34,17 @@ theorem addr32_not_upstreamOp : ∀ i, Sim.Addr32.S_addr32 i → upstreamOpB i =
 
 theorem string_not_upstreamOp : ∀ i, Sim.Rep.S_string i → upstreamOpB i = false := by upstream_guard
 
+theorem rot816X_not_upstreamOp : ∀ i, Sim.Rot816X.S_rot816X i → upstreamOpB i = false := by
+  upstream_guard
+
 theorem B_not_upstreamOp : ∀ i, S_B i → upstreamOpB i = false := by
   intro i h
   unfold S_B at h
   upstream_cases [
     rot816_not_upstreamOp,
     addr32_not_upstreamOp,
-    string_not_upstreamOp]
+    string_not_upstreamOp,
+    rot816X_not_upstreamOp]
 
 /-! ## `S_sse` -/
 
@@ -158,6 +162,12 @@ theorem addrAny32X_not_upstreamOp :
     a32_vexMovAStore32_not_upstreamOp,
     a32_bmi2MA32_not_upstreamOp]
 
+/-- By hand rather than `upstream_guard`: its splitting does not reach the `Option.map` base of
+`VexMovAStoreY32`. -/
+theorem vexStoreY_not_upstreamOp : ∀ i, Sim.VexStoreY.S_vexStoreY i → upstreamOpB i = false := by
+  rintro _ (⟨a, mA, rfl | rfl⟩ | ⟨a, mA, rfl | rfl⟩ | ⟨a, bo, ix, e, rfl | rfl⟩ |
+    ⟨a, bo, ix, e, rfl | rfl⟩) <;> (try cases bo) <;> rfl
+
 theorem C_not_upstreamOp : ∀ i, S_C i → upstreamOpB i = false := by
   intro i h
   unfold S_C at h
@@ -170,6 +180,7 @@ theorem C_not_upstreamOp : ∀ i, S_C i → upstreamOpB i = false := by
     vpadddMem_not_upstreamOp,
     bmi2_not_upstreamOp,
     addrAnyX_not_upstreamOp,
-    vexA_not_upstreamOp, addrAny32X_not_upstreamOp]
+    vexA_not_upstreamOp, addrAny32X_not_upstreamOp,
+    vexStoreY_not_upstreamOp]
 
 end KrakenRefinement.Ext

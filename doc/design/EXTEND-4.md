@@ -1249,3 +1249,507 @@ The gate (`timeout 7200 lake build`; `test/headline/Axioms.lean`, only the three
   `decode_adx` with the `67` prefix and the address-size-32 operand lemmas of
   `Sim/Forms/BitCount32/`, roughly `Mem.lean` plus one decode lemma.
 * The hardware vectors ran on this AMD CPU only; no Intel CPU was tested.
+## Stage P4 as landed (the I-6 and I-7 translator fixes; `S_rot816X`, `S_rmwShiftNAll`, `S_vexStoreY`)
+
+Stage U1's regeneration at ACL2 master left I-6 and I-7 in place (hardware "before" runs below).
+Both defects are in the Sail translator, not in ACL2, so stage P4 fixed them there, as a patch
+that `scripts/regen-model.sh` reproduces, and proved the cells they blocked. `vendor/x86isa` was
+not edited by hand.
+
+| commit | what |
+|---|---|
+| `014d3fa` | `vendor/x86isa` regenerated with translator commit `f174cbd` (input sha256 `a0868a9a…`, vendored `334c1d3d…`); `vendor/translator/local.patch`, both `PROVENANCE` files, the per-file sha256 lists |
+| `57b17a1` | the proofs ported to the fixed model; the 19 statements that described the old defects removed (below) |
+| `094e2ad` | the new simulations: `S_rot816X`, `S_rmwShiftNAll`, `S_vexStoreY`, their classifiers, the hardware vectors `test/hw/r4-P4/{rot,ymm}` |
+| `6b2228e` | the three batches appended to `S_A`, `S_B`, `S_C`; witnesses; feature and upstream-operation guards; the two narrowed I-7 guards |
+| `42ed7d3` | translator commit `1834cfa` (REGEN-2026-NOTES item 21 reworded; no change to the generated Sail); patch and provenance refreshed |
+| review round 1 | translator commit `43eafd7` (item 21 names PUSH Ev as well; no change to the generated Sail); patch (sha256 `95343b06…`) and provenance refreshed |
+
+The last commit (documentation, issues, this section, `test/hw/r4-P4/count.py`, the stale
+docstrings) follows these.
+
+### The two fixes (TCB items P4-a and P4-b of DESIGN §4.4)
+
+**I-6 → I-200: `rotate_left_bits` / `rotate_right_bits` rotate by `mod(places, width)`**
+(`translator/handwrittenSupport/prelude.sail`, REGEN-2026-NOTES item 20). The 2023 versions
+shifted by `places` and by `width - places`; for `places > width` that is a shift by a negative
+amount, not a rotation. x86isa rotates through `fast-rotate-left`/`-right`
+(`books/projects/x86isa/machine/instructions/rotates-spec.lisp:101, 277-279, 468, 654`), which
+are logically `rotate-left`/`rotate-right` and reduce `places` modulo the width
+(`books/centaur/bitops/rotate.lisp:73-81`). Intel SDM Vol. 2B, RCL/RCR/ROL/ROR, Operation:
+`tempCOUNT := (COUNT & COUNTMASK) MOD SIZE` (ROL/ROR), `(COUNT AND 1FH) MOD 9` / `MOD 17`
+(RCL/RCR at 8 / 16 bits). With the 5-bit count mask only the 8- and 16-bit rotates reach
+`places > width`; for `places ≤ width` the result is the same as before.
+
+**I-7 → I-201: `wme-size`'s value is `bits(256)`** (`translator/config_patterns.py`,
+`forced_argument_types`; item 21). It was forced to `bits(128)`. x86isa's guard is `(n256p val)`
+at `nbytes = 32` (`books/projects/x86isa/machine/top-level-memory.lisp:1026, 1046`), and the
+VEX.256 stores pass the full ymm value there. Intel SDM Vol. 2B, MOVUPS/MOVDQU/MOVAPS/MOVDQA,
+Operation, VEX.256 store form: `DEST[255:0] := SRC[255:0]`. The other callers write at most 16
+bytes and write the same bytes as before: most pass a value of at most 128 bits, now
+zero-extended to 256. Three callers now pass bits above 128 that were truncated away before:
+MOVS and ENTER's nested-frame copy pass `rme_size`'s 256-bit result unchanged, and PUSH Ev
+(`x86_push_ev`, FF /6) passes its 512-bit operand truncated to 256 bits instead of 128 (found by
+reading every `wme_size` hunk of the generated diff below). Each writes at most 8 bytes, and
+`wme_size` writes only the low `nbytes` bytes of its value. Item 21 said "every other caller
+passes a value of at most 128 bits"; commit `1834cfa` reworded it naming MOVS and ENTER, which
+still missed PUSH Ev (review round 1, R2-2); commit `43eafd7` adds it.
+
+The translator diff replaces 4 lines of `prelude.sail` by 6 and changes 1 line of `config_patterns.py` (`git -C
+TRANSLATOR show f174cbd`; it is the tail of `vendor/translator/local.patch`). Issues
+`issues/200-translator-rotate-mod-width/` and `issues/201-translator-wme-size-256/` hold
+ready-to-post texts with the patch, the citations and reproducers. They are **not posted**. I-6
+and I-7 are already filed upstream (rems-project/sail-x86-from-acl2#8 and #9, README "Bugs
+found"), so the texts are worded as the fixes for those two.
+
+**The diff of the generated Lean** (`git diff -U0 cb9cf48 014d3fa -- vendor/x86isa/Out`, 8 files,
+43 insertions, 40 deletions; `index`/`diff --git` lines dropped, each hunk header shortened to
+its function):
+
+```diff
+--- a/vendor/x86isa/Out/Bit.lean
++++ b/vendor/x86isa/Out/Bit.lean
+@@ -198 +198 @@ def x86_bts_0f_ab
+-      (bits_of_int (loghead_int 8 sailval) 128) inst_ac? { mem_ptr? := false })
++      (bits_of_int (loghead_int 8 sailval) 256) inst_ac? { mem_ptr? := false })
+@@ -282 +282 @@ def x86_btr_0f_b3
+-      (bits_of_int (loghead_int 8 sailval) 128) inst_ac? { mem_ptr? := false })
++      (bits_of_int (loghead_int 8 sailval) 256) inst_ac? { mem_ptr? := false })
+@@ -368 +368 @@ def x86_btc_0f_bb
+-      (bits_of_int (loghead_int 8 sailval) 128) inst_ac? { mem_ptr? := false })
++      (bits_of_int (loghead_int 8 sailval) 256) inst_ac? { mem_ptr? := false })
+--- a/vendor/x86isa/Out/DecodingAndSpecUtils.lean
++++ b/vendor/x86isa/Out/DecodingAndSpecUtils.lean
+@@ -566,2 +566,2 @@ def x86_operand_to_reg_mem
+-      (wme_size proc_mode operand_size addr seg_reg operand check_alignment?
+-        { mem_ptr? := memory_ptr? }))
++      (wme_size proc_mode operand_size addr seg_reg (Sail.BitVec.zeroExtend operand 256)
++        check_alignment? { mem_ptr? := memory_ptr? }))
+@@ -580 +580 @@ def x86_operand_to_mmx_mem
+-      (wme_size proc_mode 8 addr seg_reg (Sail.BitVec.zeroExtend operand 128) check_alignment?
++      (wme_size proc_mode 8 addr seg_reg (Sail.BitVec.zeroExtend operand 256) check_alignment?
+@@ -594 +594,2 @@ def x86_operand_to_xmm_mem
+-      (wme_size proc_mode operand_size addr seg_reg operand check_alignment? { mem_ptr? := false }))
++      (wme_size proc_mode operand_size addr seg_reg (Sail.BitVec.zeroExtend operand 256)
++        check_alignment? { mem_ptr? := false }))
+@@ -608 +609 @@ def x86_operand_to_zmm_mem
+-      (wme_size proc_mode operand_size addr seg_reg (bits_of_int operand 128) check_alignment?
++      (wme_size proc_mode operand_size addr seg_reg (bits_of_int operand 256) check_alignment?
+--- a/vendor/x86isa/Out/Exchange.lean
++++ b/vendor/x86isa/Out/Exchange.lean
+@@ -219 +219 @@ def x86_cmpxchg8b_16b
+-      (bits_of_int cx_bx 128) (← (alignment_checking_enabled_p ())) { mem_ptr? := false })
++      (bits_of_int cx_bx 256) (← (alignment_checking_enabled_p ())) { mem_ptr? := false })
+--- a/vendor/x86isa/Out/Prelude.lean
++++ b/vendor/x86isa/Out/Prelude.lean
+@@ -389,2 +389,3 @@ def rotate_left_bits
+-  let high := (x <<< places)
+-  let low := (x >>> (width -i places))
++  let placesMod := (mod places width)
++  let high := (x <<< placesMod)
++  let low := (x >>> (width -i placesMod))
+@@ -395 +396 @@ def rotate_left_int
+-  (assert (0 ≤b places) "prelude.sail:575.19-575.20")
++  (assert (0 ≤b places) "prelude.sail:576.19-576.20")
+@@ -404,2 +405,3 @@ def rotate_right_bits
+-  let low := (x >>> places)
+-  let high := (x <<< (width -i places))
++  let placesMod := (mod places width)
++  let low := (x >>> placesMod)
++  let high := (x <<< (width -i placesMod))
+@@ -410 +412 @@ def rotate_right_int
+-  (assert (0 ≤b places) "prelude.sail:593.19-593.20")
++  (assert (0 ≤b places) "prelude.sail:595.19-595.20")
+--- a/vendor/x86isa/Out/PushAndPop.lean
++++ b/vendor/x86isa/Out/PushAndPop.lean
+@@ -58 +58 @@ def x86_push_general_register
+-    (Sail.BitVec.zeroExtend sailval 128) (← (alignment_checking_enabled_p ()))
++    (Sail.BitVec.zeroExtend sailval 256) (← (alignment_checking_enabled_p ()))
+@@ -89 +89 @@ def x86_push_ev
+-    (Sail.BitVec.truncate e 128) (← (alignment_checking_enabled_p ())) { mem_ptr? := false })
++    (Sail.BitVec.truncate e 256) (← (alignment_checking_enabled_p ())) { mem_ptr? := false })
+@@ -115 +115 @@ def x86_push_i
+-    (bits_of_int (loghead_int (ash_left_int operand_size 3) (BitVec.toInt imm)) 128)
++    (bits_of_int (loghead_int (ash_left_int operand_size 3) (BitVec.toInt imm)) 256)
+@@ -153 +153 @@ def x86_push_segment_register
+-    (Sail.BitVec.zeroExtend sailval 128) (← (alignment_checking_enabled_p ()))
++    (Sail.BitVec.zeroExtend sailval 256) (← (alignment_checking_enabled_p ()))
+@@ -281 +281 @@ def x86_pushf
+-    (Sail.BitVec.zeroExtend eflags 128) (← (alignment_checking_enabled_p ()))
++    (Sail.BitVec.zeroExtend eflags 256) (← (alignment_checking_enabled_p ()))
+@@ -343 +343 @@ def x86_pusha
+-  (wme_size proc_mode operand_size rsp_var 2 (Sail.BitVec.zeroExtend eax_ax 128) check_alignment?
++  (wme_size proc_mode operand_size rsp_var 2 (Sail.BitVec.zeroExtend eax_ax 256) check_alignment?
+@@ -348 +348 @@ def x86_pusha
+-  (wme_size proc_mode operand_size rsp_var 2 (Sail.BitVec.zeroExtend ecx_cx 128) check_alignment?
++  (wme_size proc_mode operand_size rsp_var 2 (Sail.BitVec.zeroExtend ecx_cx 256) check_alignment?
+@@ -352 +352 @@ def x86_pusha
+-  (wme_size proc_mode operand_size rsp_var 2 (Sail.BitVec.zeroExtend edx_dx 128) check_alignment?
++  (wme_size proc_mode operand_size rsp_var 2 (Sail.BitVec.zeroExtend edx_dx 256) check_alignment?
+@@ -356 +356 @@ def x86_pusha
+-  (wme_size proc_mode operand_size rsp_var 2 (Sail.BitVec.zeroExtend ebx_bx 128) check_alignment?
++  (wme_size proc_mode operand_size rsp_var 2 (Sail.BitVec.zeroExtend ebx_bx 256) check_alignment?
+@@ -360 +360 @@ def x86_pusha
+-  (wme_size proc_mode operand_size rsp_var 2 (Sail.BitVec.zeroExtend esp_sp 128) check_alignment?
++  (wme_size proc_mode operand_size rsp_var 2 (Sail.BitVec.zeroExtend esp_sp 256) check_alignment?
+@@ -364 +364 @@ def x86_pusha
+-  (wme_size proc_mode operand_size rsp_var 2 (Sail.BitVec.zeroExtend ebp_bp 128) check_alignment?
++  (wme_size proc_mode operand_size rsp_var 2 (Sail.BitVec.zeroExtend ebp_bp 256) check_alignment?
+@@ -368 +368 @@ def x86_pusha
+-  (wme_size proc_mode operand_size rsp_var 2 (Sail.BitVec.zeroExtend esi_si 128) check_alignment?
++  (wme_size proc_mode operand_size rsp_var 2 (Sail.BitVec.zeroExtend esi_si 256) check_alignment?
+@@ -372 +372 @@ def x86_pusha
+-  (wme_size proc_mode operand_size rsp_var 2 (Sail.BitVec.zeroExtend edi_di 128) check_alignment?
++  (wme_size proc_mode operand_size rsp_var 2 (Sail.BitVec.zeroExtend edi_di 256) check_alignment?
+--- a/vendor/x86isa/Out/String0.lean
++++ b/vendor/x86isa/Out/String0.lean
+@@ -88,2 +88,2 @@ def x86_movs
+-      (wme_size proc_mode operand_size (Sail.BitVec.truncate dst_addr 64) 0
+-        (Sail.BitVec.truncate src 128) inst_ac? { mem_ptr? := false })
++      (wme_size proc_mode operand_size (Sail.BitVec.truncate dst_addr 64) 0 src inst_ac?
++        { mem_ptr? := false })
+@@ -380 +380 @@ def x86_stos
+-        (Sail.BitVec.zeroExtend al_ax_eax_rax 128) inst_ac? { mem_ptr? := false })
++        (Sail.BitVec.zeroExtend al_ax_eax_rax 256) inst_ac? { mem_ptr? := false })
+--- a/vendor/x86isa/Out/Subroutine.lean
++++ b/vendor/x86isa/Out/Subroutine.lean
+@@ -80,2 +80,2 @@ def x86_call_e8_op_en_m
+-        (Sail.BitVec.zeroExtend (Sail.BitVec.zeroExtend (Sail.BitVec.truncate next_rip 16) 32) 128)
+-      else (Sail.BitVec.zeroExtend (Sail.BitVec.truncate next_rip 32) 128))
++        (Sail.BitVec.zeroExtend (Sail.BitVec.zeroExtend (Sail.BitVec.truncate next_rip 16) 32) 256)
++      else (Sail.BitVec.zeroExtend (Sail.BitVec.truncate next_rip 32) 256))
+@@ -152 +152 @@ def x86_call_ff_2_op_en_m
+-      (Sail.BitVec.zeroExtend (Sail.BitVec.truncate next_rip 32) 128) check_alignment?
++      (Sail.BitVec.zeroExtend (Sail.BitVec.truncate next_rip 32) 256) check_alignment?
+@@ -156 +156 @@ def x86_call_ff_2_op_en_m
+-      (Sail.BitVec.zeroExtend (Sail.BitVec.truncate next_rip 16) 128) check_alignment?
++      (Sail.BitVec.zeroExtend (Sail.BitVec.truncate next_rip 16) 256) check_alignment?
+@@ -267,2 +267,2 @@ def x86_enter_copy_nested_frame_pointers_fuel
+-          (wme_size proc_mode (← (member_check_1_2_4_6_8_10_16_32 operand_size)) rsp_var 2
+-            (Sail.BitVec.truncate sailval 128) check_alignment? { mem_ptr? := false })
++          (wme_size proc_mode (← (member_check_1_2_4_6_8_10_16_32 operand_size)) rsp_var 2 sailval
++            check_alignment? { mem_ptr? := false })
+@@ -304 +304 @@ def x86_enter
+-  (wme_size proc_mode operand_size rsp_var 2 (Sail.BitVec.zeroExtend rbp_var 128) check_alignment?
++  (wme_size proc_mode operand_size rsp_var 2 (Sail.BitVec.zeroExtend rbp_var 256) check_alignment?
+@@ -323 +323 @@ def x86_enter
+-          (bits_of_int (loghead_int (ash_left_int operand_size 3) (BitVec.toInt frame_temp)) 128)
++          (bits_of_int (loghead_int (ash_left_int operand_size 3) (BitVec.toInt frame_temp)) 256)
+--- a/vendor/x86isa/Out/TopLevelMemory.lean
++++ b/vendor/x86isa/Out/TopLevelMemory.lean
+@@ -534 +534 @@ def undefined_struct_wme_size
+-def wme_size (proc_mode : proc_mode) (nbytes : Nat) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sailval : (BitVec 128)) (check_alignment? : Bool) (keywords : struct_wme_size) : SailM Unit := do
++def wme_size (proc_mode : proc_mode) (nbytes : Nat) (eff_addr : (BitVec 64)) (seg_reg : Nat) (sailval : (BitVec 256)) (check_alignment? : Bool) (keywords : struct_wme_size) : SailM Unit := do
+```
+
+The `Prelude.lean` hunks are the fix and the moved `prelude.sail` line numbers in the two assert
+strings. Every other hunk is a `wme_size` call: its argument is now 256 bits wide.
+`doc/evidence/model-postprocess.diff` (generated input against `vendor/x86isa`) is regenerated:
+only the two assert line numbers, hunk offsets and timestamps moved; it still has 192 `+`/`-`
+lines other than file headers.
+
+### Reproduction
+
+`scripts/regen-model.sh` from a `git archive` of `42ed7d3`, with the translator cloned from the
+local `/home/devops/riscv-fuzz/sail-x86-from-acl2` (`TRANSLATOR_UPSTREAM`) and stage U1's ACL2
+build (`7b6e9d0703`), printed (`RUN/logs/regen-clean2.log`; the same four lines at `6b2228e`,
+`RUN/logs/regen-clean.log`):
+
+```
+sail sha256     b58f944036ff6b47a78f1e233a662e496eb3a9997efd1203177e349f38991375 (vendor/translator/PROVENANCE: b58f944036ff6b47a78f1e233a662e496eb3a9997efd1203177e349f38991375)
+input sha256    a0868a9a56de5b09db50e54ed90b56dd0e7d8946cfa1a48b2e4e47a5522fff37 (vendor/x86isa/PROVENANCE: a0868a9a56de5b09db50e54ed90b56dd0e7d8946cfa1a48b2e4e47a5522fff37)
+vendored sha256 334c1d3df3814d0f806fbef227efaaefb9cbabe3bd2a3f34569062cf571dd4dd (vendor/x86isa/PROVENANCE: 334c1d3df3814d0f806fbef227efaaefb9cbabe3bd2a3f34569062cf571dd4dd)
+REPRODUCED: vendor/x86isa/Out and Out.lean byte-for-byte
+```
+
+Review round 1 (translator `43eafd7`, `local.patch` sha256 `95343b06…`, documentation only): the
+same command from a `git archive` of `ea6871d` printed the same three sha256 lines and
+"REPRODUCED: vendor/x86isa/Out and Out.lean byte-for-byte", exit 0 (`RUN/logs/regen-clean3.log`).
+
+### Hardware vectors, before and after (`test/hw/r4-P4/`; AMD EPYC 9254, Zen 4)
+
+"Before" is the model of the base `cb9cf48` (stage U1's), run from a copy of the base
+(`RUN/base`); "after" is this stage's model. Kraken is the same in both.
+
+* **Rotates** (`rot/`: `gen.py` writes `cases.tsv`, `run.sh` runs model, Kraken and the CPU
+  through the ptrace runner). `rol`/`ror`/`rcl`/`rcr` × 8/16 bits × register/memory (`8(%rdi)`) ×
+  `imm8`/`cl`: 32 cells, every masked count 0..31 and the count bytes 32, 33, 40, 41, 48, 49, 63,
+  64, 255, two values each, 2,624 vectors. Tag `in`: masked count within the rotation width;
+  `out`: above it.
+  * before (`run-before.out`): `in` 1,216 agree; `out` 1,356 MODEL WRONG and 52 agree (the
+    old shift happened to give the rotation). Kraken equals the CPU in every vector.
+  * after (`run.out`): 2,624 agree.
+  * `mutate.out`: `hw.py compare --mutate store|flag` on the after run classes every mutated
+    vector MODEL WRONG (1,112 store mutations, 2,624 flag mutations), so the comparison is not
+    vacuous.
+* **Rotates on memory at the other addressing modes** (`rotmodes/`, added in a second pass;
+  `gen.py`, `run.sh` as `rot/`). The memory cells of `S_rmwShiftNAll` at the ten operand shapes of
+  `test/hw/t5/gen.py`: rip-relative, base-less absolute and three base-less indexed shapes at
+  address size 64, and the five address-size-32 shapes (`a32b`, `a32i`, `a32n`, `a32x`, `a32xx`).
+  `a32b` is `(%edi)` (T5's 64-bit shape), not T5's `0x3(%edi)`: bytes 3.. of the GOT slot are
+  zero, so rotations there were trivial and the old model agreed on most of them (both runs below
+  use `(%edi)`).
+  `rol`/`ror`/`rcl`/`rcr` × 8/16 bits × `imm8`/`cl` × 10 modes, count 3 (`in`) and the counts
+  9, 10, 13, 17, 18, 24, 31, 41, 63, 255 whose masked value is above the width (`out`), CF 0 and 1:
+  2,640 vectors (320 `in`, 2,320 `out`).
+  * before (`run-before.out`, the base's model from `RUN/base`): `in` 320 agree; `out` 1,962
+    MODEL WRONG and 358 agree. Kraken equals the CPU in every vector. Each of the 160 (mode ×
+    op × width × count kind) pairs has at least one MODEL WRONG `out` vector, so every pair
+    separates the fixed model from the old one (per mode 190-204 MODEL WRONG of 232 `out`).
+  * after (`run.out`): 2,640 agree; every (op × width × count kind) cell has an agreeing `out`
+    vector at each of the ten modes.
+  * `mutate.out`: 2,480 store mutations and 2,640 flag mutations, every one caught (the 160
+    store-not-applicable vectors leave memory unchanged).
+  * Limit: no vector has masked count 1 (the `in` count is 3, the `out` counts at least 9), so OF
+    is undefined in every vector of this suite and the flag self-test never mutates OF. OF at count
+    1 on these operand shapes rests on T5's run and on `rot/` (register and `8(%rdi)`).
+* **VEX.256 stores** (`ymm/run.sh` reruns the three suites with ymm-store vectors and counts their
+  ymm-store rows per class):
+
+  | suite | ymm stores before | after |
+  |---|---|---|
+  | `test/hw/vex/mem` (E15, `vmovups`/`vmovdqu`) | 108 `I-7` | 108 agree |
+  | `test/hw/t2/vec` (T2, `vmovaps`/`vmovdqa`, address size 64) | 28 `I-7`, 28 `gp-I9` | 28 agree, 28 `gp-I9` |
+  | `test/hw/t2/a32` (T2, address size 32) | 20 `I-7`, 20 `gp-I9` | 20 agree, 20 `gp-I9` |
+
+  `I-7` is the checkers' class for CPU = Kraken while the model writes the low 16 bytes and 16
+  zero bytes. `gp-I9` is a misaligned `vmovaps`/`vmovdqa`: CPU #GP, Kraken `gp_unaligned` (its
+  step is `False`, so the simulation holds vacuously), the model completes (I-9, unchanged). The
+  suites' totals after: `vex/mem` 432 agree; `t2/vec` 556 agree, 84 `gp-I9`; `t2/a32` 710 agree,
+  90 `gp-I9`; 0 FAIL in each, and each self-test still fails every case.
+**Full rerun.** Every suite under `test/hw` (45 of them, `r4-P4` excluded) was rerun against
+this model with U1's runner (`RUN/hwrerun.sh`, outputs `RUN/hwall/`), and its summary lines
+compared with U1's run on the old model (`RUN/hwcmp.py` -> `RUN/logs/hwcmp.txt`, committed as
+`test/hw/r4-P4/hwcmp.txt` with the per-suite exit codes). All 45 exited 0.
+44 have a U1 baseline (`r4-U1` has none; its run reports 10,000 agree and 1,000 agree-#UD of
+11,000, self-test failing every case). 38 are unchanged. Of these, 33 write output byte-identical
+to the committed file; `t4/issues` rewrites `i110.out`/`i111.out` identically; `extmisc`'s output
+equals `test/hw/s3/rerun-extmisc.out`, its stored run on the current model (its `run.out` is the
+lean-sail v6 run kept as I-8's evidence, as `run.sh` says); `s6` and `s6/hint` differ only in
+dictionary print order and `t1` only in its per-shard `vectors:` lines (another parallelism).
+This run's `r4-U1` output also has gen.py's stderr line (stderr was captured), and the committed
+file has the optional old-model section (`OLD_REPO` argument, not given here); the current-model
+section is identical. The 6 that changed only moved from a
+model disagreement to agreement:
+
+| suite | before (U1) | after |
+|---|---|---|
+| `repro` | 6 `MODEL WRONG` (`rolb $9`, `rorb $9`, `rolw $17`, `rorw $255`, `rolb %cl`, `rorw %cl`) | 6 agree |
+| `rot816` | 481 agree, 247 `MODEL WRONG` (all `-out`: `rol`/`ror`/`rcl`/`rcr` × 8/16) | 728 agree |
+| `s4` | 1,442 agree, 90 `MODEL WRONG` (all `out`, narrow rotates) | 1,532 agree |
+| `t2/a32` | 690 agree, 90 `gp-I9`, 20 `I-7` | 710 agree, 90 `gp-I9` |
+| `t2/vec` | 528 agree, 84 `gp-I9`, 28 `I-7` | 556 agree, 84 `gp-I9` |
+| `vex/mem` | 324 agree, 108 `I-7` | 432 agree |
+
+No agree count fell; no suite outside the narrow rotates and the ymm
+stores changed a summary line. The six suites' committed outputs (`repro/repro.out`,
+`rot816/run.out` and `cmp.jsonl.gz`, `s4/run.out`, `cmp.jsonl.gz` and `mutate.out`,
+`t2/vec/run.out`, `t2/a32/run.out`, `vex/mem/run_vexmem.out`) are replaced by this run's, so
+each `run.sh` reproduces its stored file on this model. Labels that still described the defects as
+current were reworded and the affected text regenerated from this run's stored work files (no
+hardware rerun): `rot816/run.sh` calls the `-out` vectors "above-width (-out, in S_rot816X since the
+I-6 fix)", no longer "excluded ... by coincidence of values"; `check_vexmem.py`'s summary and
+docstring and `check_t2.py`'s docstring call `I-7` the pre-fix model's class, now expected empty;
+`repro/native.c` labels its hard-coded model column "pre-fix model" (`repro.out` rerun).
+
+### What is proved
+
+Three batches, each with a classifier (light: Kraken only) and its soundness theorem, an
+embedding into the extended set, a classified and encoded test program, a rejects test, a witness
+through the headline, feature bounds and an upstream-operation guard (recipes of
+`Ext/UpstreamOps.lean` and `Features/`).
+
+| batch (appended to) | forms | predicate / simulation |
+|---|---|---|
+| `Sim.Rot816X.S_rot816X` (`S_B`) | `rol`/`ror`/`rcl`/`rcr` of `r8` (low bytes) or `r16`, by any `imm8` or by `cl`, any address size: 16 forms | `Sim/Forms/Rot816X/Forms.lean`; `instrSim_rot816X` |
+| `Sim.Rmw.S_rmwShiftNAll` (`S_A`) | the 8/16-bit group 2 on memory with any count; address size 64 with any operand, 32 with a base register or none | `SopMNAnyP AnyCount`, `SopMNAny32P AnyCount` (`Sim/Forms/RmwShiftNAll.lean`); `instrSim_rmwShiftNAll` |
+| `Sim.VexStoreY.S_vexStoreY` (`S_C`) | `vmovups`/`vmovdqu`/`vmovaps`/`vmovdqa [m], ymm`; address size 64 with any operand, 32 with a base register or none | `VexMovStoreYAny`, `VexMovAStoreYAny`, `VexMovStoreY32`, `VexMovAStoreY32` (`Sim/Forms/VexStoreY/Rows*.lean`); `instrSim_vexStoreY` |
+
+How:
+
+* **Rotates on registers.** `Model/Forms/Rot816/SpecAll.lean`: the model's rotate specs at every
+  count (`rol_bits8_all` … `rcr_bits16_all` from `Model/Lib/Rotate.lean`, and the `*_spec_ge2_all`
+  lemmas without E7's count bound). `Sim/Forms/Rot816/SimAll.lean`: E7's eight simulations without
+  their bound hypothesis (`*_sim_all`). `Rot816X/Forms.lean` assembles the 16 forms, the imm8 ones
+  from E7's start lemma, the `cl` ones from `NarrowShift.Start`'s.
+* **Rotates on memory.** T5's two narrow group-2 simulations are now stated through a
+  bound-generic theorem: `instrSim_sopMNAnyB` / `instrSim_sopMNAny32B` take a count predicate `N`,
+  a bound `B` with `hN : N c → masked count ≤ B` and the agreement `SAgreeNB B o w`
+  (`Sim/Forms/Rmw/ShiftAgreeNB.lean`, `SAgreeN o w = SAgreeNB (nBound o w) o w` by `rfl`).
+  `instrSim_sopMNAny` and `instrSim_sopMNAny32` keep their statements and are now one-line
+  instances. `sagreeNB_all` proves the agreement at bound 31 for all seven operations from the
+  fixed specs; `S_rmwShiftNAll` uses it with `AnyCount`.
+* **VEX.256 stores.** `Model/Forms/Vex/StoreY.lean` (address size 64) and `StoreY67.lean`
+  (address size 32): `vmov_b_mem_run_y`, `vmova_b_mem_run_y` and the `_y67` twins, the model's
+  store handler at VEX.L = 1, ending in `wrN 32 σ.mem ea (ymmVal Z reg)`. `Sim/Forms/VexStoreY/Bridge.lean`:
+  the 32-byte versions of the 16-byte store bridge (`storeAvx_all256`, `MemAgree.store32`,
+  `R.of_store32`, `sim_store32_rip`). For `vmovaps`/`vmovdqa` Kraken checks 32-byte alignment; a
+  misaligned address makes its step `False`, the aligned case is the same proof.
+
+**Witnesses** (each applies the headline to a Kraken run whose step is not `False`):
+
+* `Ext/Rot816XWitness.lean`: `headline_ext_rolcl8_witness` (`rol al, cl`, cl = 9, al 0x81 → 0x03)
+  and `headline_ext_ror8x_witness` (`ror bl, 9`, bl 0x01 → 0x80), both at counts above the width;
+* `Ext/RmwShiftNAllWitness.lean`: `headline_ext_rolClMem_witness` (`rol byte [rsi], cl`, cl = 9,
+  stores 2 over 1);
+* `Ext/VexStoreYWitness.lean`: `headline_extX_vexStoreY_witness` (`vmovups [rsi], ymm2`, zmm2 with
+  `deadbeef` at bits 300-331 and bytes `01..20` low, over 32 bytes `ee`: all 32 bytes become
+  `01..20`);
+* `Ext/VexStoreYAWitness.lean`: `headline_extX_vexStoreYA_witness`, the same
+  store by the aligned `vmovaps [rsi], ymm2` (`c5 fc 29 16`; Kraken's step checks alignment and
+  0x600000 is 32-aligned), and `headline_extX_vexStoreYD_witness`, by `vmovdqa [esi], ymm2` at
+  address size 32 (`67 c5 fd 7f 16`), so the aligned and the address-size-32 rows each have a
+  kernel-checked run whose Kraken step is not `False`.
+
+The test programs `rot816XProg` (16 forms), `rmwShiftNAllProg` (7) and `vexStoreYProg` (8) are
+checked against their classifiers and the encoder (`*_classified`, `*_encodes`) and the rejects
+lemmas check the neighbours left out (`rot816XB_rejects`: memory destinations, `ah`/`bh`, 32-bit
+forms; `rmwShiftNAllB_rejects`: a `rip` base at address size 32, address size 16, registers, 32-
+and 64-bit widths, the shifts; `vexStoreYB_rejects`: a `rip` base at address size 32, address
+size 16, a memory source, xmm and zmm stores, the load direction).
+
+**Upstream operations.** `vmovaps`/`vmovdqa` are operations upstream Kraken added after the fork,
+so `upstreamOpB` must not flag the proved ymm stores: `upstreamOpM` gains
+`.avx .W64 .W256 (.vmovaps|.vmovdqa (.mem _) (.avx (.ymm _)))` among its `false` arms and
+`a32ProvedB` the four address-size-32 ymm-store arms (no base, base register).
+`vexStoreY_not_upstreamOp` is by cases (as `xchg_not_upstreamOp`: `upstream_guard` does not split
+the `Option.map` base); `rot816X_not_upstreamOp` and `rmwShiftNAll_not_upstreamOp` are by
+`upstream_guard`.
+
+**Features.** `feat_rot816X`, `feat_rmwShiftNAll`: `⊆ []`; `feat_vexStoreY`:
+`⊆ [.avx, .avx512f, .avx512vl]`, `feat_vexStoreY_low`: `⊆ [.avx]`. The set-level bounds
+(`features_C`, `features_C_low`, `features_ext*`) are unchanged.
+
+The proofs use the state predicate only through the lemmas the existing store and rotate proofs
+use (`UserMode64`'s `app_view`, `seg_hidden_attrs`, `log_register_writes` fields in the new
+model lemmas); none reads its CR4 or XCR0 fields.
+
+### Counts (EXTEND-ABC §1.7)
+
+Command: `python3 -I test/hw/r4-P4/count.py` (output `test/hw/r4-P4/count.out`). It reads the
+three classifiers' pattern lines (each classifier has a soundness theorem) and maps each to its
+cell; "extended" marks a cell the base proved at some counts (E7's `S_rot816`, S4's `S_rmwShiftN`,
+T5's `S_rmwShiftNAny{,32}`: a literal count within the rotation bound).
+
+* **New cells: 20.** `S_rot816X` 8 (the narrow rotates of a register by `cl`), `S_rmwShiftNAll` 8
+  (the narrow rotates of memory by `cl`), `S_vexStoreY` 4 (`vmovups`/`vmovdqu`/`vmovaps`/`vmovdqa
+  [m256], ymm`). In §1.7's table these are the 8 "narrow rotates by `cl`" of the shifts row, 8 of
+  its 56 memory cells, and the 2 `[m256], ymm` stores of the `vmovups vmovdqu` row; `vmovaps` /
+  `vmovdqa` are group E operations (§1.6).
+* **Cells extended to every count: 16**, the narrow rotates by `imm8` on a register (8) and on
+  memory (8), which were proved only within the bound.
+* **Address size 32: 40 (cell, mode) variants** (base register, no base), 24 of them new (the
+  rotates by `cl` on memory 16, the ymm stores 8) and 16 the `imm8` memory rotates extended to
+  every count. The address-size-64 memory cells are proved with every operand (rip-relative and
+  base-less included).
+
+### Statement changes
+
+`RUN/tools/stmtdiff.py . cb9cf48 HEAD` (stage U1's tool, `run-U1/tools/stmtdiff.py`; output
+`RUN/logs/stmtdiff.txt`): base 10,316 declarations, head 10,543; changed 8, missing 19, added 246.
+
+* **Changed 8.** The set definitions `S_A`, `S_B`, `S_C` (one appended disjunct each); the
+  Boolean guards `upstreamOpM` and `a32ProvedB` (arms added, above); and three guard theorems whose
+  old statement became false because a set grew, each replaced by a narrower true one:
+  * `not_extX_ymm_store` (`Ext/VexI7.lean`): was "no W256 `vmovups`/`vmovdqu` with a memory
+    destination is in `S_extX`"; now the same conclusion under the hypothesis
+    `(∃ m', src = .mem m') ∨ (aw ≠ .W64 ∧ (aw ≠ .W32 ∨ m.base = some .rip))`: a memory source
+    stays excluded at every address size, a ymm source at address size 16 or 8 and with a `rip`
+    base at 32.
+  * `not_extX_vmova_out` and `not_extX_upstream_ops`: their first two conjuncts (the `vmovaps` /
+    `vmovdqa` stores at W256) gain the same two hypotheses. The other conjuncts are unchanged.
+    The narrowed conjuncts are now implied by the address-size conjuncts next to them; they are
+    kept so that the conjunct count and order stay the same.
+* **Missing 19: statements that described the defects and are false for the fixed model**
+  (commit `57b17a1`): the 16 `*_allOnes_ne` / `*_exact_iff` of `Sim/Forms/Rot816/Excluded.lean`
+  (the bound of `S_rot816` was exact: the all-ones operand differed at every larger count),
+  `store_ignores_upper` and `i7_store_step` (`Model/Forms/Vex/StoreI7.lean`: the store step
+  dropped the upper 128 bits), and `model_rol8_9` (`test/c2-aluImm/RolI8Finding.lean`: the model
+  gave 0 for `rol al, 9` on 0x80). They were removed; the eight `*_exact_iff` have no counterpart
+  (none is possible). The fixed behaviour is stated by the 16 bound-free rotate lemmas `*_all`
+  (`Model/Forms/Rot816/SpecAll.lean`), by `vmov_b_mem_run_y`/`vmova_b_mem_run_y`
+  (`Model/Forms/Vex/StoreY.lean`: the store step writes all 32 bytes), and by
+  `model_rol8_9_fixed`. Their `Axioms.lean` lines went with them.
+* **Byte-identical but now coerced.** The store run lemmas whose statement passes a 128-bit value
+  to `wme_size` (e.g. the xmm stores, `MovStore`, `Push`) are textually unchanged; since
+  `wme_size` takes `BitVec 256`, the elaborated statement has a `setWidth 256` coercion there.
+  Their callers rewrite it with `zeroExtend128_256` (`Model/Mem64.lean`). No headline, witness or
+  `instrSim_*` statement changed.
+* **Added 246**: the new modules' declarations, the 3 `_not_upstreamOp` and 4 `feat_` lemmas,
+  `notVex_rot816X`, `notVex_rmwShiftNAll`, `instrSim_sopMNAnyB`/`32B`, `SopMNAnyP`/`32P`, and the
+  replacements above.
+
+Proof-only changes to existing files: `RmwAny/ShiftN.lean` and `RmwAny32/ShiftN.lean` (the
+bound-generic theorem). Both files' headers say they are generated by T5's tools; they had
+already been edited by hand before this stage and are edited by hand again (the tools are a
+record, not rerun).
+
+### Shared files (appends, and the guard narrowing above)
+
+`Ext/Set.lean`, `Ext/SetX.lean`, `HeadlineExt.lean`, `HeadlineExtX.lean` (imports, disjuncts,
+`instrSim` cases, `notVex_*` appended to `ext_not_vex`); `Ext/UpstreamOps/{A,BC}.lean` (lemmas and
+list entries); `Features/{A,BC,Sets}.lean`; `test/headline/Axioms.lean` (146 lines appended, plus
+the 25 imports, plus three `example` sections that instantiate the witnesses with the trivial
+choice source); `KrakenRefinement.lean` (24 imports). `Ext/UpstreamOps/Guard.lean` and
+`Ext/UpstreamOps.lean`, `Ext/VexI7.lean` change as described. No encoder file changed, so there
+are no new G-enc rows.
+
+### Gate
+
+The current head's results are the last paragraph of this section; the two paragraphs before it
+are superseded and kept as the record of the earlier commits.
+
+Superseded: the stage's check command, at `6b2228e` (`RUN/build-full.out`, `axioms-full.out`, `lockstep.out`):
+
+* `lake build`: "Build completed successfully (2047 jobs)";
+* `lake env lean test/headline/Axioms.lean`: 2,533 `ok` lines (the base's 2,387 plus 146), each
+  `[propext, Classical.choice, Quot.sound]` or fewer; nothing else after filtering;
+* `lake build Lockstep3 HwVec ModelSmoke`: "Build completed successfully (253 jobs)".
+
+Superseded: rerun at `2e80081` (after the docstring edits; `RUN/logs/final-build.out`, `final-axioms.out`,
+`final-lockstep.out`): `lake build` "Build completed successfully (2047 jobs)"; Axioms 2,533 `ok`
+lines, empty after filtering; `lake build Lockstep3 HwVec ModelSmoke` "Build completed
+successfully (253 jobs)". The commit after it changes only this document. The statement diff
+against `cb9cf48` (`run-U1/tools/stmtdiff.py`, `RUN/logs/stmtdiff-final.txt`) is unchanged from
+`6b2228e`: 8 changed, 19 missing, 246 added.
+
+Superseded: review round 1 (`0f003b8`; `RUN/logs/fix1-check.out`, `r1-axioms-full.out`): `lake build`
+"Build completed successfully (2049 jobs)"; Axioms 2,554 `ok` lines (one fewer for the dropped
+`store_value_full`, 22 more for `VexStoreYAWitness.lean`, plus its two `example` sections), empty
+after filtering; `lake build Lockstep3 HwVec ModelSmoke` "Build completed successfully (253
+jobs)". Statement diff (`RUN/logs/stmtdiff-r1.txt`): base 10,316, head 10,590; changed 8 (the
+same eight, `not_extX_ymm_store` restated as above), missing 19 (the same), added 293.
+
+Current head (review round 2, `288f0dc`, the last commit touching anything built;
+`RUN/logs/r2-check.out`, `r2-axioms-full.out`): `lake build` "Build completed successfully (2049
+jobs)"; `lake env lean test/headline/Axioms.lean`: 2,554 `ok` lines, empty after filtering;
+`lake build Lockstep3 HwVec ModelSmoke` "Build completed successfully (253 jobs)" (the two
+pre-existing module-system warnings). Statement diff against `cb9cf48`
+(`RUN/logs/stmtdiff-r2.txt`): base 10,316, head 10,585; changed 8, missing 19 (both as listed
+above), added 288.
+
+### Not done, and limits
+
+* **Hardware coverage of the new cells.** The rotate sweep `rot/` uses register destinations and
+  one memory operand (`8(%rdi)`, address size 64); `rotmodes/` (second pass) covers the
+  rip-relative, base-less and address-size-32 memory rotates at counts above the width, by `imm8`
+  and by `cl`. Shapes with a base register at address size 64 other than `8(%rdi)` have no vector
+  of their own above the width (T5 ran them within the bound). The ymm
+  stores are covered at every operand shape the three suites have (nine address-size-64 modes in
+  `vex/mem`, seven in `t2/vec`, the address-size-32 shapes of `t2/a32`).
+* **Not admitted:** the ymm stores at address size 16 or rip-relative at address size 32 (the
+  narrowed guards state this), and the high-byte rotates `ah`..`bh` (the decode lemmas cover the
+  low bytes only).
+* **Upstream:** the I-200/I-201 texts are not posted.
+* **Docs outside this stage's sections that are now stale (for the coordinator):**
+  * README "The extended instruction set", Coverage bullet: "Excluded on purpose because the model
+    is wrong there: 8- and 16-bit rotates … (I-6) and the ymm stores … (I-7)";
+  * README "Bugs found", rows I-6 and I-7 ("status"), and rows for I-200 / I-201 are not added;
+  * README Round 4, stage U1 bullet: "Issues I-1b, I-6, I-7, … are unchanged at ACL2 master"
+    (true of U1's model; P4 fixed I-6 and I-7);
+  * EXTEND-ABC §1.7 and §3.3/§3.5, EXTEND-2 "Stage S4 as landed": the exclusions are described as
+    current;
+  * DESIGN §7, the entries I-6 and I-7 (they name `store_ignores_upper`, `i7_store_step` and the
+    exactness lemmas, now removed), and the decision rows D-L and D-Q (static exclusion);
+  * `doc/evidence/hw-model.md`: presents I-6 as the only live model mismatch and the old counts of
+    the six suites above.

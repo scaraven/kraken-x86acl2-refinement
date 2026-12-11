@@ -1,20 +1,28 @@
 translator-commit: 0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf
 acl2-commit: 7b6e9d0703631f3a06a7639e6113acad5b34ced9
 sail-version: Sail 0.20.3
-sail-output-sha256: 75666166fddb7f5c76f048a60b0bdcbd8f615f80957450909f83c7caa1d247ae
+sail-output-sha256: b58f944036ff6b47a78f1e233a662e496eb3a9997efd1203177e349f38991375
 
 The pinned ACL2 -> Sail translator of vendor/x86isa (round 4 stage U1; closes I-3).
 
 upstream: https://github.com/rems-project/sail-x86-from-acl2 commit 0c6c023 (2024-11-29, "Update README.md")
-local.patch: git diff 0c6c023..195688b of the stage's translator worktree, sha256
-  f9d8f71f2b5d61ef4d07865a4bf013d822e4505d1f498f75f5b262bbc1c2ba70; three commits:
+local.patch: git diff 0c6c023..43eafd7 of the translator worktree, sha256
+  95343b061ea0b12958d680990e2a6bbc1c00834bf2ac48bd12900a6f02143399; six commits (the first three
+  are round 4 stage U1's local.patch, sha256 f9d8f71f...; the last three are stage P4's):
   5bbec24 the 2026 local changes as found, uncommitted, in /home/devops/riscv-fuzz/sail-x86-from-acl2
           (tracked diff sha256 edb7032f..., plus the untracked scripts-2026/ and
           translator/REGEN-2026-NOTES.md, which document every change);
   263b857 scripts-2026 made location-independent (ROOT, LOGDIR, output/ created, Lean output left
           in LOGDIR instead of copied into ../lean);
   195688b the legacy three-byte maps 0F 38 / 0F 3A translated (three-byte-opcodes-dispatch,
-          the cpuid-flag-fn transcription; REGEN-2026-NOTES item 18).
+          the cpuid-flag-fn transcription; REGEN-2026-NOTES item 18);
+  f174cbd two translator bugs fixed (round 4 stage P4): the hand-written rotate_left_bits /
+          rotate_right_bits rotate by places mod width (issue I-6, REGEN-2026-NOTES item 20), and
+          wme-size's forced value type is bits(256), not bits(128) (issue I-7, item 21);
+  1834cfa REGEN-2026-NOTES item 21 corrected (MOVS and ENTER pass rme-size's 256-bit value);
+          documentation only, the generated Sail is unchanged;
+  43eafd7 item 21 corrected again (PUSH Ev passes its operand truncated to 256 bits, not 128);
+          documentation only, the generated Sail is unchanged.
 nothreebyte.patch: git diff 0c6c023..263b857, sha256
   bb3f407470abbf3c80a2b474c5cec297546da8006e47432e87534d990ef4de71; the input of the
   intermediate import b40d1c4 (ACL2 master without three-byte dispatch). Not used by regen-model.sh.
@@ -34,6 +42,12 @@ reproduce (from the repository root):
   imports into WORKDIR/vendored and compares the generated Sail sha256, the input and vendored
   sha256 and every file with vendor/x86isa; prints REPRODUCED or MISMATCH. `--import` replaces
   vendor/x86isa instead.
-shown (2026-12-10): a clean clone of the local sail-x86-from-acl2 (TRANSLATOR_UPSTREAM) on the
+shown (2026-12-10, stage U1, before f174cbd): a clean clone of the local sail-x86-from-acl2 (TRANSLATOR_UPSTREAM) on the
   stage's ACL2 build printed sail 7566..47ae, input 5bffcc0e..33da, vendored 386786d4..d5d0,
   REPRODUCED (doc/design/EXTEND-4.md, "Stage U1 as landed").
+shown (2026-12-10, stage P4, at local.patch 151568a2...): a clean clone of the local
+  sail-x86-from-acl2 on the same ACL2 build, from a git archive of the stage's head, printed sail
+  b58f..1375, input a0868a9a..ff37, vendored 334c1d3d..d4dd, REPRODUCED (doc/design/EXTEND-4.md,
+  "Stage P4 as landed").
+shown (2026-12-11, stage P4 review round 1, at local.patch 95343b06...): the same, from a git
+  archive of ea6871d: the same three sha256s, REPRODUCED.

@@ -89,6 +89,7 @@ theorem features_A : ∀ i, S_A i → featuresNeeded i ⊆ [.bmi1, .lzcnt, .popc
     feat_p1a32,
     feat_p2BtcMR,
     feat_adx]
+    feat_rmwShiftNAll]
 
 theorem features_B : ∀ i, S_B i → featuresNeeded i ⊆ [] := by
   intro i h
@@ -96,7 +97,8 @@ theorem features_B : ∀ i, S_B i → featuresNeeded i ⊆ [] := by
   feat_cases [
     feat_rot816,
     feat_addr32,
-    feat_string]
+    feat_string,
+    feat_rot816X]
 
 theorem features_sse : ∀ i, Sse.S_sse i → featuresNeeded i ⊆ [] := feat_sse
 
@@ -115,7 +117,8 @@ theorem features_C :
     feat_bmi2,
     feat_addrAnyX,
     feat_vexA,
-    feat_addrAny32X]
+    feat_addrAny32X,
+    feat_vexStoreY]
 
 /-- With no VEX-form operation on registers 16-31, `S_C` needs at most BMI2, AVX and AVX2. -/
 theorem features_C_low :
@@ -132,7 +135,8 @@ theorem features_C_low :
     feat_bmi2,
     feat_addrAnyX_low,
     feat_vexA_low,
-    feat_addrAny32X_low]
+    feat_addrAny32X_low,
+    feat_vexStoreY_low]
 
 /-- `S_D` needs at most AVX, AVX2, SSSE3, SSE4.1, SHA, AVX512F and AVX512VL. -/
 theorem features_D :

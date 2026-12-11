@@ -105,7 +105,7 @@ theorem mov_store64_pf_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 6
   simp only [en, add_to_iptr_off σ pc L n hcL (by omega) hcn,
     check_instruction_length_ok (L + n) hLn hc0 hcn, is_some, Bool.false_eq_true, ↓reduceIte,
     run_bind, x86_operand_to_reg_mem, hm3, alignment_checking_enabled_p_run h, Bool.and_false,
-    run_pure, wme_size8_run h hrip hcea _ (seg_ok _), ev]
+    run_pure, zeroExtend128_256, wme_size8_run h hrip hcea _ (seg_ok _), ev]
   rw [write_iptr_run (σ := { σ with mem := wr64 σ.mem ea v }) hcn h.log_register_writes]
   rfl
 

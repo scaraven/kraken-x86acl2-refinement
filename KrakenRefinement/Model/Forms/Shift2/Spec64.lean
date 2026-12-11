@@ -1,4 +1,5 @@
 import KrakenRefinement.Model.Forms.Shift2.Grp2
+import KrakenRefinement.Model.Lib.Rotate
 
 /-!
 # Stage E3 (`S_shift2`): the 64-bit `sar`, `ror`, `rcl`, `rcr` specs, by count
@@ -163,25 +164,12 @@ theorem sar64_spec_ge2 (a : BitVec 64) (c : BitVec 6) (hc : 2 ≤ c.toNat) (f : 
 omit [SailChoice] in
 theorem rotate_left_bits_eqN {w : Nat} (a : BitVec w) (c : Nat) (hc : c < w) :
     rotate_left_bits a (w : Int) (c : Int) = a.rotateLeft c := by
-  simp only [rotate_left_bits]
-  rw [BitVec.rotateLeft_def, Nat.mod_eq_of_lt hc]
-  simp only [HShiftLeft.hShiftLeft, HShiftRight.hShiftRight]
-  rw [show -((w : Int) - (c : Int)) = Int.negSucc (w - c - 1) by
-    rw [Int.negSucc_eq]; omega]
-  simp only [show w - c - 1 + 1 = w - c by omega]
+  exact rotate_left_bits_natCast a c (by omega)
 
 omit [SailChoice] in
 theorem rotate_right_bits_eqN {w : Nat} (a : BitVec w) (c : Nat) (hc : c < w) :
     rotate_right_bits a (w : Int) (c : Int) = a.rotateRight c := by
-  simp only [rotate_right_bits]
-  rw [BitVec.rotateRight_def, Nat.mod_eq_of_lt hc]
-  simp only [HShiftLeft.hShiftLeft, HShiftRight.hShiftRight]
-  rw [show ((w : Int) - (c : Int)) = Int.ofNat (w - c) by rw [Int.ofNat_eq_natCast]; omega]
-  rcases Nat.eq_zero_or_pos c with rfl | hpos
-  · simp [BitVec.or_comm]
-  · rw [show -((c : Int)) = Int.negSucc (c - 1) by rw [Int.negSucc_eq]; omega]
-    simp only [show c - 1 + 1 = c by omega]
-    rw [BitVec.or_comm]
+  exact rotate_right_bits_natCast a c (by omega)
 
 omit [SailChoice] in
 theorem extractLsb_62 (r : BitVec 64) :

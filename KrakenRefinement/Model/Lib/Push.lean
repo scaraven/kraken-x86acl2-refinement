@@ -112,7 +112,7 @@ theorem push_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     check_instruction_length_ok n hn hc0 hcn, is_some, Bool.false_eq_true, ↓reduceIte,
     alignment_checking_enabled_p_run h,
     show Sail.BitVec.signExtend (Sail.BitVec.truncate (sp - 8#64) 48) 64 = sp - 8#64 from hsp8,
-    wme_size8_run h hrip hs 2 (by decide)]
+    zeroExtend256 v (by decide), zeroExtend128_256, wme_size8_run h hrip hs 2 (by decide)]
   have hz : (Sail.BitVec.zeroExtend v 128).setWidth 64 = v := by
     simp [Sail.BitVec.zeroExtend]
   have hlog' : (gprSet σ.regs .rsp (sp - 8#64)).get? .log_register_writes = some false := by

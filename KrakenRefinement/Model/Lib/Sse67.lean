@@ -187,7 +187,8 @@ theorem sse_store_mem_run67 {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
       x86_movdqa_from_xmm, x86_operand_to_xmm_mem, run_bind, xmmi_size16_run hz,
       select_segment_register_pf67 hseg hadr, hadr, BitVec.reduceBEq, hm3, t16, en, hip,
       hea, check_instruction_length_ok (L + n) hLn hc0 hcn, is_some, Bool.false_eq_true,
-      ↓reduceIte, run_pure, alignment_checking_enabled_p_run h, Bool.and_false, hw _ (seg_ok _)]
+      ↓reduceIte, run_pure, alignment_checking_enabled_p_run h, Bool.and_false, zeroExtend128_256,
+      hw _ (seg_ok _)]
     exact write_iptr_run (σ := { σ with mem := _ }) hcn h.log_register_writes
 
 /-- `paddd_mem_run` at address size 32 (`adr = 67`). -/

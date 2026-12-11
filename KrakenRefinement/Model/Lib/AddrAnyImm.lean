@@ -74,7 +74,7 @@ theorem movmi8_exec_run_k {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     add_to_iptr_off σ pc (L + n) 1 hcn (by decide) hcn1,
     check_instruction_length_ok (L + n + 1) hLn hc0 hcn1, is_some, Bool.false_eq_true, ↓reduceIte,
     run_bind, x86_operand_to_reg_mem, hm3, alignment_checking_enabled_p_run h, Bool.and_false,
-    run_pure, Int.reduceBEq, wme_size1_run h hrip hcea _ (seg_ok _), ev]
+    run_pure, Int.reduceBEq, zeroExtend128_256, wme_size1_run h hrip hcea _ (seg_ok _), ev]
   rw [write_iptr_run (σ := { σ with mem := wrN 1 σ.mem ea (rbAcc 1 f 1) }) hcn1
     h.log_register_writes]
 
@@ -120,7 +120,7 @@ theorem movmi16_exec_run_k {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     add_to_iptr_off σ pc (L + n) 2 hcn (by decide) hcn2,
     check_instruction_length_ok (L + n + 2) hLn hc0 hcn2, is_some, Bool.false_eq_true, ↓reduceIte,
     run_bind, x86_operand_to_reg_mem, hm3, alignment_checking_enabled_p_run h, Bool.and_false,
-    run_pure, Int.reduceBEq, wme_size2_run h hrip hcea _ (seg_ok _), ev]
+    run_pure, Int.reduceBEq, zeroExtend128_256, wme_size2_run h hrip hcea _ (seg_ok _), ev]
   rw [write_iptr_run (σ := { σ with mem := wrN 2 σ.mem ea (rbAcc 2 f 2) }) hcn2
     h.log_register_writes]
 
@@ -168,7 +168,7 @@ theorem movmi64_exec_run_k {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     check_instruction_length_ok (L + n + 4) hLn hc0 hcn4, is_some, Bool.false_eq_true, ↓reduceIte,
     run_bind, x86_operand_to_reg_mem, hm3, alignment_checking_enabled_p_run h, Bool.and_false,
     run_pure, Int.reduceBEq, show Int.toNat 8 = 8 from rfl,
-    wme_size8_run h hrip hcea _ (seg_ok _), ev]
+    zeroExtend128_256, wme_size8_run h hrip hcea _ (seg_ok _), ev]
   rw [write_iptr_run (σ := { σ with mem := wr64 σ.mem ea ((rbAcc 4 f 4).signExtend 64) }) hcn4
     h.log_register_writes]
 
@@ -214,7 +214,8 @@ theorem movmi32_exec_run_k {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     add_to_iptr_off σ pc (L + n) 4 hcn (by decide) hcn4,
     check_instruction_length_ok (L + n + 4) hLn hc0 hcn4, is_some, Bool.false_eq_true, ↓reduceIte,
     run_bind, x86_operand_to_reg_mem, hm3, alignment_checking_enabled_p_run h, Bool.and_false,
-    run_pure, Int.reduceBEq, Bool.and_false, wme_size4_run h hrip hcea _ (seg_ok _), ev]
+    run_pure, Int.reduceBEq, Bool.and_false, zeroExtend128_256,
+    wme_size4_run h hrip hcea _ (seg_ok _), ev]
   rw [write_iptr_run (σ := { σ with mem := wr32 σ.mem ea (rbAcc 4 f 4) }) hcn4
     h.log_register_writes]
 
@@ -277,7 +278,7 @@ theorem alu_ei_mem8_exec_run_k {σ : XState} (h : UserMode64 σ) {pc : BitVec 64
   cases hw7 : (n == 8 || n == 7)
   · simp only [Bool.false_eq_true, ↓reduceIte, x86_operand_to_reg_mem, hm3,
       alignment_checking_enabled_p_run h, Bool.and_false,
-      run_bind, run_pure, wme_size1_run h hrip hcea _ (seg_ok _)]
+      run_bind, run_pure, zeroExtend128_256, wme_size1_run h hrip hcea _ (seg_ok _)]
     have e5 : (Sail.BitVec.zeroExtend r 128).setWidth 8 = r.setWidth 8 := by
       apply BitVec.eq_of_toNat_eq
       simp [Sail.BitVec.zeroExtend]

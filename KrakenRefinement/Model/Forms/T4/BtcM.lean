@@ -100,7 +100,7 @@ local macro "btc_tail" n:num m:num : tactic => `(tactic| (
     (_update_rflagsbits_af (_update_rflagsbits_pf (_update_rflagsbits_cf f c) p) a) s) o =
     btFlags f c p a s o from fun _ _ _ _ _ => rfl]
   rw [alignment_checking_enabled_p_run (um_bt h hf _ _ _ _ _ _)]
-  simp only [Bool.and_false, run_pure]
+  simp only [Bool.and_false, run_pure, zeroExtend128_256]
   rw [Rep.wme_sizeN_run (um_bt h hf _ _ _ _ _ _) (by rw [get?_insert_ne (by decide)]; exact hrip)
     _ (by decide) hcea _ (seg_ok _)]
   simp only [run_bind]

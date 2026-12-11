@@ -1,8 +1,10 @@
 # Issue 7 (I-7): the x86isa model's VEX.256 store writes 128 bits and zeroes the rest
 
-Status: FOUND BY READING (`doc/design/EXTEND-ABC.md` §3.5, round-1 review). Its cause, the
-store step, is stated in Lean at stage E12 (below); CONFIRMED ON HARDWARE at stage E15 (below).
-Not filed anywhere.
+Status: FIXED LOCALLY in round 4 stage P4 (2026-12-10) by a translator patch, issue I-201
+(`issues/201-translator-wme-size-256/`, section "Round 4, stage P4" below). Before that: FOUND BY
+READING (`doc/design/EXTEND-ABC.md` §3.5, round-1 review); its cause, the store step, stated in
+Lean at stage E12 (below); CONFIRMED ON HARDWARE at stage E15 (below). Filed upstream as
+rems-project/sail-x86-from-acl2#9 (README "Bugs found"); the fix is drafted in I-201, not posted.
 
 ## The defect
 
@@ -54,3 +56,29 @@ set; the register seeds have non-zero upper halves, `EmitVexMem.lean` `seedVal`)
 = Kraken = the 32-byte store, the model writes the low 16 bytes of the register and then 16 zero
 bytes. The checker's self-test (the same results checked against a wrong expectation) fails all
 432, so the comparison is not vacuous.
+
+## Round 4, stage P4: fixed in the translator (2026-12-10)
+
+The cause is in the translator, not in ACL2: `config_patterns.py` forced `wme-size`'s `val` to
+`bits(128)`, while x86isa's guard accepts 256 bits at `nbytes = 32`. Stage P4 forces `bits(256)`
+(`vendor/translator/local.patch`, commit `f174cbd`, REGEN-2026-NOTES item 21, wording corrected in
+`1834cfa` and `43eafd7`; the upstream-ready text is I-201). `scripts/regen-model.sh` reproduces the regenerated
+`vendor/x86isa` byte-for-byte; the generated-Lean diff is in `doc/design/EXTEND-4.md` ("Stage P4
+as landed"): `wme_size`'s parameter becomes `BitVec 256`, the VEX.256 store passes
+`bits_of_int operand 256`, and every other caller passes the same low bits as before.
+
+* **Hardware** (`test/hw/r4-P4/ymm/`: the suites `vex/mem`, `t2/vec`, `t2/a32` rerun): before the
+  fix the 156 ymm-store vectors that complete on the CPU are all class `I-7` (108 + 28 + 20); after
+  it all 156 agree. The 48 misaligned `vmovaps`/`vmovdqa` ymm-store vectors stay `gp-I9` (CPU #GP,
+  Kraken `gp_unaligned`, model completes; issue I-9, unchanged and outside this fix).
+* **Lean.** `store_ignores_upper` and `i7_store_step` (`Model/Forms/Vex/StoreI7.lean`, stage E12)
+  are false for the fixed model and were removed. `Model/Forms/Vex/StoreY.lean` states the model's VEX.256 store
+  (`vmov_b_mem_run_y`, `vmova_b_mem_run_y`, and the address-size-32 twins in `StoreY67.lean`): it
+  writes `wrN 32` of the full ymm register. The batch `S_vexStoreY` (`S_C`) proves
+  `vmovups`/`vmovdqu`/`vmovaps`/`vmovdqa [m256], ymm` at address size 64 with any operand and at 32
+  with a base register or none; the witness `Ext/VexStoreYWitness.lean` runs `vmovups [rsi], ymm2`
+  through `headline_extX` and stores all 32 low bytes of zmm2; `Ext/VexStoreYAWitness.lean` does
+  the same for the aligned `vmovaps [rsi], ymm2` and for `vmovdqa [esi], ymm2` at address size 32.
+  `Ext.not_extX_ymm_store` is narrowed to the ymm stores still excluded (a memory source at any
+  address size, address size 16 or 8, a `rip` base at address size 32), and
+  the ymm-store conjuncts of `not_extX_vmova_out`/`not_extX_upstream_ops` likewise.

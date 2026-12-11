@@ -40,7 +40,7 @@ theorem setcc_mem_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     hadr, hea, select_segment_register_pf hseg hadr, en, add_to_iptr_off σ pc L n hcL (by omega) hcn,
     check_instruction_length_ok (L + n) hLn hc0 hcn, is_some, run_pure,
     setcc_cond_run op ho1 ho2 hf, x86_operand_to_reg_mem, alignment_checking_enabled_p_run h,
-    Bool.and_false, wme_size1_run h hrip hcea _ (seg_ok _)]
+    Bool.and_false, zeroExtend128_256, wme_size1_run h hrip hcea _ (seg_ok _)]
   cases ccHolds (op.setWidth 4) fl <;>
   · simp only [Bool.false_eq_true, ↓reduceIte]
     exact write_iptr_run hcn h.log_register_writes

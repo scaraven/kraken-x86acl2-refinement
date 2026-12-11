@@ -93,7 +93,8 @@ theorem rmw_shxd_ib_run (l : Bool) {σ : XState} (h : UserMode64 σ) {pc : BitVe
     readReg_run hf, hcm] <;>
   simp only [trunc_ze_rbAcc sz hs8, hspec, hw, x86_operand_to_reg_mem, hm3,
     alignment_checking_enabled_p_run h1, Bool.and_false, run_pure, run_bind, Bool.false_eq_true,
-    ↓reduceIte, Rep.wme_sizeN_run h1 hrip1 sz hsz4 hcea _ (seg_ok _), mask_trunc_val sz hs8,
+    ↓reduceIte, zeroExtend128_256, Rep.wme_sizeN_run h1 hrip1 sz hsz4 hcea _ (seg_ok _),
+    mask_trunc_val sz hs8,
     hres]
 
 /-- `0F A5/AD /r` (count `cl`) with a memory operand at `ea`, operand size `sz` (4 or 8). -/
@@ -163,7 +164,8 @@ theorem rmw_shxd_cl_run (l : Bool) {σ : XState} (h : UserMode64 σ) {pc : BitVe
     readReg_run hf, hcm] <;>
   simp only [trunc_ze_rbAcc sz hs8, hspec, hw, x86_operand_to_reg_mem, hm3,
     alignment_checking_enabled_p_run h1, Bool.and_false, run_pure, run_bind, Bool.false_eq_true,
-    ↓reduceIte, Rep.wme_sizeN_run h1 hrip1 sz hsz4 hcea _ (seg_ok _), mask_trunc_val sz hs8,
+    ↓reduceIte, zeroExtend128_256, Rep.wme_sizeN_run h1 hrip1 sz hsz4 hcea _ (seg_ok _),
+    mask_trunc_val sz hs8,
     hres]
 
 end KrakenRefinement.Model.Rmw

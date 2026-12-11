@@ -158,13 +158,28 @@ theorem wme_size8_run {σ : XState} (h : UserMode64 σ) {r : BitVec 64}
     (wme_size .Mode_64bit 8 x seg v false kw).run σ =
       .ok () { σ with mem := wr64 σ.mem x (v.setWidth 64) } := by
   have hc0 : Canonical x := canonical_of_offsets hc
-  have ev : bits_of_int ((v.toNatInt : Nat) : Int) 64 = v.setWidth 64 := by
-    rw [bits_of_int_eq]; apply BitVec.eq_of_toNat_eq; simp [BitVec.toNatInt]
+  have ev : bits_of_int (((v.setWidth 256).toNatInt : Nat) : Int) 64 = v.setWidth 64 := by
+    rw [BitVec.toNatInt, BitVec.toNat_setWidth,
+      Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le v.isLt (Nat.pow_le_pow_right (by decide) (by decide))),
+      bits_of_int_eq]; apply BitVec.eq_of_toNat_eq; simp
   simp only [wme_size, in_64bit_mode, Bool.not_true, Bool.false_and, Bool.false_eq_true,
     ↓reduceIte, run_bind, run_pure, ea_to_la_run x hc0 seg 8 hs, Bool.not_false, Bool.true_or,
     Bool.not_true, wml_size, Sail.BitVec.truncate, ev, readReg_run h.seg_hidden_attrs,
     address_aligned_p8_run, BitVec.truncate_eq_setWidth]
   exact wml64_run h hrip hc _
+
+omit [SailChoice] in
+/-- `wme_size` takes a 256-bit value (I-7 fix); a 128-bit value zero-extended to 256 bits. -/
+theorem zeroExtend128_256 (x : BitVec 128) : Sail.BitVec.zeroExtend x 256 = BitVec.setWidth 256 x :=
+  rfl
+
+omit [SailChoice] in
+/-- A value of at most 128 bits zero-extended to 256 bits, through 128 bits. -/
+theorem zeroExtend256 {m : Nat} (v : BitVec m) (hm : m ≤ 128) :
+    Sail.BitVec.zeroExtend v 256 = BitVec.setWidth 256 (Sail.BitVec.zeroExtend v 128) := by
+  apply BitVec.eq_of_toNat_eq
+  simp only [Sail.BitVec.zeroExtend, BitVec.zeroExtend_eq_setWidth, BitVec.toNat_setWidth]
+  rw [Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le v.isLt (Nat.pow_le_pow_right (by decide) hm))]
 
 theorem read_sptr_run {σ : XState} {sp : BitVec 64} (hsp : gprGet? σ.regs .rsp = some sp) :
     (read_sptr .Mode_64bit).run σ = .ok sp σ := by

@@ -119,12 +119,7 @@ theorem bitslice32_run (a : BitVec 32) (low : Int) (h0 : 0 ≤ low) (h : low + 1
 omit [SailChoice] in
 theorem rotate_left_bits_eq32 (a : BitVec 32) (c : BitVec 6) (hc : c.toNat < 32) :
     rotate_left_bits a 32 (BitVec.toNatInt c) = a.rotateLeft c.toNat := by
-  simp only [rotate_left_bits, BitVec.toNatInt]
-  rw [BitVec.rotateLeft_def, Nat.mod_eq_of_lt hc]
-  simp only [HShiftLeft.hShiftLeft, HShiftRight.hShiftRight]
-  rw [show -(32 - Int.ofNat c.toNat) = Int.negSucc (31 - c.toNat) by
-    rw [Int.negSucc_eq, Int.ofNat_eq_natCast]; omega]
-  simp only [show 31 - c.toNat + 1 = 32 - c.toNat by omega]
+  exact rotate_left_bits_natCast a c.toNat (by decide)
 
 omit [SailChoice] in
 theorem rotateLeft_zero32 (a : BitVec 32) : a.rotateLeft 0 = a := by

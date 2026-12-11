@@ -12,6 +12,7 @@ import KrakenRefinement.Sim.Forms.VexBmi2
 import KrakenRefinement.Sim.Forms.AddrAnyX
 import KrakenRefinement.Sim.Forms.VexA
 import KrakenRefinement.Sim.Forms.AddrAny32X
+import KrakenRefinement.Sim.Forms.VexStoreY
 
 /-!
 # `S_extX`: the extended instruction set under the extended encoder `Enc.encX`
@@ -29,9 +30,11 @@ import KrakenRefinement.Sim.Forms.AddrAny32X
 `vmovups`/`vmovdqu` xmm/ymm loads and xmm stores). Every memory operand of `S_sse` and `S_C` is
 `[b + ix + e]` with a base register at address size 64; rip-relative and base-less operands and
 address size 32 are not admitted. A new C batch predicate is appended to the body of `S_C` (as
-`S_A`/`S_B` grow in `Ext/Set.lean`). The VEX.256 stores `vmovups`/`vmovdqu [m], ymm` stay out of
-`S_C` whatever lands: the model stores only 16 of their 32 bytes (issue I-7,
-`not_extX_ymm_store` in `Ext/VexI7.lean`).
+`S_A`/`S_B` grow in `Ext/Set.lean`). Until round 4 the VEX.256 stores `vmovups`/`vmovdqu [m], ymm`
+were kept out of `S_C`: the model stored only 16 of their 32 bytes (issue I-7,
+`not_extX_ymm_store` in `Ext/VexI7.lean`). Round 4 stage P4 fixed I-7 in the translator and
+appends `Sim.VexStoreY.S_vexStoreY` (the four VEX.256 stores at address size 64, and at 32 with a
+base register or none); `not_extX_ymm_store` now states that the rest stays out.
 Stage S7 appends `Sim.AddrAny.S_addrAnyX`: the memory forms of `S_sse` and `S_C` (moves, `paddd`,
 `pshufd`, `vpaddd`, `mulx`) with any address-size-64 operand, rip-relative and base-less included;
 the sentence above on `[b + ix + e]` is about the other batches.
@@ -111,6 +114,7 @@ def S_C (i : Instr) : Prop :=
   ∨ Sim.AddrAny.S_addrAnyX i
   ∨ Sim.VexA.S_vexA i
   ∨ Sim.AddrAny32X.S_addrAny32X i
+  ∨ Sim.VexStoreY.S_vexStoreY i
 
 /-- Every proved instruction form under the extended encoder `Enc.encX`. -/
 def S_extX (i : Instr) : Prop := S_ext i ∨ Sim.Sse.S_sse i ∨ S_C i
@@ -248,6 +252,10 @@ theorem notVex_addr32 : ∀ i, Sim.Addr32.S_addr32 i → ¬ Enc.IsVex i := by no
 
 theorem notVex_string : ∀ i, Sim.Rep.S_string i → ¬ Enc.IsVex i := by not_vex_guard
 
+theorem notVex_rmwShiftNAll : ∀ i, Sim.Rmw.S_rmwShiftNAll i → ¬ Enc.IsVex i := by not_vex_guard
+
+theorem notVex_rot816X : ∀ i, Sim.Rot816X.S_rot816X i → ¬ Enc.IsVex i := by not_vex_guard
+
 /-- No instruction of `S_ext` is a VEX instruction. -/
 theorem ext_not_vex : ∀ i, S_ext i → ¬ Enc.IsVex i := by
   intro i h
@@ -294,5 +302,7 @@ theorem ext_not_vex : ∀ i, S_ext i → ¬ Enc.IsVex i := by
     notVex_addr32,
     notVex_string,
     notVex_adx]
+    notVex_rmwShiftNAll,
+    notVex_rot816X]
 
 end KrakenRefinement.Ext

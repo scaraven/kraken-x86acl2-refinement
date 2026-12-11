@@ -40,6 +40,8 @@ import KrakenRefinement.Sim.Forms.PushPop.Batch
 import KrakenRefinement.Sim.Forms.PushPop.Batch32
 import KrakenRefinement.Sim.Forms.P2.BtcMR
 import KrakenRefinement.Sim.Forms.Adx
+import KrakenRefinement.Sim.Forms.Rot816X
+import KrakenRefinement.Sim.Forms.RmwShiftNAll
 
 /-!
 # `S_ext`: the extended instruction set under the unchanged encoder `Enc.enc`
@@ -54,7 +56,9 @@ predicates, one or two per stage (E1-E8, E11).
 E0, at which `S_ext i ↔ S_xmss3a20 i` held; every later stage only added disjuncts. `bts`
 (model defect I-8 under lean-sail v6) entered `S_A` with `btc` as `S_bts` and `S_bts16` (round 2,
 stage S3) after the vendored lean-sail moved to main; `S_B` admits 8- and 16-bit
-rotates only at literal counts at most the rotation width (model defect I-6). The legacy SSE and
+rotates only at literal counts at most the rotation width (model defect I-6; round 4 stage P4
+fixed it in the translator and appends `S_rot816X` to `S_B` and `S_rmwShiftNAll` to `S_A`: the
+narrow rotates of a register or memory operand at every count and by `cl`). The legacy SSE and
 VEX forms need `Enc.encX` and are in `S_extX` (`Ext/SetX.lean`), not here; the coverage table is
 EXTEND-ABC §5.1.
 
@@ -135,6 +139,7 @@ def S_A (i : Instr) : Prop :=
   ∨ Sim.PushPop.S_p1a32 i
   ∨ Sim.P2.S_p2BtcMR i
   ∨ Sim.Adx.S_adx i
+  ∨ Sim.Rmw.S_rmwShiftNAll i
 
 set_option linter.unusedVariables false in
 /-- Group B (EXTEND-ABC §1.4): the disjunction of the landed B batches (string operations,
@@ -144,6 +149,7 @@ def S_B (i : Instr) : Prop :=
   ∨ Sim.Rot816.S_rot816 i
   ∨ Sim.Addr32.S_addr32 i
   ∨ Sim.Rep.S_string i
+  ∨ Sim.Rot816X.S_rot816X i
 
 /-- Every proved scalar form, under the unchanged encoder `Enc.enc`. -/
 def S_ext (i : Instr) : Prop := S_xmss3a20 i ∨ S_A i ∨ S_B i

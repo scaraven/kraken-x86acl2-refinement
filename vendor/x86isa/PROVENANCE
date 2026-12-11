@@ -1,9 +1,9 @@
-source: /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-r4/run-U1/regen-3b/lean7/out (Sail --lean output of the sail-x86-from-acl2 pipeline, scripts-2026/leangen.sh)
-input sha256 (sorted sha256sum of Out/*.lean Out.lean, then sha256): 5bffcc0e5e23fc754b9deaee2208ebf6d0c6bc1c4cd7c085e6d6b308ee0c33da
+source: /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-r4/run-P4/regen-import/regen/lean1/out (Sail --lean output of the sail-x86-from-acl2 pipeline, scripts-2026/leangen.sh)
+input sha256 (sorted sha256sum of Out/*.lean Out.lean, then sha256): a0868a9a56de5b09db50e54ed90b56dd0e7d8946cfa1a48b2e4e47a5522fff37
 post-processing: scripts/postprocess_model.py (T1 assert-paren, T2 choice-generic, T3 unwrapValue, T4 legacy-do in Out.Logging)
-vendored sha256 (same, after post-processing): 386786d4363a125edf31f15b42fa6b2ac2dfff8ef00903570e957a7552ccd5d0
-acl2: https://github.com/acl2/acl2 commit 7b6e9d0703 (master as fetched 2026-12-10), books/projects/x86isa unmodified; saved_acl2 built with SBCL 2.6.11, books certified with cert.pl (projects/x86isa/tools/execution/top)
-translator: sail-x86-from-acl2 commit 0c6c023 + vendor/translator/local.patch (sha256 f9d8f71f2b5d61ef4d07865a4bf013d822e4505d1f498f75f5b262bbc1c2ba70), three-byte dispatch translated
+vendored sha256 (same, after post-processing): 334c1d3df3814d0f806fbef227efaaefb9cbabe3bd2a3f34569062cf571dd4dd
+acl2: https://github.com/acl2/acl2 commit 7b6e9d0703, books/projects/x86isa unmodified; saved_acl2 and the execution books as in vendor/translator/PROVENANCE
+translator: sail-x86-from-acl2 commit 0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf + vendor/translator/local.patch (sha256 95343b061ea0b12958d680990e2a6bbc1c00834bf2ac48bd12900a6f02143399), three-byte dispatch translated
 sail: Sail 0.20.3 (sail @ opam-v2.1.5 0.20.3)
 reproduce: scripts/regen-model.sh (vendor/translator/PROVENANCE)
-imported: 2026-12-10T16:29:07Z
+imported: 2026-12-10T22:10:10Z

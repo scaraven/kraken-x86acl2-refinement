@@ -216,7 +216,7 @@ def x86_cmpxchg8b_16b (proc_mode : proc_mode) (start_rip : (BitVec 48)) (temp_ri
   if (compare : Bool)
   then
     (wme_size proc_mode (← (member_check_1_2_4_6_8_10_16_32 mem_operand_size)) addr seg_reg
-      (bits_of_int cx_bx 128) (← (alignment_checking_enabled_p ())) { mem_ptr? := false })
+      (bits_of_int cx_bx 256) (← (alignment_checking_enabled_p ())) { mem_ptr? := false })
   else
     (do
       (write_rgfi_size (bits_of_int reg_operand_size 4) 0x0#4

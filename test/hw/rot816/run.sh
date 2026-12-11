@@ -14,7 +14,8 @@ python3 -I $d/hw.py compare "$W/rot816-cmp.jsonl" rot816 "$W/rot816.jsonl" "$W/r
 python3 -I - "$W/rot816-cmp.jsonl" <<'PY'
 import json, sys
 from collections import Counter, defaultdict
-# Key: form and whether the masked count is admitted by S_rot816 (`-in`) or excluded (`-out`).
+# Key: form and whether the masked count is admitted by S_rot816 (`-in`) or above the width (`-out`:
+# outside E7's S_rot816, in stage P4's S_rot816X since the I-6 fix, so all of them should agree).
 by = defaultdict(Counter)
 bad_in, agree_out = [], []
 for l in open(sys.argv[1]):
@@ -29,7 +30,7 @@ for k in sorted(by):
     print(f"{k[0]:6} {k[1]:4} {dict(by[k])}")
 print("admitted (-in) vectors not agreeing:", len(bad_in))
 print("\n".join(bad_in))
-print("excluded (-out) vectors agreeing (by coincidence of values):", len(agree_out))
+print("above-width (-out, in S_rot816X since the I-6 fix) vectors agreeing:", len(agree_out))
 print("\n".join(agree_out))
 PY
 gzip -nc "$W/rot816-cmp.jsonl" > "$W/cmp.jsonl.gz"

@@ -1,4 +1,5 @@
 import KrakenRefinement.Model.Forms.Vex.Shx
+import KrakenRefinement.Model.Lib.Rotate
 
 /-!
 # Stage S1: `rorx` with a register source, model side
@@ -98,6 +99,8 @@ theorem rorx_spec_4 (a : BitVec 32) (ib : BitVec 8) :
   simp only [rorx_spec, toNatInt_and1f, rotate_right_bits]
   have hn : ib.toNat % 32 < 32 := Nat.mod_lt _ (by decide)
   generalize ib.toNat % 32 = n at hn ⊢
+  rw [show Functions.mod (n : Int) 32 = (n : Int) by
+    rw [show (32 : Int) = ((32 : Nat) : Int) from rfl, mod_natCast_rot, Nat.mod_eq_of_lt hn]]
   rw [BitVec.rotateRight_def, Nat.mod_eq_of_lt hn]
   apply BitVec.eq_of_getLsbD_eq
   intro i hi

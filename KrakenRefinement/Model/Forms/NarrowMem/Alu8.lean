@@ -168,7 +168,7 @@ theorem alu_ei_mem8_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
   cases hw7 : (n == 8 || n == 7)
   · simp only [Bool.false_eq_true, ↓reduceIte, x86_operand_to_reg_mem, hm3,
       alignment_checking_enabled_p_run h, Bool.and_false,
-      run_bind, run_pure, wme_size1_run h hrip hcea _ (seg_ok _)]
+      run_bind, run_pure, zeroExtend128_256, wme_size1_run h hrip hcea _ (seg_ok _)]
     have e5 : (Sail.BitVec.zeroExtend r 128).setWidth 8 = r.setWidth 8 := by
       apply BitVec.eq_of_toNat_eq
       simp [Sail.BitVec.zeroExtend]
