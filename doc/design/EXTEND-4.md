@@ -1284,7 +1284,8 @@ Kraken has no other memory form of these operations:
 * no `sha1*` (`grep -n "sha1" .lake/packages/Kraken/Kraken/X64/Syntax.lean` is empty);
 * no memory form of `vmovq xmm, xmm` other than the `vmovIn`/`vmovOut` ones above.
 
-The EVEX moves and the `vprord`/`vpsrld`/`vpternlogd` memory forms are not done (below).
+The EVEX moves (pass 2) and the `vprord`/`vpsrld`/`vpternlogd` memory forms (pass 3) are in the
+sections below.
 
 ### Semantics (SDM transcription, `Manual/DecodeMem.lean`, `Manual/ExecMem.lean`)
 
@@ -1496,15 +1497,92 @@ instrSimM_evex(Load|Store)M " KrakenRefinement/Manual/Sim/EvexMem.lean` gives 2,
 * **Checks:** the gate passes; 34 new `#check_std_axioms` lines under "Stage P3, pass 2", one
   import, section `ConcreteP3EM`.
 
+### Pass 3: the EVEX `vprord`, `vpsrld`, `vpternlogd` memory forms
+
+**9 more cells, all proved** (31 in the stage), counted as EXTEND-ABC §1.7 counts cells:
+`vprord`, `vpsrld` (by an immediate) and `vpternlogd` × 128/256/512 bits, a memory last source
+(`m128`/`m256`/`m512`, no broadcast), every register 0-31, every address-size-64 operand the
+encoder emits. They form one new `S_D` batch, `EvexArithMem` (`Manual/Sim/EvexMemI.lean`). One
+generic theorem proves them, `instrSimM_evexArithM o w` for the operation `o : ArithK` and the
+width `w`; `instrSimM_evexArithMem` combines the nine instances. `grep -cE "^theorem
+instrSimM_evexArithM " KrakenRefinement/Manual/Sim/EvexMemI.lean` gives 1, and `EvexArithMem`
+lists the 9 forms.
+
+* **Encoder** (`Enc.evexMemFormsI`, `Enc.evexMemHeadV`, `Encoder/Vex.lean`): `vprord`
+  `EVEX.66.0F.W0 72 /0 ib`, `vpsrld` `72 /2 ib` (EVEX at every width: VEX has no memory form of
+  the immediate shift), `vpternlogd` `EVEX.66.0F3A.W0 25 /r ib`; the destination (`vprord`,
+  `vpsrld`) or the first source (`vpternlogd`) in `EVEX.V̄'vvvv`; a 32-bit displacement after
+  every base register, as in pass 2 (no `disp8*N`). Before, these memory operands gave `none`,
+  so no existing encoding changed (pass 1's and pass 2's G-enc reruns below).
+* **Decoder** (`decodeEvexMemI`, `Manual/DecodeMem.lean`): `62`, pp `66`, W0, `z = 0`, `b = 0`,
+  `aaa = 0`, `L'L ≠ 11`, ModRM.mod `00` or `10`; map `0F` opcode `72` with ModRM.reg 0 or 2, or
+  map `0F3A` opcode `25`; `vvvv` = `V̄'vvvv` inverted. `decodeMemM`'s `62` branch tries it only
+  where `decodeEvexMem` finds no move. EVEX.R̄/R̄' are not checked on the `/0`, `/2` forms, as in
+  U2's register decoder; the encoder always emits them as 1.
+* **`MemDec` gains a field** `vvvv : BitVec 5 := 0`. The positional `MemDec.mk` terms in the
+  statements of passes 1 and 2 (`decodeLegacyMem_eq`, `decode_legMem`, `decodeVexMemBody_eq`,
+  `decode_vexMem`, `decode_evexMem`) gain the trailing `0`; these are proof-help lemmas of this
+  stage, not base statements, and nothing else in them changed.
+* **Executor** (`execMemM`, `Manual/ExecMem.lean`): `load_bytes_from_ea` of `4·KL` bytes without
+  the alignment check (the pages cite Exceptions Type E4, whose only alignment row is #AC, so
+  `check_alignment?` is `alignment_checking_enabled_p` as for `VMOVDQU32`), then the SDM
+  functions of the register forms (`prordImm`, `psrldImm`, `pternlogd`, `Manual/Sdm.lean`) with
+  the loaded value as the source (SRC3 for `vpternlogd`), the immediate read after the
+  displacement with the model's `rme08`, the result zero-extended (`setZero`).
+* **`features`** (`Manual/Exec.lean`): EVEX `vpsrld` below 512 bits now lists `:AVX512VL` as
+  well, as the SDM's opcode table does (U2 had only the 512-bit EVEX form). The model's
+  `feature_flags_fn` is 1 for every feature, so this changes no fault.
+* **Kraken.** `src.interp` with `checkAlign` false (`loadAvx`), then `mapLanes`/`ternaryLogic`;
+  `evexArith_instrEffect` states it, and `arith_bridge` connects it to the manual result through
+  U2's `prord_eq`, `psrld_eq`, `ternaryLogic_eq_pternlogd`.
+* **Hardware** (`test/hw/r4-P3/EmitP3I.lean`, `run_p3i.sh`, `run_p3i.out`; `p3_hw.c` and
+  `check_p3.py` reused unchanged): 1,000 cases per form, 9,000 in all, written and run before the
+  proofs. `unexpected: 0`.
+  * 8,100 `in` cases `ok/ok/ok` (any alignment; every immediate 0-255 in the first 256 cases of
+    each form).
+  * 900 `end` probes (the access straddles into the unmapped page) `fault/fault/fault`.
+  * The plain model fails on all 9,000.
+  * No-op self-test: the CPU without the instruction matches Kraken on 377 of the 8,100 `in`
+    cases: `vpsrld` 315, all with an immediate of 32 or more (the result is zero, so the case
+    matches when the destination was already zero, which the start-state generator gives one
+    register in eight), `vpternlogd` 62 over various immediates (a destination and first source
+    of all zeros or all ones make many immediates return the destination; not checked case by
+    case), `vprord` 0.
+* **G-enc** (`test/genc/r4-P3/RowsI.lean`, `checkI.out`): 506 rows over the 9 forms, every
+  register 0-31 in both register fields, every operand shape, address sizes 64 and 32,
+  immediates 0, 1, 7, 31, 32, 33, 0x80, 0x96, 0xca, 0xff, `{disp32}`. GNU as and LLVM MC each:
+  504 agree, 2 `both-reject` (a memory second source of `vpternlogd`, a memory destination of
+  `vprord`). Reruns: pass 1's `check.out` now 566 agree (its 3 `enc-none,asm-accepts` controls,
+  the memory forms of these operations, now agree); pass 2's `checkE.out` now 675 agree and 1
+  `both-reject` (its 3 controls likewise); U2's `test/genc/u2/check.out` is unchanged.
+* **Guards that became false** (the CONTEXT exception (a)): `extMB_cases` (`Manual/Witness.lean`)
+  rejected `vpsrld xmm/ymm, [rdi], 3` at address size 64, and `extMB_cases_evexMem`
+  (`Manual/WitnessEvexMem.lean`) rejected `vprord`, `vpsrld zmm` and `vpternlogd` with a memory
+  source at address size 64. Those forms move to the accepted lists; the rejected lists now hold
+  the same forms at address size 32, which no `S_D` batch contains. Nothing else changed.
+* **Definitions that grew:** `u2Forms` (three memory arms), `decodeMemM` (the `62` fallback),
+  `execMemM` (three arms), `MemDec` (one field), `features` (`vpsrld`), `S_D`, `dB` (one
+  disjunct each). Appends: `instrSimM_D`, `dB_sound`, `D_u2Op`, `features_D`'s list,
+  `feat_evexArithMem` (AVX512F, AVX512VL), the root import, Axioms.lean.
+* **Witness** (`Manual/WitnessEvexMemI.lean`): `headline_extM_im_witness` runs
+  `vpternlogd xmm1, xmm2, [rsi], 0x96` (`62 f3 6d 08 25 8e 00 00 00 00 96`),
+  `vprord xmm17, [rsi], 8` (`62 f1 75 00 72 86 00 00 00 00 08`, `V̄' = 0`) and
+  `vpsrld xmm3, [rsi], 4` (`62 f1 65 08 72 96 00 00 00 00 04`), then `ret`, from the `startL`
+  registers (bits 511:128 set) with zmm17 all ones, rsi = 0x600000 and the bytes `01 .. 10`.
+  `im_post` gives this CPU's values (`test/hw/r4-P3/iw.c`, `iw.out`, assembled with
+  `{disp32}`): zmm1 = `ceb392d182a0d6c08b335cb3daeaba86`, zmm17 =
+  `0d100f0e090c0b0a0508070601040302`, zmm3 = `0100f0e000c0b0a00080706000403020`, each
+  zero-extended to 512 bits.
+* **Checks:** the gate passes; 28 new `#check_std_axioms` lines under "Stage P3, pass 3", one
+  import, section `ConcreteP3IM`.
+
 ### Not done
 
-* **Memory forms of `vprord`, `vpsrld` and `vpternlogd`** (EVEX, 128/256/512). The encoder
-  refuses them and `decodeMemM` does not intercept them. With pass 2's decoder, executor and
-  store bridge in place, what is left is the arithmetic arms of `execMemM` on a loaded operand,
-  encoder arms with G-enc rows, hardware vectors and the cells. Estimate: about a day.
 * **EVEX `disp8*N`** forms (ModRM.mod = `01`): not emitted by the encoder and not intercepted
-  (pass 2, above).
-* **Address size 32** (`67`) for the 22 cells: encodable, G-enc rows agree, not proved. Needs a
+  (pass 2).
+* **Broadcast** (`EVEX.b = 1`, `m32bcst`) forms of `vprord`, `vpsrld` and `vpternlogd`: Kraken's
+  syntax has no broadcast operand; not intercepted.
+* **Address size 32** (`67`) for the 31 cells: encodable, G-enc rows agree, not proved. Needs a
   `p4 = true` `execMemM` path and the address-size-32 operand lemmas (`Sim/Lib/AddrAny32.lean`).
   Estimate: about a day.
 * **Independent Python reference.** No new one was written for the memory path. The data

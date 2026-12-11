@@ -387,7 +387,7 @@ Each stage of round 4 is recorded in [doc/design/EXTEND-4.md](doc/design/EXTEND-
   The upstream-operation guard needed no change (`adcx`/`adox` are fork operations). Not done:
   memory sources at address size 32. No defect found.
 - **Stage P3 (memory operands of the hand-written instructions; "Stage P3 as landed").** 10
-  new cells under `headline_extM`, at every address-size-64 operand: `pshufb`, `palignr`,
+  new cells (31 with passes 2 and 3) under `headline_extM`, at every address-size-64 operand: `pshufb`, `palignr`,
   `pblendw` and `sha256rnds2`/`msg1`/`msg2` with an `m128` source, and `vmovd`/`vmovq` to and
   from `m32`/`m64`. They form three new `S_D` batches. The manual semantics gains an SDM-cited
   memory path (`Manual/DecodeMem.lean`, `Manual/ExecMem.lean`) that uses the model's
@@ -404,7 +404,11 @@ Each stage of round 4 is recorded in [doc/design/EXTEND-4.md](doc/design/EXTEND-
     every base register (no EVEX `disp8*N`, which the model does not scale). Hardware: 12,000
     cases, `unexpected: 0`; G-enc: 676 rows, 672 agree with both assemblers. Witness:
     `headline_extM_em_witness`.
-  - Not done: the `vprord`/`vpsrld`/`vpternlogd` memory forms and address size 32. No defect
+  - Pass 3: 9 more cells, the EVEX `vprord`, `vpsrld` and `vpternlogd` with a memory last
+    source at 128/256/512 bits, registers 0-31 (batch `EvexArithMem`), again with a 32-bit
+    displacement. Hardware: 9,000 cases, `unexpected: 0`; G-enc: 506 rows, 504 agree with both
+    assemblers (2 both-reject controls). Witness: `headline_extM_im_witness`.
+  - Not done: address size 32, EVEX `disp8*N` and broadcast (`m32bcst`) forms. No defect
     found.
 
 ## Design

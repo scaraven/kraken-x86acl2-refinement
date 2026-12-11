@@ -6,7 +6,8 @@ rejects), agree(hint) (the assembler's bytes are the encoder's under another hin
 or enc-none,asm-accepts.
 Usage (repo root, after `lake build KrakenRefinement.Encoder.Vex KrakenRefinement.Encoder.Hints`):
   python3 -I test/genc/r4-P3/check.py WORKDIR > test/genc/r4-P3/check.out
-  python3 -I test/genc/r4-P3/check.py WORKDIR RowsE.lean > test/genc/r4-P3/checkE.out  (pass 2)"""
+  python3 -I test/genc/r4-P3/check.py WORKDIR RowsE.lean > test/genc/r4-P3/checkE.out  (pass 2)
+  python3 -I test/genc/r4-P3/check.py WORKDIR RowsI.lean > test/genc/r4-P3/checkI.out  (pass 3)"""
 import os, subprocess, sys, collections, concurrent.futures
 here = os.path.dirname(os.path.abspath(__file__))
 repo = os.path.abspath(os.path.join(here, "..", "..", ".."))
