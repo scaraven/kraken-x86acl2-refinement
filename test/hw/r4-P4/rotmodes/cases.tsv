@@ -109,28 +109,28 @@ rol8-imm-63-0-ix2x-out	rolb $63, 0x7f0(,%r12,2)	r12=0x3fff00000800	0000	0x7ffe00
 rol8-imm-63-1-ix2x-out	rolb $63, 0x7f0(,%r12,2)	r12=0x3fff00000800	1000	0x7ffe000017f0=0x01
 rol8-imm-255-0-ix2x-out	rolb $255, 0x7f0(,%r12,2)	r12=0x3fff00000800	0000	0x7ffe000017f0=0x7f
 rol8-imm-255-1-ix2x-out	rolb $255, 0x7f0(,%r12,2)	r12=0x3fff00000800	1000	0x7ffe000017f0=0x01
-rol8-imm-3-0-a32b-in	{a32} rolb $3, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rol8-imm-3-1-a32b-in	{a32} rolb $3, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rol8-imm-9-0-a32b-out	{a32} rolb $9, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rol8-imm-9-1-a32b-out	{a32} rolb $9, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rol8-imm-10-0-a32b-out	{a32} rolb $10, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rol8-imm-10-1-a32b-out	{a32} rolb $10, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rol8-imm-13-0-a32b-out	{a32} rolb $13, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rol8-imm-13-1-a32b-out	{a32} rolb $13, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rol8-imm-17-0-a32b-out	{a32} rolb $17, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rol8-imm-17-1-a32b-out	{a32} rolb $17, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rol8-imm-18-0-a32b-out	{a32} rolb $18, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rol8-imm-18-1-a32b-out	{a32} rolb $18, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rol8-imm-24-0-a32b-out	{a32} rolb $24, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rol8-imm-24-1-a32b-out	{a32} rolb $24, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rol8-imm-31-0-a32b-out	{a32} rolb $31, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rol8-imm-31-1-a32b-out	{a32} rolb $31, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rol8-imm-41-0-a32b-out	{a32} rolb $41, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rol8-imm-41-1-a32b-out	{a32} rolb $41, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rol8-imm-63-0-a32b-out	{a32} rolb $63, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rol8-imm-63-1-a32b-out	{a32} rolb $63, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rol8-imm-255-0-a32b-out	{a32} rolb $255, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rol8-imm-255-1-a32b-out	{a32} rolb $255, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
+rol8-imm-3-0-a32b-in	{a32} rolb $3, (%edi)	rdi=0xffffffff00600000	0000	got
+rol8-imm-3-1-a32b-in	{a32} rolb $3, (%edi)	rdi=0xffffffff00600000	1000	got
+rol8-imm-9-0-a32b-out	{a32} rolb $9, (%edi)	rdi=0xffffffff00600000	0000	got
+rol8-imm-9-1-a32b-out	{a32} rolb $9, (%edi)	rdi=0xffffffff00600000	1000	got
+rol8-imm-10-0-a32b-out	{a32} rolb $10, (%edi)	rdi=0xffffffff00600000	0000	got
+rol8-imm-10-1-a32b-out	{a32} rolb $10, (%edi)	rdi=0xffffffff00600000	1000	got
+rol8-imm-13-0-a32b-out	{a32} rolb $13, (%edi)	rdi=0xffffffff00600000	0000	got
+rol8-imm-13-1-a32b-out	{a32} rolb $13, (%edi)	rdi=0xffffffff00600000	1000	got
+rol8-imm-17-0-a32b-out	{a32} rolb $17, (%edi)	rdi=0xffffffff00600000	0000	got
+rol8-imm-17-1-a32b-out	{a32} rolb $17, (%edi)	rdi=0xffffffff00600000	1000	got
+rol8-imm-18-0-a32b-out	{a32} rolb $18, (%edi)	rdi=0xffffffff00600000	0000	got
+rol8-imm-18-1-a32b-out	{a32} rolb $18, (%edi)	rdi=0xffffffff00600000	1000	got
+rol8-imm-24-0-a32b-out	{a32} rolb $24, (%edi)	rdi=0xffffffff00600000	0000	got
+rol8-imm-24-1-a32b-out	{a32} rolb $24, (%edi)	rdi=0xffffffff00600000	1000	got
+rol8-imm-31-0-a32b-out	{a32} rolb $31, (%edi)	rdi=0xffffffff00600000	0000	got
+rol8-imm-31-1-a32b-out	{a32} rolb $31, (%edi)	rdi=0xffffffff00600000	1000	got
+rol8-imm-41-0-a32b-out	{a32} rolb $41, (%edi)	rdi=0xffffffff00600000	0000	got
+rol8-imm-41-1-a32b-out	{a32} rolb $41, (%edi)	rdi=0xffffffff00600000	1000	got
+rol8-imm-63-0-a32b-out	{a32} rolb $63, (%edi)	rdi=0xffffffff00600000	0000	got
+rol8-imm-63-1-a32b-out	{a32} rolb $63, (%edi)	rdi=0xffffffff00600000	1000	got
+rol8-imm-255-0-a32b-out	{a32} rolb $255, (%edi)	rdi=0xffffffff00600000	0000	got
+rol8-imm-255-1-a32b-out	{a32} rolb $255, (%edi)	rdi=0xffffffff00600000	1000	got
 rol8-imm-3-0-a32i-in	{a32} rolb $3, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	0000	got
 rol8-imm-3-1-a32i-in	{a32} rolb $3, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	1000	got
 rol8-imm-9-0-a32i-out	{a32} rolb $9, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	0000	got
@@ -329,28 +329,28 @@ rol8-cl-63-0-ix2x-out	rolb %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef00
 rol8-cl-63-1-ix2x-out	rolb %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef001234563f	1000	0x7ffe000017f0=0x01
 rol8-cl-255-0-ix2x-out	rolb %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef00123456ff	0000	0x7ffe000017f0=0x7f
 rol8-cl-255-1-ix2x-out	rolb %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef00123456ff	1000	0x7ffe000017f0=0x01
-rol8-cl-3-0-a32b-in	{a32} rolb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	0000	got
-rol8-cl-3-1-a32b-in	{a32} rolb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	1000	got
-rol8-cl-9-0-a32b-out	{a32} rolb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345609	0000	got
-rol8-cl-9-1-a32b-out	{a32} rolb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345609	1000	got
-rol8-cl-10-0-a32b-out	{a32} rolb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560a	0000	got
-rol8-cl-10-1-a32b-out	{a32} rolb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560a	1000	got
-rol8-cl-13-0-a32b-out	{a32} rolb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560d	0000	got
-rol8-cl-13-1-a32b-out	{a32} rolb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560d	1000	got
-rol8-cl-17-0-a32b-out	{a32} rolb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	0000	got
-rol8-cl-17-1-a32b-out	{a32} rolb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	1000	got
-rol8-cl-18-0-a32b-out	{a32} rolb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	0000	got
-rol8-cl-18-1-a32b-out	{a32} rolb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	1000	got
-rol8-cl-24-0-a32b-out	{a32} rolb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	0000	got
-rol8-cl-24-1-a32b-out	{a32} rolb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	1000	got
-rol8-cl-31-0-a32b-out	{a32} rolb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	0000	got
-rol8-cl-31-1-a32b-out	{a32} rolb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	1000	got
-rol8-cl-41-0-a32b-out	{a32} rolb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345629	0000	got
-rol8-cl-41-1-a32b-out	{a32} rolb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345629	1000	got
-rol8-cl-63-0-a32b-out	{a32} rolb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	0000	got
-rol8-cl-63-1-a32b-out	{a32} rolb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	1000	got
-rol8-cl-255-0-a32b-out	{a32} rolb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	0000	got
-rol8-cl-255-1-a32b-out	{a32} rolb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	1000	got
+rol8-cl-3-0-a32b-in	{a32} rolb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	0000	got
+rol8-cl-3-1-a32b-in	{a32} rolb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	1000	got
+rol8-cl-9-0-a32b-out	{a32} rolb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345609	0000	got
+rol8-cl-9-1-a32b-out	{a32} rolb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345609	1000	got
+rol8-cl-10-0-a32b-out	{a32} rolb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560a	0000	got
+rol8-cl-10-1-a32b-out	{a32} rolb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560a	1000	got
+rol8-cl-13-0-a32b-out	{a32} rolb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560d	0000	got
+rol8-cl-13-1-a32b-out	{a32} rolb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560d	1000	got
+rol8-cl-17-0-a32b-out	{a32} rolb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	0000	got
+rol8-cl-17-1-a32b-out	{a32} rolb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	1000	got
+rol8-cl-18-0-a32b-out	{a32} rolb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	0000	got
+rol8-cl-18-1-a32b-out	{a32} rolb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	1000	got
+rol8-cl-24-0-a32b-out	{a32} rolb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	0000	got
+rol8-cl-24-1-a32b-out	{a32} rolb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	1000	got
+rol8-cl-31-0-a32b-out	{a32} rolb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	0000	got
+rol8-cl-31-1-a32b-out	{a32} rolb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	1000	got
+rol8-cl-41-0-a32b-out	{a32} rolb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345629	0000	got
+rol8-cl-41-1-a32b-out	{a32} rolb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345629	1000	got
+rol8-cl-63-0-a32b-out	{a32} rolb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	0000	got
+rol8-cl-63-1-a32b-out	{a32} rolb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	1000	got
+rol8-cl-255-0-a32b-out	{a32} rolb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	0000	got
+rol8-cl-255-1-a32b-out	{a32} rolb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	1000	got
 rol8-cl-3-0-a32i-in	{a32} rolb %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef0012345603	0000	got
 rol8-cl-3-1-a32i-in	{a32} rolb %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef0012345603	1000	got
 rol8-cl-9-0-a32i-out	{a32} rolb %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef0012345609	0000	got
@@ -509,20 +509,20 @@ rol16-imm-63-0-ix2x-out	rolw $63, 0x7f0(,%r12,2)	r12=0x3fff00000800	0000	0x7ffe0
 rol16-imm-63-1-ix2x-out	rolw $63, 0x7f0(,%r12,2)	r12=0x3fff00000800	1000	0x7ffe000017f0=0x0001
 rol16-imm-255-0-ix2x-out	rolw $255, 0x7f0(,%r12,2)	r12=0x3fff00000800	0000	0x7ffe000017f0=0xee7f
 rol16-imm-255-1-ix2x-out	rolw $255, 0x7f0(,%r12,2)	r12=0x3fff00000800	1000	0x7ffe000017f0=0x0001
-rol16-imm-3-0-a32b-in	{a32} rolw $3, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rol16-imm-3-1-a32b-in	{a32} rolw $3, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rol16-imm-17-0-a32b-out	{a32} rolw $17, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rol16-imm-17-1-a32b-out	{a32} rolw $17, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rol16-imm-18-0-a32b-out	{a32} rolw $18, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rol16-imm-18-1-a32b-out	{a32} rolw $18, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rol16-imm-24-0-a32b-out	{a32} rolw $24, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rol16-imm-24-1-a32b-out	{a32} rolw $24, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rol16-imm-31-0-a32b-out	{a32} rolw $31, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rol16-imm-31-1-a32b-out	{a32} rolw $31, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rol16-imm-63-0-a32b-out	{a32} rolw $63, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rol16-imm-63-1-a32b-out	{a32} rolw $63, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rol16-imm-255-0-a32b-out	{a32} rolw $255, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rol16-imm-255-1-a32b-out	{a32} rolw $255, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
+rol16-imm-3-0-a32b-in	{a32} rolw $3, (%edi)	rdi=0xffffffff00600000	0000	got
+rol16-imm-3-1-a32b-in	{a32} rolw $3, (%edi)	rdi=0xffffffff00600000	1000	got
+rol16-imm-17-0-a32b-out	{a32} rolw $17, (%edi)	rdi=0xffffffff00600000	0000	got
+rol16-imm-17-1-a32b-out	{a32} rolw $17, (%edi)	rdi=0xffffffff00600000	1000	got
+rol16-imm-18-0-a32b-out	{a32} rolw $18, (%edi)	rdi=0xffffffff00600000	0000	got
+rol16-imm-18-1-a32b-out	{a32} rolw $18, (%edi)	rdi=0xffffffff00600000	1000	got
+rol16-imm-24-0-a32b-out	{a32} rolw $24, (%edi)	rdi=0xffffffff00600000	0000	got
+rol16-imm-24-1-a32b-out	{a32} rolw $24, (%edi)	rdi=0xffffffff00600000	1000	got
+rol16-imm-31-0-a32b-out	{a32} rolw $31, (%edi)	rdi=0xffffffff00600000	0000	got
+rol16-imm-31-1-a32b-out	{a32} rolw $31, (%edi)	rdi=0xffffffff00600000	1000	got
+rol16-imm-63-0-a32b-out	{a32} rolw $63, (%edi)	rdi=0xffffffff00600000	0000	got
+rol16-imm-63-1-a32b-out	{a32} rolw $63, (%edi)	rdi=0xffffffff00600000	1000	got
+rol16-imm-255-0-a32b-out	{a32} rolw $255, (%edi)	rdi=0xffffffff00600000	0000	got
+rol16-imm-255-1-a32b-out	{a32} rolw $255, (%edi)	rdi=0xffffffff00600000	1000	got
 rol16-imm-3-0-a32i-in	{a32} rolw $3, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	0000	got
 rol16-imm-3-1-a32i-in	{a32} rolw $3, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	1000	got
 rol16-imm-17-0-a32i-out	{a32} rolw $17, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	0000	got
@@ -649,20 +649,20 @@ rol16-cl-63-0-ix2x-out	rolw %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef0
 rol16-cl-63-1-ix2x-out	rolw %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef001234563f	1000	0x7ffe000017f0=0x0001
 rol16-cl-255-0-ix2x-out	rolw %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef00123456ff	0000	0x7ffe000017f0=0xee7f
 rol16-cl-255-1-ix2x-out	rolw %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef00123456ff	1000	0x7ffe000017f0=0x0001
-rol16-cl-3-0-a32b-in	{a32} rolw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	0000	got
-rol16-cl-3-1-a32b-in	{a32} rolw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	1000	got
-rol16-cl-17-0-a32b-out	{a32} rolw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	0000	got
-rol16-cl-17-1-a32b-out	{a32} rolw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	1000	got
-rol16-cl-18-0-a32b-out	{a32} rolw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	0000	got
-rol16-cl-18-1-a32b-out	{a32} rolw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	1000	got
-rol16-cl-24-0-a32b-out	{a32} rolw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	0000	got
-rol16-cl-24-1-a32b-out	{a32} rolw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	1000	got
-rol16-cl-31-0-a32b-out	{a32} rolw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	0000	got
-rol16-cl-31-1-a32b-out	{a32} rolw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	1000	got
-rol16-cl-63-0-a32b-out	{a32} rolw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	0000	got
-rol16-cl-63-1-a32b-out	{a32} rolw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	1000	got
-rol16-cl-255-0-a32b-out	{a32} rolw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	0000	got
-rol16-cl-255-1-a32b-out	{a32} rolw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	1000	got
+rol16-cl-3-0-a32b-in	{a32} rolw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	0000	got
+rol16-cl-3-1-a32b-in	{a32} rolw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	1000	got
+rol16-cl-17-0-a32b-out	{a32} rolw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	0000	got
+rol16-cl-17-1-a32b-out	{a32} rolw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	1000	got
+rol16-cl-18-0-a32b-out	{a32} rolw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	0000	got
+rol16-cl-18-1-a32b-out	{a32} rolw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	1000	got
+rol16-cl-24-0-a32b-out	{a32} rolw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	0000	got
+rol16-cl-24-1-a32b-out	{a32} rolw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	1000	got
+rol16-cl-31-0-a32b-out	{a32} rolw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	0000	got
+rol16-cl-31-1-a32b-out	{a32} rolw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	1000	got
+rol16-cl-63-0-a32b-out	{a32} rolw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	0000	got
+rol16-cl-63-1-a32b-out	{a32} rolw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	1000	got
+rol16-cl-255-0-a32b-out	{a32} rolw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	0000	got
+rol16-cl-255-1-a32b-out	{a32} rolw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	1000	got
 rol16-cl-3-0-a32i-in	{a32} rolw %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef0012345603	0000	got
 rol16-cl-3-1-a32i-in	{a32} rolw %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef0012345603	1000	got
 rol16-cl-17-0-a32i-out	{a32} rolw %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef0012345611	0000	got
@@ -829,28 +829,28 @@ ror8-imm-63-0-ix2x-out	rorb $63, 0x7f0(,%r12,2)	r12=0x3fff00000800	0000	0x7ffe00
 ror8-imm-63-1-ix2x-out	rorb $63, 0x7f0(,%r12,2)	r12=0x3fff00000800	1000	0x7ffe000017f0=0x01
 ror8-imm-255-0-ix2x-out	rorb $255, 0x7f0(,%r12,2)	r12=0x3fff00000800	0000	0x7ffe000017f0=0x7f
 ror8-imm-255-1-ix2x-out	rorb $255, 0x7f0(,%r12,2)	r12=0x3fff00000800	1000	0x7ffe000017f0=0x01
-ror8-imm-3-0-a32b-in	{a32} rorb $3, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-ror8-imm-3-1-a32b-in	{a32} rorb $3, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-ror8-imm-9-0-a32b-out	{a32} rorb $9, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-ror8-imm-9-1-a32b-out	{a32} rorb $9, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-ror8-imm-10-0-a32b-out	{a32} rorb $10, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-ror8-imm-10-1-a32b-out	{a32} rorb $10, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-ror8-imm-13-0-a32b-out	{a32} rorb $13, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-ror8-imm-13-1-a32b-out	{a32} rorb $13, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-ror8-imm-17-0-a32b-out	{a32} rorb $17, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-ror8-imm-17-1-a32b-out	{a32} rorb $17, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-ror8-imm-18-0-a32b-out	{a32} rorb $18, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-ror8-imm-18-1-a32b-out	{a32} rorb $18, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-ror8-imm-24-0-a32b-out	{a32} rorb $24, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-ror8-imm-24-1-a32b-out	{a32} rorb $24, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-ror8-imm-31-0-a32b-out	{a32} rorb $31, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-ror8-imm-31-1-a32b-out	{a32} rorb $31, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-ror8-imm-41-0-a32b-out	{a32} rorb $41, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-ror8-imm-41-1-a32b-out	{a32} rorb $41, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-ror8-imm-63-0-a32b-out	{a32} rorb $63, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-ror8-imm-63-1-a32b-out	{a32} rorb $63, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-ror8-imm-255-0-a32b-out	{a32} rorb $255, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-ror8-imm-255-1-a32b-out	{a32} rorb $255, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
+ror8-imm-3-0-a32b-in	{a32} rorb $3, (%edi)	rdi=0xffffffff00600000	0000	got
+ror8-imm-3-1-a32b-in	{a32} rorb $3, (%edi)	rdi=0xffffffff00600000	1000	got
+ror8-imm-9-0-a32b-out	{a32} rorb $9, (%edi)	rdi=0xffffffff00600000	0000	got
+ror8-imm-9-1-a32b-out	{a32} rorb $9, (%edi)	rdi=0xffffffff00600000	1000	got
+ror8-imm-10-0-a32b-out	{a32} rorb $10, (%edi)	rdi=0xffffffff00600000	0000	got
+ror8-imm-10-1-a32b-out	{a32} rorb $10, (%edi)	rdi=0xffffffff00600000	1000	got
+ror8-imm-13-0-a32b-out	{a32} rorb $13, (%edi)	rdi=0xffffffff00600000	0000	got
+ror8-imm-13-1-a32b-out	{a32} rorb $13, (%edi)	rdi=0xffffffff00600000	1000	got
+ror8-imm-17-0-a32b-out	{a32} rorb $17, (%edi)	rdi=0xffffffff00600000	0000	got
+ror8-imm-17-1-a32b-out	{a32} rorb $17, (%edi)	rdi=0xffffffff00600000	1000	got
+ror8-imm-18-0-a32b-out	{a32} rorb $18, (%edi)	rdi=0xffffffff00600000	0000	got
+ror8-imm-18-1-a32b-out	{a32} rorb $18, (%edi)	rdi=0xffffffff00600000	1000	got
+ror8-imm-24-0-a32b-out	{a32} rorb $24, (%edi)	rdi=0xffffffff00600000	0000	got
+ror8-imm-24-1-a32b-out	{a32} rorb $24, (%edi)	rdi=0xffffffff00600000	1000	got
+ror8-imm-31-0-a32b-out	{a32} rorb $31, (%edi)	rdi=0xffffffff00600000	0000	got
+ror8-imm-31-1-a32b-out	{a32} rorb $31, (%edi)	rdi=0xffffffff00600000	1000	got
+ror8-imm-41-0-a32b-out	{a32} rorb $41, (%edi)	rdi=0xffffffff00600000	0000	got
+ror8-imm-41-1-a32b-out	{a32} rorb $41, (%edi)	rdi=0xffffffff00600000	1000	got
+ror8-imm-63-0-a32b-out	{a32} rorb $63, (%edi)	rdi=0xffffffff00600000	0000	got
+ror8-imm-63-1-a32b-out	{a32} rorb $63, (%edi)	rdi=0xffffffff00600000	1000	got
+ror8-imm-255-0-a32b-out	{a32} rorb $255, (%edi)	rdi=0xffffffff00600000	0000	got
+ror8-imm-255-1-a32b-out	{a32} rorb $255, (%edi)	rdi=0xffffffff00600000	1000	got
 ror8-imm-3-0-a32i-in	{a32} rorb $3, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	0000	got
 ror8-imm-3-1-a32i-in	{a32} rorb $3, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	1000	got
 ror8-imm-9-0-a32i-out	{a32} rorb $9, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	0000	got
@@ -1049,28 +1049,28 @@ ror8-cl-63-0-ix2x-out	rorb %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef00
 ror8-cl-63-1-ix2x-out	rorb %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef001234563f	1000	0x7ffe000017f0=0x01
 ror8-cl-255-0-ix2x-out	rorb %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef00123456ff	0000	0x7ffe000017f0=0x7f
 ror8-cl-255-1-ix2x-out	rorb %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef00123456ff	1000	0x7ffe000017f0=0x01
-ror8-cl-3-0-a32b-in	{a32} rorb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	0000	got
-ror8-cl-3-1-a32b-in	{a32} rorb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	1000	got
-ror8-cl-9-0-a32b-out	{a32} rorb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345609	0000	got
-ror8-cl-9-1-a32b-out	{a32} rorb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345609	1000	got
-ror8-cl-10-0-a32b-out	{a32} rorb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560a	0000	got
-ror8-cl-10-1-a32b-out	{a32} rorb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560a	1000	got
-ror8-cl-13-0-a32b-out	{a32} rorb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560d	0000	got
-ror8-cl-13-1-a32b-out	{a32} rorb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560d	1000	got
-ror8-cl-17-0-a32b-out	{a32} rorb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	0000	got
-ror8-cl-17-1-a32b-out	{a32} rorb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	1000	got
-ror8-cl-18-0-a32b-out	{a32} rorb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	0000	got
-ror8-cl-18-1-a32b-out	{a32} rorb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	1000	got
-ror8-cl-24-0-a32b-out	{a32} rorb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	0000	got
-ror8-cl-24-1-a32b-out	{a32} rorb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	1000	got
-ror8-cl-31-0-a32b-out	{a32} rorb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	0000	got
-ror8-cl-31-1-a32b-out	{a32} rorb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	1000	got
-ror8-cl-41-0-a32b-out	{a32} rorb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345629	0000	got
-ror8-cl-41-1-a32b-out	{a32} rorb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345629	1000	got
-ror8-cl-63-0-a32b-out	{a32} rorb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	0000	got
-ror8-cl-63-1-a32b-out	{a32} rorb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	1000	got
-ror8-cl-255-0-a32b-out	{a32} rorb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	0000	got
-ror8-cl-255-1-a32b-out	{a32} rorb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	1000	got
+ror8-cl-3-0-a32b-in	{a32} rorb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	0000	got
+ror8-cl-3-1-a32b-in	{a32} rorb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	1000	got
+ror8-cl-9-0-a32b-out	{a32} rorb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345609	0000	got
+ror8-cl-9-1-a32b-out	{a32} rorb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345609	1000	got
+ror8-cl-10-0-a32b-out	{a32} rorb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560a	0000	got
+ror8-cl-10-1-a32b-out	{a32} rorb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560a	1000	got
+ror8-cl-13-0-a32b-out	{a32} rorb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560d	0000	got
+ror8-cl-13-1-a32b-out	{a32} rorb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560d	1000	got
+ror8-cl-17-0-a32b-out	{a32} rorb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	0000	got
+ror8-cl-17-1-a32b-out	{a32} rorb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	1000	got
+ror8-cl-18-0-a32b-out	{a32} rorb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	0000	got
+ror8-cl-18-1-a32b-out	{a32} rorb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	1000	got
+ror8-cl-24-0-a32b-out	{a32} rorb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	0000	got
+ror8-cl-24-1-a32b-out	{a32} rorb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	1000	got
+ror8-cl-31-0-a32b-out	{a32} rorb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	0000	got
+ror8-cl-31-1-a32b-out	{a32} rorb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	1000	got
+ror8-cl-41-0-a32b-out	{a32} rorb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345629	0000	got
+ror8-cl-41-1-a32b-out	{a32} rorb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345629	1000	got
+ror8-cl-63-0-a32b-out	{a32} rorb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	0000	got
+ror8-cl-63-1-a32b-out	{a32} rorb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	1000	got
+ror8-cl-255-0-a32b-out	{a32} rorb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	0000	got
+ror8-cl-255-1-a32b-out	{a32} rorb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	1000	got
 ror8-cl-3-0-a32i-in	{a32} rorb %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef0012345603	0000	got
 ror8-cl-3-1-a32i-in	{a32} rorb %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef0012345603	1000	got
 ror8-cl-9-0-a32i-out	{a32} rorb %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef0012345609	0000	got
@@ -1229,20 +1229,20 @@ ror16-imm-63-0-ix2x-out	rorw $63, 0x7f0(,%r12,2)	r12=0x3fff00000800	0000	0x7ffe0
 ror16-imm-63-1-ix2x-out	rorw $63, 0x7f0(,%r12,2)	r12=0x3fff00000800	1000	0x7ffe000017f0=0x0001
 ror16-imm-255-0-ix2x-out	rorw $255, 0x7f0(,%r12,2)	r12=0x3fff00000800	0000	0x7ffe000017f0=0xee7f
 ror16-imm-255-1-ix2x-out	rorw $255, 0x7f0(,%r12,2)	r12=0x3fff00000800	1000	0x7ffe000017f0=0x0001
-ror16-imm-3-0-a32b-in	{a32} rorw $3, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-ror16-imm-3-1-a32b-in	{a32} rorw $3, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-ror16-imm-17-0-a32b-out	{a32} rorw $17, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-ror16-imm-17-1-a32b-out	{a32} rorw $17, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-ror16-imm-18-0-a32b-out	{a32} rorw $18, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-ror16-imm-18-1-a32b-out	{a32} rorw $18, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-ror16-imm-24-0-a32b-out	{a32} rorw $24, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-ror16-imm-24-1-a32b-out	{a32} rorw $24, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-ror16-imm-31-0-a32b-out	{a32} rorw $31, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-ror16-imm-31-1-a32b-out	{a32} rorw $31, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-ror16-imm-63-0-a32b-out	{a32} rorw $63, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-ror16-imm-63-1-a32b-out	{a32} rorw $63, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-ror16-imm-255-0-a32b-out	{a32} rorw $255, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-ror16-imm-255-1-a32b-out	{a32} rorw $255, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
+ror16-imm-3-0-a32b-in	{a32} rorw $3, (%edi)	rdi=0xffffffff00600000	0000	got
+ror16-imm-3-1-a32b-in	{a32} rorw $3, (%edi)	rdi=0xffffffff00600000	1000	got
+ror16-imm-17-0-a32b-out	{a32} rorw $17, (%edi)	rdi=0xffffffff00600000	0000	got
+ror16-imm-17-1-a32b-out	{a32} rorw $17, (%edi)	rdi=0xffffffff00600000	1000	got
+ror16-imm-18-0-a32b-out	{a32} rorw $18, (%edi)	rdi=0xffffffff00600000	0000	got
+ror16-imm-18-1-a32b-out	{a32} rorw $18, (%edi)	rdi=0xffffffff00600000	1000	got
+ror16-imm-24-0-a32b-out	{a32} rorw $24, (%edi)	rdi=0xffffffff00600000	0000	got
+ror16-imm-24-1-a32b-out	{a32} rorw $24, (%edi)	rdi=0xffffffff00600000	1000	got
+ror16-imm-31-0-a32b-out	{a32} rorw $31, (%edi)	rdi=0xffffffff00600000	0000	got
+ror16-imm-31-1-a32b-out	{a32} rorw $31, (%edi)	rdi=0xffffffff00600000	1000	got
+ror16-imm-63-0-a32b-out	{a32} rorw $63, (%edi)	rdi=0xffffffff00600000	0000	got
+ror16-imm-63-1-a32b-out	{a32} rorw $63, (%edi)	rdi=0xffffffff00600000	1000	got
+ror16-imm-255-0-a32b-out	{a32} rorw $255, (%edi)	rdi=0xffffffff00600000	0000	got
+ror16-imm-255-1-a32b-out	{a32} rorw $255, (%edi)	rdi=0xffffffff00600000	1000	got
 ror16-imm-3-0-a32i-in	{a32} rorw $3, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	0000	got
 ror16-imm-3-1-a32i-in	{a32} rorw $3, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	1000	got
 ror16-imm-17-0-a32i-out	{a32} rorw $17, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	0000	got
@@ -1369,20 +1369,20 @@ ror16-cl-63-0-ix2x-out	rorw %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef0
 ror16-cl-63-1-ix2x-out	rorw %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef001234563f	1000	0x7ffe000017f0=0x0001
 ror16-cl-255-0-ix2x-out	rorw %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef00123456ff	0000	0x7ffe000017f0=0xee7f
 ror16-cl-255-1-ix2x-out	rorw %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef00123456ff	1000	0x7ffe000017f0=0x0001
-ror16-cl-3-0-a32b-in	{a32} rorw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	0000	got
-ror16-cl-3-1-a32b-in	{a32} rorw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	1000	got
-ror16-cl-17-0-a32b-out	{a32} rorw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	0000	got
-ror16-cl-17-1-a32b-out	{a32} rorw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	1000	got
-ror16-cl-18-0-a32b-out	{a32} rorw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	0000	got
-ror16-cl-18-1-a32b-out	{a32} rorw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	1000	got
-ror16-cl-24-0-a32b-out	{a32} rorw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	0000	got
-ror16-cl-24-1-a32b-out	{a32} rorw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	1000	got
-ror16-cl-31-0-a32b-out	{a32} rorw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	0000	got
-ror16-cl-31-1-a32b-out	{a32} rorw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	1000	got
-ror16-cl-63-0-a32b-out	{a32} rorw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	0000	got
-ror16-cl-63-1-a32b-out	{a32} rorw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	1000	got
-ror16-cl-255-0-a32b-out	{a32} rorw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	0000	got
-ror16-cl-255-1-a32b-out	{a32} rorw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	1000	got
+ror16-cl-3-0-a32b-in	{a32} rorw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	0000	got
+ror16-cl-3-1-a32b-in	{a32} rorw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	1000	got
+ror16-cl-17-0-a32b-out	{a32} rorw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	0000	got
+ror16-cl-17-1-a32b-out	{a32} rorw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	1000	got
+ror16-cl-18-0-a32b-out	{a32} rorw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	0000	got
+ror16-cl-18-1-a32b-out	{a32} rorw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	1000	got
+ror16-cl-24-0-a32b-out	{a32} rorw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	0000	got
+ror16-cl-24-1-a32b-out	{a32} rorw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	1000	got
+ror16-cl-31-0-a32b-out	{a32} rorw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	0000	got
+ror16-cl-31-1-a32b-out	{a32} rorw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	1000	got
+ror16-cl-63-0-a32b-out	{a32} rorw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	0000	got
+ror16-cl-63-1-a32b-out	{a32} rorw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	1000	got
+ror16-cl-255-0-a32b-out	{a32} rorw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	0000	got
+ror16-cl-255-1-a32b-out	{a32} rorw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	1000	got
 ror16-cl-3-0-a32i-in	{a32} rorw %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef0012345603	0000	got
 ror16-cl-3-1-a32i-in	{a32} rorw %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef0012345603	1000	got
 ror16-cl-17-0-a32i-out	{a32} rorw %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef0012345611	0000	got
@@ -1529,24 +1529,24 @@ rcl8-imm-63-0-ix2x-out	rclb $63, 0x7f0(,%r12,2)	r12=0x3fff00000800	0000	0x7ffe00
 rcl8-imm-63-1-ix2x-out	rclb $63, 0x7f0(,%r12,2)	r12=0x3fff00000800	1000	0x7ffe000017f0=0x01
 rcl8-imm-255-0-ix2x-out	rclb $255, 0x7f0(,%r12,2)	r12=0x3fff00000800	0000	0x7ffe000017f0=0x7f
 rcl8-imm-255-1-ix2x-out	rclb $255, 0x7f0(,%r12,2)	r12=0x3fff00000800	1000	0x7ffe000017f0=0x01
-rcl8-imm-3-0-a32b-in	{a32} rclb $3, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcl8-imm-3-1-a32b-in	{a32} rclb $3, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcl8-imm-10-0-a32b-out	{a32} rclb $10, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcl8-imm-10-1-a32b-out	{a32} rclb $10, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcl8-imm-13-0-a32b-out	{a32} rclb $13, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcl8-imm-13-1-a32b-out	{a32} rclb $13, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcl8-imm-17-0-a32b-out	{a32} rclb $17, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcl8-imm-17-1-a32b-out	{a32} rclb $17, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcl8-imm-18-0-a32b-out	{a32} rclb $18, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcl8-imm-18-1-a32b-out	{a32} rclb $18, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcl8-imm-24-0-a32b-out	{a32} rclb $24, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcl8-imm-24-1-a32b-out	{a32} rclb $24, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcl8-imm-31-0-a32b-out	{a32} rclb $31, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcl8-imm-31-1-a32b-out	{a32} rclb $31, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcl8-imm-63-0-a32b-out	{a32} rclb $63, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcl8-imm-63-1-a32b-out	{a32} rclb $63, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcl8-imm-255-0-a32b-out	{a32} rclb $255, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcl8-imm-255-1-a32b-out	{a32} rclb $255, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
+rcl8-imm-3-0-a32b-in	{a32} rclb $3, (%edi)	rdi=0xffffffff00600000	0000	got
+rcl8-imm-3-1-a32b-in	{a32} rclb $3, (%edi)	rdi=0xffffffff00600000	1000	got
+rcl8-imm-10-0-a32b-out	{a32} rclb $10, (%edi)	rdi=0xffffffff00600000	0000	got
+rcl8-imm-10-1-a32b-out	{a32} rclb $10, (%edi)	rdi=0xffffffff00600000	1000	got
+rcl8-imm-13-0-a32b-out	{a32} rclb $13, (%edi)	rdi=0xffffffff00600000	0000	got
+rcl8-imm-13-1-a32b-out	{a32} rclb $13, (%edi)	rdi=0xffffffff00600000	1000	got
+rcl8-imm-17-0-a32b-out	{a32} rclb $17, (%edi)	rdi=0xffffffff00600000	0000	got
+rcl8-imm-17-1-a32b-out	{a32} rclb $17, (%edi)	rdi=0xffffffff00600000	1000	got
+rcl8-imm-18-0-a32b-out	{a32} rclb $18, (%edi)	rdi=0xffffffff00600000	0000	got
+rcl8-imm-18-1-a32b-out	{a32} rclb $18, (%edi)	rdi=0xffffffff00600000	1000	got
+rcl8-imm-24-0-a32b-out	{a32} rclb $24, (%edi)	rdi=0xffffffff00600000	0000	got
+rcl8-imm-24-1-a32b-out	{a32} rclb $24, (%edi)	rdi=0xffffffff00600000	1000	got
+rcl8-imm-31-0-a32b-out	{a32} rclb $31, (%edi)	rdi=0xffffffff00600000	0000	got
+rcl8-imm-31-1-a32b-out	{a32} rclb $31, (%edi)	rdi=0xffffffff00600000	1000	got
+rcl8-imm-63-0-a32b-out	{a32} rclb $63, (%edi)	rdi=0xffffffff00600000	0000	got
+rcl8-imm-63-1-a32b-out	{a32} rclb $63, (%edi)	rdi=0xffffffff00600000	1000	got
+rcl8-imm-255-0-a32b-out	{a32} rclb $255, (%edi)	rdi=0xffffffff00600000	0000	got
+rcl8-imm-255-1-a32b-out	{a32} rclb $255, (%edi)	rdi=0xffffffff00600000	1000	got
 rcl8-imm-3-0-a32i-in	{a32} rclb $3, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	0000	got
 rcl8-imm-3-1-a32i-in	{a32} rclb $3, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	1000	got
 rcl8-imm-10-0-a32i-out	{a32} rclb $10, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	0000	got
@@ -1709,24 +1709,24 @@ rcl8-cl-63-0-ix2x-out	rclb %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef00
 rcl8-cl-63-1-ix2x-out	rclb %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef001234563f	1000	0x7ffe000017f0=0x01
 rcl8-cl-255-0-ix2x-out	rclb %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef00123456ff	0000	0x7ffe000017f0=0x7f
 rcl8-cl-255-1-ix2x-out	rclb %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef00123456ff	1000	0x7ffe000017f0=0x01
-rcl8-cl-3-0-a32b-in	{a32} rclb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	0000	got
-rcl8-cl-3-1-a32b-in	{a32} rclb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	1000	got
-rcl8-cl-10-0-a32b-out	{a32} rclb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560a	0000	got
-rcl8-cl-10-1-a32b-out	{a32} rclb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560a	1000	got
-rcl8-cl-13-0-a32b-out	{a32} rclb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560d	0000	got
-rcl8-cl-13-1-a32b-out	{a32} rclb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560d	1000	got
-rcl8-cl-17-0-a32b-out	{a32} rclb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	0000	got
-rcl8-cl-17-1-a32b-out	{a32} rclb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	1000	got
-rcl8-cl-18-0-a32b-out	{a32} rclb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	0000	got
-rcl8-cl-18-1-a32b-out	{a32} rclb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	1000	got
-rcl8-cl-24-0-a32b-out	{a32} rclb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	0000	got
-rcl8-cl-24-1-a32b-out	{a32} rclb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	1000	got
-rcl8-cl-31-0-a32b-out	{a32} rclb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	0000	got
-rcl8-cl-31-1-a32b-out	{a32} rclb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	1000	got
-rcl8-cl-63-0-a32b-out	{a32} rclb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	0000	got
-rcl8-cl-63-1-a32b-out	{a32} rclb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	1000	got
-rcl8-cl-255-0-a32b-out	{a32} rclb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	0000	got
-rcl8-cl-255-1-a32b-out	{a32} rclb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	1000	got
+rcl8-cl-3-0-a32b-in	{a32} rclb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	0000	got
+rcl8-cl-3-1-a32b-in	{a32} rclb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	1000	got
+rcl8-cl-10-0-a32b-out	{a32} rclb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560a	0000	got
+rcl8-cl-10-1-a32b-out	{a32} rclb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560a	1000	got
+rcl8-cl-13-0-a32b-out	{a32} rclb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560d	0000	got
+rcl8-cl-13-1-a32b-out	{a32} rclb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560d	1000	got
+rcl8-cl-17-0-a32b-out	{a32} rclb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	0000	got
+rcl8-cl-17-1-a32b-out	{a32} rclb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	1000	got
+rcl8-cl-18-0-a32b-out	{a32} rclb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	0000	got
+rcl8-cl-18-1-a32b-out	{a32} rclb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	1000	got
+rcl8-cl-24-0-a32b-out	{a32} rclb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	0000	got
+rcl8-cl-24-1-a32b-out	{a32} rclb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	1000	got
+rcl8-cl-31-0-a32b-out	{a32} rclb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	0000	got
+rcl8-cl-31-1-a32b-out	{a32} rclb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	1000	got
+rcl8-cl-63-0-a32b-out	{a32} rclb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	0000	got
+rcl8-cl-63-1-a32b-out	{a32} rclb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	1000	got
+rcl8-cl-255-0-a32b-out	{a32} rclb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	0000	got
+rcl8-cl-255-1-a32b-out	{a32} rclb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	1000	got
 rcl8-cl-3-0-a32i-in	{a32} rclb %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef0012345603	0000	got
 rcl8-cl-3-1-a32i-in	{a32} rclb %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef0012345603	1000	got
 rcl8-cl-10-0-a32i-out	{a32} rclb %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef001234560a	0000	got
@@ -1859,18 +1859,18 @@ rcl16-imm-63-0-ix2x-out	rclw $63, 0x7f0(,%r12,2)	r12=0x3fff00000800	0000	0x7ffe0
 rcl16-imm-63-1-ix2x-out	rclw $63, 0x7f0(,%r12,2)	r12=0x3fff00000800	1000	0x7ffe000017f0=0x0001
 rcl16-imm-255-0-ix2x-out	rclw $255, 0x7f0(,%r12,2)	r12=0x3fff00000800	0000	0x7ffe000017f0=0xee7f
 rcl16-imm-255-1-ix2x-out	rclw $255, 0x7f0(,%r12,2)	r12=0x3fff00000800	1000	0x7ffe000017f0=0x0001
-rcl16-imm-3-0-a32b-in	{a32} rclw $3, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcl16-imm-3-1-a32b-in	{a32} rclw $3, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcl16-imm-18-0-a32b-out	{a32} rclw $18, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcl16-imm-18-1-a32b-out	{a32} rclw $18, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcl16-imm-24-0-a32b-out	{a32} rclw $24, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcl16-imm-24-1-a32b-out	{a32} rclw $24, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcl16-imm-31-0-a32b-out	{a32} rclw $31, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcl16-imm-31-1-a32b-out	{a32} rclw $31, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcl16-imm-63-0-a32b-out	{a32} rclw $63, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcl16-imm-63-1-a32b-out	{a32} rclw $63, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcl16-imm-255-0-a32b-out	{a32} rclw $255, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcl16-imm-255-1-a32b-out	{a32} rclw $255, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
+rcl16-imm-3-0-a32b-in	{a32} rclw $3, (%edi)	rdi=0xffffffff00600000	0000	got
+rcl16-imm-3-1-a32b-in	{a32} rclw $3, (%edi)	rdi=0xffffffff00600000	1000	got
+rcl16-imm-18-0-a32b-out	{a32} rclw $18, (%edi)	rdi=0xffffffff00600000	0000	got
+rcl16-imm-18-1-a32b-out	{a32} rclw $18, (%edi)	rdi=0xffffffff00600000	1000	got
+rcl16-imm-24-0-a32b-out	{a32} rclw $24, (%edi)	rdi=0xffffffff00600000	0000	got
+rcl16-imm-24-1-a32b-out	{a32} rclw $24, (%edi)	rdi=0xffffffff00600000	1000	got
+rcl16-imm-31-0-a32b-out	{a32} rclw $31, (%edi)	rdi=0xffffffff00600000	0000	got
+rcl16-imm-31-1-a32b-out	{a32} rclw $31, (%edi)	rdi=0xffffffff00600000	1000	got
+rcl16-imm-63-0-a32b-out	{a32} rclw $63, (%edi)	rdi=0xffffffff00600000	0000	got
+rcl16-imm-63-1-a32b-out	{a32} rclw $63, (%edi)	rdi=0xffffffff00600000	1000	got
+rcl16-imm-255-0-a32b-out	{a32} rclw $255, (%edi)	rdi=0xffffffff00600000	0000	got
+rcl16-imm-255-1-a32b-out	{a32} rclw $255, (%edi)	rdi=0xffffffff00600000	1000	got
 rcl16-imm-3-0-a32i-in	{a32} rclw $3, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	0000	got
 rcl16-imm-3-1-a32i-in	{a32} rclw $3, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	1000	got
 rcl16-imm-18-0-a32i-out	{a32} rclw $18, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	0000	got
@@ -1979,18 +1979,18 @@ rcl16-cl-63-0-ix2x-out	rclw %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef0
 rcl16-cl-63-1-ix2x-out	rclw %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef001234563f	1000	0x7ffe000017f0=0x0001
 rcl16-cl-255-0-ix2x-out	rclw %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef00123456ff	0000	0x7ffe000017f0=0xee7f
 rcl16-cl-255-1-ix2x-out	rclw %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef00123456ff	1000	0x7ffe000017f0=0x0001
-rcl16-cl-3-0-a32b-in	{a32} rclw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	0000	got
-rcl16-cl-3-1-a32b-in	{a32} rclw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	1000	got
-rcl16-cl-18-0-a32b-out	{a32} rclw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	0000	got
-rcl16-cl-18-1-a32b-out	{a32} rclw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	1000	got
-rcl16-cl-24-0-a32b-out	{a32} rclw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	0000	got
-rcl16-cl-24-1-a32b-out	{a32} rclw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	1000	got
-rcl16-cl-31-0-a32b-out	{a32} rclw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	0000	got
-rcl16-cl-31-1-a32b-out	{a32} rclw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	1000	got
-rcl16-cl-63-0-a32b-out	{a32} rclw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	0000	got
-rcl16-cl-63-1-a32b-out	{a32} rclw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	1000	got
-rcl16-cl-255-0-a32b-out	{a32} rclw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	0000	got
-rcl16-cl-255-1-a32b-out	{a32} rclw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	1000	got
+rcl16-cl-3-0-a32b-in	{a32} rclw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	0000	got
+rcl16-cl-3-1-a32b-in	{a32} rclw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	1000	got
+rcl16-cl-18-0-a32b-out	{a32} rclw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	0000	got
+rcl16-cl-18-1-a32b-out	{a32} rclw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	1000	got
+rcl16-cl-24-0-a32b-out	{a32} rclw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	0000	got
+rcl16-cl-24-1-a32b-out	{a32} rclw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	1000	got
+rcl16-cl-31-0-a32b-out	{a32} rclw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	0000	got
+rcl16-cl-31-1-a32b-out	{a32} rclw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	1000	got
+rcl16-cl-63-0-a32b-out	{a32} rclw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	0000	got
+rcl16-cl-63-1-a32b-out	{a32} rclw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	1000	got
+rcl16-cl-255-0-a32b-out	{a32} rclw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	0000	got
+rcl16-cl-255-1-a32b-out	{a32} rclw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	1000	got
 rcl16-cl-3-0-a32i-in	{a32} rclw %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef0012345603	0000	got
 rcl16-cl-3-1-a32i-in	{a32} rclw %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef0012345603	1000	got
 rcl16-cl-18-0-a32i-out	{a32} rclw %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef0012345612	0000	got
@@ -2129,24 +2129,24 @@ rcr8-imm-63-0-ix2x-out	rcrb $63, 0x7f0(,%r12,2)	r12=0x3fff00000800	0000	0x7ffe00
 rcr8-imm-63-1-ix2x-out	rcrb $63, 0x7f0(,%r12,2)	r12=0x3fff00000800	1000	0x7ffe000017f0=0x01
 rcr8-imm-255-0-ix2x-out	rcrb $255, 0x7f0(,%r12,2)	r12=0x3fff00000800	0000	0x7ffe000017f0=0x7f
 rcr8-imm-255-1-ix2x-out	rcrb $255, 0x7f0(,%r12,2)	r12=0x3fff00000800	1000	0x7ffe000017f0=0x01
-rcr8-imm-3-0-a32b-in	{a32} rcrb $3, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcr8-imm-3-1-a32b-in	{a32} rcrb $3, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcr8-imm-10-0-a32b-out	{a32} rcrb $10, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcr8-imm-10-1-a32b-out	{a32} rcrb $10, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcr8-imm-13-0-a32b-out	{a32} rcrb $13, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcr8-imm-13-1-a32b-out	{a32} rcrb $13, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcr8-imm-17-0-a32b-out	{a32} rcrb $17, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcr8-imm-17-1-a32b-out	{a32} rcrb $17, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcr8-imm-18-0-a32b-out	{a32} rcrb $18, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcr8-imm-18-1-a32b-out	{a32} rcrb $18, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcr8-imm-24-0-a32b-out	{a32} rcrb $24, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcr8-imm-24-1-a32b-out	{a32} rcrb $24, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcr8-imm-31-0-a32b-out	{a32} rcrb $31, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcr8-imm-31-1-a32b-out	{a32} rcrb $31, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcr8-imm-63-0-a32b-out	{a32} rcrb $63, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcr8-imm-63-1-a32b-out	{a32} rcrb $63, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcr8-imm-255-0-a32b-out	{a32} rcrb $255, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcr8-imm-255-1-a32b-out	{a32} rcrb $255, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
+rcr8-imm-3-0-a32b-in	{a32} rcrb $3, (%edi)	rdi=0xffffffff00600000	0000	got
+rcr8-imm-3-1-a32b-in	{a32} rcrb $3, (%edi)	rdi=0xffffffff00600000	1000	got
+rcr8-imm-10-0-a32b-out	{a32} rcrb $10, (%edi)	rdi=0xffffffff00600000	0000	got
+rcr8-imm-10-1-a32b-out	{a32} rcrb $10, (%edi)	rdi=0xffffffff00600000	1000	got
+rcr8-imm-13-0-a32b-out	{a32} rcrb $13, (%edi)	rdi=0xffffffff00600000	0000	got
+rcr8-imm-13-1-a32b-out	{a32} rcrb $13, (%edi)	rdi=0xffffffff00600000	1000	got
+rcr8-imm-17-0-a32b-out	{a32} rcrb $17, (%edi)	rdi=0xffffffff00600000	0000	got
+rcr8-imm-17-1-a32b-out	{a32} rcrb $17, (%edi)	rdi=0xffffffff00600000	1000	got
+rcr8-imm-18-0-a32b-out	{a32} rcrb $18, (%edi)	rdi=0xffffffff00600000	0000	got
+rcr8-imm-18-1-a32b-out	{a32} rcrb $18, (%edi)	rdi=0xffffffff00600000	1000	got
+rcr8-imm-24-0-a32b-out	{a32} rcrb $24, (%edi)	rdi=0xffffffff00600000	0000	got
+rcr8-imm-24-1-a32b-out	{a32} rcrb $24, (%edi)	rdi=0xffffffff00600000	1000	got
+rcr8-imm-31-0-a32b-out	{a32} rcrb $31, (%edi)	rdi=0xffffffff00600000	0000	got
+rcr8-imm-31-1-a32b-out	{a32} rcrb $31, (%edi)	rdi=0xffffffff00600000	1000	got
+rcr8-imm-63-0-a32b-out	{a32} rcrb $63, (%edi)	rdi=0xffffffff00600000	0000	got
+rcr8-imm-63-1-a32b-out	{a32} rcrb $63, (%edi)	rdi=0xffffffff00600000	1000	got
+rcr8-imm-255-0-a32b-out	{a32} rcrb $255, (%edi)	rdi=0xffffffff00600000	0000	got
+rcr8-imm-255-1-a32b-out	{a32} rcrb $255, (%edi)	rdi=0xffffffff00600000	1000	got
 rcr8-imm-3-0-a32i-in	{a32} rcrb $3, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	0000	got
 rcr8-imm-3-1-a32i-in	{a32} rcrb $3, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	1000	got
 rcr8-imm-10-0-a32i-out	{a32} rcrb $10, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	0000	got
@@ -2309,24 +2309,24 @@ rcr8-cl-63-0-ix2x-out	rcrb %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef00
 rcr8-cl-63-1-ix2x-out	rcrb %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef001234563f	1000	0x7ffe000017f0=0x01
 rcr8-cl-255-0-ix2x-out	rcrb %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef00123456ff	0000	0x7ffe000017f0=0x7f
 rcr8-cl-255-1-ix2x-out	rcrb %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef00123456ff	1000	0x7ffe000017f0=0x01
-rcr8-cl-3-0-a32b-in	{a32} rcrb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	0000	got
-rcr8-cl-3-1-a32b-in	{a32} rcrb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	1000	got
-rcr8-cl-10-0-a32b-out	{a32} rcrb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560a	0000	got
-rcr8-cl-10-1-a32b-out	{a32} rcrb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560a	1000	got
-rcr8-cl-13-0-a32b-out	{a32} rcrb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560d	0000	got
-rcr8-cl-13-1-a32b-out	{a32} rcrb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560d	1000	got
-rcr8-cl-17-0-a32b-out	{a32} rcrb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	0000	got
-rcr8-cl-17-1-a32b-out	{a32} rcrb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	1000	got
-rcr8-cl-18-0-a32b-out	{a32} rcrb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	0000	got
-rcr8-cl-18-1-a32b-out	{a32} rcrb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	1000	got
-rcr8-cl-24-0-a32b-out	{a32} rcrb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	0000	got
-rcr8-cl-24-1-a32b-out	{a32} rcrb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	1000	got
-rcr8-cl-31-0-a32b-out	{a32} rcrb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	0000	got
-rcr8-cl-31-1-a32b-out	{a32} rcrb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	1000	got
-rcr8-cl-63-0-a32b-out	{a32} rcrb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	0000	got
-rcr8-cl-63-1-a32b-out	{a32} rcrb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	1000	got
-rcr8-cl-255-0-a32b-out	{a32} rcrb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	0000	got
-rcr8-cl-255-1-a32b-out	{a32} rcrb %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	1000	got
+rcr8-cl-3-0-a32b-in	{a32} rcrb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	0000	got
+rcr8-cl-3-1-a32b-in	{a32} rcrb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	1000	got
+rcr8-cl-10-0-a32b-out	{a32} rcrb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560a	0000	got
+rcr8-cl-10-1-a32b-out	{a32} rcrb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560a	1000	got
+rcr8-cl-13-0-a32b-out	{a32} rcrb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560d	0000	got
+rcr8-cl-13-1-a32b-out	{a32} rcrb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234560d	1000	got
+rcr8-cl-17-0-a32b-out	{a32} rcrb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	0000	got
+rcr8-cl-17-1-a32b-out	{a32} rcrb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345611	1000	got
+rcr8-cl-18-0-a32b-out	{a32} rcrb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	0000	got
+rcr8-cl-18-1-a32b-out	{a32} rcrb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	1000	got
+rcr8-cl-24-0-a32b-out	{a32} rcrb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	0000	got
+rcr8-cl-24-1-a32b-out	{a32} rcrb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	1000	got
+rcr8-cl-31-0-a32b-out	{a32} rcrb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	0000	got
+rcr8-cl-31-1-a32b-out	{a32} rcrb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	1000	got
+rcr8-cl-63-0-a32b-out	{a32} rcrb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	0000	got
+rcr8-cl-63-1-a32b-out	{a32} rcrb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	1000	got
+rcr8-cl-255-0-a32b-out	{a32} rcrb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	0000	got
+rcr8-cl-255-1-a32b-out	{a32} rcrb %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	1000	got
 rcr8-cl-3-0-a32i-in	{a32} rcrb %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef0012345603	0000	got
 rcr8-cl-3-1-a32i-in	{a32} rcrb %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef0012345603	1000	got
 rcr8-cl-10-0-a32i-out	{a32} rcrb %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef001234560a	0000	got
@@ -2459,18 +2459,18 @@ rcr16-imm-63-0-ix2x-out	rcrw $63, 0x7f0(,%r12,2)	r12=0x3fff00000800	0000	0x7ffe0
 rcr16-imm-63-1-ix2x-out	rcrw $63, 0x7f0(,%r12,2)	r12=0x3fff00000800	1000	0x7ffe000017f0=0x0001
 rcr16-imm-255-0-ix2x-out	rcrw $255, 0x7f0(,%r12,2)	r12=0x3fff00000800	0000	0x7ffe000017f0=0xee7f
 rcr16-imm-255-1-ix2x-out	rcrw $255, 0x7f0(,%r12,2)	r12=0x3fff00000800	1000	0x7ffe000017f0=0x0001
-rcr16-imm-3-0-a32b-in	{a32} rcrw $3, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcr16-imm-3-1-a32b-in	{a32} rcrw $3, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcr16-imm-18-0-a32b-out	{a32} rcrw $18, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcr16-imm-18-1-a32b-out	{a32} rcrw $18, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcr16-imm-24-0-a32b-out	{a32} rcrw $24, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcr16-imm-24-1-a32b-out	{a32} rcrw $24, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcr16-imm-31-0-a32b-out	{a32} rcrw $31, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcr16-imm-31-1-a32b-out	{a32} rcrw $31, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcr16-imm-63-0-a32b-out	{a32} rcrw $63, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcr16-imm-63-1-a32b-out	{a32} rcrw $63, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
-rcr16-imm-255-0-a32b-out	{a32} rcrw $255, 0x3(%edi)	rdi=0xffffffff00600000	0000	got
-rcr16-imm-255-1-a32b-out	{a32} rcrw $255, 0x3(%edi)	rdi=0xffffffff00600000	1000	got
+rcr16-imm-3-0-a32b-in	{a32} rcrw $3, (%edi)	rdi=0xffffffff00600000	0000	got
+rcr16-imm-3-1-a32b-in	{a32} rcrw $3, (%edi)	rdi=0xffffffff00600000	1000	got
+rcr16-imm-18-0-a32b-out	{a32} rcrw $18, (%edi)	rdi=0xffffffff00600000	0000	got
+rcr16-imm-18-1-a32b-out	{a32} rcrw $18, (%edi)	rdi=0xffffffff00600000	1000	got
+rcr16-imm-24-0-a32b-out	{a32} rcrw $24, (%edi)	rdi=0xffffffff00600000	0000	got
+rcr16-imm-24-1-a32b-out	{a32} rcrw $24, (%edi)	rdi=0xffffffff00600000	1000	got
+rcr16-imm-31-0-a32b-out	{a32} rcrw $31, (%edi)	rdi=0xffffffff00600000	0000	got
+rcr16-imm-31-1-a32b-out	{a32} rcrw $31, (%edi)	rdi=0xffffffff00600000	1000	got
+rcr16-imm-63-0-a32b-out	{a32} rcrw $63, (%edi)	rdi=0xffffffff00600000	0000	got
+rcr16-imm-63-1-a32b-out	{a32} rcrw $63, (%edi)	rdi=0xffffffff00600000	1000	got
+rcr16-imm-255-0-a32b-out	{a32} rcrw $255, (%edi)	rdi=0xffffffff00600000	0000	got
+rcr16-imm-255-1-a32b-out	{a32} rcrw $255, (%edi)	rdi=0xffffffff00600000	1000	got
 rcr16-imm-3-0-a32i-in	{a32} rcrw $3, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	0000	got
 rcr16-imm-3-1-a32i-in	{a32} rcrw $3, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	1000	got
 rcr16-imm-18-0-a32i-out	{a32} rcrw $18, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005	0000	got
@@ -2579,18 +2579,18 @@ rcr16-cl-63-0-ix2x-out	rcrw %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef0
 rcr16-cl-63-1-ix2x-out	rcrw %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef001234563f	1000	0x7ffe000017f0=0x0001
 rcr16-cl-255-0-ix2x-out	rcrw %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef00123456ff	0000	0x7ffe000017f0=0xee7f
 rcr16-cl-255-1-ix2x-out	rcrw %cl, 0x7f0(,%r12,2)	r12=0x3fff00000800,rcx=0xabcdef00123456ff	1000	0x7ffe000017f0=0x0001
-rcr16-cl-3-0-a32b-in	{a32} rcrw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	0000	got
-rcr16-cl-3-1-a32b-in	{a32} rcrw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	1000	got
-rcr16-cl-18-0-a32b-out	{a32} rcrw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	0000	got
-rcr16-cl-18-1-a32b-out	{a32} rcrw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	1000	got
-rcr16-cl-24-0-a32b-out	{a32} rcrw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	0000	got
-rcr16-cl-24-1-a32b-out	{a32} rcrw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	1000	got
-rcr16-cl-31-0-a32b-out	{a32} rcrw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	0000	got
-rcr16-cl-31-1-a32b-out	{a32} rcrw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	1000	got
-rcr16-cl-63-0-a32b-out	{a32} rcrw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	0000	got
-rcr16-cl-63-1-a32b-out	{a32} rcrw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	1000	got
-rcr16-cl-255-0-a32b-out	{a32} rcrw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	0000	got
-rcr16-cl-255-1-a32b-out	{a32} rcrw %cl, 0x3(%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	1000	got
+rcr16-cl-3-0-a32b-in	{a32} rcrw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	0000	got
+rcr16-cl-3-1-a32b-in	{a32} rcrw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345603	1000	got
+rcr16-cl-18-0-a32b-out	{a32} rcrw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	0000	got
+rcr16-cl-18-1-a32b-out	{a32} rcrw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345612	1000	got
+rcr16-cl-24-0-a32b-out	{a32} rcrw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	0000	got
+rcr16-cl-24-1-a32b-out	{a32} rcrw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef0012345618	1000	got
+rcr16-cl-31-0-a32b-out	{a32} rcrw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	0000	got
+rcr16-cl-31-1-a32b-out	{a32} rcrw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234561f	1000	got
+rcr16-cl-63-0-a32b-out	{a32} rcrw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	0000	got
+rcr16-cl-63-1-a32b-out	{a32} rcrw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef001234563f	1000	got
+rcr16-cl-255-0-a32b-out	{a32} rcrw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	0000	got
+rcr16-cl-255-1-a32b-out	{a32} rcrw %cl, (%edi)	rdi=0xffffffff00600000,rcx=0xabcdef00123456ff	1000	got
 rcr16-cl-3-0-a32i-in	{a32} rcrw %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef0012345603	0000	got
 rcr16-cl-3-1-a32i-in	{a32} rcrw %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef0012345603	1000	got
 rcr16-cl-18-0-a32i-out	{a32} rcrw %cl, -0x4(%esi,%r8d,4)	rsi=0x5ffff0,r8=0xffffffff00000005,rcx=0xabcdef0012345612	0000	got

@@ -825,15 +825,23 @@ same command from a `git archive` of `ea6871d` printed the same three sha256 lin
   `gen.py`, `run.sh` as `rot/`). The memory cells of `S_rmwShiftNAll` at the ten operand shapes of
   `test/hw/t5/gen.py`: rip-relative, base-less absolute and three base-less indexed shapes at
   address size 64, and the five address-size-32 shapes (`a32b`, `a32i`, `a32n`, `a32x`, `a32xx`).
+  `a32b` is `(%edi)` (T5's 64-bit shape), not T5's `0x3(%edi)`: bytes 3.. of the GOT slot are
+  zero, so rotations there were trivial and the old model agreed on most of them (review round 1,
+  R1-1; the suite was rerun before and after with this shape).
   `rol`/`ror`/`rcl`/`rcr` × 8/16 bits × `imm8`/`cl` × 10 modes, count 3 (`in`) and the counts
   9, 10, 13, 17, 18, 24, 31, 41, 63, 255 whose masked value is above the width (`out`), CF 0 and 1:
   2,640 vectors (320 `in`, 2,320 `out`).
-  * before (`run-before.out`, the base's model from `RUN/base`): `in` 320 agree; `out` 1,808
-    MODEL WRONG and 512 agree. Kraken equals the CPU in every vector.
+  * before (`run-before.out`, the base's model from `RUN/base`): `in` 320 agree; `out` 1,962
+    MODEL WRONG and 358 agree. Kraken equals the CPU in every vector. Each of the 160 (mode ×
+    op × width × count kind) pairs has at least one MODEL WRONG `out` vector, so every pair
+    separates the fixed model from the old one (per mode 190-204 MODEL WRONG of 232 `out`).
   * after (`run.out`): 2,640 agree; every (op × width × count kind) cell has an agreeing `out`
     vector at each of the ten modes.
-  * `mutate.out`: 2,288 store mutations and 2,640 flag mutations, every one caught (the 352
+  * `mutate.out`: 2,480 store mutations and 2,640 flag mutations, every one caught (the 160
     store-not-applicable vectors leave memory unchanged).
+  * Limit: no vector has masked count 1 (the `in` count is 3, the `out` counts at least 9), so OF
+    is undefined in every vector of this suite and the flag self-test never mutates OF. OF at count
+    1 on these operand shapes rests on T5's run and on `rot/` (register and `8(%rdi)`).
 * **VEX.256 stores** (`ymm/run.sh` reruns the three suites with ymm-store vectors and counts their
   ymm-store rows per class):
 

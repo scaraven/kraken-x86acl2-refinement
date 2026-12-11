@@ -4,7 +4,9 @@ with counts above the rotation width (issue I-6), for RunCases.lean.
 
 `rol`, `ror`, `rcl`, `rcr` at 8 and 16 bits on a memory destination, by `%cl` and by an immediate,
 at the ten addressing modes of test/hw/t5/gen.py (address size 64: rip, abs, ix1, ix8x, ix2x;
-address size 32: a32b, a32i, a32n, a32x, a32xx; same registers and memory as there). The cells of
+address size 32: a32b, a32i, a32n, a32x, a32xx; same registers and memory as there, except that a32b uses `(%edi)`, T5's 64-bit shape, not
+`0x3(%edi)`: bytes 3.. of the GOT slot are zero, so a rotation there is trivial and the old,
+defective model agreed on most of those vectors; the slot's low bytes are not). The cells of
 `S_rmwShiftNAll` at these modes. Counts: one masked count within the width (3, tag `-in`) and the
 counts 9, 10, 13, 17, 18, 24, 31, 41, 63, 255 whose masked value (count & 31) is above the width
 (8 or 16; 9 or 17 for rcl/rcr), tag `-out` (the counts I-6 got wrong; within-width counts are
@@ -20,7 +22,7 @@ MODES = [
     ("ix1", "0x10(,%rbx,1)", {"rbx": HEAP}, HEAP + 0x10),
     ("ix8x", "-0x8(,%r13,8)", {"r13": HEAP // 8 + 4}, HEAP + 0x18),
     ("ix2x", "0x7f0(,%r12,2)", {"r12": HEAP // 2}, HEAP + 0x7F0),
-    ("a32b", "{a32} 0x3(%edi)", {"rdi": 0xFFFFFFFF00600000}, None),
+    ("a32b", "{a32} (%edi)", {"rdi": 0xFFFFFFFF00600000}, None),
     ("a32i", "{a32} -0x4(%esi,%r8d,4)", {"rsi": 0x5FFFF0, "r8": 0xFFFFFFFF00000005}, None),
     ("a32n", "{a32} 0x600000", {}, None),
     ("a32x", "{a32} 0x600010(,%ebp,1)", {"rbp": 0xFFFFFFFFFFFFFFF0}, None),

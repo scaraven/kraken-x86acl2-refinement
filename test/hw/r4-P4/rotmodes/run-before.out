@@ -1,41 +1,41 @@
 vectors: 2640
-{"mutation": null, "classes": {"agree": 832, "MODEL WRONG": 1808}, "missing_results": 0, "model_frame_false": 0}
+{"mutation": null, "classes": {"agree": 678, "MODEL WRONG": 1962}, "missing_results": 0, "model_frame_false": 0}
 rcl16-cl     in   {'agree': 20}
-rcl16-cl     out  {'agree': 14, 'MODEL WRONG': 86}
+rcl16-cl     out  {'agree': 10, 'MODEL WRONG': 90}
 rcl16-imm    in   {'agree': 20}
-rcl16-imm    out  {'agree': 14, 'MODEL WRONG': 86}
+rcl16-imm    out  {'agree': 10, 'MODEL WRONG': 90}
 rcl8-cl      in   {'agree': 20}
-rcl8-cl      out  {'agree': 23, 'MODEL WRONG': 137}
+rcl8-cl      out  {'agree': 17, 'MODEL WRONG': 143}
 rcl8-imm     in   {'agree': 20}
-rcl8-imm     out  {'agree': 23, 'MODEL WRONG': 137}
+rcl8-imm     out  {'agree': 17, 'MODEL WRONG': 143}
 rcr16-cl     in   {'agree': 20}
-rcr16-cl     out  {'agree': 18, 'MODEL WRONG': 82}
+rcr16-cl     out  {'agree': 8, 'MODEL WRONG': 92}
 rcr16-imm    in   {'agree': 20}
-rcr16-imm    out  {'MODEL WRONG': 86, 'agree': 14}
+rcr16-imm    out  {'MODEL WRONG': 94, 'agree': 6}
 rcr8-cl      in   {'agree': 20}
-rcr8-cl      out  {'MODEL WRONG': 145, 'agree': 15}
+rcr8-cl      out  {'MODEL WRONG': 154, 'agree': 6}
 rcr8-imm     in   {'agree': 20}
-rcr8-imm     out  {'agree': 19, 'MODEL WRONG': 141}
+rcr8-imm     out  {'agree': 8, 'MODEL WRONG': 152}
 rol16-cl     in   {'agree': 20}
-rol16-cl     out  {'agree': 54, 'MODEL WRONG': 66}
+rol16-cl     out  {'agree': 46, 'MODEL WRONG': 74}
 rol16-imm    in   {'agree': 20}
-rol16-imm    out  {'agree': 54, 'MODEL WRONG': 66}
+rol16-imm    out  {'agree': 46, 'MODEL WRONG': 74}
 rol8-cl      in   {'agree': 20}
-rol8-cl      out  {'agree': 78, 'MODEL WRONG': 122}
+rol8-cl      out  {'agree': 66, 'MODEL WRONG': 134}
 rol8-imm     in   {'agree': 20}
-rol8-imm     out  {'agree': 74, 'MODEL WRONG': 126}
+rol8-imm     out  {'agree': 62, 'MODEL WRONG': 138}
 ror16-cl     in   {'agree': 20}
-ror16-cl     out  {'agree': 24, 'MODEL WRONG': 96}
+ror16-cl     out  {'agree': 12, 'MODEL WRONG': 108}
 ror16-imm    in   {'agree': 20}
-ror16-imm    out  {'MODEL WRONG': 102, 'agree': 18}
+ror16-imm    out  {'MODEL WRONG': 112, 'agree': 8}
 ror8-cl      in   {'agree': 20}
-ror8-cl      out  {'MODEL WRONG': 170, 'agree': 30}
+ror8-cl      out  {'MODEL WRONG': 184, 'agree': 16}
 ror8-imm     in   {'agree': 20}
-ror8-imm     out  {'agree': 40, 'MODEL WRONG': 160}
-classes by tag: {'in agree': 320, 'out MODEL WRONG': 1808, 'out agree': 512}
-cells (op+width, count kind) with an agreeing -out vector, per mode: {'a32b': 16, 'a32i': 12, 'a32n': 12, 'a32x': 12, 'a32xx': 12, 'abs': 12, 'ix1': 8, 'ix2x': 8, 'ix8x': 8, 'rip': 12}
+ror8-imm     out  {'agree': 20, 'MODEL WRONG': 180}
+classes by tag: {'in agree': 320, 'out MODEL WRONG': 1962, 'out agree': 358}
+cells (op+width, count kind) with an agreeing -out vector, per mode: {'a32b': 12, 'a32i': 12, 'a32n': 12, 'a32x': 12, 'a32xx': 12, 'abs': 12, 'ix1': 8, 'ix2x': 8, 'ix8x': 8, 'rip': 12}
 cases without a vector: 0 []
-vectors not agreeing: 1808
+vectors not agreeing: 1962
   rol8-imm-13-0-rip-out        rolb $13, F@GOTPCREL(%rip)           class: MODEL WRONG
   rol8-imm-13-1-rip-out        rolb $13, F@GOTPCREL(%rip)           class: MODEL WRONG
   rol8-imm-17-0-rip-out        rolb $17, F@GOTPCREL(%rip)           class: MODEL WRONG
