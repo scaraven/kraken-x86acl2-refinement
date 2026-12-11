@@ -79,3 +79,13 @@ New vectors: `test/hw/r4-P2/` (520 cases, AMD EPYC 9254 only).
 - In all 125 probes the CPU faults and Kraken fails. 44 of them show this defect: a word that
   straddles into an unmapped page (`p2um`: 4 at W16, 12 at W32, 28 at W64), where the model
   completes. In the other 81 the model also faults.
+
+## Located in ACL2 (2026-12-11)
+
+ACL2 x86isa itself holds the one-byte access, at `7b6e9d0703`. `bit.lisp` calls `rme-size-opt … 1` and `wme-size … 1` on `byte-addr` in the memory arm of all four of `bt`/`bts`/`btr`/`btc` (0F A3/AB/B3/BB).
+
+The SDM allows this: "the processor *may* access 4 bytes … It may do so even when only a single byte needs to be accessed". So this is a fidelity gap, not an SDM violation; the draft says so.
+
+- **ACL2 run:** `issues/acl2-runs/caseC.lsp`, cases C1–C3. A qword `btc`/`bt` at 0x7FFFFFFFFFFF completes, because only the canonical byte is accessed.
+- **Silicon:** `drafts/btc_word_access.c` (`.out`). `bt`/`bts`/`btr`/`btc` on the last byte of a page fault on the next page at every operand size tested.
+- **Draft:** `drafts/acl2-issue.md`, not posted. Duplicate check on 2026-12-11: no matching issue.

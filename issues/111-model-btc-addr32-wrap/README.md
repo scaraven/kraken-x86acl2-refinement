@@ -54,3 +54,11 @@ in 48 bits; the CPU and Kraken use 0xfffffff0, which is mapped.
 Stage P2 proved `btc [m], r` at address size 64 only (`doc/design/EXTEND-4.md`, "Stage P2 as
 landed"). This issue is unchanged. Address size 32 stays outside every instruction set
 (`btc_mem_aw_not_extX`, unchanged).
+
+## Located in ACL2 (2026-12-11)
+
+ACL2 x86isa itself holds the defect, at `7b6e9d0703`. `books/projects/x86isa/machine/instructions/bit.lisp` computes `(byte-addr (+ addr (floor bitOffset-int 8)))` with no reduction to the address size, at lines 174, 294, 427 and 560 (`x86-bt-0F-A3`, `x86-bts-0F-AB`, `x86-btr-0F-B3`, `x86-btc-0F-BB`). So `bt`, `bts` and `btr` share it.
+
+- **ACL2 run:** `issues/acl2-runs/caseC.lsp`, cases D1–D4, output `caseC.out`. ACL2 toggles the bit at 0xFFFFFFFFFFFFFFF0 (D1) and at 0x100010010 (D2), where the CPU uses 0xFFFFFFF0 and 0x10010. In app-view memory nothing faults: ACL2 writes the wrong byte. The Lean model faults instead because its memory is finite.
+- **Silicon:** `drafts/btc_addr32_wrap.c` (`.out`) shows the wrap for all four instructions on the AMD EPYC 9254.
+- **Draft:** `drafts/acl2-issue.md`, not posted. Duplicate check on 2026-12-11: acl2/acl2 and rems-project/sail-x86-from-acl2 have no matching issue. #2066 (closed) is the bit-number bug, and #1528 does not mention it.

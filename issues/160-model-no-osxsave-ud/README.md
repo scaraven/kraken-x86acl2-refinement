@@ -56,3 +56,11 @@ cells it intercepts when CR4.OSXSAVE = 0 (`Manual.xstepM_osxsave0`), but not on 
 the model executes (it prefers the model's step). A fix belongs in ACL2 x86isa's `chk-exc-fn`
 (a `:vex`/`:evex` branch reading CR4.OSXSAVE and XCR0, and the dispatchers passing the right
 context); it would make an instance with another CR4/XCR0 provable.
+
+## Draft (2026-12-11)
+
+`drafts/acl2-issue.md`, not posted. ACL2 run: `issues/acl2-runs/caseC.lsp`, cases E1–E3. `vmovdqu` and `vpaddd` complete with CR4 = 0x600 and XCR0 = 0, as does the legacy control.
+
+The draft also notes that `chk-exc-vex`/`chk-exc-evex` (`dispatch-macros.lisp`) have no caller. A legacy prefix before VEX still gets #UD, but from `vex-decode-and-execute` (checked: `66 C5 …` and `F3 C5 …` give `:ud`).
+
+Duplicate check on 2026-12-11: acl2/acl2 and rems-project/sail-x86-from-acl2 have no issue mentioning OSXSAVE, XCR0 or `chk-exc`.

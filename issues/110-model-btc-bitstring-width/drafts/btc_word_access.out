@@ -1,0 +1,7 @@
+btcw %cx,(%rdi)  [66 0F BB 0F]       rdi=0x7a0d4da79fff: SIGSEGV at 0x7a0d4da7a000
+btcl %ecx,(%rdi) [0F BB 0F]          rdi=0x7a0d4da79fff: SIGSEGV at 0x7a0d4da7a000
+btcq %rcx,(%rdi) [48 0F BB 0F]       rdi=0x7a0d4da79fff: SIGSEGV at 0x7a0d4da7a000
+btq  %rcx,(%rdi) [48 0F A3 0F]       rdi=0x7a0d4da79fff: SIGSEGV at 0x7a0d4da7a000
+btsq %rcx,(%rdi) [48 0F AB 0F]       rdi=0x7a0d4da79fff: SIGSEGV at 0x7a0d4da7a000
+btrq %rcx,(%rdi) [48 0F B3 0F]       rdi=0x7a0d4da79fff: SIGSEGV at 0x7a0d4da7a000
+control: btcq, word inside page      rdi=0x7a0d4da79ff8: completed, byte 00 -> 01

@@ -1,0 +1,77 @@
+==== C1 btc qword [rdi], rcx; rdi = 0x7FFFFFFFFFFF (word crosses the
+canonical boundary) ====
+init flg = NIL  app-view = T  64-bit-modep = T  cr4 = 600
+  before mem[7FFFFFFFFFFF] = 0
+after : ms = NIL
+after : fault = NIL
+after : rip = 401004  CF = 0
+  after  mem[7FFFFFFFFFFF] = 1
+==== C3 bt qword [rdi], rcx; rdi = 0x7FFFFFFFFFFF ====
+init flg = NIL  app-view = T  64-bit-modep = T  cr4 = 600
+  before mem[7FFFFFFFFFFF] = 1
+after : ms = NIL
+after : fault = NIL
+after : rip = 401004  CF = 1
+  after  mem[7FFFFFFFFFFF] = 1
+==== C2 control: btc qword [rdi], rcx; rdi = 0x10000 ====
+init flg = NIL  app-view = T  64-bit-modep = T  cr4 = 600
+  before mem[10000] = 0
+after : ms = NIL
+after : fault = NIL
+after : rip = 401004  CF = 0
+  after  mem[10000] = 1
+==== D1 addr32 btc dword [eax], ecx; eax = 0x10, ecx = -0x100 (wraps
+down) ====
+init flg = NIL  app-view = T  64-bit-modep = T  cr4 = 600
+  before mem[FFFFFFF0] = 0
+  before mem[FFFFFFFFFFFFFFF0] = 0
+after : ms = NIL
+after : fault = NIL
+after : rip = 401004  CF = 0
+  after  mem[FFFFFFF0] = 0
+  after  mem[FFFFFFFFFFFFFFF0] = 1
+==== D2 addr32 btc dword [eax], ecx; eax = 0xFFFFFFF0, ecx = 0x80100
+(wraps up) ====
+init flg = NIL  app-view = T  64-bit-modep = T  cr4 = 600
+  before mem[10010] = 0
+  before mem[100010010] = 0
+after : ms = NIL
+after : fault = NIL
+after : rip = 401004  CF = 0
+  after  mem[10010] = 0
+  after  mem[100010010] = 1
+==== D3 control: addr32 btc dword [eax], ecx; eax = 0x10000, ecx =
+8 ====
+init flg = NIL  app-view = T  64-bit-modep = T  cr4 = 600
+  before mem[10001] = 0
+after : ms = NIL
+after : fault = NIL
+after : rip = 401004  CF = 0
+  after  mem[10001] = 1
+==== D4 addr32 bts dword [eax], ecx; eax = 0x10, ecx = -0x100 (wraps
+down) ====
+init flg = NIL  app-view = T  64-bit-modep = T  cr4 = 600
+  before mem[FFFFFFF0] = 0
+  before mem[FFFFFFFFFFFFFFF0] = 1
+after : ms = NIL
+after : fault = NIL
+after : rip = 401004  CF = 1
+  after  mem[FFFFFFF0] = 0
+  after  mem[FFFFFFFFFFFFFFF0] = 1
+==== E1 vmovdqu xmm0, xmm1 with CR4.OSXSAVE = 0, XCR0 = 0 ====
+init flg = NIL  app-view = T  64-bit-modep = T  cr4 = 600
+after : ms = NIL
+after : fault = NIL
+after : rip = 401004  CF = 0
+==== E2 vpaddd xmm0, xmm1, xmm2 with CR4.OSXSAVE = 0, XCR0 = 0 ====
+init flg = NIL  app-view = T  64-bit-modep = T  cr4 = 600
+after : ms = NIL
+after : fault = NIL
+after : rip = 401004  CF = 0
+==== E3 control: legacy movdqu xmm0, xmm1 (no VEX), same state ====
+init flg = NIL  app-view = T  64-bit-modep = T  cr4 = 600
+after : ms = NIL
+after : fault = NIL
+after : rip = 401004  CF = 0
+ :EOF
+ACL2 !>

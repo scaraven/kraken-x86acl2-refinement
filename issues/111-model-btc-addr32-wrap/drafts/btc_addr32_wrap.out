@@ -1,0 +1,6 @@
+btc wrap down eax=0x10 ecx=-0x100 [67 0F BB 08] completed, CF=1, byte at 0xfffffff0: 01 -> 00 (x86isa uses byte 0xfffffffffffffff0)
+bt  wrap down                     [67 0F A3 08] completed, CF=1, byte at 0xfffffff0: 01 -> 01 (x86isa uses byte 0xfffffffffffffff0)
+bts wrap down                     [67 0F AB 08] completed, CF=1, byte at 0xfffffff0: 01 -> 01 (x86isa uses byte 0xfffffffffffffff0)
+btr wrap down                     [67 0F B3 08] completed, CF=1, byte at 0xfffffff0: 01 -> 00 (x86isa uses byte 0xfffffffffffffff0)
+btc wrap up eax=0xfffffff0 ecx=0x80100         completed, CF=1, byte at 0x10010: 01 -> 00 (x86isa uses byte 0x100010010)
+btc control eax=0x10000 ecx=8                  completed, CF=1, byte at 0x10001: 01 -> 00 (x86isa uses byte 0x10001)
