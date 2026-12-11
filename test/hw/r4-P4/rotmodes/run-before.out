@@ -1,0 +1,99 @@
+vectors: 2640
+{"mutation": null, "classes": {"agree": 832, "MODEL WRONG": 1808}, "missing_results": 0, "model_frame_false": 0}
+rcl16-cl     in   {'agree': 20}
+rcl16-cl     out  {'agree': 14, 'MODEL WRONG': 86}
+rcl16-imm    in   {'agree': 20}
+rcl16-imm    out  {'agree': 14, 'MODEL WRONG': 86}
+rcl8-cl      in   {'agree': 20}
+rcl8-cl      out  {'agree': 23, 'MODEL WRONG': 137}
+rcl8-imm     in   {'agree': 20}
+rcl8-imm     out  {'agree': 23, 'MODEL WRONG': 137}
+rcr16-cl     in   {'agree': 20}
+rcr16-cl     out  {'agree': 18, 'MODEL WRONG': 82}
+rcr16-imm    in   {'agree': 20}
+rcr16-imm    out  {'MODEL WRONG': 86, 'agree': 14}
+rcr8-cl      in   {'agree': 20}
+rcr8-cl      out  {'MODEL WRONG': 145, 'agree': 15}
+rcr8-imm     in   {'agree': 20}
+rcr8-imm     out  {'agree': 19, 'MODEL WRONG': 141}
+rol16-cl     in   {'agree': 20}
+rol16-cl     out  {'agree': 54, 'MODEL WRONG': 66}
+rol16-imm    in   {'agree': 20}
+rol16-imm    out  {'agree': 54, 'MODEL WRONG': 66}
+rol8-cl      in   {'agree': 20}
+rol8-cl      out  {'agree': 78, 'MODEL WRONG': 122}
+rol8-imm     in   {'agree': 20}
+rol8-imm     out  {'agree': 74, 'MODEL WRONG': 126}
+ror16-cl     in   {'agree': 20}
+ror16-cl     out  {'agree': 24, 'MODEL WRONG': 96}
+ror16-imm    in   {'agree': 20}
+ror16-imm    out  {'MODEL WRONG': 102, 'agree': 18}
+ror8-cl      in   {'agree': 20}
+ror8-cl      out  {'MODEL WRONG': 170, 'agree': 30}
+ror8-imm     in   {'agree': 20}
+ror8-imm     out  {'agree': 40, 'MODEL WRONG': 160}
+classes by tag: {'in agree': 320, 'out MODEL WRONG': 1808, 'out agree': 512}
+cells (op+width, count kind) with an agreeing -out vector, per mode: {'a32b': 16, 'a32i': 12, 'a32n': 12, 'a32x': 12, 'a32xx': 12, 'abs': 12, 'ix1': 8, 'ix2x': 8, 'ix8x': 8, 'rip': 12}
+cases without a vector: 0 []
+vectors not agreeing: 1808
+  rol8-imm-13-0-rip-out        rolb $13, F@GOTPCREL(%rip)           class: MODEL WRONG
+  rol8-imm-13-1-rip-out        rolb $13, F@GOTPCREL(%rip)           class: MODEL WRONG
+  rol8-imm-17-0-rip-out        rolb $17, F@GOTPCREL(%rip)           class: MODEL WRONG
+  rol8-imm-17-1-rip-out        rolb $17, F@GOTPCREL(%rip)           class: MODEL WRONG
+  rol8-imm-18-0-rip-out        rolb $18, F@GOTPCREL(%rip)           class: MODEL WRONG
+  rol8-imm-18-1-rip-out        rolb $18, F@GOTPCREL(%rip)           class: MODEL WRONG
+  rol8-imm-24-0-rip-out        rolb $24, F@GOTPCREL(%rip)           class: MODEL WRONG
+  rol8-imm-24-1-rip-out        rolb $24, F@GOTPCREL(%rip)           class: MODEL WRONG
+  rol8-imm-31-0-rip-out        rolb $31, F@GOTPCREL(%rip)           class: MODEL WRONG
+  rol8-imm-31-1-rip-out        rolb $31, F@GOTPCREL(%rip)           class: MODEL WRONG
+  rol8-imm-63-0-rip-out        rolb $63, F@GOTPCREL(%rip)           class: MODEL WRONG
+  rol8-imm-63-1-rip-out        rolb $63, F@GOTPCREL(%rip)           class: MODEL WRONG
+  rol8-imm-255-0-rip-out       rolb $255, F@GOTPCREL(%rip)          class: MODEL WRONG
+  rol8-imm-255-1-rip-out       rolb $255, F@GOTPCREL(%rip)          class: MODEL WRONG
+  rol8-imm-13-0-abs-out        rolb $13, 6291456                    class: MODEL WRONG
+  rol8-imm-13-1-abs-out        rolb $13, 6291456                    class: MODEL WRONG
+  rol8-imm-17-0-abs-out        rolb $17, 6291456                    class: MODEL WRONG
+  rol8-imm-17-1-abs-out        rolb $17, 6291456                    class: MODEL WRONG
+  rol8-imm-18-0-abs-out        rolb $18, 6291456                    class: MODEL WRONG
+  rol8-imm-18-1-abs-out        rolb $18, 6291456                    class: MODEL WRONG
+  rol8-imm-24-0-abs-out        rolb $24, 6291456                    class: MODEL WRONG
+  rol8-imm-24-1-abs-out        rolb $24, 6291456                    class: MODEL WRONG
+  rol8-imm-31-0-abs-out        rolb $31, 6291456                    class: MODEL WRONG
+  rol8-imm-31-1-abs-out        rolb $31, 6291456                    class: MODEL WRONG
+  rol8-imm-63-0-abs-out        rolb $63, 6291456                    class: MODEL WRONG
+  rol8-imm-63-1-abs-out        rolb $63, 6291456                    class: MODEL WRONG
+  rol8-imm-255-0-abs-out       rolb $255, 6291456                   class: MODEL WRONG
+  rol8-imm-255-1-abs-out       rolb $255, 6291456                   class: MODEL WRONG
+  rol8-imm-10-0-ix1-out        rolb $10, 16(,%rbx,1)                class: MODEL WRONG
+  rol8-imm-13-0-ix1-out        rolb $13, 16(,%rbx,1)                class: MODEL WRONG
+  rol8-imm-17-0-ix1-out        rolb $17, 16(,%rbx,1)                class: MODEL WRONG
+  rol8-imm-17-1-ix1-out        rolb $17, 16(,%rbx,1)                class: MODEL WRONG
+  rol8-imm-18-0-ix1-out        rolb $18, 16(,%rbx,1)                class: MODEL WRONG
+  rol8-imm-18-1-ix1-out        rolb $18, 16(,%rbx,1)                class: MODEL WRONG
+  rol8-imm-24-0-ix1-out        rolb $24, 16(,%rbx,1)                class: MODEL WRONG
+  rol8-imm-24-1-ix1-out        rolb $24, 16(,%rbx,1)                class: MODEL WRONG
+  rol8-imm-31-0-ix1-out        rolb $31, 16(,%rbx,1)                class: MODEL WRONG
+  rol8-imm-31-1-ix1-out        rolb $31, 16(,%rbx,1)                class: MODEL WRONG
+  rol8-imm-63-0-ix1-out        rolb $63, 16(,%rbx,1)                class: MODEL WRONG
+  rol8-imm-63-1-ix1-out        rolb $63, 16(,%rbx,1)                class: MODEL WRONG
+  rol8-imm-255-0-ix1-out       rolb $255, 16(,%rbx,1)               class: MODEL WRONG
+  rol8-imm-255-1-ix1-out       rolb $255, 16(,%rbx,1)               class: MODEL WRONG
+  rol8-imm-10-0-ix8x-out       rolb $10, -8(,%r13,8)                class: MODEL WRONG
+  rol8-imm-13-0-ix8x-out       rolb $13, -8(,%r13,8)                class: MODEL WRONG
+  rol8-imm-17-0-ix8x-out       rolb $17, -8(,%r13,8)                class: MODEL WRONG
+  rol8-imm-17-1-ix8x-out       rolb $17, -8(,%r13,8)                class: MODEL WRONG
+  rol8-imm-18-0-ix8x-out       rolb $18, -8(,%r13,8)                class: MODEL WRONG
+  rol8-imm-18-1-ix8x-out       rolb $18, -8(,%r13,8)                class: MODEL WRONG
+  rol8-imm-24-0-ix8x-out       rolb $24, -8(,%r13,8)                class: MODEL WRONG
+  rol8-imm-24-1-ix8x-out       rolb $24, -8(,%r13,8)                class: MODEL WRONG
+  rol8-imm-31-0-ix8x-out       rolb $31, -8(,%r13,8)                class: MODEL WRONG
+  rol8-imm-31-1-ix8x-out       rolb $31, -8(,%r13,8)                class: MODEL WRONG
+  rol8-imm-63-0-ix8x-out       rolb $63, -8(,%r13,8)                class: MODEL WRONG
+  rol8-imm-63-1-ix8x-out       rolb $63, -8(,%r13,8)                class: MODEL WRONG
+  rol8-imm-255-0-ix8x-out      rolb $255, -8(,%r13,8)               class: MODEL WRONG
+  rol8-imm-255-1-ix8x-out      rolb $255, -8(,%r13,8)               class: MODEL WRONG
+  rol8-imm-10-0-ix2x-out       rolb $10, 2032(,%r12,2)              class: MODEL WRONG
+  rol8-imm-13-0-ix2x-out       rolb $13, 2032(,%r12,2)              class: MODEL WRONG
+  rol8-imm-17-0-ix2x-out       rolb $17, 2032(,%r12,2)              class: MODEL WRONG
+  rol8-imm-17-1-ix2x-out       rolb $17, 2032(,%r12,2)              class: MODEL WRONG
+  ...

@@ -1,0 +1,39 @@
+vectors: 2640
+{"mutation": null, "classes": {"agree": 2640}, "missing_results": 0, "model_frame_false": 0}
+rcl16-cl     in   {'agree': 20}
+rcl16-cl     out  {'agree': 100}
+rcl16-imm    in   {'agree': 20}
+rcl16-imm    out  {'agree': 100}
+rcl8-cl      in   {'agree': 20}
+rcl8-cl      out  {'agree': 160}
+rcl8-imm     in   {'agree': 20}
+rcl8-imm     out  {'agree': 160}
+rcr16-cl     in   {'agree': 20}
+rcr16-cl     out  {'agree': 100}
+rcr16-imm    in   {'agree': 20}
+rcr16-imm    out  {'agree': 100}
+rcr8-cl      in   {'agree': 20}
+rcr8-cl      out  {'agree': 160}
+rcr8-imm     in   {'agree': 20}
+rcr8-imm     out  {'agree': 160}
+rol16-cl     in   {'agree': 20}
+rol16-cl     out  {'agree': 120}
+rol16-imm    in   {'agree': 20}
+rol16-imm    out  {'agree': 120}
+rol8-cl      in   {'agree': 20}
+rol8-cl      out  {'agree': 200}
+rol8-imm     in   {'agree': 20}
+rol8-imm     out  {'agree': 200}
+ror16-cl     in   {'agree': 20}
+ror16-cl     out  {'agree': 120}
+ror16-imm    in   {'agree': 20}
+ror16-imm    out  {'agree': 120}
+ror8-cl      in   {'agree': 20}
+ror8-cl      out  {'agree': 200}
+ror8-imm     in   {'agree': 20}
+ror8-imm     out  {'agree': 200}
+classes by tag: {'in agree': 320, 'out agree': 2320}
+cells (op+width, count kind) with an agreeing -out vector, per mode: {'a32b': 16, 'a32i': 16, 'a32n': 16, 'a32x': 16, 'a32xx': 16, 'abs': 16, 'ix1': 16, 'ix2x': 16, 'ix8x': 16, 'rip': 16}
+cases without a vector: 0 []
+vectors not agreeing: 0
+

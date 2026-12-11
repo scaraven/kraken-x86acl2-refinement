@@ -349,7 +349,8 @@ Each stage of round 4 is recorded in [doc/design/EXTEND-4.md](doc/design/EXTEND-
     reproduced byte-for-byte by `scripts/regen-model.sh`; `vendor/x86isa` was not edited by hand.
     Upstream-ready texts are in `issues/200-…` and `issues/201-…`, not posted.
   - Hardware (`test/hw/r4-P4/`): of 2,624 narrow-rotate vectors the old model got 1,356 wrong,
-    the new one none; the 156 VEX.256 store vectors that complete on the CPU went from all `I-7`
+    the new one none (and of 2,640 at the rip-relative, base-less and address-size-32 memory
+    shapes, `rotmodes/`, 1,808 wrong before, none after); the 156 VEX.256 store vectors that complete on the CPU went from all `I-7`
     to all agree.
   - New cells (EXTEND-ABC §1.7, `python3 -I test/hw/r4-P4/count.py`): 20, the 8- and 16-bit
     rotates by `cl` of a register (8) and of memory (8) and the four ymm stores

@@ -813,6 +813,19 @@ REPRODUCED: vendor/x86isa/Out and Out.lean byte-for-byte
   * `mutate.out`: `hw.py compare --mutate store|flag` on the after run classes every mutated
     vector MODEL WRONG (1,112 store mutations, 2,624 flag mutations), so the comparison is not
     vacuous.
+* **Rotates on memory at the other addressing modes** (`rotmodes/`, added in a second pass;
+  `gen.py`, `run.sh` as `rot/`). The memory cells of `S_rmwShiftNAll` at the ten operand shapes of
+  `test/hw/t5/gen.py`: rip-relative, base-less absolute and three base-less indexed shapes at
+  address size 64, and the five address-size-32 shapes (`a32b`, `a32i`, `a32n`, `a32x`, `a32xx`).
+  `rol`/`ror`/`rcl`/`rcr` × 8/16 bits × `imm8`/`cl` × 10 modes, count 3 (`in`) and the counts
+  9, 10, 13, 17, 18, 24, 31, 41, 63, 255 whose masked value is above the width (`out`), CF 0 and 1:
+  2,640 vectors (320 `in`, 2,320 `out`).
+  * before (`run-before.out`, the base's model from `RUN/base`): `in` 320 agree; `out` 1,808
+    MODEL WRONG and 512 agree. Kraken equals the CPU in every vector.
+  * after (`run.out`): 2,640 agree; every (op × width × count kind) cell has an agreeing `out`
+    vector at each of the ten modes.
+  * `mutate.out`: 2,288 store mutations and 2,640 flag mutations, every one caught (the 352
+    store-not-applicable vectors leave memory unchanged).
 * **VEX.256 stores** (`ymm/run.sh` reruns the three suites with ymm-store vectors and counts their
   ymm-store rows per class):
 
@@ -995,10 +1008,11 @@ against `cb9cf48` (`run-U1/tools/stmtdiff.py`, `RUN/logs/stmtdiff-final.txt`) is
 
 ### Not done, and limits
 
-* **Hardware coverage of the new cells.** The rotate sweep uses register destinations and one
-  memory operand (`8(%rdi)`, address size 64). The rip-relative, base-less and address-size-32
-  memory rotates at counts above the width or by `cl` have no hardware vector of their own; the
-  proofs cover them, and T5's suites ran those operand shapes at counts within the bound. The ymm
+* **Hardware coverage of the new cells.** The rotate sweep `rot/` uses register destinations and
+  one memory operand (`8(%rdi)`, address size 64); `rotmodes/` (second pass) covers the
+  rip-relative, base-less and address-size-32 memory rotates at counts above the width, by `imm8`
+  and by `cl`. Shapes with a base register at address size 64 other than `8(%rdi)` have no vector
+  of their own above the width (T5 ran them within the bound). The ymm
   stores are covered at every operand shape the three suites have (nine address-size-64 modes in
   `vex/mem`, seven in `t2/vec`, the address-size-32 shapes of `t2/a32`).
 * **Not admitted:** the ymm stores at address size 16 or rip-relative at address size 32 (the
