@@ -191,7 +191,8 @@ a memory source, and no 8- or 16-bit form, is in `S_extX`. `btc`, `xchg`, `vmova
   analogue. No memory hardware vectors yet. About one day.
 - `vmovaps`, `vmovdqa` (xmm and ymm register-register, loads, xmm stores: 10 cells). They use
   `instrSim_vmovRow` (E12, E15) with the aligned handlers (`checkAlign` = true in Kraken). Not
-  started: no hardware vectors yet. The ymm stores (2 cells) stay out for I-7.
+  started: no hardware vectors yet. The ymm stores (2 cells) stay out for I-7. (Round 3 stage T2
+  proved the 10 cells; round 4 stage P4 the ymm stores, EXTEND-4.)
 - `btc` belongs to stage S3.
 
 Round 3: the bit counts at address size 32 were done by stage T5, `xchg` by stage T1, the BMI2
@@ -611,6 +612,8 @@ group-2 cells, **20 are in the batch, all new**:
 - `rol ror rcl rcr` at W8 and W16 by a literal `imm8` whose masked value is at most the rotation
   width (8/16 for `rol ror`, 9/17 for `rcl rcr`): 8 cells, each with this count side condition;
 - excluded: `rol ror rcl rcr` at W8 and W16 by `cl` (8 cells; I-6, the count is not static).
+  (Proved in round 4, EXTEND-4 Stage P4, after the translator fix of I-6: `S_rmwShiftNAll`, every
+  count and `cl`, with any address-size-64 operand and at address size 32.)
 
 The count bound is exact for the classifier: `rmwShiftNB_rot_bound` checks, for each of the eight
 (rotate, width) pairs and all 256 low bytes of the literal, that the instruction is accepted iff
@@ -1759,4 +1762,7 @@ r64←r8/r16 (4); `mov` W8/W16 (6); `cmovcc` W16 (2); `setcc [m8]` (1); `push`/`
 table above that are §1.7 cells are a subset of these. **Round 3** proved 34 of them (stage T3
 20, stage T4 14: the `mul`/`imul` memory, `shld`/`shrd` W16, `movsx`/`movzx`, `mov` W8/W16,
 `cmovcc` W16, `setcc [m8]`, `lea r16`, `bt` W16 rows and 2 of the 8 `push`/`pop` cells); 25
-remain ([EXTEND-3.md](EXTEND-3.md), "Round 3 as integrated").
+remain ([EXTEND-3.md](EXTEND-3.md), "Round 3 as integrated"). **Round 4** proved 24 more (stage
+P1 the other 6 `push`/`pop` cells; stage P4 the 16 rotates by `cl` and the 2 ymm stores, after
+fixing I-6 and I-7 in the pinned translator); `bswap r16` remains
+([EXTEND-4.md](EXTEND-4.md), "Round 4 as integrated").

@@ -47,7 +47,9 @@ How the counts were checked (each at the integration head):
   residue cells (T3 20, T4 14), so the residue goes from 59 to **25**: 8- and 16-bit rotates by
   `cl` (16; I-6), `push imm`, `push [m]`, `pop [m]` at W64 and W16 (6), `bswap r16` (1; Kraken
   `undefined`), the ymm stores (2; I-7). The other 29 belong to operations only upstream Kraken
-  has (T1 8, T2 18, T4 3).
+  has (T1 8, T2 18, T4 3). (Round 4 proved 24 of the 25: the 6 `push`/`pop` cells in stage P1,
+  the 16 rotates and the 2 ymm stores in stage P4 after the translator fixes; the residue is now
+  `bswap r16` alone. [EXTEND-4.md](EXTEND-4.md), "Round 4 as integrated".)
 - Cells under the new `RefinementForM` (`headline_extM`, over `xstepM`): 26 (U2). They are in no
   set of `headline_extX` (`D_not_extX`, `not_extX_u2_ops`).
 - (cell, mode) variants: **754 new** (T1 16, T2 34, T5 704).
@@ -103,7 +105,8 @@ RefinementForM E S` (`refinementForM_of_refinementFor`).
 - **I-131** (hand-written semantics, `issues/131-manual-osxsave-xcr0/`): the VEX/EVEX handlers of
   `Manual/` omit the #UD for CR4.OSXSAVE = 0 or XCR0 not enabling the state, and `R` pins
   OSXSAVE = 0 and XCR0 = 0, so the 20 VEX/EVEX cells of `S_D` are proved in states where the SDM
-  and a CPU raise #UD (`osxsave_gap`). **Open, user decision.** The coordinator recommends
+  and a CPU raise #UD (`osxsave_gap`). **Open, user decision.** (Closed in round 4 stage S: the
+  pin is CR4.OSXSAVE = 1, XCR0 = `0x2E7`, and `faultM` models the #UD; EXTEND-4.md.) The coordinator recommends
   accepting it this round as an extension of decision D-K (a), and switching `UserMode64` next
   round to what Linux sets for a user process: CR4.OSXSAVE = 1 and XCR0 = 0xE7.
 
@@ -139,7 +142,8 @@ No `maxHeartbeats` option was added.
 - **T4: `btc [m], r` is not proved** (3 cells at address size 64): the proof needs a lemma that
   the model's one-byte store (I-110) equals Kraken's operand-size store of the toggled word. At
   address size 32 the form is false (I-111). It stays out (`not_extX_upstream_ops`). Its encoder
-  arm exists and is checked only by G-enc (DESIGN §4.3).
+  arm exists and is checked only by G-enc (DESIGN §4.3). (Proved in round 4, EXTEND-4 Stage P2:
+  `S_p2BtcMR`, address size 64 with a register base; address size 32 stays out for I-111.)
 - **T1 flags (closed at the integration).** Of the stage's 1,877 vectors, the 1,820 outside the
   `flags` family started with CF ZF SF OF clear; only the 57 `flags` vectors (one per encoding
   shape, at 1111, 1010 and 0101) showed that `xchg` keeps set flags. (The brief for this section
@@ -149,13 +153,17 @@ No `maxHeartbeats` option was added.
   3 min 19 s): 3,697 of 3,697 agree (`test/hw/t1/run.out`); the self-test catches 366 of 366
   store, 3,503 of 3,503 register and 3,697 of 3,697 flag mutations (`mutate.out`). The stage's
   1,877 rows are unchanged in `cases.tsv`.
-- **I-131** (above) is open.
+- **I-131** (above) is open. (Closed in round 4 stage S.)
 - **`bsr r32` with a zero source on Intel CPUs** (DESIGN §3.8, named idealisation): the theorem
   assumes the destination is unchanged, as AMD documents; Intel may clear its upper half.
-- From the stages' Not-done lists: `push imm`/`push [m]`/`pop [m]` at W64 and W16 (6 cells, T3);
-  T3's memory forms at address size 32 (variants); the vector and ymm-store exclusions (I-7);
-  address size 16 everywhere; U2's memory operands (estimate 2-3 days); eip-relative operands (no
-  Kraken encoding).
+  (Round 4 stage F wrote `test/hw/intel-probe/` for this and I-130; it has not been run on an
+  Intel CPU.)
+- From the stages' Not-done lists: `push imm`/`push [m]`/`pop [m]` at W64 and W16 (6 cells, T3;
+  proved in round 4, EXTEND-4 Stage P1, with the memory forms also at address size 32);
+  T3's memory forms at address size 32 (variants); the vector and ymm-store exclusions (I-7; the
+  ymm stores proved in round 4, EXTEND-4 Stage P4); address size 16 everywhere; U2's memory
+  operands (estimate 2-3 days; the 31 memory cells Kraken has proved at address size 64 in round
+  4, EXTEND-4 Stage P3); eip-relative operands (no Kraken encoding).
 
 ### Integration checks
 
@@ -650,7 +658,8 @@ records no issue (`issues/` is unchanged).
 **Not done:**
 - The other 6 cells of the `push`/`pop` row: `push imm`, `push [m]` and `pop [m]` at W64, and
   `push imm16`, `push word [m]` and `pop word [m]`. They have no hardware vectors yet. The memory
-  forms need a read-modify-stack variant of `push16_exec_run`/`pop16_exec_run`.
+  forms need a read-modify-stack variant of `push16_exec_run`/`pop16_exec_run`. (Proved in round
+  4, EXTEND-4 Stage P1: `S_p1`, and `S_p1a32` at address size 32.)
 - The memory forms at address size 32 (`lea r16`, `setcc [m8]`, `movzx`/`movsx r16, [m8]`,
   `cmovcc r16, [m]`, a byte store from `ah`..`bh`). §1.7 counts cells at address size 64, so
   these are mode variants, not cells.
@@ -851,7 +860,8 @@ The executed model's outcome on the nine probes, by Lean evaluation (`RunT4.lean
 **Not done** (of the 20 cells planned: 17 landed, 3 not):
 * `btc [m], r` at W16/W32/W64, address size 64 (3 cells). Vectors agree in range; the proof needs
   a lemma that the model's 1-byte store (I-110) equals Kraken's `w`-byte store of the toggled
-  word, and was not written. At address size 32 the form is excluded for I-111.
+  word, and was not written. At address size 32 the form is excluded for I-111. (Proved in round
+  4, EXTEND-4 Stage P2: `S_p2BtcMR`, with a register base; the lemma is `Model.P2.wrN_one_btc`.)
 * `bts` with a memory base and `btc` with a memory source: not planned, because neither is a form.
   Kraken's `bt`/`bts` take a register base (`base : Reg w`), so a `bts [m]` instruction has no
   Kraken AST; x86 has no `btc r, m` encoding (the `0F BB` memory operand is the bit base).
@@ -1466,7 +1476,8 @@ OSXSAVE = 1 and XCR0 = 0xE7 (about a day), or stop intercepting VEX/EVEX.
 ### Not done
 
 - Memory operands for the 14 operations (not intercepted; the model fails on them, so they stay
-  out of every proved set). They need effective addresses, alignment #GP (`vmovdqa32`, legacy
+  out of every proved set). (Proved in round 4, EXTEND-4 Stage P3, at address size 64: 31 cells,
+  every memory form Kraken has; address size 32, EVEX `disp8*N` and broadcast stay out.) They need effective addresses, alignment #GP (`vmovdqa32`, legacy
   Type 4, where Kraken and this CPU already differ for the SHA forms, I-130), #SS/#PF and
   canonical checks in the handlers, a second hardware campaign and the S4/S5 memory-operand
   libraries over `xstepM`; estimate 2-3 days.

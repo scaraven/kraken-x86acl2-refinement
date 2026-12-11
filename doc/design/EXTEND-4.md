@@ -470,7 +470,11 @@ The theorems (statements only; `python3 -I test/features/table.py` prints this t
 | S_A | `feat_rmwAny` | `Sim.Rmw.S_rmwAny` | any | none |
 | S_A | `feat_rmwAny32` | `Sim.Rmw.S_rmwAny32` | any | none |
 | S_A | `feat_bitCountAny32` | `Sim.BitCount32.S_bitCountAny32` | any | bmi1, lzcnt, popcnt |
+| S_A | `feat_p1` | `Sim.PushPop.S_p1` | any | none |
+| S_A | `feat_p1a32` | `Sim.PushPop.S_p1a32` | any | none |
+| S_A | `feat_p2BtcMR` | `Sim.P2.S_p2BtcMR` | any | none |
 | S_A | `feat_adx` | `Sim.Adx.S_adx` | any | adx |
+| S_A | `feat_rmwShiftNAll` | `Sim.Rmw.S_rmwShiftNAll` | any | none |
 | S_B, S_sse, S_C | `feat_rot816` | `Sim.Rot816.S_rot816` | any | none |
 | S_B, S_sse, S_C | `feat_addr32` | `Sim.Addr32.S_addr32` | any | none |
 | S_B, S_sse, S_C | `feat_string` | `Sim.Rep.S_string` | any | none |
@@ -492,6 +496,9 @@ The theorems (statements only; `python3 -I test/features/table.py` prints this t
 | S_B, S_sse, S_C | `feat_vexA_low` | `Sim.VexA.S_vexA` | false | bmi2, avx |
 | S_B, S_sse, S_C | `feat_addrAny32X` | `Sim.AddrAny32X.S_addrAny32X` | any | bmi2, avx, avx2, avx512f, avx512vl |
 | S_B, S_sse, S_C | `feat_addrAny32X_low` | `Sim.AddrAny32X.S_addrAny32X` | false | bmi2, avx, avx2 |
+| S_B, S_sse, S_C | `feat_rot816X` | `Sim.Rot816X.S_rot816X` | any | none |
+| S_B, S_sse, S_C | `feat_vexStoreY` | `Sim.VexStoreY.S_vexStoreY` | any | avx, avx512f, avx512vl |
+| S_B, S_sse, S_C | `feat_vexStoreY_low` | `Sim.VexStoreY.S_vexStoreY` | false | avx |
 | S_D | `feat_vexPsrldRI` | `Manual.VexPsrldRI` | any | avx, avx2, avx512f, avx512vl |
 | S_D | `feat_vexPsrldRI_low` | `Manual.VexPsrldRI` | false | avx, avx2 |
 | S_D | `feat_vexMovqRR` | `Manual.VexMovqRR` | any | avx, avx512f |
@@ -504,6 +511,12 @@ The theorems (statements only; `python3 -I test/features/table.py` prints this t
 | S_D | `feat_evexProrRI` | `Manual.EvexProrRI` | any | avx512f, avx512vl |
 | S_D | `feat_evexPsrldZ` | `Manual.EvexPsrldZ` | any | avx512f |
 | S_D | `feat_evexTernRRI` | `Manual.EvexTernRRI` | any | avx512f, avx512vl |
+| S_D | `feat_sseShufM` | `Manual.SseShufM` | any | ssse3, sse41 |
+| S_D | `feat_shaM` | `Manual.ShaM` | any | sha |
+| S_D | `feat_vexMovMem` | `Manual.VexMovMem` | any | avx, avx512f |
+| S_D | `feat_vexMovMem_low` | `Manual.VexMovMem` | false | avx |
+| S_D | `feat_evexMovMem` | `Manual.EvexMovMem` | any | avx512f, avx512vl |
+| S_D | `feat_evexArithMem` | `Manual.EvexArithMem` | any | avx512f, avx512vl |
 | sets | `feat_xmss3a20` | `Programs3a20.S_xmss3a20` | any | none |
 | sets | `features_xmss` | `S_xmss` | any | none (exactly) |
 | sets | `features_xmss3a20` | `Programs3a20.S_xmss3a20` | any | none (exactly) |
@@ -528,9 +541,17 @@ AVX2 (`features_extX_low` with `usesHighVex_of_encodable`); an `S_extX` instruct
 operation on xmm/ymm16-31 would also need AVX512F and AVX512VL, but it is not `Encodable` under
 `Enc.encX`, so no headline theorem covers it. A program `headline_extM` covers needs at most every
 feature here but ADX (`features_extM`, no hypothesis needed), AVX512F/AVX512VL coming from the
-EVEX operations of `S_D` on any register. ADX is needed by no proved instruction. DESIGN §3.8 points here.
+EVEX operations of `S_D` on any register. ADX is needed by no proved instruction (true at this
+stage; see the note below). DESIGN §3.8 points here.
 (Stage P5 changed this: `adcx`/`adox` are in `S_ext` and need ADX; the table above is regenerated
 with `python3 -I test/features/table.py`; see "Stage P5 as landed".)
+(Integration note, 2026-12-11: the table above was regenerated again at the integration head
+with `python3 -I test/features/table.py`. Stages P1 (`feat_p1`, `feat_p1a32`), P2
+(`feat_p2BtcMR`), P4 (`feat_rmwShiftNAll`, `feat_rot816X`, `feat_vexStoreY`,
+`feat_vexStoreY_low`) and P3 (`feat_sseShufM`, `feat_shaM`, `feat_vexMovMem`,
+`feat_vexMovMem_low`, `feat_evexMovMem`, `feat_evexArithMem`) each appended rows, 13 in all, so it
+has 93 rows. No set-level bound changed after P5: the new batches need no feature outside the
+bounds already proved.)
 
 ### 2. T3: a Kraken step through `headline_ext` for every `S_t3` disjunct
 
@@ -578,6 +599,16 @@ and 4 public in `Enc.lean` (`avxOpHighVex_of_avxForms`, `usesHighVex_of_encodeX`
 `test/features/table.py` prints 79 rows (all but the `*_attained` theorems and
 `vpaddd_xmm16_extX`); 17 witnesses (`grep -c "^theorem headline_ext_"
 KrakenRefinement/Ext/T3StepWitness.lean`).
+(Integration note, 2026-12-11: these counts are the stage's own. At the integration head, after
+P5, P1, P2, P4 and P3 appended batches, the same commands give 105 theorems in `A`, `BC`, `D`,
+`Sets` (68 per-batch: `S_A` 38, `S_B` 4, `S_sse` 1, `S_C` 11, `S_D` 14; 12 per-batch `_low`; 1
+`feat_xmss3a20`; 12 `features_*` bounds; the 5 `*_attained`; `vpaddd_xmm16_extX`; P5's
+`adcx_ext_adx` and 5 `*_adx_attained`), 3 in `Defs.lean` and 4 in `Enc.lean`, 112 in all; 123
+`#check_std_axioms KrakenRefinement.Features.` lines in `Axioms.lean` naming 112 distinct
+theorems, all of them (the set-level bounds are re-audited by the stages that grew them:
+`features_extM` 5 times, `features_D` 4); `test/features/table.py` prints 93 rows. The batch
+counts are the disjuncts of `S_A`, `S_B`, `S_C`, `S_D` (`sed -n '/^def S_A/,/^$/p'
+KrakenRefinement/Ext/Set.lean | grep -o '∨' | wc -l`, and the same for the others).)
 
 **Files.** `KrakenRefinement/Features/{Defs,Guard,A,BC,D,Sets,Enc}.lean`,
 `KrakenRefinement/Ext/T3StepWitness.lean`, `test/features/{table.py,as-high.sh,as-high.out}`,
@@ -912,6 +943,9 @@ not excluded by a side condition.
   → 6. The §1.7 `push`/`pop` row (10 cells) is now complete: `PushR`, `PopR` (planned set), `push
   r16`, `pop r16` (T3), and these 6. The §1.7 residue goes from 25 (EXTEND-3 "Totals") to **19**:
   the 8- and 16-bit rotates by `cl` (16; I-6), `bswap r16` (1), the ymm stores (2; I-7).
+  (Integration note, 2026-12-11: stage P4 then proved the 16 rotates and the 2 ymm stores, so
+  after round 4 the residue is **1**, `bswap r16`, which Kraken leaves `undefined`; "Round 4 as
+  integrated" below.)
 - (cell, mode) variants: `push imm` is proved at every address size (the address size does not
   change its encoding or meaning); the 4 memory cells also at address size 32 (pass 2, below).
 - Hardware vectors: 127 (above).
@@ -2130,3 +2164,216 @@ lists the 9 forms.
   has no second reference. A Python decoder over random bytes, compared with `decodeMemM`, would
   take about half a day.
 * The hardware ran on this AMD CPU only; no Intel CPU was tested.
+
+## Round 4 as integrated
+
+Integration branch `r4-int`. It starts from main `6b9744c` (round 3) and its head is the commit
+that adds this section; the last commit that changes anything built is `7869f07`. The counts
+below were taken at `7869f07` and checked again at the head. The coordinator wrote this section
+and the reconciliation notes marked "Integration note" or "Round 4" in the other documents.
+
+### Merge order and hand fixes
+
+| step | commits | what the coordinator did by hand |
+|---|---|---|
+| U1 | `b40d1c4` … `882a984` (on the branch directly) | nothing |
+| F | merge `3ab1478`, then `cb9cf48` | the union merge kept both stages' document titles in this file; `cb9cf48` drops one (conflicts only in `README.md`, this file and `test/headline/Axioms.lean`) |
+| S | `258d049` … `cbca0e2` (on the branch directly, from `cb9cf48`) | nothing |
+| P1, P2, P5 | merges `6ac13f4`, `1f2f5de`, `ddd1107`, then `285a812` | the union merge left the proof lists of `A_not_upstreamOp` (`Ext/UpstreamOps/A.lean`) and `features_A` (`Features/Sets.lean`) with one `]` per stage. `285a812` joins them into one list and restores the `feat_guard` proof lines of `feat_p1a32` and `feat_p2BtcMR` (`Features/A.lean`), which the merge had dropped. No statement changed |
+| P4 | merge `e4e9a5b` (P4 was based on `cb9cf48`), then `bfc51ef` | P4's fix P4-b (I-7) makes `wme_size` take `BitVec 256`, and P1's push/pop and P2's `btc` model proofs had been written for the 128-bit `wme_size`. `bfc51ef` adds five lemmas: `wme_size8_run256`, `wme_size2_run256`, `bits256_setWidth` and `trunc256_setWidth` in `Model/Forms/PushPop/PushM.lean`, and `ofInt256_loghead8` in `Model/Forms/P2/BtcMR.lean`. It rewrites with them (and with P4's `zeroExtend128_256`) in `PushPop/{PushI,PushM,PopM,M67}.lean` and `P2/BtcMR.lean`. It also resolves the guard docstrings of `Ext/UpstreamOps.lean` by hand joins the list tails of `ext_not_vex`, `A_not_upstreamOp` and `features_A`, and restores the `feat_guard` proof line of `feat_adx`. Statement diff `e4e9a5b` → `bfc51ef`: 0 changed, 0 missing, 5 added (the five lemmas) |
+| P3 | merge `7869f07` (P3 was based on `285a812`) | conflicts only in the root `KrakenRefinement.lean`, `README.md`, this file and `Axioms.lean`, resolved by union. No Lean change was needed: P3's memory path does not go through the proofs P4 changed |
+| docs | this commit | the reconciliation listed in the next subsection; no `.lean` file changed |
+
+### Reconciliation of the stages' "for the coordinator" lists
+
+Every item of the lists in U1, S, P1, P2 and P4 was checked against the code before any text
+changed. Historical text is kept; a short note marks what round 4 changed.
+- README: the issue table rows for I-6, I-7, I-110, I-130 and I-131; new rows for I-160, I-200
+  and I-201; the round-3 I-131 and U2 bullets; the Coverage bullet; the U1 bullet; Model scope;
+  Trusted base; a paragraph on the pinned state under the headline; a summary at the top of
+  "Round 4".
+- DESIGN:
+  - the pins table (model provenance), the status line and the module count (77);
+  - the PSHUFB row of §2.3;
+  - §3.8 (ADX and P3's memory cells in the feature assumptions), §4.3 (the `btc [m], r` arm) and
+    §4.4 (ADX among the assumed features);
+  - §5.5/§5.6 (those runs used the round-3 pin), §6.6 (a row EXT-4) and §6.8 (the removed I-6/I-7
+    lemmas);
+  - §7: I-6, I-7, I-110 and I-130 updated; new entries I-140, I-200 and I-201;
+  - §8: D-L and D-Q superseded.
+- EXTEND-3, EXTEND-ABC, EXTEND-2 and PORT-KRAKEN-MAIN: "(proved in round 4, EXTEND-4 Stage X)"
+  notes where they call a form unproved or excluded.
+- `doc/evidence/hw-model.md`: an update block. Its main run was made on the model before the I-6
+  fix and not repeated after it.
+- The Lean docstrings named in the lists were already current at `7869f07` and are unchanged:
+  `Ext/T3.lean` (P1 updated it), `Ext/T4BtcM.lean` (P2) and `Features/Defs.lean` (S).
+- DESIGN's PSHUFB row (U1's item "DESIGN.md:504") got a note only: PSHUFB still model-errors,
+  now because ACL2 has no PSHUFB. DESIGN §4.4 had already been updated by U1 and P4.
+
+### Statement changes against round 3
+
+Command: `python3 -I RUN/tools/stmtdiff.py . 6b9744c HEAD`, stage U1's tool, which compares every
+theorem header and def/structure text under `KR/`, `KrakenRefinement.lean` and `test/`. It finds
+10,090 declarations at the base and 11,366 at the head: 23 changed, 23 missing, 1,299 added.
+Separately, 27 changed only by `.Mode_64bit` being inserted. Every changed or missing declaration,
+by the stage that justified it:
+
+| stage | changed (C) / missing (M) | reason |
+|---|---|---|
+| U1 | the 27 `.Mode_64bit` statements (`KR/Model/Forms/{MemSrc,Vex}`, `Model/Lib/Vex*.lean`, `KR/Sim/Forms/{AddrAny,AddrAny32X,MemSrc,Vex,VexA}`) | the VEX helpers take the processor mode; at `.Mode_64bit` each says what it said |
+| U1 | M `dispatch_three_byte_error`, `xstep_none_legacy` | false once the three-byte maps are translated (I-140); replaced by `three_byte_error`, `xstep_none_legacy3` |
+| S | C `userInitVal`, `UserMode64.ctrs`, `faultM`, `execM`, `faultM_user`; M `osxsave_gap`, `faultM_user'` | the pin (CR4 `0x620` → `0x40620`, XCR0 `0` → `0x2E7`) and the modelled #UD, by user decision (CONTEXT exception (b)) |
+| P1, P2, P5, P4 | C `S_A` | appended disjuncts `S_p1`, `S_p1a32`, `S_p2BtcMR`, `S_adx`, `S_rmwShiftNAll` |
+| P4 | C `S_B`, `S_C` | appended `S_rot816X`, `S_vexStoreY` |
+| P2 | C `btc_mem_reg_not_extX`; C `not_extX_upstream_ops` (its `btc [m], r` conjunct); C `upstreamOpM` (arms) | guards made false by set growth, narrowed (exception (a)) |
+| P4 | C `not_extX_ymm_store`, `not_extX_vmova_out`; C `not_extX_upstream_ops` (its two ymm-store conjuncts); C `upstreamOpM`, `a32ProvedB` (arms) | the same; the ymm stores |
+| P4 | M the 16 `*_allOnes_ne`/`*_exact_iff` of `Sim/Forms/Rot816/Excluded.lean`, `store_ignores_upper`, `i7_store_step`, `model_rol8_9` | statements of the defects I-6/I-7, false for the fixed model; the fixed behaviour is `*_all`, `vmov_b_mem_run_y`, `vmova_b_mem_run_y`, `model_rol8_9_fixed` |
+| P3 | C `S_D`, `dB`, `u2Forms` (address size and memory arms), `avxForms` (the `vpternlogd` dispatch line), `features` (EVEX `vpsrld` below 512 bits lists AVX512VL), `manualStep` (tries `interceptMemM`) | definitions that grew; no register encoding changed |
+| P3 | C `xstepM_of_not_intercepted` (gains `interceptMemM σ = none`); C `extMB_cases`, `extMB_cases_legacy` | false without the change once `S_D` grew; only `Axioms.lean` names the first |
+
+Declarations born in round 4 and changed later in the round, so not visible against `6b9744c`
+(`stmtdiff.py . cb9cf48 HEAD`: 28 changed, 21 missing):
+- P5's five feature bounds `features_A`, `features_ext`, `features_extX`, `features_extX_low` and
+  `features_extM` each gain `.adx` (exception (a)). They were born in stage F.
+- P3's positional `MemDec.mk` terms, stage-internal.
+- Stage P4 notes that the store run lemmas passing a 128-bit value to `wme_size` are textually
+  unchanged but now elaborate with a `setWidth 256` coercion.
+
+**The four headline statements are byte-identical.** `git grep -h -E '^theorem
+(headline|headline_ext|headline_extX|headline_extM) ' <rev> -- 'KrakenRefinement/*.lean' |
+md5sum` gives `7ed498f77e57870c5050e572f60ce90e` at both `6b9744c` and `HEAD`. `RefinementFor`,
+`RefinementForM`, `R` and `UserMode64` keep their text. What the theorems mean changed only
+through `userInitVal` (stage S) and the grown sets.
+
+### New cells, per stage (counted as EXTEND-ABC §1.7)
+
+| stage | cells | under | other | command |
+|---|---|---|---|---|
+| U1, F, S | 0 | | | |
+| P1 | 6 | `headline_ext` | 8 (cell, mode) variants at address size 32 (`S_p1a32`: 4 predicates × base register / no base) | `grep -A3 '^def S_p1' KrakenRefinement/Sim/Forms/PushPop/Batch.lean \| grep -oE '\b(PushI\|PushM\|PopM)(64\|16)(Any)?\b' \| sort -u \| wc -l` → 6; `grep -A2 '^def S_p1a32' KrakenRefinement/Sim/Forms/PushPop/Batch32.lean \| grep -oE '\b(PushM\|PopM)(64\|16)A32\b' \| sort -u \| wc -l` → 4 |
+| P2 | 3 | `headline_ext` | not §1.7 residue (an upstream-only operation) | `grep -c '^def btcMR.*B : Instr' KrakenRefinement/Sim/Forms/P2/Classify.lean` → 3 |
+| P5 | 8 | `headline_ext` | | `grep -h "^def Ad[co]x" KrakenRefinement/Sim/Forms/Adx/*.lean \| wc -l` → 8 |
+| P4 | 20 | `headline_ext` (16 rotates), `headline_extX` (4 ymm stores) | 16 cells extended to every count; 40 address-size-32 variants, 24 of them new | `python3 -I test/hw/r4-P4/count.py` (equal to the committed `count.out`) |
+| P3 | 31 | `headline_extM` (over `xstepM`) | | `grep -cE "^theorem instrSimM_[A-Za-z0-9]+M : InstrSimForM Enc.encX \(fun" KrakenRefinement/Manual/Sim/LegacyMem.lean KrakenRefinement/Manual/Sim/VmovMem.lean` → 6 + 4; `sed -n '/^def EvexMovMem/,/^$/p' KrakenRefinement/Manual/Sim/EvexMem.lean \| grep -c 'i = '` → 12; `sed -n '/^def EvexArithMem/,/^$/p' KrakenRefinement/Manual/Sim/EvexMemI.lean \| grep -c 'i = '` → 9 |
+| **total** | **68** | 37 under `RefinementFor`, 31 under `RefinementForM` | 32 new (cell, mode) variants; 16 cells extended | |
+
+The §1.7 residue went from 25 (EXTEND-3) to 19 after P1 and to **1** after P4 (16 rotates by
+`cl`, 2 ymm stores). The one left is `bswap r16`, which Kraken leaves `undefined` and the encoder
+refuses (`Sim/Forms/ExtMisc/Bswap.lean`).
+
+### Issues
+
+- **Opened:**
+  - I-140 (U1): two U2 statements false with the three-byte maps; resolved in the repository.
+  - I-160 (S): the model has no VEX/EVEX #UD for OSXSAVE/XCR0; open, and harmless under the pin.
+  - I-200 and I-201 (P4): the translator fixes for I-6 and I-7. Fixed locally; upstream texts
+    ready and not posted.
+- **Closed:** I-3 (U1, the translator is pinned) and I-131 (S, user decision). I-6 and I-7 are
+  fixed locally by I-200/I-201. Their upstream issues (rems-project/sail-x86-from-acl2#8, #9)
+  stay open.
+- **Unchanged:** I-1b, I-9, I-110 and I-111, also at ACL2 `7b6e9d0703`. I-110 no longer blocks
+  `btc [m], r` at address size 64 (P2). I-130 is reconfirmed by P3: 300 misaligned SHA cases.
+- **Unused id ranges:** I-150.. (F), I-170.. (P1), I-180.. (P2), I-190.. (P3), I-210.. (P5).
+- **No Kraken defect was found in round 4.**
+
+### Hardware vectors added this round
+
+New one-instruction vectors run on this CPU (AMD EPYC 9254, Zen 4) against Kraken and the model
+(U1: the model only, raw bytes; P3: `xstepM`):
+
+| stage | vectors | result | source line |
+|---|---|---|---|
+| U1 | 11,000 | 10,000 agree, 1,000 agree-#UD | `test/hw/r4-U1/run.out`: `TOTAL 11000: agree 10000 agree-#UD 1000` |
+| P1 | 127 | 127 agree | `test/hw/r4-P1/run.out`: `total 127 {'agree': 127}` |
+| P2 | 520 | 476 agree, 44 MODEL WRONG (I-110 probes, Kraken fails) | `test/hw/r4-P2/run.out`: the `"classes"` line |
+| P5 | 768 | 768 agree | `test/hw/r4-P5/run.out`: the `"classes"` line |
+| P4 | 5,264 | `rot/` 2,624 and `rotmodes/` 2,640, all agree | `test/hw/r4-P4/{rot,rotmodes}/run.out`: `classes by tag` |
+| P3 | 31,000 | `unexpected: 0`; 27,900 `ok/ok/ok`, 2,300 fault on all three, 300 I-130, 500 stores into an unmapped page that the manual semantics completes (Kraken fails) | `test/hw/r4-P3/run_p3{,e,i}.out`: the `TOTAL` lines (10,000 + 12,000 + 9,000) |
+| **total** | **48,679** | | |
+
+Command (prints each source line): `grep -h 'TOTAL 11000: agree' test/hw/r4-U1/run.out; grep -h
+'^total' test/hw/r4-P1/run.out; grep -h '"classes"' test/hw/r4-P2/run.out test/hw/r4-P5/run.out;
+grep -h 'classes by tag' test/hw/r4-P4/{rot,rotmodes}/run.out; grep -hP '^TOTAL\t\t' test/hw/r4-P3/run_p3*.out`.
+For P3 the first `TOTAL` line of each file is the run; the second is the no-op self-test.
+
+The following are not counted above:
+- Stage S's checks without the CPU: PinCheck, 9,800 model/manual cases under four CR4/XCR0
+  values, and FaultGrid, 131,584 points against the SDM fault table (`test/hw/r4-S/run.out`).
+- Stage P4's reruns of existing suites: the 156 VEX.256 store vectors (`test/hw/r4-P4/ymm/`) and
+  45 suites (`test/hw/r4-P4/hwcmp.txt`).
+- Stage F's probe output (`test/hw/intel-probe/amd-epyc-9254.out`).
+
+**Rerun at the integration.** P1's and P2's suites were written on the model before P4's
+`wme_size` change, so the coordinator reran both on the integrated model. The commands were
+`test/hw/r4-P1/run.sh WORK` and `test/hw/r4-P2/run.sh WORK 8`.
+- P1: the output equals the committed `run.out` apart from the CPU-name line, and `mutate.out`
+  is identical.
+- P2: with 8 shards in place of 16, the output has the same lines in another order, and the same
+  classes (`{"agree": 476, "MODEL WRONG": 44}`).
+
+The suites of S, P5 and P3 were not rerun on the P4 model; their forms' proofs are rebuilt on it
+by the gate.
+
+### Gate (at `7869f07`, this worktree)
+
+- `timeout 7200 lake build`: "Build completed successfully (2155 jobs)".
+- `timeout 1800 lake env lean test/headline/Axioms.lean`: 2,884 `ok` lines, one per
+  `#check_std_axioms`/`#check_axioms_le` line (2,247 at `6b9744c`), and 12 `#print axioms`
+  results. Every axiom list is a subset of `[propext, Classical.choice, Quot.sound]`: 2,200 with
+  all three, 319 `[propext, Quot.sound]`, 337 `[propext]`, 28 `[]`.
+- `timeout 3600 lake build Lockstep3 HwVec ModelSmoke`: "Build completed successfully (253 jobs)",
+  with the two known module-system warnings.
+
+The build was cached, so the gate took a few minutes.
+
+### Known gaps / not done (from every stage's Not-done list)
+
+- **Intel runs.** `bsr r32` with a zero source (DESIGN §3.8, named idealisation) and I-130 need a
+  run of `test/hw/intel-probe/` on an Intel CPU. Every hardware vector of round 4 ran on one AMD
+  Zen 4 only. No CPU-feature value was checked on hardware (F).
+- **I-160** stays open. The model raises no OSXSAVE/XCR0 #UD; `xstepM` inherits that for the VEX
+  forms the model executes. It is harmless under the pin.
+- **Upstream reports** are drafted and not posted, by user decision:
+  - I-200 and I-201 (the fixes for sail-x86-from-acl2#8 and #9);
+  - the MOVMSKPD/S fix ACL2 master made (U1);
+  - I-160 (not filed).
+- **Address size 16** is out everywhere; Kraken has no encoding for it.
+- **Address size 32** is not proved for:
+  - P3's 31 cells (encodable, and the G-enc rows agree; about a day of work);
+  - P5's four memory cells (128 hardware probes agree; about `Mem.lean` plus a decode lemma);
+  - `btc [m], r` (false, I-111);
+  - the ymm stores with a `rip` base (no encoding).
+- **EVEX forms (P3).** `disp8*N` (ModRM.mod = 01) is neither emitted nor intercepted.
+  Broadcast `m32bcst` is not in Kraken's syntax. No independent Python reference checks the
+  memory path's decoder on bytes the encoder never emits (about half a day).
+- **`btc` (P2).** A memory offset, no base or a `rip` base, and 8 bits stay excluded. I-110
+  itself is not fixed.
+- **P4.**
+  - The high-byte rotates `ah`..`bh` are not admitted.
+  - Base-register shapes at address size 64 other than `8(%rdi)` have no hardware vector above
+    the rotation width.
+  - No `rotmodes/` vector has masked count 1, so OF at count 1 rests on `rot/` and T5.
+- **Witnesses (P1).** Each witness steps one encoding per cell: `68 id` at W64 and `66 6A ib`
+  at W16 are covered by the proof and the hardware but are not stepped.
+- **I-140.** The counterexample is executed only (ModelSmoke `smoke3`, `issues/140-…/after.out`).
+  No Lean theorem says that MOVBE takes no error arm.
+- **Stage S.**
+  - There is no whole-step "old pin = new pin" theorem; it is false in general, and the
+    agreement rests on the `ctrs` census and on PinCheck.
+  - The CR4 bits Linux sets but no proved path reads are left 0.
+  - `Manual/OldPin.lean` has about 75 lines of private copies of fetch/EVEX-dispatch lemmas over
+    `FetchPins`.
+  - The SATISFIABILITY runs of DESIGN §5.5/§5.6 and the `satisfiability/` checkers still use
+    CR4 = `0x620`.
+- **Evidence not repeated on the fixed model.** `doc/evidence/hw-model.md`'s main run (42,525
+  vectors, 436 I-6 MODEL WRONG) was repeated on U1's model but not after P4. The suites of S, P5
+  and P3 were not rerun after P4 (above).
+- **F.** `featuresNeeded` is transcribed from the SDM, not derived from the encoder's bytes, and
+  the per-batch bounds are not proved minimal (the set-level bounds are proved attained).
+- **U1.** The default GitHub URL of `scripts/regen-model.sh` and its `BUILD_ACL2=1` path were not
+  exercised. ACL2 was built with SBCL 2.6.11, not `/usr/bin/sbcl`.
+- **Docstrings.** Several Lean module docstrings of round-1 to round-3 batches still say that
+  "the ymm stores stay out (I-7)" or that narrow rotates keep a count side condition "(I-6)", for
+  example `Sim/Forms/AddrAny/VexMove.lean`, `Sim/Forms/RmwAny.lean` and
+  `Ext/AddrAny32XWitness.lean`. They stay true of their own batch, but no longer of the sets.
+  They were left unchanged (no `.lean` edit in the reconciliation).

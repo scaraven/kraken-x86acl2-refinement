@@ -44,7 +44,12 @@ memory source and for `vmovaps`/`vmovdqa` (register-register, loads, xmm stores;
 and 32), stage T4 for `btc [b + ix + e], imm8` at address size 64, and stage T5 for the bit counts
 at address size 32 (no `rip` base). Since T4, `Enc.enc` also encodes `btc` with a memory
 destination. The forms still named in `not_extX_upstream_ops` (among them `btc [m], r`, the ymm
-stores of `vmovaps`/`vmovdqa`, and address size 16) are in no set. Appendix 5's `operationForms`
+stores of `vmovaps`/`vmovdqa`, and address size 16) are in no set. Extension round 4
+(`doc/design/EXTEND-4.md`, "Round 4 as integrated") narrowed it twice more: stage P2 for
+`btc [b + ix + e], r` at address size 64 (the `btc [m], r` conjunct now excludes a memory offset
+only; address size 32, no or a `rip` base and 8 bits stay excluded by their own conjuncts), and
+stage P4 for the `vmovaps`/`vmovdqa` ymm stores at address size 64 and at 32 with a base register
+or none (still excluded: address size 16 and 8, a `rip` base at 32). Appendix 5's `operationForms`
 and `avxForms` entries also describe the state at the port.
 
 Why `step1 Host.exe Host.gotSlot` is the same predicate as the fork's `step1 Host.exe`: under

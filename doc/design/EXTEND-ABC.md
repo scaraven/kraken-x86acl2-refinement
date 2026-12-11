@@ -343,7 +343,11 @@ counted separately under "Addressing modes" after the table.
 Residue total: 106 + 16 + 12 + 8 + 74 + 16 + 4 + 6 + 6 + 4 + 1 + 8 + 1 + 4 + 1 + 2 = **269
 cells** at address size 64, plus the address-size-32 variants of every memory cell outside B-3.
 (Pointer: round 2 proved 210 of the 269 and all 94 mode variants below; [EXTEND-2.md](EXTEND-2.md),
-"Round 2 summary", lists the 59 cells that remain.)
+"Round 2 summary", lists the 59 cells that remain. Round 3 brought them to 25 and round 4 to 1:
+stage P4 fixed I-6 and I-7 in the pinned translator and proved the narrow rotates by `cl` (8
+register, 8 memory) and the two `[m256], ymm` stores of the rows below, and stage P1 the six
+`push`/`pop` cells; only `bswap r16` remains, which Kraken leaves `undefined`.
+[EXTEND-3.md](EXTEND-3.md), [EXTEND-4.md](EXTEND-4.md), "Round 4 as integrated".)
 The largest single block is the **memory-operand family**: 98 + 16 + 56 + 8 = 178 cells of the
 binary ALU, unary, shift and shld/shrd operations, mostly read-modify-write destinations
 (`cmp`/`test` memory forms and `r,[m]` sources only read). It needs one new library lemma
@@ -1037,7 +1041,10 @@ Literal-only is a real restriction. A count given as a label expression (`ConstE
 is excluded even when its value is small. Compilers emit literal rotate counts, so we accept it.
 
 Report I-6 upstream (it is not filed, per `README.md`). If the model is fixed upstream, (iii)
-becomes a re-vendor and not a trusted edit.
+becomes a re-vendor and not a trusted edit. (Round 4 stage P4: I-6 has since been filed upstream
+as rems-project/sail-x86-from-acl2#8; P4 fixed it in the pinned translator, I-200, so the model is
+regenerated with the fix rather than edited, and every count and `%cl` is proved: `S_rot816X`,
+`S_rmwShiftNAll`. [EXTEND-4.md](EXTEND-4.md), "Stage P4 as landed".)
 
 ### 3.4 Address size 32 (D-H, encoder 0x67)
 
@@ -1090,7 +1097,9 @@ Found in round-1 review. **Facts:**
 
 **Recommendation:** (i), record I-7 in DESIGN §7 when stage E10 starts, add the mandatory hw cell
 "ymm store with a non-zero upper half" (§6) to confirm the CPU stores all 32 bytes and the
-model does not, and report I-7 upstream together with I-6.
+model does not, and report I-7 upstream together with I-6. (Round 4 stage P4: fixed in the pinned
+translator, I-201, by forcing `wme-size`'s value to `bits(256)`; the ymm stores are proved,
+`S_vexStoreY`. [EXTEND-4.md](EXTEND-4.md), "Stage P4 as landed".)
 
 ## 4. Group C and R's configuration
 
@@ -1128,7 +1137,8 @@ model does not, and report I-7 upstream together with I-6.
   2 or 3, which goes through `wz128`/`wz256` (`RegisterReadersAndWriters.lean:242ff`).
 - Legacy SSE writes keep the upper bits on both sides (§1.3).
 - VEX.256 **stores** differ (I-7, §3.5): the model writes the low 128 bits and 16 zero bytes.
-  The two ymm store forms are excluded.
+  The two ymm store forms are excluded. (Round 4 stage P4 fixed this in the translator, I-201, and
+  proved them.)
 - `vzeroupper` acts on registers 0-15 on both sides.
 
 So no new R clause is needed. The proof cost is a library that reasons about `zmmVec` updates at
@@ -1157,7 +1167,10 @@ hardware under the pin.
   implies nor is implied by the old one. Old headlines are no longer derivable. Rejected.
 
 **Recommendation:** (a) now, and (b) as a separate later stage if hardware-faithful configuration
-for VEX programs is wanted. C itself is not a statement-change stage.
+for VEX programs is wanted. C itself is not a statement-change stage. (Round 4 stage S: by user
+decision option (c) was taken. `userInitVal` now pins CR4 = `0x40620` and XCR0 = `0x2E7`, Linux's
+values on the reference host. The headline statements keep their text and their meaning changes
+through `R` ([EXTEND-4.md](EXTEND-4.md), "Stage S as landed"; DESIGN §3.3, decision D-K).)
 
 ### 4.4 Encoder work for C and SSE
 
@@ -1318,9 +1331,11 @@ E13a 4, E13b 8, E14 4, E15 6, EL 0 (step1 route), E0 0: 208.
 - **I-6** (model defect): 8- and 16-bit `rol`/`ror`/`rcl`/`rcr` at a masked count above the
   rotation width, and every narrow rotate by `%cl` (8 cells of §1.7). The model shifts instead of
   rotating; `S_rot816` admits only literal counts at most the width (decision D-L (i)).
+  (Proved in round 4, EXTEND-4 Stage P4, after the translator fix I-200.)
 - **I-7** (model defect): `vmovups`/`vmovdqu [m], ymm` (2 cells). The model stores 16 bytes of the
   register and 16 zero bytes; `Ext.not_extX_ymm_store` checks that no `S_extX` form is such a
-  store (decision D-Q (i)).
+  store (decision D-Q (i)). (Proved in round 4, EXTEND-4 Stage P4, after the translator fix I-201;
+  `not_extX_ymm_store` is narrowed to the forms still out.)
 - **I-8** (model defect): `bts` (the 4 cells above). `btr`/`btc` share the model's code but are not
   Kraken operations, so no Kraken program contains them.
 - **I-9** (model fidelity gap, no exclusion): a misaligned `movaps`/`movdqa`/`paddd`/`pshufd`

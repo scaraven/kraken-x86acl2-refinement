@@ -8,6 +8,20 @@ evidence only: no file under `KrakenRefinement/` changed, and nothing the headli
 CPU: AMD EPYC 9254 24-Core Processor (Zen 4), microcode 0xa101148, Linux 7.0.0-42-generic. Run
 of 2026-12-08. Code: `test/hw/`. Stored results: `test/hw/results/`.
 
+**Round 4 update (2026-12-11).** The results below are those of the model of 2026-12-08. Round 4
+regenerated the model twice:
+- Stage U1 regenerated it at ACL2 `7b6e9d0703`. The main run below was repeated on that model with
+  the same classes, row by row (doc/design/EXTEND-4.md, "Stage U1 as landed").
+- Stage P4 then fixed I-6 (and I-7) in the pinned translator (issues I-200, I-201). The main run
+  of this file was **not** repeated on the fixed model. Its 436 MODEL WRONG vectors are therefore
+  the record of the defect, not the current model's behaviour.
+- The suites P4 did rerun now agree:
+  - `test/hw/repro/repro.out`: the 6 reproducers;
+  - `test/hw/rot816/`: 728 of 728, previously 247 MODEL WRONG;
+  - `test/hw/s4/`: 1,532 of 1,532, previously 90 MODEL WRONG;
+  - `test/hw/r4-P4/rot/` and `rotmodes/`: 2,624 and 2,640 vectors, all agree.
+- I-6 is no longer a live mismatch of the vendored model.
+
 **Generation.** Everything in this file up to "The 3a2085219b generation" is about leanVM PR #990
 at ae850bda: its census forms and its eight functions at the stand-in ELF layout. The composed
 theorems (`doc/evidence/compose.md`) are about the PR's head 3a2085219b. The evidence for that
@@ -169,6 +183,8 @@ a load from a mapped page, is not in question. The disagreement is with the stat
 only the vector pipeline builds.
 
 ### MODEL WRONG: issue I-6
+
+(Model of 2026-12-08; fixed by round 4 stage P4, see the update at the top.)
 
 | form | vectors | of these, CF also differs |
 |---|---|---|
