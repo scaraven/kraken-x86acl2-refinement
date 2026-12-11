@@ -62,3 +62,7 @@ ACL2 x86isa itself holds the defect, at `7b6e9d0703`. `books/projects/x86isa/mac
 - **ACL2 run:** `issues/acl2-runs/caseC.lsp`, cases D1–D4, output `caseC.out`. ACL2 toggles the bit at 0xFFFFFFFFFFFFFFF0 (D1) and at 0x100010010 (D2), where the CPU uses 0xFFFFFFF0 and 0x10010. In app-view memory nothing faults: ACL2 writes the wrong byte. The Lean model faults instead because its memory is finite.
 - **Silicon:** `drafts/btc_addr32_wrap.c` (`.out`) shows the wrap for all four instructions on the AMD EPYC 9254.
 - **Draft:** `drafts/acl2-issue.md`, not posted. Duplicate check on 2026-12-11: acl2/acl2 and rems-project/sail-x86-from-acl2 have no matching issue. #2066 (closed) is the bit-number bug, and #1528 does not mention it.
+
+## Posted
+
+2026-12-11 as [acl2/acl2#2125](https://github.com/acl2/acl2/issues/2125). The body as posted is `drafts/posted-body.md`; the ACL2 script in it is `issues/acl2-runs/caseD.lsp` (the D cases of `caseC.lsp`), rerun with output `caseD.out`.

@@ -1,10 +1,8 @@
 **Title:** x86isa: `bt`/`bts`/`btr`/`btc` with a register bit offset and a 32-bit address size do not wrap the bit-string address at 2^32
 
-With the address-size override (`67`) in 64-bit mode, x86isa adds the byte part of the bit offset to the 32-bit effective address as an unbounded integer. Real processors compute the whole address in 32 bits, so it wraps at 2^32. Where the sum leaves the 32-bit range, x86isa reads and writes a different byte from the one the CPU reads and writes, and CF differs.
+In x86_64, `bt`/`bts`/`btr`/`btc` allow you to add an address-size override value (`67`) in order to truncate address calculations to only 32-bits. Therefore any address offset calculation will wrap around mod 2^32. However, x86isa ignores the address-size override and instead wraps mod 2^64, which causes the specifications to flip/clear/set the wrong bit address 
 
-**Evidence:** found while comparing x86isa with the [Kraken x86 semantics](https://github.com/AeneasVerif/kraken). Confirmed on an AMD EPYC 9254 under Linux 7.0, and by running the ACL2 model at acl2 `7b6e9d0703`.
-
-**Disclosure:** <<your own sentence on what you checked yourself>> I found this with Claude Code (Claude Opus 5.5), which read the source, wrote the reproducers and drafted the rest of the text. I reviewed it and reran the reproducers. Corrections are welcome.
+**Disclosure:** I found this with Claude Code (Claude Opus 5.5), which read the source, wrote the reproducers and drafted the rest of the text. Corrections are welcome. I have reviewed the text but cannot guarantee that the solution is the best one (or 100% correct). 
 
 See the AI-generated report below.
 

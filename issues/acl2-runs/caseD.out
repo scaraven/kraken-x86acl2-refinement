@@ -1,0 +1,131 @@
+This is SBCL 2.6.11, an implementation of ANSI Common Lisp.
+More information about SBCL is available at <http://www.sbcl.org/>.
+
+SBCL is free software, provided as is, with absolutely no warranty.
+It is mostly in the public domain; some portions are provided under
+BSD-style licenses.  See the CREDITS and COPYING files in the
+distribution for more information.
+
+ ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ + ACL2 Version 8.7+ (a development snapshot based on ACL2 Version 8.7) +
+ +   built December 10, 2026  16:11:02.                                 +
+ +   (Git commit hash: 7b6e9d0703631f3a06a7639e6113acad5b34ced9)        +
+ + Copyright (C) 2026, Regents of the University of Texas.              +
+ + ACL2 comes with ABSOLUTELY NO WARRANTY.  This is free software and   +
+ + you are welcome to redistribute it under certain conditions.  For    +
+ + details, see the LICENSE file distributed with ACL2.                 +
+ ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Project-dir-alist:
+((:SYSTEM
+  .
+  "/tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-r4/run-U1/acl2-master/books/")).
+Type :help for help.
+Type (quit) to quit completely out of ACL2.
+
+ACL2 !>
+Project-dir-alist:
+((:SYSTEM
+  .
+  "/tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-r4/run-U1/acl2-master/books/")).
+Type :help for help.
+Type (quit) to quit completely out of ACL2.
+
+ACL2 !>>
+TTAG NOTE (for included book): Adding ttag :INSTRUMENT from book /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-r4/run-U1/acl2-master/books/projects/x86isa/tools/execution/instrument/top.
+
+TTAG NOTE (for included book): Adding ttag :OTHER-NON-DET from book /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-r4/run-U1/acl2-master/books/projects/x86isa/tools/execution/top.
+
+TTAG NOTE (for included book): Adding ttag :UNDEF-FLG from book /tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-r4/run-U1/acl2-master/books/projects/x86isa/tools/execution/top.
+Bitops Note: disabling FLOOR, MOD, EXPT, ASH, EVENP, ODDP, LOGBITP,
+LOGBIT, LOGIOR, LOGAND, LOGNOT, LOGXOR, LOGITE, LOGCONS, LOGCAR, LOGCDR,
+LOGHEAD, LOGTAIL, INTEGER-LENGTH, LOGMASKP, LOGEXT, LOGAPP, LOGREV,
+B-EQV, B-NAND, B-NOR, B-ANDC1, B-ANDC2, B-ORC1, B-ORC2, B-NOT, B-AND,
+B-IOR, B-XOR, B-ITE, BFIX, BITP and LOGCOUNT.
+
+
+Summary
+Form:  ( INCLUDE-BOOK "projects/x86isa/tools/execution/top" ...)
+Rules: NIL
+Time:  7.35 seconds (prove: 0.00, print: 0.02, other: 7.33)
+ "/tmp/claude-1001/-home-devops-riscv-fuzz/98e4862d-e7ce-41fb-865c-27d91dea821d/scratchpad/lifecycle-r4/run-U1/acl2-master/books/projects/x86isa/tools/execution/top.lisp"
+ACL2 !>> "X86ISA"
+X86ISA !>> (PROOF-TREE PROVE EVENT SUMMARY)
+X86ISA !>> READ-BYTES
+X86ISA !>> CODE-ALIST
+X86ISA !>> SHOW
+X86ISA !>> RUN-CASE
+X86ISA !>><state>
+X86ISA !>>
+ACL2 Warning [Invariant-risk] in RUN-CASE:  Invariant-risk has been
+detected for a call of function RUN-CASE (as possibly leading to an
+ill-guarded call of UPDATE-SEG-HIDDEN-ATTR$CI); see :DOC invariant-
+risk.
+
+
+==== D1 addr32 btc dword [eax], ecx; eax = 0x10, ecx = -0x100 (wraps
+down) ====
+init flg = NIL  app-view = T  64-bit-modep = T  cr4 = 600
+  before mem[FFFFFFF0] = 0
+  before mem[FFFFFFFFFFFFFFF0] = 0
+after : ms = NIL
+after : fault = NIL
+after : rip = 401004  CF = 0
+  after  mem[FFFFFFF0] = 0
+  after  mem[FFFFFFFFFFFFFFF0] = 1
+<x86>
+X86ISA !>>
+ACL2 Warning [Invariant-risk] in RUN-CASE:  Invariant-risk has been
+detected for a call of function RUN-CASE (as possibly leading to an
+ill-guarded call of UPDATE-SEG-HIDDEN-ATTR$CI); see :DOC invariant-
+risk.
+
+
+==== D2 addr32 btc dword [eax], ecx; eax = 0xFFFFFFF0, ecx = 0x80100
+(wraps up) ====
+init flg = NIL  app-view = T  64-bit-modep = T  cr4 = 600
+  before mem[10010] = 0
+  before mem[100010010] = 0
+after : ms = NIL
+after : fault = NIL
+after : rip = 401004  CF = 0
+  after  mem[10010] = 0
+  after  mem[100010010] = 1
+<x86>
+X86ISA !>>
+ACL2 Warning [Invariant-risk] in RUN-CASE:  Invariant-risk has been
+detected for a call of function RUN-CASE (as possibly leading to an
+ill-guarded call of UPDATE-SEG-HIDDEN-ATTR$CI); see :DOC invariant-
+risk.
+
+
+==== D3 control: addr32 btc dword [eax], ecx; eax = 0x10000, ecx =
+8 ====
+init flg = NIL  app-view = T  64-bit-modep = T  cr4 = 600
+  before mem[10001] = 0
+after : ms = NIL
+after : fault = NIL
+after : rip = 401004  CF = 0
+  after  mem[10001] = 1
+<x86>
+X86ISA !>>
+ACL2 Warning [Invariant-risk] in RUN-CASE:  Invariant-risk has been
+detected for a call of function RUN-CASE (as possibly leading to an
+ill-guarded call of UPDATE-SEG-HIDDEN-ATTR$CI); see :DOC invariant-
+risk.
+
+
+==== D4 addr32 bts dword [eax], ecx; eax = 0x10, ecx = -0x100 (wraps
+down) ====
+init flg = NIL  app-view = T  64-bit-modep = T  cr4 = 600
+  before mem[FFFFFFF0] = 0
+  before mem[FFFFFFFFFFFFFFF0] = 1
+after : ms = NIL
+after : fault = NIL
+after : rip = 401004  CF = 1
+  after  mem[FFFFFFF0] = 0
+  after  mem[FFFFFFFFFFFFFFF0] = 1
+<x86>
+X86ISA !>>Bye.
+ :EOF
+ACL2 !>
