@@ -1425,18 +1425,86 @@ The gate passes:
 New lines in Axioms.lean: 43 `#check_std_axioms` under "Stage P3", one import, the `ConcreteP3`
 section.
 
+### Pass 2: the EVEX `vmovdqu32`/`vmovdqa32` memory forms
+
+**12 more cells, all proved** (22 in the stage), counted as EXTEND-ABC §1.7 counts cells:
+`vmovdqu32` and `vmovdqa32` × 128/256/512 bits × load (`m → reg`) and store (`reg → m`), every
+register 0-31, every address-size-64 operand the encoder emits. They form one new `S_D` batch,
+`EvexMovMem` (`Manual/Sim/EvexMem.lean`). Two generic theorems prove them,
+`instrSimM_evexLoadM u w` and `instrSimM_evexStoreM u w`, for `u` (unaligned or aligned) and each
+width `w`; `instrSimM_evexMovMem` combines the twelve instances. `grep -cE "^theorem
+instrSimM_evex(Load|Store)M " KrakenRefinement/Manual/Sim/EvexMem.lean` gives 2, and
+`EvexMovMem` lists the 12 forms.
+
+* **`disp8*N`.** EVEX scales a one-byte displacement by the access size; the model's
+  `x86_effective_addr` does not. The encoder therefore emits these forms with `memMod aw .long`:
+  a base register always takes a 32-bit displacement, so ModRM.mod is never `01`. Both
+  assemblers emit the same bytes under `{disp32}` (G-enc below). `decodeEvexMem` refuses
+  mod = `01`, so a `disp8` EVEX form from another assembler is not intercepted, and the model
+  step still fails on it. This is a restriction of the encoder, not of Kraken's semantics.
+* **Decoder** (`decodeEvexMem`, `Manual/DecodeMem.lean`): `62`, map `0F`, `W0`, `vvvv = 1111`,
+  `V̄' = 1`, no masking (`aaa = 0`, `z = 0`), `b = 0`, `L'L ≠ 11`, pp `F3` (`vmovdqu32`) or `66`
+  (`vmovdqa32`), opcode `6F` (load) or `7F` (store). Register = `R'R` + ModRM.reg; index and base
+  from `X`/`B` as in VEX.
+* **Executor** (`execMemM`, `Manual/ExecMem.lean`): the load is `load_bytes_from_ea` of
+  16/32/64 bytes, written zero-extended into the zmm register; the store is `store_bytes_to_ea`
+  of the register's low 16/32/64 bytes. `vmovdqa32` passes `check_alignment = true`
+  (SDM: Type E1, #GP for a misaligned operand); `vmovdqu32` passes `false`. The model's
+  accessors are used at 32 and 64 bytes: the Sail type comment lists at most 16, but the Lean
+  functions are total and the proofs (`load_bytes_runW`, `store_bytes_runW`) run them at 16, 32
+  and 64.
+* **Kraken.** `loadAvx`/`storeAvx` with `checkAlign` true for `vmovdqa32`, false for
+  `vmovdqu32`; a misaligned `vmovdqa32` access is Kraken's `gp_unaligned`, where the simulation
+  holds without content. The cells take the alignment from Kraken's step (`loadAvxW_all`,
+  `storeAvxW_all`), as in pass 1.
+* **Store bridge for 32/64 bytes** (`Manual/Sim/EvexMemRun.lean`): `MemAgree.storeN64`,
+  `R.of_storeN64`, `sim_storeN64_ripM` (stores of up to 64 bytes).
+* **Hardware** (`test/hw/r4-P3/EmitP3E.lean`, `run_p3e.sh`, `run_p3e.out`; `p3_hw.c` and
+  `check_p3.py` reused unchanged): 1,000 cases per form, 12,000 in all, written and run before
+  the proofs. `unexpected: 0`.
+  * 10,800 `in` cases `ok/ok/ok` (`vmovdqa32` operands aligned to the access size).
+  * 600 `mis` probes for `vmovdqa32` `fault/fault/fault`: about half are 16-byte aligned but
+    misaligned for 32 or 64 bytes, the rest odd.
+  * 300 `end` loads of `vmovdqu32` straddling into an unmapped page `fault/fault/fault`; 300
+    `end` stores `fault/fault/MANUAL-RUNS`, the same application-view idealisation as pass 1's
+    `vmovq` stores (no page faults on a model store; Kraken's step is `False`, nothing is
+    claimed).
+  * The plain model fails on all 12,000. The no-op self-test matches Kraken on 0 cases.
+* **G-enc** (`test/genc/r4-P3/RowsE.lean`, `checkE.out`): 676 rows over the 12 forms, every
+  register 0-31, every operand shape, address sizes 64 and 32, `{disp32}`. GNU as and LLVM MC
+  each: 672 agree, 1 `both-reject` (memory to memory), 3 `enc-none,asm-accepts` (the
+  `vprord`/`vpternlogd`/`vpsrld` memory controls). Reruns: pass 1's `check.out` now 563 agree and
+  3 `enc-none,asm-accepts` (its 3 EVEX move controls now agree); U2's `test/genc/u2/check.out`
+  now 2006 agree and 3 `enc-none,asm-accepts` (2 EVEX memory controls now agree).
+* **Definitions that grew:** `u2Forms.evexMov` gains the two memory arms (`Enc.evexMemForms`;
+  before, a memory operand gave `none`, so no existing encoding changed); `decodeMemM`'s `62`
+  branch calls `decodeEvexMem` (it returned `none`); `execMemM` gains four arms; `S_D` and `dB`
+  one disjunct each. Appends: `instrSimM_D`, `dB_sound`, `D_u2Op`, `features_D`'s list,
+  `feat_evexMovMem` (AVX512F, AVX512VL), the root import, Axioms.lean. No existing theorem
+  statement changed, and no guard needed narrowing (no `extMB` reject list held an EVEX memory
+  move): `git diff d631447 -- '*.lean' | grep '^-' | grep -v '^---'` shows only docstring lines,
+  `decodeMemM`'s old `62` line, and the list ends and `rcases` patterns of `SetD.lean` and
+  `Features/Sets.lean`.
+* **Witness** (`Manual/WitnessEvexMem.lean`): `headline_extM_em_witness` runs
+  `vmovdqu32 xmm17, [rsi]` (`62 e1 7e 08 6f 8e 00 00 00 00`) and `vmovdqa32 [rsi], xmm1`
+  (`62 f1 7d 08 7f 8e 00 00 00 00`), then `ret`, from zmm17 all ones, rsi = 0x600000 and the
+  aligned bytes `01 .. 10`. `em_post` gives this CPU's values (`test/hw/r4-P3/ew.c`, `ew.out`,
+  assembled with `{disp32}`): zmm17 = `100f0e0d0c0b0a090807060504030201` zero-extended to 512
+  bits, data `ff ee dd .. 11 00`. `extMB_cases_evexMem` checks that `extMB` accepts the 12 forms
+  and rejects their address-size-32 neighbours and the `vprord`/`vpsrld`/`vpternlogd` memory
+  forms.
+* **Checks:** the gate passes; 34 new `#check_std_axioms` lines under "Stage P3, pass 2", one
+  import, section `ConcreteP3EM`.
+
 ### Not done
 
-* **EVEX memory forms** of `vmovdqu32`/`vmovdqa32` (128/256/512) and the memory forms of
-  `vprord`, `vpsrld` and `vpternlogd`. The encoder refuses them, and `decodeMemM` does not
-  intercept them. Blockers:
-  * EVEX `disp8*N` compression against the model's `x86_effective_addr`, which scales no `disp8`;
-  * a 32- and 64-byte store bridge (`wrN` for 32/64 bytes, `MemAgree` for them);
-  * `vmovdqa32`'s 16/32/64-byte alignment;
-  * encoder arms with G-enc rows.
-
-  Estimate: 1-2 days.
-* **Address size 32** (`67`) for the 10 cells: encodable, G-enc rows agree, not proved. Needs a
+* **Memory forms of `vprord`, `vpsrld` and `vpternlogd`** (EVEX, 128/256/512). The encoder
+  refuses them and `decodeMemM` does not intercept them. With pass 2's decoder, executor and
+  store bridge in place, what is left is the arithmetic arms of `execMemM` on a loaded operand,
+  encoder arms with G-enc rows, hardware vectors and the cells. Estimate: about a day.
+* **EVEX `disp8*N`** forms (ModRM.mod = `01`): not emitted by the encoder and not intercepted
+  (pass 2, above).
+* **Address size 32** (`67`) for the 22 cells: encodable, G-enc rows agree, not proved. Needs a
   `p4 = true` `execMemM` path and the address-size-32 operand lemmas (`Sim/Lib/AddrAny32.lean`).
   Estimate: about a day.
 * **Independent Python reference.** No new one was written for the memory path. The data

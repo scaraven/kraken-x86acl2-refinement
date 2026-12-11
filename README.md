@@ -399,7 +399,12 @@ Each stage of round 4 is recorded in [doc/design/EXTEND-4.md](doc/design/EXTEND-
   - Statement changes: `xstepM_of_not_intercepted` gains `interceptMemM σ = none`. Two `extMB`
     guards that became false move the address-size-64 memory forms to their accepted lists.
   - Witness: `headline_extM_m_witness`.
-  - Not done: EVEX memory forms (`disp8*N`, 32/64-byte stores) and address size 32. No defect
+  - Pass 2: 12 more cells, the EVEX `vmovdqu32`/`vmovdqa32` loads and stores at 128/256/512
+    bits, registers 0-31 (batch `EvexMovMem`). The encoder emits a 32-bit displacement after
+    every base register (no EVEX `disp8*N`, which the model does not scale). Hardware: 12,000
+    cases, `unexpected: 0`; G-enc: 676 rows, 672 agree with both assemblers. Witness:
+    `headline_extM_em_witness`.
+  - Not done: the `vprord`/`vpsrld`/`vpternlogd` memory forms and address size 32. No defect
     found.
 
 ## Design
