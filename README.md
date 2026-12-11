@@ -386,6 +386,21 @@ Each stage of round 4 is recorded in [doc/design/EXTEND-4.md](doc/design/EXTEND-
   `features_extM` (the only statement changes, set-growth guards), attained by `adcx_ext_adx`.
   The upstream-operation guard needed no change (`adcx`/`adox` are fork operations). Not done:
   memory sources at address size 32. No defect found.
+- **Stage P3 (memory operands of the hand-written instructions; "Stage P3 as landed").** 10
+  new cells under `headline_extM`, at every address-size-64 operand: `pshufb`, `palignr`,
+  `pblendw` and `sha256rnds2`/`msg1`/`msg2` with an `m128` source, and `vmovd`/`vmovq` to and
+  from `m32`/`m64`. They form three new `S_D` batches. The manual semantics gains an SDM-cited
+  memory path (`Manual/DecodeMem.lean`, `Manual/ExecMem.lean`) that uses the model's
+  effective-address and memory accessors.
+  - Hardware (`test/hw/r4-P3/`): 10,000 cases, CPU = Kraken = manual on all 9,000 in-range
+    cases; the plain model fails on all of them.
+  - A misaligned SHA operand is the I-130 disagreement: this CPU completes, Kraken faults, so
+    the theorem covers the aligned operands Kraken admits.
+  - Statement changes: `xstepM_of_not_intercepted` gains `interceptMemM σ = none`. Two `extMB`
+    guards that became false move the address-size-64 memory forms to their accepted lists.
+  - Witness: `headline_extM_m_witness`.
+  - Not done: EVEX memory forms (`disp8*N`, 32/64-byte stores) and address size 32. No defect
+    found.
 
 ## Design
 
