@@ -1,0 +1,9 @@
+vmovdqu32 zmm store        k=1:fault@0x1f k=2:fault@0x1e k=3:fault@0x1d k=4:fault@0x1c k=5:fault@0x1b k=6:fault@0x1a k=7:fault@0x19 k=8:fault@0x18 k=9:fault@0x17 k=10:fault@0x16 k=11:fault@0x15 k=12:fault@0x14 k=13:fault@0x13 k=14:fault@0x12 k=15:fault@0x11 k=16:fault@0x10 k=17:fault@0xf k=18:fault@0xe k=19:fault@0xd k=20:fault@0xc k=21:fault@0xb k=22:fault@0xa k=23:fault@0x9 k=24:fault@0x8 k=25:fault@0x7 k=26:fault@0x6 k=27:fault@0x5 k=28:fault@0x4 k=29:fault@0x3 k=30:fault@0x2 k=31:fault@0x1 k=32:fault@0
+vmovdqu32 zmm load         all ok (no wrap)
+vmovups zmm store          k=1:fault@0x1f k=2:fault@0x1e k=3:fault@0x1d k=4:fault@0x1c k=5:fault@0x1b k=6:fault@0x1a k=7:fault@0x19 k=8:fault@0x18 k=9:fault@0x17 k=10:fault@0x16 k=11:fault@0x15 k=12:fault@0x14 k=13:fault@0x13 k=14:fault@0x12 k=15:fault@0x11 k=16:fault@0x10 k=17:fault@0xf k=18:fault@0xe k=19:fault@0xd k=20:fault@0xc k=21:fault@0xb k=22:fault@0xa k=23:fault@0x9 k=24:fault@0x8 k=25:fault@0x7 k=26:fault@0x6 k=27:fault@0x5 k=28:fault@0x4 k=29:fault@0x3 k=30:fault@0x2 k=31:fault@0x1 k=32:fault@0
+vmovdqu32 ymm store        all ok (no wrap)
+vmovdqu32 ymm load         all ok (no wrap)
+vmovdqu ymm store (VEX)    all ok (no wrap)
+vmovdqu32 xmm store        all ok (no wrap)
+movq store                 all ok (no wrap)
+movq load                  all ok (no wrap)

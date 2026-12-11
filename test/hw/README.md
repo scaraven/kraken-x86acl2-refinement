@@ -77,3 +77,10 @@ The vectors themselves (513 MB) are not stored. They are deterministic: rerunnin
 jobs of `results/jobs.txt` reproduces them. The leanXMSS jobs run at the repository root, because
 `RunXmss.lean` now imports the vendored programs (`vendor/leanxmss`). `test/lockstep3/setup.sh`'s
 separate project no longer builds next to that library: both provide the same module names.
+
+**Sweep K** (`sweep-k/`): Kraken's `Instr.interp` against the CPU on every shape
+(constructor × width × operand kind × address size × register bank). `CENSUS.md` has 1856 shapes,
+148 of them new. 101,623 vectors run natively without ptrace (`sweep_hw.c`), with bytes from
+`Enc.encodeAtX` or from the printer through GNU as and LLVM MC. To rerun: `run.sh WORKDIR > run.out`,
+which writes `cmp.jsonl.gz`. `SUMMARY.md` gives the verdicts by class, the masked counts, the
+self-test and the gaps. One finding came out: I-300 (`issues/300-kraken-a32-zmm-store-4g-wrap/`).
