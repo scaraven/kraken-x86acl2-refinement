@@ -159,7 +159,7 @@ theorem A_not_upstreamOp : ∀ i, S_A i → upstreamOpB i = false := by
     p1_not_upstreamOp,
     p1a32_not_upstreamOp,
     p2BtcMR_not_upstreamOp,
-    adx_not_upstreamOp]
+    adx_not_upstreamOp,
     rmwShiftNAll_not_upstreamOp]
 
 end KrakenRefinement.Ext

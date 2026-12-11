@@ -28,6 +28,59 @@ theorem dispatch_FF_6 (pm sr tr pf rex modrm sib) (hr : _get_modr_m_reg modrm = 
   rw [dispatch_FF_raw, grp5Chain, hr]
   rfl
 
+/-- `wme_size` at 8 bytes with a full 256-bit value (the model passes `wme_size` a 256-bit value
+since translator fix P4-b, I-7; `push [m]` passes the operand truncated to 256 bits). -/
+theorem wme_size8_run256 {σ : XState} (h : UserMode64 σ) {r : BitVec 64}
+    (hrip : σ.regs.get? .rip = some r)
+    {x : BitVec 64} (hc : ∀ k ≤ 7, Canonical (x + BitVec.ofNat 64 k)) (seg : Nat)
+    (hs : (seg == 4 || seg == 5) = false) (v : BitVec 256) (kw) :
+    (wme_size .Mode_64bit 8 x seg v false kw).run σ =
+      .ok () { σ with mem := wr64 σ.mem x (v.setWidth 64) } := by
+  have hc0 : Canonical x := canonical_of_offsets hc
+  have ev : bits_of_int ((v.toNatInt : Nat) : Int) 64 = v.setWidth 64 := by
+    rw [bits_of_int_eq]; apply BitVec.eq_of_toNat_eq; simp [BitVec.toNatInt]
+  simp only [wme_size, in_64bit_mode, Bool.not_true, Bool.false_and, Bool.false_eq_true,
+    ↓reduceIte, run_bind, run_pure, ea_to_la_run x hc0 seg 8 hs, Bool.not_false, Bool.true_or,
+    Bool.not_true, wml_size, Sail.BitVec.truncate, ev, readReg_run h.seg_hidden_attrs,
+    address_aligned_p8_run, BitVec.truncate_eq_setWidth]
+  exact wml64_run h hrip hc _
+
+/-- `wme_size` at 2 bytes with a full 256-bit value (as `wme_size8_run256`). -/
+theorem wme_size2_run256 {σ : XState} (h : UserMode64 σ) {r : BitVec 64}
+    (hrip : σ.regs.get? .rip = some r)
+    {x : BitVec 64} (hc : ∀ k ≤ 1, Canonical (x + BitVec.ofNat 64 k)) (seg : Nat)
+    (hs : (seg == 4 || seg == 5) = false) (v : BitVec 256) (kw) :
+    (wme_size .Mode_64bit 2 x seg v false kw).run σ =
+      .ok () { σ with mem := wrN 2 σ.mem x (v.setWidth 16) } := by
+  have hc0 : Canonical x := canonical_of_offsets hc
+  have ev : bits_of_int ((v.toNatInt : Nat) : Int) 16 = v.setWidth 16 := by
+    rw [bits_of_int_eq]; apply BitVec.eq_of_toNat_eq; simp [BitVec.toNatInt]
+  simp only [wme_size, in_64bit_mode, Bool.not_true, Bool.false_and, Bool.false_eq_true,
+    ↓reduceIte, run_bind, run_pure, ea_to_la_run x hc0 seg 2 hs, Bool.not_false, Bool.true_or,
+    Bool.not_true, wml_size, Sail.BitVec.truncate, ev, readReg_run h.seg_hidden_attrs,
+    BitVec.truncate_eq_setWidth, address_aligned_p2_run]
+  exact wml16_run h hrip hc _
+
+omit [SailChoice] in
+/-- A `bits_of_int` value at 256 bits agrees with its 128-bit value below bit 128. -/
+theorem bits256_setWidth (x : Int) {k : Nat} (hk : k ≤ 128) :
+    (bits_of_int x 256).setWidth k = (bits_of_int x 128).setWidth k := by
+  rw [bits_of_int_eq, bits_of_int_eq, ← BitVec.setWidth_setWidth_of_le (BitVec.ofInt 256 x) hk]
+  congr 1
+  apply BitVec.eq_of_toNat_eq
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofInt]
+  have a0 : 0 ≤ x % ((2 ^ 256 : Nat) : Int) := Int.emod_nonneg _ (by decide)
+  have b0 : 0 ≤ x % ((2 ^ 128 : Nat) : Int) := Int.emod_nonneg _ (by decide)
+  apply Int.ofNat.inj; simp only [Int.ofNat_eq_natCast]
+  rw [Int.natCast_emod, Int.toNat_of_nonneg a0, Int.toNat_of_nonneg b0]
+  exact Int.emod_emod_of_dvd x (Int.natCast_dvd_natCast.mpr (Nat.pow_dvd_pow 2 (by decide)))
+
+omit [SailChoice] in
+theorem trunc256_setWidth {k : Nat} (v : BitVec 512) (hk : k ≤ 128) :
+    (Sail.BitVec.truncate v 256).setWidth k = (Sail.BitVec.truncate v 128).setWidth k := by
+  simp only [Sail.BitVec.truncate, BitVec.truncate_eq_setWidth,
+    BitVec.setWidth_setWidth_of_le _ (show k ≤ 256 by omega), BitVec.setWidth_setWidth_of_le _ hk]
+
 /-- `FF /6` after decode at operand size 8. -/
 theorem pushm64_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     (hrip : σ.regs.get? .rip = some pc) (L n : Nat) (hn : n < 8) (hL : L + n ≤ 15)
@@ -70,7 +123,8 @@ theorem pushm64_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     check_instruction_length_ok (L + n) hL hc0 hcn, is_some, Bool.false_eq_true, ↓reduceIte,
     show Int.toNat 8 = 8 from rfl,
     show Sail.BitVec.signExtend (Sail.BitVec.truncate (sp - 8#64) 48) 64 = sp - 8#64 from hsp8]
-  simp only [run_bind, alignment_checking_enabled_p_run h, wme_size8_run h hrip hs 2 (by decide), hv]
+  simp only [run_bind, alignment_checking_enabled_p_run h, wme_size8_run256 h hrip hs 2 (by decide),
+    trunc256_setWidth v (by decide : 64 ≤ 128), hv]
   have hlog' : (gprSet σ.regs .rsp (sp - 8#64)).get? .log_register_writes = some false := by
     rw [get?_gprSet_of_not_gpr _ _ _ (by intro q; cases q <;> decide)]; exact hlog
   rw [write_sptr_run (σ := { σ with mem := wr64 σ.mem (sp - 8#64) val }) hlog]
@@ -118,7 +172,8 @@ theorem pushm16_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     check_instruction_length_ok (L + n) hL hc0 hcn, is_some, Bool.false_eq_true, ↓reduceIte,
     show Int.toNat 2 = 2 from rfl,
     show Sail.BitVec.signExtend (Sail.BitVec.truncate (sp - 2#64) 48) 64 = sp - 2#64 from hsp2]
-  simp only [run_bind, alignment_checking_enabled_p_run h, wme_size2_run h hrip hs 2 (by decide), hv]
+  simp only [run_bind, alignment_checking_enabled_p_run h, wme_size2_run256 h hrip hs 2 (by decide),
+    trunc256_setWidth v (by decide : 16 ≤ 128), hv]
   have hlog' : (gprSet σ.regs .rsp (sp - 2#64)).get? .log_register_writes = some false := by
     rw [get?_gprSet_of_not_gpr _ _ _ (by intro q; cases q <;> decide)]; exact hlog
   rw [write_sptr_run (σ := { σ with mem := wrN 2 σ.mem (sp - 2#64) val }) hlog]

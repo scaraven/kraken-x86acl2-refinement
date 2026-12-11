@@ -88,7 +88,7 @@ theorem features_A : ∀ i, S_A i → featuresNeeded i ⊆ [.bmi1, .lzcnt, .popc
     feat_p1,
     feat_p1a32,
     feat_p2BtcMR,
-    feat_adx]
+    feat_adx,
     feat_rmwShiftNAll]
 
 theorem features_B : ∀ i, S_B i → featuresNeeded i ⊆ [] := by

@@ -50,8 +50,7 @@ combine them, and `extX_not_upstreamOp` below combines those.
    (`B_not_upstreamOp`, `C_not_upstreamOp`). The list's order does not matter: each case is closed
    by the lemma whose predicate matches its hypothesis.
 If the batch admits an operation of `upstreamOpB` (true for it), its lemma fails: narrow
-`upstreamOpB` and `not_extX_upstream_ops` to what stays excluded, as stages S1, S3, T1, T2, T4, T5 and P2 did. If
-`upstreamOpB` and `not_extX_upstream_ops` to what stays excluded, as stages S1, S3, T1, T2, T4, T5 and P4 did. If
+`upstreamOpB` and `not_extX_upstream_ops` to what stays excluded, as stages S1, S3, T1, T2, T4, T5, P2 and P4 did. If
 `upstream_guard` is slow on the batch (more than a few seconds), split it into one lemma per form
 of the batch and combine them with `upstream_cases` the same way.
 -/
@@ -228,11 +227,6 @@ memory source at address size 16 or rip-relative at address size 32, `btc` with 
 destination and a memory offset, a memory destination at address size 32 or without a
 register base, a memory offset or at 8 bits (stage T4 proved `btc [b + ix + e], imm8` and round 4
 stage P2 `btc [b + ix + e], r` at address size 64), `xchg` with a memory operand at address size 8 or 16
-or with a `rip` base at address size 32, and the `vmovaps`/`vmovdqa` ymm stores (I-7),
-memory forms at address size 16 or rip-relative at address size 32, W512 forms and
-destination and a register or memory offset, a memory destination at address size 32 or without a
-register base, a memory offset or at 8 bits (stage T4 proved `btc [b + ix + e], imm8` at address
-size 64), `xchg` with a memory operand at address size 8 or 16
 or with a `rip` base at address size 32, and the `vmovaps`/`vmovdqa` ymm stores at address size
 16 or rip-relative at address size 32 (stage P4 proved the ymm stores at address size 64 and at 32
 with a base register or none), memory forms at address size 16 or rip-relative at address size 32, W512 forms and

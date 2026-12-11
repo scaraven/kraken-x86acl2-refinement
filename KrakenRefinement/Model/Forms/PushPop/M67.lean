@@ -63,7 +63,8 @@ theorem pushm64_67_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     check_instruction_length_ok (L + n) hL hc0 hcn, is_some, Bool.false_eq_true, ↓reduceIte,
     show Int.toNat 8 = 8 from rfl,
     show Sail.BitVec.signExtend (Sail.BitVec.truncate (sp - 8#64) 48) 64 = sp - 8#64 from hsp8]
-  simp only [run_bind, alignment_checking_enabled_p_run h, wme_size8_run h hrip hs 2 (by decide), hv]
+  simp only [run_bind, alignment_checking_enabled_p_run h, wme_size8_run256 h hrip hs 2 (by decide),
+    trunc256_setWidth v (by decide : 64 ≤ 128), hv]
   have hlog' : (gprSet σ.regs .rsp (sp - 8#64)).get? .log_register_writes = some false := by
     rw [get?_gprSet_of_not_gpr _ _ _ (by intro q; cases q <;> decide)]; exact hlog
   rw [write_sptr_run (σ := { σ with mem := wr64 σ.mem (sp - 8#64) val }) hlog]
@@ -111,7 +112,8 @@ theorem pushm16_67_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     check_instruction_length_ok (L + n) hL hc0 hcn, is_some, Bool.false_eq_true, ↓reduceIte,
     show Int.toNat 2 = 2 from rfl,
     show Sail.BitVec.signExtend (Sail.BitVec.truncate (sp - 2#64) 48) 64 = sp - 2#64 from hsp2]
-  simp only [run_bind, alignment_checking_enabled_p_run h, wme_size2_run h hrip hs 2 (by decide), hv]
+  simp only [run_bind, alignment_checking_enabled_p_run h, wme_size2_run256 h hrip hs 2 (by decide),
+    trunc256_setWidth v (by decide : 16 ≤ 128), hv]
   have hlog' : (gprSet σ.regs .rsp (sp - 2#64)).get? .log_register_writes = some false := by
     rw [get?_gprSet_of_not_gpr _ _ _ (by intro q; cases q <;> decide)]; exact hlog
   rw [write_sptr_run (σ := { σ with mem := wrN 2 σ.mem (sp - 2#64) val }) hlog]
@@ -166,7 +168,7 @@ theorem popm64_67_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     run_bind, write_sptr_run hlog]
   simp only [run_bind, hea', x86_operand_to_reg_mem, hm3, Bool.false_eq_true, ↓reduceIte,
     alignment_checking_enabled_p_run h1, Bool.and_false, run_pure,
-    wme_size8_run h1 hrip1 hcea _ (seg_ok _)]
+    zeroExtend128_256, wme_size8_run h1 hrip1 hcea _ (seg_ok _)]
   have hz : (Sail.BitVec.truncate (Sail.BitVec.zeroExtend (rbAcc 8 f 8) 256) 128).setWidth 64 =
       rbAcc 8 f 8 := by
     simp [Sail.BitVec.zeroExtend, Sail.BitVec.truncate]
@@ -222,7 +224,7 @@ theorem popm16_67_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     run_bind, write_sptr_run hlog]
   simp only [run_bind, hea', x86_operand_to_reg_mem, hm3, Bool.false_eq_true, ↓reduceIte,
     alignment_checking_enabled_p_run h1, Bool.and_false, run_pure,
-    wme_size2_run h1 hrip1 hcea _ (seg_ok _)]
+    zeroExtend128_256, wme_size2_run h1 hrip1 hcea _ (seg_ok _)]
   have hz : (Sail.BitVec.truncate (Sail.BitVec.zeroExtend (rbAcc 2 f 2) 256) 128).setWidth 16 =
       rbAcc 2 f 2 := by
     simp [Sail.BitVec.zeroExtend, Sail.BitVec.truncate]

@@ -40,6 +40,21 @@ theorem mod_eight (i : Int) : mod i 8 = i % 8 := by
   simp only [mod, floor2_eight]; omega
 
 omit [SailChoice] in
+/-- The model now passes `wme_size` a 256-bit value (translator fix P4-b, I-7); an 8-bit
+`loghead_int` value at 256 bits is its 128-bit value zero-extended. -/
+theorem ofInt256_loghead8 (v : Int) :
+    BitVec.ofInt 256 (loghead_int 8 v) = (BitVec.ofInt 128 (loghead_int 8 v)).setWidth 256 := by
+  have h : loghead_int 8 v = v % 256 := by
+    simp only [loghead_int, BitVec.toNatInt, get_slice_int]
+    simp
+    omega
+  apply BitVec.eq_of_toNat_eq
+  rw [h, BitVec.toNat_setWidth, BitVec.toNat_ofInt, BitVec.toNat_ofInt]
+  have h0 : 0 ≤ v % 256 := Int.emod_nonneg _ (by decide)
+  have h1 : v % 256 < 256 := Int.emod_lt_of_pos _ (by decide)
+  omega
+
+omit [SailChoice] in
 theorem loghead8_bits (v : Int) : bits_of_int (loghead_int 8 v) 8 = bits_of_int v 8 := by
   rw [bits_of_int_eq, bits_of_int_eq]
   apply BitVec.eq_of_toNat_eq
@@ -116,11 +131,13 @@ local macro "btcmr_tail" : tactic => `(tactic| (
   simp only [show ∀ c p a s o : BitVec 1, _update_rflagsbits_of (_update_rflagsbits_sf
     (_update_rflagsbits_af (_update_rflagsbits_pf (_update_rflagsbits_cf f c) p) a) s) o =
     btFlags f c p a s o from fun _ _ _ _ _ => rfl]
+  rw [ofInt256_loghead8]
   rw [Rep.wme_sizeN_run (um_bt h hf _ _ _ _ _ _) (by rw [get?_insert_ne (by decide)]; exact hrip)
     1 (by decide) hX0 _ (seg_ok _)]
   simp only [run_bind]
   rw [write_iptr_run hcn (by rw [get?_insert_ne (by decide)]; exact h.log_register_writes)]
-  rw [show ∀ v : Int, (BitVec.ofInt 128 v).setWidth (8 * 1) = (bits_of_int v 128).setWidth 8 from
+  rw [show ∀ v : Int, (BitVec.ofInt 128 v).setWidth (8 * 1) =
+      (bits_of_int v 128).setWidth 8 from
     fun v => by rw [bits_of_int_eq], btc_byte_val g hj8]
   exact ⟨_, _, _, _, _, rfl⟩))
 

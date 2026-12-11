@@ -301,7 +301,7 @@ theorem ext_not_vex : ∀ i, S_ext i → ¬ Enc.IsVex i := by
     notVex_rot816,
     notVex_addr32,
     notVex_string,
-    notVex_adx]
+    notVex_adx,
     notVex_rmwShiftNAll,
     notVex_rot816X]
 

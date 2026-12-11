@@ -90,7 +90,8 @@ theorem pushi64_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     add_to_iptr_off σ pc L isz hcL (by omega) hcS,
     check_instruction_length_ok (L + isz) hL hc0 hcS, is_some, Bool.false_eq_true, ↓reduceIte,
     alignment_checking_enabled_p_run h, show Int.toNat 8 = 8 from rfl,
-    wme_size8_run h hrip hs 2 (by decide), hv]
+    wme_size8_run256 h hrip hs 2 (by decide),
+    bits256_setWidth _ (by decide : 64 ≤ 128), hv]
   have hlog' : (gprSet σ.regs .rsp (sp - 8#64)).get? .log_register_writes = some false := by
     rw [get?_gprSet_of_not_gpr _ _ _ (by intro q; cases q <;> decide)]; exact hlog
   rw [write_sptr_run (σ := { σ with mem := wr64 σ.mem (sp - 8#64) val }) hlog]
@@ -137,7 +138,8 @@ theorem pushi16_exec_run {σ : XState} (h : UserMode64 σ) {pc : BitVec 64}
     add_to_iptr_off σ pc L isz hcL (by omega) hcS,
     check_instruction_length_ok (L + isz) hL hc0 hcS, is_some, Bool.false_eq_true, ↓reduceIte,
     alignment_checking_enabled_p_run h, show Int.toNat 2 = 2 from rfl,
-    wme_size2_run h hrip hs 2 (by decide), hv]
+    wme_size2_run256 h hrip hs 2 (by decide),
+    bits256_setWidth _ (by decide : 16 ≤ 128), hv]
   have hlog' : (gprSet σ.regs .rsp (sp - 2#64)).get? .log_register_writes = some false := by
     rw [get?_gprSet_of_not_gpr _ _ _ (by intro q; cases q <;> decide)]; exact hlog
   rw [write_sptr_run (σ := { σ with mem := wrN 2 σ.mem (sp - 2#64) val }) hlog]

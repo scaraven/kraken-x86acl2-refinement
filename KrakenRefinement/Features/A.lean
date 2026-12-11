@@ -124,6 +124,8 @@ theorem feat_p2BtcMR : ∀ i, Sim.P2.S_p2BtcMR i → featuresNeeded i ⊆ [] := 
   feat_guard
 
 theorem feat_adx : ∀ i, Sim.Adx.S_adx i → featuresNeeded i ⊆ [.adx] := by
+  feat_guard
+
 theorem feat_rmwShiftNAll : ∀ i, Sim.Rmw.S_rmwShiftNAll i → featuresNeeded i ⊆ [] := by
   feat_guard
 
