@@ -1,4 +1,4 @@
-Intel's SDM requires the CPU to fault on vector intructions with #UD whenever the OS/kernel does not set CR4.OSXSAVE and XCR0 correctly. However, x86isa never reads CR4.OSXSAVE or XCR0 when running vector instructions and so incorrectly completes on programs which are not running in user-mode (or in an environment with the correct control flags set).
+Intel's SDM requires the CPU to fault on vector intructions with #UD whenever the OS/kernel does not set CR4.OSXSAVE and XCR0 correctly. However, x86isa never reads CR4.OSXSAVE or XCR0 when running vector instructions and so incorrectly completes them even when these flags are not set, for example early in boot before the OS has enabled them, or under an OS that deliberately leaves AVX disabled in order to emulate it. Ordinary user programs under Linux always run with the flags set.
 
 Note that this quite an edge case, it's quite rare to run any vector instructions without these flags set, and I did not reproduce the fault locally, but the SDM is quite clear on this.  
 
@@ -87,3 +87,4 @@ Run with `(ld "caseE.lsp")` in a `saved_acl2` built from acl2 `7b6e9d0703` with 
 ```
 
 </details>
+
