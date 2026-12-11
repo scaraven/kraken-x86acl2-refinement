@@ -639,3 +639,4 @@ import KrakenRefinement.Ext.Adx
 import KrakenRefinement.Ext.AdxWitness
 import KrakenRefinement.Manual.WitnessMem
 import KrakenRefinement.Manual.WitnessEvexMem
+import KrakenRefinement.Manual.WitnessEvexMemI

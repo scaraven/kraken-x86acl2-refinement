@@ -4,8 +4,8 @@ import KrakenRefinement.Manual.WitnessMem
 # Stage P3, pass 2: a run through the EVEX memory `S_D` batch, carried to the model with manual
 semantics
 
-* `extMB_cases_evexMem`: `extMB` accepts the twelve `EvexMovMem` forms and rejects their
-  address-size-32 neighbours and the memory forms of `vprord`, `vpsrld` and `vpternlogd`;
+* `extMB_cases_evexMem`: `extMB` accepts the twelve `EvexMovMem` forms and (pass 3) memory forms
+  of `vprord`, `vpsrld` and `vpternlogd`, and rejects their address-size-32 neighbours;
 * `emProg`: `vmovdqu32 xmm17, [rsi]` (a load into a register above 15, `EVEX.R'`) and
   `vmovdqa32 [rsi], xmm1` (an aligned store), then `ret`; `emImage_checkX` checks the encoder emits
   the bytes of GNU `as` for it (with `{disp32}`: a base register always
@@ -37,15 +37,21 @@ theorem extMB_cases_evexMem :
      .avx .W64 .W512 (.vmovdqu32 (.mem ⟨some (.reg .rsi), none, .int64 0⟩) (.avx (.zmm .mm2))),
      .avx .W64 .W128 (.vmovdqa32 (.mem ⟨some (.reg .rsi), none, .int64 0⟩) (.avx (.xmm .mm1))),
      .avx .W64 .W256 (.vmovdqa32 (.mem ⟨some (.reg .rsi), none, .int64 0⟩) (.avx (.ymm .mm3))),
-     .avx .W64 .W512 (.vmovdqa32 (.mem ⟨some (.reg .rsi), none, .int64 0⟩) (.avx (.zmm .mm30)))].all
-      extMB = true ∧
-    [Instr.avx .W32 .W128 (.vmovdqu32 (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rsi), none, .int64 0⟩)),
-     .avx .W32 .W512 (.vmovdqa32 (.mem ⟨some (.reg .rsi), none, .int64 0⟩) (.avx (.zmm .mm1))),
+     .avx .W64 .W512 (.vmovdqa32 (.mem ⟨some (.reg .rsi), none, .int64 0⟩) (.avx (.zmm .mm30))),
      .avx .W64 .W128 (.vprord (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rsi), none, .int64 0⟩)
        (.int64 3)),
      .avx .W64 .W512 (.vpsrld (.avx (.zmm .mm1)) (.mem ⟨some (.reg .rsi), none, .int64 0⟩)
        (.int64 3)),
      .avx .W64 .W128 (.vpternlogd (.avx (.xmm .mm1)) (.avx (.xmm .mm2))
+       (.mem ⟨some (.reg .rsi), none, .int64 0⟩) (.int64 3))].all
+      extMB = true ∧
+    [Instr.avx .W32 .W128 (.vmovdqu32 (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rsi), none, .int64 0⟩)),
+     .avx .W32 .W512 (.vmovdqa32 (.mem ⟨some (.reg .rsi), none, .int64 0⟩) (.avx (.zmm .mm1))),
+     .avx .W32 .W128 (.vprord (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rsi), none, .int64 0⟩)
+       (.int64 3)),
+     .avx .W32 .W512 (.vpsrld (.avx (.zmm .mm1)) (.mem ⟨some (.reg .rsi), none, .int64 0⟩)
+       (.int64 3)),
+     .avx .W32 .W128 (.vpternlogd (.avx (.xmm .mm1)) (.avx (.xmm .mm2))
        (.mem ⟨some (.reg .rsi), none, .int64 0⟩) (.int64 3))].all
       (fun i => !extMB i) = true := by decide +kernel
 

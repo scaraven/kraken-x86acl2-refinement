@@ -72,4 +72,8 @@ theorem feat_vexMovMem_low :
 theorem feat_evexMovMem : ∀ i, Manual.EvexMovMem i → featuresNeeded i ⊆ [.avx512f, .avx512vl] := by
   feat_guard
 
+theorem feat_evexArithMem :
+    ∀ i, Manual.EvexArithMem i → featuresNeeded i ⊆ [.avx512f, .avx512vl] := by
+  feat_guard
+
 end KrakenRefinement.Features

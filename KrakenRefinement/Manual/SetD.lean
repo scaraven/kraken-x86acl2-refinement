@@ -10,6 +10,7 @@ import KrakenRefinement.Manual.Sim.Evex
 import KrakenRefinement.Manual.Sim.LegacyMem
 import KrakenRefinement.Manual.Sim.VmovMem
 import KrakenRefinement.Manual.Sim.EvexMem
+import KrakenRefinement.Manual.Sim.EvexMemI
 
 /-!
 # Stage U2: `S_D`, the forms proved over the step with manual semantics
@@ -50,6 +51,7 @@ def S_D (i : Instr) : Prop :=
   ∨ ShaM i
   ∨ VexMovMem i
   ∨ EvexMovMem i
+  ∨ EvexArithMem i
 
 theorem instrSimM_empty {E : Encoder} : InstrSimForM E (fun _ => False) :=
   fun _ _ _ _ _ _ _ h => h.elim
@@ -73,6 +75,7 @@ theorem instrSimM_D : InstrSimForM Enc.encX S_D := by
     | exact instrSimM_shaM
     | exact instrSimM_vexMovMem
     | exact instrSimM_evexMovMem
+    | exact instrSimM_evexArithMem
 
 /-- Classifier for `VexPsrldRI`. -/
 def vexPsrldRIB : Instr → Bool
@@ -287,17 +290,44 @@ theorem evexMovMemB_sound {i : Instr} (h : evexMovMemB i = true) : EvexMovMem i 
   · exact ⟨_, _, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr rfl))))))))))⟩
   · cases h
 
+/-- Classifier for `EvexArithMem`. -/
+def evexArithMemB : Instr → Bool
+  | .avx .W64 .W128 (.vprord (.avx (.xmm _)) (.mem _) _) => true
+  | .avx .W64 .W256 (.vprord (.avx (.ymm _)) (.mem _) _) => true
+  | .avx .W64 .W512 (.vprord (.avx (.zmm _)) (.mem _) _) => true
+  | .avx .W64 .W128 (.vpsrld (.avx (.xmm _)) (.mem _) _) => true
+  | .avx .W64 .W256 (.vpsrld (.avx (.ymm _)) (.mem _) _) => true
+  | .avx .W64 .W512 (.vpsrld (.avx (.zmm _)) (.mem _) _) => true
+  | .avx .W64 .W128 (.vpternlogd (.avx (.xmm _)) (.avx (.xmm _)) (.mem _) _) => true
+  | .avx .W64 .W256 (.vpternlogd (.avx (.ymm _)) (.avx (.ymm _)) (.mem _) _) => true
+  | .avx .W64 .W512 (.vpternlogd (.avx (.zmm _)) (.avx (.zmm _)) (.mem _) _) => true
+  | _ => false
+
+theorem evexArithMemB_sound {i : Instr} (h : evexArithMemB i = true) : EvexArithMem i := by
+  unfold evexArithMemB at h
+  split at h
+  · exact ⟨_, .mm0, _, _, .inl rfl⟩
+  · exact ⟨_, .mm0, _, _, .inr (.inl rfl)⟩
+  · exact ⟨_, .mm0, _, _, .inr (.inr (.inl rfl))⟩
+  · exact ⟨_, .mm0, _, _, .inr (.inr (.inr (.inl rfl)))⟩
+  · exact ⟨_, .mm0, _, _, .inr (.inr (.inr (.inr (.inl rfl))))⟩
+  · exact ⟨_, .mm0, _, _, .inr (.inr (.inr (.inr (.inr (.inl rfl)))))⟩
+  · exact ⟨_, _, _, _, .inr (.inr (.inr (.inr (.inr (.inr (.inl rfl))))))⟩
+  · exact ⟨_, _, _, _, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl rfl)))))))⟩
+  · exact ⟨_, _, _, _, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr rfl)))))))⟩
+  · cases h
+
 /-- Classifier for `S_D`. -/
 def dB (i : Instr) : Bool :=
   vexPsrldRIB i || vexMovqRRB i || vexMovGprB i || sseShufRRB i || shaRRB i || evexMovRRB i ||
     evexProrRIB i || evexPsrldZB i || evexTernRRIB i || sseShufMB i || shaMB i || vexMovMemB i ||
-    evexMovMemB i
+    evexMovMemB i || evexArithMemB i
 
 -- The proof does not depend on the position of a batch in `S_D` (`true_or` and `or_true`).
 set_option linter.unusedSimpArgs false in
 theorem dB_sound {i : Instr} (h : dB i = true) : S_D i := by
   simp only [dB, Bool.or_eq_true] at h
-  rcases h with ((((((((((((h | h) | h) | h) | h) | h) | h) | h) | h) | h) | h) | h) | h)
+  rcases h with (((((((((((((h | h) | h) | h) | h) | h) | h) | h) | h) | h) | h) | h) | h) | h)
   · have h := vexPsrldRIB_sound h
     simp only [S_D, h, true_or, or_true]
   · have h := vexMovqRRB_sound h
@@ -324,6 +354,8 @@ theorem dB_sound {i : Instr} (h : dB i = true) : S_D i := by
     simp only [S_D, h, true_or, or_true]
   · have h := evexMovMemB_sound h
     simp only [S_D, h, true_or, or_true]
+  · have h := evexArithMemB_sound h
+    simp only [S_D, h, true_or, or_true]
 
 /-- Every `S_D` instruction has a stage-U2 operation. -/
 theorem D_u2Op : ∀ i, S_D i → u2OpB i = true := by
@@ -332,7 +364,8 @@ theorem D_u2Op : ∀ i, S_D i → u2OpB i = true := by
     ⟨aw, a, b, e, h | h | h⟩ | ⟨aw, a, b, h | h | h⟩ | ⟨aw, a, b, h | h | h | h | h | h⟩ |
     ⟨aw, a, b, e, h | h | h⟩ | ⟨aw, a, b, e, h⟩ | ⟨aw, a, b, x, e, h | h | h⟩ |
     ⟨a, mA, e, h | h | h⟩ | ⟨a, mA, h | h | h⟩ | ⟨x, mA, h | h | h | h⟩ |
-    ⟨x, mA, h | h | h | h | h | h | h | h | h | h | h | h⟩
+    ⟨x, mA, h | h | h | h | h | h | h | h | h | h | h | h⟩ |
+    ⟨a, b, mA, e, h | h | h | h | h | h | h | h | h⟩
   · exact h.elim
   all_goals (subst h; rfl)
 
