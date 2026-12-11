@@ -1258,7 +1258,9 @@ witnesses through `headline_extM`. G-enc: `test/genc/r4-P3/check.out` 566 agree,
 `checkE.out` 675 agree and 1 `both-reject`, `checkI.out` 504 agree and 2 `both-reject` (each
 under GNU as and LLVM MC); U2's `test/genc/u2/check.out` 2006 agree and 3
 `enc-none,asm-accepts`. Hardware: 31,000 cases (`run_p3.out`, `run_p3e.out`, `run_p3i.out`),
-`unexpected: 0` in each. Axioms.lean: 102 new `#check_std_axioms` lines (43 + 31 + 28), three
+`unexpected: 0` in each. Axioms.lean: 102 new `#check_std_axioms` lines (43 + 31 + 28; 90
+distinct names, 81 not audited before the stage: a theorem is re-audited in each pass block that
+changed it, and `features_extM`, `headline_extM` from before the stage are re-audited), three
 imports, three `Concrete*` sections. FIPS 180-4 known answers through the memory forms:
 `test/hw/r4-P3/sha/ShaKatMem.lean`. The numbers in the pass-1 and pass-2 parts below are those
 of their pass where they say so.
@@ -1499,8 +1501,8 @@ instrSimM_evex(Load|Store)M " KrakenRefinement/Manual/Sim/EvexMem.lean` gives 2,
   register 0-31, every operand shape, address sizes 64 and 32, `{disp32}`. GNU as and LLVM MC
   each, at pass 2: 672 agree, 1 `both-reject` (memory to memory), 3 `enc-none,asm-accepts` (the
   `vprord`/`vpternlogd`/`vpsrld` memory controls); at the head (after pass 3) 675 agree, 1
-  `both-reject`. Reruns: pass 1's `check.out` now 563 agree and
-  3 `enc-none,asm-accepts` (its 3 EVEX move controls now agree); U2's `test/genc/u2/check.out`
+  `both-reject`. Reruns: pass 1's `check.out` at pass 2 563 agree and
+  3 `enc-none,asm-accepts` (its 3 EVEX move controls now agree), at the head 566 agree; U2's `test/genc/u2/check.out`
   now 2006 agree and 3 `enc-none,asm-accepts` (2 EVEX memory controls now agree).
 * **Definitions that grew:** `u2Forms.evexMov` gains the two memory arms (`Enc.evexMemForms`;
   before, a memory operand gave `none`, so no existing encoding changed); `decodeMemM`'s `62`

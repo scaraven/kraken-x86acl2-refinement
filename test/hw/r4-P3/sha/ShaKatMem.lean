@@ -14,7 +14,8 @@ round keys in xmm0), as `Enc.encodeAtX` encodes it at `CODE`. Each such step bui
 state (xmm1, xmm0, `rdi = DATA`, the 16 source bytes at the 16-byte aligned `DATA`), runs one
 Kraken step and one `xstepM` step (decode, effective address, load and the manual semantics),
 and takes xmm1 from `xstepM` if Kraken's xmm1 is the same; otherwise it takes 0, which spoils
-the digest. Only `paddd` is computed in Lean. `#guard` fails the file on a wrong digest.
+the digest. Only `paddd` is computed in Lean. The final `#eval` throws, failing the file, on a
+wrong digest.
 
 Known answers: "abc", the 448-bit message (two blocks) and the empty message (the million-'a'
 answer of `ShaKat.lean` is left out for time). Run from the repository root, after
