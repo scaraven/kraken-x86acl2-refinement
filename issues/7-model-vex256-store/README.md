@@ -72,12 +72,13 @@ as landed"): `wme_size`'s parameter becomes `BitVec 256`, the VEX.256 store pass
   it all 156 agree. The 48 misaligned `vmovaps`/`vmovdqa` ymm-store vectors stay `gp-I9` (CPU #GP,
   Kraken `gp_unaligned`, model completes; issue I-9, unchanged and outside this fix).
 * **Lean.** `store_ignores_upper` and `i7_store_step` (`Model/Forms/Vex/StoreI7.lean`, stage E12)
-  are false for the fixed model and were removed; `store_value_full` says the store step now
-  receives the full value. `Model/Forms/Vex/StoreY.lean` states the model's VEX.256 store
+  are false for the fixed model and were removed. `Model/Forms/Vex/StoreY.lean` states the model's VEX.256 store
   (`vmov_b_mem_run_y`, `vmova_b_mem_run_y`, and the address-size-32 twins in `StoreY67.lean`): it
   writes `wrN 32` of the full ymm register. The batch `S_vexStoreY` (`S_C`) proves
   `vmovups`/`vmovdqu`/`vmovaps`/`vmovdqa [m256], ymm` at address size 64 with any operand and at 32
   with a base register or none; the witness `Ext/VexStoreYWitness.lean` runs `vmovups [rsi], ymm2`
-  through `headline_extX` and stores all 32 low bytes of zmm2. `Ext.not_extX_ymm_store` is narrowed
-  to the ymm stores still excluded (address size 16 or 8, a `rip` base at address size 32), and
+  through `headline_extX` and stores all 32 low bytes of zmm2; `Ext/VexStoreYAWitness.lean` does
+  the same for the aligned `vmovaps [rsi], ymm2` and for `vmovdqa [esi], ymm2` at address size 32.
+  `Ext.not_extX_ymm_store` is narrowed to the ymm stores still excluded (a memory source at any
+  address size, address size 16 or 8, a `rip` base at address size 32), and
   the ymm-store conjuncts of `not_extX_vmova_out`/`not_extX_upstream_ops` likewise.

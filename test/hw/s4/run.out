@@ -1,5 +1,5 @@
 vectors: 1532
-{"mutation": null, "classes": {"agree": 1442, "MODEL WRONG": 90}, "missing_results": 0, "model_frame_false": 0}
+{"mutation": null, "classes": {"agree": 1532}, "missing_results": 0, "model_frame_false": 0}
 alu-adc16-mi in          {'agree': 3}
 alu-adc16-mr in          {'agree': 3}
 alu-adc16-rm in          {'agree': 3}
@@ -105,53 +105,53 @@ alu-xor8-mi in           {'agree': 3}
 alu-xor8-mr in           {'agree': 3}
 alu-xor8-rm in           {'agree': 3}
 sh-rcl16-cl in           {'agree': 15}
-sh-rcl16-cl out          {'MODEL WRONG': 3}
+sh-rcl16-cl out          {'agree': 3}
 sh-rcl16-imm in          {'agree': 15}
-sh-rcl16-imm out         {'MODEL WRONG': 5}
+sh-rcl16-imm out         {'agree': 5}
 sh-rcl32-cl in           {'agree': 16}
 sh-rcl32-imm in          {'agree': 18}
 sh-rcl64-cl in           {'agree': 20}
 sh-rcl64-imm in          {'agree': 22}
 sh-rcl8-cl in            {'agree': 15}
-sh-rcl8-cl out           {'MODEL WRONG': 5}
+sh-rcl8-cl out           {'agree': 5}
 sh-rcl8-imm in           {'agree': 15}
-sh-rcl8-imm out          {'MODEL WRONG': 7}
+sh-rcl8-imm out          {'agree': 7}
 sh-rcr16-cl in           {'agree': 15}
-sh-rcr16-cl out          {'MODEL WRONG': 3}
+sh-rcr16-cl out          {'agree': 3}
 sh-rcr16-imm in          {'agree': 15}
-sh-rcr16-imm out         {'MODEL WRONG': 5}
+sh-rcr16-imm out         {'agree': 5}
 sh-rcr32-cl in           {'agree': 16}
 sh-rcr32-imm in          {'agree': 18}
 sh-rcr64-cl in           {'agree': 20}
 sh-rcr64-imm in          {'agree': 22}
 sh-rcr8-cl in            {'agree': 15}
-sh-rcr8-cl out           {'MODEL WRONG': 5}
+sh-rcr8-cl out           {'agree': 5}
 sh-rcr8-imm in           {'agree': 15}
-sh-rcr8-imm out          {'MODEL WRONG': 7}
+sh-rcr8-imm out          {'agree': 7}
 sh-rol16-cl in           {'agree': 13}
-sh-rol16-cl out          {'MODEL WRONG': 4, 'agree': 1}
+sh-rol16-cl out          {'agree': 5}
 sh-rol16-imm in          {'agree': 13}
-sh-rol16-imm out         {'MODEL WRONG': 6, 'agree': 1}
+sh-rol16-imm out         {'agree': 7}
 sh-rol32-cl in           {'agree': 16}
 sh-rol32-imm in          {'agree': 18}
 sh-rol64-cl in           {'agree': 20}
 sh-rol64-imm in          {'agree': 22}
 sh-rol8-cl in            {'agree': 13}
-sh-rol8-cl out           {'agree': 2, 'MODEL WRONG': 5}
+sh-rol8-cl out           {'agree': 7}
 sh-rol8-imm in           {'agree': 13}
-sh-rol8-imm out          {'agree': 2, 'MODEL WRONG': 7}
+sh-rol8-imm out          {'agree': 9}
 sh-ror16-cl in           {'agree': 13}
-sh-ror16-cl out          {'MODEL WRONG': 5}
+sh-ror16-cl out          {'agree': 5}
 sh-ror16-imm in          {'agree': 13}
-sh-ror16-imm out         {'MODEL WRONG': 7}
+sh-ror16-imm out         {'agree': 7}
 sh-ror32-cl in           {'agree': 16}
 sh-ror32-imm in          {'agree': 18}
 sh-ror64-cl in           {'agree': 20}
 sh-ror64-imm in          {'agree': 22}
 sh-ror8-cl in            {'agree': 13}
-sh-ror8-cl out           {'MODEL WRONG': 7}
+sh-ror8-cl out           {'agree': 7}
 sh-ror8-imm in           {'agree': 13}
-sh-ror8-imm out          {'MODEL WRONG': 9}
+sh-ror8-imm out          {'agree': 9}
 sh-sar16-cl in           {'agree': 18}
 sh-sar16-imm in          {'agree': 20}
 sh-sar32-cl in           {'agree': 16}
@@ -201,7 +201,7 @@ un-not32 in              {'agree': 3}
 un-not64 in              {'agree': 3}
 un-not8 in               {'agree': 3}
 vectors per family/tag: {'in alu': 312, 'in sh': 996, 'in shd': 72, 'in un': 56, 'out sh': 96}
-classes by tag: {'in agree': 1436, 'out MODEL WRONG': 90, 'out agree': 6}
+classes by tag: {'in agree': 1436, 'out agree': 96}
 cases without a vector: 0 []
 -in vectors not agreeing: 0
 

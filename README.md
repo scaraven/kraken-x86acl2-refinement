@@ -359,8 +359,10 @@ Each stage of round 4 is recorded in [doc/design/EXTEND-4.md](doc/design/EXTEND-
     (`S_A`), `S_vexStoreY` (`S_C`), each with a witness through `headline_ext`/`headline_extX`.
   - Statement changes: the three I-7 guards (`not_extX_ymm_store`, and the ymm-store conjuncts of
     `not_extX_vmova_out` and `not_extX_upstream_ops`) are narrowed to the ymm stores still
-    excluded (address size 16, `rip` at address size 32). 19 lemmas that stated the old defects are
-    false for the fixed model and were removed, with fixed-model replacements. No headline changed.
+    excluded (address size 16, `rip` at address size 32; `not_extX_ymm_store` also keeps every
+    memory-to-memory form). 19 lemmas that stated the old defects are false for the fixed model and
+    were removed; the fixed behaviour is stated by the new rotate and store lemmas (16 `*_all`,
+    `vmov_b_mem_run_y`/`vmova_b_mem_run_y`, `model_rol8_9_fixed`). No headline changed.
 
 ## Design
 

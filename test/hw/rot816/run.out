@@ -1,45 +1,192 @@
 vectors: 728
-{"mutation": null, "classes": {"agree": 481, "MODEL WRONG": 247}, "missing_results": 0, "model_frame_false": 0}
+{"mutation": null, "classes": {"agree": 728}, "missing_results": 0, "model_frame_false": 0}
 rcl16  in   {'agree': 54}
-rcl16  out  {'agree': 4, 'MODEL WRONG': 16}
+rcl16  out  {'agree': 20}
 rcl8   in   {'agree': 72}
-rcl8   out  {'agree': 5, 'MODEL WRONG': 31}
+rcl8   out  {'agree': 36}
 rcr16  in   {'agree': 54}
-rcr16  out  {'MODEL WRONG': 20}
+rcr16  out  {'agree': 20}
 rcr8   in   {'agree': 72}
-rcr8   out  {'MODEL WRONG': 34, 'agree': 2}
+rcr8   out  {'agree': 36}
 rol16  in   {'agree': 42}
-rol16  out  {'MODEL WRONG': 32}
+rol16  out  {'agree': 32}
 rol8   in   {'agree': 56}
-rol8   out  {'agree': 14, 'MODEL WRONG': 38}
+rol8   out  {'agree': 52}
 ror16  in   {'agree': 42}
-ror16  out  {'MODEL WRONG': 32}
+ror16  out  {'agree': 32}
 ror8   in   {'agree': 56}
-ror8   out  {'MODEL WRONG': 44, 'agree': 8}
+ror8   out  {'agree': 52}
 admitted (-in) vectors not agreeing: 0
 
-excluded (-out) vectors agreeing (by coincidence of values): 33
+excluded (-out) vectors agreeing (by coincidence of values): 280
   rol8-0-9-0-out           rolb $9, %al          
   rol8-0-9-1-out           rolb $9, %al          
+  ror8-0-9-0-out           rorb $9, %al          
+  ror8-0-9-1-out           rorb $9, %al          
   rol8-0-10-0-out          rolb $10, %al         
   rol8-0-10-1-out          rolb $10, %al         
+  ror8-0-10-0-out          rorb $10, %al         
+  ror8-0-10-1-out          rorb $10, %al         
   rcl8-0-10-0-out          rclb $10, %al         
+  rcl8-0-10-1-out          rclb $10, %al         
+  rcr8-0-10-0-out          rcrb $10, %al         
+  rcr8-0-10-1-out          rcrb $10, %al         
+  rol8-0-16-0-out          rolb $16, %al         
+  rol8-0-16-1-out          rolb $16, %al         
+  ror8-0-16-0-out          rorb $16, %al         
+  ror8-0-16-1-out          rorb $16, %al         
   rcl8-0-16-0-out          rclb $16, %al         
+  rcl8-0-16-1-out          rclb $16, %al         
+  rcr8-0-16-0-out          rcrb $16, %al         
+  rcr8-0-16-1-out          rcrb $16, %al         
+  rol8-0-17-0-out          rolb $17, %al         
+  rol8-0-17-1-out          rolb $17, %al         
+  ror8-0-17-0-out          rorb $17, %al         
+  ror8-0-17-1-out          rorb $17, %al         
   rcl8-0-17-0-out          rclb $17, %al         
+  rcl8-0-17-1-out          rclb $17, %al         
+  rcr8-0-17-0-out          rcrb $17, %al         
+  rcr8-0-17-1-out          rcrb $17, %al         
+  rol8-0-18-0-out          rolb $18, %al         
+  rol8-0-18-1-out          rolb $18, %al         
+  ror8-0-18-0-out          rorb $18, %al         
+  ror8-0-18-1-out          rorb $18, %al         
+  rcl8-0-18-0-out          rclb $18, %al         
+  rcl8-0-18-1-out          rclb $18, %al         
+  rcr8-0-18-0-out          rcrb $18, %al         
+  rcr8-0-18-1-out          rcrb $18, %al         
+  rol8-0-31-0-out          rolb $31, %al         
+  rol8-0-31-1-out          rolb $31, %al         
+  ror8-0-31-0-out          rorb $31, %al         
+  ror8-0-31-1-out          rorb $31, %al         
+  rcl8-0-31-0-out          rclb $31, %al         
+  rcl8-0-31-1-out          rclb $31, %al         
+  rcr8-0-31-0-out          rcrb $31, %al         
+  rcr8-0-31-1-out          rcrb $31, %al         
   rol8-0-41-0-out          rolb $41, %al         
   rol8-0-41-1-out          rolb $41, %al         
+  ror8-0-41-0-out          rorb $41, %al         
+  ror8-0-41-1-out          rorb $41, %al         
+  rol8-0-255-0-out         rolb $255, %al        
+  rol8-0-255-1-out         rolb $255, %al        
+  ror8-0-255-0-out         rorb $255, %al        
+  ror8-0-255-1-out         rorb $255, %al        
+  rcl8-0-255-0-out         rclb $255, %al        
+  rcl8-0-255-1-out         rclb $255, %al        
+  rcr8-0-255-0-out         rcrb $255, %al        
+  rcr8-0-255-1-out         rcrb $255, %al        
   rol8-1-9-0-out           rolb $9, %al          
   rol8-1-9-1-out           rolb $9, %al          
   ror8-1-9-0-out           rorb $9, %al          
   ror8-1-9-1-out           rorb $9, %al          
+  rol8-1-10-0-out          rolb $10, %al         
+  rol8-1-10-1-out          rolb $10, %al         
+  ror8-1-10-0-out          rorb $10, %al         
+  ror8-1-10-1-out          rorb $10, %al         
   rcl8-1-10-0-out          rclb $10, %al         
+  rcl8-1-10-1-out          rclb $10, %al         
   rcr8-1-10-0-out          rcrb $10, %al         
   rcr8-1-10-1-out          rcrb $10, %al         
+  rol8-1-16-0-out          rolb $16, %al         
+  rol8-1-16-1-out          rolb $16, %al         
+  ror8-1-16-0-out          rorb $16, %al         
+  ror8-1-16-1-out          rorb $16, %al         
+  rcl8-1-16-0-out          rclb $16, %al         
+  rcl8-1-16-1-out          rclb $16, %al         
+  rcr8-1-16-0-out          rcrb $16, %al         
+  rcr8-1-16-1-out          rcrb $16, %al         
+  rol8-1-17-0-out          rolb $17, %al         
+  rol8-1-17-1-out          rolb $17, %al         
+  ror8-1-17-0-out          rorb $17, %al         
+  ror8-1-17-1-out          rorb $17, %al         
+  rcl8-1-17-0-out          rclb $17, %al         
+  rcl8-1-17-1-out          rclb $17, %al         
+  rcr8-1-17-0-out          rcrb $17, %al         
+  rcr8-1-17-1-out          rcrb $17, %al         
+  rol8-1-18-0-out          rolb $18, %al         
+  rol8-1-18-1-out          rolb $18, %al         
+  ror8-1-18-0-out          rorb $18, %al         
+  ror8-1-18-1-out          rorb $18, %al         
+  rcl8-1-18-0-out          rclb $18, %al         
+  rcl8-1-18-1-out          rclb $18, %al         
+  rcr8-1-18-0-out          rcrb $18, %al         
+  rcr8-1-18-1-out          rcrb $18, %al         
+  rol8-1-31-0-out          rolb $31, %al         
+  rol8-1-31-1-out          rolb $31, %al         
+  ror8-1-31-0-out          rorb $31, %al         
+  ror8-1-31-1-out          rorb $31, %al         
+  rcl8-1-31-0-out          rclb $31, %al         
+  rcl8-1-31-1-out          rclb $31, %al         
+  rcr8-1-31-0-out          rcrb $31, %al         
+  rcr8-1-31-1-out          rcrb $31, %al         
   rol8-1-41-0-out          rolb $41, %al         
   rol8-1-41-1-out          rolb $41, %al         
   ror8-1-41-0-out          rorb $41, %al         
   ror8-1-41-1-out          rorb $41, %al         
+  rol8-1-255-0-out         rolb $255, %al        
+  rol8-1-255-1-out         rolb $255, %al        
+  ror8-1-255-0-out         rorb $255, %al        
+  ror8-1-255-1-out         rorb $255, %al        
+  rcl8-1-255-0-out         rclb $255, %al        
+  rcl8-1-255-1-out         rclb $255, %al        
+  rcr8-1-255-0-out         rcrb $255, %al        
+  rcr8-1-255-1-out         rcrb $255, %al        
+  rol8-2-9-0-out           rolb $9, %al          
+  rol8-2-9-1-out           rolb $9, %al          
+  ror8-2-9-0-out           rorb $9, %al          
+  ror8-2-9-1-out           rorb $9, %al          
+  rol8-2-10-0-out          rolb $10, %al         
+  rol8-2-10-1-out          rolb $10, %al         
+  ror8-2-10-0-out          rorb $10, %al         
+  ror8-2-10-1-out          rorb $10, %al         
   rcl8-2-10-0-out          rclb $10, %al         
+  rcl8-2-10-1-out          rclb $10, %al         
+  rcr8-2-10-0-out          rcrb $10, %al         
+  rcr8-2-10-1-out          rcrb $10, %al         
+  rol8-2-16-0-out          rolb $16, %al         
+  rol8-2-16-1-out          rolb $16, %al         
+  ror8-2-16-0-out          rorb $16, %al         
+  ror8-2-16-1-out          rorb $16, %al         
+  rcl8-2-16-0-out          rclb $16, %al         
+  rcl8-2-16-1-out          rclb $16, %al         
+  rcr8-2-16-0-out          rcrb $16, %al         
+  rcr8-2-16-1-out          rcrb $16, %al         
+  rol8-2-17-0-out          rolb $17, %al         
+  rol8-2-17-1-out          rolb $17, %al         
+  ror8-2-17-0-out          rorb $17, %al         
+  ror8-2-17-1-out          rorb $17, %al         
+  rcl8-2-17-0-out          rclb $17, %al         
+  rcl8-2-17-1-out          rclb $17, %al         
+  rcr8-2-17-0-out          rcrb $17, %al         
+  rcr8-2-17-1-out          rcrb $17, %al         
+  rol8-2-18-0-out          rolb $18, %al         
+  rol8-2-18-1-out          rolb $18, %al         
+  ror8-2-18-0-out          rorb $18, %al         
+  ror8-2-18-1-out          rorb $18, %al         
+  rcl8-2-18-0-out          rclb $18, %al         
+  rcl8-2-18-1-out          rclb $18, %al         
+  rcr8-2-18-0-out          rcrb $18, %al         
+  rcr8-2-18-1-out          rcrb $18, %al         
+  rol8-2-31-0-out          rolb $31, %al         
+  rol8-2-31-1-out          rolb $31, %al         
+  ror8-2-31-0-out          rorb $31, %al         
+  ror8-2-31-1-out          rorb $31, %al         
+  rcl8-2-31-0-out          rclb $31, %al         
+  rcl8-2-31-1-out          rclb $31, %al         
+  rcr8-2-31-0-out          rcrb $31, %al         
+  rcr8-2-31-1-out          rcrb $31, %al         
+  rol8-2-41-0-out          rolb $41, %al         
+  rol8-2-41-1-out          rolb $41, %al         
+  ror8-2-41-0-out          rorb $41, %al         
+  ror8-2-41-1-out          rorb $41, %al         
+  rol8-2-255-0-out         rolb $255, %al        
+  rol8-2-255-1-out         rolb $255, %al        
+  ror8-2-255-0-out         rorb $255, %al        
+  ror8-2-255-1-out         rorb $255, %al        
+  rcl8-2-255-0-out         rclb $255, %al        
+  rcl8-2-255-1-out         rclb $255, %al        
+  rcr8-2-255-0-out         rcrb $255, %al        
+  rcr8-2-255-1-out         rcrb $255, %al        
   rol8-sil-9-1-out         rolb $9, %sil         
   ror8-sil-9-1-out         rorb $9, %sil         
   rol8-r9b-9-1-out         rolb $9, %r9b         
@@ -48,7 +195,107 @@ excluded (-out) vectors agreeing (by coincidence of values): 33
   ror8-f0111-9-out         rorb $9, %al          
   rol8-f1111-9-out         rolb $9, %al          
   ror8-f1111-9-out         rorb $9, %al          
+  rol16-0-17-0-out         rolw $17, %ax         
+  rol16-0-17-1-out         rolw $17, %ax         
+  ror16-0-17-0-out         rorw $17, %ax         
+  ror16-0-17-1-out         rorw $17, %ax         
+  rol16-0-18-0-out         rolw $18, %ax         
+  rol16-0-18-1-out         rolw $18, %ax         
+  ror16-0-18-0-out         rorw $18, %ax         
+  ror16-0-18-1-out         rorw $18, %ax         
   rcl16-0-18-0-out         rclw $18, %ax         
+  rcl16-0-18-1-out         rclw $18, %ax         
+  rcr16-0-18-0-out         rcrw $18, %ax         
+  rcr16-0-18-1-out         rcrw $18, %ax         
+  rol16-0-19-0-out         rolw $19, %ax         
+  rol16-0-19-1-out         rolw $19, %ax         
+  ror16-0-19-0-out         rorw $19, %ax         
+  ror16-0-19-1-out         rorw $19, %ax         
+  rcl16-0-19-0-out         rclw $19, %ax         
+  rcl16-0-19-1-out         rclw $19, %ax         
+  rcr16-0-19-0-out         rcrw $19, %ax         
+  rcr16-0-19-1-out         rcrw $19, %ax         
+  rol16-0-31-0-out         rolw $31, %ax         
+  rol16-0-31-1-out         rolw $31, %ax         
+  ror16-0-31-0-out         rorw $31, %ax         
+  ror16-0-31-1-out         rorw $31, %ax         
+  rcl16-0-31-0-out         rclw $31, %ax         
+  rcl16-0-31-1-out         rclw $31, %ax         
+  rcr16-0-31-0-out         rcrw $31, %ax         
+  rcr16-0-31-1-out         rcrw $31, %ax         
+  rol16-0-49-0-out         rolw $49, %ax         
+  rol16-0-49-1-out         rolw $49, %ax         
+  ror16-0-49-0-out         rorw $49, %ax         
+  ror16-0-49-1-out         rorw $49, %ax         
+  rol16-0-50-0-out         rolw $50, %ax         
+  rol16-0-50-1-out         rolw $50, %ax         
+  ror16-0-50-0-out         rorw $50, %ax         
+  ror16-0-50-1-out         rorw $50, %ax         
   rcl16-0-50-0-out         rclw $50, %ax         
+  rcl16-0-50-1-out         rclw $50, %ax         
+  rcr16-0-50-0-out         rcrw $50, %ax         
+  rcr16-0-50-1-out         rcrw $50, %ax         
+  rol16-0-255-0-out        rolw $255, %ax        
+  rol16-0-255-1-out        rolw $255, %ax        
+  ror16-0-255-0-out        rorw $255, %ax        
+  ror16-0-255-1-out        rorw $255, %ax        
+  rcl16-0-255-0-out        rclw $255, %ax        
+  rcl16-0-255-1-out        rclw $255, %ax        
+  rcr16-0-255-0-out        rcrw $255, %ax        
+  rcr16-0-255-1-out        rcrw $255, %ax        
+  rol16-1-17-0-out         rolw $17, %ax         
+  rol16-1-17-1-out         rolw $17, %ax         
+  ror16-1-17-0-out         rorw $17, %ax         
+  ror16-1-17-1-out         rorw $17, %ax         
+  rol16-1-18-0-out         rolw $18, %ax         
+  rol16-1-18-1-out         rolw $18, %ax         
+  ror16-1-18-0-out         rorw $18, %ax         
+  ror16-1-18-1-out         rorw $18, %ax         
   rcl16-1-18-0-out         rclw $18, %ax         
+  rcl16-1-18-1-out         rclw $18, %ax         
+  rcr16-1-18-0-out         rcrw $18, %ax         
+  rcr16-1-18-1-out         rcrw $18, %ax         
+  rol16-1-19-0-out         rolw $19, %ax         
+  rol16-1-19-1-out         rolw $19, %ax         
+  ror16-1-19-0-out         rorw $19, %ax         
+  ror16-1-19-1-out         rorw $19, %ax         
+  rcl16-1-19-0-out         rclw $19, %ax         
+  rcl16-1-19-1-out         rclw $19, %ax         
+  rcr16-1-19-0-out         rcrw $19, %ax         
+  rcr16-1-19-1-out         rcrw $19, %ax         
+  rol16-1-31-0-out         rolw $31, %ax         
+  rol16-1-31-1-out         rolw $31, %ax         
+  ror16-1-31-0-out         rorw $31, %ax         
+  ror16-1-31-1-out         rorw $31, %ax         
+  rcl16-1-31-0-out         rclw $31, %ax         
+  rcl16-1-31-1-out         rclw $31, %ax         
+  rcr16-1-31-0-out         rcrw $31, %ax         
+  rcr16-1-31-1-out         rcrw $31, %ax         
+  rol16-1-49-0-out         rolw $49, %ax         
+  rol16-1-49-1-out         rolw $49, %ax         
+  ror16-1-49-0-out         rorw $49, %ax         
+  ror16-1-49-1-out         rorw $49, %ax         
+  rol16-1-50-0-out         rolw $50, %ax         
+  rol16-1-50-1-out         rolw $50, %ax         
+  ror16-1-50-0-out         rorw $50, %ax         
+  ror16-1-50-1-out         rorw $50, %ax         
   rcl16-1-50-0-out         rclw $50, %ax         
+  rcl16-1-50-1-out         rclw $50, %ax         
+  rcr16-1-50-0-out         rcrw $50, %ax         
+  rcr16-1-50-1-out         rcrw $50, %ax         
+  rol16-1-255-0-out        rolw $255, %ax        
+  rol16-1-255-1-out        rolw $255, %ax        
+  ror16-1-255-0-out        rorw $255, %ax        
+  ror16-1-255-1-out        rorw $255, %ax        
+  rcl16-1-255-0-out        rclw $255, %ax        
+  rcl16-1-255-1-out        rclw $255, %ax        
+  rcr16-1-255-0-out        rcrw $255, %ax        
+  rcr16-1-255-1-out        rcrw $255, %ax        
+  rol16-si-17-1-out        rolw $17, %si         
+  ror16-si-17-1-out        rorw $17, %si         
+  rol16-r9w-17-1-out       rolw $17, %r9w        
+  ror16-r9w-17-1-out       rorw $17, %r9w        
+  rol16-f0111-17-out       rolw $17, %ax         
+  ror16-f0111-17-out       rorw $17, %ax         
+  rol16-f1111-17-out       rolw $17, %ax         
+  ror16-f1111-17-out       rorw $17, %ax         

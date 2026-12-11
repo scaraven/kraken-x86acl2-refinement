@@ -846,7 +846,8 @@ REPRODUCED: vendor/x86isa/Out and Out.lean byte-for-byte
   90 `gp-I9`; 0 FAIL in each, and each self-test still fails every case.
 **Full rerun.** Every suite under `test/hw` (45 of them, `r4-P4` excluded) was rerun against
 this model with U1's runner (`RUN/hwrerun.sh`, outputs `RUN/hwall/`), and its summary lines
-compared with U1's run on the old model (`RUN/hwcmp.py` -> `RUN/logs/hwcmp.txt`). All 45 exited 0.
+compared with U1's run on the old model (`RUN/hwcmp.py` -> `RUN/logs/hwcmp.txt`, committed as
+`test/hw/r4-P4/hwcmp.txt` with the per-suite exit codes). All 45 exited 0.
 44 have a U1 baseline (`r4-U1` has none; its run reports 10,000 agree and 1,000 agree-#UD of
 11,000, self-test failing every case). 38 are unchanged. The 6 that changed only moved from a
 model disagreement to agreement:
@@ -861,7 +862,10 @@ model disagreement to agreement:
 | `vex/mem` | 324 agree, 108 `I-7` | 432 agree |
 
 No agree count fell; no suite outside the narrow rotates and the ymm
-stores changed a summary line.
+stores changed a summary line. The six suites' committed outputs (`repro/repro.out`,
+`rot816/run.out` and `cmp.jsonl.gz`, `s4/run.out`, `cmp.jsonl.gz` and `mutate.out`,
+`t2/vec/run.out`, `t2/a32/run.out`, `vex/mem/run_vexmem.out`) are replaced by this run's
+(review round 1), so each `run.sh` reproduces its stored file on this model.
 
 ### What is proved
 
@@ -905,7 +909,12 @@ How:
   stores 2 over 1);
 * `Ext/VexStoreYWitness.lean`: `headline_extX_vexStoreY_witness` (`vmovups [rsi], ymm2`, zmm2 with
   `deadbeef` at bits 300-331 and bytes `01..20` low, over 32 bytes `ee`: all 32 bytes become
-  `01..20`).
+  `01..20`);
+* `Ext/VexStoreYAWitness.lean` (review round 1): `headline_extX_vexStoreYA_witness`, the same
+  store by the aligned `vmovaps [rsi], ymm2` (`c5 fc 29 16`; Kraken's step checks alignment and
+  0x600000 is 32-aligned), and `headline_extX_vexStoreYD_witness`, by `vmovdqa [esi], ymm2` at
+  address size 32 (`67 c5 fd 7f 16`), so the aligned and the address-size-32 rows each have a
+  kernel-checked run whose Kraken step is not `False`.
 
 The test programs `rot816XProg` (16 forms), `rmwShiftNAllProg` (7) and `vexStoreYProg` (8) are
 checked against their classifiers and the encoder (`*_classified`, `*_encodes`) and the rejects
@@ -958,7 +967,11 @@ T5's `S_rmwShiftNAny{,32}`: a literal count within the rotation bound).
   Boolean guards `upstreamOpM` and `a32ProvedB` (arms added, above); and three guard theorems whose
   old statement became false because a set grew, each replaced by a narrower true one:
   * `not_extX_ymm_store` (`Ext/VexI7.lean`): was "no W256 `vmovups`/`vmovdqu` with a memory
-    destination is in `S_extX`"; now the same under `aw ≠ .W64 → (aw ≠ .W32 ∨ m.base = some .rip)`;
+    destination is in `S_extX`"; now the same conclusion under the hypothesis
+    `(∃ m', src = .mem m') ∨ (aw ≠ .W64 ∧ (aw ≠ .W32 ∨ m.base = some .rip))`: a memory source
+    stays excluded at every address size, a ymm source at address size 16 or 8 and with a `rip`
+    base at 32. (Pass 1 had put the address hypotheses on both sources, which dropped the
+    memory-to-memory forms at address size 64; review round 1, R2-1.)
   * `not_extX_vmova_out` and `not_extX_upstream_ops`: their first two conjuncts (the `vmovaps` /
     `vmovdqa` stores at W256) gain the same two hypotheses. The other conjuncts are unchanged.
     The narrowed conjuncts are now implied by the address-size conjuncts next to them; they are
@@ -968,8 +981,13 @@ T5's `S_rmwShiftNAny{,32}`: a literal count within the rotation bound).
   (the bound of `S_rot816` was exact: the all-ones operand differed at every larger count),
   `store_ignores_upper` and `i7_store_step` (`Model/Forms/Vex/StoreI7.lean`: the store step
   dropped the upper 128 bits), and `model_rol8_9` (`test/c2-aluImm/RolI8Finding.lean`: the model
-  gave 0 for `rol al, 9` on 0x80). Their replacements state the fixed behaviour
-  (`*_all`, `store_value_full`, `model_rol8_9_fixed`). Their `Axioms.lean` lines went with them.
+  gave 0 for `rol al, 9` on 0x80). They were removed; the eight `*_exact_iff` have no counterpart
+  (none is possible). The fixed behaviour is stated by the 16 bound-free rotate lemmas `*_all`
+  (`Model/Forms/Rot816/SpecAll.lean`), by `vmov_b_mem_run_y`/`vmova_b_mem_run_y`
+  (`Model/Forms/Vex/StoreY.lean`: the store step writes all 32 bytes), and by
+  `model_rol8_9_fixed`. Their `Axioms.lean` lines went with them. (Pass 1 also added
+  `store_value_full`, `bits_of_int (v.toNat) 256 = v`, as the store's counterpart; it mentions no
+  model step and was dropped in review round 1, R1-2/R2-5.)
 * **Byte-identical but now coerced.** The store run lemmas whose statement passes a 128-bit value
   to `wme_size` (e.g. the xmm stores, `MovStore`, `Push`) are textually unchanged; since
   `wme_size` takes `BitVec 256`, the elaborated statement has a `setWidth 256` coercion there.
@@ -1032,4 +1050,6 @@ against `cb9cf48` (`run-U1/tools/stmtdiff.py`, `RUN/logs/stmtdiff-final.txt`) is
   * EXTEND-ABC §1.7 and §3.3/§3.5, EXTEND-2 "Stage S4 as landed": the exclusions are described as
     current;
   * DESIGN §7, the entries I-6 and I-7 (they name `store_ignores_upper`, `i7_store_step` and the
-    exactness lemmas, now removed), and the decision rows D-L and D-Q (static exclusion).
+    exactness lemmas, now removed), and the decision rows D-L and D-Q (static exclusion);
+  * `doc/evidence/hw-model.md`: presents I-6 as the only live model mismatch and the old counts of
+    the six suites below (review round 1, R1-3).
