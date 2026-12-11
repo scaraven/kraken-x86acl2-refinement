@@ -153,6 +153,7 @@ import KrakenRefinement.Ext.Rot816XWitness
 import KrakenRefinement.Ext.RmwShiftNAll
 import KrakenRefinement.Ext.RmwShiftNAllWitness
 import KrakenRefinement.Ext.VexStoreYWitness
+import KrakenRefinement.Ext.VexStoreYAWitness
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -848,7 +849,6 @@ end ConcreteString
 #check_std_axioms KrakenRefinement.Ext.extX_not_upstreamOp
 #check_std_axioms KrakenRefinement.Ext.not_extX_upstream_ops
 #check_std_axioms KrakenRefinement.Model.Vex.logand_int_nat
-#check_std_axioms KrakenRefinement.Model.Vex.store_value_full
 #check_std_axioms KrakenRefinement.Model.Vex.i7_kraken_bytes
 #check_std_axioms KrakenRefinement.Ext.vexProg_progIn
 #check_axioms_le KrakenRefinement.Ext.vexProg_classified [propext]
@@ -3295,3 +3295,35 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Ext.headline_extX_vexStoreY_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteVexStoreY
+#check_std_axioms KrakenRefinement.Ext.vsaProg_classified
+#check_std_axioms KrakenRefinement.Ext.vsaProg_progIn
+#check_std_axioms KrakenRefinement.Ext.vsa_wf
+#check_std_axioms KrakenRefinement.Ext.vsaImage_checkX
+#check_std_axioms KrakenRefinement.Ext.vsa_end
+#check_std_axioms KrakenRefinement.Ext.vsa_codeDisjointX
+#check_std_axioms KrakenRefinement.Ext.vsa_encodableX
+#check_std_axioms KrakenRefinement.Ext.vsaHost_progIn
+#check_std_axioms KrakenRefinement.Ext.startVSA_R
+#check_std_axioms KrakenRefinement.Ext.vsa_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_extX_vexStoreYA_witness
+section ConcreteVexStoreYA
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_extX_vexStoreYA_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteVexStoreYA
+#check_std_axioms KrakenRefinement.Ext.vsdProg_classified
+#check_std_axioms KrakenRefinement.Ext.vsdProg_progIn
+#check_std_axioms KrakenRefinement.Ext.vsd_wf
+#check_std_axioms KrakenRefinement.Ext.vsdImage_checkX
+#check_std_axioms KrakenRefinement.Ext.vsd_end
+#check_std_axioms KrakenRefinement.Ext.vsd_codeDisjointX
+#check_std_axioms KrakenRefinement.Ext.vsd_encodableX
+#check_std_axioms KrakenRefinement.Ext.vsdHost_progIn
+#check_std_axioms KrakenRefinement.Ext.startVSD_R
+#check_std_axioms KrakenRefinement.Ext.vsd_first_step
+#check_std_axioms KrakenRefinement.Ext.headline_extX_vexStoreYD_witness
+section ConcreteVexStoreYD
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Ext.headline_extX_vexStoreYD_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteVexStoreYD

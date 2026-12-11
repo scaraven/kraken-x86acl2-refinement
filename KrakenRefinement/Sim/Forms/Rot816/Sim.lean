@@ -7,7 +7,8 @@ Per count class (0, 1, 2 up to the rotation width) the model's spec (`Model/Form
 and Kraken's successor (`Kraken.lean`) agree; both replace the low 8 or 16 bits of the register and
 keep the rest (`mergeLow8_setWidth`, `mergeLow16_setWidth`). OF for counts other than 1 is the
 model's draw (`sim_wur_gpr`). Each simulation takes the count bound `hb` (at most 8, 16, 9 or 17):
-the model's rotation is exact only up to it (I-6).
+the model's rotation was exact only up to it before the I-6 translator fix of round 4 stage P4;
+`SimAll.lean` proves the same cells without the bound.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 Out Out.Functions

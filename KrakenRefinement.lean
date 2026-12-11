@@ -622,3 +622,4 @@ import KrakenRefinement.Ext.Rot816XWitness
 import KrakenRefinement.Ext.RmwShiftNAll
 import KrakenRefinement.Ext.RmwShiftNAllWitness
 import KrakenRefinement.Ext.VexStoreYWitness
+import KrakenRefinement.Ext.VexStoreYAWitness

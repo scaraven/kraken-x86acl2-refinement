@@ -9,7 +9,7 @@ by `B`: `SAgreeN o w` is `SAgreeNB (nBound o w) o w` by definition (`sagreeN_eq_
 proved the rotates only up to the rotation width, because the model's rotation primitives were
 wrong above it (issue I-6). With the I-6 translator fix, `sagreeB_*` prove the rotates at every
 masked count (`B = 31`) from the bound-free spec lemmas of `Model/Forms/Rot816/SpecAll.lean`;
-`Sim/Forms/RmwRotAny.lean` collects them with S4's `shl shr sar` lemmas, whose bound is already
+`sagreeNB_all` (`Sim/Forms/RmwShiftNAll.lean`) collects them with S4's `shl shr sar` lemmas, whose bound is already
 31.
 -/
 

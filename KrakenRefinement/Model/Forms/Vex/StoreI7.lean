@@ -10,10 +10,11 @@ value to 128 bits, so a VEX.256 store wrote the low 16 bytes of the ymm register
 (issue I-7). Stage P4 fixed the translator (`vendor/translator`, REGEN-2026-NOTES item 21);
 the step is now `wme_size … (bits_of_int operand 256)`.
 
-* `store_value_full` (proved): the value the step now passes for a 256-bit operand `v` is `v`.
-  The two statements of stage E12 that stated the defect (`store_ignores_upper`,
-  `i7_store_step`) are false for the fixed model and were removed; the store step at operand size
-  32 is `Model/Forms/Vex/StoreY.lean` (`vmov_b_mem_run_y`).
+* The two statements of stage E12 that stated the defect (`store_ignores_upper`,
+  `i7_store_step`) are false for the fixed model and were removed; no statement here replaces
+  them. The fixed store step at operand size 32 is stated by `vmov_b_mem_run_y` and
+  `vmova_b_mem_run_y` (`Model/Forms/Vex/StoreY.lean`): the model's run writes all 32 bytes of the
+  ymm register.
 * `i7_kraken_bytes` (proved): the 32 bytes Kraken's `MachineData.storeAvx` hands to
   `Mem.storeInt` (`Int.toBytes 32 v.toInt`) differ for the ymm values 2^200 + 5 and 5, at byte 25,
   so a store that dropped the upper half (the round-3 model) could not simulate Kraken.
@@ -36,10 +37,5 @@ theorem i7_kraken_bytes :
     (Int.toBytes 32 ((1#256 <<< 200) + 5#256).toInt)[25]? = some 1 ∧
       (Int.toBytes 32 (5#256).toInt)[25]? = some 0 := by
   decide +kernel
-
-/-- The value the fixed model's store step passes for a 256-bit operand `v` is `v` itself. -/
-theorem store_value_full (v : BitVec 256) : bits_of_int ((v.toNat : Nat) : Int) 256 = v := by
-  rw [bits_of_int_natCast]
-  simp [Sail.BitVec.zeroExtend]
 
 end KrakenRefinement.Model.Vex
