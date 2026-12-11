@@ -153,7 +153,12 @@ theorem features_D :
     feat_evexMovRR,
     feat_evexProrRI,
     feat_evexPsrldZ,
-    feat_evexTernRRI]
+    feat_evexTernRRI,
+    feat_sseShufM,
+    feat_shaM,
+    feat_vexMovMem,
+    feat_evexMovMem,
+    feat_evexArithMem]
 
 /-- The set of `headline_ext` needs at most BMI1 (`tzcnt`), LZCNT, POPCNT and ADX (`adcx`,
 `adox`). -/

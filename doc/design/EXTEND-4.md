@@ -1753,3 +1753,380 @@ above), added 288.
     exactness lemmas, now removed), and the decision rows D-L and D-Q (static exclusion);
   * `doc/evidence/hw-model.md`: presents I-6 as the only live model mismatch and the old counts of
     the six suites above.
+
+## Stage P3 as landed (memory operands of the hand-written instructions)
+
+**At the head of the stage** (after passes 2 and 3 and review round 1): 31 cells, all proved, in
+five new `S_D` batches (`SseShufM`, `ShaM`, `VexMovMem`, `EvexMovMem`, `EvexArithMem`), three
+witnesses through `headline_extM`. G-enc: `test/genc/r4-P3/check.out` 566 agree,
+`checkE.out` 675 agree and 1 `both-reject`, `checkI.out` 504 agree and 2 `both-reject` (each
+under GNU as and LLVM MC); U2's `test/genc/u2/check.out` 2006 agree and 3
+`enc-none,asm-accepts`. Hardware: 31,000 cases (`run_p3.out`, `run_p3e.out`, `run_p3i.out`),
+`unexpected: 0` in each. Axioms.lean: 102 new `#check_std_axioms` lines (43 + 31 + 28; 90
+distinct names, 81 not audited before the stage: a theorem is re-audited in each pass block that
+changed it, and `features_extM`, `headline_extM` from before the stage are re-audited), three
+imports, three `Concrete*` sections. FIPS 180-4 known answers through the memory forms:
+`test/hw/r4-P3/sha/ShaKatMem.lean`. The numbers in the pass-1 and pass-2 parts below are those
+of their pass where they say so.
+
+Stage U2 proved the register forms of its hand-written instructions over `xstepM`
+(`headline_extM`). Pass 1 of this stage adds their memory forms at address size 64: 10 cells,
+three new batches of `S_D`, a witness through `headline_extM`. The U1 model implements none of these
+forms: the plain model step fails on all 10,000 hardware cases (column `model-fails` of
+`test/hw/r4-P3/run_p3.out`), so there was no ACL2 semantics to compare with. **No Kraken defect
+and no new issue.** The only disagreement with this CPU is I-130, recorded below and in I-130's
+README.
+
+### Cells
+
+Counted as EXTEND-ABC §1.7 counts cells (operation × width × operand kind): **10 cells, all
+proved**.
+* Six legacy SSE cells with an `m128` source and an xmm0-15 destination (batches `SseShufM` and
+  `ShaM`, `Manual/Sim/LegacyMem.lean`): `pshufb`, `palignr`, `pblendw`, `sha256rnds2`,
+  `sha256msg1`, `sha256msg2`.
+* Four VEX cells (batch `VexMovMem`, `Manual/Sim/VmovMem.lean`): `vmovd xmm, m32`,
+  `vmovq xmm, m64`, `vmovd m32, xmm`, `vmovq m64, xmm`.
+
+The list is the ten per-cell theorems: `grep -cE "^theorem instrSimM_[A-Za-z0-9]+M : InstrSimForM
+Enc.encX \(fun" KrakenRefinement/Manual/Sim/LegacyMem.lean KrakenRefinement/Manual/Sim/VmovMem.lean`
+gives 6 and 4. Each memory cell covers every operand the encoder emits at address size 64:
+* base, base + index, index only, every scale, `disp8`/`disp32`, `rip`-relative and absolute;
+* every xmm0-15 register.
+
+This is the S7 recipe (`operand_any`, `gshape_split`, `Sim/Lib/AddrAny.lean`). Address size 32
+(`67`) is not proved; it is encodable, and the G-enc rows check its encoding.
+
+Kraken has no other memory form of these operations:
+* no VEX `pshufb`, `palignr` or `pblendw`;
+* no `sha1*` (`grep -n "sha1" .lake/packages/Kraken/Kraken/X64/Syntax.lean` is empty);
+* no memory form of `vmovq xmm, xmm` other than the `vmovIn`/`vmovOut` ones above.
+
+The EVEX moves (pass 2) and the `vprord`/`vpsrld`/`vpternlogd` memory forms (pass 3) are in the
+sections below.
+
+### Semantics (SDM transcription, `Manual/DecodeMem.lean`, `Manual/ExecMem.lean`)
+
+* **Decode.** `decodeMemM` matches the opcode-table rows of the SDM pages for the memory forms
+  (ModRM.mod ≠ 11): legacy `66/NP [REX] 0F 38|3A op /r [ib]`, and VEX.128 `66.0F.W0 6E`/`.W1 6E`,
+  `F3.0F 7E`, `66.0F.W0 7E`/`.W1 7E`, `66.0F D6`. It reads the fields up to ModRM and SIB. The
+  register forms stay `decodeM`'s, so the two decoders never both match.
+* **Interception.** `interceptMemM` intercepts with the same guards as `interceptM`
+  (application view, 64-bit mode). `manualStep` tries it only when `interceptM` gives `none`, and
+  `xstepM` uses `manualStep` only when the model's own step fails.
+* **Execution.** `execMemM` (module docstring, items 1-6) reuses the model's accessors:
+  * the #UD/#NM checks of the register forms (`faultM`), from Vol. 2A Table 2-21 (Type 4) and
+    Table 2-22 (Type 5), which list the same conditions for memory operands;
+  * `x86_effective_addr` for the address and the displacement length;
+  * a #GP on a length above 15 or a non-canonical next `rip`;
+  * the model's `rme08` for the immediate, read after the displacement;
+  * `select_segment_register` with no prefix;
+  * the model's `load_bytes_from_ea`/`store_bytes_to_ea` for the access.
+* **Alignment.**
+  * The legacy `m128` access checks 16-byte alignment (Table 2-21: #GP(0) on a misaligned
+    operand, legacy SSE form).
+  * `VMOVD`/`VMOVQ` require no alignment. The model's `check_alignment?` is its
+    `alignment_checking_enabled_p`, which matches the SDM's #AC(0) condition of Table 2-22. It is
+    false under `UserMode64` (`load_bytes_run_noac`, `store_bytes_run_noac`).
+* **Results** (Operation sections):
+  * the legacy forms use the SDM functions of `Manual/Sdm.lean` with the 16 loaded bytes as SRC
+    (or SRC2), and keep bits 511:128 (`memOpResult`, `setLegacy`);
+  * the `VMOVD`/`VMOVQ` loads zero bits MAXVL-1:32 (or 63) (`setZero`);
+  * the stores write 4 or 8 little-endian bytes.
+* **SHA functions.** They are U2's functions, already checked against FIPS 180-4 known answers
+  (`test/u2/sha/ShaKat.lean`) and the U2 Python reference (`test/u2/ref/`). This stage adds no
+  new SHA function. The memory path is checked against this CPU (hardware section below; the
+  witness's `sha256msg1` value is this CPU's) and, since review round 1, by FIPS 180-4 known
+  answers through the memory forms: `test/hw/r4-P3/sha/ShaKatMem.lean` runs U2's SHA-256
+  sequence with every `pshufb`, `palignr`, `pblendw` and `sha256*` step one `op xmm1, [rdi]`
+  instruction (encoder bytes, one Kraken step and one `xstepM` step, which must agree on xmm1)
+  and checks the digests of "abc", the 448-bit message and the empty message.
+
+### Statements changed
+
+* **`xstepM_of_not_intercepted`** (`Manual/Step.lean`) gains the hypothesis
+  `hm : interceptMemM σ = none`. Without it the statement is false: on an intercepted memory
+  form the model fails and `xstepM` now runs `execMemM`. The conclusion is unchanged. Only
+  `test/headline/Axioms.lean` names this theorem (twice: U2's line and this stage's); no proof
+  uses it (`grep -rn xstepM_of_not_intercepted KrakenRefinement test`).
+* **Two guards** (`Manual/Witness.lean` `extMB_cases`, `Manual/WitnessLegacy.lean`
+  `extMB_cases_legacy`) listed address-size-64 memory forms among the instructions `extMB`
+  rejects. That became false when `S_D` grew (the CONTEXT exception for guard theorems):
+  * those forms move to the accepted list;
+  * the rejected list now holds the same forms at address size 32, which stay outside `S_D`;
+  * nothing else in the two lists changed.
+* **Definitions that grew:**
+  * `S_D`: three disjuncts appended;
+  * `dB`: three classifiers appended;
+  * `u2Forms` (`Encoder/Vex.lean`): it takes the address size and has memory arms;
+    `sseRM` falls back to U2's `sseRR` on every non-memory operand pair, so no register encoding
+    changed.
+* **Appends:** `instrSimM_D`, `dB_sound`, `D_u2Op`, `features_D`'s list, `Features/D.lean`
+  (`feat_sseShufM`, `feat_shaM`, `feat_vexMovMem`, `feat_vexMovMem_low`), the root imports,
+  `test/headline/Axioms.lean`.
+* The text of every other existing statement is byte-identical. To check: `git diff 285a812 --
+  '*.lean' | grep '^-' | grep -v '^---'` showed, at pass 1, only:
+  * the old `u2Forms` arms;
+  * the `xstepM_of_not_intercepted` header;
+  * the two guards' list lines;
+  * docstring lines;
+  * the list ends and the `rcases` patterns of `SetD.lean` and `Features/Sets.lean`.
+
+  At the head the same command also shows: the `vpsrld` line of `features` (`Manual/Exec.lean`,
+  pass 3), the `avxForms` dispatch line for `vpternlogd` (`Encoder/Vex.lean`, pass 3),
+  `manualStep`'s old `| none => none` and the old proof line of `xstepM_of_not_intercepted`
+  (`Manual/Step.lean`), and the guard lines of `extMB_cases` and `extMB_cases_evexMem` narrowed
+  in pass 3. No line of `test/headline/Axioms.lean` is removed (review round 1 restored three
+  U2 lines that pass 2 had overwritten; see pass 2's "Checks").
+
+### What the theorem covers and what it does not (I-130, stores into unmapped pages)
+
+* **SHA with a misaligned operand.** Kraken's SHA arms load with `checkAlign = true` and fault.
+  This AMD EPYC 9254 completes (I-130; `run_p3.out`: 300 `mis` cases `ok/fault/fault`). The
+  manual semantics follows the SDM and Kraken (#GP). Where Kraken faults, its step is `False`,
+  so each cell's simulation holds without saying anything. The proved content covers exactly the
+  16-byte-aligned operands Kraken admits. The proofs take the alignment from Kraken's step
+  (`loadAvx_all`) and hand it to `load_bytes16_run`. I-130 is unchanged (its README has a
+  Stage P3 note).
+* **pshufb/palignr/pblendw with a misaligned operand.** CPU, Kraken and the manual semantics
+  all fault (300 `mis` cases `fault/fault/fault`).
+* **A `vmovd`/`vmovq` store that straddles into an unmapped page.** The CPU and Kraken fault.
+  The model with manual semantics completes, because the model's application view has no page
+  faults on a store (its `wb` writes any canonical byte): 200 `end` cases
+  `fault/fault/MANUAL-RUNS`. Kraken's step is `False` there, so nothing is claimed. This is the
+  model's application-view idealisation (DESIGN §3), not a property of the new semantics. Loads
+  that straddle fault on all three (200 cases).
+
+### Hardware vectors (`test/hw/r4-P3/`, written before the proofs)
+
+* **Run.** `run_p3.sh WORK > run_p3.out`, on the AMD EPYC 9254. `EmitP3.lean` draws 1,000 cases
+  per form (10 forms):
+  * eight operand shapes, round-robin, all 16 base registers;
+  * `disp32` and `vex3` hints mixed in;
+  * every immediate in the first 256 cases of an immediate form;
+  * every tenth case a probe: misaligned (`mis`) for the aligned forms; for the others, an
+    access straddling the end of the data region into an unmapped page (`end`).
+
+  For each case it records Kraken's result, `xstepM`'s result and whether the plain model fails.
+  `p3_hw.c` runs the same bytes from the same state on the CPU, and `check_p3.py` compares.
+* **Result:** `unexpected: 0`.
+  * 9,000 `in` cases are `ok/ok/ok` (equal register and region hashes; the manual semantics
+    reaches exactly Kraken's registers, region, rip and rflags).
+  * The probes are as in the previous section.
+  * The plain model fails on all 10,000.
+* **Self-test.** The CPU run without the instruction (`P3_NOOP=1`) matches Kraken on 215 of the
+  9,000 `in` cases: `palignr` 114, `pshufb` 95, `pblendw` 6. This is consistent with no-op inputs
+  (an all-zero destination, which the start-state generator gives one register in eight, or a
+  `pblendw` immediate of 0), but it was not checked case by case.
+* **G-enc** (`test/genc/r4-P3/`, `check.out`): 566 rows. At pass 1, under both GNU as and LLVM
+  MC, 560 agreed and 6 were `enc-none,asm-accepts`: the EVEX move and
+  `vprord`/`vpternlogd`/`vpsrld` memory control rows, which the encoder refused at pass 1. Passes
+  2 and 3 made the encoder emit them; at the head all 566 agree. The rows include the
+  address-size-32 (`67`) rows and the `{disp32}`/`{vex3}` rows.
+* **U2's G-enc rows rerun** (`test/genc/u2/check.out`): 4 of U2's 9 `enc-none,asm-accepts`
+  control rows are memory forms the encoder emits since pass 1. At pass 1 the file read 2004
+  agree, 5 `enc-none,asm-accepts` (the diff was those four rows and the totals); at the head,
+  after pass 2's EVEX moves, 2006 agree and 3 `enc-none,asm-accepts`.
+
+### Witness (`Manual/WitnessMem.lean`)
+
+`headline_extM_m_witness` runs three instructions at 0x401000, one per new batch, then `ret`:
+* `pshufb xmm1, [rsi]` (`66 0f 38 00 0e`);
+* `sha256msg1 xmm11, [rsi]` (`44 0f 38 cc 1e`);
+* `vmovq [rsi], xmm1` (`c5 f9 d6 0e`).
+
+The bytes are GNU `as` output, and `mImage_checkX` proves the encoder emits them. The start
+state is rsi = 0x600000, the 16-byte-aligned bytes `01 02 .. 10` there, and the vector registers
+of `startL`. `m_steps` is the Kraken run to `mPost`. `m_post` proves that Kraken's functions give
+this CPU's values (`test/hw/r4-P3/mw.c`, `mw.out`):
+* xmm1 = `ff00112233445566778899aabbccddee`;
+* xmm11 = `77c92313a0d64fa36296da462469859f`;
+* stored bytes `ee dd cc bb aa 99 88 77`.
+
+The model run exists by `headline_extM`, and the witness rules out a zero-step run. A concrete
+`SailChoice` instance is in `test/headline/Axioms.lean` (section `ConcreteP3`).
+
+### Checks
+
+The gate passes:
+* `timeout 7200 lake build`;
+* `test/headline/Axioms.lean`, with only the three standard axioms;
+* `lake build Lockstep3 HwVec ModelSmoke`.
+
+New lines in Axioms.lean (pass 1): 43 `#check_std_axioms` under "Stage P3", one import, the
+`ConcreteP3` section.
+
+### Pass 2: the EVEX `vmovdqu32`/`vmovdqa32` memory forms
+
+**12 more cells, all proved** (22 in the stage), counted as EXTEND-ABC §1.7 counts cells:
+`vmovdqu32` and `vmovdqa32` × 128/256/512 bits × load (`m → reg`) and store (`reg → m`), every
+register 0-31, every address-size-64 operand the encoder emits. They form one new `S_D` batch,
+`EvexMovMem` (`Manual/Sim/EvexMem.lean`). Two generic theorems prove them,
+`instrSimM_evexLoadM u w` and `instrSimM_evexStoreM u w`, for `u` (unaligned or aligned) and each
+width `w`; `instrSimM_evexMovMem` combines the twelve instances. `grep -cE "^theorem
+instrSimM_evex(Load|Store)M " KrakenRefinement/Manual/Sim/EvexMem.lean` gives 2, and
+`EvexMovMem` lists the 12 forms.
+
+* **`disp8*N`.** EVEX scales a one-byte displacement by the access size; the model's
+  `x86_effective_addr` does not. The encoder therefore emits these forms with `memMod aw .long`:
+  a base register always takes a 32-bit displacement, so ModRM.mod is never `01`. Both
+  assemblers emit the same bytes under `{disp32}` (G-enc below). `decodeEvexMem` refuses
+  mod = `01`, so a `disp8` EVEX form from another assembler is not intercepted, and the model
+  step still fails on it. This is a restriction of the encoder, not of Kraken's semantics.
+* **Decoder** (`decodeEvexMem`, `Manual/DecodeMem.lean`): `62`, map `0F`, `W0`, `vvvv = 1111`,
+  `V̄' = 1`, no masking (`aaa = 0`, `z = 0`), `b = 0`, `L'L ≠ 11`, pp `F3` (`vmovdqu32`) or `66`
+  (`vmovdqa32`), opcode `6F` (load) or `7F` (store). Register = `R'R` + ModRM.reg; index and base
+  from `X`/`B` as in VEX.
+* **Executor** (`execMemM`, `Manual/ExecMem.lean`): the load is `load_bytes_from_ea` of
+  16/32/64 bytes, written zero-extended into the zmm register; the store is `store_bytes_to_ea`
+  of the register's low 16/32/64 bytes. `vmovdqa32` passes `check_alignment = true`
+  (SDM: Type E1, #GP for a misaligned operand); `vmovdqu32` passes the model's
+  `alignment_checking_enabled_p` (false under `UserMode64`), the SDM's #AC condition. The model's
+  accessors are used at 32 and 64 bytes: the Sail type comment lists at most 16, but the Lean
+  functions are total and the proofs (`load_bytes_runW`, `store_bytes_runW`) run them at 16, 32
+  and 64.
+* **Kraken.** `loadAvx`/`storeAvx` with `checkAlign` true for `vmovdqa32`, false for
+  `vmovdqu32`; a misaligned `vmovdqa32` access is Kraken's `gp_unaligned`, where the simulation
+  holds without content. The cells take the alignment from Kraken's step (`loadAvxW_all`,
+  `storeAvxW_all`), as in pass 1.
+* **Store bridge for 32/64 bytes** (`Manual/Sim/EvexMemRun.lean`): `MemAgree.storeN64`,
+  `R.of_storeN64`, `sim_storeN64_ripM` (stores of up to 64 bytes).
+* **Hardware** (`test/hw/r4-P3/EmitP3E.lean`, `run_p3e.sh`, `run_p3e.out`; `p3_hw.c` and
+  `check_p3.py` reused unchanged): 1,000 cases per form, 12,000 in all, written and run before
+  the proofs. `unexpected: 0`.
+  * 10,800 `in` cases `ok/ok/ok` (`vmovdqa32` operands aligned to the access size).
+  * 600 `mis` probes for `vmovdqa32` `fault/fault/fault`: about half are 16-byte aligned but
+    misaligned for 32 or 64 bytes, the rest odd.
+  * 300 `end` loads of `vmovdqu32` straddling into an unmapped page `fault/fault/fault`; 300
+    `end` stores `fault/fault/MANUAL-RUNS`, the same application-view idealisation as pass 1's
+    `vmovq` stores (no page faults on a model store; Kraken's step is `False`, nothing is
+    claimed).
+  * The plain model fails on all 12,000. The no-op self-test matches Kraken on 0 cases.
+* **G-enc** (`test/genc/r4-P3/RowsE.lean`, `checkE.out`): 676 rows over the 12 forms, every
+  register 0-31, every operand shape, address sizes 64 and 32, `{disp32}`. GNU as and LLVM MC
+  each, at pass 2: 672 agree, 1 `both-reject` (memory to memory), 3 `enc-none,asm-accepts` (the
+  `vprord`/`vpternlogd`/`vpsrld` memory controls); at the head (after pass 3) 675 agree, 1
+  `both-reject`. Reruns: pass 1's `check.out` at pass 2 563 agree and
+  3 `enc-none,asm-accepts` (its 3 EVEX move controls now agree), at the head 566 agree; U2's `test/genc/u2/check.out`
+  now 2006 agree and 3 `enc-none,asm-accepts` (2 EVEX memory controls now agree).
+* **Definitions that grew:** `u2Forms.evexMov` gains the two memory arms (`Enc.evexMemForms`;
+  before, a memory operand gave `none`, so no existing encoding changed); `decodeMemM`'s `62`
+  branch calls `decodeEvexMem` (it returned `none`); `execMemM` gains four arms; `S_D` and `dB`
+  one disjunct each. Appends: `instrSimM_D`, `dB_sound`, `D_u2Op`, `features_D`'s list,
+  `feat_evexMovMem` (AVX512F, AVX512VL), the root import, Axioms.lean. No existing theorem
+  statement changed, and no guard needed narrowing (no `extMB` reject list held an EVEX memory
+  move): `git diff d631447 -- '*.lean' | grep '^-' | grep -v '^---'` shows only docstring lines,
+  `decodeMemM`'s old `62` line, and the list ends and `rcases` patterns of `SetD.lean` and
+  `Features/Sets.lean`.
+* **Witness** (`Manual/WitnessEvexMem.lean`): `headline_extM_em_witness` runs
+  `vmovdqu32 xmm17, [rsi]` (`62 e1 7e 08 6f 8e 00 00 00 00`) and `vmovdqa32 [rsi], xmm1`
+  (`62 f1 7d 08 7f 8e 00 00 00 00`), then `ret`, from zmm17 all ones, rsi = 0x600000 and the
+  aligned bytes `01 .. 10`. `em_post` gives this CPU's values (`test/hw/r4-P3/ew.c`, `ew.out`,
+  assembled with `{disp32}`): zmm17 = `100f0e0d0c0b0a090807060504030201` zero-extended to 512
+  bits, data `ff ee dd .. 11 00`. `extMB_cases_evexMem` checks that `extMB` accepts the 12 forms
+  and rejects their address-size-32 neighbours and the `vprord`/`vpsrld`/`vpternlogd` memory
+  forms.
+* **Checks:** the gate passes; 31 new `#check_std_axioms` lines under "Stage P3, pass 2", one
+  import, section `ConcreteP3EM`. (This said 34 until review round 1: pass 2's rename of its
+  witness names from `e*` to `em*` had also rewritten the three U2 lines `Manual.e_post`,
+  `Manual.e_steps`, `Manual.headline_extM_e_witness` into duplicates of pass 2's own lines,
+  dropping the U2 witness from the audit. Review round 1 restored them byte-identical to the
+  base.)
+
+### Pass 3: the EVEX `vprord`, `vpsrld`, `vpternlogd` memory forms
+
+**9 more cells, all proved** (31 in the stage), counted as EXTEND-ABC §1.7 counts cells:
+`vprord`, `vpsrld` (by an immediate) and `vpternlogd` × 128/256/512 bits, a memory last source
+(`m128`/`m256`/`m512`, no broadcast), every register 0-31, every address-size-64 operand the
+encoder emits. They form one new `S_D` batch, `EvexArithMem` (`Manual/Sim/EvexMemI.lean`). One
+generic theorem proves them, `instrSimM_evexArithM o w` for the operation `o : ArithK` and the
+width `w`; `instrSimM_evexArithMem` combines the nine instances. `grep -cE "^theorem
+instrSimM_evexArithM " KrakenRefinement/Manual/Sim/EvexMemI.lean` gives 1, and `EvexArithMem`
+lists the 9 forms.
+
+* **Encoder** (`Enc.evexMemFormsI`, `Enc.evexMemHeadV`, `Encoder/Vex.lean`): `vprord`
+  `EVEX.66.0F.W0 72 /0 ib`, `vpsrld` `72 /2 ib` (EVEX at every width: VEX has no memory form of
+  the immediate shift), `vpternlogd` `EVEX.66.0F3A.W0 25 /r ib`; the destination (`vprord`,
+  `vpsrld`) or the first source (`vpternlogd`) in `EVEX.V̄'vvvv`; a 32-bit displacement after
+  every base register, as in pass 2 (no `disp8*N`). Before, these memory operands gave `none`,
+  so no existing encoding changed (pass 1's and pass 2's G-enc reruns below).
+* **Decoder** (`decodeEvexMemI`, `Manual/DecodeMem.lean`): `62`, pp `66`, W0, `z = 0`, `b = 0`,
+  `aaa = 0`, `L'L ≠ 11`, ModRM.mod `00` or `10`; map `0F` opcode `72` with ModRM.reg 0 or 2, or
+  map `0F3A` opcode `25`; `vvvv` = `V̄'vvvv` inverted. `decodeMemM`'s `62` branch tries it only
+  where `decodeEvexMem` finds no move. On the `/0`, `/2` forms it requires EVEX.R̄ = R̄' = 1, the
+  encoder's bytes (since review round 1; before, as in U2's register decoder, they were not
+  checked). Other values are not intercepted, so `xstepM` gives them no semantics: no hardware
+  vector covers them.
+* **`MemDec` gains a field** `vvvv : BitVec 5 := 0`. The positional `MemDec.mk` terms in the
+  statements of passes 1 and 2 (`decodeLegacyMem_eq`, `decode_legMem`, `decodeVexMemBody_eq`,
+  `decode_vexMem`, `decode_evexMem`) gain the trailing `0`; these are proof-help lemmas of this
+  stage, not base statements, and nothing else in them changed.
+* **Executor** (`execMemM`, `Manual/ExecMem.lean`): `load_bytes_from_ea` of `4·KL` bytes without
+  the alignment check (the pages cite Exceptions Type E4, whose only alignment row is #AC, so
+  `check_alignment?` is `alignment_checking_enabled_p` as for `VMOVDQU32`), then the SDM
+  functions of the register forms (`prordImm`, `psrldImm`, `pternlogd`, `Manual/Sdm.lean`) with
+  the loaded value as the source (SRC3 for `vpternlogd`), the immediate read after the
+  displacement with the model's `rme08`, the result zero-extended (`setZero`).
+* **`features`** (`Manual/Exec.lean`): EVEX `vpsrld` below 512 bits now lists `:AVX512VL` as
+  well, as the SDM's opcode table does (U2 had only the 512-bit EVEX form). The model's
+  `feature_flags_fn` is 1 for every feature, so this changes no fault.
+* **Kraken.** `src.interp` with `checkAlign` false (`loadAvx`), then `mapLanes`/`ternaryLogic`;
+  `evexArith_instrEffect` states it, and `arith_bridge` connects it to the manual result through
+  U2's `prord_eq`, `psrld_eq`, `ternaryLogic_eq_pternlogd`.
+* **Hardware** (`test/hw/r4-P3/EmitP3I.lean`, `run_p3i.sh`, `run_p3i.out`; `p3_hw.c` and
+  `check_p3.py` reused unchanged): 1,000 cases per form, 9,000 in all, written and run before the
+  proofs. `unexpected: 0`.
+  * 8,100 `in` cases `ok/ok/ok` (any alignment; every immediate 0-255 in the first 256 cases of
+    each form).
+  * 900 `end` probes (the access straddles into the unmapped page) `fault/fault/fault`.
+  * The plain model fails on all 9,000.
+  * No-op self-test: the CPU without the instruction matches Kraken on 377 of the 8,100 `in`
+    cases: `vpsrld` 315, all with an immediate of 32 or more (the result is zero, so the case
+    matches when the destination was already zero, which the start-state generator gives one
+    register in eight), `vpternlogd` 62 over various immediates (a destination and first source
+    of all zeros or all ones make many immediates return the destination; not checked case by
+    case), `vprord` 0.
+* **G-enc** (`test/genc/r4-P3/RowsI.lean`, `checkI.out`): 506 rows over the 9 forms, every
+  register 0-31 in both register fields, every operand shape, address sizes 64 and 32,
+  immediates 0, 1, 7, 31, 32, 33, 0x80, 0x96, 0xca, 0xff, `{disp32}`. GNU as and LLVM MC each:
+  504 agree, 2 `both-reject` (a memory second source of `vpternlogd`, a memory destination of
+  `vprord`). Reruns: pass 1's `check.out` now 566 agree (its 3 `enc-none,asm-accepts` controls,
+  the memory forms of these operations, now agree); pass 2's `checkE.out` now 675 agree and 1
+  `both-reject` (its 3 controls likewise); U2's `test/genc/u2/check.out` is unchanged.
+* **Guards that became false** (the CONTEXT exception (a)): `extMB_cases` (`Manual/Witness.lean`)
+  rejected `vpsrld xmm/ymm, [rdi], 3` at address size 64, and `extMB_cases_evexMem`
+  (`Manual/WitnessEvexMem.lean`) rejected `vprord`, `vpsrld zmm` and `vpternlogd` with a memory
+  source at address size 64. Those forms move to the accepted lists; the rejected lists now hold
+  the same forms at address size 32, which no `S_D` batch contains. Nothing else changed.
+* **Definitions that grew:** `u2Forms` (three memory arms), `decodeMemM` (the `62` fallback),
+  `execMemM` (three arms), `MemDec` (one field), `features` (`vpsrld`), `S_D`, `dB` (one
+  disjunct each). Appends: `instrSimM_D`, `dB_sound`, `D_u2Op`, `features_D`'s list,
+  `feat_evexArithMem` (AVX512F, AVX512VL), the root import, Axioms.lean.
+* **Witness** (`Manual/WitnessEvexMemI.lean`): `headline_extM_im_witness` runs
+  `vpternlogd xmm1, xmm2, [rsi], 0x96` (`62 f3 6d 08 25 8e 00 00 00 00 96`),
+  `vprord xmm17, [rsi], 8` (`62 f1 75 00 72 86 00 00 00 00 08`, `V̄' = 0`) and
+  `vpsrld xmm3, [rsi], 4` (`62 f1 65 08 72 96 00 00 00 00 04`), then `ret`, from the `startL`
+  registers (bits 511:128 set) with zmm17 all ones, rsi = 0x600000 and the bytes `01 .. 10`.
+  `im_post` gives this CPU's values (`test/hw/r4-P3/iw.c`, `iw.out`, assembled with
+  `{disp32}`): zmm1 = `ceb392d182a0d6c08b335cb3daeaba86`, zmm17 =
+  `0d100f0e090c0b0a0508070601040302`, zmm3 = `0100f0e000c0b0a00080706000403020`, each
+  zero-extended to 512 bits.
+* **Checks:** the gate passes; 28 new `#check_std_axioms` lines under "Stage P3, pass 3", one
+  import, section `ConcreteP3IM`.
+
+### Not done
+
+* **EVEX `disp8*N`** forms (ModRM.mod = `01`): not emitted by the encoder and not intercepted
+  (pass 2).
+* **Broadcast** (`EVEX.b = 1`, `m32bcst`) forms of `vprord`, `vpsrld` and `vpternlogd`: Kraken's
+  syntax has no broadcast operand; not intercepted.
+* **Address size 32** (`67`) for the 31 cells: encodable, G-enc rows agree, not proved. Needs a
+  `p4 = true` `execMemM` path and the address-size-32 operand lemmas (`Sim/Lib/AddrAny32.lean`).
+  Estimate: about a day.
+* **Independent Python reference.** No new one was written for the memory path (neither for
+  the data path nor a decoder comparison over random bytes). The data functions are U2's
+  (Python-checked) and FIPS known answers now run through the memory forms (`ShaKatMem.lean`).
+  Addressing, alignment and access are compared with the CPU on encoder bytes only, so the
+  decoder's behaviour on byte patterns the encoder never emits (reserved EVEX bits and the like)
+  has no second reference. A Python decoder over random bytes, compared with `decodeMemM`, would
+  take about half a day.
+* The hardware ran on this AMD CPU only; no Intel CPU was tested.

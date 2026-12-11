@@ -6,8 +6,9 @@ import KrakenRefinement.Ext.Bmi2Witness
 
 * `extMB`: a classifier for `S_extM` (S1's `extXBB` or `dB`), sound (`extMB_sound`);
   `extMB_cases` checks by kernel evaluation that it accepts the `S_D` forms (with the EVEX
-  `vpsrld zmm` and `vprord` forms among them) and rejects their memory-source,
-  ymm `vmovq` and 16-bit/memory `vmovd` neighbours;
+  `vpsrld zmm` and `vprord` forms among them, and the address-size-64 memory `vmovq` and (pass 3)
+  memory-source `vpsrld` forms of stage P3) and rejects their address-size-32 memory-source
+  `vpsrld`, ymm `vmovq`, 16-bit `vmovd` and address-size-32 memory `vmovq` neighbours;
 * `dProg`: `vpsrld xmm1, xmm9, 3` (`C4` prefix: REX-range source), `vpsrld ymm12, ymm2, 40`
   (`C5`, a count above 31), `vmovq xmm3, xmm9` (the `66 D6` form) and `vmovq xmm10, xmm4` (the
   `F3 7E` form), `vmovd xmm5, r9d`, `vmovq r11, xmm1`, `vmovq xmm6, r9` and `vmovd r10d, xmm1`
@@ -42,16 +43,22 @@ theorem extMB_cases :
      .avx .W64 .W128 (.vmovIn .W64 (.xmm .mm6) (.reg (.low .r9 .W64))),
      .avx .W64 .W128 (.vmovOut .W32 (.reg (.low .r10 .W32)) (.xmm .mm1)),
      .avx .W64 .W512 (.vpsrld (.avx (.zmm .mm1)) (.avx (.zmm .mm9)) (.int64 3)),
-     .avx .W64 .W128 (.vprord (.avx (.xmm .mm1)) (.avx (.xmm .mm9)) (.int64 3))].all
-      extMB = true ∧
-    [Instr.avx .W64 .W128 (.vpsrld (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)
+     .avx .W64 .W128 (.vprord (.avx (.xmm .mm1)) (.avx (.xmm .mm9)) (.int64 3)),
+     .avx .W64 .W128 (.vmovIn .W64 (.xmm .mm5) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)),
+     .avx .W64 .W128 (.vmovOut .W64 (.mem ⟨some (.reg .rdi), none, .int64 0⟩) (.xmm .mm1)),
+     .avx .W64 .W128 (.vpsrld (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)
        (.int64 3)),
      .avx .W64 .W256 (.vpsrld (.avx (.ymm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)
+       (.int64 3))].all
+      extMB = true ∧
+    [Instr.avx .W32 .W128 (.vpsrld (.avx (.xmm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)
+       (.int64 3)),
+     .avx .W32 .W256 (.vpsrld (.avx (.ymm .mm1)) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)
        (.int64 3)),
      .avx .W64 .W256 (.vmovq (.ymm .mm3) (.ymm .mm9)),
      .avx .W64 .W128 (.vmovIn .W16 (.xmm .mm5) (.reg (.low .r9 .W16))),
-     .avx .W64 .W128 (.vmovIn .W64 (.xmm .mm5) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)),
-     .avx .W64 .W128 (.vmovOut .W64 (.mem ⟨some (.reg .rdi), none, .int64 0⟩) (.xmm .mm1))].all
+     .avx .W32 .W128 (.vmovIn .W64 (.xmm .mm5) (.mem ⟨some (.reg .rdi), none, .int64 0⟩)),
+     .avx .W32 .W128 (.vmovOut .W64 (.mem ⟨some (.reg .rdi), none, .int64 0⟩) (.xmm .mm1))].all
       (fun i => !extMB i) = true := by decide +kernel
 
 /-- The `S_D` forms, then `ret`. -/

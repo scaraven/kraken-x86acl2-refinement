@@ -144,7 +144,11 @@ def vexMove (pp : Nat) (load store : UInt8) {w} (aw : Width) (h : HintX) (d s : 
 
 /-! ## Stage U2: the operations with hand-written semantics
 
-Register operands only, as `Manual/Decode.lean` intercepts them (a memory operand gives `none`):
+Register operands, as `Manual/Decode.lean` intercepts them, and (stage P3) the memory forms
+`Manual/DecodeMem.lean` intercepts: the six legacy operations with an `m128` source (`sseRM`),
+`vmovd`/`vmovq` from and to `m32`/`m64`, `vmovdqu32`/`vmovdqa32` from and to memory at every
+width (`evexMemForms`), and (pass 3) `vprord`, `vpsrld` and `vpternlogd` with a memory last source
+at every width, EVEX (`evexMemFormsI`); every other memory operand gives `none`:
 * legacy SSE, xmm0-15: `pshufb` (`66 0f 38 00 /r`), `palignr` (`66 0f 3a 0f /r ib`), `pblendw`
   (`66 0f 3a 0e /r ib`), `sha256rnds2` (`0f 38 cb /r`), `sha256msg1`/`sha256msg2`
   (`0f 38 cc`/`cd /r`);
@@ -176,6 +180,41 @@ def evexRR (map pp LL : Nat) (opc : UInt8) (reg rm vvvv : Nat) : List UInt8 :=
     UInt8.ofNat (LL * 0x20 + nb (vvvv / 16 % 2 == 1) 8),
     opc, modrm 3 reg rm]
 
+/-- Stage P3: `62 P0 P1 P2 opc` of an EVEX form with a memory operand, W0, `vvvv` = 1111b,
+V̄' = 1, no masking or broadcast: `Enc.evexRR`'s head with EVEX.X̄ and EVEX.B̄ from the operand's
+index and base (`x`, `b`). -/
+def evexMemHead (map pp LL : Nat) (opc : UInt8) (reg : Nat) (x b : Bool) : List UInt8 :=
+  let nb (c : Bool) (v : Nat) := if c then 0 else v
+  [0x62,
+    UInt8.ofNat (nb (reg / 8 % 2 == 1) 0x80 + nb x 0x40 + nb b 0x20 + nb (reg / 16 % 2 == 1) 0x10 +
+      map),
+    UInt8.ofNat (15 * 8 + 4 + pp), UInt8.ofNat (LL * 0x20 + 8), opc]
+
+/-- Stage P3: candidate forms of `EVEX opc /r` with `reg` in ModRM.reg and the memory operand
+`m`. The callers pass `memMod aw .long _`, so a base register always takes a 32-bit displacement:
+the encoder never emits ModRM.mod = 01, whose 8-bit displacement EVEX scales (`disp8*N`, SDM
+Vol. 2A §2.7.5). -/
+def evexMemForms (map pp LL : Nat) (opc : UInt8) (reg : Nat) (m : Mod) : List (List Piece) :=
+  (m.body reg).map fun body => lits (m.addrPre ++ evexMemHead map pp LL opc reg m.x m.b) ++ body
+
+/-- Stage P3, pass 3: `evexMemHead` with a register in `EVEX.V̄'vvvv` (`Enc.evexRR`'s P1 and P2
+with `vvvv`). -/
+def evexMemHeadV (map pp LL : Nat) (opc : UInt8) (reg vvvv : Nat) (x b : Bool) : List UInt8 :=
+  let nb (c : Bool) (v : Nat) := if c then 0 else v
+  [0x62,
+    UInt8.ofNat (nb (reg / 8 % 2 == 1) 0x80 + nb x 0x40 + nb b 0x20 + nb (reg / 16 % 2 == 1) 0x10 +
+      map),
+    UInt8.ofNat ((15 - vvvv % 16) * 8 + 4 + pp), UInt8.ofNat (LL * 0x20 + nb (vvvv / 16 % 2 == 1) 8),
+    opc]
+
+/-- Stage P3, pass 3: candidate forms of `EVEX opc /r ib` with `reg` in ModRM.reg, `vvvv` in
+`EVEX.V̄'vvvv`, the memory operand `m` and the immediate `i`; as for `evexMemForms`, the callers
+pass `memMod aw .long _` (no `disp8*N`). -/
+def evexMemFormsI (map pp LL : Nat) (opc : UInt8) (reg vvvv : Nat) (m : Mod) (i : ConstExpr) :
+    List (List Piece) :=
+  (m.body reg).map fun body =>
+    lits (m.addrPre ++ evexMemHeadV map pp LL opc reg vvvv m.x m.b) ++ body ++ [imm8 i]
+
 /-- A legacy SSE register-register form `pre [REX] 0f esc opc modrm tail`, xmm0-15. -/
 def sseRR {w} (pre : List UInt8) (esc opc : UInt8) (d s : AvxRegOrMem w)
     (tails : List (List Piece) := [[]]) : Option (List (List Piece)) :=
@@ -184,25 +223,46 @@ def sseRR {w} (pre : List UInt8) (esc opc : UInt8) (d s : AvxRegOrMem w)
     withModRM pre false { num := ← vecNum a } (vecMod (← vecNum b)) [0x0f, esc, opc] tails
   | _, _, _ => none
 
-/-- Candidate forms of the stage-U2 operations. -/
-def u2Forms {w} (h : HintX) : AvxOperation w → Option (List (List Piece))
-  | .pshufb d s => sseRR [0x66] 0x38 0x00 d s
-  | .palignr d s i => sseRR [0x66] 0x3a 0x0f d s [[imm8 i]]
-  | .pblendw d s i => sseRR [0x66] 0x3a 0x0e d s [[imm8 i]]
-  | .sha256rnds2 d s => sseRR [] 0x38 0xcb d s
-  | .sha256msg1 d s => sseRR [] 0x38 0xcc d s
-  | .sha256msg2 d s => sseRR [] 0x38 0xcd d s
+/-- Stage P3: a legacy SSE form with a memory source, `pre [REX] 0f esc opc /r tail`
+(xmm0-15 destination); on every other operand pair `sseRR`. -/
+def sseRM {w} (aw : Width) (h : Hint) (pre : List UInt8) (esc opc : UInt8) (d s : AvxRegOrMem w)
+    (tails : List (List Piece) := [[]]) : Option (List (List Piece)) :=
+  match w, d, s with
+  | .W128, .avx a, .mem m => do
+    withModRM pre false { num := ← vecNum a } (← memMod aw h.disp m) [0x0f, esc, opc] tails
+  | _, _, _ => sseRR pre esc opc d s tails
+
+/-- Candidate forms of the stage-U2 operations (stage P3: and their memory forms). -/
+def u2Forms {w} (aw : Width) (h : HintX) : AvxOperation w → Option (List (List Piece))
+  | .pshufb d s => sseRM aw h.1 [0x66] 0x38 0x00 d s
+  | .palignr d s i => sseRM aw h.1 [0x66] 0x3a 0x0f d s [[imm8 i]]
+  | .pblendw d s i => sseRM aw h.1 [0x66] 0x3a 0x0e d s [[imm8 i]]
+  | .sha256rnds2 d s => sseRM aw h.1 [] 0x38 0xcb d s
+  | .sha256msg1 d s => sseRM aw h.1 [] 0x38 0xcc d s
+  | .sha256msg2 d s => sseRM aw h.1 [] 0x38 0xcd d s
   | .vmovIn n d s => match w, n, s with
     | .W128, .W32, .reg r => do
       some (vexForms h.2 1 false 0 false 1 0x6e (← vecNum d) (regMod r))
     | .W128, .W64, .reg r => do
       some (vexForms h.2 1 true 0 false 1 0x6e (← vecNum d) (regMod r))
+    -- stage P3: `vmovd xmm, m32` (`VEX.128.66.0f.W0 6e /r`); `vmovq xmm, m64` as the assemblers
+    -- write it, `VEX.128.f3.0f 7e /r`
+    | .W128, .W32, .mem m => do
+      some (vexForms h.2 1 false 0 false 1 0x6e (← vecNum d) (← memMod aw h.1.disp m))
+    | .W128, .W64, .mem m => do
+      some (vexForms h.2 1 false 0 false 2 0x7e (← vecNum d) (← memMod aw h.1.disp m))
     | _, _, _ => none
   | .vmovOut n d s => match w, n, d with
     | .W128, .W32, .reg r => do
       some (vexForms h.2 1 false 0 false 1 0x7e (← vecNum s) (regMod r))
     | .W128, .W64, .reg r => do
       some (vexForms h.2 1 true 0 false 1 0x7e (← vecNum s) (regMod r))
+    -- stage P3: `vmovd m32, xmm` (`VEX.128.66.0f.W0 7e /r`); `vmovq m64, xmm` as the assemblers
+    -- write it, `VEX.128.66.0f d6 /r`
+    | .W128, .W32, .mem m => do
+      some (vexForms h.2 1 false 0 false 1 0x7e (← vecNum s) (← memMod aw h.1.disp m))
+    | .W128, .W64, .mem m => do
+      some (vexForms h.2 1 false 0 false 1 0xd6 (← vecNum s) (← memMod aw h.1.disp m))
     | _, _, _ => none
   | .vmovq d s => match w with
     | .W128 => do
@@ -220,16 +280,25 @@ def u2Forms {w} (h : HintX) : AvxOperation w → Option (List (List Piece))
     | _, .avx a, .avx b => do
       some (vexForms h.2 1 false (← vecNum a) (← vexL w) 1 0x72 2 (vecMod (← vecNum b))
         [[imm8 i]])
+    -- stage P3, pass 3: memory source, EVEX at every width (`EVEX.66.0f.W0 72 /2 ib`)
+    | _, .avx a, .mem m => do
+      some (evexMemFormsI 1 1 (evexLL w) 0x72 2 (vecNum32 a) (← memMod aw .long m) i)
     | _, _, _ => none
   | .vmovdqu32 d s => evexMov 2 d s
   | .vmovdqa32 d s => evexMov 1 d s
   | .vprord d s i => match d, s with
     | .avx a, .avx b =>
       some [lits (evexRR 1 1 (evexLL w) 0x72 0 (vecNum32 b) (vecNum32 a)) ++ [imm8 i]]
+    -- stage P3, pass 3: memory source (`EVEX.66.0f.W0 72 /0 ib`)
+    | .avx a, .mem m => do
+      some (evexMemFormsI 1 1 (evexLL w) 0x72 0 (vecNum32 a) (← memMod aw .long m) i)
     | _, _ => none
   | .vpternlogd d b c i => match d, b, c with
     | .avx x, .avx y, .avx z =>
       some [lits (evexRR 3 1 (evexLL w) 0x25 (vecNum32 x) (vecNum32 z) (vecNum32 y)) ++ [imm8 i]]
+    -- stage P3, pass 3: memory third source (`EVEX.66.0f3a.W0 25 /r ib`)
+    | .avx x, .avx y, .mem m => do
+      some (evexMemFormsI 3 1 (evexLL w) 0x25 (vecNum32 x) (vecNum32 y) (← memMod aw .long m) i)
     | _, _, _ => none
   | _ => none
 where
@@ -240,6 +309,12 @@ where
     | .avx a, .avx b =>
       if h.1.swap then some [lits (evexRR 1 pp (evexLL w) 0x7f (vecNum32 b) (vecNum32 a) 0)]
       else some [lits (evexRR 1 pp (evexLL w) 0x6f (vecNum32 a) (vecNum32 b) 0)]
+    -- stage P3: the load (`6f`) and store (`7f`) forms, always with a 32-bit displacement after a
+    -- base register (`evexMemForms`)
+    | .avx a, .mem m => do
+      some (evexMemForms 1 pp (evexLL w) 0x6f (vecNum32 a) (← memMod aw .long m))
+    | .mem m, .avx b => do
+      some (evexMemForms 1 pp (evexLL w) 0x7f (vecNum32 b) (← memMod aw .long m))
     | _, _ => none
 
 /-- Candidate forms of the `.avx` operations this encoder covers. -/
@@ -284,7 +359,7 @@ def avxForms {w} (aw : Width) (h : HintX) : AvxOperation w → Option (List (Lis
   | op@(.vmovIn ..) | op@(.vmovOut ..) | op@(.vmovq ..) | op@(.sha256rnds2 ..)
   | op@(.sha256msg1 ..) | op@(.sha256msg2 ..)
   | op@(.vmovdqu32 ..) | op@(.vmovdqa32 ..) | op@(.vprord ..) | op@(.vpsrld ..)
-  | op@(.vpternlogd ..) => u2Forms h op
+  | op@(.vpternlogd ..) => u2Forms aw h op
   -- not covered
   | .subps .. | .addps .. => none
 

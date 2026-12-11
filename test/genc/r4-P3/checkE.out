@@ -1,0 +1,679 @@
+agree        agree        {disp32} vmovdqu32 (%rax), %xmm0                 enc 62 f1 7e 08 6f 80 00 00 00 00  gnu 62 f1 7e 08 6f 80 00 00 00 00  llvm 62 f1 7e 08 6f 80 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm0, (%rax)                 enc 62 f1 7e 08 7f 80 00 00 00 00  gnu 62 f1 7e 08 7f 80 00 00 00 00  llvm 62 f1 7e 08 7f 80 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (%rax), %xmm0                 enc 62 f1 7d 08 6f 80 00 00 00 00  gnu 62 f1 7d 08 6f 80 00 00 00 00  llvm 62 f1 7d 08 6f 80 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm0, (%rax)                 enc 62 f1 7d 08 7f 80 00 00 00 00  gnu 62 f1 7d 08 7f 80 00 00 00 00  llvm 62 f1 7d 08 7f 80 00 00 00 00
+agree        agree        {disp32} vmovdqu32 (%rax), %ymm0                 enc 62 f1 7e 28 6f 80 00 00 00 00  gnu 62 f1 7e 28 6f 80 00 00 00 00  llvm 62 f1 7e 28 6f 80 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm0, (%rax)                 enc 62 f1 7e 28 7f 80 00 00 00 00  gnu 62 f1 7e 28 7f 80 00 00 00 00  llvm 62 f1 7e 28 7f 80 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (%rax), %ymm0                 enc 62 f1 7d 28 6f 80 00 00 00 00  gnu 62 f1 7d 28 6f 80 00 00 00 00  llvm 62 f1 7d 28 6f 80 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm0, (%rax)                 enc 62 f1 7d 28 7f 80 00 00 00 00  gnu 62 f1 7d 28 7f 80 00 00 00 00  llvm 62 f1 7d 28 7f 80 00 00 00 00
+agree        agree        {disp32} vmovdqu32 (%rax), %zmm0                 enc 62 f1 7e 48 6f 80 00 00 00 00  gnu 62 f1 7e 48 6f 80 00 00 00 00  llvm 62 f1 7e 48 6f 80 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm0, (%rax)                 enc 62 f1 7e 48 7f 80 00 00 00 00  gnu 62 f1 7e 48 7f 80 00 00 00 00  llvm 62 f1 7e 48 7f 80 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (%rax), %zmm0                 enc 62 f1 7d 48 6f 80 00 00 00 00  gnu 62 f1 7d 48 6f 80 00 00 00 00  llvm 62 f1 7d 48 6f 80 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm0, (%rax)                 enc 62 f1 7d 48 7f 80 00 00 00 00  gnu 62 f1 7d 48 7f 80 00 00 00 00  llvm 62 f1 7d 48 7f 80 00 00 00 00
+agree        agree        {disp32} vmovdqu32 127(%rax), %xmm7              enc 62 f1 7e 08 6f b8 7f 00 00 00  gnu 62 f1 7e 08 6f b8 7f 00 00 00  llvm 62 f1 7e 08 6f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm7, 127(%rax)              enc 62 f1 7e 08 7f b8 7f 00 00 00  gnu 62 f1 7e 08 7f b8 7f 00 00 00  llvm 62 f1 7e 08 7f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 127(%rax), %xmm7              enc 62 f1 7d 08 6f b8 7f 00 00 00  gnu 62 f1 7d 08 6f b8 7f 00 00 00  llvm 62 f1 7d 08 6f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm7, 127(%rax)              enc 62 f1 7d 08 7f b8 7f 00 00 00  gnu 62 f1 7d 08 7f b8 7f 00 00 00  llvm 62 f1 7d 08 7f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 127(%rax), %ymm7              enc 62 f1 7e 28 6f b8 7f 00 00 00  gnu 62 f1 7e 28 6f b8 7f 00 00 00  llvm 62 f1 7e 28 6f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm7, 127(%rax)              enc 62 f1 7e 28 7f b8 7f 00 00 00  gnu 62 f1 7e 28 7f b8 7f 00 00 00  llvm 62 f1 7e 28 7f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 127(%rax), %ymm7              enc 62 f1 7d 28 6f b8 7f 00 00 00  gnu 62 f1 7d 28 6f b8 7f 00 00 00  llvm 62 f1 7d 28 6f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm7, 127(%rax)              enc 62 f1 7d 28 7f b8 7f 00 00 00  gnu 62 f1 7d 28 7f b8 7f 00 00 00  llvm 62 f1 7d 28 7f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 127(%rax), %zmm7              enc 62 f1 7e 48 6f b8 7f 00 00 00  gnu 62 f1 7e 48 6f b8 7f 00 00 00  llvm 62 f1 7e 48 6f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm7, 127(%rax)              enc 62 f1 7e 48 7f b8 7f 00 00 00  gnu 62 f1 7e 48 7f b8 7f 00 00 00  llvm 62 f1 7e 48 7f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 127(%rax), %zmm7              enc 62 f1 7d 48 6f b8 7f 00 00 00  gnu 62 f1 7d 48 6f b8 7f 00 00 00  llvm 62 f1 7d 48 6f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm7, 127(%rax)              enc 62 f1 7d 48 7f b8 7f 00 00 00  gnu 62 f1 7d 48 7f b8 7f 00 00 00  llvm 62 f1 7d 48 7f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 8(%rcx), %xmm14               enc 62 71 7e 08 6f b1 08 00 00 00  gnu 62 71 7e 08 6f b1 08 00 00 00  llvm 62 71 7e 08 6f b1 08 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm14, 8(%rcx)               enc 62 71 7e 08 7f b1 08 00 00 00  gnu 62 71 7e 08 7f b1 08 00 00 00  llvm 62 71 7e 08 7f b1 08 00 00 00
+agree        agree        {disp32} vmovdqa32 8(%rcx), %xmm14               enc 62 71 7d 08 6f b1 08 00 00 00  gnu 62 71 7d 08 6f b1 08 00 00 00  llvm 62 71 7d 08 6f b1 08 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm14, 8(%rcx)               enc 62 71 7d 08 7f b1 08 00 00 00  gnu 62 71 7d 08 7f b1 08 00 00 00  llvm 62 71 7d 08 7f b1 08 00 00 00
+agree        agree        {disp32} vmovdqu32 8(%rcx), %ymm14               enc 62 71 7e 28 6f b1 08 00 00 00  gnu 62 71 7e 28 6f b1 08 00 00 00  llvm 62 71 7e 28 6f b1 08 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm14, 8(%rcx)               enc 62 71 7e 28 7f b1 08 00 00 00  gnu 62 71 7e 28 7f b1 08 00 00 00  llvm 62 71 7e 28 7f b1 08 00 00 00
+agree        agree        {disp32} vmovdqa32 8(%rcx), %ymm14               enc 62 71 7d 28 6f b1 08 00 00 00  gnu 62 71 7d 28 6f b1 08 00 00 00  llvm 62 71 7d 28 6f b1 08 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm14, 8(%rcx)               enc 62 71 7d 28 7f b1 08 00 00 00  gnu 62 71 7d 28 7f b1 08 00 00 00  llvm 62 71 7d 28 7f b1 08 00 00 00
+agree        agree        {disp32} vmovdqu32 8(%rcx), %zmm14               enc 62 71 7e 48 6f b1 08 00 00 00  gnu 62 71 7e 48 6f b1 08 00 00 00  llvm 62 71 7e 48 6f b1 08 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm14, 8(%rcx)               enc 62 71 7e 48 7f b1 08 00 00 00  gnu 62 71 7e 48 7f b1 08 00 00 00  llvm 62 71 7e 48 7f b1 08 00 00 00
+agree        agree        {disp32} vmovdqa32 8(%rcx), %zmm14               enc 62 71 7d 48 6f b1 08 00 00 00  gnu 62 71 7d 48 6f b1 08 00 00 00  llvm 62 71 7d 48 6f b1 08 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm14, 8(%rcx)               enc 62 71 7d 48 7f b1 08 00 00 00  gnu 62 71 7d 48 7f b1 08 00 00 00  llvm 62 71 7d 48 7f b1 08 00 00 00
+agree        agree        {disp32} vmovdqu32 128(%rcx), %xmm21             enc 62 e1 7e 08 6f a9 80 00 00 00  gnu 62 e1 7e 08 6f a9 80 00 00 00  llvm 62 e1 7e 08 6f a9 80 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm21, 128(%rcx)             enc 62 e1 7e 08 7f a9 80 00 00 00  gnu 62 e1 7e 08 7f a9 80 00 00 00  llvm 62 e1 7e 08 7f a9 80 00 00 00
+agree        agree        {disp32} vmovdqa32 128(%rcx), %xmm21             enc 62 e1 7d 08 6f a9 80 00 00 00  gnu 62 e1 7d 08 6f a9 80 00 00 00  llvm 62 e1 7d 08 6f a9 80 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm21, 128(%rcx)             enc 62 e1 7d 08 7f a9 80 00 00 00  gnu 62 e1 7d 08 7f a9 80 00 00 00  llvm 62 e1 7d 08 7f a9 80 00 00 00
+agree        agree        {disp32} vmovdqu32 128(%rcx), %ymm21             enc 62 e1 7e 28 6f a9 80 00 00 00  gnu 62 e1 7e 28 6f a9 80 00 00 00  llvm 62 e1 7e 28 6f a9 80 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm21, 128(%rcx)             enc 62 e1 7e 28 7f a9 80 00 00 00  gnu 62 e1 7e 28 7f a9 80 00 00 00  llvm 62 e1 7e 28 7f a9 80 00 00 00
+agree        agree        {disp32} vmovdqa32 128(%rcx), %ymm21             enc 62 e1 7d 28 6f a9 80 00 00 00  gnu 62 e1 7d 28 6f a9 80 00 00 00  llvm 62 e1 7d 28 6f a9 80 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm21, 128(%rcx)             enc 62 e1 7d 28 7f a9 80 00 00 00  gnu 62 e1 7d 28 7f a9 80 00 00 00  llvm 62 e1 7d 28 7f a9 80 00 00 00
+agree        agree        {disp32} vmovdqu32 128(%rcx), %zmm21             enc 62 e1 7e 48 6f a9 80 00 00 00  gnu 62 e1 7e 48 6f a9 80 00 00 00  llvm 62 e1 7e 48 6f a9 80 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm21, 128(%rcx)             enc 62 e1 7e 48 7f a9 80 00 00 00  gnu 62 e1 7e 48 7f a9 80 00 00 00  llvm 62 e1 7e 48 7f a9 80 00 00 00
+agree        agree        {disp32} vmovdqa32 128(%rcx), %zmm21             enc 62 e1 7d 48 6f a9 80 00 00 00  gnu 62 e1 7d 48 6f a9 80 00 00 00  llvm 62 e1 7d 48 6f a9 80 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm21, 128(%rcx)             enc 62 e1 7d 48 7f a9 80 00 00 00  gnu 62 e1 7d 48 7f a9 80 00 00 00  llvm 62 e1 7d 48 7f a9 80 00 00 00
+agree        agree        {disp32} vmovdqu32 -128(%rdx), %xmm28            enc 62 61 7e 08 6f a2 80 ff ff ff  gnu 62 61 7e 08 6f a2 80 ff ff ff  llvm 62 61 7e 08 6f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 %xmm28, -128(%rdx)            enc 62 61 7e 08 7f a2 80 ff ff ff  gnu 62 61 7e 08 7f a2 80 ff ff ff  llvm 62 61 7e 08 7f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 -128(%rdx), %xmm28            enc 62 61 7d 08 6f a2 80 ff ff ff  gnu 62 61 7d 08 6f a2 80 ff ff ff  llvm 62 61 7d 08 6f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 %xmm28, -128(%rdx)            enc 62 61 7d 08 7f a2 80 ff ff ff  gnu 62 61 7d 08 7f a2 80 ff ff ff  llvm 62 61 7d 08 7f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 -128(%rdx), %ymm28            enc 62 61 7e 28 6f a2 80 ff ff ff  gnu 62 61 7e 28 6f a2 80 ff ff ff  llvm 62 61 7e 28 6f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 %ymm28, -128(%rdx)            enc 62 61 7e 28 7f a2 80 ff ff ff  gnu 62 61 7e 28 7f a2 80 ff ff ff  llvm 62 61 7e 28 7f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 -128(%rdx), %ymm28            enc 62 61 7d 28 6f a2 80 ff ff ff  gnu 62 61 7d 28 6f a2 80 ff ff ff  llvm 62 61 7d 28 6f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 %ymm28, -128(%rdx)            enc 62 61 7d 28 7f a2 80 ff ff ff  gnu 62 61 7d 28 7f a2 80 ff ff ff  llvm 62 61 7d 28 7f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 -128(%rdx), %zmm28            enc 62 61 7e 48 6f a2 80 ff ff ff  gnu 62 61 7e 48 6f a2 80 ff ff ff  llvm 62 61 7e 48 6f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 %zmm28, -128(%rdx)            enc 62 61 7e 48 7f a2 80 ff ff ff  gnu 62 61 7e 48 7f a2 80 ff ff ff  llvm 62 61 7e 48 7f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 -128(%rdx), %zmm28            enc 62 61 7d 48 6f a2 80 ff ff ff  gnu 62 61 7d 48 6f a2 80 ff ff ff  llvm 62 61 7d 48 6f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 %zmm28, -128(%rdx)            enc 62 61 7d 48 7f a2 80 ff ff ff  gnu 62 61 7d 48 7f a2 80 ff ff ff  llvm 62 61 7d 48 7f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 -129(%rdx), %xmm3             enc 62 f1 7e 08 6f 9a 7f ff ff ff  gnu 62 f1 7e 08 6f 9a 7f ff ff ff  llvm 62 f1 7e 08 6f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 %xmm3, -129(%rdx)             enc 62 f1 7e 08 7f 9a 7f ff ff ff  gnu 62 f1 7e 08 7f 9a 7f ff ff ff  llvm 62 f1 7e 08 7f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 -129(%rdx), %xmm3             enc 62 f1 7d 08 6f 9a 7f ff ff ff  gnu 62 f1 7d 08 6f 9a 7f ff ff ff  llvm 62 f1 7d 08 6f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 %xmm3, -129(%rdx)             enc 62 f1 7d 08 7f 9a 7f ff ff ff  gnu 62 f1 7d 08 7f 9a 7f ff ff ff  llvm 62 f1 7d 08 7f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 -129(%rdx), %ymm3             enc 62 f1 7e 28 6f 9a 7f ff ff ff  gnu 62 f1 7e 28 6f 9a 7f ff ff ff  llvm 62 f1 7e 28 6f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 %ymm3, -129(%rdx)             enc 62 f1 7e 28 7f 9a 7f ff ff ff  gnu 62 f1 7e 28 7f 9a 7f ff ff ff  llvm 62 f1 7e 28 7f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 -129(%rdx), %ymm3             enc 62 f1 7d 28 6f 9a 7f ff ff ff  gnu 62 f1 7d 28 6f 9a 7f ff ff ff  llvm 62 f1 7d 28 6f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 %ymm3, -129(%rdx)             enc 62 f1 7d 28 7f 9a 7f ff ff ff  gnu 62 f1 7d 28 7f 9a 7f ff ff ff  llvm 62 f1 7d 28 7f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 -129(%rdx), %zmm3             enc 62 f1 7e 48 6f 9a 7f ff ff ff  gnu 62 f1 7e 48 6f 9a 7f ff ff ff  llvm 62 f1 7e 48 6f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 %zmm3, -129(%rdx)             enc 62 f1 7e 48 7f 9a 7f ff ff ff  gnu 62 f1 7e 48 7f 9a 7f ff ff ff  llvm 62 f1 7e 48 7f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 -129(%rdx), %zmm3             enc 62 f1 7d 48 6f 9a 7f ff ff ff  gnu 62 f1 7d 48 6f 9a 7f ff ff ff  llvm 62 f1 7d 48 6f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 %zmm3, -129(%rdx)             enc 62 f1 7d 48 7f 9a 7f ff ff ff  gnu 62 f1 7d 48 7f 9a 7f ff ff ff  llvm 62 f1 7d 48 7f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 127(%rbx), %xmm10             enc 62 71 7e 08 6f 93 7f 00 00 00  gnu 62 71 7e 08 6f 93 7f 00 00 00  llvm 62 71 7e 08 6f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm10, 127(%rbx)             enc 62 71 7e 08 7f 93 7f 00 00 00  gnu 62 71 7e 08 7f 93 7f 00 00 00  llvm 62 71 7e 08 7f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 127(%rbx), %xmm10             enc 62 71 7d 08 6f 93 7f 00 00 00  gnu 62 71 7d 08 6f 93 7f 00 00 00  llvm 62 71 7d 08 6f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm10, 127(%rbx)             enc 62 71 7d 08 7f 93 7f 00 00 00  gnu 62 71 7d 08 7f 93 7f 00 00 00  llvm 62 71 7d 08 7f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 127(%rbx), %ymm10             enc 62 71 7e 28 6f 93 7f 00 00 00  gnu 62 71 7e 28 6f 93 7f 00 00 00  llvm 62 71 7e 28 6f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm10, 127(%rbx)             enc 62 71 7e 28 7f 93 7f 00 00 00  gnu 62 71 7e 28 7f 93 7f 00 00 00  llvm 62 71 7e 28 7f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 127(%rbx), %ymm10             enc 62 71 7d 28 6f 93 7f 00 00 00  gnu 62 71 7d 28 6f 93 7f 00 00 00  llvm 62 71 7d 28 6f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm10, 127(%rbx)             enc 62 71 7d 28 7f 93 7f 00 00 00  gnu 62 71 7d 28 7f 93 7f 00 00 00  llvm 62 71 7d 28 7f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 127(%rbx), %zmm10             enc 62 71 7e 48 6f 93 7f 00 00 00  gnu 62 71 7e 48 6f 93 7f 00 00 00  llvm 62 71 7e 48 6f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm10, 127(%rbx)             enc 62 71 7e 48 7f 93 7f 00 00 00  gnu 62 71 7e 48 7f 93 7f 00 00 00  llvm 62 71 7e 48 7f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 127(%rbx), %zmm10             enc 62 71 7d 48 6f 93 7f 00 00 00  gnu 62 71 7d 48 6f 93 7f 00 00 00  llvm 62 71 7d 48 6f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm10, 127(%rbx)             enc 62 71 7d 48 7f 93 7f 00 00 00  gnu 62 71 7d 48 7f 93 7f 00 00 00  llvm 62 71 7d 48 7f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 305419896(%rbx), %xmm17       enc 62 e1 7e 08 6f 8b 78 56 34 12  gnu 62 e1 7e 08 6f 8b 78 56 34 12  llvm 62 e1 7e 08 6f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqu32 %xmm17, 305419896(%rbx)       enc 62 e1 7e 08 7f 8b 78 56 34 12  gnu 62 e1 7e 08 7f 8b 78 56 34 12  llvm 62 e1 7e 08 7f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqa32 305419896(%rbx), %xmm17       enc 62 e1 7d 08 6f 8b 78 56 34 12  gnu 62 e1 7d 08 6f 8b 78 56 34 12  llvm 62 e1 7d 08 6f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqa32 %xmm17, 305419896(%rbx)       enc 62 e1 7d 08 7f 8b 78 56 34 12  gnu 62 e1 7d 08 7f 8b 78 56 34 12  llvm 62 e1 7d 08 7f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqu32 305419896(%rbx), %ymm17       enc 62 e1 7e 28 6f 8b 78 56 34 12  gnu 62 e1 7e 28 6f 8b 78 56 34 12  llvm 62 e1 7e 28 6f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqu32 %ymm17, 305419896(%rbx)       enc 62 e1 7e 28 7f 8b 78 56 34 12  gnu 62 e1 7e 28 7f 8b 78 56 34 12  llvm 62 e1 7e 28 7f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqa32 305419896(%rbx), %ymm17       enc 62 e1 7d 28 6f 8b 78 56 34 12  gnu 62 e1 7d 28 6f 8b 78 56 34 12  llvm 62 e1 7d 28 6f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqa32 %ymm17, 305419896(%rbx)       enc 62 e1 7d 28 7f 8b 78 56 34 12  gnu 62 e1 7d 28 7f 8b 78 56 34 12  llvm 62 e1 7d 28 7f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqu32 305419896(%rbx), %zmm17       enc 62 e1 7e 48 6f 8b 78 56 34 12  gnu 62 e1 7e 48 6f 8b 78 56 34 12  llvm 62 e1 7e 48 6f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqu32 %zmm17, 305419896(%rbx)       enc 62 e1 7e 48 7f 8b 78 56 34 12  gnu 62 e1 7e 48 7f 8b 78 56 34 12  llvm 62 e1 7e 48 7f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqa32 305419896(%rbx), %zmm17       enc 62 e1 7d 48 6f 8b 78 56 34 12  gnu 62 e1 7d 48 6f 8b 78 56 34 12  llvm 62 e1 7d 48 6f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqa32 %zmm17, 305419896(%rbx)       enc 62 e1 7d 48 7f 8b 78 56 34 12  gnu 62 e1 7d 48 7f 8b 78 56 34 12  llvm 62 e1 7d 48 7f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqu32 128(%rsp), %xmm24             enc 62 61 7e 08 6f 84 24 80 00 00 00 gnu 62 61 7e 08 6f 84 24 80 00 00 00 llvm 62 61 7e 08 6f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm24, 128(%rsp)             enc 62 61 7e 08 7f 84 24 80 00 00 00 gnu 62 61 7e 08 7f 84 24 80 00 00 00 llvm 62 61 7e 08 7f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqa32 128(%rsp), %xmm24             enc 62 61 7d 08 6f 84 24 80 00 00 00 gnu 62 61 7d 08 6f 84 24 80 00 00 00 llvm 62 61 7d 08 6f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm24, 128(%rsp)             enc 62 61 7d 08 7f 84 24 80 00 00 00 gnu 62 61 7d 08 7f 84 24 80 00 00 00 llvm 62 61 7d 08 7f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqu32 128(%rsp), %ymm24             enc 62 61 7e 28 6f 84 24 80 00 00 00 gnu 62 61 7e 28 6f 84 24 80 00 00 00 llvm 62 61 7e 28 6f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm24, 128(%rsp)             enc 62 61 7e 28 7f 84 24 80 00 00 00 gnu 62 61 7e 28 7f 84 24 80 00 00 00 llvm 62 61 7e 28 7f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqa32 128(%rsp), %ymm24             enc 62 61 7d 28 6f 84 24 80 00 00 00 gnu 62 61 7d 28 6f 84 24 80 00 00 00 llvm 62 61 7d 28 6f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm24, 128(%rsp)             enc 62 61 7d 28 7f 84 24 80 00 00 00 gnu 62 61 7d 28 7f 84 24 80 00 00 00 llvm 62 61 7d 28 7f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqu32 128(%rsp), %zmm24             enc 62 61 7e 48 6f 84 24 80 00 00 00 gnu 62 61 7e 48 6f 84 24 80 00 00 00 llvm 62 61 7e 48 6f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm24, 128(%rsp)             enc 62 61 7e 48 7f 84 24 80 00 00 00 gnu 62 61 7e 48 7f 84 24 80 00 00 00 llvm 62 61 7e 48 7f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqa32 128(%rsp), %zmm24             enc 62 61 7d 48 6f 84 24 80 00 00 00 gnu 62 61 7d 48 6f 84 24 80 00 00 00 llvm 62 61 7d 48 6f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm24, 128(%rsp)             enc 62 61 7d 48 7f 84 24 80 00 00 00 gnu 62 61 7d 48 7f 84 24 80 00 00 00 llvm 62 61 7d 48 7f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqu32 -2147483648(%rsp), %xmm31     enc 62 61 7e 08 6f bc 24 00 00 00 80 gnu 62 61 7e 08 6f bc 24 00 00 00 80 llvm 62 61 7e 08 6f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqu32 %xmm31, -2147483648(%rsp)     enc 62 61 7e 08 7f bc 24 00 00 00 80 gnu 62 61 7e 08 7f bc 24 00 00 00 80 llvm 62 61 7e 08 7f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqa32 -2147483648(%rsp), %xmm31     enc 62 61 7d 08 6f bc 24 00 00 00 80 gnu 62 61 7d 08 6f bc 24 00 00 00 80 llvm 62 61 7d 08 6f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqa32 %xmm31, -2147483648(%rsp)     enc 62 61 7d 08 7f bc 24 00 00 00 80 gnu 62 61 7d 08 7f bc 24 00 00 00 80 llvm 62 61 7d 08 7f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqu32 -2147483648(%rsp), %ymm31     enc 62 61 7e 28 6f bc 24 00 00 00 80 gnu 62 61 7e 28 6f bc 24 00 00 00 80 llvm 62 61 7e 28 6f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqu32 %ymm31, -2147483648(%rsp)     enc 62 61 7e 28 7f bc 24 00 00 00 80 gnu 62 61 7e 28 7f bc 24 00 00 00 80 llvm 62 61 7e 28 7f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqa32 -2147483648(%rsp), %ymm31     enc 62 61 7d 28 6f bc 24 00 00 00 80 gnu 62 61 7d 28 6f bc 24 00 00 00 80 llvm 62 61 7d 28 6f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqa32 %ymm31, -2147483648(%rsp)     enc 62 61 7d 28 7f bc 24 00 00 00 80 gnu 62 61 7d 28 7f bc 24 00 00 00 80 llvm 62 61 7d 28 7f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqu32 -2147483648(%rsp), %zmm31     enc 62 61 7e 48 6f bc 24 00 00 00 80 gnu 62 61 7e 48 6f bc 24 00 00 00 80 llvm 62 61 7e 48 6f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqu32 %zmm31, -2147483648(%rsp)     enc 62 61 7e 48 7f bc 24 00 00 00 80 gnu 62 61 7e 48 7f bc 24 00 00 00 80 llvm 62 61 7e 48 7f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqa32 -2147483648(%rsp), %zmm31     enc 62 61 7d 48 6f bc 24 00 00 00 80 gnu 62 61 7d 48 6f bc 24 00 00 00 80 llvm 62 61 7d 48 6f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqa32 %zmm31, -2147483648(%rsp)     enc 62 61 7d 48 7f bc 24 00 00 00 80 gnu 62 61 7d 48 7f bc 24 00 00 00 80 llvm 62 61 7d 48 7f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqu32 -129(%rbp), %xmm6             enc 62 f1 7e 08 6f b5 7f ff ff ff  gnu 62 f1 7e 08 6f b5 7f ff ff ff  llvm 62 f1 7e 08 6f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 %xmm6, -129(%rbp)             enc 62 f1 7e 08 7f b5 7f ff ff ff  gnu 62 f1 7e 08 7f b5 7f ff ff ff  llvm 62 f1 7e 08 7f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 -129(%rbp), %xmm6             enc 62 f1 7d 08 6f b5 7f ff ff ff  gnu 62 f1 7d 08 6f b5 7f ff ff ff  llvm 62 f1 7d 08 6f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 %xmm6, -129(%rbp)             enc 62 f1 7d 08 7f b5 7f ff ff ff  gnu 62 f1 7d 08 7f b5 7f ff ff ff  llvm 62 f1 7d 08 7f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 -129(%rbp), %ymm6             enc 62 f1 7e 28 6f b5 7f ff ff ff  gnu 62 f1 7e 28 6f b5 7f ff ff ff  llvm 62 f1 7e 28 6f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 %ymm6, -129(%rbp)             enc 62 f1 7e 28 7f b5 7f ff ff ff  gnu 62 f1 7e 28 7f b5 7f ff ff ff  llvm 62 f1 7e 28 7f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 -129(%rbp), %ymm6             enc 62 f1 7d 28 6f b5 7f ff ff ff  gnu 62 f1 7d 28 6f b5 7f ff ff ff  llvm 62 f1 7d 28 6f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 %ymm6, -129(%rbp)             enc 62 f1 7d 28 7f b5 7f ff ff ff  gnu 62 f1 7d 28 7f b5 7f ff ff ff  llvm 62 f1 7d 28 7f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 -129(%rbp), %zmm6             enc 62 f1 7e 48 6f b5 7f ff ff ff  gnu 62 f1 7e 48 6f b5 7f ff ff ff  llvm 62 f1 7e 48 6f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 %zmm6, -129(%rbp)             enc 62 f1 7e 48 7f b5 7f ff ff ff  gnu 62 f1 7e 48 7f b5 7f ff ff ff  llvm 62 f1 7e 48 7f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 -129(%rbp), %zmm6             enc 62 f1 7d 48 6f b5 7f ff ff ff  gnu 62 f1 7d 48 6f b5 7f ff ff ff  llvm 62 f1 7d 48 6f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 %zmm6, -129(%rbp)             enc 62 f1 7d 48 7f b5 7f ff ff ff  gnu 62 f1 7d 48 7f b5 7f ff ff ff  llvm 62 f1 7d 48 7f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 (%rbp), %xmm13                enc 62 71 7e 08 6f ad 00 00 00 00  gnu 62 71 7e 08 6f ad 00 00 00 00  llvm 62 71 7e 08 6f ad 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm13, (%rbp)                enc 62 71 7e 08 7f ad 00 00 00 00  gnu 62 71 7e 08 7f ad 00 00 00 00  llvm 62 71 7e 08 7f ad 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (%rbp), %xmm13                enc 62 71 7d 08 6f ad 00 00 00 00  gnu 62 71 7d 08 6f ad 00 00 00 00  llvm 62 71 7d 08 6f ad 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm13, (%rbp)                enc 62 71 7d 08 7f ad 00 00 00 00  gnu 62 71 7d 08 7f ad 00 00 00 00  llvm 62 71 7d 08 7f ad 00 00 00 00
+agree        agree        {disp32} vmovdqu32 (%rbp), %ymm13                enc 62 71 7e 28 6f ad 00 00 00 00  gnu 62 71 7e 28 6f ad 00 00 00 00  llvm 62 71 7e 28 6f ad 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm13, (%rbp)                enc 62 71 7e 28 7f ad 00 00 00 00  gnu 62 71 7e 28 7f ad 00 00 00 00  llvm 62 71 7e 28 7f ad 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (%rbp), %ymm13                enc 62 71 7d 28 6f ad 00 00 00 00  gnu 62 71 7d 28 6f ad 00 00 00 00  llvm 62 71 7d 28 6f ad 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm13, (%rbp)                enc 62 71 7d 28 7f ad 00 00 00 00  gnu 62 71 7d 28 7f ad 00 00 00 00  llvm 62 71 7d 28 7f ad 00 00 00 00
+agree        agree        {disp32} vmovdqu32 (%rbp), %zmm13                enc 62 71 7e 48 6f ad 00 00 00 00  gnu 62 71 7e 48 6f ad 00 00 00 00  llvm 62 71 7e 48 6f ad 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm13, (%rbp)                enc 62 71 7e 48 7f ad 00 00 00 00  gnu 62 71 7e 48 7f ad 00 00 00 00  llvm 62 71 7e 48 7f ad 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (%rbp), %zmm13                enc 62 71 7d 48 6f ad 00 00 00 00  gnu 62 71 7d 48 6f ad 00 00 00 00  llvm 62 71 7d 48 6f ad 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm13, (%rbp)                enc 62 71 7d 48 7f ad 00 00 00 00  gnu 62 71 7d 48 7f ad 00 00 00 00  llvm 62 71 7d 48 7f ad 00 00 00 00
+agree        agree        {disp32} vmovdqu32 305419896(%rsi), %xmm20       enc 62 e1 7e 08 6f a6 78 56 34 12  gnu 62 e1 7e 08 6f a6 78 56 34 12  llvm 62 e1 7e 08 6f a6 78 56 34 12
+agree        agree        {disp32} vmovdqu32 %xmm20, 305419896(%rsi)       enc 62 e1 7e 08 7f a6 78 56 34 12  gnu 62 e1 7e 08 7f a6 78 56 34 12  llvm 62 e1 7e 08 7f a6 78 56 34 12
+agree        agree        {disp32} vmovdqa32 305419896(%rsi), %xmm20       enc 62 e1 7d 08 6f a6 78 56 34 12  gnu 62 e1 7d 08 6f a6 78 56 34 12  llvm 62 e1 7d 08 6f a6 78 56 34 12
+agree        agree        {disp32} vmovdqa32 %xmm20, 305419896(%rsi)       enc 62 e1 7d 08 7f a6 78 56 34 12  gnu 62 e1 7d 08 7f a6 78 56 34 12  llvm 62 e1 7d 08 7f a6 78 56 34 12
+agree        agree        {disp32} vmovdqu32 305419896(%rsi), %ymm20       enc 62 e1 7e 28 6f a6 78 56 34 12  gnu 62 e1 7e 28 6f a6 78 56 34 12  llvm 62 e1 7e 28 6f a6 78 56 34 12
+agree        agree        {disp32} vmovdqu32 %ymm20, 305419896(%rsi)       enc 62 e1 7e 28 7f a6 78 56 34 12  gnu 62 e1 7e 28 7f a6 78 56 34 12  llvm 62 e1 7e 28 7f a6 78 56 34 12
+agree        agree        {disp32} vmovdqa32 305419896(%rsi), %ymm20       enc 62 e1 7d 28 6f a6 78 56 34 12  gnu 62 e1 7d 28 6f a6 78 56 34 12  llvm 62 e1 7d 28 6f a6 78 56 34 12
+agree        agree        {disp32} vmovdqa32 %ymm20, 305419896(%rsi)       enc 62 e1 7d 28 7f a6 78 56 34 12  gnu 62 e1 7d 28 7f a6 78 56 34 12  llvm 62 e1 7d 28 7f a6 78 56 34 12
+agree        agree        {disp32} vmovdqu32 305419896(%rsi), %zmm20       enc 62 e1 7e 48 6f a6 78 56 34 12  gnu 62 e1 7e 48 6f a6 78 56 34 12  llvm 62 e1 7e 48 6f a6 78 56 34 12
+agree        agree        {disp32} vmovdqu32 %zmm20, 305419896(%rsi)       enc 62 e1 7e 48 7f a6 78 56 34 12  gnu 62 e1 7e 48 7f a6 78 56 34 12  llvm 62 e1 7e 48 7f a6 78 56 34 12
+agree        agree        {disp32} vmovdqa32 305419896(%rsi), %zmm20       enc 62 e1 7d 48 6f a6 78 56 34 12  gnu 62 e1 7d 48 6f a6 78 56 34 12  llvm 62 e1 7d 48 6f a6 78 56 34 12
+agree        agree        {disp32} vmovdqa32 %zmm20, 305419896(%rsi)       enc 62 e1 7d 48 7f a6 78 56 34 12  gnu 62 e1 7d 48 7f a6 78 56 34 12  llvm 62 e1 7d 48 7f a6 78 56 34 12
+agree        agree        {disp32} vmovdqu32 8(%rsi), %xmm27               enc 62 61 7e 08 6f 9e 08 00 00 00  gnu 62 61 7e 08 6f 9e 08 00 00 00  llvm 62 61 7e 08 6f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm27, 8(%rsi)               enc 62 61 7e 08 7f 9e 08 00 00 00  gnu 62 61 7e 08 7f 9e 08 00 00 00  llvm 62 61 7e 08 7f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqa32 8(%rsi), %xmm27               enc 62 61 7d 08 6f 9e 08 00 00 00  gnu 62 61 7d 08 6f 9e 08 00 00 00  llvm 62 61 7d 08 6f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm27, 8(%rsi)               enc 62 61 7d 08 7f 9e 08 00 00 00  gnu 62 61 7d 08 7f 9e 08 00 00 00  llvm 62 61 7d 08 7f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqu32 8(%rsi), %ymm27               enc 62 61 7e 28 6f 9e 08 00 00 00  gnu 62 61 7e 28 6f 9e 08 00 00 00  llvm 62 61 7e 28 6f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm27, 8(%rsi)               enc 62 61 7e 28 7f 9e 08 00 00 00  gnu 62 61 7e 28 7f 9e 08 00 00 00  llvm 62 61 7e 28 7f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqa32 8(%rsi), %ymm27               enc 62 61 7d 28 6f 9e 08 00 00 00  gnu 62 61 7d 28 6f 9e 08 00 00 00  llvm 62 61 7d 28 6f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm27, 8(%rsi)               enc 62 61 7d 28 7f 9e 08 00 00 00  gnu 62 61 7d 28 7f 9e 08 00 00 00  llvm 62 61 7d 28 7f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqu32 8(%rsi), %zmm27               enc 62 61 7e 48 6f 9e 08 00 00 00  gnu 62 61 7e 48 6f 9e 08 00 00 00  llvm 62 61 7e 48 6f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm27, 8(%rsi)               enc 62 61 7e 48 7f 9e 08 00 00 00  gnu 62 61 7e 48 7f 9e 08 00 00 00  llvm 62 61 7e 48 7f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqa32 8(%rsi), %zmm27               enc 62 61 7d 48 6f 9e 08 00 00 00  gnu 62 61 7d 48 6f 9e 08 00 00 00  llvm 62 61 7d 48 6f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm27, 8(%rsi)               enc 62 61 7d 48 7f 9e 08 00 00 00  gnu 62 61 7d 48 7f 9e 08 00 00 00  llvm 62 61 7d 48 7f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqu32 -2147483648(%rdi), %xmm2      enc 62 f1 7e 08 6f 97 00 00 00 80  gnu 62 f1 7e 08 6f 97 00 00 00 80  llvm 62 f1 7e 08 6f 97 00 00 00 80
+agree        agree        {disp32} vmovdqu32 %xmm2, -2147483648(%rdi)      enc 62 f1 7e 08 7f 97 00 00 00 80  gnu 62 f1 7e 08 7f 97 00 00 00 80  llvm 62 f1 7e 08 7f 97 00 00 00 80
+agree        agree        {disp32} vmovdqa32 -2147483648(%rdi), %xmm2      enc 62 f1 7d 08 6f 97 00 00 00 80  gnu 62 f1 7d 08 6f 97 00 00 00 80  llvm 62 f1 7d 08 6f 97 00 00 00 80
+agree        agree        {disp32} vmovdqa32 %xmm2, -2147483648(%rdi)      enc 62 f1 7d 08 7f 97 00 00 00 80  gnu 62 f1 7d 08 7f 97 00 00 00 80  llvm 62 f1 7d 08 7f 97 00 00 00 80
+agree        agree        {disp32} vmovdqu32 -2147483648(%rdi), %ymm2      enc 62 f1 7e 28 6f 97 00 00 00 80  gnu 62 f1 7e 28 6f 97 00 00 00 80  llvm 62 f1 7e 28 6f 97 00 00 00 80
+agree        agree        {disp32} vmovdqu32 %ymm2, -2147483648(%rdi)      enc 62 f1 7e 28 7f 97 00 00 00 80  gnu 62 f1 7e 28 7f 97 00 00 00 80  llvm 62 f1 7e 28 7f 97 00 00 00 80
+agree        agree        {disp32} vmovdqa32 -2147483648(%rdi), %ymm2      enc 62 f1 7d 28 6f 97 00 00 00 80  gnu 62 f1 7d 28 6f 97 00 00 00 80  llvm 62 f1 7d 28 6f 97 00 00 00 80
+agree        agree        {disp32} vmovdqa32 %ymm2, -2147483648(%rdi)      enc 62 f1 7d 28 7f 97 00 00 00 80  gnu 62 f1 7d 28 7f 97 00 00 00 80  llvm 62 f1 7d 28 7f 97 00 00 00 80
+agree        agree        {disp32} vmovdqu32 -2147483648(%rdi), %zmm2      enc 62 f1 7e 48 6f 97 00 00 00 80  gnu 62 f1 7e 48 6f 97 00 00 00 80  llvm 62 f1 7e 48 6f 97 00 00 00 80
+agree        agree        {disp32} vmovdqu32 %zmm2, -2147483648(%rdi)      enc 62 f1 7e 48 7f 97 00 00 00 80  gnu 62 f1 7e 48 7f 97 00 00 00 80  llvm 62 f1 7e 48 7f 97 00 00 00 80
+agree        agree        {disp32} vmovdqa32 -2147483648(%rdi), %zmm2      enc 62 f1 7d 48 6f 97 00 00 00 80  gnu 62 f1 7d 48 6f 97 00 00 00 80  llvm 62 f1 7d 48 6f 97 00 00 00 80
+agree        agree        {disp32} vmovdqa32 %zmm2, -2147483648(%rdi)      enc 62 f1 7d 48 7f 97 00 00 00 80  gnu 62 f1 7d 48 7f 97 00 00 00 80  llvm 62 f1 7d 48 7f 97 00 00 00 80
+agree        agree        {disp32} vmovdqu32 -128(%rdi), %xmm9             enc 62 71 7e 08 6f 8f 80 ff ff ff  gnu 62 71 7e 08 6f 8f 80 ff ff ff  llvm 62 71 7e 08 6f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 %xmm9, -128(%rdi)             enc 62 71 7e 08 7f 8f 80 ff ff ff  gnu 62 71 7e 08 7f 8f 80 ff ff ff  llvm 62 71 7e 08 7f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 -128(%rdi), %xmm9             enc 62 71 7d 08 6f 8f 80 ff ff ff  gnu 62 71 7d 08 6f 8f 80 ff ff ff  llvm 62 71 7d 08 6f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 %xmm9, -128(%rdi)             enc 62 71 7d 08 7f 8f 80 ff ff ff  gnu 62 71 7d 08 7f 8f 80 ff ff ff  llvm 62 71 7d 08 7f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 -128(%rdi), %ymm9             enc 62 71 7e 28 6f 8f 80 ff ff ff  gnu 62 71 7e 28 6f 8f 80 ff ff ff  llvm 62 71 7e 28 6f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 %ymm9, -128(%rdi)             enc 62 71 7e 28 7f 8f 80 ff ff ff  gnu 62 71 7e 28 7f 8f 80 ff ff ff  llvm 62 71 7e 28 7f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 -128(%rdi), %ymm9             enc 62 71 7d 28 6f 8f 80 ff ff ff  gnu 62 71 7d 28 6f 8f 80 ff ff ff  llvm 62 71 7d 28 6f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 %ymm9, -128(%rdi)             enc 62 71 7d 28 7f 8f 80 ff ff ff  gnu 62 71 7d 28 7f 8f 80 ff ff ff  llvm 62 71 7d 28 7f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 -128(%rdi), %zmm9             enc 62 71 7e 48 6f 8f 80 ff ff ff  gnu 62 71 7e 48 6f 8f 80 ff ff ff  llvm 62 71 7e 48 6f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 %zmm9, -128(%rdi)             enc 62 71 7e 48 7f 8f 80 ff ff ff  gnu 62 71 7e 48 7f 8f 80 ff ff ff  llvm 62 71 7e 48 7f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 -128(%rdi), %zmm9             enc 62 71 7d 48 6f 8f 80 ff ff ff  gnu 62 71 7d 48 6f 8f 80 ff ff ff  llvm 62 71 7d 48 6f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 %zmm9, -128(%rdi)             enc 62 71 7d 48 7f 8f 80 ff ff ff  gnu 62 71 7d 48 7f 8f 80 ff ff ff  llvm 62 71 7d 48 7f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 (%r8), %xmm16                 enc 62 c1 7e 08 6f 80 00 00 00 00  gnu 62 c1 7e 08 6f 80 00 00 00 00  llvm 62 c1 7e 08 6f 80 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm16, (%r8)                 enc 62 c1 7e 08 7f 80 00 00 00 00  gnu 62 c1 7e 08 7f 80 00 00 00 00  llvm 62 c1 7e 08 7f 80 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (%r8), %xmm16                 enc 62 c1 7d 08 6f 80 00 00 00 00  gnu 62 c1 7d 08 6f 80 00 00 00 00  llvm 62 c1 7d 08 6f 80 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm16, (%r8)                 enc 62 c1 7d 08 7f 80 00 00 00 00  gnu 62 c1 7d 08 7f 80 00 00 00 00  llvm 62 c1 7d 08 7f 80 00 00 00 00
+agree        agree        {disp32} vmovdqu32 (%r8), %ymm16                 enc 62 c1 7e 28 6f 80 00 00 00 00  gnu 62 c1 7e 28 6f 80 00 00 00 00  llvm 62 c1 7e 28 6f 80 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm16, (%r8)                 enc 62 c1 7e 28 7f 80 00 00 00 00  gnu 62 c1 7e 28 7f 80 00 00 00 00  llvm 62 c1 7e 28 7f 80 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (%r8), %ymm16                 enc 62 c1 7d 28 6f 80 00 00 00 00  gnu 62 c1 7d 28 6f 80 00 00 00 00  llvm 62 c1 7d 28 6f 80 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm16, (%r8)                 enc 62 c1 7d 28 7f 80 00 00 00 00  gnu 62 c1 7d 28 7f 80 00 00 00 00  llvm 62 c1 7d 28 7f 80 00 00 00 00
+agree        agree        {disp32} vmovdqu32 (%r8), %zmm16                 enc 62 c1 7e 48 6f 80 00 00 00 00  gnu 62 c1 7e 48 6f 80 00 00 00 00  llvm 62 c1 7e 48 6f 80 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm16, (%r8)                 enc 62 c1 7e 48 7f 80 00 00 00 00  gnu 62 c1 7e 48 7f 80 00 00 00 00  llvm 62 c1 7e 48 7f 80 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (%r8), %zmm16                 enc 62 c1 7d 48 6f 80 00 00 00 00  gnu 62 c1 7d 48 6f 80 00 00 00 00  llvm 62 c1 7d 48 6f 80 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm16, (%r8)                 enc 62 c1 7d 48 7f 80 00 00 00 00  gnu 62 c1 7d 48 7f 80 00 00 00 00  llvm 62 c1 7d 48 7f 80 00 00 00 00
+agree        agree        {disp32} vmovdqu32 127(%r8), %xmm23              enc 62 c1 7e 08 6f b8 7f 00 00 00  gnu 62 c1 7e 08 6f b8 7f 00 00 00  llvm 62 c1 7e 08 6f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm23, 127(%r8)              enc 62 c1 7e 08 7f b8 7f 00 00 00  gnu 62 c1 7e 08 7f b8 7f 00 00 00  llvm 62 c1 7e 08 7f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 127(%r8), %xmm23              enc 62 c1 7d 08 6f b8 7f 00 00 00  gnu 62 c1 7d 08 6f b8 7f 00 00 00  llvm 62 c1 7d 08 6f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm23, 127(%r8)              enc 62 c1 7d 08 7f b8 7f 00 00 00  gnu 62 c1 7d 08 7f b8 7f 00 00 00  llvm 62 c1 7d 08 7f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 127(%r8), %ymm23              enc 62 c1 7e 28 6f b8 7f 00 00 00  gnu 62 c1 7e 28 6f b8 7f 00 00 00  llvm 62 c1 7e 28 6f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm23, 127(%r8)              enc 62 c1 7e 28 7f b8 7f 00 00 00  gnu 62 c1 7e 28 7f b8 7f 00 00 00  llvm 62 c1 7e 28 7f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 127(%r8), %ymm23              enc 62 c1 7d 28 6f b8 7f 00 00 00  gnu 62 c1 7d 28 6f b8 7f 00 00 00  llvm 62 c1 7d 28 6f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm23, 127(%r8)              enc 62 c1 7d 28 7f b8 7f 00 00 00  gnu 62 c1 7d 28 7f b8 7f 00 00 00  llvm 62 c1 7d 28 7f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 127(%r8), %zmm23              enc 62 c1 7e 48 6f b8 7f 00 00 00  gnu 62 c1 7e 48 6f b8 7f 00 00 00  llvm 62 c1 7e 48 6f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm23, 127(%r8)              enc 62 c1 7e 48 7f b8 7f 00 00 00  gnu 62 c1 7e 48 7f b8 7f 00 00 00  llvm 62 c1 7e 48 7f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 127(%r8), %zmm23              enc 62 c1 7d 48 6f b8 7f 00 00 00  gnu 62 c1 7d 48 6f b8 7f 00 00 00  llvm 62 c1 7d 48 6f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm23, 127(%r8)              enc 62 c1 7d 48 7f b8 7f 00 00 00  gnu 62 c1 7d 48 7f b8 7f 00 00 00  llvm 62 c1 7d 48 7f b8 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 8(%r9), %xmm30                enc 62 41 7e 08 6f b1 08 00 00 00  gnu 62 41 7e 08 6f b1 08 00 00 00  llvm 62 41 7e 08 6f b1 08 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm30, 8(%r9)                enc 62 41 7e 08 7f b1 08 00 00 00  gnu 62 41 7e 08 7f b1 08 00 00 00  llvm 62 41 7e 08 7f b1 08 00 00 00
+agree        agree        {disp32} vmovdqa32 8(%r9), %xmm30                enc 62 41 7d 08 6f b1 08 00 00 00  gnu 62 41 7d 08 6f b1 08 00 00 00  llvm 62 41 7d 08 6f b1 08 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm30, 8(%r9)                enc 62 41 7d 08 7f b1 08 00 00 00  gnu 62 41 7d 08 7f b1 08 00 00 00  llvm 62 41 7d 08 7f b1 08 00 00 00
+agree        agree        {disp32} vmovdqu32 8(%r9), %ymm30                enc 62 41 7e 28 6f b1 08 00 00 00  gnu 62 41 7e 28 6f b1 08 00 00 00  llvm 62 41 7e 28 6f b1 08 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm30, 8(%r9)                enc 62 41 7e 28 7f b1 08 00 00 00  gnu 62 41 7e 28 7f b1 08 00 00 00  llvm 62 41 7e 28 7f b1 08 00 00 00
+agree        agree        {disp32} vmovdqa32 8(%r9), %ymm30                enc 62 41 7d 28 6f b1 08 00 00 00  gnu 62 41 7d 28 6f b1 08 00 00 00  llvm 62 41 7d 28 6f b1 08 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm30, 8(%r9)                enc 62 41 7d 28 7f b1 08 00 00 00  gnu 62 41 7d 28 7f b1 08 00 00 00  llvm 62 41 7d 28 7f b1 08 00 00 00
+agree        agree        {disp32} vmovdqu32 8(%r9), %zmm30                enc 62 41 7e 48 6f b1 08 00 00 00  gnu 62 41 7e 48 6f b1 08 00 00 00  llvm 62 41 7e 48 6f b1 08 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm30, 8(%r9)                enc 62 41 7e 48 7f b1 08 00 00 00  gnu 62 41 7e 48 7f b1 08 00 00 00  llvm 62 41 7e 48 7f b1 08 00 00 00
+agree        agree        {disp32} vmovdqa32 8(%r9), %zmm30                enc 62 41 7d 48 6f b1 08 00 00 00  gnu 62 41 7d 48 6f b1 08 00 00 00  llvm 62 41 7d 48 6f b1 08 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm30, 8(%r9)                enc 62 41 7d 48 7f b1 08 00 00 00  gnu 62 41 7d 48 7f b1 08 00 00 00  llvm 62 41 7d 48 7f b1 08 00 00 00
+agree        agree        {disp32} vmovdqu32 128(%r9), %xmm5               enc 62 d1 7e 08 6f a9 80 00 00 00  gnu 62 d1 7e 08 6f a9 80 00 00 00  llvm 62 d1 7e 08 6f a9 80 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm5, 128(%r9)               enc 62 d1 7e 08 7f a9 80 00 00 00  gnu 62 d1 7e 08 7f a9 80 00 00 00  llvm 62 d1 7e 08 7f a9 80 00 00 00
+agree        agree        {disp32} vmovdqa32 128(%r9), %xmm5               enc 62 d1 7d 08 6f a9 80 00 00 00  gnu 62 d1 7d 08 6f a9 80 00 00 00  llvm 62 d1 7d 08 6f a9 80 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm5, 128(%r9)               enc 62 d1 7d 08 7f a9 80 00 00 00  gnu 62 d1 7d 08 7f a9 80 00 00 00  llvm 62 d1 7d 08 7f a9 80 00 00 00
+agree        agree        {disp32} vmovdqu32 128(%r9), %ymm5               enc 62 d1 7e 28 6f a9 80 00 00 00  gnu 62 d1 7e 28 6f a9 80 00 00 00  llvm 62 d1 7e 28 6f a9 80 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm5, 128(%r9)               enc 62 d1 7e 28 7f a9 80 00 00 00  gnu 62 d1 7e 28 7f a9 80 00 00 00  llvm 62 d1 7e 28 7f a9 80 00 00 00
+agree        agree        {disp32} vmovdqa32 128(%r9), %ymm5               enc 62 d1 7d 28 6f a9 80 00 00 00  gnu 62 d1 7d 28 6f a9 80 00 00 00  llvm 62 d1 7d 28 6f a9 80 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm5, 128(%r9)               enc 62 d1 7d 28 7f a9 80 00 00 00  gnu 62 d1 7d 28 7f a9 80 00 00 00  llvm 62 d1 7d 28 7f a9 80 00 00 00
+agree        agree        {disp32} vmovdqu32 128(%r9), %zmm5               enc 62 d1 7e 48 6f a9 80 00 00 00  gnu 62 d1 7e 48 6f a9 80 00 00 00  llvm 62 d1 7e 48 6f a9 80 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm5, 128(%r9)               enc 62 d1 7e 48 7f a9 80 00 00 00  gnu 62 d1 7e 48 7f a9 80 00 00 00  llvm 62 d1 7e 48 7f a9 80 00 00 00
+agree        agree        {disp32} vmovdqa32 128(%r9), %zmm5               enc 62 d1 7d 48 6f a9 80 00 00 00  gnu 62 d1 7d 48 6f a9 80 00 00 00  llvm 62 d1 7d 48 6f a9 80 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm5, 128(%r9)               enc 62 d1 7d 48 7f a9 80 00 00 00  gnu 62 d1 7d 48 7f a9 80 00 00 00  llvm 62 d1 7d 48 7f a9 80 00 00 00
+agree        agree        {disp32} vmovdqu32 -128(%r10), %xmm12            enc 62 51 7e 08 6f a2 80 ff ff ff  gnu 62 51 7e 08 6f a2 80 ff ff ff  llvm 62 51 7e 08 6f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 %xmm12, -128(%r10)            enc 62 51 7e 08 7f a2 80 ff ff ff  gnu 62 51 7e 08 7f a2 80 ff ff ff  llvm 62 51 7e 08 7f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 -128(%r10), %xmm12            enc 62 51 7d 08 6f a2 80 ff ff ff  gnu 62 51 7d 08 6f a2 80 ff ff ff  llvm 62 51 7d 08 6f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 %xmm12, -128(%r10)            enc 62 51 7d 08 7f a2 80 ff ff ff  gnu 62 51 7d 08 7f a2 80 ff ff ff  llvm 62 51 7d 08 7f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 -128(%r10), %ymm12            enc 62 51 7e 28 6f a2 80 ff ff ff  gnu 62 51 7e 28 6f a2 80 ff ff ff  llvm 62 51 7e 28 6f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 %ymm12, -128(%r10)            enc 62 51 7e 28 7f a2 80 ff ff ff  gnu 62 51 7e 28 7f a2 80 ff ff ff  llvm 62 51 7e 28 7f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 -128(%r10), %ymm12            enc 62 51 7d 28 6f a2 80 ff ff ff  gnu 62 51 7d 28 6f a2 80 ff ff ff  llvm 62 51 7d 28 6f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 %ymm12, -128(%r10)            enc 62 51 7d 28 7f a2 80 ff ff ff  gnu 62 51 7d 28 7f a2 80 ff ff ff  llvm 62 51 7d 28 7f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 -128(%r10), %zmm12            enc 62 51 7e 48 6f a2 80 ff ff ff  gnu 62 51 7e 48 6f a2 80 ff ff ff  llvm 62 51 7e 48 6f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 %zmm12, -128(%r10)            enc 62 51 7e 48 7f a2 80 ff ff ff  gnu 62 51 7e 48 7f a2 80 ff ff ff  llvm 62 51 7e 48 7f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 -128(%r10), %zmm12            enc 62 51 7d 48 6f a2 80 ff ff ff  gnu 62 51 7d 48 6f a2 80 ff ff ff  llvm 62 51 7d 48 6f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 %zmm12, -128(%r10)            enc 62 51 7d 48 7f a2 80 ff ff ff  gnu 62 51 7d 48 7f a2 80 ff ff ff  llvm 62 51 7d 48 7f a2 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 -129(%r10), %xmm19            enc 62 c1 7e 08 6f 9a 7f ff ff ff  gnu 62 c1 7e 08 6f 9a 7f ff ff ff  llvm 62 c1 7e 08 6f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 %xmm19, -129(%r10)            enc 62 c1 7e 08 7f 9a 7f ff ff ff  gnu 62 c1 7e 08 7f 9a 7f ff ff ff  llvm 62 c1 7e 08 7f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 -129(%r10), %xmm19            enc 62 c1 7d 08 6f 9a 7f ff ff ff  gnu 62 c1 7d 08 6f 9a 7f ff ff ff  llvm 62 c1 7d 08 6f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 %xmm19, -129(%r10)            enc 62 c1 7d 08 7f 9a 7f ff ff ff  gnu 62 c1 7d 08 7f 9a 7f ff ff ff  llvm 62 c1 7d 08 7f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 -129(%r10), %ymm19            enc 62 c1 7e 28 6f 9a 7f ff ff ff  gnu 62 c1 7e 28 6f 9a 7f ff ff ff  llvm 62 c1 7e 28 6f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 %ymm19, -129(%r10)            enc 62 c1 7e 28 7f 9a 7f ff ff ff  gnu 62 c1 7e 28 7f 9a 7f ff ff ff  llvm 62 c1 7e 28 7f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 -129(%r10), %ymm19            enc 62 c1 7d 28 6f 9a 7f ff ff ff  gnu 62 c1 7d 28 6f 9a 7f ff ff ff  llvm 62 c1 7d 28 6f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 %ymm19, -129(%r10)            enc 62 c1 7d 28 7f 9a 7f ff ff ff  gnu 62 c1 7d 28 7f 9a 7f ff ff ff  llvm 62 c1 7d 28 7f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 -129(%r10), %zmm19            enc 62 c1 7e 48 6f 9a 7f ff ff ff  gnu 62 c1 7e 48 6f 9a 7f ff ff ff  llvm 62 c1 7e 48 6f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 %zmm19, -129(%r10)            enc 62 c1 7e 48 7f 9a 7f ff ff ff  gnu 62 c1 7e 48 7f 9a 7f ff ff ff  llvm 62 c1 7e 48 7f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 -129(%r10), %zmm19            enc 62 c1 7d 48 6f 9a 7f ff ff ff  gnu 62 c1 7d 48 6f 9a 7f ff ff ff  llvm 62 c1 7d 48 6f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 %zmm19, -129(%r10)            enc 62 c1 7d 48 7f 9a 7f ff ff ff  gnu 62 c1 7d 48 7f 9a 7f ff ff ff  llvm 62 c1 7d 48 7f 9a 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 127(%r11), %xmm26             enc 62 41 7e 08 6f 93 7f 00 00 00  gnu 62 41 7e 08 6f 93 7f 00 00 00  llvm 62 41 7e 08 6f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm26, 127(%r11)             enc 62 41 7e 08 7f 93 7f 00 00 00  gnu 62 41 7e 08 7f 93 7f 00 00 00  llvm 62 41 7e 08 7f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 127(%r11), %xmm26             enc 62 41 7d 08 6f 93 7f 00 00 00  gnu 62 41 7d 08 6f 93 7f 00 00 00  llvm 62 41 7d 08 6f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm26, 127(%r11)             enc 62 41 7d 08 7f 93 7f 00 00 00  gnu 62 41 7d 08 7f 93 7f 00 00 00  llvm 62 41 7d 08 7f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 127(%r11), %ymm26             enc 62 41 7e 28 6f 93 7f 00 00 00  gnu 62 41 7e 28 6f 93 7f 00 00 00  llvm 62 41 7e 28 6f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm26, 127(%r11)             enc 62 41 7e 28 7f 93 7f 00 00 00  gnu 62 41 7e 28 7f 93 7f 00 00 00  llvm 62 41 7e 28 7f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 127(%r11), %ymm26             enc 62 41 7d 28 6f 93 7f 00 00 00  gnu 62 41 7d 28 6f 93 7f 00 00 00  llvm 62 41 7d 28 6f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm26, 127(%r11)             enc 62 41 7d 28 7f 93 7f 00 00 00  gnu 62 41 7d 28 7f 93 7f 00 00 00  llvm 62 41 7d 28 7f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 127(%r11), %zmm26             enc 62 41 7e 48 6f 93 7f 00 00 00  gnu 62 41 7e 48 6f 93 7f 00 00 00  llvm 62 41 7e 48 6f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm26, 127(%r11)             enc 62 41 7e 48 7f 93 7f 00 00 00  gnu 62 41 7e 48 7f 93 7f 00 00 00  llvm 62 41 7e 48 7f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 127(%r11), %zmm26             enc 62 41 7d 48 6f 93 7f 00 00 00  gnu 62 41 7d 48 6f 93 7f 00 00 00  llvm 62 41 7d 48 6f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm26, 127(%r11)             enc 62 41 7d 48 7f 93 7f 00 00 00  gnu 62 41 7d 48 7f 93 7f 00 00 00  llvm 62 41 7d 48 7f 93 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 305419896(%r11), %xmm1        enc 62 d1 7e 08 6f 8b 78 56 34 12  gnu 62 d1 7e 08 6f 8b 78 56 34 12  llvm 62 d1 7e 08 6f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqu32 %xmm1, 305419896(%r11)        enc 62 d1 7e 08 7f 8b 78 56 34 12  gnu 62 d1 7e 08 7f 8b 78 56 34 12  llvm 62 d1 7e 08 7f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqa32 305419896(%r11), %xmm1        enc 62 d1 7d 08 6f 8b 78 56 34 12  gnu 62 d1 7d 08 6f 8b 78 56 34 12  llvm 62 d1 7d 08 6f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqa32 %xmm1, 305419896(%r11)        enc 62 d1 7d 08 7f 8b 78 56 34 12  gnu 62 d1 7d 08 7f 8b 78 56 34 12  llvm 62 d1 7d 08 7f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqu32 305419896(%r11), %ymm1        enc 62 d1 7e 28 6f 8b 78 56 34 12  gnu 62 d1 7e 28 6f 8b 78 56 34 12  llvm 62 d1 7e 28 6f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqu32 %ymm1, 305419896(%r11)        enc 62 d1 7e 28 7f 8b 78 56 34 12  gnu 62 d1 7e 28 7f 8b 78 56 34 12  llvm 62 d1 7e 28 7f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqa32 305419896(%r11), %ymm1        enc 62 d1 7d 28 6f 8b 78 56 34 12  gnu 62 d1 7d 28 6f 8b 78 56 34 12  llvm 62 d1 7d 28 6f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqa32 %ymm1, 305419896(%r11)        enc 62 d1 7d 28 7f 8b 78 56 34 12  gnu 62 d1 7d 28 7f 8b 78 56 34 12  llvm 62 d1 7d 28 7f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqu32 305419896(%r11), %zmm1        enc 62 d1 7e 48 6f 8b 78 56 34 12  gnu 62 d1 7e 48 6f 8b 78 56 34 12  llvm 62 d1 7e 48 6f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqu32 %zmm1, 305419896(%r11)        enc 62 d1 7e 48 7f 8b 78 56 34 12  gnu 62 d1 7e 48 7f 8b 78 56 34 12  llvm 62 d1 7e 48 7f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqa32 305419896(%r11), %zmm1        enc 62 d1 7d 48 6f 8b 78 56 34 12  gnu 62 d1 7d 48 6f 8b 78 56 34 12  llvm 62 d1 7d 48 6f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqa32 %zmm1, 305419896(%r11)        enc 62 d1 7d 48 7f 8b 78 56 34 12  gnu 62 d1 7d 48 7f 8b 78 56 34 12  llvm 62 d1 7d 48 7f 8b 78 56 34 12
+agree        agree        {disp32} vmovdqu32 128(%r12), %xmm8              enc 62 51 7e 08 6f 84 24 80 00 00 00 gnu 62 51 7e 08 6f 84 24 80 00 00 00 llvm 62 51 7e 08 6f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm8, 128(%r12)              enc 62 51 7e 08 7f 84 24 80 00 00 00 gnu 62 51 7e 08 7f 84 24 80 00 00 00 llvm 62 51 7e 08 7f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqa32 128(%r12), %xmm8              enc 62 51 7d 08 6f 84 24 80 00 00 00 gnu 62 51 7d 08 6f 84 24 80 00 00 00 llvm 62 51 7d 08 6f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm8, 128(%r12)              enc 62 51 7d 08 7f 84 24 80 00 00 00 gnu 62 51 7d 08 7f 84 24 80 00 00 00 llvm 62 51 7d 08 7f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqu32 128(%r12), %ymm8              enc 62 51 7e 28 6f 84 24 80 00 00 00 gnu 62 51 7e 28 6f 84 24 80 00 00 00 llvm 62 51 7e 28 6f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm8, 128(%r12)              enc 62 51 7e 28 7f 84 24 80 00 00 00 gnu 62 51 7e 28 7f 84 24 80 00 00 00 llvm 62 51 7e 28 7f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqa32 128(%r12), %ymm8              enc 62 51 7d 28 6f 84 24 80 00 00 00 gnu 62 51 7d 28 6f 84 24 80 00 00 00 llvm 62 51 7d 28 6f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm8, 128(%r12)              enc 62 51 7d 28 7f 84 24 80 00 00 00 gnu 62 51 7d 28 7f 84 24 80 00 00 00 llvm 62 51 7d 28 7f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqu32 128(%r12), %zmm8              enc 62 51 7e 48 6f 84 24 80 00 00 00 gnu 62 51 7e 48 6f 84 24 80 00 00 00 llvm 62 51 7e 48 6f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm8, 128(%r12)              enc 62 51 7e 48 7f 84 24 80 00 00 00 gnu 62 51 7e 48 7f 84 24 80 00 00 00 llvm 62 51 7e 48 7f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqa32 128(%r12), %zmm8              enc 62 51 7d 48 6f 84 24 80 00 00 00 gnu 62 51 7d 48 6f 84 24 80 00 00 00 llvm 62 51 7d 48 6f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm8, 128(%r12)              enc 62 51 7d 48 7f 84 24 80 00 00 00 gnu 62 51 7d 48 7f 84 24 80 00 00 00 llvm 62 51 7d 48 7f 84 24 80 00 00 00
+agree        agree        {disp32} vmovdqu32 -2147483648(%r12), %xmm15     enc 62 51 7e 08 6f bc 24 00 00 00 80 gnu 62 51 7e 08 6f bc 24 00 00 00 80 llvm 62 51 7e 08 6f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqu32 %xmm15, -2147483648(%r12)     enc 62 51 7e 08 7f bc 24 00 00 00 80 gnu 62 51 7e 08 7f bc 24 00 00 00 80 llvm 62 51 7e 08 7f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqa32 -2147483648(%r12), %xmm15     enc 62 51 7d 08 6f bc 24 00 00 00 80 gnu 62 51 7d 08 6f bc 24 00 00 00 80 llvm 62 51 7d 08 6f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqa32 %xmm15, -2147483648(%r12)     enc 62 51 7d 08 7f bc 24 00 00 00 80 gnu 62 51 7d 08 7f bc 24 00 00 00 80 llvm 62 51 7d 08 7f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqu32 -2147483648(%r12), %ymm15     enc 62 51 7e 28 6f bc 24 00 00 00 80 gnu 62 51 7e 28 6f bc 24 00 00 00 80 llvm 62 51 7e 28 6f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqu32 %ymm15, -2147483648(%r12)     enc 62 51 7e 28 7f bc 24 00 00 00 80 gnu 62 51 7e 28 7f bc 24 00 00 00 80 llvm 62 51 7e 28 7f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqa32 -2147483648(%r12), %ymm15     enc 62 51 7d 28 6f bc 24 00 00 00 80 gnu 62 51 7d 28 6f bc 24 00 00 00 80 llvm 62 51 7d 28 6f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqa32 %ymm15, -2147483648(%r12)     enc 62 51 7d 28 7f bc 24 00 00 00 80 gnu 62 51 7d 28 7f bc 24 00 00 00 80 llvm 62 51 7d 28 7f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqu32 -2147483648(%r12), %zmm15     enc 62 51 7e 48 6f bc 24 00 00 00 80 gnu 62 51 7e 48 6f bc 24 00 00 00 80 llvm 62 51 7e 48 6f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqu32 %zmm15, -2147483648(%r12)     enc 62 51 7e 48 7f bc 24 00 00 00 80 gnu 62 51 7e 48 7f bc 24 00 00 00 80 llvm 62 51 7e 48 7f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqa32 -2147483648(%r12), %zmm15     enc 62 51 7d 48 6f bc 24 00 00 00 80 gnu 62 51 7d 48 6f bc 24 00 00 00 80 llvm 62 51 7d 48 6f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqa32 %zmm15, -2147483648(%r12)     enc 62 51 7d 48 7f bc 24 00 00 00 80 gnu 62 51 7d 48 7f bc 24 00 00 00 80 llvm 62 51 7d 48 7f bc 24 00 00 00 80
+agree        agree        {disp32} vmovdqu32 -129(%r13), %xmm22            enc 62 c1 7e 08 6f b5 7f ff ff ff  gnu 62 c1 7e 08 6f b5 7f ff ff ff  llvm 62 c1 7e 08 6f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 %xmm22, -129(%r13)            enc 62 c1 7e 08 7f b5 7f ff ff ff  gnu 62 c1 7e 08 7f b5 7f ff ff ff  llvm 62 c1 7e 08 7f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 -129(%r13), %xmm22            enc 62 c1 7d 08 6f b5 7f ff ff ff  gnu 62 c1 7d 08 6f b5 7f ff ff ff  llvm 62 c1 7d 08 6f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 %xmm22, -129(%r13)            enc 62 c1 7d 08 7f b5 7f ff ff ff  gnu 62 c1 7d 08 7f b5 7f ff ff ff  llvm 62 c1 7d 08 7f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 -129(%r13), %ymm22            enc 62 c1 7e 28 6f b5 7f ff ff ff  gnu 62 c1 7e 28 6f b5 7f ff ff ff  llvm 62 c1 7e 28 6f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 %ymm22, -129(%r13)            enc 62 c1 7e 28 7f b5 7f ff ff ff  gnu 62 c1 7e 28 7f b5 7f ff ff ff  llvm 62 c1 7e 28 7f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 -129(%r13), %ymm22            enc 62 c1 7d 28 6f b5 7f ff ff ff  gnu 62 c1 7d 28 6f b5 7f ff ff ff  llvm 62 c1 7d 28 6f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 %ymm22, -129(%r13)            enc 62 c1 7d 28 7f b5 7f ff ff ff  gnu 62 c1 7d 28 7f b5 7f ff ff ff  llvm 62 c1 7d 28 7f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 -129(%r13), %zmm22            enc 62 c1 7e 48 6f b5 7f ff ff ff  gnu 62 c1 7e 48 6f b5 7f ff ff ff  llvm 62 c1 7e 48 6f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 %zmm22, -129(%r13)            enc 62 c1 7e 48 7f b5 7f ff ff ff  gnu 62 c1 7e 48 7f b5 7f ff ff ff  llvm 62 c1 7e 48 7f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 -129(%r13), %zmm22            enc 62 c1 7d 48 6f b5 7f ff ff ff  gnu 62 c1 7d 48 6f b5 7f ff ff ff  llvm 62 c1 7d 48 6f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 %zmm22, -129(%r13)            enc 62 c1 7d 48 7f b5 7f ff ff ff  gnu 62 c1 7d 48 7f b5 7f ff ff ff  llvm 62 c1 7d 48 7f b5 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 (%r13), %xmm29                enc 62 41 7e 08 6f ad 00 00 00 00  gnu 62 41 7e 08 6f ad 00 00 00 00  llvm 62 41 7e 08 6f ad 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm29, (%r13)                enc 62 41 7e 08 7f ad 00 00 00 00  gnu 62 41 7e 08 7f ad 00 00 00 00  llvm 62 41 7e 08 7f ad 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (%r13), %xmm29                enc 62 41 7d 08 6f ad 00 00 00 00  gnu 62 41 7d 08 6f ad 00 00 00 00  llvm 62 41 7d 08 6f ad 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm29, (%r13)                enc 62 41 7d 08 7f ad 00 00 00 00  gnu 62 41 7d 08 7f ad 00 00 00 00  llvm 62 41 7d 08 7f ad 00 00 00 00
+agree        agree        {disp32} vmovdqu32 (%r13), %ymm29                enc 62 41 7e 28 6f ad 00 00 00 00  gnu 62 41 7e 28 6f ad 00 00 00 00  llvm 62 41 7e 28 6f ad 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm29, (%r13)                enc 62 41 7e 28 7f ad 00 00 00 00  gnu 62 41 7e 28 7f ad 00 00 00 00  llvm 62 41 7e 28 7f ad 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (%r13), %ymm29                enc 62 41 7d 28 6f ad 00 00 00 00  gnu 62 41 7d 28 6f ad 00 00 00 00  llvm 62 41 7d 28 6f ad 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm29, (%r13)                enc 62 41 7d 28 7f ad 00 00 00 00  gnu 62 41 7d 28 7f ad 00 00 00 00  llvm 62 41 7d 28 7f ad 00 00 00 00
+agree        agree        {disp32} vmovdqu32 (%r13), %zmm29                enc 62 41 7e 48 6f ad 00 00 00 00  gnu 62 41 7e 48 6f ad 00 00 00 00  llvm 62 41 7e 48 6f ad 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm29, (%r13)                enc 62 41 7e 48 7f ad 00 00 00 00  gnu 62 41 7e 48 7f ad 00 00 00 00  llvm 62 41 7e 48 7f ad 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (%r13), %zmm29                enc 62 41 7d 48 6f ad 00 00 00 00  gnu 62 41 7d 48 6f ad 00 00 00 00  llvm 62 41 7d 48 6f ad 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm29, (%r13)                enc 62 41 7d 48 7f ad 00 00 00 00  gnu 62 41 7d 48 7f ad 00 00 00 00  llvm 62 41 7d 48 7f ad 00 00 00 00
+agree        agree        {disp32} vmovdqu32 305419896(%r14), %xmm4        enc 62 d1 7e 08 6f a6 78 56 34 12  gnu 62 d1 7e 08 6f a6 78 56 34 12  llvm 62 d1 7e 08 6f a6 78 56 34 12
+agree        agree        {disp32} vmovdqu32 %xmm4, 305419896(%r14)        enc 62 d1 7e 08 7f a6 78 56 34 12  gnu 62 d1 7e 08 7f a6 78 56 34 12  llvm 62 d1 7e 08 7f a6 78 56 34 12
+agree        agree        {disp32} vmovdqa32 305419896(%r14), %xmm4        enc 62 d1 7d 08 6f a6 78 56 34 12  gnu 62 d1 7d 08 6f a6 78 56 34 12  llvm 62 d1 7d 08 6f a6 78 56 34 12
+agree        agree        {disp32} vmovdqa32 %xmm4, 305419896(%r14)        enc 62 d1 7d 08 7f a6 78 56 34 12  gnu 62 d1 7d 08 7f a6 78 56 34 12  llvm 62 d1 7d 08 7f a6 78 56 34 12
+agree        agree        {disp32} vmovdqu32 305419896(%r14), %ymm4        enc 62 d1 7e 28 6f a6 78 56 34 12  gnu 62 d1 7e 28 6f a6 78 56 34 12  llvm 62 d1 7e 28 6f a6 78 56 34 12
+agree        agree        {disp32} vmovdqu32 %ymm4, 305419896(%r14)        enc 62 d1 7e 28 7f a6 78 56 34 12  gnu 62 d1 7e 28 7f a6 78 56 34 12  llvm 62 d1 7e 28 7f a6 78 56 34 12
+agree        agree        {disp32} vmovdqa32 305419896(%r14), %ymm4        enc 62 d1 7d 28 6f a6 78 56 34 12  gnu 62 d1 7d 28 6f a6 78 56 34 12  llvm 62 d1 7d 28 6f a6 78 56 34 12
+agree        agree        {disp32} vmovdqa32 %ymm4, 305419896(%r14)        enc 62 d1 7d 28 7f a6 78 56 34 12  gnu 62 d1 7d 28 7f a6 78 56 34 12  llvm 62 d1 7d 28 7f a6 78 56 34 12
+agree        agree        {disp32} vmovdqu32 305419896(%r14), %zmm4        enc 62 d1 7e 48 6f a6 78 56 34 12  gnu 62 d1 7e 48 6f a6 78 56 34 12  llvm 62 d1 7e 48 6f a6 78 56 34 12
+agree        agree        {disp32} vmovdqu32 %zmm4, 305419896(%r14)        enc 62 d1 7e 48 7f a6 78 56 34 12  gnu 62 d1 7e 48 7f a6 78 56 34 12  llvm 62 d1 7e 48 7f a6 78 56 34 12
+agree        agree        {disp32} vmovdqa32 305419896(%r14), %zmm4        enc 62 d1 7d 48 6f a6 78 56 34 12  gnu 62 d1 7d 48 6f a6 78 56 34 12  llvm 62 d1 7d 48 6f a6 78 56 34 12
+agree        agree        {disp32} vmovdqa32 %zmm4, 305419896(%r14)        enc 62 d1 7d 48 7f a6 78 56 34 12  gnu 62 d1 7d 48 7f a6 78 56 34 12  llvm 62 d1 7d 48 7f a6 78 56 34 12
+agree        agree        {disp32} vmovdqu32 8(%r14), %xmm11               enc 62 51 7e 08 6f 9e 08 00 00 00  gnu 62 51 7e 08 6f 9e 08 00 00 00  llvm 62 51 7e 08 6f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm11, 8(%r14)               enc 62 51 7e 08 7f 9e 08 00 00 00  gnu 62 51 7e 08 7f 9e 08 00 00 00  llvm 62 51 7e 08 7f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqa32 8(%r14), %xmm11               enc 62 51 7d 08 6f 9e 08 00 00 00  gnu 62 51 7d 08 6f 9e 08 00 00 00  llvm 62 51 7d 08 6f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm11, 8(%r14)               enc 62 51 7d 08 7f 9e 08 00 00 00  gnu 62 51 7d 08 7f 9e 08 00 00 00  llvm 62 51 7d 08 7f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqu32 8(%r14), %ymm11               enc 62 51 7e 28 6f 9e 08 00 00 00  gnu 62 51 7e 28 6f 9e 08 00 00 00  llvm 62 51 7e 28 6f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm11, 8(%r14)               enc 62 51 7e 28 7f 9e 08 00 00 00  gnu 62 51 7e 28 7f 9e 08 00 00 00  llvm 62 51 7e 28 7f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqa32 8(%r14), %ymm11               enc 62 51 7d 28 6f 9e 08 00 00 00  gnu 62 51 7d 28 6f 9e 08 00 00 00  llvm 62 51 7d 28 6f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm11, 8(%r14)               enc 62 51 7d 28 7f 9e 08 00 00 00  gnu 62 51 7d 28 7f 9e 08 00 00 00  llvm 62 51 7d 28 7f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqu32 8(%r14), %zmm11               enc 62 51 7e 48 6f 9e 08 00 00 00  gnu 62 51 7e 48 6f 9e 08 00 00 00  llvm 62 51 7e 48 6f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm11, 8(%r14)               enc 62 51 7e 48 7f 9e 08 00 00 00  gnu 62 51 7e 48 7f 9e 08 00 00 00  llvm 62 51 7e 48 7f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqa32 8(%r14), %zmm11               enc 62 51 7d 48 6f 9e 08 00 00 00  gnu 62 51 7d 48 6f 9e 08 00 00 00  llvm 62 51 7d 48 6f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm11, 8(%r14)               enc 62 51 7d 48 7f 9e 08 00 00 00  gnu 62 51 7d 48 7f 9e 08 00 00 00  llvm 62 51 7d 48 7f 9e 08 00 00 00
+agree        agree        {disp32} vmovdqu32 -2147483648(%r15), %xmm18     enc 62 c1 7e 08 6f 97 00 00 00 80  gnu 62 c1 7e 08 6f 97 00 00 00 80  llvm 62 c1 7e 08 6f 97 00 00 00 80
+agree        agree        {disp32} vmovdqu32 %xmm18, -2147483648(%r15)     enc 62 c1 7e 08 7f 97 00 00 00 80  gnu 62 c1 7e 08 7f 97 00 00 00 80  llvm 62 c1 7e 08 7f 97 00 00 00 80
+agree        agree        {disp32} vmovdqa32 -2147483648(%r15), %xmm18     enc 62 c1 7d 08 6f 97 00 00 00 80  gnu 62 c1 7d 08 6f 97 00 00 00 80  llvm 62 c1 7d 08 6f 97 00 00 00 80
+agree        agree        {disp32} vmovdqa32 %xmm18, -2147483648(%r15)     enc 62 c1 7d 08 7f 97 00 00 00 80  gnu 62 c1 7d 08 7f 97 00 00 00 80  llvm 62 c1 7d 08 7f 97 00 00 00 80
+agree        agree        {disp32} vmovdqu32 -2147483648(%r15), %ymm18     enc 62 c1 7e 28 6f 97 00 00 00 80  gnu 62 c1 7e 28 6f 97 00 00 00 80  llvm 62 c1 7e 28 6f 97 00 00 00 80
+agree        agree        {disp32} vmovdqu32 %ymm18, -2147483648(%r15)     enc 62 c1 7e 28 7f 97 00 00 00 80  gnu 62 c1 7e 28 7f 97 00 00 00 80  llvm 62 c1 7e 28 7f 97 00 00 00 80
+agree        agree        {disp32} vmovdqa32 -2147483648(%r15), %ymm18     enc 62 c1 7d 28 6f 97 00 00 00 80  gnu 62 c1 7d 28 6f 97 00 00 00 80  llvm 62 c1 7d 28 6f 97 00 00 00 80
+agree        agree        {disp32} vmovdqa32 %ymm18, -2147483648(%r15)     enc 62 c1 7d 28 7f 97 00 00 00 80  gnu 62 c1 7d 28 7f 97 00 00 00 80  llvm 62 c1 7d 28 7f 97 00 00 00 80
+agree        agree        {disp32} vmovdqu32 -2147483648(%r15), %zmm18     enc 62 c1 7e 48 6f 97 00 00 00 80  gnu 62 c1 7e 48 6f 97 00 00 00 80  llvm 62 c1 7e 48 6f 97 00 00 00 80
+agree        agree        {disp32} vmovdqu32 %zmm18, -2147483648(%r15)     enc 62 c1 7e 48 7f 97 00 00 00 80  gnu 62 c1 7e 48 7f 97 00 00 00 80  llvm 62 c1 7e 48 7f 97 00 00 00 80
+agree        agree        {disp32} vmovdqa32 -2147483648(%r15), %zmm18     enc 62 c1 7d 48 6f 97 00 00 00 80  gnu 62 c1 7d 48 6f 97 00 00 00 80  llvm 62 c1 7d 48 6f 97 00 00 00 80
+agree        agree        {disp32} vmovdqa32 %zmm18, -2147483648(%r15)     enc 62 c1 7d 48 7f 97 00 00 00 80  gnu 62 c1 7d 48 7f 97 00 00 00 80  llvm 62 c1 7d 48 7f 97 00 00 00 80
+agree        agree        {disp32} vmovdqu32 -128(%r15), %xmm25            enc 62 41 7e 08 6f 8f 80 ff ff ff  gnu 62 41 7e 08 6f 8f 80 ff ff ff  llvm 62 41 7e 08 6f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 %xmm25, -128(%r15)            enc 62 41 7e 08 7f 8f 80 ff ff ff  gnu 62 41 7e 08 7f 8f 80 ff ff ff  llvm 62 41 7e 08 7f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 -128(%r15), %xmm25            enc 62 41 7d 08 6f 8f 80 ff ff ff  gnu 62 41 7d 08 6f 8f 80 ff ff ff  llvm 62 41 7d 08 6f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 %xmm25, -128(%r15)            enc 62 41 7d 08 7f 8f 80 ff ff ff  gnu 62 41 7d 08 7f 8f 80 ff ff ff  llvm 62 41 7d 08 7f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 -128(%r15), %ymm25            enc 62 41 7e 28 6f 8f 80 ff ff ff  gnu 62 41 7e 28 6f 8f 80 ff ff ff  llvm 62 41 7e 28 6f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 %ymm25, -128(%r15)            enc 62 41 7e 28 7f 8f 80 ff ff ff  gnu 62 41 7e 28 7f 8f 80 ff ff ff  llvm 62 41 7e 28 7f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 -128(%r15), %ymm25            enc 62 41 7d 28 6f 8f 80 ff ff ff  gnu 62 41 7d 28 6f 8f 80 ff ff ff  llvm 62 41 7d 28 6f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 %ymm25, -128(%r15)            enc 62 41 7d 28 7f 8f 80 ff ff ff  gnu 62 41 7d 28 7f 8f 80 ff ff ff  llvm 62 41 7d 28 7f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 -128(%r15), %zmm25            enc 62 41 7e 48 6f 8f 80 ff ff ff  gnu 62 41 7e 48 6f 8f 80 ff ff ff  llvm 62 41 7e 48 6f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 %zmm25, -128(%r15)            enc 62 41 7e 48 7f 8f 80 ff ff ff  gnu 62 41 7e 48 7f 8f 80 ff ff ff  llvm 62 41 7e 48 7f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 -128(%r15), %zmm25            enc 62 41 7d 48 6f 8f 80 ff ff ff  gnu 62 41 7d 48 6f 8f 80 ff ff ff  llvm 62 41 7d 48 6f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 %zmm25, -128(%r15)            enc 62 41 7d 48 7f 8f 80 ff ff ff  gnu 62 41 7d 48 7f 8f 80 ff ff ff  llvm 62 41 7d 48 7f 8f 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 (%rbp,%rax,1), %xmm0          enc 62 f1 7e 08 6f 84 05 00 00 00 00 gnu 62 f1 7e 08 6f 84 05 00 00 00 00 llvm 62 f1 7e 08 6f 84 05 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm0, (%rbp,%rax,1)          enc 62 f1 7e 08 7f 84 05 00 00 00 00 gnu 62 f1 7e 08 7f 84 05 00 00 00 00 llvm 62 f1 7e 08 7f 84 05 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (%rbp,%rax,1), %xmm0          enc 62 f1 7d 08 6f 84 05 00 00 00 00 gnu 62 f1 7d 08 6f 84 05 00 00 00 00 llvm 62 f1 7d 08 6f 84 05 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm0, (%rbp,%rax,1)          enc 62 f1 7d 08 7f 84 05 00 00 00 00 gnu 62 f1 7d 08 7f 84 05 00 00 00 00 llvm 62 f1 7d 08 7f 84 05 00 00 00 00
+agree        agree        {disp32} vmovdqu32 (%rbp,%rax,1), %ymm0          enc 62 f1 7e 28 6f 84 05 00 00 00 00 gnu 62 f1 7e 28 6f 84 05 00 00 00 00 llvm 62 f1 7e 28 6f 84 05 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm0, (%rbp,%rax,1)          enc 62 f1 7e 28 7f 84 05 00 00 00 00 gnu 62 f1 7e 28 7f 84 05 00 00 00 00 llvm 62 f1 7e 28 7f 84 05 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (%rbp,%rax,1), %ymm0          enc 62 f1 7d 28 6f 84 05 00 00 00 00 gnu 62 f1 7d 28 6f 84 05 00 00 00 00 llvm 62 f1 7d 28 6f 84 05 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm0, (%rbp,%rax,1)          enc 62 f1 7d 28 7f 84 05 00 00 00 00 gnu 62 f1 7d 28 7f 84 05 00 00 00 00 llvm 62 f1 7d 28 7f 84 05 00 00 00 00
+agree        agree        {disp32} vmovdqu32 (%rbp,%rax,1), %zmm0          enc 62 f1 7e 48 6f 84 05 00 00 00 00 gnu 62 f1 7e 48 6f 84 05 00 00 00 00 llvm 62 f1 7e 48 6f 84 05 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm0, (%rbp,%rax,1)          enc 62 f1 7e 48 7f 84 05 00 00 00 00 gnu 62 f1 7e 48 7f 84 05 00 00 00 00 llvm 62 f1 7e 48 7f 84 05 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (%rbp,%rax,1), %zmm0          enc 62 f1 7d 48 6f 84 05 00 00 00 00 gnu 62 f1 7d 48 6f 84 05 00 00 00 00 llvm 62 f1 7d 48 6f 84 05 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm0, (%rbp,%rax,1)          enc 62 f1 7d 48 7f 84 05 00 00 00 00 gnu 62 f1 7d 48 7f 84 05 00 00 00 00 llvm 62 f1 7d 48 7f 84 05 00 00 00 00
+agree        agree        {disp32} vmovdqu32 8(%rsi,%rcx,2), %xmm7         enc 62 f1 7e 08 6f bc 4e 08 00 00 00 gnu 62 f1 7e 08 6f bc 4e 08 00 00 00 llvm 62 f1 7e 08 6f bc 4e 08 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm7, 8(%rsi,%rcx,2)         enc 62 f1 7e 08 7f bc 4e 08 00 00 00 gnu 62 f1 7e 08 7f bc 4e 08 00 00 00 llvm 62 f1 7e 08 7f bc 4e 08 00 00 00
+agree        agree        {disp32} vmovdqa32 8(%rsi,%rcx,2), %xmm7         enc 62 f1 7d 08 6f bc 4e 08 00 00 00 gnu 62 f1 7d 08 6f bc 4e 08 00 00 00 llvm 62 f1 7d 08 6f bc 4e 08 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm7, 8(%rsi,%rcx,2)         enc 62 f1 7d 08 7f bc 4e 08 00 00 00 gnu 62 f1 7d 08 7f bc 4e 08 00 00 00 llvm 62 f1 7d 08 7f bc 4e 08 00 00 00
+agree        agree        {disp32} vmovdqu32 8(%rsi,%rcx,2), %ymm7         enc 62 f1 7e 28 6f bc 4e 08 00 00 00 gnu 62 f1 7e 28 6f bc 4e 08 00 00 00 llvm 62 f1 7e 28 6f bc 4e 08 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm7, 8(%rsi,%rcx,2)         enc 62 f1 7e 28 7f bc 4e 08 00 00 00 gnu 62 f1 7e 28 7f bc 4e 08 00 00 00 llvm 62 f1 7e 28 7f bc 4e 08 00 00 00
+agree        agree        {disp32} vmovdqa32 8(%rsi,%rcx,2), %ymm7         enc 62 f1 7d 28 6f bc 4e 08 00 00 00 gnu 62 f1 7d 28 6f bc 4e 08 00 00 00 llvm 62 f1 7d 28 6f bc 4e 08 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm7, 8(%rsi,%rcx,2)         enc 62 f1 7d 28 7f bc 4e 08 00 00 00 gnu 62 f1 7d 28 7f bc 4e 08 00 00 00 llvm 62 f1 7d 28 7f bc 4e 08 00 00 00
+agree        agree        {disp32} vmovdqu32 8(%rsi,%rcx,2), %zmm7         enc 62 f1 7e 48 6f bc 4e 08 00 00 00 gnu 62 f1 7e 48 6f bc 4e 08 00 00 00 llvm 62 f1 7e 48 6f bc 4e 08 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm7, 8(%rsi,%rcx,2)         enc 62 f1 7e 48 7f bc 4e 08 00 00 00 gnu 62 f1 7e 48 7f bc 4e 08 00 00 00 llvm 62 f1 7e 48 7f bc 4e 08 00 00 00
+agree        agree        {disp32} vmovdqa32 8(%rsi,%rcx,2), %zmm7         enc 62 f1 7d 48 6f bc 4e 08 00 00 00 gnu 62 f1 7d 48 6f bc 4e 08 00 00 00 llvm 62 f1 7d 48 6f bc 4e 08 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm7, 8(%rsi,%rcx,2)         enc 62 f1 7d 48 7f bc 4e 08 00 00 00 gnu 62 f1 7d 48 7f bc 4e 08 00 00 00 llvm 62 f1 7d 48 7f bc 4e 08 00 00 00
+agree        agree        {disp32} vmovdqu32 -128(%rdi,%rdx,4), %xmm14     enc 62 71 7e 08 6f b4 97 80 ff ff ff gnu 62 71 7e 08 6f b4 97 80 ff ff ff llvm 62 71 7e 08 6f b4 97 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 %xmm14, -128(%rdi,%rdx,4)     enc 62 71 7e 08 7f b4 97 80 ff ff ff gnu 62 71 7e 08 7f b4 97 80 ff ff ff llvm 62 71 7e 08 7f b4 97 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 -128(%rdi,%rdx,4), %xmm14     enc 62 71 7d 08 6f b4 97 80 ff ff ff gnu 62 71 7d 08 6f b4 97 80 ff ff ff llvm 62 71 7d 08 6f b4 97 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 %xmm14, -128(%rdi,%rdx,4)     enc 62 71 7d 08 7f b4 97 80 ff ff ff gnu 62 71 7d 08 7f b4 97 80 ff ff ff llvm 62 71 7d 08 7f b4 97 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 -128(%rdi,%rdx,4), %ymm14     enc 62 71 7e 28 6f b4 97 80 ff ff ff gnu 62 71 7e 28 6f b4 97 80 ff ff ff llvm 62 71 7e 28 6f b4 97 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 %ymm14, -128(%rdi,%rdx,4)     enc 62 71 7e 28 7f b4 97 80 ff ff ff gnu 62 71 7e 28 7f b4 97 80 ff ff ff llvm 62 71 7e 28 7f b4 97 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 -128(%rdi,%rdx,4), %ymm14     enc 62 71 7d 28 6f b4 97 80 ff ff ff gnu 62 71 7d 28 6f b4 97 80 ff ff ff llvm 62 71 7d 28 6f b4 97 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 %ymm14, -128(%rdi,%rdx,4)     enc 62 71 7d 28 7f b4 97 80 ff ff ff gnu 62 71 7d 28 7f b4 97 80 ff ff ff llvm 62 71 7d 28 7f b4 97 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 -128(%rdi,%rdx,4), %zmm14     enc 62 71 7e 48 6f b4 97 80 ff ff ff gnu 62 71 7e 48 6f b4 97 80 ff ff ff llvm 62 71 7e 48 6f b4 97 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 %zmm14, -128(%rdi,%rdx,4)     enc 62 71 7e 48 7f b4 97 80 ff ff ff gnu 62 71 7e 48 7f b4 97 80 ff ff ff llvm 62 71 7e 48 7f b4 97 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 -128(%rdi,%rdx,4), %zmm14     enc 62 71 7d 48 6f b4 97 80 ff ff ff gnu 62 71 7d 48 6f b4 97 80 ff ff ff llvm 62 71 7d 48 6f b4 97 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 %zmm14, -128(%rdi,%rdx,4)     enc 62 71 7d 48 7f b4 97 80 ff ff ff gnu 62 71 7d 48 7f b4 97 80 ff ff ff llvm 62 71 7d 48 7f b4 97 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 127(%r8,%rbx,8), %xmm21       enc 62 c1 7e 08 6f ac d8 7f 00 00 00 gnu 62 c1 7e 08 6f ac d8 7f 00 00 00 llvm 62 c1 7e 08 6f ac d8 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm21, 127(%r8,%rbx,8)       enc 62 c1 7e 08 7f ac d8 7f 00 00 00 gnu 62 c1 7e 08 7f ac d8 7f 00 00 00 llvm 62 c1 7e 08 7f ac d8 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 127(%r8,%rbx,8), %xmm21       enc 62 c1 7d 08 6f ac d8 7f 00 00 00 gnu 62 c1 7d 08 6f ac d8 7f 00 00 00 llvm 62 c1 7d 08 6f ac d8 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm21, 127(%r8,%rbx,8)       enc 62 c1 7d 08 7f ac d8 7f 00 00 00 gnu 62 c1 7d 08 7f ac d8 7f 00 00 00 llvm 62 c1 7d 08 7f ac d8 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 127(%r8,%rbx,8), %ymm21       enc 62 c1 7e 28 6f ac d8 7f 00 00 00 gnu 62 c1 7e 28 6f ac d8 7f 00 00 00 llvm 62 c1 7e 28 6f ac d8 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm21, 127(%r8,%rbx,8)       enc 62 c1 7e 28 7f ac d8 7f 00 00 00 gnu 62 c1 7e 28 7f ac d8 7f 00 00 00 llvm 62 c1 7e 28 7f ac d8 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 127(%r8,%rbx,8), %ymm21       enc 62 c1 7d 28 6f ac d8 7f 00 00 00 gnu 62 c1 7d 28 6f ac d8 7f 00 00 00 llvm 62 c1 7d 28 6f ac d8 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm21, 127(%r8,%rbx,8)       enc 62 c1 7d 28 7f ac d8 7f 00 00 00 gnu 62 c1 7d 28 7f ac d8 7f 00 00 00 llvm 62 c1 7d 28 7f ac d8 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 127(%r8,%rbx,8), %zmm21       enc 62 c1 7e 48 6f ac d8 7f 00 00 00 gnu 62 c1 7e 48 6f ac d8 7f 00 00 00 llvm 62 c1 7e 48 6f ac d8 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm21, 127(%r8,%rbx,8)       enc 62 c1 7e 48 7f ac d8 7f 00 00 00 gnu 62 c1 7e 48 7f ac d8 7f 00 00 00 llvm 62 c1 7e 48 7f ac d8 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 127(%r8,%rbx,8), %zmm21       enc 62 c1 7d 48 6f ac d8 7f 00 00 00 gnu 62 c1 7d 48 6f ac d8 7f 00 00 00 llvm 62 c1 7d 48 6f ac d8 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm21, 127(%r8,%rbx,8)       enc 62 c1 7d 48 7f ac d8 7f 00 00 00 gnu 62 c1 7d 48 7f ac d8 7f 00 00 00 llvm 62 c1 7d 48 7f ac d8 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 128(%r9,%rbp,1), %xmm28       enc 62 41 7e 08 6f a4 29 80 00 00 00 gnu 62 41 7e 08 6f a4 29 80 00 00 00 llvm 62 41 7e 08 6f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm28, 128(%r9,%rbp,1)       enc 62 41 7e 08 7f a4 29 80 00 00 00 gnu 62 41 7e 08 7f a4 29 80 00 00 00 llvm 62 41 7e 08 7f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqa32 128(%r9,%rbp,1), %xmm28       enc 62 41 7d 08 6f a4 29 80 00 00 00 gnu 62 41 7d 08 6f a4 29 80 00 00 00 llvm 62 41 7d 08 6f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm28, 128(%r9,%rbp,1)       enc 62 41 7d 08 7f a4 29 80 00 00 00 gnu 62 41 7d 08 7f a4 29 80 00 00 00 llvm 62 41 7d 08 7f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqu32 128(%r9,%rbp,1), %ymm28       enc 62 41 7e 28 6f a4 29 80 00 00 00 gnu 62 41 7e 28 6f a4 29 80 00 00 00 llvm 62 41 7e 28 6f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm28, 128(%r9,%rbp,1)       enc 62 41 7e 28 7f a4 29 80 00 00 00 gnu 62 41 7e 28 7f a4 29 80 00 00 00 llvm 62 41 7e 28 7f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqa32 128(%r9,%rbp,1), %ymm28       enc 62 41 7d 28 6f a4 29 80 00 00 00 gnu 62 41 7d 28 6f a4 29 80 00 00 00 llvm 62 41 7d 28 6f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm28, 128(%r9,%rbp,1)       enc 62 41 7d 28 7f a4 29 80 00 00 00 gnu 62 41 7d 28 7f a4 29 80 00 00 00 llvm 62 41 7d 28 7f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqu32 128(%r9,%rbp,1), %zmm28       enc 62 41 7e 48 6f a4 29 80 00 00 00 gnu 62 41 7e 48 6f a4 29 80 00 00 00 llvm 62 41 7e 48 6f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm28, 128(%r9,%rbp,1)       enc 62 41 7e 48 7f a4 29 80 00 00 00 gnu 62 41 7e 48 7f a4 29 80 00 00 00 llvm 62 41 7e 48 7f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqa32 128(%r9,%rbp,1), %zmm28       enc 62 41 7d 48 6f a4 29 80 00 00 00 gnu 62 41 7d 48 6f a4 29 80 00 00 00 llvm 62 41 7d 48 6f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm28, 128(%r9,%rbp,1)       enc 62 41 7d 48 7f a4 29 80 00 00 00 gnu 62 41 7d 48 7f a4 29 80 00 00 00 llvm 62 41 7d 48 7f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqu32 -129(%r10,%rsi,2), %xmm3      enc 62 d1 7e 08 6f 9c 72 7f ff ff ff gnu 62 d1 7e 08 6f 9c 72 7f ff ff ff llvm 62 d1 7e 08 6f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 %xmm3, -129(%r10,%rsi,2)      enc 62 d1 7e 08 7f 9c 72 7f ff ff ff gnu 62 d1 7e 08 7f 9c 72 7f ff ff ff llvm 62 d1 7e 08 7f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 -129(%r10,%rsi,2), %xmm3      enc 62 d1 7d 08 6f 9c 72 7f ff ff ff gnu 62 d1 7d 08 6f 9c 72 7f ff ff ff llvm 62 d1 7d 08 6f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 %xmm3, -129(%r10,%rsi,2)      enc 62 d1 7d 08 7f 9c 72 7f ff ff ff gnu 62 d1 7d 08 7f 9c 72 7f ff ff ff llvm 62 d1 7d 08 7f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 -129(%r10,%rsi,2), %ymm3      enc 62 d1 7e 28 6f 9c 72 7f ff ff ff gnu 62 d1 7e 28 6f 9c 72 7f ff ff ff llvm 62 d1 7e 28 6f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 %ymm3, -129(%r10,%rsi,2)      enc 62 d1 7e 28 7f 9c 72 7f ff ff ff gnu 62 d1 7e 28 7f 9c 72 7f ff ff ff llvm 62 d1 7e 28 7f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 -129(%r10,%rsi,2), %ymm3      enc 62 d1 7d 28 6f 9c 72 7f ff ff ff gnu 62 d1 7d 28 6f 9c 72 7f ff ff ff llvm 62 d1 7d 28 6f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 %ymm3, -129(%r10,%rsi,2)      enc 62 d1 7d 28 7f 9c 72 7f ff ff ff gnu 62 d1 7d 28 7f 9c 72 7f ff ff ff llvm 62 d1 7d 28 7f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 -129(%r10,%rsi,2), %zmm3      enc 62 d1 7e 48 6f 9c 72 7f ff ff ff gnu 62 d1 7e 48 6f 9c 72 7f ff ff ff llvm 62 d1 7e 48 6f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 %zmm3, -129(%r10,%rsi,2)      enc 62 d1 7e 48 7f 9c 72 7f ff ff ff gnu 62 d1 7e 48 7f 9c 72 7f ff ff ff llvm 62 d1 7e 48 7f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 -129(%r10,%rsi,2), %zmm3      enc 62 d1 7d 48 6f 9c 72 7f ff ff ff gnu 62 d1 7d 48 6f 9c 72 7f ff ff ff llvm 62 d1 7d 48 6f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 %zmm3, -129(%r10,%rsi,2)      enc 62 d1 7d 48 7f 9c 72 7f ff ff ff gnu 62 d1 7d 48 7f 9c 72 7f ff ff ff llvm 62 d1 7d 48 7f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 305419896(%r11,%rdi,4), %xmm10 enc 62 51 7e 08 6f 94 bb 78 56 34 12 gnu 62 51 7e 08 6f 94 bb 78 56 34 12 llvm 62 51 7e 08 6f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqu32 %xmm10, 305419896(%r11,%rdi,4) enc 62 51 7e 08 7f 94 bb 78 56 34 12 gnu 62 51 7e 08 7f 94 bb 78 56 34 12 llvm 62 51 7e 08 7f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqa32 305419896(%r11,%rdi,4), %xmm10 enc 62 51 7d 08 6f 94 bb 78 56 34 12 gnu 62 51 7d 08 6f 94 bb 78 56 34 12 llvm 62 51 7d 08 6f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqa32 %xmm10, 305419896(%r11,%rdi,4) enc 62 51 7d 08 7f 94 bb 78 56 34 12 gnu 62 51 7d 08 7f 94 bb 78 56 34 12 llvm 62 51 7d 08 7f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqu32 305419896(%r11,%rdi,4), %ymm10 enc 62 51 7e 28 6f 94 bb 78 56 34 12 gnu 62 51 7e 28 6f 94 bb 78 56 34 12 llvm 62 51 7e 28 6f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqu32 %ymm10, 305419896(%r11,%rdi,4) enc 62 51 7e 28 7f 94 bb 78 56 34 12 gnu 62 51 7e 28 7f 94 bb 78 56 34 12 llvm 62 51 7e 28 7f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqa32 305419896(%r11,%rdi,4), %ymm10 enc 62 51 7d 28 6f 94 bb 78 56 34 12 gnu 62 51 7d 28 6f 94 bb 78 56 34 12 llvm 62 51 7d 28 6f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqa32 %ymm10, 305419896(%r11,%rdi,4) enc 62 51 7d 28 7f 94 bb 78 56 34 12 gnu 62 51 7d 28 7f 94 bb 78 56 34 12 llvm 62 51 7d 28 7f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqu32 305419896(%r11,%rdi,4), %zmm10 enc 62 51 7e 48 6f 94 bb 78 56 34 12 gnu 62 51 7e 48 6f 94 bb 78 56 34 12 llvm 62 51 7e 48 6f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqu32 %zmm10, 305419896(%r11,%rdi,4) enc 62 51 7e 48 7f 94 bb 78 56 34 12 gnu 62 51 7e 48 7f 94 bb 78 56 34 12 llvm 62 51 7e 48 7f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqa32 305419896(%r11,%rdi,4), %zmm10 enc 62 51 7d 48 6f 94 bb 78 56 34 12 gnu 62 51 7d 48 6f 94 bb 78 56 34 12 llvm 62 51 7d 48 6f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqa32 %zmm10, 305419896(%r11,%rdi,4) enc 62 51 7d 48 7f 94 bb 78 56 34 12 gnu 62 51 7d 48 7f 94 bb 78 56 34 12 llvm 62 51 7d 48 7f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqu32 -2147483648(%r12,%r8,8), %xmm17 enc 62 81 7e 08 6f 8c c4 00 00 00 80 gnu 62 81 7e 08 6f 8c c4 00 00 00 80 llvm 62 81 7e 08 6f 8c c4 00 00 00 80
+agree        agree        {disp32} vmovdqu32 %xmm17, -2147483648(%r12,%r8,8) enc 62 81 7e 08 7f 8c c4 00 00 00 80 gnu 62 81 7e 08 7f 8c c4 00 00 00 80 llvm 62 81 7e 08 7f 8c c4 00 00 00 80
+agree        agree        {disp32} vmovdqa32 -2147483648(%r12,%r8,8), %xmm17 enc 62 81 7d 08 6f 8c c4 00 00 00 80 gnu 62 81 7d 08 6f 8c c4 00 00 00 80 llvm 62 81 7d 08 6f 8c c4 00 00 00 80
+agree        agree        {disp32} vmovdqa32 %xmm17, -2147483648(%r12,%r8,8) enc 62 81 7d 08 7f 8c c4 00 00 00 80 gnu 62 81 7d 08 7f 8c c4 00 00 00 80 llvm 62 81 7d 08 7f 8c c4 00 00 00 80
+agree        agree        {disp32} vmovdqu32 -2147483648(%r12,%r8,8), %ymm17 enc 62 81 7e 28 6f 8c c4 00 00 00 80 gnu 62 81 7e 28 6f 8c c4 00 00 00 80 llvm 62 81 7e 28 6f 8c c4 00 00 00 80
+agree        agree        {disp32} vmovdqu32 %ymm17, -2147483648(%r12,%r8,8) enc 62 81 7e 28 7f 8c c4 00 00 00 80 gnu 62 81 7e 28 7f 8c c4 00 00 00 80 llvm 62 81 7e 28 7f 8c c4 00 00 00 80
+agree        agree        {disp32} vmovdqa32 -2147483648(%r12,%r8,8), %ymm17 enc 62 81 7d 28 6f 8c c4 00 00 00 80 gnu 62 81 7d 28 6f 8c c4 00 00 00 80 llvm 62 81 7d 28 6f 8c c4 00 00 00 80
+agree        agree        {disp32} vmovdqa32 %ymm17, -2147483648(%r12,%r8,8) enc 62 81 7d 28 7f 8c c4 00 00 00 80 gnu 62 81 7d 28 7f 8c c4 00 00 00 80 llvm 62 81 7d 28 7f 8c c4 00 00 00 80
+agree        agree        {disp32} vmovdqu32 -2147483648(%r12,%r8,8), %zmm17 enc 62 81 7e 48 6f 8c c4 00 00 00 80 gnu 62 81 7e 48 6f 8c c4 00 00 00 80 llvm 62 81 7e 48 6f 8c c4 00 00 00 80
+agree        agree        {disp32} vmovdqu32 %zmm17, -2147483648(%r12,%r8,8) enc 62 81 7e 48 7f 8c c4 00 00 00 80 gnu 62 81 7e 48 7f 8c c4 00 00 00 80 llvm 62 81 7e 48 7f 8c c4 00 00 00 80
+agree        agree        {disp32} vmovdqa32 -2147483648(%r12,%r8,8), %zmm17 enc 62 81 7d 48 6f 8c c4 00 00 00 80 gnu 62 81 7d 48 6f 8c c4 00 00 00 80 llvm 62 81 7d 48 6f 8c c4 00 00 00 80
+agree        agree        {disp32} vmovdqa32 %zmm17, -2147483648(%r12,%r8,8) enc 62 81 7d 48 7f 8c c4 00 00 00 80 gnu 62 81 7d 48 7f 8c c4 00 00 00 80 llvm 62 81 7d 48 7f 8c c4 00 00 00 80
+agree        agree        {disp32} vmovdqu32 (%r13,%r9,1), %xmm24          enc 62 01 7e 08 6f 84 0d 00 00 00 00 gnu 62 01 7e 08 6f 84 0d 00 00 00 00 llvm 62 01 7e 08 6f 84 0d 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm24, (%r13,%r9,1)          enc 62 01 7e 08 7f 84 0d 00 00 00 00 gnu 62 01 7e 08 7f 84 0d 00 00 00 00 llvm 62 01 7e 08 7f 84 0d 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (%r13,%r9,1), %xmm24          enc 62 01 7d 08 6f 84 0d 00 00 00 00 gnu 62 01 7d 08 6f 84 0d 00 00 00 00 llvm 62 01 7d 08 6f 84 0d 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm24, (%r13,%r9,1)          enc 62 01 7d 08 7f 84 0d 00 00 00 00 gnu 62 01 7d 08 7f 84 0d 00 00 00 00 llvm 62 01 7d 08 7f 84 0d 00 00 00 00
+agree        agree        {disp32} vmovdqu32 (%r13,%r9,1), %ymm24          enc 62 01 7e 28 6f 84 0d 00 00 00 00 gnu 62 01 7e 28 6f 84 0d 00 00 00 00 llvm 62 01 7e 28 6f 84 0d 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm24, (%r13,%r9,1)          enc 62 01 7e 28 7f 84 0d 00 00 00 00 gnu 62 01 7e 28 7f 84 0d 00 00 00 00 llvm 62 01 7e 28 7f 84 0d 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (%r13,%r9,1), %ymm24          enc 62 01 7d 28 6f 84 0d 00 00 00 00 gnu 62 01 7d 28 6f 84 0d 00 00 00 00 llvm 62 01 7d 28 6f 84 0d 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm24, (%r13,%r9,1)          enc 62 01 7d 28 7f 84 0d 00 00 00 00 gnu 62 01 7d 28 7f 84 0d 00 00 00 00 llvm 62 01 7d 28 7f 84 0d 00 00 00 00
+agree        agree        {disp32} vmovdqu32 (%r13,%r9,1), %zmm24          enc 62 01 7e 48 6f 84 0d 00 00 00 00 gnu 62 01 7e 48 6f 84 0d 00 00 00 00 llvm 62 01 7e 48 6f 84 0d 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm24, (%r13,%r9,1)          enc 62 01 7e 48 7f 84 0d 00 00 00 00 gnu 62 01 7e 48 7f 84 0d 00 00 00 00 llvm 62 01 7e 48 7f 84 0d 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (%r13,%r9,1), %zmm24          enc 62 01 7d 48 6f 84 0d 00 00 00 00 gnu 62 01 7d 48 6f 84 0d 00 00 00 00 llvm 62 01 7d 48 6f 84 0d 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm24, (%r13,%r9,1)          enc 62 01 7d 48 7f 84 0d 00 00 00 00 gnu 62 01 7d 48 7f 84 0d 00 00 00 00 llvm 62 01 7d 48 7f 84 0d 00 00 00 00
+agree        agree        {disp32} vmovdqu32 8(%r14,%r10,2), %xmm31        enc 62 01 7e 08 6f bc 56 08 00 00 00 gnu 62 01 7e 08 6f bc 56 08 00 00 00 llvm 62 01 7e 08 6f bc 56 08 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm31, 8(%r14,%r10,2)        enc 62 01 7e 08 7f bc 56 08 00 00 00 gnu 62 01 7e 08 7f bc 56 08 00 00 00 llvm 62 01 7e 08 7f bc 56 08 00 00 00
+agree        agree        {disp32} vmovdqa32 8(%r14,%r10,2), %xmm31        enc 62 01 7d 08 6f bc 56 08 00 00 00 gnu 62 01 7d 08 6f bc 56 08 00 00 00 llvm 62 01 7d 08 6f bc 56 08 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm31, 8(%r14,%r10,2)        enc 62 01 7d 08 7f bc 56 08 00 00 00 gnu 62 01 7d 08 7f bc 56 08 00 00 00 llvm 62 01 7d 08 7f bc 56 08 00 00 00
+agree        agree        {disp32} vmovdqu32 8(%r14,%r10,2), %ymm31        enc 62 01 7e 28 6f bc 56 08 00 00 00 gnu 62 01 7e 28 6f bc 56 08 00 00 00 llvm 62 01 7e 28 6f bc 56 08 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm31, 8(%r14,%r10,2)        enc 62 01 7e 28 7f bc 56 08 00 00 00 gnu 62 01 7e 28 7f bc 56 08 00 00 00 llvm 62 01 7e 28 7f bc 56 08 00 00 00
+agree        agree        {disp32} vmovdqa32 8(%r14,%r10,2), %ymm31        enc 62 01 7d 28 6f bc 56 08 00 00 00 gnu 62 01 7d 28 6f bc 56 08 00 00 00 llvm 62 01 7d 28 6f bc 56 08 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm31, 8(%r14,%r10,2)        enc 62 01 7d 28 7f bc 56 08 00 00 00 gnu 62 01 7d 28 7f bc 56 08 00 00 00 llvm 62 01 7d 28 7f bc 56 08 00 00 00
+agree        agree        {disp32} vmovdqu32 8(%r14,%r10,2), %zmm31        enc 62 01 7e 48 6f bc 56 08 00 00 00 gnu 62 01 7e 48 6f bc 56 08 00 00 00 llvm 62 01 7e 48 6f bc 56 08 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm31, 8(%r14,%r10,2)        enc 62 01 7e 48 7f bc 56 08 00 00 00 gnu 62 01 7e 48 7f bc 56 08 00 00 00 llvm 62 01 7e 48 7f bc 56 08 00 00 00
+agree        agree        {disp32} vmovdqa32 8(%r14,%r10,2), %zmm31        enc 62 01 7d 48 6f bc 56 08 00 00 00 gnu 62 01 7d 48 6f bc 56 08 00 00 00 llvm 62 01 7d 48 6f bc 56 08 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm31, 8(%r14,%r10,2)        enc 62 01 7d 48 7f bc 56 08 00 00 00 gnu 62 01 7d 48 7f bc 56 08 00 00 00 llvm 62 01 7d 48 7f bc 56 08 00 00 00
+agree        agree        {disp32} vmovdqu32 -128(%r15,%r11,4), %xmm6      enc 62 91 7e 08 6f b4 9f 80 ff ff ff gnu 62 91 7e 08 6f b4 9f 80 ff ff ff llvm 62 91 7e 08 6f b4 9f 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 %xmm6, -128(%r15,%r11,4)      enc 62 91 7e 08 7f b4 9f 80 ff ff ff gnu 62 91 7e 08 7f b4 9f 80 ff ff ff llvm 62 91 7e 08 7f b4 9f 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 -128(%r15,%r11,4), %xmm6      enc 62 91 7d 08 6f b4 9f 80 ff ff ff gnu 62 91 7d 08 6f b4 9f 80 ff ff ff llvm 62 91 7d 08 6f b4 9f 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 %xmm6, -128(%r15,%r11,4)      enc 62 91 7d 08 7f b4 9f 80 ff ff ff gnu 62 91 7d 08 7f b4 9f 80 ff ff ff llvm 62 91 7d 08 7f b4 9f 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 -128(%r15,%r11,4), %ymm6      enc 62 91 7e 28 6f b4 9f 80 ff ff ff gnu 62 91 7e 28 6f b4 9f 80 ff ff ff llvm 62 91 7e 28 6f b4 9f 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 %ymm6, -128(%r15,%r11,4)      enc 62 91 7e 28 7f b4 9f 80 ff ff ff gnu 62 91 7e 28 7f b4 9f 80 ff ff ff llvm 62 91 7e 28 7f b4 9f 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 -128(%r15,%r11,4), %ymm6      enc 62 91 7d 28 6f b4 9f 80 ff ff ff gnu 62 91 7d 28 6f b4 9f 80 ff ff ff llvm 62 91 7d 28 6f b4 9f 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 %ymm6, -128(%r15,%r11,4)      enc 62 91 7d 28 7f b4 9f 80 ff ff ff gnu 62 91 7d 28 7f b4 9f 80 ff ff ff llvm 62 91 7d 28 7f b4 9f 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 -128(%r15,%r11,4), %zmm6      enc 62 91 7e 48 6f b4 9f 80 ff ff ff gnu 62 91 7e 48 6f b4 9f 80 ff ff ff llvm 62 91 7e 48 6f b4 9f 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 %zmm6, -128(%r15,%r11,4)      enc 62 91 7e 48 7f b4 9f 80 ff ff ff gnu 62 91 7e 48 7f b4 9f 80 ff ff ff llvm 62 91 7e 48 7f b4 9f 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 -128(%r15,%r11,4), %zmm6      enc 62 91 7d 48 6f b4 9f 80 ff ff ff gnu 62 91 7d 48 6f b4 9f 80 ff ff ff llvm 62 91 7d 48 6f b4 9f 80 ff ff ff
+agree        agree        {disp32} vmovdqa32 %zmm6, -128(%r15,%r11,4)      enc 62 91 7d 48 7f b4 9f 80 ff ff ff gnu 62 91 7d 48 7f b4 9f 80 ff ff ff llvm 62 91 7d 48 7f b4 9f 80 ff ff ff
+agree        agree        {disp32} vmovdqu32 127(%rax,%r12,8), %xmm13      enc 62 31 7e 08 6f ac e0 7f 00 00 00 gnu 62 31 7e 08 6f ac e0 7f 00 00 00 llvm 62 31 7e 08 6f ac e0 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm13, 127(%rax,%r12,8)      enc 62 31 7e 08 7f ac e0 7f 00 00 00 gnu 62 31 7e 08 7f ac e0 7f 00 00 00 llvm 62 31 7e 08 7f ac e0 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 127(%rax,%r12,8), %xmm13      enc 62 31 7d 08 6f ac e0 7f 00 00 00 gnu 62 31 7d 08 6f ac e0 7f 00 00 00 llvm 62 31 7d 08 6f ac e0 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm13, 127(%rax,%r12,8)      enc 62 31 7d 08 7f ac e0 7f 00 00 00 gnu 62 31 7d 08 7f ac e0 7f 00 00 00 llvm 62 31 7d 08 7f ac e0 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 127(%rax,%r12,8), %ymm13      enc 62 31 7e 28 6f ac e0 7f 00 00 00 gnu 62 31 7e 28 6f ac e0 7f 00 00 00 llvm 62 31 7e 28 6f ac e0 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm13, 127(%rax,%r12,8)      enc 62 31 7e 28 7f ac e0 7f 00 00 00 gnu 62 31 7e 28 7f ac e0 7f 00 00 00 llvm 62 31 7e 28 7f ac e0 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 127(%rax,%r12,8), %ymm13      enc 62 31 7d 28 6f ac e0 7f 00 00 00 gnu 62 31 7d 28 6f ac e0 7f 00 00 00 llvm 62 31 7d 28 6f ac e0 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm13, 127(%rax,%r12,8)      enc 62 31 7d 28 7f ac e0 7f 00 00 00 gnu 62 31 7d 28 7f ac e0 7f 00 00 00 llvm 62 31 7d 28 7f ac e0 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 127(%rax,%r12,8), %zmm13      enc 62 31 7e 48 6f ac e0 7f 00 00 00 gnu 62 31 7e 48 6f ac e0 7f 00 00 00 llvm 62 31 7e 48 6f ac e0 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm13, 127(%rax,%r12,8)      enc 62 31 7e 48 7f ac e0 7f 00 00 00 gnu 62 31 7e 48 7f ac e0 7f 00 00 00 llvm 62 31 7e 48 7f ac e0 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 127(%rax,%r12,8), %zmm13      enc 62 31 7d 48 6f ac e0 7f 00 00 00 gnu 62 31 7d 48 6f ac e0 7f 00 00 00 llvm 62 31 7d 48 6f ac e0 7f 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm13, 127(%rax,%r12,8)      enc 62 31 7d 48 7f ac e0 7f 00 00 00 gnu 62 31 7d 48 7f ac e0 7f 00 00 00 llvm 62 31 7d 48 7f ac e0 7f 00 00 00
+agree        agree        {disp32} vmovdqu32 128(%rcx,%r13,1), %xmm20      enc 62 a1 7e 08 6f a4 29 80 00 00 00 gnu 62 a1 7e 08 6f a4 29 80 00 00 00 llvm 62 a1 7e 08 6f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm20, 128(%rcx,%r13,1)      enc 62 a1 7e 08 7f a4 29 80 00 00 00 gnu 62 a1 7e 08 7f a4 29 80 00 00 00 llvm 62 a1 7e 08 7f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqa32 128(%rcx,%r13,1), %xmm20      enc 62 a1 7d 08 6f a4 29 80 00 00 00 gnu 62 a1 7d 08 6f a4 29 80 00 00 00 llvm 62 a1 7d 08 6f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm20, 128(%rcx,%r13,1)      enc 62 a1 7d 08 7f a4 29 80 00 00 00 gnu 62 a1 7d 08 7f a4 29 80 00 00 00 llvm 62 a1 7d 08 7f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqu32 128(%rcx,%r13,1), %ymm20      enc 62 a1 7e 28 6f a4 29 80 00 00 00 gnu 62 a1 7e 28 6f a4 29 80 00 00 00 llvm 62 a1 7e 28 6f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm20, 128(%rcx,%r13,1)      enc 62 a1 7e 28 7f a4 29 80 00 00 00 gnu 62 a1 7e 28 7f a4 29 80 00 00 00 llvm 62 a1 7e 28 7f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqa32 128(%rcx,%r13,1), %ymm20      enc 62 a1 7d 28 6f a4 29 80 00 00 00 gnu 62 a1 7d 28 6f a4 29 80 00 00 00 llvm 62 a1 7d 28 6f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm20, 128(%rcx,%r13,1)      enc 62 a1 7d 28 7f a4 29 80 00 00 00 gnu 62 a1 7d 28 7f a4 29 80 00 00 00 llvm 62 a1 7d 28 7f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqu32 128(%rcx,%r13,1), %zmm20      enc 62 a1 7e 48 6f a4 29 80 00 00 00 gnu 62 a1 7e 48 6f a4 29 80 00 00 00 llvm 62 a1 7e 48 6f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm20, 128(%rcx,%r13,1)      enc 62 a1 7e 48 7f a4 29 80 00 00 00 gnu 62 a1 7e 48 7f a4 29 80 00 00 00 llvm 62 a1 7e 48 7f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqa32 128(%rcx,%r13,1), %zmm20      enc 62 a1 7d 48 6f a4 29 80 00 00 00 gnu 62 a1 7d 48 6f a4 29 80 00 00 00 llvm 62 a1 7d 48 6f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm20, 128(%rcx,%r13,1)      enc 62 a1 7d 48 7f a4 29 80 00 00 00 gnu 62 a1 7d 48 7f a4 29 80 00 00 00 llvm 62 a1 7d 48 7f a4 29 80 00 00 00
+agree        agree        {disp32} vmovdqu32 -129(%rdx,%r14,2), %xmm27     enc 62 21 7e 08 6f 9c 72 7f ff ff ff gnu 62 21 7e 08 6f 9c 72 7f ff ff ff llvm 62 21 7e 08 6f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 %xmm27, -129(%rdx,%r14,2)     enc 62 21 7e 08 7f 9c 72 7f ff ff ff gnu 62 21 7e 08 7f 9c 72 7f ff ff ff llvm 62 21 7e 08 7f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 -129(%rdx,%r14,2), %xmm27     enc 62 21 7d 08 6f 9c 72 7f ff ff ff gnu 62 21 7d 08 6f 9c 72 7f ff ff ff llvm 62 21 7d 08 6f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 %xmm27, -129(%rdx,%r14,2)     enc 62 21 7d 08 7f 9c 72 7f ff ff ff gnu 62 21 7d 08 7f 9c 72 7f ff ff ff llvm 62 21 7d 08 7f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 -129(%rdx,%r14,2), %ymm27     enc 62 21 7e 28 6f 9c 72 7f ff ff ff gnu 62 21 7e 28 6f 9c 72 7f ff ff ff llvm 62 21 7e 28 6f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 %ymm27, -129(%rdx,%r14,2)     enc 62 21 7e 28 7f 9c 72 7f ff ff ff gnu 62 21 7e 28 7f 9c 72 7f ff ff ff llvm 62 21 7e 28 7f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 -129(%rdx,%r14,2), %ymm27     enc 62 21 7d 28 6f 9c 72 7f ff ff ff gnu 62 21 7d 28 6f 9c 72 7f ff ff ff llvm 62 21 7d 28 6f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 %ymm27, -129(%rdx,%r14,2)     enc 62 21 7d 28 7f 9c 72 7f ff ff ff gnu 62 21 7d 28 7f 9c 72 7f ff ff ff llvm 62 21 7d 28 7f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 -129(%rdx,%r14,2), %zmm27     enc 62 21 7e 48 6f 9c 72 7f ff ff ff gnu 62 21 7e 48 6f 9c 72 7f ff ff ff llvm 62 21 7e 48 6f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 %zmm27, -129(%rdx,%r14,2)     enc 62 21 7e 48 7f 9c 72 7f ff ff ff gnu 62 21 7e 48 7f 9c 72 7f ff ff ff llvm 62 21 7e 48 7f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 -129(%rdx,%r14,2), %zmm27     enc 62 21 7d 48 6f 9c 72 7f ff ff ff gnu 62 21 7d 48 6f 9c 72 7f ff ff ff llvm 62 21 7d 48 6f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqa32 %zmm27, -129(%rdx,%r14,2)     enc 62 21 7d 48 7f 9c 72 7f ff ff ff gnu 62 21 7d 48 7f 9c 72 7f ff ff ff llvm 62 21 7d 48 7f 9c 72 7f ff ff ff
+agree        agree        {disp32} vmovdqu32 305419896(%rbx,%r15,4), %xmm2 enc 62 b1 7e 08 6f 94 bb 78 56 34 12 gnu 62 b1 7e 08 6f 94 bb 78 56 34 12 llvm 62 b1 7e 08 6f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqu32 %xmm2, 305419896(%rbx,%r15,4) enc 62 b1 7e 08 7f 94 bb 78 56 34 12 gnu 62 b1 7e 08 7f 94 bb 78 56 34 12 llvm 62 b1 7e 08 7f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqa32 305419896(%rbx,%r15,4), %xmm2 enc 62 b1 7d 08 6f 94 bb 78 56 34 12 gnu 62 b1 7d 08 6f 94 bb 78 56 34 12 llvm 62 b1 7d 08 6f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqa32 %xmm2, 305419896(%rbx,%r15,4) enc 62 b1 7d 08 7f 94 bb 78 56 34 12 gnu 62 b1 7d 08 7f 94 bb 78 56 34 12 llvm 62 b1 7d 08 7f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqu32 305419896(%rbx,%r15,4), %ymm2 enc 62 b1 7e 28 6f 94 bb 78 56 34 12 gnu 62 b1 7e 28 6f 94 bb 78 56 34 12 llvm 62 b1 7e 28 6f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqu32 %ymm2, 305419896(%rbx,%r15,4) enc 62 b1 7e 28 7f 94 bb 78 56 34 12 gnu 62 b1 7e 28 7f 94 bb 78 56 34 12 llvm 62 b1 7e 28 7f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqa32 305419896(%rbx,%r15,4), %ymm2 enc 62 b1 7d 28 6f 94 bb 78 56 34 12 gnu 62 b1 7d 28 6f 94 bb 78 56 34 12 llvm 62 b1 7d 28 6f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqa32 %ymm2, 305419896(%rbx,%r15,4) enc 62 b1 7d 28 7f 94 bb 78 56 34 12 gnu 62 b1 7d 28 7f 94 bb 78 56 34 12 llvm 62 b1 7d 28 7f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqu32 305419896(%rbx,%r15,4), %zmm2 enc 62 b1 7e 48 6f 94 bb 78 56 34 12 gnu 62 b1 7e 48 6f 94 bb 78 56 34 12 llvm 62 b1 7e 48 6f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqu32 %zmm2, 305419896(%rbx,%r15,4) enc 62 b1 7e 48 7f 94 bb 78 56 34 12 gnu 62 b1 7e 48 7f 94 bb 78 56 34 12 llvm 62 b1 7e 48 7f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqa32 305419896(%rbx,%r15,4), %zmm2 enc 62 b1 7d 48 6f 94 bb 78 56 34 12 gnu 62 b1 7d 48 6f 94 bb 78 56 34 12 llvm 62 b1 7d 48 6f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqa32 %zmm2, 305419896(%rbx,%r15,4) enc 62 b1 7d 48 7f 94 bb 78 56 34 12 gnu 62 b1 7d 48 7f 94 bb 78 56 34 12 llvm 62 b1 7d 48 7f 94 bb 78 56 34 12
+agree        agree        {disp32} vmovdqu32 64(%rip), %xmm9               enc 62 71 7e 08 6f 0d 40 00 00 00  gnu 62 71 7e 08 6f 0d 40 00 00 00  llvm 62 71 7e 08 6f 0d 40 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm9, 64(%rip)               enc 62 71 7e 08 7f 0d 40 00 00 00  gnu 62 71 7e 08 7f 0d 40 00 00 00  llvm 62 71 7e 08 7f 0d 40 00 00 00
+agree        agree        {disp32} vmovdqa32 64(%rip), %xmm9               enc 62 71 7d 08 6f 0d 40 00 00 00  gnu 62 71 7d 08 6f 0d 40 00 00 00  llvm 62 71 7d 08 6f 0d 40 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm9, 64(%rip)               enc 62 71 7d 08 7f 0d 40 00 00 00  gnu 62 71 7d 08 7f 0d 40 00 00 00  llvm 62 71 7d 08 7f 0d 40 00 00 00
+agree        agree        {disp32} vmovdqu32 64(%rip), %ymm9               enc 62 71 7e 28 6f 0d 40 00 00 00  gnu 62 71 7e 28 6f 0d 40 00 00 00  llvm 62 71 7e 28 6f 0d 40 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm9, 64(%rip)               enc 62 71 7e 28 7f 0d 40 00 00 00  gnu 62 71 7e 28 7f 0d 40 00 00 00  llvm 62 71 7e 28 7f 0d 40 00 00 00
+agree        agree        {disp32} vmovdqa32 64(%rip), %ymm9               enc 62 71 7d 28 6f 0d 40 00 00 00  gnu 62 71 7d 28 6f 0d 40 00 00 00  llvm 62 71 7d 28 6f 0d 40 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm9, 64(%rip)               enc 62 71 7d 28 7f 0d 40 00 00 00  gnu 62 71 7d 28 7f 0d 40 00 00 00  llvm 62 71 7d 28 7f 0d 40 00 00 00
+agree        agree        {disp32} vmovdqu32 64(%rip), %zmm9               enc 62 71 7e 48 6f 0d 40 00 00 00  gnu 62 71 7e 48 6f 0d 40 00 00 00  llvm 62 71 7e 48 6f 0d 40 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm9, 64(%rip)               enc 62 71 7e 48 7f 0d 40 00 00 00  gnu 62 71 7e 48 7f 0d 40 00 00 00  llvm 62 71 7e 48 7f 0d 40 00 00 00
+agree        agree        {disp32} vmovdqa32 64(%rip), %zmm9               enc 62 71 7d 48 6f 0d 40 00 00 00  gnu 62 71 7d 48 6f 0d 40 00 00 00  llvm 62 71 7d 48 6f 0d 40 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm9, 64(%rip)               enc 62 71 7d 48 7f 0d 40 00 00 00  gnu 62 71 7d 48 7f 0d 40 00 00 00  llvm 62 71 7d 48 7f 0d 40 00 00 00
+agree        agree        {disp32} vmovdqu32 -4096(%rip), %xmm16           enc 62 e1 7e 08 6f 05 00 f0 ff ff  gnu 62 e1 7e 08 6f 05 00 f0 ff ff  llvm 62 e1 7e 08 6f 05 00 f0 ff ff
+agree        agree        {disp32} vmovdqu32 %xmm16, -4096(%rip)           enc 62 e1 7e 08 7f 05 00 f0 ff ff  gnu 62 e1 7e 08 7f 05 00 f0 ff ff  llvm 62 e1 7e 08 7f 05 00 f0 ff ff
+agree        agree        {disp32} vmovdqa32 -4096(%rip), %xmm16           enc 62 e1 7d 08 6f 05 00 f0 ff ff  gnu 62 e1 7d 08 6f 05 00 f0 ff ff  llvm 62 e1 7d 08 6f 05 00 f0 ff ff
+agree        agree        {disp32} vmovdqa32 %xmm16, -4096(%rip)           enc 62 e1 7d 08 7f 05 00 f0 ff ff  gnu 62 e1 7d 08 7f 05 00 f0 ff ff  llvm 62 e1 7d 08 7f 05 00 f0 ff ff
+agree        agree        {disp32} vmovdqu32 -4096(%rip), %ymm16           enc 62 e1 7e 28 6f 05 00 f0 ff ff  gnu 62 e1 7e 28 6f 05 00 f0 ff ff  llvm 62 e1 7e 28 6f 05 00 f0 ff ff
+agree        agree        {disp32} vmovdqu32 %ymm16, -4096(%rip)           enc 62 e1 7e 28 7f 05 00 f0 ff ff  gnu 62 e1 7e 28 7f 05 00 f0 ff ff  llvm 62 e1 7e 28 7f 05 00 f0 ff ff
+agree        agree        {disp32} vmovdqa32 -4096(%rip), %ymm16           enc 62 e1 7d 28 6f 05 00 f0 ff ff  gnu 62 e1 7d 28 6f 05 00 f0 ff ff  llvm 62 e1 7d 28 6f 05 00 f0 ff ff
+agree        agree        {disp32} vmovdqa32 %ymm16, -4096(%rip)           enc 62 e1 7d 28 7f 05 00 f0 ff ff  gnu 62 e1 7d 28 7f 05 00 f0 ff ff  llvm 62 e1 7d 28 7f 05 00 f0 ff ff
+agree        agree        {disp32} vmovdqu32 -4096(%rip), %zmm16           enc 62 e1 7e 48 6f 05 00 f0 ff ff  gnu 62 e1 7e 48 6f 05 00 f0 ff ff  llvm 62 e1 7e 48 6f 05 00 f0 ff ff
+agree        agree        {disp32} vmovdqu32 %zmm16, -4096(%rip)           enc 62 e1 7e 48 7f 05 00 f0 ff ff  gnu 62 e1 7e 48 7f 05 00 f0 ff ff  llvm 62 e1 7e 48 7f 05 00 f0 ff ff
+agree        agree        {disp32} vmovdqa32 -4096(%rip), %zmm16           enc 62 e1 7d 48 6f 05 00 f0 ff ff  gnu 62 e1 7d 48 6f 05 00 f0 ff ff  llvm 62 e1 7d 48 6f 05 00 f0 ff ff
+agree        agree        {disp32} vmovdqa32 %zmm16, -4096(%rip)           enc 62 e1 7d 48 7f 05 00 f0 ff ff  gnu 62 e1 7d 48 7f 05 00 f0 ff ff  llvm 62 e1 7d 48 7f 05 00 f0 ff ff
+agree        agree        {disp32} vmovdqu32 256(,%r9,8), %xmm23           enc 62 a1 7e 08 6f 3c cd 00 01 00 00 gnu 62 a1 7e 08 6f 3c cd 00 01 00 00 llvm 62 a1 7e 08 6f 3c cd 00 01 00 00
+agree        agree        {disp32} vmovdqu32 %xmm23, 256(,%r9,8)           enc 62 a1 7e 08 7f 3c cd 00 01 00 00 gnu 62 a1 7e 08 7f 3c cd 00 01 00 00 llvm 62 a1 7e 08 7f 3c cd 00 01 00 00
+agree        agree        {disp32} vmovdqa32 256(,%r9,8), %xmm23           enc 62 a1 7d 08 6f 3c cd 00 01 00 00 gnu 62 a1 7d 08 6f 3c cd 00 01 00 00 llvm 62 a1 7d 08 6f 3c cd 00 01 00 00
+agree        agree        {disp32} vmovdqa32 %xmm23, 256(,%r9,8)           enc 62 a1 7d 08 7f 3c cd 00 01 00 00 gnu 62 a1 7d 08 7f 3c cd 00 01 00 00 llvm 62 a1 7d 08 7f 3c cd 00 01 00 00
+agree        agree        {disp32} vmovdqu32 256(,%r9,8), %ymm23           enc 62 a1 7e 28 6f 3c cd 00 01 00 00 gnu 62 a1 7e 28 6f 3c cd 00 01 00 00 llvm 62 a1 7e 28 6f 3c cd 00 01 00 00
+agree        agree        {disp32} vmovdqu32 %ymm23, 256(,%r9,8)           enc 62 a1 7e 28 7f 3c cd 00 01 00 00 gnu 62 a1 7e 28 7f 3c cd 00 01 00 00 llvm 62 a1 7e 28 7f 3c cd 00 01 00 00
+agree        agree        {disp32} vmovdqa32 256(,%r9,8), %ymm23           enc 62 a1 7d 28 6f 3c cd 00 01 00 00 gnu 62 a1 7d 28 6f 3c cd 00 01 00 00 llvm 62 a1 7d 28 6f 3c cd 00 01 00 00
+agree        agree        {disp32} vmovdqa32 %ymm23, 256(,%r9,8)           enc 62 a1 7d 28 7f 3c cd 00 01 00 00 gnu 62 a1 7d 28 7f 3c cd 00 01 00 00 llvm 62 a1 7d 28 7f 3c cd 00 01 00 00
+agree        agree        {disp32} vmovdqu32 256(,%r9,8), %zmm23           enc 62 a1 7e 48 6f 3c cd 00 01 00 00 gnu 62 a1 7e 48 6f 3c cd 00 01 00 00 llvm 62 a1 7e 48 6f 3c cd 00 01 00 00
+agree        agree        {disp32} vmovdqu32 %zmm23, 256(,%r9,8)           enc 62 a1 7e 48 7f 3c cd 00 01 00 00 gnu 62 a1 7e 48 7f 3c cd 00 01 00 00 llvm 62 a1 7e 48 7f 3c cd 00 01 00 00
+agree        agree        {disp32} vmovdqa32 256(,%r9,8), %zmm23           enc 62 a1 7d 48 6f 3c cd 00 01 00 00 gnu 62 a1 7d 48 6f 3c cd 00 01 00 00 llvm 62 a1 7d 48 6f 3c cd 00 01 00 00
+agree        agree        {disp32} vmovdqa32 %zmm23, 256(,%r9,8)           enc 62 a1 7d 48 7f 3c cd 00 01 00 00 gnu 62 a1 7d 48 7f 3c cd 00 01 00 00 llvm 62 a1 7d 48 7f 3c cd 00 01 00 00
+agree        agree        {disp32} vmovdqu32 (,%rbp,1), %xmm30             enc 62 61 7e 08 6f 34 2d 00 00 00 00 gnu 62 61 7e 08 6f 34 2d 00 00 00 00 llvm 62 61 7e 08 6f 34 2d 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm30, (,%rbp,1)             enc 62 61 7e 08 7f 34 2d 00 00 00 00 gnu 62 61 7e 08 7f 34 2d 00 00 00 00 llvm 62 61 7e 08 7f 34 2d 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (,%rbp,1), %xmm30             enc 62 61 7d 08 6f 34 2d 00 00 00 00 gnu 62 61 7d 08 6f 34 2d 00 00 00 00 llvm 62 61 7d 08 6f 34 2d 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm30, (,%rbp,1)             enc 62 61 7d 08 7f 34 2d 00 00 00 00 gnu 62 61 7d 08 7f 34 2d 00 00 00 00 llvm 62 61 7d 08 7f 34 2d 00 00 00 00
+agree        agree        {disp32} vmovdqu32 (,%rbp,1), %ymm30             enc 62 61 7e 28 6f 34 2d 00 00 00 00 gnu 62 61 7e 28 6f 34 2d 00 00 00 00 llvm 62 61 7e 28 6f 34 2d 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm30, (,%rbp,1)             enc 62 61 7e 28 7f 34 2d 00 00 00 00 gnu 62 61 7e 28 7f 34 2d 00 00 00 00 llvm 62 61 7e 28 7f 34 2d 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (,%rbp,1), %ymm30             enc 62 61 7d 28 6f 34 2d 00 00 00 00 gnu 62 61 7d 28 6f 34 2d 00 00 00 00 llvm 62 61 7d 28 6f 34 2d 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm30, (,%rbp,1)             enc 62 61 7d 28 7f 34 2d 00 00 00 00 gnu 62 61 7d 28 7f 34 2d 00 00 00 00 llvm 62 61 7d 28 7f 34 2d 00 00 00 00
+agree        agree        {disp32} vmovdqu32 (,%rbp,1), %zmm30             enc 62 61 7e 48 6f 34 2d 00 00 00 00 gnu 62 61 7e 48 6f 34 2d 00 00 00 00 llvm 62 61 7e 48 6f 34 2d 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm30, (,%rbp,1)             enc 62 61 7e 48 7f 34 2d 00 00 00 00 gnu 62 61 7e 48 7f 34 2d 00 00 00 00 llvm 62 61 7e 48 7f 34 2d 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (,%rbp,1), %zmm30             enc 62 61 7d 48 6f 34 2d 00 00 00 00 gnu 62 61 7d 48 6f 34 2d 00 00 00 00 llvm 62 61 7d 48 6f 34 2d 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm30, (,%rbp,1)             enc 62 61 7d 48 7f 34 2d 00 00 00 00 gnu 62 61 7d 48 7f 34 2d 00 00 00 00 llvm 62 61 7d 48 7f 34 2d 00 00 00 00
+agree        agree        {disp32} vmovdqu32 4096, %xmm5                   enc 62 f1 7e 08 6f 2c 25 00 10 00 00 gnu 62 f1 7e 08 6f 2c 25 00 10 00 00 llvm 62 f1 7e 08 6f 2c 25 00 10 00 00
+agree        agree        {disp32} vmovdqu32 %xmm5, 4096                   enc 62 f1 7e 08 7f 2c 25 00 10 00 00 gnu 62 f1 7e 08 7f 2c 25 00 10 00 00 llvm 62 f1 7e 08 7f 2c 25 00 10 00 00
+agree        agree        {disp32} vmovdqa32 4096, %xmm5                   enc 62 f1 7d 08 6f 2c 25 00 10 00 00 gnu 62 f1 7d 08 6f 2c 25 00 10 00 00 llvm 62 f1 7d 08 6f 2c 25 00 10 00 00
+agree        agree        {disp32} vmovdqa32 %xmm5, 4096                   enc 62 f1 7d 08 7f 2c 25 00 10 00 00 gnu 62 f1 7d 08 7f 2c 25 00 10 00 00 llvm 62 f1 7d 08 7f 2c 25 00 10 00 00
+agree        agree        {disp32} vmovdqu32 4096, %ymm5                   enc 62 f1 7e 28 6f 2c 25 00 10 00 00 gnu 62 f1 7e 28 6f 2c 25 00 10 00 00 llvm 62 f1 7e 28 6f 2c 25 00 10 00 00
+agree        agree        {disp32} vmovdqu32 %ymm5, 4096                   enc 62 f1 7e 28 7f 2c 25 00 10 00 00 gnu 62 f1 7e 28 7f 2c 25 00 10 00 00 llvm 62 f1 7e 28 7f 2c 25 00 10 00 00
+agree        agree        {disp32} vmovdqa32 4096, %ymm5                   enc 62 f1 7d 28 6f 2c 25 00 10 00 00 gnu 62 f1 7d 28 6f 2c 25 00 10 00 00 llvm 62 f1 7d 28 6f 2c 25 00 10 00 00
+agree        agree        {disp32} vmovdqa32 %ymm5, 4096                   enc 62 f1 7d 28 7f 2c 25 00 10 00 00 gnu 62 f1 7d 28 7f 2c 25 00 10 00 00 llvm 62 f1 7d 28 7f 2c 25 00 10 00 00
+agree        agree        {disp32} vmovdqu32 4096, %zmm5                   enc 62 f1 7e 48 6f 2c 25 00 10 00 00 gnu 62 f1 7e 48 6f 2c 25 00 10 00 00 llvm 62 f1 7e 48 6f 2c 25 00 10 00 00
+agree        agree        {disp32} vmovdqu32 %zmm5, 4096                   enc 62 f1 7e 48 7f 2c 25 00 10 00 00 gnu 62 f1 7e 48 7f 2c 25 00 10 00 00 llvm 62 f1 7e 48 7f 2c 25 00 10 00 00
+agree        agree        {disp32} vmovdqa32 4096, %zmm5                   enc 62 f1 7d 48 6f 2c 25 00 10 00 00 gnu 62 f1 7d 48 6f 2c 25 00 10 00 00 llvm 62 f1 7d 48 6f 2c 25 00 10 00 00
+agree        agree        {disp32} vmovdqa32 %zmm5, 4096                   enc 62 f1 7d 48 7f 2c 25 00 10 00 00 gnu 62 f1 7d 48 7f 2c 25 00 10 00 00 llvm 62 f1 7d 48 7f 2c 25 00 10 00 00
+agree        agree        {disp32} vmovdqu32 2147483632, %xmm12            enc 62 71 7e 08 6f 24 25 f0 ff ff 7f gnu 62 71 7e 08 6f 24 25 f0 ff ff 7f llvm 62 71 7e 08 6f 24 25 f0 ff ff 7f
+agree        agree        {disp32} vmovdqu32 %xmm12, 2147483632            enc 62 71 7e 08 7f 24 25 f0 ff ff 7f gnu 62 71 7e 08 7f 24 25 f0 ff ff 7f llvm 62 71 7e 08 7f 24 25 f0 ff ff 7f
+agree        agree        {disp32} vmovdqa32 2147483632, %xmm12            enc 62 71 7d 08 6f 24 25 f0 ff ff 7f gnu 62 71 7d 08 6f 24 25 f0 ff ff 7f llvm 62 71 7d 08 6f 24 25 f0 ff ff 7f
+agree        agree        {disp32} vmovdqa32 %xmm12, 2147483632            enc 62 71 7d 08 7f 24 25 f0 ff ff 7f gnu 62 71 7d 08 7f 24 25 f0 ff ff 7f llvm 62 71 7d 08 7f 24 25 f0 ff ff 7f
+agree        agree        {disp32} vmovdqu32 2147483632, %ymm12            enc 62 71 7e 28 6f 24 25 f0 ff ff 7f gnu 62 71 7e 28 6f 24 25 f0 ff ff 7f llvm 62 71 7e 28 6f 24 25 f0 ff ff 7f
+agree        agree        {disp32} vmovdqu32 %ymm12, 2147483632            enc 62 71 7e 28 7f 24 25 f0 ff ff 7f gnu 62 71 7e 28 7f 24 25 f0 ff ff 7f llvm 62 71 7e 28 7f 24 25 f0 ff ff 7f
+agree        agree        {disp32} vmovdqa32 2147483632, %ymm12            enc 62 71 7d 28 6f 24 25 f0 ff ff 7f gnu 62 71 7d 28 6f 24 25 f0 ff ff 7f llvm 62 71 7d 28 6f 24 25 f0 ff ff 7f
+agree        agree        {disp32} vmovdqa32 %ymm12, 2147483632            enc 62 71 7d 28 7f 24 25 f0 ff ff 7f gnu 62 71 7d 28 7f 24 25 f0 ff ff 7f llvm 62 71 7d 28 7f 24 25 f0 ff ff 7f
+agree        agree        {disp32} vmovdqu32 2147483632, %zmm12            enc 62 71 7e 48 6f 24 25 f0 ff ff 7f gnu 62 71 7e 48 6f 24 25 f0 ff ff 7f llvm 62 71 7e 48 6f 24 25 f0 ff ff 7f
+agree        agree        {disp32} vmovdqu32 %zmm12, 2147483632            enc 62 71 7e 48 7f 24 25 f0 ff ff 7f gnu 62 71 7e 48 7f 24 25 f0 ff ff 7f llvm 62 71 7e 48 7f 24 25 f0 ff ff 7f
+agree        agree        {disp32} vmovdqa32 2147483632, %zmm12            enc 62 71 7d 48 6f 24 25 f0 ff ff 7f gnu 62 71 7d 48 6f 24 25 f0 ff ff 7f llvm 62 71 7d 48 6f 24 25 f0 ff ff 7f
+agree        agree        {disp32} vmovdqa32 %zmm12, 2147483632            enc 62 71 7d 48 7f 24 25 f0 ff ff 7f gnu 62 71 7d 48 7f 24 25 f0 ff ff 7f llvm 62 71 7d 48 7f 24 25 f0 ff ff 7f
+agree        agree        {disp32} vmovdqu32 (%eax), %xmm31                enc 67 62 61 7e 08 6f b8 00 00 00 00 gnu 67 62 61 7e 08 6f b8 00 00 00 00 llvm 67 62 61 7e 08 6f b8 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm31, (%eax)                enc 67 62 61 7e 08 7f b8 00 00 00 00 gnu 67 62 61 7e 08 7f b8 00 00 00 00 llvm 67 62 61 7e 08 7f b8 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (%eax), %xmm31                enc 67 62 61 7d 08 6f b8 00 00 00 00 gnu 67 62 61 7d 08 6f b8 00 00 00 00 llvm 67 62 61 7d 08 6f b8 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm31, (%eax)                enc 67 62 61 7d 08 7f b8 00 00 00 00 gnu 67 62 61 7d 08 7f b8 00 00 00 00 llvm 67 62 61 7d 08 7f b8 00 00 00 00
+agree        agree        {disp32} vmovdqu32 (%eax), %ymm31                enc 67 62 61 7e 28 6f b8 00 00 00 00 gnu 67 62 61 7e 28 6f b8 00 00 00 00 llvm 67 62 61 7e 28 6f b8 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm31, (%eax)                enc 67 62 61 7e 28 7f b8 00 00 00 00 gnu 67 62 61 7e 28 7f b8 00 00 00 00 llvm 67 62 61 7e 28 7f b8 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (%eax), %ymm31                enc 67 62 61 7d 28 6f b8 00 00 00 00 gnu 67 62 61 7d 28 6f b8 00 00 00 00 llvm 67 62 61 7d 28 6f b8 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm31, (%eax)                enc 67 62 61 7d 28 7f b8 00 00 00 00 gnu 67 62 61 7d 28 7f b8 00 00 00 00 llvm 67 62 61 7d 28 7f b8 00 00 00 00
+agree        agree        {disp32} vmovdqu32 (%eax), %zmm31                enc 67 62 61 7e 48 6f b8 00 00 00 00 gnu 67 62 61 7e 48 6f b8 00 00 00 00 llvm 67 62 61 7e 48 6f b8 00 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm31, (%eax)                enc 67 62 61 7e 48 7f b8 00 00 00 00 gnu 67 62 61 7e 48 7f b8 00 00 00 00 llvm 67 62 61 7e 48 7f b8 00 00 00 00
+agree        agree        {disp32} vmovdqa32 (%eax), %zmm31                enc 67 62 61 7d 48 6f b8 00 00 00 00 gnu 67 62 61 7d 48 6f b8 00 00 00 00 llvm 67 62 61 7d 48 6f b8 00 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm31, (%eax)                enc 67 62 61 7d 48 7f b8 00 00 00 00 gnu 67 62 61 7d 48 7f b8 00 00 00 00 llvm 67 62 61 7d 48 7f b8 00 00 00 00
+agree        agree        {disp32} vmovdqu32 8(%r13d), %xmm30              enc 67 62 41 7e 08 6f b5 08 00 00 00 gnu 67 62 41 7e 08 6f b5 08 00 00 00 llvm 67 62 41 7e 08 6f b5 08 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm30, 8(%r13d)              enc 67 62 41 7e 08 7f b5 08 00 00 00 gnu 67 62 41 7e 08 7f b5 08 00 00 00 llvm 67 62 41 7e 08 7f b5 08 00 00 00
+agree        agree        {disp32} vmovdqa32 8(%r13d), %xmm30              enc 67 62 41 7d 08 6f b5 08 00 00 00 gnu 67 62 41 7d 08 6f b5 08 00 00 00 llvm 67 62 41 7d 08 6f b5 08 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm30, 8(%r13d)              enc 67 62 41 7d 08 7f b5 08 00 00 00 gnu 67 62 41 7d 08 7f b5 08 00 00 00 llvm 67 62 41 7d 08 7f b5 08 00 00 00
+agree        agree        {disp32} vmovdqu32 8(%r13d), %ymm30              enc 67 62 41 7e 28 6f b5 08 00 00 00 gnu 67 62 41 7e 28 6f b5 08 00 00 00 llvm 67 62 41 7e 28 6f b5 08 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm30, 8(%r13d)              enc 67 62 41 7e 28 7f b5 08 00 00 00 gnu 67 62 41 7e 28 7f b5 08 00 00 00 llvm 67 62 41 7e 28 7f b5 08 00 00 00
+agree        agree        {disp32} vmovdqa32 8(%r13d), %ymm30              enc 67 62 41 7d 28 6f b5 08 00 00 00 gnu 67 62 41 7d 28 6f b5 08 00 00 00 llvm 67 62 41 7d 28 6f b5 08 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm30, 8(%r13d)              enc 67 62 41 7d 28 7f b5 08 00 00 00 gnu 67 62 41 7d 28 7f b5 08 00 00 00 llvm 67 62 41 7d 28 7f b5 08 00 00 00
+agree        agree        {disp32} vmovdqu32 8(%r13d), %zmm30              enc 67 62 41 7e 48 6f b5 08 00 00 00 gnu 67 62 41 7e 48 6f b5 08 00 00 00 llvm 67 62 41 7e 48 6f b5 08 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm30, 8(%r13d)              enc 67 62 41 7e 48 7f b5 08 00 00 00 gnu 67 62 41 7e 48 7f b5 08 00 00 00 llvm 67 62 41 7e 48 7f b5 08 00 00 00
+agree        agree        {disp32} vmovdqa32 8(%r13d), %zmm30              enc 67 62 41 7d 48 6f b5 08 00 00 00 gnu 67 62 41 7d 48 6f b5 08 00 00 00 llvm 67 62 41 7d 48 6f b5 08 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm30, 8(%r13d)              enc 67 62 41 7d 48 7f b5 08 00 00 00 gnu 67 62 41 7d 48 7f b5 08 00 00 00 llvm 67 62 41 7d 48 7f b5 08 00 00 00
+agree        agree        {disp32} vmovdqu32 256(%esp,%r10d,4), %xmm29     enc 67 62 21 7e 08 6f ac 94 00 01 00 00 gnu 67 62 21 7e 08 6f ac 94 00 01 00 00 llvm 67 62 21 7e 08 6f ac 94 00 01 00 00
+agree        agree        {disp32} vmovdqu32 %xmm29, 256(%esp,%r10d,4)     enc 67 62 21 7e 08 7f ac 94 00 01 00 00 gnu 67 62 21 7e 08 7f ac 94 00 01 00 00 llvm 67 62 21 7e 08 7f ac 94 00 01 00 00
+agree        agree        {disp32} vmovdqa32 256(%esp,%r10d,4), %xmm29     enc 67 62 21 7d 08 6f ac 94 00 01 00 00 gnu 67 62 21 7d 08 6f ac 94 00 01 00 00 llvm 67 62 21 7d 08 6f ac 94 00 01 00 00
+agree        agree        {disp32} vmovdqa32 %xmm29, 256(%esp,%r10d,4)     enc 67 62 21 7d 08 7f ac 94 00 01 00 00 gnu 67 62 21 7d 08 7f ac 94 00 01 00 00 llvm 67 62 21 7d 08 7f ac 94 00 01 00 00
+agree        agree        {disp32} vmovdqu32 256(%esp,%r10d,4), %ymm29     enc 67 62 21 7e 28 6f ac 94 00 01 00 00 gnu 67 62 21 7e 28 6f ac 94 00 01 00 00 llvm 67 62 21 7e 28 6f ac 94 00 01 00 00
+agree        agree        {disp32} vmovdqu32 %ymm29, 256(%esp,%r10d,4)     enc 67 62 21 7e 28 7f ac 94 00 01 00 00 gnu 67 62 21 7e 28 7f ac 94 00 01 00 00 llvm 67 62 21 7e 28 7f ac 94 00 01 00 00
+agree        agree        {disp32} vmovdqa32 256(%esp,%r10d,4), %ymm29     enc 67 62 21 7d 28 6f ac 94 00 01 00 00 gnu 67 62 21 7d 28 6f ac 94 00 01 00 00 llvm 67 62 21 7d 28 6f ac 94 00 01 00 00
+agree        agree        {disp32} vmovdqa32 %ymm29, 256(%esp,%r10d,4)     enc 67 62 21 7d 28 7f ac 94 00 01 00 00 gnu 67 62 21 7d 28 7f ac 94 00 01 00 00 llvm 67 62 21 7d 28 7f ac 94 00 01 00 00
+agree        agree        {disp32} vmovdqu32 256(%esp,%r10d,4), %zmm29     enc 67 62 21 7e 48 6f ac 94 00 01 00 00 gnu 67 62 21 7e 48 6f ac 94 00 01 00 00 llvm 67 62 21 7e 48 6f ac 94 00 01 00 00
+agree        agree        {disp32} vmovdqu32 %zmm29, 256(%esp,%r10d,4)     enc 67 62 21 7e 48 7f ac 94 00 01 00 00 gnu 67 62 21 7e 48 7f ac 94 00 01 00 00 llvm 67 62 21 7e 48 7f ac 94 00 01 00 00
+agree        agree        {disp32} vmovdqa32 256(%esp,%r10d,4), %zmm29     enc 67 62 21 7d 48 6f ac 94 00 01 00 00 gnu 67 62 21 7d 48 6f ac 94 00 01 00 00 llvm 67 62 21 7d 48 6f ac 94 00 01 00 00
+agree        agree        {disp32} vmovdqa32 %zmm29, 256(%esp,%r10d,4)     enc 67 62 21 7d 48 7f ac 94 00 01 00 00 gnu 67 62 21 7d 48 7f ac 94 00 01 00 00 llvm 67 62 21 7d 48 7f ac 94 00 01 00 00
+both-reject  both-reject  {disp32} vmovdqu32 8(%rdi), 8(%rdi)              enc none                           gnu -                              llvm -
+agree        agree        vprord $3, 8(%rdi), %ymm1                        enc 62 f1 75 28 72 87 08 00 00 00 03 gnu 62 f1 75 28 72 87 08 00 00 00 03 llvm 62 f1 75 28 72 87 08 00 00 00 03
+agree        agree        vpternlogd $3, 8(%rdi), %zmm2, %zmm1             enc 62 f3 6d 48 25 8f 08 00 00 00 03 gnu 62 f3 6d 48 25 8f 08 00 00 00 03 llvm 62 f3 6d 48 25 8f 08 00 00 00 03
+agree        agree        vpsrld $3, 8(%rdi), %zmm1                        enc 62 f1 75 48 72 97 08 00 00 00 03 gnu 62 f1 75 48 72 97 08 00 00 00 03 llvm 62 f1 75 48 72 97 08 00 00 00 03
+rows: 676
+gnu {'agree': 675, 'both-reject': 1}
+llvm {'agree': 675, 'both-reject': 1}

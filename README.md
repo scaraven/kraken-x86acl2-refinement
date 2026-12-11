@@ -409,6 +409,32 @@ Each stage of round 4 is recorded in [doc/design/EXTEND-4.md](doc/design/EXTEND-
     memory-to-memory form). 19 lemmas that stated the old defects are false for the fixed model and
     were removed; the fixed behaviour is stated by the new rotate and store lemmas (16 `*_all`,
     `vmov_b_mem_run_y`/`vmova_b_mem_run_y`, `model_rol8_9_fixed`). No headline changed.
+- **Stage P3 (memory operands of the hand-written instructions; "Stage P3 as landed").** 10
+  new cells (31 with passes 2 and 3) under `headline_extM`, at every address-size-64 operand: `pshufb`, `palignr`,
+  `pblendw` and `sha256rnds2`/`msg1`/`msg2` with an `m128` source, and `vmovd`/`vmovq` to and
+  from `m32`/`m64`. They form three new `S_D` batches (five with passes 2 and 3). The manual semantics gains an SDM-cited
+  memory path (`Manual/DecodeMem.lean`, `Manual/ExecMem.lean`) that uses the model's
+  effective-address and memory accessors.
+  - Hardware (`test/hw/r4-P3/`): 10,000 cases, CPU = Kraken = manual on all 9,000 in-range
+    cases; the plain model fails on all of them.
+  - A misaligned SHA operand is the I-130 disagreement: this CPU completes, Kraken faults, so
+    the theorem covers the aligned operands Kraken admits.
+  - Statement changes: `xstepM_of_not_intercepted` gains `interceptMemM σ = none`. Two `extMB`
+    guards that became false move the address-size-64 memory forms to their accepted lists.
+  - Witness: `headline_extM_m_witness`.
+  - Pass 2: 12 more cells, the EVEX `vmovdqu32`/`vmovdqa32` loads and stores at 128/256/512
+    bits, registers 0-31 (batch `EvexMovMem`). The encoder emits a 32-bit displacement after
+    every base register (no EVEX `disp8*N`, which the model does not scale). Hardware: 12,000
+    cases, `unexpected: 0`; G-enc: 676 rows, 675 agree with both assemblers at the head (1
+    both-reject control). Witness:
+    `headline_extM_em_witness`.
+  - Pass 3: 9 more cells, the EVEX `vprord`, `vpsrld` and `vpternlogd` with a memory last
+    source at 128/256/512 bits, registers 0-31 (batch `EvexArithMem`), again with a 32-bit
+    displacement. Hardware: 9,000 cases, `unexpected: 0`; G-enc: 506 rows, 504 agree with both
+    assemblers (2 both-reject controls). Witness: `headline_extM_im_witness`.
+  - FIPS 180-4 known answers through the memory forms (`test/hw/r4-P3/sha/ShaKatMem.lean`).
+  - Not done: address size 32, EVEX `disp8*N` and broadcast (`m32bcst`) forms; no independent
+    Python reference for the memory path. No defect found.
 
 ## Design
 

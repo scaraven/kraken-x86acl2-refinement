@@ -36,3 +36,12 @@ program that relies on a misaligned SHA load would run on Zen 4 but has no Krake
 
 None needed for the proofs. If Kraken should describe AMD processors too, the SHA arms would
 drop `checkAlign` (accepting both behaviours would need the step to be nondeterministic).
+
+## Stage P3 note (round 4)
+
+Stage P3 proved the SHA256 memory forms over `xstepM` (`instrSimM_sha256rnds2M`,
+`instrSimM_sha256msg1M`, `instrSimM_sha256msg2M`). The manual semantics follows the SDM and
+Kraken: #GP on a misaligned `m128`. The theorem's content is therefore the aligned operands
+Kraken admits; on a misaligned one Kraken's step is `False`. `test/hw/r4-P3/run_p3.out` shows the
+disagreement again on 300 misaligned SHA cases (CPU `ok`, Kraken and manual `fault`). Status
+unchanged.

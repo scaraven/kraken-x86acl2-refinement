@@ -1,0 +1,30 @@
+model name	: AMD EPYC 9254 24-Core Processor
+form	class	cases	outcomes CPU/Kraken/manual	model-fails
+vmovdqu32-x-load	in	900	ok/ok/ok 900	900
+vmovdqu32-x-store	in	900	ok/ok/ok 900	900
+vmovdqa32-x-load	in	900	ok/ok/ok 900	900
+vmovdqa32-x-store	in	900	ok/ok/ok 900	900
+vmovdqu32-y-load	in	900	ok/ok/ok 900	900
+vmovdqu32-y-store	in	900	ok/ok/ok 900	900
+vmovdqa32-y-load	in	900	ok/ok/ok 900	900
+vmovdqa32-y-store	in	900	ok/ok/ok 900	900
+vmovdqu32-z-load	in	900	ok/ok/ok 900	900
+vmovdqu32-z-store	in	900	ok/ok/ok 900	900
+vmovdqa32-z-load	in	900	ok/ok/ok 900	900
+vmovdqa32-z-store	in	900	ok/ok/ok 900	900
+vmovdqu32-x-load	end	100	fault/fault/fault 100	100
+vmovdqu32-x-store	end	100	fault/fault/MANUAL-RUNS 100	100
+vmovdqa32-x-load	mis	100	fault/fault/fault 100	100
+vmovdqa32-x-store	mis	100	fault/fault/fault 100	100
+vmovdqu32-y-load	end	100	fault/fault/fault 100	100
+vmovdqu32-y-store	end	100	fault/fault/MANUAL-RUNS 100	100
+vmovdqa32-y-load	mis	100	fault/fault/fault 100	100
+vmovdqa32-y-store	mis	100	fault/fault/fault 100	100
+vmovdqu32-z-load	end	100	fault/fault/fault 100	100
+vmovdqu32-z-store	end	100	fault/fault/MANUAL-RUNS 100	100
+vmovdqa32-z-load	mis	100	fault/fault/fault 100	100
+vmovdqa32-z-store	mis	100	fault/fault/fault 100	100
+TOTAL		12000	fault/fault/MANUAL-RUNS 300, fault/fault/fault 900, ok/ok/ok 10800	12000
+unexpected: 0
+# self-test: the CPU without the instruction (P3_NOOP=1); in-cases equal to Kraken:
+TOTAL		12000	0

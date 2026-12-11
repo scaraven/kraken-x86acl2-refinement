@@ -1806,12 +1806,12 @@ agree        agree        vmovdqa32 %zmm31, %zmm31                         enc 6
 agree        agree        vprord $31, %zmm31, %zmm31                       enc 62 91 05 40 72 c7 1f           gnu 62 91 05 40 72 c7 1f           llvm 62 91 05 40 72 c7 1f
 agree        agree        vpternlogd $31, %zmm31, %zmm31, %zmm31           enc 62 03 05 40 25 ff 1f           gnu 62 03 05 40 25 ff 1f           llvm 62 03 05 40 25 ff 1f
 agree        agree        vpsrld $31, %zmm31, %zmm31                       enc 62 91 05 40 72 d7 1f           gnu 62 91 05 40 72 d7 1f           llvm 62 91 05 40 72 d7 1f
-enc-none,asm-accepts enc-none,asm-accepts pshufb 8(%rdi), %xmm1                            enc none                           gnu 66 0f 38 00 4f 08              llvm 66 0f 38 00 4f 08
-enc-none,asm-accepts enc-none,asm-accepts sha256rnds2 %xmm0, 8(%rdi), %xmm1                enc none                           gnu 0f 38 cb 4f 08                 llvm 0f 38 cb 4f 08
-enc-none,asm-accepts enc-none,asm-accepts vmovq 8(%rdi), %xmm1                             enc none                           gnu c5 fa 7e 4f 08                 llvm c5 fa 7e 4f 08
-enc-none,asm-accepts enc-none,asm-accepts vmovd %xmm1, 8(%rdi)                             enc none                           gnu c5 f9 7e 4f 08                 llvm c5 f9 7e 4f 08
-enc-none,asm-accepts enc-none,asm-accepts vmovdqu32 8(%rdi), %zmm1                         enc none                           gnu 62 f1 7e 48 6f 8f 08 00 00 00  llvm 62 f1 7e 48 6f 8f 08 00 00 00
-enc-none,asm-accepts enc-none,asm-accepts vmovdqa32 %zmm1, 8(%rdi)                         enc none                           gnu 62 f1 7d 48 7f 8f 08 00 00 00  llvm 62 f1 7d 48 7f 8f 08 00 00 00
+agree        agree        pshufb 8(%rdi), %xmm1                            enc 66 0f 38 00 4f 08              gnu 66 0f 38 00 4f 08              llvm 66 0f 38 00 4f 08
+agree        agree        sha256rnds2 %xmm0, 8(%rdi), %xmm1                enc 0f 38 cb 4f 08                 gnu 0f 38 cb 4f 08                 llvm 0f 38 cb 4f 08
+agree        agree        vmovq 8(%rdi), %xmm1                             enc c5 fa 7e 4f 08                 gnu c5 fa 7e 4f 08                 llvm c5 fa 7e 4f 08
+agree        agree        vmovd %xmm1, 8(%rdi)                             enc c5 f9 7e 4f 08                 gnu c5 f9 7e 4f 08                 llvm c5 f9 7e 4f 08
+agree        agree        vmovdqu32 8(%rdi), %zmm1                         enc 62 f1 7e 48 6f 8f 08 00 00 00  gnu 62 f1 7e 48 6f 8f 08 00 00 00  llvm 62 f1 7e 48 6f 8f 08 00 00 00
+agree        agree        vmovdqa32 %zmm1, 8(%rdi)                         enc 62 f1 7d 48 7f 8f 08 00 00 00  gnu 62 f1 7d 48 7f 8f 08 00 00 00  llvm 62 f1 7d 48 7f 8f 08 00 00 00
 enc-none,asm-accepts enc-none,asm-accepts vmovq %xmm1, %xmm17                              enc none                           gnu 62 e1 fe 08 7e c9              llvm 62 e1 fe 08 7e c9
 enc-none,asm-accepts enc-none,asm-accepts vpsrld $3, %xmm1, %xmm17                         enc none                           gnu 62 f1 75 00 72 d1 03           llvm 62 f1 75 00 72 d1 03
 enc-none,asm-accepts enc-none,asm-accepts vmovd %eax, %xmm20                               enc none                           gnu 62 e1 7d 08 6e e0              llvm 62 e1 7d 08 6e e0
@@ -2008,5 +2008,5 @@ agree        agree        vmovdqa32.s %ymm0, %ymm31                        enc 6
 agree        agree        vmovdqu32.s %zmm0, %zmm31                        enc 62 91 7e 48 7f c7              gnu 62 91 7e 48 7f c7              llvm 62 91 7e 48 7f c7
 agree        agree        vmovdqa32.s %zmm0, %zmm31                        enc 62 91 7d 48 7f c7              gnu 62 91 7d 48 7f c7              llvm 62 91 7d 48 7f c7
 rows: 2009
-gnu {'agree': 2000, 'enc-none,asm-accepts': 9}
-llvm {'agree': 2000, 'enc-none,asm-accepts': 9}
+gnu {'agree': 2006, 'enc-none,asm-accepts': 3}
+llvm {'agree': 2006, 'enc-none,asm-accepts': 3}

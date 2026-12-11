@@ -662,3 +662,6 @@ import KrakenRefinement.Ext.RmwShiftNAll
 import KrakenRefinement.Ext.RmwShiftNAllWitness
 import KrakenRefinement.Ext.VexStoreYWitness
 import KrakenRefinement.Ext.VexStoreYAWitness
+import KrakenRefinement.Manual.WitnessMem
+import KrakenRefinement.Manual.WitnessEvexMem
+import KrakenRefinement.Manual.WitnessEvexMemI
