@@ -106,24 +106,16 @@ now pins upstream Kraken. It is revived when leanVM moves to upstream Kraken.
 
 ## Design
 
-- **Refinement, not bisimulation.** Kraken may be more restrictive than the hardware; it must
-  never promise something the hardware does not do. One Kraken step is matched by some number
-  `n` of model steps.
-- **Kraken is imported, never copied.** The theorem mentions Kraken's own `step1`,
-  `MachineState` and `Instr`, so a proof about Kraken's definitions transfers without a
-  translation step. Until 2026-12-09 the pin was leanVM's fork `kevaundray/kraken@6930e39c`;
-  [doc/PORT-KRAKEN-MAIN.md](doc/PORT-KRAKEN-MAIN.md) lists every statement the move changed.
-- **The model is generated, not hand-ported.** x86isa is translated ACL2 → Sail → Lean by the
-  [sail-x86-from-acl2](https://github.com/rems-project/sail-x86-from-acl2) pipeline and lightly
-  post-processed by a logged script (`scripts/postprocess_model.py`). It is generic over the
-  source of nondeterministic choices, so the theorem holds for every choice.
-- **Kraken works one level above binaries; the model runs bytes.** A verified encoder bridges the
-  two. Layouts and instruction sizes are hypotheses (`Encodable`), so Kraken stays
-  layout-agnostic and the theorem still says something about a concrete ELF.
-- **Proof by instruction.** A per-instruction simulation (`InstrSimFor`) lifts to a step
-  simulation, then to refinement. The 73 instruction forms of `S_xmss` and every extension
-  batch are proved in small, separately built modules, which keeps the model's large dispatch
-  functions out of any single elaboration.
+Refinement, not bisimulation: Kraken may be stricter than the hardware but must never promise
+what the hardware does not do, and one Kraken step is matched by `n` model steps. Kraken is
+imported, never copied, so the theorem is about Kraken's own `step1`, `MachineState` and `Instr`.
+The model is generated (ACL2 → Sail → Lean by
+[sail-x86-from-acl2](https://github.com/rems-project/sail-x86-from-acl2), post-processed by
+`scripts/postprocess_model.py`) and generic over its nondeterministic choices. A verified encoder
+bridges Kraken's instructions and the model's bytes; layouts are hypotheses (`Encodable`). Proofs
+go instruction by instruction (`InstrSimFor`: the 73 forms of `S_xmss`, then each extension
+batch), in small separately built modules that keep the model's large dispatch functions out of
+any single elaboration, and lift to refinement. Every decision and its reason: [doc/DESIGN.md](doc/DESIGN.md) §8.
 
 ## What is not covered
 
@@ -246,9 +238,9 @@ compose/reuse-leanvm-build.sh LEANVM         # once: reuse a built leanVM checko
 (cd compose && lake build)                   # leanVM's theorems on the model, with axiom audit
 ```
 
-The vendored model (`vendor/x86isa`) takes a while to build the first time; later builds reuse
-it. `compose/` was built only after the reuse script; building it without one is untested and
-needs mathlib's cache (`lake exe cache get`) ([doc/evidence/compose.md](doc/evidence/compose.md) §4).
+The vendored model takes a while to build the first time. `compose/` was built only after the
+reuse script; without it, it needs mathlib's cache (`lake exe cache get`) and is untested
+([doc/evidence/compose.md](doc/evidence/compose.md) §4).
 
 ## Layout
 
@@ -271,13 +263,11 @@ needs mathlib's cache (`lake exe cache get`) ([doc/evidence/compose.md](doc/evid
 
 ## Further reading
 
-- [doc/DESIGN.md](doc/DESIGN.md): the design, every decision with its reason (§8), and an
-  overview for readers who do not read Lean (§0).
+- [doc/DESIGN.md](doc/DESIGN.md): an overview for readers who do not read Lean (§0), the design,
+  and every decision with its reason (§8, §10).
 - [doc/RESULTS.md](doc/RESULTS.md): what each extension round and stage proved and tested.
-- `doc/design/EXTEND-ABC.md`, `EXTEND-2.md`, `EXTEND-3.md`, `EXTEND-4.md`: the record of each
-  extension round, stage by stage. [doc/PORT-KRAKEN-MAIN.md](doc/PORT-KRAKEN-MAIN.md): every
-  statement the move from leanVM's Kraken fork to upstream Kraken changed.
-- [doc/evidence/headline.md](doc/evidence/headline.md): the evidence for the ae850bda headline;
-  `doc/evidence/` also holds the review files and each stage's evidence.
-- [doc/report/headline-report.html](doc/report/headline-report.html) and
-  [doc/report/extension-report.html](doc/report/extension-report.html): readable reports.
+- `doc/design/EXTEND-*.md` and [doc/PORT-KRAKEN-MAIN.md](doc/PORT-KRAKEN-MAIN.md): the record of
+  each extension round and of the move to upstream Kraken.
+- `doc/evidence/` ([headline.md](doc/evidence/headline.md) first) and `doc/report/`
+  ([headline](doc/report/headline-report.html), [extension](doc/report/extension-report.html)):
+  evidence, reviews and readable reports.
