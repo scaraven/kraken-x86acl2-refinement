@@ -1,0 +1,1095 @@
+agree        agree        vmovdqu32 16(%rax), %xmm0                        enc 62 f1 7e 08 6f 40 01           gnu 62 f1 7e 08 6f 40 01           llvm 62 f1 7e 08 6f 40 01
+agree        agree        vmovdqu32 %xmm0, 16(%rax)                        enc 62 f1 7e 08 7f 40 01           gnu 62 f1 7e 08 7f 40 01           llvm 62 f1 7e 08 7f 40 01
+agree        agree        vmovdqa32 16(%rax), %xmm0                        enc 62 f1 7d 08 6f 40 01           gnu 62 f1 7d 08 6f 40 01           llvm 62 f1 7d 08 6f 40 01
+agree        agree        vmovdqa32 %xmm0, 16(%rax)                        enc 62 f1 7d 08 7f 40 01           gnu 62 f1 7d 08 7f 40 01           llvm 62 f1 7d 08 7f 40 01
+agree        agree        vprord $0, 16(%rax), %xmm0                       enc 62 f1 7d 08 72 40 01 00        gnu 62 f1 7d 08 72 40 01 00        llvm 62 f1 7d 08 72 40 01 00
+agree        agree        vpsrld $0, 16(%rax), %xmm0                       enc 62 f1 7d 08 72 50 01 00        gnu 62 f1 7d 08 72 50 01 00        llvm 62 f1 7d 08 72 50 01 00
+agree        agree        vpternlogd $0, 16(%rax), %xmm5, %xmm0            enc 62 f3 55 08 25 40 01 00        gnu 62 f3 55 08 25 40 01 00        llvm 62 f3 55 08 25 40 01 00
+agree        agree        vmovdqu32 -16(%rbx), %xmm7                       enc 62 f1 7e 08 6f 7b ff           gnu 62 f1 7e 08 6f 7b ff           llvm 62 f1 7e 08 6f 7b ff
+agree        agree        vmovdqu32 %xmm7, -16(%rbx)                       enc 62 f1 7e 08 7f 7b ff           gnu 62 f1 7e 08 7f 7b ff           llvm 62 f1 7e 08 7f 7b ff
+agree        agree        vmovdqa32 -16(%rbx), %xmm7                       enc 62 f1 7d 08 6f 7b ff           gnu 62 f1 7d 08 6f 7b ff           llvm 62 f1 7d 08 6f 7b ff
+agree        agree        vmovdqa32 %xmm7, -16(%rbx)                       enc 62 f1 7d 08 7f 7b ff           gnu 62 f1 7d 08 7f 7b ff           llvm 62 f1 7d 08 7f 7b ff
+agree        agree        vprord $13, -16(%rbx), %xmm7                     enc 62 f1 45 08 72 43 ff 0d        gnu 62 f1 45 08 72 43 ff 0d        llvm 62 f1 45 08 72 43 ff 0d
+agree        agree        vpsrld $13, -16(%rbx), %xmm7                     enc 62 f1 45 08 72 53 ff 0d        gnu 62 f1 45 08 72 53 ff 0d        llvm 62 f1 45 08 72 53 ff 0d
+agree        agree        vpternlogd $13, -16(%rbx), %xmm16, %xmm7         enc 62 f3 7d 00 25 7b ff 0d        gnu 62 f3 7d 00 25 7b ff 0d        llvm 62 f3 7d 00 25 7b ff 0d
+agree        agree        vmovdqu32 -2048(%rsi), %xmm14                    enc 62 71 7e 08 6f 76 80           gnu 62 71 7e 08 6f 76 80           llvm 62 71 7e 08 6f 76 80
+agree        agree        vmovdqu32 %xmm14, -2048(%rsi)                    enc 62 71 7e 08 7f 76 80           gnu 62 71 7e 08 7f 76 80           llvm 62 71 7e 08 7f 76 80
+agree        agree        vmovdqa32 -2048(%rsi), %xmm14                    enc 62 71 7d 08 6f 76 80           gnu 62 71 7d 08 6f 76 80           llvm 62 71 7d 08 6f 76 80
+agree        agree        vmovdqa32 %xmm14, -2048(%rsi)                    enc 62 71 7d 08 7f 76 80           gnu 62 71 7d 08 7f 76 80           llvm 62 71 7d 08 7f 76 80
+agree        agree        vprord $26, -2048(%rsi), %xmm14                  enc 62 f1 0d 08 72 46 80 1a        gnu 62 f1 0d 08 72 46 80 1a        llvm 62 f1 0d 08 72 46 80 1a
+agree        agree        vpsrld $26, -2048(%rsi), %xmm14                  enc 62 f1 0d 08 72 56 80 1a        gnu 62 f1 0d 08 72 56 80 1a        llvm 62 f1 0d 08 72 56 80 1a
+agree        agree        vpternlogd $26, -2048(%rsi), %xmm27, %xmm14      enc 62 73 25 00 25 76 80 1a        gnu 62 73 25 00 25 76 80 1a        llvm 62 73 25 00 25 76 80 1a
+agree        agree        vmovdqu32 2032(%r9), %xmm21                      enc 62 c1 7e 08 6f 69 7f           gnu 62 c1 7e 08 6f 69 7f           llvm 62 c1 7e 08 6f 69 7f
+agree        agree        vmovdqu32 %xmm21, 2032(%r9)                      enc 62 c1 7e 08 7f 69 7f           gnu 62 c1 7e 08 7f 69 7f           llvm 62 c1 7e 08 7f 69 7f
+agree        agree        vmovdqa32 2032(%r9), %xmm21                      enc 62 c1 7d 08 6f 69 7f           gnu 62 c1 7d 08 6f 69 7f           llvm 62 c1 7d 08 6f 69 7f
+agree        agree        vmovdqa32 %xmm21, 2032(%r9)                      enc 62 c1 7d 08 7f 69 7f           gnu 62 c1 7d 08 7f 69 7f           llvm 62 c1 7d 08 7f 69 7f
+agree        agree        vprord $39, 2032(%r9), %xmm21                    enc 62 d1 55 00 72 41 7f 27        gnu 62 d1 55 00 72 41 7f 27        llvm 62 d1 55 00 72 41 7f 27
+agree        agree        vpsrld $39, 2032(%r9), %xmm21                    enc 62 d1 55 00 72 51 7f 27        gnu 62 d1 55 00 72 51 7f 27        llvm 62 d1 55 00 72 51 7f 27
+agree        agree        vpternlogd $39, 2032(%r9), %xmm6, %xmm21         enc 62 c3 4d 08 25 69 7f 27        gnu 62 c3 4d 08 25 69 7f 27        llvm 62 c3 4d 08 25 69 7f 27
+agree        agree        vmovdqu32 48(%r12), %xmm28                       enc 62 41 7e 08 6f 64 24 03        gnu 62 41 7e 08 6f 64 24 03        llvm 62 41 7e 08 6f 64 24 03
+agree        agree        vmovdqu32 %xmm28, 48(%r12)                       enc 62 41 7e 08 7f 64 24 03        gnu 62 41 7e 08 7f 64 24 03        llvm 62 41 7e 08 7f 64 24 03
+agree        agree        vmovdqa32 48(%r12), %xmm28                       enc 62 41 7d 08 6f 64 24 03        gnu 62 41 7d 08 6f 64 24 03        llvm 62 41 7d 08 6f 64 24 03
+agree        agree        vmovdqa32 %xmm28, 48(%r12)                       enc 62 41 7d 08 7f 64 24 03        gnu 62 41 7d 08 7f 64 24 03        llvm 62 41 7d 08 7f 64 24 03
+agree        agree        vprord $52, 48(%r12), %xmm28                     enc 62 d1 1d 00 72 44 24 03 34     gnu 62 d1 1d 00 72 44 24 03 34     llvm 62 d1 1d 00 72 44 24 03 34
+agree        agree        vpsrld $52, 48(%r12), %xmm28                     enc 62 d1 1d 00 72 54 24 03 34     gnu 62 d1 1d 00 72 54 24 03 34     llvm 62 d1 1d 00 72 54 24 03 34
+agree        agree        vpternlogd $52, 48(%r12), %xmm17, %xmm28         enc 62 43 75 00 25 64 24 03 34     gnu 62 43 75 00 25 64 24 03 34     llvm 62 43 75 00 25 64 24 03 34
+agree        agree        vmovdqu32 -1232(%r15), %xmm3                     enc 62 d1 7e 08 6f 5f b3           gnu 62 d1 7e 08 6f 5f b3           llvm 62 d1 7e 08 6f 5f b3
+agree        agree        vmovdqu32 %xmm3, -1232(%r15)                     enc 62 d1 7e 08 7f 5f b3           gnu 62 d1 7e 08 7f 5f b3           llvm 62 d1 7e 08 7f 5f b3
+agree        agree        vmovdqa32 -1232(%r15), %xmm3                     enc 62 d1 7d 08 6f 5f b3           gnu 62 d1 7d 08 6f 5f b3           llvm 62 d1 7d 08 6f 5f b3
+agree        agree        vmovdqa32 %xmm3, -1232(%r15)                     enc 62 d1 7d 08 7f 5f b3           gnu 62 d1 7d 08 7f 5f b3           llvm 62 d1 7d 08 7f 5f b3
+agree        agree        vprord $65, -1232(%r15), %xmm3                   enc 62 d1 65 08 72 47 b3 41        gnu 62 d1 65 08 72 47 b3 41        llvm 62 d1 65 08 72 47 b3 41
+agree        agree        vpsrld $65, -1232(%r15), %xmm3                   enc 62 d1 65 08 72 57 b3 41        gnu 62 d1 65 08 72 57 b3 41        llvm 62 d1 65 08 72 57 b3 41
+agree        agree        vpternlogd $65, -1232(%r15), %xmm28, %xmm3       enc 62 d3 1d 00 25 5f b3 41        gnu 62 d3 1d 00 25 5f b3 41        llvm 62 d3 1d 00 25 5f b3 41
+agree        agree        vmovdqu32 2048(%rdx), %xmm10                     enc 62 71 7e 08 6f 92 00 08 00 00  gnu 62 71 7e 08 6f 92 00 08 00 00  llvm 62 71 7e 08 6f 92 00 08 00 00
+agree        agree        vmovdqu32 %xmm10, 2048(%rdx)                     enc 62 71 7e 08 7f 92 00 08 00 00  gnu 62 71 7e 08 7f 92 00 08 00 00  llvm 62 71 7e 08 7f 92 00 08 00 00
+agree        agree        vmovdqa32 2048(%rdx), %xmm10                     enc 62 71 7d 08 6f 92 00 08 00 00  gnu 62 71 7d 08 6f 92 00 08 00 00  llvm 62 71 7d 08 6f 92 00 08 00 00
+agree        agree        vmovdqa32 %xmm10, 2048(%rdx)                     enc 62 71 7d 08 7f 92 00 08 00 00  gnu 62 71 7d 08 7f 92 00 08 00 00  llvm 62 71 7d 08 7f 92 00 08 00 00
+agree        agree        vprord $78, 2048(%rdx), %xmm10                   enc 62 f1 2d 08 72 82 00 08 00 00 4e gnu 62 f1 2d 08 72 82 00 08 00 00 4e llvm 62 f1 2d 08 72 82 00 08 00 00 4e
+agree        agree        vpsrld $78, 2048(%rdx), %xmm10                   enc 62 f1 2d 08 72 92 00 08 00 00 4e gnu 62 f1 2d 08 72 92 00 08 00 00 4e llvm 62 f1 2d 08 72 92 00 08 00 00 4e
+agree        agree        vpternlogd $78, 2048(%rdx), %xmm7, %xmm10        enc 62 73 45 08 25 92 00 08 00 00 4e gnu 62 73 45 08 25 92 00 08 00 00 4e llvm 62 73 45 08 25 92 00 08 00 00 4e
+agree        agree        vmovdqu32 -2064(%rbp), %xmm17                    enc 62 e1 7e 08 6f 8d f0 f7 ff ff  gnu 62 e1 7e 08 6f 8d f0 f7 ff ff  llvm 62 e1 7e 08 6f 8d f0 f7 ff ff
+agree        agree        vmovdqu32 %xmm17, -2064(%rbp)                    enc 62 e1 7e 08 7f 8d f0 f7 ff ff  gnu 62 e1 7e 08 7f 8d f0 f7 ff ff  llvm 62 e1 7e 08 7f 8d f0 f7 ff ff
+agree        agree        vmovdqa32 -2064(%rbp), %xmm17                    enc 62 e1 7d 08 6f 8d f0 f7 ff ff  gnu 62 e1 7d 08 6f 8d f0 f7 ff ff  llvm 62 e1 7d 08 6f 8d f0 f7 ff ff
+agree        agree        vmovdqa32 %xmm17, -2064(%rbp)                    enc 62 e1 7d 08 7f 8d f0 f7 ff ff  gnu 62 e1 7d 08 7f 8d f0 f7 ff ff  llvm 62 e1 7d 08 7f 8d f0 f7 ff ff
+agree        agree        vprord $91, -2064(%rbp), %xmm17                  enc 62 f1 75 00 72 85 f0 f7 ff ff 5b gnu 62 f1 75 00 72 85 f0 f7 ff ff 5b llvm 62 f1 75 00 72 85 f0 f7 ff ff 5b
+agree        agree        vpsrld $91, -2064(%rbp), %xmm17                  enc 62 f1 75 00 72 95 f0 f7 ff ff 5b gnu 62 f1 75 00 72 95 f0 f7 ff ff 5b llvm 62 f1 75 00 72 95 f0 f7 ff ff 5b
+agree        agree        vpternlogd $91, -2064(%rbp), %xmm18, %xmm17      enc 62 e3 6d 00 25 8d f0 f7 ff ff 5b gnu 62 e3 6d 00 25 8d f0 f7 ff ff 5b llvm 62 e3 6d 00 25 8d f0 f7 ff ff 5b
+agree        agree        vmovdqu32 8(%r8), %xmm24                         enc 62 41 7e 08 6f 80 08 00 00 00  gnu 62 41 7e 08 6f 80 08 00 00 00  llvm 62 41 7e 08 6f 80 08 00 00 00
+agree        agree        vmovdqu32 %xmm24, 8(%r8)                         enc 62 41 7e 08 7f 80 08 00 00 00  gnu 62 41 7e 08 7f 80 08 00 00 00  llvm 62 41 7e 08 7f 80 08 00 00 00
+agree        agree        vmovdqa32 8(%r8), %xmm24                         enc 62 41 7d 08 6f 80 08 00 00 00  gnu 62 41 7d 08 6f 80 08 00 00 00  llvm 62 41 7d 08 6f 80 08 00 00 00
+agree        agree        vmovdqa32 %xmm24, 8(%r8)                         enc 62 41 7d 08 7f 80 08 00 00 00  gnu 62 41 7d 08 7f 80 08 00 00 00  llvm 62 41 7d 08 7f 80 08 00 00 00
+agree        agree        vprord $104, 8(%r8), %xmm24                      enc 62 d1 3d 00 72 80 08 00 00 00 68 gnu 62 d1 3d 00 72 80 08 00 00 00 68 llvm 62 d1 3d 00 72 80 08 00 00 00 68
+agree        agree        vpsrld $104, 8(%r8), %xmm24                      enc 62 d1 3d 00 72 90 08 00 00 00 68 gnu 62 d1 3d 00 72 90 08 00 00 00 68 llvm 62 d1 3d 00 72 90 08 00 00 00 68
+agree        agree        vpternlogd $104, 8(%r8), %xmm29, %xmm24          enc 62 43 15 00 25 80 08 00 00 00 68 gnu 62 43 15 00 25 80 08 00 00 00 68 llvm 62 43 15 00 25 80 08 00 00 00 68
+agree        agree        vmovdqu32 20(%r11), %xmm31                       enc 62 41 7e 08 6f bb 14 00 00 00  gnu 62 41 7e 08 6f bb 14 00 00 00  llvm 62 41 7e 08 6f bb 14 00 00 00
+agree        agree        vmovdqu32 %xmm31, 20(%r11)                       enc 62 41 7e 08 7f bb 14 00 00 00  gnu 62 41 7e 08 7f bb 14 00 00 00  llvm 62 41 7e 08 7f bb 14 00 00 00
+agree        agree        vmovdqa32 20(%r11), %xmm31                       enc 62 41 7d 08 6f bb 14 00 00 00  gnu 62 41 7d 08 6f bb 14 00 00 00  llvm 62 41 7d 08 6f bb 14 00 00 00
+agree        agree        vmovdqa32 %xmm31, 20(%r11)                       enc 62 41 7d 08 7f bb 14 00 00 00  gnu 62 41 7d 08 7f bb 14 00 00 00  llvm 62 41 7d 08 7f bb 14 00 00 00
+agree        agree        vprord $117, 20(%r11), %xmm31                    enc 62 d1 05 00 72 83 14 00 00 00 75 gnu 62 d1 05 00 72 83 14 00 00 00 75 llvm 62 d1 05 00 72 83 14 00 00 00 75
+agree        agree        vpsrld $117, 20(%r11), %xmm31                    enc 62 d1 05 00 72 93 14 00 00 00 75 gnu 62 d1 05 00 72 93 14 00 00 00 75 llvm 62 d1 05 00 72 93 14 00 00 00 75
+agree        agree        vpternlogd $117, 20(%r11), %xmm8, %xmm31         enc 62 43 3d 08 25 bb 14 00 00 00 75 gnu 62 43 3d 08 25 bb 14 00 00 00 75 llvm 62 43 3d 08 25 bb 14 00 00 00 75
+agree        agree        vmovdqu32 1(%r14), %xmm6                         enc 62 d1 7e 08 6f b6 01 00 00 00  gnu 62 d1 7e 08 6f b6 01 00 00 00  llvm 62 d1 7e 08 6f b6 01 00 00 00
+agree        agree        vmovdqu32 %xmm6, 1(%r14)                         enc 62 d1 7e 08 7f b6 01 00 00 00  gnu 62 d1 7e 08 7f b6 01 00 00 00  llvm 62 d1 7e 08 7f b6 01 00 00 00
+agree        agree        vmovdqa32 1(%r14), %xmm6                         enc 62 d1 7d 08 6f b6 01 00 00 00  gnu 62 d1 7d 08 6f b6 01 00 00 00  llvm 62 d1 7d 08 6f b6 01 00 00 00
+agree        agree        vmovdqa32 %xmm6, 1(%r14)                         enc 62 d1 7d 08 7f b6 01 00 00 00  gnu 62 d1 7d 08 7f b6 01 00 00 00  llvm 62 d1 7d 08 7f b6 01 00 00 00
+agree        agree        vprord $130, 1(%r14), %xmm6                      enc 62 d1 4d 08 72 86 01 00 00 00 82 gnu 62 d1 4d 08 72 86 01 00 00 00 82 llvm 62 d1 4d 08 72 86 01 00 00 00 82
+agree        agree        vpsrld $130, 1(%r14), %xmm6                      enc 62 d1 4d 08 72 96 01 00 00 00 82 gnu 62 d1 4d 08 72 96 01 00 00 00 82 llvm 62 d1 4d 08 72 96 01 00 00 00 82
+agree        agree        vpternlogd $130, 1(%r14), %xmm19, %xmm6          enc 62 d3 65 00 25 b6 01 00 00 00 82 gnu 62 d3 65 00 25 b6 01 00 00 00 82 llvm 62 d3 65 00 25 b6 01 00 00 00 82
+agree        agree        vmovdqu32 -1(%rcx), %xmm13                       enc 62 71 7e 08 6f a9 ff ff ff ff  gnu 62 71 7e 08 6f a9 ff ff ff ff  llvm 62 71 7e 08 6f a9 ff ff ff ff
+agree        agree        vmovdqu32 %xmm13, -1(%rcx)                       enc 62 71 7e 08 7f a9 ff ff ff ff  gnu 62 71 7e 08 7f a9 ff ff ff ff  llvm 62 71 7e 08 7f a9 ff ff ff ff
+agree        agree        vmovdqa32 -1(%rcx), %xmm13                       enc 62 71 7d 08 6f a9 ff ff ff ff  gnu 62 71 7d 08 6f a9 ff ff ff ff  llvm 62 71 7d 08 6f a9 ff ff ff ff
+agree        agree        vmovdqa32 %xmm13, -1(%rcx)                       enc 62 71 7d 08 7f a9 ff ff ff ff  gnu 62 71 7d 08 7f a9 ff ff ff ff  llvm 62 71 7d 08 7f a9 ff ff ff ff
+agree        agree        vprord $143, -1(%rcx), %xmm13                    enc 62 f1 15 08 72 81 ff ff ff ff 8f gnu 62 f1 15 08 72 81 ff ff ff ff 8f llvm 62 f1 15 08 72 81 ff ff ff ff 8f
+agree        agree        vpsrld $143, -1(%rcx), %xmm13                    enc 62 f1 15 08 72 91 ff ff ff ff 8f gnu 62 f1 15 08 72 91 ff ff ff ff 8f llvm 62 f1 15 08 72 91 ff ff ff ff 8f
+agree        agree        vpternlogd $143, -1(%rcx), %xmm30, %xmm13        enc 62 73 0d 00 25 a9 ff ff ff ff 8f gnu 62 73 0d 00 25 a9 ff ff ff ff 8f llvm 62 73 0d 00 25 a9 ff ff ff ff 8f
+agree        agree        vmovdqu32 (%rsp), %xmm20                         enc 62 e1 7e 08 6f 24 24           gnu 62 e1 7e 08 6f 24 24           llvm 62 e1 7e 08 6f 24 24
+agree        agree        vmovdqu32 %xmm20, (%rsp)                         enc 62 e1 7e 08 7f 24 24           gnu 62 e1 7e 08 7f 24 24           llvm 62 e1 7e 08 7f 24 24
+agree        agree        vmovdqa32 (%rsp), %xmm20                         enc 62 e1 7d 08 6f 24 24           gnu 62 e1 7d 08 6f 24 24           llvm 62 e1 7d 08 6f 24 24
+agree        agree        vmovdqa32 %xmm20, (%rsp)                         enc 62 e1 7d 08 7f 24 24           gnu 62 e1 7d 08 7f 24 24           llvm 62 e1 7d 08 7f 24 24
+agree        agree        vprord $156, (%rsp), %xmm20                      enc 62 f1 5d 00 72 04 24 9c        gnu 62 f1 5d 00 72 04 24 9c        llvm 62 f1 5d 00 72 04 24 9c
+agree        agree        vpsrld $156, (%rsp), %xmm20                      enc 62 f1 5d 00 72 14 24 9c        gnu 62 f1 5d 00 72 14 24 9c        llvm 62 f1 5d 00 72 14 24 9c
+agree        agree        vpternlogd $156, (%rsp), %xmm9, %xmm20           enc 62 e3 35 08 25 24 24 9c        gnu 62 e3 35 08 25 24 24 9c        llvm 62 e3 35 08 25 24 24 9c
+agree        agree        vmovdqu32 (%rbp), %xmm27                         enc 62 61 7e 08 6f 5d 00           gnu 62 61 7e 08 6f 5d 00           llvm 62 61 7e 08 6f 5d 00
+agree        agree        vmovdqu32 %xmm27, (%rbp)                         enc 62 61 7e 08 7f 5d 00           gnu 62 61 7e 08 7f 5d 00           llvm 62 61 7e 08 7f 5d 00
+agree        agree        vmovdqa32 (%rbp), %xmm27                         enc 62 61 7d 08 6f 5d 00           gnu 62 61 7d 08 6f 5d 00           llvm 62 61 7d 08 6f 5d 00
+agree        agree        vmovdqa32 %xmm27, (%rbp)                         enc 62 61 7d 08 7f 5d 00           gnu 62 61 7d 08 7f 5d 00           llvm 62 61 7d 08 7f 5d 00
+agree        agree        vprord $169, (%rbp), %xmm27                      enc 62 f1 25 00 72 45 00 a9        gnu 62 f1 25 00 72 45 00 a9        llvm 62 f1 25 00 72 45 00 a9
+agree        agree        vpsrld $169, (%rbp), %xmm27                      enc 62 f1 25 00 72 55 00 a9        gnu 62 f1 25 00 72 55 00 a9        llvm 62 f1 25 00 72 55 00 a9
+agree        agree        vpternlogd $169, (%rbp), %xmm20, %xmm27          enc 62 63 5d 00 25 5d 00 a9        gnu 62 63 5d 00 25 5d 00 a9        llvm 62 63 5d 00 25 5d 00 a9
+agree        agree        vmovdqu32 16(%rbp), %xmm2                        enc 62 f1 7e 08 6f 55 01           gnu 62 f1 7e 08 6f 55 01           llvm 62 f1 7e 08 6f 55 01
+agree        agree        vmovdqu32 %xmm2, 16(%rbp)                        enc 62 f1 7e 08 7f 55 01           gnu 62 f1 7e 08 7f 55 01           llvm 62 f1 7e 08 7f 55 01
+agree        agree        vmovdqa32 16(%rbp), %xmm2                        enc 62 f1 7d 08 6f 55 01           gnu 62 f1 7d 08 6f 55 01           llvm 62 f1 7d 08 6f 55 01
+agree        agree        vmovdqa32 %xmm2, 16(%rbp)                        enc 62 f1 7d 08 7f 55 01           gnu 62 f1 7d 08 7f 55 01           llvm 62 f1 7d 08 7f 55 01
+agree        agree        vprord $182, 16(%rbp), %xmm2                     enc 62 f1 6d 08 72 45 01 b6        gnu 62 f1 6d 08 72 45 01 b6        llvm 62 f1 6d 08 72 45 01 b6
+agree        agree        vpsrld $182, 16(%rbp), %xmm2                     enc 62 f1 6d 08 72 55 01 b6        gnu 62 f1 6d 08 72 55 01 b6        llvm 62 f1 6d 08 72 55 01 b6
+agree        agree        vpternlogd $182, 16(%rbp), %xmm31, %xmm2         enc 62 f3 05 00 25 55 01 b6        gnu 62 f3 05 00 25 55 01 b6        llvm 62 f3 05 00 25 55 01 b6
+agree        agree        vmovdqu32 (%r13), %xmm9                          enc 62 51 7e 08 6f 4d 00           gnu 62 51 7e 08 6f 4d 00           llvm 62 51 7e 08 6f 4d 00
+agree        agree        vmovdqu32 %xmm9, (%r13)                          enc 62 51 7e 08 7f 4d 00           gnu 62 51 7e 08 7f 4d 00           llvm 62 51 7e 08 7f 4d 00
+agree        agree        vmovdqa32 (%r13), %xmm9                          enc 62 51 7d 08 6f 4d 00           gnu 62 51 7d 08 6f 4d 00           llvm 62 51 7d 08 6f 4d 00
+agree        agree        vmovdqa32 %xmm9, (%r13)                          enc 62 51 7d 08 7f 4d 00           gnu 62 51 7d 08 7f 4d 00           llvm 62 51 7d 08 7f 4d 00
+agree        agree        vprord $195, (%r13), %xmm9                       enc 62 d1 35 08 72 45 00 c3        gnu 62 d1 35 08 72 45 00 c3        llvm 62 d1 35 08 72 45 00 c3
+agree        agree        vpsrld $195, (%r13), %xmm9                       enc 62 d1 35 08 72 55 00 c3        gnu 62 d1 35 08 72 55 00 c3        llvm 62 d1 35 08 72 55 00 c3
+agree        agree        vpternlogd $195, (%r13), %xmm10, %xmm9           enc 62 53 2d 08 25 4d 00 c3        gnu 62 53 2d 08 25 4d 00 c3        llvm 62 53 2d 08 25 4d 00 c3
+agree        agree        vmovdqu32 16(%r13), %xmm16                       enc 62 c1 7e 08 6f 45 01           gnu 62 c1 7e 08 6f 45 01           llvm 62 c1 7e 08 6f 45 01
+agree        agree        vmovdqu32 %xmm16, 16(%r13)                       enc 62 c1 7e 08 7f 45 01           gnu 62 c1 7e 08 7f 45 01           llvm 62 c1 7e 08 7f 45 01
+agree        agree        vmovdqa32 16(%r13), %xmm16                       enc 62 c1 7d 08 6f 45 01           gnu 62 c1 7d 08 6f 45 01           llvm 62 c1 7d 08 6f 45 01
+agree        agree        vmovdqa32 %xmm16, 16(%r13)                       enc 62 c1 7d 08 7f 45 01           gnu 62 c1 7d 08 7f 45 01           llvm 62 c1 7d 08 7f 45 01
+agree        agree        vprord $208, 16(%r13), %xmm16                    enc 62 d1 7d 00 72 45 01 d0        gnu 62 d1 7d 00 72 45 01 d0        llvm 62 d1 7d 00 72 45 01 d0
+agree        agree        vpsrld $208, 16(%r13), %xmm16                    enc 62 d1 7d 00 72 55 01 d0        gnu 62 d1 7d 00 72 55 01 d0        llvm 62 d1 7d 00 72 55 01 d0
+agree        agree        vpternlogd $208, 16(%r13), %xmm21, %xmm16        enc 62 c3 55 00 25 45 01 d0        gnu 62 c3 55 00 25 45 01 d0        llvm 62 c3 55 00 25 45 01 d0
+agree        agree        vmovdqu32 (%rsp), %xmm23                         enc 62 e1 7e 08 6f 3c 24           gnu 62 e1 7e 08 6f 3c 24           llvm 62 e1 7e 08 6f 3c 24
+agree        agree        vmovdqu32 %xmm23, (%rsp)                         enc 62 e1 7e 08 7f 3c 24           gnu 62 e1 7e 08 7f 3c 24           llvm 62 e1 7e 08 7f 3c 24
+agree        agree        vmovdqa32 (%rsp), %xmm23                         enc 62 e1 7d 08 6f 3c 24           gnu 62 e1 7d 08 6f 3c 24           llvm 62 e1 7d 08 6f 3c 24
+agree        agree        vmovdqa32 %xmm23, (%rsp)                         enc 62 e1 7d 08 7f 3c 24           gnu 62 e1 7d 08 7f 3c 24           llvm 62 e1 7d 08 7f 3c 24
+agree        agree        vprord $221, (%rsp), %xmm23                      enc 62 f1 45 00 72 04 24 dd        gnu 62 f1 45 00 72 04 24 dd        llvm 62 f1 45 00 72 04 24 dd
+agree        agree        vpsrld $221, (%rsp), %xmm23                      enc 62 f1 45 00 72 14 24 dd        gnu 62 f1 45 00 72 14 24 dd        llvm 62 f1 45 00 72 14 24 dd
+agree        agree        vpternlogd $221, (%rsp), %xmm0, %xmm23           enc 62 e3 7d 08 25 3c 24 dd        gnu 62 e3 7d 08 25 3c 24 dd        llvm 62 e3 7d 08 25 3c 24 dd
+agree        agree        vmovdqu32 16(%rsp), %xmm30                       enc 62 61 7e 08 6f 74 24 01        gnu 62 61 7e 08 6f 74 24 01        llvm 62 61 7e 08 6f 74 24 01
+agree        agree        vmovdqu32 %xmm30, 16(%rsp)                       enc 62 61 7e 08 7f 74 24 01        gnu 62 61 7e 08 7f 74 24 01        llvm 62 61 7e 08 7f 74 24 01
+agree        agree        vmovdqa32 16(%rsp), %xmm30                       enc 62 61 7d 08 6f 74 24 01        gnu 62 61 7d 08 6f 74 24 01        llvm 62 61 7d 08 6f 74 24 01
+agree        agree        vmovdqa32 %xmm30, 16(%rsp)                       enc 62 61 7d 08 7f 74 24 01        gnu 62 61 7d 08 7f 74 24 01        llvm 62 61 7d 08 7f 74 24 01
+agree        agree        vprord $234, 16(%rsp), %xmm30                    enc 62 f1 0d 00 72 44 24 01 ea     gnu 62 f1 0d 00 72 44 24 01 ea     llvm 62 f1 0d 00 72 44 24 01 ea
+agree        agree        vpsrld $234, 16(%rsp), %xmm30                    enc 62 f1 0d 00 72 54 24 01 ea     gnu 62 f1 0d 00 72 54 24 01 ea     llvm 62 f1 0d 00 72 54 24 01 ea
+agree        agree        vpternlogd $234, 16(%rsp), %xmm11, %xmm30        enc 62 63 25 08 25 74 24 01 ea     gnu 62 63 25 08 25 74 24 01 ea     llvm 62 63 25 08 25 74 24 01 ea
+agree        agree        vmovdqu32 (%r12), %xmm5                          enc 62 d1 7e 08 6f 2c 24           gnu 62 d1 7e 08 6f 2c 24           llvm 62 d1 7e 08 6f 2c 24
+agree        agree        vmovdqu32 %xmm5, (%r12)                          enc 62 d1 7e 08 7f 2c 24           gnu 62 d1 7e 08 7f 2c 24           llvm 62 d1 7e 08 7f 2c 24
+agree        agree        vmovdqa32 (%r12), %xmm5                          enc 62 d1 7d 08 6f 2c 24           gnu 62 d1 7d 08 6f 2c 24           llvm 62 d1 7d 08 6f 2c 24
+agree        agree        vmovdqa32 %xmm5, (%r12)                          enc 62 d1 7d 08 7f 2c 24           gnu 62 d1 7d 08 7f 2c 24           llvm 62 d1 7d 08 7f 2c 24
+agree        agree        vprord $247, (%r12), %xmm5                       enc 62 d1 55 08 72 04 24 f7        gnu 62 d1 55 08 72 04 24 f7        llvm 62 d1 55 08 72 04 24 f7
+agree        agree        vpsrld $247, (%r12), %xmm5                       enc 62 d1 55 08 72 14 24 f7        gnu 62 d1 55 08 72 14 24 f7        llvm 62 d1 55 08 72 14 24 f7
+agree        agree        vpternlogd $247, (%r12), %xmm22, %xmm5           enc 62 d3 4d 00 25 2c 24 f7        gnu 62 d3 4d 00 25 2c 24 f7        llvm 62 d3 4d 00 25 2c 24 f7
+agree        agree        vmovdqu32 16(%r12), %xmm12                       enc 62 51 7e 08 6f 64 24 01        gnu 62 51 7e 08 6f 64 24 01        llvm 62 51 7e 08 6f 64 24 01
+agree        agree        vmovdqu32 %xmm12, 16(%r12)                       enc 62 51 7e 08 7f 64 24 01        gnu 62 51 7e 08 7f 64 24 01        llvm 62 51 7e 08 7f 64 24 01
+agree        agree        vmovdqa32 16(%r12), %xmm12                       enc 62 51 7d 08 6f 64 24 01        gnu 62 51 7d 08 6f 64 24 01        llvm 62 51 7d 08 6f 64 24 01
+agree        agree        vmovdqa32 %xmm12, 16(%r12)                       enc 62 51 7d 08 7f 64 24 01        gnu 62 51 7d 08 7f 64 24 01        llvm 62 51 7d 08 7f 64 24 01
+agree        agree        vprord $4, 16(%r12), %xmm12                      enc 62 d1 1d 08 72 44 24 01 04     gnu 62 d1 1d 08 72 44 24 01 04     llvm 62 d1 1d 08 72 44 24 01 04
+agree        agree        vpsrld $4, 16(%r12), %xmm12                      enc 62 d1 1d 08 72 54 24 01 04     gnu 62 d1 1d 08 72 54 24 01 04     llvm 62 d1 1d 08 72 54 24 01 04
+agree        agree        vpternlogd $4, 16(%r12), %xmm1, %xmm12           enc 62 53 75 08 25 64 24 01 04     gnu 62 53 75 08 25 64 24 01 04     llvm 62 53 75 08 25 64 24 01 04
+agree        agree        vmovdqu32 (%rax), %xmm19                         enc 62 e1 7e 08 6f 18              gnu 62 e1 7e 08 6f 18              llvm 62 e1 7e 08 6f 18
+agree        agree        vmovdqu32 %xmm19, (%rax)                         enc 62 e1 7e 08 7f 18              gnu 62 e1 7e 08 7f 18              llvm 62 e1 7e 08 7f 18
+agree        agree        vmovdqa32 (%rax), %xmm19                         enc 62 e1 7d 08 6f 18              gnu 62 e1 7d 08 6f 18              llvm 62 e1 7d 08 6f 18
+agree        agree        vmovdqa32 %xmm19, (%rax)                         enc 62 e1 7d 08 7f 18              gnu 62 e1 7d 08 7f 18              llvm 62 e1 7d 08 7f 18
+agree        agree        vprord $17, (%rax), %xmm19                       enc 62 f1 65 00 72 00 11           gnu 62 f1 65 00 72 00 11           llvm 62 f1 65 00 72 00 11
+agree        agree        vpsrld $17, (%rax), %xmm19                       enc 62 f1 65 00 72 10 11           gnu 62 f1 65 00 72 10 11           llvm 62 f1 65 00 72 10 11
+agree        agree        vpternlogd $17, (%rax), %xmm12, %xmm19           enc 62 e3 1d 08 25 18 11           gnu 62 e3 1d 08 25 18 11           llvm 62 e3 1d 08 25 18 11
+agree        agree        vmovdqu32 16(%rax), %xmm26                       enc 62 61 7e 08 6f 50 01           gnu 62 61 7e 08 6f 50 01           llvm 62 61 7e 08 6f 50 01
+agree        agree        vmovdqu32 %xmm26, 16(%rax)                       enc 62 61 7e 08 7f 50 01           gnu 62 61 7e 08 7f 50 01           llvm 62 61 7e 08 7f 50 01
+agree        agree        vmovdqa32 16(%rax), %xmm26                       enc 62 61 7d 08 6f 50 01           gnu 62 61 7d 08 6f 50 01           llvm 62 61 7d 08 6f 50 01
+agree        agree        vmovdqa32 %xmm26, 16(%rax)                       enc 62 61 7d 08 7f 50 01           gnu 62 61 7d 08 7f 50 01           llvm 62 61 7d 08 7f 50 01
+agree        agree        vprord $30, 16(%rax), %xmm26                     enc 62 f1 2d 00 72 40 01 1e        gnu 62 f1 2d 00 72 40 01 1e        llvm 62 f1 2d 00 72 40 01 1e
+agree        agree        vpsrld $30, 16(%rax), %xmm26                     enc 62 f1 2d 00 72 50 01 1e        gnu 62 f1 2d 00 72 50 01 1e        llvm 62 f1 2d 00 72 50 01 1e
+agree        agree        vpternlogd $30, 16(%rax), %xmm23, %xmm26         enc 62 63 45 00 25 50 01 1e        gnu 62 63 45 00 25 50 01 1e        llvm 62 63 45 00 25 50 01 1e
+agree        agree        vmovdqu32 16(%rbp,%rax,1), %xmm1                 enc 62 f1 7e 08 6f 4c 05 01        gnu 62 f1 7e 08 6f 4c 05 01        llvm 62 f1 7e 08 6f 4c 05 01
+agree        agree        vmovdqu32 %xmm1, 16(%rbp,%rax,1)                 enc 62 f1 7e 08 7f 4c 05 01        gnu 62 f1 7e 08 7f 4c 05 01        llvm 62 f1 7e 08 7f 4c 05 01
+agree        agree        vmovdqa32 16(%rbp,%rax,1), %xmm1                 enc 62 f1 7d 08 6f 4c 05 01        gnu 62 f1 7d 08 6f 4c 05 01        llvm 62 f1 7d 08 6f 4c 05 01
+agree        agree        vmovdqa32 %xmm1, 16(%rbp,%rax,1)                 enc 62 f1 7d 08 7f 4c 05 01        gnu 62 f1 7d 08 7f 4c 05 01        llvm 62 f1 7d 08 7f 4c 05 01
+agree        agree        vprord $43, 16(%rbp,%rax,1), %xmm1               enc 62 f1 75 08 72 44 05 01 2b     gnu 62 f1 75 08 72 44 05 01 2b     llvm 62 f1 75 08 72 44 05 01 2b
+agree        agree        vpsrld $43, 16(%rbp,%rax,1), %xmm1               enc 62 f1 75 08 72 54 05 01 2b     gnu 62 f1 75 08 72 54 05 01 2b     llvm 62 f1 75 08 72 54 05 01 2b
+agree        agree        vpternlogd $43, 16(%rbp,%rax,1), %xmm2, %xmm1    enc 62 f3 6d 08 25 4c 05 01 2b     gnu 62 f3 6d 08 25 4c 05 01 2b     llvm 62 f3 6d 08 25 4c 05 01 2b
+agree        agree        vmovdqu32 -16(%rsi,%rcx,2), %xmm8                enc 62 71 7e 08 6f 44 4e ff        gnu 62 71 7e 08 6f 44 4e ff        llvm 62 71 7e 08 6f 44 4e ff
+agree        agree        vmovdqu32 %xmm8, -16(%rsi,%rcx,2)                enc 62 71 7e 08 7f 44 4e ff        gnu 62 71 7e 08 7f 44 4e ff        llvm 62 71 7e 08 7f 44 4e ff
+agree        agree        vmovdqa32 -16(%rsi,%rcx,2), %xmm8                enc 62 71 7d 08 6f 44 4e ff        gnu 62 71 7d 08 6f 44 4e ff        llvm 62 71 7d 08 6f 44 4e ff
+agree        agree        vmovdqa32 %xmm8, -16(%rsi,%rcx,2)                enc 62 71 7d 08 7f 44 4e ff        gnu 62 71 7d 08 7f 44 4e ff        llvm 62 71 7d 08 7f 44 4e ff
+agree        agree        vprord $56, -16(%rsi,%rcx,2), %xmm8              enc 62 f1 3d 08 72 44 4e ff 38     gnu 62 f1 3d 08 72 44 4e ff 38     llvm 62 f1 3d 08 72 44 4e ff 38
+agree        agree        vpsrld $56, -16(%rsi,%rcx,2), %xmm8              enc 62 f1 3d 08 72 54 4e ff 38     gnu 62 f1 3d 08 72 54 4e ff 38     llvm 62 f1 3d 08 72 54 4e ff 38
+agree        agree        vpternlogd $56, -16(%rsi,%rcx,2), %xmm13, %xmm8  enc 62 73 15 08 25 44 4e ff 38     gnu 62 73 15 08 25 44 4e ff 38     llvm 62 73 15 08 25 44 4e ff 38
+agree        agree        vmovdqu32 -2048(%rdi,%rdx,4), %xmm15             enc 62 71 7e 08 6f 7c 97 80        gnu 62 71 7e 08 6f 7c 97 80        llvm 62 71 7e 08 6f 7c 97 80
+agree        agree        vmovdqu32 %xmm15, -2048(%rdi,%rdx,4)             enc 62 71 7e 08 7f 7c 97 80        gnu 62 71 7e 08 7f 7c 97 80        llvm 62 71 7e 08 7f 7c 97 80
+agree        agree        vmovdqa32 -2048(%rdi,%rdx,4), %xmm15             enc 62 71 7d 08 6f 7c 97 80        gnu 62 71 7d 08 6f 7c 97 80        llvm 62 71 7d 08 6f 7c 97 80
+agree        agree        vmovdqa32 %xmm15, -2048(%rdi,%rdx,4)             enc 62 71 7d 08 7f 7c 97 80        gnu 62 71 7d 08 7f 7c 97 80        llvm 62 71 7d 08 7f 7c 97 80
+agree        agree        vprord $69, -2048(%rdi,%rdx,4), %xmm15           enc 62 f1 05 08 72 44 97 80 45     gnu 62 f1 05 08 72 44 97 80 45     llvm 62 f1 05 08 72 44 97 80 45
+agree        agree        vpsrld $69, -2048(%rdi,%rdx,4), %xmm15           enc 62 f1 05 08 72 54 97 80 45     gnu 62 f1 05 08 72 54 97 80 45     llvm 62 f1 05 08 72 54 97 80 45
+agree        agree        vpternlogd $69, -2048(%rdi,%rdx,4), %xmm24, %xmm15 enc 62 73 3d 00 25 7c 97 80 45     gnu 62 73 3d 00 25 7c 97 80 45     llvm 62 73 3d 00 25 7c 97 80 45
+agree        agree        vmovdqu32 2032(%r8,%rbx,8), %xmm22               enc 62 c1 7e 08 6f 74 d8 7f        gnu 62 c1 7e 08 6f 74 d8 7f        llvm 62 c1 7e 08 6f 74 d8 7f
+agree        agree        vmovdqu32 %xmm22, 2032(%r8,%rbx,8)               enc 62 c1 7e 08 7f 74 d8 7f        gnu 62 c1 7e 08 7f 74 d8 7f        llvm 62 c1 7e 08 7f 74 d8 7f
+agree        agree        vmovdqa32 2032(%r8,%rbx,8), %xmm22               enc 62 c1 7d 08 6f 74 d8 7f        gnu 62 c1 7d 08 6f 74 d8 7f        llvm 62 c1 7d 08 6f 74 d8 7f
+agree        agree        vmovdqa32 %xmm22, 2032(%r8,%rbx,8)               enc 62 c1 7d 08 7f 74 d8 7f        gnu 62 c1 7d 08 7f 74 d8 7f        llvm 62 c1 7d 08 7f 74 d8 7f
+agree        agree        vprord $82, 2032(%r8,%rbx,8), %xmm22             enc 62 d1 4d 00 72 44 d8 7f 52     gnu 62 d1 4d 00 72 44 d8 7f 52     llvm 62 d1 4d 00 72 44 d8 7f 52
+agree        agree        vpsrld $82, 2032(%r8,%rbx,8), %xmm22             enc 62 d1 4d 00 72 54 d8 7f 52     gnu 62 d1 4d 00 72 54 d8 7f 52     llvm 62 d1 4d 00 72 54 d8 7f 52
+agree        agree        vpternlogd $82, 2032(%r8,%rbx,8), %xmm3, %xmm22  enc 62 c3 65 08 25 74 d8 7f 52     gnu 62 c3 65 08 25 74 d8 7f 52     llvm 62 c3 65 08 25 74 d8 7f 52
+agree        agree        vmovdqu32 48(%r9,%rbp,1), %xmm29                 enc 62 41 7e 08 6f 6c 29 03        gnu 62 41 7e 08 6f 6c 29 03        llvm 62 41 7e 08 6f 6c 29 03
+agree        agree        vmovdqu32 %xmm29, 48(%r9,%rbp,1)                 enc 62 41 7e 08 7f 6c 29 03        gnu 62 41 7e 08 7f 6c 29 03        llvm 62 41 7e 08 7f 6c 29 03
+agree        agree        vmovdqa32 48(%r9,%rbp,1), %xmm29                 enc 62 41 7d 08 6f 6c 29 03        gnu 62 41 7d 08 6f 6c 29 03        llvm 62 41 7d 08 6f 6c 29 03
+agree        agree        vmovdqa32 %xmm29, 48(%r9,%rbp,1)                 enc 62 41 7d 08 7f 6c 29 03        gnu 62 41 7d 08 7f 6c 29 03        llvm 62 41 7d 08 7f 6c 29 03
+agree        agree        vprord $95, 48(%r9,%rbp,1), %xmm29               enc 62 d1 15 00 72 44 29 03 5f     gnu 62 d1 15 00 72 44 29 03 5f     llvm 62 d1 15 00 72 44 29 03 5f
+agree        agree        vpsrld $95, 48(%r9,%rbp,1), %xmm29               enc 62 d1 15 00 72 54 29 03 5f     gnu 62 d1 15 00 72 54 29 03 5f     llvm 62 d1 15 00 72 54 29 03 5f
+agree        agree        vpternlogd $95, 48(%r9,%rbp,1), %xmm14, %xmm29   enc 62 43 0d 08 25 6c 29 03 5f     gnu 62 43 0d 08 25 6c 29 03 5f     llvm 62 43 0d 08 25 6c 29 03 5f
+agree        agree        vmovdqu32 -1232(%r10,%rsi,2), %xmm4              enc 62 d1 7e 08 6f 64 72 b3        gnu 62 d1 7e 08 6f 64 72 b3        llvm 62 d1 7e 08 6f 64 72 b3
+agree        agree        vmovdqu32 %xmm4, -1232(%r10,%rsi,2)              enc 62 d1 7e 08 7f 64 72 b3        gnu 62 d1 7e 08 7f 64 72 b3        llvm 62 d1 7e 08 7f 64 72 b3
+agree        agree        vmovdqa32 -1232(%r10,%rsi,2), %xmm4              enc 62 d1 7d 08 6f 64 72 b3        gnu 62 d1 7d 08 6f 64 72 b3        llvm 62 d1 7d 08 6f 64 72 b3
+agree        agree        vmovdqa32 %xmm4, -1232(%r10,%rsi,2)              enc 62 d1 7d 08 7f 64 72 b3        gnu 62 d1 7d 08 7f 64 72 b3        llvm 62 d1 7d 08 7f 64 72 b3
+agree        agree        vprord $108, -1232(%r10,%rsi,2), %xmm4           enc 62 d1 5d 08 72 44 72 b3 6c     gnu 62 d1 5d 08 72 44 72 b3 6c     llvm 62 d1 5d 08 72 44 72 b3 6c
+agree        agree        vpsrld $108, -1232(%r10,%rsi,2), %xmm4           enc 62 d1 5d 08 72 54 72 b3 6c     gnu 62 d1 5d 08 72 54 72 b3 6c     llvm 62 d1 5d 08 72 54 72 b3 6c
+agree        agree        vpternlogd $108, -1232(%r10,%rsi,2), %xmm25, %xmm4 enc 62 d3 35 00 25 64 72 b3 6c     gnu 62 d3 35 00 25 64 72 b3 6c     llvm 62 d3 35 00 25 64 72 b3 6c
+agree        agree        vmovdqu32 2048(%r11,%rdi,4), %xmm11              enc 62 51 7e 08 6f 9c bb 00 08 00 00 gnu 62 51 7e 08 6f 9c bb 00 08 00 00 llvm 62 51 7e 08 6f 9c bb 00 08 00 00
+agree        agree        vmovdqu32 %xmm11, 2048(%r11,%rdi,4)              enc 62 51 7e 08 7f 9c bb 00 08 00 00 gnu 62 51 7e 08 7f 9c bb 00 08 00 00 llvm 62 51 7e 08 7f 9c bb 00 08 00 00
+agree        agree        vmovdqa32 2048(%r11,%rdi,4), %xmm11              enc 62 51 7d 08 6f 9c bb 00 08 00 00 gnu 62 51 7d 08 6f 9c bb 00 08 00 00 llvm 62 51 7d 08 6f 9c bb 00 08 00 00
+agree        agree        vmovdqa32 %xmm11, 2048(%r11,%rdi,4)              enc 62 51 7d 08 7f 9c bb 00 08 00 00 gnu 62 51 7d 08 7f 9c bb 00 08 00 00 llvm 62 51 7d 08 7f 9c bb 00 08 00 00
+agree        agree        vprord $121, 2048(%r11,%rdi,4), %xmm11           enc 62 d1 25 08 72 84 bb 00 08 00 00 79 gnu 62 d1 25 08 72 84 bb 00 08 00 00 79 llvm 62 d1 25 08 72 84 bb 00 08 00 00 79
+agree        agree        vpsrld $121, 2048(%r11,%rdi,4), %xmm11           enc 62 d1 25 08 72 94 bb 00 08 00 00 79 gnu 62 d1 25 08 72 94 bb 00 08 00 00 79 llvm 62 d1 25 08 72 94 bb 00 08 00 00 79
+agree        agree        vpternlogd $121, 2048(%r11,%rdi,4), %xmm4, %xmm11 enc 62 53 5d 08 25 9c bb 00 08 00 00 79 gnu 62 53 5d 08 25 9c bb 00 08 00 00 79 llvm 62 53 5d 08 25 9c bb 00 08 00 00 79
+agree        agree        vmovdqu32 -2064(%r12,%r8,8), %xmm18              enc 62 81 7e 08 6f 94 c4 f0 f7 ff ff gnu 62 81 7e 08 6f 94 c4 f0 f7 ff ff llvm 62 81 7e 08 6f 94 c4 f0 f7 ff ff
+agree        agree        vmovdqu32 %xmm18, -2064(%r12,%r8,8)              enc 62 81 7e 08 7f 94 c4 f0 f7 ff ff gnu 62 81 7e 08 7f 94 c4 f0 f7 ff ff llvm 62 81 7e 08 7f 94 c4 f0 f7 ff ff
+agree        agree        vmovdqa32 -2064(%r12,%r8,8), %xmm18              enc 62 81 7d 08 6f 94 c4 f0 f7 ff ff gnu 62 81 7d 08 6f 94 c4 f0 f7 ff ff llvm 62 81 7d 08 6f 94 c4 f0 f7 ff ff
+agree        agree        vmovdqa32 %xmm18, -2064(%r12,%r8,8)              enc 62 81 7d 08 7f 94 c4 f0 f7 ff ff gnu 62 81 7d 08 7f 94 c4 f0 f7 ff ff llvm 62 81 7d 08 7f 94 c4 f0 f7 ff ff
+agree        agree        vprord $134, -2064(%r12,%r8,8), %xmm18           enc 62 91 6d 00 72 84 c4 f0 f7 ff ff 86 gnu 62 91 6d 00 72 84 c4 f0 f7 ff ff 86 llvm 62 91 6d 00 72 84 c4 f0 f7 ff ff 86
+agree        agree        vpsrld $134, -2064(%r12,%r8,8), %xmm18           enc 62 91 6d 00 72 94 c4 f0 f7 ff ff 86 gnu 62 91 6d 00 72 94 c4 f0 f7 ff ff 86 llvm 62 91 6d 00 72 94 c4 f0 f7 ff ff 86
+agree        agree        vpternlogd $134, -2064(%r12,%r8,8), %xmm15, %xmm18 enc 62 83 05 08 25 94 c4 f0 f7 ff ff 86 gnu 62 83 05 08 25 94 c4 f0 f7 ff ff 86 llvm 62 83 05 08 25 94 c4 f0 f7 ff ff 86
+agree        agree        vmovdqu32 8(%r13,%r9,1), %xmm25                  enc 62 01 7e 08 6f 8c 0d 08 00 00 00 gnu 62 01 7e 08 6f 8c 0d 08 00 00 00 llvm 62 01 7e 08 6f 8c 0d 08 00 00 00
+agree        agree        vmovdqu32 %xmm25, 8(%r13,%r9,1)                  enc 62 01 7e 08 7f 8c 0d 08 00 00 00 gnu 62 01 7e 08 7f 8c 0d 08 00 00 00 llvm 62 01 7e 08 7f 8c 0d 08 00 00 00
+agree        agree        vmovdqa32 8(%r13,%r9,1), %xmm25                  enc 62 01 7d 08 6f 8c 0d 08 00 00 00 gnu 62 01 7d 08 6f 8c 0d 08 00 00 00 llvm 62 01 7d 08 6f 8c 0d 08 00 00 00
+agree        agree        vmovdqa32 %xmm25, 8(%r13,%r9,1)                  enc 62 01 7d 08 7f 8c 0d 08 00 00 00 gnu 62 01 7d 08 7f 8c 0d 08 00 00 00 llvm 62 01 7d 08 7f 8c 0d 08 00 00 00
+agree        agree        vprord $147, 8(%r13,%r9,1), %xmm25               enc 62 91 35 00 72 84 0d 08 00 00 00 93 gnu 62 91 35 00 72 84 0d 08 00 00 00 93 llvm 62 91 35 00 72 84 0d 08 00 00 00 93
+agree        agree        vpsrld $147, 8(%r13,%r9,1), %xmm25               enc 62 91 35 00 72 94 0d 08 00 00 00 93 gnu 62 91 35 00 72 94 0d 08 00 00 00 93 llvm 62 91 35 00 72 94 0d 08 00 00 00 93
+agree        agree        vpternlogd $147, 8(%r13,%r9,1), %xmm26, %xmm25   enc 62 03 2d 00 25 8c 0d 08 00 00 00 93 gnu 62 03 2d 00 25 8c 0d 08 00 00 00 93 llvm 62 03 2d 00 25 8c 0d 08 00 00 00 93
+agree        agree        vmovdqu32 20(%r14,%r10,2), %xmm0                 enc 62 91 7e 08 6f 84 56 14 00 00 00 gnu 62 91 7e 08 6f 84 56 14 00 00 00 llvm 62 91 7e 08 6f 84 56 14 00 00 00
+agree        agree        vmovdqu32 %xmm0, 20(%r14,%r10,2)                 enc 62 91 7e 08 7f 84 56 14 00 00 00 gnu 62 91 7e 08 7f 84 56 14 00 00 00 llvm 62 91 7e 08 7f 84 56 14 00 00 00
+agree        agree        vmovdqa32 20(%r14,%r10,2), %xmm0                 enc 62 91 7d 08 6f 84 56 14 00 00 00 gnu 62 91 7d 08 6f 84 56 14 00 00 00 llvm 62 91 7d 08 6f 84 56 14 00 00 00
+agree        agree        vmovdqa32 %xmm0, 20(%r14,%r10,2)                 enc 62 91 7d 08 7f 84 56 14 00 00 00 gnu 62 91 7d 08 7f 84 56 14 00 00 00 llvm 62 91 7d 08 7f 84 56 14 00 00 00
+agree        agree        vprord $160, 20(%r14,%r10,2), %xmm0              enc 62 91 7d 08 72 84 56 14 00 00 00 a0 gnu 62 91 7d 08 72 84 56 14 00 00 00 a0 llvm 62 91 7d 08 72 84 56 14 00 00 00 a0
+agree        agree        vpsrld $160, 20(%r14,%r10,2), %xmm0              enc 62 91 7d 08 72 94 56 14 00 00 00 a0 gnu 62 91 7d 08 72 94 56 14 00 00 00 a0 llvm 62 91 7d 08 72 94 56 14 00 00 00 a0
+agree        agree        vpternlogd $160, 20(%r14,%r10,2), %xmm5, %xmm0   enc 62 93 55 08 25 84 56 14 00 00 00 a0 gnu 62 93 55 08 25 84 56 14 00 00 00 a0 llvm 62 93 55 08 25 84 56 14 00 00 00 a0
+agree        agree        vmovdqu32 1(%r15,%r11,4), %xmm7                  enc 62 91 7e 08 6f bc 9f 01 00 00 00 gnu 62 91 7e 08 6f bc 9f 01 00 00 00 llvm 62 91 7e 08 6f bc 9f 01 00 00 00
+agree        agree        vmovdqu32 %xmm7, 1(%r15,%r11,4)                  enc 62 91 7e 08 7f bc 9f 01 00 00 00 gnu 62 91 7e 08 7f bc 9f 01 00 00 00 llvm 62 91 7e 08 7f bc 9f 01 00 00 00
+agree        agree        vmovdqa32 1(%r15,%r11,4), %xmm7                  enc 62 91 7d 08 6f bc 9f 01 00 00 00 gnu 62 91 7d 08 6f bc 9f 01 00 00 00 llvm 62 91 7d 08 6f bc 9f 01 00 00 00
+agree        agree        vmovdqa32 %xmm7, 1(%r15,%r11,4)                  enc 62 91 7d 08 7f bc 9f 01 00 00 00 gnu 62 91 7d 08 7f bc 9f 01 00 00 00 llvm 62 91 7d 08 7f bc 9f 01 00 00 00
+agree        agree        vprord $173, 1(%r15,%r11,4), %xmm7               enc 62 91 45 08 72 84 9f 01 00 00 00 ad gnu 62 91 45 08 72 84 9f 01 00 00 00 ad llvm 62 91 45 08 72 84 9f 01 00 00 00 ad
+agree        agree        vpsrld $173, 1(%r15,%r11,4), %xmm7               enc 62 91 45 08 72 94 9f 01 00 00 00 ad gnu 62 91 45 08 72 94 9f 01 00 00 00 ad llvm 62 91 45 08 72 94 9f 01 00 00 00 ad
+agree        agree        vpternlogd $173, 1(%r15,%r11,4), %xmm16, %xmm7   enc 62 93 7d 00 25 bc 9f 01 00 00 00 ad gnu 62 93 7d 00 25 bc 9f 01 00 00 00 ad llvm 62 93 7d 00 25 bc 9f 01 00 00 00 ad
+agree        agree        vmovdqu32 -1(%rax,%r12,8), %xmm14                enc 62 31 7e 08 6f b4 e0 ff ff ff ff gnu 62 31 7e 08 6f b4 e0 ff ff ff ff llvm 62 31 7e 08 6f b4 e0 ff ff ff ff
+agree        agree        vmovdqu32 %xmm14, -1(%rax,%r12,8)                enc 62 31 7e 08 7f b4 e0 ff ff ff ff gnu 62 31 7e 08 7f b4 e0 ff ff ff ff llvm 62 31 7e 08 7f b4 e0 ff ff ff ff
+agree        agree        vmovdqa32 -1(%rax,%r12,8), %xmm14                enc 62 31 7d 08 6f b4 e0 ff ff ff ff gnu 62 31 7d 08 6f b4 e0 ff ff ff ff llvm 62 31 7d 08 6f b4 e0 ff ff ff ff
+agree        agree        vmovdqa32 %xmm14, -1(%rax,%r12,8)                enc 62 31 7d 08 7f b4 e0 ff ff ff ff gnu 62 31 7d 08 7f b4 e0 ff ff ff ff llvm 62 31 7d 08 7f b4 e0 ff ff ff ff
+agree        agree        vprord $186, -1(%rax,%r12,8), %xmm14             enc 62 b1 0d 08 72 84 e0 ff ff ff ff ba gnu 62 b1 0d 08 72 84 e0 ff ff ff ff ba llvm 62 b1 0d 08 72 84 e0 ff ff ff ff ba
+agree        agree        vpsrld $186, -1(%rax,%r12,8), %xmm14             enc 62 b1 0d 08 72 94 e0 ff ff ff ff ba gnu 62 b1 0d 08 72 94 e0 ff ff ff ff ba llvm 62 b1 0d 08 72 94 e0 ff ff ff ff ba
+agree        agree        vpternlogd $186, -1(%rax,%r12,8), %xmm27, %xmm14 enc 62 33 25 00 25 b4 e0 ff ff ff ff ba gnu 62 33 25 00 25 b4 e0 ff ff ff ff ba llvm 62 33 25 00 25 b4 e0 ff ff ff ff ba
+agree        agree        vmovdqu32 (%rcx,%r13,1), %xmm21                  enc 62 a1 7e 08 6f 2c 29           gnu 62 a1 7e 08 6f 2c 29           llvm 62 a1 7e 08 6f 2c 29
+agree        agree        vmovdqu32 %xmm21, (%rcx,%r13,1)                  enc 62 a1 7e 08 7f 2c 29           gnu 62 a1 7e 08 7f 2c 29           llvm 62 a1 7e 08 7f 2c 29
+agree        agree        vmovdqa32 (%rcx,%r13,1), %xmm21                  enc 62 a1 7d 08 6f 2c 29           gnu 62 a1 7d 08 6f 2c 29           llvm 62 a1 7d 08 6f 2c 29
+agree        agree        vmovdqa32 %xmm21, (%rcx,%r13,1)                  enc 62 a1 7d 08 7f 2c 29           gnu 62 a1 7d 08 7f 2c 29           llvm 62 a1 7d 08 7f 2c 29
+agree        agree        vprord $199, (%rcx,%r13,1), %xmm21               enc 62 b1 55 00 72 04 29 c7        gnu 62 b1 55 00 72 04 29 c7        llvm 62 b1 55 00 72 04 29 c7
+agree        agree        vpsrld $199, (%rcx,%r13,1), %xmm21               enc 62 b1 55 00 72 14 29 c7        gnu 62 b1 55 00 72 14 29 c7        llvm 62 b1 55 00 72 14 29 c7
+agree        agree        vpternlogd $199, (%rcx,%r13,1), %xmm6, %xmm21    enc 62 a3 4d 08 25 2c 29 c7        gnu 62 a3 4d 08 25 2c 29 c7        llvm 62 a3 4d 08 25 2c 29 c7
+agree        agree        vmovdqu32 16(%rdx,%r14,2), %xmm28                enc 62 21 7e 08 6f 64 72 01        gnu 62 21 7e 08 6f 64 72 01        llvm 62 21 7e 08 6f 64 72 01
+agree        agree        vmovdqu32 %xmm28, 16(%rdx,%r14,2)                enc 62 21 7e 08 7f 64 72 01        gnu 62 21 7e 08 7f 64 72 01        llvm 62 21 7e 08 7f 64 72 01
+agree        agree        vmovdqa32 16(%rdx,%r14,2), %xmm28                enc 62 21 7d 08 6f 64 72 01        gnu 62 21 7d 08 6f 64 72 01        llvm 62 21 7d 08 6f 64 72 01
+agree        agree        vmovdqa32 %xmm28, 16(%rdx,%r14,2)                enc 62 21 7d 08 7f 64 72 01        gnu 62 21 7d 08 7f 64 72 01        llvm 62 21 7d 08 7f 64 72 01
+agree        agree        vprord $212, 16(%rdx,%r14,2), %xmm28             enc 62 b1 1d 00 72 44 72 01 d4     gnu 62 b1 1d 00 72 44 72 01 d4     llvm 62 b1 1d 00 72 44 72 01 d4
+agree        agree        vpsrld $212, 16(%rdx,%r14,2), %xmm28             enc 62 b1 1d 00 72 54 72 01 d4     gnu 62 b1 1d 00 72 54 72 01 d4     llvm 62 b1 1d 00 72 54 72 01 d4
+agree        agree        vpternlogd $212, 16(%rdx,%r14,2), %xmm17, %xmm28 enc 62 23 75 00 25 64 72 01 d4     gnu 62 23 75 00 25 64 72 01 d4     llvm 62 23 75 00 25 64 72 01 d4
+agree        agree        vmovdqu32 -16(%rbx,%r15,4), %xmm3                enc 62 b1 7e 08 6f 5c bb ff        gnu 62 b1 7e 08 6f 5c bb ff        llvm 62 b1 7e 08 6f 5c bb ff
+agree        agree        vmovdqu32 %xmm3, -16(%rbx,%r15,4)                enc 62 b1 7e 08 7f 5c bb ff        gnu 62 b1 7e 08 7f 5c bb ff        llvm 62 b1 7e 08 7f 5c bb ff
+agree        agree        vmovdqa32 -16(%rbx,%r15,4), %xmm3                enc 62 b1 7d 08 6f 5c bb ff        gnu 62 b1 7d 08 6f 5c bb ff        llvm 62 b1 7d 08 6f 5c bb ff
+agree        agree        vmovdqa32 %xmm3, -16(%rbx,%r15,4)                enc 62 b1 7d 08 7f 5c bb ff        gnu 62 b1 7d 08 7f 5c bb ff        llvm 62 b1 7d 08 7f 5c bb ff
+agree        agree        vprord $225, -16(%rbx,%r15,4), %xmm3             enc 62 b1 65 08 72 44 bb ff e1     gnu 62 b1 65 08 72 44 bb ff e1     llvm 62 b1 65 08 72 44 bb ff e1
+agree        agree        vpsrld $225, -16(%rbx,%r15,4), %xmm3             enc 62 b1 65 08 72 54 bb ff e1     gnu 62 b1 65 08 72 54 bb ff e1     llvm 62 b1 65 08 72 54 bb ff e1
+agree        agree        vpternlogd $225, -16(%rbx,%r15,4), %xmm28, %xmm3 enc 62 b3 1d 00 25 5c bb ff e1     gnu 62 b3 1d 00 25 5c bb ff e1     llvm 62 b3 1d 00 25 5c bb ff e1
+agree        agree        vmovdqu32 16(%rip), %xmm10                       enc 62 71 7e 08 6f 15 10 00 00 00  gnu 62 71 7e 08 6f 15 10 00 00 00  llvm 62 71 7e 08 6f 15 10 00 00 00
+agree        agree        vmovdqu32 %xmm10, 16(%rip)                       enc 62 71 7e 08 7f 15 10 00 00 00  gnu 62 71 7e 08 7f 15 10 00 00 00  llvm 62 71 7e 08 7f 15 10 00 00 00
+agree        agree        vmovdqa32 16(%rip), %xmm10                       enc 62 71 7d 08 6f 15 10 00 00 00  gnu 62 71 7d 08 6f 15 10 00 00 00  llvm 62 71 7d 08 6f 15 10 00 00 00
+agree        agree        vmovdqa32 %xmm10, 16(%rip)                       enc 62 71 7d 08 7f 15 10 00 00 00  gnu 62 71 7d 08 7f 15 10 00 00 00  llvm 62 71 7d 08 7f 15 10 00 00 00
+agree        agree        vprord $238, 16(%rip), %xmm10                    enc 62 f1 2d 08 72 05 10 00 00 00 ee gnu 62 f1 2d 08 72 05 10 00 00 00 ee llvm 62 f1 2d 08 72 05 10 00 00 00 ee
+agree        agree        vpsrld $238, 16(%rip), %xmm10                    enc 62 f1 2d 08 72 15 10 00 00 00 ee gnu 62 f1 2d 08 72 15 10 00 00 00 ee llvm 62 f1 2d 08 72 15 10 00 00 00 ee
+agree        agree        vpternlogd $238, 16(%rip), %xmm7, %xmm10         enc 62 73 45 08 25 15 10 00 00 00 ee gnu 62 73 45 08 25 15 10 00 00 00 ee llvm 62 73 45 08 25 15 10 00 00 00 ee
+agree        agree        vmovdqu32 16(,%r9,8), %xmm17                     enc 62 a1 7e 08 6f 0c cd 10 00 00 00 gnu 62 a1 7e 08 6f 0c cd 10 00 00 00 llvm 62 a1 7e 08 6f 0c cd 10 00 00 00
+agree        agree        vmovdqu32 %xmm17, 16(,%r9,8)                     enc 62 a1 7e 08 7f 0c cd 10 00 00 00 gnu 62 a1 7e 08 7f 0c cd 10 00 00 00 llvm 62 a1 7e 08 7f 0c cd 10 00 00 00
+agree        agree        vmovdqa32 16(,%r9,8), %xmm17                     enc 62 a1 7d 08 6f 0c cd 10 00 00 00 gnu 62 a1 7d 08 6f 0c cd 10 00 00 00 llvm 62 a1 7d 08 6f 0c cd 10 00 00 00
+agree        agree        vmovdqa32 %xmm17, 16(,%r9,8)                     enc 62 a1 7d 08 7f 0c cd 10 00 00 00 gnu 62 a1 7d 08 7f 0c cd 10 00 00 00 llvm 62 a1 7d 08 7f 0c cd 10 00 00 00
+agree        agree        vprord $251, 16(,%r9,8), %xmm17                  enc 62 b1 75 00 72 04 cd 10 00 00 00 fb gnu 62 b1 75 00 72 04 cd 10 00 00 00 fb llvm 62 b1 75 00 72 04 cd 10 00 00 00 fb
+agree        agree        vpsrld $251, 16(,%r9,8), %xmm17                  enc 62 b1 75 00 72 14 cd 10 00 00 00 fb gnu 62 b1 75 00 72 14 cd 10 00 00 00 fb llvm 62 b1 75 00 72 14 cd 10 00 00 00 fb
+agree        agree        vpternlogd $251, 16(,%r9,8), %xmm18, %xmm17      enc 62 a3 6d 00 25 0c cd 10 00 00 00 fb gnu 62 a3 6d 00 25 0c cd 10 00 00 00 fb llvm 62 a3 6d 00 25 0c cd 10 00 00 00 fb
+agree        agree        vmovdqu32 32, %xmm24                             enc 62 61 7e 08 6f 04 25 20 00 00 00 gnu 62 61 7e 08 6f 04 25 20 00 00 00 llvm 62 61 7e 08 6f 04 25 20 00 00 00
+agree        agree        vmovdqu32 %xmm24, 32                             enc 62 61 7e 08 7f 04 25 20 00 00 00 gnu 62 61 7e 08 7f 04 25 20 00 00 00 llvm 62 61 7e 08 7f 04 25 20 00 00 00
+agree        agree        vmovdqa32 32, %xmm24                             enc 62 61 7d 08 6f 04 25 20 00 00 00 gnu 62 61 7d 08 6f 04 25 20 00 00 00 llvm 62 61 7d 08 6f 04 25 20 00 00 00
+agree        agree        vmovdqa32 %xmm24, 32                             enc 62 61 7d 08 7f 04 25 20 00 00 00 gnu 62 61 7d 08 7f 04 25 20 00 00 00 llvm 62 61 7d 08 7f 04 25 20 00 00 00
+agree        agree        vprord $8, 32, %xmm24                            enc 62 f1 3d 00 72 04 25 20 00 00 00 08 gnu 62 f1 3d 00 72 04 25 20 00 00 00 08 llvm 62 f1 3d 00 72 04 25 20 00 00 00 08
+agree        agree        vpsrld $8, 32, %xmm24                            enc 62 f1 3d 00 72 14 25 20 00 00 00 08 gnu 62 f1 3d 00 72 14 25 20 00 00 00 08 llvm 62 f1 3d 00 72 14 25 20 00 00 00 08
+agree        agree        vpternlogd $8, 32, %xmm29, %xmm24                enc 62 63 15 00 25 04 25 20 00 00 00 08 gnu 62 63 15 00 25 04 25 20 00 00 00 08 llvm 62 63 15 00 25 04 25 20 00 00 00 08
+agree        agree        {disp8} vmovdqu32 16(%rsp), %xmm31               enc 62 61 7e 08 6f 7c 24 01        gnu 62 61 7e 08 6f 7c 24 01        llvm 62 61 7e 08 6f 7c 24 01
+agree        agree        {disp8} vmovdqu32 %xmm31, 16(%rsp)               enc 62 61 7e 08 7f 7c 24 01        gnu 62 61 7e 08 7f 7c 24 01        llvm 62 61 7e 08 7f 7c 24 01
+agree        agree        {disp8} vmovdqa32 16(%rsp), %xmm31               enc 62 61 7d 08 6f 7c 24 01        gnu 62 61 7d 08 6f 7c 24 01        llvm 62 61 7d 08 6f 7c 24 01
+agree        agree        {disp8} vmovdqa32 %xmm31, 16(%rsp)               enc 62 61 7d 08 7f 7c 24 01        gnu 62 61 7d 08 7f 7c 24 01        llvm 62 61 7d 08 7f 7c 24 01
+agree        agree        {disp8} vprord $7, 16(%rsp), %xmm31              enc 62 f1 05 00 72 44 24 01 07     gnu 62 f1 05 00 72 44 24 01 07     llvm 62 f1 05 00 72 44 24 01 07
+agree        agree        {disp8} vpsrld $7, 16(%rsp), %xmm31              enc 62 f1 05 00 72 54 24 01 07     gnu 62 f1 05 00 72 54 24 01 07     llvm 62 f1 05 00 72 54 24 01 07
+agree        agree        {disp8} vpternlogd $7, 16(%rsp), %xmm2, %xmm31   enc 62 63 6d 08 25 7c 24 01 07     gnu 62 63 6d 08 25 7c 24 01 07     llvm 62 63 6d 08 25 7c 24 01 07
+agree        agree        {disp8} vmovdqu32 -16(%rbp), %xmm30              enc 62 61 7e 08 6f 75 ff           gnu 62 61 7e 08 6f 75 ff           llvm 62 61 7e 08 6f 75 ff
+agree        agree        {disp8} vmovdqu32 %xmm30, -16(%rbp)              enc 62 61 7e 08 7f 75 ff           gnu 62 61 7e 08 7f 75 ff           llvm 62 61 7e 08 7f 75 ff
+agree        agree        {disp8} vmovdqa32 -16(%rbp), %xmm30              enc 62 61 7d 08 6f 75 ff           gnu 62 61 7d 08 6f 75 ff           llvm 62 61 7d 08 6f 75 ff
+agree        agree        {disp8} vmovdqa32 %xmm30, -16(%rbp)              enc 62 61 7d 08 7f 75 ff           gnu 62 61 7d 08 7f 75 ff           llvm 62 61 7d 08 7f 75 ff
+agree        agree        {disp8} vprord $7, -16(%rbp), %xmm30             enc 62 f1 0d 00 72 45 ff 07        gnu 62 f1 0d 00 72 45 ff 07        llvm 62 f1 0d 00 72 45 ff 07
+agree        agree        {disp8} vpsrld $7, -16(%rbp), %xmm30             enc 62 f1 0d 00 72 55 ff 07        gnu 62 f1 0d 00 72 55 ff 07        llvm 62 f1 0d 00 72 55 ff 07
+agree        agree        {disp8} vpternlogd $7, -16(%rbp), %xmm2, %xmm30  enc 62 63 6d 08 25 75 ff 07        gnu 62 63 6d 08 25 75 ff 07        llvm 62 63 6d 08 25 75 ff 07
+agree        agree        {disp8} vmovdqu32 -2048(%rsi), %xmm29            enc 62 61 7e 08 6f 6e 80           gnu 62 61 7e 08 6f 6e 80           llvm 62 61 7e 08 6f 6e 80
+agree        agree        {disp8} vmovdqu32 %xmm29, -2048(%rsi)            enc 62 61 7e 08 7f 6e 80           gnu 62 61 7e 08 7f 6e 80           llvm 62 61 7e 08 7f 6e 80
+agree        agree        {disp8} vmovdqa32 -2048(%rsi), %xmm29            enc 62 61 7d 08 6f 6e 80           gnu 62 61 7d 08 6f 6e 80           llvm 62 61 7d 08 6f 6e 80
+agree        agree        {disp8} vmovdqa32 %xmm29, -2048(%rsi)            enc 62 61 7d 08 7f 6e 80           gnu 62 61 7d 08 7f 6e 80           llvm 62 61 7d 08 7f 6e 80
+agree        agree        {disp8} vprord $7, -2048(%rsi), %xmm29           enc 62 f1 15 00 72 46 80 07        gnu 62 f1 15 00 72 46 80 07        llvm 62 f1 15 00 72 46 80 07
+agree        agree        {disp8} vpsrld $7, -2048(%rsi), %xmm29           enc 62 f1 15 00 72 56 80 07        gnu 62 f1 15 00 72 56 80 07        llvm 62 f1 15 00 72 56 80 07
+agree        agree        {disp8} vpternlogd $7, -2048(%rsi), %xmm2, %xmm29 enc 62 63 6d 08 25 6e 80 07        gnu 62 63 6d 08 25 6e 80 07        llvm 62 63 6d 08 25 6e 80 07
+agree        agree        {disp8} vmovdqu32 2032(%rdi), %xmm28             enc 62 61 7e 08 6f 67 7f           gnu 62 61 7e 08 6f 67 7f           llvm 62 61 7e 08 6f 67 7f
+agree        agree        {disp8} vmovdqu32 %xmm28, 2032(%rdi)             enc 62 61 7e 08 7f 67 7f           gnu 62 61 7e 08 7f 67 7f           llvm 62 61 7e 08 7f 67 7f
+agree        agree        {disp8} vmovdqa32 2032(%rdi), %xmm28             enc 62 61 7d 08 6f 67 7f           gnu 62 61 7d 08 6f 67 7f           llvm 62 61 7d 08 6f 67 7f
+agree        agree        {disp8} vmovdqa32 %xmm28, 2032(%rdi)             enc 62 61 7d 08 7f 67 7f           gnu 62 61 7d 08 7f 67 7f           llvm 62 61 7d 08 7f 67 7f
+agree        agree        {disp8} vprord $7, 2032(%rdi), %xmm28            enc 62 f1 1d 00 72 47 7f 07        gnu 62 f1 1d 00 72 47 7f 07        llvm 62 f1 1d 00 72 47 7f 07
+agree        agree        {disp8} vpsrld $7, 2032(%rdi), %xmm28            enc 62 f1 1d 00 72 57 7f 07        gnu 62 f1 1d 00 72 57 7f 07        llvm 62 f1 1d 00 72 57 7f 07
+agree        agree        {disp8} vpternlogd $7, 2032(%rdi), %xmm2, %xmm28 enc 62 63 6d 08 25 67 7f 07        gnu 62 63 6d 08 25 67 7f 07        llvm 62 63 6d 08 25 67 7f 07
+agree        agree        {disp8} vmovdqu32 80(%r8), %xmm27                enc 62 41 7e 08 6f 58 05           gnu 62 41 7e 08 6f 58 05           llvm 62 41 7e 08 6f 58 05
+agree        agree        {disp8} vmovdqu32 %xmm27, 80(%r8)                enc 62 41 7e 08 7f 58 05           gnu 62 41 7e 08 7f 58 05           llvm 62 41 7e 08 7f 58 05
+agree        agree        {disp8} vmovdqa32 80(%r8), %xmm27                enc 62 41 7d 08 6f 58 05           gnu 62 41 7d 08 6f 58 05           llvm 62 41 7d 08 6f 58 05
+agree        agree        {disp8} vmovdqa32 %xmm27, 80(%r8)                enc 62 41 7d 08 7f 58 05           gnu 62 41 7d 08 7f 58 05           llvm 62 41 7d 08 7f 58 05
+agree        agree        {disp8} vprord $7, 80(%r8), %xmm27               enc 62 d1 25 00 72 40 05 07        gnu 62 d1 25 00 72 40 05 07        llvm 62 d1 25 00 72 40 05 07
+agree        agree        {disp8} vpsrld $7, 80(%r8), %xmm27               enc 62 d1 25 00 72 50 05 07        gnu 62 d1 25 00 72 50 05 07        llvm 62 d1 25 00 72 50 05 07
+agree        agree        {disp8} vpternlogd $7, 80(%r8), %xmm2, %xmm27    enc 62 43 6d 08 25 58 05 07        gnu 62 43 6d 08 25 58 05 07        llvm 62 43 6d 08 25 58 05 07
+agree        agree        {disp32} vmovdqu32 16(%rdx), %xmm9               enc 62 71 7e 08 6f 8a 10 00 00 00  gnu 62 71 7e 08 6f 8a 10 00 00 00  llvm 62 71 7e 08 6f 8a 10 00 00 00
+agree        agree        {disp32} vmovdqu32 %xmm9, 16(%rdx)               enc 62 71 7e 08 7f 8a 10 00 00 00  gnu 62 71 7e 08 7f 8a 10 00 00 00  llvm 62 71 7e 08 7f 8a 10 00 00 00
+agree        agree        {disp32} vmovdqa32 16(%rdx), %xmm9               enc 62 71 7d 08 6f 8a 10 00 00 00  gnu 62 71 7d 08 6f 8a 10 00 00 00  llvm 62 71 7d 08 6f 8a 10 00 00 00
+agree        agree        {disp32} vmovdqa32 %xmm9, 16(%rdx)               enc 62 71 7d 08 7f 8a 10 00 00 00  gnu 62 71 7d 08 7f 8a 10 00 00 00  llvm 62 71 7d 08 7f 8a 10 00 00 00
+agree        agree        {disp32} vprord $7, 16(%rdx), %xmm9              enc 62 f1 35 08 72 82 10 00 00 00 07 gnu 62 f1 35 08 72 82 10 00 00 00 07 llvm 62 f1 35 08 72 82 10 00 00 00 07
+agree        agree        {disp32} vpsrld $7, 16(%rdx), %xmm9              enc 62 f1 35 08 72 92 10 00 00 00 07 gnu 62 f1 35 08 72 92 10 00 00 00 07 llvm 62 f1 35 08 72 92 10 00 00 00 07
+agree        agree        {disp32} vpternlogd $7, 16(%rdx), %xmm2, %xmm9   enc 62 73 6d 08 25 8a 10 00 00 00 07 gnu 62 73 6d 08 25 8a 10 00 00 00 07 llvm 62 73 6d 08 25 8a 10 00 00 00 07
+agree        agree        {disp32} vmovdqu32 -2048(%rdx), %xmm9            enc 62 71 7e 08 6f 8a 00 f8 ff ff  gnu 62 71 7e 08 6f 8a 00 f8 ff ff  llvm 62 71 7e 08 6f 8a 00 f8 ff ff
+agree        agree        {disp32} vmovdqu32 %xmm9, -2048(%rdx)            enc 62 71 7e 08 7f 8a 00 f8 ff ff  gnu 62 71 7e 08 7f 8a 00 f8 ff ff  llvm 62 71 7e 08 7f 8a 00 f8 ff ff
+agree        agree        {disp32} vmovdqa32 -2048(%rdx), %xmm9            enc 62 71 7d 08 6f 8a 00 f8 ff ff  gnu 62 71 7d 08 6f 8a 00 f8 ff ff  llvm 62 71 7d 08 6f 8a 00 f8 ff ff
+agree        agree        {disp32} vmovdqa32 %xmm9, -2048(%rdx)            enc 62 71 7d 08 7f 8a 00 f8 ff ff  gnu 62 71 7d 08 7f 8a 00 f8 ff ff  llvm 62 71 7d 08 7f 8a 00 f8 ff ff
+agree        agree        {disp32} vprord $7, -2048(%rdx), %xmm9           enc 62 f1 35 08 72 82 00 f8 ff ff 07 gnu 62 f1 35 08 72 82 00 f8 ff ff 07 llvm 62 f1 35 08 72 82 00 f8 ff ff 07
+agree        agree        {disp32} vpsrld $7, -2048(%rdx), %xmm9           enc 62 f1 35 08 72 92 00 f8 ff ff 07 gnu 62 f1 35 08 72 92 00 f8 ff ff 07 llvm 62 f1 35 08 72 92 00 f8 ff ff 07
+agree        agree        {disp32} vpternlogd $7, -2048(%rdx), %xmm2, %xmm9 enc 62 73 6d 08 25 8a 00 f8 ff ff 07 gnu 62 73 6d 08 25 8a 00 f8 ff ff 07 llvm 62 73 6d 08 25 8a 00 f8 ff ff 07
+agree        agree        vmovdqu32 16(%eax), %xmm20                       enc 67 62 e1 7e 08 6f 60 01        gnu 67 62 e1 7e 08 6f 60 01        llvm 67 62 e1 7e 08 6f 60 01
+agree        agree        vmovdqu32 %xmm20, 16(%eax)                       enc 67 62 e1 7e 08 7f 60 01        gnu 67 62 e1 7e 08 7f 60 01        llvm 67 62 e1 7e 08 7f 60 01
+agree        agree        vmovdqa32 16(%eax), %xmm20                       enc 67 62 e1 7d 08 6f 60 01        gnu 67 62 e1 7d 08 6f 60 01        llvm 67 62 e1 7d 08 6f 60 01
+agree        agree        vmovdqa32 %xmm20, 16(%eax)                       enc 67 62 e1 7d 08 7f 60 01        gnu 67 62 e1 7d 08 7f 60 01        llvm 67 62 e1 7d 08 7f 60 01
+agree        agree        vprord $9, 16(%eax), %xmm20                      enc 67 62 f1 5d 00 72 40 01 09     gnu 67 62 f1 5d 00 72 40 01 09     llvm 67 62 f1 5d 00 72 40 01 09
+agree        agree        vpsrld $9, 16(%eax), %xmm20                      enc 67 62 f1 5d 00 72 50 01 09     gnu 67 62 f1 5d 00 72 50 01 09     llvm 67 62 f1 5d 00 72 50 01 09
+agree        agree        vpternlogd $9, 16(%eax), %xmm3, %xmm20           enc 67 62 e3 65 08 25 60 01 09     gnu 67 62 e3 65 08 25 60 01 09     llvm 67 62 e3 65 08 25 60 01 09
+agree        agree        vmovdqu32 (%r13d), %xmm21                        enc 67 62 c1 7e 08 6f 6d 00        gnu 67 62 c1 7e 08 6f 6d 00        llvm 67 62 c1 7e 08 6f 6d 00
+agree        agree        vmovdqu32 %xmm21, (%r13d)                        enc 67 62 c1 7e 08 7f 6d 00        gnu 67 62 c1 7e 08 7f 6d 00        llvm 67 62 c1 7e 08 7f 6d 00
+agree        agree        vmovdqa32 (%r13d), %xmm21                        enc 67 62 c1 7d 08 6f 6d 00        gnu 67 62 c1 7d 08 6f 6d 00        llvm 67 62 c1 7d 08 6f 6d 00
+agree        agree        vmovdqa32 %xmm21, (%r13d)                        enc 67 62 c1 7d 08 7f 6d 00        gnu 67 62 c1 7d 08 7f 6d 00        llvm 67 62 c1 7d 08 7f 6d 00
+agree        agree        vprord $9, (%r13d), %xmm21                       enc 67 62 d1 55 00 72 45 00 09     gnu 67 62 d1 55 00 72 45 00 09     llvm 67 62 d1 55 00 72 45 00 09
+agree        agree        vpsrld $9, (%r13d), %xmm21                       enc 67 62 d1 55 00 72 55 00 09     gnu 67 62 d1 55 00 72 55 00 09     llvm 67 62 d1 55 00 72 55 00 09
+agree        agree        vpternlogd $9, (%r13d), %xmm3, %xmm21            enc 67 62 c3 65 08 25 6d 00 09     gnu 67 62 c3 65 08 25 6d 00 09     llvm 67 62 c3 65 08 25 6d 00 09
+agree        agree        vmovdqu32 -2048(%esp,%r10d,4), %xmm22            enc 67 62 a1 7e 08 6f 74 94 80     gnu 67 62 a1 7e 08 6f 74 94 80     llvm 67 62 a1 7e 08 6f 74 94 80
+agree        agree        vmovdqu32 %xmm22, -2048(%esp,%r10d,4)            enc 67 62 a1 7e 08 7f 74 94 80     gnu 67 62 a1 7e 08 7f 74 94 80     llvm 67 62 a1 7e 08 7f 74 94 80
+agree        agree        vmovdqa32 -2048(%esp,%r10d,4), %xmm22            enc 67 62 a1 7d 08 6f 74 94 80     gnu 67 62 a1 7d 08 6f 74 94 80     llvm 67 62 a1 7d 08 6f 74 94 80
+agree        agree        vmovdqa32 %xmm22, -2048(%esp,%r10d,4)            enc 67 62 a1 7d 08 7f 74 94 80     gnu 67 62 a1 7d 08 7f 74 94 80     llvm 67 62 a1 7d 08 7f 74 94 80
+agree        agree        vprord $9, -2048(%esp,%r10d,4), %xmm22           enc 67 62 b1 4d 00 72 44 94 80 09  gnu 67 62 b1 4d 00 72 44 94 80 09  llvm 67 62 b1 4d 00 72 44 94 80 09
+agree        agree        vpsrld $9, -2048(%esp,%r10d,4), %xmm22           enc 67 62 b1 4d 00 72 54 94 80 09  gnu 67 62 b1 4d 00 72 54 94 80 09  llvm 67 62 b1 4d 00 72 54 94 80 09
+agree        agree        vpternlogd $9, -2048(%esp,%r10d,4), %xmm3, %xmm22 enc 67 62 a3 65 08 25 74 94 80 09  gnu 67 62 a3 65 08 25 74 94 80 09  llvm 67 62 a3 65 08 25 74 94 80 09
+agree        agree        vmovdqu32 20(%ebx), %xmm23                       enc 67 62 e1 7e 08 6f bb 14 00 00 00 gnu 67 62 e1 7e 08 6f bb 14 00 00 00 llvm 67 62 e1 7e 08 6f bb 14 00 00 00
+agree        agree        vmovdqu32 %xmm23, 20(%ebx)                       enc 67 62 e1 7e 08 7f bb 14 00 00 00 gnu 67 62 e1 7e 08 7f bb 14 00 00 00 llvm 67 62 e1 7e 08 7f bb 14 00 00 00
+agree        agree        vmovdqa32 20(%ebx), %xmm23                       enc 67 62 e1 7d 08 6f bb 14 00 00 00 gnu 67 62 e1 7d 08 6f bb 14 00 00 00 llvm 67 62 e1 7d 08 6f bb 14 00 00 00
+agree        agree        vmovdqa32 %xmm23, 20(%ebx)                       enc 67 62 e1 7d 08 7f bb 14 00 00 00 gnu 67 62 e1 7d 08 7f bb 14 00 00 00 llvm 67 62 e1 7d 08 7f bb 14 00 00 00
+agree        agree        vprord $9, 20(%ebx), %xmm23                      enc 67 62 f1 45 00 72 83 14 00 00 00 09 gnu 67 62 f1 45 00 72 83 14 00 00 00 09 llvm 67 62 f1 45 00 72 83 14 00 00 00 09
+agree        agree        vpsrld $9, 20(%ebx), %xmm23                      enc 67 62 f1 45 00 72 93 14 00 00 00 09 gnu 67 62 f1 45 00 72 93 14 00 00 00 09 llvm 67 62 f1 45 00 72 93 14 00 00 00 09
+agree        agree        vpternlogd $9, 20(%ebx), %xmm3, %xmm23           enc 67 62 e3 65 08 25 bb 14 00 00 00 09 gnu 67 62 e3 65 08 25 bb 14 00 00 00 09 llvm 67 62 e3 65 08 25 bb 14 00 00 00 09
+agree        agree        vmovdqu32 32(%rax), %ymm0                        enc 62 f1 7e 28 6f 40 01           gnu 62 f1 7e 28 6f 40 01           llvm 62 f1 7e 28 6f 40 01
+agree        agree        vmovdqu32 %ymm0, 32(%rax)                        enc 62 f1 7e 28 7f 40 01           gnu 62 f1 7e 28 7f 40 01           llvm 62 f1 7e 28 7f 40 01
+agree        agree        vmovdqa32 32(%rax), %ymm0                        enc 62 f1 7d 28 6f 40 01           gnu 62 f1 7d 28 6f 40 01           llvm 62 f1 7d 28 6f 40 01
+agree        agree        vmovdqa32 %ymm0, 32(%rax)                        enc 62 f1 7d 28 7f 40 01           gnu 62 f1 7d 28 7f 40 01           llvm 62 f1 7d 28 7f 40 01
+agree        agree        vprord $0, 32(%rax), %ymm0                       enc 62 f1 7d 28 72 40 01 00        gnu 62 f1 7d 28 72 40 01 00        llvm 62 f1 7d 28 72 40 01 00
+agree        agree        vpsrld $0, 32(%rax), %ymm0                       enc 62 f1 7d 28 72 50 01 00        gnu 62 f1 7d 28 72 50 01 00        llvm 62 f1 7d 28 72 50 01 00
+agree        agree        vpternlogd $0, 32(%rax), %ymm5, %ymm0            enc 62 f3 55 28 25 40 01 00        gnu 62 f3 55 28 25 40 01 00        llvm 62 f3 55 28 25 40 01 00
+agree        agree        vmovdqu32 -32(%rbx), %ymm7                       enc 62 f1 7e 28 6f 7b ff           gnu 62 f1 7e 28 6f 7b ff           llvm 62 f1 7e 28 6f 7b ff
+agree        agree        vmovdqu32 %ymm7, -32(%rbx)                       enc 62 f1 7e 28 7f 7b ff           gnu 62 f1 7e 28 7f 7b ff           llvm 62 f1 7e 28 7f 7b ff
+agree        agree        vmovdqa32 -32(%rbx), %ymm7                       enc 62 f1 7d 28 6f 7b ff           gnu 62 f1 7d 28 6f 7b ff           llvm 62 f1 7d 28 6f 7b ff
+agree        agree        vmovdqa32 %ymm7, -32(%rbx)                       enc 62 f1 7d 28 7f 7b ff           gnu 62 f1 7d 28 7f 7b ff           llvm 62 f1 7d 28 7f 7b ff
+agree        agree        vprord $13, -32(%rbx), %ymm7                     enc 62 f1 45 28 72 43 ff 0d        gnu 62 f1 45 28 72 43 ff 0d        llvm 62 f1 45 28 72 43 ff 0d
+agree        agree        vpsrld $13, -32(%rbx), %ymm7                     enc 62 f1 45 28 72 53 ff 0d        gnu 62 f1 45 28 72 53 ff 0d        llvm 62 f1 45 28 72 53 ff 0d
+agree        agree        vpternlogd $13, -32(%rbx), %ymm16, %ymm7         enc 62 f3 7d 20 25 7b ff 0d        gnu 62 f3 7d 20 25 7b ff 0d        llvm 62 f3 7d 20 25 7b ff 0d
+agree        agree        vmovdqu32 -4096(%rsi), %ymm14                    enc 62 71 7e 28 6f 76 80           gnu 62 71 7e 28 6f 76 80           llvm 62 71 7e 28 6f 76 80
+agree        agree        vmovdqu32 %ymm14, -4096(%rsi)                    enc 62 71 7e 28 7f 76 80           gnu 62 71 7e 28 7f 76 80           llvm 62 71 7e 28 7f 76 80
+agree        agree        vmovdqa32 -4096(%rsi), %ymm14                    enc 62 71 7d 28 6f 76 80           gnu 62 71 7d 28 6f 76 80           llvm 62 71 7d 28 6f 76 80
+agree        agree        vmovdqa32 %ymm14, -4096(%rsi)                    enc 62 71 7d 28 7f 76 80           gnu 62 71 7d 28 7f 76 80           llvm 62 71 7d 28 7f 76 80
+agree        agree        vprord $26, -4096(%rsi), %ymm14                  enc 62 f1 0d 28 72 46 80 1a        gnu 62 f1 0d 28 72 46 80 1a        llvm 62 f1 0d 28 72 46 80 1a
+agree        agree        vpsrld $26, -4096(%rsi), %ymm14                  enc 62 f1 0d 28 72 56 80 1a        gnu 62 f1 0d 28 72 56 80 1a        llvm 62 f1 0d 28 72 56 80 1a
+agree        agree        vpternlogd $26, -4096(%rsi), %ymm27, %ymm14      enc 62 73 25 20 25 76 80 1a        gnu 62 73 25 20 25 76 80 1a        llvm 62 73 25 20 25 76 80 1a
+agree        agree        vmovdqu32 4064(%r9), %ymm21                      enc 62 c1 7e 28 6f 69 7f           gnu 62 c1 7e 28 6f 69 7f           llvm 62 c1 7e 28 6f 69 7f
+agree        agree        vmovdqu32 %ymm21, 4064(%r9)                      enc 62 c1 7e 28 7f 69 7f           gnu 62 c1 7e 28 7f 69 7f           llvm 62 c1 7e 28 7f 69 7f
+agree        agree        vmovdqa32 4064(%r9), %ymm21                      enc 62 c1 7d 28 6f 69 7f           gnu 62 c1 7d 28 6f 69 7f           llvm 62 c1 7d 28 6f 69 7f
+agree        agree        vmovdqa32 %ymm21, 4064(%r9)                      enc 62 c1 7d 28 7f 69 7f           gnu 62 c1 7d 28 7f 69 7f           llvm 62 c1 7d 28 7f 69 7f
+agree        agree        vprord $39, 4064(%r9), %ymm21                    enc 62 d1 55 20 72 41 7f 27        gnu 62 d1 55 20 72 41 7f 27        llvm 62 d1 55 20 72 41 7f 27
+agree        agree        vpsrld $39, 4064(%r9), %ymm21                    enc 62 d1 55 20 72 51 7f 27        gnu 62 d1 55 20 72 51 7f 27        llvm 62 d1 55 20 72 51 7f 27
+agree        agree        vpternlogd $39, 4064(%r9), %ymm6, %ymm21         enc 62 c3 4d 28 25 69 7f 27        gnu 62 c3 4d 28 25 69 7f 27        llvm 62 c3 4d 28 25 69 7f 27
+agree        agree        vmovdqu32 96(%r12), %ymm28                       enc 62 41 7e 28 6f 64 24 03        gnu 62 41 7e 28 6f 64 24 03        llvm 62 41 7e 28 6f 64 24 03
+agree        agree        vmovdqu32 %ymm28, 96(%r12)                       enc 62 41 7e 28 7f 64 24 03        gnu 62 41 7e 28 7f 64 24 03        llvm 62 41 7e 28 7f 64 24 03
+agree        agree        vmovdqa32 96(%r12), %ymm28                       enc 62 41 7d 28 6f 64 24 03        gnu 62 41 7d 28 6f 64 24 03        llvm 62 41 7d 28 6f 64 24 03
+agree        agree        vmovdqa32 %ymm28, 96(%r12)                       enc 62 41 7d 28 7f 64 24 03        gnu 62 41 7d 28 7f 64 24 03        llvm 62 41 7d 28 7f 64 24 03
+agree        agree        vprord $52, 96(%r12), %ymm28                     enc 62 d1 1d 20 72 44 24 03 34     gnu 62 d1 1d 20 72 44 24 03 34     llvm 62 d1 1d 20 72 44 24 03 34
+agree        agree        vpsrld $52, 96(%r12), %ymm28                     enc 62 d1 1d 20 72 54 24 03 34     gnu 62 d1 1d 20 72 54 24 03 34     llvm 62 d1 1d 20 72 54 24 03 34
+agree        agree        vpternlogd $52, 96(%r12), %ymm17, %ymm28         enc 62 43 75 20 25 64 24 03 34     gnu 62 43 75 20 25 64 24 03 34     llvm 62 43 75 20 25 64 24 03 34
+agree        agree        vmovdqu32 -2464(%r15), %ymm3                     enc 62 d1 7e 28 6f 5f b3           gnu 62 d1 7e 28 6f 5f b3           llvm 62 d1 7e 28 6f 5f b3
+agree        agree        vmovdqu32 %ymm3, -2464(%r15)                     enc 62 d1 7e 28 7f 5f b3           gnu 62 d1 7e 28 7f 5f b3           llvm 62 d1 7e 28 7f 5f b3
+agree        agree        vmovdqa32 -2464(%r15), %ymm3                     enc 62 d1 7d 28 6f 5f b3           gnu 62 d1 7d 28 6f 5f b3           llvm 62 d1 7d 28 6f 5f b3
+agree        agree        vmovdqa32 %ymm3, -2464(%r15)                     enc 62 d1 7d 28 7f 5f b3           gnu 62 d1 7d 28 7f 5f b3           llvm 62 d1 7d 28 7f 5f b3
+agree        agree        vprord $65, -2464(%r15), %ymm3                   enc 62 d1 65 28 72 47 b3 41        gnu 62 d1 65 28 72 47 b3 41        llvm 62 d1 65 28 72 47 b3 41
+agree        agree        vpsrld $65, -2464(%r15), %ymm3                   enc 62 d1 65 28 72 57 b3 41        gnu 62 d1 65 28 72 57 b3 41        llvm 62 d1 65 28 72 57 b3 41
+agree        agree        vpternlogd $65, -2464(%r15), %ymm28, %ymm3       enc 62 d3 1d 20 25 5f b3 41        gnu 62 d3 1d 20 25 5f b3 41        llvm 62 d3 1d 20 25 5f b3 41
+agree        agree        vmovdqu32 4096(%rdx), %ymm10                     enc 62 71 7e 28 6f 92 00 10 00 00  gnu 62 71 7e 28 6f 92 00 10 00 00  llvm 62 71 7e 28 6f 92 00 10 00 00
+agree        agree        vmovdqu32 %ymm10, 4096(%rdx)                     enc 62 71 7e 28 7f 92 00 10 00 00  gnu 62 71 7e 28 7f 92 00 10 00 00  llvm 62 71 7e 28 7f 92 00 10 00 00
+agree        agree        vmovdqa32 4096(%rdx), %ymm10                     enc 62 71 7d 28 6f 92 00 10 00 00  gnu 62 71 7d 28 6f 92 00 10 00 00  llvm 62 71 7d 28 6f 92 00 10 00 00
+agree        agree        vmovdqa32 %ymm10, 4096(%rdx)                     enc 62 71 7d 28 7f 92 00 10 00 00  gnu 62 71 7d 28 7f 92 00 10 00 00  llvm 62 71 7d 28 7f 92 00 10 00 00
+agree        agree        vprord $78, 4096(%rdx), %ymm10                   enc 62 f1 2d 28 72 82 00 10 00 00 4e gnu 62 f1 2d 28 72 82 00 10 00 00 4e llvm 62 f1 2d 28 72 82 00 10 00 00 4e
+agree        agree        vpsrld $78, 4096(%rdx), %ymm10                   enc 62 f1 2d 28 72 92 00 10 00 00 4e gnu 62 f1 2d 28 72 92 00 10 00 00 4e llvm 62 f1 2d 28 72 92 00 10 00 00 4e
+agree        agree        vpternlogd $78, 4096(%rdx), %ymm7, %ymm10        enc 62 73 45 28 25 92 00 10 00 00 4e gnu 62 73 45 28 25 92 00 10 00 00 4e llvm 62 73 45 28 25 92 00 10 00 00 4e
+agree        agree        vmovdqu32 -4128(%rbp), %ymm17                    enc 62 e1 7e 28 6f 8d e0 ef ff ff  gnu 62 e1 7e 28 6f 8d e0 ef ff ff  llvm 62 e1 7e 28 6f 8d e0 ef ff ff
+agree        agree        vmovdqu32 %ymm17, -4128(%rbp)                    enc 62 e1 7e 28 7f 8d e0 ef ff ff  gnu 62 e1 7e 28 7f 8d e0 ef ff ff  llvm 62 e1 7e 28 7f 8d e0 ef ff ff
+agree        agree        vmovdqa32 -4128(%rbp), %ymm17                    enc 62 e1 7d 28 6f 8d e0 ef ff ff  gnu 62 e1 7d 28 6f 8d e0 ef ff ff  llvm 62 e1 7d 28 6f 8d e0 ef ff ff
+agree        agree        vmovdqa32 %ymm17, -4128(%rbp)                    enc 62 e1 7d 28 7f 8d e0 ef ff ff  gnu 62 e1 7d 28 7f 8d e0 ef ff ff  llvm 62 e1 7d 28 7f 8d e0 ef ff ff
+agree        agree        vprord $91, -4128(%rbp), %ymm17                  enc 62 f1 75 20 72 85 e0 ef ff ff 5b gnu 62 f1 75 20 72 85 e0 ef ff ff 5b llvm 62 f1 75 20 72 85 e0 ef ff ff 5b
+agree        agree        vpsrld $91, -4128(%rbp), %ymm17                  enc 62 f1 75 20 72 95 e0 ef ff ff 5b gnu 62 f1 75 20 72 95 e0 ef ff ff 5b llvm 62 f1 75 20 72 95 e0 ef ff ff 5b
+agree        agree        vpternlogd $91, -4128(%rbp), %ymm18, %ymm17      enc 62 e3 6d 20 25 8d e0 ef ff ff 5b gnu 62 e3 6d 20 25 8d e0 ef ff ff 5b llvm 62 e3 6d 20 25 8d e0 ef ff ff 5b
+agree        agree        vmovdqu32 16(%r8), %ymm24                        enc 62 41 7e 28 6f 80 10 00 00 00  gnu 62 41 7e 28 6f 80 10 00 00 00  llvm 62 41 7e 28 6f 80 10 00 00 00
+agree        agree        vmovdqu32 %ymm24, 16(%r8)                        enc 62 41 7e 28 7f 80 10 00 00 00  gnu 62 41 7e 28 7f 80 10 00 00 00  llvm 62 41 7e 28 7f 80 10 00 00 00
+agree        agree        vmovdqa32 16(%r8), %ymm24                        enc 62 41 7d 28 6f 80 10 00 00 00  gnu 62 41 7d 28 6f 80 10 00 00 00  llvm 62 41 7d 28 6f 80 10 00 00 00
+agree        agree        vmovdqa32 %ymm24, 16(%r8)                        enc 62 41 7d 28 7f 80 10 00 00 00  gnu 62 41 7d 28 7f 80 10 00 00 00  llvm 62 41 7d 28 7f 80 10 00 00 00
+agree        agree        vprord $104, 16(%r8), %ymm24                     enc 62 d1 3d 20 72 80 10 00 00 00 68 gnu 62 d1 3d 20 72 80 10 00 00 00 68 llvm 62 d1 3d 20 72 80 10 00 00 00 68
+agree        agree        vpsrld $104, 16(%r8), %ymm24                     enc 62 d1 3d 20 72 90 10 00 00 00 68 gnu 62 d1 3d 20 72 90 10 00 00 00 68 llvm 62 d1 3d 20 72 90 10 00 00 00 68
+agree        agree        vpternlogd $104, 16(%r8), %ymm29, %ymm24         enc 62 43 15 20 25 80 10 00 00 00 68 gnu 62 43 15 20 25 80 10 00 00 00 68 llvm 62 43 15 20 25 80 10 00 00 00 68
+agree        agree        vmovdqu32 36(%r11), %ymm31                       enc 62 41 7e 28 6f bb 24 00 00 00  gnu 62 41 7e 28 6f bb 24 00 00 00  llvm 62 41 7e 28 6f bb 24 00 00 00
+agree        agree        vmovdqu32 %ymm31, 36(%r11)                       enc 62 41 7e 28 7f bb 24 00 00 00  gnu 62 41 7e 28 7f bb 24 00 00 00  llvm 62 41 7e 28 7f bb 24 00 00 00
+agree        agree        vmovdqa32 36(%r11), %ymm31                       enc 62 41 7d 28 6f bb 24 00 00 00  gnu 62 41 7d 28 6f bb 24 00 00 00  llvm 62 41 7d 28 6f bb 24 00 00 00
+agree        agree        vmovdqa32 %ymm31, 36(%r11)                       enc 62 41 7d 28 7f bb 24 00 00 00  gnu 62 41 7d 28 7f bb 24 00 00 00  llvm 62 41 7d 28 7f bb 24 00 00 00
+agree        agree        vprord $117, 36(%r11), %ymm31                    enc 62 d1 05 20 72 83 24 00 00 00 75 gnu 62 d1 05 20 72 83 24 00 00 00 75 llvm 62 d1 05 20 72 83 24 00 00 00 75
+agree        agree        vpsrld $117, 36(%r11), %ymm31                    enc 62 d1 05 20 72 93 24 00 00 00 75 gnu 62 d1 05 20 72 93 24 00 00 00 75 llvm 62 d1 05 20 72 93 24 00 00 00 75
+agree        agree        vpternlogd $117, 36(%r11), %ymm8, %ymm31         enc 62 43 3d 28 25 bb 24 00 00 00 75 gnu 62 43 3d 28 25 bb 24 00 00 00 75 llvm 62 43 3d 28 25 bb 24 00 00 00 75
+agree        agree        vmovdqu32 1(%r14), %ymm6                         enc 62 d1 7e 28 6f b6 01 00 00 00  gnu 62 d1 7e 28 6f b6 01 00 00 00  llvm 62 d1 7e 28 6f b6 01 00 00 00
+agree        agree        vmovdqu32 %ymm6, 1(%r14)                         enc 62 d1 7e 28 7f b6 01 00 00 00  gnu 62 d1 7e 28 7f b6 01 00 00 00  llvm 62 d1 7e 28 7f b6 01 00 00 00
+agree        agree        vmovdqa32 1(%r14), %ymm6                         enc 62 d1 7d 28 6f b6 01 00 00 00  gnu 62 d1 7d 28 6f b6 01 00 00 00  llvm 62 d1 7d 28 6f b6 01 00 00 00
+agree        agree        vmovdqa32 %ymm6, 1(%r14)                         enc 62 d1 7d 28 7f b6 01 00 00 00  gnu 62 d1 7d 28 7f b6 01 00 00 00  llvm 62 d1 7d 28 7f b6 01 00 00 00
+agree        agree        vprord $130, 1(%r14), %ymm6                      enc 62 d1 4d 28 72 86 01 00 00 00 82 gnu 62 d1 4d 28 72 86 01 00 00 00 82 llvm 62 d1 4d 28 72 86 01 00 00 00 82
+agree        agree        vpsrld $130, 1(%r14), %ymm6                      enc 62 d1 4d 28 72 96 01 00 00 00 82 gnu 62 d1 4d 28 72 96 01 00 00 00 82 llvm 62 d1 4d 28 72 96 01 00 00 00 82
+agree        agree        vpternlogd $130, 1(%r14), %ymm19, %ymm6          enc 62 d3 65 20 25 b6 01 00 00 00 82 gnu 62 d3 65 20 25 b6 01 00 00 00 82 llvm 62 d3 65 20 25 b6 01 00 00 00 82
+agree        agree        vmovdqu32 -1(%rcx), %ymm13                       enc 62 71 7e 28 6f a9 ff ff ff ff  gnu 62 71 7e 28 6f a9 ff ff ff ff  llvm 62 71 7e 28 6f a9 ff ff ff ff
+agree        agree        vmovdqu32 %ymm13, -1(%rcx)                       enc 62 71 7e 28 7f a9 ff ff ff ff  gnu 62 71 7e 28 7f a9 ff ff ff ff  llvm 62 71 7e 28 7f a9 ff ff ff ff
+agree        agree        vmovdqa32 -1(%rcx), %ymm13                       enc 62 71 7d 28 6f a9 ff ff ff ff  gnu 62 71 7d 28 6f a9 ff ff ff ff  llvm 62 71 7d 28 6f a9 ff ff ff ff
+agree        agree        vmovdqa32 %ymm13, -1(%rcx)                       enc 62 71 7d 28 7f a9 ff ff ff ff  gnu 62 71 7d 28 7f a9 ff ff ff ff  llvm 62 71 7d 28 7f a9 ff ff ff ff
+agree        agree        vprord $143, -1(%rcx), %ymm13                    enc 62 f1 15 28 72 81 ff ff ff ff 8f gnu 62 f1 15 28 72 81 ff ff ff ff 8f llvm 62 f1 15 28 72 81 ff ff ff ff 8f
+agree        agree        vpsrld $143, -1(%rcx), %ymm13                    enc 62 f1 15 28 72 91 ff ff ff ff 8f gnu 62 f1 15 28 72 91 ff ff ff ff 8f llvm 62 f1 15 28 72 91 ff ff ff ff 8f
+agree        agree        vpternlogd $143, -1(%rcx), %ymm30, %ymm13        enc 62 73 0d 20 25 a9 ff ff ff ff 8f gnu 62 73 0d 20 25 a9 ff ff ff ff 8f llvm 62 73 0d 20 25 a9 ff ff ff ff 8f
+agree        agree        vmovdqu32 (%rsp), %ymm20                         enc 62 e1 7e 28 6f 24 24           gnu 62 e1 7e 28 6f 24 24           llvm 62 e1 7e 28 6f 24 24
+agree        agree        vmovdqu32 %ymm20, (%rsp)                         enc 62 e1 7e 28 7f 24 24           gnu 62 e1 7e 28 7f 24 24           llvm 62 e1 7e 28 7f 24 24
+agree        agree        vmovdqa32 (%rsp), %ymm20                         enc 62 e1 7d 28 6f 24 24           gnu 62 e1 7d 28 6f 24 24           llvm 62 e1 7d 28 6f 24 24
+agree        agree        vmovdqa32 %ymm20, (%rsp)                         enc 62 e1 7d 28 7f 24 24           gnu 62 e1 7d 28 7f 24 24           llvm 62 e1 7d 28 7f 24 24
+agree        agree        vprord $156, (%rsp), %ymm20                      enc 62 f1 5d 20 72 04 24 9c        gnu 62 f1 5d 20 72 04 24 9c        llvm 62 f1 5d 20 72 04 24 9c
+agree        agree        vpsrld $156, (%rsp), %ymm20                      enc 62 f1 5d 20 72 14 24 9c        gnu 62 f1 5d 20 72 14 24 9c        llvm 62 f1 5d 20 72 14 24 9c
+agree        agree        vpternlogd $156, (%rsp), %ymm9, %ymm20           enc 62 e3 35 28 25 24 24 9c        gnu 62 e3 35 28 25 24 24 9c        llvm 62 e3 35 28 25 24 24 9c
+agree        agree        vmovdqu32 (%rbp), %ymm27                         enc 62 61 7e 28 6f 5d 00           gnu 62 61 7e 28 6f 5d 00           llvm 62 61 7e 28 6f 5d 00
+agree        agree        vmovdqu32 %ymm27, (%rbp)                         enc 62 61 7e 28 7f 5d 00           gnu 62 61 7e 28 7f 5d 00           llvm 62 61 7e 28 7f 5d 00
+agree        agree        vmovdqa32 (%rbp), %ymm27                         enc 62 61 7d 28 6f 5d 00           gnu 62 61 7d 28 6f 5d 00           llvm 62 61 7d 28 6f 5d 00
+agree        agree        vmovdqa32 %ymm27, (%rbp)                         enc 62 61 7d 28 7f 5d 00           gnu 62 61 7d 28 7f 5d 00           llvm 62 61 7d 28 7f 5d 00
+agree        agree        vprord $169, (%rbp), %ymm27                      enc 62 f1 25 20 72 45 00 a9        gnu 62 f1 25 20 72 45 00 a9        llvm 62 f1 25 20 72 45 00 a9
+agree        agree        vpsrld $169, (%rbp), %ymm27                      enc 62 f1 25 20 72 55 00 a9        gnu 62 f1 25 20 72 55 00 a9        llvm 62 f1 25 20 72 55 00 a9
+agree        agree        vpternlogd $169, (%rbp), %ymm20, %ymm27          enc 62 63 5d 20 25 5d 00 a9        gnu 62 63 5d 20 25 5d 00 a9        llvm 62 63 5d 20 25 5d 00 a9
+agree        agree        vmovdqu32 32(%rbp), %ymm2                        enc 62 f1 7e 28 6f 55 01           gnu 62 f1 7e 28 6f 55 01           llvm 62 f1 7e 28 6f 55 01
+agree        agree        vmovdqu32 %ymm2, 32(%rbp)                        enc 62 f1 7e 28 7f 55 01           gnu 62 f1 7e 28 7f 55 01           llvm 62 f1 7e 28 7f 55 01
+agree        agree        vmovdqa32 32(%rbp), %ymm2                        enc 62 f1 7d 28 6f 55 01           gnu 62 f1 7d 28 6f 55 01           llvm 62 f1 7d 28 6f 55 01
+agree        agree        vmovdqa32 %ymm2, 32(%rbp)                        enc 62 f1 7d 28 7f 55 01           gnu 62 f1 7d 28 7f 55 01           llvm 62 f1 7d 28 7f 55 01
+agree        agree        vprord $182, 32(%rbp), %ymm2                     enc 62 f1 6d 28 72 45 01 b6        gnu 62 f1 6d 28 72 45 01 b6        llvm 62 f1 6d 28 72 45 01 b6
+agree        agree        vpsrld $182, 32(%rbp), %ymm2                     enc 62 f1 6d 28 72 55 01 b6        gnu 62 f1 6d 28 72 55 01 b6        llvm 62 f1 6d 28 72 55 01 b6
+agree        agree        vpternlogd $182, 32(%rbp), %ymm31, %ymm2         enc 62 f3 05 20 25 55 01 b6        gnu 62 f3 05 20 25 55 01 b6        llvm 62 f3 05 20 25 55 01 b6
+agree        agree        vmovdqu32 (%r13), %ymm9                          enc 62 51 7e 28 6f 4d 00           gnu 62 51 7e 28 6f 4d 00           llvm 62 51 7e 28 6f 4d 00
+agree        agree        vmovdqu32 %ymm9, (%r13)                          enc 62 51 7e 28 7f 4d 00           gnu 62 51 7e 28 7f 4d 00           llvm 62 51 7e 28 7f 4d 00
+agree        agree        vmovdqa32 (%r13), %ymm9                          enc 62 51 7d 28 6f 4d 00           gnu 62 51 7d 28 6f 4d 00           llvm 62 51 7d 28 6f 4d 00
+agree        agree        vmovdqa32 %ymm9, (%r13)                          enc 62 51 7d 28 7f 4d 00           gnu 62 51 7d 28 7f 4d 00           llvm 62 51 7d 28 7f 4d 00
+agree        agree        vprord $195, (%r13), %ymm9                       enc 62 d1 35 28 72 45 00 c3        gnu 62 d1 35 28 72 45 00 c3        llvm 62 d1 35 28 72 45 00 c3
+agree        agree        vpsrld $195, (%r13), %ymm9                       enc 62 d1 35 28 72 55 00 c3        gnu 62 d1 35 28 72 55 00 c3        llvm 62 d1 35 28 72 55 00 c3
+agree        agree        vpternlogd $195, (%r13), %ymm10, %ymm9           enc 62 53 2d 28 25 4d 00 c3        gnu 62 53 2d 28 25 4d 00 c3        llvm 62 53 2d 28 25 4d 00 c3
+agree        agree        vmovdqu32 32(%r13), %ymm16                       enc 62 c1 7e 28 6f 45 01           gnu 62 c1 7e 28 6f 45 01           llvm 62 c1 7e 28 6f 45 01
+agree        agree        vmovdqu32 %ymm16, 32(%r13)                       enc 62 c1 7e 28 7f 45 01           gnu 62 c1 7e 28 7f 45 01           llvm 62 c1 7e 28 7f 45 01
+agree        agree        vmovdqa32 32(%r13), %ymm16                       enc 62 c1 7d 28 6f 45 01           gnu 62 c1 7d 28 6f 45 01           llvm 62 c1 7d 28 6f 45 01
+agree        agree        vmovdqa32 %ymm16, 32(%r13)                       enc 62 c1 7d 28 7f 45 01           gnu 62 c1 7d 28 7f 45 01           llvm 62 c1 7d 28 7f 45 01
+agree        agree        vprord $208, 32(%r13), %ymm16                    enc 62 d1 7d 20 72 45 01 d0        gnu 62 d1 7d 20 72 45 01 d0        llvm 62 d1 7d 20 72 45 01 d0
+agree        agree        vpsrld $208, 32(%r13), %ymm16                    enc 62 d1 7d 20 72 55 01 d0        gnu 62 d1 7d 20 72 55 01 d0        llvm 62 d1 7d 20 72 55 01 d0
+agree        agree        vpternlogd $208, 32(%r13), %ymm21, %ymm16        enc 62 c3 55 20 25 45 01 d0        gnu 62 c3 55 20 25 45 01 d0        llvm 62 c3 55 20 25 45 01 d0
+agree        agree        vmovdqu32 (%rsp), %ymm23                         enc 62 e1 7e 28 6f 3c 24           gnu 62 e1 7e 28 6f 3c 24           llvm 62 e1 7e 28 6f 3c 24
+agree        agree        vmovdqu32 %ymm23, (%rsp)                         enc 62 e1 7e 28 7f 3c 24           gnu 62 e1 7e 28 7f 3c 24           llvm 62 e1 7e 28 7f 3c 24
+agree        agree        vmovdqa32 (%rsp), %ymm23                         enc 62 e1 7d 28 6f 3c 24           gnu 62 e1 7d 28 6f 3c 24           llvm 62 e1 7d 28 6f 3c 24
+agree        agree        vmovdqa32 %ymm23, (%rsp)                         enc 62 e1 7d 28 7f 3c 24           gnu 62 e1 7d 28 7f 3c 24           llvm 62 e1 7d 28 7f 3c 24
+agree        agree        vprord $221, (%rsp), %ymm23                      enc 62 f1 45 20 72 04 24 dd        gnu 62 f1 45 20 72 04 24 dd        llvm 62 f1 45 20 72 04 24 dd
+agree        agree        vpsrld $221, (%rsp), %ymm23                      enc 62 f1 45 20 72 14 24 dd        gnu 62 f1 45 20 72 14 24 dd        llvm 62 f1 45 20 72 14 24 dd
+agree        agree        vpternlogd $221, (%rsp), %ymm0, %ymm23           enc 62 e3 7d 28 25 3c 24 dd        gnu 62 e3 7d 28 25 3c 24 dd        llvm 62 e3 7d 28 25 3c 24 dd
+agree        agree        vmovdqu32 32(%rsp), %ymm30                       enc 62 61 7e 28 6f 74 24 01        gnu 62 61 7e 28 6f 74 24 01        llvm 62 61 7e 28 6f 74 24 01
+agree        agree        vmovdqu32 %ymm30, 32(%rsp)                       enc 62 61 7e 28 7f 74 24 01        gnu 62 61 7e 28 7f 74 24 01        llvm 62 61 7e 28 7f 74 24 01
+agree        agree        vmovdqa32 32(%rsp), %ymm30                       enc 62 61 7d 28 6f 74 24 01        gnu 62 61 7d 28 6f 74 24 01        llvm 62 61 7d 28 6f 74 24 01
+agree        agree        vmovdqa32 %ymm30, 32(%rsp)                       enc 62 61 7d 28 7f 74 24 01        gnu 62 61 7d 28 7f 74 24 01        llvm 62 61 7d 28 7f 74 24 01
+agree        agree        vprord $234, 32(%rsp), %ymm30                    enc 62 f1 0d 20 72 44 24 01 ea     gnu 62 f1 0d 20 72 44 24 01 ea     llvm 62 f1 0d 20 72 44 24 01 ea
+agree        agree        vpsrld $234, 32(%rsp), %ymm30                    enc 62 f1 0d 20 72 54 24 01 ea     gnu 62 f1 0d 20 72 54 24 01 ea     llvm 62 f1 0d 20 72 54 24 01 ea
+agree        agree        vpternlogd $234, 32(%rsp), %ymm11, %ymm30        enc 62 63 25 28 25 74 24 01 ea     gnu 62 63 25 28 25 74 24 01 ea     llvm 62 63 25 28 25 74 24 01 ea
+agree        agree        vmovdqu32 (%r12), %ymm5                          enc 62 d1 7e 28 6f 2c 24           gnu 62 d1 7e 28 6f 2c 24           llvm 62 d1 7e 28 6f 2c 24
+agree        agree        vmovdqu32 %ymm5, (%r12)                          enc 62 d1 7e 28 7f 2c 24           gnu 62 d1 7e 28 7f 2c 24           llvm 62 d1 7e 28 7f 2c 24
+agree        agree        vmovdqa32 (%r12), %ymm5                          enc 62 d1 7d 28 6f 2c 24           gnu 62 d1 7d 28 6f 2c 24           llvm 62 d1 7d 28 6f 2c 24
+agree        agree        vmovdqa32 %ymm5, (%r12)                          enc 62 d1 7d 28 7f 2c 24           gnu 62 d1 7d 28 7f 2c 24           llvm 62 d1 7d 28 7f 2c 24
+agree        agree        vprord $247, (%r12), %ymm5                       enc 62 d1 55 28 72 04 24 f7        gnu 62 d1 55 28 72 04 24 f7        llvm 62 d1 55 28 72 04 24 f7
+agree        agree        vpsrld $247, (%r12), %ymm5                       enc 62 d1 55 28 72 14 24 f7        gnu 62 d1 55 28 72 14 24 f7        llvm 62 d1 55 28 72 14 24 f7
+agree        agree        vpternlogd $247, (%r12), %ymm22, %ymm5           enc 62 d3 4d 20 25 2c 24 f7        gnu 62 d3 4d 20 25 2c 24 f7        llvm 62 d3 4d 20 25 2c 24 f7
+agree        agree        vmovdqu32 32(%r12), %ymm12                       enc 62 51 7e 28 6f 64 24 01        gnu 62 51 7e 28 6f 64 24 01        llvm 62 51 7e 28 6f 64 24 01
+agree        agree        vmovdqu32 %ymm12, 32(%r12)                       enc 62 51 7e 28 7f 64 24 01        gnu 62 51 7e 28 7f 64 24 01        llvm 62 51 7e 28 7f 64 24 01
+agree        agree        vmovdqa32 32(%r12), %ymm12                       enc 62 51 7d 28 6f 64 24 01        gnu 62 51 7d 28 6f 64 24 01        llvm 62 51 7d 28 6f 64 24 01
+agree        agree        vmovdqa32 %ymm12, 32(%r12)                       enc 62 51 7d 28 7f 64 24 01        gnu 62 51 7d 28 7f 64 24 01        llvm 62 51 7d 28 7f 64 24 01
+agree        agree        vprord $4, 32(%r12), %ymm12                      enc 62 d1 1d 28 72 44 24 01 04     gnu 62 d1 1d 28 72 44 24 01 04     llvm 62 d1 1d 28 72 44 24 01 04
+agree        agree        vpsrld $4, 32(%r12), %ymm12                      enc 62 d1 1d 28 72 54 24 01 04     gnu 62 d1 1d 28 72 54 24 01 04     llvm 62 d1 1d 28 72 54 24 01 04
+agree        agree        vpternlogd $4, 32(%r12), %ymm1, %ymm12           enc 62 53 75 28 25 64 24 01 04     gnu 62 53 75 28 25 64 24 01 04     llvm 62 53 75 28 25 64 24 01 04
+agree        agree        vmovdqu32 (%rax), %ymm19                         enc 62 e1 7e 28 6f 18              gnu 62 e1 7e 28 6f 18              llvm 62 e1 7e 28 6f 18
+agree        agree        vmovdqu32 %ymm19, (%rax)                         enc 62 e1 7e 28 7f 18              gnu 62 e1 7e 28 7f 18              llvm 62 e1 7e 28 7f 18
+agree        agree        vmovdqa32 (%rax), %ymm19                         enc 62 e1 7d 28 6f 18              gnu 62 e1 7d 28 6f 18              llvm 62 e1 7d 28 6f 18
+agree        agree        vmovdqa32 %ymm19, (%rax)                         enc 62 e1 7d 28 7f 18              gnu 62 e1 7d 28 7f 18              llvm 62 e1 7d 28 7f 18
+agree        agree        vprord $17, (%rax), %ymm19                       enc 62 f1 65 20 72 00 11           gnu 62 f1 65 20 72 00 11           llvm 62 f1 65 20 72 00 11
+agree        agree        vpsrld $17, (%rax), %ymm19                       enc 62 f1 65 20 72 10 11           gnu 62 f1 65 20 72 10 11           llvm 62 f1 65 20 72 10 11
+agree        agree        vpternlogd $17, (%rax), %ymm12, %ymm19           enc 62 e3 1d 28 25 18 11           gnu 62 e3 1d 28 25 18 11           llvm 62 e3 1d 28 25 18 11
+agree        agree        vmovdqu32 32(%rax), %ymm26                       enc 62 61 7e 28 6f 50 01           gnu 62 61 7e 28 6f 50 01           llvm 62 61 7e 28 6f 50 01
+agree        agree        vmovdqu32 %ymm26, 32(%rax)                       enc 62 61 7e 28 7f 50 01           gnu 62 61 7e 28 7f 50 01           llvm 62 61 7e 28 7f 50 01
+agree        agree        vmovdqa32 32(%rax), %ymm26                       enc 62 61 7d 28 6f 50 01           gnu 62 61 7d 28 6f 50 01           llvm 62 61 7d 28 6f 50 01
+agree        agree        vmovdqa32 %ymm26, 32(%rax)                       enc 62 61 7d 28 7f 50 01           gnu 62 61 7d 28 7f 50 01           llvm 62 61 7d 28 7f 50 01
+agree        agree        vprord $30, 32(%rax), %ymm26                     enc 62 f1 2d 20 72 40 01 1e        gnu 62 f1 2d 20 72 40 01 1e        llvm 62 f1 2d 20 72 40 01 1e
+agree        agree        vpsrld $30, 32(%rax), %ymm26                     enc 62 f1 2d 20 72 50 01 1e        gnu 62 f1 2d 20 72 50 01 1e        llvm 62 f1 2d 20 72 50 01 1e
+agree        agree        vpternlogd $30, 32(%rax), %ymm23, %ymm26         enc 62 63 45 20 25 50 01 1e        gnu 62 63 45 20 25 50 01 1e        llvm 62 63 45 20 25 50 01 1e
+agree        agree        vmovdqu32 32(%rbp,%rax,1), %ymm1                 enc 62 f1 7e 28 6f 4c 05 01        gnu 62 f1 7e 28 6f 4c 05 01        llvm 62 f1 7e 28 6f 4c 05 01
+agree        agree        vmovdqu32 %ymm1, 32(%rbp,%rax,1)                 enc 62 f1 7e 28 7f 4c 05 01        gnu 62 f1 7e 28 7f 4c 05 01        llvm 62 f1 7e 28 7f 4c 05 01
+agree        agree        vmovdqa32 32(%rbp,%rax,1), %ymm1                 enc 62 f1 7d 28 6f 4c 05 01        gnu 62 f1 7d 28 6f 4c 05 01        llvm 62 f1 7d 28 6f 4c 05 01
+agree        agree        vmovdqa32 %ymm1, 32(%rbp,%rax,1)                 enc 62 f1 7d 28 7f 4c 05 01        gnu 62 f1 7d 28 7f 4c 05 01        llvm 62 f1 7d 28 7f 4c 05 01
+agree        agree        vprord $43, 32(%rbp,%rax,1), %ymm1               enc 62 f1 75 28 72 44 05 01 2b     gnu 62 f1 75 28 72 44 05 01 2b     llvm 62 f1 75 28 72 44 05 01 2b
+agree        agree        vpsrld $43, 32(%rbp,%rax,1), %ymm1               enc 62 f1 75 28 72 54 05 01 2b     gnu 62 f1 75 28 72 54 05 01 2b     llvm 62 f1 75 28 72 54 05 01 2b
+agree        agree        vpternlogd $43, 32(%rbp,%rax,1), %ymm2, %ymm1    enc 62 f3 6d 28 25 4c 05 01 2b     gnu 62 f3 6d 28 25 4c 05 01 2b     llvm 62 f3 6d 28 25 4c 05 01 2b
+agree        agree        vmovdqu32 -32(%rsi,%rcx,2), %ymm8                enc 62 71 7e 28 6f 44 4e ff        gnu 62 71 7e 28 6f 44 4e ff        llvm 62 71 7e 28 6f 44 4e ff
+agree        agree        vmovdqu32 %ymm8, -32(%rsi,%rcx,2)                enc 62 71 7e 28 7f 44 4e ff        gnu 62 71 7e 28 7f 44 4e ff        llvm 62 71 7e 28 7f 44 4e ff
+agree        agree        vmovdqa32 -32(%rsi,%rcx,2), %ymm8                enc 62 71 7d 28 6f 44 4e ff        gnu 62 71 7d 28 6f 44 4e ff        llvm 62 71 7d 28 6f 44 4e ff
+agree        agree        vmovdqa32 %ymm8, -32(%rsi,%rcx,2)                enc 62 71 7d 28 7f 44 4e ff        gnu 62 71 7d 28 7f 44 4e ff        llvm 62 71 7d 28 7f 44 4e ff
+agree        agree        vprord $56, -32(%rsi,%rcx,2), %ymm8              enc 62 f1 3d 28 72 44 4e ff 38     gnu 62 f1 3d 28 72 44 4e ff 38     llvm 62 f1 3d 28 72 44 4e ff 38
+agree        agree        vpsrld $56, -32(%rsi,%rcx,2), %ymm8              enc 62 f1 3d 28 72 54 4e ff 38     gnu 62 f1 3d 28 72 54 4e ff 38     llvm 62 f1 3d 28 72 54 4e ff 38
+agree        agree        vpternlogd $56, -32(%rsi,%rcx,2), %ymm13, %ymm8  enc 62 73 15 28 25 44 4e ff 38     gnu 62 73 15 28 25 44 4e ff 38     llvm 62 73 15 28 25 44 4e ff 38
+agree        agree        vmovdqu32 -4096(%rdi,%rdx,4), %ymm15             enc 62 71 7e 28 6f 7c 97 80        gnu 62 71 7e 28 6f 7c 97 80        llvm 62 71 7e 28 6f 7c 97 80
+agree        agree        vmovdqu32 %ymm15, -4096(%rdi,%rdx,4)             enc 62 71 7e 28 7f 7c 97 80        gnu 62 71 7e 28 7f 7c 97 80        llvm 62 71 7e 28 7f 7c 97 80
+agree        agree        vmovdqa32 -4096(%rdi,%rdx,4), %ymm15             enc 62 71 7d 28 6f 7c 97 80        gnu 62 71 7d 28 6f 7c 97 80        llvm 62 71 7d 28 6f 7c 97 80
+agree        agree        vmovdqa32 %ymm15, -4096(%rdi,%rdx,4)             enc 62 71 7d 28 7f 7c 97 80        gnu 62 71 7d 28 7f 7c 97 80        llvm 62 71 7d 28 7f 7c 97 80
+agree        agree        vprord $69, -4096(%rdi,%rdx,4), %ymm15           enc 62 f1 05 28 72 44 97 80 45     gnu 62 f1 05 28 72 44 97 80 45     llvm 62 f1 05 28 72 44 97 80 45
+agree        agree        vpsrld $69, -4096(%rdi,%rdx,4), %ymm15           enc 62 f1 05 28 72 54 97 80 45     gnu 62 f1 05 28 72 54 97 80 45     llvm 62 f1 05 28 72 54 97 80 45
+agree        agree        vpternlogd $69, -4096(%rdi,%rdx,4), %ymm24, %ymm15 enc 62 73 3d 20 25 7c 97 80 45     gnu 62 73 3d 20 25 7c 97 80 45     llvm 62 73 3d 20 25 7c 97 80 45
+agree        agree        vmovdqu32 4064(%r8,%rbx,8), %ymm22               enc 62 c1 7e 28 6f 74 d8 7f        gnu 62 c1 7e 28 6f 74 d8 7f        llvm 62 c1 7e 28 6f 74 d8 7f
+agree        agree        vmovdqu32 %ymm22, 4064(%r8,%rbx,8)               enc 62 c1 7e 28 7f 74 d8 7f        gnu 62 c1 7e 28 7f 74 d8 7f        llvm 62 c1 7e 28 7f 74 d8 7f
+agree        agree        vmovdqa32 4064(%r8,%rbx,8), %ymm22               enc 62 c1 7d 28 6f 74 d8 7f        gnu 62 c1 7d 28 6f 74 d8 7f        llvm 62 c1 7d 28 6f 74 d8 7f
+agree        agree        vmovdqa32 %ymm22, 4064(%r8,%rbx,8)               enc 62 c1 7d 28 7f 74 d8 7f        gnu 62 c1 7d 28 7f 74 d8 7f        llvm 62 c1 7d 28 7f 74 d8 7f
+agree        agree        vprord $82, 4064(%r8,%rbx,8), %ymm22             enc 62 d1 4d 20 72 44 d8 7f 52     gnu 62 d1 4d 20 72 44 d8 7f 52     llvm 62 d1 4d 20 72 44 d8 7f 52
+agree        agree        vpsrld $82, 4064(%r8,%rbx,8), %ymm22             enc 62 d1 4d 20 72 54 d8 7f 52     gnu 62 d1 4d 20 72 54 d8 7f 52     llvm 62 d1 4d 20 72 54 d8 7f 52
+agree        agree        vpternlogd $82, 4064(%r8,%rbx,8), %ymm3, %ymm22  enc 62 c3 65 28 25 74 d8 7f 52     gnu 62 c3 65 28 25 74 d8 7f 52     llvm 62 c3 65 28 25 74 d8 7f 52
+agree        agree        vmovdqu32 96(%r9,%rbp,1), %ymm29                 enc 62 41 7e 28 6f 6c 29 03        gnu 62 41 7e 28 6f 6c 29 03        llvm 62 41 7e 28 6f 6c 29 03
+agree        agree        vmovdqu32 %ymm29, 96(%r9,%rbp,1)                 enc 62 41 7e 28 7f 6c 29 03        gnu 62 41 7e 28 7f 6c 29 03        llvm 62 41 7e 28 7f 6c 29 03
+agree        agree        vmovdqa32 96(%r9,%rbp,1), %ymm29                 enc 62 41 7d 28 6f 6c 29 03        gnu 62 41 7d 28 6f 6c 29 03        llvm 62 41 7d 28 6f 6c 29 03
+agree        agree        vmovdqa32 %ymm29, 96(%r9,%rbp,1)                 enc 62 41 7d 28 7f 6c 29 03        gnu 62 41 7d 28 7f 6c 29 03        llvm 62 41 7d 28 7f 6c 29 03
+agree        agree        vprord $95, 96(%r9,%rbp,1), %ymm29               enc 62 d1 15 20 72 44 29 03 5f     gnu 62 d1 15 20 72 44 29 03 5f     llvm 62 d1 15 20 72 44 29 03 5f
+agree        agree        vpsrld $95, 96(%r9,%rbp,1), %ymm29               enc 62 d1 15 20 72 54 29 03 5f     gnu 62 d1 15 20 72 54 29 03 5f     llvm 62 d1 15 20 72 54 29 03 5f
+agree        agree        vpternlogd $95, 96(%r9,%rbp,1), %ymm14, %ymm29   enc 62 43 0d 28 25 6c 29 03 5f     gnu 62 43 0d 28 25 6c 29 03 5f     llvm 62 43 0d 28 25 6c 29 03 5f
+agree        agree        vmovdqu32 -2464(%r10,%rsi,2), %ymm4              enc 62 d1 7e 28 6f 64 72 b3        gnu 62 d1 7e 28 6f 64 72 b3        llvm 62 d1 7e 28 6f 64 72 b3
+agree        agree        vmovdqu32 %ymm4, -2464(%r10,%rsi,2)              enc 62 d1 7e 28 7f 64 72 b3        gnu 62 d1 7e 28 7f 64 72 b3        llvm 62 d1 7e 28 7f 64 72 b3
+agree        agree        vmovdqa32 -2464(%r10,%rsi,2), %ymm4              enc 62 d1 7d 28 6f 64 72 b3        gnu 62 d1 7d 28 6f 64 72 b3        llvm 62 d1 7d 28 6f 64 72 b3
+agree        agree        vmovdqa32 %ymm4, -2464(%r10,%rsi,2)              enc 62 d1 7d 28 7f 64 72 b3        gnu 62 d1 7d 28 7f 64 72 b3        llvm 62 d1 7d 28 7f 64 72 b3
+agree        agree        vprord $108, -2464(%r10,%rsi,2), %ymm4           enc 62 d1 5d 28 72 44 72 b3 6c     gnu 62 d1 5d 28 72 44 72 b3 6c     llvm 62 d1 5d 28 72 44 72 b3 6c
+agree        agree        vpsrld $108, -2464(%r10,%rsi,2), %ymm4           enc 62 d1 5d 28 72 54 72 b3 6c     gnu 62 d1 5d 28 72 54 72 b3 6c     llvm 62 d1 5d 28 72 54 72 b3 6c
+agree        agree        vpternlogd $108, -2464(%r10,%rsi,2), %ymm25, %ymm4 enc 62 d3 35 20 25 64 72 b3 6c     gnu 62 d3 35 20 25 64 72 b3 6c     llvm 62 d3 35 20 25 64 72 b3 6c
+agree        agree        vmovdqu32 4096(%r11,%rdi,4), %ymm11              enc 62 51 7e 28 6f 9c bb 00 10 00 00 gnu 62 51 7e 28 6f 9c bb 00 10 00 00 llvm 62 51 7e 28 6f 9c bb 00 10 00 00
+agree        agree        vmovdqu32 %ymm11, 4096(%r11,%rdi,4)              enc 62 51 7e 28 7f 9c bb 00 10 00 00 gnu 62 51 7e 28 7f 9c bb 00 10 00 00 llvm 62 51 7e 28 7f 9c bb 00 10 00 00
+agree        agree        vmovdqa32 4096(%r11,%rdi,4), %ymm11              enc 62 51 7d 28 6f 9c bb 00 10 00 00 gnu 62 51 7d 28 6f 9c bb 00 10 00 00 llvm 62 51 7d 28 6f 9c bb 00 10 00 00
+agree        agree        vmovdqa32 %ymm11, 4096(%r11,%rdi,4)              enc 62 51 7d 28 7f 9c bb 00 10 00 00 gnu 62 51 7d 28 7f 9c bb 00 10 00 00 llvm 62 51 7d 28 7f 9c bb 00 10 00 00
+agree        agree        vprord $121, 4096(%r11,%rdi,4), %ymm11           enc 62 d1 25 28 72 84 bb 00 10 00 00 79 gnu 62 d1 25 28 72 84 bb 00 10 00 00 79 llvm 62 d1 25 28 72 84 bb 00 10 00 00 79
+agree        agree        vpsrld $121, 4096(%r11,%rdi,4), %ymm11           enc 62 d1 25 28 72 94 bb 00 10 00 00 79 gnu 62 d1 25 28 72 94 bb 00 10 00 00 79 llvm 62 d1 25 28 72 94 bb 00 10 00 00 79
+agree        agree        vpternlogd $121, 4096(%r11,%rdi,4), %ymm4, %ymm11 enc 62 53 5d 28 25 9c bb 00 10 00 00 79 gnu 62 53 5d 28 25 9c bb 00 10 00 00 79 llvm 62 53 5d 28 25 9c bb 00 10 00 00 79
+agree        agree        vmovdqu32 -4128(%r12,%r8,8), %ymm18              enc 62 81 7e 28 6f 94 c4 e0 ef ff ff gnu 62 81 7e 28 6f 94 c4 e0 ef ff ff llvm 62 81 7e 28 6f 94 c4 e0 ef ff ff
+agree        agree        vmovdqu32 %ymm18, -4128(%r12,%r8,8)              enc 62 81 7e 28 7f 94 c4 e0 ef ff ff gnu 62 81 7e 28 7f 94 c4 e0 ef ff ff llvm 62 81 7e 28 7f 94 c4 e0 ef ff ff
+agree        agree        vmovdqa32 -4128(%r12,%r8,8), %ymm18              enc 62 81 7d 28 6f 94 c4 e0 ef ff ff gnu 62 81 7d 28 6f 94 c4 e0 ef ff ff llvm 62 81 7d 28 6f 94 c4 e0 ef ff ff
+agree        agree        vmovdqa32 %ymm18, -4128(%r12,%r8,8)              enc 62 81 7d 28 7f 94 c4 e0 ef ff ff gnu 62 81 7d 28 7f 94 c4 e0 ef ff ff llvm 62 81 7d 28 7f 94 c4 e0 ef ff ff
+agree        agree        vprord $134, -4128(%r12,%r8,8), %ymm18           enc 62 91 6d 20 72 84 c4 e0 ef ff ff 86 gnu 62 91 6d 20 72 84 c4 e0 ef ff ff 86 llvm 62 91 6d 20 72 84 c4 e0 ef ff ff 86
+agree        agree        vpsrld $134, -4128(%r12,%r8,8), %ymm18           enc 62 91 6d 20 72 94 c4 e0 ef ff ff 86 gnu 62 91 6d 20 72 94 c4 e0 ef ff ff 86 llvm 62 91 6d 20 72 94 c4 e0 ef ff ff 86
+agree        agree        vpternlogd $134, -4128(%r12,%r8,8), %ymm15, %ymm18 enc 62 83 05 28 25 94 c4 e0 ef ff ff 86 gnu 62 83 05 28 25 94 c4 e0 ef ff ff 86 llvm 62 83 05 28 25 94 c4 e0 ef ff ff 86
+agree        agree        vmovdqu32 16(%r13,%r9,1), %ymm25                 enc 62 01 7e 28 6f 8c 0d 10 00 00 00 gnu 62 01 7e 28 6f 8c 0d 10 00 00 00 llvm 62 01 7e 28 6f 8c 0d 10 00 00 00
+agree        agree        vmovdqu32 %ymm25, 16(%r13,%r9,1)                 enc 62 01 7e 28 7f 8c 0d 10 00 00 00 gnu 62 01 7e 28 7f 8c 0d 10 00 00 00 llvm 62 01 7e 28 7f 8c 0d 10 00 00 00
+agree        agree        vmovdqa32 16(%r13,%r9,1), %ymm25                 enc 62 01 7d 28 6f 8c 0d 10 00 00 00 gnu 62 01 7d 28 6f 8c 0d 10 00 00 00 llvm 62 01 7d 28 6f 8c 0d 10 00 00 00
+agree        agree        vmovdqa32 %ymm25, 16(%r13,%r9,1)                 enc 62 01 7d 28 7f 8c 0d 10 00 00 00 gnu 62 01 7d 28 7f 8c 0d 10 00 00 00 llvm 62 01 7d 28 7f 8c 0d 10 00 00 00
+agree        agree        vprord $147, 16(%r13,%r9,1), %ymm25              enc 62 91 35 20 72 84 0d 10 00 00 00 93 gnu 62 91 35 20 72 84 0d 10 00 00 00 93 llvm 62 91 35 20 72 84 0d 10 00 00 00 93
+agree        agree        vpsrld $147, 16(%r13,%r9,1), %ymm25              enc 62 91 35 20 72 94 0d 10 00 00 00 93 gnu 62 91 35 20 72 94 0d 10 00 00 00 93 llvm 62 91 35 20 72 94 0d 10 00 00 00 93
+agree        agree        vpternlogd $147, 16(%r13,%r9,1), %ymm26, %ymm25  enc 62 03 2d 20 25 8c 0d 10 00 00 00 93 gnu 62 03 2d 20 25 8c 0d 10 00 00 00 93 llvm 62 03 2d 20 25 8c 0d 10 00 00 00 93
+agree        agree        vmovdqu32 36(%r14,%r10,2), %ymm0                 enc 62 91 7e 28 6f 84 56 24 00 00 00 gnu 62 91 7e 28 6f 84 56 24 00 00 00 llvm 62 91 7e 28 6f 84 56 24 00 00 00
+agree        agree        vmovdqu32 %ymm0, 36(%r14,%r10,2)                 enc 62 91 7e 28 7f 84 56 24 00 00 00 gnu 62 91 7e 28 7f 84 56 24 00 00 00 llvm 62 91 7e 28 7f 84 56 24 00 00 00
+agree        agree        vmovdqa32 36(%r14,%r10,2), %ymm0                 enc 62 91 7d 28 6f 84 56 24 00 00 00 gnu 62 91 7d 28 6f 84 56 24 00 00 00 llvm 62 91 7d 28 6f 84 56 24 00 00 00
+agree        agree        vmovdqa32 %ymm0, 36(%r14,%r10,2)                 enc 62 91 7d 28 7f 84 56 24 00 00 00 gnu 62 91 7d 28 7f 84 56 24 00 00 00 llvm 62 91 7d 28 7f 84 56 24 00 00 00
+agree        agree        vprord $160, 36(%r14,%r10,2), %ymm0              enc 62 91 7d 28 72 84 56 24 00 00 00 a0 gnu 62 91 7d 28 72 84 56 24 00 00 00 a0 llvm 62 91 7d 28 72 84 56 24 00 00 00 a0
+agree        agree        vpsrld $160, 36(%r14,%r10,2), %ymm0              enc 62 91 7d 28 72 94 56 24 00 00 00 a0 gnu 62 91 7d 28 72 94 56 24 00 00 00 a0 llvm 62 91 7d 28 72 94 56 24 00 00 00 a0
+agree        agree        vpternlogd $160, 36(%r14,%r10,2), %ymm5, %ymm0   enc 62 93 55 28 25 84 56 24 00 00 00 a0 gnu 62 93 55 28 25 84 56 24 00 00 00 a0 llvm 62 93 55 28 25 84 56 24 00 00 00 a0
+agree        agree        vmovdqu32 1(%r15,%r11,4), %ymm7                  enc 62 91 7e 28 6f bc 9f 01 00 00 00 gnu 62 91 7e 28 6f bc 9f 01 00 00 00 llvm 62 91 7e 28 6f bc 9f 01 00 00 00
+agree        agree        vmovdqu32 %ymm7, 1(%r15,%r11,4)                  enc 62 91 7e 28 7f bc 9f 01 00 00 00 gnu 62 91 7e 28 7f bc 9f 01 00 00 00 llvm 62 91 7e 28 7f bc 9f 01 00 00 00
+agree        agree        vmovdqa32 1(%r15,%r11,4), %ymm7                  enc 62 91 7d 28 6f bc 9f 01 00 00 00 gnu 62 91 7d 28 6f bc 9f 01 00 00 00 llvm 62 91 7d 28 6f bc 9f 01 00 00 00
+agree        agree        vmovdqa32 %ymm7, 1(%r15,%r11,4)                  enc 62 91 7d 28 7f bc 9f 01 00 00 00 gnu 62 91 7d 28 7f bc 9f 01 00 00 00 llvm 62 91 7d 28 7f bc 9f 01 00 00 00
+agree        agree        vprord $173, 1(%r15,%r11,4), %ymm7               enc 62 91 45 28 72 84 9f 01 00 00 00 ad gnu 62 91 45 28 72 84 9f 01 00 00 00 ad llvm 62 91 45 28 72 84 9f 01 00 00 00 ad
+agree        agree        vpsrld $173, 1(%r15,%r11,4), %ymm7               enc 62 91 45 28 72 94 9f 01 00 00 00 ad gnu 62 91 45 28 72 94 9f 01 00 00 00 ad llvm 62 91 45 28 72 94 9f 01 00 00 00 ad
+agree        agree        vpternlogd $173, 1(%r15,%r11,4), %ymm16, %ymm7   enc 62 93 7d 20 25 bc 9f 01 00 00 00 ad gnu 62 93 7d 20 25 bc 9f 01 00 00 00 ad llvm 62 93 7d 20 25 bc 9f 01 00 00 00 ad
+agree        agree        vmovdqu32 -1(%rax,%r12,8), %ymm14                enc 62 31 7e 28 6f b4 e0 ff ff ff ff gnu 62 31 7e 28 6f b4 e0 ff ff ff ff llvm 62 31 7e 28 6f b4 e0 ff ff ff ff
+agree        agree        vmovdqu32 %ymm14, -1(%rax,%r12,8)                enc 62 31 7e 28 7f b4 e0 ff ff ff ff gnu 62 31 7e 28 7f b4 e0 ff ff ff ff llvm 62 31 7e 28 7f b4 e0 ff ff ff ff
+agree        agree        vmovdqa32 -1(%rax,%r12,8), %ymm14                enc 62 31 7d 28 6f b4 e0 ff ff ff ff gnu 62 31 7d 28 6f b4 e0 ff ff ff ff llvm 62 31 7d 28 6f b4 e0 ff ff ff ff
+agree        agree        vmovdqa32 %ymm14, -1(%rax,%r12,8)                enc 62 31 7d 28 7f b4 e0 ff ff ff ff gnu 62 31 7d 28 7f b4 e0 ff ff ff ff llvm 62 31 7d 28 7f b4 e0 ff ff ff ff
+agree        agree        vprord $186, -1(%rax,%r12,8), %ymm14             enc 62 b1 0d 28 72 84 e0 ff ff ff ff ba gnu 62 b1 0d 28 72 84 e0 ff ff ff ff ba llvm 62 b1 0d 28 72 84 e0 ff ff ff ff ba
+agree        agree        vpsrld $186, -1(%rax,%r12,8), %ymm14             enc 62 b1 0d 28 72 94 e0 ff ff ff ff ba gnu 62 b1 0d 28 72 94 e0 ff ff ff ff ba llvm 62 b1 0d 28 72 94 e0 ff ff ff ff ba
+agree        agree        vpternlogd $186, -1(%rax,%r12,8), %ymm27, %ymm14 enc 62 33 25 20 25 b4 e0 ff ff ff ff ba gnu 62 33 25 20 25 b4 e0 ff ff ff ff ba llvm 62 33 25 20 25 b4 e0 ff ff ff ff ba
+agree        agree        vmovdqu32 (%rcx,%r13,1), %ymm21                  enc 62 a1 7e 28 6f 2c 29           gnu 62 a1 7e 28 6f 2c 29           llvm 62 a1 7e 28 6f 2c 29
+agree        agree        vmovdqu32 %ymm21, (%rcx,%r13,1)                  enc 62 a1 7e 28 7f 2c 29           gnu 62 a1 7e 28 7f 2c 29           llvm 62 a1 7e 28 7f 2c 29
+agree        agree        vmovdqa32 (%rcx,%r13,1), %ymm21                  enc 62 a1 7d 28 6f 2c 29           gnu 62 a1 7d 28 6f 2c 29           llvm 62 a1 7d 28 6f 2c 29
+agree        agree        vmovdqa32 %ymm21, (%rcx,%r13,1)                  enc 62 a1 7d 28 7f 2c 29           gnu 62 a1 7d 28 7f 2c 29           llvm 62 a1 7d 28 7f 2c 29
+agree        agree        vprord $199, (%rcx,%r13,1), %ymm21               enc 62 b1 55 20 72 04 29 c7        gnu 62 b1 55 20 72 04 29 c7        llvm 62 b1 55 20 72 04 29 c7
+agree        agree        vpsrld $199, (%rcx,%r13,1), %ymm21               enc 62 b1 55 20 72 14 29 c7        gnu 62 b1 55 20 72 14 29 c7        llvm 62 b1 55 20 72 14 29 c7
+agree        agree        vpternlogd $199, (%rcx,%r13,1), %ymm6, %ymm21    enc 62 a3 4d 28 25 2c 29 c7        gnu 62 a3 4d 28 25 2c 29 c7        llvm 62 a3 4d 28 25 2c 29 c7
+agree        agree        vmovdqu32 32(%rdx,%r14,2), %ymm28                enc 62 21 7e 28 6f 64 72 01        gnu 62 21 7e 28 6f 64 72 01        llvm 62 21 7e 28 6f 64 72 01
+agree        agree        vmovdqu32 %ymm28, 32(%rdx,%r14,2)                enc 62 21 7e 28 7f 64 72 01        gnu 62 21 7e 28 7f 64 72 01        llvm 62 21 7e 28 7f 64 72 01
+agree        agree        vmovdqa32 32(%rdx,%r14,2), %ymm28                enc 62 21 7d 28 6f 64 72 01        gnu 62 21 7d 28 6f 64 72 01        llvm 62 21 7d 28 6f 64 72 01
+agree        agree        vmovdqa32 %ymm28, 32(%rdx,%r14,2)                enc 62 21 7d 28 7f 64 72 01        gnu 62 21 7d 28 7f 64 72 01        llvm 62 21 7d 28 7f 64 72 01
+agree        agree        vprord $212, 32(%rdx,%r14,2), %ymm28             enc 62 b1 1d 20 72 44 72 01 d4     gnu 62 b1 1d 20 72 44 72 01 d4     llvm 62 b1 1d 20 72 44 72 01 d4
+agree        agree        vpsrld $212, 32(%rdx,%r14,2), %ymm28             enc 62 b1 1d 20 72 54 72 01 d4     gnu 62 b1 1d 20 72 54 72 01 d4     llvm 62 b1 1d 20 72 54 72 01 d4
+agree        agree        vpternlogd $212, 32(%rdx,%r14,2), %ymm17, %ymm28 enc 62 23 75 20 25 64 72 01 d4     gnu 62 23 75 20 25 64 72 01 d4     llvm 62 23 75 20 25 64 72 01 d4
+agree        agree        vmovdqu32 -32(%rbx,%r15,4), %ymm3                enc 62 b1 7e 28 6f 5c bb ff        gnu 62 b1 7e 28 6f 5c bb ff        llvm 62 b1 7e 28 6f 5c bb ff
+agree        agree        vmovdqu32 %ymm3, -32(%rbx,%r15,4)                enc 62 b1 7e 28 7f 5c bb ff        gnu 62 b1 7e 28 7f 5c bb ff        llvm 62 b1 7e 28 7f 5c bb ff
+agree        agree        vmovdqa32 -32(%rbx,%r15,4), %ymm3                enc 62 b1 7d 28 6f 5c bb ff        gnu 62 b1 7d 28 6f 5c bb ff        llvm 62 b1 7d 28 6f 5c bb ff
+agree        agree        vmovdqa32 %ymm3, -32(%rbx,%r15,4)                enc 62 b1 7d 28 7f 5c bb ff        gnu 62 b1 7d 28 7f 5c bb ff        llvm 62 b1 7d 28 7f 5c bb ff
+agree        agree        vprord $225, -32(%rbx,%r15,4), %ymm3             enc 62 b1 65 28 72 44 bb ff e1     gnu 62 b1 65 28 72 44 bb ff e1     llvm 62 b1 65 28 72 44 bb ff e1
+agree        agree        vpsrld $225, -32(%rbx,%r15,4), %ymm3             enc 62 b1 65 28 72 54 bb ff e1     gnu 62 b1 65 28 72 54 bb ff e1     llvm 62 b1 65 28 72 54 bb ff e1
+agree        agree        vpternlogd $225, -32(%rbx,%r15,4), %ymm28, %ymm3 enc 62 b3 1d 20 25 5c bb ff e1     gnu 62 b3 1d 20 25 5c bb ff e1     llvm 62 b3 1d 20 25 5c bb ff e1
+agree        agree        vmovdqu32 32(%rip), %ymm10                       enc 62 71 7e 28 6f 15 20 00 00 00  gnu 62 71 7e 28 6f 15 20 00 00 00  llvm 62 71 7e 28 6f 15 20 00 00 00
+agree        agree        vmovdqu32 %ymm10, 32(%rip)                       enc 62 71 7e 28 7f 15 20 00 00 00  gnu 62 71 7e 28 7f 15 20 00 00 00  llvm 62 71 7e 28 7f 15 20 00 00 00
+agree        agree        vmovdqa32 32(%rip), %ymm10                       enc 62 71 7d 28 6f 15 20 00 00 00  gnu 62 71 7d 28 6f 15 20 00 00 00  llvm 62 71 7d 28 6f 15 20 00 00 00
+agree        agree        vmovdqa32 %ymm10, 32(%rip)                       enc 62 71 7d 28 7f 15 20 00 00 00  gnu 62 71 7d 28 7f 15 20 00 00 00  llvm 62 71 7d 28 7f 15 20 00 00 00
+agree        agree        vprord $238, 32(%rip), %ymm10                    enc 62 f1 2d 28 72 05 20 00 00 00 ee gnu 62 f1 2d 28 72 05 20 00 00 00 ee llvm 62 f1 2d 28 72 05 20 00 00 00 ee
+agree        agree        vpsrld $238, 32(%rip), %ymm10                    enc 62 f1 2d 28 72 15 20 00 00 00 ee gnu 62 f1 2d 28 72 15 20 00 00 00 ee llvm 62 f1 2d 28 72 15 20 00 00 00 ee
+agree        agree        vpternlogd $238, 32(%rip), %ymm7, %ymm10         enc 62 73 45 28 25 15 20 00 00 00 ee gnu 62 73 45 28 25 15 20 00 00 00 ee llvm 62 73 45 28 25 15 20 00 00 00 ee
+agree        agree        vmovdqu32 32(,%r9,8), %ymm17                     enc 62 a1 7e 28 6f 0c cd 20 00 00 00 gnu 62 a1 7e 28 6f 0c cd 20 00 00 00 llvm 62 a1 7e 28 6f 0c cd 20 00 00 00
+agree        agree        vmovdqu32 %ymm17, 32(,%r9,8)                     enc 62 a1 7e 28 7f 0c cd 20 00 00 00 gnu 62 a1 7e 28 7f 0c cd 20 00 00 00 llvm 62 a1 7e 28 7f 0c cd 20 00 00 00
+agree        agree        vmovdqa32 32(,%r9,8), %ymm17                     enc 62 a1 7d 28 6f 0c cd 20 00 00 00 gnu 62 a1 7d 28 6f 0c cd 20 00 00 00 llvm 62 a1 7d 28 6f 0c cd 20 00 00 00
+agree        agree        vmovdqa32 %ymm17, 32(,%r9,8)                     enc 62 a1 7d 28 7f 0c cd 20 00 00 00 gnu 62 a1 7d 28 7f 0c cd 20 00 00 00 llvm 62 a1 7d 28 7f 0c cd 20 00 00 00
+agree        agree        vprord $251, 32(,%r9,8), %ymm17                  enc 62 b1 75 20 72 04 cd 20 00 00 00 fb gnu 62 b1 75 20 72 04 cd 20 00 00 00 fb llvm 62 b1 75 20 72 04 cd 20 00 00 00 fb
+agree        agree        vpsrld $251, 32(,%r9,8), %ymm17                  enc 62 b1 75 20 72 14 cd 20 00 00 00 fb gnu 62 b1 75 20 72 14 cd 20 00 00 00 fb llvm 62 b1 75 20 72 14 cd 20 00 00 00 fb
+agree        agree        vpternlogd $251, 32(,%r9,8), %ymm18, %ymm17      enc 62 a3 6d 20 25 0c cd 20 00 00 00 fb gnu 62 a3 6d 20 25 0c cd 20 00 00 00 fb llvm 62 a3 6d 20 25 0c cd 20 00 00 00 fb
+agree        agree        vmovdqu32 64, %ymm24                             enc 62 61 7e 28 6f 04 25 40 00 00 00 gnu 62 61 7e 28 6f 04 25 40 00 00 00 llvm 62 61 7e 28 6f 04 25 40 00 00 00
+agree        agree        vmovdqu32 %ymm24, 64                             enc 62 61 7e 28 7f 04 25 40 00 00 00 gnu 62 61 7e 28 7f 04 25 40 00 00 00 llvm 62 61 7e 28 7f 04 25 40 00 00 00
+agree        agree        vmovdqa32 64, %ymm24                             enc 62 61 7d 28 6f 04 25 40 00 00 00 gnu 62 61 7d 28 6f 04 25 40 00 00 00 llvm 62 61 7d 28 6f 04 25 40 00 00 00
+agree        agree        vmovdqa32 %ymm24, 64                             enc 62 61 7d 28 7f 04 25 40 00 00 00 gnu 62 61 7d 28 7f 04 25 40 00 00 00 llvm 62 61 7d 28 7f 04 25 40 00 00 00
+agree        agree        vprord $8, 64, %ymm24                            enc 62 f1 3d 20 72 04 25 40 00 00 00 08 gnu 62 f1 3d 20 72 04 25 40 00 00 00 08 llvm 62 f1 3d 20 72 04 25 40 00 00 00 08
+agree        agree        vpsrld $8, 64, %ymm24                            enc 62 f1 3d 20 72 14 25 40 00 00 00 08 gnu 62 f1 3d 20 72 14 25 40 00 00 00 08 llvm 62 f1 3d 20 72 14 25 40 00 00 00 08
+agree        agree        vpternlogd $8, 64, %ymm29, %ymm24                enc 62 63 15 20 25 04 25 40 00 00 00 08 gnu 62 63 15 20 25 04 25 40 00 00 00 08 llvm 62 63 15 20 25 04 25 40 00 00 00 08
+agree        agree        {disp8} vmovdqu32 32(%rsp), %ymm31               enc 62 61 7e 28 6f 7c 24 01        gnu 62 61 7e 28 6f 7c 24 01        llvm 62 61 7e 28 6f 7c 24 01
+agree        agree        {disp8} vmovdqu32 %ymm31, 32(%rsp)               enc 62 61 7e 28 7f 7c 24 01        gnu 62 61 7e 28 7f 7c 24 01        llvm 62 61 7e 28 7f 7c 24 01
+agree        agree        {disp8} vmovdqa32 32(%rsp), %ymm31               enc 62 61 7d 28 6f 7c 24 01        gnu 62 61 7d 28 6f 7c 24 01        llvm 62 61 7d 28 6f 7c 24 01
+agree        agree        {disp8} vmovdqa32 %ymm31, 32(%rsp)               enc 62 61 7d 28 7f 7c 24 01        gnu 62 61 7d 28 7f 7c 24 01        llvm 62 61 7d 28 7f 7c 24 01
+agree        agree        {disp8} vprord $7, 32(%rsp), %ymm31              enc 62 f1 05 20 72 44 24 01 07     gnu 62 f1 05 20 72 44 24 01 07     llvm 62 f1 05 20 72 44 24 01 07
+agree        agree        {disp8} vpsrld $7, 32(%rsp), %ymm31              enc 62 f1 05 20 72 54 24 01 07     gnu 62 f1 05 20 72 54 24 01 07     llvm 62 f1 05 20 72 54 24 01 07
+agree        agree        {disp8} vpternlogd $7, 32(%rsp), %ymm2, %ymm31   enc 62 63 6d 28 25 7c 24 01 07     gnu 62 63 6d 28 25 7c 24 01 07     llvm 62 63 6d 28 25 7c 24 01 07
+agree        agree        {disp8} vmovdqu32 -32(%rbp), %ymm30              enc 62 61 7e 28 6f 75 ff           gnu 62 61 7e 28 6f 75 ff           llvm 62 61 7e 28 6f 75 ff
+agree        agree        {disp8} vmovdqu32 %ymm30, -32(%rbp)              enc 62 61 7e 28 7f 75 ff           gnu 62 61 7e 28 7f 75 ff           llvm 62 61 7e 28 7f 75 ff
+agree        agree        {disp8} vmovdqa32 -32(%rbp), %ymm30              enc 62 61 7d 28 6f 75 ff           gnu 62 61 7d 28 6f 75 ff           llvm 62 61 7d 28 6f 75 ff
+agree        agree        {disp8} vmovdqa32 %ymm30, -32(%rbp)              enc 62 61 7d 28 7f 75 ff           gnu 62 61 7d 28 7f 75 ff           llvm 62 61 7d 28 7f 75 ff
+agree        agree        {disp8} vprord $7, -32(%rbp), %ymm30             enc 62 f1 0d 20 72 45 ff 07        gnu 62 f1 0d 20 72 45 ff 07        llvm 62 f1 0d 20 72 45 ff 07
+agree        agree        {disp8} vpsrld $7, -32(%rbp), %ymm30             enc 62 f1 0d 20 72 55 ff 07        gnu 62 f1 0d 20 72 55 ff 07        llvm 62 f1 0d 20 72 55 ff 07
+agree        agree        {disp8} vpternlogd $7, -32(%rbp), %ymm2, %ymm30  enc 62 63 6d 28 25 75 ff 07        gnu 62 63 6d 28 25 75 ff 07        llvm 62 63 6d 28 25 75 ff 07
+agree        agree        {disp8} vmovdqu32 -4096(%rsi), %ymm29            enc 62 61 7e 28 6f 6e 80           gnu 62 61 7e 28 6f 6e 80           llvm 62 61 7e 28 6f 6e 80
+agree        agree        {disp8} vmovdqu32 %ymm29, -4096(%rsi)            enc 62 61 7e 28 7f 6e 80           gnu 62 61 7e 28 7f 6e 80           llvm 62 61 7e 28 7f 6e 80
+agree        agree        {disp8} vmovdqa32 -4096(%rsi), %ymm29            enc 62 61 7d 28 6f 6e 80           gnu 62 61 7d 28 6f 6e 80           llvm 62 61 7d 28 6f 6e 80
+agree        agree        {disp8} vmovdqa32 %ymm29, -4096(%rsi)            enc 62 61 7d 28 7f 6e 80           gnu 62 61 7d 28 7f 6e 80           llvm 62 61 7d 28 7f 6e 80
+agree        agree        {disp8} vprord $7, -4096(%rsi), %ymm29           enc 62 f1 15 20 72 46 80 07        gnu 62 f1 15 20 72 46 80 07        llvm 62 f1 15 20 72 46 80 07
+agree        agree        {disp8} vpsrld $7, -4096(%rsi), %ymm29           enc 62 f1 15 20 72 56 80 07        gnu 62 f1 15 20 72 56 80 07        llvm 62 f1 15 20 72 56 80 07
+agree        agree        {disp8} vpternlogd $7, -4096(%rsi), %ymm2, %ymm29 enc 62 63 6d 28 25 6e 80 07        gnu 62 63 6d 28 25 6e 80 07        llvm 62 63 6d 28 25 6e 80 07
+agree        agree        {disp8} vmovdqu32 4064(%rdi), %ymm28             enc 62 61 7e 28 6f 67 7f           gnu 62 61 7e 28 6f 67 7f           llvm 62 61 7e 28 6f 67 7f
+agree        agree        {disp8} vmovdqu32 %ymm28, 4064(%rdi)             enc 62 61 7e 28 7f 67 7f           gnu 62 61 7e 28 7f 67 7f           llvm 62 61 7e 28 7f 67 7f
+agree        agree        {disp8} vmovdqa32 4064(%rdi), %ymm28             enc 62 61 7d 28 6f 67 7f           gnu 62 61 7d 28 6f 67 7f           llvm 62 61 7d 28 6f 67 7f
+agree        agree        {disp8} vmovdqa32 %ymm28, 4064(%rdi)             enc 62 61 7d 28 7f 67 7f           gnu 62 61 7d 28 7f 67 7f           llvm 62 61 7d 28 7f 67 7f
+agree        agree        {disp8} vprord $7, 4064(%rdi), %ymm28            enc 62 f1 1d 20 72 47 7f 07        gnu 62 f1 1d 20 72 47 7f 07        llvm 62 f1 1d 20 72 47 7f 07
+agree        agree        {disp8} vpsrld $7, 4064(%rdi), %ymm28            enc 62 f1 1d 20 72 57 7f 07        gnu 62 f1 1d 20 72 57 7f 07        llvm 62 f1 1d 20 72 57 7f 07
+agree        agree        {disp8} vpternlogd $7, 4064(%rdi), %ymm2, %ymm28 enc 62 63 6d 28 25 67 7f 07        gnu 62 63 6d 28 25 67 7f 07        llvm 62 63 6d 28 25 67 7f 07
+agree        agree        {disp8} vmovdqu32 160(%r8), %ymm27               enc 62 41 7e 28 6f 58 05           gnu 62 41 7e 28 6f 58 05           llvm 62 41 7e 28 6f 58 05
+agree        agree        {disp8} vmovdqu32 %ymm27, 160(%r8)               enc 62 41 7e 28 7f 58 05           gnu 62 41 7e 28 7f 58 05           llvm 62 41 7e 28 7f 58 05
+agree        agree        {disp8} vmovdqa32 160(%r8), %ymm27               enc 62 41 7d 28 6f 58 05           gnu 62 41 7d 28 6f 58 05           llvm 62 41 7d 28 6f 58 05
+agree        agree        {disp8} vmovdqa32 %ymm27, 160(%r8)               enc 62 41 7d 28 7f 58 05           gnu 62 41 7d 28 7f 58 05           llvm 62 41 7d 28 7f 58 05
+agree        agree        {disp8} vprord $7, 160(%r8), %ymm27              enc 62 d1 25 20 72 40 05 07        gnu 62 d1 25 20 72 40 05 07        llvm 62 d1 25 20 72 40 05 07
+agree        agree        {disp8} vpsrld $7, 160(%r8), %ymm27              enc 62 d1 25 20 72 50 05 07        gnu 62 d1 25 20 72 50 05 07        llvm 62 d1 25 20 72 50 05 07
+agree        agree        {disp8} vpternlogd $7, 160(%r8), %ymm2, %ymm27   enc 62 43 6d 28 25 58 05 07        gnu 62 43 6d 28 25 58 05 07        llvm 62 43 6d 28 25 58 05 07
+agree        agree        {disp32} vmovdqu32 32(%rdx), %ymm9               enc 62 71 7e 28 6f 8a 20 00 00 00  gnu 62 71 7e 28 6f 8a 20 00 00 00  llvm 62 71 7e 28 6f 8a 20 00 00 00
+agree        agree        {disp32} vmovdqu32 %ymm9, 32(%rdx)               enc 62 71 7e 28 7f 8a 20 00 00 00  gnu 62 71 7e 28 7f 8a 20 00 00 00  llvm 62 71 7e 28 7f 8a 20 00 00 00
+agree        agree        {disp32} vmovdqa32 32(%rdx), %ymm9               enc 62 71 7d 28 6f 8a 20 00 00 00  gnu 62 71 7d 28 6f 8a 20 00 00 00  llvm 62 71 7d 28 6f 8a 20 00 00 00
+agree        agree        {disp32} vmovdqa32 %ymm9, 32(%rdx)               enc 62 71 7d 28 7f 8a 20 00 00 00  gnu 62 71 7d 28 7f 8a 20 00 00 00  llvm 62 71 7d 28 7f 8a 20 00 00 00
+agree        agree        {disp32} vprord $7, 32(%rdx), %ymm9              enc 62 f1 35 28 72 82 20 00 00 00 07 gnu 62 f1 35 28 72 82 20 00 00 00 07 llvm 62 f1 35 28 72 82 20 00 00 00 07
+agree        agree        {disp32} vpsrld $7, 32(%rdx), %ymm9              enc 62 f1 35 28 72 92 20 00 00 00 07 gnu 62 f1 35 28 72 92 20 00 00 00 07 llvm 62 f1 35 28 72 92 20 00 00 00 07
+agree        agree        {disp32} vpternlogd $7, 32(%rdx), %ymm2, %ymm9   enc 62 73 6d 28 25 8a 20 00 00 00 07 gnu 62 73 6d 28 25 8a 20 00 00 00 07 llvm 62 73 6d 28 25 8a 20 00 00 00 07
+agree        agree        {disp32} vmovdqu32 -4096(%rdx), %ymm9            enc 62 71 7e 28 6f 8a 00 f0 ff ff  gnu 62 71 7e 28 6f 8a 00 f0 ff ff  llvm 62 71 7e 28 6f 8a 00 f0 ff ff
+agree        agree        {disp32} vmovdqu32 %ymm9, -4096(%rdx)            enc 62 71 7e 28 7f 8a 00 f0 ff ff  gnu 62 71 7e 28 7f 8a 00 f0 ff ff  llvm 62 71 7e 28 7f 8a 00 f0 ff ff
+agree        agree        {disp32} vmovdqa32 -4096(%rdx), %ymm9            enc 62 71 7d 28 6f 8a 00 f0 ff ff  gnu 62 71 7d 28 6f 8a 00 f0 ff ff  llvm 62 71 7d 28 6f 8a 00 f0 ff ff
+agree        agree        {disp32} vmovdqa32 %ymm9, -4096(%rdx)            enc 62 71 7d 28 7f 8a 00 f0 ff ff  gnu 62 71 7d 28 7f 8a 00 f0 ff ff  llvm 62 71 7d 28 7f 8a 00 f0 ff ff
+agree        agree        {disp32} vprord $7, -4096(%rdx), %ymm9           enc 62 f1 35 28 72 82 00 f0 ff ff 07 gnu 62 f1 35 28 72 82 00 f0 ff ff 07 llvm 62 f1 35 28 72 82 00 f0 ff ff 07
+agree        agree        {disp32} vpsrld $7, -4096(%rdx), %ymm9           enc 62 f1 35 28 72 92 00 f0 ff ff 07 gnu 62 f1 35 28 72 92 00 f0 ff ff 07 llvm 62 f1 35 28 72 92 00 f0 ff ff 07
+agree        agree        {disp32} vpternlogd $7, -4096(%rdx), %ymm2, %ymm9 enc 62 73 6d 28 25 8a 00 f0 ff ff 07 gnu 62 73 6d 28 25 8a 00 f0 ff ff 07 llvm 62 73 6d 28 25 8a 00 f0 ff ff 07
+agree        agree        vmovdqu32 32(%eax), %ymm20                       enc 67 62 e1 7e 28 6f 60 01        gnu 67 62 e1 7e 28 6f 60 01        llvm 67 62 e1 7e 28 6f 60 01
+agree        agree        vmovdqu32 %ymm20, 32(%eax)                       enc 67 62 e1 7e 28 7f 60 01        gnu 67 62 e1 7e 28 7f 60 01        llvm 67 62 e1 7e 28 7f 60 01
+agree        agree        vmovdqa32 32(%eax), %ymm20                       enc 67 62 e1 7d 28 6f 60 01        gnu 67 62 e1 7d 28 6f 60 01        llvm 67 62 e1 7d 28 6f 60 01
+agree        agree        vmovdqa32 %ymm20, 32(%eax)                       enc 67 62 e1 7d 28 7f 60 01        gnu 67 62 e1 7d 28 7f 60 01        llvm 67 62 e1 7d 28 7f 60 01
+agree        agree        vprord $9, 32(%eax), %ymm20                      enc 67 62 f1 5d 20 72 40 01 09     gnu 67 62 f1 5d 20 72 40 01 09     llvm 67 62 f1 5d 20 72 40 01 09
+agree        agree        vpsrld $9, 32(%eax), %ymm20                      enc 67 62 f1 5d 20 72 50 01 09     gnu 67 62 f1 5d 20 72 50 01 09     llvm 67 62 f1 5d 20 72 50 01 09
+agree        agree        vpternlogd $9, 32(%eax), %ymm3, %ymm20           enc 67 62 e3 65 28 25 60 01 09     gnu 67 62 e3 65 28 25 60 01 09     llvm 67 62 e3 65 28 25 60 01 09
+agree        agree        vmovdqu32 (%r13d), %ymm21                        enc 67 62 c1 7e 28 6f 6d 00        gnu 67 62 c1 7e 28 6f 6d 00        llvm 67 62 c1 7e 28 6f 6d 00
+agree        agree        vmovdqu32 %ymm21, (%r13d)                        enc 67 62 c1 7e 28 7f 6d 00        gnu 67 62 c1 7e 28 7f 6d 00        llvm 67 62 c1 7e 28 7f 6d 00
+agree        agree        vmovdqa32 (%r13d), %ymm21                        enc 67 62 c1 7d 28 6f 6d 00        gnu 67 62 c1 7d 28 6f 6d 00        llvm 67 62 c1 7d 28 6f 6d 00
+agree        agree        vmovdqa32 %ymm21, (%r13d)                        enc 67 62 c1 7d 28 7f 6d 00        gnu 67 62 c1 7d 28 7f 6d 00        llvm 67 62 c1 7d 28 7f 6d 00
+agree        agree        vprord $9, (%r13d), %ymm21                       enc 67 62 d1 55 20 72 45 00 09     gnu 67 62 d1 55 20 72 45 00 09     llvm 67 62 d1 55 20 72 45 00 09
+agree        agree        vpsrld $9, (%r13d), %ymm21                       enc 67 62 d1 55 20 72 55 00 09     gnu 67 62 d1 55 20 72 55 00 09     llvm 67 62 d1 55 20 72 55 00 09
+agree        agree        vpternlogd $9, (%r13d), %ymm3, %ymm21            enc 67 62 c3 65 28 25 6d 00 09     gnu 67 62 c3 65 28 25 6d 00 09     llvm 67 62 c3 65 28 25 6d 00 09
+agree        agree        vmovdqu32 -4096(%esp,%r10d,4), %ymm22            enc 67 62 a1 7e 28 6f 74 94 80     gnu 67 62 a1 7e 28 6f 74 94 80     llvm 67 62 a1 7e 28 6f 74 94 80
+agree        agree        vmovdqu32 %ymm22, -4096(%esp,%r10d,4)            enc 67 62 a1 7e 28 7f 74 94 80     gnu 67 62 a1 7e 28 7f 74 94 80     llvm 67 62 a1 7e 28 7f 74 94 80
+agree        agree        vmovdqa32 -4096(%esp,%r10d,4), %ymm22            enc 67 62 a1 7d 28 6f 74 94 80     gnu 67 62 a1 7d 28 6f 74 94 80     llvm 67 62 a1 7d 28 6f 74 94 80
+agree        agree        vmovdqa32 %ymm22, -4096(%esp,%r10d,4)            enc 67 62 a1 7d 28 7f 74 94 80     gnu 67 62 a1 7d 28 7f 74 94 80     llvm 67 62 a1 7d 28 7f 74 94 80
+agree        agree        vprord $9, -4096(%esp,%r10d,4), %ymm22           enc 67 62 b1 4d 20 72 44 94 80 09  gnu 67 62 b1 4d 20 72 44 94 80 09  llvm 67 62 b1 4d 20 72 44 94 80 09
+agree        agree        vpsrld $9, -4096(%esp,%r10d,4), %ymm22           enc 67 62 b1 4d 20 72 54 94 80 09  gnu 67 62 b1 4d 20 72 54 94 80 09  llvm 67 62 b1 4d 20 72 54 94 80 09
+agree        agree        vpternlogd $9, -4096(%esp,%r10d,4), %ymm3, %ymm22 enc 67 62 a3 65 28 25 74 94 80 09  gnu 67 62 a3 65 28 25 74 94 80 09  llvm 67 62 a3 65 28 25 74 94 80 09
+agree        agree        vmovdqu32 36(%ebx), %ymm23                       enc 67 62 e1 7e 28 6f bb 24 00 00 00 gnu 67 62 e1 7e 28 6f bb 24 00 00 00 llvm 67 62 e1 7e 28 6f bb 24 00 00 00
+agree        agree        vmovdqu32 %ymm23, 36(%ebx)                       enc 67 62 e1 7e 28 7f bb 24 00 00 00 gnu 67 62 e1 7e 28 7f bb 24 00 00 00 llvm 67 62 e1 7e 28 7f bb 24 00 00 00
+agree        agree        vmovdqa32 36(%ebx), %ymm23                       enc 67 62 e1 7d 28 6f bb 24 00 00 00 gnu 67 62 e1 7d 28 6f bb 24 00 00 00 llvm 67 62 e1 7d 28 6f bb 24 00 00 00
+agree        agree        vmovdqa32 %ymm23, 36(%ebx)                       enc 67 62 e1 7d 28 7f bb 24 00 00 00 gnu 67 62 e1 7d 28 7f bb 24 00 00 00 llvm 67 62 e1 7d 28 7f bb 24 00 00 00
+agree        agree        vprord $9, 36(%ebx), %ymm23                      enc 67 62 f1 45 20 72 83 24 00 00 00 09 gnu 67 62 f1 45 20 72 83 24 00 00 00 09 llvm 67 62 f1 45 20 72 83 24 00 00 00 09
+agree        agree        vpsrld $9, 36(%ebx), %ymm23                      enc 67 62 f1 45 20 72 93 24 00 00 00 09 gnu 67 62 f1 45 20 72 93 24 00 00 00 09 llvm 67 62 f1 45 20 72 93 24 00 00 00 09
+agree        agree        vpternlogd $9, 36(%ebx), %ymm3, %ymm23           enc 67 62 e3 65 28 25 bb 24 00 00 00 09 gnu 67 62 e3 65 28 25 bb 24 00 00 00 09 llvm 67 62 e3 65 28 25 bb 24 00 00 00 09
+agree        agree        vmovdqu32 64(%rax), %zmm0                        enc 62 f1 7e 48 6f 40 01           gnu 62 f1 7e 48 6f 40 01           llvm 62 f1 7e 48 6f 40 01
+agree        agree        vmovdqu32 %zmm0, 64(%rax)                        enc 62 f1 7e 48 7f 40 01           gnu 62 f1 7e 48 7f 40 01           llvm 62 f1 7e 48 7f 40 01
+agree        agree        vmovdqa32 64(%rax), %zmm0                        enc 62 f1 7d 48 6f 40 01           gnu 62 f1 7d 48 6f 40 01           llvm 62 f1 7d 48 6f 40 01
+agree        agree        vmovdqa32 %zmm0, 64(%rax)                        enc 62 f1 7d 48 7f 40 01           gnu 62 f1 7d 48 7f 40 01           llvm 62 f1 7d 48 7f 40 01
+agree        agree        vprord $0, 64(%rax), %zmm0                       enc 62 f1 7d 48 72 40 01 00        gnu 62 f1 7d 48 72 40 01 00        llvm 62 f1 7d 48 72 40 01 00
+agree        agree        vpsrld $0, 64(%rax), %zmm0                       enc 62 f1 7d 48 72 50 01 00        gnu 62 f1 7d 48 72 50 01 00        llvm 62 f1 7d 48 72 50 01 00
+agree        agree        vpternlogd $0, 64(%rax), %zmm5, %zmm0            enc 62 f3 55 48 25 40 01 00        gnu 62 f3 55 48 25 40 01 00        llvm 62 f3 55 48 25 40 01 00
+agree        agree        vmovdqu32 -64(%rbx), %zmm7                       enc 62 f1 7e 48 6f 7b ff           gnu 62 f1 7e 48 6f 7b ff           llvm 62 f1 7e 48 6f 7b ff
+agree        agree        vmovdqu32 %zmm7, -64(%rbx)                       enc 62 f1 7e 48 7f 7b ff           gnu 62 f1 7e 48 7f 7b ff           llvm 62 f1 7e 48 7f 7b ff
+agree        agree        vmovdqa32 -64(%rbx), %zmm7                       enc 62 f1 7d 48 6f 7b ff           gnu 62 f1 7d 48 6f 7b ff           llvm 62 f1 7d 48 6f 7b ff
+agree        agree        vmovdqa32 %zmm7, -64(%rbx)                       enc 62 f1 7d 48 7f 7b ff           gnu 62 f1 7d 48 7f 7b ff           llvm 62 f1 7d 48 7f 7b ff
+agree        agree        vprord $13, -64(%rbx), %zmm7                     enc 62 f1 45 48 72 43 ff 0d        gnu 62 f1 45 48 72 43 ff 0d        llvm 62 f1 45 48 72 43 ff 0d
+agree        agree        vpsrld $13, -64(%rbx), %zmm7                     enc 62 f1 45 48 72 53 ff 0d        gnu 62 f1 45 48 72 53 ff 0d        llvm 62 f1 45 48 72 53 ff 0d
+agree        agree        vpternlogd $13, -64(%rbx), %zmm16, %zmm7         enc 62 f3 7d 40 25 7b ff 0d        gnu 62 f3 7d 40 25 7b ff 0d        llvm 62 f3 7d 40 25 7b ff 0d
+agree        agree        vmovdqu32 -8192(%rsi), %zmm14                    enc 62 71 7e 48 6f 76 80           gnu 62 71 7e 48 6f 76 80           llvm 62 71 7e 48 6f 76 80
+agree        agree        vmovdqu32 %zmm14, -8192(%rsi)                    enc 62 71 7e 48 7f 76 80           gnu 62 71 7e 48 7f 76 80           llvm 62 71 7e 48 7f 76 80
+agree        agree        vmovdqa32 -8192(%rsi), %zmm14                    enc 62 71 7d 48 6f 76 80           gnu 62 71 7d 48 6f 76 80           llvm 62 71 7d 48 6f 76 80
+agree        agree        vmovdqa32 %zmm14, -8192(%rsi)                    enc 62 71 7d 48 7f 76 80           gnu 62 71 7d 48 7f 76 80           llvm 62 71 7d 48 7f 76 80
+agree        agree        vprord $26, -8192(%rsi), %zmm14                  enc 62 f1 0d 48 72 46 80 1a        gnu 62 f1 0d 48 72 46 80 1a        llvm 62 f1 0d 48 72 46 80 1a
+agree        agree        vpsrld $26, -8192(%rsi), %zmm14                  enc 62 f1 0d 48 72 56 80 1a        gnu 62 f1 0d 48 72 56 80 1a        llvm 62 f1 0d 48 72 56 80 1a
+agree        agree        vpternlogd $26, -8192(%rsi), %zmm27, %zmm14      enc 62 73 25 40 25 76 80 1a        gnu 62 73 25 40 25 76 80 1a        llvm 62 73 25 40 25 76 80 1a
+agree        agree        vmovdqu32 8128(%r9), %zmm21                      enc 62 c1 7e 48 6f 69 7f           gnu 62 c1 7e 48 6f 69 7f           llvm 62 c1 7e 48 6f 69 7f
+agree        agree        vmovdqu32 %zmm21, 8128(%r9)                      enc 62 c1 7e 48 7f 69 7f           gnu 62 c1 7e 48 7f 69 7f           llvm 62 c1 7e 48 7f 69 7f
+agree        agree        vmovdqa32 8128(%r9), %zmm21                      enc 62 c1 7d 48 6f 69 7f           gnu 62 c1 7d 48 6f 69 7f           llvm 62 c1 7d 48 6f 69 7f
+agree        agree        vmovdqa32 %zmm21, 8128(%r9)                      enc 62 c1 7d 48 7f 69 7f           gnu 62 c1 7d 48 7f 69 7f           llvm 62 c1 7d 48 7f 69 7f
+agree        agree        vprord $39, 8128(%r9), %zmm21                    enc 62 d1 55 40 72 41 7f 27        gnu 62 d1 55 40 72 41 7f 27        llvm 62 d1 55 40 72 41 7f 27
+agree        agree        vpsrld $39, 8128(%r9), %zmm21                    enc 62 d1 55 40 72 51 7f 27        gnu 62 d1 55 40 72 51 7f 27        llvm 62 d1 55 40 72 51 7f 27
+agree        agree        vpternlogd $39, 8128(%r9), %zmm6, %zmm21         enc 62 c3 4d 48 25 69 7f 27        gnu 62 c3 4d 48 25 69 7f 27        llvm 62 c3 4d 48 25 69 7f 27
+agree        agree        vmovdqu32 192(%r12), %zmm28                      enc 62 41 7e 48 6f 64 24 03        gnu 62 41 7e 48 6f 64 24 03        llvm 62 41 7e 48 6f 64 24 03
+agree        agree        vmovdqu32 %zmm28, 192(%r12)                      enc 62 41 7e 48 7f 64 24 03        gnu 62 41 7e 48 7f 64 24 03        llvm 62 41 7e 48 7f 64 24 03
+agree        agree        vmovdqa32 192(%r12), %zmm28                      enc 62 41 7d 48 6f 64 24 03        gnu 62 41 7d 48 6f 64 24 03        llvm 62 41 7d 48 6f 64 24 03
+agree        agree        vmovdqa32 %zmm28, 192(%r12)                      enc 62 41 7d 48 7f 64 24 03        gnu 62 41 7d 48 7f 64 24 03        llvm 62 41 7d 48 7f 64 24 03
+agree        agree        vprord $52, 192(%r12), %zmm28                    enc 62 d1 1d 40 72 44 24 03 34     gnu 62 d1 1d 40 72 44 24 03 34     llvm 62 d1 1d 40 72 44 24 03 34
+agree        agree        vpsrld $52, 192(%r12), %zmm28                    enc 62 d1 1d 40 72 54 24 03 34     gnu 62 d1 1d 40 72 54 24 03 34     llvm 62 d1 1d 40 72 54 24 03 34
+agree        agree        vpternlogd $52, 192(%r12), %zmm17, %zmm28        enc 62 43 75 40 25 64 24 03 34     gnu 62 43 75 40 25 64 24 03 34     llvm 62 43 75 40 25 64 24 03 34
+agree        agree        vmovdqu32 -4928(%r15), %zmm3                     enc 62 d1 7e 48 6f 5f b3           gnu 62 d1 7e 48 6f 5f b3           llvm 62 d1 7e 48 6f 5f b3
+agree        agree        vmovdqu32 %zmm3, -4928(%r15)                     enc 62 d1 7e 48 7f 5f b3           gnu 62 d1 7e 48 7f 5f b3           llvm 62 d1 7e 48 7f 5f b3
+agree        agree        vmovdqa32 -4928(%r15), %zmm3                     enc 62 d1 7d 48 6f 5f b3           gnu 62 d1 7d 48 6f 5f b3           llvm 62 d1 7d 48 6f 5f b3
+agree        agree        vmovdqa32 %zmm3, -4928(%r15)                     enc 62 d1 7d 48 7f 5f b3           gnu 62 d1 7d 48 7f 5f b3           llvm 62 d1 7d 48 7f 5f b3
+agree        agree        vprord $65, -4928(%r15), %zmm3                   enc 62 d1 65 48 72 47 b3 41        gnu 62 d1 65 48 72 47 b3 41        llvm 62 d1 65 48 72 47 b3 41
+agree        agree        vpsrld $65, -4928(%r15), %zmm3                   enc 62 d1 65 48 72 57 b3 41        gnu 62 d1 65 48 72 57 b3 41        llvm 62 d1 65 48 72 57 b3 41
+agree        agree        vpternlogd $65, -4928(%r15), %zmm28, %zmm3       enc 62 d3 1d 40 25 5f b3 41        gnu 62 d3 1d 40 25 5f b3 41        llvm 62 d3 1d 40 25 5f b3 41
+agree        agree        vmovdqu32 8192(%rdx), %zmm10                     enc 62 71 7e 48 6f 92 00 20 00 00  gnu 62 71 7e 48 6f 92 00 20 00 00  llvm 62 71 7e 48 6f 92 00 20 00 00
+agree        agree        vmovdqu32 %zmm10, 8192(%rdx)                     enc 62 71 7e 48 7f 92 00 20 00 00  gnu 62 71 7e 48 7f 92 00 20 00 00  llvm 62 71 7e 48 7f 92 00 20 00 00
+agree        agree        vmovdqa32 8192(%rdx), %zmm10                     enc 62 71 7d 48 6f 92 00 20 00 00  gnu 62 71 7d 48 6f 92 00 20 00 00  llvm 62 71 7d 48 6f 92 00 20 00 00
+agree        agree        vmovdqa32 %zmm10, 8192(%rdx)                     enc 62 71 7d 48 7f 92 00 20 00 00  gnu 62 71 7d 48 7f 92 00 20 00 00  llvm 62 71 7d 48 7f 92 00 20 00 00
+agree        agree        vprord $78, 8192(%rdx), %zmm10                   enc 62 f1 2d 48 72 82 00 20 00 00 4e gnu 62 f1 2d 48 72 82 00 20 00 00 4e llvm 62 f1 2d 48 72 82 00 20 00 00 4e
+agree        agree        vpsrld $78, 8192(%rdx), %zmm10                   enc 62 f1 2d 48 72 92 00 20 00 00 4e gnu 62 f1 2d 48 72 92 00 20 00 00 4e llvm 62 f1 2d 48 72 92 00 20 00 00 4e
+agree        agree        vpternlogd $78, 8192(%rdx), %zmm7, %zmm10        enc 62 73 45 48 25 92 00 20 00 00 4e gnu 62 73 45 48 25 92 00 20 00 00 4e llvm 62 73 45 48 25 92 00 20 00 00 4e
+agree        agree        vmovdqu32 -8256(%rbp), %zmm17                    enc 62 e1 7e 48 6f 8d c0 df ff ff  gnu 62 e1 7e 48 6f 8d c0 df ff ff  llvm 62 e1 7e 48 6f 8d c0 df ff ff
+agree        agree        vmovdqu32 %zmm17, -8256(%rbp)                    enc 62 e1 7e 48 7f 8d c0 df ff ff  gnu 62 e1 7e 48 7f 8d c0 df ff ff  llvm 62 e1 7e 48 7f 8d c0 df ff ff
+agree        agree        vmovdqa32 -8256(%rbp), %zmm17                    enc 62 e1 7d 48 6f 8d c0 df ff ff  gnu 62 e1 7d 48 6f 8d c0 df ff ff  llvm 62 e1 7d 48 6f 8d c0 df ff ff
+agree        agree        vmovdqa32 %zmm17, -8256(%rbp)                    enc 62 e1 7d 48 7f 8d c0 df ff ff  gnu 62 e1 7d 48 7f 8d c0 df ff ff  llvm 62 e1 7d 48 7f 8d c0 df ff ff
+agree        agree        vprord $91, -8256(%rbp), %zmm17                  enc 62 f1 75 40 72 85 c0 df ff ff 5b gnu 62 f1 75 40 72 85 c0 df ff ff 5b llvm 62 f1 75 40 72 85 c0 df ff ff 5b
+agree        agree        vpsrld $91, -8256(%rbp), %zmm17                  enc 62 f1 75 40 72 95 c0 df ff ff 5b gnu 62 f1 75 40 72 95 c0 df ff ff 5b llvm 62 f1 75 40 72 95 c0 df ff ff 5b
+agree        agree        vpternlogd $91, -8256(%rbp), %zmm18, %zmm17      enc 62 e3 6d 40 25 8d c0 df ff ff 5b gnu 62 e3 6d 40 25 8d c0 df ff ff 5b llvm 62 e3 6d 40 25 8d c0 df ff ff 5b
+agree        agree        vmovdqu32 32(%r8), %zmm24                        enc 62 41 7e 48 6f 80 20 00 00 00  gnu 62 41 7e 48 6f 80 20 00 00 00  llvm 62 41 7e 48 6f 80 20 00 00 00
+agree        agree        vmovdqu32 %zmm24, 32(%r8)                        enc 62 41 7e 48 7f 80 20 00 00 00  gnu 62 41 7e 48 7f 80 20 00 00 00  llvm 62 41 7e 48 7f 80 20 00 00 00
+agree        agree        vmovdqa32 32(%r8), %zmm24                        enc 62 41 7d 48 6f 80 20 00 00 00  gnu 62 41 7d 48 6f 80 20 00 00 00  llvm 62 41 7d 48 6f 80 20 00 00 00
+agree        agree        vmovdqa32 %zmm24, 32(%r8)                        enc 62 41 7d 48 7f 80 20 00 00 00  gnu 62 41 7d 48 7f 80 20 00 00 00  llvm 62 41 7d 48 7f 80 20 00 00 00
+agree        agree        vprord $104, 32(%r8), %zmm24                     enc 62 d1 3d 40 72 80 20 00 00 00 68 gnu 62 d1 3d 40 72 80 20 00 00 00 68 llvm 62 d1 3d 40 72 80 20 00 00 00 68
+agree        agree        vpsrld $104, 32(%r8), %zmm24                     enc 62 d1 3d 40 72 90 20 00 00 00 68 gnu 62 d1 3d 40 72 90 20 00 00 00 68 llvm 62 d1 3d 40 72 90 20 00 00 00 68
+agree        agree        vpternlogd $104, 32(%r8), %zmm29, %zmm24         enc 62 43 15 40 25 80 20 00 00 00 68 gnu 62 43 15 40 25 80 20 00 00 00 68 llvm 62 43 15 40 25 80 20 00 00 00 68
+agree        agree        vmovdqu32 68(%r11), %zmm31                       enc 62 41 7e 48 6f bb 44 00 00 00  gnu 62 41 7e 48 6f bb 44 00 00 00  llvm 62 41 7e 48 6f bb 44 00 00 00
+agree        agree        vmovdqu32 %zmm31, 68(%r11)                       enc 62 41 7e 48 7f bb 44 00 00 00  gnu 62 41 7e 48 7f bb 44 00 00 00  llvm 62 41 7e 48 7f bb 44 00 00 00
+agree        agree        vmovdqa32 68(%r11), %zmm31                       enc 62 41 7d 48 6f bb 44 00 00 00  gnu 62 41 7d 48 6f bb 44 00 00 00  llvm 62 41 7d 48 6f bb 44 00 00 00
+agree        agree        vmovdqa32 %zmm31, 68(%r11)                       enc 62 41 7d 48 7f bb 44 00 00 00  gnu 62 41 7d 48 7f bb 44 00 00 00  llvm 62 41 7d 48 7f bb 44 00 00 00
+agree        agree        vprord $117, 68(%r11), %zmm31                    enc 62 d1 05 40 72 83 44 00 00 00 75 gnu 62 d1 05 40 72 83 44 00 00 00 75 llvm 62 d1 05 40 72 83 44 00 00 00 75
+agree        agree        vpsrld $117, 68(%r11), %zmm31                    enc 62 d1 05 40 72 93 44 00 00 00 75 gnu 62 d1 05 40 72 93 44 00 00 00 75 llvm 62 d1 05 40 72 93 44 00 00 00 75
+agree        agree        vpternlogd $117, 68(%r11), %zmm8, %zmm31         enc 62 43 3d 48 25 bb 44 00 00 00 75 gnu 62 43 3d 48 25 bb 44 00 00 00 75 llvm 62 43 3d 48 25 bb 44 00 00 00 75
+agree        agree        vmovdqu32 1(%r14), %zmm6                         enc 62 d1 7e 48 6f b6 01 00 00 00  gnu 62 d1 7e 48 6f b6 01 00 00 00  llvm 62 d1 7e 48 6f b6 01 00 00 00
+agree        agree        vmovdqu32 %zmm6, 1(%r14)                         enc 62 d1 7e 48 7f b6 01 00 00 00  gnu 62 d1 7e 48 7f b6 01 00 00 00  llvm 62 d1 7e 48 7f b6 01 00 00 00
+agree        agree        vmovdqa32 1(%r14), %zmm6                         enc 62 d1 7d 48 6f b6 01 00 00 00  gnu 62 d1 7d 48 6f b6 01 00 00 00  llvm 62 d1 7d 48 6f b6 01 00 00 00
+agree        agree        vmovdqa32 %zmm6, 1(%r14)                         enc 62 d1 7d 48 7f b6 01 00 00 00  gnu 62 d1 7d 48 7f b6 01 00 00 00  llvm 62 d1 7d 48 7f b6 01 00 00 00
+agree        agree        vprord $130, 1(%r14), %zmm6                      enc 62 d1 4d 48 72 86 01 00 00 00 82 gnu 62 d1 4d 48 72 86 01 00 00 00 82 llvm 62 d1 4d 48 72 86 01 00 00 00 82
+agree        agree        vpsrld $130, 1(%r14), %zmm6                      enc 62 d1 4d 48 72 96 01 00 00 00 82 gnu 62 d1 4d 48 72 96 01 00 00 00 82 llvm 62 d1 4d 48 72 96 01 00 00 00 82
+agree        agree        vpternlogd $130, 1(%r14), %zmm19, %zmm6          enc 62 d3 65 40 25 b6 01 00 00 00 82 gnu 62 d3 65 40 25 b6 01 00 00 00 82 llvm 62 d3 65 40 25 b6 01 00 00 00 82
+agree        agree        vmovdqu32 -1(%rcx), %zmm13                       enc 62 71 7e 48 6f a9 ff ff ff ff  gnu 62 71 7e 48 6f a9 ff ff ff ff  llvm 62 71 7e 48 6f a9 ff ff ff ff
+agree        agree        vmovdqu32 %zmm13, -1(%rcx)                       enc 62 71 7e 48 7f a9 ff ff ff ff  gnu 62 71 7e 48 7f a9 ff ff ff ff  llvm 62 71 7e 48 7f a9 ff ff ff ff
+agree        agree        vmovdqa32 -1(%rcx), %zmm13                       enc 62 71 7d 48 6f a9 ff ff ff ff  gnu 62 71 7d 48 6f a9 ff ff ff ff  llvm 62 71 7d 48 6f a9 ff ff ff ff
+agree        agree        vmovdqa32 %zmm13, -1(%rcx)                       enc 62 71 7d 48 7f a9 ff ff ff ff  gnu 62 71 7d 48 7f a9 ff ff ff ff  llvm 62 71 7d 48 7f a9 ff ff ff ff
+agree        agree        vprord $143, -1(%rcx), %zmm13                    enc 62 f1 15 48 72 81 ff ff ff ff 8f gnu 62 f1 15 48 72 81 ff ff ff ff 8f llvm 62 f1 15 48 72 81 ff ff ff ff 8f
+agree        agree        vpsrld $143, -1(%rcx), %zmm13                    enc 62 f1 15 48 72 91 ff ff ff ff 8f gnu 62 f1 15 48 72 91 ff ff ff ff 8f llvm 62 f1 15 48 72 91 ff ff ff ff 8f
+agree        agree        vpternlogd $143, -1(%rcx), %zmm30, %zmm13        enc 62 73 0d 40 25 a9 ff ff ff ff 8f gnu 62 73 0d 40 25 a9 ff ff ff ff 8f llvm 62 73 0d 40 25 a9 ff ff ff ff 8f
+agree        agree        vmovdqu32 (%rsp), %zmm20                         enc 62 e1 7e 48 6f 24 24           gnu 62 e1 7e 48 6f 24 24           llvm 62 e1 7e 48 6f 24 24
+agree        agree        vmovdqu32 %zmm20, (%rsp)                         enc 62 e1 7e 48 7f 24 24           gnu 62 e1 7e 48 7f 24 24           llvm 62 e1 7e 48 7f 24 24
+agree        agree        vmovdqa32 (%rsp), %zmm20                         enc 62 e1 7d 48 6f 24 24           gnu 62 e1 7d 48 6f 24 24           llvm 62 e1 7d 48 6f 24 24
+agree        agree        vmovdqa32 %zmm20, (%rsp)                         enc 62 e1 7d 48 7f 24 24           gnu 62 e1 7d 48 7f 24 24           llvm 62 e1 7d 48 7f 24 24
+agree        agree        vprord $156, (%rsp), %zmm20                      enc 62 f1 5d 40 72 04 24 9c        gnu 62 f1 5d 40 72 04 24 9c        llvm 62 f1 5d 40 72 04 24 9c
+agree        agree        vpsrld $156, (%rsp), %zmm20                      enc 62 f1 5d 40 72 14 24 9c        gnu 62 f1 5d 40 72 14 24 9c        llvm 62 f1 5d 40 72 14 24 9c
+agree        agree        vpternlogd $156, (%rsp), %zmm9, %zmm20           enc 62 e3 35 48 25 24 24 9c        gnu 62 e3 35 48 25 24 24 9c        llvm 62 e3 35 48 25 24 24 9c
+agree        agree        vmovdqu32 (%rbp), %zmm27                         enc 62 61 7e 48 6f 5d 00           gnu 62 61 7e 48 6f 5d 00           llvm 62 61 7e 48 6f 5d 00
+agree        agree        vmovdqu32 %zmm27, (%rbp)                         enc 62 61 7e 48 7f 5d 00           gnu 62 61 7e 48 7f 5d 00           llvm 62 61 7e 48 7f 5d 00
+agree        agree        vmovdqa32 (%rbp), %zmm27                         enc 62 61 7d 48 6f 5d 00           gnu 62 61 7d 48 6f 5d 00           llvm 62 61 7d 48 6f 5d 00
+agree        agree        vmovdqa32 %zmm27, (%rbp)                         enc 62 61 7d 48 7f 5d 00           gnu 62 61 7d 48 7f 5d 00           llvm 62 61 7d 48 7f 5d 00
+agree        agree        vprord $169, (%rbp), %zmm27                      enc 62 f1 25 40 72 45 00 a9        gnu 62 f1 25 40 72 45 00 a9        llvm 62 f1 25 40 72 45 00 a9
+agree        agree        vpsrld $169, (%rbp), %zmm27                      enc 62 f1 25 40 72 55 00 a9        gnu 62 f1 25 40 72 55 00 a9        llvm 62 f1 25 40 72 55 00 a9
+agree        agree        vpternlogd $169, (%rbp), %zmm20, %zmm27          enc 62 63 5d 40 25 5d 00 a9        gnu 62 63 5d 40 25 5d 00 a9        llvm 62 63 5d 40 25 5d 00 a9
+agree        agree        vmovdqu32 64(%rbp), %zmm2                        enc 62 f1 7e 48 6f 55 01           gnu 62 f1 7e 48 6f 55 01           llvm 62 f1 7e 48 6f 55 01
+agree        agree        vmovdqu32 %zmm2, 64(%rbp)                        enc 62 f1 7e 48 7f 55 01           gnu 62 f1 7e 48 7f 55 01           llvm 62 f1 7e 48 7f 55 01
+agree        agree        vmovdqa32 64(%rbp), %zmm2                        enc 62 f1 7d 48 6f 55 01           gnu 62 f1 7d 48 6f 55 01           llvm 62 f1 7d 48 6f 55 01
+agree        agree        vmovdqa32 %zmm2, 64(%rbp)                        enc 62 f1 7d 48 7f 55 01           gnu 62 f1 7d 48 7f 55 01           llvm 62 f1 7d 48 7f 55 01
+agree        agree        vprord $182, 64(%rbp), %zmm2                     enc 62 f1 6d 48 72 45 01 b6        gnu 62 f1 6d 48 72 45 01 b6        llvm 62 f1 6d 48 72 45 01 b6
+agree        agree        vpsrld $182, 64(%rbp), %zmm2                     enc 62 f1 6d 48 72 55 01 b6        gnu 62 f1 6d 48 72 55 01 b6        llvm 62 f1 6d 48 72 55 01 b6
+agree        agree        vpternlogd $182, 64(%rbp), %zmm31, %zmm2         enc 62 f3 05 40 25 55 01 b6        gnu 62 f3 05 40 25 55 01 b6        llvm 62 f3 05 40 25 55 01 b6
+agree        agree        vmovdqu32 (%r13), %zmm9                          enc 62 51 7e 48 6f 4d 00           gnu 62 51 7e 48 6f 4d 00           llvm 62 51 7e 48 6f 4d 00
+agree        agree        vmovdqu32 %zmm9, (%r13)                          enc 62 51 7e 48 7f 4d 00           gnu 62 51 7e 48 7f 4d 00           llvm 62 51 7e 48 7f 4d 00
+agree        agree        vmovdqa32 (%r13), %zmm9                          enc 62 51 7d 48 6f 4d 00           gnu 62 51 7d 48 6f 4d 00           llvm 62 51 7d 48 6f 4d 00
+agree        agree        vmovdqa32 %zmm9, (%r13)                          enc 62 51 7d 48 7f 4d 00           gnu 62 51 7d 48 7f 4d 00           llvm 62 51 7d 48 7f 4d 00
+agree        agree        vprord $195, (%r13), %zmm9                       enc 62 d1 35 48 72 45 00 c3        gnu 62 d1 35 48 72 45 00 c3        llvm 62 d1 35 48 72 45 00 c3
+agree        agree        vpsrld $195, (%r13), %zmm9                       enc 62 d1 35 48 72 55 00 c3        gnu 62 d1 35 48 72 55 00 c3        llvm 62 d1 35 48 72 55 00 c3
+agree        agree        vpternlogd $195, (%r13), %zmm10, %zmm9           enc 62 53 2d 48 25 4d 00 c3        gnu 62 53 2d 48 25 4d 00 c3        llvm 62 53 2d 48 25 4d 00 c3
+agree        agree        vmovdqu32 64(%r13), %zmm16                       enc 62 c1 7e 48 6f 45 01           gnu 62 c1 7e 48 6f 45 01           llvm 62 c1 7e 48 6f 45 01
+agree        agree        vmovdqu32 %zmm16, 64(%r13)                       enc 62 c1 7e 48 7f 45 01           gnu 62 c1 7e 48 7f 45 01           llvm 62 c1 7e 48 7f 45 01
+agree        agree        vmovdqa32 64(%r13), %zmm16                       enc 62 c1 7d 48 6f 45 01           gnu 62 c1 7d 48 6f 45 01           llvm 62 c1 7d 48 6f 45 01
+agree        agree        vmovdqa32 %zmm16, 64(%r13)                       enc 62 c1 7d 48 7f 45 01           gnu 62 c1 7d 48 7f 45 01           llvm 62 c1 7d 48 7f 45 01
+agree        agree        vprord $208, 64(%r13), %zmm16                    enc 62 d1 7d 40 72 45 01 d0        gnu 62 d1 7d 40 72 45 01 d0        llvm 62 d1 7d 40 72 45 01 d0
+agree        agree        vpsrld $208, 64(%r13), %zmm16                    enc 62 d1 7d 40 72 55 01 d0        gnu 62 d1 7d 40 72 55 01 d0        llvm 62 d1 7d 40 72 55 01 d0
+agree        agree        vpternlogd $208, 64(%r13), %zmm21, %zmm16        enc 62 c3 55 40 25 45 01 d0        gnu 62 c3 55 40 25 45 01 d0        llvm 62 c3 55 40 25 45 01 d0
+agree        agree        vmovdqu32 (%rsp), %zmm23                         enc 62 e1 7e 48 6f 3c 24           gnu 62 e1 7e 48 6f 3c 24           llvm 62 e1 7e 48 6f 3c 24
+agree        agree        vmovdqu32 %zmm23, (%rsp)                         enc 62 e1 7e 48 7f 3c 24           gnu 62 e1 7e 48 7f 3c 24           llvm 62 e1 7e 48 7f 3c 24
+agree        agree        vmovdqa32 (%rsp), %zmm23                         enc 62 e1 7d 48 6f 3c 24           gnu 62 e1 7d 48 6f 3c 24           llvm 62 e1 7d 48 6f 3c 24
+agree        agree        vmovdqa32 %zmm23, (%rsp)                         enc 62 e1 7d 48 7f 3c 24           gnu 62 e1 7d 48 7f 3c 24           llvm 62 e1 7d 48 7f 3c 24
+agree        agree        vprord $221, (%rsp), %zmm23                      enc 62 f1 45 40 72 04 24 dd        gnu 62 f1 45 40 72 04 24 dd        llvm 62 f1 45 40 72 04 24 dd
+agree        agree        vpsrld $221, (%rsp), %zmm23                      enc 62 f1 45 40 72 14 24 dd        gnu 62 f1 45 40 72 14 24 dd        llvm 62 f1 45 40 72 14 24 dd
+agree        agree        vpternlogd $221, (%rsp), %zmm0, %zmm23           enc 62 e3 7d 48 25 3c 24 dd        gnu 62 e3 7d 48 25 3c 24 dd        llvm 62 e3 7d 48 25 3c 24 dd
+agree        agree        vmovdqu32 64(%rsp), %zmm30                       enc 62 61 7e 48 6f 74 24 01        gnu 62 61 7e 48 6f 74 24 01        llvm 62 61 7e 48 6f 74 24 01
+agree        agree        vmovdqu32 %zmm30, 64(%rsp)                       enc 62 61 7e 48 7f 74 24 01        gnu 62 61 7e 48 7f 74 24 01        llvm 62 61 7e 48 7f 74 24 01
+agree        agree        vmovdqa32 64(%rsp), %zmm30                       enc 62 61 7d 48 6f 74 24 01        gnu 62 61 7d 48 6f 74 24 01        llvm 62 61 7d 48 6f 74 24 01
+agree        agree        vmovdqa32 %zmm30, 64(%rsp)                       enc 62 61 7d 48 7f 74 24 01        gnu 62 61 7d 48 7f 74 24 01        llvm 62 61 7d 48 7f 74 24 01
+agree        agree        vprord $234, 64(%rsp), %zmm30                    enc 62 f1 0d 40 72 44 24 01 ea     gnu 62 f1 0d 40 72 44 24 01 ea     llvm 62 f1 0d 40 72 44 24 01 ea
+agree        agree        vpsrld $234, 64(%rsp), %zmm30                    enc 62 f1 0d 40 72 54 24 01 ea     gnu 62 f1 0d 40 72 54 24 01 ea     llvm 62 f1 0d 40 72 54 24 01 ea
+agree        agree        vpternlogd $234, 64(%rsp), %zmm11, %zmm30        enc 62 63 25 48 25 74 24 01 ea     gnu 62 63 25 48 25 74 24 01 ea     llvm 62 63 25 48 25 74 24 01 ea
+agree        agree        vmovdqu32 (%r12), %zmm5                          enc 62 d1 7e 48 6f 2c 24           gnu 62 d1 7e 48 6f 2c 24           llvm 62 d1 7e 48 6f 2c 24
+agree        agree        vmovdqu32 %zmm5, (%r12)                          enc 62 d1 7e 48 7f 2c 24           gnu 62 d1 7e 48 7f 2c 24           llvm 62 d1 7e 48 7f 2c 24
+agree        agree        vmovdqa32 (%r12), %zmm5                          enc 62 d1 7d 48 6f 2c 24           gnu 62 d1 7d 48 6f 2c 24           llvm 62 d1 7d 48 6f 2c 24
+agree        agree        vmovdqa32 %zmm5, (%r12)                          enc 62 d1 7d 48 7f 2c 24           gnu 62 d1 7d 48 7f 2c 24           llvm 62 d1 7d 48 7f 2c 24
+agree        agree        vprord $247, (%r12), %zmm5                       enc 62 d1 55 48 72 04 24 f7        gnu 62 d1 55 48 72 04 24 f7        llvm 62 d1 55 48 72 04 24 f7
+agree        agree        vpsrld $247, (%r12), %zmm5                       enc 62 d1 55 48 72 14 24 f7        gnu 62 d1 55 48 72 14 24 f7        llvm 62 d1 55 48 72 14 24 f7
+agree        agree        vpternlogd $247, (%r12), %zmm22, %zmm5           enc 62 d3 4d 40 25 2c 24 f7        gnu 62 d3 4d 40 25 2c 24 f7        llvm 62 d3 4d 40 25 2c 24 f7
+agree        agree        vmovdqu32 64(%r12), %zmm12                       enc 62 51 7e 48 6f 64 24 01        gnu 62 51 7e 48 6f 64 24 01        llvm 62 51 7e 48 6f 64 24 01
+agree        agree        vmovdqu32 %zmm12, 64(%r12)                       enc 62 51 7e 48 7f 64 24 01        gnu 62 51 7e 48 7f 64 24 01        llvm 62 51 7e 48 7f 64 24 01
+agree        agree        vmovdqa32 64(%r12), %zmm12                       enc 62 51 7d 48 6f 64 24 01        gnu 62 51 7d 48 6f 64 24 01        llvm 62 51 7d 48 6f 64 24 01
+agree        agree        vmovdqa32 %zmm12, 64(%r12)                       enc 62 51 7d 48 7f 64 24 01        gnu 62 51 7d 48 7f 64 24 01        llvm 62 51 7d 48 7f 64 24 01
+agree        agree        vprord $4, 64(%r12), %zmm12                      enc 62 d1 1d 48 72 44 24 01 04     gnu 62 d1 1d 48 72 44 24 01 04     llvm 62 d1 1d 48 72 44 24 01 04
+agree        agree        vpsrld $4, 64(%r12), %zmm12                      enc 62 d1 1d 48 72 54 24 01 04     gnu 62 d1 1d 48 72 54 24 01 04     llvm 62 d1 1d 48 72 54 24 01 04
+agree        agree        vpternlogd $4, 64(%r12), %zmm1, %zmm12           enc 62 53 75 48 25 64 24 01 04     gnu 62 53 75 48 25 64 24 01 04     llvm 62 53 75 48 25 64 24 01 04
+agree        agree        vmovdqu32 (%rax), %zmm19                         enc 62 e1 7e 48 6f 18              gnu 62 e1 7e 48 6f 18              llvm 62 e1 7e 48 6f 18
+agree        agree        vmovdqu32 %zmm19, (%rax)                         enc 62 e1 7e 48 7f 18              gnu 62 e1 7e 48 7f 18              llvm 62 e1 7e 48 7f 18
+agree        agree        vmovdqa32 (%rax), %zmm19                         enc 62 e1 7d 48 6f 18              gnu 62 e1 7d 48 6f 18              llvm 62 e1 7d 48 6f 18
+agree        agree        vmovdqa32 %zmm19, (%rax)                         enc 62 e1 7d 48 7f 18              gnu 62 e1 7d 48 7f 18              llvm 62 e1 7d 48 7f 18
+agree        agree        vprord $17, (%rax), %zmm19                       enc 62 f1 65 40 72 00 11           gnu 62 f1 65 40 72 00 11           llvm 62 f1 65 40 72 00 11
+agree        agree        vpsrld $17, (%rax), %zmm19                       enc 62 f1 65 40 72 10 11           gnu 62 f1 65 40 72 10 11           llvm 62 f1 65 40 72 10 11
+agree        agree        vpternlogd $17, (%rax), %zmm12, %zmm19           enc 62 e3 1d 48 25 18 11           gnu 62 e3 1d 48 25 18 11           llvm 62 e3 1d 48 25 18 11
+agree        agree        vmovdqu32 64(%rax), %zmm26                       enc 62 61 7e 48 6f 50 01           gnu 62 61 7e 48 6f 50 01           llvm 62 61 7e 48 6f 50 01
+agree        agree        vmovdqu32 %zmm26, 64(%rax)                       enc 62 61 7e 48 7f 50 01           gnu 62 61 7e 48 7f 50 01           llvm 62 61 7e 48 7f 50 01
+agree        agree        vmovdqa32 64(%rax), %zmm26                       enc 62 61 7d 48 6f 50 01           gnu 62 61 7d 48 6f 50 01           llvm 62 61 7d 48 6f 50 01
+agree        agree        vmovdqa32 %zmm26, 64(%rax)                       enc 62 61 7d 48 7f 50 01           gnu 62 61 7d 48 7f 50 01           llvm 62 61 7d 48 7f 50 01
+agree        agree        vprord $30, 64(%rax), %zmm26                     enc 62 f1 2d 40 72 40 01 1e        gnu 62 f1 2d 40 72 40 01 1e        llvm 62 f1 2d 40 72 40 01 1e
+agree        agree        vpsrld $30, 64(%rax), %zmm26                     enc 62 f1 2d 40 72 50 01 1e        gnu 62 f1 2d 40 72 50 01 1e        llvm 62 f1 2d 40 72 50 01 1e
+agree        agree        vpternlogd $30, 64(%rax), %zmm23, %zmm26         enc 62 63 45 40 25 50 01 1e        gnu 62 63 45 40 25 50 01 1e        llvm 62 63 45 40 25 50 01 1e
+agree        agree        vmovdqu32 64(%rbp,%rax,1), %zmm1                 enc 62 f1 7e 48 6f 4c 05 01        gnu 62 f1 7e 48 6f 4c 05 01        llvm 62 f1 7e 48 6f 4c 05 01
+agree        agree        vmovdqu32 %zmm1, 64(%rbp,%rax,1)                 enc 62 f1 7e 48 7f 4c 05 01        gnu 62 f1 7e 48 7f 4c 05 01        llvm 62 f1 7e 48 7f 4c 05 01
+agree        agree        vmovdqa32 64(%rbp,%rax,1), %zmm1                 enc 62 f1 7d 48 6f 4c 05 01        gnu 62 f1 7d 48 6f 4c 05 01        llvm 62 f1 7d 48 6f 4c 05 01
+agree        agree        vmovdqa32 %zmm1, 64(%rbp,%rax,1)                 enc 62 f1 7d 48 7f 4c 05 01        gnu 62 f1 7d 48 7f 4c 05 01        llvm 62 f1 7d 48 7f 4c 05 01
+agree        agree        vprord $43, 64(%rbp,%rax,1), %zmm1               enc 62 f1 75 48 72 44 05 01 2b     gnu 62 f1 75 48 72 44 05 01 2b     llvm 62 f1 75 48 72 44 05 01 2b
+agree        agree        vpsrld $43, 64(%rbp,%rax,1), %zmm1               enc 62 f1 75 48 72 54 05 01 2b     gnu 62 f1 75 48 72 54 05 01 2b     llvm 62 f1 75 48 72 54 05 01 2b
+agree        agree        vpternlogd $43, 64(%rbp,%rax,1), %zmm2, %zmm1    enc 62 f3 6d 48 25 4c 05 01 2b     gnu 62 f3 6d 48 25 4c 05 01 2b     llvm 62 f3 6d 48 25 4c 05 01 2b
+agree        agree        vmovdqu32 -64(%rsi,%rcx,2), %zmm8                enc 62 71 7e 48 6f 44 4e ff        gnu 62 71 7e 48 6f 44 4e ff        llvm 62 71 7e 48 6f 44 4e ff
+agree        agree        vmovdqu32 %zmm8, -64(%rsi,%rcx,2)                enc 62 71 7e 48 7f 44 4e ff        gnu 62 71 7e 48 7f 44 4e ff        llvm 62 71 7e 48 7f 44 4e ff
+agree        agree        vmovdqa32 -64(%rsi,%rcx,2), %zmm8                enc 62 71 7d 48 6f 44 4e ff        gnu 62 71 7d 48 6f 44 4e ff        llvm 62 71 7d 48 6f 44 4e ff
+agree        agree        vmovdqa32 %zmm8, -64(%rsi,%rcx,2)                enc 62 71 7d 48 7f 44 4e ff        gnu 62 71 7d 48 7f 44 4e ff        llvm 62 71 7d 48 7f 44 4e ff
+agree        agree        vprord $56, -64(%rsi,%rcx,2), %zmm8              enc 62 f1 3d 48 72 44 4e ff 38     gnu 62 f1 3d 48 72 44 4e ff 38     llvm 62 f1 3d 48 72 44 4e ff 38
+agree        agree        vpsrld $56, -64(%rsi,%rcx,2), %zmm8              enc 62 f1 3d 48 72 54 4e ff 38     gnu 62 f1 3d 48 72 54 4e ff 38     llvm 62 f1 3d 48 72 54 4e ff 38
+agree        agree        vpternlogd $56, -64(%rsi,%rcx,2), %zmm13, %zmm8  enc 62 73 15 48 25 44 4e ff 38     gnu 62 73 15 48 25 44 4e ff 38     llvm 62 73 15 48 25 44 4e ff 38
+agree        agree        vmovdqu32 -8192(%rdi,%rdx,4), %zmm15             enc 62 71 7e 48 6f 7c 97 80        gnu 62 71 7e 48 6f 7c 97 80        llvm 62 71 7e 48 6f 7c 97 80
+agree        agree        vmovdqu32 %zmm15, -8192(%rdi,%rdx,4)             enc 62 71 7e 48 7f 7c 97 80        gnu 62 71 7e 48 7f 7c 97 80        llvm 62 71 7e 48 7f 7c 97 80
+agree        agree        vmovdqa32 -8192(%rdi,%rdx,4), %zmm15             enc 62 71 7d 48 6f 7c 97 80        gnu 62 71 7d 48 6f 7c 97 80        llvm 62 71 7d 48 6f 7c 97 80
+agree        agree        vmovdqa32 %zmm15, -8192(%rdi,%rdx,4)             enc 62 71 7d 48 7f 7c 97 80        gnu 62 71 7d 48 7f 7c 97 80        llvm 62 71 7d 48 7f 7c 97 80
+agree        agree        vprord $69, -8192(%rdi,%rdx,4), %zmm15           enc 62 f1 05 48 72 44 97 80 45     gnu 62 f1 05 48 72 44 97 80 45     llvm 62 f1 05 48 72 44 97 80 45
+agree        agree        vpsrld $69, -8192(%rdi,%rdx,4), %zmm15           enc 62 f1 05 48 72 54 97 80 45     gnu 62 f1 05 48 72 54 97 80 45     llvm 62 f1 05 48 72 54 97 80 45
+agree        agree        vpternlogd $69, -8192(%rdi,%rdx,4), %zmm24, %zmm15 enc 62 73 3d 40 25 7c 97 80 45     gnu 62 73 3d 40 25 7c 97 80 45     llvm 62 73 3d 40 25 7c 97 80 45
+agree        agree        vmovdqu32 8128(%r8,%rbx,8), %zmm22               enc 62 c1 7e 48 6f 74 d8 7f        gnu 62 c1 7e 48 6f 74 d8 7f        llvm 62 c1 7e 48 6f 74 d8 7f
+agree        agree        vmovdqu32 %zmm22, 8128(%r8,%rbx,8)               enc 62 c1 7e 48 7f 74 d8 7f        gnu 62 c1 7e 48 7f 74 d8 7f        llvm 62 c1 7e 48 7f 74 d8 7f
+agree        agree        vmovdqa32 8128(%r8,%rbx,8), %zmm22               enc 62 c1 7d 48 6f 74 d8 7f        gnu 62 c1 7d 48 6f 74 d8 7f        llvm 62 c1 7d 48 6f 74 d8 7f
+agree        agree        vmovdqa32 %zmm22, 8128(%r8,%rbx,8)               enc 62 c1 7d 48 7f 74 d8 7f        gnu 62 c1 7d 48 7f 74 d8 7f        llvm 62 c1 7d 48 7f 74 d8 7f
+agree        agree        vprord $82, 8128(%r8,%rbx,8), %zmm22             enc 62 d1 4d 40 72 44 d8 7f 52     gnu 62 d1 4d 40 72 44 d8 7f 52     llvm 62 d1 4d 40 72 44 d8 7f 52
+agree        agree        vpsrld $82, 8128(%r8,%rbx,8), %zmm22             enc 62 d1 4d 40 72 54 d8 7f 52     gnu 62 d1 4d 40 72 54 d8 7f 52     llvm 62 d1 4d 40 72 54 d8 7f 52
+agree        agree        vpternlogd $82, 8128(%r8,%rbx,8), %zmm3, %zmm22  enc 62 c3 65 48 25 74 d8 7f 52     gnu 62 c3 65 48 25 74 d8 7f 52     llvm 62 c3 65 48 25 74 d8 7f 52
+agree        agree        vmovdqu32 192(%r9,%rbp,1), %zmm29                enc 62 41 7e 48 6f 6c 29 03        gnu 62 41 7e 48 6f 6c 29 03        llvm 62 41 7e 48 6f 6c 29 03
+agree        agree        vmovdqu32 %zmm29, 192(%r9,%rbp,1)                enc 62 41 7e 48 7f 6c 29 03        gnu 62 41 7e 48 7f 6c 29 03        llvm 62 41 7e 48 7f 6c 29 03
+agree        agree        vmovdqa32 192(%r9,%rbp,1), %zmm29                enc 62 41 7d 48 6f 6c 29 03        gnu 62 41 7d 48 6f 6c 29 03        llvm 62 41 7d 48 6f 6c 29 03
+agree        agree        vmovdqa32 %zmm29, 192(%r9,%rbp,1)                enc 62 41 7d 48 7f 6c 29 03        gnu 62 41 7d 48 7f 6c 29 03        llvm 62 41 7d 48 7f 6c 29 03
+agree        agree        vprord $95, 192(%r9,%rbp,1), %zmm29              enc 62 d1 15 40 72 44 29 03 5f     gnu 62 d1 15 40 72 44 29 03 5f     llvm 62 d1 15 40 72 44 29 03 5f
+agree        agree        vpsrld $95, 192(%r9,%rbp,1), %zmm29              enc 62 d1 15 40 72 54 29 03 5f     gnu 62 d1 15 40 72 54 29 03 5f     llvm 62 d1 15 40 72 54 29 03 5f
+agree        agree        vpternlogd $95, 192(%r9,%rbp,1), %zmm14, %zmm29  enc 62 43 0d 48 25 6c 29 03 5f     gnu 62 43 0d 48 25 6c 29 03 5f     llvm 62 43 0d 48 25 6c 29 03 5f
+agree        agree        vmovdqu32 -4928(%r10,%rsi,2), %zmm4              enc 62 d1 7e 48 6f 64 72 b3        gnu 62 d1 7e 48 6f 64 72 b3        llvm 62 d1 7e 48 6f 64 72 b3
+agree        agree        vmovdqu32 %zmm4, -4928(%r10,%rsi,2)              enc 62 d1 7e 48 7f 64 72 b3        gnu 62 d1 7e 48 7f 64 72 b3        llvm 62 d1 7e 48 7f 64 72 b3
+agree        agree        vmovdqa32 -4928(%r10,%rsi,2), %zmm4              enc 62 d1 7d 48 6f 64 72 b3        gnu 62 d1 7d 48 6f 64 72 b3        llvm 62 d1 7d 48 6f 64 72 b3
+agree        agree        vmovdqa32 %zmm4, -4928(%r10,%rsi,2)              enc 62 d1 7d 48 7f 64 72 b3        gnu 62 d1 7d 48 7f 64 72 b3        llvm 62 d1 7d 48 7f 64 72 b3
+agree        agree        vprord $108, -4928(%r10,%rsi,2), %zmm4           enc 62 d1 5d 48 72 44 72 b3 6c     gnu 62 d1 5d 48 72 44 72 b3 6c     llvm 62 d1 5d 48 72 44 72 b3 6c
+agree        agree        vpsrld $108, -4928(%r10,%rsi,2), %zmm4           enc 62 d1 5d 48 72 54 72 b3 6c     gnu 62 d1 5d 48 72 54 72 b3 6c     llvm 62 d1 5d 48 72 54 72 b3 6c
+agree        agree        vpternlogd $108, -4928(%r10,%rsi,2), %zmm25, %zmm4 enc 62 d3 35 40 25 64 72 b3 6c     gnu 62 d3 35 40 25 64 72 b3 6c     llvm 62 d3 35 40 25 64 72 b3 6c
+agree        agree        vmovdqu32 8192(%r11,%rdi,4), %zmm11              enc 62 51 7e 48 6f 9c bb 00 20 00 00 gnu 62 51 7e 48 6f 9c bb 00 20 00 00 llvm 62 51 7e 48 6f 9c bb 00 20 00 00
+agree        agree        vmovdqu32 %zmm11, 8192(%r11,%rdi,4)              enc 62 51 7e 48 7f 9c bb 00 20 00 00 gnu 62 51 7e 48 7f 9c bb 00 20 00 00 llvm 62 51 7e 48 7f 9c bb 00 20 00 00
+agree        agree        vmovdqa32 8192(%r11,%rdi,4), %zmm11              enc 62 51 7d 48 6f 9c bb 00 20 00 00 gnu 62 51 7d 48 6f 9c bb 00 20 00 00 llvm 62 51 7d 48 6f 9c bb 00 20 00 00
+agree        agree        vmovdqa32 %zmm11, 8192(%r11,%rdi,4)              enc 62 51 7d 48 7f 9c bb 00 20 00 00 gnu 62 51 7d 48 7f 9c bb 00 20 00 00 llvm 62 51 7d 48 7f 9c bb 00 20 00 00
+agree        agree        vprord $121, 8192(%r11,%rdi,4), %zmm11           enc 62 d1 25 48 72 84 bb 00 20 00 00 79 gnu 62 d1 25 48 72 84 bb 00 20 00 00 79 llvm 62 d1 25 48 72 84 bb 00 20 00 00 79
+agree        agree        vpsrld $121, 8192(%r11,%rdi,4), %zmm11           enc 62 d1 25 48 72 94 bb 00 20 00 00 79 gnu 62 d1 25 48 72 94 bb 00 20 00 00 79 llvm 62 d1 25 48 72 94 bb 00 20 00 00 79
+agree        agree        vpternlogd $121, 8192(%r11,%rdi,4), %zmm4, %zmm11 enc 62 53 5d 48 25 9c bb 00 20 00 00 79 gnu 62 53 5d 48 25 9c bb 00 20 00 00 79 llvm 62 53 5d 48 25 9c bb 00 20 00 00 79
+agree        agree        vmovdqu32 -8256(%r12,%r8,8), %zmm18              enc 62 81 7e 48 6f 94 c4 c0 df ff ff gnu 62 81 7e 48 6f 94 c4 c0 df ff ff llvm 62 81 7e 48 6f 94 c4 c0 df ff ff
+agree        agree        vmovdqu32 %zmm18, -8256(%r12,%r8,8)              enc 62 81 7e 48 7f 94 c4 c0 df ff ff gnu 62 81 7e 48 7f 94 c4 c0 df ff ff llvm 62 81 7e 48 7f 94 c4 c0 df ff ff
+agree        agree        vmovdqa32 -8256(%r12,%r8,8), %zmm18              enc 62 81 7d 48 6f 94 c4 c0 df ff ff gnu 62 81 7d 48 6f 94 c4 c0 df ff ff llvm 62 81 7d 48 6f 94 c4 c0 df ff ff
+agree        agree        vmovdqa32 %zmm18, -8256(%r12,%r8,8)              enc 62 81 7d 48 7f 94 c4 c0 df ff ff gnu 62 81 7d 48 7f 94 c4 c0 df ff ff llvm 62 81 7d 48 7f 94 c4 c0 df ff ff
+agree        agree        vprord $134, -8256(%r12,%r8,8), %zmm18           enc 62 91 6d 40 72 84 c4 c0 df ff ff 86 gnu 62 91 6d 40 72 84 c4 c0 df ff ff 86 llvm 62 91 6d 40 72 84 c4 c0 df ff ff 86
+agree        agree        vpsrld $134, -8256(%r12,%r8,8), %zmm18           enc 62 91 6d 40 72 94 c4 c0 df ff ff 86 gnu 62 91 6d 40 72 94 c4 c0 df ff ff 86 llvm 62 91 6d 40 72 94 c4 c0 df ff ff 86
+agree        agree        vpternlogd $134, -8256(%r12,%r8,8), %zmm15, %zmm18 enc 62 83 05 48 25 94 c4 c0 df ff ff 86 gnu 62 83 05 48 25 94 c4 c0 df ff ff 86 llvm 62 83 05 48 25 94 c4 c0 df ff ff 86
+agree        agree        vmovdqu32 32(%r13,%r9,1), %zmm25                 enc 62 01 7e 48 6f 8c 0d 20 00 00 00 gnu 62 01 7e 48 6f 8c 0d 20 00 00 00 llvm 62 01 7e 48 6f 8c 0d 20 00 00 00
+agree        agree        vmovdqu32 %zmm25, 32(%r13,%r9,1)                 enc 62 01 7e 48 7f 8c 0d 20 00 00 00 gnu 62 01 7e 48 7f 8c 0d 20 00 00 00 llvm 62 01 7e 48 7f 8c 0d 20 00 00 00
+agree        agree        vmovdqa32 32(%r13,%r9,1), %zmm25                 enc 62 01 7d 48 6f 8c 0d 20 00 00 00 gnu 62 01 7d 48 6f 8c 0d 20 00 00 00 llvm 62 01 7d 48 6f 8c 0d 20 00 00 00
+agree        agree        vmovdqa32 %zmm25, 32(%r13,%r9,1)                 enc 62 01 7d 48 7f 8c 0d 20 00 00 00 gnu 62 01 7d 48 7f 8c 0d 20 00 00 00 llvm 62 01 7d 48 7f 8c 0d 20 00 00 00
+agree        agree        vprord $147, 32(%r13,%r9,1), %zmm25              enc 62 91 35 40 72 84 0d 20 00 00 00 93 gnu 62 91 35 40 72 84 0d 20 00 00 00 93 llvm 62 91 35 40 72 84 0d 20 00 00 00 93
+agree        agree        vpsrld $147, 32(%r13,%r9,1), %zmm25              enc 62 91 35 40 72 94 0d 20 00 00 00 93 gnu 62 91 35 40 72 94 0d 20 00 00 00 93 llvm 62 91 35 40 72 94 0d 20 00 00 00 93
+agree        agree        vpternlogd $147, 32(%r13,%r9,1), %zmm26, %zmm25  enc 62 03 2d 40 25 8c 0d 20 00 00 00 93 gnu 62 03 2d 40 25 8c 0d 20 00 00 00 93 llvm 62 03 2d 40 25 8c 0d 20 00 00 00 93
+agree        agree        vmovdqu32 68(%r14,%r10,2), %zmm0                 enc 62 91 7e 48 6f 84 56 44 00 00 00 gnu 62 91 7e 48 6f 84 56 44 00 00 00 llvm 62 91 7e 48 6f 84 56 44 00 00 00
+agree        agree        vmovdqu32 %zmm0, 68(%r14,%r10,2)                 enc 62 91 7e 48 7f 84 56 44 00 00 00 gnu 62 91 7e 48 7f 84 56 44 00 00 00 llvm 62 91 7e 48 7f 84 56 44 00 00 00
+agree        agree        vmovdqa32 68(%r14,%r10,2), %zmm0                 enc 62 91 7d 48 6f 84 56 44 00 00 00 gnu 62 91 7d 48 6f 84 56 44 00 00 00 llvm 62 91 7d 48 6f 84 56 44 00 00 00
+agree        agree        vmovdqa32 %zmm0, 68(%r14,%r10,2)                 enc 62 91 7d 48 7f 84 56 44 00 00 00 gnu 62 91 7d 48 7f 84 56 44 00 00 00 llvm 62 91 7d 48 7f 84 56 44 00 00 00
+agree        agree        vprord $160, 68(%r14,%r10,2), %zmm0              enc 62 91 7d 48 72 84 56 44 00 00 00 a0 gnu 62 91 7d 48 72 84 56 44 00 00 00 a0 llvm 62 91 7d 48 72 84 56 44 00 00 00 a0
+agree        agree        vpsrld $160, 68(%r14,%r10,2), %zmm0              enc 62 91 7d 48 72 94 56 44 00 00 00 a0 gnu 62 91 7d 48 72 94 56 44 00 00 00 a0 llvm 62 91 7d 48 72 94 56 44 00 00 00 a0
+agree        agree        vpternlogd $160, 68(%r14,%r10,2), %zmm5, %zmm0   enc 62 93 55 48 25 84 56 44 00 00 00 a0 gnu 62 93 55 48 25 84 56 44 00 00 00 a0 llvm 62 93 55 48 25 84 56 44 00 00 00 a0
+agree        agree        vmovdqu32 1(%r15,%r11,4), %zmm7                  enc 62 91 7e 48 6f bc 9f 01 00 00 00 gnu 62 91 7e 48 6f bc 9f 01 00 00 00 llvm 62 91 7e 48 6f bc 9f 01 00 00 00
+agree        agree        vmovdqu32 %zmm7, 1(%r15,%r11,4)                  enc 62 91 7e 48 7f bc 9f 01 00 00 00 gnu 62 91 7e 48 7f bc 9f 01 00 00 00 llvm 62 91 7e 48 7f bc 9f 01 00 00 00
+agree        agree        vmovdqa32 1(%r15,%r11,4), %zmm7                  enc 62 91 7d 48 6f bc 9f 01 00 00 00 gnu 62 91 7d 48 6f bc 9f 01 00 00 00 llvm 62 91 7d 48 6f bc 9f 01 00 00 00
+agree        agree        vmovdqa32 %zmm7, 1(%r15,%r11,4)                  enc 62 91 7d 48 7f bc 9f 01 00 00 00 gnu 62 91 7d 48 7f bc 9f 01 00 00 00 llvm 62 91 7d 48 7f bc 9f 01 00 00 00
+agree        agree        vprord $173, 1(%r15,%r11,4), %zmm7               enc 62 91 45 48 72 84 9f 01 00 00 00 ad gnu 62 91 45 48 72 84 9f 01 00 00 00 ad llvm 62 91 45 48 72 84 9f 01 00 00 00 ad
+agree        agree        vpsrld $173, 1(%r15,%r11,4), %zmm7               enc 62 91 45 48 72 94 9f 01 00 00 00 ad gnu 62 91 45 48 72 94 9f 01 00 00 00 ad llvm 62 91 45 48 72 94 9f 01 00 00 00 ad
+agree        agree        vpternlogd $173, 1(%r15,%r11,4), %zmm16, %zmm7   enc 62 93 7d 40 25 bc 9f 01 00 00 00 ad gnu 62 93 7d 40 25 bc 9f 01 00 00 00 ad llvm 62 93 7d 40 25 bc 9f 01 00 00 00 ad
+agree        agree        vmovdqu32 -1(%rax,%r12,8), %zmm14                enc 62 31 7e 48 6f b4 e0 ff ff ff ff gnu 62 31 7e 48 6f b4 e0 ff ff ff ff llvm 62 31 7e 48 6f b4 e0 ff ff ff ff
+agree        agree        vmovdqu32 %zmm14, -1(%rax,%r12,8)                enc 62 31 7e 48 7f b4 e0 ff ff ff ff gnu 62 31 7e 48 7f b4 e0 ff ff ff ff llvm 62 31 7e 48 7f b4 e0 ff ff ff ff
+agree        agree        vmovdqa32 -1(%rax,%r12,8), %zmm14                enc 62 31 7d 48 6f b4 e0 ff ff ff ff gnu 62 31 7d 48 6f b4 e0 ff ff ff ff llvm 62 31 7d 48 6f b4 e0 ff ff ff ff
+agree        agree        vmovdqa32 %zmm14, -1(%rax,%r12,8)                enc 62 31 7d 48 7f b4 e0 ff ff ff ff gnu 62 31 7d 48 7f b4 e0 ff ff ff ff llvm 62 31 7d 48 7f b4 e0 ff ff ff ff
+agree        agree        vprord $186, -1(%rax,%r12,8), %zmm14             enc 62 b1 0d 48 72 84 e0 ff ff ff ff ba gnu 62 b1 0d 48 72 84 e0 ff ff ff ff ba llvm 62 b1 0d 48 72 84 e0 ff ff ff ff ba
+agree        agree        vpsrld $186, -1(%rax,%r12,8), %zmm14             enc 62 b1 0d 48 72 94 e0 ff ff ff ff ba gnu 62 b1 0d 48 72 94 e0 ff ff ff ff ba llvm 62 b1 0d 48 72 94 e0 ff ff ff ff ba
+agree        agree        vpternlogd $186, -1(%rax,%r12,8), %zmm27, %zmm14 enc 62 33 25 40 25 b4 e0 ff ff ff ff ba gnu 62 33 25 40 25 b4 e0 ff ff ff ff ba llvm 62 33 25 40 25 b4 e0 ff ff ff ff ba
+agree        agree        vmovdqu32 (%rcx,%r13,1), %zmm21                  enc 62 a1 7e 48 6f 2c 29           gnu 62 a1 7e 48 6f 2c 29           llvm 62 a1 7e 48 6f 2c 29
+agree        agree        vmovdqu32 %zmm21, (%rcx,%r13,1)                  enc 62 a1 7e 48 7f 2c 29           gnu 62 a1 7e 48 7f 2c 29           llvm 62 a1 7e 48 7f 2c 29
+agree        agree        vmovdqa32 (%rcx,%r13,1), %zmm21                  enc 62 a1 7d 48 6f 2c 29           gnu 62 a1 7d 48 6f 2c 29           llvm 62 a1 7d 48 6f 2c 29
+agree        agree        vmovdqa32 %zmm21, (%rcx,%r13,1)                  enc 62 a1 7d 48 7f 2c 29           gnu 62 a1 7d 48 7f 2c 29           llvm 62 a1 7d 48 7f 2c 29
+agree        agree        vprord $199, (%rcx,%r13,1), %zmm21               enc 62 b1 55 40 72 04 29 c7        gnu 62 b1 55 40 72 04 29 c7        llvm 62 b1 55 40 72 04 29 c7
+agree        agree        vpsrld $199, (%rcx,%r13,1), %zmm21               enc 62 b1 55 40 72 14 29 c7        gnu 62 b1 55 40 72 14 29 c7        llvm 62 b1 55 40 72 14 29 c7
+agree        agree        vpternlogd $199, (%rcx,%r13,1), %zmm6, %zmm21    enc 62 a3 4d 48 25 2c 29 c7        gnu 62 a3 4d 48 25 2c 29 c7        llvm 62 a3 4d 48 25 2c 29 c7
+agree        agree        vmovdqu32 64(%rdx,%r14,2), %zmm28                enc 62 21 7e 48 6f 64 72 01        gnu 62 21 7e 48 6f 64 72 01        llvm 62 21 7e 48 6f 64 72 01
+agree        agree        vmovdqu32 %zmm28, 64(%rdx,%r14,2)                enc 62 21 7e 48 7f 64 72 01        gnu 62 21 7e 48 7f 64 72 01        llvm 62 21 7e 48 7f 64 72 01
+agree        agree        vmovdqa32 64(%rdx,%r14,2), %zmm28                enc 62 21 7d 48 6f 64 72 01        gnu 62 21 7d 48 6f 64 72 01        llvm 62 21 7d 48 6f 64 72 01
+agree        agree        vmovdqa32 %zmm28, 64(%rdx,%r14,2)                enc 62 21 7d 48 7f 64 72 01        gnu 62 21 7d 48 7f 64 72 01        llvm 62 21 7d 48 7f 64 72 01
+agree        agree        vprord $212, 64(%rdx,%r14,2), %zmm28             enc 62 b1 1d 40 72 44 72 01 d4     gnu 62 b1 1d 40 72 44 72 01 d4     llvm 62 b1 1d 40 72 44 72 01 d4
+agree        agree        vpsrld $212, 64(%rdx,%r14,2), %zmm28             enc 62 b1 1d 40 72 54 72 01 d4     gnu 62 b1 1d 40 72 54 72 01 d4     llvm 62 b1 1d 40 72 54 72 01 d4
+agree        agree        vpternlogd $212, 64(%rdx,%r14,2), %zmm17, %zmm28 enc 62 23 75 40 25 64 72 01 d4     gnu 62 23 75 40 25 64 72 01 d4     llvm 62 23 75 40 25 64 72 01 d4
+agree        agree        vmovdqu32 -64(%rbx,%r15,4), %zmm3                enc 62 b1 7e 48 6f 5c bb ff        gnu 62 b1 7e 48 6f 5c bb ff        llvm 62 b1 7e 48 6f 5c bb ff
+agree        agree        vmovdqu32 %zmm3, -64(%rbx,%r15,4)                enc 62 b1 7e 48 7f 5c bb ff        gnu 62 b1 7e 48 7f 5c bb ff        llvm 62 b1 7e 48 7f 5c bb ff
+agree        agree        vmovdqa32 -64(%rbx,%r15,4), %zmm3                enc 62 b1 7d 48 6f 5c bb ff        gnu 62 b1 7d 48 6f 5c bb ff        llvm 62 b1 7d 48 6f 5c bb ff
+agree        agree        vmovdqa32 %zmm3, -64(%rbx,%r15,4)                enc 62 b1 7d 48 7f 5c bb ff        gnu 62 b1 7d 48 7f 5c bb ff        llvm 62 b1 7d 48 7f 5c bb ff
+agree        agree        vprord $225, -64(%rbx,%r15,4), %zmm3             enc 62 b1 65 48 72 44 bb ff e1     gnu 62 b1 65 48 72 44 bb ff e1     llvm 62 b1 65 48 72 44 bb ff e1
+agree        agree        vpsrld $225, -64(%rbx,%r15,4), %zmm3             enc 62 b1 65 48 72 54 bb ff e1     gnu 62 b1 65 48 72 54 bb ff e1     llvm 62 b1 65 48 72 54 bb ff e1
+agree        agree        vpternlogd $225, -64(%rbx,%r15,4), %zmm28, %zmm3 enc 62 b3 1d 40 25 5c bb ff e1     gnu 62 b3 1d 40 25 5c bb ff e1     llvm 62 b3 1d 40 25 5c bb ff e1
+agree        agree        vmovdqu32 64(%rip), %zmm10                       enc 62 71 7e 48 6f 15 40 00 00 00  gnu 62 71 7e 48 6f 15 40 00 00 00  llvm 62 71 7e 48 6f 15 40 00 00 00
+agree        agree        vmovdqu32 %zmm10, 64(%rip)                       enc 62 71 7e 48 7f 15 40 00 00 00  gnu 62 71 7e 48 7f 15 40 00 00 00  llvm 62 71 7e 48 7f 15 40 00 00 00
+agree        agree        vmovdqa32 64(%rip), %zmm10                       enc 62 71 7d 48 6f 15 40 00 00 00  gnu 62 71 7d 48 6f 15 40 00 00 00  llvm 62 71 7d 48 6f 15 40 00 00 00
+agree        agree        vmovdqa32 %zmm10, 64(%rip)                       enc 62 71 7d 48 7f 15 40 00 00 00  gnu 62 71 7d 48 7f 15 40 00 00 00  llvm 62 71 7d 48 7f 15 40 00 00 00
+agree        agree        vprord $238, 64(%rip), %zmm10                    enc 62 f1 2d 48 72 05 40 00 00 00 ee gnu 62 f1 2d 48 72 05 40 00 00 00 ee llvm 62 f1 2d 48 72 05 40 00 00 00 ee
+agree        agree        vpsrld $238, 64(%rip), %zmm10                    enc 62 f1 2d 48 72 15 40 00 00 00 ee gnu 62 f1 2d 48 72 15 40 00 00 00 ee llvm 62 f1 2d 48 72 15 40 00 00 00 ee
+agree        agree        vpternlogd $238, 64(%rip), %zmm7, %zmm10         enc 62 73 45 48 25 15 40 00 00 00 ee gnu 62 73 45 48 25 15 40 00 00 00 ee llvm 62 73 45 48 25 15 40 00 00 00 ee
+agree        agree        vmovdqu32 64(,%r9,8), %zmm17                     enc 62 a1 7e 48 6f 0c cd 40 00 00 00 gnu 62 a1 7e 48 6f 0c cd 40 00 00 00 llvm 62 a1 7e 48 6f 0c cd 40 00 00 00
+agree        agree        vmovdqu32 %zmm17, 64(,%r9,8)                     enc 62 a1 7e 48 7f 0c cd 40 00 00 00 gnu 62 a1 7e 48 7f 0c cd 40 00 00 00 llvm 62 a1 7e 48 7f 0c cd 40 00 00 00
+agree        agree        vmovdqa32 64(,%r9,8), %zmm17                     enc 62 a1 7d 48 6f 0c cd 40 00 00 00 gnu 62 a1 7d 48 6f 0c cd 40 00 00 00 llvm 62 a1 7d 48 6f 0c cd 40 00 00 00
+agree        agree        vmovdqa32 %zmm17, 64(,%r9,8)                     enc 62 a1 7d 48 7f 0c cd 40 00 00 00 gnu 62 a1 7d 48 7f 0c cd 40 00 00 00 llvm 62 a1 7d 48 7f 0c cd 40 00 00 00
+agree        agree        vprord $251, 64(,%r9,8), %zmm17                  enc 62 b1 75 40 72 04 cd 40 00 00 00 fb gnu 62 b1 75 40 72 04 cd 40 00 00 00 fb llvm 62 b1 75 40 72 04 cd 40 00 00 00 fb
+agree        agree        vpsrld $251, 64(,%r9,8), %zmm17                  enc 62 b1 75 40 72 14 cd 40 00 00 00 fb gnu 62 b1 75 40 72 14 cd 40 00 00 00 fb llvm 62 b1 75 40 72 14 cd 40 00 00 00 fb
+agree        agree        vpternlogd $251, 64(,%r9,8), %zmm18, %zmm17      enc 62 a3 6d 40 25 0c cd 40 00 00 00 fb gnu 62 a3 6d 40 25 0c cd 40 00 00 00 fb llvm 62 a3 6d 40 25 0c cd 40 00 00 00 fb
+agree        agree        vmovdqu32 128, %zmm24                            enc 62 61 7e 48 6f 04 25 80 00 00 00 gnu 62 61 7e 48 6f 04 25 80 00 00 00 llvm 62 61 7e 48 6f 04 25 80 00 00 00
+agree        agree        vmovdqu32 %zmm24, 128                            enc 62 61 7e 48 7f 04 25 80 00 00 00 gnu 62 61 7e 48 7f 04 25 80 00 00 00 llvm 62 61 7e 48 7f 04 25 80 00 00 00
+agree        agree        vmovdqa32 128, %zmm24                            enc 62 61 7d 48 6f 04 25 80 00 00 00 gnu 62 61 7d 48 6f 04 25 80 00 00 00 llvm 62 61 7d 48 6f 04 25 80 00 00 00
+agree        agree        vmovdqa32 %zmm24, 128                            enc 62 61 7d 48 7f 04 25 80 00 00 00 gnu 62 61 7d 48 7f 04 25 80 00 00 00 llvm 62 61 7d 48 7f 04 25 80 00 00 00
+agree        agree        vprord $8, 128, %zmm24                           enc 62 f1 3d 40 72 04 25 80 00 00 00 08 gnu 62 f1 3d 40 72 04 25 80 00 00 00 08 llvm 62 f1 3d 40 72 04 25 80 00 00 00 08
+agree        agree        vpsrld $8, 128, %zmm24                           enc 62 f1 3d 40 72 14 25 80 00 00 00 08 gnu 62 f1 3d 40 72 14 25 80 00 00 00 08 llvm 62 f1 3d 40 72 14 25 80 00 00 00 08
+agree        agree        vpternlogd $8, 128, %zmm29, %zmm24               enc 62 63 15 40 25 04 25 80 00 00 00 08 gnu 62 63 15 40 25 04 25 80 00 00 00 08 llvm 62 63 15 40 25 04 25 80 00 00 00 08
+agree        agree        {disp8} vmovdqu32 64(%rsp), %zmm31               enc 62 61 7e 48 6f 7c 24 01        gnu 62 61 7e 48 6f 7c 24 01        llvm 62 61 7e 48 6f 7c 24 01
+agree        agree        {disp8} vmovdqu32 %zmm31, 64(%rsp)               enc 62 61 7e 48 7f 7c 24 01        gnu 62 61 7e 48 7f 7c 24 01        llvm 62 61 7e 48 7f 7c 24 01
+agree        agree        {disp8} vmovdqa32 64(%rsp), %zmm31               enc 62 61 7d 48 6f 7c 24 01        gnu 62 61 7d 48 6f 7c 24 01        llvm 62 61 7d 48 6f 7c 24 01
+agree        agree        {disp8} vmovdqa32 %zmm31, 64(%rsp)               enc 62 61 7d 48 7f 7c 24 01        gnu 62 61 7d 48 7f 7c 24 01        llvm 62 61 7d 48 7f 7c 24 01
+agree        agree        {disp8} vprord $7, 64(%rsp), %zmm31              enc 62 f1 05 40 72 44 24 01 07     gnu 62 f1 05 40 72 44 24 01 07     llvm 62 f1 05 40 72 44 24 01 07
+agree        agree        {disp8} vpsrld $7, 64(%rsp), %zmm31              enc 62 f1 05 40 72 54 24 01 07     gnu 62 f1 05 40 72 54 24 01 07     llvm 62 f1 05 40 72 54 24 01 07
+agree        agree        {disp8} vpternlogd $7, 64(%rsp), %zmm2, %zmm31   enc 62 63 6d 48 25 7c 24 01 07     gnu 62 63 6d 48 25 7c 24 01 07     llvm 62 63 6d 48 25 7c 24 01 07
+agree        agree        {disp8} vmovdqu32 -64(%rbp), %zmm30              enc 62 61 7e 48 6f 75 ff           gnu 62 61 7e 48 6f 75 ff           llvm 62 61 7e 48 6f 75 ff
+agree        agree        {disp8} vmovdqu32 %zmm30, -64(%rbp)              enc 62 61 7e 48 7f 75 ff           gnu 62 61 7e 48 7f 75 ff           llvm 62 61 7e 48 7f 75 ff
+agree        agree        {disp8} vmovdqa32 -64(%rbp), %zmm30              enc 62 61 7d 48 6f 75 ff           gnu 62 61 7d 48 6f 75 ff           llvm 62 61 7d 48 6f 75 ff
+agree        agree        {disp8} vmovdqa32 %zmm30, -64(%rbp)              enc 62 61 7d 48 7f 75 ff           gnu 62 61 7d 48 7f 75 ff           llvm 62 61 7d 48 7f 75 ff
+agree        agree        {disp8} vprord $7, -64(%rbp), %zmm30             enc 62 f1 0d 40 72 45 ff 07        gnu 62 f1 0d 40 72 45 ff 07        llvm 62 f1 0d 40 72 45 ff 07
+agree        agree        {disp8} vpsrld $7, -64(%rbp), %zmm30             enc 62 f1 0d 40 72 55 ff 07        gnu 62 f1 0d 40 72 55 ff 07        llvm 62 f1 0d 40 72 55 ff 07
+agree        agree        {disp8} vpternlogd $7, -64(%rbp), %zmm2, %zmm30  enc 62 63 6d 48 25 75 ff 07        gnu 62 63 6d 48 25 75 ff 07        llvm 62 63 6d 48 25 75 ff 07
+agree        agree        {disp8} vmovdqu32 -8192(%rsi), %zmm29            enc 62 61 7e 48 6f 6e 80           gnu 62 61 7e 48 6f 6e 80           llvm 62 61 7e 48 6f 6e 80
+agree        agree        {disp8} vmovdqu32 %zmm29, -8192(%rsi)            enc 62 61 7e 48 7f 6e 80           gnu 62 61 7e 48 7f 6e 80           llvm 62 61 7e 48 7f 6e 80
+agree        agree        {disp8} vmovdqa32 -8192(%rsi), %zmm29            enc 62 61 7d 48 6f 6e 80           gnu 62 61 7d 48 6f 6e 80           llvm 62 61 7d 48 6f 6e 80
+agree        agree        {disp8} vmovdqa32 %zmm29, -8192(%rsi)            enc 62 61 7d 48 7f 6e 80           gnu 62 61 7d 48 7f 6e 80           llvm 62 61 7d 48 7f 6e 80
+agree        agree        {disp8} vprord $7, -8192(%rsi), %zmm29           enc 62 f1 15 40 72 46 80 07        gnu 62 f1 15 40 72 46 80 07        llvm 62 f1 15 40 72 46 80 07
+agree        agree        {disp8} vpsrld $7, -8192(%rsi), %zmm29           enc 62 f1 15 40 72 56 80 07        gnu 62 f1 15 40 72 56 80 07        llvm 62 f1 15 40 72 56 80 07
+agree        agree        {disp8} vpternlogd $7, -8192(%rsi), %zmm2, %zmm29 enc 62 63 6d 48 25 6e 80 07        gnu 62 63 6d 48 25 6e 80 07        llvm 62 63 6d 48 25 6e 80 07
+agree        agree        {disp8} vmovdqu32 8128(%rdi), %zmm28             enc 62 61 7e 48 6f 67 7f           gnu 62 61 7e 48 6f 67 7f           llvm 62 61 7e 48 6f 67 7f
+agree        agree        {disp8} vmovdqu32 %zmm28, 8128(%rdi)             enc 62 61 7e 48 7f 67 7f           gnu 62 61 7e 48 7f 67 7f           llvm 62 61 7e 48 7f 67 7f
+agree        agree        {disp8} vmovdqa32 8128(%rdi), %zmm28             enc 62 61 7d 48 6f 67 7f           gnu 62 61 7d 48 6f 67 7f           llvm 62 61 7d 48 6f 67 7f
+agree        agree        {disp8} vmovdqa32 %zmm28, 8128(%rdi)             enc 62 61 7d 48 7f 67 7f           gnu 62 61 7d 48 7f 67 7f           llvm 62 61 7d 48 7f 67 7f
+agree        agree        {disp8} vprord $7, 8128(%rdi), %zmm28            enc 62 f1 1d 40 72 47 7f 07        gnu 62 f1 1d 40 72 47 7f 07        llvm 62 f1 1d 40 72 47 7f 07
+agree        agree        {disp8} vpsrld $7, 8128(%rdi), %zmm28            enc 62 f1 1d 40 72 57 7f 07        gnu 62 f1 1d 40 72 57 7f 07        llvm 62 f1 1d 40 72 57 7f 07
+agree        agree        {disp8} vpternlogd $7, 8128(%rdi), %zmm2, %zmm28 enc 62 63 6d 48 25 67 7f 07        gnu 62 63 6d 48 25 67 7f 07        llvm 62 63 6d 48 25 67 7f 07
+agree        agree        {disp8} vmovdqu32 320(%r8), %zmm27               enc 62 41 7e 48 6f 58 05           gnu 62 41 7e 48 6f 58 05           llvm 62 41 7e 48 6f 58 05
+agree        agree        {disp8} vmovdqu32 %zmm27, 320(%r8)               enc 62 41 7e 48 7f 58 05           gnu 62 41 7e 48 7f 58 05           llvm 62 41 7e 48 7f 58 05
+agree        agree        {disp8} vmovdqa32 320(%r8), %zmm27               enc 62 41 7d 48 6f 58 05           gnu 62 41 7d 48 6f 58 05           llvm 62 41 7d 48 6f 58 05
+agree        agree        {disp8} vmovdqa32 %zmm27, 320(%r8)               enc 62 41 7d 48 7f 58 05           gnu 62 41 7d 48 7f 58 05           llvm 62 41 7d 48 7f 58 05
+agree        agree        {disp8} vprord $7, 320(%r8), %zmm27              enc 62 d1 25 40 72 40 05 07        gnu 62 d1 25 40 72 40 05 07        llvm 62 d1 25 40 72 40 05 07
+agree        agree        {disp8} vpsrld $7, 320(%r8), %zmm27              enc 62 d1 25 40 72 50 05 07        gnu 62 d1 25 40 72 50 05 07        llvm 62 d1 25 40 72 50 05 07
+agree        agree        {disp8} vpternlogd $7, 320(%r8), %zmm2, %zmm27   enc 62 43 6d 48 25 58 05 07        gnu 62 43 6d 48 25 58 05 07        llvm 62 43 6d 48 25 58 05 07
+agree        agree        {disp32} vmovdqu32 64(%rdx), %zmm9               enc 62 71 7e 48 6f 8a 40 00 00 00  gnu 62 71 7e 48 6f 8a 40 00 00 00  llvm 62 71 7e 48 6f 8a 40 00 00 00
+agree        agree        {disp32} vmovdqu32 %zmm9, 64(%rdx)               enc 62 71 7e 48 7f 8a 40 00 00 00  gnu 62 71 7e 48 7f 8a 40 00 00 00  llvm 62 71 7e 48 7f 8a 40 00 00 00
+agree        agree        {disp32} vmovdqa32 64(%rdx), %zmm9               enc 62 71 7d 48 6f 8a 40 00 00 00  gnu 62 71 7d 48 6f 8a 40 00 00 00  llvm 62 71 7d 48 6f 8a 40 00 00 00
+agree        agree        {disp32} vmovdqa32 %zmm9, 64(%rdx)               enc 62 71 7d 48 7f 8a 40 00 00 00  gnu 62 71 7d 48 7f 8a 40 00 00 00  llvm 62 71 7d 48 7f 8a 40 00 00 00
+agree        agree        {disp32} vprord $7, 64(%rdx), %zmm9              enc 62 f1 35 48 72 82 40 00 00 00 07 gnu 62 f1 35 48 72 82 40 00 00 00 07 llvm 62 f1 35 48 72 82 40 00 00 00 07
+agree        agree        {disp32} vpsrld $7, 64(%rdx), %zmm9              enc 62 f1 35 48 72 92 40 00 00 00 07 gnu 62 f1 35 48 72 92 40 00 00 00 07 llvm 62 f1 35 48 72 92 40 00 00 00 07
+agree        agree        {disp32} vpternlogd $7, 64(%rdx), %zmm2, %zmm9   enc 62 73 6d 48 25 8a 40 00 00 00 07 gnu 62 73 6d 48 25 8a 40 00 00 00 07 llvm 62 73 6d 48 25 8a 40 00 00 00 07
+agree        agree        {disp32} vmovdqu32 -8192(%rdx), %zmm9            enc 62 71 7e 48 6f 8a 00 e0 ff ff  gnu 62 71 7e 48 6f 8a 00 e0 ff ff  llvm 62 71 7e 48 6f 8a 00 e0 ff ff
+agree        agree        {disp32} vmovdqu32 %zmm9, -8192(%rdx)            enc 62 71 7e 48 7f 8a 00 e0 ff ff  gnu 62 71 7e 48 7f 8a 00 e0 ff ff  llvm 62 71 7e 48 7f 8a 00 e0 ff ff
+agree        agree        {disp32} vmovdqa32 -8192(%rdx), %zmm9            enc 62 71 7d 48 6f 8a 00 e0 ff ff  gnu 62 71 7d 48 6f 8a 00 e0 ff ff  llvm 62 71 7d 48 6f 8a 00 e0 ff ff
+agree        agree        {disp32} vmovdqa32 %zmm9, -8192(%rdx)            enc 62 71 7d 48 7f 8a 00 e0 ff ff  gnu 62 71 7d 48 7f 8a 00 e0 ff ff  llvm 62 71 7d 48 7f 8a 00 e0 ff ff
+agree        agree        {disp32} vprord $7, -8192(%rdx), %zmm9           enc 62 f1 35 48 72 82 00 e0 ff ff 07 gnu 62 f1 35 48 72 82 00 e0 ff ff 07 llvm 62 f1 35 48 72 82 00 e0 ff ff 07
+agree        agree        {disp32} vpsrld $7, -8192(%rdx), %zmm9           enc 62 f1 35 48 72 92 00 e0 ff ff 07 gnu 62 f1 35 48 72 92 00 e0 ff ff 07 llvm 62 f1 35 48 72 92 00 e0 ff ff 07
+agree        agree        {disp32} vpternlogd $7, -8192(%rdx), %zmm2, %zmm9 enc 62 73 6d 48 25 8a 00 e0 ff ff 07 gnu 62 73 6d 48 25 8a 00 e0 ff ff 07 llvm 62 73 6d 48 25 8a 00 e0 ff ff 07
+agree        agree        vmovdqu32 64(%eax), %zmm20                       enc 67 62 e1 7e 48 6f 60 01        gnu 67 62 e1 7e 48 6f 60 01        llvm 67 62 e1 7e 48 6f 60 01
+agree        agree        vmovdqu32 %zmm20, 64(%eax)                       enc 67 62 e1 7e 48 7f 60 01        gnu 67 62 e1 7e 48 7f 60 01        llvm 67 62 e1 7e 48 7f 60 01
+agree        agree        vmovdqa32 64(%eax), %zmm20                       enc 67 62 e1 7d 48 6f 60 01        gnu 67 62 e1 7d 48 6f 60 01        llvm 67 62 e1 7d 48 6f 60 01
+agree        agree        vmovdqa32 %zmm20, 64(%eax)                       enc 67 62 e1 7d 48 7f 60 01        gnu 67 62 e1 7d 48 7f 60 01        llvm 67 62 e1 7d 48 7f 60 01
+agree        agree        vprord $9, 64(%eax), %zmm20                      enc 67 62 f1 5d 40 72 40 01 09     gnu 67 62 f1 5d 40 72 40 01 09     llvm 67 62 f1 5d 40 72 40 01 09
+agree        agree        vpsrld $9, 64(%eax), %zmm20                      enc 67 62 f1 5d 40 72 50 01 09     gnu 67 62 f1 5d 40 72 50 01 09     llvm 67 62 f1 5d 40 72 50 01 09
+agree        agree        vpternlogd $9, 64(%eax), %zmm3, %zmm20           enc 67 62 e3 65 48 25 60 01 09     gnu 67 62 e3 65 48 25 60 01 09     llvm 67 62 e3 65 48 25 60 01 09
+agree        agree        vmovdqu32 (%r13d), %zmm21                        enc 67 62 c1 7e 48 6f 6d 00        gnu 67 62 c1 7e 48 6f 6d 00        llvm 67 62 c1 7e 48 6f 6d 00
+agree        agree        vmovdqu32 %zmm21, (%r13d)                        enc 67 62 c1 7e 48 7f 6d 00        gnu 67 62 c1 7e 48 7f 6d 00        llvm 67 62 c1 7e 48 7f 6d 00
+agree        agree        vmovdqa32 (%r13d), %zmm21                        enc 67 62 c1 7d 48 6f 6d 00        gnu 67 62 c1 7d 48 6f 6d 00        llvm 67 62 c1 7d 48 6f 6d 00
+agree        agree        vmovdqa32 %zmm21, (%r13d)                        enc 67 62 c1 7d 48 7f 6d 00        gnu 67 62 c1 7d 48 7f 6d 00        llvm 67 62 c1 7d 48 7f 6d 00
+agree        agree        vprord $9, (%r13d), %zmm21                       enc 67 62 d1 55 40 72 45 00 09     gnu 67 62 d1 55 40 72 45 00 09     llvm 67 62 d1 55 40 72 45 00 09
+agree        agree        vpsrld $9, (%r13d), %zmm21                       enc 67 62 d1 55 40 72 55 00 09     gnu 67 62 d1 55 40 72 55 00 09     llvm 67 62 d1 55 40 72 55 00 09
+agree        agree        vpternlogd $9, (%r13d), %zmm3, %zmm21            enc 67 62 c3 65 48 25 6d 00 09     gnu 67 62 c3 65 48 25 6d 00 09     llvm 67 62 c3 65 48 25 6d 00 09
+agree        agree        vmovdqu32 -8192(%esp,%r10d,4), %zmm22            enc 67 62 a1 7e 48 6f 74 94 80     gnu 67 62 a1 7e 48 6f 74 94 80     llvm 67 62 a1 7e 48 6f 74 94 80
+agree        agree        vmovdqu32 %zmm22, -8192(%esp,%r10d,4)            enc 67 62 a1 7e 48 7f 74 94 80     gnu 67 62 a1 7e 48 7f 74 94 80     llvm 67 62 a1 7e 48 7f 74 94 80
+agree        agree        vmovdqa32 -8192(%esp,%r10d,4), %zmm22            enc 67 62 a1 7d 48 6f 74 94 80     gnu 67 62 a1 7d 48 6f 74 94 80     llvm 67 62 a1 7d 48 6f 74 94 80
+agree        agree        vmovdqa32 %zmm22, -8192(%esp,%r10d,4)            enc 67 62 a1 7d 48 7f 74 94 80     gnu 67 62 a1 7d 48 7f 74 94 80     llvm 67 62 a1 7d 48 7f 74 94 80
+agree        agree        vprord $9, -8192(%esp,%r10d,4), %zmm22           enc 67 62 b1 4d 40 72 44 94 80 09  gnu 67 62 b1 4d 40 72 44 94 80 09  llvm 67 62 b1 4d 40 72 44 94 80 09
+agree        agree        vpsrld $9, -8192(%esp,%r10d,4), %zmm22           enc 67 62 b1 4d 40 72 54 94 80 09  gnu 67 62 b1 4d 40 72 54 94 80 09  llvm 67 62 b1 4d 40 72 54 94 80 09
+agree        agree        vpternlogd $9, -8192(%esp,%r10d,4), %zmm3, %zmm22 enc 67 62 a3 65 48 25 74 94 80 09  gnu 67 62 a3 65 48 25 74 94 80 09  llvm 67 62 a3 65 48 25 74 94 80 09
+agree        agree        vmovdqu32 68(%ebx), %zmm23                       enc 67 62 e1 7e 48 6f bb 44 00 00 00 gnu 67 62 e1 7e 48 6f bb 44 00 00 00 llvm 67 62 e1 7e 48 6f bb 44 00 00 00
+agree        agree        vmovdqu32 %zmm23, 68(%ebx)                       enc 67 62 e1 7e 48 7f bb 44 00 00 00 gnu 67 62 e1 7e 48 7f bb 44 00 00 00 llvm 67 62 e1 7e 48 7f bb 44 00 00 00
+agree        agree        vmovdqa32 68(%ebx), %zmm23                       enc 67 62 e1 7d 48 6f bb 44 00 00 00 gnu 67 62 e1 7d 48 6f bb 44 00 00 00 llvm 67 62 e1 7d 48 6f bb 44 00 00 00
+agree        agree        vmovdqa32 %zmm23, 68(%ebx)                       enc 67 62 e1 7d 48 7f bb 44 00 00 00 gnu 67 62 e1 7d 48 7f bb 44 00 00 00 llvm 67 62 e1 7d 48 7f bb 44 00 00 00
+agree        agree        vprord $9, 68(%ebx), %zmm23                      enc 67 62 f1 45 40 72 83 44 00 00 00 09 gnu 67 62 f1 45 40 72 83 44 00 00 00 09 llvm 67 62 f1 45 40 72 83 44 00 00 00 09
+agree        agree        vpsrld $9, 68(%ebx), %zmm23                      enc 67 62 f1 45 40 72 93 44 00 00 00 09 gnu 67 62 f1 45 40 72 93 44 00 00 00 09 llvm 67 62 f1 45 40 72 93 44 00 00 00 09
+agree        agree        vpternlogd $9, 68(%ebx), %zmm3, %zmm23           enc 67 62 e3 65 48 25 bb 44 00 00 00 09 gnu 67 62 e3 65 48 25 bb 44 00 00 00 09 llvm 67 62 e3 65 48 25 bb 44 00 00 00 09
+rows: 1092
+gnu {'agree': 1092}
+llvm {'agree': 1092}

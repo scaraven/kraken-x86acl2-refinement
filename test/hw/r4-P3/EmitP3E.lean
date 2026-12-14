@@ -15,8 +15,10 @@ The harness of `EmitP3.lean` (same start state, data region, operand shapes, out
 * probes (every tenth case): `vmovdqa32` misaligned (`mis`): for 32- and 64-byte forms half of
   the probes are 16-byte aligned but not aligned to the access size, the others odd; `vmovdqu32`
   straddling the region's end into the unmapped page (`end`).
-The encoder always gives these forms a 32-bit displacement after a base register
-(`Enc.evexMemForms`), so the `d8` shapes test `disp32` too. Run from the repository root:
+When this file was written the encoder gave these forms a 32-bit displacement after a base
+register; it now gives the scaled 8-bit displacement (`disp8*N`) when the displacement is a
+multiple of the access size N in -128·N..127·N, so some `d8` cases have ModRM.mod = 01
+(`test/hw/disp8n/` aims at those). Run from the repository root:
 
   HW_PER=1000 timeout 3600 lake env lean test/hw/r4-P3/EmitP3E.lean > WORK/cases.tsv
 -/

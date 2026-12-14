@@ -1,0 +1,25 @@
+# Reruns after the disp8*N change (AMD EPYC 9254, this CPU), from the repository root
+
+## test/hw/r4-P3/run_p3e.sh WORK > NEW; diff test/hw/r4-P3/run_p3e.out NEW
+(no difference)
+## python3 -I test/hw/disp8n/coverage.py WORK/cases.tsv (first and last lines)
+# coverage: form N cases mod0 mod1 mod2 mod1-in mod1-nonzero mod1-neg mod1--128 mod1-127 mod1-sib
+TOTAL                       12000   5830    216   5954    216     43     19      0      0      5
+
+## test/hw/r4-P3/run_p3i.sh WORK > NEW; diff test/hw/r4-P3/run_p3i.out NEW
+(no difference)
+## python3 -I test/hw/disp8n/coverage.py WORK/cases.tsv (first and last lines)
+# coverage: form N cases mod0 mod1 mod2 mod1-in mod1-nonzero mod1-neg mod1--128 mod1-127 mod1-sib
+TOTAL                        9000   4365    175   4460    175     34     20      0      0      3
+
+## python3 -I test/genc/r4-P3/check.py WORK  > NEW; diff test/genc/r4-P3/check.out NEW
+(no difference)
+
+## python3 -I test/genc/r4-P3/check.py WORK RowsE.lean > NEW; diff test/genc/r4-P3/checkE.out NEW
+(no difference)
+
+## python3 -I test/genc/r4-P3/check.py WORK RowsI.lean > NEW; diff test/genc/r4-P3/checkI.out NEW
+(no difference)
+
+## python3 -I test/genc/u2/check.py WORK > NEW; diff test/genc/u2/check.out NEW
+(no difference)
