@@ -209,7 +209,7 @@ What the theorem relies on (line numbers and call paths: REFERENCE.md §1.2):
   model store never fails.
 - **The step** `x86_fetch_decode_execute` is a no-op if `ms` or `fault` is set; otherwise it
   fetches byte by byte and dispatches through `one_byte_opcode_execute` (381,796 term nodes).
-- **Canonicity.** `add_to_iptr` and `add_to_sptr` model-error on a non-canonical next RIP or new
+- **Instruction and stack pointer** (canonicity). `add_to_iptr` and `add_to_sptr` model-error on a non-canonical next RIP or new
   RSP (for RSP this is **stricter than hardware**, §7 I-1); RET, indirect CALL and jumps fault on
   a non-canonical target.
 - **Memory keying.** In app-view the key of byte `a + offset` is **`(a + offset) mod 2^48`**.
@@ -752,14 +752,11 @@ included) and after the last one. Then:
   the whole run. Admissible environments include the identity (`envOK_id`) and one that writes
   0xFF at every clobberable key (`envFF_ok`; it writes every mapped one, `envFF_at`).
 
-**Proved** (each theorem, and the witnesses: REFERENCE.md §3.9).
-`refinementSig_of_stepSim : StepSimFor E S → RefinementSigFor W E S` for every `W`;
-`RefinementSigFor 0 E S` implies `RefinementFor E S`; and the new Kraken obligation implies the
-old one (`eventually_step1C_of_step1H`), so it is strictly an extra obligation for leanVM.
-**Non-vacuity.** A store and reload at `D(%rsp)` with `D = -8` (inside the red zone) is safe for
-every `W < 2^64 - 127` (tight); with `D = -200` (below it) the program satisfies the plain
-`Eventually step1C` and `step1H W` for `W < 65`, and fails `step1H W` for every `W ≥ 65` (exact for
-this program).
+**Proved, and non-vacuity** (the theorems and the red-zone witness program: REFERENCE.md §3.9).
+`RefinementSigFor W E S` follows from `step_sim` for every `W`, implies `RefinementFor E S` at
+`W = 0`, and its Kraken obligation implies the old one, so it is strictly an extra obligation for
+leanVM. A store below the red zone is accepted by the plain statement and refuted by
+`step1H W` from `W = 65` on; one inside it is safe for every `W < 2^64 - 127`.
 
 **Choosing `W`.** `W` is a parameter. A Linux x86-64 signal frame (`ucontext`, `siginfo`, and the
 XSAVE area, which grows with AVX-512; sizes not measured here) is a few KB, and `sigaltstack` removes the frame
@@ -902,14 +899,10 @@ encoder, checked by G-enc and not assumed.
 - `.nopalign a pad` occupies `alignGap a addr = (-addr) mod a` bytes. When that is 0, `Encodable`
   fails: see D-B (unchanged).
 - **Padding convention (I-4).** The verified encoder emits `alignPad pad (alignGap a addr)`
-  (`KrakenRefinement/Statement/Align.lean`), a transcription of what GNU `as` 2.42 emits after an
-  instruction: NOPs, or from 88 bytes on a `jmp` over a NOP fill; a fill byte whose low byte is not
-  0x90 is repeated. `pad` is the fill byte, not a max-skip bound. 1,222 `#guard`s check it against
-  GNU `as` output (`issues/3-nopalign-fill/AlignGas.lean`). **In scope of the design:**
-  `pad ∈ {none, some 0x90}`; only `none` is in a proved set (`S_nopAlign`). **Out of scope:** every
-  other `pad`, `some 0x190` included (I-4). After a data directive GNU `as` emits one `90` and then
-  the NOP fill of the rest; that variant is left to the hints, and G-enc must cover it. The
-  definitions and the guard ranges: REFERENCE.md §4.3.
+  (`KrakenRefinement/Statement/Align.lean`), what GNU `as` 2.42 emits; `pad` is the fill byte.
+  In scope: `pad ∈ {none, some 0x90}`, only `none` in a proved set (`S_nopAlign`); every other
+  `pad` is out of scope (I-4). The definitions, the 1,222 `#guard`s against GNU `as`, and the
+  variant after a data directive that G-enc must cover: REFERENCE.md §4.3.
 
 ### 4.4 The hand-written Sail layer, versioning, and the model test gates
 
@@ -1152,12 +1145,8 @@ its `UserMode64` was the per-bit check (`satisfiability/XDriver.lean:137-150`). 
 the literal `userInit` at CPL 3 (§3.3), `Frame`, `SameDom`, or `CodeFits`' one-past-the-end
 canonicity. The rerun on the fork and the v4.36 package with the round-1 R is §5.6.
 
-**What was run, and the results** (detail: REFERENCE.md §5.5). 22 programs (16 Kraken examples,
-`flags_mix`, and 5 functions cut from the leanVM corpus, among them `keccak_f`), each from one
-related start state. R held at every Kraken step boundary; 6,457 Kraken steps against 6,462 x86isa
-steps, 0 mismatches, 0 x86isa errors; every final state met a postcondition computed
-independently in Python; `checkR` reported each of 27 single-clause mutations. A single start
-state cannot tell similar instructions apart: `xor` patched to `add` in `swap` was not caught.
+**What was run, and the results:** REFERENCE.md §5.5 (22 programs, one start state each; R held
+at every Kraken step, 0 mismatches; a single start state cannot tell similar instructions apart).
 
 **Caveats (all must be kept in mind when quoting the above):**
 1. It used **upstream Kraken `566929d1`** (nightly-2026-09-21) and the v4.29 model checkout, not
@@ -1175,13 +1164,9 @@ state cannot tell similar instructions apart: `xor` patched to `add` in `swap` w
 8. **Round-0 R only**: CPL 0 per-bit mode clause, no `Frame`/`SameDom`/one-past-end check (see
    above).
 
-**What was hard** (each now a known part of the witness, G2/G3; detail: REFERENCE.md §5.5): rodata
-is both directives and `dmem`, and R does not tie the two (the loader's job, which Kraken's own
-`p7_correct` assumes); the red zone must be mapped; the return address must be in `dmem`,
-canonical, outside code and never fetched; rsp alignment and DF = 0 come from the calling
-convention; Kraken prints `nop n`, which GNU `as` reads as an 8-byte `nopl`, so the encoder must
-follow Kraken's semantics of `nop n`, not its printer (§4.3); and `memKey` is injective on
-canonical addresses, which is why R requires a canonical `dmem`.
+**What was hard** (each now a known part of the witness, G2/G3): REFERENCE.md §5.5. Two points
+shaped the design: R does not tie rodata in `dmem` to the directive bytes (the loader's job), and
+the encoder must follow Kraken's semantics of `nop n`, not its printer (§4.3).
 
 **Next steps from round 1:** items 1–4 (port to the fork and v4.36, random start states,
 non-canonical-return test, literal `userInit` with `Frame`/`SameDom`) are **done** in §5.6.
@@ -1194,17 +1179,10 @@ The round-2 harness and results are committed in `kraken-refinement` `1e2022c`; 
 is in `doc/evidence/`. (Round 4 note: run with the round-3 pin, CR4 = `0x620`, not repeated with
 the current one; see the note at the start of §5.5.)
 
-**Setup and results** (detail: REFERENCE.md §5.6). One Lean process on the fork `6930e39c` and
-the vendored v4.36 model; σ₀ is the literal `userInit` (§3.3) plus the R-named values; Kraken
-`undefined` is resolved by search (§5.3); three choice sources (`trivial`, `ones`, seeded
-`random`); 20 random start states per small program. **The checker is an independent hand
-transcription** (reviews G-2, H-2): `Lockstep.lean` re-defines `memKey`, `tracked`, `flagMask`,
-`csAttr`, `userInit`, `Canonical`, `checkR` and `checkFrame` instead of importing
-`KrakenRefinement.Statement`, and there is no `check = true → R` lemma (the fix is the §5.3
-checker task). Its σ₀ also loads the data-directive bytes. On the 25 real programs: 524 runs,
-138,033 Kraken against 138,148 model steps; R, `Frame`, `SameDom` and `CanonSucc` held at every
-step, and all 524 Python postconditions held. The 3 deliberate tests (I-1 twice, C-10; 9 runs)
-behaved as predicted.
+**Setup and results:** REFERENCE.md §5.6 (the fork and the vendored v4.36 model, the literal
+`userInit`, three choice sources, random start states; 524 runs on 25 real programs, R, `Frame`,
+`SameDom` and `CanonSucc` at every step). **The checker is an independent hand transcription**
+(reviews G-2, H-2), with no `check = true → R` lemma (the fix is the §5.3 checker task).
 
 **Findings that change the design:**
 1. **`∀ [SailChoice]` is load-bearing.** A Kraken that fixes every `undefined` to 0 passes every
@@ -1589,8 +1567,9 @@ The leanXMSS headlines (§6.7) cover exactly the forms leanXMSS uses. Four exten
 the proved instruction set, and the Kraken pin moved from leanVM's fork to upstream (§6.2). This
 section states the design those rounds share and every decision they took, with its reason and
 the rejected alternative. What each round and stage proved is in `doc/RESULTS.md`; the stage
-records are in `doc/design/` (EXTEND-ABC for round 1, EXTEND-2, EXTEND-3, EXTEND-4) and the port's
-statement-by-statement record is `doc/PORT-KRAKEN-MAIN.md`.
+records are in `doc/design/` (EXTEND-ABC for round 1, EXTEND-2, EXTEND-3, EXTEND-4). The port is
+described in `doc/PORT-KRAKEN-MAIN.md`; its statement-by-statement record (old and new text of
+every changed statement) is `doc/evidence/port-statements.md`.
 
 ### 10.1 Statements: grow the set, not the hypotheses
 
