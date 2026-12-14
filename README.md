@@ -3,25 +3,20 @@
 This repository proves in Lean that [Kraken](https://github.com/AeneasVerif/kraken)'s x86-64
 semantics is *sound* with respect to the ACL2
 [x86isa](https://github.com/acl2/acl2/tree/master/books/projects/x86isa) model: whatever Kraken
-proves a program eventually reaches, the x86isa model also reaches, without faulting.
-
-Kraken's x64 semantics is written by hand, to be fast to test and pleasant to prove against.
-x86isa is an older, independently written and widely validated model of the ISA. Both are built
-into one Lean project, so Kraken's semantics becomes something checked against a model rather
-than something trusted.
+proves a program eventually reaches, the x86isa model also reaches, without faulting. Kraken's
+semantics is written by hand, to be fast to test and pleasant to prove against; x86isa is an
+older, independently written and widely validated model. With both in one Lean project, Kraken's
+semantics is checked against a model rather than trusted.
 
 The target programs are leanVM's leanXMSS signature verifier
-([leanVM PR #990](https://github.com/leanEthereum/leanVM/pull/990)), in two generations:
+([leanVM PR #990](https://github.com/leanEthereum/leanVM/pull/990)) at commit ae850bda (eight
+functions, 1,819 instructions) and at the PR's later head 3a2085219b (six functions, 1,624
+instructions; leanVM's proofs are composed with the refinement at this generation).
 
-- commit ae850bda: eight x86-64 functions, 1,819 instructions, 50 mnemonics;
-- the PR's later head 3a2085219b: six functions, 1,624 instructions (wots_leaf and
-  LayerSignature::read are inlined into xmss_verify; the five callees are unchanged). leanVM's
-  proofs are composed with the refinement at this generation.
-
-The documentation was written with Claude (Anthropic) under the direction of the repository's
-author. Every stage of the proof work was implemented by one agent and reviewed adversarially by
-separate agents; the reviews are in `doc/evidence/REVIEW-*.md` and the stage records in
-`doc/design/`.
+This project, its code and its documentation, was developed with Claude Code (Claude Opus 5.5,
+Anthropic) under the direction of the repository's author. Every stage went through
+implementation, adversarial review by separate agents, and fix rounds; the reviews are in
+`doc/evidence/REVIEW-*.md` and the stage records in `doc/design/`.
 
 ## What is proved
 
@@ -33,151 +28,97 @@ def RefinementFor (E : Encoder) (S : Instr → Prop) : Prop :=
     ProgIn S Host.prog → Encodable E hints → R E hints s σ → Eventually step1C post s →
     ∃ n σ' s', runN n σ = some σ' ∧ post s' ∧ R E hints s' σ' ∧ Frame s σ σ' ∧ SameDom s s'
 
-theorem headline : RefinementFor Enc.enc S_xmss
+theorem headline      : RefinementFor Enc.enc S_xmss           -- every form of the ae850bda programs
+theorem headline_990  : RefinementFor Enc.enc S_xmss3a20       -- S_xmss ∨ MovMI32, for 3a2085219b
+theorem headline_ext  : RefinementFor Enc.enc S_ext            -- scalar extension
+theorem headline_extX : RefinementFor Enc.encX S_extX          -- plus legacy SSE and VEX
+theorem headline_extM : RefinementForM Enc.encX (S_extX ∨ S_D) -- plus hand-written semantics
 ```
 
 In words: take any code layout, any source of the model's nondeterministic choices, and a Kraken
-state `s` and model state `σ` that agree (`R`: same registers, flags, pc and data memory, with
-the model's memory holding the encoder's bytes for every instruction). If Kraken proves that a
-run from `s` eventually reaches a state satisfying `post`, then the model runs `n` steps without
-a fault to a state that agrees with a Kraken state satisfying `post`. Along the way it touches
-only data memory and the tracked registers and flags.
+state `s` and model state `σ` that agree (`R`: same registers, flags, pc and data memory, with the
+model's memory holding the encoder's bytes for every instruction). If Kraken proves that a run
+from `s` eventually reaches a state satisfying `post`, the model runs `n` steps without a fault to
+a state that agrees with a Kraken state satisfying `post`, touching only data memory and the
+tracked registers and flags. `R` also pins the model's control state to the one a Linux user
+process runs under on the reference host (AMD EPYC 9254): 64-bit mode at CPL 3, alignment checking
+off, CR0 = `0x80050033`, CR4 = `0x40620`, XCR0 = `0x2E7`. Another XCR0 is another instance, which
+the theorems do not cover (DESIGN §3.3).
 
-`R` also fixes the model's control state to the one a Linux user process runs under on the
-reference host (AMD EPYC 9254): 64-bit mode at CPL 3, alignment checking off, CR0 = `0x80050033`,
-CR4 = `0x40620` (PAE, OSFXSR, OSXMMEXCPT, OSXSAVE) and XCR0 = `0x2E7` (as `xgetbv` reports there).
-A host whose kernel enables other state (another XCR0) is another instance, which the theorems do
-not cover ([doc/DESIGN.md](doc/DESIGN.md) §3.3).
+- The encoders `Enc.enc` and `Enc.encX` are verified: they are part of the statement.
+- `headline_six` and `headline_990_verify` discharge the program and encoder premises at the
+  functions' ELF addresses; `headline_start` and `headline_990_start` show the start relation is
+  satisfiable. `headline_step1`, `headline_990_step1`, `headline_ret` and `headline_990_ret` take
+  Kraken's own `step1` in place of `step1C` for programs that pass a kernel-checked stack
+  discipline; `headline_sig` covers code interrupted by a signal handler (DESIGN §3.9).
+- `S_ext` adds the scalar ALU, carry, shift, rotate, bit-test, bit-count, string, `xchg`,
+  `push`/`pop`, move and multiply families at 8 to 64 bits, most with memory operands at address
+  sizes 64 and 32; a few memory operand kinds are still out (for example `btc [m], r` has only a
+  register base at address size 64; the gaps are listed per round in doc/RESULTS.md). `S_D` holds 57 cells the
+  model cannot execute (`pshufb`, `palignr`, `pblendw`, SHA, VEX `vmovd`/`vmovq`, EVEX), proved
+  against `xstepM`: the model's step, or a transcription of the Intel SDM where the model fails.
+- Of the 216 forms planned in the first extension round all are proved, and of the 269 further
+  cells it listed one is left (`bswap r16`, which Kraken leaves undefined). The original headlines
+  are derived from the extended ones; `RefinementFor` gained no hypothesis.
+- `compose/` (a separate package) composed leanVM's `verify_correct` and five callee contracts at
+  3a2085219b with `headline_990_ret` ([doc/evidence/compose.md](doc/evidence/compose.md)). It is
+  parked: it pins leanVM's fork `kevaundray/kraken@6930e39c`, while this package pins upstream.
+- Every headline theorem depends only on `propext`, `Classical.choice` and `Quot.sound`.
 
-- `S_xmss` covers every instruction form of the ae850bda programs (a kernel-checked census).
-  `headline_990 : RefinementFor Enc.enc S_xmss3a20`, with `S_xmss3a20 = S_xmss ∨ MovMI32`, is the
-  same theorem for 3a2085219b, which adds one form (`movl $imm32, disp(%rsp)`).
-- The encoder `Enc.enc` is verified: it is part of the statement and is not trusted.
-- `headline_six` discharges the program and encoder premises for six ae850bda functions at their
-  addresses in a stand-in ELF; `headline_990_verify` does so at 3a2085219b for `verifyHost`
-  (xmss_verify and its five callees) in the ELF that leanVM's own recipe links.
-- `headline_start` and `headline_990_start` show that the start relation is satisfiable, on six
-  start states each, with a stack, the GOT and `.rodata`.
-- `headline_step1` and `headline_990_step1` (and their `Spec`-shaped corollaries `headline_ret`,
-  `headline_990_ret`) take Kraken's own `step1` in place of `step1C`, for programs that pass a
-  kernel-checked stack discipline.
-- `headline_sig` is a variant for code that may be interrupted by a signal handler (the red zone,
-  DESIGN §3.9).
-- Every headline theorem depends only on `propext`, `Classical.choice` and `Quot.sound`. There is
-  no `sorry`, `native_decide`, `bv_decide`, `implemented_by` or new axiom.
-
-### The extended instruction set
-
-`S_xmss` is exactly what leanXMSS uses. Four extension rounds proved much more of Kraken's
-instruction set, so that the refinement stays usable when leanVM's code or compiler flags change:
-
-```lean
-theorem headline_ext  : RefinementFor Enc.enc S_ext       -- scalar forms
-theorem headline_extX : RefinementFor Enc.encX S_extX     -- plus legacy SSE and VEX forms
-theorem headline_extM : RefinementForM Enc.encX (S_extX ∨ S_D)  -- plus hand-written semantics
-```
-
-- `S_ext` adds scalar forms to `S_xmss3a20`: the ALU, carry, shift, rotate, bit-test,
-  bit-count, string, `xchg`, `push`/`pop`, move and multiply families at 8 to 64 bits, with
-  memory operands at every address-size-64 operand and most address-size-32 ones.
-- `S_extX` adds legacy SSE and VEX forms under `Enc.encX`, a verified encoder that equals
-  `Enc.enc` on every other instruction, so a program may mix scalar and vector instructions.
-- The x86isa model has no semantics for some instructions Kraken has (`pshufb`, `palignr`,
-  `pblendw`, the SHA instructions, VEX `vmovd`/`vmovq`, every EVEX form). `S_D` holds 57 such
-  cells, proved against `xstepM`: the model's step, or a transcription of the Intel SDM where the
-  model fails.
-- `S_ext` and `S_extX` also have step1 forms (`headline_ext_step1X`, `headline_extX_step1X`).
-  The original theorems are re-derived from the extended ones; `RefinementFor` gained no
-  hypothesis.
-- All 216 forms of the first round's plan are proved, and of the 269 further cells it listed one
-  is left: `bswap r16`, which Kraken leaves undefined. Every stage that added forms has a
-  kernel-checked witness program, and 101,078 one-instruction hardware vectors (3,786, 12,515,
-  36,098 and 48,679 by round) run the new forms on the CPU against Kraken and, for almost all,
-  the model or `xstepM`.
-
-Round by round, with every stage, count and gap: [doc/RESULTS.md](doc/RESULTS.md).
-
-### Composition with leanVM (parked)
-
-`compose/` (a separate Lake package) composed leanVM's `verify_correct` and its five callee
-contracts at 3a2085219b with `headline_990_ret`, so that they hold on the x86isa model
-([doc/evidence/compose.md](doc/evidence/compose.md)). It is parked: leanVM's proofs are written
-against the fork `kevaundray/kraken@6930e39c`, which `compose/` still pins, while this package
-now pins upstream Kraken. It is revived when leanVM moves to upstream Kraken.
+Round by round (Rounds 1-4), with every stage, count and gap: [doc/RESULTS.md](doc/RESULTS.md).
 
 ## Design
 
-Refinement, not bisimulation: Kraken may be stricter than the hardware but must never promise
-what the hardware does not do, and one Kraken step is matched by `n` model steps. Kraken is
-imported, never copied, so the theorem is about Kraken's own `step1`, `MachineState` and `Instr`.
-The model is generated (ACL2 → Sail → Lean by
-[sail-x86-from-acl2](https://github.com/rems-project/sail-x86-from-acl2), post-processed by
-`scripts/postprocess_model.py`) and generic over its nondeterministic choices. A verified encoder
-bridges Kraken's instructions and the model's bytes; layouts are hypotheses (`Encodable`). Proofs
-go instruction by instruction (`InstrSimFor`: the 73 forms of `S_xmss`, then each extension
-batch), in small separately built modules that keep the model's large dispatch functions out of
-any single elaboration, and lift to refinement. Every decision and its reason: [doc/DESIGN.md](doc/DESIGN.md) §8.
+Refinement, not bisimulation: Kraken may be stricter than the hardware but must never promise what
+the hardware does not do, and one Kraken step is matched by `n` model steps. Kraken is imported,
+never copied, so the theorem is about Kraken's own `step1`, `MachineState` and `Instr`. The model is
+generated (ACL2 → Sail → Lean by [sail-x86-from-acl2](https://github.com/rems-project/sail-x86-from-acl2),
+post-processed by `scripts/postprocess_model.py`) and generic over its nondeterministic choices.
+Layouts are hypotheses (`Encodable`). Proofs go instruction by instruction (`InstrSimFor`: the 73
+forms of `S_xmss`, then each extension batch) in small, separately built modules, and lift to
+refinement. Every decision and its reason: DESIGN §8 and §10.
 
 ## What is not covered
 
-- **The `step1C` premise.** `step1C` also requires every successor to have a canonical pc and
-  rsp, which Kraken does not check (I-1a). The step1 theorems remove this for programs that pass
-  the stack discipline (all ae850bda and 3a2085219b functions do), but they need a start state
-  with a mapped stack and an address-space margin, and a postcondition with a canonical pc and
-  rsp. leanVM's preconditions do not imply the margin or a canonical return address, so they are
-  hypotheses of the composed theorems.
-- **xmss_verify and wots_leaf at ae850bda** (784 instructions) are in `S_xmss`, but no layout at
-  their ELF addresses is `Encodable`, because leanVM's ELF witness drifts after an empty
-  alignment (I-2). `headline_i2` states the gap. It does not arise at 3a2085219b.
-- **Two ELFs.** The ae850bda results use a stand-in ELF that this project assembled and linked
-  from leanVM's assembly text, because leanVM ships no binary. The 3a2085219b results use the ELF
-  that leanVM's link recipe builds, run here with the clang 23.1.1 bundled with Lean v4.36.0;
-  whether leanVM's CI uses another clang is not known.
-- **No real process image.** The composed theorems' start states are synthetic (a hand-placed
-  stack and argument buffer, no loader or `_start`) and cover one layout. There is no start
-  state for Hasher::update and Hasher::finalize, and `verify_reached`'s verdict on its all-zero
-  inputs is not evaluated.
-- **Model scope.** The statement is about a sequential 64-bit user-mode process: no paging, page
-  permissions, interrupts or system state, signals only in `headline_sig`, and no instruction
-  outside the proved sets (no SSE floating point). The vendored model itself does not implement
-  AVX-512, `vmovd`/`vmovq`, or the legacy three-byte maps apart from MOVBE, ADCX and ADOX; only
-  `headline_extM` covers such forms. Places where Kraken is stricter than the hardware
-  (completeness) are not studied.
+- **The `step1C` premise.** `step1C` also requires a canonical pc and rsp in every successor, which
+  Kraken does not check (I-1a). The step1 theorems remove it for programs that pass the stack
+  discipline, but need a mapped stack, an address-space margin and a canonical return address,
+  which leanVM's preconditions do not imply.
+- **xmss_verify and wots_leaf at ae850bda** are in `S_xmss`, but no layout at their ELF addresses
+  is `Encodable` (I-2, `headline_i2`). This does not arise at 3a2085219b.
+- **End-to-end limits.** The ae850bda ELF is a stand-in this project linked; the composed start
+  states are synthetic; there is no image loader (doc/RESULTS.md, "Limits of the end-to-end results").
+- **Model scope.** A sequential 64-bit user-mode process: no paging, interrupts or system state,
+  signals only in `headline_sig`, no instruction outside the proved sets (no SSE floating point).
+  Where Kraken is stricter than the hardware (completeness) is not studied.
 
 ## What is trusted
 
-- **The model translation.** The ACL2 → Sail → Lean translation of x86isa is trusted. I-6 to I-9
-  show it can be wrong. Forms where it was known to be wrong were kept out of the proved sets
-  until fixed (I-6, I-7 by the pinned translator patch; I-8 by lean-sail's fix); I-9 concerns only
-  inputs where Kraken has no step. The translator and its patch are pinned in `vendor/translator/`,
-  and `scripts/regen-model.sh` reproduces the model byte for byte. Other wrong forms may remain.
-- **The hand-written semantics**, for `headline_extM` only: the SDM transcription in
-  `KrakenRefinement/Manual/`, used where the model fails. It is tested, not proved: against an
-  independent Python transcription (register forms only), the CPU, Kraken and the FIPS 180-4
-  SHA-256 known answers.
-- **The statement.** `R`, `Frame`, `step1C`, `runN`, `Canonical` and the idealised process in
-  `KrakenRefinement/Statement/`, and `DomMargin` (`KrakenRefinement/Lift/Step1.lean`).
-- **leanVM's statements**, for the composed theorems: `Spec`, the `Pre`/`Post` predicates,
-  `verify_correct`'s hypotheses and `LeanXmss.verifyWithKeccak`.
-- **The ELF facts**: the stand-in ELF's recipe (`vendor/leanxmss/LeanXmssElf/PROVENANCE`); for
-  `verifyHost`, that `scripts/leanvm-elf.sh` runs leanVM's recipe, llvm-objdump's bytes and
-  boundaries, and `scripts/import-leanxmss.py --gen 3a20`'s transcription of them
-  ([doc/evidence/claimE.md](doc/evidence/claimE.md)).
-- **leanVM's and mathlib's prebuilt `.olean` files**, which `compose/` imports from a leanVM
-  checkout built elsewhere; its build does not re-check those proofs in the kernel.
-- **CPU features.** The model reports every CPUID feature present. Programs using forms of the
-  extended sets that need a feature (BMI1, LZCNT, POPCNT, BMI2, ADX; for `headline_extM` also
-  those of `features_extM`) are covered only on a CPU that has it, and the `bsr` forms only where
-  a zero source leaves the destination unchanged. `KrakenRefinement/Features/` proves which
-  features each set can need (DESIGN §3.8).
-- **The Lean kernel**, including its evaluation in `decide +kernel`.
-
-Kraken's interpreters, the encoder and this project's proofs are checked, not trusted.
+- **The model translation** (ACL2 → Sail → Lean). I-6 to I-9 show it can be wrong; forms where it
+  was known to be wrong stayed out of the proved sets until fixed. The translator and its patch
+  are pinned in `vendor/translator/`, and `scripts/regen-model.sh` reproduces the model byte for byte.
+- **The hand-written semantics** in `KrakenRefinement/Manual/`, for `headline_extM` only: tested
+  against an independent Python transcription, the CPU, Kraken and FIPS 180-4 known answers.
+- **The statement**: `R`, `Frame`, `step1C`, `runN`, `Canonical` and the idealised process in
+  `KrakenRefinement/Statement/`, and `DomMargin` (`Lift/Step1.lean`); for the composed theorems,
+  leanVM's statements and prebuilt `.olean` files (doc/RESULTS.md, "Limits of the end-to-end results").
+- **CPU features.** The model reports every CPUID feature present, so programs using the extended
+  sets' BMI1, LZCNT, POPCNT, BMI2, ADX (and for `headline_extM` SSSE3, SSE4.1, SHA, AVX, AVX2,
+  AVX512F, AVX512VL) forms are covered only on a CPU with them; `bsr` assumes a zero source leaves
+  the destination unchanged. `KrakenRefinement/Features/` proves which features each set needs.
+- **The toolchain around a binary.** Until the image loader exists, rustc, the assembler and
+  linker, Kraken's parser and printer, and leanVM's Python checkers stay trusted (DESIGN §4.2);
+  the ELF facts used are listed in [doc/evidence/claimE.md](doc/evidence/claimE.md).
+- **Bugs that Kraken and x86isa share** are not caught by the proofs, only by the tests below
+  (DESIGN §2.6).
+- **The Lean kernel**, including `decide +kernel`. Kraken's interpreters, the encoders and the
+  proofs are checked, not trusted.
 
 ## Bugs found
 
-Upstream status checked on 2026-12-09; I-110, I-111 and I-160 were filed on 2026-12-11. "Where"
-names the layer that holds the defect. Details: DESIGN §7 and `issues/`.
+Upstream status checked on 2026-12-09; I-110, I-111 and I-160 were filed on 2026-12-11. Write-ups
+are in `issues/<n>-…/`, whose numbers are not the I-numbers for I-4 (`issues/3-nopalign-fill/`)
+and I-5 (`issues/4-intel-shift-count-offset/`). Details: DESIGN §7.
 
 | id | where | what | status |
 |---|---|---|---|
@@ -202,31 +143,28 @@ names the layer that holds the defect. Details: DESIGN §7 and `issues/`.
 
 ## Testing
 
-Proofs compare Kraken with the model only. Three kinds of tests check the rest; all ran on one
+The proofs compare Kraken with the model only; tests check both against the CPU. All ran on one
 AMD EPYC 9254 (Zen 4) unless a file says otherwise.
 
 - **Three-way lockstep** (`test/lockstep3/`, [doc/evidence/lockstep3.md](doc/evidence/lockstep3.md)):
-  Kraken's `step1`, Kraken's interpreters and the model side by side over 335,127 Kraken steps,
-  with checkers proved sound against `R`. 0 disagreements.
+  Kraken's `step1`, Kraken's interpreters and the model over 335,127 Kraken steps, with checkers
+  proved sound against `R`. 0 disagreements.
 - **Model and Kraken against the CPU** (`test/hw/`, [doc/evidence/hw-model.md](doc/evidence/hw-model.md)):
-  one-instruction vectors, 42,525 for the leanXMSS forms plus the per-stage suites of the
-  extension rounds. Each vector gets a label: `agree`, `MODEL WRONG` (Kraken and the CPU agree,
-  the model differs), `KRAKEN WRONG`, `COMMON-MODE` (Kraken and the model agree, the CPU differs)
-  or `other`. Suites add their own labels for known classes, such as `gp-I9`, `I-7` or
-  `kraken-undefined` (a result Kraken leaves undefined). The main run found no error that Kraken
-  and the model share, and confirmed I-6 on the CPU.
-- **Sweep K** (`test/hw/sweep-k/`): Kraken alone against the CPU, 101,623 vectors over every
-  instruction shape of Kraken that has an x86 encoding (1,177 shapes, `CENSUS.md`). Labels: `agree`, `agree-masked` (equal outside Kraken-undefined bits),
-  `agree-fault`, `SOUND-fault` (Kraken completes, the CPU faults), `SOUND-diff`, `COMPL-align`,
-  `COMPL-nonmem`, `COMPL-unimpl`. It found I-300; every other disagreement is I-130 or an
-  artefact of Kraken's printer (`test/hw/sweep-k/SUMMARY.md`).
+  42,525 one-instruction vectors for the leanXMSS forms, and 101,078 for the extension rounds.
+  Labels: `agree`, `MODEL WRONG` (Kraken and the CPU agree, the model differs), `KRAKEN WRONG`,
+  `COMMON-MODE` (Kraken and the model agree, the CPU differs) and `other`, plus suite labels for
+  known classes such as `gp-I9`, `I-7` or `kraken-undefined`. No `COMMON-MODE` error was found.
+- **Sweep K** (`test/hw/sweep-k/`): Kraken alone against the CPU, 101,623 vectors over 1,177
+  instruction shapes (`CENSUS.md`). Labels: `agree`, `agree-masked` (equal outside Kraken-undefined
+  bits), `agree-fault`, `SOUND-fault` (Kraken completes, the CPU faults), `SOUND-diff`,
+  `COMPL-align`, `COMPL-nonmem`, `COMPL-unimpl`. It found I-300; every other disagreement is I-130
+  or an artefact of Kraken's printer (`test/hw/sweep-k/SUMMARY.md`).
 
 ## Building and checking
 
-Requires `elan`. The toolchain is pinned in `lean-toolchain` (Lean v4.36.0). Kraken is pinned in
-`lakefile.toml` to `scaraven/kraken@f714b538` (AeneasVerif/kraken `main` 5b3a3cbd plus PR #274).
-lean-sail is vendored in `vendor/lean-sail` at rems-project/lean-sail `main` `e4745c82` (tag v10)
-with its toolchain set to v4.36.0 (`vendor/lean-sail/PROVENANCE`).
+Requires `elan`; Lean v4.36.0 (`lean-toolchain`). Kraken is pinned in `lakefile.toml` to
+`scaraven/kraken@f714b538` (AeneasVerif/kraken `main` 5b3a3cbd plus PR #274); lean-sail is vendored
+at `e4745c82` (`vendor/lean-sail/PROVENANCE`).
 
 ```sh
 lake build                                   # default target: KrakenRefinement
@@ -239,38 +177,23 @@ compose/reuse-leanvm-build.sh LEANVM         # once: reuse a built leanVM checko
 (cd compose && lake build)                   # leanVM's theorems on the model, with axiom audit
 ```
 
-The axiom audit exits with an error if any audited theorem depends on an axiom other than
-`propext`, `Classical.choice` and `Quot.sound` (so on `sorryAx` too); otherwise it prints `ok` and
-the axioms of each theorem. The vendored model takes a while to build the first time. `compose/` was built only after the
-reuse script; without it, it needs mathlib's cache (`lake exe cache get`) and is untested
-([doc/evidence/compose.md](doc/evidence/compose.md) §4).
+The audit fails if a theorem uses an axiom other than the three above (so also on `sorry`), and
+otherwise prints `ok` and each theorem's axioms. The model's first build is slow. `compose/` was
+built only with the reuse script ([doc/evidence/compose.md](doc/evidence/compose.md) §4).
 
 ## Layout
 
-| path | contents |
-|---|---|
-| `KrakenRefinement/Statement/` | the statements: `R`, `StepSimFor`, `RefinementFor` and the start relation |
-| `KrakenRefinement/Encoder/` | the verified encoders `Enc.enc`, `Enc.encX` |
-| `KrakenRefinement/Sim/` | per-instruction simulation proofs, in batches |
-| `KrakenRefinement/Programs/`, `Programs3a20/` | the leanXMSS programs of each generation at their ELF layouts: census, start states |
-| `KrakenRefinement/Lift/` | the stack-discipline check and the `step1 → step1C` lift |
-| `KrakenRefinement/Headline*` | the headline theorems |
-| `KrakenRefinement/Ext/`, `Manual/`, `Features/` | the extended sets and their witnesses; the hand-written semantics and `xstepM`; CPU-feature bounds |
-| `vendor/x86isa/`, `vendor/translator/` | the generated x86isa model, and the pinned translator and its patch |
-| `vendor/leanxmss/`, `vendor/leanxmss3a20/` | leanVM's programs and ELF data for each generation |
-| `compose/` | separate package: leanVM's theorems composed with the refinement (parked) |
-| `scripts/` | importers, the model post-processor and regeneration script, `leanvm-elf.sh` |
-| `test/` | axiom audits, census, lockstep, differential and hardware tests |
-| `issues/` | bug write-ups and upstream report texts |
-| `doc/` | design, results, evidence and reports (below) |
+- `KrakenRefinement/`: `Statement/` (the statements), `Encoder/`, `Sim/` (per-instruction proofs
+  in batches), `Lift/` (`step1 → step1C`), `Programs/` and `Programs3a20/` (the leanXMSS programs
+  at their ELF layouts), `Headline*`, `Ext/` (extended sets, witnesses), `Manual/` (hand-written
+  semantics, `xstepM`), `Features/` (CPU-feature bounds).
+- `vendor/`: the generated model, the pinned translator, lean-sail, leanVM's programs and ELF data.
+- `compose/` (parked composition), `scripts/`, `test/`, `issues/` (bug write-ups), `doc/`.
 
 ## Further reading
 
-- [doc/DESIGN.md](doc/DESIGN.md): an overview for readers who do not read Lean (§0), the design,
-  and every decision with its reason (§8, §10).
-- [doc/RESULTS.md](doc/RESULTS.md): what each extension round and stage proved and tested.
-- `doc/design/EXTEND-*.md` and [doc/PORT-KRAKEN-MAIN.md](doc/PORT-KRAKEN-MAIN.md): the record of
-  each extension round and of the move to upstream Kraken.
-- `doc/evidence/` ([headline.md](doc/evidence/headline.md) first) and `doc/report/`
-  ([headline](doc/report/headline-report.html), [extension](doc/report/extension-report.html)):
-  evidence, reviews and readable reports.
+[doc/DESIGN.md](doc/DESIGN.md) (§0 is an overview for readers who do not read Lean; §8 and §10 hold
+every decision), [doc/RESULTS.md](doc/RESULTS.md) (each round and stage), `doc/design/EXTEND-*.md`
+and [doc/PORT-KRAKEN-MAIN.md](doc/PORT-KRAKEN-MAIN.md) (the record of each extension round and of
+the move to upstream Kraken), `doc/evidence/` ([headline.md](doc/evidence/headline.md) first) and
+`doc/report/` ([headline](doc/report/headline-report.html), [extension](doc/report/extension-report.html)).

@@ -1297,8 +1297,8 @@ within `Frame`. It follows from Claim G, `verify_correct`, and the per-binary ch
 | leanVM's statement | `verify_correct`'s own specification definitions. |
 
 **For `xmss_verify` and `wots_leaf`, Claim E is blocked until D-B** (I-2): `Encodable` fails at
-the true layout because of the empty aligns. (Since stage ELF, 2026-12-08: this holds for
-ae850bda. At 3a2085219b wots_leaf is inlined, no `.align` of xmss_verify is empty at its address
+the true layout because of the empty aligns. (This holds for ae850bda. At 3a2085219b (stage
+ELF) wots_leaf is inlined, no `.align` of xmss_verify is empty at its address
 in the ELF leanVM's recipe links, and `verify_encodable` holds for `verifyHost`;
 `doc/evidence/claimE.md`. The composition glue row above is what stage COMPOSE built for that
 host; no image loader is modelled.)

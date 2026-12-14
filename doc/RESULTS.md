@@ -419,3 +419,35 @@ Per stage:
   - FIPS 180-4 known answers through the memory forms (`test/hw/r4-P3/sha/ShaKatMem.lean`).
   - Not done: address size 32, EVEX `disp8*N` and broadcast (`m32bcst`) forms; no independent
     Python reference for the memory path. No defect found.
+
+## Limits of the end-to-end results
+
+These details qualify the README's "What is not covered" and "What is trusted".
+
+- **Two ELFs.** The ae850bda results (`headline_six`) use a stand-in ELF that this project
+  assembled and linked from leanVM's assembly text, because leanVM ships no binary. The
+  3a2085219b results (`headline_990_verify`, for `verifyHost`: xmss_verify and its five callees)
+  use the ELF that leanVM's link recipe builds, run here with the clang 23.1.1 bundled with Lean
+  v4.36.0; whether leanVM's CI uses another clang is not known.
+- **No real process image.** The composed theorems' start states are synthetic (a hand-placed
+  stack and argument buffer, no loader or `_start`) and cover one layout. There is no start state
+  for Hasher::update and Hasher::finalize, and `verify_reached`'s verdict on its all-zero inputs
+  is not evaluated. `headline_start` and `headline_990_start` each give six start states, with a
+  stack, the GOT and `.rodata`.
+- **What the vendored model lacks.** It does not implement AVX-512, `vmovd`/`vmovq`, or the legacy
+  three-byte maps apart from MOVBE, ADCX and ADOX; only `headline_extM` covers such forms, through
+  the hand-written semantics (whose Python cross-check covers the register forms only).
+- **Trusted ELF facts**: the stand-in ELF's recipe (`vendor/leanxmss/LeanXmssElf/PROVENANCE`); for
+  `verifyHost`, that `scripts/leanvm-elf.sh` runs leanVM's recipe, llvm-objdump's bytes and
+  boundaries, and `scripts/import-leanxmss.py --gen 3a20`'s transcription of them
+  ([evidence/claimE.md](evidence/claimE.md)).
+- **Trusted for the composed theorems**: leanVM's `Spec`, the `Pre`/`Post` predicates,
+  `verify_correct`'s hypotheses and `LeanXmss.verifyWithKeccak`, and leanVM's and mathlib's
+  prebuilt `.olean` files, which `compose/` imports from a leanVM checkout built elsewhere (its
+  build does not re-check those proofs in the kernel). Without the reuse script `compose/` needs
+  mathlib's cache (`lake exe cache get`) and is untested.
+- **Model defects and the proved sets.** I-6 and I-7 were excluded until the pinned translator
+  patch fixed them (round 4 stage P4); I-8 until lean-sail's fix was vendored (round 2 stage S3);
+  I-9 concerns only inputs where Kraken has no step. Other wrong forms may remain.
+- **Audit.** Besides the three standard axioms, the headline theorems use no `sorry`,
+  `native_decide`, `bv_decide`, `implemented_by` or new axiom.
