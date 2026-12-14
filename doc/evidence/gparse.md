@@ -44,7 +44,8 @@ what Kraken's semantics of A executes.
 Rows per assembler (each line is one row for GNU as and one for LLVM MC), from the group table of
 `results/seed*-report.txt`; every class with its check is in the class table there. The runs were
 redone after review round 1 (classifier, generator and corpus fixes), so these numbers replace the
-first ones.
+first ones. Review round 2 tightened the classifier (below); reclassifying the same runs moved no
+row between groups except the split of the truncation group.
 
 | group | check | seed 1 GNU | seed 1 LLVM | seed 2 GNU | seed 2 LLVM |
 |---|---|---:|---:|---:|---:|
@@ -53,7 +54,8 @@ first ones.
 | Kraken rejects; CPU = Kraken(parse canon) | CPU | 1,096 | 1,074 | 1,079 | 1,066 |
 | Kraken accepts, `Enc` refuses or uses another encoding; CPU = Kraken | CPU | 6,379 | 6,311 | 6,478 | 6,389 |
 | **`DISAGREE:P1`** (I-301) | bytes or CPU | **2,314** | **2,277** | **2,269** | **2,240** |
-| truncations (`.align` fill > 255, LLVM `pushw`), `movabs` moffs | bytes | 1,006 | 1,020 | 924 | 938 |
+| truncations (`.align` fill > 255, LLVM `pushw`), `movabs` moffs | bytes | 1,005 | 1,018 | 917 | 930 |
+| Kraken rejects; the assembler truncates the canon's value | bytes vs the canon's text (no Kraken parse) | 1 | 2 | 7 | 8 |
 | P3, GNU as `nopl N` | bytes | 582 | 0 | 596 | 0 |
 | one assembler rejects, the other's bytes = `Enc` | bytes (other row) | 601 | 751 | 592 | 679 |
 | Kraken accepts, `Enc` refuses, the assembler rejects: named reason | none (AST and message) | 11,440 | 12,231 | 11,418 | 12,261 |
@@ -71,12 +73,12 @@ first ones.
 The "not run" group includes the `kraken-rejects, canon not run` rows; the APX group includes the
 rows where Kraken rejects the line and the canon is an APX form.
 
-* **Semantic runs:** 45,092 (seed 1) and 45,503 (seed 2) CPU cases (three per run). The runs whose
+* **Semantic runs:** 48,039 (seed 1) and 48,552 (seed 2) CPU cases (three start states per row). The runs whose
   verdict is not `agree` fall in: GNU's APX bytes (`SOUND-fault`, SIGILL); a P1 line run with
   Kraken's reading (`CPU != Kraken(text)`, the canon's run agreeing); and LLVM's `pushw` rows (39
   `SOUND-diff` runs per seed: the CPU pushes 2 bytes, Kraken 8), whose class is decided by the
-  bytes, not by the run. The mutation self-test of `check.py` caught every case of each kind
-  (45,092 and 45,503).
+  bytes, not by the run. The mutation self-test of `check.py` mutates the cases where both sides
+  complete and agree (`agree`, `agree-masked`: 45,092 and 45,503) and caught every one of each kind.
 * **Rule hits.** `Kraken/X64/Parser/Syntax.lean` has 690 syntax rules (the `x64_*` categories).
   15 are out of domain: 8 antiquotations (`❰ … ❱`, Lean terms only), `addps`/`subps` (no `Enc` arm;
   their lines still run on the CPU), and `pushb`, `pushl`, `popb`, `popl`, `leab` (no such
@@ -106,7 +108,13 @@ rows where Kraken rejects the line and the canon is an APX form.
   whose CPU runs do not separate the two readings: shift counts beyond the width give the same
   result, and `bt $255` against `bt $256` on a 16-bit register agrees on the three start states.
   The three start states are a sample: a reviewer's `addps`→`subps` mutation was missed by 2 of
-  70 rows (their twin rows were caught).
+  70 rows (their twin rows were caught). A reviewer's register perturbation (seed 1, 20,000
+  lines, a register of the text changed after assembling) found 42 rows of leading-zero lines that
+  the P1 CPU-run class held although Kraken's parse was not its predicted reading; since round 2
+  that class requires parse T = parse kcanon, and a line whose canon `Enc` encodes to the bytes
+  while `Enc` of its own parse does not is `DISAGREE` without a CPU run: the 42 rows are now 22
+  `DISAGREE` and 20 `SEM-DIFF`, and 2 further rows of that run (not run on the CPU: an absolute
+  address) are `DISAGREE`.
 
 ## Findings
 
