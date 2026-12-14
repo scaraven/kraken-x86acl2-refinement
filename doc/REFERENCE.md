@@ -1174,9 +1174,10 @@ and upstream `120924f9`).** `ToString ShiftCountExpr` in `PrintIntel.lean` print
 plain `toString`, so `shl rbx, L` reads `L` as memory in Intel syntax. GNU as 2.42 rejects it;
 LLVM MC 23.1.1 silently assembles a different instruction (APX `shl rbx, QWORD PTR [L], 1`).
 Kraken's own `att2intel` produces it from valid AT&T `shlq $L, %rbx`. Small impact (the count is
-8 bits); not in leanXMSS. Found by gate G-enc (`doc/evidence/genc.md`, F5). Draft issue (to be
-posted by a human): `issues/4-intel-shift-count-offset/drafts/kraken-issue.md`; fix, one line,
-checked to type-check on upstream.
+8 bits); not in leanXMSS. Found by gate G-enc (`doc/evidence/genc.md`, F5). Reported as
+AeneasVerif/kraken#310 (README, "Bugs found"), from the draft
+`issues/4-intel-shift-count-offset/drafts/kraken-issue.md` (that folder's README still says "not
+posted"); fix, one line, checked to type-check on upstream.
 
 **I-6 (F1). x86isa model as translated to Lean: 8- and 16-bit rotates by a count above the width
 shift instead of rotating. CONFIRMED (Lean, both ends of the step).**

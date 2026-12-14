@@ -82,7 +82,7 @@ throws on any axiom outside the standard three. Its output: every listed lemma d
 All tables in `test/lockstep3/results/*.md` are produced by `test/lockstep3/regen.sh`. It unpacks
 the stored rows `test/lockstep3/results/*.jsonl.gz` and runs `summarize.py` (modes `forms`, `xmss`,
 `mutations` and `cells`) and `cccount.py` on them. The `cl` count split also reads
-`results/clcounts.tsv`, the output of `ClCount.lean`. Mutation rows carry the field `kmut`, which
+`test/lockstep3/results/clcounts.tsv`, the output of `ClCount.lean`. Mutation rows carry the field `kmut`, which
 `RunForms.lean`/`RunXmss.lean` write when `L3_KMUT` is set.
 
 Round 1 of review changed the harness in two ways. Kraken's block starts now follow eval after a
@@ -172,7 +172,7 @@ at one target class (CF, ZF, SF, OF):
   45 %): the other steps take the choice source's value of that flag (table in
   `test/lockstep3/results/directed.md`).
 
-Results (`test/lockstep3/results/directed.md`, rows in `results/directed.jsonl.gz`): 114,810 steps, all
+Results (`test/lockstep3/results/directed.md`, rows in `test/lockstep3/results/directed.jsonl.gz`): 114,810 steps, all
 passing (a) and (b), 0 mirror or block differences, and 32,721 demonic (c) steps. **0 steps had
 no R-related leaf.** The directed runs alone: 224 of 311 observed (form × class) cells meet ≥ 100
 steps, ≥ 10 start states and 3 choice sources. Together with the random runs of (iii)
@@ -218,7 +218,7 @@ and stats). Ext rows use their own seed range (offset 5555, not 7777) and carry 
 A cell listed n times in the file gets n × perclass start states: `shl r64,cl` twice,
 `shr r64,cl` four times, `shrd` twice.
 
-Results (`test/lockstep3/results/cells.md`, rows in `results/cells.jsonl.gz`): 1,170 runs and 11,700 steps,
+Results (`test/lockstep3/results/cells.md`, rows in `test/lockstep3/results/cells.jsonl.gz`): 1,170 runs and 11,700 steps,
 all passing (a) and (b), with 0 mirror or block differences and 4,045 demonic (c) steps. **0 steps had no
 R-related leaf.** With all three row sets in one directory (`test/lockstep3/results/forms-combined.md`), **277
 of 361 observed cells** (as of pass 3; 292 of 376 with round 1, see (iii-d)) meet ≥ 100 steps, ≥ 10 states and 3 sources. Of the other 84:
@@ -248,7 +248,7 @@ test/lockstep3/cells-pass4.tsv --cnt0 --seed 2 --jobs 3 --perclass 12 --k 10` ru
 every count drawn as 0 or 64 (`L3_CNT0`, rows tagged `"cnt0": true`, seeds from `L3_SEED=2`).
 The run took 950 s wall and 2,005 s summed.
 
-Results (`test/lockstep3/results/cells-cnt0.md`, rows in `results/cells-cnt0.jsonl.gz`): 540 runs, 5,400 steps,
+Results (`test/lockstep3/results/cells-cnt0.md`, rows in `test/lockstep3/results/cells-cnt0.jsonl.gz`): 540 runs, 5,400 steps,
 all passing (a) and (b), 0 mirror or block differences, 0 `undefined` steps, and 0 demonic steps.
 Each of the 15 cells has 360 steps over 12 states under all three sources. All three row sets
 plus these (`test/lockstep3/results/forms-combined.md`): **292 of 376 observed cells** meet the target. The
@@ -292,7 +292,7 @@ lockstep later and only in part: xmss_verify's first 9,000 steps on `verifyHost`
 - Gaps are zero-filled data directives. They are never executed and are not loaded into σ.
 - **Measured:** with this layout, `Enc.encode` equals the ELF bytes for all 1,035 instructions
   of the six functions (0 differ). The entry addresses equal the ELF symbols
-  (`results/layout.txt`). So `R`'s code clause is checked against the ELF's own bytes here.
+  (`test/lockstep3/results/layout.txt`). So `R`'s code clause is checked against the ELF's own bytes here.
 
 Start states follow leanVM's preconditions:
 - rsp = 0x7ffecafee1f8 with the return address 0x400800 at [rsp]. The run stops when pc
