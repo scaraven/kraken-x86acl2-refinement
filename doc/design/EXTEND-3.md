@@ -3,9 +3,10 @@
 This document was written with Claude (Anthropic) under the direction of the repository's author;
 see the [README](../../README.md).
 
-**Historical record of extension round 3** (2026-12-09 to 2026-12-10). Its design decisions,
-D-K to D-R among them, are stated in [DESIGN.md](../DESIGN.md) §10 and §8; its results in
-[RESULTS.md](../RESULTS.md).
+**Historical record of extension round 3** (2026-12-09 to 2026-12-10). Its design decisions
+(the model step with hand-written semantics `xstepM`, the `bsr r32` zero-source idealisation, and
+D-K (a) extended to `Manual/`, I-131) are stated in [DESIGN.md](../DESIGN.md) §10.4, §3.8 and §8;
+its results in [RESULTS.md](../RESULTS.md).
 
 Round 3 works through the Not-done table of [EXTEND-2.md](EXTEND-2.md) ("Round 2 summary"). The
 first section below states the round as integrated; then each stage has its own "as landed"
@@ -163,8 +164,8 @@ No `maxHeartbeats` option was added.
 - **I-131** (above) is open. (Closed in round 4 stage S.)
 - **`bsr r32` with a zero source on Intel CPUs** (DESIGN §3.8, named idealisation): the theorem
   assumes the destination is unchanged, as AMD documents; Intel may clear its upper half.
-  (Round 4 stage F wrote `test/hw/intel-probe/` for this and I-130; it has not been run on an
-  Intel CPU.)
+  (Round 4 stage F wrote `test/hw/intel-probe/` for this and I-130. It was run on an Intel Core
+  i7-12650H on 2026-12-11: the destination is unchanged there too; DESIGN §3.8.)
 - From the stages' Not-done lists: `push imm`/`push [m]`/`pop [m]` at W64 and W16 (6 cells, T3;
   proved in round 4, EXTEND-4 Stage P1, with the memory forms also at address size 32);
   T3's memory forms at address size 32 (variants); the vector and ymm-store exclusions (I-7; the

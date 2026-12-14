@@ -574,6 +574,8 @@ source (DESIGN §3.8 named idealisation); (b) I-130, whether `sha256msg1`, `sha2
 gives the command, the AMD output (`amd-epyc-9254.out`, run on this host: every zero-source
 destination unchanged; every SHA row completes with the aligned result; `pshufb` faults off 0) and
 what each possible Intel output means for which theorem and issue. It was run on this host only.
+(*Run on an Intel Core i7-12650H on 2026-12-11*, after this stage: "Known gaps / not done" below,
+DESIGN §3.8 and §7 I-130.)
 
 **Defects.** None found; no issue opened (I-150..I-159 unused).
 
@@ -611,8 +613,8 @@ bullet.
 **Not done.** Nothing of the task is left out. Limits: `featuresNeeded` is a table transcribed
 from the SDM, not derived from the encoder's bytes (the encoder link proved is only
 `usesHighVex_of_encodable`); the per-batch bounds are not proved minimal (the five set-level
-bounds are proved attained); no feature value was checked on hardware; the probe kit has not been
-run on an Intel CPU.
+bounds are proved attained); no feature value was checked on hardware; the probe kit had not been
+run on an Intel CPU (it was on 2026-12-11, see above).
 
 ## Stage S as landed (the fixed state is Linux's CR4.OSXSAVE/XCR0; I-131 closed)
 
@@ -2146,7 +2148,17 @@ and the reconciliation notes marked "Integration note" or "Round 4" in the other
 | P1, P2, P5 | merges `6ac13f4`, `1f2f5de`, `ddd1107`, then `285a812` | the union merge left the proof lists of `A_not_upstreamOp` (`Ext/UpstreamOps/A.lean`) and `features_A` (`Features/Sets.lean`) with one `]` per stage. `285a812` joins them into one list and restores the `feat_guard` proof lines of `feat_p1a32` and `feat_p2BtcMR` (`Features/A.lean`), which the merge had dropped. No statement changed |
 | P4 | merge `e4e9a5b` (P4 was based on `cb9cf48`), then `bfc51ef` | P4's fix P4-b (I-7) makes `wme_size` take `BitVec 256`, and P1's push/pop and P2's `btc` model proofs had been written for the 128-bit `wme_size`. `bfc51ef` adds five lemmas: `wme_size8_run256`, `wme_size2_run256`, `bits256_setWidth` and `trunc256_setWidth` in `Model/Forms/PushPop/PushM.lean`, and `ofInt256_loghead8` in `Model/Forms/P2/BtcMR.lean`. It rewrites with them (and with P4's `zeroExtend128_256`) in `PushPop/{PushI,PushM,PopM,M67}.lean` and `P2/BtcMR.lean`. It also resolves the guard docstrings of `Ext/UpstreamOps.lean` by hand joins the list tails of `ext_not_vex`, `A_not_upstreamOp` and `features_A`, and restores the `feat_guard` proof line of `feat_adx`. Statement diff `e4e9a5b` → `bfc51ef`: 0 changed, 0 missing, 5 added (the five lemmas) |
 | P3 | merge `7869f07` (P3 was based on `285a812`) | conflicts only in the root `KrakenRefinement.lean`, `README.md`, this file and `Axioms.lean`, resolved by union. No Lean change was needed: P3's memory path does not go through the proofs P4 changed |
-| docs | this commit | the reconciliation listed in the next subsection; no `.lean` file changed |
+| docs | this commit | documentation reconciliation ("Reconciliation of the stages' lists" below); no `.lean` file changed |
+
+### Reconciliation of the stages' lists
+
+The stages U1, S, P1, P2 and P4 each listed sentences outside their own sections that their work
+made stale. Every item was checked against the code before any text changed, and the documents
+(README, DESIGN, the EXTEND files, PORT-KRAKEN-MAIN and `doc/evidence/hw-model.md`) were updated
+in the integration's docs commit, where historical text gained a short note rather than a
+rewrite. The Lean docstrings the lists named were already current at `7869f07` and are
+unchanged: `Ext/T3.lean` (P1 updated it), `Ext/T4BtcM.lean` (P2) and `Features/Defs.lean` (S).
+The current text of every reconciled statement is in DESIGN; the lists themselves are in git.
 
 ### Statement changes against round 3
 

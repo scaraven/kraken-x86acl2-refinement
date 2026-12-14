@@ -20,7 +20,8 @@ planned forms this round left (the 4 `bts` forms, after lean-sail's fix for I-8,
 `vpaddd`/`mulx` with a memory source), 210 of the 269 residue cells and all 94 addressing-mode
 variants of §1.7, and forms of operations that only upstream Kraken has (§1.6, group E). Its last
 section, "Round 2 summary", has the totals and what is still not done. This file is unchanged
-apart from such pointers, the header above and a few status corrections.
+apart from such pointers, the header above, a few status corrections, and the E1 witness
+paragraph of "Stage E1 as landed" (moved here from DESIGN §6.8).
 
 Paths: `Sem` = `.lake/packages/Kraken/Kraken/X64/Semantics.lean`, `Syn` = `.../X64/Syntax.lean`
 (Kraken fork `6930e39c`); `Out/` = `vendor/x86isa/Out/`; `KR/` = `KrakenRefinement/`. "By reading"

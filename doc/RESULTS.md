@@ -122,7 +122,7 @@ narrowed stage by stage to the forms that stay out.
   Kraken-run witness through every new form. The new hardware vectors are 58 in `test/hw/s5/`,
   216 in `test/hw/s5/mulx/` and 324 in `test/hw/s5/vpaddd/`, and the CPU, Kraken and the model
   agree on all of them, including source faults of a skipped `cmov`.
-- **S6, narrow shifts** (`S_narrowShift`, appended to `S_A`; [doc/design/EXTEND-2.md](design/EXTEND-2.md)
+- **S6, narrow shifts** (`S_narrowShift`, appended to `S_A`; [EXTEND-2.md](design/EXTEND-2.md)
   "Stage S6 as landed"): `sar` r8/r16 by imm8 and `cl`, `shl`/`shr` r16 by imm8, `shl`/`shr`
   r8/r16 by `cl`, every count (10 cells; low-byte registers, not `ah`..`bh`). 6,779 hardware
   vectors over all 42 cells of the S6 brief (`test/hw/s6/`), 4,221 of them on the 10 proved
@@ -136,7 +136,7 @@ narrowed stage by stage to the forms that stay out.
 - **S6, 16-bit `imul` r,r and r,r,imm** (`S_narrowImul`, appended to `S_A`): `imul r16, r16`,
   `imul r16, r16, imm` and `imul r16, imm`, every 16-bit register and immediate (2 cells; 176 of
   the S6 vectors, all agreeing). The other 16 provable cells of the S6 brief were not proved in round 2.
-- **S7, addressing modes** (`S_addrAny`, appended to `S_A`; [doc/design/EXTEND-2.md](design/EXTEND-2.md)
+- **S7, addressing modes** (`S_addrAny`, appended to `S_A`; [EXTEND-2.md](design/EXTEND-2.md)
   "Stage S7 as landed"): one bridge (`enc_gshape`, `operand_any`) for every address-size-64
   operand, and 39 proved scalar memory cells restated over any operand, so each gains its
   rip-relative and base-less (SIB without base) variants (78 (cell, mode) variants, 75 new),
@@ -161,7 +161,7 @@ narrowed stage by stage to the forms that stay out.
 
 ## Round 3
 
-Each stage of round 3 is recorded in [doc/design/EXTEND-3.md](design/EXTEND-3.md); its first
+Each stage of round 3 is recorded in [EXTEND-3.md](design/EXTEND-3.md); its first
 section, "Round 3 as integrated", gives the totals, the statement changes and the known gaps.
 
 - **T1, `xchg`** (`S_xchg`, appended to `S_A`; "Stage T1 as landed"): `xchg r, r` at W8-W64
@@ -192,7 +192,7 @@ section, "Round 3 as integrated", gives the totals, the statement changes and th
   21 disjuncts; the others rest on the image check and the vectors). It adds 1193 hardware
   vectors (`test/hw/t3/`, `t3/p2/`, `t3/p3/`). CPU, Kraken and the model agree on all of them. It
   found no new defect.
-- **Stage T4** ([doc/design/EXTEND-3.md](design/EXTEND-3.md), "Stage T4 as landed"): batch
+- **Stage T4** ([EXTEND-3.md](design/EXTEND-3.md), "Stage T4 as landed"): batch
   `S_t4Mul` in `S_A`, 6 cells: one-operand `mul`/`imul` on a byte and on a word in memory, and
   `imul r16, word [m]` and `imul r16, word [m], imm`, at address size 64 with a base register and
   an optional index; witness `headline_ext_t4Mul_witness`. Encoder: `btc` with a memory
@@ -209,7 +209,7 @@ section, "Round 3 as integrated", gives the totals, the statement changes and th
   done: `btc [m], r` (3 cells; proved in round 4 stage P2).
 - **Stage T5, read-modify-write forms at every operand (address sizes 64 and 32) and the bit
   counts at address size 32** (`S_rmwAny`, `S_rmwAny32`, `S_bitCountAny32`, appended to `S_A`;
-  [doc/design/EXTEND-3.md](design/EXTEND-3.md) "Stage T5 as landed"): the 176
+  [EXTEND-3.md](design/EXTEND-3.md) "Stage T5 as landed"): the 176
   read-modify-write cells of S4/S4b (ALU, `adc`/`sbb`, `inc dec neg not`, group 2, `shld`/`shrd`
   on memory) restated over any memory operand `mA : AddrExpr`, one generic theorem per family
   and operand kind, with one address for the load and the store. 340 new (cell, mode) variants
@@ -223,7 +223,7 @@ section, "Round 3 as integrated", gives the totals, the statement changes and th
   variants (12 cells × {base register, base-less}), witness `headline_ext_bitCountAny32_witness`;
   the upstream-operation guard `not_extX_upstream_ops` is narrowed to the bit counts that stay out
   (address sizes 16 and 8, and a `rip` base at address size 32).
-- **Stage U2 (hand-written SDM semantics; [doc/design/EXTEND-3.md](design/EXTEND-3.md)
+- **Stage U2 (hand-written SDM semantics; [EXTEND-3.md](design/EXTEND-3.md)
   "Stage U2 as landed").** The model has no semantics for `pshufb`, `palignr`, `pblendw`, the SHA
   instructions, VEX `vmovd`/`vmovq`, `vpsrld` by an immediate or any EVEX instruction. `Manual/`
   transcribes their SDM Operation sections and adds a step `xstepM` that runs the model and, where
@@ -250,7 +250,7 @@ section, "Round 3 as integrated", gives the totals, the statement changes and th
 
 ## Round 4
 
-Each stage of round 4 is recorded in [doc/design/EXTEND-4.md](design/EXTEND-4.md); its last
+Each stage of round 4 is recorded in [EXTEND-4.md](design/EXTEND-4.md); its last
 section, "Round 4 as integrated", has the totals, the statement changes and every stage's
 not-done items. In summary:
 
