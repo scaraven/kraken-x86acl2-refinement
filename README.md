@@ -19,8 +19,9 @@ The target programs are leanVM's leanXMSS signature verifier
   proofs are composed with the refinement at this generation.
 
 The documentation was written with Claude (Anthropic) under the direction of the repository's
-author. Every stage was implemented and then reviewed adversarially by separate agents; the
-reviews are in `doc/evidence/REVIEW-*.md` and the stage records in `doc/design/`.
+author. Every stage of the proof work was implemented by one agent and reviewed adversarially by
+separate agents; the reviews are in `doc/evidence/REVIEW-*.md` and the stage records in
+`doc/design/`.
 
 ## What is proved
 
@@ -238,7 +239,9 @@ compose/reuse-leanvm-build.sh LEANVM         # once: reuse a built leanVM checko
 (cd compose && lake build)                   # leanVM's theorems on the model, with axiom audit
 ```
 
-The vendored model takes a while to build the first time. `compose/` was built only after the
+The axiom audit exits with an error if any audited theorem depends on an axiom other than
+`propext`, `Classical.choice` and `Quot.sound` (so on `sorryAx` too); otherwise it prints `ok` and
+the axioms of each theorem. The vendored model takes a while to build the first time. `compose/` was built only after the
 reuse script; without it, it needs mathlib's cache (`lake exe cache get`) and is untested
 ([doc/evidence/compose.md](doc/evidence/compose.md) §4).
 
