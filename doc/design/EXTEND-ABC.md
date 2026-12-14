@@ -10,9 +10,9 @@ files") still governs how stages edit the shared Lean files.
 
 Status: **implemented** (2026-12-09, main `047a615`). Stages E0-E15 and EL have landed: 208 of
 the 216 planned forms are proved, and every one of the other 8, and every exclusion, has its
-reason in §5.1 ("Final coverage"). §1-§4 and §6-§7 are kept as the plan as written before the stages
-ran (2026-12-08, base `5c984b0`; the pilot `neg r64`, §5.2, and the compile checks, §2.5, were
-run outside the repository); where a stage departed from it, its section in §5.3 ("Stages as
+reason in §5.1 ("Final coverage"). §1-§4 and §6-§7 describe the plan as it was before the stages
+ran (2026-12-08, base `5c984b0`), condensed as listed below (the pilot `neg r64`, §5.2, and the compile checks, §2.5, were
+run outside the repository). Where a stage departed from it, its section in §5.3 ("Stages as
 landed") says so.
 
 **Round 2** (2026-12-09) is recorded in [EXTEND-2.md](EXTEND-2.md), not here. It proved the 8

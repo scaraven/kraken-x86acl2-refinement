@@ -405,7 +405,8 @@ destination = source, as round 1's `ImulRI32`), register sources only. The model
 reg`, Kraken `reg * rm` (`mul_comm`). Witnesses: `headline_ext_imulRR_witness` (`imul ax, bx`, ax
 = bx = 0x100: ax = 0, CF = 1) and `headline_ext_imulRI_witness` (`imul si, r8w, 0x1234`, r8w = 2:
 si = 0x2468, CF = 0); GNU `as --64` emits the same 27 bytes for the six lines. Hardware: 176
-vectors (`imul16rr` 36, `imul16rri` 140), all agree.
+vectors (`imul16rr` 36, `imul16rri` 140; immediates 3, -1, 127, -128 in the byte form and 300,
+-300, 32767, -32768 in the word form), all agree.
 
 ### The whole sweep, the count, and what is not done
 

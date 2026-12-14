@@ -867,7 +867,7 @@ variants**, 24 new (memory rotates by `cl` 16, ymm stores 8).
 ### Statement changes
 
 Statement diff against `cb9cf48` at the stage: base 10,316, head 10,543; changed 8, missing 19,
-added 246 (at review round 2: head 10,585, added 288).
+added 246 (at review round 1: head 10,590, added 293; at review round 2: head 10,585, added 288).
 - **Changed 8:** `S_A`, `S_B`, `S_C` (one disjunct each); `upstreamOpM`, `a32ProvedB` (arms);
   `not_extX_ymm_store` (`Ext/VexI7.lean`), now under `(∃ m', src = .mem m') ∨ (aw ≠ .W64 ∧ (aw ≠
   .W32 ∨ m.base = some .rip))`; `not_extX_vmova_out` and `not_extX_upstream_ops` (their two W256
@@ -891,7 +891,7 @@ changed, so no new G-enc rows.
 
 At the stage head (review round 2, `288f0dc`): `lake build` (2049 jobs); `test/headline/Axioms.lean`
 2,554 `ok` lines, empty after filtering; `lake build Lockstep3 HwVec ModelSmoke` (253 jobs).
-Earlier: 2047 jobs and 2,533 lines at `6b2228e` and `2e80081`; 2,554 at review round 1 (`0f003b8`).
+Earlier: 2047 jobs and 2,533 lines (the base's 2,387 plus 146) at `6b2228e` and `2e80081`; 2,554 at review round 1 (`0f003b8`).
 
 ### Not done, and limits
 
