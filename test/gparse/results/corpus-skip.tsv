@@ -1,0 +1,225 @@
+Kraken/X64/Test/asm/test_double_label.S:2	label and statement	loop1: loop2:
+signatures-x86_64.s:1	directive .att_syntax	.att_syntax
+signatures-x86_64.s:2	directive .file	.file	"signatures.2a34a834e9d96c0-cgu.0"
+signatures-x86_64.s:3	directive .section	.section	.text._RNvCs5fGHjzWXRav_7___rustc17rust_begin_unwind,"ax",@progbits
+signatures-x86_64.s:5	directive .type	.type	_RNvCs5fGHjzWXRav_7___rustc17rust_begin_unwind,@function
+signatures-x86_64.s:8	directive .cfi_startproc	.cfi_startproc
+signatures-x86_64.s:16	directive .size	.size	_RNvCs5fGHjzWXRav_7___rustc17rust_begin_unwind, .Lfunc_end0-_RNvCs5fGHjzWXRav_7___rustc17rust_begin_unwind
+signatures-x86_64.s:17	directive .cfi_endproc	.cfi_endproc
+signatures-x86_64.s:19	directive .section	.section	.text.memcpy,"ax",@progbits
+signatures-x86_64.s:20	directive .globl	.globl	memcpy
+signatures-x86_64.s:22	directive .type	.type	memcpy,@function
+signatures-x86_64.s:25	directive .cfi_startproc	.cfi_startproc
+signatures-x86_64.s:62	directive .size	.size	memcpy, .Lfunc_end1-memcpy
+signatures-x86_64.s:63	directive .cfi_endproc	.cfi_endproc
+signatures-x86_64.s:65	directive .section	.section	.text.memset,"ax",@progbits
+signatures-x86_64.s:66	directive .globl	.globl	memset
+signatures-x86_64.s:68	directive .type	.type	memset,@function
+signatures-x86_64.s:71	directive .cfi_startproc	.cfi_startproc
+signatures-x86_64.s:107	directive .size	.size	memset, .Lfunc_end2-memset
+signatures-x86_64.s:108	directive .cfi_endproc	.cfi_endproc
+signatures-x86_64.s:110	directive .section	.section	.text.sphincs_verify,"ax",@progbits
+signatures-x86_64.s:111	directive .globl	.globl	sphincs_verify
+signatures-x86_64.s:113	directive .type	.type	sphincs_verify,@function
+signatures-x86_64.s:116	directive .cfi_startproc	.cfi_startproc
+signatures-x86_64.s:118	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 16
+signatures-x86_64.s:120	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 24
+signatures-x86_64.s:122	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 32
+signatures-x86_64.s:124	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 40
+signatures-x86_64.s:126	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 48
+signatures-x86_64.s:128	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 56
+signatures-x86_64.s:130	directive .cfi_adjust_cfa_offset	.cfi_adjust_cfa_offset 4096
+signatures-x86_64.s:133	directive .cfi_adjust_cfa_offset	.cfi_adjust_cfa_offset 4096
+signatures-x86_64.s:136	directive .cfi_adjust_cfa_offset	.cfi_adjust_cfa_offset 4096
+signatures-x86_64.s:139	directive .cfi_adjust_cfa_offset	.cfi_adjust_cfa_offset 4096
+signatures-x86_64.s:142	directive .cfi_adjust_cfa_offset	.cfi_adjust_cfa_offset 4096
+signatures-x86_64.s:145	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 21632
+signatures-x86_64.s:146	directive .cfi_offset	.cfi_offset %rbx, -56
+signatures-x86_64.s:147	directive .cfi_offset	.cfi_offset %r12, -48
+signatures-x86_64.s:148	directive .cfi_offset	.cfi_offset %r13, -40
+signatures-x86_64.s:149	directive .cfi_offset	.cfi_offset %r14, -32
+signatures-x86_64.s:150	directive .cfi_offset	.cfi_offset %r15, -24
+signatures-x86_64.s:151	directive .cfi_offset	.cfi_offset %rbp, -16
+signatures-x86_64.s:2383	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 56
+signatures-x86_64.s:2385	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 48
+signatures-x86_64.s:2387	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 40
+signatures-x86_64.s:2389	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 32
+signatures-x86_64.s:2391	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 24
+signatures-x86_64.s:2393	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 16
+signatures-x86_64.s:2395	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 8
+signatures-x86_64.s:2398	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 21632
+signatures-x86_64.s:2411	directive .size	.size	sphincs_verify, .Lfunc_end3-sphincs_verify
+signatures-x86_64.s:2412	directive .cfi_endproc	.cfi_endproc
+signatures-x86_64.s:2414	directive .section	.section	.text.xmss_verify,"ax",@progbits
+signatures-x86_64.s:2415	directive .globl	.globl	xmss_verify
+signatures-x86_64.s:2417	directive .type	.type	xmss_verify,@function
+signatures-x86_64.s:2420	directive .cfi_startproc	.cfi_startproc
+signatures-x86_64.s:2422	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 16
+signatures-x86_64.s:2424	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 24
+signatures-x86_64.s:2426	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 32
+signatures-x86_64.s:2428	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 40
+signatures-x86_64.s:2430	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 48
+signatures-x86_64.s:2432	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 56
+signatures-x86_64.s:2434	directive .cfi_adjust_cfa_offset	.cfi_adjust_cfa_offset 4096
+signatures-x86_64.s:2437	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 6368
+signatures-x86_64.s:2438	directive .cfi_offset	.cfi_offset %rbx, -56
+signatures-x86_64.s:2439	directive .cfi_offset	.cfi_offset %r12, -48
+signatures-x86_64.s:2440	directive .cfi_offset	.cfi_offset %r13, -40
+signatures-x86_64.s:2441	directive .cfi_offset	.cfi_offset %r14, -32
+signatures-x86_64.s:2442	directive .cfi_offset	.cfi_offset %r15, -24
+signatures-x86_64.s:2443	directive .cfi_offset	.cfi_offset %rbp, -16
+signatures-x86_64.s:3130	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 56
+signatures-x86_64.s:3132	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 48
+signatures-x86_64.s:3134	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 40
+signatures-x86_64.s:3136	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 32
+signatures-x86_64.s:3138	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 24
+signatures-x86_64.s:3140	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 16
+signatures-x86_64.s:3142	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 8
+signatures-x86_64.s:3145	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 6368
+signatures-x86_64.s:3262	directive .size	.size	xmss_verify, .Lfunc_end4-xmss_verify
+signatures-x86_64.s:3263	directive .cfi_endproc	.cfi_endproc
+signatures-x86_64.s:3265	directive .section	.section	.text.unlikely._RNvNtCs1gUZZmupoa8_4core9panicking9panic_fmt,"ax",@progbits
+signatures-x86_64.s:3267	directive .type	.type	_RNvNtCs1gUZZmupoa8_4core9panicking9panic_fmt,@function
+signatures-x86_64.s:3270	directive .file	.file	1 "/rustc/58cf8f9c35b355199727627d07ae34a4e2846d67" "library/core/src/panicking.rs"
+signatures-x86_64.s:3271	directive .loc	.loc	1 60 0
+signatures-x86_64.s:3272	directive .cfi_startproc	.cfi_startproc
+signatures-x86_64.s:3274	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 16
+signatures-x86_64.s:3275	directive .cfi_offset	.cfi_offset %rbp, -16
+signatures-x86_64.s:3277	directive .cfi_def_cfa_register	.cfi_def_cfa_register %rbp
+signatures-x86_64.s:3279	directive .loc	.loc	1 80 14 prologue_end
+signatures-x86_64.s:3283	directive .size	.size	_RNvNtCs1gUZZmupoa8_4core9panicking9panic_fmt, .Lfunc_end5-_RNvNtCs1gUZZmupoa8_4core9panicking9panic_fmt
+signatures-x86_64.s:3284	directive .cfi_endproc	.cfi_endproc
+signatures-x86_64.s:3286	directive .section	.section	.text.unlikely._RNvNtNtCs1gUZZmupoa8_4core5slice5index16slice_index_fail,"ax",@progbits
+signatures-x86_64.s:3288	directive .type	.type	_RNvNtNtCs1gUZZmupoa8_4core5slice5index16slice_index_fail,@function
+signatures-x86_64.s:3291	directive .file	.file	2 "/rustc/58cf8f9c35b355199727627d07ae34a4e2846d67" "library/core/src/slice/index.rs"
+signatures-x86_64.s:3292	directive .loc	.loc	2 39 0
+signatures-x86_64.s:3293	directive .cfi_startproc	.cfi_startproc
+signatures-x86_64.s:3295	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 16
+signatures-x86_64.s:3296	directive .cfi_offset	.cfi_offset %rbp, -16
+signatures-x86_64.s:3298	directive .cfi_def_cfa_register	.cfi_def_cfa_register %rbp
+signatures-x86_64.s:3300	directive .file	.file	3 "/rustc/58cf8f9c35b355199727627d07ae34a4e2846d67" "library/core/src/panic.rs"
+signatures-x86_64.s:3301	directive .loc	.loc	3 177 9 prologue_end
+signatures-x86_64.s:3305	directive .size	.size	_RNvNtNtCs1gUZZmupoa8_4core5slice5index16slice_index_fail, .Lfunc_end6-_RNvNtNtCs1gUZZmupoa8_4core5slice5index16slice_index_fail
+signatures-x86_64.s:3306	directive .cfi_endproc	.cfi_endproc
+signatures-x86_64.s:3308	directive .section	.section	.text._RNvCsndc0WgnAaH_9keccak2568keccak_f,"ax",@progbits
+signatures-x86_64.s:3310	directive .type	.type	_RNvCsndc0WgnAaH_9keccak2568keccak_f,@function
+signatures-x86_64.s:3313	directive .cfi_startproc	.cfi_startproc
+signatures-x86_64.s:3315	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 16
+signatures-x86_64.s:3317	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 24
+signatures-x86_64.s:3319	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 32
+signatures-x86_64.s:3321	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 40
+signatures-x86_64.s:3323	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 48
+signatures-x86_64.s:3325	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 56
+signatures-x86_64.s:3327	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 168
+signatures-x86_64.s:3328	directive .cfi_offset	.cfi_offset %rbx, -56
+signatures-x86_64.s:3329	directive .cfi_offset	.cfi_offset %r12, -48
+signatures-x86_64.s:3330	directive .cfi_offset	.cfi_offset %r13, -40
+signatures-x86_64.s:3331	directive .cfi_offset	.cfi_offset %r14, -32
+signatures-x86_64.s:3332	directive .cfi_offset	.cfi_offset %r15, -24
+signatures-x86_64.s:3333	directive .cfi_offset	.cfi_offset %rbp, -16
+signatures-x86_64.s:3936	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 56
+signatures-x86_64.s:3938	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 48
+signatures-x86_64.s:3940	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 40
+signatures-x86_64.s:3942	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 32
+signatures-x86_64.s:3944	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 24
+signatures-x86_64.s:3946	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 16
+signatures-x86_64.s:3948	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 8
+signatures-x86_64.s:3951	directive .size	.size	_RNvCsndc0WgnAaH_9keccak2568keccak_f, .Lfunc_end7-_RNvCsndc0WgnAaH_9keccak2568keccak_f
+signatures-x86_64.s:3952	directive .cfi_endproc	.cfi_endproc
+signatures-x86_64.s:3954	directive .section	.section	.text._RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher6update,"ax",@progbits
+signatures-x86_64.s:3956	directive .type	.type	_RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher6update,@function
+signatures-x86_64.s:3959	directive .cfi_startproc	.cfi_startproc
+signatures-x86_64.s:3961	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 16
+signatures-x86_64.s:3963	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 24
+signatures-x86_64.s:3965	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 32
+signatures-x86_64.s:3967	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 40
+signatures-x86_64.s:3969	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 48
+signatures-x86_64.s:3971	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 56
+signatures-x86_64.s:3973	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 112
+signatures-x86_64.s:3974	directive .cfi_offset	.cfi_offset %rbx, -56
+signatures-x86_64.s:3975	directive .cfi_offset	.cfi_offset %r12, -48
+signatures-x86_64.s:3976	directive .cfi_offset	.cfi_offset %r13, -40
+signatures-x86_64.s:3977	directive .cfi_offset	.cfi_offset %r14, -32
+signatures-x86_64.s:3978	directive .cfi_offset	.cfi_offset %r15, -24
+signatures-x86_64.s:3979	directive .cfi_offset	.cfi_offset %rbp, -16
+signatures-x86_64.s:4070	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 56
+signatures-x86_64.s:4072	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 48
+signatures-x86_64.s:4074	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 40
+signatures-x86_64.s:4076	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 32
+signatures-x86_64.s:4078	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 24
+signatures-x86_64.s:4080	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 16
+signatures-x86_64.s:4082	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 8
+signatures-x86_64.s:4085	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 112
+signatures-x86_64.s:4089	directive .size	.size	_RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher6update, .Lfunc_end8-_RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher6update
+signatures-x86_64.s:4090	directive .cfi_endproc	.cfi_endproc
+signatures-x86_64.s:4092	directive .section	.section	.text._RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher8finalize,"ax",@progbits
+signatures-x86_64.s:4094	directive .type	.type	_RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher8finalize,@function
+signatures-x86_64.s:4097	directive .cfi_startproc	.cfi_startproc
+signatures-x86_64.s:4099	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 16
+signatures-x86_64.s:4101	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 24
+signatures-x86_64.s:4103	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 32
+signatures-x86_64.s:4105	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 40
+signatures-x86_64.s:4107	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 384
+signatures-x86_64.s:4108	directive .cfi_offset	.cfi_offset %rbx, -40
+signatures-x86_64.s:4109	directive .cfi_offset	.cfi_offset %r12, -32
+signatures-x86_64.s:4110	directive .cfi_offset	.cfi_offset %r14, -24
+signatures-x86_64.s:4111	directive .cfi_offset	.cfi_offset %r15, -16
+signatures-x86_64.s:4179	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 40
+signatures-x86_64.s:4181	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 32
+signatures-x86_64.s:4183	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 24
+signatures-x86_64.s:4185	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 16
+signatures-x86_64.s:4187	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 8
+signatures-x86_64.s:4190	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 384
+signatures-x86_64.s:4198	directive .size	.size	_RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher8finalize, .Lfunc_end9-_RNvMCsndc0WgnAaH_9keccak256NtB2_6Hasher8finalize
+signatures-x86_64.s:4199	directive .cfi_endproc	.cfi_endproc
+signatures-x86_64.s:4201	directive .type	.type	.Lanon.d9de0f74e5092ce4fc2069d197adfd4c.5,@object
+signatures-x86_64.s:4202	directive .section	.section	.rodata..Lanon.d9de0f74e5092ce4fc2069d197adfd4c.5,"a",@progbits
+signatures-x86_64.s:4205	directive .ascii	.ascii	"\001\000\000\000\000\000\000\000\202\200\000\000\000\000\000\000\212\200\000\000\000\000\000\200\000\200\000\200\000\000\000\200\213\200\000\000\000\000\000\000\001\000\000\200\000\000\000\000\201\200\000\200\000\000\000\200\t\200\000\000\000\000\000\200\212\000\000\000\000\000\000\000\210\000\000\000\000\000\000\000\t\200\000\200\000\000\000\000\n\000\000\200\000\000\000\000\213\200\000\200\000\000\000\000\213\000\000\000\000\000\000\200\211\200\000\000\000\000\000\200\003\200\000\000\000\000\000\200\002\200\000\000\000\000\000\200\200\000\000\000\000\000\000\200\n\200\000\000\000\000\000\000\n\000\000\200\000\000\000\200\201\200\000\200\000\000\000\200\200\200\000\000\000\000\000\200\001\000\000\200\000\000\000\000\b\200\000\200\000\000\000\200"
+signatures-x86_64.s:4206	directive .size	.size	.Lanon.d9de0f74e5092ce4fc2069d197adfd4c.5, 192
+signatures-x86_64.s:4208	directive .type	.type	.Lanon.bee145f0cb2eac5728ff95be1b200579.2,@object
+signatures-x86_64.s:4209	directive .section	.section	.rodata..Lanon.bee145f0cb2eac5728ff95be1b200579.2,"a",@progbits
+signatures-x86_64.s:4212	directive .asciz	.asciz	"\b\000\000\000\000\000\000\000\b\000\000\000\000\000\000\000\n\000\000\000\000\000\000"
+signatures-x86_64.s:4213	directive .size	.size	.Lanon.bee145f0cb2eac5728ff95be1b200579.2, 24
+signatures-x86_64.s:4215	directive .section	.section	.debug_abbrev,"",@progbits
+signatures-x86_64.s:4263	directive .ascii	.ascii	"\207\001"
+signatures-x86_64.s:4268	directive .section	.section	.debug_info,"",@progbits
+signatures-x86_64.s:4321	directive .section	.section	.text.unlikely._RNvNtCs1gUZZmupoa8_4core9panicking9panic_fmt,"ax",@progbits
+signatures-x86_64.s:4323	directive .section	.section	.text.unlikely._RNvNtNtCs1gUZZmupoa8_4core5slice5index16slice_index_fail,"ax",@progbits
+signatures-x86_64.s:4325	directive .section	.section	.debug_aranges,"",@progbits
+signatures-x86_64.s:4331	directive .zero	.zero	4,255
+signatures-x86_64.s:4338	directive .section	.section	.debug_ranges,"",@progbits
+signatures-x86_64.s:4346	directive .section	.section	.debug_str,"MS",@progbits,1
+signatures-x86_64.s:4348	directive .asciz	.asciz	"clang LLVM (rustc version 1.99.1 (58cf8f9c3 2026-10-13))"
+signatures-x86_64.s:4350	directive .asciz	.asciz	"/rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/lib.rs/@/core.ed37fd7903368ee-cgu.0"
+signatures-x86_64.s:4352	directive .asciz	.asciz	"/rustc/58cf8f9c35b355199727627d07ae34a4e2846d67"
+signatures-x86_64.s:4354	directive .asciz	.asciz	"core"
+signatures-x86_64.s:4356	directive .asciz	.asciz	"panicking"
+signatures-x86_64.s:4358	directive .asciz	.asciz	"slice"
+signatures-x86_64.s:4360	directive .asciz	.asciz	"index"
+signatures-x86_64.s:4362	directive .asciz	.asciz	"_RNvNtCs1gUZZmupoa8_4core9panicking9panic_fmt"
+signatures-x86_64.s:4364	directive .asciz	.asciz	"panic_fmt"
+signatures-x86_64.s:4366	directive .asciz	.asciz	"_RNvNtNtCs1gUZZmupoa8_4core5slice5index16slice_index_fail"
+signatures-x86_64.s:4368	directive .asciz	.asciz	"slice_index_fail"
+signatures-x86_64.s:4369	directive .ident	.ident	"rustc version 1.99.1 (58cf8f9c3 2026-10-13)"
+signatures-x86_64.s:4370	directive .section	.section	".note.GNU-stack","",@progbits
+signatures-x86_64.s:4371	directive .section	.section	.debug_line,"",@progbits
+wrapper-x86_64.s:1	directive .att_syntax	.att_syntax
+wrapper-x86_64.s:2	directive .file	.file	"sphincs_wrapper.f57292d4c404325-cgu.0"
+wrapper-x86_64.s:3	directive .section	.section	.text.sphincs_verify_bool,"ax",@progbits
+wrapper-x86_64.s:4	directive .globl	.globl	sphincs_verify_bool
+wrapper-x86_64.s:6	directive .type	.type	sphincs_verify_bool,@function
+wrapper-x86_64.s:8	directive .cfi_startproc	.cfi_startproc
+wrapper-x86_64.s:10	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 16
+wrapper-x86_64.s:15	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 8
+wrapper-x86_64.s:18	directive .size	.size	sphincs_verify_bool, .Lfunc_end0-sphincs_verify_bool
+wrapper-x86_64.s:19	directive .cfi_endproc	.cfi_endproc
+wrapper-x86_64.s:21	directive .section	.section	.text.sphincs_verify_checked,"ax",@progbits
+wrapper-x86_64.s:22	directive .globl	.globl	sphincs_verify_checked
+wrapper-x86_64.s:24	directive .type	.type	sphincs_verify_checked,@function
+wrapper-x86_64.s:26	directive .cfi_startproc	.cfi_startproc
+wrapper-x86_64.s:49	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 16
+wrapper-x86_64.s:58	directive .cfi_def_cfa_offset	.cfi_def_cfa_offset 8
+wrapper-x86_64.s:71	directive .size	.size	sphincs_verify_checked, .Lfunc_end1-sphincs_verify_checked
+wrapper-x86_64.s:72	directive .cfi_endproc	.cfi_endproc
+wrapper-x86_64.s:74	directive .ident	.ident	"rustc version 1.99.1 (58cf8f9c3 2026-10-13)"
+wrapper-x86_64.s:75	directive .section	.section	".note.GNU-stack","",@progbits

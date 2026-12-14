@@ -1,0 +1,1231 @@
+cases: 200000
+
+## Classes (rows per assembler)
+
+| class | GNU as | LLVM MC | check |
+|---|---:|---:|---|
+| agree | 131777 | 129791 | Enc(default hint) = bytes |
+| kraken-rejects | 28976 | 24956 | bytes = Enc(canon) / CPU = Kraken(canon), 3 start states |
+| both-reject | 6858 | 11455 | - |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: invalid operand for instruction | 0 | 6838 | Enc = none under every hint |
+| enc-refuses: vector register 16-31; CPU = Kraken | 3069 | 3085 | 3 start states: agree / 3 start states: agree-fault |
+| kraken-only: `_` / `0o` literal | 2798 | 2798 | parse(text) = parse(canon or kcanon) |
+| DISAGREE:P1 (leading-zero literal read as decimal) | 2177 | 2184 | bytes = Enc(canon); parse(text) = parse(kcanon) |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: invalid instruction suffix for X | 3214 | 0 | Enc = none under every hint |
+| kraken-rejects, no Kraken syntax: segment | 1535 | 1421 | none (no Kraken spelling) |
+| kraken-only: `movabs` read as `mov` | 1274 | 1274 | parse(text) = parse(kcanon) |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: operand size mismatch for X | 2421 | 0 | Enc = none under every hint |
+| kraken-rejects, no Kraken syntax: const-expr | 1208 | 1104 | none (no Kraken spelling) |
+| agree(hint) | 249 | 2005 | Enc(hint swap) = bytes / Enc(hint repFirst) = bytes / Enc(hint disp=long) = bytes / Enc(hint imm=long) = bytes / Enc(hint noAcc) = bytes |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: no EVEX encoding for X | 2110 | 0 | Enc = none under every hint |
+| enc-other-encoding: EVEX mnemonic (vmovdqu8/16/64, vmovdqa64); CPU = Kraken | 951 | 951 | 3 start states: agree / 3 start states: agree-fault |
+| enc-refuses: addps/subps (no Enc arm); CPU = Kraken | 837 | 837 | 3 start states: agree / 3 start states: agree-fault |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: invalid instruction mnemonic X | 0 | 1555 | Enc = none under every hint |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: operand type mismatch for X | 1338 | 0 | Enc = none under every hint |
+| kraken-rejects, no Kraken syntax: target-label+num | 570 | 570 | none (no Kraken spelling) |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: instruction requires: Not N-bit mode | 0 | 1049 | Enc = none under every hint |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: displacement N is not within [-N, N] | 0 | 971 | Enc = none under every hint |
+| enc-refuses: zmm; CPU = Kraken | 485 | 485 | 3 start states: agree / 3 start states: agree-fault |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: N out of range of signed Nbit displacement | 936 | 0 | Enc = none under every hint |
+| kraken-rejects, no Kraken syntax: bt-mem | 385 | 412 | none (no Kraken spelling) |
+| kraken-rejects, no Kraken syntax: eip | 388 | 365 | none (no Kraken spelling) |
+| enc-refuses, not run: label | 390 | 355 | none (semantic run skipped) |
+| enc-refuses: GNU as encodes it in APX EVEX map 4; the CPU has no APX | 683 | 0 | bytes = 62 with map 4; CPU SIGILL on 3 start states |
+| GNU as rejects a negative unsigned imm8 (shift, bt, palignr ...) | 619 | 0 | LLVM bytes = Enc (of canon if P1) |
+| P3: LLVM MC rejects `nop N` (DESIGN §5.5) | 0 | 589 | AST nop N; LLVM message |
+| P3: GNU as reads `nop N` as `nopl N` (DESIGN §5.5) | 554 | 0 | bytes = 0f 1f 04 25 le32(N) / bytes = 0f 1f 04 25 le32(N) ++ Enc(rest of the line) |
+| kraken-accepts, Enc refuses, the assembler rejects: link: relocation truncated to fit: R_XN_N_N against symbol X defined in .text.far section | 261 | 261 | Enc = none under every hint |
+| kraken-only: `jmpq`/`callq label` read as `jmp`/`call` | 252 | 252 | parse(text) = parse(kcanon) |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: cannot encode X in an instruction requiring EVEX/REXN/REX prefix | 0 | 459 | Enc = none under every hint |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: cannot encode register X in an instruction requiring REX/REXN prefix | 459 | 0 | Enc = none under every hint |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: unknown use of instruction mnemonic without a size suffix | 0 | 447 | Enc = none under every hint |
+| LLVM MC rejects `movsxd` | 0 | 385 | GNU bytes = Enc (of canon if P1) |
+| `.align N, F` with F > 255: the assembler keeps F's low byte; Enc refuses | 169 | 169 | bytes = (F & 0xff)* (or none); Enc(default hint) = none |
+| kraken-only: `--` comment | 163 | 163 | parse(text) = parse(canon) |
+| enc-refuses, not run: not one instruction | 180 | 145 | none (semantic run skipped) |
+| kraken-rejects, canon not run: label | 159 | 147 | none (semantic run skipped) |
+| kraken-only: invalid octal literal (08, 09) read as decimal | 146 | 146 | parse(text) = parse(canon or kcanon) |
+| kraken-rejects, no Kraken syntax: ret-imm | 134 | 134 | none (no Kraken spelling) |
+| kraken-rejects, no Kraken syntax: cqto | 132 | 132 | none (no Kraken spelling) |
+| kraken-rejects, no Kraken syntax: int3 | 122 | 122 | none (no Kraken spelling) |
+| enc-other-encoding, not run: label | 121 | 121 | none (semantic run skipped) |
+| kraken-rejects, no Kraken syntax: notrack | 112 | 112 | none (no Kraken spelling) |
+| kraken-rejects, no Kraken syntax: movx-mem | 173 | 47 | none (no Kraken spelling) |
+| kraken-rejects, no Kraken syntax: lock | 105 | 105 | none (no Kraken spelling) |
+| kraken-rejects, no Kraken syntax: movx-same-width | 208 | 0 | none (no Kraken spelling) |
+| LLVM MC rejects `callq`/`jmpq %reg` without `*` | 0 | 186 | GNU bytes = Enc (of canon if P1) |
+| LLVM MC rejects an indirect `call`/`jmp` without `*` or suffix | 0 | 185 | GNU bytes = Enc (of canon if P1) |
+| kraken-accepts a data word whose value does not fit; the linker rejects it | 88 | 88 | a label word; the linker's overflow message |
+| kraken-rejects, no Kraken syntax: byte | 81 | 74 | none (no Kraken spelling) |
+| DISAGREE:P1 (leading-zero literal read as decimal; Enc refuses, CPU run) | 77 | 68 | enc-refuses: CPU = Kraken(canon) on 3 start states; CPU != Kraken(text) / enc-other-encoding: CPU = Kraken(canon) on 3 start states; CPU != Kraken(text) |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: alignment must be a power of N | 0 | 144 | Enc = none under every hint |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: alignment not a power of N | 144 | 0 | Enc = none under every hint |
+| enc-refuses: imm-oversize (F2); CPU = Kraken | 70 | 70 | 3 start states: agree / 3 start states: agree-masked |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: value of N is too large for field of N byte | 0 | 133 | Enc = none under every hint |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: value of N too large for field of N byte | 133 | 0 | Enc = none under every hint |
+| kraken-accepts, Enc refuses, the assembler rejects: link: relocation truncated to fit: R_XN_N_N against X | 63 | 63 | Enc = none under every hint |
+| kraken-rejects, no Kraken syntax: rex64 | 0 | 125 | none (no Kraken spelling) |
+| kraken-rejects, canon: GNU as encodes it in APX EVEX map 4; the CPU has no APX | 118 | 0 | bytes = 62 with map 4; CPU SIGILL on 3 start states |
+| kraken-rejects, no Kraken syntax: nop-form | 57 | 57 | none (no Kraken spelling) |
+| enc-refuses, not run: absolute address | 58 | 54 | none (semantic run skipped) |
+| enc-refuses: value out of its field's range (F2); CPU = Kraken | 108 | 1 | 3 start states: agree / 3 start states: agree-masked |
+| enc-refuses, not run: rip-relative | 52 | 48 | none (semantic run skipped) |
+| kraken-rejects, canon not run: not one instruction | 53 | 44 | none (semantic run skipped) |
+| kraken-rejects, no Kraken syntax: section | 48 | 48 | none (no Kraken spelling) |
+| kraken-accepts a data word whose value does not fit; the assembler rejects it | 0 | 90 | the literal is outside the word's range |
+| enc-other-encoding, not run: not one instruction | 29 | 29 | none (semantic run skipped) |
+| kraken-accepts, Enc refuses, the assembler rejects: link: additional relocation overflows omitted from the output | 22 | 22 | Enc = none under every hint |
+| enc-other-encoding, not run: absolute address | 19 | 19 | none (semantic run skipped) |
+| DISAGREE:P1 (leading-zero literal read as decimal; `nop N`) | 35 | 0 | P3 form: bytes = 0f 1f 04 25 le32(canon N) ++ Enc(rest); parse(text) = parse(kcanon) |
+| kraken-rejects, canon not run: absolute address | 14 | 13 | none (semantic run skipped) |
+| enc-other-encoding, not run: rip-relative | 13 | 13 | none (semantic run skipped) |
+| LLVM MC encodes `push $imm` beyond imm32 as `pushw` (truncated); Enc refuses | 0 | 16 | bytes = 66 68 le16(imm) |
+| kraken-rejects, canon not run: rip-relative | 5 | 4 | none (semantic run skipped) |
+| kraken-rejects, canon: `.align N, F` with F > 255: the assembler keeps F's low byte; Enc refuses | 4 | 4 | bytes = (F & 0xff)* (or none); Enc(default hint) = none |
+| kraken-rejects, no Kraken syntax: movsxd with a 16- or 32-bit destination | 8 | 0 | parse(canon) rejected |
+| `movabs` with an address: the assembler uses the moffs form (A0-A3), Enc the ModRM form | 2 | 2 | bytes: same prefixes, register and address; Enc = 88-8B /r with SIB 25, disp32 |
+| enc-refuses: other; CPU = Kraken | 1 | 1 | 3 start states: agree |
+| kraken-rejects, canon: LLVM MC encodes `push $imm` beyond imm32 as `pushw` (truncated); Enc refuses | 0 | 2 | bytes = 66 68 le16(imm) |
+
+UNMAPPED rows: 0
+DISAGREE rows (not attributed to a recorded issue): 0
+SEM-DIFF rows: 0
+
+## Kraken rejects, the assembler accepts (byte-checked through the canonical text): first axis
+
+| axis | GNU as | LLVM MC |
+|---|---:|---:|
+| case:mnem-upper | 6734 | 6478 |
+| case:reg-upper | 6113 | 5981 |
+| comment:c | 3190 | 3090 |
+| case:mnem-mixed | 1697 | 1623 |
+| form:nosuffix-default | 3226 | 43 |
+| alias:.nops | 1211 | 1148 |
+| ws:percent | 1181 | 1163 |
+| const:num-first | 1008 | 923 |
+| num:expr | 954 | 903 |
+| alias:.p2align | 482 | 482 |
+| alias:.balign | 439 | 439 |
+| alias:rep-semicolon | 432 | 432 |
+| alias:repe | 427 | 427 |
+| num:tilde | 436 | 408 |
+| alias:string-operands | 401 | 434 |
+| num:octal(scale) | 175 | 153 |
+| alias:.int | 116 | 105 |
+| ws:comma | 95 | 97 |
+| alias:.8byte | 84 | 84 |
+| num:char | 82 | 75 |
+| alias:.2byte | 82 | 73 |
+| alias:.4byte | 81 | 73 |
+| alias:.word | 77 | 69 |
+| num:plus | 71 | 71 |
+| (none) fam:align | 57 | 57 |
+| ws:lead | 51 | 51 |
+| ws:mnem-sep | 46 | 46 |
+| num:octal(align) | 9 | 9 |
+| num:hex | 6 | 6 |
+| num:octal-same | 6 | 6 |
+| alias:movabs | 2 | 2 |
+| num:octal(imm) | 2 | 2 |
+| ws:trail | 2 | 2 |
+| ws:symdiff | 1 | 1 |
+
+## Syntax rules of Kraken/X64/Parser/Syntax.lean: lines that parse (accepted / syntax only)
+
+rules: 690; out of domain: 10; in domain: 680; in domain hit by >= 100 accepted lines: 680; below 100: 0
+
+| rule | line | accepted | syntax |
+|---|---|---:|---:|
+| `x64_avx_imm_opPalignr` | Syntax.lean:369 | 775 | 787 |
+| `x64_avx_imm_opPblendw` | Syntax.lean:371 | 797 | 814 |
+| `x64_avx_imm_opPshufd` | Syntax.lean:367 | 829 | 845 |
+| `x64_avx_imm_opVprord` | Syntax.lean:373 | 783 | 791 |
+| `x64_avx_imm_opVpsrld` | Syntax.lean:375 | 784 | 795 |
+| `x64_avx_op.affixed.«|add|ps»` (out of domain: addps: no Enc arm) | Syntax.lean:348 | 793 | 793 |
+| `x64_avx_op.affixed.«|mova|ps»` | Syntax.lean:340 | 790 | 792 |
+| `x64_avx_op.affixed.«|movu|ps»` | Syntax.lean:336 | 838 | 838 |
+| `x64_avx_op.affixed.«|sub|ps»` (out of domain: subps: no Enc arm) | Syntax.lean:350 | 801 | 802 |
+| `x64_avx_op.affixed.«|vmova|ps»` | Syntax.lean:342 | 830 | 834 |
+| `x64_avx_op.affixed.«|vmovdqa|32»` | Syntax.lean:344 | 812 | 813 |
+| `x64_avx_op.affixed.«|vmovdqa|64»` | Syntax.lean:344 | 786 | 787 |
+| `x64_avx_op.affixed.«|vmovdqa|»` | Syntax.lean:344 | 761 | 761 |
+| `x64_avx_op.affixed.«|vmovdqu|16»` | Syntax.lean:346 | 777 | 778 |
+| `x64_avx_op.affixed.«|vmovdqu|32»` | Syntax.lean:346 | 819 | 824 |
+| `x64_avx_op.affixed.«|vmovdqu|64»` | Syntax.lean:346 | 808 | 810 |
+| `x64_avx_op.affixed.«|vmovdqu|8»` | Syntax.lean:346 | 850 | 850 |
+| `x64_avx_op.affixed.«|vmovdqu|»` | Syntax.lean:346 | 761 | 761 |
+| `x64_avx_op.affixed.«|vmovu|ps»` | Syntax.lean:338 | 753 | 755 |
+| `x64_avx_opMovdqa` | Syntax.lean:354 | 784 | 786 |
+| `x64_avx_opMovdqu` | Syntax.lean:352 | 779 | 782 |
+| `x64_avx_opPaddd` | Syntax.lean:356 | 827 | 827 |
+| `x64_avx_opPshufb` | Syntax.lean:358 | 765 | 767 |
+| `x64_avx_opSha256msg1` | Syntax.lean:360 | 770 | 771 |
+| `x64_avx_opSha256msg2` | Syntax.lean:362 | 790 | 791 |
+| `x64_avx_operand_` | Syntax.lean:173 | 22954 | 23184 |
+| `x64_avx_operand__1` | Syntax.lean:174 | 9672 | 9769 |
+| `«x64_avx_operand❰_❱»` (out of domain: antiquotation (Lean terms only, not text)) | Syntax.lean:175 | 0 | 0 |
+| `«x64_avx_reg%__»` | Syntax.lean:131 | 25130 | 25362 |
+| `x64_avx_reg_name.affixed.«|xmm|0»` | Syntax.lean:120 | 1949 | 1972 |
+| `x64_avx_reg_name.affixed.«|xmm|10»` | Syntax.lean:120 | 1228 | 1250 |
+| `x64_avx_reg_name.affixed.«|xmm|11»` | Syntax.lean:120 | 1169 | 1189 |
+| `x64_avx_reg_name.affixed.«|xmm|12»` | Syntax.lean:120 | 1211 | 1242 |
+| `x64_avx_reg_name.affixed.«|xmm|13»` | Syntax.lean:120 | 1263 | 1287 |
+| `x64_avx_reg_name.affixed.«|xmm|14»` | Syntax.lean:120 | 1231 | 1251 |
+| `x64_avx_reg_name.affixed.«|xmm|15»` | Syntax.lean:120 | 1212 | 1242 |
+| `x64_avx_reg_name.affixed.«|xmm|16»` | Syntax.lean:120 | 280 | 283 |
+| `x64_avx_reg_name.affixed.«|xmm|17»` | Syntax.lean:120 | 278 | 281 |
+| `x64_avx_reg_name.affixed.«|xmm|18»` | Syntax.lean:120 | 263 | 267 |
+| `x64_avx_reg_name.affixed.«|xmm|19»` | Syntax.lean:120 | 242 | 243 |
+| `x64_avx_reg_name.affixed.«|xmm|1»` | Syntax.lean:120 | 1318 | 1347 |
+| `x64_avx_reg_name.affixed.«|xmm|20»` | Syntax.lean:120 | 237 | 239 |
+| `x64_avx_reg_name.affixed.«|xmm|21»` | Syntax.lean:120 | 259 | 260 |
+| `x64_avx_reg_name.affixed.«|xmm|22»` | Syntax.lean:120 | 263 | 268 |
+| `x64_avx_reg_name.affixed.«|xmm|23»` | Syntax.lean:120 | 277 | 282 |
+| `x64_avx_reg_name.affixed.«|xmm|24»` | Syntax.lean:120 | 276 | 282 |
+| `x64_avx_reg_name.affixed.«|xmm|25»` | Syntax.lean:120 | 308 | 315 |
+| `x64_avx_reg_name.affixed.«|xmm|26»` | Syntax.lean:120 | 280 | 285 |
+| `x64_avx_reg_name.affixed.«|xmm|27»` | Syntax.lean:120 | 237 | 239 |
+| `x64_avx_reg_name.affixed.«|xmm|28»` | Syntax.lean:120 | 251 | 252 |
+| `x64_avx_reg_name.affixed.«|xmm|29»` | Syntax.lean:120 | 247 | 247 |
+| `x64_avx_reg_name.affixed.«|xmm|2»` | Syntax.lean:120 | 1225 | 1242 |
+| `x64_avx_reg_name.affixed.«|xmm|30»` | Syntax.lean:120 | 283 | 286 |
+| `x64_avx_reg_name.affixed.«|xmm|31»` | Syntax.lean:120 | 267 | 271 |
+| `x64_avx_reg_name.affixed.«|xmm|3»` | Syntax.lean:120 | 1180 | 1207 |
+| `x64_avx_reg_name.affixed.«|xmm|4»` | Syntax.lean:120 | 1298 | 1316 |
+| `x64_avx_reg_name.affixed.«|xmm|5»` | Syntax.lean:120 | 1263 | 1290 |
+| `x64_avx_reg_name.affixed.«|xmm|6»` | Syntax.lean:120 | 1197 | 1220 |
+| `x64_avx_reg_name.affixed.«|xmm|7»` | Syntax.lean:120 | 1242 | 1260 |
+| `x64_avx_reg_name.affixed.«|xmm|8»` | Syntax.lean:120 | 1248 | 1264 |
+| `x64_avx_reg_name.affixed.«|xmm|9»` | Syntax.lean:120 | 1274 | 1297 |
+| `x64_avx_reg_name.affixed.«|ymm|0»` | Syntax.lean:122 | 243 | 244 |
+| `x64_avx_reg_name.affixed.«|ymm|10»` | Syntax.lean:122 | 222 | 223 |
+| `x64_avx_reg_name.affixed.«|ymm|11»` | Syntax.lean:122 | 256 | 256 |
+| `x64_avx_reg_name.affixed.«|ymm|12»` | Syntax.lean:122 | 256 | 256 |
+| `x64_avx_reg_name.affixed.«|ymm|13»` | Syntax.lean:122 | 238 | 238 |
+| `x64_avx_reg_name.affixed.«|ymm|14»` | Syntax.lean:122 | 235 | 235 |
+| `x64_avx_reg_name.affixed.«|ymm|15»` | Syntax.lean:122 | 225 | 225 |
+| `x64_avx_reg_name.affixed.«|ymm|16»` | Syntax.lean:122 | 227 | 228 |
+| `x64_avx_reg_name.affixed.«|ymm|17»` | Syntax.lean:122 | 222 | 224 |
+| `x64_avx_reg_name.affixed.«|ymm|18»` | Syntax.lean:122 | 287 | 289 |
+| `x64_avx_reg_name.affixed.«|ymm|19»` | Syntax.lean:122 | 253 | 254 |
+| `x64_avx_reg_name.affixed.«|ymm|1»` | Syntax.lean:122 | 222 | 223 |
+| `x64_avx_reg_name.affixed.«|ymm|20»` | Syntax.lean:122 | 267 | 268 |
+| `x64_avx_reg_name.affixed.«|ymm|21»` | Syntax.lean:122 | 266 | 268 |
+| `x64_avx_reg_name.affixed.«|ymm|22»` | Syntax.lean:122 | 243 | 245 |
+| `x64_avx_reg_name.affixed.«|ymm|23»` | Syntax.lean:122 | 237 | 237 |
+| `x64_avx_reg_name.affixed.«|ymm|24»` | Syntax.lean:122 | 216 | 220 |
+| `x64_avx_reg_name.affixed.«|ymm|25»` | Syntax.lean:122 | 237 | 238 |
+| `x64_avx_reg_name.affixed.«|ymm|26»` | Syntax.lean:122 | 253 | 255 |
+| `x64_avx_reg_name.affixed.«|ymm|27»` | Syntax.lean:122 | 232 | 235 |
+| `x64_avx_reg_name.affixed.«|ymm|28»` | Syntax.lean:122 | 248 | 248 |
+| `x64_avx_reg_name.affixed.«|ymm|29»` | Syntax.lean:122 | 267 | 267 |
+| `x64_avx_reg_name.affixed.«|ymm|2»` | Syntax.lean:122 | 228 | 230 |
+| `x64_avx_reg_name.affixed.«|ymm|30»` | Syntax.lean:122 | 221 | 222 |
+| `x64_avx_reg_name.affixed.«|ymm|31»` | Syntax.lean:122 | 218 | 220 |
+| `x64_avx_reg_name.affixed.«|ymm|3»` | Syntax.lean:122 | 247 | 247 |
+| `x64_avx_reg_name.affixed.«|ymm|4»` | Syntax.lean:122 | 222 | 223 |
+| `x64_avx_reg_name.affixed.«|ymm|5»` | Syntax.lean:122 | 263 | 264 |
+| `x64_avx_reg_name.affixed.«|ymm|6»` | Syntax.lean:122 | 237 | 238 |
+| `x64_avx_reg_name.affixed.«|ymm|7»` | Syntax.lean:122 | 218 | 219 |
+| `x64_avx_reg_name.affixed.«|ymm|8»` | Syntax.lean:122 | 211 | 212 |
+| `x64_avx_reg_name.affixed.«|ymm|9»` | Syntax.lean:122 | 245 | 247 |
+| `x64_avx_reg_name.affixed.«|zmm|0»` | Syntax.lean:124 | 231 | 232 |
+| `x64_avx_reg_name.affixed.«|zmm|10»` | Syntax.lean:124 | 239 | 239 |
+| `x64_avx_reg_name.affixed.«|zmm|11»` | Syntax.lean:124 | 251 | 252 |
+| `x64_avx_reg_name.affixed.«|zmm|12»` | Syntax.lean:124 | 207 | 210 |
+| `x64_avx_reg_name.affixed.«|zmm|13»` | Syntax.lean:124 | 242 | 245 |
+| `x64_avx_reg_name.affixed.«|zmm|14»` | Syntax.lean:124 | 223 | 223 |
+| `x64_avx_reg_name.affixed.«|zmm|15»` | Syntax.lean:124 | 251 | 251 |
+| `x64_avx_reg_name.affixed.«|zmm|16»` | Syntax.lean:124 | 239 | 241 |
+| `x64_avx_reg_name.affixed.«|zmm|17»` | Syntax.lean:124 | 219 | 220 |
+| `x64_avx_reg_name.affixed.«|zmm|18»` | Syntax.lean:124 | 246 | 247 |
+| `x64_avx_reg_name.affixed.«|zmm|19»` | Syntax.lean:124 | 236 | 237 |
+| `x64_avx_reg_name.affixed.«|zmm|1»` | Syntax.lean:124 | 225 | 225 |
+| `x64_avx_reg_name.affixed.«|zmm|20»` | Syntax.lean:124 | 269 | 270 |
+| `x64_avx_reg_name.affixed.«|zmm|21»` | Syntax.lean:124 | 261 | 261 |
+| `x64_avx_reg_name.affixed.«|zmm|22»` | Syntax.lean:124 | 208 | 208 |
+| `x64_avx_reg_name.affixed.«|zmm|23»` | Syntax.lean:124 | 254 | 256 |
+| `x64_avx_reg_name.affixed.«|zmm|24»` | Syntax.lean:124 | 274 | 275 |
+| `x64_avx_reg_name.affixed.«|zmm|25»` | Syntax.lean:124 | 254 | 256 |
+| `x64_avx_reg_name.affixed.«|zmm|26»` | Syntax.lean:124 | 243 | 243 |
+| `x64_avx_reg_name.affixed.«|zmm|27»` | Syntax.lean:124 | 250 | 251 |
+| `x64_avx_reg_name.affixed.«|zmm|28»` | Syntax.lean:124 | 235 | 236 |
+| `x64_avx_reg_name.affixed.«|zmm|29»` | Syntax.lean:124 | 280 | 280 |
+| `x64_avx_reg_name.affixed.«|zmm|2»` | Syntax.lean:124 | 265 | 266 |
+| `x64_avx_reg_name.affixed.«|zmm|30»` | Syntax.lean:124 | 229 | 229 |
+| `x64_avx_reg_name.affixed.«|zmm|31»` | Syntax.lean:124 | 263 | 265 |
+| `x64_avx_reg_name.affixed.«|zmm|3»` | Syntax.lean:124 | 228 | 228 |
+| `x64_avx_reg_name.affixed.«|zmm|4»` | Syntax.lean:124 | 239 | 240 |
+| `x64_avx_reg_name.affixed.«|zmm|5»` | Syntax.lean:124 | 254 | 254 |
+| `x64_avx_reg_name.affixed.«|zmm|6»` | Syntax.lean:124 | 252 | 254 |
+| `x64_avx_reg_name.affixed.«|zmm|7»` | Syntax.lean:124 | 226 | 226 |
+| `x64_avx_reg_name.affixed.«|zmm|8»` | Syntax.lean:124 | 238 | 238 |
+| `x64_avx_reg_name.affixed.«|zmm|9»` | Syntax.lean:124 | 244 | 246 |
+| `«x64_avx_reg_name❰_❱»` (out of domain: antiquotation (Lean terms only, not text)) | Syntax.lean:126 | 0 | 0 |
+| `x64_bin_op.affixed.«|adc|b»` | Syntax.lean:251 | 265 | 275 |
+| `x64_bin_op.affixed.«|adc|l»` | Syntax.lean:251 | 239 | 245 |
+| `x64_bin_op.affixed.«|adc|q»` | Syntax.lean:251 | 236 | 245 |
+| `x64_bin_op.affixed.«|adc|w»` | Syntax.lean:251 | 263 | 273 |
+| `x64_bin_op.affixed.«|adc|»` | Syntax.lean:251 | 444 | 528 |
+| `x64_bin_op.affixed.«|add|b»` | Syntax.lean:249 | 263 | 276 |
+| `x64_bin_op.affixed.«|add|l»` | Syntax.lean:249 | 274 | 292 |
+| `x64_bin_op.affixed.«|add|q»` | Syntax.lean:249 | 221 | 236 |
+| `x64_bin_op.affixed.«|add|w»` | Syntax.lean:249 | 259 | 269 |
+| `x64_bin_op.affixed.«|add|»` | Syntax.lean:249 | 439 | 513 |
+| `x64_bin_op.affixed.«|and|b»` | Syntax.lean:263 | 253 | 263 |
+| `x64_bin_op.affixed.«|and|l»` | Syntax.lean:263 | 259 | 268 |
+| `x64_bin_op.affixed.«|and|q»` | Syntax.lean:263 | 245 | 259 |
+| `x64_bin_op.affixed.«|and|w»` | Syntax.lean:263 | 280 | 291 |
+| `x64_bin_op.affixed.«|and|»` | Syntax.lean:263 | 415 | 486 |
+| `x64_bin_op.affixed.«|btc|l»` | Syntax.lean:271 | 267 | 272 |
+| `x64_bin_op.affixed.«|btc|q»` | Syntax.lean:271 | 240 | 250 |
+| `x64_bin_op.affixed.«|btc|w»` | Syntax.lean:271 | 284 | 293 |
+| `x64_bin_op.affixed.«|btc|»` | Syntax.lean:271 | 235 | 286 |
+| `x64_bin_op.affixed.«|cmp|b»` | Syntax.lean:267 | 239 | 249 |
+| `x64_bin_op.affixed.«|cmp|l»` | Syntax.lean:267 | 265 | 271 |
+| `x64_bin_op.affixed.«|cmp|q»` | Syntax.lean:267 | 298 | 308 |
+| `x64_bin_op.affixed.«|cmp|w»` | Syntax.lean:267 | 236 | 241 |
+| `x64_bin_op.affixed.«|cmp|»` | Syntax.lean:267 | 447 | 523 |
+| `x64_bin_op.affixed.«|movabs|b»` | Syntax.lean:259 | 231 | 238 |
+| `x64_bin_op.affixed.«|movabs|l»` | Syntax.lean:259 | 235 | 245 |
+| `x64_bin_op.affixed.«|movabs|q»` | Syntax.lean:259 | 258 | 265 |
+| `x64_bin_op.affixed.«|movabs|w»` | Syntax.lean:259 | 235 | 249 |
+| `x64_bin_op.affixed.«|movabs|»` | Syntax.lean:259 | 448 | 525 |
+| `x64_bin_op.affixed.«|mov|b»` | Syntax.lean:257 | 254 | 267 |
+| `x64_bin_op.affixed.«|mov|l»` | Syntax.lean:257 | 261 | 270 |
+| `x64_bin_op.affixed.«|mov|q»` | Syntax.lean:257 | 564 | 572 |
+| `x64_bin_op.affixed.«|mov|w»` | Syntax.lean:257 | 249 | 263 |
+| `x64_bin_op.affixed.«|mov|»` | Syntax.lean:257 | 457 | 545 |
+| `x64_bin_op.affixed.«|or|b»` | Syntax.lean:265 | 246 | 257 |
+| `x64_bin_op.affixed.«|or|l»` | Syntax.lean:265 | 256 | 270 |
+| `x64_bin_op.affixed.«|or|q»` | Syntax.lean:265 | 248 | 268 |
+| `x64_bin_op.affixed.«|or|w»` | Syntax.lean:265 | 233 | 249 |
+| `x64_bin_op.affixed.«|or|»` | Syntax.lean:265 | 429 | 506 |
+| `x64_bin_op.affixed.«|sbb|b»` | Syntax.lean:255 | 279 | 289 |
+| `x64_bin_op.affixed.«|sbb|l»` | Syntax.lean:255 | 231 | 236 |
+| `x64_bin_op.affixed.«|sbb|q»` | Syntax.lean:255 | 268 | 276 |
+| `x64_bin_op.affixed.«|sbb|w»` | Syntax.lean:255 | 259 | 268 |
+| `x64_bin_op.affixed.«|sbb|»` | Syntax.lean:255 | 433 | 510 |
+| `x64_bin_op.affixed.«|sub|b»` | Syntax.lean:253 | 259 | 268 |
+| `x64_bin_op.affixed.«|sub|l»` | Syntax.lean:253 | 244 | 253 |
+| `x64_bin_op.affixed.«|sub|q»` | Syntax.lean:253 | 243 | 261 |
+| `x64_bin_op.affixed.«|sub|w»` | Syntax.lean:253 | 245 | 261 |
+| `x64_bin_op.affixed.«|sub|»` | Syntax.lean:253 | 426 | 524 |
+| `x64_bin_op.affixed.«|test|b»` | Syntax.lean:269 | 247 | 260 |
+| `x64_bin_op.affixed.«|test|l»` | Syntax.lean:269 | 231 | 237 |
+| `x64_bin_op.affixed.«|test|q»` | Syntax.lean:269 | 244 | 257 |
+| `x64_bin_op.affixed.«|test|w»` | Syntax.lean:269 | 221 | 232 |
+| `x64_bin_op.affixed.«|test|»` | Syntax.lean:269 | 421 | 504 |
+| `x64_bin_op.affixed.«|xor|b»` | Syntax.lean:261 | 281 | 297 |
+| `x64_bin_op.affixed.«|xor|l»` | Syntax.lean:261 | 237 | 249 |
+| `x64_bin_op.affixed.«|xor|q»` | Syntax.lean:261 | 234 | 246 |
+| `x64_bin_op.affixed.«|xor|w»` | Syntax.lean:261 | 250 | 259 |
+| `x64_bin_op.affixed.«|xor|»` | Syntax.lean:261 | 438 | 503 |
+| `x64_bit_test_op.affixed.«|bts|l»` | Syntax.lean:437 | 216 | 224 |
+| `x64_bit_test_op.affixed.«|bts|q»` | Syntax.lean:437 | 225 | 232 |
+| `x64_bit_test_op.affixed.«|bts|w»` | Syntax.lean:437 | 428 | 445 |
+| `x64_bit_test_op.affixed.«|bts|»` | Syntax.lean:437 | 253 | 253 |
+| `x64_bit_test_op.affixed.«|bt|l»` | Syntax.lean:436 | 218 | 221 |
+| `x64_bit_test_op.affixed.«|bt|q»` | Syntax.lean:436 | 231 | 237 |
+| `x64_bit_test_op.affixed.«|bt|w»` | Syntax.lean:436 | 452 | 465 |
+| `x64_bit_test_op.affixed.«|bt|»` | Syntax.lean:436 | 222 | 222 |
+| `x64_bmi2_shift_op.affixed.«|sarx|l»` | Syntax.lean:401 | 239 | 244 |
+| `x64_bmi2_shift_op.affixed.«|sarx|q»` | Syntax.lean:401 | 240 | 243 |
+| `x64_bmi2_shift_op.affixed.«|sarx|»` | Syntax.lean:401 | 259 | 259 |
+| `x64_bmi2_shift_op.affixed.«|shlx|l»` | Syntax.lean:397 | 291 | 294 |
+| `x64_bmi2_shift_op.affixed.«|shlx|q»` | Syntax.lean:397 | 256 | 268 |
+| `x64_bmi2_shift_op.affixed.«|shlx|»` | Syntax.lean:397 | 261 | 262 |
+| `x64_bmi2_shift_op.affixed.«|shrx|l»` | Syntax.lean:399 | 264 | 273 |
+| `x64_bmi2_shift_op.affixed.«|shrx|q»` | Syntax.lean:399 | 253 | 259 |
+| `x64_bmi2_shift_op.affixed.«|shrx|»` | Syntax.lean:399 | 251 | 251 |
+| `x64_bswap_op.affixed.«|bswap|l»` | Syntax.lean:432 | 282 | 289 |
+| `x64_bswap_op.affixed.«|bswap|q»` | Syntax.lean:432 | 289 | 290 |
+| `x64_bswap_op.affixed.«|bswap|»` | Syntax.lean:432 | 288 | 288 |
+| `x64_cmov_op.affixed.«|cmov|ael»` | Syntax.lean:291 | 284 | 287 |
+| `x64_cmov_op.affixed.«|cmov|aeq»` | Syntax.lean:291 | 272 | 276 |
+| `x64_cmov_op.affixed.«|cmov|aew»` | Syntax.lean:291 | 272 | 278 |
+| `x64_cmov_op.affixed.«|cmov|ae»` | Syntax.lean:291 | 261 | 261 |
+| `x64_cmov_op.affixed.«|cmov|al»` | Syntax.lean:291 | 246 | 256 |
+| `x64_cmov_op.affixed.«|cmov|aq»` | Syntax.lean:291 | 246 | 254 |
+| `x64_cmov_op.affixed.«|cmov|aw»` | Syntax.lean:291 | 261 | 269 |
+| `x64_cmov_op.affixed.«|cmov|a»` | Syntax.lean:291 | 269 | 269 |
+| `x64_cmov_op.affixed.«|cmov|bel»` | Syntax.lean:291 | 274 | 288 |
+| `x64_cmov_op.affixed.«|cmov|beq»` | Syntax.lean:291 | 299 | 312 |
+| `x64_cmov_op.affixed.«|cmov|bew»` | Syntax.lean:291 | 265 | 272 |
+| `x64_cmov_op.affixed.«|cmov|be»` | Syntax.lean:291 | 280 | 281 |
+| `x64_cmov_op.affixed.«|cmov|bl»` | Syntax.lean:291 | 301 | 308 |
+| `x64_cmov_op.affixed.«|cmov|bq»` | Syntax.lean:291 | 280 | 287 |
+| `x64_cmov_op.affixed.«|cmov|bw»` | Syntax.lean:291 | 285 | 289 |
+| `x64_cmov_op.affixed.«|cmov|b»` | Syntax.lean:291 | 278 | 279 |
+| `x64_cmov_op.affixed.«|cmov|cl»` | Syntax.lean:291 | 258 | 264 |
+| `x64_cmov_op.affixed.«|cmov|cq»` | Syntax.lean:291 | 232 | 239 |
+| `x64_cmov_op.affixed.«|cmov|cw»` | Syntax.lean:291 | 231 | 235 |
+| `x64_cmov_op.affixed.«|cmov|c»` | Syntax.lean:291 | 275 | 275 |
+| `x64_cmov_op.affixed.«|cmov|el»` | Syntax.lean:291 | 269 | 276 |
+| `x64_cmov_op.affixed.«|cmov|eq»` | Syntax.lean:291 | 227 | 233 |
+| `x64_cmov_op.affixed.«|cmov|ew»` | Syntax.lean:291 | 282 | 291 |
+| `x64_cmov_op.affixed.«|cmov|e»` | Syntax.lean:291 | 267 | 267 |
+| `x64_cmov_op.affixed.«|cmov|gel»` | Syntax.lean:291 | 270 | 276 |
+| `x64_cmov_op.affixed.«|cmov|geq»` | Syntax.lean:291 | 283 | 288 |
+| `x64_cmov_op.affixed.«|cmov|gew»` | Syntax.lean:291 | 244 | 254 |
+| `x64_cmov_op.affixed.«|cmov|ge»` | Syntax.lean:291 | 287 | 288 |
+| `x64_cmov_op.affixed.«|cmov|gl»` | Syntax.lean:291 | 260 | 269 |
+| `x64_cmov_op.affixed.«|cmov|gq»` | Syntax.lean:291 | 270 | 271 |
+| `x64_cmov_op.affixed.«|cmov|gw»` | Syntax.lean:291 | 268 | 269 |
+| `x64_cmov_op.affixed.«|cmov|g»` | Syntax.lean:291 | 289 | 289 |
+| `x64_cmov_op.affixed.«|cmov|lel»` | Syntax.lean:291 | 257 | 265 |
+| `x64_cmov_op.affixed.«|cmov|leq»` | Syntax.lean:291 | 257 | 263 |
+| `x64_cmov_op.affixed.«|cmov|lew»` | Syntax.lean:291 | 265 | 277 |
+| `x64_cmov_op.affixed.«|cmov|le»` | Syntax.lean:291 | 289 | 289 |
+| `x64_cmov_op.affixed.«|cmov|ll»` | Syntax.lean:291 | 251 | 258 |
+| `x64_cmov_op.affixed.«|cmov|lq»` | Syntax.lean:291 | 273 | 284 |
+| `x64_cmov_op.affixed.«|cmov|lw»` | Syntax.lean:291 | 266 | 271 |
+| `x64_cmov_op.affixed.«|cmov|l»` | Syntax.lean:291 | 264 | 264 |
+| `x64_cmov_op.affixed.«|cmov|nael»` | Syntax.lean:291 | 236 | 243 |
+| `x64_cmov_op.affixed.«|cmov|naeq»` | Syntax.lean:291 | 265 | 271 |
+| `x64_cmov_op.affixed.«|cmov|naew»` | Syntax.lean:291 | 236 | 242 |
+| `x64_cmov_op.affixed.«|cmov|nae»` | Syntax.lean:291 | 300 | 300 |
+| `x64_cmov_op.affixed.«|cmov|nal»` | Syntax.lean:291 | 253 | 258 |
+| `x64_cmov_op.affixed.«|cmov|naq»` | Syntax.lean:291 | 281 | 291 |
+| `x64_cmov_op.affixed.«|cmov|naw»` | Syntax.lean:291 | 236 | 247 |
+| `x64_cmov_op.affixed.«|cmov|na»` | Syntax.lean:291 | 277 | 278 |
+| `x64_cmov_op.affixed.«|cmov|nbel»` | Syntax.lean:291 | 243 | 249 |
+| `x64_cmov_op.affixed.«|cmov|nbeq»` | Syntax.lean:291 | 265 | 273 |
+| `x64_cmov_op.affixed.«|cmov|nbew»` | Syntax.lean:291 | 237 | 242 |
+| `x64_cmov_op.affixed.«|cmov|nbe»` | Syntax.lean:291 | 231 | 231 |
+| `x64_cmov_op.affixed.«|cmov|nbl»` | Syntax.lean:291 | 238 | 244 |
+| `x64_cmov_op.affixed.«|cmov|nbq»` | Syntax.lean:291 | 275 | 281 |
+| `x64_cmov_op.affixed.«|cmov|nbw»` | Syntax.lean:291 | 239 | 243 |
+| `x64_cmov_op.affixed.«|cmov|nb»` | Syntax.lean:291 | 285 | 285 |
+| `x64_cmov_op.affixed.«|cmov|ncl»` | Syntax.lean:291 | 282 | 294 |
+| `x64_cmov_op.affixed.«|cmov|ncq»` | Syntax.lean:291 | 284 | 291 |
+| `x64_cmov_op.affixed.«|cmov|ncw»` | Syntax.lean:291 | 261 | 269 |
+| `x64_cmov_op.affixed.«|cmov|nc»` | Syntax.lean:291 | 267 | 268 |
+| `x64_cmov_op.affixed.«|cmov|nel»` | Syntax.lean:291 | 271 | 277 |
+| `x64_cmov_op.affixed.«|cmov|neq»` | Syntax.lean:291 | 265 | 272 |
+| `x64_cmov_op.affixed.«|cmov|new»` | Syntax.lean:291 | 278 | 284 |
+| `x64_cmov_op.affixed.«|cmov|ne»` | Syntax.lean:291 | 262 | 262 |
+| `x64_cmov_op.affixed.«|cmov|ngel»` | Syntax.lean:291 | 286 | 290 |
+| `x64_cmov_op.affixed.«|cmov|ngeq»` | Syntax.lean:291 | 277 | 285 |
+| `x64_cmov_op.affixed.«|cmov|ngew»` | Syntax.lean:291 | 258 | 263 |
+| `x64_cmov_op.affixed.«|cmov|nge»` | Syntax.lean:291 | 267 | 268 |
+| `x64_cmov_op.affixed.«|cmov|ngl»` | Syntax.lean:291 | 265 | 271 |
+| `x64_cmov_op.affixed.«|cmov|ngq»` | Syntax.lean:291 | 278 | 284 |
+| `x64_cmov_op.affixed.«|cmov|ngw»` | Syntax.lean:291 | 231 | 240 |
+| `x64_cmov_op.affixed.«|cmov|ng»` | Syntax.lean:291 | 274 | 275 |
+| `x64_cmov_op.affixed.«|cmov|nlel»` | Syntax.lean:291 | 272 | 278 |
+| `x64_cmov_op.affixed.«|cmov|nleq»` | Syntax.lean:291 | 239 | 247 |
+| `x64_cmov_op.affixed.«|cmov|nlew»` | Syntax.lean:291 | 237 | 244 |
+| `x64_cmov_op.affixed.«|cmov|nle»` | Syntax.lean:291 | 315 | 315 |
+| `x64_cmov_op.affixed.«|cmov|nll»` | Syntax.lean:291 | 228 | 232 |
+| `x64_cmov_op.affixed.«|cmov|nlq»` | Syntax.lean:291 | 270 | 277 |
+| `x64_cmov_op.affixed.«|cmov|nlw»` | Syntax.lean:291 | 241 | 252 |
+| `x64_cmov_op.affixed.«|cmov|nl»` | Syntax.lean:291 | 268 | 268 |
+| `x64_cmov_op.affixed.«|cmov|nol»` | Syntax.lean:291 | 263 | 274 |
+| `x64_cmov_op.affixed.«|cmov|noq»` | Syntax.lean:291 | 264 | 274 |
+| `x64_cmov_op.affixed.«|cmov|now»` | Syntax.lean:291 | 269 | 272 |
+| `x64_cmov_op.affixed.«|cmov|no»` | Syntax.lean:291 | 279 | 279 |
+| `x64_cmov_op.affixed.«|cmov|npl»` | Syntax.lean:291 | 276 | 281 |
+| `x64_cmov_op.affixed.«|cmov|npq»` | Syntax.lean:291 | 287 | 294 |
+| `x64_cmov_op.affixed.«|cmov|npw»` | Syntax.lean:291 | 260 | 267 |
+| `x64_cmov_op.affixed.«|cmov|np»` | Syntax.lean:291 | 281 | 281 |
+| `x64_cmov_op.affixed.«|cmov|nsl»` | Syntax.lean:291 | 250 | 258 |
+| `x64_cmov_op.affixed.«|cmov|nsq»` | Syntax.lean:291 | 267 | 274 |
+| `x64_cmov_op.affixed.«|cmov|nsw»` | Syntax.lean:291 | 276 | 282 |
+| `x64_cmov_op.affixed.«|cmov|ns»` | Syntax.lean:291 | 285 | 285 |
+| `x64_cmov_op.affixed.«|cmov|nzl»` | Syntax.lean:291 | 243 | 251 |
+| `x64_cmov_op.affixed.«|cmov|nzq»` | Syntax.lean:291 | 275 | 278 |
+| `x64_cmov_op.affixed.«|cmov|nzw»` | Syntax.lean:291 | 242 | 245 |
+| `x64_cmov_op.affixed.«|cmov|nz»` | Syntax.lean:291 | 252 | 253 |
+| `x64_cmov_op.affixed.«|cmov|ol»` | Syntax.lean:291 | 256 | 261 |
+| `x64_cmov_op.affixed.«|cmov|oq»` | Syntax.lean:291 | 284 | 288 |
+| `x64_cmov_op.affixed.«|cmov|ow»` | Syntax.lean:291 | 264 | 273 |
+| `x64_cmov_op.affixed.«|cmov|o»` | Syntax.lean:291 | 280 | 280 |
+| `x64_cmov_op.affixed.«|cmov|pel»` | Syntax.lean:291 | 273 | 281 |
+| `x64_cmov_op.affixed.«|cmov|peq»` | Syntax.lean:291 | 290 | 295 |
+| `x64_cmov_op.affixed.«|cmov|pew»` | Syntax.lean:291 | 252 | 259 |
+| `x64_cmov_op.affixed.«|cmov|pe»` | Syntax.lean:291 | 267 | 267 |
+| `x64_cmov_op.affixed.«|cmov|pl»` | Syntax.lean:291 | 244 | 254 |
+| `x64_cmov_op.affixed.«|cmov|pol»` | Syntax.lean:291 | 262 | 267 |
+| `x64_cmov_op.affixed.«|cmov|poq»` | Syntax.lean:291 | 281 | 287 |
+| `x64_cmov_op.affixed.«|cmov|pow»` | Syntax.lean:291 | 224 | 232 |
+| `x64_cmov_op.affixed.«|cmov|po»` | Syntax.lean:291 | 294 | 294 |
+| `x64_cmov_op.affixed.«|cmov|pq»` | Syntax.lean:291 | 253 | 260 |
+| `x64_cmov_op.affixed.«|cmov|pw»` | Syntax.lean:291 | 280 | 287 |
+| `x64_cmov_op.affixed.«|cmov|p»` | Syntax.lean:291 | 248 | 248 |
+| `x64_cmov_op.affixed.«|cmov|sl»` | Syntax.lean:291 | 288 | 292 |
+| `x64_cmov_op.affixed.«|cmov|sq»` | Syntax.lean:291 | 277 | 283 |
+| `x64_cmov_op.affixed.«|cmov|sw»` | Syntax.lean:291 | 244 | 251 |
+| `x64_cmov_op.affixed.«|cmov|s»` | Syntax.lean:291 | 261 | 261 |
+| `x64_cmov_op.affixed.«|cmov|zl»` | Syntax.lean:291 | 257 | 269 |
+| `x64_cmov_op.affixed.«|cmov|zq»` | Syntax.lean:291 | 250 | 255 |
+| `x64_cmov_op.affixed.«|cmov|zw»` | Syntax.lean:291 | 242 | 250 |
+| `x64_cmov_op.affixed.«|cmov|z»` | Syntax.lean:291 | 257 | 257 |
+| `x64_const_` | Syntax.lean:22 | 36672 | 39433 |
+| `x64_const__1` | Syntax.lean:28 | 3030 | 3194 |
+| `«x64_const+_»` | Syntax.lean:24 | 3407 | 3739 |
+| `«x64_const-_»` | Syntax.lean:23 | 12676 | 13883 |
+| `«x64_const_+_»` | Syntax.lean:25 | 1406 | 1850 |
+| `«x64_const_-__1»` | Syntax.lean:27 | 3968 | 4309 |
+| `«x64_const_-_»` | Syntax.lean:26 | 1333 | 1805 |
+| `«x64_const❰_❱»` (out of domain: antiquotation (Lean terms only, not text)) | Syntax.lean:29 | 0 | 0 |
+| `«x64_directive.long___;»` | Syntax.lean:532 | 563 | 563 |
+| `«x64_directive.quad___;»` | Syntax.lean:533 | 548 | 548 |
+| `«x64_directive.short___;»` | Syntax.lean:530 | 572 | 572 |
+| `«x64_directive_;»` | Syntax.lean:527 | 4685 | 4896 |
+| `«x64_directive__:;»` | Syntax.lean:526 | 961 | 1037 |
+| `«x64_directive___,_»` | Syntax.lean:528 | 156171 | 163218 |
+| `«x64_directive❰_❱;»` (out of domain: antiquotation (Lean terms only, not text)) | Syntax.lean:529 | 0 | 0 |
+| `x64_ext_mov_op.affixed.«|movs|bl»` | Syntax.lean:324 | 252 | 262 |
+| `x64_ext_mov_op.affixed.«|movs|bq»` | Syntax.lean:324 | 266 | 270 |
+| `x64_ext_mov_op.affixed.«|movs|bw»` | Syntax.lean:324 | 266 | 274 |
+| `x64_ext_mov_op.affixed.«|movs|lq»` | Syntax.lean:324 | 258 | 264 |
+| `x64_ext_mov_op.affixed.«|movs|wl»` | Syntax.lean:324 | 259 | 262 |
+| `x64_ext_mov_op.affixed.«|movs|wq»` | Syntax.lean:324 | 277 | 281 |
+| `x64_ext_mov_op.affixed.«|movs|xd»` | Syntax.lean:324 | 388 | 396 |
+| `x64_ext_mov_op.affixed.«|movz|bl»` | Syntax.lean:326 | 283 | 286 |
+| `x64_ext_mov_op.affixed.«|movz|bq»` | Syntax.lean:326 | 278 | 281 |
+| `x64_ext_mov_op.affixed.«|movz|bw»` | Syntax.lean:326 | 247 | 253 |
+| `x64_ext_mov_op.affixed.«|movz|wl»` | Syntax.lean:326 | 264 | 271 |
+| `x64_ext_mov_op.affixed.«|movz|wq»` | Syntax.lean:326 | 269 | 278 |
+| `x64_ident_` | Syntax.lean:16 | 21523 | 23187 |
+| `«x64_ident❰_❱»` (out of domain: antiquotation (Lean terms only, not text)) | Syntax.lean:17 | 0 | 0 |
+| `«x64_imm$_»` | Syntax.lean:135 | 22640 | 24475 |
+| `x64_imul_op.affixed.«|imul|b»` | Syntax.lean:314 | 834 | 858 |
+| `x64_imul_op.affixed.«|imul|l»` | Syntax.lean:314 | 766 | 785 |
+| `x64_imul_op.affixed.«|imul|q»` | Syntax.lean:314 | 764 | 779 |
+| `x64_imul_op.affixed.«|imul|w»` | Syntax.lean:314 | 792 | 812 |
+| `x64_imul_op.affixed.«|imul|»` | Syntax.lean:314 | 762 | 855 |
+| `x64_instrAddr32__Rep___` | Syntax.lean:511 | 318 | 318 |
+| `x64_instrAddr32___` | Syntax.lean:509 | 329 | 329 |
+| `x64_instrCall___` | Syntax.lean:516 | 662 | 845 |
+| `x64_instrCallq___` | Syntax.lean:517 | 701 | 873 |
+| `x64_instrCld` | Syntax.lean:514 | 5088 | 5299 |
+| `x64_instrJmp___` | Syntax.lean:518 | 694 | 871 |
+| `x64_instrJmpq___` | Syntax.lean:519 | 669 | 833 |
+| `x64_instrNop` | Syntax.lean:520 | 608 | 608 |
+| `x64_instrNop___` | Syntax.lean:521 | 589 | 589 |
+| `x64_instrRep___` | Syntax.lean:508 | 1060 | 1060 |
+| `x64_instrRet` | Syntax.lean:512 | 593 | 593 |
+| `x64_instrRetq` | Syntax.lean:513 | 568 | 568 |
+| `x64_instrStd` | Syntax.lean:515 | 604 | 604 |
+| `x64_instrVzeroupper` | Syntax.lean:496 | 602 | 602 |
+| `x64_instr_` | Syntax.lean:507 | 1833 | 1833 |
+| `x64_instr____` | Syntax.lean:477 | 7774 | 8995 |
+| `x64_instr_____1` | Syntax.lean:478 | 8189 | 8196 |
+| `x64_instr_____2` | Syntax.lean:479 | 985 | 1074 |
+| `x64_instr_____3` | Syntax.lean:500 | 2945 | 3387 |
+| `x64_instr_____4` | Syntax.lean:503 | 859 | 867 |
+| `x64_instr_____5` | Syntax.lean:505 | 2662 | 2693 |
+| `x64_instr_____6` | Syntax.lean:506 | 2713 | 2751 |
+| `x64_instr_____7` | Syntax.lean:522 | 9090 | 9090 |
+| `«x64_instr.align___,__»` | Syntax.lean:473 | 1365 | 1365 |
+| `«x64_instrMovsx___,__»` | Syntax.lean:483 | 329 | 456 |
+| `«x64_instrMovzx___,__»` | Syntax.lean:484 | 353 | 475 |
+| `«x64_instrSha256rnds2___,_,__»` | Syntax.lean:489 | 685 | 807 |
+| `«x64_instrSha256rnds2___,__»` | Syntax.lean:488 | 842 | 843 |
+| `«x64_instrVpaddd___,__,__»` | Syntax.lean:490 | 783 | 784 |
+| `«x64_instrVpternlogd___,__,__,__»` | Syntax.lean:492 | 782 | 796 |
+| `«x64_instr____,__,___1»` | Syntax.lean:482 | 774 | 791 |
+| `«x64_instr____,__,___2»` | Syntax.lean:491 | 3968 | 4032 |
+| `«x64_instr____,__,___3»` | Syntax.lean:498 | 1578 | 1633 |
+| `«x64_instr____,__,___4»` | Syntax.lean:499 | 2314 | 2353 |
+| `«x64_instr____,__,___5»` | Syntax.lean:502 | 2077 | 2130 |
+| `«x64_instr____,__,__»` | Syntax.lean:481 | 951 | 983 |
+| `«x64_instr____,___10»` | Syntax.lean:497 | 2619 | 2674 |
+| `«x64_instr____,___11»` | Syntax.lean:501 | 8428 | 9834 |
+| `«x64_instr____,___12»` | Syntax.lean:504 | 2245 | 2299 |
+| `«x64_instr____,___1»` | Syntax.lean:475 | 5799 | 5894 |
+| `«x64_instr____,___2»` | Syntax.lean:476 | 31777 | 32404 |
+| `«x64_instr____,___3»` | Syntax.lean:480 | 1982 | 2032 |
+| `«x64_instr____,___4»` | Syntax.lean:485 | 3307 | 3378 |
+| `«x64_instr____,___5»` | Syntax.lean:486 | 2517 | 2567 |
+| `«x64_instr____,___6»` | Syntax.lean:487 | 15894 | 15922 |
+| `«x64_instr____,___7»` | Syntax.lean:493 | 237 | 237 |
+| `«x64_instr____,___8»` | Syntax.lean:494 | 1073 | 1073 |
+| `«x64_instr____,___9»` | Syntax.lean:495 | 866 | 868 |
+| `«x64_instr____,__»` | Syntax.lean:474 | 17161 | 18591 |
+| `x64_jcc_op.affixed.«|j|ae»` | Syntax.lean:464 | 310 | 310 |
+| `x64_jcc_op.affixed.«|j|a»` | Syntax.lean:464 | 297 | 297 |
+| `x64_jcc_op.affixed.«|j|be»` | Syntax.lean:464 | 285 | 285 |
+| `x64_jcc_op.affixed.«|j|b»` | Syntax.lean:464 | 315 | 315 |
+| `x64_jcc_op.affixed.«|j|c»` | Syntax.lean:464 | 317 | 317 |
+| `x64_jcc_op.affixed.«|j|e»` | Syntax.lean:464 | 315 | 315 |
+| `x64_jcc_op.affixed.«|j|ge»` | Syntax.lean:464 | 308 | 308 |
+| `x64_jcc_op.affixed.«|j|g»` | Syntax.lean:464 | 331 | 331 |
+| `x64_jcc_op.affixed.«|j|le»` | Syntax.lean:464 | 294 | 294 |
+| `x64_jcc_op.affixed.«|j|l»` | Syntax.lean:464 | 263 | 263 |
+| `x64_jcc_op.affixed.«|j|nae»` | Syntax.lean:464 | 289 | 289 |
+| `x64_jcc_op.affixed.«|j|na»` | Syntax.lean:464 | 317 | 317 |
+| `x64_jcc_op.affixed.«|j|nbe»` | Syntax.lean:464 | 317 | 317 |
+| `x64_jcc_op.affixed.«|j|nb»` | Syntax.lean:464 | 313 | 313 |
+| `x64_jcc_op.affixed.«|j|nc»` | Syntax.lean:464 | 301 | 301 |
+| `x64_jcc_op.affixed.«|j|ne»` | Syntax.lean:464 | 321 | 321 |
+| `x64_jcc_op.affixed.«|j|nge»` | Syntax.lean:464 | 260 | 260 |
+| `x64_jcc_op.affixed.«|j|ng»` | Syntax.lean:464 | 284 | 284 |
+| `x64_jcc_op.affixed.«|j|nle»` | Syntax.lean:464 | 326 | 326 |
+| `x64_jcc_op.affixed.«|j|nl»` | Syntax.lean:464 | 304 | 304 |
+| `x64_jcc_op.affixed.«|j|no»` | Syntax.lean:464 | 299 | 299 |
+| `x64_jcc_op.affixed.«|j|np»` | Syntax.lean:464 | 317 | 317 |
+| `x64_jcc_op.affixed.«|j|ns»` | Syntax.lean:464 | 299 | 299 |
+| `x64_jcc_op.affixed.«|j|nz»` | Syntax.lean:464 | 311 | 311 |
+| `x64_jcc_op.affixed.«|j|o»` | Syntax.lean:464 | 302 | 302 |
+| `x64_jcc_op.affixed.«|j|pe»` | Syntax.lean:464 | 303 | 303 |
+| `x64_jcc_op.affixed.«|j|po»` | Syntax.lean:464 | 299 | 299 |
+| `x64_jcc_op.affixed.«|j|p»` | Syntax.lean:464 | 311 | 311 |
+| `x64_jcc_op.affixed.«|j|s»` | Syntax.lean:464 | 288 | 288 |
+| `x64_jcc_op.affixed.«|j|z»` | Syntax.lean:464 | 294 | 294 |
+| `x64_lea_op.affixed.«|lea|b»` | Syntax.lean:331 | 520 | 531 |
+| `x64_lea_op.affixed.«|lea|l»` | Syntax.lean:331 | 499 | 513 |
+| `x64_lea_op.affixed.«|lea|q»` | Syntax.lean:331 | 519 | 529 |
+| `x64_lea_op.affixed.«|lea|w»` | Syntax.lean:331 | 464 | 476 |
+| `x64_lea_op.affixed.«|lea|»` | Syntax.lean:331 | 515 | 518 |
+| `x64_mem_` | Syntax.lean:148 | 3721 | 4625 |
+| `«x64_mem_(,_,_)»` | Syntax.lean:147 | 4369 | 4806 |
+| `«x64_mem_(_,_,_)»` | Syntax.lean:146 | 43531 | 47537 |
+| `«x64_mem_@GOTPCREL(%_Rip)»` | Syntax.lean:145 | 1045 | 1140 |
+| `x64_mulx_op.affixed.«|mulx|l»` | Syntax.lean:319 | 242 | 249 |
+| `x64_mulx_op.affixed.«|mulx|q»` | Syntax.lean:319 | 254 | 262 |
+| `x64_mulx_op.affixed.«|mulx|»` | Syntax.lean:319 | 278 | 280 |
+| `x64_operand_` | Syntax.lean:156 | 106215 | 111984 |
+| `x64_operand__1` | Syntax.lean:157 | 10049 | 10870 |
+| `«x64_operand_+_»` | Syntax.lean:159 | 243 | 363 |
+| `«x64_operand_-__1»` | Syntax.lean:164 | 726 | 830 |
+| `«x64_operand_-_»` | Syntax.lean:163 | 259 | 293 |
+| `«x64_operand❰_❱»` (out of domain: antiquotation (Lean terms only, not text)) | Syntax.lean:158 | 0 | 0 |
+| `x64_pop_op.affixed.«|pop|b»` | Syntax.lean:446 | 541 | 548 |
+| `x64_pop_op.affixed.«|pop|l»` | Syntax.lean:446 | 552 | 562 |
+| `x64_pop_op.affixed.«|pop|q»` | Syntax.lean:446 | 551 | 560 |
+| `x64_pop_op.affixed.«|pop|w»` | Syntax.lean:446 | 543 | 554 |
+| `x64_pop_op.affixed.«|pop|»` | Syntax.lean:446 | 526 | 527 |
+| `x64_prog__` | Syntax.lean:540 | 158547 | 165594 |
+| `x64_push_op.affixed.«|push|b»` | Syntax.lean:441 | 567 | 572 |
+| `x64_push_op.affixed.«|push|l»` | Syntax.lean:441 | 521 | 525 |
+| `x64_push_op.affixed.«|push|q»` | Syntax.lean:441 | 544 | 556 |
+| `x64_push_op.affixed.«|push|w»` | Syntax.lean:441 | 515 | 523 |
+| `x64_push_op.affixed.«|push|»` | Syntax.lean:441 | 515 | 517 |
+| `«x64_reg%__»` | Syntax.lean:104 | 119369 | 125072 |
+| `x64_reg_name.affixed.«|a|h»` | Syntax.lean:82 | 539 | 555 |
+| `x64_reg_name.affixed.«|a|l»` | Syntax.lean:82 | 1026 | 1058 |
+| `x64_reg_name.affixed.«|a|x»` | Syntax.lean:82 | 2117 | 2167 |
+| `x64_reg_name.affixed.«|bp|l»` | Syntax.lean:97 | 1023 | 1057 |
+| `x64_reg_name.affixed.«|bp|»` | Syntax.lean:97 | 2198 | 2256 |
+| `x64_reg_name.affixed.«|b|h»` | Syntax.lean:84 | 495 | 506 |
+| `x64_reg_name.affixed.«|b|l»` | Syntax.lean:84 | 952 | 997 |
+| `x64_reg_name.affixed.«|b|x»` | Syntax.lean:84 | 2152 | 2200 |
+| `x64_reg_name.affixed.«|c|h»` | Syntax.lean:86 | 471 | 482 |
+| `x64_reg_name.affixed.«|c|l»` | Syntax.lean:86 | 955 | 1003 |
+| `x64_reg_name.affixed.«|c|x»` | Syntax.lean:86 | 2119 | 2185 |
+| `x64_reg_name.affixed.«|di|l»` | Syntax.lean:93 | 971 | 1009 |
+| `x64_reg_name.affixed.«|di|»` | Syntax.lean:93 | 2254 | 2313 |
+| `x64_reg_name.affixed.«|d|h»` | Syntax.lean:88 | 485 | 495 |
+| `x64_reg_name.affixed.«|d|l»` | Syntax.lean:88 | 1018 | 1055 |
+| `x64_reg_name.affixed.«|d|x»` | Syntax.lean:88 | 2125 | 2188 |
+| `x64_reg_name.affixed.«|e|ax»` | Syntax.lean:62 | 2847 | 2907 |
+| `x64_reg_name.affixed.«|e|bp»` | Syntax.lean:62 | 2947 | 3036 |
+| `x64_reg_name.affixed.«|e|bx»` | Syntax.lean:62 | 2790 | 2869 |
+| `x64_reg_name.affixed.«|e|cx»` | Syntax.lean:62 | 2851 | 2927 |
+| `x64_reg_name.affixed.«|e|di»` | Syntax.lean:62 | 2890 | 2963 |
+| `x64_reg_name.affixed.«|e|dx»` | Syntax.lean:62 | 2905 | 2969 |
+| `x64_reg_name.affixed.«|e|si»` | Syntax.lean:62 | 2846 | 2936 |
+| `x64_reg_name.affixed.«|e|sp»` | Syntax.lean:62 | 2831 | 2909 |
+| `x64_reg_name.affixed.«|r10|b»` | Syntax.lean:69 | 996 | 1038 |
+| `x64_reg_name.affixed.«|r10|d»` | Syntax.lean:69 | 2817 | 2915 |
+| `x64_reg_name.affixed.«|r10|w»` | Syntax.lean:69 | 2147 | 2188 |
+| `x64_reg_name.affixed.«|r10|»` | Syntax.lean:69 | 6052 | 6424 |
+| `x64_reg_name.affixed.«|r11|b»` | Syntax.lean:71 | 976 | 1018 |
+| `x64_reg_name.affixed.«|r11|d»` | Syntax.lean:71 | 2896 | 2972 |
+| `x64_reg_name.affixed.«|r11|w»` | Syntax.lean:71 | 2207 | 2267 |
+| `x64_reg_name.affixed.«|r11|»` | Syntax.lean:71 | 6141 | 6489 |
+| `x64_reg_name.affixed.«|r12|b»` | Syntax.lean:73 | 932 | 971 |
+| `x64_reg_name.affixed.«|r12|d»` | Syntax.lean:73 | 2892 | 2963 |
+| `x64_reg_name.affixed.«|r12|w»` | Syntax.lean:73 | 2212 | 2279 |
+| `x64_reg_name.affixed.«|r12|»` | Syntax.lean:73 | 6041 | 6409 |
+| `x64_reg_name.affixed.«|r13|b»` | Syntax.lean:75 | 1049 | 1090 |
+| `x64_reg_name.affixed.«|r13|d»` | Syntax.lean:75 | 2858 | 2940 |
+| `x64_reg_name.affixed.«|r13|w»` | Syntax.lean:75 | 2219 | 2288 |
+| `x64_reg_name.affixed.«|r13|»` | Syntax.lean:75 | 5999 | 6358 |
+| `x64_reg_name.affixed.«|r14|b»` | Syntax.lean:77 | 1011 | 1046 |
+| `x64_reg_name.affixed.«|r14|d»` | Syntax.lean:77 | 2801 | 2885 |
+| `x64_reg_name.affixed.«|r14|w»` | Syntax.lean:77 | 2297 | 2342 |
+| `x64_reg_name.affixed.«|r14|»` | Syntax.lean:77 | 6169 | 6560 |
+| `x64_reg_name.affixed.«|r15|b»` | Syntax.lean:79 | 975 | 1014 |
+| `x64_reg_name.affixed.«|r15|d»` | Syntax.lean:79 | 2855 | 2926 |
+| `x64_reg_name.affixed.«|r15|w»` | Syntax.lean:79 | 2233 | 2281 |
+| `x64_reg_name.affixed.«|r15|»` | Syntax.lean:79 | 6060 | 6431 |
+| `x64_reg_name.affixed.«|r8|b»` | Syntax.lean:65 | 1047 | 1093 |
+| `x64_reg_name.affixed.«|r8|d»` | Syntax.lean:65 | 2848 | 2903 |
+| `x64_reg_name.affixed.«|r8|w»` | Syntax.lean:65 | 2236 | 2288 |
+| `x64_reg_name.affixed.«|r8|»` | Syntax.lean:65 | 6085 | 6490 |
+| `x64_reg_name.affixed.«|r9|b»` | Syntax.lean:67 | 973 | 1010 |
+| `x64_reg_name.affixed.«|r9|d»` | Syntax.lean:67 | 2915 | 2990 |
+| `x64_reg_name.affixed.«|r9|w»` | Syntax.lean:67 | 2149 | 2205 |
+| `x64_reg_name.affixed.«|r9|»` | Syntax.lean:67 | 6033 | 6410 |
+| `x64_reg_name.affixed.«|r|ax»` | Syntax.lean:60 | 6339 | 6738 |
+| `x64_reg_name.affixed.«|r|bp»` | Syntax.lean:60 | 5964 | 6308 |
+| `x64_reg_name.affixed.«|r|bx»` | Syntax.lean:60 | 6091 | 6453 |
+| `x64_reg_name.affixed.«|r|cx»` | Syntax.lean:60 | 6068 | 6437 |
+| `x64_reg_name.affixed.«|r|di»` | Syntax.lean:60 | 6048 | 6430 |
+| `x64_reg_name.affixed.«|r|dx»` | Syntax.lean:60 | 6049 | 6415 |
+| `x64_reg_name.affixed.«|r|si»` | Syntax.lean:60 | 6068 | 6469 |
+| `x64_reg_name.affixed.«|r|sp»` | Syntax.lean:60 | 4985 | 5243 |
+| `x64_reg_name.affixed.«|si|l»` | Syntax.lean:91 | 999 | 1034 |
+| `x64_reg_name.affixed.«|si|»` | Syntax.lean:91 | 2187 | 2248 |
+| `x64_reg_name.affixed.«|sp|l»` | Syntax.lean:95 | 957 | 1003 |
+| `x64_reg_name.affixed.«|sp|»` | Syntax.lean:95 | 2154 | 2203 |
+| `«x64_reg_name❰_❱»` (out of domain: antiquotation (Lean terms only, not text)) | Syntax.lean:99 | 0 | 0 |
+| `x64_reg_or_mem_` | Syntax.lean:151 | 75679 | 77048 |
+| `x64_reg_or_mem__1` | Syntax.lean:152 | 40477 | 45719 |
+| `x64_reg_or_rip_` | Syntax.lean:109 | 39936 | 43638 |
+| `«x64_reg_or_rip%_Rip»` | Syntax.lean:108 | 3595 | 3931 |
+| `x64_rm_reg_op.affixed.«|adcx|l»` | Syntax.lean:276 | 266 | 270 |
+| `x64_rm_reg_op.affixed.«|adcx|q»` | Syntax.lean:276 | 284 | 291 |
+| `x64_rm_reg_op.affixed.«|adcx|»` | Syntax.lean:276 | 272 | 272 |
+| `x64_rm_reg_op.affixed.«|adox|l»` | Syntax.lean:278 | 279 | 287 |
+| `x64_rm_reg_op.affixed.«|adox|q»` | Syntax.lean:278 | 272 | 278 |
+| `x64_rm_reg_op.affixed.«|adox|»` | Syntax.lean:278 | 241 | 241 |
+| `x64_rm_reg_op.affixed.«|bsr|l»` | Syntax.lean:284 | 272 | 277 |
+| `x64_rm_reg_op.affixed.«|bsr|q»` | Syntax.lean:284 | 234 | 242 |
+| `x64_rm_reg_op.affixed.«|bsr|w»` | Syntax.lean:284 | 264 | 272 |
+| `x64_rm_reg_op.affixed.«|bsr|»` | Syntax.lean:284 | 250 | 251 |
+| `x64_rm_reg_op.affixed.«|lzcnt|l»` | Syntax.lean:282 | 244 | 250 |
+| `x64_rm_reg_op.affixed.«|lzcnt|q»` | Syntax.lean:282 | 269 | 279 |
+| `x64_rm_reg_op.affixed.«|lzcnt|w»` | Syntax.lean:282 | 291 | 293 |
+| `x64_rm_reg_op.affixed.«|lzcnt|»` | Syntax.lean:282 | 250 | 250 |
+| `x64_rm_reg_op.affixed.«|popcnt|l»` | Syntax.lean:286 | 253 | 256 |
+| `x64_rm_reg_op.affixed.«|popcnt|q»` | Syntax.lean:286 | 250 | 257 |
+| `x64_rm_reg_op.affixed.«|popcnt|w»` | Syntax.lean:286 | 240 | 244 |
+| `x64_rm_reg_op.affixed.«|popcnt|»` | Syntax.lean:286 | 284 | 285 |
+| `x64_rm_reg_op.affixed.«|tzcnt|l»` | Syntax.lean:280 | 261 | 266 |
+| `x64_rm_reg_op.affixed.«|tzcnt|q»` | Syntax.lean:280 | 278 | 283 |
+| `x64_rm_reg_op.affixed.«|tzcnt|w»` | Syntax.lean:280 | 284 | 288 |
+| `x64_rm_reg_op.affixed.«|tzcnt|»` | Syntax.lean:280 | 261 | 262 |
+| `x64_rorx_op.affixed.«|rorx|l»` | Syntax.lean:392 | 506 | 532 |
+| `x64_rorx_op.affixed.«|rorx|q»` | Syntax.lean:392 | 514 | 536 |
+| `x64_rorx_op.affixed.«|rorx|»` | Syntax.lean:392 | 558 | 565 |
+| `x64_set_op.affixed.«|set|ae»` | Syntax.lean:309 | 270 | 270 |
+| `x64_set_op.affixed.«|set|a»` | Syntax.lean:309 | 298 | 298 |
+| `x64_set_op.affixed.«|set|be»` | Syntax.lean:309 | 272 | 272 |
+| `x64_set_op.affixed.«|set|b»` | Syntax.lean:309 | 289 | 289 |
+| `x64_set_op.affixed.«|set|c»` | Syntax.lean:309 | 281 | 281 |
+| `x64_set_op.affixed.«|set|e»` | Syntax.lean:309 | 277 | 277 |
+| `x64_set_op.affixed.«|set|ge»` | Syntax.lean:309 | 247 | 247 |
+| `x64_set_op.affixed.«|set|g»` | Syntax.lean:309 | 276 | 276 |
+| `x64_set_op.affixed.«|set|le»` | Syntax.lean:309 | 316 | 316 |
+| `x64_set_op.affixed.«|set|l»` | Syntax.lean:309 | 296 | 296 |
+| `x64_set_op.affixed.«|set|nae»` | Syntax.lean:309 | 280 | 280 |
+| `x64_set_op.affixed.«|set|na»` | Syntax.lean:309 | 261 | 261 |
+| `x64_set_op.affixed.«|set|nbe»` | Syntax.lean:309 | 278 | 280 |
+| `x64_set_op.affixed.«|set|nb»` | Syntax.lean:309 | 264 | 265 |
+| `x64_set_op.affixed.«|set|nc»` | Syntax.lean:309 | 281 | 282 |
+| `x64_set_op.affixed.«|set|ne»` | Syntax.lean:309 | 245 | 245 |
+| `x64_set_op.affixed.«|set|nge»` | Syntax.lean:309 | 270 | 270 |
+| `x64_set_op.affixed.«|set|ng»` | Syntax.lean:309 | 263 | 263 |
+| `x64_set_op.affixed.«|set|nle»` | Syntax.lean:309 | 277 | 277 |
+| `x64_set_op.affixed.«|set|nl»` | Syntax.lean:309 | 248 | 249 |
+| `x64_set_op.affixed.«|set|no»` | Syntax.lean:309 | 271 | 271 |
+| `x64_set_op.affixed.«|set|np»` | Syntax.lean:309 | 300 | 300 |
+| `x64_set_op.affixed.«|set|ns»` | Syntax.lean:309 | 259 | 260 |
+| `x64_set_op.affixed.«|set|nz»` | Syntax.lean:309 | 285 | 286 |
+| `x64_set_op.affixed.«|set|o»` | Syntax.lean:309 | 254 | 254 |
+| `x64_set_op.affixed.«|set|pe»` | Syntax.lean:309 | 271 | 271 |
+| `x64_set_op.affixed.«|set|po»` | Syntax.lean:309 | 260 | 260 |
+| `x64_set_op.affixed.«|set|p»` | Syntax.lean:309 | 278 | 278 |
+| `x64_set_op.affixed.«|set|s»` | Syntax.lean:309 | 261 | 261 |
+| `x64_set_op.affixed.«|set|z»` | Syntax.lean:309 | 261 | 261 |
+| `x64_shd_op.affixed.«|shld|l»` | Syntax.lean:425 | 255 | 266 |
+| `x64_shd_op.affixed.«|shld|q»` | Syntax.lean:425 | 259 | 268 |
+| `x64_shd_op.affixed.«|shld|w»` | Syntax.lean:425 | 263 | 267 |
+| `x64_shd_op.affixed.«|shld|»` | Syntax.lean:425 | 258 | 260 |
+| `x64_shd_op.affixed.«|shrd|l»` | Syntax.lean:427 | 257 | 265 |
+| `x64_shd_op.affixed.«|shrd|q»` | Syntax.lean:427 | 254 | 265 |
+| `x64_shd_op.affixed.«|shrd|w»` | Syntax.lean:427 | 265 | 269 |
+| `x64_shd_op.affixed.«|shrd|»` | Syntax.lean:427 | 266 | 270 |
+| `x64_shift_count_` | Syntax.lean:139 | 7841 | 8847 |
+| `«x64_shift_count%_Cl»` | Syntax.lean:140 | 2664 | 2994 |
+| `x64_shift_op.affixed.«|rcl|b»` | Syntax.lean:418 | 282 | 287 |
+| `x64_shift_op.affixed.«|rcl|l»` | Syntax.lean:418 | 287 | 288 |
+| `x64_shift_op.affixed.«|rcl|q»` | Syntax.lean:418 | 293 | 298 |
+| `x64_shift_op.affixed.«|rcl|w»` | Syntax.lean:418 | 283 | 288 |
+| `x64_shift_op.affixed.«|rcl|»` | Syntax.lean:418 | 343 | 538 |
+| `x64_shift_op.affixed.«|rcr|b»` | Syntax.lean:420 | 279 | 286 |
+| `x64_shift_op.affixed.«|rcr|l»` | Syntax.lean:420 | 271 | 278 |
+| `x64_shift_op.affixed.«|rcr|q»` | Syntax.lean:420 | 273 | 281 |
+| `x64_shift_op.affixed.«|rcr|w»` | Syntax.lean:420 | 263 | 270 |
+| `x64_shift_op.affixed.«|rcr|»` | Syntax.lean:420 | 344 | 557 |
+| `x64_shift_op.affixed.«|rol|b»` | Syntax.lean:414 | 251 | 254 |
+| `x64_shift_op.affixed.«|rol|l»` | Syntax.lean:414 | 234 | 237 |
+| `x64_shift_op.affixed.«|rol|q»` | Syntax.lean:414 | 242 | 247 |
+| `x64_shift_op.affixed.«|rol|w»` | Syntax.lean:414 | 279 | 289 |
+| `x64_shift_op.affixed.«|rol|»` | Syntax.lean:414 | 320 | 519 |
+| `x64_shift_op.affixed.«|ror|b»` | Syntax.lean:416 | 299 | 303 |
+| `x64_shift_op.affixed.«|ror|l»` | Syntax.lean:416 | 275 | 281 |
+| `x64_shift_op.affixed.«|ror|q»` | Syntax.lean:416 | 259 | 263 |
+| `x64_shift_op.affixed.«|ror|w»` | Syntax.lean:416 | 269 | 276 |
+| `x64_shift_op.affixed.«|ror|»` | Syntax.lean:416 | 346 | 545 |
+| `x64_shift_op.affixed.«|sal|b»` | Syntax.lean:408 | 285 | 293 |
+| `x64_shift_op.affixed.«|sal|l»` | Syntax.lean:408 | 275 | 281 |
+| `x64_shift_op.affixed.«|sal|q»` | Syntax.lean:408 | 278 | 282 |
+| `x64_shift_op.affixed.«|sal|w»` | Syntax.lean:408 | 260 | 268 |
+| `x64_shift_op.affixed.«|sal|»` | Syntax.lean:408 | 332 | 521 |
+| `x64_shift_op.affixed.«|sar|b»` | Syntax.lean:412 | 265 | 270 |
+| `x64_shift_op.affixed.«|sar|l»` | Syntax.lean:412 | 294 | 301 |
+| `x64_shift_op.affixed.«|sar|q»` | Syntax.lean:412 | 270 | 280 |
+| `x64_shift_op.affixed.«|sar|w»` | Syntax.lean:412 | 273 | 282 |
+| `x64_shift_op.affixed.«|sar|»` | Syntax.lean:412 | 353 | 569 |
+| `x64_shift_op.affixed.«|shl|b»` | Syntax.lean:406 | 253 | 263 |
+| `x64_shift_op.affixed.«|shl|l»` | Syntax.lean:406 | 247 | 254 |
+| `x64_shift_op.affixed.«|shl|q»` | Syntax.lean:406 | 263 | 268 |
+| `x64_shift_op.affixed.«|shl|w»` | Syntax.lean:406 | 283 | 288 |
+| `x64_shift_op.affixed.«|shl|»` | Syntax.lean:406 | 331 | 551 |
+| `x64_shift_op.affixed.«|shr|b»` | Syntax.lean:410 | 275 | 282 |
+| `x64_shift_op.affixed.«|shr|l»` | Syntax.lean:410 | 290 | 294 |
+| `x64_shift_op.affixed.«|shr|q»` | Syntax.lean:410 | 245 | 249 |
+| `x64_shift_op.affixed.«|shr|w»` | Syntax.lean:410 | 263 | 266 |
+| `x64_shift_op.affixed.«|shr|»` | Syntax.lean:410 | 346 | 574 |
+| `x64_string_op.affixed.«|movs|b»` | Syntax.lean:457 | 430 | 430 |
+| `x64_string_op.affixed.«|movs|l»` | Syntax.lean:457 | 425 | 425 |
+| `x64_string_op.affixed.«|movs|q»` | Syntax.lean:457 | 476 | 476 |
+| `x64_string_op.affixed.«|movs|w»` | Syntax.lean:457 | 442 | 442 |
+| `x64_string_op.affixed.«|stos|b»` | Syntax.lean:459 | 435 | 435 |
+| `x64_string_op.affixed.«|stos|l»` | Syntax.lean:459 | 515 | 515 |
+| `x64_string_op.affixed.«|stos|q»` | Syntax.lean:459 | 399 | 399 |
+| `x64_string_op.affixed.«|stos|w»` | Syntax.lean:459 | 418 | 418 |
+| `x64_target_` | Syntax.lean:167 | 1418 | 2114 |
+| `«x64_target*_»` | Syntax.lean:168 | 1308 | 1308 |
+| `«x64_target❰_❱»` (out of domain: antiquotation (Lean terms only, not text)) | Syntax.lean:169 | 0 | 0 |
+| `x64_unary_op.affixed.«|dec|b»` | Syntax.lean:300 | 290 | 293 |
+| `x64_unary_op.affixed.«|dec|l»` | Syntax.lean:300 | 263 | 271 |
+| `x64_unary_op.affixed.«|dec|q»` | Syntax.lean:300 | 271 | 277 |
+| `x64_unary_op.affixed.«|dec|w»` | Syntax.lean:300 | 264 | 269 |
+| `x64_unary_op.affixed.«|dec|»` | Syntax.lean:300 | 349 | 563 |
+| `x64_unary_op.affixed.«|inc|b»` | Syntax.lean:302 | 284 | 289 |
+| `x64_unary_op.affixed.«|inc|l»` | Syntax.lean:302 | 309 | 314 |
+| `x64_unary_op.affixed.«|inc|q»` | Syntax.lean:302 | 329 | 336 |
+| `x64_unary_op.affixed.«|inc|w»` | Syntax.lean:302 | 287 | 293 |
+| `x64_unary_op.affixed.«|inc|»` | Syntax.lean:302 | 401 | 636 |
+| `x64_unary_op.affixed.«|mul|b»` | Syntax.lean:296 | 264 | 268 |
+| `x64_unary_op.affixed.«|mul|l»` | Syntax.lean:296 | 307 | 314 |
+| `x64_unary_op.affixed.«|mul|q»` | Syntax.lean:296 | 275 | 279 |
+| `x64_unary_op.affixed.«|mul|w»` | Syntax.lean:296 | 276 | 282 |
+| `x64_unary_op.affixed.«|mul|»` | Syntax.lean:296 | 346 | 550 |
+| `x64_unary_op.affixed.«|neg|b»` | Syntax.lean:298 | 319 | 322 |
+| `x64_unary_op.affixed.«|neg|l»` | Syntax.lean:298 | 295 | 302 |
+| `x64_unary_op.affixed.«|neg|q»` | Syntax.lean:298 | 328 | 331 |
+| `x64_unary_op.affixed.«|neg|w»` | Syntax.lean:298 | 294 | 300 |
+| `x64_unary_op.affixed.«|neg|»` | Syntax.lean:298 | 380 | 611 |
+| `x64_unary_op.affixed.«|not|b»` | Syntax.lean:304 | 288 | 294 |
+| `x64_unary_op.affixed.«|not|l»` | Syntax.lean:304 | 336 | 343 |
+| `x64_unary_op.affixed.«|not|q»` | Syntax.lean:304 | 317 | 324 |
+| `x64_unary_op.affixed.«|not|w»` | Syntax.lean:304 | 276 | 281 |
+| `x64_unary_op.affixed.«|not|»` | Syntax.lean:304 | 426 | 653 |
+| `x64_vmov_gp_opVmovd` | Syntax.lean:380 | 1068 | 1069 |
+| `x64_vmov_gp_opVmovq` | Syntax.lean:382 | 1108 | 1109 |
+| `x64_xchg_op.affixed.«|xchg|b»` | Syntax.lean:387 | 532 | 547 |
+| `x64_xchg_op.affixed.«|xchg|l»` | Syntax.lean:387 | 508 | 522 |
+| `x64_xchg_op.affixed.«|xchg|q»` | Syntax.lean:387 | 512 | 528 |
+| `x64_xchg_op.affixed.«|xchg|w»` | Syntax.lean:387 | 544 | 554 |
+| `x64_xchg_op.affixed.«|xchg|»` | Syntax.lean:387 | 523 | 523 |
+
+## Examples (up to 4 per class)
+- kraken-rejects
+    - gnu `sbb $0x8, 805139859(%rbp)` bytes 839d9375fd2f08 Enc -
+    - gnu `  .p2align 2, 44` bytes 2c Enc -
+    - llvm `  .p2align 2, 44` bytes 2c Enc -
+    - gnu `adoxq % r15 , %r11` bytes f34d0f38f6df Enc -
+- both-reject
+    - llvm `sbb $0x8, 805139859(%rbp)` bytes - Enc -
+    - gnu `movaps %XMM10, farL+3_4(%r8);cld` bytes - Enc -
+    - llvm `movaps %XMM10, farL+3_4(%r8);cld` bytes - Enc -
+    - llvm `  neg (%r15)` bytes - Enc -
+- kraken-accepts, Enc refuses, the assembler rejects: asm: invalid operand for instruction
+    - llvm `pshufb %zmm8,  %zmm24` bytes - Enc none
+    - llvm `sha256msg1 -75(,%r12,8),%ymm16` bytes - Enc none
+    - llvm `movzx %r8d, %rax` bytes - Enc none
+    - llvm `vprord $256 , %ymm12, %ymm3` bytes - Enc none
+- enc-refuses: vector register 16-31; CPU = Kraken
+    - gnu ` 	vmovdqu8 %ymm4,%ymm20` bytes 62e17f286fe4 Enc none
+    - llvm ` 	vmovdqu8 %ymm4,%ymm20` bytes 62e17f286fe4 Enc none
+    - gnu `vmovaps (%rax) , %xmm30` bytes 62617c082830 Enc none
+    - llvm `vmovaps (%rax) , %xmm30` bytes 62617c082830 Enc none
+- kraken-only: `_` / `0o` literal
+    - gnu `rorb %cl, 0o132(%rax, %r12)` bytes - Enc 42d24c205a
+    - llvm `rorb %cl, 0o132(%rax, %r12)` bytes - Enc 42d24c205a
+    - gnu `  popb 1_07(%rsi, %rax, 8)` bytes - Enc none
+    - llvm `  popb 1_07(%rsi, %rax, 8)` bytes - Enc none
+- DISAGREE:P1 (leading-zero literal read as decimal)
+    - gnu `decq 	0100(%rcx)` bytes 48ff4940 Enc 48ff4964
+    - llvm `decq 	0100(%rcx)` bytes 48ff4940 Enc 48ff4964
+    - gnu `btsw $037,  %si` bytes 660fbaee1f Enc 660fbaee25
+    - llvm `btsw $037,  %si` bytes 660fbaee1f Enc 660fbaee25
+- kraken-accepts, Enc refuses, the assembler rejects: asm: invalid instruction suffix for X
+    - gnu `pushb	$farL+31` bytes - Enc none
+    - gnu `imulb $-14, %r8b` bytes - Enc none
+    - gnu `popb %bpl` bytes - Enc none
+    - gnu `	popb   +0( ,%rcx,8 )` bytes - Enc none
+- kraken-rejects, no Kraken syntax: segment
+    - gnu ` 	sarq %ds:8(%rdx)` bytes 48d17a08 Enc -
+    - llvm ` 	sarq %ds:8(%rdx)` bytes 3e48d17a08 Enc -
+    - gnu `cmovncl %ds:+0(%rdi, %rdi, 2), %esi` bytes 0f43347f Enc -
+    - llvm `cmovncl %ds:+0(%rdi, %rdi, 2), %esi` bytes 3e0f43347f Enc -
+- kraken-only: `movabs` read as `mov`
+    - gnu `movabs %rsp,  %r13` bytes - Enc 4989e5
+    - llvm `movabs %rsp,  %r13` bytes - Enc 4989e5
+    - gnu `movabsq $farL+14 , -161256193(%r10, %r9,1)` bytes - Enc 4bc7840aff6c63f60e405100
+    - llvm `movabsq $farL+14 , -161256193(%r10, %r9,1)` bytes - Enc 4bc7840aff6c63f60e805000
+- kraken-accepts, Enc refuses, the assembler rejects: asm: operand size mismatch for X
+    - gnu `sha256msg1 -75(,%r12,8),%ymm16` bytes - Enc none
+    - gnu `movzx %r8d, %rax` bytes - Enc none
+    - gnu `vmovdqa 908242722(%rdi), %zmm18` bytes - Enc none
+    - gnu `movzx	%eax, %rsp` bytes - Enc none
+- kraken-rejects, no Kraken syntax: const-expr
+    - gnu `vmovups farL+(2*0)(%rip), %zmm21` bytes 62e17c48102de9ec1000 Enc -
+    - llvm `vmovups farL+(2*0)(%rip), %zmm21` bytes 62e17c48102d29331000 Enc -
+    - gnu `  cmovbl	farL+(2*10),%r13d` bytes 440f422c2514405100 Enc -
+    - llvm `  cmovbl	farL+(2*10),%r13d` bytes 440f422c2514805000 Enc -
+- agree(hint)
+    - llvm `xchgq %r8, %rsi` bytes 4987f0 Enc 4c87c6
+    - llvm `rep movsw` bytes f366a5 Enc 66f3a5
+    - llvm `xchgb %r10b, %r14b` bytes 4586f2 Enc 4586d6
+    - llvm `	xchgl %ebx, %r14d` bytes 4487f3 Enc 4187de
+- kraken-accepts, Enc refuses, the assembler rejects: asm: no EVEX encoding for X
+    - gnu ` 	vmovdqu %ymm22 , c164_f - c164_b(%rsp) # $1, (%rax)` bytes - Enc none
+    - gnu `movdqa %xmm13,%xmm19` bytes - Enc none
+    - gnu `vmovdqa %ymm5, %ymm24` bytes - Enc none
+    - gnu `movaps %xmm31, farL+45(%r15,	%rdx, 1)` bytes - Enc none
+- enc-other-encoding: EVEX mnemonic (vmovdqu8/16/64, vmovdqa64); CPU = Kraken
+    - gnu `vmovdqu8 %xmm5, %xmm11` bytes 62717f086fdd Enc c57a6fdd
+    - llvm `vmovdqu8 %xmm5, %xmm11` bytes 62717f086fdd Enc c57a6fdd
+    - gnu `vmovdqu16 	%ymm7, 0(%r9)` bytes 62d1ff287f39 Enc c4c17e7f39
+    - llvm `vmovdqu16 	%ymm7, 0(%r9)` bytes 62d1ff287f39 Enc c4c17e7f39
+- enc-refuses: addps/subps (no Enc arm); CPU = Kraken
+    - gnu `addps	%xmm2, %xmm8	# x, y` bytes 440f58c2 Enc none
+    - llvm `addps	%xmm2, %xmm8	# x, y` bytes 440f58c2 Enc none
+    - gnu `subps %xmm6 ,	%xmm13` bytes 440f5cee Enc none
+    - llvm `subps %xmm6 ,	%xmm13` bytes 440f5cee Enc none
+- kraken-accepts, Enc refuses, the assembler rejects: asm: invalid instruction mnemonic X
+    - llvm `pushb	$farL+31` bytes - Enc none
+    - llvm `popb %bpl` bytes - Enc none
+    - llvm `	popb   +0( ,%rcx,8 )` bytes - Enc none
+    - llvm `popb %bh` bytes - Enc none
+- kraken-accepts, Enc refuses, the assembler rejects: asm: operand type mismatch for X
+    - gnu `pshufb %zmm8,  %zmm24` bytes - Enc none
+    - gnu `vprord $256 , %ymm12, %ymm3` bytes - Enc none
+    - gnu `paddd %ymm1,%ymm6` bytes - Enc none
+    - gnu `shr $256,%edi` bytes - Enc none
+- kraken-rejects, no Kraken syntax: target-label+num
+    - gnu `callq 	farL+04` bytes e836391100 Enc -
+    - llvm `callq 	farL+04` bytes e8767a1000 Enc -
+    - gnu `call farL+14` bytes e8c2051000 Enc -
+    - llvm `call farL+14` bytes e882530f00 Enc -
+- kraken-accepts, Enc refuses, the assembler rejects: asm: instruction requires: Not N-bit mode
+    - llvm `popl %edi` bytes - Enc none
+    - llvm `pushl   (%r12, %rax,1)` bytes - Enc none
+    - llvm `pushl c1118_f-c1118_b(%rdx, %r15,2)` bytes - Enc none
+    - llvm `pushl %r12d	# x, y` bytes - Enc none
+- kraken-accepts, Enc refuses, the assembler rejects: asm: displacement N is not within [-N, N]
+    - llvm `paddd 4294967304(%r14), %xmm8` bytes - Enc none
+    - llvm `cmoval 4294967304(%r10), %r8d ;	cld` bytes - Enc none
+    - llvm `	cmovol 2147483648(%r12), %r12d  ` bytes - Enc none
+    - llvm ` 	vmovdqu64 %ymm28, 2147483648(%rax)` bytes - Enc none
+- enc-refuses: zmm; CPU = Kraken
+    - gnu `vmovups %zmm5,0(%rdi)` bytes 62f17c48112f Enc none
+    - llvm `vmovups %zmm5,0(%rdi)` bytes 62f17c48112f Enc none
+    - gnu `vmovdqu8	%zmm15,- 1231260317(%r13)` bytes 62517f487fbd63759cb6 Enc none
+    - llvm `vmovdqu8	%zmm15,- 1231260317(%r13)` bytes 62517f487fbd63759cb6 Enc none
+- kraken-accepts, Enc refuses, the assembler rejects: asm: N out of range of signed Nbit displacement
+    - gnu `paddd 4294967304(%r14), %xmm8` bytes - Enc none
+    - gnu `cmoval 4294967304(%r10), %r8d ;	cld` bytes - Enc none
+    - gnu `	cmovol 2147483648(%r12), %r12d  ` bytes - Enc none
+    - gnu ` 	vmovdqu64 %ymm28, 2147483648(%rax)` bytes - Enc none
+- kraken-rejects, no Kraken syntax: bt-mem
+    - gnu `btsw %r14w,0x1000(%rax, %rbx, 8)` bytes 66440fabb4d800100000 Enc -
+    - llvm `btsw %r14w,0x1000(%rax, %rbx, 8)` bytes 66440fabb4d800100000 Enc -
+    - gnu `btsw %R10W, -81(%rax)` bytes 66440fab50af Enc -
+    - llvm `btsw %R10W, -81(%rax)` bytes 66440fab50af Enc -
+- kraken-rejects, no Kraken syntax: eip
+    - gnu `vmovdqu16 c660_f - c660_b(%eip), %zmm19` bytes 6762e1ff486f1db316bdff Enc -
+    - llvm `vmovdqu16 c660_f - c660_b(%eip), %zmm19` bytes 6762e1ff486f1df335bdff Enc -
+    - gnu `setg -0b11110101100(%eip)` bytes 670f9f0554f8ffff Enc -
+    - llvm `setg -0b11110101100(%eip)` bytes 670f9f0554f8ffff Enc -
+- enc-refuses, not run: label
+    - gnu `  vmovdqu16	c1288_f - c1288_b(%rip), %ymm26` bytes 6261ff286f152a5dbaff Enc none
+    - llvm `  vmovdqu16	c1288_f - c1288_b(%rip), %ymm26` bytes 6261ff286f15aa96baff Enc none
+    - gnu `vmovaps %ymm25, ext@GOTPCREL(%rip)` bytes 62617c28290d0e280900 Enc none
+    - llvm `vmovaps %ymm25, ext@GOTPCREL(%rip)` bytes 62617c28290dceca0800 Enc none
+- enc-refuses: GNU as encodes it in APX EVEX map 4; the CPU has no APX
+    - gnu `sha256rnds2 %xmm3,%xmm27` bytes 62647c08dbdb Enc none
+    - gnu `sha256msg2 %xmm19, %xmm14` bytes 62347c08ddf3 Enc none
+    - gnu `sha256msg2 %xmm28,%xmm15` bytes 62147c08ddfc Enc none
+    - gnu `sha256rnds2 0x4accd755(%rsp,	%r15,4), %xmm29` bytes 62247c08dbacbc55d7cc4a Enc none
+- GNU as rejects a negative unsigned imm8 (shift, bt, palignr ...)
+    - gnu `btsq $-1,	%rsi` bytes - Enc 480fbaeeff
+    - gnu `salq $-01, %rax` bytes - Enc 48c1e0ff
+    - gnu `sarl $-1,  303677058(%rcx, %rcx,0x4)` bytes - Enc c1bc8982be1912ff
+    - gnu `shlq	$-0b1, %rsi` bytes - Enc 48c1e6ff
+- P3: LLVM MC rejects `nop N` (DESIGN §5.5)
+    - llvm `nop 20` bytes - Enc 662e0f1f840000000000662e0f1f840000000000
+    - llvm ` 	nop 	0x2` bytes - Enc 6690
+    - llvm `nop 	3` bytes - Enc 0f1f00
+    - llvm `nop   017	# x, y` bytes - Enc 662e0f1f8400000000000f1f8000000000
+- P3: GNU as reads `nop N` as `nopl N` (DESIGN §5.5)
+    - gnu `nop 20` bytes 0f1f042514000000 Enc 66662e0f1f840000000000660f1f840000000000
+    - gnu ` 	nop 	0x2` bytes 0f1f042502000000 Enc 6690
+    - gnu `nop 	3` bytes 0f1f042503000000 Enc 0f1f00
+    - gnu `  nop 4 # c` bytes 0f1f042504000000 Enc 0f1f4000
+- kraken-accepts, Enc refuses, the assembler rejects: link: relocation truncated to fit: R_XN_N_N against symbol X defined in .text.far section
+    - gnu `testb $farL-4, 2147483595` bytes - Enc none
+    - llvm `testb $farL-4, 2147483595` bytes - Enc none
+    - gnu `addw $farL, %bx # $1, (%rax)` bytes - Enc none
+    - llvm `addw $farL, %bx # $1, (%rax)` bytes - Enc none
+- kraken-only: `jmpq`/`callq label` read as `jmp`/`call`
+    - gnu `jmpq c748_b ` bytes - Enc e96cffffff
+    - llvm `jmpq c748_b ` bytes - Enc e96cffffff
+    - gnu `jmpq 	c955_f` bytes - Enc eb7b
+    - llvm `jmpq 	c955_f` bytes - Enc eb7b
+- kraken-accepts, Enc refuses, the assembler rejects: asm: cannot encode X in an instruction requiring EVEX/REXN/REX prefix
+    - llvm `subb %bpl,%bh` bytes - Enc none
+    - llvm `  or (%r9, %r14,1), %ch` bytes - Enc none
+    - llvm `movsbl %ah, %r14d ; cld` bytes - Enc none
+    - llvm `andb %ah,  %r10b` bytes - Enc none
+- kraken-accepts, Enc refuses, the assembler rejects: asm: cannot encode register X in an instruction requiring REX/REXN prefix
+    - gnu `subb %bpl,%bh` bytes - Enc none
+    - gnu `  or (%r9, %r14,1), %ch` bytes - Enc none
+    - gnu `movsbl %ah, %r14d ; cld` bytes - Enc none
+    - gnu `andb %ah,  %r10b` bytes - Enc none
+- kraken-accepts, Enc refuses, the assembler rejects: asm: unknown use of instruction mnemonic without a size suffix
+    - llvm `shr $256,%edi` bytes - Enc none
+    - llvm `sal $256,%ah` bytes - Enc none
+    - llvm `	sal	$256, %r9 # $1, (%rax)` bytes - Enc none
+    - llvm `rcl $0400, %r9w` bytes - Enc none
+- LLVM MC rejects `movsxd`
+    - llvm `movsxd	%ebp, %rax` bytes - Enc 4863c5
+    - llvm `movsxd %ecx,%rsp ` bytes - Enc 4863e1
+    - llvm `  movsxd %edi,  %r9	# x, y` bytes - Enc 4c63cf
+    - llvm `movsxd %esi ,%rcx#` bytes - Enc 4863ce
+- `.align N, F` with F > 255: the assembler keeps F's low byte; Enc refuses
+    - gnu `  .align 4, 0454` bytes 2c2c2c Enc none
+    - llvm `  .align 4, 0454` bytes 2c2c2c Enc none
+    - gnu `.align 8 , 300` bytes 2c2c2c2c2c2c Enc none
+    - llvm `.align 8 , 300` bytes 2c2c2c2c2c2c Enc none
+- kraken-only: `--` comment
+    - gnu `movq $1, %rax -- c # c` bytes - Enc 48c7c001000000
+    - llvm `movq $1, %rax -- c # c` bytes - Enc 48c7c001000000
+    - gnu `movq $1, %rax -- c` bytes - Enc 48c7c001000000
+    - llvm `movq $1, %rax -- c` bytes - Enc 48c7c001000000
+- enc-refuses, not run: not one instruction
+    - gnu `vmovups %ymm26,  %ymm3;cld` bytes 62917c2810dafc Enc none
+    - llvm `vmovups %ymm26,  %ymm3;cld` bytes 62917c2810dafc Enc none
+    - gnu `vmovaps %zmm20, 0(%r13, %r14, 8);cld` bytes 62817c482964f500fc Enc none
+    - llvm `vmovaps %zmm20, 0(%r13, %r14, 8);cld` bytes 62817c482964f500fc Enc none
+- kraken-rejects, canon not run: label
+    - gnu `vmovaps 49+farL(%rax), %zmm25` bytes 62617c48288831405100 Enc -
+    - llvm `vmovaps 49+farL(%rax), %zmm25` bytes 62617c48288831805000 Enc -
+    - gnu `sub	$9223372036854775807, c2870_f(%rip)` bytes 812d70000000ffffffff Enc -
+    - gnu `vmovdqu64 60+farL(%rip ), %ymm16` bytes 62e1fe286f0569d20c00 Enc -
+- kraken-only: invalid octal literal (08, 09) read as decimal
+    - gnu `movabsq %rsp, 02147483648( %r14,%r12)` bytes - Enc none
+    - llvm `movabsq %rsp, 02147483648( %r14,%r12)` bytes - Enc none
+    - gnu `paddd	01994587876(%r12),%xmm13` bytes - Enc 66450ffeac24e4fee276
+    - llvm `paddd	01994587876(%r12),%xmm13` bytes - Enc 66450ffeac24e4fee276
+- kraken-rejects, no Kraken syntax: ret-imm
+    - gnu `ret	$0#` bytes c20000 Enc -
+    - llvm `ret	$0#` bytes c20000 Enc -
+    - gnu `  ret $16 ;	cld` bytes c21000fc Enc -
+    - llvm `  ret $16 ;	cld` bytes c21000fc Enc -
+- kraken-rejects, no Kraken syntax: cqto
+    - gnu `cqto ` bytes 4899 Enc -
+    - llvm `cqto ` bytes 4899 Enc -
+    - gnu `cqto` bytes 4899 Enc -
+    - llvm `cqto` bytes 4899 Enc -
+- kraken-rejects, no Kraken syntax: int3
+    - gnu `int3` bytes cc Enc -
+    - llvm `int3` bytes cc Enc -
+    - gnu `int3` bytes cc Enc -
+    - llvm `int3` bytes cc Enc -
+- enc-other-encoding, not run: label
+    - gnu `vmovdqu16 %ymm6, farL+39( %r12, %r11,	8)` bytes 6291ff287fb4dc27405100 Enc c4817e7fb4dc27405100
+    - llvm `vmovdqu16 %ymm6, farL+39( %r12, %r11,	8)` bytes 6291ff287fb4dc27805000 Enc c4817e7fb4dc27805000
+    - gnu `vmovdqa64 c2465_f-c2465_b( %rip), %ymm8` bytes 6271fd286f052862b5ff Enc c57d6f052a62b5ff
+    - llvm `vmovdqa64 c2465_f-c2465_b( %rip), %ymm8` bytes 6271fd286f0528dab5ff Enc c57d6f052adab5ff
+- kraken-rejects, no Kraken syntax: notrack
+    - gnu `notrack jmp *%r11` bytes 3e41ffe3 Enc -
+    - llvm `notrack jmp *%r11` bytes 3e41ffe3 Enc -
+    - gnu `notrack jmp *%r15` bytes 3e41ffe7 Enc -
+    - llvm `notrack jmp *%r15` bytes 3e41ffe7 Enc -
+- kraken-rejects, no Kraken syntax: movx-mem
+    - gnu `movsx +0(%r9,	%rax), %r15` bytes 4d0fbe3c01 Enc -
+    - gnu `movsx c333_f(%rip), %eax` bytes 0fbe0571000000 Enc -
+    - gnu `movzx 0b111010000011000110110110011111(,%rbx,1), %eax` bytes 0fb6041d9f6d0c3a Enc -
+    - gnu `	movsx (%r10, %rbp, 8), %r15w` bytes 66450fbe3cea Enc -
+- kraken-rejects, no Kraken syntax: lock
+    - gnu `lock addq $1, (%rax)` bytes f048830001 Enc -
+    - llvm `lock addq $1, (%rax)` bytes f048830001 Enc -
+    - gnu `lock addq $1, (%rax)` bytes f048830001 Enc -
+    - llvm `lock addq $1, (%rax)` bytes f048830001 Enc -
+- kraken-rejects, no Kraken syntax: movx-same-width
+    - gnu `movzx %r10w, %r8w` bytes 66450fb7c2 Enc -
+    - gnu `movsx %si,	%ax` bytes 660fbfc6 Enc -
+    - gnu `	movzx %ax,%sp` bytes 660fb7e0 Enc -
+    - gnu `movzx %r15w, %r14w` bytes 66450fb7f7 Enc -
+- LLVM MC rejects `callq`/`jmpq %reg` without `*`
+    - llvm `callq %r15 # c` bytes - Enc 41ffd7
+    - llvm `callq %rax` bytes - Enc ffd0
+    - llvm `jmpq %rbx` bytes - Enc ffe3
+    - llvm `callq %rbx` bytes - Enc ffd3
+- LLVM MC rejects an indirect `call`/`jmp` without `*` or suffix
+    - llvm `jmp %rdi` bytes - Enc ffe7
+    - llvm `jmp %r8` bytes - Enc 41ffe0
+    - llvm `jmp %r15` bytes - Enc 41ffe7
+    - llvm `jmp %r14` bytes - Enc 41ffe6
+- kraken-accepts a data word whose value does not fit; the linker rejects it
+    - gnu `	.short	farL-0x30` bytes - Enc d03f
+    - llvm `	.short	farL-0x30` bytes - Enc d07f
+    - gnu `.short farL-25` bytes - Enc e73f
+    - llvm `.short farL-25` bytes - Enc e77f
+- kraken-rejects, no Kraken syntax: byte
+    - gnu `.byte 59 # $1, (%rax)` bytes 3b Enc -
+    - llvm `.byte 59 # $1, (%rax)` bytes 3b Enc -
+    - gnu `.byte   103` bytes 67 Enc -
+    - llvm `.byte   103` bytes 67 Enc -
+- DISAGREE:P1 (leading-zero literal read as decimal; Enc refuses, CPU run)
+    - gnu `vpaddd -0146(%r13d), %xmm26 ,	%xmm21` bytes 6762c12d00fead9affffff Enc none
+    - llvm `vpaddd -0146(%r13d), %xmm26 ,	%xmm21` bytes 6762c12d00fead9affffff Enc none
+    - gnu `vmovdqu8 -017633770555(%r9), %xmm0` bytes 62d17f086f81930e9081 Enc none
+    - llvm `vmovdqu8 -017633770555(%r9), %xmm0` bytes 62d17f086f81930e9081 Enc none
+- kraken-accepts, Enc refuses, the assembler rejects: asm: alignment must be a power of N
+    - llvm `.align 3` bytes - Enc none
+    - llvm `.align 3, 144` bytes - Enc none
+    - llvm `.align 0x3, 0xcc` bytes - Enc none
+    - llvm `.align   03, 204` bytes - Enc none
+- kraken-accepts, Enc refuses, the assembler rejects: asm: alignment not a power of N
+    - gnu `.align 3` bytes - Enc none
+    - gnu `.align 3, 144` bytes - Enc none
+    - gnu `.align 0x3, 0xcc` bytes - Enc none
+    - gnu `.align   03, 204` bytes - Enc none
+- enc-refuses: imm-oversize (F2); CPU = Kraken
+    - gnu `  cmp $1099511627776, %r10d` bytes 4181fa00000000 Enc none
+    - llvm `  cmp $1099511627776, %r10d` bytes 4181fa00000000 Enc none
+    - gnu `imulw $1099511627776, %r8w # c` bytes 664569c00000 Enc none
+    - llvm `imulw $1099511627776, %r8w # c` bytes 664569c00000 Enc none
+- kraken-accepts, Enc refuses, the assembler rejects: asm: value of N is too large for field of N byte
+    - llvm `xorb $c903_f-c903_b, %dl` bytes - Enc none
+    - llvm `sbb	$c1547_f - c1547_b,%r15b` bytes - Enc none
+    - llvm `andb $c3582_f - c3582_b, %r10b` bytes - Enc none
+    - llvm `xorb $c4542_f - c4542_b, (%r14, %rdi,  8)` bytes - Enc none
+- kraken-accepts, Enc refuses, the assembler rejects: asm: value of N too large for field of N byte
+    - gnu `xorb $c903_f-c903_b, %dl` bytes - Enc none
+    - gnu `sbb	$c1547_f - c1547_b,%r15b` bytes - Enc none
+    - gnu `andb $c3582_f - c3582_b, %r10b` bytes - Enc none
+    - gnu `xorb $c4542_f - c4542_b, (%r14, %rdi,  8)` bytes - Enc none
+- kraken-accepts, Enc refuses, the assembler rejects: link: relocation truncated to fit: R_XN_N_N against X
+    - gnu `andb $c4990_f, %bh` bytes - Enc none
+    - llvm `andb $c4990_f, %bh` bytes - Enc none
+    - gnu `adcb $c8181_f , +0(%rsi) # c` bytes - Enc none
+    - llvm `adcb $c8181_f , +0(%rsi) # c` bytes - Enc none
+- kraken-rejects, no Kraken syntax: rex64
+    - llvm `rex64 movq %rax, %rbx` bytes 484889c3 Enc -
+    - llvm `rex64 movq %rax, %rbx` bytes 484889c3 Enc -
+    - llvm `rex64 movq %rax, %rbx` bytes 484889c3 Enc -
+    - llvm `	rex64 movq %rax, %rbx` bytes 484889c3 Enc -
+- kraken-rejects, canon: GNU as encodes it in APX EVEX map 4; the CPU has no APX
+    - gnu `Sha256rnds2 %xmm0, %XMM26, %xmm28#` bytes 62047c08dbe2 Enc -
+    - gnu `SHA256RNDS2 %xmm0, %XMM29, %xmm13` bytes 62147c08dbed Enc -
+    - gnu `sha256msg2	-8(%r14) , %xmm21 /* c */` bytes 62c47c08dd6ef8 Enc -
+    - gnu `SHA256RNDS2 %xmm25, %xmm14 # $1, (%rax)` bytes 62147c08dbf1 Enc -
+- kraken-rejects, no Kraken syntax: nop-form
+    - gnu ` 	nopw 0(%rax,%rax,1)` bytes 660f1f0400 Enc -
+    - llvm ` 	nopw 0(%rax,%rax,1)` bytes 660f1f0400 Enc -
+    - gnu `	nopw 0(%rax,%rax,1)` bytes 660f1f0400 Enc -
+    - llvm `	nopw 0(%rax,%rax,1)` bytes 660f1f0400 Enc -
+- enc-refuses, not run: absolute address
+    - gnu `vmovdqu16	878583912, %ymm26` bytes 6261ff286f142568205e34 Enc none
+    - llvm `vmovdqu16	878583912, %ymm26` bytes 6261ff286f142568205e34 Enc none
+    - gnu `vmovdqu8 1513606541, %zmm28` bytes 62617f486f24258dcd375a Enc none
+    - llvm `vmovdqu8 1513606541, %zmm28` bytes 62617f486f24258dcd375a Enc none
+- enc-refuses: value out of its field's range (F2); CPU = Kraken
+    - gnu `  shrb $256, %dl` bytes c0ea00 Enc none
+    - gnu `sal $256,%ah` bytes c0e400 Enc none
+    - gnu `	shrb $256, %r10b` bytes 41c0ea00 Enc none
+    - gnu `sarb $256,%dh` bytes c0fe00 Enc none
+- enc-refuses, not run: rip-relative
+    - gnu ` 	vmovdqu64 -0x6c6(%rip),%zmm27` bytes 6261fe486f1d3af9ffff Enc none
+    - llvm ` 	vmovdqu64 -0x6c6(%rip),%zmm27` bytes 6261fe486f1d3af9ffff Enc none
+    - gnu `	vmovdqu16 %zmm6, 2028(%rip)` bytes 62f1ff487f35ec070000 Enc none
+    - llvm `	vmovdqu16 %zmm6, 2028(%rip)` bytes 62f1ff487f35ec070000 Enc none
+- kraken-rejects, canon not run: not one instruction
+    - gnu `vmovaps %zmm18,	22+farL(%rip);cld /* c */` bytes 62e17c482915c4dd0f00fc Enc -
+    - llvm `vmovaps %zmm18,	22+farL(%rip);cld /* c */` bytes 62e17c482915c4410f00fc Enc -
+    - gnu `addps (%r8),  %XMM1;cld /* c */` bytes 410f5808fc Enc -
+    - llvm `addps (%r8),  %XMM1;cld /* c */` bytes 410f5808fc Enc -
+- kraken-rejects, no Kraken syntax: section
+    - gnu `.text` bytes empty Enc -
+    - llvm `.text` bytes empty Enc -
+    - gnu `	.text` bytes empty Enc -
+    - llvm `	.text` bytes empty Enc -
+- kraken-accepts a data word whose value does not fit; the assembler rejects it
+    - llvm `.short 65536` bytes - Enc 0000
+    - llvm `.short 65536` bytes - Enc 0000
+    - llvm `.short 0X10000` bytes - Enc 0000
+    - llvm `.short 0200000` bytes - Enc 400d
+- enc-other-encoding, not run: not one instruction
+    - gnu `vmovdqu16 (%rbx, %rdx, 1), %xmm12 ; cld` bytes 6271ff086f2413fc Enc c57a6f2413fc
+    - llvm `vmovdqu16 (%rbx, %rdx, 1), %xmm12 ; cld` bytes 6271ff086f2413fc Enc c57a6f2413fc
+    - gnu `vmovdqu64   %xmm8, %xmm7;cld` bytes 62d1fe086ff8fc Enc c4c17a6ff8fc
+    - llvm `vmovdqu64   %xmm8, %xmm7;cld` bytes 62d1fe086ff8fc Enc c4c17a6ff8fc
+- kraken-accepts, Enc refuses, the assembler rejects: link: additional relocation overflows omitted from the output
+    - gnu `orb $farL+9, -656847608(%r13)` bytes - Enc none
+    - llvm `orb $farL+9, -656847608(%r13)` bytes - Enc none
+    - gnu `orb	$farL+0X1 , %sil` bytes - Enc none
+    - llvm `orb	$farL+0X1 , %sil` bytes - Enc none
+- enc-other-encoding, not run: absolute address
+    - gnu `vmovdqu16 2147483634,  %xmm11` bytes 6271ff086f1c25f2ffff7f Enc c57a6f1c25f2ffff7f
+    - llvm `vmovdqu16 2147483634,  %xmm11` bytes 6271ff086f1c25f2ffff7f Enc c57a6f1c25f2ffff7f
+    - gnu `vmovdqu64 1947606068, %ymm13` bytes 6271fe286f2c25341c1674 Enc c57e6f2c25341c1674
+    - llvm `vmovdqu64 1947606068, %ymm13` bytes 6271fe286f2c25341c1674 Enc c57e6f2c25341c1674
+- DISAGREE:P1 (leading-zero literal read as decimal; `nop N`)
+    - gnu `nop   017	# x, y` bytes 0f1f04250f000000 Enc 66662e0f1f840000000000660f1f440000
+    - gnu `nop 017` bytes 0f1f04250f000000 Enc 66662e0f1f840000000000660f1f440000
+    - gnu `nop 017` bytes 0f1f04250f000000 Enc 66662e0f1f840000000000660f1f440000
+    - gnu `nop 015` bytes 0f1f04250d000000 Enc 66662e0f1f8400000000000f1f4000
+- kraken-rejects, canon not run: absolute address
+    - gnu ` 	vmovdqa64 %YMM0, 0 /* c */` bytes 62f1fd287f042500000000 Enc -
+    - llvm ` 	vmovdqa64 %YMM0, 0 /* c */` bytes 62f1fd287f042500000000 Enc -
+    - gnu `	VMOVDQU64	%ymm29, 017777777720	# x, y` bytes 6261fe287f2c25d0ffff7f Enc -
+    - llvm `	VMOVDQU64	%ymm29, 017777777720	# x, y` bytes 6261fe287f2c25d0ffff7f Enc -
+- enc-other-encoding, not run: rip-relative
+    - gnu `vmovdqu64   -2048(%rip),  %xmm11` bytes 6271fe086f1d00f8ffff Enc c57a6f1d00f8ffff
+    - llvm `vmovdqu64   -2048(%rip),  %xmm11` bytes 6271fe086f1d00f8ffff Enc c57a6f1d00f8ffff
+    - gnu `vmovdqu8 -0b11110001001(%rip), %ymm7` bytes 62f17f286f3d77f8ffff Enc c5fe6f3d77f8ffff
+    - llvm `vmovdqu8 -0b11110001001(%rip), %ymm7` bytes 62f17f286f3d77f8ffff Enc c5fe6f3d77f8ffff
+- LLVM MC encodes `push $imm` beyond imm32 as `pushw` (truncated); Enc refuses
+    - llvm `  push $2821096915#` bytes 6668d385 Enc none
+    - llvm `push	$3594824728` bytes 666818ac Enc none
+    - llvm `	push $3624493474` bytes 6668a261 Enc none
+    - llvm `push $4176869495` bytes 666877f8 Enc none
+- kraken-rejects, canon not run: rip-relative
+    - gnu `VMOVDQU16 -0x7c6(%rip), %ymm8` bytes 6271ff286f053af8ffff Enc -
+    - llvm `VMOVDQU16 -0x7c6(%rip), %ymm8` bytes 6271ff286f053af8ffff Enc -
+    - gnu `VMOVDQU64 %ymm11, -2040(%rip)` bytes 6271fe287f1d08f8ffff Enc -
+    - llvm `VMOVDQU64 %ymm11, -2040(%rip)` bytes 6271fe287f1d08f8ffff Enc -
+- kraken-rejects, canon: `.align N, F` with F > 255: the assembler keeps F's low byte; Enc refuses
+    - gnu `.align 32, 300 /* c */` bytes 2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c Enc -
+    - llvm `.align 32, 300 /* c */` bytes 2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c Enc -
+    - gnu `.align 32,	0454 /* c */` bytes 2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c Enc -
+    - llvm `.align 32,	0454 /* c */` bytes 2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c Enc -
+- kraken-rejects, no Kraken syntax: movsxd with a 16- or 32-bit destination
+    - gnu `movsxd %r10d, %esp` bytes 4163e2 Enc -
+    - gnu `movsxd   %r15d , %r13d` bytes 4563ef Enc -
+    - gnu `  movsxd %esp ,%r10d` bytes 4463d4 Enc -
+    - gnu `movsxd %edi, %di` bytes 6663ff Enc -
+- `movabs` with an address: the assembler uses the moffs form (A0-A3), Enc the ModRM form
+    - gnu `movabs c130729_f,	%rax` bytes 48a100ed4b0000000000 Enc 488b042500ed4b00
+    - llvm `movabs c130729_f,	%rax` bytes 48a100894b0000000000 Enc 488b042500894b00
+    - gnu `	movabsw %ax, 0` bytes 66a30000000000000000 Enc 6689042500000000
+    - llvm `	movabsw %ax, 0` bytes 66a30000000000000000 Enc 6689042500000000
+- enc-refuses: other; CPU = Kraken
+    - gnu `subb $-129, (%r15, %r14, 8)` bytes 43802cf77f Enc none
+    - llvm `subb $-129, (%r15, %r14, 8)` bytes 43802cf77f Enc none
+- kraken-rejects, canon: LLVM MC encodes `push $imm` beyond imm32 as `pushw` (truncated); Enc refuses
+    - llvm `push $3160001155 /* c */` bytes 666883ca Enc -
+    - llvm `PUSH $4294967296` bytes 66680000 Enc -

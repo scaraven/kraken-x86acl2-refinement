@@ -1,0 +1,5 @@
+# per shape: verdict counts
+gp.gnu.T	agree 30
+gp.llvm.T	agree 30
+TOTAL	agree 60
+# disagreements by triaged class

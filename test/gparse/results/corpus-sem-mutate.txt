@@ -1,0 +1,5 @@
+# mutate=flag noop=False: caught 60
+# mutate=reg noop=False: caught 60
+# mutate=zmm noop=False: caught 60
+# mutate=mem noop=False: caught 60
+# mutate=rip noop=False: caught 60

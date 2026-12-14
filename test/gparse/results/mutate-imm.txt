@@ -1,0 +1,95 @@
+cases: 20000
+
+## Classes (rows per assembler)
+
+| class | GNU as | LLVM MC | check |
+|---|---:|---:|---|
+| agree | 11732 | 11524 | Enc(default hint) = bytes |
+| kraken-rejects | 2545 | 2268 | bytes = Enc(canon) / CPU = Kraken(canon), 3 start states |
+| both-reject | 820 | 1293 | - |
+| DISAGREE | 1036 | 1036 | Enc(parse(text)) != bytes, no named reason |
+| SEM-DIFF (kraken-rejects, canon) | 660 | 560 | SOUND-diff,SOUND-diff,SOUND-diff / SOUND-diff,agree-masked,SOUND-diff / SOUND-diff,agree,SOUND-diff / agree,SOUND-diff,SOUND-diff / SOUND-diff,SOUND-diff,agree-masked / agree,SOUND-diff,agree / SOUND-diff,agree-masked,agree-masked / agree-masked,agree-masked,SOUND-diff / agree-masked,SOUND-diff,agree-masked / SOUND-diff,SOUND-diff,agree / agree-masked,SOUND-diff,SOUND-diff / agree,agree,SOUND-diff / SOUND-diff,agree,agree |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: invalid operand for instruction | 0 | 644 | Enc = none under every hint |
+| enc-refuses: vector register 16-31; CPU = Kraken | 295 | 299 | 3 start states: agree |
+| kraken-only: `_` / `0o` literal | 179 | 179 | parse(text) = parse(canon or kcanon) |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: invalid instruction suffix for X | 302 | 0 | Enc = none under every hint |
+| kraken-rejects, no Kraken syntax: segment | 154 | 144 | none (no Kraken spelling) |
+| kraken-rejects, no Kraken syntax: const-expr | 132 | 119 | none (no Kraken spelling) |
+| DISAGREE:P1 (leading-zero literal read as decimal) | 122 | 122 | bytes = Enc(canon); parse(text) = parse(kcanon) |
+| kraken-only: `movabs` read as `mov` | 114 | 114 | parse(text) = parse(kcanon) |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: no EVEX encoding for X | 219 | 0 | Enc = none under every hint |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: operand size mismatch for X | 218 | 0 | Enc = none under every hint |
+| agree(hint) | 21 | 191 | Enc(hint swap) = bytes / Enc(hint repFirst) = bytes / Enc(hint disp=long) = bytes / Enc(hint imm=long) = bytes / Enc(hint noAcc) = bytes |
+| enc-other-encoding: EVEX mnemonic (vmovdqu8/16/64, vmovdqa64); CPU = Kraken | 88 | 88 | 3 start states: agree |
+| SEM-DIFF (enc-refuses: other) | 74 | 73 | SOUND-diff,agree,SOUND-diff / SOUND-diff,SOUND-diff,SOUND-diff / SOUND-diff,SOUND-diff,agree / SOUND-fault:11,SOUND-fault:11,SOUND-fault:11 / SOUND-diff,agree-masked,SOUND-diff / agree-masked,agree-masked,SOUND-diff / agree,agree,SOUND-diff / agree,SOUND-diff,SOUND-diff / SOUND-diff,agree-masked,agree-masked / agree-masked,SOUND-diff,SOUND-diff |
+| enc-refuses: addps/subps (no Enc arm); CPU = Kraken | 73 | 73 | 3 start states: agree |
+| kraken-rejects, canon not run: label | 87 | 56 | none (semantic run skipped) |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: invalid instruction mnemonic X | 0 | 134 | Enc = none under every hint |
+| kraken-rejects, no Kraken syntax: target-label+num | 64 | 64 | none (no Kraken spelling) |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: operand type mismatch for X | 124 | 0 | Enc = none under every hint |
+| enc-refuses: zmm; CPU = Kraken | 56 | 56 | 3 start states: agree |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: instruction requires: Not N-bit mode | 0 | 112 | Enc = none under every hint |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: displacement N is not within [-N, N] | 0 | 100 | Enc = none under every hint |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: N out of range of signed Nbit displacement | 94 | 0 | Enc = none under every hint |
+| enc-refuses, not run: label | 43 | 40 | none (semantic run skipped) |
+| kraken-rejects, no Kraken syntax: bt-mem | 39 | 40 | none (no Kraken spelling) |
+| kraken-rejects, canon not run: not one instruction | 36 | 32 | none (semantic run skipped) |
+| enc-refuses: GNU as encodes it in APX EVEX map 4; the CPU has no APX | 66 | 0 | bytes = 62 with map 4; CPU SIGILL on 3 start states |
+| GNU as rejects a negative unsigned imm8 (shift, bt, palignr ...) | 64 | 0 | LLVM bytes = Enc (of canon if P1) |
+| kraken-rejects, no Kraken syntax: eip | 33 | 30 | none (no Kraken spelling) |
+| P3: LLVM MC rejects `nop N` (DESIGN §5.5) | 0 | 56 | AST nop N; LLVM message |
+| P3: GNU as reads `nop N` as `nopl N` (DESIGN §5.5) | 52 | 0 | bytes = 0f 1f 04 25 le32(N) |
+| kraken-only: `jmpq`/`callq label` read as `jmp`/`call` | 26 | 26 | parse(text) = parse(kcanon) |
+| UNMAPPED | 26 | 25 | kraken accepts, assembler rejects / kraken rejects text and canon |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: cannot encode X in an instruction requiring EVEX/REXN/REX prefix | 0 | 49 | Enc = none under every hint |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: cannot encode register X in an instruction requiring REX/REXN prefix | 49 | 0 | Enc = none under every hint |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: unknown use of instruction mnemonic without a size suffix | 0 | 49 | Enc = none under every hint |
+| kraken-accepts, Enc refuses, the assembler rejects: link: relocation truncated to fit: R_XN_N_N against symbol X defined in .text.far section | 21 | 21 | Enc = none under every hint |
+| LLVM MC rejects `movsxd` | 0 | 38 | GNU bytes = Enc (of canon if P1) |
+| enc-refuses, not run: not one instruction | 18 | 16 | none (semantic run skipped) |
+| kraken-rejects, no Kraken syntax: cqto | 17 | 17 | none (no Kraken spelling) |
+| kraken-rejects, no Kraken syntax: ret-imm | 17 | 17 | none (no Kraken spelling) |
+| kraken-only: `--` comment | 16 | 16 | parse(text) = parse(canon) |
+| kraken-rejects, no Kraken syntax: int3 | 15 | 15 | none (no Kraken spelling) |
+| LLVM MC rejects `callq`/`jmpq %reg` without `*` | 0 | 29 | GNU bytes = Enc (of canon if P1) |
+| `.align N, F` with F > 255: the assembler keeps F's low byte; Enc refuses | 14 | 14 | bytes = (F & 0xff)* (or none); Enc(default hint) = none |
+| enc-other-encoding, not run: label | 13 | 13 | none (semantic run skipped) |
+| LLVM MC rejects an indirect `call`/`jmp` without `*` or suffix | 0 | 24 | GNU bytes = Enc (of canon if P1) |
+| SEM-DIFF (enc-refuses: vector register 16-31) | 12 | 12 | agree,SOUND-diff,agree / agree,SOUND-diff,SOUND-diff / SOUND-diff,SOUND-diff,SOUND-diff / SOUND-diff,agree,SOUND-diff |
+| kraken-rejects, no Kraken syntax: movx-mem | 20 | 3 | none (no Kraken spelling) |
+| kraken-rejects, no Kraken syntax: movx-same-width | 23 | 0 | none (no Kraken spelling) |
+| kraken-rejects, no Kraken syntax: notrack | 11 | 11 | none (no Kraken spelling) |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: value of N is too large for field of N byte | 0 | 20 | Enc = none under every hint |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: value of N too large for field of N byte | 20 | 0 | Enc = none under every hint |
+| kraken-only: invalid octal literal (08, 09) read as decimal | 8 | 8 | parse(text) = parse(canon or kcanon) |
+| kraken-rejects, canon not run: absolute address | 9 | 7 | none (semantic run skipped) |
+| kraken-rejects, no Kraken syntax: byte | 8 | 8 | none (no Kraken spelling) |
+| kraken-rejects, no Kraken syntax: lock | 8 | 8 | none (no Kraken spelling) |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: alignment must be a power of N | 0 | 14 | Enc = none under every hint |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: alignment not a power of N | 14 | 0 | Enc = none under every hint |
+| kraken-rejects, no Kraken syntax: rex64 | 0 | 14 | none (no Kraken spelling) |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: junk X after expression | 13 | 0 | Enc = none under every hint |
+| kraken-accepts, Enc refuses, the assembler rejects: asm: unexpected token in argument list | 0 | 13 | Enc = none under every hint |
+| DISAGREE:P1 (leading-zero literal read as decimal; Enc refuses, CPU run) | 6 | 6 | enc-refuses: CPU = Kraken(canon) on 3 start states; CPU != Kraken(text) / enc-other-encoding: CPU = Kraken(canon) on 3 start states; CPU != Kraken(text) |
+| SEM-DIFF (enc-refuses: value out of its field's range (F2)) | 12 | 0 | SOUND-diff,SOUND-diff,SOUND-diff / SOUND-diff,SOUND-diff,agree-masked |
+| enc-refuses, not run: absolute address | 6 | 6 | none (semantic run skipped) |
+| kraken-accepts a data word whose value does not fit; the linker rejects it | 6 | 6 | a label word; the linker's overflow message |
+| kraken-rejects, no Kraken syntax: nop-form | 6 | 6 | none (no Kraken spelling) |
+| kraken-accepts a data word whose value does not fit; the assembler rejects it | 0 | 11 | the literal is outside the word's range |
+| SEM-DIFF (enc-refuses: imm-oversize (F2)) | 5 | 5 | agree,agree,SOUND-diff / SOUND-diff,agree,SOUND-diff / SOUND-diff,SOUND-diff,SOUND-diff |
+| kraken-rejects, no Kraken syntax: section | 5 | 5 | none (no Kraken spelling) |
+| enc-refuses, not run: rip-relative | 4 | 4 | none (semantic run skipped) |
+| enc-other-encoding, not run: absolute address | 3 | 3 | none (semantic run skipped) |
+| enc-other-encoding, not run: not one instruction | 3 | 3 | none (semantic run skipped) |
+| kraken-accepts, Enc refuses, the assembler rejects: link: relocation truncated to fit: R_XN_N_N against X | 3 | 3 | Enc = none under every hint |
+| kraken-rejects, canon not run: rip-relative | 4 | 2 | none (semantic run skipped) |
+| enc-refuses: other; CPU = Kraken | 2 | 3 | 3 start states: agree-masked |
+| kraken-rejects, canon: GNU as encodes it in APX EVEX map 4; the CPU has no APX | 5 | 0 | bytes = 62 with map 4; CPU SIGILL on 3 start states |
+| DISAGREE:P1 (leading-zero literal read as decimal; `nop N`) | 4 | 0 | P3 form: bytes = 0f 1f 04 25 le32(canon N) ++ Enc(rest); parse(text) = parse(kcanon) |
+| kraken-accepts, Enc refuses, the assembler rejects: link: additional relocation overflows omitted from the output | 2 | 2 | Enc = none under every hint |
+| enc-refuses: value out of its field's range (F2); CPU = Kraken | 3 | 0 | 3 start states: agree |
+| SEM-DIFF (enc-refuses: zmm) | 1 | 1 | SOUND-diff,SOUND-diff,SOUND-diff |
+
+UNMAPPED rows: 51
+DISAGREE rows (not attributed to a recorded issue): 2072
+SEM-DIFF rows: 1415
