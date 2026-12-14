@@ -10,8 +10,9 @@ semantics is checked against a model rather than trusted.
 
 The target programs are leanVM's leanXMSS signature verifier
 ([leanVM PR #990](https://github.com/leanEthereum/leanVM/pull/990)) at commit ae850bda (eight
-functions, 1,819 instructions) and at the PR's later head 3a2085219b (six functions, 1,624
-instructions; leanVM's proofs are composed with the refinement at this generation).
+functions, 1,819 instructions, 50 mnemonics) and at the PR's later head 3a2085219b (six functions,
+1,624 instructions: wots_leaf and LayerSignature::read are inlined into xmss_verify, the five
+callees are unchanged; leanVM's proofs are composed with the refinement at this generation).
 
 This project, its code and its documentation, was developed with Claude Code (Claude Opus 5.5,
 Anthropic) under the direction of the repository's author. Every stage went through
@@ -84,7 +85,7 @@ refinement. Every decision and its reason: DESIGN §8 and §10.
   Kraken does not check (I-1a). The step1 theorems remove it for programs that pass the stack
   discipline, but need a mapped stack, an address-space margin and a canonical return address,
   which leanVM's preconditions do not imply.
-- **xmss_verify and wots_leaf at ae850bda** are in `S_xmss`, but no layout at their ELF addresses
+- **xmss_verify and wots_leaf at ae850bda** (784 instructions) are in `S_xmss`, but no layout at their ELF addresses
   is `Encodable` (I-2, `headline_i2`). This does not arise at 3a2085219b.
 - **End-to-end limits.** The ae850bda ELF is a stand-in this project linked; the composed start
   states are synthetic; there is no image loader (doc/RESULTS.md, "Limits of the end-to-end results").
