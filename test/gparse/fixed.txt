@@ -1,0 +1,3 @@
+// Gate G-parse fixed regression corpus: text<TAB>canon<TAB>kcanon<TAB>tags (corpus.py).
+// P1 (issues/301-kraken-leading-zero-octal): Kraken reads 010 as ten, the assemblers as eight.
+movq $010, %rax	movq $8, %rax	movq $10, %rax	num:octal(imm)
