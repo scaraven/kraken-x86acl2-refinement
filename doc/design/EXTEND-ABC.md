@@ -1428,6 +1428,9 @@ size-4 runs of `not`, `inc`, `cmovcc`, `imul 0F AF` and `imul 69/6B`), `Sim/Form
 `Sim/Forms/Reg32/Test.lean` 6.9 s, the others under 3 s). Hardware: `test/hw/e1/` (151 vectors,
 CF in {0, 1}, `cmov` r32 taken and skipped for nine condition codes, all agree); encoder bytes
 against GNU as: `test/genc/e1/` (61 texts, all agree).
+Witness: `KR/Ext/E1/` holds the embeddings, a 31-instruction test program with `ProgIn S_ext`
+and `Encodable` by `decide +kernel`, and `headline_ext_e1_witness` (a two-step Kraken run through
+`adc` and `sub r32` from an `rTotal` start).
 Not tested in E1: no `test/lockstep3` directed cells were added (§6 lockstep3), no rows were
 added to `test/genc/Gen.lean` or its LLVM comparison (only the GNU as check above), and only
 the default hint's bytes were checked, so the register-register encodings chosen by the hint's
