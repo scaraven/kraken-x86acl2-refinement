@@ -1,0 +1,23 @@
+strings: 200000 seed 7; disagreements: 0
+  evex: 8058
+  evex mod=0 VL=128: 1171
+  evex mod=0 VL=256: 1288
+  evex mod=0 VL=512: 1175
+  evex mod=1 VL=128: 1172
+  evex mod=1 VL=256: 1260
+  evex mod=1 VL=512: 1253
+  evex mod=1 disp8 -128: 18
+  evex mod=1 disp8 127: 13
+  evex mod=1 disp8 neg: 1600
+  evex mod=1 disp8 pos: 1544
+  evex mod=1 disp8 zero: 12
+  evex mod=2 VL=128: 249
+  evex mod=2 VL=256: 238
+  evex mod=2 VL=512: 252
+  legacy: 3981
+  none: 181446
+  vex: 6515
+
+real	0m4.022s
+user	0m3.856s
+sys	0m0.216s

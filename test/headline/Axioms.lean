@@ -167,6 +167,7 @@ import KrakenRefinement.Ext.VexStoreYAWitness
 import KrakenRefinement.Manual.WitnessMem
 import KrakenRefinement.Manual.WitnessEvexMem
 import KrakenRefinement.Manual.WitnessEvexMemI
+import KrakenRefinement.Manual.WitnessDisp8N
 
 /-!
 Axiom audit for the headline (Stages C3 and D). Run:
@@ -3720,3 +3721,59 @@ open Sail Sail.ConcurrencyInterfaceV1 Out
 local instance : SailChoice := ⟨trivialChoiceSource⟩
 example := KrakenRefinement.Manual.headline_extM_im_witness (⟨()⟩ : Nonempty SailChoice.src.α)
 end ConcreteP3IM
+
+-- EVEX compressed displacement (disp8*N, ModRM.mod = 01)
+#check_std_axioms KrakenRefinement.Enc.disp8N
+#check_std_axioms KrakenRefinement.Manual.memModN_bd
+#check_std_axioms KrakenRefinement.Manual.memModN_bi
+#check_std_axioms KrakenRefinement.Manual.memModN_eq_long
+#check_std_axioms KrakenRefinement.Manual.mem_disp8N
+#check_std_axioms KrakenRefinement.Manual.ff_shapeN
+#check_std_axioms KrakenRefinement.Manual.ofInt8_signExtend64
+#check_std_axioms KrakenRefinement.Manual.int64_ofInt_toInt8
+#check_std_axioms KrakenRefinement.Manual.krAddrAny_disp8N
+#check_std_axioms KrakenRefinement.Manual.nshape_split
+#check_std_axioms KrakenRefinement.Manual.sibB_length
+#check_std_axioms KrakenRefinement.Manual.rmB_lt
+#check_std_axioms KrakenRefinement.Manual.ofNat3_eq_four
+#check_std_axioms KrakenRefinement.Manual.evexEA_run_ne
+#check_std_axioms KrakenRefinement.Manual.evexEA_run_one
+#check_std_axioms KrakenRefinement.Manual.evexEA_disp8N
+#check_std_axioms KrakenRefinement.Manual.enc_evexMemN
+#check_std_axioms KrakenRefinement.Manual.enc_evexMemNI
+#check_std_axioms KrakenRefinement.Manual.decode_evexMem
+#check_std_axioms KrakenRefinement.Manual.decode_evexMemI
+#check_std_axioms KrakenRefinement.Manual.evexMem_intercept
+#check_std_axioms KrakenRefinement.Manual.evexMemI_intercept
+#check_std_axioms KrakenRefinement.Manual.evexLL_bytes
+#check_std_axioms KrakenRefinement.Manual.encX_evexLoad
+#check_std_axioms KrakenRefinement.Manual.encX_evexStore
+#check_std_axioms KrakenRefinement.Manual.encX_evexArith
+#check_std_axioms KrakenRefinement.Manual.execMemM_run_evexLoad
+#check_std_axioms KrakenRefinement.Manual.execMemM_run_evexStore
+#check_std_axioms KrakenRefinement.Manual.execMemM_run_evexArith
+#check_std_axioms KrakenRefinement.Manual.instrSimM_evexMovMem
+#check_std_axioms KrakenRefinement.Manual.instrSimM_evexArithMem
+#check_std_axioms KrakenRefinement.Manual.instrSimM_D
+#check_std_axioms KrakenRefinement.headline_extM
+#check_std_axioms KrakenRefinement.Manual.emImage_checkX
+#check_std_axioms KrakenRefinement.Manual.em_steps
+#check_std_axioms KrakenRefinement.Manual.headline_extM_em_witness
+#check_std_axioms KrakenRefinement.Manual.imImage_checkX
+#check_std_axioms KrakenRefinement.Manual.im_steps
+#check_std_axioms KrakenRefinement.Manual.headline_extM_im_witness
+#check_std_axioms KrakenRefinement.Manual.d8Prog_classified
+#check_std_axioms KrakenRefinement.Manual.d8_mod01
+#check_std_axioms KrakenRefinement.Manual.d8_wf
+#check_std_axioms KrakenRefinement.Manual.d8Image_checkX
+#check_std_axioms KrakenRefinement.Manual.d8_post
+#check_std_axioms KrakenRefinement.Manual.d8_encodableX
+#check_std_axioms KrakenRefinement.Manual.d8_codeDisjoint
+#check_std_axioms KrakenRefinement.Manual.startD8_R
+#check_std_axioms KrakenRefinement.Manual.d8_steps
+#check_std_axioms KrakenRefinement.Manual.headline_extM_d8_witness
+section ConcreteD8N
+open Sail Sail.ConcurrencyInterfaceV1 Out
+local instance : SailChoice := ⟨trivialChoiceSource⟩
+example := KrakenRefinement.Manual.headline_extM_d8_witness (⟨()⟩ : Nonempty SailChoice.src.α)
+end ConcreteD8N

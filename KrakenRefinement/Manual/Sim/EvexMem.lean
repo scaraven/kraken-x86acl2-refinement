@@ -7,7 +7,8 @@ import KrakenRefinement.Manual.Sim.EvexMemEnc
 at 128, 256 and 512 bits, every register 0-31, any address-size-64 memory operand, under
 `Enc.encX` (12 cells):
 * the encoder's bytes (`encX_evexLoad`, `encX_evexStore`): `Enc.evexMemHead` and stage S7's
-  operand bytes, a 32-bit displacement after every base register (`enc_evexMemL`);
+  operand bytes, or after a base register the compressed displacement `disp8*N` with `N` the
+  access size (`enc_evexMemN`, `NShape`);
 * Kraken: the load is `loadAvx` at the width (alignment checked for `vmovdqa32`), the register
   written zero-extended; the store is `storeAvx` of the register's low bits (alignment checked for
   `vmovdqa32`); a misaligned `vmovdqa32` access is Kraken's `gp_unaligned`, where the simulation
@@ -15,8 +16,8 @@ at 128, 256 and 512 bits, every register 0-31, any address-size-64 memory operan
   `storeAvxW_all`);
 * the model fails (every EVEX instruction, `xstep_none_evex`), `decodeM` finds no register form
   and `decodeMemM` the memory form (`evexMem_intercept`);
-* `execMemM` reads or writes the bytes at the model's effective address
-  (`execMemM_run_evexLoad`, `execMemM_run_evexStore`).
+* `execMemM` reads or writes the bytes at the model's effective address, scaled by `evexEA` for
+  `disp8*N` (`execMemM_run_evexLoad`, `execMemM_run_evexStore`).
 -/
 
 open Kraken (Labels label? gotSlot? label! gotSlot!)
@@ -59,23 +60,24 @@ def EvexMovMem (i : Instr) : Prop :=
 
 theorem evexLL_lt (w : AvxWidth) : Enc.evexLL w < 3 := by cases w <;> decide
 
+/-- The `disp8*N` scale of these full-vector forms is the access size, `4·KL` bytes. -/
+theorem evexLL_bytes (w : AvxWidth) : 4 * (4 * 2 ^ Enc.evexLL w) = w.bytes := by cases w <;> rfl
+
 theorem encX_evexLoad (u : Bool) (w : AvxWidth) {L : Labels} {c : EncCtx Enc.encX.Hint}
     {x : RegMm} {mA : AddrExpr} {bs : List UInt8}
     (he : Enc.encX.encode L c (.avx .W64 w (evexLoadOp u w x mA)) = some bs) :
-    AOk mA ∧ GShape L c.addr (Enc.evexMemHead 1 (if u then 2 else 1) (Enc.evexLL w) 0x6f
-      (Enc.mmNum x) (ixX mA.idx) (baseB mA)) (Enc.mmNum x) mA [] bs ∧
-      ∃ md rm, md ≠ 1 ∧ md < 4 ∧ bs[5]? = some (Enc.modrm md (Enc.mmNum x) rm) := by
+    AOk mA ∧ NShape L c.addr (Enc.evexMemHead 1 (if u then 2 else 1) (Enc.evexLL w) 0x6f
+      (Enc.mmNum x) (ixX mA.idx) (baseB mA)) (Enc.mmNum x) w.bytes mA [] bs := by
   have he' := encX_avx he
-  cases u <;> cases w <;> exact enc_evexMemL he'
+  cases u <;> cases w <;> exact enc_evexMemN he'
 
 theorem encX_evexStore (u : Bool) (w : AvxWidth) {L : Labels} {c : EncCtx Enc.encX.Hint}
     {x : RegMm} {mA : AddrExpr} {bs : List UInt8}
     (he : Enc.encX.encode L c (.avx .W64 w (evexStoreOp u w x mA)) = some bs) :
-    AOk mA ∧ GShape L c.addr (Enc.evexMemHead 1 (if u then 2 else 1) (Enc.evexLL w) 0x7f
-      (Enc.mmNum x) (ixX mA.idx) (baseB mA)) (Enc.mmNum x) mA [] bs ∧
-      ∃ md rm, md ≠ 1 ∧ md < 4 ∧ bs[5]? = some (Enc.modrm md (Enc.mmNum x) rm) := by
+    AOk mA ∧ NShape L c.addr (Enc.evexMemHead 1 (if u then 2 else 1) (Enc.evexLL w) 0x7f
+      (Enc.mmNum x) (ixX mA.idx) (baseB mA)) (Enc.mmNum x) w.bytes mA [] bs := by
   have he' := encX_avx he
-  cases u <;> cases w <;> exact enc_evexMemL he'
+  cases u <;> cases w <;> exact enc_evexMemN he'
 
 /-! ## Kraken side -/
 
@@ -131,10 +133,10 @@ theorem instrSimM_evexLoadM (u : Bool) (w : AvxWidth) : InstrSimForM Enc.encX
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨x, mA, rfl⟩ := hS
   obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
-  obtain ⟨hok, hsh, hmd⟩ := encX_evexLoad u w hbs
-  obtain ⟨m, n, hxn, hi, him, hop, hKL, h0, hreg, hMn, h15, hea⟩ :=
+  obtain ⟨hok, hsh⟩ := encX_evexLoad u w hbs
+  obtain ⟨m, n, ea0, hxn, hi, him, hop, hKL, h0, hreg, hMn, h15, hea, hN⟩ :=
     evexMem_intercept hR hbytes hcan (by rw [hpc]; rfl) (mmNum_lt x) (evexLL_lt w)
-      (evexForm_load u) hok hsh hmd
+      (evexForm_load u) (evexLL_bytes w) hok hsh
   rw [evexLoad_instrEffect] at hstep
   obtain ⟨hal, bs1, hl1, hQ, hC⟩ := loadAvxW_all hstep
   rw [show rngOf k = ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩ by rw [hlen]]
@@ -142,7 +144,7 @@ theorem instrSimM_evexLoadM (u : Bool) (w : AvxWidth) : InstrSimForM Enc.encX
   obtain ⟨hcw, hmb⟩ := MemAgree.loadN hR.dmem hl1
   have hnb : 4 * m.KL = w.bytes := by rw [hKL]; cases w <;> rfl
   have hKL' : m.KL = 4 ∨ m.KL = 8 ∨ m.KL = 16 := by rw [hKL]; cases w <;> simp [Enc.evexLL]
-  have hrun := execMemM_run_evexLoad hR.mode hR.pc.1 hR.regs.2 m (u := u) hop hKL' h0 hea
+  have hrun := execMemM_run_evexLoad hR.mode hR.pc.1 hR.regs.2 m (u := u) hop hKL' h0 hea hN
     (by omega) (by rw [hMn]; exact hcan _ (Nat.le_refl _))
     (fun hu => by rw [hnb]; exact isAligned_mod (hal (by simp [hu])))
     (by rw [hnb]; exact hcw) (fun j => (bs1[j]?.getD 0).toBitVec) (by rw [hnb]; exact hmb)
@@ -157,10 +159,10 @@ theorem instrSimM_evexStoreM (u : Bool) (w : AvxWidth) : InstrSimForM Enc.encX
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨x, mA, rfl⟩ := hS
   obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
-  obtain ⟨hok, hsh, hmd⟩ := encX_evexStore u w hbs
-  obtain ⟨m, n, hxn, hi, him, hop, hKL, h0, hreg, hMn, h15, hea⟩ :=
+  obtain ⟨hok, hsh⟩ := encX_evexStore u w hbs
+  obtain ⟨m, n, ea0, hxn, hi, him, hop, hKL, h0, hreg, hMn, h15, hea, hN⟩ :=
     evexMem_intercept hR hbytes hcan (by rw [hpc]; rfl) (mmNum_lt x) (evexLL_lt w)
-      (evexForm_store u) hok hsh hmd
+      (evexForm_store u) (evexLL_bytes w) hok hsh
   rw [evexStore_instrEffect] at hstep
   obtain ⟨hal, ⟨bs4, hl4⟩, hQ, hC⟩ := storeAvxW_all hstep
   rw [show rngOf k = ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩ by rw [hlen]]
@@ -169,7 +171,7 @@ theorem instrSimM_evexStoreM (u : Bool) (w : AvxWidth) : InstrSimForM Enc.encX
   obtain ⟨hcw, -⟩ := MemAgree.loadN hR.dmem hl4
   have hnb : 4 * m.KL = w.bytes := by rw [hKL]; cases w <;> rfl
   have hKL' : m.KL = 4 ∨ m.KL = 8 ∨ m.KL = 16 := by rw [hKL]; cases w <;> simp [Enc.evexLL]
-  have hrun := execMemM_run_evexStore hR.mode hR.pc.1 hR.regs.2 m (u := u) hop hKL' h0 hea
+  have hrun := execMemM_run_evexStore hR.mode hR.pc.1 hR.regs.2 m (u := u) hop hKL' h0 hea hN
     (by omega) (by rw [hMn]; exact hcan _ (Nat.le_refl _))
     (fun hu => by rw [hnb]; exact isAligned_mod (hal (by simp [hu])))
     (by rw [hnb]; exact hcw)

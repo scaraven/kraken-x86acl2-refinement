@@ -1,5 +1,4 @@
-import KrakenRefinement.Manual.Sim.EvexMemRun
-import KrakenRefinement.Manual.Sim.Evex
+import KrakenRefinement.Manual.Sim.Disp8N
 
 /-!
 # Stage P3, pass 2: the EVEX memory forms' bytes and their decoding
@@ -7,6 +6,8 @@ import KrakenRefinement.Manual.Sim.Evex
 * `enc_evexMemL`: the bytes of `Enc.evexMemForms` over `Enc.memMod .W64 .long`: stage S7's operand
   bytes (`GShape`) after the head `Enc.evexMemHead`, and ModRM.mod ≠ 01 (a base register always
   takes a 32-bit displacement);
+* `enc_evexMemN`: the bytes of `Enc.evexMemForms` over `Enc.memModN N .W64 ch`, the encoder's
+  operand (`NShape`: as `enc_evexMemL`, or ModRM.mod = 01 with `disp8*N`);
 * `decode_evexMem`: on those bytes `decodeM` finds nothing (ModRM.mod ≠ 11) and `decodeMemM`
   returns the memory form (`decodeEvexMem`): the operation, `KL = 4·2^L'L`, the register number
   (with EVEX.R̄ and R̄'), the REX-layout byte of EVEX.R̄X̄B̄, ModRM, SIB.
@@ -95,6 +96,59 @@ theorem enc_evexMemL {L : Labels} {ad : Int64} {map pp LL : Nat} {opc : UInt8} {
     rw [hs, List.getElem?_append_right (by rw [hH]; omega), hH]
     rfl
 
+/-- The bytes of `Enc.evexMemForms map pp LL opc reg` over `Enc.memModN N .W64 ch A`. -/
+theorem enc_evexMemN {L : Labels} {ad : Int64} {map pp LL : Nat} {opc : UInt8} {reg : Nat}
+    {N : Nat} {ch : Enc.Choice} {A : AddrExpr} {bs : List UInt8}
+    (he : (Enc.memModN N .W64 ch A >>= fun m =>
+      some (Enc.evexMemForms map pp LL opc reg m)) >>= Enc.firstFit L ad = some bs) :
+    AOk A ∧
+      NShape L ad (Enc.evexMemHead map pp LL opc reg (ixX A.idx) (baseB A)) reg N A [] bs := by
+  obtain ⟨base, ix, e⟩ := A
+  match base with
+  | some (.reg b) =>
+    have key : ∀ X, Enc.memModN N .W64 ch ⟨some (.reg b), ix, e⟩ =
+        some (Enc.Mod.mk X (decide (8 ≤ Enc.regNum b)) false false [] fun r =>
+          (Enc.dispCandsN N .W64 ch (Enc.regNum b % 8 != 5) e).map fun y =>
+            Enc.Piece.lit (Enc.modrm y.1 r (rmB b ix)) :: (Enc.lits (sibB b ix) ++ y.2)) →
+        X = ixX ix → NShape L ad (Enc.evexMemHead map pp LL opc reg (ixX ix)
+          (baseB ⟨some (.reg b), ix, e⟩)) reg N ⟨some (.reg b), ix, e⟩ [] bs := by
+      intro X hm hX
+      subst hX
+      rw [hm] at he
+      have hf : Enc.firstFit L ad (((Enc.dispCandsN N .W64 ch (Enc.regNum b % 8 != 5) e).map
+          fun y => Enc.Piece.lit (Enc.modrm y.1 reg (rmB b ix)) ::
+            (Enc.lits (sibB b ix) ++ y.2)).map
+            fun body => Enc.lits (Enc.evexMemHead map pp LL opc reg (ixX ix)
+              (decide (8 ≤ Enc.regNum b))) ++ body ++ []) = some bs := by
+        simpa [Enc.evexMemForms] using he
+      obtain ⟨T, hT, hc⟩ := ff_shapeN hf
+      obtain rfl := tail_nil hT
+      rcases hc with ⟨h1, h2, h3⟩ | ⟨c, hc1, hc2, hv, hbs⟩ | ⟨h1, h2⟩
+      · refine Or.inl ⟨Or.inl ⟨h1, h2, by simpa using h3⟩, 0, rmB b ix, by decide, by decide,
+          ?_⟩
+        rw [h1]
+        rfl
+      · exact Or.inr ⟨b, c, rfl, hc1, hc2, hv, hbs⟩
+      · refine Or.inl ⟨Or.inr (Or.inr ⟨h1, h2⟩), 2, rmB b ix, by decide, by decide, ?_⟩
+        rw [h1]
+        rfl
+    cases ix with
+    | none =>
+      exact ⟨⟨trivial, fun h => by cases h⟩, key _ (memModN_bd _ _ _ _) rfl⟩
+    | some ai =>
+      obtain ⟨x, s⟩ := ai
+      by_cases hx : x = .rsp
+      · subst hx; simp [Enc.memModN] at he
+      · exact ⟨⟨hx, fun h => by cases h⟩, key _ (memModN_bi _ _ _ _ _ _ hx) rfl⟩
+  | some .rip =>
+    rw [memModN_eq_long N ch _ (fun _ h => by cases h)] at he
+    obtain ⟨hok, hsh, hmd⟩ := enc_evexMemL he
+    exact ⟨hok, Or.inl ⟨hsh, hmd⟩⟩
+  | none =>
+    rw [memModN_eq_long N ch _ (fun _ h => by cases h)] at he
+    obtain ⟨hok, hsh, hmd⟩ := enc_evexMemL he
+    exact ⟨hok, Or.inl ⟨hsh, hmd⟩⟩
+
 /-! ## Decoding -/
 
 /-- The register-number byte of `Enc.evexMemHead`'s operand bits, as `Enc.evexRR`'s ModRM.rm. -/
@@ -130,8 +184,8 @@ theorem evP2_mem (LL : Nat) (hl : LL < 3) :
   obtain ⟨l, rfl⟩ : ∃ l : Fin 3, l.val = LL := ⟨⟨LL, hl⟩, rfl⟩
   revert l; decide
 
-/-- `decodeM` and `decodeMemM` on the bytes `Enc.evexMemHead 1 pp LL opc reg x b`, ModRM (mod 00 or
-10), [SIB], … of the four EVEX move patterns. -/
+/-- `decodeM` and `decodeMemM` on the bytes `Enc.evexMemHead 1 pp LL opc reg x b`, ModRM
+(mod ≠ 11), [SIB], … of the four EVEX move patterns. -/
 theorem decode_evexMem {b : Nat → Option (BitVec 8)} {pp LL : Nat} {opc : UInt8} {reg : Nat}
     {x bb : Bool} {op : MOp} {mb sb : BitVec 8} (hr : reg < 32) (hl : LL < 3)
     (hform : (pp = 2 ∧ opc = 0x6F ∧ op = .vmovdqu32 false) ∨
@@ -141,7 +195,7 @@ theorem decode_evexMem {b : Nat → Option (BitVec 8)} {pp LL : Nat} {opc : UInt
     (h0 : b 0 = some 0x62#8) (h1 : b 1 = some (evP0 reg (xbNum x bb) 1).toBitVec)
     (h2 : b 2 = some (evP1 0 pp).toBitVec) (h3 : b 3 = some (evP2 LL 0).toBitVec)
     (h4 : b 4 = some opc.toBitVec) (hm : b 5 = some mb) (hmod : modOf mb ≠ 3)
-    (hmod1 : modOf mb ≠ 1) (hreg : regOf mb = BitVec.ofNat 3 reg)
+    (hreg : regOf mb = BitVec.ofNat 3 reg)
     (hsib : rmOf mb = 4#3 → b 6 = some sb) (hsb0 : ¬ rmOf mb = 4#3 → sb = 0) :
     decodeM b = none ∧ decodeMemM b = some (MemDec.mk op .evex (4 * 2 ^ LL) (BitVec.ofNat 5 reg)
       (rexOf (reg / 8 % 2 == 1) x bb) mb sb (6 + if rmOf mb = 4 then 1 else 0) 0 0) := by
@@ -151,9 +205,7 @@ theorem decode_evexMem {b : Nat → Option (BitVec 8)} {pp LL : Nat} {opc : UInt
   obtain ⟨q1, q2, q3, q4⟩ := evP1_mem pp hpp
   obtain ⟨r1, r2, r3, r4, r5, r6⟩ := evP2_mem LL hl
   have hm3 : (modOf mb != 3) = true := by simpa using hmod
-  have hm1 : (modOf mb != 1) = true := by simpa using hmod1
   have hm3' : ¬ modOf mb = 3#2 := hmod
-  have hm1' : ¬ modOf mb = 1#2 := hmod1
   have hLL : (BitVec.ofNat 2 LL != 3) = true := by
     rcases (by omega : LL = 0 ∨ LL = 1 ∨ LL = 2) with h | h | h <;> subst h <;> decide
   rw [← hreg, p3] at p6
@@ -170,20 +222,21 @@ theorem decode_evexMem {b : Nat → Option (BitVec 8)} {pp LL : Nat} {opc : UInt
     by_cases h4' : rmOf mb = 4#3
     · have hs := hsib h4'
       rcases hform with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
-      simp [guard, hm3', hm1', p1, p2, q1', q2', q3, q4, r1', r2', r3, r4', r5, hLL', h4', hs,
+      simp [guard, hm3', p1, p2, q1', q2', q3, q4, r1', r2', r3, r4', r5, hLL', h4', hs,
         Option.pure_def]
     · have hs := hsb0 h4'
       subst hs
       rcases hform with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
-      simp [guard, hm3', hm1', p1, p2, q1', q2', q3, q4, r1', r2', r3, r4', r5, hLL', h4',
+      simp [guard, hm3', p1, p2, q1', q2', q3, q4, r1', r2', r3, r4', r5, hLL', h4',
         Option.pure_def]
 
 /-! ## The model fails, the manual semantics intercepts -/
 
-/-- On the bytes of one of the four EVEX move patterns with a memory operand: the model fails,
-`interceptM` finds nothing, and `interceptMemM` returns a memory form with the operation `op`, the
-vector length `KL = 4·2^L'L`, the register `reg`, no immediate, and the model's effective address
-of the operand at Kraken's address. -/
+/-- On the bytes of one of the four EVEX move patterns with a memory operand (`NShape`, `disp8*N`
+with `N = 16·2^L'L`): the model fails, `interceptM` finds nothing, and `interceptMemM` returns a
+memory form with the operation `op`, the vector length `KL = 4·2^L'L`, the register `reg`, no
+immediate; the model's effective address `ea0` of the operand bytes, through `evexEA`, is Kraken's
+address. -/
 theorem evexMem_intercept [SailChoice] [Host] {hints : Nat → Enc.encX.Hint} {s : MachineState}
     {σ : XState} (hR : R Enc.encX hints s σ) {bs : List UInt8}
     (hbytes : ∀ j (hj : j < bs.length),
@@ -195,25 +248,29 @@ theorem evexMem_intercept [SailChoice] [Host] {hints : Nat → Enc.encX.Hint} {s
       (pp = 2 ∧ opc = 0x7F ∧ op = .vmovdqu32 true) ∨
       (pp = 1 ∧ opc = 0x6F ∧ op = .vmovdqa32 false) ∨
       (pp = 1 ∧ opc = 0x7F ∧ op = .vmovdqa32 true))
-    {mA : AddrExpr} (hok : AOk mA)
-    (hsh : GShape L a (Enc.evexMemHead 1 pp LL opc reg (ixX mA.idx) (baseB mA)) reg mA [] bs)
-    (hmd : ∃ md rm, md ≠ 1 ∧ md < 4 ∧ bs[5]? = some (Enc.modrm md reg rm)) :
-    ∃ (m : MemDec) (n : Nat), xstep σ = none ∧ interceptM σ = none ∧
+    {N : Nat} (hN : 4 * (4 * 2 ^ LL) = N) {mA : AddrExpr} (hok : AOk mA)
+    (hsh : NShape L a (Enc.evexMemHead 1 pp LL opc reg (ixX mA.idx) (baseB mA)) reg N mA [] bs) :
+    ∃ (m : MemDec) (n : Nat) (ea0 : BitVec 64), xstep σ = none ∧ interceptM σ = none ∧
       interceptMemM σ = some (s.pc.toBitVec, m) ∧ m.op = op ∧ m.KL = 4 * 2 ^ LL ∧
       m.immLen = 0 ∧ m.reg = BitVec.ofNat 5 reg ∧ m.M + n = bs.length ∧ bs.length ≤ 15 ∧
       (x86_effective_addr .Mode_64bit false ((s.pc.toBitVec + BitVec.ofNat 64 m.M).setWidth 48)
-        m.rex (rmOf m.modrm) (modOf m.modrm) m.sib 0#3).run σ =
-        .ok (@krAddrAny L s.data.regs mA ⟨a, a + Int64.ofNat bs.length⟩, (n : Int)) σ := by
+        m.rex (rmOf m.modrm) (modOf m.modrm) m.sib 0#3).run σ = .ok (ea0, (n : Int)) σ ∧
+      (evexEA s.pc.toBitVec m ea0).run σ =
+        .ok (@krAddrAny L s.data.regs mA ⟨a, a + Int64.ofNat bs.length⟩) σ := by
   have hm := hR.mode
   have hrip := hR.pc.1
-  generalize hH : Enc.evexMemHead 1 pp LL opc reg (ixX mA.idx) (baseB mA) = H at hsh
+  obtain ⟨base, ix, e⟩ := mA
+  generalize hH : Enc.evexMemHead 1 pp LL opc reg (ixX ix) (baseB ⟨base, ix, e⟩) = H at hsh
   have hHl : H.length = 5 := by rw [← hH]; rfl
-  obtain ⟨hB, hX⟩ := rexOf_bits (reg / 8 % 2 == 1) (ixX mA.idx) (baseB mA)
+  obtain ⟨d, hshd, hcase⟩ := nshape_split hsh
+  obtain ⟨hB, hX⟩ := rexOf_bits (reg / 8 % 2 == 1) (ixX ix) (baseB ⟨base, ix, e⟩)
   obtain ⟨md, sN, n, sb, hmd3, hn, hmbm, hsib, hmod3, hreg, hl', hea⟩ :=
-    operand_any hm hrip hpa hsh hbytes hcan (rexOf (reg / 8 % 2 == 1) (ixX mA.idx) (baseB mA))
+    operand_any hm hrip hpa hshd hbytes hcan
+      (rexOf (reg / 8 % 2 == 1) (ixX ix) (baseB ⟨base, ix, e⟩))
       hB hX hok hR.regs.1
-  obtain ⟨⟨t, ht⟩, -⟩ := gshape_split hsh
-  generalize hmbv : (Enc.modrm md reg (rmG mA)).toBitVec = mb at hmbm hsib hmod3 hreg hea
+  obtain ⟨⟨t, ht⟩, -⟩ := gshape_split hshd
+  generalize hmbv :
+      (Enc.modrm md reg (rmG ⟨base, ix, d⟩)).toBitVec = mb at hmbm hsib hmod3 hreg hea
   have hs1 : sN ≤ 1 := by rcases hsib with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> omega
   simp only [List.length_nil, Nat.add_zero] at hl'
   rw [hHl] at hl' hmbm hsib hea
@@ -221,7 +278,8 @@ theorem evexMem_intercept [SailChoice] [Host] {hints : Nat → Enc.encX.Hint} {s
   rw [← hH, evexMemHead_eq] at ht
   have hcb := codeByteM_eq hbytes hcan
   have hcbj : ∀ j (hj : j < 5), codeByteM σ s.pc.toBitVec j =
-      some (([0x62, evP0 reg (xbNum (ixX mA.idx) (baseB mA)) 1, evP1 0 pp, evP2 LL 0, opc] :
+      some (([0x62, evP0 reg (xbNum (ixX ix) (baseB ⟨base, ix, e⟩)) 1, evP1 0 pp, evP2 LL 0,
+          opc] :
         List UInt8)[j]'hj).toBitVec := fun j hj => by
     rw [hcb j (by omega)]
     congr 2
@@ -237,20 +295,14 @@ theorem evexMem_intercept [SailChoice] [Host] {hints : Nat → Enc.encX.Hint} {s
   have hmc : codeByteM σ s.pc.toBitVec 5 = some mb := by
     simp only [codeByteM, hcan _ (show 5 ≤ bs.length by omega), ↓reduceIte]
     exact hmbm
-  obtain ⟨md', rm', hmd1, hmd4, hb5⟩ := hmd
-  have hmb5 : mb = (Enc.modrm md' reg rm').toBitVec := by
+  have hmb5 : ∀ md' rm', bs[5]? = some (Enc.modrm md' reg rm') →
+      mb = (Enc.modrm md' reg rm').toBitVec := by
+    intro md' rm' hb5
     have h1 := hbytes 5 (by omega)
     rw [List.getElem?_eq_getElem (by omega), Option.some.injEq] at hb5
     rw [hb5, hmbm, Option.some.injEq] at h1
     exact h1
   have hmod : modOf mb ≠ 3 := by rw [modOf_get]; exact hmod3
-  have hmod1 : modOf mb ≠ 1 := by
-    rw [hmb5, modOf_get, (modrm_fields_any md' reg rm' hmd4).1]
-    intro h
-    have := congrArg BitVec.toNat h
-    simp only [BitVec.toNat_ofNat, Nat.reducePow] at this
-    have h1 : (1 : BitVec 2).toNat = 1 := rfl
-    omega
   have hsib4 : sN = (if rmOf mb = 4 then 1 else 0) ∧
       (rmOf mb = 4#3 → codeByteM σ s.pc.toBitVec 6 = some sb) ∧
       (¬ rmOf mb = 4#3 → sb = 0) := by
@@ -265,12 +317,31 @@ theorem evexMem_intercept [SailChoice] [Host] {hints : Nat → Enc.encX.Hint} {s
   obtain ⟨hsN, hsibb, hsb0⟩ := hsib4
   have hreg' : regOf mb = BitVec.ofNat 3 reg := by rw [regOf_get]; exact hreg
   obtain ⟨hdm, hdmm⟩ := decode_evexMem hr hl hform (hcbj 0 (by omega)) (hcbj 1 (by omega))
-    (hcbj 2 (by omega)) (hcbj 3 (by omega)) (hcbj 4 (by omega)) hmc hmod hmod1 hreg' hsibb hsb0
+    (hcbj 2 (by omega)) (hcbj 3 (by omega)) (hcbj 4 (by omega)) hmc hmod hreg' hsibb hsb0
   obtain ⟨hi, him⟩ := intercept_mem hm hrip hdm hdmm
-  refine ⟨_, n, hx, hi, him, rfl, rfl, rfl, rfl, ?_, by omega, ?_⟩
+  refine ⟨_, n, @krAddrAny L s.data.regs ⟨base, ix, d⟩ ⟨a, a + Int64.ofNat bs.length⟩,
+    hx, hi,
+    him, rfl, rfl, rfl, rfl, ?_, by omega, ?_, ?_⟩
   · simp only [← hsN]; omega
   · have := hea _ 0#3 (by rw [hsN]) rfl
     rw [← rmOf_get, ← modOf_get] at this
     simpa [hsN, Nat.add_comm] using this
+  · rcases hcase with ⟨rfl, md', rm', hmd1, hmd4, hb5⟩ |
+      ⟨b, c, rfl, hc1, hc2, rfl, hv, hbs⟩
+    · refine evexEA_run_ne ?_
+      show modOf mb ≠ 1
+      rw [hHl] at hb5
+      rw [hmb5 md' rm' hb5, modOf_get, (modrm_fields_any md' reg rm' hmd4).1]
+      intro h
+      have := congrArg BitVec.toNat h
+      simp only [BitVec.toNat_ofNat, Nat.reducePow] at this
+      have h1 : (1 : BitVec 2).toNat = 1 := rfl
+      omega
+    · have hb5 : bs[5]? = some (Enc.modrm 1 reg (rmB b ix)) := by
+        rw [hbs, List.getElem?_append_right (by omega), hHl]
+        rfl
+      exact evexEA_disp8N hm hrip hbytes hHl hc1 hc2 hbs (hmb5 _ _ hb5) rfl hN
+        (by have := Nat.two_pow_pos LL; omega)
+        s.data.regs e _ hv
 
 end KrakenRefinement.Manual

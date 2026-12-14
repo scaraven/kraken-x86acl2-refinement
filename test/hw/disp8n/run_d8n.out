@@ -1,0 +1,72 @@
+model name	: AMD EPYC 9254 24-Core Processor
+form	class	cases	outcomes CPU/Kraken/manual	model-fails
+vmovdqu32-x-load	in	900	ok/ok/ok 900	900
+vmovdqu32-x-store	in	900	ok/ok/ok 900	900
+vmovdqa32-x-load	in	900	ok/ok/ok 900	900
+vmovdqa32-x-store	in	900	ok/ok/ok 900	900
+vprord-x	in	900	ok/ok/ok 900	900
+vpsrld-x	in	900	ok/ok/ok 900	900
+vpternlogd-x	in	900	ok/ok/ok 900	900
+vmovdqu32-y-load	in	900	ok/ok/ok 900	900
+vmovdqu32-y-store	in	900	ok/ok/ok 900	900
+vmovdqa32-y-load	in	900	ok/ok/ok 900	900
+vmovdqa32-y-store	in	900	ok/ok/ok 900	900
+vprord-y	in	900	ok/ok/ok 900	900
+vpsrld-y	in	900	ok/ok/ok 900	900
+vpternlogd-y	in	900	ok/ok/ok 900	900
+vmovdqu32-z-load	in	900	ok/ok/ok 900	900
+vmovdqu32-z-store	in	900	ok/ok/ok 900	900
+vmovdqa32-z-load	in	900	ok/ok/ok 900	900
+vmovdqa32-z-store	in	900	ok/ok/ok 900	900
+vprord-z	in	900	ok/ok/ok 900	900
+vpsrld-z	in	900	ok/ok/ok 900	900
+vpternlogd-z	in	900	ok/ok/ok 900	900
+vmovdqu32-x-load	end	100	fault/fault/fault 100	100
+vmovdqu32-x-store	end	100	fault/fault/MANUAL-RUNS 100	100
+vmovdqa32-x-load	mis	100	fault/fault/fault 100	100
+vmovdqa32-x-store	mis	100	fault/fault/fault 100	100
+vprord-x	end	100	fault/fault/fault 100	100
+vpsrld-x	end	100	fault/fault/fault 100	100
+vpternlogd-x	end	100	fault/fault/fault 100	100
+vmovdqu32-y-load	end	100	fault/fault/fault 100	100
+vmovdqu32-y-store	end	100	fault/fault/MANUAL-RUNS 100	100
+vmovdqa32-y-load	mis	100	fault/fault/fault 100	100
+vmovdqa32-y-store	mis	100	fault/fault/fault 100	100
+vprord-y	end	100	fault/fault/fault 100	100
+vpsrld-y	end	100	fault/fault/fault 100	100
+vpternlogd-y	end	100	fault/fault/fault 100	100
+vmovdqu32-z-load	end	100	fault/fault/fault 100	100
+vmovdqu32-z-store	end	100	fault/fault/MANUAL-RUNS 100	100
+vmovdqa32-z-load	mis	100	fault/fault/fault 100	100
+vmovdqa32-z-store	mis	100	fault/fault/fault 100	100
+vprord-z	end	100	fault/fault/fault 100	100
+vpsrld-z	end	100	fault/fault/fault 100	100
+vpternlogd-z	end	100	fault/fault/fault 100	100
+TOTAL		21000	fault/fault/MANUAL-RUNS 300, fault/fault/fault 1800, ok/ok/ok 18900	21000
+unexpected: 0
+# coverage: form N cases mod0 mod1 mod2 mod1-in mod1-nonzero mod1-neg mod1--128 mod1-127 mod1-sib in-nonzero in-neg in--128 in-127
+vmovdqu32-x-load        16   1000      1    799    200    699    699    353    101    103    449    599    295    100    103
+vmovdqu32-x-store       16   1000      0    800    200    700    699    346    100    103    438    599    296    100    100
+vmovdqa32-x-load        16   1000      1    799    200    699    698    364    100    100    441    598    316    100    100
+vmovdqa32-x-store       16   1000      1    799    200    700    699    347    103    102    445    600    297    103    102
+vprord-x                16   1000      0    800    200    700    699    339    103    102    448    600    289    100    102
+vpsrld-x                16   1000      0    800    200    700    699    346    102    105    452    600    297    101    103
+vpternlogd-x            16   1000      0    800    200    700    699    366    101    102    432    599    310    100    102
+vmovdqu32-y-load        32   1000      0    800    200    700    700    347    103    101    450    600    303    103    100
+vmovdqu32-y-store       32   1000      1    799    200    699    698    359    100    100    443    598    303    100    100
+vmovdqa32-y-load        32   1000      0    800    200    700    700    356    101    101    436    600    301    101    101
+vmovdqa32-y-store       32   1000      2    798    200    698    698    351    100    102    429    598    295    100    101
+vprord-y                32   1000      1    799    200    699    698    358    101    102    427    598    293    101    102
+vpsrld-y                32   1000      2    798    200    698    697    340    101    100    443    597    290    101    100
+vpternlogd-y            32   1000      2    798    200    699    698    347    100    100    443    599    305    100    100
+vmovdqu32-z-load        64   1000      1    799    200    700    698    354    100    100    438    599    300    100    100
+vmovdqu32-z-store       64   1000      2    798    200    700    698    356    100    100    445    600    299    100    100
+vmovdqa32-z-load        64   1000      1    799    200    700    698    337    100    100    447    599    294    100    100
+vmovdqa32-z-store       64   1000      3    797    200    699    697    346    101    101    437    599    295    101    100
+vprord-z                64   1000      0    800    200    700    699    356    101    100    447    599    298    101    100
+vpsrld-z                64   1000      0    800    200    700    700    356    101    103    460    600    305    101    102
+vpternlogd-z            64   1000      0    800    200    700    700    366    103    101    434    600    314    103    100
+TOTAL                       21000     18  16782   4200  14690  14671   7390   2122   2128   9284  12581   6295   2116   2118
+forms missing a mod=01 kind in class `in`: []
+# self-test: the CPU without the instruction (P3_NOOP=1); in-cases equal to Kraken:
+TOTAL		21000	350
