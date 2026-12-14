@@ -208,10 +208,11 @@ because the slot address comes from the shared `Labels` and the contents are cov
 - **"83 modules"**: the correct count is 76.
 - **"max 1 count" rep steps**: the correct count is count + 1.
 - **"case-split 16 registers"**: withdrawn.
-- **F1**: now issue I-2; **F3**: folded into I-2 / D-B.
+- **F1**: now issue I-2, confirmed by code reading and an assembler listing, not executed with
+  LLVM; **F3**: folded into I-2 / D-B.
 - **"Not done" list**: the rep and CPL items are done; the §5/§6.2 placeholders are filled; XCR0
   indexing and decoder look-ahead remained unchecked (look-ahead was not observed in
-  SATISFIABILITY).
+  SATISFIABILITY: x86isa did not fetch past the last byte).
 
 ---
 
@@ -233,6 +234,10 @@ The round-1 DESIGN.md is `doc/evidence/fix-r1/DESIGN-r1.md`.
 - **E-6, E-8, F-10: fixed** (sketches elaborate, test gates renamed GT-acl2/GT-hw,
   `haltAddrReg = 0`, `Smoke.lean:35`; §2.1, §2.7, §4.4).
 - **E-7, F-4 (I-1 status): fixed.** I-1 CONFIRMED (§7).
+
+## Review F
+F-3, F-4, F-5 and F-10 share a disposition with a finding of review E and are listed there.
+
 - **F-1 (region-based memory): fixed** (§5.2). The round-1 rationale "a concrete ExtHashMap would
   be too large" is withdrawn.
 - **F-2 (G2 not groundable): fixed.** G2a/G2b split, with a budget (§5.1, §5.2).
@@ -240,7 +245,9 @@ The round-1 DESIGN.md is `doc/evidence/fix-r1/DESIGN-r1.md`.
   `target-cpu=x86-64`" is withdrawn.
 - **F-7, F-8, F-9: fixed** (pilot thresholds §6.3; v4.29 line convention §1.2; `.nopalign`
   §3.8, §4.3).
-- **Coordinator items:** I-2 CONFIRMED by execution with LLVM 23.1.1 and GNU 2.42 (§7); D-B gained
+
+## Coordinator items
+- I-2 CONFIRMED by execution with LLVM 23.1.1 and GNU 2.42 (§7); D-B gained
   option (iv) (§8).
 
 ## Counts (round 2)
@@ -269,15 +276,17 @@ Reviews G (Fable) and H (Opus). The cited evidence is in `doc/evidence/`.
 
 ## Review G
 - **G-1 (lifting lemma unusable for a callee): fixed in Lean** (`eventually_step1C_of_inv_until`,
-  from the reviewer's `doc/evidence/revG-work/Lift.lean`). `timeout 900 lake build KrakenRefinement`:
-  195 jobs; axiom audit of 209 constants of `Statement/*`, none outside the standard three
-  (`doc/evidence/stmt-work/axioms-all.out`).
+  from the reviewer's `doc/evidence/revG-work/Lift.lean`).
+  `timeout 900 lake build KrakenRefinement`: 195 jobs; axiom audit of 209 constants of
+  `Statement/*`, none outside the standard three (`doc/evidence/stmt-work/axioms-all.out`).
+  Not done: re-deriving `leaf_eventually_step1C` through the new lemma (first step of G4a).
 - **E-2, H-3, H-11 (cost of D-A stated as fact): fixed.** My round-2 sentences "This cost is now
   much smaller" and "(c) is now the more expensive option" are **withdrawn**; the choice rests on
   timing and ownership, not cost (§2.5).
 - **G-2, H-2 (checker re-implements R; harness uncommitted): partly fixed** in the text (§5.3,
   §5.6). The harness was later committed (`1e2022c`, §5.6).
-- **G-3: fixed in the plan** (guard G0 and the hypothesis table, §5.1).
+- **G-3: fixed in the plan** (guard G0 and the hypothesis table, §5.1); G0 itself was not
+  proved in this pass.
 - **G-4, H-9: fixed.** D-G marked DECISION NEEDED; D-H and D-I added (§8).
 - **G-5, H-10, F-1, H-8: fixed** (drift and stale counts; H-10's "189 changed lines (file: 1,318)"
   and asm tests 1081/1166, with the CORPUS.md:156 discrepancy noted).
@@ -288,7 +297,8 @@ Reviews G (Fable) and H (Opus). The cited evidence is in `doc/evidence/`.
   Kraken steps" was false as written, and is withdrawn.
 - **H-4 (Claim E glue used the broken witness): fixed** (§4.2).
 - **H-5 (incomplete TCB list): fixed** (§4.1).
-- **H-6 (evidence in /tmp): fixed** by copying it to `doc/evidence/` (720 KB, no traces).
+- **H-6 (evidence in /tmp): fixed, except the commit** of the round-2 satisfiability files
+  (made later, `1e2022c`). The evidence was copied to `doc/evidence/` (720 KB, no traces).
 - **H-7 (plan does not match what is done): fixed** (milestones, §5.3 coverage minimum, §6.1).
 
 ## Counts (round 3)

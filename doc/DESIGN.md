@@ -1557,8 +1557,8 @@ every changed statement) is `doc/evidence/port-statements.md`.
   `RefinementForM` and `R` have kept their text since they were introduced, across the port and
   all four rounds (the port changed bodies and the `Host` class, PORT-KRAKEN-MAIN §2); after the
   port, what the theorems mean changed only through the grown sets, the pinned state, and the
-  model's regenerations (round 4 stages U1, P4) and lean-sail update (round 2 stage S3): §1
-  (pinned inputs), §4.3, §4.4.
+  model's regenerations (round 4 stages U1, P4) and lean-sail update (round 2 stage S3):
+  REFERENCE.md §0 (pinned inputs) and §4.3, §4.4 here.
 - **Upstream-only operations** (the port). Upstream Kraken has twelve operations the fork lacked
   (`tzcnt`, `lzcnt`, `bsr`, `popcnt`, `btc`, `xchg`, `rorx`, `shlx`, `shrx`, `sarx`, `vmovaps`,
   `vmovdqa`). At the port they were kept out of every set (`extX_not_upstreamOp`) so that the port

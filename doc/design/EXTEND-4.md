@@ -891,7 +891,8 @@ changed, so no new G-enc rows.
 
 At the stage head (review round 2, `288f0dc`): `lake build` (2049 jobs); `test/headline/Axioms.lean`
 2,554 `ok` lines, empty after filtering; `lake build Lockstep3 HwVec ModelSmoke` (253 jobs).
-Earlier: 2047 jobs and 2,533 lines (the base's 2,387 plus 146) at `6b2228e` and `2e80081`; 2,554 at review round 1 (`0f003b8`).
+Earlier: 2047 jobs and 2,533 lines (the base's 2,387 plus 146) at `6b2228e` and `2e80081`;
+2,554 at review round 1 (`0f003b8`).
 
 ### Not done, and limits
 
