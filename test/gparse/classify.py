@@ -63,7 +63,7 @@ def le32(v):
     return (v & 0xffffffff).to_bytes(4, "little").hex()
 
 
-ALIGN_RE = re.compile(r"^\s*\.(?:b?align|p2align)\s+([^,]+),\s*([^,#]+?)\s*(?:#.*)?$")
+ALIGN_RE = re.compile(r"^\s*\.(b?align|p2align)\s+([^,]+),\s*([^,#]+?)\s*(?:#.*)?$")
 PUSH_RE = re.compile(r"^\s*pushq?\s+\$(\S+)\s*$")
 ALIGN_AST = re.compile(r"Operation\.nopalign (\d+) (?:none|\(some (\d+)\))")
 PUSH_AST = re.compile(r"Operation\.push \(Operand\.imm \(ConstExpr\.int64 \(?(-?\d+)\)?\)\)")
@@ -72,7 +72,14 @@ PUSH_AST = re.compile(r"Operation\.push \(Operand\.imm \(ConstExpr\.int64 \(?(-?
 def align_nf(text):
     """(N, F) of a `.align N, F` text (None otherwise)."""
     m = ALIGN_RE.match(text or "")
-    return (int(m.group(1), 0), int(m.group(2), 0)) if m else None
+    return (int(m.group(2), 0), int(m.group(3), 0)) if m else None
+
+
+def align_bytes(text):
+    """The alignment in bytes of a `.align N, F` text (`.p2align`: 2^N)."""
+    m = ALIGN_RE.match(text or "")
+    n = int(m.group(2), 0)
+    return 1 << n if m.group(1) == "p2align" else n
 
 
 def align_fill(c):
@@ -92,10 +99,12 @@ def truncated(c, r):
     """A line whose canon Enc refuses and whose bytes are the assembler's truncation of the canon's
     value: (class, check, the canon's values), or None."""
     nf = align_nf(c["canon"])
-    if nf is not None and nf[1] > 0xff and \
-            (r["abytes"] == "empty" or set(re.findall("..", r["abytes"])) == {f"{nf[1] & 0xff:02x}"}):
-        return "`.align N, F` with F > 255: the assembler keeps F's low byte; Enc refuses", \
-            "bytes = (F & 0xff)* (or none); Enc(default hint) = none", ("align", nf)
+    if nf is not None and nf[1] > 0xff and r["addr"].isdigit():
+        # the fill: (F & 0xff) repeated up to the next multiple of N from the line's address
+        pad = -int(r["addr"]) % align_bytes(c["canon"])
+        if r["abytes"] == ("empty" if pad == 0 else f"{nf[1] & 0xff:02x}" * pad):
+            return "`.align N, F` with F > 255: the assembler keeps F's low byte; Enc refuses", \
+                "bytes = (F & 0xff) * (-addr mod N); Enc(default hint) = none", ("align", nf)
     m = PUSH_RE.match(c["canon"] or "")
     if m and r["asm"] == "llvm":
         v = int(m.group(1), 0)
@@ -123,7 +132,7 @@ def refused_named(c, r, ast=None):
         return None
     cl, chk, (kind, vals) = t
     if ast is None:
-        return cl, chk
+        return cl, chk + "; Kraken rejects the line, its parse of the canon is not compared"
     if ast_vals(ast, kind) == vals:
         return cl, chk + "; Kraken's AST holds the canon's values"
     return None
@@ -398,6 +407,12 @@ def classify(c, r, other, sem):
             # Enc encodes the parse to other bytes, and the only named reason for that (an EVEX-only
             # mnemonic that Kraken reads as its VEX form) does not apply: an encoder or parser bug
             return "DISAGREE", f"Enc(parse(text)) != bytes, no named reason [{why}; Enc {r['encD']}]"
+        if r["mC"] != "-":
+            # Enc(parse canon) = the bytes, and Enc does not produce them from parse T: Kraken's parse
+            # of the line is not the assembler's reading (the P1 rows with parse T = parse kcanon
+            # returned above), so no CPU run may decide the row
+            return "DISAGREE", f"Enc(parse canon) [{r['mC']}] = bytes != Enc(parse(text)), parse T != parse canon " \
+                f"[{why}; Enc {r['encD']}]"
         ec = r["encC"]
         if r["cst"] == "ok" and r["mC"] == "-" and ec not in ("none", "-") and \
                 not moffs_same(r["abytes"], ec) and \
@@ -416,8 +431,8 @@ def classify(c, r, other, sem):
         if complete(v):
             return f"{kind}: {why}; CPU = Kraken", "3 start states: " + ",".join(sorted(set(v)))
         vc = sem.get((r["id"], r["asm"], "C"))
-        if leading_zero(c) and vc and vc[0] != "skip" and complete(vc):
-            return "DISAGREE:P1 (leading-zero literal read as decimal; Enc refuses, CPU run)", \
+        if leading_zero(c) and r["keq"] == "1" and vc and vc[0] != "skip" and complete(vc):
+            return f"DISAGREE:P1 (leading-zero literal read as decimal; {kind}, CPU run)", \
                 f"{kind}: CPU = Kraken(canon) on 3 start states; CPU != Kraken(text) [{','.join(v)}]"
         if all_fault(v):
             return f"{kind}: {why}; not checked: the CPU and Kraken fault on 3 start states", \
@@ -467,7 +482,7 @@ def classify(c, r, other, sem):
             if r["asm"] == "llvm" and "invalid operand for instruction" in msg and \
                     re.match(r"^\s*(callq|jmpq)\s+%", c["text"]):
                 return "LLVM MC rejects `callq`/`jmpq %reg` without `*`", "GNU bytes = Enc (of canon if P1)"
-            return "kraken-accepts, one assembler rejects", f"{o['asm']} bytes = Enc (of canon if P1)"
+            return "UNMAPPED", f"kraken accepts, {r['asm']} rejects, {o['asm']} bytes = Enc: no named reason [{msg_kind(msg)}]"
         if r["asm"] == "llvm" and "ambiguous instructions require an explicit suffix" in msg \
                 and "Operation.nop " in r["tshow"]:
             return "P3: LLVM MC rejects `nop N` (DESIGN §5.5)", "AST nop N; LLVM message"
@@ -565,11 +580,13 @@ def group(cl, chk):
         return "14 P3, LLVM MC rejects `nop N` (no byte check)"
     if "P3" in cl:
         return "15 P3, GNU as `nopl N`: bytes checked"
+    if "is not compared" in chk:
+        return "16 Kraken rejects; the assembler truncates the canon's value (bytes vs the canon's text, no Kraken parse)"
     if "`.align N, F`" in cl or "pushw" in cl or "moffs" in cl:
-        return "16 truncations (`.align` fill > 255, LLVM `pushw`), `movabs` moffs: bytes checked"
+        return "17 truncations (`.align` fill > 255, LLVM `pushw`), `movabs` moffs: bytes checked"
     if cl.startswith("kraken-accepts a data word"):
-        return "17 data word out of range, the assembler or linker rejects (no byte check)"
-    return "18 DISAGREE, SEM-DIFF, UNMAPPED"
+        return "18 data word out of range, the assembler or linker rejects (no byte check)"
+    return "19 DISAGREE, SEM-DIFF, UNMAPPED"
 
 
 # axes that can make Kraken reject a line (for the completeness tally by rule)

@@ -51,10 +51,6 @@ changed rows: 32928; flagged (DISAGREE, SEM-DIFF, UNMAPPED): 31406; not flagged:
 	11297 gnu `vmovdqu8 farL,%xmm15 /* c */` bytes 62717f086f3c2500405100 Enc - Enc(canon) c57a6f3c2500405101
 	11297 llvm `vmovdqu8 farL,%xmm15 /* c */` bytes 62717f086f3c2500c05000 Enc - Enc(canon) c57a6f3c2500c05001
 	16594 gnu `vmovdqa64	48+farL(%rip),  %ymm2` bytes 62f1fd286f151dd10e00 Enc - Enc(canon) c5fd6f151fd10e01
-4	DISAGREE:P1 (leading-zero literal read as decimal; Enc refuses, CPU run)
-	4818 gnu `vmovdqu8 -017633770555(%r9), %xmm0` bytes 62d17f086f81930e9081 Enc none Enc(canon) c4c17a6f81930e9080
-	4818 llvm `vmovdqu8 -017633770555(%r9), %xmm0` bytes 62d17f086f81930e9081 Enc none Enc(canon) c4c17a6f81930e9080
-	18946 gnu `vmovdqu16 %ymm12, -014(%r10)` bytes 6251ff287fa2f4ffffff Enc c4417e7f62f3 Enc(canon) c4417e7f62f5
 3	DISAGREE:P1 (leading-zero literal read as decimal; `nop N`)
 	568 gnu `nop   017	# x, y` bytes 0f1f04250f000000 Enc 66662e0f1f840000000000660f1f440001 Enc(canon) 66662e0f1f8400000000000f1f4001
 	2345 gnu `nop 017` bytes 0f1f04250f000000 Enc 66662e0f1f840000000000660f1f440001 Enc(canon) 66662e0f1f8400000000000f1f4001
@@ -63,6 +59,12 @@ changed rows: 32928; flagged (DISAGREE, SEM-DIFF, UNMAPPED): 31406; not flagged:
 	1313 gnu `NOP 13` bytes 0f1f04250d000000 Enc - Enc(canon) 66662e0f1f8400000000006691
 	2510 gnu `  NOP 015` bytes 0f1f04250d000000 Enc - Enc(canon) 66662e0f1f8400000000006691
 	15804 gnu `nop 7 /* c */` bytes 0f1f042507000000 Enc - Enc(canon) 0f1f8000000001
+2	DISAGREE:P1 (leading-zero literal read as decimal; enc-refuses, CPU run)
+	4818 gnu `vmovdqu8 -017633770555(%r9), %xmm0` bytes 62d17f086f81930e9081 Enc none Enc(canon) c4c17a6f81930e9080
+	4818 llvm `vmovdqu8 -017633770555(%r9), %xmm0` bytes 62d17f086f81930e9081 Enc none Enc(canon) c4c17a6f81930e9080
 2	enc-other-encoding, not run: absolute address
 	11796 gnu `vmovdqu64 1947606068, %ymm13` bytes 6271fe286f2c25341c1674 Enc c57e6f2c25341c1675 Enc(canon) c57e6f2c25341c1675
 	11796 llvm `vmovdqu64 1947606068, %ymm13` bytes 6271fe286f2c25341c1674 Enc c57e6f2c25341c1675 Enc(canon) c57e6f2c25341c1675
+2	DISAGREE:P1 (leading-zero literal read as decimal; enc-other-encoding, CPU run)
+	18946 gnu `vmovdqu16 %ymm12, -014(%r10)` bytes 6251ff287fa2f4ffffff Enc c4417e7f62f3 Enc(canon) c4417e7f62f5
+	18946 llvm `vmovdqu16 %ymm12, -014(%r10)` bytes 6251ff287fa2f4ffffff Enc c4417e7f62f3 Enc(canon) c4417e7f62f5

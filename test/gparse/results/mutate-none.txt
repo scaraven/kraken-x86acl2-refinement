@@ -48,11 +48,11 @@ cases: 20000
 | kraken-rejects, no Kraken syntax: movx-mem | 21 | 6 | none (no Kraken spelling) |
 | kraken-rejects, no Kraken syntax: movx-same-width | 25 | 0 | none (no Kraken spelling) |
 | kraken-rejects, no Kraken syntax: byte | 12 | 12 | none (no Kraken spelling) |
-| DISAGREE:P1 (leading-zero literal read as decimal; Enc refuses, CPU run) | 12 | 11 | enc-refuses: CPU = Kraken(canon) on 3 start states; CPU != Kraken(text) / enc-other-encoding: CPU = Kraken(canon) on 3 start states; CPU != Kraken(text) |
 | enc-refuses, not run: absolute address | 11 | 11 | none (semantic run skipped) |
 | kraken-rejects, no Kraken syntax: int3 | 11 | 11 | none (no Kraken spelling) |
 | kraken-rejects, no Kraken syntax: notrack | 11 | 11 | none (no Kraken spelling) |
-| `.align N, F` with F > 255: the assembler keeps F's low byte; Enc refuses | 10 | 10 | bytes = (F & 0xff)* (or none); Enc(default hint) = none; Kraken's AST holds the canon's values |
+| DISAGREE:P1 (leading-zero literal read as decimal; enc-refuses, CPU run) | 11 | 10 | enc-refuses: CPU = Kraken(canon) on 3 start states; CPU != Kraken(text) |
+| `.align N, F` with F > 255: the assembler keeps F's low byte; Enc refuses | 10 | 10 | bytes = (F & 0xff) * (-addr mod N); Enc(default hint) = none; Kraken's AST holds the canon's values |
 | kraken-only: invalid octal literal (08, 09) read as decimal | 10 | 10 | parse(text) = parse(canon or kcanon) |
 | enc-refuses: imm-oversize (F2); CPU = Kraken | 9 | 9 | 3 start states: agree-masked / 3 start states: agree |
 | kraken-rejects, no Kraken syntax: lock | 8 | 8 | none (no Kraken spelling) |
@@ -62,7 +62,7 @@ cases: 20000
 | kraken-rejects, canon: GNU as encodes it in APX EVEX map 4; the CPU has no APX | 10 | 0 | bytes = 62 with map 4; CPU SIGILL on 3 start states |
 | kraken-rejects, no Kraken syntax: section | 5 | 5 | none (no Kraken spelling) |
 | kraken-rejects, no Kraken syntax: rex64 | 0 | 9 | none (no Kraken spelling) |
-| DISAGREE:P1 (leading-zero literal read as decimal; the assembler truncates the canon's value) | 4 | 4 | bytes = (F & 0xff)* (or none); Enc(default hint) = none for the canon's value; parse(text) = parse(kcanon) |
+| DISAGREE:P1 (leading-zero literal read as decimal; the assembler truncates the canon's value) | 4 | 4 | bytes = (F & 0xff) * (-addr mod N); Enc(default hint) = none for the canon's value; parse(text) = parse(kcanon) |
 | enc-other-encoding, not run: not one instruction | 4 | 4 | none (semantic run skipped) |
 | enc-refuses, not run: rip-relative | 4 | 4 | none (semantic run skipped) |
 | kraken-accepts, Enc refuses, the assembler rejects: movzx from a 32-bit source | 4 | 4 | Enc = none under every hint; the AST and the message match the reason |
@@ -71,6 +71,7 @@ cases: 20000
 | kraken-rejects, canon: P3: GNU as reads `nop N` as `nopl N` (DESIGN §5.5) | 5 | 0 | bytes = 0f 1f 04 25 le32(N) ++ Enc(rest of the canon) |
 | DISAGREE:P1 (leading-zero literal read as decimal; `nop N`) | 3 | 0 | P3 form: bytes = 0f 1f 04 25 le32(canon N) ++ Enc(rest); parse(text) = parse(kcanon) |
 | enc-refuses: vector register 16-31; not checked: the CPU and Kraken fault on 3 start states | 2 | 1 | none (agree-fault) |
+| DISAGREE:P1 (leading-zero literal read as decimal; enc-other-encoding, CPU run) | 1 | 1 | enc-other-encoding: CPU = Kraken(canon) on 3 start states; CPU != Kraken(text) |
 | enc-other-encoding, not run: absolute address | 1 | 1 | none (semantic run skipped) |
 | kraken-rejects, canon not run: not one instruction | 1 | 1 | none (semantic run skipped) |
 | kraken-rejects, canon not run: rip-relative | 1 | 1 | none (semantic run skipped) |
@@ -1721,11 +1722,6 @@ rules: 690; out of domain: 15; in domain: 675; in domain hit by >= 100 accepted 
     - llvm `.byte -5` bytes fb Enc -
     - gnu `.byte 59 # $1, (%rax)` bytes 3b Enc -
     - llvm `.byte 59 # $1, (%rax)` bytes 3b Enc -
-- DISAGREE:P1 (leading-zero literal read as decimal; Enc refuses, CPU run)
-    - gnu `vpaddd -0146(%r13d), %xmm26 ,	%xmm21` bytes 6762c12d00fead9affffff Enc none
-    - llvm `vpaddd -0146(%r13d), %xmm26 ,	%xmm21` bytes 6762c12d00fead9affffff Enc none
-    - gnu ` 	vpaddd	015344743752(%rsp), %xmm24, %xmm15` bytes 62713d00febc24eac7936b Enc none
-    - llvm ` 	vpaddd	015344743752(%rsp), %xmm24, %xmm15` bytes 62713d00febc24eac7936b Enc none
 - enc-refuses, not run: absolute address
     - gnu `	movabsq %rax, 012705152262` bytes 48a3b2d4145700000000 Enc none
     - llvm `	movabsq %rax, 012705152262` bytes 48a3b2d4145700000000 Enc none
@@ -1741,6 +1737,11 @@ rules: 690; out of domain: 15; in domain: 675; in domain hit by >= 100 accepted 
     - llvm `notrack jmp *%rbx` bytes 3effe3 Enc -
     - gnu `notrack jmp *%r11` bytes 3e41ffe3 Enc -
     - llvm `notrack jmp *%r11` bytes 3e41ffe3 Enc -
+- DISAGREE:P1 (leading-zero literal read as decimal; enc-refuses, CPU run)
+    - gnu `vpaddd -0146(%r13d), %xmm26 ,	%xmm21` bytes 6762c12d00fead9affffff Enc none
+    - llvm `vpaddd -0146(%r13d), %xmm26 ,	%xmm21` bytes 6762c12d00fead9affffff Enc none
+    - gnu ` 	vpaddd	015344743752(%rsp), %xmm24, %xmm15` bytes 62713d00febc24eac7936b Enc none
+    - llvm ` 	vpaddd	015344743752(%rsp), %xmm24, %xmm15` bytes 62713d00febc24eac7936b Enc none
 - `.align N, F` with F > 255: the assembler keeps F's low byte; Enc refuses
     - gnu `	.align 16, 300` bytes 2c2c2c2c2c Enc none
     - llvm `	.align 16, 300` bytes 2c2c2c2c2c Enc none
@@ -1834,6 +1835,9 @@ rules: 690; out of domain: 15; in domain: 675; in domain hit by >= 100 accepted 
     - gnu `vmovaps	-2(,%rax, 4 ),%xmm28` bytes 62617c08282485feffffff Enc none
     - llvm `vmovaps	-2(,%rax, 4 ),%xmm28` bytes 62617c08282485feffffff Enc none
     - gnu `sha256msg1 -176798965(,%r12, 8), %xmm21 # c` bytes 62a47c08dc2ce50b4376f5 Enc none
+- DISAGREE:P1 (leading-zero literal read as decimal; enc-other-encoding, CPU run)
+    - gnu `vmovdqu16 %ymm12, -014(%r10)` bytes 6251ff287fa2f4ffffff Enc c4417e7f62f2
+    - llvm `vmovdqu16 %ymm12, -014(%r10)` bytes 6251ff287fa2f4ffffff Enc c4417e7f62f2
 - enc-other-encoding, not run: absolute address
     - gnu `vmovdqu64 1947606068, %ymm13` bytes 6271fe286f2c25341c1674 Enc c57e6f2c25341c1674
     - llvm `vmovdqu64 1947606068, %ymm13` bytes 6271fe286f2c25341c1674 Enc c57e6f2c25341c1674

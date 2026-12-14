@@ -69,28 +69,29 @@ Every row gets one class by the fixed rules of `classify.py`. A row that no rule
 `UNMAPPED`; a row whose bytes contradict a parse is `DISAGREE`. Where `Enc` produces bytes for the
 parse of the line or of its canon and they differ from the assembler's, only a byte-checked named
 difference (`evex_vs_vex`, `moffs_same`, the `nop N` form) keeps the row out of `DISAGREE`, before
-any CPU run. A CPU run counts as a check only if at least one of its three start states completes
+any CPU run; and where `Enc` encodes the canon to the assembler's bytes but not the parse of the
+line, the row is `DISAGREE` unless it is P1 (`parse T` = `parse kcanon`). A CPU run counts as a check only if at least one of its three start states completes
 on both sides and they agree (`agree`, `agree-masked`); runs where both sides fault on every state
 form a class without a check.
 
 | class | meaning | check |
 |---|---|---|
 | `agree`, `agree(hint)` | `Enc(parse T)` = the assembler's bytes, under the default hint or another | bytes |
-| `DISAGREE:P1 …` | a leading-zero literal (`010`): Kraken reads decimal, the assemblers octal (I-301) | `parse T` = `parse kcanon`, and: bytes = `Enc(parse canon)`; or the `nop N`, moffs or truncated form of the canon's value; or, where `Enc` refuses both readings, the CPU = Kraken on the canon and ≠ Kraken on T |
+| `DISAGREE:P1 …` | a leading-zero literal (`010`): Kraken reads decimal, the assemblers octal (I-301) | `parse T` = `parse kcanon`, and: bytes = `Enc(parse canon)`; or the `nop N`, moffs or truncated form of the canon's value; or, where `Enc` refuses both readings or encodes them otherwise (`enc-refuses`, `enc-other-encoding` in the name), the CPU = Kraken on the canon and ≠ Kraken on T |
 | `DISAGREE` | `Enc(parse T)` or `Enc(parse canon)` differs from the bytes and no named difference applies | none: a finding |
 | `P3: GNU as …` | `nop N`: GNU as reads `nopl N` (an absolute memory operand) (DESIGN §5.5) | bytes = `0f 1f 04 25 le32(N)` ++ `Enc` of the rest |
 | `P3: LLVM MC rejects …` | LLVM MC rejects `nop N` | the AST is `nop N`, and the message (no bytes) |
 | `kraken-rejects` | Kraken rejects T, the assembler accepts it | bytes = `Enc(parse canon)`; or, where `Enc` refuses the canon or it is an EVEX-only mnemonic, the CPU = Kraken on the canon |
-| `kraken-rejects, canon: …` | as above, through a named difference of the canon: moffs, `nop N`, truncation, APX | that difference's byte check |
+| `kraken-rejects, canon: …` | as above, through a named difference of the canon: moffs, `nop N`, truncation, APX | that difference's byte check; for the truncations the bytes are compared with the canon's text only (Kraken rejected the line, and its parse of the canon is not compared: `rows.tsv` holds no AST of the canon) |
 | `kraken-rejects, no Kraken syntax: WHY` | Kraken has no spelling for it (segment prefixes, `%eip`, `lock`, …) | none |
 | `kraken-rejects, corpus line outside Kraken's grammar` | a mined line Kraken rejects (`.byte`, `.p2align`, `ud2`) | none |
 | `kraken-only: …` | Kraken accepts what both assemblers reject: `_`, `0o`, `08`, `--` comments, `movabs` read as `mov`, `jmpq label` | `parse T` = `parse canon` (or `kcanon`); no assembler bytes |
 | `kraken-accepts, Enc refuses, the assembler rejects: REASON` | a fixed list of reasons (`REFUSED`), each a predicate on Kraken's AST with the messages it may give: no such width (`pushb`, `pushl`, `leab`, `imulb` with two or three operands), `%ah` with a REX operand, registers 16-31 without EVEX, a vector width the mnemonic lacks, a displacement or immediate beyond its field, a label in an 8- or 16-bit immediate, alignment not a power of 2, `movzx` from 32 bits, 16-bit `adcx`/`adox`; any other row is `UNMAPPED` | `Enc` refuses under every hint; the AST and the message match the reason (no bytes) |
-| `GNU as rejects …`, `LLVM MC rejects …`, `kraken-accepts, one assembler rejects` | one assembler rejects, the other agrees with `Enc` | the other assembler's bytes = `Enc` |
+| `GNU as rejects …`, `LLVM MC rejects …` | one assembler rejects with the named message, the other agrees with `Enc`; any other message is `UNMAPPED` | the other assembler's bytes = `Enc` |
 | `enc-refuses: WHY; CPU = Kraken`, `enc-other-encoding: WHY; CPU = Kraken` | Kraken parses T, `Enc` has no arm (`addps`, `subps`, zmm, registers 16-31, out-of-range values) or picks the VEX form of an EVEX-only mnemonic | the CPU running the assembler's bytes = Kraken's interpreter on 3 start states |
 | `…; not checked: the CPU and Kraken fault on 3 start states` | as above, but no state completes | none |
 | `…: GNU as encodes it in APX EVEX map 4; the CPU has no APX` | SHA instructions with registers 16-31 | bytes = `62` with map 4, and SIGILL on 3 start states (no operand check) |
-| `` `.align N, F` with F > 255 ``, `LLVM MC encodes push $imm … as pushw` | the assembler truncates a value `Enc` refuses | the truncated bytes, and Kraken's AST holds the canon's values |
+| `` `.align N, F` with F > 255 ``, `LLVM MC encodes push $imm … as pushw` | the assembler truncates a value `Enc` refuses | the truncated bytes (`.align`: `F & 0xff` repeated up to the next multiple of N from the line's address), and Kraken's AST holds the canon's values |
 | `` `movabs` with an address `` | the assembler uses the moffs form, `Enc` the ModRM form | same prefixes, register and address in both byte strings; equal bytes after it |
 | `kraken-accepts a data word whose value does not fit` | `.short 70000`, `.short farL`: the assembler or the linker rejects it | the literal is outside the word's range, or the linker's overflow message (no bytes) |
 | `…, not run: WHY` | the CPU run is not possible (a label, an absolute or rip-relative address, more than one instruction) | none |
