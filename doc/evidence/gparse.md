@@ -73,10 +73,10 @@ row between groups except the split of the truncation group.
 The "not run" group includes the `kraken-rejects, canon not run` rows; the APX group includes the
 rows where Kraken rejects the line and the canon is an APX form.
 
-* **Semantic runs:** 48,039 (seed 1) and 48,552 (seed 2) CPU cases (three start states per row). The runs whose
-  verdict is not `agree` fall in: GNU's APX bytes (`SOUND-fault`, SIGILL); a P1 line run with
-  Kraken's reading (`CPU != Kraken(text)`, the canon's run agreeing); and LLVM's `pushw` rows (39
-  `SOUND-diff` runs per seed: the CPU pushes 2 bytes, Kraken 8), whose class is decided by the
+* **Semantic runs:** 48,039 (seed 1) and 48,552 (seed 2) CPU cases (three start states per row). The
+  runs whose verdict is not `agree` fall in: GNU's APX bytes (`SOUND-fault`, SIGILL); a P1 line run
+  with Kraken's reading (`CPU != Kraken(text)`, the canon's run agreeing); and LLVM's `pushw` rows
+  (39 `SOUND-diff` runs per seed: the CPU pushes 2 bytes, Kraken 8), whose class is decided by the
   bytes, not by the run. The mutation self-test of `check.py` mutates the cases where both sides
   complete and agree (`agree`, `agree-masked`: 45,092 and 45,503) and caught every one of each kind.
 * **Rule hits.** `Kraken/X64/Parser/Syntax.lean` has 690 syntax rules (the `x64_*` categories).
@@ -106,14 +106,15 @@ rows where Kraken rejects the line and the canon is an APX form.
   `kraken-only`, the named reasons for `Enc` refusing), classes whose check is not `Enc`'s bytes
   (EVEX-only mnemonics and P1 lines checked on the CPU, `nop N`), rows not run, and 21 `imm` rows
   whose CPU runs do not separate the two readings: shift counts beyond the width give the same
-  result, and `bt $255` against `bt $256` on a 16-bit register agrees on the three start states.
-  The three start states are a sample: a reviewer's `addps`→`subps` mutation was missed by 2 of
-  70 rows (their twin rows were caught). A reviewer's register perturbation (seed 1, 20,000
-  lines, a register of the text changed after assembling) found 42 rows of leading-zero lines that
-  the P1 CPU-run class held although Kraken's parse was not its predicted reading; since round 2
-  that class requires parse T = parse kcanon, and a line whose canon `Enc` encodes to the bytes
-  while `Enc` of its own parse does not is `DISAGREE` without a CPU run: the 42 rows are now 22
-  `DISAGREE` and 20 `SEM-DIFF`, and 2 further rows of that run (not run on the CPU: an absolute
+  result, and `bt $255` against `bt $256` on a 16-bit register agrees on the three start states. The
+  three start states are a sample: a reviewer's `addps`→`subps` mutation was missed by 2 of 70 rows
+  (their twin rows were caught). A reviewer's register perturbation, an external review run that no
+  command of this repository regenerates (`GPARSE_MUTATE` has only the `enc` and `imm` modes; seed
+  1, 20,000 lines, a register of the text changed after assembling), found 42 rows of leading-zero
+  lines that the P1 CPU-run class held although Kraken's parse was not its predicted reading; since
+  round 2 that class requires parse T = parse kcanon, and a line whose canon `Enc` encodes to the
+  bytes while `Enc` of its own parse does not is `DISAGREE` without a CPU run: the 42 rows are now
+  22 `DISAGREE` and 20 `SEM-DIFF`, and 2 further rows of that run (not run on the CPU: an absolute
   address) are `DISAGREE`.
 
 ## Findings

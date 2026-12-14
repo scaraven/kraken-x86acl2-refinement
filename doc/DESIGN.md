@@ -820,15 +820,17 @@ the proof go through" now needs the assembler to agree.
 **Gate G-parse (2026-12-14).** G-enc starts from Kraken's AST; G-parse starts from text. Each
 generated or mined line T is parsed by Kraken to A, and `encode` of A is compared with GNU as's and
 LLVM MC's bytes for T. Every row gets a class from a fixed list (a row no rule explains is
-`UNMAPPED`), and a row whose bytes contradict the parse is `DISAGREE`. Where an assembler encodes the line, the class checks bytes (`encode` of
-the parse, or of the assembler's reading when Kraken rejects the line, or a named byte-checked
-encoding difference) or execution: lines that `encode` does not encode run on the CPU (sweep K's
-runner) against Kraken's interpreter, on three start states. Some classes carry no such check:
-both assemblers reject, no Kraken spelling, Kraken accepts what no assembler encodes (`kraken-only`
-compares two Kraken parses; the named reasons for `encode` refusing carry no bytes), CPU runs not
-possible, runs where both sides fault, and GNU's APX bytes (SIGILL only); where Kraken rejects
-the line and the assembler truncates the canon's value (`.align` fill, LLVM's `pushw`), the bytes
-are compared with the canon's text, not with a Kraken parse. `doc/evidence/gparse.md` counts each. The gate found I-301 (§7). Record: [doc/evidence/gparse.md](evidence/gparse.md).
+`UNMAPPED`), and a row whose bytes contradict the parse is `DISAGREE`. Where an assembler encodes
+the line, the class checks bytes (`encode` of the parse, or of the assembler's reading when Kraken
+rejects the line, or a named byte-checked encoding difference) or execution: lines that `encode`
+does not encode run on the CPU (sweep K's runner) against Kraken's interpreter, on three start
+states. Some classes carry no such check: both assemblers reject, no Kraken spelling, Kraken accepts
+what no assembler encodes (`kraken-only` compares two Kraken parses; the named reasons for `encode`
+refusing carry no bytes), CPU runs not possible, runs where both sides fault, and GNU's APX bytes
+(SIGILL only); where Kraken rejects the line and the assembler truncates the canon's value (`.align`
+fill, LLVM's `pushw`), the bytes are compared with the canon's text, not with a Kraken parse.
+`doc/evidence/gparse.md` counts each. The gate found I-301 (§7). Record:
+[doc/evidence/gparse.md](evidence/gparse.md).
 
 **Encoder arms for unproved forms.** `Enc.enc` may encode forms that no instruction set admits;
 they widen `Encodable` but carry no headline consequence, and G-enc is their only check. Round 3

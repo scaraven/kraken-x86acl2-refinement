@@ -70,9 +70,9 @@ Every row gets one class by the fixed rules of `classify.py`. A row that no rule
 parse of the line or of its canon and they differ from the assembler's, only a byte-checked named
 difference (`evex_vs_vex`, `moffs_same`, the `nop N` form) keeps the row out of `DISAGREE`, before
 any CPU run; and where `Enc` encodes the canon to the assembler's bytes but not the parse of the
-line, the row is `DISAGREE` unless it is P1 (`parse T` = `parse kcanon`). A CPU run counts as a check only if at least one of its three start states completes
-on both sides and they agree (`agree`, `agree-masked`); runs where both sides fault on every state
-form a class without a check.
+line, the row is `DISAGREE` unless it is P1 (`parse T` = `parse kcanon`). A CPU run counts as a
+check only if at least one of its three start states completes on both sides and they agree
+(`agree`, `agree-masked`); runs where both sides fault on every state form a class without a check.
 
 | class | meaning | check |
 |---|---|---|
