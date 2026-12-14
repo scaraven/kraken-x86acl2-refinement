@@ -14,10 +14,9 @@ The harness of `EmitP3E.lean` (same start state, data region, operand shapes, ou
 * every immediate 0-255 in the first 256 cases of each form, then random;
 * `in` targets anywhere in the region (no alignment requirement: Exceptions Type E4);
 * probes (every tenth case): the access straddles the region's end into the unmapped page (`end`).
-When this file was written the encoder gave these forms a 32-bit displacement after a base
-register; it now gives the scaled 8-bit displacement (`disp8*N`) when the displacement is a
-multiple of the access size N in -128·N..127·N, so some `d8` cases have ModRM.mod = 01
-(`test/hw/disp8n/` aims at those). Run from the repository root:
+After a base register the encoder's default hint gives these forms the scaled 8-bit
+displacement (`disp8*N`) when the displacement is a multiple of the access size N in
+-128·N..127·N, so some `d8` cases have ModRM.mod = 01 (`test/hw/disp8n/` aims at those). Run from the repository root:
 
   HW_PER=1000 timeout 3600 lake env lean test/hw/r4-P3/EmitP3I.lean > WORK/cases.tsv
 -/

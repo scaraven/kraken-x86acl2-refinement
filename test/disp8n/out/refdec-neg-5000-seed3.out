@@ -1,0 +1,31 @@
+DIFFER 62e17e487f7222986afa9b lean ('vmovdqu321', 'evex', '16', '22', '64', '114', '0', '6', '0', '0', '64') ref None
+DIFFER 62317e087f5e5273883240ef lean ('vmovdqu321', 'evex', '4', '11', '70', '94', '0', '6', '0', '0', '16') ref None
+DIFFER 62017e086f4245ce7e4e lean ('vmovdqu320', 'evex', '4', '24', '71', '66', '0', '6', '0', '0', '16') ref None
+DIFFER 62917d287f6b5c0f lean ('vmovdqa321', 'evex', '8', '5', '67', '107', '0', '6', '0', '0', '32') ref None
+DIFFER 6243652825680a lean ('vpternlogd', 'evex', '8', '29', '69', '104', '0', '6', '1', '3', '32') ref None
+DIFFER 62f37d082569ed16f4 lean ('vpternlogd', 'evex', '4', '5', '64', '105', '0', '6', '1', '0', '16') ref None
+DIFFER 62617d087f58c1c9 lean ('vmovdqa321', 'evex', '4', '27', '68', '88', '0', '6', '0', '0', '16') ref None
+DIFFER 62f17d487f44c6934f lean ('vmovdqa321', 'evex', '16', '0', '64', '68', '198', '7', '0', '0', '64') ref None
+DIFFER 62f33528256a871d1043f787 lean ('vpternlogd', 'evex', '8', '5', '64', '106', '0', '6', '1', '9', '32') ref None
+DIFFER 62f32d082553cc677af7 lean ('vpternlogd', 'evex', '4', '2', '64', '83', '0', '6', '1', '10', '16') ref None
+DIFFER 62717d486f56498649ac1084 lean ('vmovdqa320', 'evex', '16', '10', '68', '86', '0', '6', '0', '0', '64') ref None
+DIFFER 62717e087f60 lean ('vmovdqu321', 'evex', '4', '12', '68', '96', '0', '6', '0', '0', '16') ref None
+DIFFER 62617e087f5a3eb0 lean ('vmovdqu321', 'evex', '4', '27', '68', '90', '0', '6', '0', '0', '16') ref None
+DIFFER 62f17d287f72 lean ('vmovdqa321', 'evex', '8', '6', '64', '114', '0', '6', '0', '0', '32') ref None
+DIFFER 62e17e086f7122e619c14849 lean ('vmovdqu320', 'evex', '4', '22', '64', '113', '0', '6', '0', '0', '16') ref None
+DIFFER 62e17d087f4d9461c9 lean ('vmovdqa321', 'evex', '4', '17', '64', '77', '0', '6', '0', '0', '16') ref None
+DIFFER 62517d087f4bc5b80473ba lean ('vmovdqa321', 'evex', '4', '9', '69', '75', '0', '6', '0', '0', '16') ref None
+DIFFER 62f17d287f6595479bdd52 lean ('vmovdqa321', 'evex', '8', '4', '64', '101', '0', '6', '0', '0', '32') ref None
+DIFFER 62f17d087f57b36a lean ('vmovdqa321', 'evex', '4', '2', '64', '87', '0', '6', '0', '0', '16') ref None
+DIFFER 62e17e087f53cfd9404034 lean ('vmovdqu321', 'evex', '4', '18', '64', '83', '0', '6', '0', '0', '16') ref None
+strings: 5000 seed 3; disagreements: 89
+  evex: 107
+  evex mod=0 VL=128: 26
+  evex mod=0 VL=256: 31
+  evex mod=0 VL=512: 28
+  evex mod=2 VL=128: 8
+  evex mod=2 VL=256: 7
+  evex mod=2 VL=512: 7
+  legacy: 110
+  none: 4526
+  vex: 168

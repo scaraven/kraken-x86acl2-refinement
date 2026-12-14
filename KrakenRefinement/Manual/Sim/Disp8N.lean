@@ -92,14 +92,16 @@ theorem ff_shapeN {L : Labels} {a : Int64} {H : List UInt8} {rg rm : Nat} {S : L
   refine ⟨T, hT, ?_⟩
   intro v
   have hnum : ∀ (k : Nat) (ok : Int → Bool), Option.map List.flatten
-      (List.mapM (pieceRes L ⟨a, a + Int64.ofNat bs.length⟩) [Enc.Piece.num e k ok]) = some D →
+      (List.mapM (pieceRes L ⟨a, a + Int64.ofNat bs.length⟩) [Enc.Piece.num e k ok]) =
+        some D →
       D = Enc.leBytes v k ∧ ok v = true := by
     intro k ok h
     simp only [List.mapM_cons, List.mapM_nil, pieceRes] at h
     split at h
     · simp at h; exact ⟨h.symm, by assumption⟩
     · simp at h
-  have h8 : ∀ (c : Int), x = (1, Enc.Piece.num e 0 (fun v => Enc.dispVal .W64 v == (N : Int) * c) ::
+  have h8 : ∀ (c : Int),
+      x = (1, Enc.Piece.num e 0 (fun v => Enc.dispVal .W64 v == (N : Int) * c) ::
       Enc.lits (Enc.leBytes c 1)) → -128 ≤ c → c < 128 →
       (∃ c : Int, -128 ≤ c ∧ c < 128 ∧ v = N * c ∧
         bs = H ++ Enc.modrm 1 rg rm :: (S ++ (Enc.leBytes c 1 ++ T))) := by
@@ -132,8 +134,13 @@ theorem ff_shapeN {L : Labels} {a : Int64} {H : List UInt8} {rg rm : Nat} {S : L
       obtain ⟨rfl, h32⟩ := hnum 4 _ hD
       exact Or.inr (Or.inr ⟨hbs, by simpa [Enc.dispFits, Enc.dispVal] using h32⟩)
   | short =>
-    obtain ⟨c, hc1, hc2, hxc⟩ := mem_disp8N hx
-    exact Or.inr (Or.inl (h8 c hxc hc1 hc2))
+    simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hx
+    rcases hx with hx | hx
+    · obtain ⟨c, hc1, hc2, hxc⟩ := mem_disp8N hx
+      exact Or.inr (Or.inl (h8 c hxc hc1 hc2))
+    · subst hx
+      obtain ⟨rfl, h32⟩ := hnum 4 _ hD
+      exact Or.inr (Or.inr ⟨hbs, by simpa [Enc.dispFits, Enc.dispVal] using h32⟩)
   | long =>
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
     subst hx
@@ -154,14 +161,21 @@ def NShape (L : Labels) (a : Int64) (H : List UInt8) (rg N : Nat) (A : AddrExpr)
     (@ConstExpr.interp! L A.disp ⟨a, a + Int64.ofNat bs.length⟩).toInt = N * c ∧
     bs = H ++ Enc.modrm 1 rg (rmB b A.idx) :: (sibB b A.idx ++ (Enc.leBytes c 1 ++ T))
 
+/-- A byte value `c`, as an 8-bit vector sign-extended to 64 bits, is `c` at 64 bits. -/
 theorem ofInt8_signExtend64 (c : Int) (h1 : -128 ≤ c) (h2 : c < 128) :
     (BitVec.ofInt 8 c).signExtend 64 = BitVec.ofInt 64 c := by
   apply BitVec.eq_of_toInt_eq
   rw [BitVec.toInt_signExtend_of_le (by decide), BitVec.toInt_ofInt, BitVec.toInt_ofInt,
     Int.bmod_eq_of_le (by simp; omega) (by simp; omega),
     Int.bmod_eq_of_le (by simp; omega) (by simp; omega)]
-theorem int64_ofInt_toInt8 (c : Int) (h1 : -128 ≤ c) (h2 : c < 128) : (Int64.ofInt c).toInt = c := by
+
+/-- A byte value `c` round-trips through `Int64.ofInt`. -/
+theorem int64_ofInt_toInt8 (c : Int) (h1 : -128 ≤ c) (h2 : c < 128) :
+    (Int64.ofInt c).toInt = c := by
   rw [Int64.toInt_ofInt, Int.bmod_eq_of_le] <;> simp only [Int64.size] <;> omega
+
+/-- Kraken's address with displacement `N·c` is its address with displacement `c` plus
+`(N - 1)·sext(c)`: the scaling `evexEA` adds to the model's unscaled address. -/
 theorem krAddrAny_disp8N [Labels] (regs : Reg64s) (b : Reg64) (ix : Option AddrIndex)
     (e : ConstExpr) (p : Std.Rco Int64) {N : Nat} {c : Int} (hN : 1 ≤ N) (hc1 : -128 ≤ c)
     (hc2 : c < 128) (hv : (e.interp! p).toInt = N * c) :
@@ -185,7 +199,8 @@ itself (ModRM.mod ≠ 01), or (mod = 01) the displacement `c`. -/
 theorem nshape_split {L : Labels} {a : Int64} {H : List UInt8} {rg N : Nat} {A : AddrExpr}
     {T bs : List UInt8} (h : NShape L a H rg N A T bs) :
     ∃ d : ConstExpr, GShape L a H rg ⟨A.base, A.idx, d⟩ T bs ∧
-      ((d = A.disp ∧ ∃ md rm, md ≠ 1 ∧ md < 4 ∧ bs[H.length]? = some (Enc.modrm md rg rm)) ∨
+      ((d = A.disp ∧
+          ∃ md rm, md ≠ 1 ∧ md < 4 ∧ bs[H.length]? = some (Enc.modrm md rg rm)) ∨
        ∃ (b : Reg64) (c : Int), A.base = some (.reg b) ∧ -128 ≤ c ∧ c < 128 ∧
          d = .int64 (Int64.ofInt c) ∧
          (@ConstExpr.interp! L A.disp ⟨a, a + Int64.ofNat bs.length⟩).toInt = N * c ∧

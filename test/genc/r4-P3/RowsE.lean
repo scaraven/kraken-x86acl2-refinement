@@ -7,10 +7,10 @@ import Kraken.X64.PrintATT
 
 The format and helpers of `Rows.lean` (one line `text|bytes|alternatives` per row; `check.py
 WORK RowsE.lean` assembles every text with GNU as and LLVM MC). Every row has the hint
-`disp := long`, so its text starts with `{disp32}`: when these rows were written the encoder
-gave these forms a 32-bit displacement after every base register, as both assemblers do under
-`{disp32}`. The default hint now gives the scaled 8-bit displacement (`disp8*N`) as the
-assemblers do; those rows are in `test/genc/disp8n/RowsN.lean`.
+`disp := long`, so its text starts with `{disp32}`: under that hint the encoder gives these
+forms a 32-bit displacement after every base register, as both assemblers do under `{disp32}`.
+The default hint's scaled 8-bit displacement (`disp8*N`) has its rows in
+`test/genc/disp8n/RowsN.lean`.
 
 Rows: `vmovdqu32` and `vmovdqa32`, load (`6f`) and store (`7f`), at 128, 256 and 512 bits, over the
 operands `mems` of `Rows.lean` with the register cycling through 0-31 (EVEX.R̄' and R̄), at address

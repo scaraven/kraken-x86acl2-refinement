@@ -6,8 +6,8 @@ import KrakenRefinement.Manual.DecodeMem
 Reads the file named by the environment variable `D8_IN` (one byte string per line, hex, no
 spaces) and prints one line per string: `hex|none`, or
 `hex|op|enc|KL|reg|rex|modrm|sib|M|immLen|vvvv|N` with the fields of the `MemDec` that
-`decodeMemM` returns (numbers in decimal) and `N = 4·KL` for an EVEX form (the factor `evexEA`
-scales the 8-bit displacement of ModRM.mod = 01 by), 0 otherwise.
+`decodeMemM` returns (numbers in decimal) and `N = 4·KL` for an EVEX form, 0 otherwise. N is
+computed here from the decoded `KL`, not read from `evexEA`, so it repeats the `KL` comparison.
 -/
 
 open KrakenRefinement.Manual

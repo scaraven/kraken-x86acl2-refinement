@@ -7,12 +7,11 @@ the model with manual semantics
 * `imProg`: `vpternlogd xmm1, xmm2, [rsi], 0x96` (three-way exclusive or; bits 511:128 of zmm1,
   set at the start, cleared), `vprord xmm17, [rsi], 8` (a destination above 15 in `EVEX.V̄'vvvv`,
   zmm17 all ones at the start) and `vpsrld xmm3, [rsi], 4`, then `ret`; `imImage_checkX` checks the
-  encoder emits the bytes of GNU `as` for it (ModRM.mod = 00; before the `disp8*N` change, GNU
-  `as`'s with `{disp32}`);
+  encoder emits the bytes of GNU `as` for it (ModRM.mod = 00);
 * `im_steps`: Kraken runs the three instructions from `startIM` (rsi = 0x600000, the sixteen data
   bytes `01 02 .. 10` there, the vector registers of `startL` with zmm17 all ones) to `imPost`,
   whose values are the ones this CPU (AMD EPYC 9254) computes for the same instructions and inputs
-  (`test/hw/r4-P3/iw.c`, `iw.out`);
+  (`test/hw/r4-P3/iw.c`, which runs the bytes `imBytes`, and `iw.out`);
 * `headline_extM_im_witness` carries that run to the model extended with the manual semantics
   through `headline_extM`.
 -/

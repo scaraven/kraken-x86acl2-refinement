@@ -251,8 +251,8 @@ theorem store_bytes_runW {σ : XState} (h : UserMode64 σ) {r : BitVec 64}
 /-! ## The handler on the EVEX forms -/
 
 /-- `execMemM` of an EVEX `vmovdqu32` (`u`) or `vmovdqa32` load under `UserMode64`: `4·KL` bytes
-at the effective address `ea` (`evexEA` of the model's `ea0`), a canonical range (aligned to the access size for
-`vmovdqa32`), their values `f`. -/
+at the effective address `ea` (`evexEA` of the model's `ea0`), a canonical range (aligned to the
+access size for `vmovdqa32`), their values `f`. -/
 theorem execMemM_run_evexLoad {σ : XState} (hU : UserMode64 σ) {pc : BitVec 64}
     (hrip : σ.regs.get? .rip = some pc) {Z : Vector (BitVec 512) 32}
     (hz : σ.regs.get? .zmms = some Z) (m : MemDec) {u : Bool}
@@ -288,7 +288,8 @@ theorem execMemM_run_evexLoad {σ : XState} (hU : UserMode64 σ) {pc : BitVec 64
     rfl
 
 /-- `execMemM` of an EVEX `vmovdqu32` (`u`) or `vmovdqa32` store under `UserMode64`: the low
-`4·KL` bytes of the register stored at the effective address `ea` (`evexEA` of the model's `ea0`). -/
+`4·KL` bytes of the register stored at the effective address `ea` (`evexEA` of the model's
+`ea0`). -/
 theorem execMemM_run_evexStore {σ : XState} (hU : UserMode64 σ) {pc : BitVec 64}
     (hrip : σ.regs.get? .rip = some pc) {Z : Vector (BitVec 512) 32}
     (hz : σ.regs.get? .zmms = some Z) (m : MemDec) {u : Bool}
@@ -318,8 +319,8 @@ theorem execMemM_run_evexStore {σ : XState} (hU : UserMode64 σ) {pc : BitVec 6
       (fun h => by cases h) hcea _ (seg_ok _), writeReg_run]
     rfl
   | false =>
-    simp only [Bool.false_eq_true, ↓reduceIte, run_bind, hN, readReg_run hz, store_bytes_runW hU hrip
-      _ hn true (fun _ => hal rfl) hcea _ (seg_ok _), writeReg_run]
+    simp only [Bool.false_eq_true, ↓reduceIte, run_bind, hN, readReg_run hz,
+      store_bytes_runW hU hrip _ hn true (fun _ => hal rfl) hcea _ (seg_ok _), writeReg_run]
     rfl
 
 end KrakenRefinement.Manual

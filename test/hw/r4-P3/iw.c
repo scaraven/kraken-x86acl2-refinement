@@ -3,7 +3,8 @@
    zmm1 = ones(511:128) : 0x00112233445566778899AABBCCDDEEFF,
    zmm2 = ones(511:128) : 0xDEADBEEFCAFEBABE0BADF00D12345678,
    zmm3 = ones(511:128) : 0x11111111111111111111111111111111, zmm17 = all ones,
-   16 aligned data bytes 01 02 .. 10; then (all {disp32}, the encoder's bytes)
+   16 aligned data bytes 01 02 .. 10 at rsi; then, as the bytes `imBytes` of the witness
+   (the encoder's default bytes and GNU as's, ModRM.mod = 00)
      vpternlogd xmm1, xmm2, [rsi], 0x96; vprord xmm17, [rsi], 8; vpsrld xmm3, [rsi], 4
    Prints zmm1, zmm17, zmm3 (512 bits each, high to low hex).
    Build: cc -O0 -mavx512f -o iw iw.c && ./iw */
@@ -29,14 +30,14 @@ int main(void) {
       "movdqu (%[a]), %%xmm1\n\t"
       "movdqu (%[b]), %%xmm2\n\t"
       "movdqu (%[c]), %%xmm3\n\t"
-      "%{disp32%} vpternlogd $0x96, (%[d]), %%xmm2, %%xmm1\n\t"
-      "%{disp32%} vprord $8, (%[d]), %%xmm17\n\t"
-      "%{disp32%} vpsrld $4, (%[d]), %%xmm3\n\t"
+      ".byte 0x62, 0xf3, 0x6d, 0x08, 0x25, 0x0e, 0x96\n\t" /* vpternlogd $0x96, (%%rsi), %%xmm2, %%xmm1 */
+      ".byte 0x62, 0xf1, 0x75, 0x00, 0x72, 0x06, 0x08\n\t" /* vprord $8, (%%rsi), %%xmm17 */
+      ".byte 0x62, 0xf1, 0x65, 0x08, 0x72, 0x16, 0x04\n\t" /* vpsrld $4, (%%rsi), %%xmm3 */
       "vmovdqu64 %%zmm1, (%[o1])\n\t"
       "vmovdqu64 %%zmm17, (%[o17])\n\t"
       "vmovdqu64 %%zmm3, (%[o3])\n\t"
       :
-      : [a] "r"(x1), [b] "r"(x2), [c] "r"(x3), [d] "r"(data), [o1] "r"(o1), [o17] "r"(o17),
+      : [a] "r"(x1), [b] "r"(x2), [c] "r"(x3), [d] "S"(data), [o1] "r"(o1), [o17] "r"(o17),
         [o3] "r"(o3)
       : "xmm1", "xmm2", "xmm3", "xmm17", "memory");
   show("zmm1 ", o1);

@@ -123,14 +123,16 @@ theorem enc_evexMemNI {L : Labels} {ad : Int64} {map pp LL : Nat} {opc : UInt8} 
       subst hX
       rw [hm] at he
       have hf : Enc.firstFit L ad (((Enc.dispCandsN N .W64 ch (Enc.regNum b % 8 != 5) ds).map
-          fun y => Enc.Piece.lit (Enc.modrm y.1 reg (rmB b ix)) :: (Enc.lits (sibB b ix) ++ y.2)).map
+          fun y => Enc.Piece.lit (Enc.modrm y.1 reg (rmB b ix)) ::
+            (Enc.lits (sibB b ix) ++ y.2)).map
             fun body => Enc.lits (Enc.evexMemHeadV map pp LL opc reg vvvv (ixX ix)
               (decide (8 ≤ Enc.regNum b))) ++ body ++ [Enc.imm8 e]) = some bs := by
         simpa [Enc.evexMemFormsI] using he
       obtain ⟨T, hT, hc⟩ := ff_shapeN hf
       obtain ⟨rfl, -⟩ := tail_num hT
       rcases hc with ⟨h1, h2, h3⟩ | ⟨c, hc1, hc2, hv, hbs⟩ | ⟨h1, h2⟩
-      · refine Or.inl ⟨Or.inl ⟨h1, h2, by simpa using h3⟩, 0, rmB b ix, by decide, by decide, ?_⟩
+      · refine Or.inl ⟨Or.inl ⟨h1, h2, by simpa using h3⟩, 0, rmB b ix, by decide, by decide,
+          ?_⟩
         rw [h1]
         rfl
       · exact Or.inr ⟨b, c, rfl, hc1, hc2, hv, hbs⟩
@@ -274,15 +276,18 @@ theorem evexMemI_intercept [SailChoice] [Host] {hints : Nat → Enc.encX.Hint} {
   have hm := hR.mode
   have hrip := hR.pc.1
   obtain ⟨base, ix, ds⟩ := mA
-  generalize hH : Enc.evexMemHeadV map 1 LL opc reg vvvv (ixX ix) (baseB ⟨base, ix, ds⟩) = H at hsh
+  generalize hH :
+      Enc.evexMemHeadV map 1 LL opc reg vvvv (ixX ix) (baseB ⟨base, ix, ds⟩) = H at hsh
   have hHl : H.length = 5 := by rw [← hH]; rfl
   obtain ⟨d, hshd, hcase⟩ := nshape_split hsh
   obtain ⟨hB, hX⟩ := rexOf_bits (reg / 8 % 2 == 1) (ixX ix) (baseB ⟨base, ix, ds⟩)
   obtain ⟨md, sN, n, sb, hmd3, hn, hmbm, hsib, hmod3, hreg, hl', hea⟩ :=
-    operand_any hm hrip hpa hshd hbytes hcan (rexOf (reg / 8 % 2 == 1) (ixX ix) (baseB ⟨base, ix, ds⟩))
+    operand_any hm hrip hpa hshd hbytes hcan
+      (rexOf (reg / 8 % 2 == 1) (ixX ix) (baseB ⟨base, ix, ds⟩))
       hB hX hok hR.regs.1
   obtain ⟨⟨t, ht⟩, X, hXT⟩ := gshape_split hshd
-  generalize hmbv : (Enc.modrm md reg (rmG ⟨base, ix, d⟩)).toBitVec = mb at hmbm hsib hmod3 hreg hea
+  generalize hmbv :
+      (Enc.modrm md reg (rmG ⟨base, ix, d⟩)).toBitVec = mb at hmbm hsib hmod3 hreg hea
   have hs1 : sN ≤ 1 := by rcases hsib with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> omega
   have hT1 : (Enc.leBytes (Narrow.immV L a bs e) 1).length = 1 := by simp [Enc.leBytes]
   rw [hT1] at hl'
@@ -333,7 +338,8 @@ theorem evexMemI_intercept [SailChoice] [Host] {hints : Nat → Enc.encX.Hint} {
   obtain ⟨hi, him⟩ := intercept_mem hm hrip hdm hdmm
   have hML : 6 + (if rmOf mb = 4 then 1 else 0) + n + 1 = bs.length := by
     simp only [← hsN]; omega
-  refine ⟨_, n, @krAddrAny L s.data.regs ⟨base, ix, d⟩ ⟨a, a + Int64.ofNat bs.length⟩, hx, hi,
+  refine ⟨_, n, @krAddrAny L s.data.regs ⟨base, ix, d⟩ ⟨a, a + Int64.ofNat bs.length⟩,
+    hx, hi,
     him, rfl, rfl, rfl, rfl, rfl, hML, by omega, ?_, ?_, ?_⟩
   · have hXl : X.length = bs.length - 1 := by
       have := congrArg List.length hXT
@@ -349,7 +355,8 @@ theorem evexMemI_intercept [SailChoice] [Host] {hints : Nat → Enc.encX.Hint} {
   · have := hea _ 1#3 (by rw [hsN]) (by rw [hT1]; rfl)
     rw [← rmOf_get, ← modOf_get] at this
     simpa [hsN, Nat.add_comm] using this
-  · rcases hcase with ⟨rfl, md', rm', hmd1, hmd4, hb5⟩ | ⟨b, c, rfl, hc1, hc2, rfl, hv, hbs⟩
+  · rcases hcase with ⟨rfl, md', rm', hmd1, hmd4, hb5⟩ |
+      ⟨b, c, rfl, hc1, hc2, rfl, hv, hbs⟩
     · refine evexEA_run_ne ?_
       show modOf mb ≠ 1
       rw [hHl] at hb5

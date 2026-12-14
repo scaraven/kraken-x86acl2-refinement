@@ -15,8 +15,9 @@ default hint, over operands whose displacement is chosen per N: multiples of N i
 range (±N, -128·N, 127·N, 3·N, -77·N), just outside it (128·N, -129·N), not multiples of N (N/2,
 N + 4, 1, -1), 0 after every base (`rbp` and `r13` need a displacement byte, `rsp` and `r12` a
 SIB byte), with an index register, `rip`-relative and with no base. Then the same forms under
-`{disp8}` (hint `disp := short`, `disp8*N` only) on multiples of N, and under `{disp32}` on two
-of them. Last, the 21 forms at address size 32 (`67`) under the default hint on four operands
+`{disp8}` (hint `disp := short`: `disp8*N`, else a 32-bit displacement) on multiples of N in the
+8-bit range, and on displacements where both assemblers fall back to a 32-bit displacement (not
+multiples of N, or multiples outside the range); and under `{disp32}` on two operands. Last, the 21 forms at address size 32 (`67`) under the default hint on four operands
 (the encoder's `disp8*N` there too; these cells are not proved). The alternatives are the
 encoder's bytes under the other hints of `Rows.lean`.
 -/
@@ -89,6 +90,9 @@ private def rows : List (HintX × Instr) := Id.run do
     for (d, k) in [N, -N, -128 * N, 127 * N, 5 * N].zip (List.range 5) do
       let m : AddrExpr := ⟨some (.reg (gpr.getD (k + 4) .rax)), none, .int64 (Int64.ofInt d)⟩
       out := out ++ (opsW w (mm32.getD (31 - k) .mm0) .mm2 m (.int64 7)).map fun i => (d8, i)
+    for (d, k) in [N + 4, N / 2, 1, 128 * N, -129 * N].zip (List.range 5) do
+      let m : AddrExpr := ⟨some (.reg (gpr.getD (k + 9) .rax)), none, .int64 (Int64.ofInt d)⟩
+      out := out ++ (opsW w (mm32.getD (26 - k) .mm0) .mm4 m (.int64 5)).map fun i => (d8, i)
     for d in [N, -128 * N] do
       let m : AddrExpr := ⟨some (.reg .rdx), none, .int64 (Int64.ofInt d)⟩
       out := out ++ (opsW w .mm9 .mm2 m (.int64 7)).map fun i => (d32, i)

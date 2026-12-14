@@ -37,8 +37,8 @@ L'L ≠ 11 (pages `MOVDQU,VMOVDQU8/16/32/64` and `MOVDQA,VMOVDQA32/64`):
 ModRM.mod = 00, 01 or 10. With mod = 01 EVEX scales the 8-bit displacement by N (`disp8*N`,
 §2.7.5; for these full-vector forms without broadcast N is the vector length in bytes, `4·KL`);
 `execMemM` applies the scale (`evexEA`), since the model's `x86_effective_addr` does not. The
-register number of ModRM.reg is extended by EVEX.R̄ and R̄' (0-31); EVEX.X̄ and B̄ extend the index
-and base (the REX-layout byte below).
+register number of ModRM.reg is extended by EVEX.R̄ and R̄' (0-31); EVEX.X̄ and B̄ extend the
+index and base (the REX-layout byte below).
 
 EVEX with an immediate (stage P3, pass 3; pages `VPRORD/VPRORVD/VPRORQ/VPRORVQ`,
 `PSRLW/PSRLD/PSRLQ`, `VPTERNLOGD/VPTERNLOGQ`), the same fields except: pp `66`, W0, the register

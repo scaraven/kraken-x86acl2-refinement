@@ -200,14 +200,17 @@ def disp8N (N : Nat) (aw : Width) (e : ConstExpr) : List (Nat × List Piece) :=
     (1, Piece.num e 0 (fun v => dispVal aw v == (N : Int) * c) :: lits (leBytes c 1))
 
 /-- `dispCands` with the 8-bit form replaced by `disp8N`: no displacement (`mod = 00`, base not
-`rbp`/`r13`, displacement 0), then `disp8*N`, then a 32-bit displacement. -/
+`rbp`/`r13`, displacement 0), then `disp8*N`, then a 32-bit displacement. `.short` (`{disp8}`)
+is `disp8*N`, then a 32-bit displacement when the value is not `N·c` with `c` a byte, which is
+what GNU `as` and LLVM MC emit for `{disp8}` there; `.long` (`{disp32}`) is a 32-bit
+displacement only. -/
 def dispCandsN (N : Nat) (aw : Width) (h : Choice) (zeroOk : Bool) (e : ConstExpr) :
     List (Nat × List Piece) :=
   let d0 := (0, [Piece.num e 0 (dispVal aw · == 0)])
   let d32 := (2, [Piece.num e 4 (dispFits aw 32)])
   match h with
   | .auto => (if zeroOk then [d0] else []) ++ disp8N N aw e ++ [d32]
-  | .short => disp8N N aw e
+  | .short => disp8N N aw e ++ [d32]
   | .long => [d32]
 
 /-- `memMod` for an EVEX instruction whose memory operand has `disp8*N` scale `N`: the same
@@ -352,7 +355,8 @@ def u2Forms {w} (aw : Width) (h : HintX) : AvxOperation w → Option (List (List
       some [lits (evexRR 3 1 (evexLL w) 0x25 (vecNum32 x) (vecNum32 z) (vecNum32 y)) ++ [imm8 i]]
     -- stage P3, pass 3: memory third source (`EVEX.66.0f3a.W0 25 /r ib`)
     | .avx x, .avx y, .mem m => do
-      some (evexMemFormsI 3 1 (evexLL w) 0x25 (vecNum32 x) (vecNum32 y) (← memModN w.bytes aw h.1.disp m) i)
+      some (evexMemFormsI 3 1 (evexLL w) 0x25 (vecNum32 x) (vecNum32 y)
+        (← memModN w.bytes aw h.1.disp m) i)
     | _, _, _ => none
   | _ => none
 where

@@ -8,10 +8,14 @@ bytes are one of the intercepted forms and, if so, the operation, encoding famil
 extended ModRM.reg, the REX-layout extension byte, ModRM, SIB, the offset of the displacement,
 the immediate length, the V'vvvv register and, for EVEX, the disp8*N factor N (VL/8 for these Full
 Mem / Full tuple-type forms without broadcast). The Lean side prints the same fields from
-`decodeMemM`, and N as 4*KL, the factor `evexEA` applies.
+`decodeMemM`. Its N column is computed by DumpDec.lean as 4*KL from the decoded KL, not read from
+`evexEA`, so it adds nothing beyond the KL comparison: the scale `evexEA` applies is checked by the
+hardware vectors and the proofs, not here.
 
 Usage (repo root):
   python3 -I test/disp8n/refdec.py WORKDIR [COUNT] [SEED]
+Negative control: with REFDEC_REJECT_MOD1=1 the reference rejects EVEX ModRM.mod = 01, as the
+decoder did before the disp8*N change, and must then disagree with `decodeMemM`.
 Exits non-zero on any disagreement. Prints counts per class, including the EVEX mod = 01 cases."""
 import os, random, subprocess, sys, collections
 
@@ -22,6 +26,7 @@ count = int(sys.argv[2]) if len(sys.argv) > 2 else 200000
 seed = int(sys.argv[3]) if len(sys.argv) > 3 else 1
 os.makedirs(work, exist_ok=True)
 rng = random.Random(seed)
+reject_mod1 = os.environ.get("REFDEC_REJECT_MOD1") == "1"
 
 
 def modrm_fields(m):
@@ -120,7 +125,7 @@ def evex(bs):
     if len(bs) < 6 or bs[0] != 0x62:
         return None
     P0, P1, P2, opc = bs[1], bs[2], bs[3], bs[4]
-    if (bs[5] >> 6) == 3:
+    if (bs[5] >> 6) == 3 or (reject_mod1 and (bs[5] >> 6) == 1):
         return None
     R, X, B, R2 = [1 - ((P0 >> k) & 1) for k in (7, 6, 5, 4)]
     mm = P0 & 3

@@ -116,14 +116,16 @@ theorem enc_evexMemN {L : Labels} {ad : Int64} {map pp LL : Nat} {opc : UInt8} {
       subst hX
       rw [hm] at he
       have hf : Enc.firstFit L ad (((Enc.dispCandsN N .W64 ch (Enc.regNum b % 8 != 5) e).map
-          fun y => Enc.Piece.lit (Enc.modrm y.1 reg (rmB b ix)) :: (Enc.lits (sibB b ix) ++ y.2)).map
+          fun y => Enc.Piece.lit (Enc.modrm y.1 reg (rmB b ix)) ::
+            (Enc.lits (sibB b ix) ++ y.2)).map
             fun body => Enc.lits (Enc.evexMemHead map pp LL opc reg (ixX ix)
               (decide (8 ≤ Enc.regNum b))) ++ body ++ []) = some bs := by
         simpa [Enc.evexMemForms] using he
       obtain ⟨T, hT, hc⟩ := ff_shapeN hf
       obtain rfl := tail_nil hT
       rcases hc with ⟨h1, h2, h3⟩ | ⟨c, hc1, hc2, hv, hbs⟩ | ⟨h1, h2⟩
-      · refine Or.inl ⟨Or.inl ⟨h1, h2, by simpa using h3⟩, 0, rmB b ix, by decide, by decide, ?_⟩
+      · refine Or.inl ⟨Or.inl ⟨h1, h2, by simpa using h3⟩, 0, rmB b ix, by decide, by decide,
+          ?_⟩
         rw [h1]
         rfl
       · exact Or.inr ⟨b, c, rfl, hc1, hc2, hv, hbs⟩
@@ -182,8 +184,8 @@ theorem evP2_mem (LL : Nat) (hl : LL < 3) :
   obtain ⟨l, rfl⟩ : ∃ l : Fin 3, l.val = LL := ⟨⟨LL, hl⟩, rfl⟩
   revert l; decide
 
-/-- `decodeM` and `decodeMemM` on the bytes `Enc.evexMemHead 1 pp LL opc reg x b`, ModRM (mod ≠ 11),
-[SIB], … of the four EVEX move patterns. -/
+/-- `decodeM` and `decodeMemM` on the bytes `Enc.evexMemHead 1 pp LL opc reg x b`, ModRM
+(mod ≠ 11), [SIB], … of the four EVEX move patterns. -/
 theorem decode_evexMem {b : Nat → Option (BitVec 8)} {pp LL : Nat} {opc : UInt8} {reg : Nat}
     {x bb : Bool} {op : MOp} {mb sb : BitVec 8} (hr : reg < 32) (hl : LL < 3)
     (hform : (pp = 2 ∧ opc = 0x6F ∧ op = .vmovdqu32 false) ∨
@@ -263,10 +265,12 @@ theorem evexMem_intercept [SailChoice] [Host] {hints : Nat → Enc.encX.Hint} {s
   obtain ⟨d, hshd, hcase⟩ := nshape_split hsh
   obtain ⟨hB, hX⟩ := rexOf_bits (reg / 8 % 2 == 1) (ixX ix) (baseB ⟨base, ix, e⟩)
   obtain ⟨md, sN, n, sb, hmd3, hn, hmbm, hsib, hmod3, hreg, hl', hea⟩ :=
-    operand_any hm hrip hpa hshd hbytes hcan (rexOf (reg / 8 % 2 == 1) (ixX ix) (baseB ⟨base, ix, e⟩))
+    operand_any hm hrip hpa hshd hbytes hcan
+      (rexOf (reg / 8 % 2 == 1) (ixX ix) (baseB ⟨base, ix, e⟩))
       hB hX hok hR.regs.1
   obtain ⟨⟨t, ht⟩, -⟩ := gshape_split hshd
-  generalize hmbv : (Enc.modrm md reg (rmG ⟨base, ix, d⟩)).toBitVec = mb at hmbm hsib hmod3 hreg hea
+  generalize hmbv :
+      (Enc.modrm md reg (rmG ⟨base, ix, d⟩)).toBitVec = mb at hmbm hsib hmod3 hreg hea
   have hs1 : sN ≤ 1 := by rcases hsib with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> omega
   simp only [List.length_nil, Nat.add_zero] at hl'
   rw [hHl] at hl' hmbm hsib hea
@@ -274,7 +278,8 @@ theorem evexMem_intercept [SailChoice] [Host] {hints : Nat → Enc.encX.Hint} {s
   rw [← hH, evexMemHead_eq] at ht
   have hcb := codeByteM_eq hbytes hcan
   have hcbj : ∀ j (hj : j < 5), codeByteM σ s.pc.toBitVec j =
-      some (([0x62, evP0 reg (xbNum (ixX ix) (baseB ⟨base, ix, e⟩)) 1, evP1 0 pp, evP2 LL 0, opc] :
+      some (([0x62, evP0 reg (xbNum (ixX ix) (baseB ⟨base, ix, e⟩)) 1, evP1 0 pp, evP2 LL 0,
+          opc] :
         List UInt8)[j]'hj).toBitVec := fun j hj => by
     rw [hcb j (by omega)]
     congr 2
@@ -314,13 +319,15 @@ theorem evexMem_intercept [SailChoice] [Host] {hints : Nat → Enc.encX.Hint} {s
   obtain ⟨hdm, hdmm⟩ := decode_evexMem hr hl hform (hcbj 0 (by omega)) (hcbj 1 (by omega))
     (hcbj 2 (by omega)) (hcbj 3 (by omega)) (hcbj 4 (by omega)) hmc hmod hreg' hsibb hsb0
   obtain ⟨hi, him⟩ := intercept_mem hm hrip hdm hdmm
-  refine ⟨_, n, @krAddrAny L s.data.regs ⟨base, ix, d⟩ ⟨a, a + Int64.ofNat bs.length⟩, hx, hi,
+  refine ⟨_, n, @krAddrAny L s.data.regs ⟨base, ix, d⟩ ⟨a, a + Int64.ofNat bs.length⟩,
+    hx, hi,
     him, rfl, rfl, rfl, rfl, ?_, by omega, ?_, ?_⟩
   · simp only [← hsN]; omega
   · have := hea _ 0#3 (by rw [hsN]) rfl
     rw [← rmOf_get, ← modOf_get] at this
     simpa [hsN, Nat.add_comm] using this
-  · rcases hcase with ⟨rfl, md', rm', hmd1, hmd4, hb5⟩ | ⟨b, c, rfl, hc1, hc2, rfl, hv, hbs⟩
+  · rcases hcase with ⟨rfl, md', rm', hmd1, hmd4, hb5⟩ |
+      ⟨b, c, rfl, hc1, hc2, rfl, hv, hbs⟩
     · refine evexEA_run_ne ?_
       show modOf mb ≠ 1
       rw [hHl] at hb5

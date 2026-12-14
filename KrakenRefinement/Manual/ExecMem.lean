@@ -98,9 +98,9 @@ EVEX scales it (SDM Vol. 2A §2.7.5, "compressed displacement": the displacement
 `disp8·N`), and for the forms decoded here (full vector, no broadcast: Tuple Type Full Mem for
 `VMOVDQU32`/`VMOVDQA32`, Full with EVEX.b = 0 for `VPRORD`, `VPSRLD` by an immediate and
 `VPTERNLOGD`; §2.7.5, the tables "EVEX DISP8*N for Instructions Not Affected by Embedded
-Broadcast" and "... Affected by Embedded Broadcast") N is the vector length in bytes, `4·KL`. So with
-mod = 01 the displacement byte at `pc + M` is read (the model's `rme08`, as for the immediate) and
-`(N - 1)·disp8` added; with any other mod the address is `ea`. -/
+Broadcast" and "... Affected by Embedded Broadcast") N is the vector length in bytes, `4·KL`.
+So with mod = 01 the displacement byte at `pc + M` is read (the model's `rme08`, as for the
+immediate) and `(N - 1)·disp8` added; with any other mod the address is `ea`. -/
 def evexEA (pc : BitVec 64) (m : MemDec) (ea : BitVec 64) : SailM (BitVec 64) :=
   if modOf m.modrm = 1 then do
     let d ← rme08 .Mode_64bit (Sail.BitVec.signExtend ((pc + BitVec.ofNat 64 m.M).setWidth 48) 64)

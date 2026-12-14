@@ -103,7 +103,8 @@ private theorem d8_canonical (k : Nat) (hk : k ≤ 3) : Canonical (Host.addrOf k
   | 0, _ | 1, _ | 2, _ | 3, _ => decide +kernel
 
 /-- Kraken's start state, at directive 0. -/
-def startD8 : MachineState := ⟨{ regs := d8Regs0, zmms := emZmms0, dmem := mem16 }, Host.addrOf 0⟩
+def startD8 : MachineState :=
+  ⟨{ regs := d8Regs0, zmms := emZmms0, dmem := mem16 }, Host.addrOf 0⟩
 
 theorem d8_end : d8Image.base + (d8Image.exeProg.map (·.size)).sum = 0x401017 := by
   decide +kernel

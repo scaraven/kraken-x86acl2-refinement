@@ -8,14 +8,13 @@ semantics
   of `vprord`, `vpsrld` and `vpternlogd`, and rejects their address-size-32 neighbours;
 * `emProg`: `vmovdqu32 xmm17, [rsi]` (a load into a register above 15, `EVEX.R'`) and
   `vmovdqa32 [rsi], xmm1` (an aligned store), then `ret`; `emImage_checkX` checks the encoder emits
-  the bytes of GNU `as` for it (no displacement, ModRM.mod = 00; until the `disp8*N` change the
-  encoder gave a base register a 32-bit displacement and these bytes were GNU `as`'s with
-  `{disp32}`);
+  the bytes of GNU `as` for it (no displacement, ModRM.mod = 00);
 * `em_steps`: Kraken runs the two instructions from `startEM` (rsi = 0x600000, the sixteen
   16-byte-aligned data bytes `01 02 .. 10` there, the vector registers of `startL` with zmm17 all
   ones) to `emPost`, whose values are the ones this CPU (AMD EPYC 9254) computes for the same
-  instructions and inputs (`test/hw/r4-P3/ew.c`, `ew.out`: zmm17 is the sixteen bytes zero-extended
-  to 512 bits, the data bytes become `ff ee .. 11 00`, the little-endian bytes of xmm1);
+  instructions and inputs (`test/hw/r4-P3/ew.c`, which runs the bytes `emBytes`, and `ew.out`:
+  zmm17 is the sixteen bytes zero-extended to 512 bits, the data bytes become `ff ee .. 11 00`,
+  the little-endian bytes of xmm1);
 * `headline_extM_em_witness` carries that run to the model extended with the manual semantics
   through `headline_extM`.
 -/

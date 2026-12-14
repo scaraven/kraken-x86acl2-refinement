@@ -162,7 +162,8 @@ theorem execMemM_run_evexArith {σ : XState} (hU : UserMode64 σ) {pc : BitVec 6
     ↓reduceIte, hea, Int.toNat_natCast, h15, decide_eq_true hcn, rme08_fetch_run hU hrip _ hib,
     hseg, alignment_checking_enabled_p_run hU]
   rcases hop with h | h | h <;>
-  simp only [h, arithMemResult, run_bind, hN, load_bytes_runW hU hrip _ hn false (fun h => by cases h)
+  simp only [h, arithMemResult, run_bind, hN,
+    load_bytes_runW hU hrip _ hn false (fun h => by cases h)
     hcea f hmem _ (seg_ok _), readReg_run hz, writeReg_run] <;> rfl
 
 /-! ## The cells -/
