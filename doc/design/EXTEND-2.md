@@ -984,38 +984,6 @@ every address-size tag, every count expression of its kind, and every register b
   and were already proved. The `cl` forms at W8 reuse C2's `shl8_sim`/`shr8_sim` through
   `shiftSpecX_eq`.
 
-**Files.**
-- `KR/Model/Forms/NarrowShift/Grp2.lean`: the model run of the `cl` forms:
-  - `D2 /k` at W8, built on `dispatch_D2_raw`;
-  - `66 D3 /k` at W16;
-  - in both, the count `cl & 31` and the low byte or word merged into the register.
-- `KR/Model/Forms/NarrowShift/Spec.lean`: `sar_spec_8/16`, `sal_shl_spec_16` and
-  `shr_spec_16`, evaluated per count class (`sar8_spec_zero` … `shr16_spec_big`). The flag word
-  is `shiftFlagsW`, or `pzsFlags16` from the width on.
-- `KR/Sim/Forms/NarrowShift/Start.lean`: the encoder bytes of the `cl` forms (`enc_shift8_cl`,
-  `enc_shift16_cl`) and the decode-to-run steps (`shift8_cl_start`, `shift16_cl_start`). The
-  immediate forms use E7's `rot8_imm_start`/`rot16_imm_start` unchanged.
-- `KR/Sim/Forms/NarrowShift/Kraken.lean`: Kraken's successor per count class
-  (`sar8_eff_{zero,one,ge2}`, `sar16_eff_*`, `shl16_eff_{zero,one,mid,big}`, `shr16_eff_*`).
-- `KR/Sim/Forms/NarrowShift/Sim.lean`: `sar8_sim`, `sar16_sim`, `shl16_sim`, `shr16_sim`, with
-  the count abstract, so one simulation serves the immediate and the `cl` forms.
-- `Forms.lean` (the ten `instrSim_*`), `Classify.lean` (the Boolean classifier `narrowShiftB`)
-  and `Sound.lean` (`narrowShiftB_sound`).
-- `KR/Ext/NarrowShift.lean`:
-  - `narrowShift_le_ext` (by `ext_embed`);
-  - `narrowShiftProg`, one instruction per form, checked by the classifier;
-  - `narrowShiftB_rejects`: `ah`, `bh`, a memory destination, W32, `shl`/`shr r8, imm8` and two
-    rotates.
-- `KR/Ext/NarrowShiftWitness.lean` (§2.3 (4)):
-  - the program at 0x401000; `narrowShiftImage_check` holds by `decide +kernel`, and the 33
-    bytes are GNU `as` output for the same ten lines;
-  - `headline_ext` applied to one Kraken step of `sar sil, cl` with `cl` = 3
-    (`headline_ext_sarCl8_witness`);
-  - `headline_ext` applied to one Kraken step of `shr si, 17`, a count above the width
-    (`headline_ext_shr16_witness`).
-
-The encoder is unchanged, so no G-enc rows were added.
-
 **Hardware.** `test/hw/s6/`:
 - `gen.py` writes `cases.tsv`, 6,779 one-instruction cases over every cell in the S6 brief.
 - `run.sh` runs `RunCases.lean` in shards, the ptrace runner and `hw.py compare`, then
@@ -1071,30 +1039,6 @@ exactly these 8 cells:
   `status.cf`, tied by `R` (`cfIn_eq`).
 - No side condition: the predicates are the bare syntax.
 
-**Files.**
-- `KR/Model/Forms/NarrowCarry/Spec.lean`: the 8- and 16-bit twins of the size-4 lemmas of
-  `Model/Forms/AluCarry/Spec.lean`, ending in `adc1_run`, `sbb1_run`, `adc2_run`, `sbb2_run`
-  (`gpr_arith_logic_spec 1|2 2|6` on zero-extended operands is `adcRes`/`sbbRes` with
-  `adcFlags`/`sbbFlags`, no undefined flag).
-- `KR/Model/Forms/NarrowCarry/Dispatch.lean`: the opcode dispatch of `10 11 18 19` (E-G),
-  `12 13 1A 1B` (G-E) and `14 15 1C 1D` (accumulator), which E8's and E11's lists leave out.
-- `KR/Sim/Forms/NarrowCarry/RR.lean`: `COp`; Kraken's step `crr_instrEffect` (`cNext`, by
-  `Iff.rfl`); `kres_eq` and `kst_flags` (Kraken's result and status are the model's); the
-  encoder shape `enc_cop_rr`; `cop_spec`; the common end `c_finish`; `instrSim_crr`.
-- `KR/Sim/Forms/NarrowCarry/RI.lean`: `cri_instrEffect`, `enc_cop_ri`, the group-1 and
-  accumulator dispatch facts, `instrSim_cri`, following E11's `instrSim_ri`.
-- `NarrowCarry.lean` (the set, `instrSim_narrowCarry`), `Classify.lean` (`narrowCarryB`),
-  `Sound.lean` (`narrowCarryB_sound`).
-- `KR/Ext/NarrowCarry.lean`: `narrowCarry_le_ext`, `narrowCarryProg` (one instruction per cell
-  and per immediate encoding, 9 in all), `narrowCarryB_rejects` (memory operands, W32, `adcx`,
-  `add`).
-- `KR/Ext/NarrowCarryWitness.lean`: the program at 0x401000 (`narrowCarryImage_check` by
-  `decide +kernel`); `headline_ext` applied to one Kraken step of `adc ah, bh` with CF = 1
-  (`headline_ext_adcHigh_witness`) and of `sbb r10w, -2` with CF = 1
-  (`headline_ext_sbbShort_witness`).
-
-The encoder is unchanged, so no G-enc rows were added.
-
 **Hardware.** The first pass's sweep already covers the 8 cells: 792 vectors (`adc8rr` 62,
 `adc8ri` 80, `adc16rr` 54, `adc16ri` 200, and the same for `sbb`), all `agree` in
 `test/hw/s6/run.out`. They cover CF = 0 and 1 before the operation, the carry and borrow edges
@@ -1142,29 +1086,6 @@ so the set has exactly these 4 cells:
   instantiates Kraken's four with the model's draws, as E2's `instrSim_mul64` does. No side
   condition.
 
-**Files.**
-- `KR/Model/Forms/NarrowMul/Exec.lean`: `mul_spec 1|2` and `imul_spec 1|2` in closed form
-  (`mul_spec_1_eq` …, `imulHi16`); the flag tail over any register file (`nflags_tail`,
-  `nmul_if_tail`); the handlers after decode, `nmul8_exec_run`, `nimul8_exec_run`,
-  `nmul16_exec_run`, `nimul16_exec_run`, with the register reads and writes as hypotheses.
-- `KR/Sim/Forms/NarrowMul/Kraken.lean`: `MOp`, `NarrowMul`, Kraken's step per width and operation
-  (`mul8_instrEffect` …, by `Iff.rfl`), and the bridges from Kraken's integer forms to the model's
-  (`krNMulRes8`, `krNMulCf8`, `krNMulHi16`, `krNImulLo16` …).
-- `KR/Sim/Forms/NarrowMul/Sim.lean`: the encoder shape `enc_mop` (E8's `unaryOp`, opcode
-  `F6`/`F7`, `/4` or `/5`); `mul_size`, `disp_mul`, `disp_imul`; `instrSim_nmul8`,
-  `instrSim_nmul16`, decoded with E8's `ur_decode` and closed with `sim_gpr_flags_rip` and E2's
-  `sim_gpr2_flags_rip`.
-- `NarrowMul.lean` (the set, `instrSim_narrowMul`), `Classify.lean` (`narrowMulB`), `Sound.lean`
-  (`narrowMulB_sound`).
-- `KR/Ext/NarrowMul.lean`: `narrowMul_le_ext`, `narrowMulProg` (5 instructions: one per cell and
-  `imul dx`), `narrowMulB_rejects` (memory source, W32/W64, `mulx`, two-operand `imul`, `neg`).
-- `KR/Ext/NarrowMulWitness.lean`: the program at 0x401000 (`narrowMulImage_check` by
-  `decide +kernel`; GNU `as` emits the same 15 bytes); `headline_ext` applied to one Kraken step of
-  `mul ah` with al = 0xff, ah = 0x10 (CF = 1; `headline_ext_mulHigh_witness`) and of `imul dx`
-  with ax = -1, dx = 2 (ax = 0xfffe, dx = 0xffff, CF = 0; `headline_ext_imulDx_witness`).
-
-The encoder is unchanged, so no G-enc rows were added.
-
 **Hardware.** The first pass's sweep covers the 4 cells with 216 vectors (`mul18`, `imul18`,
 `mul116`, `imul116`, 54 each), all `agree` in `test/hw/s6/run.out`, with SF, ZF, AF and PF masked
 as undefined. They cover products at the edges (0, 1, max·max, sign·sign, overflow by one) and the
@@ -1192,30 +1113,6 @@ appended to `S_A` after `S_narrowMul`:
 - *Flags.* CF = OF = "the signed product does not fit in 16 bits" on both sides
   (`imul_spec_2_eq`); SF, ZF, AF and PF are undefined on both, and the model's four draws
   instantiate Kraken's universally quantified flags. No side condition.
-
-**Files.**
-- `KR/Model/Forms/NarrowImul/Exec.lean`: `nimul_rm16_exec_run` (`x86_imul_op_en_rm` after the
-  two-byte decode) and `nimul_rmi16_exec_run` (`x86_imul_op_en_rmi`), with the register reads,
-  the immediate read and the destination write as hypotheses, as `NarrowMul`'s handlers.
-- `KR/Sim/Forms/NarrowImul/Decode.lean`: the predicates; Kraken's steps
-  (`imulRR16_instrEffect`, `imulRI16_instrEffect`); the encoder shapes `enc_imul16_rr`,
-  `enc_imul16_ri` (every hint); `decode_66_0f` (`66 [REX] 0F op ModRM` up to
-  `two_byte_opcode_execute`, with the operand-size prefix in the prefix vector; E10's
-  `decode_sse` does not expose it); `rri_decode` (E8's `rr_decode` with an immediate tail).
-- `KR/Sim/Forms/NarrowImul/Sim.lean`: `instrSim_imulRR16`, `instrSim_imulRI16`. The model's
-  immediate is Kraken's `immK` modulo `2^16` by E11's `imm_short` (`6B`) and `imm_full` (`69`).
-- `NarrowImul.lean` (the set, `instrSim_narrowImul`), `Classify.lean` (`narrowImulB`),
-  `Sound.lean` (`narrowImulB_sound`).
-- `KR/Ext/NarrowImul.lean`: `narrowImul_le_ext`, `narrowImulProg` (6 instructions: both cells,
-  with and without REX, `6B` and `69`, the two-operand spelling with -2 and with 0xff80),
-  `narrowImulB_rejects` (memory operands, W8/W32/W64, one-operand `imul`).
-- `KR/Ext/NarrowImulWitness.lean`: the program at 0x401000 (`narrowImulImage_check` by
-  `decide +kernel`; GNU `as --64` emits the same 27 bytes for the six lines); `headline_ext`
-  applied to one Kraken step of `imul ax, bx` with ax = bx = 0x100 (ax = 0, CF = 1;
-  `headline_ext_imulRR_witness`) and of `imul si, r8w, 0x1234` with r8w = 2 (si = 0x2468, CF = 0;
-  `headline_ext_imulRI_witness`).
-
-The encoder is unchanged, so no G-enc rows were added.
 
 **Hardware.** The first pass's sweep covers the 2 cells with 176 vectors (`imul16rr` 36,
 `imul16rri` 140), all `agree` in `test/hw/s6/run.out`, SF ZF AF PF masked. `imul16rr`: the

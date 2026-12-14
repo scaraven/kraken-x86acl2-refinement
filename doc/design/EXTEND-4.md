@@ -604,12 +604,6 @@ theorems, all of them (the set-level bounds are re-audited by the stages that gr
 counts are the disjuncts of `S_A`, `S_B`, `S_C`, `S_D` (`sed -n '/^def S_A/,/^$/p'
 KrakenRefinement/Ext/Set.lean | grep -o '∨' | wc -l`, and the same for the others).)
 
-**Files.** `KrakenRefinement/Features/{Defs,Guard,A,BC,D,Sets,Enc}.lean`,
-`KrakenRefinement/Ext/T3StepWitness.lean`, `test/features/{table.py,as-high.sh,as-high.out}`,
-`test/hw/intel-probe/{probe.c,README.md,amd-epyc-9254.out}`; appends to `test/headline/Axioms.lean`
-and the root `KrakenRefinement.lean`; a paragraph at the end of DESIGN §3.8; the README Round 4
-bullet.
-
 **Not done.** Nothing of the task is left out. Limits: `featuresNeeded` is a table transcribed
 from the SDM, not derived from the encoder's bytes (the encoder link proved is only
 `usesHighVex_of_encodable`); the per-batch bounds are not proved minimal (the five set-level
@@ -1102,20 +1096,6 @@ rule by `test/hw/r4-P2/wit/w.py`, with output in `w.out`.
 - Hardware vectors: 520, as above.
 - G-enc: the encoder is unchanged, so there are no new rows. Its `0F BB /r` arm was already
   covered by G-enc.
-
-**Files.**
-- New:
-  - `KrakenRefinement/Model/Forms/P2/BtcMR.lean`;
-  - `KrakenRefinement/Sim/Forms/P2/{BtcMRK,BtcMR,Classify,Sound}.lean`;
-  - `KrakenRefinement/Ext/{P2BtcMR,P2BtcMRWitness}.lean`;
-  - `test/hw/r4-P2/{gen.py,cases.tsv,run.sh,run.out,cmp.jsonl.gz,mutate.out}`;
-  - `test/hw/r4-P2/wit/{w.s,w.objdump,w.py,w.out}`.
-- Appended to:
-  - `Ext/Set.lean` (`S_A`), `HeadlineExt.lean`, `Ext/SetX.lean` and `Ext/UpstreamOps/A.lean`;
-  - `Features/{A,Sets}.lean`, `test/headline/Axioms.lean` and `KrakenRefinement.lean`.
-- Changed: the guard in `Ext/UpstreamOps/Guard.lean` and `Ext/UpstreamOps.lean`, as above.
-- Docs: this section, the README Round 4 bullet, and notes in `issues/110-*/README.md` and
-  `issues/111-*/README.md`.
 
 **Not done.**
 - `btc [m], r` at address size 32 (I-111: the model does not wrap the byte address at 32 bits,
