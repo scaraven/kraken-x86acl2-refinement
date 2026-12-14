@@ -1,0 +1,35 @@
+model name	: AMD EPYC 9254 24-Core Processor
+# census
+shapes 114, without bytes 0
+# emit (12 shards)
+cases 22800
+printer texts:    1455 same 
+runner cases 22800; not run: 
+# check
+SOUND-fault	vmovdqu32.W512.mr.a32.lo#4	w4g		K=ok|10005000|855|338b006fccef1563,4486aaf5514f064b,3f,58f312a9,10001a93,ce12805a01ea59f6,e577a543512cc15a,542a590516dec638,2f382ff9d706fcc3,0,9fe97ae6,ffff,11,c0bfb316b670b87d,82b7cc0d,1f|-|ffffffee=01	C=fault 11 1 e 10004ff4
+SOUND-fault	vmovdqu32.W512.mr.a32.lo#7	w4g		K=ok|10005000|c85|80000000,12dbdf7,2c,21,100006e0,8,2e,d1cb050d754a51cf,990881fd3e67b69b,624e3341,38d36a4b08dabf4c,bdb82720bf372406,fffffffffffffffe,ffffffff,4bf72e9c,8b180594|-|ffffffe1=0c,ffffffe2=48,	C=fault 11 1 1 10004ff4
+SOUND-fault	vmovdqu32.W512.mr.a32.lo#39	w4g		K=ok|10005000|c54|5e,8000000000000000,a4f38eaf6ae3ca25,40,10001d47,ffffffffffffff80,8f4e96d890c2fbe7,336a3abdfffffff8,95afba88,eb,efb59399,90452c8403938ab5,20,867901413c095142,2,10|-|fffffff8=4e,fffffff	C=fault 11 1 18 10004ff9
+SOUND-fault	vmovdqu32.W512.mr.a32.lo#43~gl	w4g		K=ok|110005000|851|f59bc42039ada9a7,2ded0ca7,256b3f4fd9513f7c,80000000,100016c0,e,3e,54904359df4ed99e,e8d2e5b81c11cb71,fe,e4a191258bd1b8aa,ffffff80,41,7a,100000000,dae2bee1db9d9ae4|-|ffffffe6=5b,ffffffe	C=fault 11 1 6 110004ff5
+SOUND-fault	vmovdqu32.W512.mr.a32.lo#132	w4g		K=ok|10005000|0|63,2,51,8000,10000901,101,ffff,ffffffffffffff80,7e8c4597,ecad29e800004813,2,3f58af7ac6f974f,ffffffffffffff80,ecad29e862909179,7022379172087f6c,d3805d72b7a0e2c4|-|fffffff7=dd,fffffff8=62,	C=fault 11 1 17 10004ff4
+SOUND-fault	vmovdqu32.W512.mr.a32.lo#182	w4g		K=ok|10005000|d4|10,7fffffff,ffffffffffffffff,41,10000b65,6dffd3cdc4a371c,c7ff6059b4f1cdfc,7fa482aa370df939,a52a2c5c,14e99f6034edc4c4,2de84e4c,eb401a841876463c,80,913a0c5d103dc5f5,691bdbd7a243b420,11|-|	C=fault 11 1 12 10004ff5
+SOUND-fault	vmovdqu32.W512.mr.a32.lo#187	w4g		K=ok|10005000|d5|4107dc4,5e3d6bb,11,3dbaec5966361651,100018b0,ae,845c8762e60f0b30,bb4f586b,21f67c53e462a9ce,a1af480afffffffd,21,91,7fffffff,4f30ead397526aff,9,ffffff80|-|fffffffd=ef,fffffffe=f4,ffffffff	C=fault 11 1 1d 10004ff9
+SOUND-fault	vmovdqu32.W512.mr.a32.lo#196	w4g		K=ok|10005000|c1|fffffffffffffffe,eae2294a3e2e8cb3,40,bdd5f12006005dba,10000d13,ebed9a6237fe21a,aa567da0298b6c14,ffffffff80000000,d3,2adbc4af057b3b38,ffff,82ce4394,b0a0e7a18466451c,80000000,293a966afd75	C=fault 11 1 10 10004ff5
+SOUND-fault	vmovdqu32.W512.mr.a32.hi#2	w4g		K=ok|10005000|50|ec,106,75,df21d17a00009470,10001816,ffffffffffffffff,d750595498f2f61d,100000000,97fc59663bce3d9e,c6ca3bfd,df21d17a00073119,80,39,e470906a66547506,11f,73|-|ffffffeb=ed,ffffffec=e7,ffffff	C=fault 11 1 b 10004ff4
+SOUND-fault	vmovdqu32.W512.mr.a32.hi#8	w4g		K=ok|10005000|414|8,26a139815d3a2530,88,42098a8c1db58f52,10000a06,fffffffffffffffe,b074e74b956af41a,95a93ac000007bef,55d7f28ba1653bd0,ffffffffffffffff,ffffffffffffff80,d402381,f007f6903556f526,7f,f7,95a	C=fault 11 1 11 10004ff4
+SOUND-fault	vmovdqu32.W512.mr.a32.hi#42	w4g		K=ok|10005000|8c0|c7f178a3,ba90b55208ab13e6,f898d4ae7935a93a,de775ea54c6346e9,10001e30,eff50fa0,58,a2686545,8a1a65acffffffb3,9f4e7a9cf5a45fc,69f3e811,9,44935bd41cf36117,8000,97,49|-|fffffff4=22,fffffff5	C=fault 11 1 14 10004ff5
+SOUND-fault	vmovdqu32.W512.mr.a32.hi#172	w4g		K=ok|10005000|881|1,cc6c3985,1,7fffffffffffffff,10001032,99,81e3d5965188be8c,c60592fc5dc81e40,c8129b2f00006c59,3f,7198b3d35123b758,eb687a79b399d158,7fffffff,86,50f8f0cb9c0426f3,e6222ec3b781352b|-|ffffff	C=fault 11 1 a 10004ff4
+SOUND-fault	vmovdqu32.W512.mr.a32.hi#197	w4g		K=ok|10005000|81|1f,ae1060effae7f092,4cd830da76256588,ae80b818dad43ddf,100005a0,10,7fffffffffffffff,ffffffffffffffff,2cff9d5f4e1d7f9f,ffffffffffffffff,9ee81185,7fffffff,ffff,af7fb9f4,f57c4898b68ed764,80	C=fault 11 1 2 10004ff4
+# shapes with a disagreement
+vmovdqu32.W512.mr.a32.lo	SOUND-fault 8, agree 168, agree-fault 24
+vmovdqu32.W512.mr.a32.hi	SOUND-fault 5, agree 159, agree-fault 36
+TOTAL	SOUND-fault 13, agree 19279, agree-fault 3508
+# disagreements by triaged class
+CLASS	13	I-300 (512-bit store at address size 32 crossing 2^32: this CPU wraps the upper half) / SOUND-fault
+# self-test: wrong expectations
+# mutate=flag noop=False: caught 19279
+# mutate=reg noop=False: caught 19279
+# mutate=zmm noop=False: caught 19279
+# mutate=mem noop=False: caught 19279
+# mutate=rip noop=False: caught 19279
+# self-test: the CPU ran a 2-byte nop instead (SK_NOOP=1); cases where Kraken completes
+# mutate=None noop=True: noop-differ 18888, noop-match 404

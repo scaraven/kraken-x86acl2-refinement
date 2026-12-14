@@ -32,8 +32,17 @@ byte sign-extended but unscaled, as for legacy instructions.
 - `dispCandsN` orders the candidates by the hint's `disp`:
   - `.auto` (the default hint, hint 0): first no displacement, when the value is 0 and the base is
     not `rbp`/`r13`; then `disp8*N`; then `disp32`. This is the order GNU `as` and LLVM MC use.
-  - `.short` (`{disp8}`): `disp8*N` only.
+  - `.short` (`{disp8}`): `disp8*N`, then `disp32`. GNU `as` and LLVM MC also fall back to a
+    32-bit displacement under `{disp8}` when the value is not `N·c` for a byte `c`.
   - `.long` (`{disp32}`): `disp32` only. These are the old bytes.
+
+  The theorems quantify over every hint assignment (`hints : Nat → E.Hint` in `Encodable` and
+  `RefinementForM`), and the proofs cover every candidate of every `Choice` (`ff_shapeN`). With
+  the fallback, an operand that encoded under some `disp` choice before the change still encodes
+  under it, so no (program, hints) pair leaves `Encodable`. Without it (the first version of this
+  change, `.short` = `disp8*N` only) a non-multiple of N under `.short` made the encoder fail, so
+  those pairs fell outside `Encodable`. No byte image was lost even then, since `.long` gives the
+  old bytes, but the fallback removes the narrowing.
 - `memModN` is `memMod` with these candidates. A `rip`-relative or base-less operand still gets a
   32-bit displacement (`memModN_eq_long`).
 - The five EVEX memory-form encoders now call `memModN w.bytes aw h.1.disp`.
@@ -79,8 +88,9 @@ All commands are run from the repository root on this CPU, AMD EPYC 9254 (Zen 4)
 **Build and axioms.**
 
 - `timeout 7200 lake build`: `Build completed successfully (2159 jobs)`.
-- `timeout 1800 lake env lean test/headline/Axioms.lean`: exit 0. It prints 2945 lines, every one
-  `…: ok [propext, Classical.choice, Quot.sound]` or a subset.
+- `timeout 1800 lake env lean test/headline/Axioms.lean`: exit 0. It prints 2945 lines: 2933
+  `…: ok [axioms]` lines from `#check_std_axioms` and 12 `'X' depends on axioms: [...]` lines from
+  `#print axioms`. Every one lists `[propext, Classical.choice, Quot.sound]` or a subset.
 - The file now has a `disp8*N` block of 49 `#check_std_axioms` lines, one per new or changed
   theorem and the witness theorems. It also has a `ConcreteD8N` section that instantiates the
   witness at a concrete `SailChoice`.
@@ -104,14 +114,17 @@ EVEX mod = 01). That is the purpose of the change.
 `python3 -I test/genc/r4-P3/check.py WORK $PWD/test/genc/disp8n/RowsN.lean`; output in
 `test/genc/disp8n/checkN.out`):
 
-- There are 1092 rows, and all agree with both GNU `as` and LLVM MC
-  (`gnu {'agree': 1092}`, `llvm {'agree': 1092}`).
+- There are 1197 rows, and all agree with both GNU `as` and LLVM MC
+  (`gnu {'agree': 1197}`, `llvm {'agree': 1197}`).
 - They cover the 21 forms under the default hint. The operands are:
   - multiples of N inside and just outside the 8-bit range;
   - values that are not multiples of N;
   - 0 after `rbp`, `r13`, `rsp` and `r12`;
   - index forms, `rip`-relative operands and operands without a base.
-- There are also `{disp8}` rows, and `{disp32}` rows that keep the old bytes.
+- There are also `{disp8}` rows (210): on multiples of N in the 8-bit range (mod = 01), and on
+  `N + 4`, `N/2`, 1, `128·N` and `-129·N`, where both assemblers and the encoder fall back to a
+  32-bit displacement (for example `{disp8} vmovdqu32 20(%r9), %xmm26` gives
+  `62 41 7e 08 6f 91 14 00 00 00` from all three). And `{disp32}` rows that keep the old bytes.
 - Per vector length, the rows at address size 64 split by ModRM.mod as 56 (mod 00), 182 (mod 01)
   and 98 (mod 10).
 - 84 more rows use the 21 forms at address size 32 (`67`) under the default hint, on four
@@ -126,14 +139,17 @@ EVEX mod = 01). That is the purpose of the change.
 - It is written from the SDM and the intercepted set in the `DecodeMem` docstring, not from the
   Lean code.
 - It is compared with `decodeMemM` through `test/disp8n/DumpDec.lean`, which prints every
-  `MemDec` field and N = 4·KL, the factor `evexEA` applies.
+  `MemDec` field. Both sides also print N, but each computes it from the vector length (DumpDec
+  as `4·KL`, refdec as `VL/8`), so that column repeats the `KL` comparison. It does not check the
+  factor `evexEA` applies; the hardware vectors and the proofs do.
 - The inputs are random and mutated byte strings, biased toward EVEX.
 - Run: `python3 -I test/disp8n/refdec.py WORK 200000 7`.
 - Result: 0 disagreements. 8058 strings are EVEX forms, 3685 of them with mod = 01 across all
   three vector lengths. The mod = 01 bytes include -128 (18 times), 127 (13), negative (1600),
   positive (1544) and 0 (12). Output is in `test/disp8n/out/refdec-200000-seed7.out`.
-- Negative control: a copy whose EVEX path rejects mod = 01, as the base decoder did, gives 89
-  disagreements on 5000 strings (seed 3) and exits 1.
+- Negative control: `REFDEC_REJECT_MOD1=1 python3 -I test/disp8n/refdec.py WORK 5000 3` makes
+  the reference reject EVEX mod = 01, as the base decoder did. It gives 89 disagreements on 5000
+  strings and exits 1 (`test/disp8n/out/refdec-neg-5000-seed3.out`).
 
 **Hardware vectors** (`test/hw/disp8n/run_d8n.sh WORK`; output in `test/hw/disp8n/run_d8n.out`).
 They follow `test/hw/r4-P3`: the same start state, the `p3_hw.c` runner and `check_p3.py`. There
@@ -145,10 +161,14 @@ are 21,000 cases, 1000 per form.
   - `fault/fault/MANUAL-RUNS` for 300 `end` store probes, as in P3: the model's app view has no
     page faults.
 - Every `in` case has `model-fails`: the model alone does not run these instructions.
-- Coverage (`test/hw/disp8n/coverage.py`; no form or vector length lacks any kind):
+- Coverage (`test/hw/disp8n/coverage.py`). The gate counts the byte kinds within class `in`
+  (whose CPU/Kraken/manual triple is compared) and fails if any form and vector length lacks one;
+  none does:
   - 16,782 cases have ModRM.mod = 01, 14,690 of them in class `in`;
-  - 14,671 have a nonzero byte and 7390 a negative one;
-  - byte -128 occurs 2122 times and 127 occurs 2128 times;
+  - over all classes, 14,671 have a nonzero byte and 7390 a negative one; byte -128 occurs 2122
+    times and 127 occurs 2128 times;
+  - in class `in`: 12,581 nonzero, 6295 negative, 2116 with -128 and 2118 with 127, at least 100
+    each of -128 and 127 per form and vector length;
   - 9284 use a SIB byte;
   - each form has about 100 mod-01 cases with byte 0, after `rbp`/`r13`.
 - Self-test (`P3_NOOP=1`): 350 of 21,000 cases match Kraken with the instruction left out. These
@@ -166,6 +186,42 @@ encodings (`.byte`) on the witness's data and gives:
 These are the values of `d8Post` proved in `d8_steps`. The three instructions overwrite all their
 outputs, so the CPU's initial zmm3/zmm17 do not matter.
 
+**Witnesses `WitnessEvexMem` and `WitnessEvexMemI` on hardware.** `test/hw/r4-P3/ew.c` and
+`iw.c` now run the witnesses' bytes `emBytes` and `imBytes` (`.byte`, ModRM.mod = 00, data
+pointer in rsi), instead of the assembler's `{disp32}` bytes. Rebuilt with
+`cc -O0 -mavx512f`, their output is identical to the recorded `ew.out` and `iw.out`; `objdump -d`
+shows the `.byte` lines decode to the intended instructions on `(%rsi)`.
+
+**Sweep K, EVEX memory shapes** (`doc/evidence/disp8n/sweepk-evex.out`). `test/hw/sweep-k` takes
+its bytes from `Enc.encodeAtX` with a random hint, so its recorded `run.out`, `cmp.jsonl.gz` and
+`SUMMARY.md` (base 36d7519) describe bytes the encoder no longer produces for these forms. They
+are not rewritten here. Rerun of the 114 shapes of the five mnemonics:
+`SK_FILTER=vmovdqu32,vmovdqa32,vprord,vpsrld,vpternlogd test/hw/sweep-k/run.sh WORK 12`. 22,800
+vectors, 728 of them EVEX ModRM.mod = 01: `agree 19279, agree-fault 3508, SOUND-fault 13`. These
+are the same counts as the base run's cases of those shapes in `cmp.jsonl.gz`, and the 13 are the
+same case names, all triaged I-300 (address size 32 crossing 2^32).
+
+**Kernel cost of image checks** (`test/disp8n/KernelCost.lean`, `test/disp8n/kernel_cost.sh WORK`,
+output `doc/evidence/disp8n/kernel-cost.out`). Wall time of `lake env lean` on the probe header
+plus one `decide +kernel` check of a two-instruction EVEX image, 3 runs each; the header alone is
+0.70-0.79 s:
+
+| check | s |
+|---|---|
+| base computation: old `{disp32}` witness bytes under `{disp32}` (the base's one candidate) | 0.71-0.79 |
+| current witness bytes, default hint, mod = 00 | 0.73-0.82 |
+| displacement 0x1001 under the default hint (256 failing candidates, then disp32) | 1.15-1.17 |
+| the same under `{disp32}` | 0.71-0.80 |
+| `16·127`, the last `disp8*N` candidate | 1.17 |
+| `-16·128`, the first `disp8*N` candidate | 0.72-0.81 |
+| `{disp8}` on 8, fallback to disp32 | 1.16-1.17 |
+
+So a `disp32` operand under the default hint costs about 0.2 s of kernel time per instruction
+more than before; mod-00 and early candidates cost nothing measurable. The witness modules take
+1.05-1.11 s (`WitnessEvexMem`, `WitnessEvexMemI`) and 1.36-1.39 s (`WitnessDisp8N`) with
+`lake env lean`. There is no build of the base tree here to time them before the change; the
+probe's first row is the base's computation.
+
 ## Not done
 
 - The cells at address size 32 (`67`). `EvexMovMem` and `EvexArithMem` contain only `.avx .W64`
@@ -177,8 +233,8 @@ outputs, so the CPU's initial zmm3/zmm17 do not matter.
   - The 32-bit `{disp32}` rows in `RowsE`/`RowsI` are unchanged.
 - Address size 16, broadcast (EVEX.b = 1, where N is the element size), masking, and `ymm` stores
   with a `rip` base at address size 32. None of these is intercepted.
-- The P3-pass-2/3 witness hardware programs `test/hw/r4-P3/ew.c` and `iw.c` were not rerun with
-  the new mod = 00 witness bytes. The P3 hardware reruns above exercise the mod = 00 encodings of
-  all 21 forms.
-- `refdec.py` compares the decoder's fields and N. It does not run `evexEA` itself. The scaled
+- Sweep K's recorded output (`test/hw/sweep-k/run.out`, `cmp.jsonl.gz`, `SUMMARY.md`) is not
+  regenerated; only its EVEX memory shapes were rerun (above).
+- `refdec.py` compares the decoder's fields (its N column only repeats `KL`). It does not run
+  `evexEA` itself. The scaled
   address is checked end to end by the hardware vectors, whose `manual` column runs `xstepM`.
