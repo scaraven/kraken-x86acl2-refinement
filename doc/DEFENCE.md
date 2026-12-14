@@ -28,7 +28,7 @@ was compiled; every Lean block in the design is marked "sketch, not compiled". N
   in the end-to-end TCB; (iii) the encoder *is* in the TCB for "Kraken's semantics of the
   syntax `add` is right".
 - **Evidence**: reasoning in §4.3 steps 1-5; leanVM's current chain trusts printer, clang and
-  `compare.py` (`formal/lean_sig_asm/rustc/ingest/faithful.sh` header, lines 1-11).
+  `compare.py` (leanVM's `formal/lean_sig_asm/rustc/ingest/faithful.sh` header, lines 1-11).
 - **Refutable by**: exhibiting an encoder bug that makes `step_sim` *provable and false w.r.t.
   the shipped ELF* despite the byte check.
 
@@ -457,7 +457,7 @@ The final copy of this file is `doc/DEFENCE.md`.
 ## Review G
 - **G-1 (the lifting lemma is unusable for a callee): fixed in Lean.**
   - Added `eventually_step1C_of_inv_until` to `KrakenRefinement/Statement/Main.lean:107`, reusing
-    the reviewer's proof from `revG-work/Lift.lean`. Its invariant need hold only while `¬ post`.
+    the reviewer's proof from `doc/evidence/revG-work/Lift.lean`. Its invariant need hold only while `¬ post`.
   - The old lemma is kept; §2.2 says why it is not the route.
   - `timeout 900 lake build KrakenRefinement`: success (195 jobs).
   - Axiom audit over every theorem constant of `Statement/*`

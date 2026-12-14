@@ -206,7 +206,8 @@ built only with the reuse script ([doc/evidence/compose.md](doc/evidence/compose
 ## Further reading
 
 [doc/DESIGN.md](doc/DESIGN.md) (§0 is an overview for readers who do not read Lean; §8 and §10 hold
-every decision), [doc/RESULTS.md](doc/RESULTS.md) (each round and stage), `doc/design/EXTEND-*.md`
+every decision; its tables and verbatim Lean are in [doc/REFERENCE.md](doc/REFERENCE.md) under the
+same section numbers), [doc/RESULTS.md](doc/RESULTS.md) (each round and stage), `doc/design/EXTEND-*.md`
 and [doc/PORT-KRAKEN-MAIN.md](doc/PORT-KRAKEN-MAIN.md) (the record of each extension round and of
 the move to upstream Kraken), `doc/evidence/` ([headline.md](doc/evidence/headline.md) first) and
 `doc/report/` ([headline](doc/report/headline-report.html),
