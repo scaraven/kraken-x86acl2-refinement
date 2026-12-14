@@ -13,7 +13,7 @@ do not read Lean.
 records, the issue write-ups) is in [REFERENCE.md](REFERENCE.md) under the same section numbers; a
 line "REFERENCE.md §N" marks each place it left. The Lean in §2.1, §2.2, §3.1 and §3.3 and their
 REFERENCE parts is quoted from compiled code (`KrakenRefinement/Statement/` at commit `e3f4c08`,
-before the port; `doc/PORT-KRAKEN-MAIN.md` has the current text); where this document and the
+before the port; `doc/PORT-KRAKEN-MAIN.md` and `doc/evidence/port-statements.md` have the current text); where this document and the
 code disagree, the code wins. Other Lean blocks are sketches. "Verified" means the cited line was
 read or the cited command run; "inferred" means it was reasoned about but not checked. The design
 went through three review rounds (reviews A–D, E–F, G–H, in `doc/evidence/REVIEW-*.md`);
