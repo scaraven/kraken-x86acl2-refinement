@@ -16,9 +16,11 @@ range (±N, -128·N, 127·N, 3·N, -77·N), just outside it (128·N, -129·N), n
 N + 4, 1, -1), 0 after every base (`rbp` and `r13` need a displacement byte, `rsp` and `r12` a
 SIB byte), with an index register, `rip`-relative and with no base. Then the same forms under
 `{disp8}` (hint `disp := short`: `disp8*N`, else a 32-bit displacement) on multiples of N in the
-8-bit range, and on displacements where both assemblers fall back to a 32-bit displacement (not
-multiples of N, or multiples outside the range); and under `{disp32}` on two operands. Last, the 21 forms at address size 32 (`67`) under the default hint on four operands
-(the encoder's `disp8*N` there too; these cells are not proved). The alternatives are the
+8-bit range (including 0 after `r9`, where `{disp8}` gives mod = 01 with byte 00 instead of
+mod = 00), and on displacements where both assemblers fall back to a 32-bit displacement (not
+multiples of N, or multiples outside the range); and under `{disp32}` on two operands. Last, the
+21 forms at address size 32 (`67`) under the default hint on four operands (the encoder's
+`disp8*N` there too; these cells are not proved). The alternatives are the
 encoder's bytes under the other hints of `Rows.lean`.
 -/
 
@@ -87,7 +89,7 @@ private def rows : List (HintX × Instr) := Id.run do
       let is := opsW w (mm32.getD ((7 * k) % 32) .mm0) (mm32.getD ((11 * k + 5) % 32) .mm0) m
         (.int64 (Int64.ofNat ((13 * k) % 256)))
       out := out ++ is.map fun i => (dflt, i)
-    for (d, k) in [N, -N, -128 * N, 127 * N, 5 * N].zip (List.range 5) do
+    for (d, k) in [N, -N, -128 * N, 127 * N, 5 * N, 0].zip (List.range 6) do
       let m : AddrExpr := ⟨some (.reg (gpr.getD (k + 4) .rax)), none, .int64 (Int64.ofInt d)⟩
       out := out ++ (opsW w (mm32.getD (31 - k) .mm0) .mm2 m (.int64 7)).map fun i => (d8, i)
     for (d, k) in [N + 4, N / 2, 1, 128 * N, -129 * N].zip (List.range 5) do
@@ -101,7 +103,8 @@ private def rows : List (HintX × Instr) := Id.run do
         ⟨some (.reg .r13), none, .int64 0⟩, ⟨some (.reg .rsp), some ⟨.r10, .W32⟩,
           .int64 (Int64.ofInt (-128 * N))⟩, ⟨some (.reg .rbx), none, .int64 (Int64.ofInt (N + 4))⟩
         ].zip (List.range 4) do
-      out := out ++ (opsAW .W32 w (mm32.getD (20 + k) .mm0) .mm3 m (.int64 9)).map fun i => (dflt, i)
+      out := out ++
+        (opsAW .W32 w (mm32.getD (20 + k) .mm0) .mm3 m (.int64 9)).map fun i => (dflt, i)
   return out
 
 #eval do

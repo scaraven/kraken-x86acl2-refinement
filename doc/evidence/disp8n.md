@@ -39,10 +39,7 @@ byte sign-extended but unscaled, as for legacy instructions.
   The theorems quantify over every hint assignment (`hints : Nat → E.Hint` in `Encodable` and
   `RefinementForM`), and the proofs cover every candidate of every `Choice` (`ff_shapeN`). With
   the fallback, an operand that encoded under some `disp` choice before the change still encodes
-  under it, so no (program, hints) pair leaves `Encodable`. Without it (the first version of this
-  change, `.short` = `disp8*N` only) a non-multiple of N under `.short` made the encoder fail, so
-  those pairs fell outside `Encodable`. No byte image was lost even then, since `.long` gives the
-  old bytes, but the fallback removes the narrowing.
+  under it, so no (program, hints) pair leaves `Encodable`.
 - `memModN` is `memMod` with these candidates. A `rip`-relative or base-less operand still gets a
   32-bit displacement (`memModN_eq_long`).
 - The five EVEX memory-form encoders now call `memModN w.bytes aw h.1.disp`.
@@ -114,19 +111,22 @@ EVEX mod = 01). That is the purpose of the change.
 `python3 -I test/genc/r4-P3/check.py WORK $PWD/test/genc/disp8n/RowsN.lean`; output in
 `test/genc/disp8n/checkN.out`):
 
-- There are 1197 rows, and all agree with both GNU `as` and LLVM MC
-  (`gnu {'agree': 1197}`, `llvm {'agree': 1197}`).
+- There are 1218 rows, and all agree with both GNU `as` and LLVM MC
+  (`gnu {'agree': 1218}`, `llvm {'agree': 1218}`).
 - They cover the 21 forms under the default hint. The operands are:
   - multiples of N inside and just outside the 8-bit range;
   - values that are not multiples of N;
   - 0 after `rbp`, `r13`, `rsp` and `r12`;
   - index forms, `rip`-relative operands and operands without a base.
-- There are also `{disp8}` rows (210): on multiples of N in the 8-bit range (mod = 01), and on
+- There are also `{disp8}` rows (231): on multiples of N in the 8-bit range (mod = 01), including
+  0 after `r9` (`{disp8} vmovdqu32 (%r9), %zmm26` gives `62 41 7e 48 6f 51 00`, mod = 01 with byte
+  00, from all three, where the default hint gives mod = 00), and on
   `N + 4`, `N/2`, 1, `128·N` and `-129·N`, where both assemblers and the encoder fall back to a
   32-bit displacement (for example `{disp8} vmovdqu32 20(%r9), %xmm26` gives
   `62 41 7e 08 6f 91 14 00 00 00` from all three). And `{disp32}` rows that keep the old bytes.
-- Per vector length, the rows at address size 64 split by ModRM.mod as 56 (mod 00), 182 (mod 01)
-  and 98 (mod 10).
+- Per vector length, the rows at address size 64 split by ModRM.mod as 56 (mod 00), 189 (mod 01)
+  and 133 (mod 10; 98 default and `{disp32}` rows plus 35 `{disp8}` fallback rows). Counted from
+  the `enc` bytes of `checkN.out` (EVEX rows without `67`, by L'L and ModRM.mod).
 - 84 more rows use the 21 forms at address size 32 (`67`) under the default hint, on four
   operands. These rows are encoder evidence only: the cells at that address size are not proved.
 - The earlier row sets give the same output as before. This covers `test/genc/r4-P3`
@@ -197,7 +197,9 @@ its bytes from `Enc.encodeAtX` with a random hint, so its recorded `run.out`, `c
 `SUMMARY.md` (base 36d7519) describe bytes the encoder no longer produces for these forms. They
 are not rewritten here. Rerun of the 114 shapes of the five mnemonics:
 `SK_FILTER=vmovdqu32,vmovdqa32,vprord,vpsrld,vpternlogd test/hw/sweep-k/run.sh WORK 12`. 22,800
-vectors, 728 of them EVEX ModRM.mod = 01: `agree 19279, agree-fault 3508, SOUND-fault 13`. These
+vectors, 726 of them EVEX ModRM.mod = 01 (344 at address size 64, 382 at 32;
+`python3 -I test/disp8n/evex_mod_count.py WORK/runner.in`, output
+`doc/evidence/disp8n/sweepk-evex-mod.out`): `agree 19279, agree-fault 3508, SOUND-fault 13`. These
 are the same counts as the base run's cases of those shapes in `cmp.jsonl.gz`, and the 13 are the
 same case names, all triaged I-300 (address size 32 crossing 2^32).
 

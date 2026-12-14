@@ -1,0 +1,9 @@
+EVEX cases 22400
+address size 32 mod 00: 3673
+address size 32 mod 01: 382
+address size 32 mod 10: 4345
+address size 64 mod 00: 3641
+address size 64 mod 01: 344
+address size 64 mod 10: 4415
+address size 64 mod 11: 5600
+mod 01 total: 726
