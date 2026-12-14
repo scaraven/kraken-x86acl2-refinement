@@ -1,5 +1,13 @@
 # Extending the refinement to groups A, B and C: design brief
 
+This document was written with Claude (Anthropic) under the direction of the repository's author;
+see the [README](../../README.md).
+
+**Historical record of extension round 1.** The design decisions this brief made that still hold
+are stated in [DESIGN.md](../DESIGN.md) §10, and its open decisions (§7) are resolved in DESIGN
+§8; the results of every round are in [RESULTS.md](../RESULTS.md). §5.1 ("Shared files") still
+governs how stages edit the shared Lean files.
+
 Status: **implemented** (2026-12-09, main `047a615`). Stages E0-E15 and EL have landed: 208 of
 the 216 planned forms are proved, and every one of the other 8, and every exclusion, has its
 reason in §5.1 ("Final coverage"). §1-§4 and §6-§7 are the design as written before the stages
@@ -12,7 +20,7 @@ planned forms this round left (the 4 `bts` forms, after lean-sail's fix for I-8,
 `vpaddd`/`mulx` with a memory source), 210 of the 269 residue cells and all 94 addressing-mode
 variants of §1.7, and forms of operations that only upstream Kraken has (§1.6, group E). Its last
 section, "Round 2 summary", has the totals and what is still not done. This file is unchanged
-apart from such pointers.
+apart from such pointers, the header above and a few status corrections.
 
 Paths: `Sem` = `.lake/packages/Kraken/Kraken/X64/Semantics.lean`, `Syn` = `.../X64/Syntax.lean`
 (Kraken fork `6930e39c`); `Out/` = `vendor/x86isa/Out/`; `KR/` = `KrakenRefinement/`. "By reading"

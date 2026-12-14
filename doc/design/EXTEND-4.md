@@ -1,6 +1,14 @@
 # Extension round 4
 
-Each stage of round 4 has its own "as landed" section below, written by that stage.
+This document was written with Claude (Anthropic) under the direction of the repository's author;
+see the [README](../../README.md).
+
+**Historical record of extension round 4** (2026-12-10 to 2026-12-11, integration branch
+`r4-int`): stages U1, F, S, P1, P2, P5, P4 and P3. Each stage has its own "as landed" section,
+written by that stage, and the last section, "Round 4 as integrated", has the totals, the
+statement changes and every stage's not-done items. The design decisions of the round are stated
+in [DESIGN.md](../DESIGN.md) §10 and §8 (D-K (c), D-L and D-Q superseded); the round's results in
+[RESULTS.md](../RESULTS.md).
 
 Paths: `KR/` = `KrakenRefinement/`, `Out/` = `vendor/x86isa/Out/`, `RUN` = the stage's scratch
 directory, which is not in the repository. The logs quoted below are in it.
@@ -336,22 +344,6 @@ The ACL2 build itself is not part of the script's default path; `BUILD_ACL2=1` r
 build commands of PROVENANCE. The run did not exercise that path. The stage built ACL2 once by
 hand with exactly those commands (`RUN/logs/acl2-make.log`, `cert.log`).
 
-### Docs outside this stage's sections that are stale (for the coordinator)
-
-CONTEXT limits this stage's DESIGN/README edits to §4.4, §7 I-3 and its own bullet. These
-sentences elsewhere now disagree with the model:
-
-* DESIGN.md:24 (pins table): the model is still "ACL2 `78cd95e` → translator (**uncommitted**,
-  §4.4)" with input sha256 `68e4d98b…`; now ACL2 `7b6e9d0703`, `vendor/translator/`, input
-  `5bffcc0e…`.
-* DESIGN.md:321: "76 modules in `Out/`"; now 77 (`ls vendor/x86isa/Out | wc -l`).
-* DESIGN.md:504: PSHUFB "x86isa model-errors (REGEN item 18)"; it still model-errors, but
-  because ACL2 has no PSHUFB ("Opcode Unimplemented"), not because of item 18.
-* README.md:477: lists legacy three-byte-opcode instructions among those the model does not
-  implement; MOVBE, ADCX and ADOX now execute.
-* Round 4 exceptions to statement byte-identity: the 27 statements that gain `.Mode_64bit`
-  ("What the port touched") are a third kind, besides CONTEXT's (a) and (b).
-
 ### Not done
 
 * No new forms were proved (adcx/adox are stage P5).
@@ -360,8 +352,8 @@ sentences elsewhere now disagree with the model:
   Lean theorem that MOVBE takes no error arm. Proving one means evaluating
   `first_three_byte_opcode_execute` on concrete bytes in the kernel or symbolically through the
   fetch and ModRM lemmas, roughly the cost of one P5 `adcx` front lemma.
-* Nothing was reported upstream: neither the MOVMSKPD/S fix nor anything else (the user's
-  decision).
+* Nothing was reported upstream in this stage: neither the MOVMSKPD/S fix nor anything else (the
+  user's decision). (On 2026-12-11 I-110, I-111 and I-160 were filed; README "Bugs found".)
 * The ACL2 image was built with SBCL 2.6.11 (`~/.local/sbcl`), the Lisp of the existing image,
   not `/usr/bin/sbcl` 2.2.9 as the task text says.
 
@@ -808,19 +800,10 @@ Linux's. The CR4 bits read only off the proved paths (UMIP, FSGSBASE, DE, PCE, S
 PKE, PCIDE, which nobody reads) stay 0: a user process cannot read CR4, so their values would be
 inferred rather than measured, and none of them changes a step of a proved form.
 
-### Docs outside this stage's sections that are stale (for the coordinator)
+### Files that keep the old pin
 
-* README.md "Bugs found" table, row I-131: still says OPEN; it is closed (DESIGN §7). I-160 has no
-  row. README.md round-3 bullet (lines 295-297): "decision needed: I-131 ... `R` pins both to 0",
-  now historical.
-* doc/DESIGN.md §5.5/§5.6 cite the SATISFIABILITY / SATISFIABILITY-2 lockstep runs as evidence
-  for the frozen `R`; those runs used the round-3 pin (CR4 = `0x620`, XCR0 unchecked;
-  `doc/evidence/SATISFIABILITY-2.md:44`) and were not repeated. §3.3 now says so; §5.5/§5.6 need
-  the same sentence (`Lockstep3`'s `buildσ` uses the current `userState` and is in the gate).
-* doc/design/EXTEND-3.md (lines 103-106, 1302-1305, 1389, 1448-1451) and EXTEND-ABC.md (lines
-  1107-1114) mention `osxsave_gap` / CR4 = 0x620 as current; historical text, left unchanged.
 * `satisfiability/` (round-1/2 harness, not built by the gate) hard-codes CR4 = 0x620 in its
-  `UserMode64` checker (`XDriver.lean:140`, `Lockstep.lean:201, 1013`); outside this stage's files.
+  `UserMode64` checker (`XDriver.lean:140`, `Lockstep.lean:201, 1013`).
 * `test/ModelSmoke.lean` and `test/hw/r4-U1/ModelRaw.lean` build their own start state
   (`initialise_64_bit_mode`, CR4 |= 0x600): unaffected and still valid (the model ignores
   OSXSAVE/XCR0 on their paths).
@@ -998,8 +981,9 @@ it). These are (cell, mode) variants of the 4 memory cells above, not new §1.7 
 - Witnesses step one encoding per cell: `push imm` is stepped as `6A ib` at W64 and `66 68 iw` at
   W16; the `68 id` (W64) and `66 6A ib` (W16, including 0xff80..0xffff) encodings are covered by
   the proof and the hardware rows, and their bytes by `p1Image_check`, but not by a stepped witness.
-- Stale texts of other stages, left for the coordinator: EXTEND-3 "Known gaps" and T3 "Not done"
-  still list these 6 cells as gaps. (The module docstring of `Ext/T3.lean` is updated here.)
+- EXTEND-3 "Known gaps" and T3 "Not done" list these 6 cells as gaps; both now carry a pointer
+  to this stage. (The module docstring of `Ext/T3.lean` is updated here.)
+
 ## Stage P2 as landed (`btc [m], r` at address size 64)
 
 **Scope.** `btc [b + ix + e], r` (`0F BB /r`, a memory destination with a register bit offset)
@@ -1139,14 +1123,6 @@ rule by `test/hw/r4-P2/wit/w.py`, with output in `w.out`.
   classifier rejects them.
 - I-110 itself is not fixed. Fixing it is a model change, which belongs to stages U1 and P4.
 
-**Left for the coordinator.** Present-tense text outside this stage's doc remit still says
-`btc [m], r` is unproved or in no set:
-- `README.md`, issue table row I-110: "`btc [m], r` is in no set";
-- `doc/DESIGN.md` §4.3 "Encoder arms for unproved forms" (lines 1306-1307): the `btc [m], r` arm
-  "stays outside every set";
-- `doc/DESIGN.md` §7 I-110: "`btc [m], r` is not proved ... and stays out of every set";
-- `doc/PORT-KRAKEN-MAIN.md:46`: "the forms still named in `not_extX_upstream_ops` (among them
-  `btc [m], r` ...)".
 After P2, `btc [m], r` at address size 64, widths 16, 32 and 64, with a register base is in
 `S_A`; the forms still excluded are address size 32 (I-111), no or `rip` base, 8 bits and a
 memory offset.
@@ -1775,18 +1751,6 @@ above), added 288.
   narrowed guards state this), and the high-byte rotates `ah`..`bh` (the decode lemmas cover the
   low bytes only).
 * **Upstream:** the I-200/I-201 texts are not posted.
-* **Docs outside this stage's sections that are now stale (for the coordinator):**
-  * README "The extended instruction set", Coverage bullet: "Excluded on purpose because the model
-    is wrong there: 8- and 16-bit rotates … (I-6) and the ymm stores … (I-7)";
-  * README "Bugs found", rows I-6 and I-7 ("status"), and rows for I-200 / I-201 are not added;
-  * README Round 4, stage U1 bullet: "Issues I-1b, I-6, I-7, … are unchanged at ACL2 master"
-    (true of U1's model; P4 fixed I-6 and I-7);
-  * EXTEND-ABC §1.7 and §3.3/§3.5, EXTEND-2 "Stage S4 as landed": the exclusions are described as
-    current;
-  * DESIGN §7, the entries I-6 and I-7 (they name `store_ignores_upper`, `i7_store_step` and the
-    exactness lemmas, now removed), and the decision rows D-L and D-Q (static exclusion);
-  * `doc/evidence/hw-model.md`: presents I-6 as the only live model mismatch and the old counts of
-    the six suites above.
 
 ## Stage P3 as landed (memory operands of the hand-written instructions)
 
@@ -2184,32 +2148,6 @@ and the reconciliation notes marked "Integration note" or "Round 4" in the other
 | P3 | merge `7869f07` (P3 was based on `285a812`) | conflicts only in the root `KrakenRefinement.lean`, `README.md`, this file and `Axioms.lean`, resolved by union. No Lean change was needed: P3's memory path does not go through the proofs P4 changed |
 | docs | this commit | the reconciliation listed in the next subsection; no `.lean` file changed |
 
-### Reconciliation of the stages' "for the coordinator" lists
-
-Every item of the lists in U1, S, P1, P2 and P4 was checked against the code before any text
-changed. Historical text is kept; a short note marks what round 4 changed.
-- README: the issue table rows for I-6, I-7, I-110, I-130 and I-131; new rows for I-160, I-200
-  and I-201; the round-3 I-131 and U2 bullets; the Coverage bullet; the U1 bullet; Model scope;
-  Trusted base; a paragraph on the pinned state under the headline; a summary at the top of
-  "Round 4".
-- DESIGN:
-  - the pins table (model provenance), the status line and the module count (77);
-  - the PSHUFB row of §2.3;
-  - §3.8 (ADX and P3's memory cells in the feature assumptions), §4.3 (the `btc [m], r` arm) and
-    §4.4 (ADX among the assumed features);
-  - §5.5/§5.6 (those runs used the round-3 pin), §6.6 (a row EXT-4) and §6.8 (the removed I-6/I-7
-    lemmas);
-  - §7: I-6, I-7, I-110 and I-130 updated; new entries I-140, I-200 and I-201;
-  - §8: D-L and D-Q superseded.
-- EXTEND-3, EXTEND-ABC, EXTEND-2 and PORT-KRAKEN-MAIN: "(proved in round 4, EXTEND-4 Stage X)"
-  notes where they call a form unproved or excluded.
-- `doc/evidence/hw-model.md`: an update block. Its main run was made on the model before the I-6
-  fix and not repeated after it.
-- The Lean docstrings named in the lists were already current at `7869f07` and are unchanged:
-  `Ext/T3.lean` (P1 updated it), `Ext/T4BtcM.lean` (P2) and `Features/Defs.lean` (S).
-- DESIGN's PSHUFB row (U1's item "DESIGN.md:504") got a note only: PSHUFB still model-errors,
-  now because ACL2 has no PSHUFB. DESIGN §4.4 had already been updated by U1 and P4.
-
 ### Statement changes against round 3
 
 Command: `python3 -I RUN/tools/stmtdiff.py . 6b9744c HEAD`, stage U1's tool, which compares every
@@ -2337,10 +2275,10 @@ The build was cached, so the gate took a few minutes.
   Zen 4 only. No CPU-feature value was checked on hardware (F).
 - **I-160** stays open. The model raises no OSXSAVE/XCR0 #UD; `xstepM` inherits that for the VEX
   forms the model executes. It is harmless under the pin.
-- **Upstream reports** are drafted and not posted, by user decision:
-  - I-200 and I-201 (the fixes for sail-x86-from-acl2#8 and #9);
+- **Upstream reports** were drafted and not posted during the round, by user decision:
+  - I-200 and I-201 (the fixes for sail-x86-from-acl2#8 and #9): still not posted;
   - the MOVMSKPD/S fix ACL2 master made (U1);
-  - I-160 (not filed).
+  - I-160: filed after the round, on 2026-12-11, as acl2/acl2#2127.
 - **Address size 16** is out everywhere; Kraken has no encoding for it.
 - **Address size 32** is not proved for:
   - P3's 31 cells (encodable, and the G-enc rows agree; about a day of work);

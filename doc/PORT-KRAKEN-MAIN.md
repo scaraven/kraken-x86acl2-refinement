@@ -1,5 +1,11 @@
 # Port to upstream Kraken (December 2026)
 
+This document was written with Claude (Anthropic) under the direction of the repository's author;
+see the [README](../README.md).
+
+**Historical record of the port** (2026-12-09). The decision to target upstream Kraken and its
+consequences are stated in [DESIGN.md](DESIGN.md) §6.2 and §10.1.
+
 From `kevaundray/kraken@6930e39c` (leanVM's fork) to
 [`scaraven/kraken@f714b538`](https://github.com/scaraven/kraken/tree/f714b538699bffc53d9952dba293f700835dab68):
 AeneasVerif/kraken `main` 5b3a3cbd plus PR #274, branch `refinement/main-plus-274`. Lean stays at

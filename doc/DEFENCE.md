@@ -1,5 +1,13 @@
 # Defence: design document for the Kraken ↔ x86isa refinement (round 0)
 
+This document was written with Claude (Anthropic) under the direction of the repository's author;
+see the [README](../README.md).
+
+**Historical record.** This is the reviewer-facing defence of the first version of
+[DESIGN.md](DESIGN.md), with the amendments of its three review rounds. Paths below are those of
+the machine it was written on. DESIGN.md states the design as it now stands; its decision log
+(§8.1) lists every change made after it.
+
 Artifact: `/home/devops/riscv-fuzz/kraken-refinement/doc/DESIGN.md` (new, uncommitted). No Lean
 was compiled; every Lean block in the design is marked "sketch, not compiled". Nothing outside
 `doc/` and this file was edited (the fork files in `doc/evidence/fork/` are read-only copies fetched with

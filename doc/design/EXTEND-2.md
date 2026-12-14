@@ -1,5 +1,12 @@
 # Extension round 2: stages as landed
 
+This document was written with Claude (Anthropic) under the direction of the repository's author;
+see the [README](../../README.md).
+
+**Historical record of extension round 2** (2026-12-09). Its design decisions are stated in
+[DESIGN.md](../DESIGN.md) §10 and §8; its results, with those of the other rounds, in
+[RESULTS.md](../RESULTS.md).
+
 Round 1 (groups A, B, C) is recorded in [EXTEND-ABC.md](EXTEND-ABC.md). Its §1.7 defines the
 form space, says how cells are counted and lists the residue this round draws on; its §5.3
 records each round-1 stage as landed. This file holds the same record for round 2: one section

@@ -1,5 +1,12 @@
 # Extension round 3
 
+This document was written with Claude (Anthropic) under the direction of the repository's author;
+see the [README](../../README.md).
+
+**Historical record of extension round 3** (2026-12-09 to 2026-12-10). Its design decisions,
+D-K to D-R among them, are stated in [DESIGN.md](../DESIGN.md) §10 and §8; its results in
+[RESULTS.md](../RESULTS.md).
+
 Round 3 works through the Not-done table of [EXTEND-2.md](EXTEND-2.md) ("Round 2 summary"). The
 first section below states the round as integrated; then each stage has its own "as landed"
 section, written by the stage.
@@ -1463,15 +1470,6 @@ the gap in Lean. This departs from task Design item 2 ("modelled or not intercep
 the fault under the existing pin would make the 20 cells unprovable, and the pin is part of an
 existing statement. Options: accept (D-K (a) extended), prove the cells under a separate pin with
 OSXSAVE = 1 and XCR0 = 0xE7 (about a day), or stop intercepting VEX/EVEX.
-
-### Notes for the coordinator
-
-- `doc/evidence/genc.md` (outside this stage's file list) has no U2 rows yet: the U2 G-enc result
-  is `test/genc/u2/check.out` (2,009 rows, 2,000 agree with both assemblers, 9 control rows).
-- `doc/design/EXTEND-ABC.md` (outside this stage's file list) says at lines 66 and 1092 "The model
-  has no XCR0 register". The model's `Register` inductive has none, but the state holds XCR0 as
-  `ctrs[16]` (ACL2 x86isa `*XCR0*` = 16), which no handler reads (I-131). Suggested wording at
-  landing: "no XCR0 in `Register`; it is `ctrs[16]`, which no handler reads".
 
 ### Not done
 
