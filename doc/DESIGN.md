@@ -490,7 +490,7 @@ single definition replaces both (A-5).
 - **Data directives** (accepted choice 3) are unconstrained by R. Rodata reaches R only
   through `dmem`. leanVM places it there through `Xmss.rc_data`
   (leanVM's `NativeRustcX64/Rodata.lean`) and the `GotAt` facts (leanVM's
-  `formal/elf/Elf/X64/Got.lean`).
+  `Elf/X64/Got.lean`).
 
 ### 3.3 `UserMode64` and `userInit` (reviews C-4, C-9)
 

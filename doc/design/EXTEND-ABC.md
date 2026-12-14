@@ -3,14 +3,14 @@
 This document was written with Claude (Anthropic) under the direction of the repository's author;
 see the [README](../../README.md).
 
-**Historical record of extension round 1.** The design decisions this brief made that still hold
-are stated in [DESIGN.md](../DESIGN.md) §10, and its open decisions (§7) are resolved in DESIGN
-§8; the results of every round are in [RESULTS.md](../RESULTS.md). §5.1 ("Shared files") still
-governs how stages edit the shared Lean files.
+**Historical record of extension round 1, condensed.** The design decisions this brief made that
+still hold are stated in [DESIGN.md](../DESIGN.md) §10, and its open decisions (§7) are resolved
+in DESIGN §8; the results of every round are in [RESULTS.md](../RESULTS.md). §5.1 ("Shared
+files") still governs how stages edit the shared Lean files.
 
 Status: **implemented** (2026-12-09, main `047a615`). Stages E0-E15 and EL have landed: 208 of
 the 216 planned forms are proved, and every one of the other 8, and every exclusion, has its
-reason in §5.1 ("Final coverage"). §1-§4 and §6-§7 are the design as written before the stages
+reason in §5.1 ("Final coverage"). §1-§4 and §6-§7 were the design as written before the stages
 ran (2026-12-08, base `5c984b0`; the pilot `neg r64`, §5.2, and the compile checks, §2.5, were
 run outside the repository); where a stage departed from it, its section in §5.3 ("Stages as
 landed") says so.
@@ -19,14 +19,21 @@ landed") says so.
 planned forms this round left (the 4 `bts` forms, after lean-sail's fix for I-8, and
 `vpaddd`/`mulx` with a memory source), 210 of the 269 residue cells and all 94 addressing-mode
 variants of §1.7, and forms of operations that only upstream Kraken has (§1.6, group E). Its last
-section, "Round 2 summary", has the totals and what is still not done. This file is unchanged
-apart from such pointers, the header above, a few status corrections, and the E1 witness
-paragraph of "Stage E1 as landed" (moved here from DESIGN §6.8).
+section, "Round 2 summary", has the totals and what is still not done.
+
+**What this condensed version keeps** (2026-12-14): every section number and heading that the
+repository cites, the §1 tables and row ids, the §2.3 hypotheses and non-vacuity items, the
+shared-file rule, the final coverage, the pilot measurement, and per stage what was proved, its
+measurements, hardware and G-enc results and what it left open. It drops the plan text for
+finished work (the exact Lean of §2.1-§2.2, the option analyses whose decisions are in DESIGN §8
+and §10, the per-stage estimate table, the testing plan's per-family instructions) and the
+proof-by-proof walkthroughs of the stage records (the lemma names are in the Lean files named).
+The full text is `git show 3fa7e28:doc/design/EXTEND-ABC.md`.
 
 Paths: `Sem` = `.lake/packages/Kraken/Kraken/X64/Semantics.lean`, `Syn` = `.../X64/Syntax.lean`
 (Kraken fork `6930e39c`); `Out/` = `vendor/x86isa/Out/`; `KR/` = `KrakenRefinement/`. "By reading"
-means that we compared the source text by hand and have no proof or test yet. Every such claim
-becomes a proof obligation in the stage that owns the form (§5).
+means that we compared the source text by hand and had no proof or test yet; every such claim
+became a proof obligation in the stage that owned the form (§5).
 
 ## 0. Conclusions
 
@@ -44,99 +51,28 @@ model findings: I-7 (confirmed on hardware), I-8 (`bts`), I-9 (misaligned `movap
 complete in the model; no exclusion needed). No `RefinementFor` hypothesis was added and no
 existing statement changed. The conclusions below are the plan's.
 
-1. **The forms.** The plan covers **216 planned forms**. A form is one `InstrSimFor` predicate,
-   as in `KR/Sim/Forms/*`. Of these, 135 are in A, 62 in B and 19 in C (§1.5).
-   - A splits into 86 tier-1 scalar forms (69 for new operations, A-1..A-11, and 17 for the
-     32/64-bit register forms of already-covered operations, A-16), 33 tier-2 forms (8- and
-     16-bit register widths, A-12/A-13) and 16 SSE-integer forms.
-   - **The 216 are a chosen subset, not all of A+B+C.** Selection rule: every register form
-     at W32 and W64 of every A/B/C operation, except `movzx r64←r8` and `movzx r64←r16`
-     (compilers write the r32 form `movzbl`/`movzwl`, which zero-extends to 64 bits; §1.7); the forms that leanXMSS-style compiler output
-     uses (memory source for adc/sbb, movsx loads, `jmp`/`call` through memory); W8/W16 register
-     forms of the seven common ALU operations and four unary operations; rep strings at every
-     width; address size 32 for the existing memory predicates; and VEX/SSE at xmm and ymm.
-     The form space of the same operations has **269 further cells** (at address size 64),
-     mostly memory destinations and narrow widths. A second axis, the **addressing mode**
-     (base+disp, base+index·scale+disp, rip-relative, base-less), adds **94 mode variants** of
-     proved or planned memory cells that no predicate admits, among them
-     `mov (%rdi,%rcx,4), %eax` (§1.7, "Addressing modes"). §1.7 lists both residues per
-     operation with a reason and a count; open decision D-P (§7) asks whether to plan any of
-     them now.
-   - The vendored model dispatches every one of the 216 forms to a real semantic function. None
-     of them reaches `x86_model_error` or the three-byte stub.
-   - By reading, every one has the same results and flags as Kraken, or Kraken's undefined set
-     contains the model's. There are two exceptions, both model defects, and both are excluded
-     statically: the 8- and 16-bit rotates, where I-6 makes the refinement false for some counts
-     (§3.3), and the two **ymm stores** `vmovups`/`vmovdqu [m256], ymm`, where the model stores
-     only the low 128 bits and zeroes the upper 16 bytes (new issue **I-7**, §3.5). The
-     ymm stores are not counted in the 216.
-2. **Corrections to the provisional grouping** (`CONTEXT.md`):
-   - (a) **C needs no change to R.** The model's VEX path never reads CR4.OSXSAVE or XCR0
-     (§4.1; the state holds XCR0 as `ctrs[16]`, correction of round 3). C is "needs VEX encoder
-     code", not "needs a new pin".
-   - (b) `rcl`/`rcr` at 32 and 64 bits move from B to A. The undefined OF uses the existing
-     ∀-instantiation pattern, and these widths are outside I-6 (§1.1 A-5).
-   - (c) `rcl`/`rcr` at 8 and 16 bits join I-6 in B (`Out/RotatesSpec.lean:36-62, 64-91,
-     296-323`).
-   - (d) `mulx` is a scalar `Operation` (`Syn:218`), but it is VEX-encoded, so it goes with C for
-     the encoder work.
-   - (e) The SSE-integer forms are A in semantics. They need the same new encoder branch as C,
-     because the encoder rejects every `.avx` instruction (`KR/Encoder/Core.lean:561`).
-   - (f) `vpaddd` at xmm and ymm is C; at zmm it is D, because EVEX dispatch has no instructions.
-     `vmovups` and `vmovdqu` at zmm are D for the same reason.
-   - (g) `nop n`, `dec`, `jmp r/m64` and `call [mem]` are A.
-   - (h) `vmovups`/`vmovdqu [m256], ymm` leave C: the model's ymm store is wrong (I-7, §3.5).
-3. **Statement.**
-   - Add `S_A`, `S_B` and `S_ext := S_xmss3a20 ∨ S_A ∨ S_B` under the unchanged `Enc.enc`.
-   - Add `S_C` and `S_extX := S_ext ∨ S_sse ∨ S_C` under a separate encoder `Enc.encX`, which
-     adds VEX and SSE. The encoder decision is D-N (§2.4).
-   - Add `refinementFor_mono` and `refinementSigFor_mono`.
-   - Add `headline_ext : RefinementFor Enc.enc S_ext` and, in the last stage,
-     `headline_extX : RefinementFor Enc.encX S_extX`. Also add derivations of the existing
-     headlines from them.
-   - The step from the `Enc.enc` results to `Enc.encX` must cover **mixed programs** (scalar
-     and VEX instructions in one `Host.prog`), where `Encodable Enc.enc` is false. §2.4 gives
-     the two transfer lemmas with exact statements: `refinementFor_enc_restrict` (proved in a
-     scratch file, 39 lines with its statement) and `instrSim_transfer` (stated and compiled; its proof is a Host
-     substitution, unproved, the first deliverable of stage E9).
-   - **The step1 route** (`RefinementStep1For`, the form leanVM's `Spec` and `compose/` use,
-     `KR/Headline/Step1.lean:45`). `headline_ext_step1 : RefinementStep1For Enc.enc S_ext` is a
-     one-liner from E0, but its `StackDiscipline` premise requires `rspKind i ≠ .other`
-     (`KR/Lift/Step1.lean:58-61`), and `rspKind` (`KR/Lift/Kinds.lean:60-82`) says `other` for
-     `mul`, `imul1`, `mulx`, `rcl`, `rcr`, `movs`, `stos`, `jmp` through a register or memory and
-     every `.avx` instruction: **85 of the 216 forms**. A program containing one of them gets no
-     step1 or `ret` result from that one-liner. Stage **EL** (§2.6, §5.1) adds a parallel
-     classifier `rspKindX` and discipline `StackDisciplineX` in new files, with
-     `stackDisciplineX_of : StackDiscipline p → StackDisciplineX p` (proved in scratch) and
-     `headline_ext_step1X`/`headline_ext_retX`; the old step1 headlines stay derivable. An
-     indirect `jmp` is admitted only directly after a push, pop or small `rsp` access (the
-     `pop; jmp *%reg` tail-call shape), the cheapest sound rule; jump-table `jmp`s and the
-     `add $n, %rsp; jmp *%reg` tail call stay outside the step1 route. Open decision **D-R**.
-   - Add no new hypothesis to `RefinementFor`. The I-6 and I-7 restrictions are part of
-     `S_B`/`S_C`, not hypotheses (§2, §3.3, §3.5). `StackDisciplineX` replaces, and is implied
-     by, the existing `StackDiscipline` premise (§2.6).
-   - Existing files stay byte-identical. The only exception is the root import list
-     `KrakenRefinement.lean` (§2.4). This holds under D-N (a) only if `instrSim_transfer` is
-     proved; if it is not, the fallback D-N (b) edits `Enc.encodeAt` in place, which changes a
-     constituent of every existing statement (§2.4).
-   - The §2 statements, the mono lemmas, `headline_ext`, `headline_ext_sig`, the derivations and
-     both transfer statements were compile-checked in a scratch file (§2.5); the E0 shape of
-     `S_ext` and the step1 statements of §2.6 in a second one.
-4. **I-6 default:** option (i), static exclusion. It admits 8- and 16-bit rotates only with a
-   literal immediate whose masked count is at most the rotation width, and admits no `%cl` form.
-   Option (ii) changes the shape of `RefinementFor`. Option (iii) adds a trusted edit and
-   re-opens proved 32- and 64-bit rotate proofs (§3.3).
-5. **D-H:** re-open it and include address size 32 (B-3). The encoder already has the 0x67 path
-   (`memMod`, `KR/Encoder/Core.lean:185-215`; 0x67 at `:188`), and Kraken's count-0
-   `undefined` is harmless under ∀ (§3.1, §3.4).
-6. **Cost.** The measured pilot `neg r64` (model run plus `InstrSimFor`) took 1.6 CPU-s, 1.75 GB
-   peak RSS and 155 counted lines (§5.2). By extrapolation, the 216 planned forms would take
-   about 23,600-34,600 lines and 4-21 CPU-min of elaboration, in twelve stages E0-E10 and EL
-   (§5). (As run: eighteen stages, E11-E15 added after E8 and E10 landed partially, §5.1.)
-   This is the cost of the planned subset, not of all of A+B+C (§1.7).
-7. **C as a statement-change stage.** No, because there is no statement change. An optional,
-   separate stage D-K could make R's CR4 pin faithful for VEX, which on hardware needs
-   OSXSAVE = 1. The recommended default is not to do it now. The gap is documented in §4.3.
+The plan's conclusions, in brief (the decisions are DESIGN §8 and §10):
+1. **Forms.** 216 planned forms, one `InstrSimFor` predicate each: 135 in A (86 tier-1 scalar,
+   of which 17 are A-16; 33 tier-2 at W8/W16; 16 SSE integer), 62 in B, 19 in C. They are a
+   chosen subset (every register form at W32/W64 of every A/B/C operation except `movzx r64←r8`
+   and `movzx r64←r16`, plus the forms leanXMSS-style output uses); the same operations have
+   **269 further cells** at address size 64 and **94 addressing-mode variants** (§1.7). Every
+   planned form dispatches to a real model function. Two model defects were excluded
+   statically: the 8/16-bit rotates (I-6, §3.3) and the two ymm stores (I-7, §3.5; not counted in
+   the 216).
+2. **Corrections to the provisional grouping:** C needs no change to R (§4.1); `rcl`/`rcr` at
+   32/64 bits move to A, at 8/16 bits join I-6 in B; `mulx` goes with C for the encoder; SSE
+   integer is A in semantics but needs C's encoder branch (`KR/Encoder/Core.lean:561`); `vpaddd`,
+   `vmovups`, `vmovdqu` at zmm are D; `nop n`, `dec`, `jmp r/m64`, `call [mem]` are A; the ymm
+   stores leave C (I-7).
+3. **Statement:** `S_ext := S_xmss3a20 ∨ S_A ∨ S_B` under `Enc.enc`, `S_extX := S_ext ∨ S_sse ∨
+   S_C` under a separate `Enc.encX` (D-N), the mono lemmas, the derived old headlines, the step1
+   route through a parallel classifier (EL, D-R), no new hypothesis, existing files
+   byte-identical except the root import list.
+4. **I-6:** static exclusion (D-L (i)). 5. **D-H:** include address size 32 (B-3).
+6. **Cost:** pilot `neg r64` 1.6 CPU-s, 1.75 GB, 155 lines (§5.2); extrapolated 23,600-34,600
+   lines and 4-21 CPU-min in twelve stages (as run: eighteen, §5.1).
+7. **C** needs no statement change; D-K (R's CR4 pin) was left open (§4.3).
 
 ## 1. Form-level inventory
 
@@ -413,38 +349,10 @@ too.
 
 ### 2.1 New predicates (exact Lean)
 
-These definitions go in new files only (§5.1). Each `S_<batch>` is a disjunction of the batch's
-form predicates, as `S_xmss` is (`KR/Sim/Xmss.lean:24`). Each has a Boolean classifier and a
-soundness lemma (`<batch>B`, `<batch>B_sound`), as `KR/Sim/Forms/*/Classify.lean` has.
-
-```lean
--- KR/Ext/Set.lean
-/-- Group A, scalar forms (EXTEND-ABC §1.1–1.2). The 16 SSE forms of A (§1.3) are not here:
-they need `Enc.encX` and are in `S_sse`. -/
-def S_A (i : Instr) : Prop :=
-  S_aluCarry i ∨ S_reg32 i ∨ S_unary2 i ∨ S_shift2 i ∨ S_extMisc i ∨ S_narrow i
-/-- Group B: string operations, narrow rotates at safe literal counts, address size 32. -/
-def S_B (i : Instr) : Prop := S_string i ∨ S_rot816 i ∨ S_addr32 i
-/-- Every proved scalar form, under the unchanged encoder `Enc.enc`. -/
-def S_ext (i : Instr) : Prop := S_xmss3a20 i ∨ S_A i ∨ S_B i
-
-theorem instrSim_ext : InstrSimFor Enc.enc S_ext :=
-  instrSim_or instrSim_xmss3a20 (instrSim_or instrSim_A instrSim_B)
-
--- KR/Ext/SetX.lean (stage E10; encoder `Enc.encX`, §2.4)
-/-- Group C: VEX-encoded forms, including `mulx`; no ymm store (I-7); no change to `R`. -/
-def S_C (i : Instr) : Prop := S_vexMove i ∨ S_vzero i ∨ S_vpadd i ∨ S_mulx i
-/-- Every proved form, including legacy SSE (A-14/15, `S_sse`) and VEX (C). -/
-def S_extX (i : Instr) : Prop := S_ext i ∨ S_sse i ∨ S_C i
-```
-
-`∨` associates to the right, so `S_ext i` unfolds to `S_xmss3a20 i ∨ (S_A i ∨ S_B i)`, and the
-`instrSim_or` nesting above follows that. `instrSim_or : InstrSimFor E S → InstrSimFor E T →
-InstrSimFor E (fun i => S i ∨ T i)` (`KR/Glue/Reduction.lean:152`).
-
-A batch may land before all of its forms are proved. Until then its predicate is the disjunction
-of the forms proved so far; a batch predicate never contains a `False` placeholder for an unproved
-form.
+These definitions are in new files only (§5.1). Each `S_<batch>` is a disjunction of the
+batch's form predicates, as `S_xmss` is (`KR/Sim/Xmss.lean:24`), with a Boolean classifier and a
+soundness lemma (`<batch>B`, `<batch>B_sound`). The text is in `KR/Ext/Set.lean`,
+`KR/Ext/SetX.lean` and the batch files `KR/Sim/Forms/*.lean`.
 
 **The E0 shape as landed (stage E0, superseding rounds 2-3).** Rounds 2-3 planned
 `S_ext i := S_xmss3a20 i` at E0, with E1 creating `S_A` and E5 creating `S_B`. That does not
@@ -478,60 +386,13 @@ block of this section without the `False`. A stage embeds its batch in `S_ext` w
 
 ### 2.2 Monotonicity and the derived headlines
 
-```lean
--- KR/Ext/Mono.lean
-/-- `RefinementFor` is antitone in the instruction set. -/
-theorem refinementFor_mono {E : Encoder} {S T : Instr → Prop} (hST : ∀ i, S i → T i)
-    (h : RefinementFor E T) : RefinementFor E S :=
-  fun hints s σ post hp he hR hev => h hints s σ post (progIn_mono hST hp) he hR hev
-
-/-- `RefinementSigFor` is antitone in the instruction set. -/
-theorem refinementSigFor_mono {W : Nat} {E : Encoder} {S T : Instr → Prop}
-    (hST : ∀ i, S i → T i) (h : RefinementSigFor W E T) : RefinementSigFor W E S :=
-  fun hints s σ post env hp he hR henv hev =>
-    h hints s σ post env (progIn_mono hST hp) he hR henv hev
-```
-
-Both proofs only reorder binders, and both elaborate as written (§2.5); the instance binders
-`[Host] [SailChoice]` are introduced automatically. `RefinementFor`'s only use of S is
-`ProgIn S Host.prog` (`KR/Statement/Main.lean:33-37`), and `progIn_mono` already exists
-(`KR/Programs3a20/Set.lean:29-30`). `RefinementSigFor` (`KR/Statement/RedZone.lean:124-129`) also
-uses S only through `ProgIn`.
-
-```lean
--- KR/HeadlineExt.lean
-theorem headline_ext : RefinementFor Enc.enc S_ext :=
-  refinement_of_stepSim Enc.enc S_ext (stepSim_of_instrSim instrSim_ext)
-theorem headline_ext_sig (W : Nat) : RefinementSigFor W Enc.enc S_ext :=
-  refinementSig_of_stepSim W Enc.enc S_ext (stepSim_of_instrSim instrSim_ext)
-/-- The campaign headline follows from the extended one. -/
-theorem headline_of_ext : RefinementFor Enc.enc S_xmss :=
-  refinementFor_mono (fun i h => xmss3a20_le_ext i (Or.inl h)) headline_ext
-theorem headline_990_of_ext : RefinementFor Enc.enc S_xmss3a20 :=
-  refinementFor_mono xmss3a20_le_ext headline_ext
-theorem headline_sig_of_ext (W : Nat) : RefinementSigFor W Enc.enc S_xmss :=
-  refinementSigFor_mono (fun i h => xmss3a20_le_ext i (Or.inl h)) (headline_ext_sig W)
-```
-
-These terms go through `xmss3a20_le_ext`, so they compile unchanged from E0 on. (The round-1
-compile check, §2.5, used the inline terms `Or.inl (Or.inl h)` against the post-E5 shape; those
-would change text between E0 and E1.)
-
-`refinement_of_stepSim` and `refinementSig_of_stepSim` take the encoder and the set explicitly
-(`KR/Statement/Main.lean:160`, `KR/Statement/RedZone.lean:352`), as in
-`KR/Programs3a20/Set.lean:39`.
-
-These are the proved relations between the old statements and the new one. The old `headline`
-(`KR/Headline.lean:74`) and `headline_990` (`KR/Headline990.lean`) are **not** re-proved through
-`headline_ext`. They stay as they are, and `headline_of_ext` and `headline_990_of_ext` sit beside
-them. A reviewer can therefore check that the extension strengthens the old result without any
-old proof changing. The same applies to the per-program corollaries (`headline_six`,
-`headline_<p>Host`, `headline_step1`, `headline_ret`, `headline_990_*`). Their `ProgIn S_xmss`
-discharges do not change. A program that uses new forms gets its own `ProgIn S_ext` theorem, by
-`decide +kernel` on the classifier as now. For the step1 forms (`headline_step1`,
-`headline_ret` and their 990 versions) the new headlines and the derivation are in §2.6; a
-program with new forms needs more than `ProgIn S_ext` there, because the stack discipline
-classifies instructions too.
+`KR/Ext/Mono.lean` proves `refinementFor_mono`, `refinementSigFor_mono` (and, from EL,
+`refinementStep1For_mono`): `RefinementFor` is antitone in the instruction set. The old
+`headline` (`KR/Headline.lean:74`) and `headline_990` are **not** re-proved through
+`headline_ext`; `headline_of_ext`, `headline_990_of_ext` and `headline_sig_of_ext` sit beside
+them, so a reviewer can check that the extension strengthens the old result without any old
+proof changing. A program that uses new forms gets its own `ProgIn S_ext` theorem, by
+`decide +kernel` on the classifier. The step1 forms are §2.6.
 
 ### 2.3 Hypotheses
 
@@ -580,119 +441,11 @@ form, decided statically by the classifier, and not a hypothesis. Under lean-spe
 
 ### 2.4 Byte-identity of existing files
 
-The rule is that every new definition and theorem goes in **new files**: `KR/Ext/` (including
-`KR/Ext/Lift/` for stage EL), `KR/Sim/Forms/<NewBatch>/`, `KR/Model/Forms/<NewBatch>/`, the new
-library files `KR/Model/Lib/Addr32.lean` (E5), `KR/Model/Lib/String.lean` and
-`KR/Sim/Lib/String.lean` (E6), `KR/Model/Lib/Zmm.lean` (E10), `KR/Glue/EncTransfer.lean` (E9),
-`KR/Encoder/Vex.lean` and `KR/HeadlineExt.lean`. New files may sit in existing directories; what
-is forbidden is modifying, deleting or renaming an existing file. The only exception is the root `KrakenRefinement.lean`, which gains
-import lines. A second exception, an edit to `KR/Encoder/Core.lean`, arises only under D-N's
-alternative (b) below.
-
-The encoder is the one place where an existing file might have to change. `Enc.enc` is used by
-every existing `InstrSimFor` proof, through `enc_*` lemmas that unfold `Enc.encodeAt` on scalar
-instructions, and `Enc.encodeAt` returns `none` on every `.avx` instruction
-(`KR/Encoder/Core.lean:561`) and on `mulx` (`:514`).
-
-**The mixed-program problem (round 1).** `InstrSimFor E S` quantifies over every `Host` and
-takes `Encodable E hints` for the whole program (`KR/Glue/Reduction.lean:72-77`;
-`Encodable`: every instruction of `Host.prog` encodes, `KR/Statement/Defs.lean:133-137`). For a
-program that mixes a scalar instruction with one VEX instruction, for example
-`Host.prog = [add rax, rbx; vmovdqu ymm0, [rdi]]`, `Encodable Enc.enc hints'` is false for every
-`hints'`. So the existing `InstrSimFor Enc.enc S_ext` cannot be applied at the `add` of that
-program, and it does not by itself give `InstrSimFor Enc.encX S_ext`. Mixed programs are exactly
-the programs `headline_extX` adds, so the transfer must handle them.
-
-**Option (a), the default: a separate encoder plus two transfer lemmas.**
-- Keep `Enc.enc` as it is, byte-identical.
-- Define `Enc.encX` in `KR/Encoder/Vex.lean` with `Hint := Enc.Hint × VexHint` (`VexHint`
-  holds the `vex2`/`vex3` choice, §4.4). On `.regular` instructions other than `mulx` it calls
-  `Enc.encode` with the first component; it adds `.avx` and `mulx`.
-- Prove `encExtX : EncExt Enc.enc Enc.encX IsVex` (below) with `down := Prod.fst`,
-  `up h := (h, default)`; `down_up` is `rfl`, and `agree` unfolds `Enc.encX` on non-VEX
-  instructions. `IsVex i` holds for `.avx` and for `mulx`.
-- Prove the two transfer lemmas, and derive
-  `instrSim_extX_scalar : InstrSimFor Enc.encX S_ext := instrSim_transfer encExtX hScalar instrSim_ext`,
-  where `hScalar : ∀ i, S_ext i → ¬ IsVex i` is a lemma proved per batch predicate: it ranges
-  over all `Instr`, so it is not a `decide`; each disjunct of `S_ext` fixes the constructor
-  (`.regular` with a non-`mulx` operation), and the proof is `rintro` plus `cases` per batch,
-  as `progIn` soundness lemmas are proved today.
-
-```lean
--- KR/Glue/EncTransfer.lean
-/-- `E'` extends `E`: outside the instructions `V`, `E'` emits what `E` emits, up to a hint map
-with a section. -/
-structure EncExt (E E' : Encoder) (V : Instr → Prop) where
-  down : E'.Hint → E.Hint
-  up : E.Hint → E'.Hint
-  down_up : ∀ h, down (up h) = h
-  agree : ∀ (L : Labels) (c : EncCtx E'.Hint) (i : Instr), ¬ V i →
-    E'.encode L c i = E.encode L ⟨c.addr, c.size, down c.hint⟩ i
-
-/-- Lift a per-instruction result from `E` to `E'` for instructions outside `V`, in every
-program, including programs that contain `V` instructions. -/
-theorem instrSim_transfer {E E' : Encoder} {V S : Instr → Prop} (X : EncExt E E' V)
-    (hSV : ∀ i, S i → ¬ V i) (h : InstrSimFor E S) : InstrSimFor E' S
-
-/-- Restrict a refinement over `E'` to `V`-free programs over `E`. -/
-theorem refinementFor_enc_restrict {E E' : Encoder} {V S T : Instr → Prop} (X : EncExt E E' V)
-    (hSV : ∀ i, S i → ¬ V i) (hST : ∀ i, S i → T i) (h : RefinementFor E' T) :
-    RefinementFor E S
-```
-
-*`refinementFor_enc_restrict` is proved* (scratch, 39 non-blank lines with its statement, §2.5). On a `V`-free program,
-`codeBytes E' (X.up ∘ hints) k = codeBytes E hints k` for every `k`, so `Encodable` and `R` are
-the same for the two encoders, and `h` applies. It gives the old headlines from `headline_extX`:
-`refinementFor_enc_restrict encExtX hXmss (fun i h => Or.inl (xmss3a20_le_ext i (Or.inl h))) headline_extX
-: RefinementFor Enc.enc S_xmss`.
-
-*`instrSim_transfer` is stated and compiled, not proved.* Proof plan (Host substitution):
-1. Given `[Host]`, `hints : Nat → E'.Hint` with `Encodable E' hints`, build `Host'` with the same
-   `layout` and `gotSlot` and `prog' := Host.prog` with each `V`-instruction directive `j`
-   replaced by `.byteArray ⟨(codeBytes E' hints j).toArray⟩`. By `Encodable E'`, its length is
-   `Host.layout.instrSize j`, and `Layout.size (.byteArray a) _ = a.size`
-   (`Kraken/Layout.lean:47-51`), so every directive keeps its size: `Host'.addrOf = Host.addrOf`,
-   and `addr_determines_offset` carries over.
-2. `Labels` agree: `Executable.labels` reads only `.label` directives and addresses
-   (`Kraken/X64/Semantics.lean:1078-1081`), both unchanged. So `instrEffect k i` (which reads
-   `Host.addrOf`, `Host.layout.instrSize` and the `Labels` instance, `KR/Glue/Reduction.lean:31-34`)
-   is the same under `Host'` for the scalar `i` at `k`, and `Host'.prog[k]? = Host.prog[k]?`.
-3. With `hints' := X.down ∘ hints`: `Encodable E hints'` under `Host'` (every instruction of
-   `prog'` is outside `V`; `agree`); `R E hints' s σ` under `Host'` from `R E' hints s σ` under
-   `Host` (`codeBytes` agree on non-`V` directives and are `[]` on the replaced ones, so `CodeAt`
-   and `CodeDisjoint` only lose conjuncts).
-4. Apply `h` under `Host'`. Its conclusion gives `R E hints' s' σ'` under `Host'`, `Frame s σ σ'`
-   and `SameDom s s'`. Recover `R E' hints s' σ'` under `Host`: `CodeAt` for the replaced
-   directives holds in `σ` (input `R`), and `Frame` keeps every memory key outside `memKey` of
-   `s.data.dmem`; the code bytes are outside `dmem` (`CodeDisjoint`) and both are canonical
-   (`CodeFits`, `MemAgree`), so their keys differ (`memKey` is injective on canonical addresses).
-   `CodeDisjoint` for `s'.data.dmem` follows from `SameDom`.
-
-The risk is in steps 1-2 (building a `Host` instance and the `Layout.apply` lemmas), not in the
-idea. The first deliverable of stage E9 is this proof; it is preceded by the statement probe,
-which already compiles (§2.5). (Proved in E9, `KR/Glue/EncTransfer.lean`; "Stage E9 as landed".)
-
-**Option (b), the fallback: edit `Enc.encodeAt` in place.** Add the `.avx` and `mulx` cases to
-`Enc.encodeAt` and, if needed, a field to `Enc.Hint`. This is **a change to a constituent of
-every existing statement**: `Enc.enc` occurs in `Encodable Enc.enc hints` and in `R Enc.enc hints`
-(`CodeAt`, `CodeDisjoint`) of `headline`, `headline_990`, `headline_sig` and their corollaries
-(`KR/Statement/Main.lean:33-37`). The text of those theorems stays the same, but what they say
-changes: programs with `.avx` or `mulx` instructions, not `Encodable` today, become `Encodable`.
-On VEX-free programs the bytes are unchanged, so the old meaning is recovered by the same
-`refinementFor_enc_restrict` argument applied to the old and the new `Enc.enc`. Under (b) the
-change therefore needs the statement-change profile (two independent reviewers,
-lean-spec-authoring), a proved old-vs-new relation (the old encoder kept as `Enc.encOld` and
-`refinementFor_enc_restrict` between the two), every proof file that unfolds `encodeAt`
-recompiled and re-checked, and the `.olean` byte-identity of §0.3 dropped. A new `Enc.Hint` field
-also changes `Enc.enc.Hint`, the type the existing statements quantify `hints` over; a default
-field value keeps the existing proofs' hint terms well-typed.
-
-**Recommended default: (a).** The A and B stages (E0-E8) land on `Enc.enc` untouched under both
-options; the choice matters only from E9. Under (a), stages E0-E8 state
-`headline_ext : RefinementFor Enc.enc S_ext`, with `S_ext` containing no SSE or VEX form, and
-E10 adds `headline_extX : RefinementFor Enc.encX S_extX`, where `S_extX := S_ext ∨ S_sse ∨ S_C`.
-If `instrSim_transfer` is not proved within E9's budget (§5.1), switch to (b) (open decision
-**D-N**, §7).
+`InstrSimFor E S` quantifies over every `Host`, so a program mixing scalar and VEX
+instructions is not `Encodable Enc.enc`. Option (a), taken (D-N): a separate encoder `Enc.encX`
+and two transfer lemmas, `instrSim_transfer` (a Host substitution, proved in E9) and
+`refinementFor_enc_restrict`; option (b), editing `Enc.encodeAt` in place, would have changed a
+constituent of every existing statement and was the fallback only.
 
 **Check, per stage:**
 
@@ -701,178 +454,32 @@ git diff --diff-filter=MDR --stat <stage-base> -- KrakenRefinement compose \
   ':!KrakenRefinement.lean' ':!KrakenRefinement/Ext' ':!KrakenRefinement/HeadlineExt.lean'
 ```
 
-The output must be empty. `--diff-filter=MDR` lists only modified, deleted and renamed files, so
-new files are allowed anywhere; the three exclusions are the root import file and the two
-locations that the shared-file rule of §5.1 lets every stage edit. (Round 1 listed new
-directories as exclusions instead, which made the check fail in E5, E6, E9 and E10, whose library
-files are new files in existing directories.) Then compare the `.olean.hash` files of
-`Headline`, `Headline990` and `Programs3a20.Set` before and after:
-`cat .lake/build/lib/lean/KrakenRefinement/Headline.olean.hash`. Take both snapshots in the same
-worktree, the base build first: the hash of an unchanged module can differ between checkouts
+The output must be empty (new files are allowed anywhere). Then compare the `.olean.hash` files
+of `Headline`, `Headline990` and `Programs3a20.Set` before and after, both snapshots in the same
+worktree: the hash of an unchanged module can differ between checkouts
 (`Statement/Defs.olean.hash` is `6cacb1dd9f428912` in the main checkout and `0fef301f84f142c3`
-in some worktrees, for the same source), so a comparison against the main checkout or a copied
-`.lake` can show a false difference.
+in some worktrees, for the same source).
 
 ### 2.5 Compile check of §2
 
 The Lean of §2.1-2.4 was compiled in a scratch file outside the repository,
-`brief/round1/Stmt.lean` in the run directory (90 lines, sha256 `a957a31e…0af0be`). It imports
-`KrakenRefinement.Headline990`, uses `S_A := False` and `S_B := False` as placeholders (with
-`instrSim_empty`), and contains `refinementFor_mono`, `refinementSigFor_mono`, `S_ext`,
-`instrSim_ext`, `headline_ext`, `headline_ext_sig`, `headline_of_ext`, `headline_990_of_ext`,
-`headline_sig_of_ext`, `EncExt`, `instrSim_transfer` (statement, `sorry`) and
-`refinementFor_enc_restrict` (proved).
-
-```
-cd wt-brief && /usr/bin/time -f "user %U s, sys %S s, wall %e s, maxrss %M KB" \
-  timeout 600 lake env lean ../brief/round1/Stmt.lean
-→ ../brief/round1/Stmt.lean:47:8: warning: declaration uses `sorry`     (instrSim_transfer only)
-→ user 0.53 s, sys 0.35 s, wall 0.83 s, maxrss 1832012 KB; exit 0
-```
-
-`S_C`'s batch predicates and `Enc.encX` do not exist yet, so `S_extX` and `headline_extX` were
-not compiled; their shape is the same as `S_ext`/`headline_ext` with `Enc.encX`.
-
-(Round 2 text; superseded by the landed E0 shape of §2.1, which writes `S_A`/`S_B` as the empty
-disjunction `False`.) The `False` placeholders for `S_A`/`S_B` were scratch-only here. The planned
-E0 shape differed (`S_ext := S_xmss3a20` plus `xmss3a20_le_ext`), and was compiled in a second
-scratch file in round 2, `brief/round2/Stmt2.lean` (150 lines, sha256 `d9b0a971…ea4e65`). It
-imports `KrakenRefinement.Headline990` and `KrakenRefinement.Headline990.Step1` and contains the
-E0 `S_ext`, `xmss3a20_le_ext`, `headline_ext`, `headline_of_ext`, `headline_990_of_ext` in their
-§2.2 text, and every statement of §2.6: `RspKindX`, `avxKeep`, `extraKind`, `rspKindX`,
-`StackDisciplineX`, `stackDisciplineX_of` (**proved**), `eventually_step1C_of_step1X` (statement,
-`sorry`), `RefinementStep1XFor`, `refinementStep1X_of_refinement`, `refinementStep1_of_step1X`,
-`refinementStep1For_mono`, `headline_ext_step1`, `headline_ext_step1X`, `headline_step1_of_ext`,
-`headline_ext_retX`, and four `decide` probes (`rspKind (mul rbx) = .other`;
-`rspKindX` gives `.old .keep` for `mul rbx` and `rep movsb`, `.jmpInd` for `jmp rax`).
-
-```
-cd wt-brief && /usr/bin/time -f "user %U s, sys %S s, wall %e s, maxrss %M KB" \
-  timeout 900 lake env lean ../brief/round2/Stmt2.lean
-→ ../brief/round2/Stmt2.lean:94:8: warning: declaration uses `sorry`   (eventually_step1C_of_step1X only)
-→ user 0.60 s, sys 0.36 s, wall 0.81 s, maxrss 1846708 KB; exit 0
-```
+`brief/round1/Stmt.lean` in the run directory (90 lines, sha256 `a957a31e…0af0be`; user 0.53 s,
+maxrss 1832012 KB, exit 0, `sorry` only in `instrSim_transfer`). The planned E0 shape and every
+statement of §2.6 were compiled in `brief/round2/Stmt2.lean` (150 lines, sha256
+`d9b0a971…ea4e65`; user 0.60 s, maxrss 1846708 KB, exit 0, `sorry` only in
+`eventually_step1C_of_step1X`, `stackDisciplineX_of` proved). Both were superseded by the landed
+files.
 
 ### 2.6 The step1 route: `RefinementStep1For` for programs with new forms (round 2)
 
-**The problem.** `RefinementStep1For E S` (`KR/Headline/Step1.lean:45-51`) is `RefinementFor`
-with Kraken's plain `Eventually (step1 Host.exe)` premise, under `StackDiscipline Host.prog` and
-three start-state hypotheses. It is the form leanVM's `Spec` postcondition plugs into
-(`headline_ret`, `:76-88`) and the form `compose/` uses (`compose/Compose/Programs.lean:101-107`
-discharges `StackDiscipline` by `stackCheck`). `StackDiscipline` requires `rspKind i ≠ .other`
-for every instruction (`KR/Lift/Step1.lean:58-61`; `instrOk` returns `false` on `.other`,
-`KR/Lift/Check.lean:26-28`). `rspKind` (`KR/Lift/Kinds.lean:60-82`) falls back to `keepOp`
-(`:46-54`), which already accepts `adc sbb neg dec sar rol ror shld shrd movsx bswap bt bts cld
-std nop` and every `imul`, `cmovcc` and `lea` shape. It returns `other` for `mul`, `imul1`,
-`mulx`, `rcl`, `rcr`, `movs`, `stos`, a `jmp` that is not to a label, and every `.avx`
-instruction (`:82`). The planned forms in that set are A-3 (4), A-5 (8), A-11 `jmp r64` and
-`jmp [m]` (2), B-1 (32), B-2 `rcl`/`rcr` (4), A-14/A-15 (16) and C (19): **85 of 216**. The
-other 131 are classified by `keepOp` or the existing patterns of `rspKind`, rsp destinations
-excepted: an instance such as `neg %rsp`, `adc $1, %rsp` or `bswap %rsp` is `other` (`keepOp`'s
-`NoRsp` condition, `KR/Lift/Kinds.lean:46-54`), as for the existing `S_xmss` forms, and the
-program-level clauses of `StackDiscipline` still apply (the B-3 address-size-32 forms included:
-the `mov` patterns of `rspKind` that require `.W64` fall through to `keepOp`).
-
-**Tier 1 (E0, one line, no new premise).**
-
-```lean
--- KR/HeadlineExt.lean
-theorem headline_ext_step1 : RefinementStep1For Enc.enc S_ext :=
-  refinementStep1_of_refinement headline_ext
-```
-
-It covers every `S_ext` program that passes the existing `stackCheck`; such a program uses only
-instances of the 131 forms that `keepOp` classifies (no rsp destination).
-
-**Tier 2 (stage EL): a parallel classifier.** In new files `KR/Ext/Lift/{Kinds,Step1,Check}.lean`:
-
-```lean
-/-- The kinds of `rspKind`, plus an indirect `jmp` (pc unconstrained, `rsp` and domain kept). -/
-inductive RspKindX
-  | old (κ : RspKind)
-  | jmpInd
-  deriving DecidableEq
-
-/-- The AVX operations of `S_sse` and `S_C`: they write only vector registers or memory. -/
-def avxKeep {w : AvxWidth} : AvxOperation w → Bool
-  | .movups .. | .movaps .. | .movdqu .. | .movdqa .. | .paddd .. | .pshufd ..
-  | .vmovups .. | .vmovdqu .. | .vpaddd .. | .vzeroupper => true
-  | _ => false
-
-/-- The new operations that `rspKind` sends to `other`. -/
-def extraKind : Instr → RspKindX
-  | .regular _ _ (.mul _) | .regular _ _ (.imul1 _) => .old .keep
-  | .regular _ _ (.mulx hi lo _) =>
-    if hi.base != .rsp && lo.base != .rsp then .old .keep else .old .other
-  | .regular _ _ (.rcl d _) | .regular _ _ (.rcr d _) => if NoRsp d then .old .keep else .old .other
-  | .regular _ _ (.movs _) | .regular _ _ (.stos _) => .old .keep
-  | .regular _ .W64 (.jmp (.reg _)) | .regular _ .W64 (.jmp (.mem _)) => .jmpInd
-  | .avx _ _ op => if avxKeep op then .old .keep else .old .other
-  | _ => .old .other
-
-/-- `rspKind` where it classifies; `extraKind` where it says `other`. -/
-def rspKindX (i : Instr) : RspKindX :=
-  match rspKind i with
-  | .other => extraKind i
-  | κ => .old κ
-
-/-- `StackDiscipline` over `rspKindX`, plus: an indirect `jmp` directly follows an instruction
-that establishes `rsp` near mapped memory, as a `sub $n, %rsp` must. -/
-def StackDisciplineX (p : Program) : Prop :=
-  ∀ k i, p[k]? = some (.instr i : Directive) →
-    rspKindX i ≠ .old .other ∧
-    (∀ n, rspKindX i = .old (.subRsp n) → n.toBitVec.toNat ≤ 2 ^ 12 ∧
-      ∃ k' i', k = k' + 1 ∧ p[k']? = some (.instr i' : Directive) ∧ Establishes i') ∧
-    (∀ n, rspKindX i = .old (.addRsp n) → ∃ i', p[k + 1]? = some (.instr i' : Directive) ∧
-      (Establishes i' ∨ rspKind i' = .ret)) ∧
-    (∀ l, (rspKindX i = .old (.branch l) ∨ rspKindX i = .old (.jmp l)) →
-      ∃ j : Nat, p[j]? = some (.label l : Directive)) ∧
-    (rspKindX i = .jmpInd →
-      ∃ k' i', k = k' + 1 ∧ p[k']? = some (.instr i' : Directive) ∧ Establishes i')
-
-/-- The old discipline implies the new one (proved in `Stmt2.lean`). -/
-theorem stackDisciplineX_of {p : Program} (h : StackDiscipline p) : StackDisciplineX p
-
-/-- The lift over the extended discipline. -/
-theorem eventually_step1C_of_step1X [Host] (hc : CodeFits) (hp : StackDisciplineX Host.prog)
-    {post : MachineState → Prop} (hpost : ∀ s, post s → CanonSucc s) {s : MachineState}
-    (hm : DomMargin s.data.dmem) (hnear : StackNear s.data)
-    (hev : Eventually (step1 Host.exe) post s) : Eventually step1C post s
-
-/-- `RefinementStep1For` with `StackDisciplineX` in place of `StackDiscipline`; otherwise the
-same text as `KR/Headline/Step1.lean:45-51`. -/
-def RefinementStep1XFor (E : Encoder) (S : Instr → Prop) : Prop := …
-
-theorem refinementStep1X_of_refinement (h : RefinementFor E S) : RefinementStep1XFor E S
-theorem refinementStep1_of_step1X (h : RefinementStep1XFor E S) : RefinementStep1For E S :=
-  fun hints s σ post hp he hst => h hints s σ post hp he (stackDisciplineX_of hst)
-theorem headline_ext_step1X : RefinementStep1XFor Enc.enc S_ext :=
-  refinementStep1X_of_refinement headline_ext
-theorem headline_step1_of_ext : RefinementStep1For Enc.enc S_xmss :=
-  refinementStep1For_mono (fun i h => xmss3a20_le_ext i (Or.inl h))
-    (refinementStep1_of_step1X headline_ext_step1X)
-theorem headline_990_step1_of_ext : RefinementStep1For Enc.enc S_xmss3a20 :=
-  refinementStep1For_mono xmss3a20_le_ext (refinementStep1_of_step1X headline_ext_step1X)
-/-- `headline_ret`'s text with `S_ext` and `StackDisciplineX`. -/
-theorem headline_ext_retX … (hst : StackDisciplineX Host.prog) … := …
-/-- `headline_ret`'s and `headline_990_ret`'s texts (`KR/Headline/Step1.lean:76-88`,
-`KR/Headline990/Step1.lean:34-46`), proved by their own proof terms with
-`headline_step1_of_ext` / `headline_990_step1_of_ext` in place of the old step1 headline. -/
-theorem headline_ret_of_ext … (hst : StackDiscipline Host.prog) … := …
-theorem headline_990_ret_of_ext … (hst : StackDiscipline Host.prog) … := …
-```
-
-All of these live in `KR/Ext/Lift/Headline.lean`, a file EL owns (§5.1). The three round-3
-derivations (`headline_990_step1_of_ext`, `headline_ret_of_ext`, `headline_990_ret_of_ext`) were
-compiled in `brief/round3/Stmt3.lean` (185 lines, sha256 `ca4a37b1…cdc7d08`, `Stmt2.lean` plus
-the three theorems in full text):
-
-```
-cd wt-brief && /usr/bin/time -f "user %U s, sys %S s, wall %e s, maxrss %M KB" \
-  timeout 900 lake env lean ../brief/round3/Stmt3.lean
-→ ../brief/round3/Stmt3.lean:94:8: warning: declaration uses `sorry`   (eventually_step1C_of_step1X only)
-→ user 0.66 s, sys 0.36 s, wall 0.84 s, maxrss 1843504 KB; exit 0
-```
+`RefinementStep1For` (`KR/Headline/Step1.lean:45`) needs `StackDiscipline`, whose
+`rspKind` (`KR/Lift/Kinds.lean:60-82`) says `other` for `mul`, `imul1`, `mulx`, `rcl`, `rcr`,
+`movs`, `stos`, `jmp` through a register or memory and every `.avx` instruction: 85 of the 216
+forms. Tier 1 (E0) is the one-liner `headline_ext_step1`; tier 2 (EL, D-R (a)) is a parallel
+classifier `rspKindX`/`StackDisciplineX` in new files `KR/Ext/Lift/{Kinds,Step1,Check}.lean`.
+Its statements were compile-checked in scratch before EL (the round-2 scratch file of §2.5, and a
+`brief/round3/Stmt3.lean`, 185 lines, sha256 `ca4a37b1…cdc7d08`, with the three remaining
+derivations: user 0.66 s, wall 0.84 s, maxrss 1843504 KB, exit 0).
 
 **Landed (stage EL).** Every declaration above is in `KR/Ext/Lift/` as stated, with
 `eventually_step1C_of_step1X` proved (all classes, including the `rep` induction and `safe_avx`)
@@ -958,48 +565,6 @@ statement-change profile and a `compose/` rebuild, and is rejected as the defaul
 **Statement fit.** `InstrSimFor`'s conclusion is `∃ n σ' s', runN n σ = some σ' ∧ …`
 (`KR/Glue/Reduction.lean:72`). n = c+1 fits with no change to the statement.
 
-**Proof design** (new library `KR/Model/Lib/String.lean` and `KR/Sim/Lib/String.lean`):
-1. **One model iteration lemma.** `movs_iter_run` takes a state with rip at the instruction, F3
-   present, counter k+1 at address size a, and the bytes at the src and dst canonical and present.
-   It proves that one `x86_fetch_decode_execute` gives the state with `mem[dst] := mem[src]`, the
-   pointers stepped, counter k, rip unchanged and rflags unchanged. Final-step lemma: counter 0
-   gives rip := next.
-2. **Induction on c** for `runN (c+1)`. The invariant is:
-   - the bytes copied so far;
-   - rsi, rdi and rcx stepped by j;
-   - `CodeAt` (unchanged, because writes stay in dmem, which is disjoint from the code:
-     `CodeDisjoint`, `KR/Statement/Defs.lean:146`; field `R.disj`, `:286`);
-   - `UserMode64` preserved;
-   - choiceState unchanged.
-
-   The model re-fetches and re-decodes on every iteration. `CodeAt` makes each fetch give the
-   same bytes.
-3. **Kraken side.** A lemma `repeatString_All` reduces `(repeatString step c s next).All P` to
-   an iterated form with one load and one store per iteration. `Effects.All` skips the
-   `require_read_access`/`require_write_access` nodes (`OmniSemantics.lean:20-21`), so they
-   carry no information. Membership in dmem comes from the loads and stores themselves:
-   `MachineData.load`/`store` take the `Mem.loadInt s.dmem addr w.bytes = some _` branch or fall
-   to `nonmem_load`/`nonmem_store` (`Sem:422-428`, `450-455`), and `Effects.All` maps those to
-   `False` (`OmniSemantics.lean:17-18`). So under `All`, every accessed byte is in dmem, and
-   `MemAgree` then gives canonical, present model bytes (`KR/Statement/Defs.lean:268-270`). This
-   rules out the model's `model_error` on non-canonical pointers.
-4. **DF.** `FlagsAgree` gives `f[10] = s.data.df`. Both sides choose ±w from it.
-5. **Count 0.**
-   - At aw W64: Kraken is `repeatString 0`, which is `next s`. The model takes 1 step and only
-     writes rip. They agree.
-   - At aw W32: Kraken is `undefined fun clear`, and the proof instantiates `clear := false` to
-     match the model, which writes nothing. `Effects.All` is ∀, so this choice is allowed.
-6. **Overlap** (dst within src+len): both sides copy element by element in the same order, so they
-   agree with no special case.
-7. **Frame / SameDom.** Only dmem keys and tracked GPRs change. rflags is not written.
-
-The form predicates fix `rep` and the width, and leave `aw ∈ {W64, W32}` explicit. B-1 at aw W32
-depends on D-H (§3.4).
-
-**Cost risk.** This is the only family whose model run is a loop. The library is estimated at
-600-1,000 lines (an extrapolation, not measured). The per-form files should then be thin,
-because the 8 widths × 2 ops × 2 aw share one parametric lemma.
-
 ### 3.2 `rcl`/`rcr`: undefined flags
 
 - At W32 and W64 they are A-5 (§1.1). Kraken's OF is `undefined setof` for count ≠ 1 (`Sem:892,
@@ -1029,14 +594,6 @@ because the 8 widths × 2 ops × 2 aw share one parametric lemma.
   rotation by m mod width = 0.
 - Hardware confirms the rol/ror cases: 436 MODEL WRONG vectors
   (`issues/6-model-narrow-rotate/README.md`). rcl/rcr are wrong by reading only.
-
-**Options.**
-
-| option | statement effect | trust effect | cost |
-|---|---|---|---|
-| (i) static exclusion | `RolI8Safe i := ∃ aw d c, i = .regular aw .W8 (.rol (.reg (.low d .W8)) (.imm8 (.int64 c))) ∧ ((c.toBitVec.take 8).toNat &&& 0x1f) ≤ 8`; the same for ror (≤ 8), rcl and rcr (≤ 9), and at W16 (≤ 16, ≤ 17). No `%cl` predicate. `RefinementFor` is unchanged. A program with a bad count or a `%cl` narrow rotate is simply not in `S_ext` | none | 8 forms, the same recipe as `ShlI8` (`KR/Sim/Forms/AluImm/Shift8.lean`) plus a count bound |
-| (ii) state-dependent side condition | `%cl` counts are run-time values, so admitting them needs a guard on Kraken states: `RefinementForG E S G` with `G : Instr → MachineState → Prop`, the conclusion under `Eventually (fun s Q => G (instrAt s) s ∧ step1C s Q)`, a new `StepSimForG` and glue. `RefinementFor` keeps its shape only as the special case `G = ⊤`. leanVM would have to prove `G` at every narrow rotate | none | new statement-level definitions (a statement-change lifecycle), the glue duplicated (`KR/Glue/Reduction.lean`), and a leanVM obligation |
-| (iii) translation patch | `scripts/postprocess_model.py` rewrites `rotate_*_bits` to use `places % width`. Then all 16 narrow forms incl. `%cl` are provable | **new trusted edit** to the model (DESIGN §4.4 lists the existing ones); it diverges from upstream Sail | re-vendoring, and the proved `RolI64`/`RolI32` model runs use `rotate_left_bits_eq` (`KR/Model/Forms/AluImm/ShiftSpec.lean:27-30`, and `ShiftSpec32.lean`), which unfolds `rotate_left_bits`; these are the only files that mention it (`grep -rln rotate_left_bits KrakenRefinement`). They need a `places % width = places` step and re-checking. That breaks byte-identity of existing files |
 
 **Recommended default: (i).** It has no statement change, no new trust and no change to proved
 files.
@@ -1094,15 +651,6 @@ Found in round-1 review. **Facts:**
   Kraken forms. xmm stores (`operand_size = 16`) are unaffected. Loads are unaffected: they go
   through `rme_size` → `rml_size 32` → `rml256` (`LinearMemory.lean:1155-1164`), full width.
   `vpaddd ymm` writes its register through `write_zmmi_size 32` → `wz256` (`Padd.lean:384-388`).
-
-**Options** (as for I-6, §3.3):
-- (i) **static exclusion (default)**: no C predicate admits a ymm store. No statement change,
-  no trust change. A program with a ymm store is not in `S_extX`.
-- (ii) a state-dependent side condition (ymm[255:128] = 0 at the store) has the same cost as
-  I-6 option (ii): a guarded statement, and an obligation leanVM cannot discharge in general.
-- (iii) a `postprocess_model.py` edit that widens `x86_operand_to_zmm_mem`'s memory path to 256
-  bits (it would have to change `wme_size`'s `BitVec 128` parameter or add a 256-bit path): a
-  new trusted edit to the model.
 
 **Recommendation:** (i), record I-7 in DESIGN §7 when stage E10 starts, add the mandatory hw cell
 "ymm store with a non-zero upper half" (§6) to confirm the CPU stores all 32 bytes and the
@@ -1162,19 +710,6 @@ statement about the model, but its configuration is not the hardware configurati
 This is the same class of gap as the AC pin and `movaps` (§1.3): the model is more permissive than
 hardware under the pin.
 
-**D-K options.**
-- **(a) Keep the pin and document the gap.** Default. No cost.
-- **(b) Generalise the pin.** Make `userInitVal`'s CR4 a parameter `cr4 ∈ {0x620, 0x40620}`
-  (only OSXSAVE added; XCR0, `ctrs[16]`, stays 0 because no handler on these paths reads it). This changes `UserMode64`, which every
-  proof uses through `R.mode`. The ctrs literal is used in proofs only in
-  `KR/Model/Mode.lean:45-47` (`UserMode64.ctrs`) and `:64-76`
-  (`alignment_checking_enabled_p_run`). `userInitVal` is also used in `Model/Witness`,
-  `Statement/RTotal`, `Check/Clauses` and `UserInit`. With the parameter, the old `R` is
-  `R_cfg 0x620`, and old headlines follow by instantiation. This would be a separate
-  statement-change lifecycle (two independent reviewers, lean-spec-authoring), after C.
-- **(c) Pin OSXSAVE = 1 outright.** This changes R itself. `RefinementFor` under the new R neither
-  implies nor is implied by the old one. Old headlines are no longer derivable. Rejected.
-
 **Recommendation:** (a) now, and (b) as a separate later stage if hardware-faithful configuration
 for VEX programs is wanted. C itself is not a statement-change stage. (Round 4 stage S: by user
 decision option (c) was taken. `userInitVal` now pins CR4 = `0x40620` and XCR0 = `0x2E7`, Linux's
@@ -1183,16 +718,8 @@ through `R` ([EXTEND-4.md](EXTEND-4.md), "Stage S as landed"; DESIGN §3.3, deci
 
 ### 4.4 Encoder work for C and SSE
 
-- `Enc.encodeAt` returns `none` for `.avx` (`KR/Encoder/Core.lean:561`) and for `mulx`
-  (`Core.lean:514`).
-- New code (`KR/Encoder/Vex.lean`, §2.4):
-  - a 2-byte and 3-byte VEX prefix builder (R̄ X̄ B̄, m-mmmm, W, v̄vvv, L, pp);
-  - legacy-SSE mandatory prefixes (66, F3) before REX;
-  - the ModRM/SIB reuse of `memMod`;
-  - a `vex2`/`vex3` choice hint, because assemblers pick C5 when they can.
-- Size: 200-350 lines (estimated).
-- It is checked by G-enc rows against GNU as and LLVM (§6), not trusted. The encoder is not in
-  the TCB (DESIGN §4.3).
+`Enc.encodeAt` returns `none` for `.avx` (`KR/Encoder/Core.lean:561`) and for `mulx`; E9
+added the VEX and SSE branches in `KR/Encoder/Vex.lean` ("Stage E9 as landed").
 
 ## 5. Implementation plan
 
@@ -1236,69 +763,16 @@ review is clean, as in DESIGN §6.6.
   `extraKind` sends a former `.old .other` to a kind, and the other clauses only constrain
   `subRsp`, `addRsp`, `branch`, `jmp` and `jmpInd`, which a widening does not produce from
   another kind), and `stackDisciplineX_of` keeps its statement.
-- Check commands (every lake/lean call under `timeout`; `Axioms.lean` under the 1200 s its
-  header documents, `test/headline/Axioms.lean:12`):
-  - **E0:** `timeout 1800 lake build KrakenRefinement.Ext.Mono KrakenRefinement.Ext.Set
-    KrakenRefinement.HeadlineExt && timeout 1200 lake env lean test/headline/Axioms.lean`, plus
-    the `.olean.hash` comparison of §2.4.
-  - **E1-E8, E10:** `timeout 3600 lake build KrakenRefinement.Sim.Forms.<X>
-    KrakenRefinement.HeadlineExt && timeout 1200 lake env lean test/headline/Axioms.lean`, plus
-    the byte-identity check of §2.4 and the batch's classifier `decide +kernel` test. The build
-    also names the stage's embedding and witness modules under `KR/Ext/`, which `Axioms.lean`
-    imports and neither target builds (E4: `KrakenRefinement.Ext.ExtMisc
-    KrakenRefinement.Ext.ExtMiscWitness`).
-  - **E9:** `timeout 1800 lake build KrakenRefinement.Encoder.Vex KrakenRefinement.Glue.EncTransfer
-    KrakenRefinement.Ext.EncXScalar && timeout 1200 lake env lean test/headline/Axioms.lean`
-    (`Ext.EncXScalar` is imported by `Axioms.lean` and built by neither other target), then G-enc
-    as documented (`test/genc/README.md:9-10`): `(cd WORK && timeout 2400 lake build genc)` and
-    `timeout 1800 python3 -I test/genc/drive.py WORK 1 3000`, with the VEX/SSE rows added (as
-    landed: mode `x`, `drive.py WORK 1 3000 x` and seed 2, and the fixed rows
-    `python3 -I test/genc/x/vex3_check.py WORK2`; README "Mode x").
-  - **EL:** `timeout 1800 lake build KrakenRefinement.Ext.Lift.Check
-    KrakenRefinement.Ext.Lift.Headline && timeout 1200 lake env lean test/headline/Axioms.lean`, plus the byte-identity check of
-    §2.4 (it covers `compose/`) and the witness `stackCheckX … = true` of §2.3 (6).
 
-| # | stage | files owned (new unless marked; shared files above not repeated) | forms | lines (extrapolated) | CPU (extrapolated) | peak RSS per file (extrapolated) |
-|---|---|---|---|---|---|---|
-| E0 | scaffolding: `refinementFor_mono`, `refinementSigFor_mono`, `refinementStep1For_mono`, `S_A`, `S_B` (empty), `S_ext := S_xmss3a20 ∨ S_A ∨ S_B` (no new forms yet, §2.1 as landed), `xmss3a20_le_ext`, `instrSim_A`/`instrSim_B` (the extension point), `headline_ext`, `headline_ext_sig`, `headline_ext_step1` (tier 1, §2.6), `headline_of_ext`, `headline_990_of_ext`, `headline_sig_of_ext`, guard theorems `headline_ext_memcpy_witness`, `headline_ext_step1_hyps` | `KR/Ext/Mono.lean`, `KR/Ext/Set.lean`, `KR/HeadlineExt.lean`, root imports (edit), `test/headline/Axioms.lean` (edit) | 0 | ~120 | < 10 s (§2.5 measured 0.9 CPU-s for the same content) | 1.8 GB (§2.5, measured) |
-| E1 | A-1 `S_aluCarry`, A-16 `S_reg32` | `Sim/Forms/AluCarry/`, `Model/Forms/AluCarry/`, `Sim/Forms/Reg32/`, `Model/Forms/Reg32/` | 27 | 2,700-4,000 | 27-140 s | 1.8-2.5 GB |
-| E2 | A-2, A-3 `S_unary2` (incl. the pilot's `neg64`) | `Sim/Forms/Unary2/`, `Model/Forms/Unary2/` | 8 | 900-1,300 | 9-46 s | 1.8-2.5 GB |
-| E3 | A-4, A-5 `S_shift2` | `Sim/Forms/Shift2/`, `Model/Forms/Shift2/` | 27 | 2,700-4,000 | 27-140 s | 1.8-2.5 GB |
-| E4 | A-6 … A-11 `S_extMisc` | `Sim/Forms/ExtMisc/`, `Model/Forms/ExtMisc/` | 24 planned; 16 landed (`bt` 4 left out, `bts` 4 excluded, I-8; "Stage E4 as landed"); E11 landed the 4 `bt` cells as `S_bt` | 2,400-3,600 | 24-126 s | 1.8-2.5 GB |
-| E5 | B-3 `S_addr32` (D-H re-opened) plus the `…AW` register variants | `Sim/Forms/Addr32/`, `Model/Lib/Addr32.lean` | 22 | 1,600-2,200 | 16-77 s | 1.8-2.5 GB |
-| E6 | B-1 `S_string` | `Sim/Forms/String/`, `Model/Lib/String.lean`, `Sim/Lib/String.lean` | 32 | 3,500-5,000 | 35-175 s | 1.8-4 GB (the loop induction is unmeasured) |
-| E7 | B-2 `S_rot816` (I-6 option (i)) | `Sim/Forms/Rot816/`, `Model/Forms/Rot816/` | 8 | 900-1,300 | 9-46 s | 1.8-2.5 GB |
-| E8 | tier 2, A-12/A-13 `S_narrow` | `Sim/Forms/Narrow/`, `Model/Forms/Narrow/` | 33 planned; 21 landed (the A-12 r,r cells and A-13; the 12 r,imm cells moved to E11, which landed them, "Stage E8 as landed") | 2,650-3,950 | 27-138 s | 1.8-2.5 GB |
-| E9 | encoder `Enc.encX`, `encExtX`, `instrSim_transfer` (first: its proof, §2.4), `refinementFor_enc_restrict`, G-enc rows (D-N) | `KR/Encoder/Vex.lean`, `KR/Glue/EncTransfer.lean`, `test/genc/` rows | 0 | 800-1,400 | 8-49 s | 1.8-2.5 GB |
-| E10 | A-SSE `S_sse` and C `S_C` (zmm library) | `KR/Ext/SetX.lean`, `Sim/Forms/Sse/`, `Sim/Forms/Vex/`, `Model/Lib/Zmm.lean` | 35 | 4,300-6,200 | 43-217 s | 1.8-8 GB (512-bit terms unmeasured; 8 GB is D-G's limit) |
-| E11 | mop-up (added after E8): A-12 r,imm `S_narrowRI`; A-8 `bt` `S_bt` | `Sim/Forms/NarrowRI/`, `Model/Forms/NarrowRI/`, `Sim/Forms/Bt/`, `Model/Forms/Bt/`, `KR/Ext/NarrowRI*.lean`, `KR/Ext/Bt*.lean`, `test/hw/narrowri/`, `test/hw/bt/` | 16 planned (12 r,imm cells, 4 `bt`); 16 landed (all 14 r,imm cells, 2 of them overlapping `TestRI8`/`AndRI8`, and the 4 `bt` cells; "Stage E11 as landed") | 1,896 (measured) | under 4 CPU-s per file (measured) | not measured |
-| E12 | added after E10: model-side VEX decode, C-1 register moves and C-2, `S_vex` (5 forms); I-7 checked against `S_extX` | `KR/Model/Lib/Vex.lean`, `Sim/Forms/Vex/`, `Model/Forms/Vex/`, `KR/Ext/Vex*.lean`, `test/hw/vex/` | 5 | not estimated | — | — |
-| E13a | added after E10: C-3 and C-4 register forms, `S_vexPadd`, `S_mulx` (4 forms); `KR/Model/Lib/Simd.lean` | `Sim/Forms/Vex/{Padd,Mulx}.lean`, `KR/Ext/VexCWitness.lean` | 4 | not estimated | — | — |
-| E13b | added after E10: A-14 memory forms in `S_sse` (8 forms); I-9 | `Sim/Forms/Sse/MoveMem.lean`, `Model/Forms/Sse/Mem*.lean`, `KR/Ext/SseMemWitness.lean`, `test/hw/sse/mem/` | 8 | not estimated | — | — |
-| E14 | added after E10: A-15 `paddd`/`pshufd` in `S_sse` (4 forms) | `Sim/Forms/Sse/Arith*.lean`, `Model/Forms/Sse/Arith*.lean`, `KR/Ext/SseArithWitness.lean`, `test/hw/sse/arith/` | 4 | not estimated | — | — |
-| E15 | added after E10: C-1 memory forms, `S_vexMem` (6 forms); I-7 on hardware | `Sim/Forms/Vex/MoveMem.lean`, `Model/Forms/Vex/{Mem,DecodeMem,MoveMem}.lean`, `KR/Ext/VexMemWitness.lean`, `test/hw/vex/mem/` | 6 | not estimated | — | — |
-| EL | the step1 route, tier 2 (§2.6, D-R (a)): `RspKindX`, `rspKindX`, `StackDisciplineX`, `stackDisciplineX_of`, the `safe_*` lemmas of the new kinds (incl. the `rep` induction and `safe_avx`), `eventually_step1C_of_step1X` (a copy of `KR/Lift/Step1.lean`'s proof with the `jmpInd` case), `stackCheckX` and its soundness, `RefinementStep1XFor`, `headline_ext_step1X`, `headline_ext_retX`, `headline_step1_of_ext`, `headline_990_step1_of_ext`, `headline_ret_of_ext`, `headline_990_ret_of_ext`, the `stackCheckX` witness of §2.3 (6) (the joint witness after E6); in E10 also `headline_extX_step1X`. Runs after E0, in parallel with any later stage (shared files: `test/headline/Axioms.lean`, root imports; see the rule above) | `KR/Ext/Lift/Kinds.lean`, `KR/Ext/Lift/Step1.lean`, `KR/Ext/Lift/Check.lean`, `KR/Ext/Lift/Headline.lean` | 0 | 1,000-1,500 | 10-53 s | 1.9-2.5 GB |
-| — | optional D-K (b), a statement change | `Statement/Defs.lean` (edit), `Model/Mode.lean` (edit) | 0 | not estimated | — | — |
-
-
-Total: 216 forms; lines 23,570-34,570 (the sum of the per-stage ranges); CPU 236-1,211 s, that
-is 4-21 CPU-min. **How the CPU and RSS columns were extrapolated:** CPU = lines / 100 × 1.0 s
-(the pilot: 155 lines, 1.6 CPU-s) to lines / 100 × 3.5 s (the existing library: 1,106 lines,
-39 CPU-s, `doc/evidence/pilot-bridge.md:181-184`). RSS: the pilot's 1.75 GB and the §2.5 probe's
-1.83 GB are almost all imports (`doc/evidence/c2-control.md:130`); the upper ends are guesses,
-not measurements. **EL's basis (measured, round 2):** the existing lift, which EL copies and
-extends, is 758 counted lines (`KR/Lift/Kinds.lean` 308, `Step1.lean` 355, `Check.lean` 95, by
-`grep -cv '^\s*$\|^\s*--'`) and elaborates in 7.7 CPU-s with 1.91 GB peak RSS:
-`for f in Kinds Step1 Check; do /usr/bin/time -f "$f user %U s, sys %S s, wall %e s, maxrss %M KB"
-timeout 900 lake env lean KrakenRefinement/Lift/$f.lean; done` gave user 5.86 / 1.24 / 0.59 s,
-maxrss 1906404 / 1751828 / 1726804 KB (load average 0.3). EL's range adds 250-750 lines for the
-new `safe_*` lemmas and the `jmpInd` case (extrapolated) and applies the same 1.0-3.5 s per 100
-lines.
-
-The order puts the cheapest and most-used forms first, and puts the stages that touch the
-encoder (E9, E10) last, so that A and B land on the untouched `Enc.enc`. E5 must precede E6,
-because the W32 string forms use its library. **E9 budget:** if `instrSim_transfer` is not
-proved within E9's upper line estimate, E9 stops and the user decides D-N (b) (§2.4).
+The plan's stage table (forms, files, extrapolated lines, CPU and RSS per stage) is in the
+full text; the totals were 216 forms, 23,570-34,570 lines (the sum of the per-stage ranges) and
+236-1,211 CPU-s, extrapolated at 1.0-3.5 s per 100 lines (the pilot: 155 lines, 1.6 CPU-s; the
+existing library: 1,106 lines, 39 CPU-s, `doc/evidence/pilot-bridge.md:181-184`). EL's basis was
+measured: the existing lift is 758 counted lines (`KR/Lift/Kinds.lean` 308, `Step1.lean` 355,
+`Check.lean` 95) and elaborates in 7.7 CPU-s with 1.91 GB peak RSS (user 5.86 / 1.24 / 0.59 s,
+maxrss 1906404 / 1751828 / 1726804 KB, load average 0.3); EL's range added 250-750 lines. E5 had to precede E6 (the
+W32 string forms use its library); the encoder stages E9 and E10 came last so that A and B
+landed on the untouched `Enc.enc`.
 
 **Final coverage (after E0-E15 and EL, main `047a615`).** Counted from the batch predicates in
 `KR/Sim/Forms/{AluCarry,Reg32,Unary2,Shift2,ExtMisc,Bt,Narrow,NarrowRI,Rot816,Addr32,Rep,Sse,Vex,
@@ -1388,1029 +862,354 @@ The host load average was 15 on 48 cores during the measurement. About 1.6-1.7 G
 RSS is the imports (`doc/evidence/c2-control.md:130`). The axioms are the same set as the
 headline's (`README.md:65`).
 
-**Extrapolation (labelled).**
-
-| family kind | per form (lines; CPU-s) | basis |
-|---|---|---|
-| register ALU/unary with a library already present | 100-155; 1.5-3 | measured pilot 155 / 1.6; existing forms 67-138 lines and 0.8-2.3 CPU-s per form file, worst form `add` 3.4 s / 206 lines (`doc/evidence/pilot-bridge.md:177-188`, `c2-aluReg.md:151-153`) |
-| new flag shapes (adc carry-in, mul two writes, bt undefined) | 120-180 + a library of 150-300 per family | extrapolated from `AluRI64` and `Unary64` |
-| memory and addr-32 variants | 60-100 | extrapolated from `XorRM`/`MovIdx` (`c2-memAlu.md:112-129`) |
-| string (rep) | 40-80 per form + a library of 600-1,000 | not measured; a new loop proof |
-| SSE/VEX | 100-150 per form + a zmm library of 400-800 + an encoder of 200-350 | not measured; 512-bit `zmmVec` updates are the main unknown |
-
-The total of about 23,600-34,600 lines and 4-21 CPU-min comes from §5.1's per-stage ranges.
-Per form this is well under DESIGN's thresholds (D-G: ≤ 2 CPU-min, ≤ 8 GB, ≤ 300 lines per
-form). These figures cover the 216 planned forms only, not the §1.7 residue.
+The extrapolation per family kind (register forms 100-155 lines and 1.5-3 CPU-s per form;
+SSE/VEX 100-150 per form plus a zmm library of 400-800 lines and an encoder of 200-350) gave the
+§5.1 totals, well under DESIGN's per-form thresholds (D-G: ≤ 2 CPU-min, ≤ 8 GB, ≤ 300 lines).
 
 ### 5.3 Stages as landed (history)
 
 One section per stage, in stage order (they landed in the order E0, EL, E2, E3, E4, E1, E7, E9,
-E8, E5, E10, E11, E6, E12, E13a, E13b, E15, E14). Each records what the stage proved, tested and
-left open at the time; "Not done" lists are kept as written and marked where a later stage did
+E8, E5, E10, E11, E6, E12, E13a, E13b, E15, E14). Each records what the stage proved, measured,
+tested and left open at the time, condensed; "Not done" lists are marked where a later stage did
 the work. The present state is §5.1 ("Final coverage").
 
 #### Stage E0 as landed (scaffolding)
 
-`KR/Ext/Mono.lean` (`refinementFor_mono`, `refinementSigFor_mono`, `refinementStep1For_mono`),
-`KR/Ext/Set.lean` (`S_A`, `S_B` as the empty disjunction `False`, `S_ext := S_xmss3a20 ∨ S_A ∨
-S_B`, `xmss3a20_le_ext`, the tactic `ext_embed` and the extension protocol in its header) and
-`KR/HeadlineExt.lean` (`instrSim_A`/`instrSim_B`, the extension points; `headline_ext`,
-`headline_ext_sig`, `headline_ext_step1`; `headline_of_ext`, `headline_990_of_ext`,
-`headline_sig_of_ext`; the guards `headline_ext_memcpy_witness`, `headline_ext_step1_hyps`). The
-shape is the one of §2.1 ("The E0 shape as landed"). At E0 `S_ext` was equivalent to
+`KR/Ext/Mono.lean` (the three mono lemmas), `KR/Ext/Set.lean` (`S_A`, `S_B` as the empty
+disjunction `False`, `S_ext`, `xmss3a20_le_ext`, the tactic `ext_embed` and the extension
+protocol in its header) and `KR/HeadlineExt.lean` (`instrSim_A`/`instrSim_B`, `headline_ext`,
+`headline_ext_sig`, `headline_ext_step1`, the three derivations, the guards
+`headline_ext_memcpy_witness`, `headline_ext_step1_hyps`). At E0 `S_ext` was equivalent to
 `S_xmss3a20`; every existing module's `.olean.hash` was unchanged except the root import file's.
 
 #### Stage E1 as landed (`S_aluCarry`, `S_reg32`)
 
-`S_aluCarry` has all ten A-1 forms (`adc`/`sbb` r64,r64 · r64,imm ·
-r32,r32 · r32,imm · r64,m64 with base+disp and base+index). `S_reg32` has all 17 A-16 forms:
-`add`/`sub`/`and`/`xor` r32,imm, `sub`/`and`/`cmp` r32,r32, `or`/`xor` r64,imm, `test` r64,imm
-and r32,imm (`F7 /0`, `A9`), `inc r32`, `not r32`, `cmovcc r32,r32` (the model zero-extends
-the destination also when the condition fails, `Out/Conditional.lean:312`, as Kraken does),
-`imul r32,r32` and `imul` r64/r32 with an immediate (`69`, `6B`, three- and two-operand
-spellings). The model's `sbb` AF (`sbb_af_spec*`) is a Sail `while` loop (`logand_int`) that
-the kernel does not reduce; `Model/Forms/AluCarry/Spec.lean` unfolds it with
-`Lean.Loop.forIn_eq_of_monadTail`. Files: `Model/Forms/AluCarry/`, `Model/Forms/Reg32/` (the
-size-4 runs of `not`, `inc`, `cmovcc`, `imul 0F AF` and `imul 69/6B`), `Sim/Forms/AluCarry/`,
-`Sim/Forms/Reg32/`, `KR/Ext/E1/`; 26 files, 4,790 lines (4,347 non-blank); every file under 12 CPU-s
-(`Model/Forms/AluCarry/Spec.lean` 11.8 s, `Sim/Forms/Reg32/Imul.lean` 11.7 s,
-`Sim/Forms/Reg32/Test.lean` 6.9 s, the others under 3 s). Hardware: `test/hw/e1/` (151 vectors,
-CF in {0, 1}, `cmov` r32 taken and skipped for nine condition codes, all agree); encoder bytes
-against GNU as: `test/genc/e1/` (61 texts, all agree).
-Witness: `KR/Ext/E1/` holds the embeddings, a 31-instruction test program with `ProgIn S_ext`
-and `Encodable` by `decide +kernel`, and `headline_ext_e1_witness` (a two-step Kraken run through
-`adc` and `sub r32` from an `rTotal` start).
-Not tested in E1: no `test/lockstep3` directed cells were added (§6 lockstep3), no rows were
-added to `test/genc/Gen.lean` or its LLVM comparison (only the GNU as check above), and only
-the default hint's bytes were checked, so the register-register encodings chosen by the hint's
-`swap` bit (`13`, `1B`, `2B`, `23`, `3B` /r in place of `11`, `19`, `29`, `21`, `39`) were not
-compared with hardware or an assembler; the proofs cover them, through `Enc.enc` under every
-hint.
+`S_aluCarry`: all ten A-1 forms (`adc`/`sbb` r64,r64 · r64,imm · r32,r32 · r32,imm · r64,m64
+with base+disp and base+index). `S_reg32`: all 17 A-16 forms (`cmovcc r32` zero-extends also when
+the condition fails, in both, `Out/Conditional.lean:312`). The model's `sbb` AF is a Sail `while`
+loop the kernel does not reduce; `Model/Forms/AluCarry/Spec.lean` unfolds it with
+`Lean.Loop.forIn_eq_of_monadTail`. 26 files, 4,790 lines (4,347 non-blank); every file under
+12 CPU-s (`Model/Forms/AluCarry/Spec.lean` 11.8 s, `Sim/Forms/Reg32/Imul.lean` 11.7 s,
+`Sim/Forms/Reg32/Test.lean` 6.9 s, the
+others under 3 s). Hardware: `test/hw/e1/` (151 vectors, CF in {0, 1}, `cmov` r32 taken and
+skipped for nine condition codes, all agree); encoder bytes against GNU as: `test/genc/e1/`
+(61 texts, all agree). Witness: `KR/Ext/E1/`, a 31-instruction program with `ProgIn S_ext` and
+`Encodable` by `decide +kernel`, and `headline_ext_e1_witness` (two Kraken steps through `adc`
+and `sub r32` from an `rTotal` start). Not tested in E1: no lockstep3 directed cells, no
+`Gen.lean` rows or LLVM comparison, and only the default hint's bytes, so the `swap` encodings
+(`13`, `1B`, `2B`, `23`, `3B` /r in place of `11`, `19`, `29`, `21`, `39`) are covered by the
+proofs only.
 
 #### Stage E2 as landed (`S_unary2`)
 
-`KR/Sim/Forms/Unary2.lean` defines `S_unary2` (a `def`): `neg`, `dec`, `mul` and one-operand
-`imul` on a 64-bit and on a 32-bit register (`Neg64` … `Imul1_32`, 8 forms), and proves
-`instrSim_unary2 : InstrSimFor Enc.enc S_unary2`. The model runs are in `KR/Model/Forms/Unary2/`,
-the per-form proofs and the classifier `unary2B` with `unary2B_sound` in `KR/Sim/Forms/Unary2/`.
-`KR/Ext/Unary2.lean` proves `unary2_le_ext` (by `ext_embed`) and checks the classifier on an
-eight-instruction program and against six neighbouring forms. `KR/Ext/Unary2Witness.lean` is the
-§2.3 (4) witness: the program laid out at 0x401000 (`unary2Image.check` by `decide +kernel`),
-`R` by `rTotal`, and `headline_ext` applied to one Kraken step of `neg rax` and one of `mul rcx`
-(`headline_ext_neg_witness`, `headline_ext_mul_witness`). The encoder is unchanged: `unaryOp`
-already emitted all eight forms, and G-enc's generator already draws `.neg/.dec/.mul/.imul1` on
-register operands at every width.
-
-- *The A-3 imul1 obligation.* Read line by line (`Out/Multiply.lean:128-186`) and then proved:
-  the model writes the low half to rax and then the high half to rdx, with CF = OF =
-  "sign-extended low half ≠ product". The Sim proof equates this with Kraken's `take`/`drop`
-  of `ofInt (2w) (a.toInt * b.toInt)` and with CF = `product ≠ (ofInt w product).toInt`
-  (`krImulLo64` … `krImulCf32`). No form was excluded.
-- *Undefined flags.* For `mul`/`imul1` the simulated Kraken outcome takes the model's four
-  `undef_flg` draws (PF AF ZF SF) as the values of Kraken's universally quantified `undefined`
-  bits, as `instrSim_imul64` does.
-- *New library.* `sim_gpr2_flags_rip` (`KR/Sim/Forms/Unary2/Common.lean`): the post for two GPR
-  writes plus rflags and rip.
-- *Measured.* 1,819 lines in 12 files; every file 0.4-2.8 CPU-s user and at most 1.86 GB peak
-  RSS (`/usr/bin/time … lake env lean FILE`). That is below the §5.1 row's 900-1,300 lines ×
-  9-46 s estimate in CPU, and above it in lines. The extra lines are the shared model lemmas for
-  `mul`, about 445 lines.
-- *Hardware.* `test/hw/unary2/` has 29 one-instruction vectors (edges: zero, the signed
-  minimum, low-nibble borrows, CF kept by `dec`, 32-bit forms with nonzero upper bits, REX.B
-  registers, overflow and no overflow). All 29 agree among the model, Kraken and this machine's
-  CPU, with PF AF ZF SF masked as model-undefined for `mul`/`imul1` (`run.out`, `cmp.jsonl.gz`).
+`neg`, `dec`, `mul` and one-operand `imul` on r64 and r32 (8 forms), `KR/Sim/Forms/Unary2.lean`;
+witness `KR/Ext/Unary2Witness.lean` (one Kraken step each of `neg rax` and `mul rcx`). The A-3
+imul1 obligation was read (`Out/Multiply.lean:128-186`) and proved: low half to rax, then high
+half to rdx, CF = OF = "sign-extended low half ≠ product". For `mul`/`imul1` the simulated
+Kraken outcome takes the model's four `undef_flg` draws (PF AF ZF SF). No form excluded.
+Measured: 1,819 lines in 12 files, every file 0.4-2.8 CPU-s and at most 1.86 GB (below the §5.1
+row's 900-1,300 lines × 9-46 s in CPU, above it in lines: about 445 lines of shared `mul`
+lemmas). Hardware: `test/hw/unary2/`, 29 vectors (zero, signed minimum, low-nibble borrows, CF
+kept by `dec`, nonzero upper bits, REX.B, overflow), all agree with PF AF ZF SF masked for
+`mul`/`imul1`. Encoder unchanged.
 
 #### Stage E3 as landed (`S_shift2`)
 
-`KR/Sim/Forms/Shift2.lean` defines `S_shift2` (a `def`) with the 27 register forms of A-4 and A-5
-(`SarI64` … `RcrCL32`) and proves `instrSim_shift2 : InstrSimFor Enc.enc S_shift2`. The model
-runs and the model-side specs per count class are in `KR/Model/Forms/Shift2/`. The Kraken effects,
-the simulations and the per-form proofs are in `KR/Sim/Forms/Shift2/`, with the classifier
-`shift2B` and `shift2B_sound`. `KR/Ext/Shift2.lean` proves `shift2_le_ext` (by `ext_embed`) and
-checks the classifier on a 27-instruction program and against seven neighbouring forms.
-`KR/Ext/Shift2Witness.lean` is the §2.3 (4) witness: the program laid out at 0x401000
-(`shift2Image.check` by `decide +kernel`; the 87 bytes also equal GNU `as` output), `R` by
-`rTotal`, and `headline_ext` applied to one Kraken step of `sar rax, 4` (A-4) and one of
-`rcl rax, 1` (A-5) (`headline_ext_sar_witness`, `headline_ext_rcl_witness`). The encoder is
-unchanged: `shiftOp` and `shxdOp` already emitted all 27 forms, and G-enc's generator already
-draws these operations on register operands. Deviation from §6: E3 added no G-enc row and did
-not run G-enc. The substitute evidence is the witness's 87 bytes (one register choice and one
-count per form, default hint) equal to GNU `as`; it does not cover other registers or the
-`D1 /k` against `C1 /k ib 1` choice under the other hint.
-
-- *The §3.2 count-0 obligation (r32, and rcl/rcr).* Read and then proved. At count 0 the model's
-  group-2 and `shld`/`shrd` runs write the 32-bit result through `write_rgfi_size` at size 4,
-  which zero-extends (`write_rgfi_size4_eq8`), and keep every flag. Kraken's `s.set dst a` also
-  zero-extends. The proofs cover count 0 for every form. The hardware vectors start the 32-bit
-  forms with nonzero upper halves at count 0, and agree. No form was excluded.
-- *Flag differences, proved equal.* For `sar` at count ≥ 2, Kraken's CF is bit 0 of
-  `a.sshiftRight (n-1)` and the model's is bit n-1 of `a`. For `ror` at count 1, Kraken's OF is
-  `r.msb != a.msb` and the model's is `r.msb != r[w-2]`. `rcl`/`rcr` use Kraken's CF and the
-  model's `rflags` bit 0, which agree by `R`. For `shld`/`shrd` Kraken's `count > w` branch is
-  unreachable at W64/W32 after masking.
-- *Reuse.* `rol`/`shl`/`shr r32, cl` and `rol r64, cl` go through `rol32_sim`, `shl32_sim`,
-  `shr32_sim` and `rol64_sim` of stage C2. The generic group-2 spec `shiftSpecX` is rewritten
-  to C2's `shiftSpec` for digits 0, 4 and 5 (`shiftSpecX_eq`).
-- *Measured.* 4,329 lines in 19 new files. Every file takes 0.4-4.9 CPU-s user and at most
-  1.88 GB peak RSS (`/usr/bin/time … lake env lean FILE`). That is inside the §5.1 row in CPU and
-  memory, and above its 2,700-4,000 lines.
-- *Hardware.* `test/hw/shift2/` has 1110 one-instruction vectors. They cover every form at counts
-  0, 1, 2, 7, 31, 32, 33, 63, 64 and 255, with two destination values (two source values for
-  `shld`/`shrd`), CF 0 and 1 for `rcl`/`rcr`, and REX.B/REX.R registers; 172 of them start with
-  ZF, SF and OF set (rotates at counts 0, 1, 2, 7 and 33, and every form at count 0). All 1110
-  agree among the model, Kraken and this machine's CPU (`run.out`, `cmp.jsonl.gz`).
+The 27 register forms of A-4 and A-5 (`SarI64` … `RcrCL32`), `KR/Sim/Forms/Shift2.lean`; witness
+`KR/Ext/Shift2Witness.lean` (`sar rax, 4` and `rcl rax, 1`; the 87 bytes equal GNU `as`).
+Deviation from §6: no G-enc row and G-enc not run; the substitute (the 87 bytes, one register
+and count per form, default hint) does not cover other registers or the `D1 /k` against
+`C1 /k ib 1` choice. The §3.2 count-0 obligation was read and proved (the r32 result is
+zero-extended at count 0 on both sides, every flag kept). Flag shapes that differ and were
+proved equal: `sar` CF at count ≥ 2, `ror` OF at count 1, `rcl`/`rcr` CF through `R`; Kraken's
+`shld`/`shrd` `count > w` branch is unreachable at W64/W32. No form excluded. Measured: 4,329
+lines in 19 files, 0.4-4.9 CPU-s, at most 1.88 GB (above the row's 2,700-4,000 lines). Hardware:
+`test/hw/shift2/`, 1110 vectors at counts 0, 1, 2, 7, 31, 32, 33, 63, 64, 255, CF 0/1 for
+`rcl`/`rcr`, REX.B/REX.R; 172 start with ZF, SF and OF set; all 1110 agree.
 
 #### Stage E4 as landed (`S_extMisc`)
 
-`KR/Sim/Forms/ExtMisc.lean` defines `S_extMisc` (a `def`) with 16 forms, and proves
-`instrSim_extMisc : InstrSimFor Enc.enc S_extMisc`. The forms are:
-- A-6, `movsx`/`movsxd`: `Movsx8R32`, `Movsx16R32`, `Movsx8R64`, `Movsx16R64`, `Movsxd64R`
-  (register sources) and `Movsx8M64`, `Movsx16M64`, `Movsxd64M` (sources `[b + e]` and
-  `[b + x*s + e]`, address size 64);
-- A-7: `Bswap64`, `Bswap32`;
-- A-9: `Cld`, `Std`;
-- A-10: `NopN`;
-- A-11: `JmpReg` (`jmp r64`), `JmpMem` and `CallMem` (`[b + ix + e]`, base a GPR).
-
-The model runs are in `KR/Model/Forms/ExtMisc/`. The per-form proofs, and the classifier
-`extMiscB` with `extMiscB_sound`, are in `KR/Sim/Forms/ExtMisc/`. `KR/Ext/ExtMisc.lean` proves
-`extMisc_le_ext` (by `ext_embed`) and checks the classifier on a 16-instruction program and
-against thirteen neighbouring forms (four of them `bts`). `KR/Ext/ExtMiscWitness.lean` is the §2.3 (4) witness. It lays
-the program out at 0x401000 (`extMiscImage.check` by `decide +kernel`), gets `R` from `rTotal`,
-and applies `headline_ext` to one Kraken step of `movsxd rax, ecx` (rcx = 0x8000_0000) and one
-of `jmp rax` (`headline_ext_movsxd_witness`, `headline_ext_jmp_witness`). The encoder is
-unchanged: `movxOp`, `branchOp`, `withOpReg … 0xc8` and `nops` already emitted every form.
-G-enc's generator already draws `.movsx`, `.bswap`, `.cld/.std`, `.nop n` and `.jmp/.call` with
-memory targets (`test/genc/Gen.lean:191-247`), so no rows were added.
-
-- *Indirect targets.* `jmp`/`call` through a register or memory take the target's canonicity
-  from Kraken's `CanonSucc` (`hC.1`, I-1a), as `ret` does in `S_xmss`. The model faults on a
-  non-canonical target and Kraken steps, so that case has nothing to prove.
-- *`bswap`.* The model rebuilds the value with `logapp`/`logtail_int` over `toNatInt`
-  (`Out/Bit.lean:770`). `bswap64_val` and `bswap32_val` equate this with Kraken's byte
-  concatenation. The 32-bit form writes the result zero-extended in both.
-- *Not done (budget): `bt`* (4 forms: r64/r32 base × register/immediate offset). It agrees with
-  the CPU and Kraken on all 5 hardware vectors. CF is the selected bit, ZF is kept, and PF AF SF
-  OF are undefined in both. No later stage of §5.1 takes it: it is left out of this campaign and
-  recorded in the §1.7 residue under D-P. Taking it up is a follow-up of E4 in
-  `Sim/Forms/ExtMisc/` (four forms; the `bswap` register pattern plus CF and the undefined flags).
-  *Update (E11).* Stage E11 proved the four `bt` forms as `S_bt`, in its own files
-  (`Sim/Forms/Bt/`, `Model/Forms/Bt/`), after 19 hardware vectors (`test/hw/bt/`) agreed; `bt`
-  is no longer in the residue ("Stage E11 as landed").
-- *Excluded: `bts`* (4 forms), finding **I-8** (DESIGN §7). The model computes the new base with
-  `changeSlice_int x off 1 1` = `set_slice_int 1 x off 1#1`. That cuts `x` to one bit, so the
-  register gets 0 or −1. Three of the four hardware vectors are MODEL WRONG; the fourth agrees by
-  coincidence (base all ones). `btr`/`btc` (not planned) use the same code.
-- *Measured.* 2,070 lines in 14 new Lean files. Each file takes 0.4-2.8 CPU-s user and at most 1.87 GB
-  peak RSS (`/usr/bin/time … lake env lean FILE`).
-- *Hardware.* `test/hw/extmisc/` has 54 cases and 54 vectors. `RunCases.lean` takes an optional
-  fifth column that writes memory bytes (`Needs.memVals`). The cases cover:
-  - `movsx`/`movsxd` at the sign boundary, with nonzero upper bits, REX.B registers, and stack
-    and heap sources with and without SIB, from random memory and with 0x7f/0x80,
-    0x7fff/0x8000, 0x7fffffff/0x80000000 written into the slot;
-  - `cld`/`std`, `nop N` (N = 1, 2, 3, 9, 12, 15), `jmp r64`, `bswap` (r64, r32, REX.B), `bt`
-    and `bts`;
-  - `jmp [m]` and `call [m]` with a canonical target written into the slot (`*_canon`; `call`
-    also pushes the return address, which is compared), and with a target from random memory.
-
-  The results: 47 agree. 4 are KRAKEN WRONG: `jmp [m]` and `call [m]` whose target comes from
-  random memory and is non-canonical, so the model and the CPU fault while Kraken steps. This is
-  the I-1 class, and the proofs take canonicity from `CanonSucc`. 3 are MODEL WRONG (`bts`,
-  I-8). PF AF SF OF are masked for `bt`/`bts` as model-undefined (`run.out`, `cmp.jsonl.gz`).
-  Kraken's syntax for `nop n` is `nop N`. An earlier case written `nopl (%rax)` did not parse and
-  gave no vector (`run.sh` now shows `RunCases.lean`'s whole stderr, so such errors appear in
-  `run.out`).
+16 forms, `KR/Sim/Forms/ExtMisc.lean`: A-6 `movsx`/`movsxd` (5 register sources, 3 memory
+sources `[b + e]`/`[b + x*s + e]` at address size 64), A-7 `bswap` r64/r32, A-9 `cld`/`std`,
+A-10 `nop N`, A-11 `jmp r64`, `jmp [m]`, `call [m]`. Witness `KR/Ext/ExtMiscWitness.lean`
+(`movsxd rax, ecx` with rcx = 0x8000_0000, `jmp rax`); the classifier is checked against
+thirteen neighbours (four `bts`). Indirect targets take canonicity from Kraken's `CanonSucc`
+(I-1a). Encoder unchanged, no G-enc rows (`test/genc/Gen.lean:191-247` already draws them).
+- *Not done (budget): `bt`* (4 forms); it agreed on all 5 hardware vectors. *Update (E11):*
+  proved as `S_bt` after 19 vectors ("Stage E11 as landed").
+- *Excluded: `bts`* (4 forms), finding **I-8** (DESIGN §7): `changeSlice_int x off 1 1` cuts
+  `x` to one bit, so the register gets 0 or −1; three of four vectors MODEL WRONG, the fourth
+  agrees by coincidence (base all ones). `btr`/`btc` (not planned) share the code.
+- *Measured.* 2,070 lines in 14 files, 0.4-2.8 CPU-s, at most 1.87 GB.
+- *Hardware.* `test/hw/extmisc/`, 54 vectors (`RunCases.lean` gained an optional fifth column
+  for memory bytes): `movsx` at the sign boundary with 0x7f/0x80, 0x7fff/0x8000,
+  0x7fffffff/0x80000000 in the slot; `nop N` (N = 1, 2, 3, 9, 12, 15); `jmp`/`call [m]` with
+  canonical and random targets. 47 agree; 4 KRAKEN WRONG (non-canonical random targets: the
+  model and CPU fault, Kraken steps; the I-1 class, handled by `CanonSucc`); 3 MODEL WRONG
+  (`bts`, I-8).
 
 #### Stage E5 as landed (`S_addr32`)
 
-`KR/Sim/Forms/Addr32.lean` defines `S_addr32` (a `def`) with 18 forms at address size 32 (the
-`67` prefix, `Instr.regular .W32 ..`, a base register and an optional index register), followed
-by the three `…AW` register variants of §1.4 (`Movzx8RAW`, `Movzx8HAW`, `Movzx16RAW`, see below),
-and proves
-`instrSim_addr32 : InstrSimFor Enc.enc S_addr32`. The forms are `Lea64A`, `Lea32A`,
-`MovLoad64A`, `MovLoad32A`, `MovStore64A`, `MovStore32A`, `MovStore16A`, `MovStore8A`,
-`MovMI64A` … `MovMI8A`, `Movzx8MA`, `Movzx16MA`, `XorMI8A`, `CmpMI8A`, `XorRM64A` and `XorMR64A`.
-They cover the 22 B-3 predicates of §1.4: each base+disp/base+index pair (`MovLoad`/`MovLoadIdx`,
-`MovStore`/`MovStoreIdx`, `XorRM64BD`/`XorRM64BI`, `Lea64BD`/`Lea64BI`) is one predicate with
-`ix : Option AddrIndex`. Every form takes an optional index. The address-64 predicates
-`MovLoad32`, `MovStore32`, `MovMI64` … `MovMI8` and `XorMR64` take none, so at address size 32
-those forms admit more addressing modes than at 64. `S_addr32` is appended to `S_B` and
-`instrSim_addr32` to `instrSim_B`. `KR/Ext/Addr32.lean` proves `addr32_le_ext` (by `ext_embed`)
-and checks the classifier `addr32B` (`addr32B_sound`) on a 23-instruction program (the last
-three are the `…AW` forms at address size 32) and against twelve neighbouring forms (address
-size 64 and 16, a `rip` or absent base, a 16-bit `lea` destination, an `ah` store source, `movzx`
-to a 64-bit register from memory or a register, `xor` at width 32, `add`).
-`KR/Ext/Addr32Witness.lean` is the §2.3 (4) witness. It lays the program out at 0x401000
-(`addr32Image_check` by `decide +kernel`), gets `R` by `rTotal`, and applies `headline_ext` to
-one Kraken step of `lea rax, [ebx + 8]` from rbx = 2^32 − 4, which gives rax = 4
-(`lea_first_step`, `headline_ext_lea_witness`). The encoder is unchanged: `memMod` already
-emitted `67`.
-
-- *The address (§3.4 `ea32_eq`).* Read and then proved, as two lemmas. Model side:
-  `effaddr_p4_run` (`KR/Model/Lib/Addr32.lean`). At `p4 = true` the model's effective address is
-  the 64-bit sum truncated to 32 bits and zero-extended, through `bits_of_int_32_eq`. Kraken side:
-  `krAddrIx32_eq` (`KR/Sim/Forms/Addr32/Enc.lean`). Kraken's
-  `(AddrExpr.interp ⟨.W32⟩ …).zeroExtend 64` is the address-64 `krAddrIx` truncated the same
-  way. Both use the displacement `dispE` that the encoder emits (`dispVal .W32`: v mod 2^32,
-  read as signed 32-bit). The substitution changes nothing mod 2^32 (`krAddrIx_dispE`). So the
-  address-64 operand lemmas (`operand_ix`) are reused unchanged, followed by `opAt_p4`.
-- *Shared library for stage E6.* `KR/Model/Lib/Addr32.lean` has the decode with `adr = 67`
-  (`get_prefixes_67_run`, `pre67_run` …, `fde_pre67_modrm_run`, `twobyte67_modrm_run`),
-  `select_address_size_67` and `select_segment_register_pf67`. `KR/Sim/Forms/Addr32/Decode.lean`
-  has `decode_one32`, `decode_two32` and `opAt_p4`. E6's address-32 string forms have no ModRM.
-  They need `select_address_size_67`, the prefix lemmas, and a `krAddrIx32`-style fact for
-  `rsi`/`rdi`.
-- *Model side reused.* The model runs in `KR/Model/Forms/Addr32/` are the address-64 runs with
-  `adr = 67` and `p4 = true`. `alu67_ge_mem_run`/`alu67_eg_mem_run` generalise
-  `alu_ge_mem_run`/`alu_eg_mem_run` from `pfOf op 1#4` to any prefix word with `adr = 67`,
-  `seg = 0`, and take REX.W as `logbitp_bits 3 rex = true`.
-- *The `…AW` register variants (§1.4), added in review round 1.* `KR/Sim/Forms/Addr32/RegAW.lean`
-  defines `Movzx8RAW`, `Movzx8HAW` and `Movzx16RAW` (`∃ aw …, i = .regular aw .W32 (.movzx …)`,
-  `aw` free) and proves their `InstrSimFor`. These are all of the register-only predicates that
-  fixed `aw = .W64`: of the 106 predicates `def X (i : Instr) : Prop` under `KR/Sim/Forms/` at the
-  base commit, 23 fix `.regular .W64`. Besides these three, 19 have a memory or address operand
-  (the B-3 forms above, three of them `lea`) and one is `CallGot` (rip-relative, which stays at
-  address size 64 by D-H); every other register-only predicate already has `aw` free (e.g.
-  `AddRR`, `MovRR64`, `CmpRI32`, the `Shift2` forms). The proofs are the address-64 proofs of
-  `KR/Sim/Forms/NarrowMem/Movzx.lean` with `aw` generalised; they elaborate unchanged, because
-  `Enc.rmMod` ignores `aw` for a register operand and Kraken's effect of these forms does not read
-  it. No host-transfer lemma is needed. (The defence of the first round claimed one was; that was
-  wrong: E9's `instrSim_transfer` moves a proof across encoders for the same `S`, not across the
-  `aw` of an instruction, and the copy cost one 1.2 CPU-s file.) `Movzx8R`, `Movzx8H` and `Movzx16R`
-  are unchanged.
-- *Measured.* 3,459 lines in 22 new files (round 0); round 1 adds `RegAW.lean` (192 lines,
-  1.2 CPU-s, 1.76 GB). Every file takes 0.4-5.6 CPU-s user and at most
-  1.90 GB peak RSS (`/usr/bin/time … lake env lean FILE`). That is inside the §5.1 row's
-  16-77 s, and above its 1,600-2,200 lines.
-- *Hardware.* `test/hw/addr32/` has 37 one-instruction vectors. They cover `lea` with the 32-bit
-  sum wrapping at 2^32, nonzero upper base bits that address size 32 discards, and index
-  registers with nonzero upper 32 bits or bit 31 set (`lea64_idx_hi`, `lea64_idx_hi2`,
-  `lea32_idx_b31`, `load64_idx_hi`). The memory forms run at lockstep3's GOT slot (0x600000, the
-  one mapped data region below 2^32; a fifth field `got` in `RunCases.lean`), reached directly,
-  through an index, and through a 32-bit wrap (base 0xfffffff0 plus 0x600010). Three vectors
-  run the bytes of the `…AW` forms; their AT&T text has no address size, so the instruction
-  parsed is the `aw = .W64` one with the same bytes. All 37 agree among the model, Kraken and
-  this machine's CPU, with AF masked for `xor` as model-undefined (`run.out`, `cmp.jsonl.gz`).
-- *G-enc.* `Gen.lean` has a row set `addr32` (`drive.py WORK addr32 0`): the 18 forms × 16 base
-  registers × 4 displacements (0, −8, 0x12345678, 0xfffffff0) × with and without an index (2304
-  rows; scale and operand register rotate independently of the index toggle, so each scale
-  1, 2, 4, 8 occurs in 288 indexed rows), then the `…AW` forms at address size 32 for every
-  destination and source (576 rows). 2848 of the 2880 agree with GNU as and LLVM MC under the
-  default hint in all six (assembler, printer) variants; the other 32 (`movzx r8d..r15d,
-  ah..bh`) are rejected by the encoder and both assemblers (`test/genc/results-addr32.txt`).
-  The "parser-image" count there is 2304: the AT&T text of an `…AW` row names no address size,
-  so it parses to the `aw = .W64` instruction, and those 576 rows are outside the parser image
-  (the same limit as the hardware vectors). The seeded sets are unchanged: the cases.json hashes
-  of seeds 1 and 2 are those in `test/genc/README.md`.
+18 forms at address size 32 (`67` prefix, a base and an optional index) plus the three `…AW`
+register variants (`Movzx8RAW`, `Movzx8HAW`, `Movzx16RAW`, added in review round 1): the 22 B-3
+predicates of §1.4. The address-64 predicates `MovLoad32`, `MovStore32`, `MovMI64` … `MovMI8`
+and `XorMR64` take no index, so at address size 32 those forms admit more modes than at 64.
+Witness `KR/Ext/Addr32Witness.lean`: `lea rax, [ebx + 8]` from rbx = 2^32 − 4 gives rax = 4.
+The address (§3.4) was proved on both sides (`effaddr_p4_run`, `krAddrIx32_eq`): the 64-bit sum
+truncated to 32 bits and zero-extended. `KR/Model/Lib/Addr32.lean` is the shared library E6
+used. The `…AW` variants are all the register-only predicates that fixed `aw = .W64` (23 of 106
+predicates under `KR/Sim/Forms/` fix `.regular .W64`: these 3, 19 with a memory operand, and
+`CallGot`, rip-relative, kept at 64 by D-H); no host-transfer lemma was needed (the round-1
+defence claimed one; that was wrong).
+- *Measured.* 3,459 lines in 22 files (round 0); round 1 adds `RegAW.lean` (192 lines,
+  1.2 CPU-s, 1.76 GB). 0.4-5.6 CPU-s, at most 1.90 GB (inside the row's 16-77 s, above its
+  1,600-2,200 lines).
+- *Hardware.* `test/hw/addr32/`, 37 vectors (the 32-bit sum wrapping at 2^32, discarded upper
+  base bits, index registers with upper bits or bit 31 set; memory forms at lockstep3's GOT slot
+  0x600000, also through a 32-bit wrap from base 0xfffffff0 plus 0x600010). Three run the
+  `…AW` bytes, parsed as the `aw = .W64` instruction. All 37 agree (AF masked for `xor`).
+- *G-enc.* Row set `addr32`: 2304 rows (18 forms × 16 bases × 4 displacements 0, −8,
+  0x12345678, 0xfffffff0 × index or not; each scale in 288 indexed rows) and 576 `…AW` rows;
+  2848 of 2880 agree with GNU as and LLVM MC in all six variants; the other 32 (`movzx
+  r8d..r15d, ah..bh`) are rejected by the encoder and both assemblers
+  (`test/genc/results-addr32.txt`). The seeded sets are unchanged.
 
 #### Stage E6 as landed (`S_string`)
 
-`KR/Sim/Forms/Rep.lean` defines `S_string := Movs ∨ Stos` (a `def`), where
-`Movs i := ∃ aw w rep, (aw = .W64 ∨ aw = .W32) ∧ i = .regular aw w (.movs rep)` and `Stos` is the
-same with `.stos`: `movs` and `stos`, with and without `rep`, at widths 8-64 and address sizes 64
-and 32, the 32 B-1 forms of §1.4. It proves `instrSim_string : InstrSimFor Enc.enc S_string`
-(`instrSim_or instrSim_movs instrSim_stos`). `S_string` is appended to `S_B` and
-`instrSim_string` to `instrSim_B`. `KR/Ext/Rep.lean` proves `string_le_ext` (by `ext_embed`) and
-checks the classifier `stringB` (`stringB_sound`) on a 32-instruction program with every form
-(`stringProg`, `rep movsb` first) and against six neighbours (address size 16 and 8, `mov`).
-`KR/Ext/RepWitness.lean` is the §2.3 (4) witness: it lays the program out at 0x401000
-(`stringImage_check` by `decide +kernel`), gets `R` by `rTotal` from a start state with the
-four data bytes `11 22 00 00` at 0x600000 (`repMem_codeDisjoint`), and applies `headline_ext` to
-one Kraken step of `rep movsb` with rsi = 0x600000, rdi = 0x600002, rcx = 2
-(`repMovsb_first_step`, `headline_ext_repMovsb_witness`): two bytes copied, rcx = 0, at
-directive 1. The encoder is unchanged.
-
-- *Files.* The design's directories (`Sim/Forms/String/`, `KR/Model/Lib/String.lean`,
-  `KR/Sim/Lib/String.lean`) became `KR/Model/Forms/Rep/` (`Decode`, `Arith`, `Mem`, `Movs`) and
-  `KR/Sim/Forms/Rep/` (`Enc`, `Kraken`, `Iter`, `Loop`, `Sim`, `Classify`, `Sound`); the
-  string library is used only by this batch.
-- *Model side* (`KR/Model/Forms/Rep/Movs.lean`). `movs_run` and `stos_run` are one
-  `x86_movs`/`x86_stos` iteration for any width `n ∈ {1, 2, 4, 8}`, address size `a ∈ {4, 8}`,
-  `rep` and DF: the store, the pointers stepped by `ptrStep a`, and under `rep` the count
-  stepped down and rip unchanged, otherwise rip := next. `movs_rep0_run` and `stos_rep0_run` are
-  the step at count zero: only rip moves. `KR/Model/Forms/Rep/Decode.lean` decodes any legacy
-  prefix list of `66`, `67`, `F3` (in any order, up to three) followed by an optional REX.W and
-  `A4`/`A5`/`AA`/`AB` (`str_fetch`).
-- *Kraken side* (`KR/Sim/Forms/Rep/Kraken.lean`). `stringPtr_eq`, `stepString_eq` and
-  `count_eq` restate Kraken's address-size reads and writes as `ptrOf`/`ptrStep`. `movsStep` and
-  `stosStep` are one iteration of `Operation.interp`'s step.
-- *One iteration* (`KR/Sim/Forms/Rep/Iter.lean`). `movs_iter`/`stos_iter`: from `R` at the
-  instruction's pc and a nonzero count under `rep`, one iteration on both sides ends in `R` at
-  the same pc with the count register stepped down (under `rep`), or at the next pc (without
-  `rep`), with `Frame` and `SameDom`. Under `Effects.All` the load and store bytes are in `dmem`
-  (`loadW_all`, `storeW_all`), and `MemAgree` gives the model canonical, present bytes (§3.1
-  item 3). The decode (`str_decode`) quantifies over the hint's `repFirst`, so both prefix orders
-  `66 F3` and `F3 66` are proved.
-- *The loop* (`KR/Sim/Forms/Rep/Loop.lean`). `rep_loop` is the induction on the count of §3.1
-  item 2: `count` iterations and the count-zero step make `count + 1` model steps
-  (`runN_succ_of_one`, `frame_trans`, `sameDom_trans`); `ptr_dec` lowers the count at the
-  address size. At address size 32 and count zero Kraken's `repString` is
-  `undefined fun clear`; `repString_all` (`KR/Sim/Forms/Rep/Sim.lean`) takes `clear := false`,
-  which is what the model does (§3.1 item 5).
-- *Measured.* 2,110 lines in 15 new files (1,768 without the §2.3 (6) witness). Every file takes
-  0.4-7.0 CPU-s user (`Enc.lean` the most) and at most 2.29 GB peak RSS (`/usr/bin/time … lake env lean FILE`). The §5.1 row
-  estimated 3,500-5,000 lines and 35-175 s; one parametric iteration lemma per operation (§3.1,
-  "Cost risk") covers all widths, address sizes and both values of `rep`.
-- *Hardware.* `test/hw/rep/` has 181 vectors (counts 0, 1, 2 and 17, DF 0 and 1, overlapping
-  source and destination, address size 32 with nonzero upper pointer bits and a 2^32 wrap).
-  `test/hw/RunRep.lean` runs the model `count + 1` steps for a `rep` form, and the runner
-  single-steps the CPU until rip leaves the instruction. All 181 agree among the model, Kraken
-  and this machine's CPU (`run.out`, `cmp.jsonl.gz`). No model or Kraken defect was found.
-- *G-enc.* `Gen.lean` has a row set `string` (`drive.py WORK string 0`): the 32 forms. All agree
-  with GNU as under the default hint; with LLVM MC 28 agree under the default hint and 4 under
-  another (`rep movsw`/`rep stosw` at both address sizes: LLVM MC emits `f3 66`)
-  (`test/genc/results-string.txt`).
-- *§2.3 (6), the joint witness* (`KR/Ext/RepJointWitness.lean`; EL, E2 and E4 have landed).
-  `headline_ext_step1X_joint` gives every premise of `headline_ext_step1X` on EL's `witnessProg`
-  (`push rbx; mul rbx; rep movsb; pop rbx; jmp rax`, laid out at 0x401000): `ProgIn S_ext` from
-  the classifiers of the four batches (`jointB`), `Encodable` and the layout by `decide +kernel`,
-  `StackDisciplineX` (`stackDisciplineX_witness`) and `stackCheck = false`, the canonical
-  postcondition, `DomMargin` and `StackNear` (rsp = 0x600018 inside the 32 mapped bytes at
-  0x600000), `R` by `rTotal`, and `joint_run`, an `Eventually (step1 Host.exe)` run through all
-  five instructions (`rep movsb` with count 2) that jumps back to 0x401000 with rsp restored and
-  `11 22` copied. It then applies `headline_ext_step1X` (a model run of at least one step).
-  `headline_ext_retX_joint` gives the premises of `headline_ext_retX` on `mul rbx; ret` with the
-  return address 0x401000 at rsp (`mulRet_run`) and applies it, again with a model run of at
-  least one step. Its post is weak: with rax = 0x401000 and rbx = 1 the start state already has
-  the post's pc and rax, so only the rsp conjunct (8 above) separates the post from the start.
-- *Not tested.* As in E1-E5: no `test/lockstep3` directed cells for the new forms, no rep cells
-  that check the `count + 1` model steps, and no lockstep3 Kraken-side or model-side mutation
-  self-test for the family (§6 lockstep3; `test/lockstep3` is outside the stage's files). The
-  hardware vectors run only the default-hint encoding (`66 F3`); the `F3 66` order is proved and
-  checked against LLVM MC (G-enc) but not run on the CPU. The `test/hw` mutation self-test on the
-  181 rep vectors catches every applicable mutation: `hw.py compare --mutate flag` 181/181,
-  `store` 117/117 (64 vectors store nothing), `rip` 181/181.
+`movs` and `stos`, with and without `rep`, at widths 8-64 and address sizes 64 and 32: the 32
+B-1 forms (`KR/Sim/Forms/Rep.lean`; libraries `KR/Model/Forms/Rep/`, `KR/Sim/Forms/Rep/` in place
+of the planned `String` files). Witness `KR/Ext/RepWitness.lean`: `rep movsb` with rsi =
+0x600000, rdi = 0x600002, rcx = 2 copies two bytes (`11 22`), rcx = 0. One iteration lemma per
+operation covers all widths, address sizes and both `rep` values; `rep_loop` gives `count + 1`
+model steps (§3.1); both prefix orders `66 F3`/`F3 66` are proved. At address size 32 and count
+zero Kraken's `repString` is `undefined fun clear`; the proof takes `clear := false`, which is
+what the model does (§3.1 item 5).
+- *Measured.* 2,110 lines in 15 files (1,768 without the §2.3 (6) witness), 0.4-7.0 CPU-s,
+  at most 2.29 GB (row estimate 3,500-5,000 lines, 35-175 s).
+- *Hardware.* `test/hw/rep/`, 181 vectors (counts 0, 1, 2, 17, DF 0/1, overlap, address size 32
+  with upper pointer bits and a 2^32 wrap); `test/hw/RunRep.lean` runs the model `count + 1`
+  steps and the runner single-steps the CPU until rip leaves the instruction. All 181 agree; no
+  defect.
+- *G-enc.* Row set `string`, 32 forms: all agree with GNU as; LLVM MC 28 under the default hint
+  and 4 under another (`rep movsw`/`rep stosw`: LLVM emits `f3 66`).
+- *§2.3 (6), the joint witness* (`KR/Ext/RepJointWitness.lean`): every premise of
+  `headline_ext_step1X` on `push rbx; mul rbx; rep movsb; pop rbx; jmp rax` at 0x401000 (rsp =
+  0x600018 inside the 32 mapped bytes at 0x600000; `joint_run` runs all five instructions and
+  jumps back with rsp restored and `11 22` copied), and `headline_ext_retX_joint` on `mul rbx;
+  ret`. Caveat: in the latter, with rax = 0x401000 and rbx = 1 only the rsp conjunct (8 above)
+  separates the post from the start state.
+- *Not tested.* No lockstep3 cells or mutation self-test for the family; the CPU runs only the
+  `66 F3` order (`F3 66` is proved and checked against LLVM MC). The `test/hw` mutation
+  self-test: `--mutate flag` 181/181, `store` 117/117 (64 vectors store nothing), `rip` 181/181.
 
 #### Stage E7 as landed (`S_rot816`)
 
-`KR/Sim/Forms/Rot816.lean` defines `S_rot816` (a `def`) with the 8 forms of B-2, option (i) of
-§3.3: `RolI8`, `RorI8`, `RclI8`, `RcrI8`, `RolI16`, `RorI16`, `RclI16`, `RcrI16`, each
-`∃ aw d c, i = .regular aw .Ww (.op (.reg (.low d .Ww)) (.imm8 (.int64 c))) ∧ rotCount c ≤ b`
-with `rotCount c = (c.toBitVec.take 8).toNat &&& 0x1f` (Kraken's masked count, by
-`interpMasked_int64`) and `b` = 8, 8, 9, 9, 16, 16, 17, 17. There is no `%cl` form. It proves
-`instrSim_rot816 : InstrSimFor Enc.enc S_rot816`. The model runs (group 2 with opcodes
-`C0`/`D0` and `66 C1`/`66 D1`, any digit) and the specs per count class (0, 1, 2..b) are in
-`KR/Model/Forms/Rot816/`; the Kraken effects, the encoder's 16-bit bytes (`enc_shift16_imm`),
-the decode, the simulations and the per-form proofs are in `KR/Sim/Forms/Rot816/`, with the
-classifier `rot816B` (which checks the count bound) and `rot816B_sound`. `KR/Ext/Rot816.lean`
-proves `rot816_le_ext` (by `ext_embed`), checks the classifier on an 8-instruction program (counts
-1, 2, 3 and the bound of `rol`/`rcl`; `ror`/`rcr` only below theirs) and its rejection of 14
-neighbours (each form's smallest excluded count, a literal 0x2a, `%cl`, memory, 32 bits).
-`KR/Ext/Rot816Witness.lean` is the §2.3 (4) witness: the program at 0x401000 (`rot816Image.check` by
-`decide +kernel`; the 29 bytes also equal GNU `as` output), `R` by `rTotal`, and `headline_ext`
-applied to one Kraken step of `rcr bl, 2` (rbx's upper 56 bits kept) and one of `ror r10w, 3`
-(`headline_ext_rcr8_witness`, `headline_ext_ror16_witness`). The encoder is unchanged (`shiftOp`
-already emitted the forms; G-enc's generator already draws rotates at W8/W16). Deviation from §6, as
-in E3: no G-enc row, G-enc not run; the substitute is the witness's 29 bytes against GNU `as`. Also
-as in E2 and E3: no lockstep3 directed cells or mutation self-test for the family (§6), and the
-count restriction is recorded in the docstrings of `S_rot816` and its forms but not in
+The 8 B-2 forms, option (i) of §3.3: `rol`/`ror`/`rcl`/`rcr` at W8/W16 with a literal count whose
+masked value `rotCount c` is at most 8, 8, 9, 9 / 16, 16, 17, 17; no `%cl` form. Witness
+`KR/Ext/Rot816Witness.lean` (`rcr bl, 2`, `ror r10w, 3`; the 29 bytes equal GNU `as`); the
+classifier rejects 14 neighbours. Deviations from §6 as in E3 (no G-enc row) and E2/E3 (no
+lockstep3 cells); the count restriction is recorded in the docstrings of `S_rot816` but not in
 `doc/evidence` (§2.3).
-
-- *The bound is exact.* `KR/Sim/Forms/Rot816/Excluded.lean`: for each form,
-  `*_exact_iff` states that the model's primitive (`rotate_left_bits`/`rotate_right_bits` at
-  width 8, 16, or 9, 17 for the CF:x value of `rcl`/`rcr`) equals Kraken's `rotateLeft`/
-  `rotateRight` on every operand if and only if `rotCount c ≤ b`; the all-ones operand is the
-  counterexample at every excluded masked count (`*_allOnes_ne`, kernel evaluation over 0..31).
-  `*_count_test` checks the classifier against `n &&& 31 ≤ b` for all 256 count bytes. Not stated
-  in Lean: that the model's whole step at an excluded count reaches the primitive with the
-  unreduced count (read in `Out/RotateAndShift.lean`; `test/c2-aluImm/RolI8Finding.lean` has it
-  for `rol r8, 9`); the hardware vectors below show it for every form.
-- *rcl/rcr, hardware.* I-6 holds for `rcl`/`rcr` as §3.3 predicted by reading: at masked counts
-  above 9 (17) the model is wrong on the CPU, and Kraken equals the CPU. No new defect: every
-  vector at an admitted count agrees, so no further exclusion was needed.
-- *Flags.* OF at counts other than 1 is undefined on both sides (Kraken quantifies it, the model
-  draws it). At count 1 the models' OF formulas differ in shape and are proved equal
-  (`rotateLeft_one_lsbN`, `rotateRight_one_pen`, `rclK_one_msbN`, `rcrK_one_penN`). At count 0
-  nothing changes; the register write is the merge of the low 8 or 16 bits (`mergeLow8`,
-  `mergeLow16` = Kraken's `replaceLow`).
-- *Measured.* 2,713 lines in 12 new Lean files (mostly generated per op and width; the §5.1 row's
-  900-1,300 is exceeded). Every file takes 0.4-3.9 CPU-s user and at most 1.88 GB peak RSS
-  (`/usr/bin/time … lake env lean FILE`).
-- *Hardware.* `test/hw/rot816/` has 728 one-instruction vectors: the 8 forms at counts 0, 1, 2,
-  w-1, w, w+1, w+2 and up to 255 (8 bits: 0, 1, 2, 7, 8, 9, 10, 16, 17, 18, 31, 33, 40, 41, 255;
-  16 bits: 0, 1, 2, 15, 16, 17, 18, 19, 31, 33, 48, 49, 50, 255), two operand values (three at
-  8 bits, the third with bit 7 set so that `rol r8, 9` differs from the model's `x << 1`), CF 0
-  and 1,
-  `sil`/`si` and `r9b`/`r9w`, and ZF/SF/OF set. The 448 vectors at admitted counts (`-in`) all
-  agree among the model, Kraken and the CPU; of the 280 at excluded counts (`-out`), 247 are
-  MODEL WRONG (for each of the 8 forms, each at its smallest excluded count) and 33 agree by
-  coincidence of values (`run.out`).
+- *The bound is exact.* `KR/Sim/Forms/Rot816/Excluded.lean` (`*_exact_iff`): the model's
+  primitive equals Kraken's rotate on every operand iff `rotCount c ≤ b`; the all-ones operand
+  is the counterexample at every excluded masked count (kernel evaluation over 0..31);
+  `*_count_test` checks the classifier for all 256 count bytes. Not stated in Lean: that the
+  model's whole step reaches the primitive with the unreduced count (read in
+  `Out/RotateAndShift.lean`; `test/c2-aluImm/RolI8Finding.lean` has it for `rol r8, 9`).
+- *rcl/rcr.* I-6 holds as predicted by reading: above 9 (17) the model is wrong on the CPU and
+  Kraken equals the CPU. OF at counts other than 1 is undefined on both sides; at count 1 the
+  formulas differ in shape and are proved equal.
+- *Measured.* 2,713 lines in 12 files (mostly generated; the row's 900-1,300 exceeded),
+  0.4-3.9 CPU-s, at most 1.88 GB.
+- *Hardware.* `test/hw/rot816/`, 728 vectors (8 bits: counts 0, 1, 2, 7, 8, 9, 10, 16, 17, 18,
+  31, 33, 40, 41, 255; 16 bits: 0, 1, 2, 15, 16, 17, 18, 19, 31, 33, 48, 49, 50, 255; two or
+  three operand values, CF 0/1, `sil`/`si`, `r9b`/`r9w`). The 448 at admitted counts all agree;
+  of the 280 at excluded counts, 247 are MODEL WRONG (every form at its smallest excluded count)
+  and 33 agree by coincidence.
 
 #### Stage E8 as landed (`S_narrow`, partial: register-register and unary forms)
 
-`KR/Sim/Forms/Narrow.lean` defines `S_narrow` (a `def`) as two families: `NarrowRR o w`
-(`op r, r` for `o` in `add or and sub xor cmp test`) and `NarrowUn u w` (`inc dec not neg r`), at
-`w` = W8 or W16, every register of the width (`al`..`r15b`, `ah ch dh bh`, `ax`..`r15w`) and
-every address-size tag. It proves `instrSim_narrow : InstrSimFor Enc.enc S_narrow` from two
-generic theorems, `instrSim_rr` (14 forms, `KR/Sim/Forms/Narrow/RR.lean`) and `instrSim_un`
-(8 forms, `KR/Sim/Forms/Narrow/Unary.lean`). That is the 14 r,r cells of A-12 and all 8 cells of
-A-13. Of the existing predicates only `Inc8` (`inc` on a low byte register) overlaps: `S_narrow`
-contains it and adds `inc ah`..`inc bh` (harmless in a disjunction). `S_narrow` has no
-register-immediate member, so it does not overlap `TestRI8`/`AndRI8`. The model runs are in
-`KR/Model/Forms/Narrow/`. `KR/Ext/Narrow.lean` proves `narrow_le_ext` (by `ext_embed`) and
-checks the classifier `narrowB` on a 22-instruction program, one instruction per (operation,
-width) form, and against eight neighbouring forms.
-`KR/Ext/NarrowWitness.lean` is the §2.3 (4) witness: the program at 0x401000
-(`narrowImage.check` by `decide +kernel`, so the encoder accepts every form; the 63 bytes equal
-GNU `as` output), and `headline_ext` applied to one Kraken step of `add ah, bl` and one of `neg ax`
-(`headline_ext_addAh_witness`, `headline_ext_negAx_witness`). The encoder is unchanged.
-
-- *Residue, not done: the 12 r,imm cells of A-12* (`op r8/r16, imm` for the seven operations,
-  minus `TestRI8`/`AndRI8`). E8 therefore delivers 21 of the 33 new forms of its table row. The
-  r,imm cells need the E-I and accumulator handlers at sizes 1 and 2, a two-byte immediate read,
-  and the `83 /k ib` sign extension at W16; they are left for a follow-up stage, to be scheduled
-  by the coordinator. No groundwork for them is in the repository.
-  *Update (E11).* Stage E11 proved all 14 r,imm cells (the 12 above and `TestRI8`/`AndRI8`
-  again, which overlap harmlessly) as `S_narrowRI` ("Stage E11 as landed"), so A-12 is complete.
-- *Registers.* `NCorr` (`KR/Sim/Forms/Narrow/Regs.lean`) relates the model's `rgfi_size` read and
-  `write_rgfi_size` write at sizes 1 and 2 to Kraken's `Reg64s.get`/`set` for a low byte, a high
-  byte (no REX: index 4-7 means `ah`..`bh`, `write_rgfi_size1_high_run`) and a 16-bit register.
-  The encoder emits no REX byte for a high-byte operand and an empty REX (`40`) for
-  `spl bpl sil dil`; `ncorr_enc` derives the right case from the encoder's REX bits.
-- *Flags.* AF of `and or xor test` is `undefined` in Kraken; the simulation picks the model's
-  `undef_flg` draw for it. `inc`/`dec` keep CF; `neg` sets CF = (src ≠ 0); `not` writes no flag.
-  No form was excluded.
-- *Measured.* 2,357 lines in 17 new files; every file 0.4-2.3 CPU-s user and at most 1.88 GB
-  peak RSS (`/usr/bin/time … lake env lean FILE`).
-- *Hardware.* `test/hw/narrow/` has 44 one-instruction vectors over all 22 forms, with `ah ch dh
-  bh` as source and destination, `sil dil bpl` (empty REX), r8-r15, the 0x66 prefix, nonzero bits
-  above the operand, carries and borrows out of bit 7/15, signed overflow, AF edges and CF set
-  before `inc`/`dec`. All 44 agree among the model, Kraken and this machine's CPU, with AF masked
-  as model-undefined for the logic operations (`run.out`, `cmp.jsonl.gz`). Deviation from §6: no
-  G-enc row was added and G-enc was not run; its generator already draws these operations at W8
-  and W16 with `ah`..`dh` (`test/genc/Gen.lean:54`).
-- *Encoder hint.* The hardware vectors use the default hint only, so the alternative G-E
-  encodings (`02/03 … 3A/3B`, and `84/85` with the fields exchanged, chosen by `swap := true`)
-  are covered by the proof of `enc_bop_rr` (all hints) but by no hardware vector.
+`NarrowRR o w` (`add or and sub xor cmp test` r,r) and `NarrowUn u w` (`inc dec not neg`) at W8
+and W16, every register (`ah`..`bh` included) and address-size tag: the 14 r,r cells of A-12 and
+all 8 of A-13 (`Inc8` overlaps harmlessly). Witness `KR/Ext/NarrowWitness.lean` (`add ah, bl`,
+`neg ax`; the 63 bytes equal GNU `as`). AF of `and or xor test` is Kraken-undefined and takes the
+model's draw. No form excluded.
+- *Residue, not done: the 12 r,imm cells of A-12.* *Update (E11):* all 14 r,imm cells proved as
+  `S_narrowRI`, so A-12 is complete.
+- *Measured.* 2,357 lines in 17 files, 0.4-2.3 CPU-s, at most 1.88 GB.
+- *Hardware.* `test/hw/narrow/`, 44 vectors over all 22 forms (`ah ch dh bh`, `sil dil bpl`
+  with empty REX, r8-r15, carries out of bit 7/15, AF edges); all agree (AF masked). No G-enc
+  row (`test/genc/Gen.lean:54` already draws these).
+- *Encoder hint.* Only the default hint ran on hardware; the `swap` encodings (`02/03 …
+  3A/3B`, `84/85` exchanged) are covered by the proof of `enc_bop_rr` only.
 
 #### Stage E9 as landed (encoder `Enc.encX`, transfer lemmas)
 
-D-N stays (a): `KR/Encoder/Core.lean` and `KR/Encoder.lean` are unchanged. The existing files
-that changed are the root import list `KrakenRefinement.lean` and `test/headline/Axioms.lean`
-(appends only), the G-enc driver files `test/genc/Gen.lean`, `drive.py`, `setup.sh`,
-`causes.py`, `README.md` and the scalar cause tables `causes.txt`/`causes-seed2.txt` (one legend
-line), and the docs; no other file under `KrakenRefinement/` changed.
-- `KR/Encoder/Vex.lean` (imports only `Encoder/Core.lean`, so G-enc can run it): `VexHint`
-  (`vex3`), `HintX := Hint × VexHint`, `isVexB` (every `.avx` instruction and `mulx`),
-  `encodeAtX`, `encodeX` (`encodeAtX` then the size check, as `encode` is `encodeAt` then the
-  size check; it is `encode` when `isVexB i = false`, `encodeX_of_not_isVexB`), so G-enc (which
-  calls `encodeAtX`) and `Enc.encX` (which wraps `encodeX`) run the same function. Covered:
-  the A-SSE forms of §1.3 (xmm, address size 64 and 32), `vmovups`/`vmovdqu` at xmm and ymm (the
-  ymm stores included; I-7 is a matter for `S_C`, not for the encoder), `vpaddd` at xmm and ymm
-  (memory only as the second source), `vzeroupper` and `mulx` r32/r64. Registers 16-31 and zmm
-  give `none` (EVEX). The scalar hint's `swap` selects the store opcode for register-register
-  moves and exchanges the two sources of a register-register `vpaddd` (LLVM MC's choice); E10's
-  `vpaddd` proofs must therefore cover both source orders (lane addition commutes).
-- `KR/Glue/EncTransfer.lean`: `EncExt` (the §2.4 text), **`instrSim_transfer` proved**, then
-  `refinementFor_enc_restrict` (the §2.5 scratch proof, with `progIn_mono` inlined so that the
-  file imports only `Glue/Reduction`, `Statement/RTotal`, `Encoder` and `Encoder/Vex`),
-  `Enc.encX`, `Enc.IsVex`, `Enc.encExtX` (`down := Prod.fst`, `up h := (h, {})`) and
-  `Enc.encX_length`. The transfer proof substitutes a `Host` whose program replaces every
-  instruction directive other than the one being simulated by the byte array of its `E'` bytes
-  (step 1 of §2.4 replaces only the `V` instructions; replacing all others needs no decision
-  procedure for `V` and the same size argument). Addresses, labels and `instrEffect` are equal
-  under both hosts; `Encodable E` and `R E` hold under the substituted host for `X.down ∘
-  hints`; the code bytes come back through `Frame` (`codeAt_of_frame`: code is outside `dmem`,
-  `memKey` is injective on canonical addresses) and `CodeDisjoint` through `SameDom`. Up to the
-  end of `instrSim_transfer` the file has 273 lines, 233 of them non-blank (module docstring
-  included; `awk 'NR<=273 && NF'`), under the 1,400-line budget. The proof helpers are `private`
-  except `codeAt_of_frame`.
-- `KR/Ext/EncXScalar.lean`: `instrSim_ext_encX : InstrSimFor Enc.encX (fun i => S_ext i ∧ ¬
-  Enc.IsVex i)` and `headline_ext_encX`, the inhabitant of the transfer's hypotheses with the
-  concrete encoders. It is the planned `instrSim_extX_scalar` of §2.4 with the side condition
-  `hScalar` kept as a conjunct of the set; E10 owes the planned name and statement, by proving
-  `∀ i, S_ext i → ¬ Enc.IsVex i` (per batch). A `decide` example in the same file shows that
-  `Enc.encX` encodes an `IsVex` instruction (`vmovdqu (%rdi), %ymm0` is `c5 fe 6f 07`), so
-  `Encodable Enc.encX` holds for programs `Enc.enc` cannot encode.
-- G-enc mode x (`test/genc/README.md`, `doc/evidence/genc.md`): 3000 cases per seed, seeds 1 and
-  2, both assemblers, three printers each; every non-agreeing row has a cause, 0 unmapped. The
-  `vex3` hint and negative `pshufd` immediates, which the random gate never reaches, are 12 fixed
-  rows in `test/genc/x/` (both assemblers, all agree). The scalar mode's cases and output are
-  unchanged; its cause tables gain one legend line (`evex`).
+D-N stays (a): `KR/Encoder/Core.lean` and `KR/Encoder.lean` are unchanged; besides appends to the
+root import list and `test/headline/Axioms.lean`, only the G-enc driver files and docs changed.
+- `KR/Encoder/Vex.lean`: `HintX := Hint × VexHint`, `isVexB`, `encodeAtX`, `encodeX` (equal to
+  `encode` when `isVexB i = false`). Covers the A-SSE forms (address size 64 and 32),
+  `vmovups`/`vmovdqu` at xmm and ymm (ymm stores included; I-7 is for `S_C`), `vpaddd` at xmm
+  and ymm, `vzeroupper` and `mulx`; registers 16-31 and zmm give `none` (EVEX). The scalar hint's
+  `swap` exchanges the two sources of a register `vpaddd`, so its proofs cover both orders.
+- `KR/Glue/EncTransfer.lean`: **`instrSim_transfer` proved** (the substituted `Host` replaces
+  every directive other than the simulated one by its `E'` bytes) and
+  `refinementFor_enc_restrict`; up to the end of `instrSim_transfer` the file has 273 lines, 233
+  non-blank, under the 1,400-line budget.
+- `KR/Ext/EncXScalar.lean`: `instrSim_ext_encX` (E10 later proved the planned
+  `instrSim_extX_scalar`), and a `decide` example that `Enc.encX` encodes `vmovdqu (%rdi), %ymm0`
+  as `c5 fe 6f 07`.
+- G-enc mode x: 3000 cases per seed, seeds 1 and 2, both assemblers, three printers each; every
+  non-agreeing row has a cause, 0 unmapped; the `vex3` hint and negative `pshufd` immediates are
+  12 fixed rows in `test/genc/x/` (all agree). The scalar mode is unchanged except one legend
+  line (`evex`).
 
 #### Stage E10 as landed (`S_extX`, `headline_extX`; partial)
 
 Landed (all under `Enc.encX`, proved, axioms `propext`, `Classical.choice`, `Quot.sound`):
-- A-SSE, 4 of the 16 forms (each through both of its encodings, 8 encodings): `movups`,
-  `movaps`, `movdqu`, `movdqa` with an xmm destination and an xmm source (`SseMovRR`, `KR/Sim/Forms/Sse/Move.lean`), each through both opcodes the encoder
-  can emit (the load opcode, and with the hint's `swap` the store opcode). One generic proof
-  (`instrSim_sseMovRow`) is instantiated per mnemonic. The model side
-  (`KR/Model/Forms/Sse/`): the `F3` prefix scan, the decode of `[pre] [REX] 0F op ModRM` at
-  mod = 11, the legacy exception check (`chk_exc_legacy_run`: CR0.TS = CR0.EM = 0,
-  CR4.OSFXSR = 1 under `UserMode64`), dispatch lemmas by `rfl` for the eight opcode/prefix
-  pairs, and run lemmas for the six handlers (register type 1: bits 128-511 kept). Kraken's
-  `setLegacy` does the same (`replaceLow`), so no form needed a side condition.
-- `KR/Model/Lib/Zmm.lean`: `zmmVec_set512`, `getElem_zmmVec`, `changeSlice_low`
-  (`changeSlice_bits x 0 m v = x.replaceLow v` at abstract widths) and the 16-byte
-  `xmmi_size`/`write_xmmi_size` run lemmas. No concrete 512-bit term is evaluated.
-- `KR/Ext/SetX.lean`: `S_C` (the VEX extension point, `False`), `S_extX := S_ext ∨ S_sse ∨ S_C`,
-  `ext_le_extX`, and `ext_not_vex : ∀ i, S_ext i → ¬ Enc.IsVex i`, proved once for the whole
-  set (not per batch): the tactic `unfold_instr_preds` delta-expands every `KrakenRefinement`
-  definition whose type is a telescope ending in `Instr → Prop` (so parameterised families such
-  as E8's `NarrowRR (o : BOp) (w : Width)` too), `cases_finite_local` splits locals of
-  enumeration or structure type (`o`, `p : BOp × Width`) one at a time, stopping as soon as the
-  case closes by computation (`isVexB = false` by `rfl`). It holds as long as every form is `∃ …, i = .regular …`
-  whose operation is a closed term once its enumeration parameters are split; a Boolean
-  classifier, a `match` on `i`, or an operation over a parameter of recursive or indexed type
-  would need its own lemma. Checked against the `S_ext` of stages E5/E8 and E11 as well as
-  E10's own.
-- `KR/HeadlineExtX.lean`: `instrSim_extX_scalar : InstrSimFor Enc.encX S_ext` (the planned name
-  and statement, `instrSim_transfer Enc.encExtX ext_not_vex instrSim_ext`), `instrSim_C`,
-  `instrSim_extX`, `headline_extX : RefinementFor Enc.encX S_extX`, and `headline_ext_of_extX`,
-  `headline_990_of_extX`, `headline_of_extX` (the `Enc.enc` statements, through
-  `refinementFor_enc_restrict`). `KR/Ext/Lift/HeadlineX.lean`: `headline_extX_step1X` (a new
-  file rather than an append to `Ext/Lift/Headline.lean`, which would need a new import).
-- Witness (§2.3 (5)): `KR/Ext/SseWitness.lean`, the program `add rax, rbx; movaps xmm1, xmm2;
-  movdqu xmm3, xmm1; ret` with `ProgIn S_extX` (classifier `extXB`), `Encodable Enc.encX`
-  (`KR/Ext/LayoutX.lean`, the layout checker repeated for `encodeX`), `R` by `rTotal`, and a
-  three-step `Eventually step1C` run from directive 0 through `add`, `movaps` and `movdqu`
-  (`sse_three_steps`), applied through `headline_extX` (`headline_extX_sse_witness`). It has no
-  VEX form, since none landed, and no memory operand, so the aligned case of §2.3 (5)
-  (`movaps xmm1, [rsi]` with a 16-byte-aligned address) is not shown.
-- Hardware: `test/hw/sse/`, 48 cases (the four mnemonics, both opcodes, six register pairs
-  including REX.R, REX.B and dst = src), bytes from `Enc.encodeAtX`, run on this machine's CPU
-  (AVX-512F) with zmm0-15 seeded and read back (all 512 bits; 256 on a CPU without AVX-512F),
-  compared with Kraken's result for the same start state, computed by executing `Instr.interp`
-  (`Emit.lean`); `check.py` also asserts that Kraken's result is the restated effect. All 48
-  agree; the mutated expectation (bytes 16-31 of the destination cleared) fails on all 48. The
-  model is not executed; it agrees with Kraken on these forms by `instrSim_sseMovRR`. Only
-  address size 64 is emitted, although `SseMovRR` admits any address size.
-- G-enc: no new rows; E9's mode-x rows already cover the four `x r,r` forms
-  (`test/genc/results-x.txt`, `movups/movaps/movdqu/movdqa x r,r`).
+- A-SSE, 4 of the 16 forms (8 encodings): `movups`, `movaps`, `movdqu`, `movdqa` xmm, xmm
+  (`SseMovRR`), through the load and the store opcode. The legacy exception check holds under
+  `UserMode64` (CR0.TS = CR0.EM = 0, CR4.OSFXSR = 1); bits 128-511 are kept on both sides.
+  `KR/Model/Lib/Zmm.lean` evaluates no concrete 512-bit term.
+- `KR/Ext/SetX.lean`: `S_C` (`False`), `S_extX`, `ext_le_extX`, and `ext_not_vex`, proved once
+  for the whole set by the tactics `unfold_instr_preds`/`cases_finite_local`; it holds while every
+  form is `∃ …, i = .regular …` with a closed operation once enumeration parameters are split.
+- `KR/HeadlineExtX.lean`: `instrSim_extX_scalar`, `headline_extX`, and the `Enc.enc` statements
+  through `refinementFor_enc_restrict`; `KR/Ext/Lift/HeadlineX.lean`: `headline_extX_step1X`.
+- Witness (§2.3 (5)): `KR/Ext/SseWitness.lean`, `add rax, rbx; movaps xmm1, xmm2; movdqu xmm3,
+  xmm1; ret`, a three-step run through `headline_extX`; no VEX form and no aligned memory form
+  yet.
+- Hardware: `test/hw/sse/`, 48 cases (both opcodes, six register pairs), CPU (AVX-512F, all 512
+  bits of zmm0-15) against Kraken executed; all 48 agree, the mutated expectation fails on all
+  48. The model is not executed (it agrees by proof); only address size 64 is emitted.
 
-Not done (budget; *later:* E13b and E14 did the A-SSE forms, E12, E13a and E15 the C forms
-except `vpaddd`/`mulx` with a memory source, E15 the I-7 vector, see §5.1): the A-SSE memory forms (`movups`/`movaps`/`movdqu`/`movdqa` with a memory
-operand, 8 cells) and `paddd`/`pshufd` (4 cells); all of group C (`vmovups`/`vmovdqu` at xmm and
-ymm, `vzeroupper`, `vpaddd`, `mulx`), which needs a model-side VEX decode
-(`vex_decode_and_execute`, `vex_0f_execute`, `vex_0f38_execute`) not started here. `S_C` is
-`False`; I-7 stays a static exclusion to be applied when C-1 lands (no VEX.256 store in any C
-predicate). The ymm support of the general vector pipeline (`runner.c`, `RunCases.lean`,
-`HwVec/Emit.lean`) was not added: `test/hw/sse/` runs its own small runner, compared with
-Kraken executed (not the model). No lockstep3 directed cells (§6) were added for the SSE forms.
-The §2.3 (5) witness lacks the VEX form and the aligned SSE memory form. I-7 is prose only:
-with `S_C = False` there is no predicate to exclude it from, and its counterexample is neither a
-Lean fact nor a hardware vector yet. Status: E10 is unfinished; the rest (SSE memory forms,
-A-15, the model-side VEX decode, group C, the I-7 vector) is a follow-up stage.
+Not done then (*later:* E13b and E14 did the A-SSE forms; E12, E13a and E15 the C forms except
+`vpaddd`/`mulx` with a memory source; E15 the I-7 vector; §5.1): no lockstep3 cells for the SSE
+forms; the ymm support of the shared vector pipeline (`runner.c`, `RunCases.lean`,
+`HwVec/Emit.lean`) was not added.
 
 #### Stage E11 as landed (`S_narrowRI` and `S_bt`)
 
-`KR/Sim/Forms/NarrowRI.lean` defines `S_narrowRI` (a `def`): `NarrowRI o w`, that is `op r, imm`
-for `o` in `add or and sub xor cmp test`, `w` = W8 or W16, every register of the width (`al`..
-`r15b`, `ah ch dh bh`, `ax`..`r15w`), every immediate the encoder accepts and every address-size
-tag. `instrSim_narrowRI : InstrSimFor Enc.enc S_narrowRI` comes from the generic `instrSim_ri o hw`
-(`KR/Sim/Forms/NarrowRI/RI.lean`). That is the 14 r,imm cells of A-12: the 12 E8 left, and
-`TestRI8`/`AndRI8` again for low byte registers (harmless in a disjunction; `S_narrowRI` adds
-`ah`..`bh` for them). `S_narrowRI` is appended to `S_A` and `instrSim_narrowRI` to `instrSim_A`.
-- *Encodings.* `enc_bop_ri` (`KR/Sim/Forms/NarrowRI/Enc.lean`, every hint) shows the encoder
-  emits one of three shapes: the accumulator form for `al`/`ax` (`04 0C 24 2C 34 3C A8 ib`,
-  `66 05 … 3D iw`, `66 A9 iw`) unless the hint's `noAcc` is set; the general form
-  `[66] [REX] 80/81 /d` (`F6`/`F7 /0` for `test`) with the immediate at full width; and at W16,
-  for every operation but `test`, `66 [REX] 83 /d ib` when the value is a signed byte or lies in
-  `[0xFF80, 0xFFFF]`. The model side is `KR/Model/Forms/NarrowRI/Exec.lean`: the E-I handler at
-  operand size 1 or 2 (`nalu_ei_exec_run`), the accumulator handler (`nalu_acc_exec_run`) and
-  its dispatch for the 14 accumulator opcodes (`dispatch_accN`), and the 16-bit sign extension
-  and truncation of the immediate (`logext16`, `bits_loghead16`). The `83 ib` form at W16 is the
-  byte sign-extended to 16 bits, which equals the encoder's value modulo 2^16 for every value
-  the encoder admits (`imm_short`).
-- *Reuse.* Registers, flags and the final step are stage E8's (`NCorr`, `ncorr_enc`, `bop_spec`,
-  `rr_finish`); AF of `and or xor test` is Kraken's `undefined`, instantiated with the model's
-  draw. E8's removed groundwork (`immK`, `bop_imm_instrEffect`, the accumulator dispatch) was
-  re-created in E11's own files (`KR/Sim/Forms/NarrowRI/Kraken.lean`,
-  `KR/Model/Forms/NarrowRI/Exec.lean`); no file of E8 was edited.
-- *Ext.* `KR/Ext/NarrowRI.lean` proves `narrowRI_le_ext` (by `ext_embed`) and checks the
-  classifier `narrowRIB` on a 15-instruction program (each (operation, width) form once and
-  `test al, imm8` for `A8`; every encoding shape occurs, including `66 83` with a value in
-  `[0xFF80, 0xFFFF]`) and against seven neighbouring forms. `KR/Ext/NarrowRIWitness.lean` is the
-  §2.3 (4) witness: the program at 0x401000 (`narrowRIImage.check` by `decide +kernel`; the 57
-  bytes equal GNU `as` output) and `headline_ext` applied to one Kraken step of `add al, 5` from
-  rax = 0x1_0000_00FE (`headline_ext_addAl_witness`: rax = 0x1_0000_0003). The encoder is
-  unchanged.
-- *Hardware.* `test/hw/narrowri/` has 43 one-instruction vectors over all 14 forms and all
-  three encoding shapes (accumulator, general, `66 83` with byte values -128, -1, 1 and 127 and
-  with the values 0xFF80 and 0xFFF0 from the encoder's positive range),
-  with `ah ch dh bh`, `sil dil bpl` (empty REX), r8-r15, nonzero bits above the operand, carries,
-  borrows and signed overflow. All 43 agree among the model, Kraken and this machine's CPU, with
-  AF masked as model-undefined for the logic operations. No G-enc row was added; the bytes of
-  the witness program were compared with GNU `as` by hand (`objdump -d` of the same 15 lines).
-- *`bt`, `S_bt`.* `KR/Sim/Forms/Bt.lean` defines `S_bt` (a `def`), the disjunction of `BtRR64`,
-  `BtRR32` (`bt r, r`, `[REX] 0F A3 /r`) and `BtRI64`, `BtRI32` (`bt r, imm8`, `[REX] 0F BA /4
-  ib`), every base and offset register and every address-size tag; `instrSim_bt` is appended to
-  `instrSim_A`. It was run on the CPU before the proof: `test/hw/bt/` has 19 vectors (offsets
-  below, at and above the width, the imm8 taken modulo the width, REX.B/REX.R registers), all
-  agree with PF AF SF OF masked as undefined, so no finding and no exclusion. The model side
-  (`KR/Model/Forms/Bt/Exec.lean`) runs `x86_bt_0f_a3` and `x86_bt_bts_btr_btc_0f_ba` (dispatched
-  on reg = 4, `dispatch_BA4`) at operand size 8 and 4: CF := bit `offset mod width` of the base
-  (`logbit_zext`, `mod_natCast`), then four `undef_flg` draws for PF AF SF OF; ZF is not
-  written, and `btFlags_eq` restates the update as `updFlags` with ZF kept. Kraken's effect is
-  unfolded by `Iff.rfl` (`btRR64_instrEffect` …), for every status value; the simulation takes
-  the one with the model's four drawn bits, as the `mul` forms do. The encoder's bytes come from
-  `enc_rr` (E4) and `enc_rr_imm8` (new, the same with an imm8 tail), the decode from E4's
-  `decode_two`. `KR/Ext/Bt.lean` proves `bt_le_ext` (by `ext_embed`) and checks the classifier
-  `btB` on a 7-instruction program (every form, with and without REX, imm8 63, 31, 70 and 0) and
-  against seven neighbours (`bts` in its four forms, `bt` at W16 and W8). `KR/Ext/BtWitness.lean`
-  is the §2.3 (4) witness: the program at 0x401000 (`btImage.check` by `decide +kernel`; the 30
-  bytes equal GNU `as` output) and `headline_ext` applied to one Kraken step of `bt rax, rcx`
-  from rax = 2, rcx = 65, which sets CF (`headline_ext_btRax_witness`). `bts` stays excluded
-  (I-8).
-- *Measured.* 1,896 lines in 17 new Lean files (`S_narrowRI` 1,113 in 10, `S_bt` 783 in 7);
-  every file under 4 CPU-s user (`/usr/bin/time … lake env lean FILE`; the largest are
-  `NarrowRI/Enc.lean`, 2.5 s, and `Bt/Exec.lean`, 3.4 s).
+`NarrowRI o w` (`op r, imm` for the seven operations at W8/W16, every register and immediate the
+encoder accepts): the 14 r,imm cells of A-12. The encoder emits one of three shapes (accumulator
+unless the hint's `noAcc`; `80/81 /d`; at W16 `66 83 /d ib` for a signed byte or a value in
+`[0xFF80, 0xFFFF]`); `enc_bop_ri` covers every hint. Witness `KR/Ext/NarrowRIWitness.lean` (57
+bytes equal GNU `as`; `add al, 5` from rax = 0x1_0000_00FE gives 0x1_0000_0003).
+- *Hardware.* `test/hw/narrowri/`, 43 vectors over all 14 forms and the three shapes (`66 83`
+  with -128, -1, 1, 127 and 0xFF80, 0xFFF0); all agree (AF masked for the logic operations). No
+  G-enc row; the witness bytes were compared with GNU `as` by hand.
+- *`bt`, `S_bt`.* `bt r, r` and `bt r, imm8` at r64/r32 (4 forms), run on the CPU before the
+  proof: `test/hw/bt/`, 19 vectors, all agree with PF AF SF OF masked. CF := bit `offset mod
+  width`; ZF kept. Witness `KR/Ext/BtWitness.lean` (30 bytes; `bt rax, rcx` from rax = 2, rcx =
+  65 sets CF). `bts` stays excluded (I-8).
+- *Measured.* 1,896 lines in 17 files (`S_narrowRI` 1,113 in 10, `S_bt` 783 in 7); every file
+  under 4 CPU-s (`NarrowRI/Enc.lean` 2.5 s, `Bt/Exec.lean` 3.4 s).
 
 #### Stage E12 as landed (group C, partial: `S_vex`)
 
-Landed (all under `Enc.encX`, proved, axioms `propext`, `Classical.choice`, `Quot.sound`):
-- The model-side VEX decode as reusable run lemmas (`KR/Model/Lib/Vex.lean`), stated for an
-  abstract prefix record `VexDec` (R, X, B, W, vvvv, L, pp) with `VexDec.Holds d vp` (the
-  monadic `vex_get_*` getters return `d`'s fields) and instantiated for the two prefix vectors
-  `vp2 b1` (`C5`) and `vp3 b1 b2` (`C4`): `fde_vex_run` (`x86_fetch_decode_execute` to
-  `vex_decode_and_execute`), `vex2_decode_run`/`vex3_decode_run` (to `vex_0f_execute`, or for
-  `C4` with m-mmmm = 2 to `vex_0f38_execute`) and the no-ModRM forms
-  `vex2_decode_plain_run`/`vex3_decode_plain_run`. The `vex_0f_execute` opcode chain is
-  dispatched by `simp +decide` over the getter equalities (about 1 s per lemma). No 512-bit
-  literal is evaluated. `KR/Sim/Forms/Vex/Decode.lean` composes them from the bytes of
-  `Enc.vexPrefix` (`decode_vex`, `decode_vex_plain`), with the field values computed once per
-  byte layout by `decide` (`KR/Sim/Forms/Vex/Fields.lean`).
-- C-1, 4 of its cells: `vmovups` and `vmovdqu` between xmm registers and between ymm registers
-  (`VexMovRR`, `KR/Sim/Forms/Vex/Move.lean`), each through the load opcode (`10`/`6F`) and,
-  with the hint's `swap`, the store opcode (`11`/`7F`), and both `C5` and `C4` prefixes (forced
-  by a source or destination register above 7 in ModRM.rm, or by the hint's `vex3`). One
-  generic proof `instrSim_vmovRow` is instantiated per mnemonic and width. Model handlers:
-  `vmov_a_rr_run`/`vmov_b_rr_run` (register types 2/3: bits from 128 or 256 up cleared, as
-  Kraken's `setAvx`).
-- C-5 `vzeroupper` (`VZeroUpper`, at every `AvxWidth` tag, `KR/Sim/Forms/Vex/Zero.lean`). The
-  model's `logand_int` loop is evaluated on natural numbers once and for all (`logand_int_nat`,
-  `KR/Model/Forms/Vex/Zero.lean`), so the 16 register writes need no concrete values.
-- `S_vex := VexMovRR ∨ VZeroUpper` (`KR/Sim/Forms/Vex.lean`) with classifier `vexB`
-  (`vexB_sound`), appended to `S_C` (`False ∨ Sim.Vex.S_vex`) and `Vex.instrSim_vex` appended to
-  `instrSim_C`, per the extension protocol. `ext_not_vex` is unchanged and still checks.
-- I-7: `Ext.not_extX_ymm_store` (`KR/Ext/VexI7.lean`: no `vmovups`/`vmovdqu` with a memory
-  destination at W256 is in `S_extX`, so a later batch that admits one breaks it). On the model
-  side (`KR/Model/Forms/Vex/StoreI7.lean`), `store_ignores_upper`: with a memory operand,
-  `x86_operand_to_zmm_mem` on a 256-bit value is the same computation as on its low 128 bits, at
-  every operand size (the cause of I-7; harmless at size 16); `i7_store_step`, its instance at
-  size 32 for the ymm values 2^200 + 5 and 5; `i7_kraken_bytes`, the bytes Kraken's `storeAvx`
-  writes for the same two values differ (byte 25). This is not a Lean counterexample to
-  `InstrSimFor`: that the handler reaches the step with the full ymm value at size 32, and that
-  `wme_size … 32` then writes 16 zero bytes, is by reading (see Not done).
-- Witness (§2.3 (5)): `KR/Ext/VexWitness.lean`, the program `add rax, rbx; vmovdqu ymm1, ymm2;
-  vzeroupper; ret` (bytes `48 01 d8`, `c5 fe 6f ca`, `c5 f8 77`, `c3`), with `ProgIn S_extX`
-  (classifier `extXVB`), `Encodable Enc.encX`, `R` by `rTotal`, a three-step `Eventually step1C`
-  run from zmm2 = 2^200 + 7 to zmm1 = 7, applied through `headline_extX`
-  (`headline_extX_vex_witness`), and a second run stopped after the move at
-  zmm1 = 2^200 + 7 (`vex_two_steps`, `headline_extX_vex_witness_move`): together they observe
-  bit 200 moved by the 256-bit move and cleared by `vzeroupper`. `extXVB_cases`
-  checks by `decide +kernel` that the classifier accepts the landed forms (including registers
-  above 7) and rejects the VEX memory forms, `vpaddd` and `mulx`.
+Landed (all under `Enc.encX`, proved, standard axioms):
+- The model-side VEX decode as reusable run lemmas (`KR/Model/Lib/Vex.lean`) for `C5` and `C4`
+  prefixes, dispatched by `simp +decide` (about 1 s per lemma); no 512-bit literal evaluated.
+- C-1, 4 cells: `vmovups`/`vmovdqu` xmm,xmm and ymm,ymm (`VexMovRR`), load and store opcode,
+  `C5` and `C4`. C-5 `vzeroupper` (`VZeroUpper`); the model's `logand_int` loop is evaluated on
+  naturals once (`logand_int_nat`).
+- I-7: `Ext.not_extX_ymm_store` (no ymm store with a memory destination is in `S_extX`) and, on
+  the model side, `store_ignores_upper` / `i7_store_step` (ymm values 2^200 + 5 and 5 store the
+  same) and `i7_kraken_bytes` (Kraken's bytes differ at byte 25). Not a Lean counterexample to
+  `InstrSimFor`: that the handler reaches the step with the full value is by reading.
+- Witness (§2.3 (5)): `KR/Ext/VexWitness.lean`, `add rax, rbx; vmovdqu ymm1, ymm2; vzeroupper;
+  ret` (`48 01 d8`, `c5 fe 6f ca`, `c5 f8 77`, `c3`): zmm2 = 2^200 + 7 gives zmm1 = 2^200 + 7
+  after the move and 7 after `vzeroupper`.
+- Hardware: `test/hw/vex/`, 82 distinct encodings of the 100 combinations (33 `c5`, 49 `c4`),
+  82 of 82 agree, CPU (AMD EPYC 9254, AVX-512F) against Kraken executed; the legacy-SSE
+  self-test differs on all 82. Model not executed.
 
-- Hardware: `test/hw/vex/` (`Emit.lean`, `check.py`, `run.sh`, `run.out`) runs every
-  `VexMovRR` row (both mnemonics, xmm and ymm, load and store opcode, `C5` and `C4`, six
-  register pairs including registers above 7 and dst = src) and `vzeroupper` (`C5`/`C4`, both
-  width tags) on the E10 harness `test/hw/sse/sse_hw.c`, which sets and reads back all 512 bits
-  of zmm0-15. Of the 100 combinations 82 have distinct bytes (ModRM.rm ≥ 8 forces `C4`, and the
-  two `vzeroupper` width tags share their bytes); `Emit.lean` runs each distinct encoding once,
-  named by the prefix byte emitted (33 `c5`, 49 `c4`): 82 of 82 agree, CPU (AMD EPYC 9254,
-  AVX-512F) against Kraken executed; the self-test against the legacy-SSE expectation differs on
-  all 82. The model is not executed
-  (it agrees with Kraken by proof).
-
-Not done, with the blocker and a cost estimate each (*later:* E13a, E13b, E14 and E15 did all of
-it except `vpaddd`/`mulx` with a memory source, the I-7 counterexample as a Lean model run (E15
-has it on hardware) and the model runs through the shared pipeline; §5.1). Costs are in units of
-this stage's landed work, "1 row" being about the size of `vmovups`/`vmovdqu` r,r (`Sim/Forms/Vex/Move.lean` plus
-its model handler, about 400 lines).
-- **16- and 32-byte memory run lemmas (shared blocker).** The model's memory lemmas exist at 1,
-  2, 4 and 8 bytes (`rme_size1/2/4/8_run`, `wme_size1/2/4/8_run`); `rme_size`/`wme_size` at 16
-  and 32 bytes, related to Kraken's `loadAvx`/`storeAvx`, are needed by every memory form
-  below. Cost: about 1 row.
-- **C-1 memory forms** (xmm/ymm loads, xmm stores). Also need `decode_vex` for mod ≠ 11 with
-  SIB/displacement (the landed decode lemmas cover mod = 11 and no ModRM), composing E9's
-  address bridge. Cost: 1 row for the decode, 1 for the forms, after the memory lemmas.
-- **Full I-7 counterexample** (a run of `x86_vmovups_vmovupd_vmovdqu_vex_b` with L = 1,
-  mod ≠ 11 to the memory it leaves, against `storeAvx`). Needs the C-1 memory decode and
-  `wme_size … 32`. Cost: about half a row after those.
-- **A-SSE memory forms (8 cells)**, with the `gp_unaligned` argument for `movaps`/`movdqa`
-  (the model's alignment check and Kraken's `checkAlign` both pass on an aligned address).
-  Legacy decode with memory ModRM exists (E9); needs the 16-byte memory lemmas. Cost: about
-  1.5 rows.
-- **`vpaddd` (C-3) and `paddd`**: an induction lemma for the model's `simd_add_spec_fuel` (fuel
-  1024, recursion on `total_size` with `loghead_int`/`logtail_int`/`logapp`) against Kraken's
-  `packedBinOp 32 (+)`, shaped like `logand_int_nat`, then VEX.vvvv as a first source
-  (`vpaddd`) and the legacy decode (`paddd`). Cost: about 1 row for the lemma and `vpaddd`,
-  half a row for `paddd`.
-- **`pshufd`**: `x86_pshufd` (`vendor/x86isa/Out/Pshuf.lean:72`) reads the source through
-  `x86_operand_from_modr_m_and_sib_bytes` with `inst_ac? = true`, fetches imm8 with `rme_size 1`
-  (an existing lemma), and writes `pshufd src imm` with `write_xmmi_size 16` (E10's accessor);
-  `pshufd` must be proved equal to Kraken's shuffle for every imm8, by dword selection. Cost:
-  about 1 row.
-- **`mulx` (C-4)**: map `0F38` is reached by `vex3_decode_run`; needs the model's GPR handler
-  (two writes, the hi = lo case, W selecting 32/64 bits) against Kraken's. Cost: about 1 row.
-- **§2.3 (5) with an aligned SSE memory form**: after the A-SSE memory forms; then a small
-  witness edit.
-- **Hardware, model executed, and the I-7 vector**: ymm state in `runner.c`, `RunCases.lean`
-  and `HwVec/Emit.lean` so the model runs on vector vectors, plus a memory read-back for the
-  I-7 store cell. Cost: about 1 row. The encoder is unchanged, so there are no new G-enc rows.
-
-Order: the task put the C memory forms before `vzeroupper` and the witness. They were taken in
-the other order because the memory forms need the two missing pieces above (memory ModRM under
-VEX, 16/32-byte memory lemmas), while `vzeroupper` and the witness reuse the register decode
-that had just landed.
+Not done then (*later:* E13a, E13b, E14 and E15 did all of it except `vpaddd`/`mulx` with a
+memory source, the I-7 counterexample as a Lean model run (E15 has it on hardware) and the model
+runs through the shared pipeline; §5.1). The C memory forms were deferred behind `vzeroupper` and
+the witness because they needed the 16/32-byte memory lemmas and memory ModRM under VEX.
 
 #### Stage E13a as landed (group C, partial: `S_vexPadd`, `S_mulx`)
 
-Landed (all under `Enc.encX`, proved, axioms `propext`, `Classical.choice`, `Quot.sound`):
-- `KR/Model/Lib/Simd.lean` (shared with E13b): the model's `simd_add_spec_fuel` at 32-bit lanes
-  evaluated on natural numbers by induction on the lane count (`simd_add_spec_fuel_32`, against
-  `addLanes`), Kraken's `packedBinOp 32 (· + ·)` at width `32*k` read the same way
-  (`packedAdd_toNat`), and their composition `simd_add_spec_packed`:
-  `simd_add_spec B 32 a.toNat b.toNat = pure (packedBinOp 32 (·+·) a b).toNat` for `B = 32*k`,
-  `k < 1024` (the fuel). The 128-bit instance (`k := 4`) is the one `paddd` needs. No concrete
-  wide value is evaluated.
-- C-3, 2 of its cells: `vpaddd` with three xmm registers and with three ymm registers
-  (`VexPaddRR`, `KR/Sim/Forms/Vex/Padd.lean`), both source orders the encoder emits (the hint's
-  `swap` exchanges VEX.vvvv and ModRM.rm; `packedAdd_comm`) and both prefixes. Model:
-  `dispatch_vpaddd` and `vpaddd_rr_run` (`KR/Model/Forms/Vex/Padd.lean`; the first source is read
-  from `vex_vvvv_reg_index`, `vvvv_index` inverts the encoder's complement). Batch `S_vexPadd`
-  (`KR/Sim/Forms/VexPadd.lean`, classifier `vexPaddB`).
-- C-4, 2 of its cells: `mulx` with a register source at 64 and 32 bits (`MulxRR`,
-  `KR/Sim/Forms/Vex/Mulx.lean`), every register triple including `hi = lo` (both sides write
-  `lo` first, then `hi`), any address size. Model: `chk_exc_type13_run` (the TYPE-13 check only
-  reads the feature list), `dispatch_mulx` (through `vex_0f38_execute`, after its
-  `ext_vex_0f38_execute` hook), `mulx64_run`/`mulx32_run` (`KR/Model/Forms/Vex/Mulx.lean`); the
-  post-state goes through the two-register lemma `sim_gpr2_rip`. Batch `S_mulx`
-  (`KR/Sim/Forms/VexMulx.lean`, classifier `mulxB`).
-- `S_C` is now `False ∨ Sim.Vex.S_vex i ∨ Sim.Vex.S_vexPadd i ∨ Sim.Vex.S_mulx i`, and
-  `instrSim_C` gained `Vex.instrSim_vexPadd` and `Vex.instrSim_mulx`. The proofs of E12's
-  `not_extX_ymm_store` (`KR/Ext/VexI7.lean`) and `extXVB_sound` (`KR/Ext/VexWitness.lean`) named
-  `S_C`'s disjuncts by position and broke when it grew; they were rewritten (statements
-  unchanged) so a further append does not break them. `not_extX_ymm_store` still holds: no new
-  predicate admits a memory operand.
-- `KR/Ext/VexCWitness.lean`: classifier `extXCB = extXVB || vexPaddB || mulxB` (`extXCB_sound`),
-  `extXCB_cases` (by `decide +kernel`: accepts both `vpaddd` widths, `mulx` at 64 and 32 bits with
-  `hi = lo` and `src = rdx`; rejects the VEX memory loads and stores, `vpaddd` and `mulx` with a
-  memory source and `mulx` at 16 bits), and the program `vpaddd ymm1, ymm2, ymm3;
-  vpaddd xmm9, xmm10, xmm11; mulx r8, rax, rcx; mulx r9d, r10d, r11d; ret` with
-  `ProgIn S_extX` and `Encodable Enc.encX` (bytes `c5 ed fe cb`, `c4 41 29 fe cb`,
-  `c4 62 fb f6 c1`, `c4 42 2b f6 cb`, `c3`). No Kraken run is stepped through on it.
-- Hardware (`test/hw/vex/`, AMD EPYC 9254): `run_padd.sh` (`EmitPadd.lean`, `check_padd.py`, the
-  E10 runner `sse_hw.c`), 56 distinct encodings of `vpaddd` (xmm and ymm, nine register triples
-  with registers above 7 in each field and repeated registers, both source orders, `C5`/`C4`),
-  all 512 bits of zmm0-15: 56 agree, CPU against Kraken executed and Kraken against the lane-wise
-  sum restated in Python; the self-test (destination's upper bytes kept) differs on all 56.
-  `run_mulx.sh` (`EmitMulx.lean`, `check_mulx.py`, a new runner `vex_gpr_hw.c` that seeds and
-  reads back the 15 GPRs other than `rsp`), 140 cases (both widths, ten register triples
-  including `hi = lo`, `src = rdx` and registers above 7, seven operand pairs at the edges):
-  140 agree, CPU against Kraken executed and against the product restated in Python; the
-  self-test (halves exchanged) differs on 94 and agrees on the 46 where exchanging changes
-  nothing (`hi = lo`, or equal halves). The x86isa model is executed on the same bytes and start
-  registers by `ModelPadd.lean` and `ModelMulx.lean` (lockstep3's `buildσ` and `runModel`, one
-  step, trivial choice source; run by the two scripts): 56 and 140 agree with Kraken's executed
-  result in every compared register (zmm0-15, or the 15 GPRs other than `rsp`, which must stay
-  unchanged), with rflags unchanged and rip at the next instruction; their self-test (expect the
-  start registers) differs on all 56 and all 140. Cells of `MulxRR` with no vector, resting on the
-  proof alone: `rsp` as `hi`, `lo` or `src` (`vex_gpr_hw.c` does not seed or read `rsp`), and any
-  address size other than 64 (`Enc.encodeAtX` emits the same five bytes for address sizes 64,
-  32, 16 and 8 on a register form, so the CPU cannot see the field; Kraken's and the model's
-  results at those sizes are covered by `instrSim_mulxRR` only).
-- The encoder is unchanged, so there are no new G-enc rows. No new model defect was found.
+Landed (standard axioms):
+- `KR/Model/Lib/Simd.lean`: `simd_add_spec_packed`, the model's lane sum equals Kraken's
+  `packedBinOp 32 (·+·)` for `B = 32*k`, `k < 1024` (the fuel).
+- C-3, 2 cells: `vpaddd` xmm and ymm, three registers, both source orders and prefixes
+  (`VexPaddRR`). C-4, 2 cells: `mulx` r64 and r32 (`MulxRR`), every register triple including
+  `hi = lo` (both write `lo` first), any address size.
+- `S_C := False ∨ S_vex ∨ S_vexPadd ∨ S_mulx`; the proofs of `not_extX_ymm_store` and
+  `extXVB_sound`, which named disjuncts by position, were rewritten (statements unchanged).
+  Program check `KR/Ext/VexCWitness.lean` (`ProgIn`, `Encodable`; no Kraken run stepped).
+- Hardware (AMD EPYC 9254): `vpaddd`, 56 distinct encodings, 56 agree (CPU, Kraken executed,
+  Python restatement); self-test differs on all 56. `mulx`, 140 cases, 140 agree; the self-test
+  (halves exchanged) differs on 94 and agrees on the 46 where exchanging changes nothing. The
+  model executed one step (`ModelPadd.lean`, `ModelMulx.lean`, trivial choice source): 56 and
+  140 agree. Cells resting on the proof alone: `rsp` as an operand of `mulx` (not seeded) and
+  address sizes other than 64 (same bytes). No new model defect.
 
-Not done, with the blocker and a cost estimate each (units as in "Stage E12 as landed"; *later:*
-E15 did the C-1 memory forms, the rest stays open, §5.1):
-- **C-1 memory forms** (`vmovups`/`vmovdqu` xmm and ymm loads, xmm stores; 6 cells). Needs (a)
-  `rme_size`/`wme_size` run lemmas at 16 and 32 bytes (`rml128`/`rml256`/`wml128` reduce to `rb`/`wb`
-  under `app_view`, as `rml64_run` does; about half a row), (b) Kraken's 16/32-byte loads and
-  stores against `MemAgree` (`MemAgree.storeN`, `R.of_storeN` and `sim_storeN_rip` are stated for
-  `n ≤ 8`; about half a row), (c) `decode_vex` for ModRM mod ≠ 11 with SIB and displacement,
-  composing E9's `OpAt`/`operand_ix` with the VEX prefix bytes and an `AShape`-style encoder lemma
-  for `Enc.vexPrefix` (about 1 row), (d) the forms (about 1 row). Not started: the budget went to
-  C-3 and C-4, which needed none of (a)-(c). ymm stores stay excluded (I-7) whatever lands.
-- `vpaddd`/`mulx` with a memory source: after (a)-(c).
-- A Kraken run through the new forms applied to `headline_extX` (as `vex_three_steps`): about
-  half a row.
-- The model on these vectors through the shared hardware pipeline (`runner.c`, `RunCases.lean`,
-  `HwVec/Emit.lean`: the model under four choice sources and its undefined bits, ymm state): as
-  in E12. `ModelPadd.lean`/`ModelMulx.lean` already run the model one step under the trivial
-  choice source on the same cases (above).
+Not done then (*later:* E15 did the C-1 memory forms; the rest stays open, §5.1):
+`vpaddd`/`mulx` with a memory source; a Kraken run through the new forms applied to
+`headline_extX`; the model through the shared hardware pipeline under four choice sources.
 
 #### Stage E13b as landed (A-SSE memory moves; partial)
 
-Landed (all under `Enc.encX`, proved, axioms `propext`, `Classical.choice`, `Quot.sound`):
-- `S_sse := SseMovRR ∨ SseMovLoad ∨ SseMovStore` (`KR/Sim/Forms/Sse.lean`), `instrSim_sse` by
-  `instrSim_or`, and the classifier `sseB`/`sseB_sound` extended to the new forms. `S_extX`,
-  `headline_extX` and their statements are unchanged; `S_sse` only grows (every E10 form is the
-  first disjunct).
-- `SseMovLoad`/`SseMovStore` (`KR/Sim/Forms/Sse/MoveMem.lean`): `movups`, `movaps`, `movdqu`,
-  `movdqa` with an xmm register and a memory operand `[b + ix + e]` (any base register, optional
-  index with any scale, any displacement), address size 64, in both directions (load opcodes
-  `10`/`28`/`F3 6F`/`66 6F`, store opcodes `11`/`29`/`F3 7F`/`66 7F`). One generic proof per
-  direction (`instrSim_sseLoadRow`, `instrSim_sseStoreRow`), instantiated per mnemonic. Not in
-  the predicates: rip-relative and base-less operands and address size 32 (see Not done).
-- Model side: `rme_size16_run`/`wme_size16_run` (`KR/Model/Forms/Sse/Mem.lean`, the 16-byte
-  paths of `rme_size`/`wme_size` under `UserMode64`, no alignment hypothesis) and the four load
-  and four store handlers on a memory operand (`sse_load_mem_run`, `sse_store_mem_run`,
-  `KR/Model/Forms/Sse/MoveMem.lean`). Decode with a ModRM memory operand, SIB and displacement:
-  `decode_sse_m` (`KR/Sim/Forms/Sse/DecodeMem.lean`), reusing the narrow-memory address bridge
-  (`operand_ix`). Kraken side: `loadAvx_all`, `storeAvx_all`, `loadAvx_intro`, `storeAvx_intro`,
-  the 16-byte
-  `MemAgree`/`R` store lemmas and `sim_store16_rip` (`KR/Sim/Forms/Sse/Mem.lean`).
-- Alignment: for `movaps`/`movdqa` Kraken checks 16-byte alignment (`checkAlign := true`); an
-  unaligned access is `gp_unaligned`, `False` under `Effects.All`, so the simulation is proved for
-  every address and the aligned case is the only one with content. The model does not check
-  (I-9, below); no exclusion is needed.
-- I-9 (`issues/9-model-sse-align/README.md`, DESIGN §7): the model runs a misaligned
-  `movaps`/`movdqa` where the CPU raises #GP. The behaviour was already read in the plan (§1.3
-  row A-14: "M checks only when AC is set ... and R pins AC = 0"); E13b adds the hardware
-  confirmation and the issue record. No static exclusion (the refinement is not falsified);
-  recorded as a fidelity gap of the model.
-- Witness (§2.3 (5)): `KR/Ext/SseMemWitness.lean`, the program `add rax, rbx; vmovdqu ymm1, ymm2;
-  movaps xmm3, [rsi]; movdqa [rsi], xmm1; ret` (bytes `48 01 d8`, `c5 fe 6f ca`, `0f 28 1e`,
-  `66 0f 7f 0e`, `c3`), with
-  `ProgIn S_extX` (classifier `extXVB`) and `Encodable Enc.encX` by `decide +kernel`, `R` by
-  `rTotal` for a start state with sixteen data bytes at the 16-byte aligned address 0x600000
-  (`startMem16_R`), a four-step `Eventually step1C` run (`mem_four_steps`: rax = 7,
-  zmm1 = 2^200 + 7, xmm3 = the loaded bytes, the 16 data bytes replaced by xmm1's low 16 bytes;
-  the load and the store steps go through `loadAvx_intro`/`storeAvx_intro`, so neither Kraken
-  step is `False`) applied through `headline_extX`
-  (`headline_extX_mem_witness`). `extXVB_mem_cases` checks that the classifier accepts the
-  eight memory forms (with index, scale, negative displacement, registers above 7) and rejects
-  address size 32, a rip-relative operand, a base-less operand, `paddd` and `pshufd`.
-- Changed outside this stage's files, because the old proof or test pinned the E10 shape of
-  `S_sse`: the proof (not the statement) of `Ext.not_extX_ymm_store` (`KR/Ext/VexI7.lean`; now
-  `rintro (h | h | h)` and, for `S_sse` and `S_C`, `unfold_instr_preds; simp`, which names no
-  batch, so later batches of either set need no edit there unless they admit a VEX.256 store; at
-  the merge with E13a take this version of the line), and the list of `Ext.extXB_rejects`
-  (`KR/Ext/SseWitness.lean`), whose two memory-form entries are now in `S_extX`; they are
-  replaced by a rip-relative load and an address-size-32 store, still outside.
-- Encoder: unchanged (`Enc.sseMove` already emitted the memory forms), so no G-enc rows.
-- Hardware: `test/hw/sse/mem/` (`EmitMem.lean`, `sse_mem_hw.c`, `check_mem.py`, `run_mem.sh`,
-  `run_mem.out`): 384 cases (4 mnemonics × load/store × xmm3/xmm9 × `[rsi]`, `[rdi - 8]`,
-  `[r12 + rcx*8 + 0x10]`, `[rbp]`, `[r13]` (forced disp8), `[rsp + 0x10]` (forced SIB),
-  `[rdi + rcx*1 - 10]`, `[rdx + 0x1000]` (disp32) × offsets 0, 4, 8 from a 64-byte aligned
-  buffer), each run on the CPU
-  (AMD EPYC 9254, AVX-512F; all of zmm0-15 and the 64 buffer bytes read back), in Kraken
-  (`Instr.interp` executed) and in the model (`runModel 1` from lockstep3's `buildσ`). 256 agree
-  on all three; the 128 misaligned `movaps`/`movdqa` cases are CPU #GP (SIGSEGV, si_code 128),
-  Kraken `gp_unaligned`, model completes (I-9). The self-test (load expectation with bytes 16-63
-  cleared, store expectation with the store dropped) fails on all 256 successful cases.
-- The docstring of `KR/Ext/SetX.lean` was stale after E13b (and after E13a for `S_C`); this stage
-  could not edit that file. The final pass rewrote it (module docstring only).
+Landed (standard axioms): `SseMovLoad`/`SseMovStore`, `movups`, `movaps`, `movdqu`, `movdqa` with
+`[b + ix + e]` at address size 64, both directions; `S_sse := SseMovRR ∨ SseMovLoad ∨
+SseMovStore`. Not in the predicates: rip-relative and base-less operands and address size 32.
+Kraken checks 16-byte alignment for `movaps`/`movdqa` (an unaligned access is `gp_unaligned`,
+`False`); the model does not (**I-9**, `issues/9-model-sse-align/README.md`): a fidelity gap of
+the model, no exclusion needed. Witness `KR/Ext/SseMemWitness.lean`: `add rax, rbx; vmovdqu
+ymm1, ymm2; movaps xmm3, [rsi]; movdqa [rsi], xmm1; ret`, a four-step run with sixteen data
+bytes at the aligned 0x600000, neither memory step `False`. The proof (not statement) of
+`not_extX_ymm_store` and the list `Ext.extXB_rejects` were adjusted; `KR/Ext/SetX.lean`'s stale
+docstring was rewritten in the final pass.
+- Hardware: `test/hw/sse/mem/`, 384 cases (4 mnemonics × load/store × xmm3/xmm9 × eight
+  addressing forms × offsets 0, 4, 8), CPU (AMD EPYC 9254), Kraken executed and the model
+  (`runModel 1`): 256 agree on all three; the 128 misaligned `movaps`/`movdqa` cases are CPU #GP
+  (SIGSEGV, si_code 128), Kraken `gp_unaligned`, model completes (I-9). Self-test fails on all
+  256.
 
-Not done, with the blocker and a cost estimate each ("1 row" as in E12, about 400 lines; *later:*
-E14 did `paddd`/`pshufd`; the operand modes stay open, §5.1):
-- **`paddd` and `pshufd`** (r,r and r,m). Blocker: budget. Needed: the model's
-  `simd_add_spec_fuel` at 128 bits / 32-bit lanes against Kraken's `packedBinOp 32 (+)` (stage
-  E13a has such a lemma in its worktree, `Model/Lib/Simd.lean`, not in this stage's base), the
-  handler runs (`xmmi_size`, `x86_operand_from_modr_m_and_sib_bytes` at register type 1, for
-  `pshufd` the immediate read by `rme_size 1` at rip and the model's `pshufd`), dispatch for
-  `66 0F FE`/`66 0F 70`, a decode with an immediate after the ModRM operand, and the Sim rows.
-  Cost: about 1.5 rows for `paddd` (after the lane lemma) and 2 rows for `pshufd`.
-- **Rip-relative, base-less and address-size-32 SSE memory operands.** The predicates stop at
-  `⟨some (.reg b), ix, e⟩` at address size 64, as the narrow memory forms did. Needed: the
-  rip-relative and addr32 bridges (E5's `Addr32`, `RipRelAt`) composed with `decode_sse_m`.
-  Cost: about 1 row.
+Not done then (*later:* E14 did `paddd`/`pshufd`): rip-relative, base-less and address-size-32
+SSE memory operands (about 1 row; done in round 2).
 
 #### Stage E14 as landed (A-SSE `paddd`, `pshufd`, A-15)
 
-Landed (all under `Enc.encX`, proved, axioms `propext`, `Classical.choice`, `Quot.sound`):
-- `S_sse := SseMovRR ∨ SseMovLoad ∨ SseMovStore ∨ SseArithRR ∨ SseArithM`
-  (`KR/Sim/Forms/Sse.lean`); `instrSim_sse` by `instrSim_or`; `sseB` gains four cases and
-  `sseB_sound` re-nests its store cases (`.inr (.inr (.inl …))`) and covers the new ones. `S_extX`,
-  `headline_extX` and their statements are unchanged; `S_sse` only grows (the E13b disjunct
-  `SseMovStore` is now the left of a new `∨`).
-- `SseArithRR` (`KR/Sim/Forms/Sse/Arith.lean`): `paddd xmm a, xmm b` (`66 0F FE /r`) and
-  `pshufd xmm a, xmm b, e` (`66 0F 70 /r ib`), any address-size tag (the register forms ignore
-  it), any xmm0-15, any immediate expression the encoder admits (`Enc.imm8`: `inSU 8`); the
-  immediate seen by Kraken (`immByte k e`, the low 8 bits of `e` at the instruction's range) is
-  shown equal to the byte the encoder emitted.
-- `SseArithM` (`KR/Sim/Forms/Sse/ArithMem.lean`): the same two mnemonics with a memory source
-  `[b + ix + e]` (base register, optional index with any scale, any displacement), address size
-  64, as E13b's loads. Not in the predicates: rip-relative, base-less, address size 32.
-- Model side (`KR/Model/Forms/Sse/Arith.lean`, `ArithMem.lean`): `pshufd_eq` (the model's
-  `pshufd` equals Kraken's `shuffleDwords` on the low 8 bits of the immediate, for every source
-  and immediate; the model takes the immediate as `ib` from `rme_size 1` at rip after the
-  operand, Kraken as `(e.interp …).toBitVec.take 8`); `paddd_rr_run`, `pshufd_rr_run`,
-  `paddd_mem_run`, `pshufd_mem_run`; the `paddd` lane step reuses E13a's `simd_add_spec_packed`
-  (`KR/Model/Lib/Simd.lean`, unchanged) at `B = 128`, `k = 4`; `effective_addr_imm` (the count of
-  immediate bytes passed to `x86_effective_addr` matters only for mod 0 / r/m 5, rip-relative,
-  which the predicates exclude); dispatch lemmas `dispatch_66_FE`, `dispatch_66_70` by `rfl`.
-- Alignment: Kraken reads both sources with `checkAlign := true`; misaligned is `gp_unaligned`,
-  `False`. The model does not check (I-9, addendum in `issues/9-model-sse-align/README.md`); no
-  exclusion.
-- Witness (§2.3 (5)): `KR/Ext/SseArithWitness.lean`, the program `add rax, rbx; paddd xmm1,
-  xmm2; pshufd xmm3, xmm1, 0x1b; ret` (bytes `48 01 d8`, `66 0f fe ca`, `66 0f 70 d9 1b`, `c3`),
-  `ProgIn S_extX` and `Encodable Enc.encX` by `decide +kernel`, a three-step `step1C` run with
-  a lane carry-out (`0xffffffff + 2`) and bits above 128 preserved (`arith_three_steps`), through
-  `headline_extX` (`headline_extX_arith_witness`). `arithCases` checks that the classifier accepts
-  the register forms and base-register memory forms (index, scale, negative and 32-bit
-  displacements, `rsp`/`rbp`/`r13` bases, registers above 7, a non-literal immediate) and rejects
-  rip-relative, base-less, address-size-32 memory sources and ymm `paddd`.
-- Changed outside this stage's new files, because they pinned the E13b shape: the lists of
-  `Ext.extXB_rejects` (`KR/Ext/SseWitness.lean`) and `Ext.extXVB_mem_cases`
-  (`KR/Ext/SseMemWitness.lean`), whose `paddd`/`pshufd` register entries are now in `S_extX`; they
-  are replaced by a rip-relative `paddd` and an address-size-32 `pshufd`, still outside.
-  `KR/Ext/VexI7.lean` needed no edit. `test/headline/Axioms.lean` gains one import line (in the
-  import block) and appended checks.
-- Encoder: unchanged (`Enc.avxForms` already emitted `66 0F FE` and `66 0F 70 ib`; the G-enc
-  tables already contain both), so no G-enc rows.
-- Hardware: `test/hw/sse/arith/` (CPU AMD EPYC 9254). Register forms (`run_arith.sh`,
-  `run_arith.out`): 104 cases (8 register pairs including xmm8-15 and equal registers × `paddd`
-  and 12 `pshufd` immediates, two of them written as negative values), CPU = Kraken on all 104,
-  model = Kraken on all 104 (zmm0-15, rip and rflags); self-tests fail on 104/104 (CPU) and
-  102/104 (model; the 2 survivors are `pshufd` 0xe4 with equal registers, a
-  no-op). Memory forms (`run_arith_mem.sh`, `run_arith_mem.out`, runner `test/hw/sse/mem/
-  sse_mem_hw.c`): 144 cases (`paddd`, `pshufd` 0x1b, 0x39 × xmm3, xmm9 × E13b's eight addressing
-  forms × offsets 0, 4, 8); 48 aligned agree on all three (zmm0-15 and the buffer; the model's
-  result counts only if its rip is past the instruction and its rflags are unchanged, a check
-  that fails on all 144 when the expected rip is moved by 1), 96 misaligned are CPU #GP / Kraken
-  `gp_unaligned` / model completes (I-9); the self-test fails on all 48 aligned.
-- No new model defect: the model's lane order and immediate decoding agree with Kraken and the
-  CPU on every case run, and `pshufd_eq` proves the lane selection for all inputs.
+Landed (standard axioms): `SseArithRR` (`paddd`, `pshufd` xmm, xmm, any immediate `Enc.imm8`
+admits) and `SseArithM` (memory source `[b + ix + e]`, address size 64). `pshufd_eq`: the model's
+`pshufd` equals Kraken's `shuffleDwords` on the low 8 bits of the immediate, for every source and
+immediate. Misaligned sources are `gp_unaligned` in Kraken, completed in the model (I-9
+addendum). Witness `KR/Ext/SseArithWitness.lean` (`paddd xmm1, xmm2; pshufd xmm3, xmm1, 0x1b`, a
+lane carry-out `0xffffffff + 2`, bits above 128 kept). Encoder unchanged.
+- Hardware (AMD EPYC 9254): register forms, 104 cases, CPU = Kraken and model = Kraken on all
+  104; self-tests fail on 104/104 (CPU) and 102/104 (model; the 2 survivors are `pshufd` 0xe4
+  with equal registers, a no-op). Memory forms, 144 cases: 48 aligned agree on all three, 96
+  misaligned are CPU #GP / Kraken `gp_unaligned` / model completes (I-9); self-test fails on all
+  48 aligned. No new model defect.
 
-Not done, with the blocker and a cost estimate each:
-- **Rip-relative, base-less and address-size-32 memory sources** of `paddd`/`pshufd` (and of
-  E13b's moves). For `pshufd` rip-relative, the model's displacement base counts the immediate
-  byte (`num_imm_bytes = 1`), so the bridge must add 1 to the rip-relative target; Kraken's
-  `rngOf k` already ends after the immediate. Cost: about 1 row, shared with E13b's item.
-- **A `headline_extX` witness through a memory-form step** (`paddd xmm, [rdi]` or `pshufd` with a
-  memory source). The kernel-checked non-vacuity program `arithProg` has register forms only; for
-  `SseArithM` the evidence that Kraken's aligned step is not `False` is the executed hardware
-  harness (48 aligned cases) and the classifier tests. Template: E13b's `memProg`/`memHost` in
-  `KR/Ext/SseMemWitness.lean` (an aligned 16-byte data page at 0x600000, `startMem16_R`,
-  `CodeDisjoint`). Cost: one new witness file of about 280 lines, mostly copied, about a quarter
-  of a row.
-- `paddd`/`pshufd` at `AvxWidth.W256` or VEX encodings: not A-15 (group C).
+Not done: rip-relative, base-less and address-size-32 memory sources (for `pshufd` rip-relative
+the model's displacement base counts the immediate byte); a `headline_extX` witness through a
+memory-form step (evidence for `SseArithM` is the 48 aligned hardware cases); `paddd`/`pshufd`
+at W256 (not A-15).
 
 #### Stage E15 as landed (group C: the C-1 memory forms)
 
-Landed (all under `Enc.encX`, proved, axioms `propext`, `Classical.choice`, `Quot.sound`):
-- `VexMovLoad`/`VexMovStore` (`KR/Sim/Forms/Vex/MoveMem.lean`): `vmovups` (`VEX.0F 10`/`11`) and
-  `vmovdqu` (`VEX.F3.0F 6F`/`7F`) with the memory operand `[b + ix + e]` (any base register,
-  optional index with any scale, any displacement), address size 64: xmm and ymm loads, xmm
-  stores (6 cells). One generic proof per width and direction (`instrSim_vexLoadRowX`,
-  `instrSim_vexLoadRowY`, `instrSim_vexStoreRowX`), instantiated per mnemonic. Batch
-  `S_vexMem := VexMovLoad ∨ VexMovStore` (`KR/Sim/Forms/VexMem.lean`, classifier `vexMemB`,
-  `vexMemB_sound`). The ymm stores stay excluded (I-7); `not_extX_ymm_store` builds unchanged
-  (its source is untouched; its `.olean` changes only because `S_C` did).
-- `S_C` is now `False ∨ S_vex ∨ S_vexPadd ∨ S_mulx ∨ S_vexMem` (one appended disjunct) and
-  `instrSim_C` (`KR/HeadlineExtX.lean`) gained `| exact Vex.instrSim_vexMem` (the precedent of
-  E13a). `S_extX` only grows: a scratch proof (`run-E15/scratch/Grows.lean`, not in the tree)
-  shows `S_extX_prev i → S_extX i` for the E13a definition restated.
-- Model side: `rml256_run`, `rme_size32_run` (`KR/Model/Forms/Vex/Mem.lean`, the 32-byte read of
-  `rme_size` under `UserMode64`, no alignment hypothesis; the 16-byte paths are E13b's
-  `rme_size16_run`/`wme_size16_run`); `vex2_decode_sib_run`/`vex3_decode_sib_run`
-  (`KR/Model/Forms/Vex/DecodeMem.lean`, the VEX decode when ModRM is followed by a SIB byte);
-  `vmov_a_mem_run` and `vmov_b_mem_run` (`KR/Model/Forms/Vex/MoveMem.lean`, the handlers
-  `x86_vmovups_vmovupd_vmovdqu_vex_a`/`_b` on a memory operand: the load at L = 0 and 1, the
-  store at L = 0 only, which first reads its 16 destination bytes). Decode: `decode_vex_m`
-  (`KR/Sim/Forms/Vex/DecodeMem.lean`; it gives the decoded VEX fields before the ModRM byte, so
-  that E9's `operand_ix` can be called with the model's REX byte) and `vexMov_mem_front`, which
-  composes it with `operand_ix`, `dispatch_vmov` and the TYPE-4 exception check.
-- Kraken side: `loadAvx_all256`/`loadAvx_intro256` (32-byte loads); the 16-byte loads and the
-  store reuse E13b's `loadAvx_all`, `storeAvx_all`, `MemAgree.loadN`, `sim_store16_rip`. The
-  post-state of a load goes through `sim_zmm_rip`.
-- Witness (§2.3 (5)): `KR/Ext/VexMemWitness.lean`. Classifier `extXMB = extXCB || vexMemB`
-  (`extXMB_sound`); `extXMB_cases` (by `decide +kernel`) accepts the six forms (with index,
-  scale, negative displacement, `rsp`/`rbp`/`r13` bases, registers above 7) and rejects both ymm
-  stores, address size 32, a rip-relative and a base-less operand and `vpaddd` with a memory
-  source. Program `add rax, rbx; vmovdqu ymm1, [rsi]; vmovups xmm9, [rsi + r8*8 + 8];
-  vmovups [rsi + 0x10], xmm2; ret` (bytes `48 01 d8`, `c5 fe 6f 0e`, `c4 21 78 10 4c c6 08`,
-  `c5 f8 11 56 10`, `c3`; the xmm load has a three-byte VEX prefix and a SIB byte, the other two
-  memory steps a two-byte prefix and none; amended in review round 1; r8 = 1 in the start
-  state, so the index term contributes 8 to the address 0x600010, amended in review round 2) with `ProgIn S_extX` and
-  `Encodable Enc.encX`, `R` by `rTotal` for a start state with 32 data bytes at 0x600000
-  (`startMem32_R`), a four-step `Eventually step1C` run (`vmem_four_steps`: rax = 7, zmm1 = the
-  32 bytes zero-extended, zmm9 = data bytes 16-31 zero-extended, data bytes 16-31 replaced
-  by xmm2's low 16 bytes; the load and store steps go through `loadAvx_intro256`,
-  `loadAvx_intro` and `storeAvx_intro`, so none is `False`), applied
-  through `headline_extX` (`headline_extX_vmem_witness`).
-- Changed outside this stage's files: the proof (not the statement) of `Ext.extXCB_sound`
-  (`KR/Ext/VexCWitness.lean`), whose `S_mulx` branch closed with `simp only [..., or_true]` and so
-  relied on `S_mulx` being the last disjunct of `S_C`; `true_or` added (as its `S_vexPadd` branch
-  already had). `extXMB_sound`'s own branch has the same shape (a `true_or` there is unused
-  now and the linter flags it); the next append to `S_C` must add it.
-- Encoder: unchanged (`Enc.vexMove` already emitted the memory forms), so no G-enc rows. No new
-  model defect: I-7 is reconfirmed on hardware (below), nothing else.
-- Hardware: `test/hw/vex/mem/` (`EmitVexMem.lean`, `check_vexmem.py`, `run_vexmem.sh`,
-  `run_vexmem.out`; the CPU runner is E13b's `test/hw/sse/mem/sse_mem_hw.c`, unchanged): 432
-  cases (2 mnemonics × load/store × xmm/ymm × registers 3 and 9 × E13b's eight addressing forms
-  and `[rcx + r9*1 - 2]` (index r9: VEX.X, three-byte prefix) × offsets 0, 4, 8 from a 64-byte
-  aligned buffer), each on the CPU (AMD EPYC 9254; zmm0-15 and the 64 buffer bytes), in Kraken
-  (`Instr.interp` executed) and in the model (`runModel 1`). The 324 loads and xmm stores agree on
-  all three and with the effect restated in Python (an xmm/ymm load clears the zmm register from
-  byte 16/32 up). The 108 ymm stores (not in `S_extX`) are class I-7: CPU = Kraken = the 32-byte
-  store, the model writes the low 16 bytes and then 16 zero bytes, registers equal. The
-  self-test (load keeps the upper bytes, store dropped) fails on all 432.
+Landed (standard axioms): `VexMovLoad`/`VexMovStore`, `vmovups`/`vmovdqu` with `[b + ix + e]` at
+address size 64: xmm and ymm loads, xmm stores (6 cells); `S_C` gains `S_vexMem`. The ymm stores
+stay excluded (I-7). A scratch proof (`run-E15/scratch/Grows.lean`, not in the tree) shows
+`S_extX` only grows. The proof of `Ext.extXCB_sound` gained `true_or`; the next append to `S_C`
+must add it to `extXMB_sound` too. Witness `KR/Ext/VexMemWitness.lean`: `add rax, rbx; vmovdqu
+ymm1, [rsi]; vmovups xmm9, [rsi + r8*8 + 8]; vmovups [rsi + 0x10], xmm2; ret` (`48 01 d8`,
+`c5 fe 6f 0e`, `c4 21 78 10 4c c6 08`, `c5 f8 11 56 10`, `c3`; r8 = 1, so the address is
+0x600010; amended in review rounds 1 and 2), 32 data bytes at 0x600000, none of the memory steps
+`False`.
+- Hardware: `test/hw/vex/mem/`, 432 cases (2 mnemonics × load/store × xmm/ymm × registers 3 and
+  9 × nine addressing forms × offsets 0, 4, 8). The 324 loads and xmm stores agree on CPU,
+  Kraken and the model. The 108 ymm stores are class I-7: CPU = Kraken = the 32-byte store, the
+  model writes 16 bytes and then 16 zero bytes. Self-test fails on all 432. No new defect.
 
-Not done, with the blocker and a cost estimate each ("1 row" as in E12, about 400 lines):
-- **Rip-relative, base-less and address-size-32 VEX memory operands.** As for E13b: the
-  predicates stop at `⟨some (.reg b), ix, e⟩` at address size 64. Needed: E5's `Addr32` and
-  `RipRelAt` bridges composed with `decode_vex_m`. About 1 row (shared with the SSE case).
-- **`vpaddd`/`mulx` with a memory source.** Blocker: budget. The decode and address parts now
-  exist (`decode_vex_m`, `vexMov_mem_front` is specific to `dispatch_vmov`); needed: the
-  handlers' memory branches (`vpaddd` reads by `x86_operand_from_modr_m_and_sib_bytes` at 16/32
-  bytes; `mulx` by `rme_size` 4/8) and the rows. About 1 row each.
-- **ymm stores**: excluded (I-7); they cannot land while the model stores 16 bytes and zeros.
-- The model on these vectors under the four choice sources of the shared pipeline: as in E12;
-  the vectors here use the trivial choice source only.
+Not done: rip-relative, base-less and address-size-32 VEX memory operands; `vpaddd`/`mulx` with
+a memory source (budget); ymm stores (I-7); the model under the four choice sources. (Round 2
+did the first two.)
 
 #### Stage EL as landed (the step1 route, `StackDisciplineX`)
 
@@ -2426,38 +1225,14 @@ joint witness of §2.3 (6) landed with E6 (`KR/Ext/RepJointWitness.lean`, "Stage
 
 ## 6. Testing plan
 
-**G-enc** (`test/genc/`, `doc/evidence/genc.md`): add one row per new form to `Gen.lean`, with
-the operand sweeps the existing rows use:
-- every register, including r8-r15, and for SSE and VEX xmm8-15/ymm8-15;
-- every disp class, SIB with every scale, aw W32 with 0x67;
-- rep with and without `repFirst`;
-- VEX2 and VEX3.
+The plan: one G-enc row per new form (every register, disp class, scale, `0x67`, rep with and
+without `repFirst`, VEX2 and VEX3), undefined-aware hardware vectors before each proof stage
+(with mandatory cells such as narrow rotates at m ∈ {0, 1, width−1, width, width+1, 31}, rep at
+count {0, 1, 2, 17} × DF × aw, and the ymm store with a non-zero upper half, expected MODEL WRONG,
+I-7), lockstep3 directed cells, and the axiom audit with footprint `[propext,
+Classical.choice, Quot.sound]` or a subset. What each stage actually ran is in §5.3; the
+deviations (no lockstep3 cells, G-enc skipped in E3, E7, E8) are recorded there.
 
-Each row is checked byte-equal against GNU as and LLVM by `drive.py`. Gate: 0 mismatches, or
-each mismatch explained as a `causes.txt` class.
-
-**Hardware vectors** (`test/hw/`, `HwVec/Emit.lean`, `hw.py`), undefined-aware:
-- `hw.py compare` already masks the model's undefined bits (`test/hw/README.md:10,18`). New
-  per-form generators must record Kraken's undefined set per form, so that a flag both sides
-  leave undefined is not compared. The sets are:
-  - mul/imul1: SF ZF AF PF;
-  - bt/bts: PF AF SF OF;
-  - rcl/rcr, ror/rol: OF when count ≠ 1;
-  - sar/shl/shr: AF, and OF when count ≠ 1;
-  - shld/shrd: AF, and OF when count ≠ 1.
-- Mandatory cells:
-  - every narrow rotate at m ∈ {0, 1, width−1, width, width+1, 31};
-  - rcl/rcr at 8/16, never hardware-tested before;
-  - rep movs/stos at count {0, 1, 2, 17} × DF {0, 1} × aw {64, 32}, including aw-32 pointer
-    wrap at 2^32 − 1;
-  - adc/sbb with CF in {0, 1};
-  - movsx at the sign boundary;
-  - the SSE/VEX forms with upper-lane garbage in the destination;
-  - **ymm store with a non-zero upper half** (`vmovups`/`vmovdqu [m256], ymm`, ymm[255:128] ≠ 0):
-    expected MODEL WRONG on every vector (I-7, §3.5). It confirms the exclusion; the forms stay
-    out of `S_C`;
-  - narrow `sar`/`shl`/`shr` at every masked count 0..31 (residue, §1.7), before they are
-    planned.
 - **How rep vectors line up.** The runner single-steps (`PTRACE_SINGLESTEP`, `test/hw/README.md`,
   `runner.c`), and a `rep` string instruction traps after each iteration: one step executes one
   iteration (`doc/evidence/hw-model.md:116-117`; probe `test/hw/repro/singlestep-probe.in/.out`,
@@ -2469,45 +1244,23 @@ each mismatch explained as a `causes.txt` class.
   are compared with Kraken's single step. Intermediate states are not compared. Whether the CPU
   leaves the instruction after c steps or c+1 for c > 0 is recorded by the count-1 and count-2
   cells, not assumed.
-- Run on this host's CPU (AMD EPYC 9254, which has AVX2; `doc/evidence/hw-model.md`).
-
-**lockstep3** (`test/lockstep3/RunForms.lean`, `RunDirected.lean`): add directed cells per new
-form, through the proved-sound Bool checkers (`KrakenRefinement/Check`, `stepSim_at_of_checks`).
-- Kraken `step1` leaves, the runner, and x86isa under the three choice sources.
-- The rep cells check that the n = c+1 model steps are found (the runner iterates `runN` until
-  `R` holds).
-- The mutation self-test is extended with one Kraken-side and one model-side mutation per new
-  family.
-
-**Axiom audit** (`test/headline/Axioms.lean`):
-- Add `headline_ext`, `headline_ext_sig`, `headline_ext_step1`, `headline_of_ext`,
-  `headline_990_of_ext`, `headline_sig_of_ext`, `xmss3a20_le_ext`, `refinementFor_mono`,
-  `refinementSigFor_mono`, `refinementStep1For_mono`, every `instrSim_<batch>`; in EL
-  `stackDisciplineX_of`, `eventually_step1C_of_step1X`, `headline_ext_step1X`,
-  `headline_ext_retX`, `headline_step1_of_ext`, `headline_990_step1_of_ext`,
-  `headline_ret_of_ext`, `headline_990_ret_of_ext`; and in E9/E10 `instrSim_transfer`,
-  `refinementFor_enc_restrict`, `headline_extX`, `headline_extX_step1X` and the derivations of
-  the old headlines from them.
-- Expected footprint: `[propext, Classical.choice, Quot.sound]` or a subset.
-- The lexical ban (`sorry admit axiom native_decide bv_decide implemented_by extern`) is checked
-  by grep over the new files as a second gate, not as the gate.
 
 ## 7. Risks, open decisions, scope
 
 ### Risks
 
+The risk table of the plan named, besides the two below: a model bug on a path never tested
+on hardware (mitigated by vectors before proofs), vacuous forms through Kraken `False`
+(mitigated by the witnesses of §2.3 (4)/(5)), the rep-string induction's cost, encoder transfer
+cost (D-N fallback (b)), byte-identity breakage by the root imports, the EL lift's cost, and
+jump-table programs outside the step1 route (§2.6).
+
 | risk | trigger | mitigation |
 |---|---|---|
-| a model I-6-like bug in a path never hardware-tested (rcl/rcr 8/16, shld/shrd, sar 8/16, the movs W32 pointer path) | a proof gets stuck on a goal that is false | hw vectors before the proof stage (§6). A false refinement becomes a finding, and the form is excluded statically, as with I-6 |
+
 | a vacuous form through Kraken `False` (`gp_unaligned`, `unimplemented`) | a form proved "too easily" | the non-vacuity witnesses run a non-False form per stage (§2.3 (4)) and, for `headline_extX`, through one VEX and one aligned SSE form (§2.3 (5)); the review checks each `instrSim_*` for `False.elim` of `hstep` |
-| the cost of the rep-string induction | E6 over 2× its estimate | split E6: no-rep first (one step on both sides), then rep |
+
 | the cost of 512-bit `zmmVec` terms (simp or decide blowup) | E10 file over 60 CPU-s | prove at abstract `BitVec 512` with `setWidth` lemmas, with no concrete vectors |
-| encoder transfer (D-N) harder than expected | the Host substitution of `instrSim_transfer` (§2.4 steps 1-2) over E9's budget | fall back to the in-place `Enc.encodeAt` edit (D-N option (b)), which is a statement-constituent change with its own review profile (§2.4) |
-| another model defect on a VEX/SSE path (as I-7) | hw vectors of §6 show MODEL WRONG | static exclusion of the form, as with I-7 |
-| imul1 or count-0 r32 write-back differs | §1.1 A-3 and §3.2 stage obligations | read before proving; if the refinement is false, it becomes a finding plus an exclusion |
-| byte-identity broken by the root import edits | `.olean.hash` of old modules changes | imports only in the root file; old modules do not import new ones |
-| the step1 lift over `rspKindX` harder than a copy (EL) | the `rep` induction or `safe_avx` over budget | land tier 2 without the hard classes first (e.g. `mul`/`rcl`/`mulx`/`jmpInd`), adding `movs`/`stos` and `.avx` to `extraKind` later; each addition widens `StackDisciplineX`, and the adding stage proves `StackDisciplineX_prev p → StackDisciplineX p` in scratch (§5.1) |
-| programs with jump tables outside the step1 route (§2.6) | a leanVM build emits `jmp *%reg` after a non-establishing instruction | they keep `headline_ext` with a caller-supplied `Eventually step1C`; record the shape, and decide whether a target-set fact is worth a hypothesis (it is a state-dependent one) |
 
 ### Open decisions (IDs D-K to D-R are new; recommended defaults in bold)
 
