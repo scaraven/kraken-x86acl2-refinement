@@ -1482,7 +1482,10 @@ case, and an Intel AVX-512 CPU was not tried. No proved set contains these forms
 parsers take literals from Lean's `num` token: `$010` is ten, while GNU as and LLVM MC read eight
 (`movq $010, %rax` → `48 c7 c0 08 00 00 00`; `add x0, x1, #010` → `91002020`). Kraken also accepts
 `1_000` and `0o17`, which both assemblers reject. No statement is affected: Claim E compares the
-ELF's bytes with `encode` of the parsed program, so such a literal fails that check. Not filed.
+ELF's bytes with `encode` of the parsed program, so such a literal fails that check. Fixed upstream after our pin: AeneasVerif/kraken#217, #354 and 5b0489cc read a leading `0` as
+octal in `getAsmNat` (`Kraken/Parser.lean:53`, main 2d43729d). Main still accepts `08`, `09`,
+`1_000` and `0o17` (fallback to `n.getNat`), which both assemblers reject; the draft reports that.
+Not filed.
 `issues/301-kraken-leading-zero-octal/`.
 
 ## 8. Decisions (one table; replaces round 0's Q1–Q4)

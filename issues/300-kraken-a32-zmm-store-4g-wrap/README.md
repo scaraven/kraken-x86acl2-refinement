@@ -27,7 +27,7 @@ prefix `67`. When its 32-bit effective address EA lies in `[2^32-32, 2^32)`, the
 
 The following accesses straddle 2^32 linearly without a fault, as Kraken says:
 
-* the same store when only the *lower* half straddles 2^32 (k = 33..63);
+* the same store when the *upper* half starts below 2^32 and straddles it (k = 33..63);
 * the 512-bit *load*;
 * every 256-bit and 128-bit EVEX/VEX load and store;
 * GPR `movq` loads and stores.

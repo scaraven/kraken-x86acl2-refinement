@@ -1393,8 +1393,11 @@ and `mov x0, #010` parse with 10; both assemblers emit `91002020` and `d2800100`
 gate's two seed runs (2 × 200,000 lines) 9,100 (line, assembler) rows are `DISAGREE:P1`, each checked
 on bytes (the bytes are `encode` of the assembler's reading) or on the CPU, and no other row is
 `DISAGREE`. Completeness, same
-issue text: Kraken's AArch64 parser rejects `cmp x0, #-4`, which both assemblers emit as
-`cmn x0, #4` (`b100101f`). Not filed. `issues/301-kraken-leading-zero-octal/` (`repro.sh`).
+finding (not in the draft): Kraken's AArch64 parser rejects `cmp x0, #-4`, which both assemblers emit as
+`cmn x0, #4` (`b100101f`). Fixed upstream after our pin: AeneasVerif/kraken#217, #354 and 5b0489cc read a leading `0` as
+octal in `getAsmNat` (`Kraken/Parser.lean:53`, main 2d43729d). Main still accepts `08`, `09`,
+`1_000` and `0o17` (fallback to `n.getNat`), which both assemblers reject; the draft reports that.
+Not filed. `issues/301-kraken-leading-zero-octal/` (`repro.sh`).
 
 ---
 

@@ -154,7 +154,7 @@ and I-5 (`issues/4-intel-shift-count-offset/`). Details: DESIGN §7.
 | I-200 | Sail translation | the translator fix for I-6 | fixed locally (`vendor/translator/local.patch`); upstream text ready, not posted |
 | I-201 | Sail translation | the translator fix for I-7 | fixed locally (`vendor/translator/local.patch`); upstream text ready, not posted |
 | I-300 | Kraken vs this AMD CPU | a 512-bit EVEX store at address size 32 whose upper half crosses 2^32: Kraken completes, Zen 4 faults (23 vectors); not checked on an Intel AVX-512 CPU | not filed |
-| I-301 | Kraken (x86-64 and AArch64 parsers) | a literal with a leading zero is read as decimal (`$010` = 10); GNU as and LLVM MC read octal (8); `1_000` and `0o17` are accepted, the assemblers reject them | not filed; draft `issues/301-kraken-leading-zero-octal/` |
+| I-301 | Kraken (x86-64 and AArch64 parsers) | a literal with a leading zero is read as decimal (`$010` = 10); GNU as and LLVM MC read octal (8); `1_000` and `0o17` are accepted, the assemblers reject them. Fixed upstream after our pin (#217, #354); main still accepts `08`, `09`, `1_000`, `0o17` | not filed; draft (residual spellings) `issues/301-kraken-leading-zero-octal/` |
 
 ## Testing
 
