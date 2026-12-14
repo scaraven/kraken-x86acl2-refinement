@@ -245,7 +245,7 @@ to the v4.29 checkout `sail-x86-from-acl2/lean/Out`. The vendored copy
 1–7 lines. Examples: `SailM` vendor `Defs.lean:358` (v4.29 :351); RET fault vendor
 `Subroutine.lean:206`, CALL `:123`; jump checks vendor `JumpAndLoop.lean:103, 232, 375`;
 `add_to_sptr` vendor `DecodingAndSpecUtils.lean:150-158`; the catch vendor `Main.lean:107`. The
-frozen `Statement/` cites vendor lines only.
+`Statement/` files cite vendor lines only.
 
 **Monad and state.** After post-processing step T2, `abbrev SailM := PreSailM RegisterType
 SailChoice.src exception`. Here `@[nospecialize] class SailChoice where src : ChoiceSource`,
@@ -1160,7 +1160,7 @@ operations of `S_D`, on any of the 32 registers, also have `usesHighVex i = fals
 AVX512F and AVX512VL of `features_extM`). `features_extX` (all of `S_extX`) adds AVX512F and AVX512VL for the VEX members on
 16-31 that no headline covers. SHA and legacy SSE operations on xmm16-31 have no encoding and keep
 the value of the operation (the EVEX map-4 SHA form GNU as 2.42 emits was removed from the APX
-specification and from GNU as 2.43). They are outside the frozen
+specification and from GNU as 2.43). They are outside the headline
 statements: the CPU-feature assumptions above are unchanged; the theorems make them checkable per
 batch. `test/hw/intel-probe/` is the probe for the `bsr r32` idealisation (and I-130), with this
 host's output and the Intel run of 2026-12-11.
@@ -1654,7 +1654,7 @@ R's `dmem` clause stays pointwise over `ExtHashMap`; `MemSpec` is the witness bu
   `KrakenRefinement.Statement` and uses `tracked`, `flagMask`, `memKey`, `userInitVal`/`userState`
   and the `Decidable` instances of `Canonical`/`CanonSucc`. For clauses over hash maps it uses
   `Bool` checkers with soundness lemmas `check = true → clause` (the §5.2 pattern). This turns the
-  satisfiability evidence into evidence for the frozen R.
+  satisfiability evidence into evidence for the statement's R.
 
 ### 5.4 Programs
 
