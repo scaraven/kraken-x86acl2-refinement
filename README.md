@@ -74,11 +74,12 @@ Round by round (Rounds 1-4), with every stage, count and gap: [doc/RESULTS.md](d
 Refinement, not bisimulation: Kraken may be stricter than the hardware but must never promise what
 the hardware does not do, and one Kraken step is matched by `n` model steps. Kraken is imported,
 never copied, so the theorem is about Kraken's own `step1`, `MachineState` and `Instr`. The model is
-generated (ACL2 → Sail → Lean by [sail-x86-from-acl2](https://github.com/rems-project/sail-x86-from-acl2),
-post-processed by `scripts/postprocess_model.py`) and generic over its nondeterministic choices.
-Layouts are hypotheses (`Encodable`). Proofs go instruction by instruction (`InstrSimFor`: the 73
-forms of `S_xmss`, then each extension batch) in small, separately built modules, and lift to
-refinement. Every decision and its reason: DESIGN §8 and §10.
+generated (ACL2 → Sail → Lean by
+[sail-x86-from-acl2](https://github.com/rems-project/sail-x86-from-acl2), post-processed by
+`scripts/postprocess_model.py`) and generic over its nondeterministic choices. Layouts are
+hypotheses (`Encodable`). Proofs go instruction by instruction (`InstrSimFor`: the 73 forms of
+`S_xmss`, then each extension batch) in small, separately built modules, and lift to refinement.
+Every decision and its reason: DESIGN §8 and §10.
 
 ## What is not covered
 
@@ -99,9 +100,9 @@ refinement. Every decision and its reason: DESIGN §8 and §10.
 
 - **The model translation** (ACL2 → Sail → Lean). I-6 to I-9 show it can be wrong; forms where it
   was known to be wrong stayed out of the proved sets until fixed, unless the error cannot change
-  the result where Kraken has a step (I-9, I-110: proved while unfixed, DESIGN §10.2). The
-  translator and its patch are pinned in `vendor/translator/`, and `scripts/regen-model.sh`
-  reproduces the model byte for byte.
+  the result where Kraken has a step (I-9, I-110: proved while unfixed, DESIGN §10.2) or the pinned
+  state rules it out (I-160). The translator and its patch are pinned in `vendor/translator/`, and
+  `scripts/regen-model.sh` reproduces the model byte for byte.
 - **The hand-written semantics** in `KrakenRefinement/Manual/`, for `headline_extM` only. It is
   tested, not proved: against an independent Python transcription (register forms only), the CPU,
   Kraken and FIPS 180-4 known answers.
@@ -153,9 +154,9 @@ and I-5 (`issues/4-intel-shift-count-offset/`). Details: DESIGN §7.
 The proofs compare Kraken with the model only; tests check both against the CPU. All ran on one
 AMD EPYC 9254 (Zen 4) unless a file says otherwise.
 
-- **Three-way lockstep** (`test/lockstep3/`, [doc/evidence/lockstep3.md](doc/evidence/lockstep3.md)):
-  Kraken's `step1`, Kraken's interpreters and the model over 335,127 Kraken steps, with checkers
-  proved sound against `R`. 0 disagreements.
+- **Three-way lockstep** (`test/lockstep3/`,
+  [doc/evidence/lockstep3.md](doc/evidence/lockstep3.md)): Kraken's `step1`, Kraken's interpreters
+  and the model over 335,127 Kraken steps, with checkers proved sound against `R`. 0 disagreements.
 - **Model and Kraken against the CPU** (`test/hw/`,
   [doc/evidence/hw-model.md](doc/evidence/hw-model.md)): 42,525 one-instruction vectors for the
   leanXMSS forms, and 101,078 for the extension rounds (for almost all of them the model or
@@ -208,4 +209,5 @@ built only with the reuse script ([doc/evidence/compose.md](doc/evidence/compose
 every decision), [doc/RESULTS.md](doc/RESULTS.md) (each round and stage), `doc/design/EXTEND-*.md`
 and [doc/PORT-KRAKEN-MAIN.md](doc/PORT-KRAKEN-MAIN.md) (the record of each extension round and of
 the move to upstream Kraken), `doc/evidence/` ([headline.md](doc/evidence/headline.md) first) and
-`doc/report/` ([headline](doc/report/headline-report.html), [extension](doc/report/extension-report.html)).
+`doc/report/` ([headline](doc/report/headline-report.html),
+[extension](doc/report/extension-report.html)).

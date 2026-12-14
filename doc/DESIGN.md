@@ -1070,15 +1070,16 @@ statement. Proved subsets are `S := fun i => ∃ f ∈ provedForms, formOf i = s
   `S_xmss` has none. The extension re-opened the question and included address size 32 (D-H,
   §8): the encoder already had the 0x67 path, and repString's W32 count-0 `undefined` case is
   harmless under ∀.
-- **`.nopalign a (some p)` with `p ≠ 0x90`** (fork `Syntax-fork.lean:252`): excluded. Every
-  proved set admits `.nopalign` only without a fill byte ("As built" above); `NopAlignFill`
-  (`Statement/Align.lean`) names the excluded forms, but no statement uses it. Earlier rounds
-  called `p` a max-skip bound. It is the `.align` **fill byte**: Kraken prints `.align a, p` (fork `PrintATT.lean:133-134`),
-  and GNU `as` then fills the gap with `p` repeated, which the CPU executes while Kraken steps over
-  it (I-4). `.nopalign a none` and `.nopalign a (some 0x90)` are padded with NOPs; the design kept both in
-  scope, but only `.nopalign a none` is in a proved set (§4.3). The corpus has no fill byte in code: ingest maps `.p2align k` to `.align 2^k`
-  (`RustcIngest/X64.lean:28-31`); the two `.p2align 3, 0x0` in the signatures file are in
-  `.rodata` (I-4).
+- **`.nopalign a (some p)` with `p ≠ 0x90`** (fork `Syntax-fork.lean:252`): excluded. Every proved
+  set admits `.nopalign` only without a fill byte ("As built" above); `NopAlignFill`
+  (`Statement/Align.lean`) names the excluded forms, but no statement uses it. Earlier rounds called
+  `p` a max-skip bound. It is the `.align` **fill byte**: Kraken prints `.align a, p` (fork
+  `PrintATT.lean:133-134`), and GNU `as` then fills the gap with `p` repeated, which the CPU
+  executes while Kraken steps over it (I-4). `.nopalign a none` and `.nopalign a (some 0x90)` are
+  padded with NOPs; the design kept both in scope, but only `.nopalign a none` is in a proved set
+  (§4.3). The corpus has no fill byte in code: ingest maps `.p2align k` to `.align 2^k`
+  (`RustcIngest/X64.lean:28-31`); the two `.p2align 3, 0x0` in the signatures file are in `.rodata`
+  (I-4).
 - **`pop %rsp`**: excluded (§2.5).
 - **`rep bsf` / TZCNT** (verifier only): kept out until Kraken's `rep bsf` is the intersection of
   BSF and TZCNT, i.e. `undefined` wherever they differ (zero source; CF/ZF). Reason: the model
@@ -1384,13 +1385,14 @@ encoder, checked by G-enc and not assumed.
   `issues/3-nopalign-fill/AlignGas.lean` checks it with 1200 `#guard`s against GNU `as` output for
   `pad ∈ {none, 0x90, 0, 0xcc}` and gaps 1–300, plus 22 for `pad ∈ {0x190, 0x100}` (low byte used:
   0x190 gives NOPs, 0x100 gives zeros). `a` is a power of two in every in-scope form (GNU `as`
-  rejects others). **In scope of the design:** `pad ∈ {none, some 0x90}` (NOPs,
-  possibly one `jmp`); only `none` is in a proved set (`S_nopAlign`). **Out of scope:** every
-  other `pad` (excluded; `NopAlignFill` names the forms, no statement uses it): the bytes are in general not NOPs,
-  Kraken skips them and the CPU executes them, so `step_sim` fails (shown for `pad = 0`, I-4). `some 0x190` is excluded too, although
-  GNU `as` truncates it to 0x90; nothing in the corpus needs it. The encoder uses the address, not
-  `ctx.size` (which is only checked). After a data directive GNU `as` emits one `90` and then the
-  NOP fill of the rest; that variant is left to the hints, and G-enc must cover it.
+  rejects others). **In scope of the design:** `pad ∈ {none, some 0x90}` (NOPs, possibly one `jmp`);
+  only `none` is in a proved set (`S_nopAlign`). **Out of scope:** every other `pad` (excluded;
+  `NopAlignFill` names the forms, no statement uses it): the bytes are in general not NOPs, Kraken
+  skips them and the CPU executes them, so `step_sim` fails (shown for `pad = 0`, I-4). `some 0x190`
+  is excluded too, although GNU `as` truncates it to 0x90; nothing in the corpus needs it. The
+  encoder uses the address, not `ctx.size` (which is only checked). After a data directive GNU `as`
+  emits one `90` and then the NOP fill of the rest; that variant is left to the hints, and G-enc
+  must cover it.
 
 ### 4.4 The hand-written Sail layer, versioning, and the model test gates
 
@@ -2438,8 +2440,8 @@ statement-by-statement record is `doc/PORT-KRAKEN-MAIN.md`.
     argument (27 statements gain `.Mode_64bit`, round 4 stage U1; each says what it said);
   - a statement that becomes false when the model changes is removed and replaced by a true one:
     statements of a model defect once the defect is fixed (the I-6 exactness lemmas of
-    `KR/Sim/Forms/Rot816/Excluded.lean`, `model_rol8_9`, `store_ignores_upper`, `i7_store_step`; round 4 stage
-    P4) and statements of the model's old behaviour (`dispatch_three_byte_error`,
+    `KR/Sim/Forms/Rot816/Excluded.lean`, `model_rol8_9`, `store_ignores_upper`, `i7_store_step`;
+    round 4 stage P4) and statements of the model's old behaviour (`dispatch_three_byte_error`,
     `xstep_none_legacy`, I-140);
   - the port changed bodies and the domain of `∀ [Host]` to upstream Kraken's API
     (`doc/PORT-KRAKEN-MAIN.md` gives old and new text and why each means the same or more).
@@ -2448,7 +2450,8 @@ statement-by-statement record is `doc/PORT-KRAKEN-MAIN.md`.
   `RefinementForM` and `R` have kept their text since they were introduced, across the port and
   all four rounds (the port changed bodies and the `Host` class, PORT-KRAKEN-MAIN §2); after the
   port, what the theorems mean changed only through the grown sets, the pinned state, and the
-  model's regenerations (round 4 stages U1, P4) and lean-sail update (round 2 stage S3), §4.1.
+  model's regenerations (round 4 stages U1, P4) and lean-sail update (round 2 stage S3): §1
+  (pinned inputs), §4.3, §4.4.
 - **Upstream-only operations** (the port). Upstream Kraken has twelve operations the fork lacked
   (`tzcnt`, `lzcnt`, `bsr`, `popcnt`, `btc`, `xchg`, `rorx`, `shlx`, `shrx`, `sarx`, `vmovaps`,
   `vmovdqa`). At the port they were kept out of every set (`extX_not_upstreamOp`) so that the port
