@@ -36,14 +36,16 @@ T5, U2. Where the stage sections and the code disagreed, the code was used.
 | U2 | `S_D` (new; `S_extM := S_extX ∨ S_D`) | 26 register cells over `xstepM`: 6 legacy (`pshufb`, `palignr`, `pblendw`, three SHA), 7 VEX (`vpsrld` xmm/ymm, `vmovq x, x`, `vmovd`/`vmovq` to and from general registers), 13 EVEX (`vmovdqu32`, `vmovdqa32`, `vprord`, `vpternlogd` at 128/256/512, `vpsrld zmm`) | 0 | `headline_extM_d_witness`, `…_l_…`, `…_e_…` (through `headline_extM`) | 26,154 (`u2/` 26,000, all agree; `u2/align/` 154, 21 differ: I-130) | I-130 (Kraken vs AMD), I-131 (hand code) |
 
 How the counts were checked (each at the integration head):
-- T1: `grep -n 'def Xchg\|def S_xchg' KrakenRefinement/Sim/Forms/Xchg.lean KrakenRefinement/Sim/Forms/Xchg/*.lean`
-  (four predicates over every width; 4 widths × 2 operand kinds);
+- T1: `grep -n 'def Xchg\|def S_xchg' KrakenRefinement/Sim/Forms/Xchg.lean
+  KrakenRefinement/Sim/Forms/Xchg/*.lean` (four predicates over every width; 4 widths × 2 operand
+  kinds);
 - T2: `grep -c '=> true' KrakenRefinement/Sim/Forms/VexA.lean` = 18;
   `grep -c '=> true' KrakenRefinement/Sim/Forms/AddrAny32X.lean` = 68, two arms per variant;
 - T3: `sed -n '/^def S_t3/,/^$/p' KrakenRefinement/Sim/Forms/T3.lean` lists 21 disjuncts, each
   one cell except `MovStore8R`;
-- T4: `grep -c '^def .*B : Instr'` over `KrakenRefinement/Sim/Forms/T4/{Classify,ClassifyShxd16,ClassifyShxd16M,ClassifyBtcM}.lean`
-  = 6, 4, 4, 3;
+- T4: `grep -c '^def .*B : Instr'` over
+  `KrakenRefinement/Sim/Forms/T4/{Classify,ClassifyShxd16,ClassifyShxd16M,ClassifyBtcM}.lean` = 6,
+  4, 4, 3;
 - T5: `python3 -I test/hw/t5/count.py` (`test/hw/t5/count.out`);
 - U2: the 26 rows of the per-form table in `test/hw/u2/run_u2.out`, and the two `awk` commands of
   its section (7 + 19).
@@ -188,11 +190,11 @@ vacuously through `Encodable`.
 - The dispatcher's only `xchg`-specific fault is #UD for `lock`; alignment checking is off in user
   mode. No hypothesis beyond `InstrSimFor Enc.enc`.
 
-**Classifier and guard.** `xchgB` (`KR/Sim/Forms/Xchg/Classify.lean`, `xchgB_sound`); `Ext/Xchg.lean` checks
-`xchgProg` (15 instructions) and `xchgAnyProg` (8) and `xchgB_rejects` (a `rip` base at address
-size 32, memory at address size 16, `mov`). `upstreamOpB` gains four `false` patterns;
-`xchg_not_upstreamOp` is a four-line proof by cases because `upstream_guard` does not reach the
-`Option.map` base of `XchgMR32Any`.
+**Classifier and guard.** `xchgB` (`KR/Sim/Forms/Xchg/Classify.lean`, `xchgB_sound`);
+`Ext/Xchg.lean` checks `xchgProg` (15 instructions) and `xchgAnyProg` (8) and `xchgB_rejects` (a
+`rip` base at address size 32, memory at address size 16, `mov`). `upstreamOpB` gains four `false`
+patterns; `xchg_not_upstreamOp` is a four-line proof by cases because `upstream_guard` does not
+reach the `Option.map` base of `XchgMR32Any`.
 
 **Witnesses** (laid out at 0x401000; bytes byte-identical to GNU `as`, `xchgImage_check`,
 `xchgAnyImage_check`):

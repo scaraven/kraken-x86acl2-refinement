@@ -13,22 +13,23 @@ do not read Lean.
 records, the issue write-ups) is in [REFERENCE.md](REFERENCE.md) under the same section numbers; a
 line "REFERENCE.md §N" marks each place it left. The Lean in §2.1, §2.2, §3.1 and §3.3 and their
 REFERENCE parts is quoted from compiled code (`KrakenRefinement/Statement/` at commit `e3f4c08`,
-before the port; `doc/PORT-KRAKEN-MAIN.md` and `doc/evidence/port-statements.md` have the current text); where this document and the
-code disagree, the code wins. Other Lean blocks are sketches. "Verified" means the cited line was
-read or the cited command run; "inferred" means it was reasoned about but not checked. The design
-went through three review rounds (reviews A–D, E–F, G–H, in `doc/evidence/REVIEW-*.md`);
-`doc/DEFENCE.md` lists what each round changed. The round-0 and round-1 texts are kept at
-`doc/evidence/fix-r1/DESIGN-r0.md` and `DESIGN-r1.md`; round 2's text is commit `a6ffb1c`. A
-decision taken later than the section that discusses it is folded into that section; §8.1 lists
-each change with its date. Two sections are snapshots and say so: §5.1's status table (the end of
-the design rounds, commit `e3f4c08`) and §5.6 (design round 1's R and round 2's harness, run with
-extension round 3's pinned state).
+before the port; `doc/PORT-KRAKEN-MAIN.md` and `doc/evidence/port-statements.md` have the current
+text); where this document and the code disagree, the code wins. Other Lean blocks are sketches.
+"Verified" means the cited line was read or the cited command run; "inferred" means it was reasoned
+about but not checked. The design went through three review rounds (reviews A–D, E–F, G–H, in
+`doc/evidence/REVIEW-*.md`); `doc/DEFENCE.md` lists what each round changed. The round-0 and round-1
+texts are kept at `doc/evidence/fix-r1/DESIGN-r0.md` and `DESIGN-r1.md`; round 2's text is commit
+`a6ffb1c`. A decision taken later than the section that discusses it is folded into that section;
+§8.1 lists each change with its date. Two sections are snapshots and say so: §5.1's status table
+(the end of the design rounds, commit `e3f4c08`) and §5.6 (design round 1's R and round 2's harness,
+run with extension round 3's pinned state).
 
 **Kraken target.** §1–§6 were written when the target was leanVM's fork
 `kevaundray/kraken@6930e39c`. Since 2026-12-09 the target is upstream Kraken (decision D-I, §8).
 Where a section names a fork API (`addr_determines_offset`, a global `Layout`, total `Labels`,
-`straightline`), `doc/PORT-KRAKEN-MAIN.md` gives the upstream API, and its appendices (`doc/evidence/port-statements.md`) the old and new text of
-every changed statement; the reasoning carries over unchanged.
+`straightline`), `doc/PORT-KRAKEN-MAIN.md` gives the upstream API, and its appendices
+(`doc/evidence/port-statements.md`) the old and new text of every changed statement; the reasoning
+carries over unchanged.
 
 Pinned inputs:
 
@@ -209,9 +210,9 @@ What the theorem relies on (line numbers and call paths: REFERENCE.md §1.2):
   model store never fails.
 - **The step** `x86_fetch_decode_execute` is a no-op if `ms` or `fault` is set; otherwise it
   fetches byte by byte and dispatches through `one_byte_opcode_execute` (381,796 term nodes).
-- **Instruction and stack pointer** (canonicity). `add_to_iptr` and `add_to_sptr` model-error on a non-canonical next RIP or new
-  RSP (for RSP this is **stricter than hardware**, §7 I-1); RET, indirect CALL and jumps fault on
-  a non-canonical target.
+- **Instruction and stack pointer** (canonicity). `add_to_iptr` and `add_to_sptr` model-error on a
+  non-canonical next RIP or new RSP (for RSP this is **stricter than hardware**, §7 I-1); RET,
+  indirect CALL and jumps fault on a non-canonical target.
 - **Memory keying.** In app-view the key of byte `a + offset` is **`(a + offset) mod 2^48`**.
 - **Undefined values** are drawn from the choice source (`undefined_nat`).
 - **rep** with a count `c` takes **`c + 1` steps**.
@@ -224,17 +225,19 @@ What the theorem relies on (line numbers and call paths: REFERENCE.md §1.2):
 ### 2.1 Vocabulary (compiled)
 
 **Source of truth: `kraken-refinement/KrakenRefinement/Statement/` (commit `e3f4c08`).** It builds
-under `lake build` (195 jobs) with no `sorry`, and every theorem in `Statement/` depends only on the standard
-axioms. The round-3 audit (`doc/evidence/stmt-work/AxiomsAll.lean`, output `axioms-all.out`) walks
-every theorem constant declared in a `KrakenRefinement.Statement.*` module: 209 constants,
-including the 50 declared theorems, private helpers and compiler-generated equation lemmas. None
-uses an axiom outside the standard three. (Round 2's "35 theorems" was the public list in
-`axioms.out`.) The Lean of §2.1, §2.2, §3.1 and §3.3 (most of it in their REFERENCE.md parts)
-is quoted verbatim from that code. Where this document and the code disagree, the code wins. The
-other Lean blocks (§4.3, and the §3.8 sketch in REFERENCE.md) are sketches, not compiled. Every change the compiler forced on the
-round-1 sketches is listed in `doc/evidence/STATEMENT-DRAFT.md` §"Every place". The main ones:
+under `lake build` (195 jobs) with no `sorry`, and every theorem in `Statement/` depends only on the
+standard axioms. The round-3 audit (`doc/evidence/stmt-work/AxiomsAll.lean`, output
+`axioms-all.out`) walks every theorem constant declared in a `KrakenRefinement.Statement.*` module:
+209 constants, including the 50 declared theorems, private helpers and compiler-generated equation
+lemmas. None uses an axiom outside the standard three. (Round 2's "35 theorems" was the public list
+in `axioms.out`.) The Lean of §2.1, §2.2, §3.1 and §3.3 (most of it in their REFERENCE.md parts) is
+quoted verbatim from that code. Where this document and the code disagree, the code wins. The other
+Lean blocks (§4.3, and the §3.8 sketch in REFERENCE.md) are sketches, not compiled. Every change the
+compiler forced on the round-1 sketches is listed in `doc/evidence/STATEMENT-DRAFT.md` §"Every
+place". The main ones:
 - `R.regs` was ill-typed; it is now `gprGet?`, one clause per GPR (E-6);
-- the encoder is an explicit parameter `E : Encoder` (§4.3; the headlines use the verified `Enc.enc`);
+- the encoder is an explicit parameter `E : Encoder` (§4.3; the headlines use the verified
+  `Enc.enc`);
 - `Encodable` includes the length check, and `ProgIn` excludes `PopToRsp` (§2.5);
 - `userInit` is a dependent function `userInitVal`, with no hash map in the specification;
 - `UserMode64` dropped `∀ r, r ∈ σ.regs`, because the other clauses cover every register;
@@ -589,8 +592,9 @@ no FS/GS override is ever encoded.
 
 ### 3.7 `RTotalStatement` and the projection lemma
 
-- `RTotalStatement` (§2.2; proved for every encoder, `rTotal` in `Statement/RTotal.lean`, doc/evidence/start.md) builds σ from `userInitVal` plus the R-named values. Compared
-  with round 1 it has two more hypotheses:
+- `RTotalStatement` (§2.2; proved for every encoder, `rTotal` in `Statement/RTotal.lean`,
+  doc/evidence/start.md) builds σ from `userInitVal` plus the R-named values. Compared with round 1
+  it has two more hypotheses:
   - `CodeConsistent E hints` (review E-5): code bytes agree wherever two instructions share an
     address. That can only fail when the layout wraps at 2^64 (a large `.word` directive can make
     it wrap while all start addresses stay distinct). Its Bool form, `codeNoOverlap` (total code
@@ -759,9 +763,9 @@ leanVM. A store below the red zone is accepted by the plain statement and refute
 `step1H W` from `W = 65` on; one inside it is safe for every `W < 2^64 - 127`.
 
 **Choosing `W`.** `W` is a parameter. A Linux x86-64 signal frame (`ucontext`, `siginfo`, and the
-XSAVE area, which grows with AVX-512; sizes not measured here) is a few KB, and `sigaltstack` removes the frame
-from the stack altogether. A deployment picks `W` to cover its frame size; any `W` follows from
-`step_sim`.
+XSAVE area, which grows with AVX-512; sizes not measured here) is a few KB, and `sigaltstack`
+removes the frame from the stack altogether. A deployment picks `W` to cover its frame size; any `W`
+follows from `step_sim`.
 
 **What it does not cover.**
 - It is a Kraken-side obligation only: x86isa has no signal delivery, so the environment is an
@@ -856,14 +860,14 @@ text meaning**. That claim matters for the project's bug-finding goal (review B-
 test gate:
 
 **Gate G-enc (milestone M2, then on every encoder change).** For every form in `S` and every
-admitted hint, on random operands, `encode` must equal the bytes GNU `as` produces for the
-text Kraken's printer emits, and LLVM MC's bytes (available via rustc `global_asm!`, as
-ISSUES.md did; clang is not installed). **Exception:** Kraken prints `nop n` as `nop n`, which
-GNU `as` reads as an 8-byte `nopl` with a memory operand (§5.5). For `nop n` and `.nopalign` the
-gate compares against `.nops n` (review E-8). The round trip `parse (print i) = i` must also hold. Coverage is recorded
+admitted hint, on random operands, `encode` must equal the bytes GNU `as` produces for the text
+Kraken's printer emits, and LLVM MC's bytes (available via rustc `global_asm!`, as ISSUES.md did;
+clang is not installed). **Exception:** Kraken prints `nop n` as `nop n`, which GNU `as` reads as an
+8-byte `nopl` with a memory operand (§5.5). For `nop n` and `.nopalign` the gate compares against
+`.nops n` (review E-8). The round trip `parse (print i) = i` must also hold. Coverage is recorded
 next to each family theorem. Any encoder change after a family's proof has started is logged
-together with the assembler evidence. This closes the incentive problem: "fix the encoder to
-make the proof go through" now needs the assembler to agree.
+together with the assembler evidence. This closes the incentive problem: "fix the encoder to make
+the proof go through" now needs the assembler to agree.
 
 **Encoder arms for unproved forms.** `Enc.enc` may encode forms that no instruction set admits;
 they widen `Encodable` but carry no headline consequence, and G-enc is their only check. Round 3
@@ -976,24 +980,25 @@ Item 18 (the legacy three-byte maps) is translated since round 4 stage U1. What 
 is ACL2's own: CRC32 is a model error, and the `0F 38`/`0F 3A` cells ACL2 does not implement
 (PSHUFB, PALIGNR, PBLENDW, SHA256*, ...) are "Opcode Unimplemented" (doc/design/EXTEND-4.md).
 
-**Versioning (review B-3; settled decision 9).** The model is reproducible: `vendor/x86isa/PROVENANCE`
-records the input and vendored sha256, the post-processed model is committed, `vendor/translator/`
-pins the translator (`0c6c023` plus `local.patch`), ACL2 `7b6e9d0703`, the ACL2 build and Sail
-0.20.3, and `scripts/regen-model.sh ACL2_DIR WORKDIR` reproduces `vendor/x86isa` byte-for-byte
-from a clean copy (round 4 stage U1, closing I-3). The per-file sha256 lists are
-`doc/evidence/x86isa-{input,vendored}-sha256.txt`. What was missing before round 4, how stage U1
-closed each item, and the size of the post-processing diff: REFERENCE.md §4.4.
+**Versioning (review B-3; settled decision 9).** The model is reproducible:
+`vendor/x86isa/PROVENANCE` records the input and vendored sha256, the post-processed model is
+committed, `vendor/translator/` pins the translator (`0c6c023` plus `local.patch`), ACL2
+`7b6e9d0703`, the ACL2 build and Sail 0.20.3, and `scripts/regen-model.sh ACL2_DIR WORKDIR`
+reproduces `vendor/x86isa` byte-for-byte from a clean copy (round 4 stage U1, closing I-3). The
+per-file sha256 lists are `doc/evidence/x86isa-{input,vendored}-sha256.txt`. What was missing before
+round 4, how stage U1 closed each item, and the size of the post-processing diff: REFERENCE.md §4.4.
 
 **Test gates for the model chain:**
-- **GT-acl2 (M3; round 1 called it T1):** a differential test of the Lean model against ACL2 x86isa execution, on random
-  instruction streams covering every form in `S` × operand classes. Pass criterion: no mismatch
-  in registers, flags, memory or fault kind over ≥ 10,000 cases per form.
-- **GT-hw (M6; round 1 called it T2):** the Lean model against hardware (native execution) on the same forms. Pass
-  criterion: no mismatch except values that x86isa leaves undefined. (Partly delivered by stage
-  HW, `doc/evidence/hw-model.md`: every census form of the ae850bda programs, the shift/rotate
-  count space and sampled leanXMSS states on one AMD Zen 4 CPU, by ptrace single-step rather than
-  native runs; the only semantic mismatch is I-6. Round 4 stage P4 fixed I-6 in the translator, P4-a above. Not run: ≥ 10,000 cases per form, other CPUs, fault kinds beyond a
-  few `mov` vectors.)
+- **GT-acl2 (M3; round 1 called it T1):** a differential test of the Lean model against ACL2 x86isa
+  execution, on random instruction streams covering every form in `S` × operand classes. Pass
+  criterion: no mismatch in registers, flags, memory or fault kind over ≥ 10,000 cases per form.
+- **GT-hw (M6; round 1 called it T2):** the Lean model against hardware (native execution) on the
+  same forms. Pass criterion: no mismatch except values that x86isa leaves undefined. (Partly
+  delivered by stage HW, `doc/evidence/hw-model.md`: every census form of the ae850bda programs, the
+  shift/rotate count space and sampled leanXMSS states on one AMD Zen 4 CPU, by ptrace single-step
+  rather than native runs; the only semantic mismatch is I-6. Round 4 stage P4 fixed I-6 in the
+  translator, P4-a above. Not run: ≥ 10,000 cases per form, other CPUs, fault kinds beyond a few
+  `mov` vectors.)
 
 ### 4.5 Layout ↔ ELF addresses, labels, relocations, load bias
 
@@ -1033,8 +1038,8 @@ closed each item, and the size of the post-processing diff: REFERENCE.md §4.4.
 | G4a | `Eventually step1C post s` for one corpus leaf with stack traffic and `ret` (`memcpy`), in leanVM's proof style, with the lines changed recorded (§2.5). Delivered generically: stage LIFT's `eventually_step1C_of_step1` and `headline_step1` need no per-function invariant, only a kernel-checked stack discipline and start-state hypotheses (`doc/evidence/lift.md`), and stage COMPOSE composed them with leanVM's `verify_correct` and callee contracts at 3a2085219b, with leanVM's proofs unchanged (`doc/evidence/compose.md`); not for ae850bda | M3 (before the freeze) |
 | G4 | `Eventually step1C post s` for the leanVM entry (the D-A obligation), or its replacement under D-A option (c) | M7 |
 
-`RTotalStatement` is the general lemma. Checking R at the single point `toX s` would only repeat it at
-one point, so it is not a vacuity check on its own (review D-7). **§5 is the gate for freezing
+`RTotalStatement` is the general lemma. Checking R at the single point `toX s` would only repeat it
+at one point, so it is not a vacuity check on its own (review D-7). **§5 is the gate for freezing
 the statements.**
 
 The status of each hypothesis at the end of the design rounds (review G-3; a snapshot as of
@@ -1042,21 +1047,22 @@ The status of each hypothesis at the end of the design rounds (review G-3; a sna
 that): REFERENCE.md §5.1.
 
 What the implementation stages later proved for the same hypotheses: `ProgIn S_xmss` by a kernel
-census and `Encodable Enc.enc` for six ae850bda programs (`headline_six`, `doc/evidence/programs.md`)
-and for `verifyHost` at 3a2085219b (`headline_990_verify`, `doc/evidence/claimE.md`); `rTotal` and
-`R` for six start states per generation (`headline_start`, `headline_990_start`,
-`doc/evidence/start.md`); a concrete non-vacuity witness for the pilot (`doc/evidence/pilot-bridge.md`);
-and all hypotheses jointly, with leanVM's preconditions, on synthetic start states for memcpy,
-memset, keccak_f and xmss_verify (`*_nonvacuous`, `doc/evidence/compose.md` §3; parked with
-`compose/`). There is no G0 theorem by that name, and no Host derived from an ELF image (G2b, G3).
+census and `Encodable Enc.enc` for six ae850bda programs (`headline_six`,
+`doc/evidence/programs.md`) and for `verifyHost` at 3a2085219b (`headline_990_verify`,
+`doc/evidence/claimE.md`); `rTotal` and `R` for six start states per generation (`headline_start`,
+`headline_990_start`, `doc/evidence/start.md`); a concrete non-vacuity witness for the pilot
+(`doc/evidence/pilot-bridge.md`); and all hypotheses jointly, with leanVM's preconditions, on
+synthetic start states for memcpy, memset, keccak_f and xmss_verify (`*_nonvacuous`,
+`doc/evidence/compose.md` §3; parked with `compose/`). There is no G0 theorem by that name, and no
+Host derived from an ELF image (G2b, G3).
 
 ### 5.2 How checks are computed (review D-4)
 
 The kernel cannot evaluate even one concrete model step: reviewer D's probe A ran for more
 than 145 s and reached 76 GB before being killed. The same run compiled with `#eval` takes
 1.0 s. Per-binary checks are therefore designed for the kernel:
-- They are `Bool` functions with soundness lemmas (`checkEncodable p hints = true → Encodable hints`,
-  and likewise for `ProgIn` and the byte and data checks). Each program's checks are decided
+- They are `Bool` functions with soundness lemmas (`checkEncodable p hints = true → Encodable
+  hints`, and likewise for `ProgIn` and the byte and data checks). Each program's checks are decided
   once, as a single conjunction.
 - Images are `Array UInt8`/`List`-backed, with a lemma that bridges to the `ExtHashMap` view.
   No hashing happens in the kernel.
@@ -1100,10 +1106,10 @@ wins), folded into `toDMem` and `toXMem`, with proved lookup lemmas and
 
 ### 5.4 Programs
 
-Source: `doc/evidence/CORPUS.md`, `corpus/analysis/results/SUMMARY.md`. "Supported" there means the fork
-parses the line, its form has no `unimplemented` branch, and the mnemonic's x86isa semantic
-function is defined and dispatched. This is a **mnemonic-level** check. Per-form agreement is
-what G1, G-enc and lockstep must establish.
+Source: `doc/evidence/CORPUS.md`, `corpus/analysis/results/SUMMARY.md`. "Supported" there means the
+fork parses the line, its form has no `unimplemented` branch, and the mnemonic's x86isa semantic
+function is defined and dispatched. This is a **mnemonic-level** check. Per-form agreement is what
+G1, G-enc and lockstep must establish.
 
 Tables: REFERENCE.md §5.4 (each program's coverage). Every instruction of leanXMSS
 `xmss_verify` and its callees, leanSPHINCS `sphincs_verify` and the DA `verify_cell` copy is
@@ -1173,11 +1179,12 @@ non-canonical-return test, literal `userInit` with `Frame`/`SameDom`) are **done
 
 ### 5.6 SATISFIABILITY-2: the round-1 R on the target stack
 
-Source: `doc/evidence/SATISFIABILITY-2.md`; harness `kraken-refinement/satisfiability/` (`Lockstep.lean`,
-`run2.py`, README "Round 2"); results `satisfiability/results/{summary2,postcheck2,fault-injection2,i1-and-c10}.json`.
-The round-2 harness and results are committed in `kraken-refinement` `1e2022c`; the report itself
-is in `doc/evidence/`. (Round 4 note: run with the round-3 pin, CR4 = `0x620`, not repeated with
-the current one; see the note at the start of §5.5.)
+Source: `doc/evidence/SATISFIABILITY-2.md`; harness `kraken-refinement/satisfiability/`
+(`Lockstep.lean`, `run2.py`, README "Round 2"); results
+`satisfiability/results/{summary2,postcheck2,fault-injection2,i1-and-c10}.json`. The round-2 harness
+and results are committed in `kraken-refinement` `1e2022c`; the report itself is in `doc/evidence/`.
+(Round 4 note: run with the round-3 pin, CR4 = `0x620`, not repeated with the current one; see the
+note at the start of §5.5.)
 
 **Setup and results:** REFERENCE.md §5.6 (the fork and the vendored v4.36 model, the literal
 `userInit`, three choice sources, random start states; 524 runs on 25 real programs, R, `Frame`,
@@ -1228,10 +1235,11 @@ of §2.1–§3.3 and the generic proofs about them.
 
 ### 6.2 Toolchain
 
-**Target: upstream Kraken on Lean `v4.36.0`** (since 2026-12-09, decision D-I): `scaraven/kraken@f714b538`
-= AeneasVerif/kraken `main` 5b3a3cbd plus PR #274, pinned in `lakefile.toml`. The port changed
-statements only where Kraken's API changed shape (`step1`, `Labels`, `Layout`); `R` and the model
-side carried over, and the headline statements kept their text (`doc/PORT-KRAKEN-MAIN.md`).
+**Target: upstream Kraken on Lean `v4.36.0`** (since 2026-12-09, decision D-I):
+`scaraven/kraken@f714b538` = AeneasVerif/kraken `main` 5b3a3cbd plus PR #274, pinned in
+`lakefile.toml`. The port changed statements only where Kraken's API changed shape (`step1`,
+`Labels`, `Layout`); `R` and the model side carried over, and the headline statements kept their
+text (`doc/PORT-KRAKEN-MAIN.md`).
 - **Why first the fork** (`6930e39c`, TOOLCHAIN.md §1): leanVM's proofs use it (`Labels` ×678,
   `step1` ×313, `Host.*` ×~800, `gotSlot` ×42 in leanVM), and the leanVM assembly needed `gotSlot`
   and `bt`/`bts`, which upstream then lacked. Against upstream at that time only 3/9 of the
@@ -1240,10 +1248,10 @@ side carried over, and the headline statements kept their text (`doc/PORT-KRAKEN
 - **Then upstream**: the move was decided on 2026-12-09 (D-I reversed); the repository records no
   further reason. Its cost was the port above. Its price is that `compose/`, which imports
   leanVM's fork-based proofs, stays pinned to the fork and is parked until leanVM moves.
-- **Build** (cold, all `.lake` removed, 183 jobs, shared host): 55.5 s wall, 190 s CPU,
-  **2.40 GB** peak RSS. Warm, after editing a leaf, the
-  rebuild takes 0.95 s. The model's modules account for 141 s of the summed per-module times (TOOLCHAIN.md:240-241; that sum is not CPU time). Biggest modules: `Out.EvexOpcodesDispatch` 19–72 s (load-dependent),
-  Vex 12 s, Step 9 s.
+- **Build** (cold, all `.lake` removed, 183 jobs, shared host): 55.5 s wall, 190 s CPU, **2.40 GB**
+  peak RSS. Warm, after editing a leaf, the rebuild takes 0.95 s. The model's modules account for
+  141 s of the summed per-module times (TOOLCHAIN.md:240-241; that sum is not CPU time). Biggest
+  modules: `Out.EvexOpcodesDispatch` 19–72 s (load-dependent), Vex 12 s, Step 9 s.
 - Kraken has no Mathlib dependency.
 - Residual risk: pin drift (the pin is a personal branch of upstream plus one PR).
 
@@ -1300,8 +1308,8 @@ a concrete step by `decide +kernel` did not finish (> 145 s, 76 GB), the same st
 - Record per lemma layer: CPU-s, peak RSS, and hand-written lines.
 - **Per-form cost** means the marginal modules for that form. The once-proved libraries (rb/wb
   induction, `get_prefixes` equations, `@[x86_simp]`, the BitVec library) are reported separately.
-- Thresholds (adopted, D-G): ≤ 2 CPU-min and ≤ 8 GB per form. Lines: ≤ 300 hand-written lines per form,
-  measured on the last two pilot forms as the marginal estimate.
+- Thresholds (adopted, D-G): ≤ 2 CPU-min and ≤ 8 GB per form. Lines: ≤ 300 hand-written lines per
+  form, measured on the last two pilot forms as the marginal estimate.
 - Had the thresholds been missed, the plan was to stop and re-plan (cheaper dispatch, a narrower
   `S`) before M6.
 
@@ -1325,7 +1333,8 @@ M7 is partly done (no image loader, G3); the freeze of `Statement/` (D-D) did no
 ### 6.6 Execution record (every stage, 2026-12-07 to 2026-12-11)
 
 Each stage ran the implement / adversarial review / fix / re-review lifecycle and was merged into
-`main` only when its last review was clean. Evidence files are the record; this table points to them.
+`main` only when its last review was clean. Evidence files are the record; this table points to
+them.
 
 Tables: REFERENCE.md §6.6 (each stage, A to EXT-4, with its result and evidence).
 
@@ -1610,7 +1619,8 @@ every changed statement) is `doc/evidence/port-statements.md`.
     round 4 stage P4) and statements of the model's old behaviour (`dispatch_three_byte_error`,
     `xstep_none_legacy`, I-140);
   - the port changed bodies and the domain of `∀ [Host]` to upstream Kraken's API
-    (`doc/PORT-KRAKEN-MAIN.md` and `doc/evidence/port-statements.md` give old and new text and why each means the same or more).
+    (`doc/PORT-KRAKEN-MAIN.md` and `doc/evidence/port-statements.md` give old and new text and why
+    each means the same or more).
 
   The headers of `headline`, `headline_ext`, `headline_extX`, `headline_extM`, `RefinementFor`,
   `RefinementForM` and `R` have kept their text since they were introduced, across the port and

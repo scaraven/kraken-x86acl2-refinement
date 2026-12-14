@@ -29,14 +29,14 @@ did not: `tzcnt`, `lzcnt`, `popcnt`, `bsr`, `btc`, `xchg`, `rorx`, `shlx`, `shrx
 
 ## Stage S1 as landed
 
-**Proved: 32 cells.** Batch `S_bitCount` in `S_A` (24, `Sim/Forms/BitCount.lean`): `tzcnt`,
-`lzcnt`, `popcnt`, `bsr` at 64, 32 and 16 bits, register source (12) or memory source `[b + e]` /
-`[b + x*s + e]` at address size 64 (12); encodings `[66] [F3] [REX] 0F BC|BD|B8 /r` and `[66]
-[REX] 0F BD /r`. Batch `S_bmi2` in `S_C` (8, `Sim/Forms/VexBmi2.lean`): `shlx`, `sarx`, `shrx`,
-`rorx` at 64 and 32 bits, registers only (`C4 … F7 /r` with the count in VEX.vvvv; `C4 … F0 /r
-ib`); a VEX batch goes in `S_C` because `ext_not_vex` needs `S_ext` free of VEX forms. Count:
-`grep -c '^def .*R[RM]\(64\|32\|16\) ' Sim/Forms/BitCount/*.lean` = 8 + 4 + 12;
-`grep -c '^def \(Shlx\|Sarx\|Shrx\|Rorx\)RR' Sim/Forms/Vex/Shx.lean Sim/Forms/Vex/Rorx.lean` = 6 + 2.
+**Proved: 32 cells.** Batch `S_bitCount` in `S_A` (24, `Sim/Forms/BitCount.lean`): `tzcnt`, `lzcnt`,
+`popcnt`, `bsr` at 64, 32 and 16 bits, register source (12) or memory source `[b + e]` / `[b + x*s +
+e]` at address size 64 (12); encodings `[66] [F3] [REX] 0F BC|BD|B8 /r` and `[66] [REX] 0F BD /r`.
+Batch `S_bmi2` in `S_C` (8, `Sim/Forms/VexBmi2.lean`): `shlx`, `sarx`, `shrx`, `rorx` at 64 and 32
+bits, registers only (`C4 … F7 /r` with the count in VEX.vvvv; `C4 … F0 /r ib`); a VEX batch goes in
+`S_C` because `ext_not_vex` needs `S_ext` free of VEX forms. Count: `grep -c '^def
+.*R[RM]\(64\|32\|16\) ' Sim/Forms/BitCount/*.lean` = 8 + 4 + 12; `grep -c '^def
+\(Shlx\|Sarx\|Shrx\|Rorx\)RR' Sim/Forms/Vex/Shx.lean Sim/Forms/Vex/Rorx.lean` = 6 + 2.
 
 **Semantics compared** (Kraken `Semantics.lean`, model `vendor/x86isa/Out/Bit.lean`):
 - `tzcnt`/`lzcnt`: `BitVec.ctz`/`clz` against the model's fuelled recursions (both related to
@@ -192,16 +192,17 @@ memory source, W8).
 r11 = 0xff: bit 6 cleared), `headline_ext_bts16Ax_witness` (`bts ax, cx`, rax = 2^63, rcx = 31:
 rax = 2^63 + 2^15; 24 bytes equal to GNU `as`).
 
-**Hardware and G-enc.** `test/hw/s3/`: 58 vectors (`bts`/`btc` at W64, W32, W16; offsets below,
-at and above the width, imm8 with the top bit set, negative register offsets; the last 8 added in
+**Hardware and G-enc.** `test/hw/s3/`: 58 vectors (`bts`/`btc` at W64, W32, W16; offsets below, at
+and above the width, imm8 with the top bit set, negative register offsets; the last 8 added in
 review round 1), **58 agree** (PF AF SF OF masked); 18 are W16. `test/genc/s3/`: 3,600 rows (`bt`,
-`bts`, `btc` × 3 widths × 16 bases × 25 offsets); LLVM MC (rustc 1.99.1) agrees on all 3,600 (16,080 bytes);
-GNU as on 3,312 and rejects the 288 with immediates -1 and -128 (it reads the imm8 as unsigned).
+`bts`, `btc` × 3 widths × 16 bases × 25 offsets); LLVM MC (rustc 1.99.1) agrees on all 3,600 (16,080
+bytes); GNU as on 3,312 and rejects the 288 with immediates -1 and -128 (it reads the imm8 as
+unsigned).
 
-**Size and cost.** `S_bts`: 1,128 counted lines (`Model/Forms/Bts/Exec.lean` 579,
-`Sim/Forms/Bts/` 380, `Ext/Bts.lean` 47, `Ext/BtsWitness.lean` 95, `Model/LeanSailMain.lean`
-27; review round 1 added the `btc` witness: `Ext/BtsWitness.lean` 143, 1,176 in all). `S_bts16`: 715. The full `lake build` took 5 min 27 s wall
-(it rebuilds everything above `Out`); the axiom audit is clean.
+**Size and cost.** `S_bts`: 1,128 counted lines (`Model/Forms/Bts/Exec.lean` 579, `Sim/Forms/Bts/`
+380, `Ext/Bts.lean` 47, `Ext/BtsWitness.lean` 95, `Model/LeanSailMain.lean` 27; review round 1 added
+the `btc` witness: `Ext/BtsWitness.lean` 143, 1,176 in all). `S_bts16`: 715. The full `lake build`
+took 5 min 27 s wall (it rebuilds everything above `Out`); the axiom audit is clean.
 
 **Not done.** `btc`/`bts` with a memory base and `btc` with a memory source. (Round 3, stage T4:
 `btc [m], imm8` done; `btc [m], r` not done, I-110 and I-111; proved in round 4 stage P2.)
@@ -484,12 +485,12 @@ read-modify-write forms of stage S4), the recipe that produced every file of
    `change AShape … b ix e T bs` → `change GShape … mA T bs`, `operand_ix hm hrip hsh` →
    `operand_any hm hrip (by rw [hpc]; rfl) hsh` (drop `hnr` from the destructuring),
    `cshape_split` → `gshape_split`, and `hea M (by …)` → `hea M 0#3 (by …) rfl`.
-3. If the model run takes `hnr` (the forms with an immediate after the displacement), use or
-   write a `_k` twin of the run lemma without `hnr` and with the effective address at
-   `bits_of_int K 3` (`Model/Lib/AddrAnyImm.lean`; delete the `effaddr_imm_irrel` rewrite), and
-   pass `hea M (bits_of_int K 3) (by …) (by rw [hTl]; rfl)` with `hTl : T.length = K`. If the
-   run lemma fixes the prefix vector (`pfOf op _`) or reads the operand through `memOperand`,
-   use the `pf` version (`Model/Lib/AddrAnyPf.lean`, `KrakenRefinement/Model/Forms/MemIx/Run.lean`) or write one from the
+3. If the model run takes `hnr` (the forms with an immediate after the displacement), use or write a
+   `_k` twin of the run lemma without `hnr` and with the effective address at `bits_of_int K 3`
+   (`Model/Lib/AddrAnyImm.lean`; delete the `effaddr_imm_irrel` rewrite), and pass `hea M
+   (bits_of_int K 3) (by …) (by rw [hTl]; rfl)` with `hTl : T.length = K`. If the run lemma fixes
+   the prefix vector (`pfOf op _`) or reads the operand through `memOperand`, use the `pf` version
+   (`Model/Lib/AddrAnyPf.lean`, `KrakenRefinement/Model/Forms/MemIx/Run.lean`) or write one from the
    E5 `…67…` lemma by `adr = 0x67` → `0`, `p4 = true` → `false`.
 4. Append the predicate to `S_addrAny` (or the stage's own batch) and its `instrSim` theorem to
    the `instrSim_or` chain; regenerate the classifier and soundness (`addrAnyB`, `addrAnyB_sound`).
@@ -549,13 +550,13 @@ address size 32) variants.
 For a form proved at address size 32 with a base register (`enc_ashape_ix32`, `opAt_p4`,
 `krAddrIx32_eq`, e.g. S4's read-modify-write forms once they have an address-size-32 version):
 replace the operand by `⟨Option.map RegOrRip.reg bo, ix, e⟩` in the predicate and by `mA` in the
-`instrEffect` lemma (`krAddrIx32 X b ix e` → `krAddrAny32 X mA`); in the proof, after `obtain ⟨…, bo,
-ix, e, rfl⟩ := hS`, `generalize (⟨Option.map RegOrRip.reg bo, ix, e⟩ : AddrExpr) = mA at *`, then
-the three swaps: `enc_ashape_ix32` → `enc_gshape32`, `opAt_p4 (operand_ix …)` + `rw [←
-krAddrIx32_eq] at hea` → `operand_any32 … hnrip …`, `cshape_split` → `gshape_split`
-(`p4_any32.py` + `p4_norip.py` do it mechanically); a form whose encoder lemma is specific
-(`enc_ashape_imm32`) needs its `GShape` twin (`enc_gshape_imm32`). For a read-modify-write form,
-`operand_any32` gives the one address used for the load and the store.
+`instrEffect` lemma (`krAddrIx32 X b ix e` → `krAddrAny32 X mA`); in the proof, after `obtain ⟨…,
+bo, ix, e, rfl⟩ := hS`, `generalize (⟨Option.map RegOrRip.reg bo, ix, e⟩ : AddrExpr) = mA at *`,
+then the three swaps: `enc_ashape_ix32` → `enc_gshape32`, `opAt_p4 (operand_ix …)` + `rw [←
+krAddrIx32_eq] at hea` → `operand_any32 … hnrip …`, `cshape_split` → `gshape_split` (`p4_any32.py` +
+`p4_norip.py` do it mechanically); a form whose encoder lemma is specific (`enc_ashape_imm32`) needs
+its `GShape` twin (`enc_gshape_imm32`). For a read-modify-write form, `operand_any32` gives the one
+address used for the load and the store.
 
 ### Review round 1
 

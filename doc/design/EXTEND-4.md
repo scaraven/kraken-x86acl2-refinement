@@ -54,16 +54,16 @@ RotateAndShift); the other 10 are renaming noise.
 ### What three-byte dispatch added (commit `b2c624b`)
 
 The translator change (REGEN-2026-NOTES item 18 in `local.patch`): `only_translate` includes
-`three-byte-opcodes-dispatch` and its helpers; the stub `unimplemented_three_byte_opcode_decode_and_execute`
-is removed; `second-three-byte-opcode-execute` gets a forced unit return type; the four
-mandatory-prefix helpers are translated through `tr_pe`; `dispatch_creator` handles the book; and
-ACL2's `default-cpuid-flag-fn` is transcribed by hand as `cpuid_flag_fn` (`prelude.sail`). The
-dispatch's one `CPUID-FLAG` gate, INVPCID (`66 0F 38 82`), needs it; ACL2 returns 1 there
-(`machine/cpuid.lisp:155`) and so does the transcription. MOVBE and ADX go through
-`feature_flag_fn = 1` (DESIGN §4.4). Sail diff: 32 definitions added (16 `val`/`function` pairs),
-2 removed (the stub), 1 changed (`two_byte_opcode_execute`). Lean: five real files (Auxiliary,
-OpcodeExt, PrefixModrmSibDecoding, Prelude, TwoByteOpcodesDispatch), ThreeByteOpcodesDispatch
-new, 12 renaming noise.
+`three-byte-opcodes-dispatch` and its helpers; the stub
+`unimplemented_three_byte_opcode_decode_and_execute` is removed; `second-three-byte-opcode-execute`
+gets a forced unit return type; the four mandatory-prefix helpers are translated through `tr_pe`;
+`dispatch_creator` handles the book; and ACL2's `default-cpuid-flag-fn` is transcribed by hand as
+`cpuid_flag_fn` (`prelude.sail`). The dispatch's one `CPUID-FLAG` gate, INVPCID (`66 0F 38 82`),
+needs it; ACL2 returns 1 there (`machine/cpuid.lisp:155`) and so does the transcription. MOVBE and
+ADX go through `feature_flag_fn = 1` (DESIGN §4.4). Sail diff: 32 definitions added (16
+`val`/`function` pairs), 2 removed (the stub), 1 changed (`two_byte_opcode_execute`). Lean: five
+real files (Auxiliary, OpcodeExt, PrefixModrmSibDecoding, Prelude, TwoByteOpcodesDispatch),
+ThreeByteOpcodesDispatch new, 12 renaming noise.
 
 What the model now executes in the three-byte maps (checked by evaluation,
 `issues/140-three-byte-maps-translated/after.out`):
@@ -163,11 +163,11 @@ random cases.
 
 ### Issue status on ACL2 master
 
-Unchanged by ACL2 master, each rerun: I-1b (`issues/1-noncanonical-control-transfer/XRet.lean`),
-I-6 (`test/c2-aluImm/RolI8Finding.lean`, `rot816`, `s4`), I-7 (`test/hw/vex/mem/run_vexmem.sh`),
-I-9 (`test/hw/sse/mem/run_mem.sh`, `test/hw/sse/arith/run_arith_mem.sh`, `s7/vec`, `t2/vec`,
-`t2/a32`), I-110 and I-111 (`test/hw/t4/issues/run.sh`, `test/hw/t4/run.sh`). None of the functions
-behind them is among the 21 changed definitions. New: I-140 (`issues/140-three-byte-maps-translated/`),
+Unchanged by ACL2 master, each rerun: I-1b (`issues/1-noncanonical-control-transfer/XRet.lean`), I-6
+(`test/c2-aluImm/RolI8Finding.lean`, `rot816`, `s4`), I-7 (`test/hw/vex/mem/run_vexmem.sh`), I-9
+(`test/hw/sse/mem/run_mem.sh`, `test/hw/sse/arith/run_arith_mem.sh`, `s7/vec`, `t2/vec`, `t2/a32`),
+I-110 and I-111 (`test/hw/t4/issues/run.sh`, `test/hw/t4/run.sh`). None of the functions behind them
+is among the 21 changed definitions. New: I-140 (`issues/140-three-byte-maps-translated/`),
 introduced by three-byte dispatch and resolved in the repository.
 
 ### Per-file sha256 (DESIGN §4.4 item 4)
@@ -629,10 +629,11 @@ but each writes at most 8 bytes and `wme_size` writes only the low `nbytes` byte
 missed MOVS and ENTER, then PUSH Ev: review round 1, R2-2; commit `43eafd7`).
 
 The translator diff replaces 4 lines of `prelude.sail` by 6 and changes 1 line of
-`config_patterns.py` (the tail of `vendor/translator/local.patch`). `issues/200-translator-rotate-mod-width/`
-and `issues/201-translator-wme-size-256/` hold ready-to-post texts with the patch, the citations
-and reproducers. They are **not posted**. I-6 and I-7 are already filed upstream
-(rems-project/sail-x86-from-acl2#8 and #9), so the texts are worded as the fixes for those two.
+`config_patterns.py` (the tail of `vendor/translator/local.patch`).
+`issues/200-translator-rotate-mod-width/` and `issues/201-translator-wme-size-256/` hold
+ready-to-post texts with the patch, the citations and reproducers. They are **not posted**. I-6 and
+I-7 are already filed upstream (rems-project/sail-x86-from-acl2#8 and #9), so the texts are worded
+as the fixes for those two.
 
 **The diff of the generated Lean** (`git diff -U0 cb9cf48 014d3fa -- vendor/x86isa/Out`, 8 files,
 43 insertions, 40 deletions; `index`/`diff --git` lines dropped, each hunk header shortened to
@@ -1121,8 +1122,9 @@ refuses (`Sim/Forms/ExtMisc/Bswap.lean`).
 
 Command (prints each source line): `grep -h 'TOTAL 11000: agree' test/hw/r4-U1/run.out; grep -h
 '^total' test/hw/r4-P1/run.out; grep -h '"classes"' test/hw/r4-P2/run.out test/hw/r4-P5/run.out;
-grep -h 'classes by tag' test/hw/r4-P4/{rot,rotmodes}/run.out; grep -hP '^TOTAL\t\t' test/hw/r4-P3/run_p3*.out`.
-For P3 the first `TOTAL` line of each file is the run; the second is the no-op self-test.
+grep -h 'classes by tag' test/hw/r4-P4/{rot,rotmodes}/run.out; grep -hP '^TOTAL\t\t'
+test/hw/r4-P3/run_p3*.out`. For P3 the first `TOTAL` line of each file is the run; the second is the
+no-op self-test.
 
 Not counted above: stage S's checks without the CPU (PinCheck 9,800 cases, FaultGrid 131,584
 points, `test/hw/r4-S/run.out`); P4's reruns of existing suites (156 VEX.256 store vectors, 45

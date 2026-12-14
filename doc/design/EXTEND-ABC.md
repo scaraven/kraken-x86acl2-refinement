@@ -81,13 +81,13 @@ The columns are:
 - **M**: model function and dispatch (`Out/<file>:line`). Dispatch lines are the call sites in
   `one_byte_opcode_execute` (`Out/Step.lean:60`) or `two_byte_opcode_execute`
   (`Out/TwoByteOpcodesDispatch.lean:59`), or in the VEX tables
-  (`vendor/x86isa/Out/VexOpcodesDispatch.lean`, `vex_0f_execute:51`, `vex_0f38_execute:11358`). They were
-  extracted by `brief/tools/dispatch.py` and kept in `brief/tools/*.txt` (run directory).
-  **The tool records only the first call site of each function per opcode.** It does not show
-  that a form's prefix, VEX.pp, VEX.L or VEX.W variant reaches that function. For the C forms
-  the per-variant branches were read by hand and are cited per form (§1.5). For the legacy
-  forms the cited line is the first call site; checking the mandatory-prefix / REX.W / 0x66
-  condition of each form's branch is a **stage obligation** of the stage that owns the form.
+  (`vendor/x86isa/Out/VexOpcodesDispatch.lean`, `vex_0f_execute:51`, `vex_0f38_execute:11358`). They
+  were extracted by `brief/tools/dispatch.py` and kept in `brief/tools/*.txt` (run directory). **The
+  tool records only the first call site of each function per opcode.** It does not show that a
+  form's prefix, VEX.pp, VEX.L or VEX.W variant reaches that function. For the C forms the
+  per-variant branches were read by hand and are cited per form (§1.5). For the legacy forms the
+  cited line is the first call site; checking the mandatory-prefix / REX.W / 0x66 condition of each
+  form's branch is a **stage obligation** of the stage that owns the form.
 - **Flags**: CF PF AF ZF SF OF. "def" means defined, "undef" means Kraken quantifies with
   `undefined` (`OmniSemantics.lean:19`: ∀ v) and the model draws from its choice source.
   **The SDM entries are from memory of the Intel SDM, with no page cited and no SDM text
@@ -128,13 +128,13 @@ SDM column lists only where the SDM differs from "all defined".
 
 Subtotal: 10 + 4 + 4 + 19 + 8 + 8 + 2 + 8 + 2 + 1 + 3 = **69**.
 
-**A-16: the 32/64-bit register forms of already-covered operations (17 forms, added in round
-1).** These are the register cells at W32 and W64 that the existing predicates leave out. A
-compiler emits them for `int`/`long` arithmetic, so leaving them out would defeat the motivation
-(a `sub %ecx, %eax` would be outside `S_ext`). The existing predicates were listed with
-`grep -rhoE "^def [A-Z][A-Za-z0-9]+ \(i : Instr\) : Prop" KrakenRefinement/Sim KrakenRefinement/Programs3a20`;
-none of `SubRR32 AndRR32 CmpRR32 AddRI32 SubRI32 AndRI32 XorRI32 TestRI32 OrRI64 XorRI64 TestRI64
-Inc32 Not32 Cmov32 Imul32` exists.
+**A-16: the 32/64-bit register forms of already-covered operations (17 forms, added in round 1).**
+These are the register cells at W32 and W64 that the existing predicates leave out. A compiler emits
+them for `int`/`long` arithmetic, so leaving them out would defeat the motivation (a `sub %ecx,
+%eax` would be outside `S_ext`). The existing predicates were listed with `grep -rhoE "^def
+[A-Z][A-Za-z0-9]+ \(i : Instr\) : Prop" KrakenRefinement/Sim KrakenRefinement/Programs3a20`; none of
+`SubRR32 AndRR32 CmpRR32 AddRI32 SubRI32 AndRI32 XorRI32 TestRI32 OrRI64 XorRI64 TestRI64 Inc32
+Not32 Cmov32 Imul32` exists.
 
 | id | forms (n) | K | M | Flags | Enc | reason |
 |---|---|---|---|---|---|---|
@@ -149,8 +149,8 @@ Tier 1 with A-16: 69 + 17 = **86**.
 | A-12 | `add sub and or xor cmp test` × {r,r; r,imm} × {W8, W16}: 28 cells, of which `test r8,imm` (`TestRI8`) and `and r8,imm` (`AndRI8`) are already proved (`KR/Sim/Forms/AluImm/AluRI8.lean:23, :27`) (26) | `Sem:670-811` | the byte opcodes 00-3D/84/85 and 80/81/83/F6 /0 at size 1; 0x66 for size 2 (`select_operand_size`) | as for 64 and 32 bits; the 8-bit flag lemmas exist (`cmp_status8`, `KR/Sim/Forms/NarrowMem/AluMI8.lean:83`) | `aluOp` with `opsz` (0x66), byte opcodes | 8/16-bit register writes merge (`set8`/`set16`); a library for this exists (`NarrowMem`) |
 | A-13 | `inc not neg dec` × {W8, W16}: 8 cells, of which `inc r8` (`Inc8`, `KR/Sim/Forms/AluImm/Inc8.lean:20`) is already proved (7) | `Sem:701-724, 811` | FE/FF, F6/F7 groups (`KR/Model/Forms/AluImm/Unary.lean:23-159`) | as tier 1 | `unaryOp` | the same |
 
-Tier 2: 26 + 7 = **33**. It is lower priority. Compilers emit these widths mainly for byte and word data. The
-leanXMSS census uses none of them (`doc/evidence/census.md`).
+Tier 2: 26 + 7 = **33**. It is lower priority. Compilers emit these widths mainly for byte and word
+data. The leanXMSS census uses none of them (`doc/evidence/census.md`).
 
 ### 1.3 Group A, SSE integer (16 forms): A in semantics, staged with C's encoder
 
@@ -248,16 +248,16 @@ need no proof.
 
 ### 1.7 The form space and what is not planned (residue)
 
-The table counts, per operation, the cells of the form space at address size 64 (width ×
-operand kind), the cells already proved (existing predicates), the cells planned above, and the
-residue. Operand kinds: binary ALU `r,r · r,imm · r,[m] · [m],r · [m],imm` (5; for `test` 4, because its `r,[m]` and `[m],r` shapes both encode as `85 /r`
-and are counted once); unary `r · [m]`; shifts and rotates
-`{r, [m]} × {imm, cl}`; widths W8 W16 W32 W64 unless the syntax restricts them (`Syn:193-253`).
-Address size 32 is a separate axis: only the 22 B-3 predicates and the 16 B-1 `aw = W32` string
-forms are planned at W32; **every other memory cell below, and every planned memory form outside
-B-3, is residue at address size 32.** The addressing mode is a third axis: a memory cell counts
-as "proved" or "planned" below when **at least one** mode of it is; the modes that are not are
-counted separately under "Addressing modes" after the table.
+The table counts, per operation, the cells of the form space at address size 64 (width × operand
+kind), the cells already proved (existing predicates), the cells planned above, and the residue.
+Operand kinds: binary ALU `r,r · r,imm · r,[m] · [m],r · [m],imm` (5; for `test` 4, because its
+`r,[m]` and `[m],r` shapes both encode as `85 /r` and are counted once); unary `r · [m]`; shifts and
+rotates `{r, [m]} × {imm, cl}`; widths W8 W16 W32 W64 unless the syntax restricts them
+(`Syn:193-253`). Address size 32 is a separate axis: only the 22 B-3 predicates and the 16 B-1 `aw =
+W32` string forms are planned at W32; **every other memory cell below, and every planned memory form
+outside B-3, is residue at address size 32.** The addressing mode is a third axis: a memory cell
+counts as "proved" or "planned" below when **at least one** mode of it is; the modes that are not
+are counted separately under "Addressing modes" after the table.
 
 | operations | cells | proved | planned | residue | what the residue is | reason it is not planned |
 |---|---|---|---|---|---|---|
@@ -285,19 +285,19 @@ counted separately under "Addressing modes" after the table.
 | `vpaddd` (xmm, ymm × `r,r,r · r,r,[m]`; zmm is D, §1.6) | 4 | 0 | 4 (C-3) | 0 | — | — |
 | `cld std nop jmp call jcc ret nopalign` | — | most | A-9..A-11 | 0 | — | — |
 
-Residue total: 106 + 16 + 12 + 8 + 74 + 16 + 4 + 6 + 6 + 4 + 1 + 8 + 1 + 4 + 1 + 2 = **269
-cells** at address size 64, plus the address-size-32 variants of every memory cell outside B-3.
-(Pointer: round 2 proved 210 of the 269 and all 94 mode variants below; [EXTEND-2.md](EXTEND-2.md),
-"Round 2 summary", lists the 59 cells that remain. Round 3 brought them to 25 and round 4 to 1:
-stage P4 fixed I-6 and I-7 in the pinned translator and proved the narrow rotates by `cl` (8
-register, 8 memory) and the two `[m256], ymm` stores of the rows below, and stage P1 the six
-`push`/`pop` cells; only `bswap r16` remains, which Kraken leaves `undefined`.
-[EXTEND-3.md](EXTEND-3.md), [EXTEND-4.md](EXTEND-4.md), "Round 4 as integrated".)
-The largest single block is the **memory-operand family**: 98 + 16 + 56 + 8 = 178 cells of the
-binary ALU, unary, shift and shld/shrd operations, mostly read-modify-write destinations
-(`cmp`/`test` memory forms and `r,[m]` sources only read). It needs one new library lemma
-(load at an address, operate, store at the same address, `MemAgree` preserved; the existing
-`XorMR64`/`XorMI8` proofs are its pattern), after which each cell is thin. Open decision **D-P** (§7) asks whether to add it as a stage.
+Residue total: 106 + 16 + 12 + 8 + 74 + 16 + 4 + 6 + 6 + 4 + 1 + 8 + 1 + 4 + 1 + 2 = **269 cells**
+at address size 64, plus the address-size-32 variants of every memory cell outside B-3. (Pointer:
+round 2 proved 210 of the 269 and all 94 mode variants below; [EXTEND-2.md](EXTEND-2.md), "Round 2
+summary", lists the 59 cells that remain. Round 3 brought them to 25 and round 4 to 1: stage P4
+fixed I-6 and I-7 in the pinned translator and proved the narrow rotates by `cl` (8 register, 8
+memory) and the two `[m256], ymm` stores of the rows below, and stage P1 the six `push`/`pop` cells;
+only `bswap r16` remains, which Kraken leaves `undefined`. [EXTEND-3.md](EXTEND-3.md),
+[EXTEND-4.md](EXTEND-4.md), "Round 4 as integrated".) The largest single block is the
+**memory-operand family**: 98 + 16 + 56 + 8 = 178 cells of the binary ALU, unary, shift and
+shld/shrd operations, mostly read-modify-write destinations (`cmp`/`test` memory forms and `r,[m]`
+sources only read). It needs one new library lemma (load at an address, operate, store at the same
+address, `MemAgree` preserved; the existing `XorMR64`/`XorMI8` proofs are its pattern), after which
+each cell is thin. Open decision **D-P** (§7) asks whether to add it as a stage.
 
 The counts were made by hand from the `Syntax.lean` constructors and the predicate list
 (`grep -rhoE "^def [A-Z][A-Za-z0-9]+ \(i : Instr\) : Prop" KrakenRefinement/Sim
@@ -500,15 +500,15 @@ In E10, `headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX` follows the
   `repeatString` (`Sem:610-613`); for `.avx` a new `safe_avx` over `AvxOperation.interp`, since
   `safe_regular` (`:177-181`) covers `.regular` only.
 - `jmpInd`: `KindPostX .jmpInd s' := Keep d s'.data` (the pc is unconstrained, as for `call` and
-  `ret`, `:105-106`). The pc half of `CanonSucc` needs nothing: it comes from `CodeFits` at the
-  next instruction (`pc_of_eventually`, `KR/Lift/Step1.lean:115`). The rsp half needs the invariant to extend to
-  `(AtSub ∨ AtJmpInd) → StackNear`. At an indirect `jmp`, `StackNear` holds (the invariant), and
-  the jump keeps `rsp` and the domain, so `StackNear` holds at the target, whatever it is,
-  including a `sub` or another indirect `jmp`. An `AtJmpInd` state reached by falling through
-  has an `Establishes` predecessor by the new clause (as `establishes_of_atSub`, `KR/Lift/Step1.lean:229-240`);
-  reached through a label it is impossible, because the predecessor directive is an instruction
-  (as `not_atSub_label`, `:242-250`); reached by `call`, `ret`, `push`, `pop` or another
-  indirect `jmp`, `StackNear` holds already.
+  `ret`, `:105-106`). The pc half of `CanonSucc` needs nothing: it comes from `CodeFits` at the next
+  instruction (`pc_of_eventually`, `KR/Lift/Step1.lean:115`). The rsp half needs the invariant to
+  extend to `(AtSub ∨ AtJmpInd) → StackNear`. At an indirect `jmp`, `StackNear` holds (the
+  invariant), and the jump keeps `rsp` and the domain, so `StackNear` holds at the target, whatever
+  it is, including a `sub` or another indirect `jmp`. An `AtJmpInd` state reached by falling through
+  has an `Establishes` predecessor by the new clause (as `establishes_of_atSub`,
+  `KR/Lift/Step1.lean:229-240`); reached through a label it is impossible, because the predecessor
+  directive is an instruction (as `not_atSub_label`, `:242-250`); reached by `call`, `ret`, `push`,
+  `pop` or another indirect `jmp`, `StackNear` holds already.
 
 **The restriction, and what it leaves out.** The rule "an indirect `jmp` directly follows an
 `Establishes` instruction" is the cheapest sound rule, not the only one. The tail-call shape
@@ -731,25 +731,24 @@ review is clean, as in DESIGN §6.6.
 **Rules for every stage:**
 - Each file elaborates in under 60 CPU-s (`doc/evidence/stageC-plan.md`).
 - **Shared files.** Every stage E1-E8 (and E11) also appends to files that E0 creates:
-  `KR/Ext/Set.lean` (adds its batch predicate to `S_A` or `S_B`), `KR/HeadlineExt.lean`
-  (appends to the proof of `instrSim_A` or `instrSim_B`; the text of `headline_ext` never
-  changes), `test/headline/Axioms.lean` (appends an import of each of its modules that
-  `KR/HeadlineExt.lean` does not import, at least its embedding module, which imports
-  `KR/Ext/Set.lean`, and its §2.3 (4) witness module, which imports `KR/HeadlineExt.lean`, and
-  `#check_std_axioms` lines for its theorems) and the root
-  `KrakenRefinement.lean` (appends its imports). E10 and E12-E15 do the same with `KR/Ext/SetX.lean`. So
-  the text `RefinementFor Enc.enc S_ext` stays, but `S_ext` grows at every stage. Each change
-  must be a **strengthening**: the stage proves, in its defence's scratch file,
-  `∀ i, S_ext_prev i → S_ext i` (one line: the new disjunction contains the old one). Under the
-  landed E0 shape (§2.1) `xmss3a20_le_ext` and its proof `Or.inl h` are fixed from E0 and no
-  stage edits them; a stage appends one disjunct line and one `| exact instrSim_<b>` line per
-  batch (protocol in the header of `KR/Ext/Set.lean`). A stage proves the embedding of its
-  batch, `∀ i, S_<b> i → S_ext i` (for `progIn_mono` in §2.3 (1), (4)), with the tactic
-  `ext_embed` of `KR/Ext/Set.lean`, never with an `Or.inl`/`Or.inr` chain: the position of its
-  disjunct changes when another stage's line is merged, and a positional proof in the stage's
-  own file would then fail. `headline_of_ext`, `headline_990_of_ext`, `headline_sig_of_ext` and
-  (from EL) `headline_step1_of_ext`, `headline_990_step1_of_ext` go through `xmss3a20_le_ext`,
-  so their text compiles unchanged from E0 on. No stage removes or narrows a disjunct.
+  `KR/Ext/Set.lean` (adds its batch predicate to `S_A` or `S_B`), `KR/HeadlineExt.lean` (appends to
+  the proof of `instrSim_A` or `instrSim_B`; the text of `headline_ext` never changes),
+  `test/headline/Axioms.lean` (appends an import of each of its modules that `KR/HeadlineExt.lean`
+  does not import, at least its embedding module, which imports `KR/Ext/Set.lean`, and its §2.3 (4)
+  witness module, which imports `KR/HeadlineExt.lean`, and `#check_std_axioms` lines for its
+  theorems) and the root `KrakenRefinement.lean` (appends its imports). E10 and E12-E15 do the same
+  with `KR/Ext/SetX.lean`. So the text `RefinementFor Enc.enc S_ext` stays, but `S_ext` grows at
+  every stage. Each change must be a **strengthening**: the stage proves, in its defence's scratch
+  file, `∀ i, S_ext_prev i → S_ext i` (one line: the new disjunction contains the old one). Under
+  the landed E0 shape (§2.1) `xmss3a20_le_ext` and its proof `Or.inl h` are fixed from E0 and no
+  stage edits them; a stage appends one disjunct line and one `| exact instrSim_<b>` line per batch
+  (protocol in the header of `KR/Ext/Set.lean`). A stage proves the embedding of its batch, `∀ i,
+  S_<b> i → S_ext i` (for `progIn_mono` in §2.3 (1), (4)), with the tactic `ext_embed` of
+  `KR/Ext/Set.lean`, never with an `Or.inl`/`Or.inr` chain: the position of its disjunct changes
+  when another stage's line is merged, and a positional proof in the stage's own file would then
+  fail. `headline_of_ext`, `headline_990_of_ext`, `headline_sig_of_ext` and (from EL)
+  `headline_step1_of_ext`, `headline_990_step1_of_ext` go through `xmss3a20_le_ext`, so their text
+  compiles unchanged from E0 on. No stage removes or narrows a disjunct.
 - **EL and the shared files.** EL's headlines live in `KR/Ext/Lift/Headline.lean`, a file EL owns
   (it imports `KR/HeadlineExt.lean` and is rebuilt when a stage appends to it), so EL
   does not edit `KR/HeadlineExt.lean` or `KR/Ext/Set.lean`. EL does edit
@@ -764,15 +763,15 @@ review is clean, as in DESIGN §6.6.
   `subRsp`, `addRsp`, `branch`, `jmp` and `jmpInd`, which a widening does not produce from
   another kind), and `stackDisciplineX_of` keeps its statement.
 
-The plan's stage table (forms, files, extrapolated lines, CPU and RSS per stage) is in the
-full text; the totals were 216 forms, 23,570-34,570 lines (the sum of the per-stage ranges) and
-236-1,211 CPU-s, extrapolated at 1.0-3.5 s per 100 lines (the pilot: 155 lines, 1.6 CPU-s; the
-existing library: 1,106 lines, 39 CPU-s, `doc/evidence/pilot-bridge.md:181-184`). EL's basis was
-measured: the existing lift is 758 counted lines (`KR/Lift/Kinds.lean` 308, `Step1.lean` 355,
-`Check.lean` 95) and elaborates in 7.7 CPU-s with 1.91 GB peak RSS (user 5.86 / 1.24 / 0.59 s,
-maxrss 1906404 / 1751828 / 1726804 KB, load average 0.3); EL's range added 250-750 lines. E5 had to precede E6 (the
-W32 string forms use its library); the encoder stages E9 and E10 came last so that A and B
-landed on the untouched `Enc.enc`.
+The plan's stage table (forms, files, extrapolated lines, CPU and RSS per stage) is in the full
+text; the totals were 216 forms, 23,570-34,570 lines (the sum of the per-stage ranges) and 236-1,211
+CPU-s, extrapolated at 1.0-3.5 s per 100 lines (the pilot: 155 lines, 1.6 CPU-s; the existing
+library: 1,106 lines, 39 CPU-s, `doc/evidence/pilot-bridge.md:181-184`). EL's basis was measured:
+the existing lift is 758 counted lines (`KR/Lift/Kinds.lean` 308, `Step1.lean` 355, `Check.lean` 95)
+and elaborates in 7.7 CPU-s with 1.91 GB peak RSS (user 5.86 / 1.24 / 0.59 s, maxrss 1906404 /
+1751828 / 1726804 KB, load average 0.3); EL's range added 250-750 lines. E5 had to precede E6 (the
+W32 string forms use its library); the encoder stages E9 and E10 came last so that A and B landed on
+the untouched `Enc.enc`.
 
 **Final coverage (after E0-E15 and EL, main `047a615`).** Counted from the batch predicates in
 `KR/Sim/Forms/{AluCarry,Reg32,Unary2,Shift2,ExtMisc,Bt,Narrow,NarrowRI,Rot816,Addr32,Rep,Sse,Vex,
@@ -1008,15 +1007,15 @@ The 8 B-2 forms, option (i) of §3.3: `rol`/`ror`/`rcl`/`rcr` at W8/W16 with a l
 masked value `rotCount c` is at most 8, 8, 9, 9 / 16, 16, 17, 17; no `%cl` form. Witness
 `KR/Ext/Rot816Witness.lean` (`rcr bl, 2`, `ror r10w, 3`; the 29 bytes equal GNU `as`); the
 classifier rejects 14 neighbours. Encoder unchanged. Deviations from §6 as in E3 (no G-enc row,
-G-enc not run; the substitute is the witness's 29 bytes) and E2/E3 (no lockstep3 directed cells,
-no mutation self-test for the family); the count restriction is recorded in the docstrings of `S_rot816` but not in
-`doc/evidence` (§2.3).
-- *The bound is exact.* `KR/Sim/Forms/Rot816/Excluded.lean` (`*_exact_iff`): the model's
-  primitive equals Kraken's rotate on every operand iff `rotCount c ≤ b`; the all-ones operand
-  is the counterexample at every excluded masked count (kernel evaluation over 0..31);
-  `*_count_test` checks the classifier for all 256 count bytes. Not stated in Lean: that the
-  model's whole step reaches the primitive with the unreduced count (read in
-  `vendor/x86isa/Out/RotateAndShift.lean`; `test/c2-aluImm/RolI8Finding.lean` has it for `rol r8, 9`).
+G-enc not run; the substitute is the witness's 29 bytes) and E2/E3 (no lockstep3 directed cells, no
+mutation self-test for the family); the count restriction is recorded in the docstrings of
+`S_rot816` but not in `doc/evidence` (§2.3).
+- *The bound is exact.* `KR/Sim/Forms/Rot816/Excluded.lean` (`*_exact_iff`): the model's primitive
+  equals Kraken's rotate on every operand iff `rotCount c ≤ b`; the all-ones operand is the
+  counterexample at every excluded masked count (kernel evaluation over 0..31); `*_count_test`
+  checks the classifier for all 256 count bytes. Not stated in Lean: that the model's whole step
+  reaches the primitive with the unreduced count (read in `vendor/x86isa/Out/RotateAndShift.lean`;
+  `test/c2-aluImm/RolI8Finding.lean` has it for `rol r8, 9`).
 - *rcl/rcr.* I-6 holds as predicted by reading: above 9 (17) the model is wrong on the CPU and
   Kraken equals the CPU. No new defect: every vector at an admitted count agrees, so no further
   exclusion was needed. OF at counts other than 1 is undefined on both sides; at count 1 the
@@ -1106,8 +1105,9 @@ bytes equal GNU `as`; `add al, 5` from rax = 0x1_0000_00FE gives 0x1_0000_0003).
   proof: `test/hw/bt/`, 19 vectors, all agree with PF AF SF OF masked. CF := bit `offset mod
   width`; ZF kept. Witness `KR/Ext/BtWitness.lean` (30 bytes; `bt rax, rcx` from rax = 2, rcx =
   65 sets CF). `bts` stays excluded (I-8).
-- *Measured.* 1,896 lines in 17 files (`S_narrowRI` 1,113 in 10, `S_bt` 783 in 7); every file
-  under 4 CPU-s (`KrakenRefinement/Sim/Forms/NarrowRI/Enc.lean` 2.5 s, `KrakenRefinement/Model/Forms/Bt/Exec.lean` 3.4 s).
+- *Measured.* 1,896 lines in 17 files (`S_narrowRI` 1,113 in 10, `S_bt` 783 in 7); every file under
+  4 CPU-s (`KrakenRefinement/Sim/Forms/NarrowRI/Enc.lean` 2.5 s,
+  `KrakenRefinement/Model/Forms/Bt/Exec.lean` 3.4 s).
 
 #### Stage E12 as landed (group C, partial: `S_vex`)
 
@@ -1247,13 +1247,13 @@ deviations (no lockstep3 cells, G-enc skipped in E3, E7, E8) are recorded there.
 
 - **How rep vectors line up.** The runner single-steps (`PTRACE_SINGLESTEP`, `test/hw/README.md`,
   `runner.c`), and a `rep` string instruction traps after each iteration: one step executes one
-  iteration (`doc/evidence/hw-model.md:116-117`; probe `test/hw/repro/singlestep-probe.in` and its `.out`,
-  `rep stosb` with rcx = 3 stops with rcx = 2 and rip unchanged). Kraken takes one step for the
-  whole instruction, and the model c+1 steps (§3.1). The rep vectors therefore compare **final
+  iteration (`doc/evidence/hw-model.md:116-117`; probe `test/hw/repro/singlestep-probe.in` and its
+  `.out`, `rep stosb` with rcx = 3 stops with rcx = 2 and rip unchanged). Kraken takes one step for
+  the whole instruction, and the model c+1 steps (§3.1). The rep vectors therefore compare **final
   states only**: the runner steps until rip leaves the instruction (bounded by c+1 steps, and the
-  step count is recorded; a new runner option, since `runner.c` today takes a fixed step count
-  `n`, `doc/evidence/hw-model.md:80`), the model runs until rip leaves the instruction (c+1 steps), and both
-  are compared with Kraken's single step. Intermediate states are not compared. Whether the CPU
+  step count is recorded; a new runner option, since `runner.c` today takes a fixed step count `n`,
+  `doc/evidence/hw-model.md:80`), the model runs until rip leaves the instruction (c+1 steps), and
+  both are compared with Kraken's single step. Intermediate states are not compared. Whether the CPU
   leaves the instruction after c steps or c+1 for c > 0 is recorded by the count-1 and count-2
   cells, not assumed.
 

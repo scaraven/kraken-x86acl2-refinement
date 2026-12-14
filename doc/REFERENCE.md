@@ -63,8 +63,8 @@ Addresses wrap at 2^64 (`Mem.lean:23-24`).
 Locations: upstream `Semantics.lean:934-944` and `push`/`pop` near `:650`; fork
 `Semantics-fork.lean:636-644, 931-941`. This is issue I-1 (§7).
 
-**rep.** `repeatString` (`Semantics.lean:629-635`) runs all `count` iterations in **one** step.
-With address size 32 and count 0, the write-back of rcx and the pointers is `undefined` (`:636-645`).
+**rep.** `repeatString` (`Semantics.lean:629-635`) runs all `count` iterations in **one** step. With
+address size 32 and count 0, the write-back of rcx and the pointers is `undefined` (`:636-645`).
 
 **Eventually** (`Kraken/OmniSemantics.lean:13-21`) is inductive, so it means total correctness.
 `Executable.eval` (`Semantics.lean:1101-1118`) is a hash-resolving interpreter for tests, not
@@ -113,11 +113,11 @@ model is **generic over the choice source**, as settled decision 3 asked.
 - two `throw Error.Exit` (`Bit.lean:444`, `PushAndPop.lean:258`, per reviewer C);
 - SYSCALL (`OpcodeExt.lean:208`).
 
-`sailThrow` appears on 11 lines of `vendor/x86isa/Out/*.lean`: 10 call sites plus its definition. The only
-catch is `sailTryCatchE` in the hand-written `x86_run_halt` (`Out/Main.lean:106`), and the
+`sailThrow` appears on 11 lines of `vendor/x86isa/Out/*.lean`: 10 call sites plus its definition.
+The only catch is `sailTryCatchE` in the hand-written `x86_run_halt` (`Out/Main.lean:106`), and the
 step does not reach it. Nothing reachable from `x86_fetch_decode_execute` writes `ms_reg` or
-`fault_reg`. Only `initialize_registers` in the root `Out.lean:45-46` writes them. So **`.ok`
-means success**: no fault, no model error, no stub, and every byte read was loaded.
+`fault_reg`. Only `initialize_registers` in the root `Out.lean:45-46` writes them. So **`.ok` means
+success**: no fault, no model error, no stub, and every byte read was loaded.
 
 **The step.** `x86_fetch_decode_execute` (`Out/Step.lean:12551-12657`):
 - If `ms` or `fault` is set, it is a no-op (`:12552-12553`).
@@ -155,8 +155,9 @@ means success**: no fault, no model error, no stub, and every byte read was load
 does one iteration, decrements the counter and holds RIP. When the counter is 0, the step only
 writes RIP. So a count `c` takes **`c + 1` steps**.
 
-**Module count.** 77 modules in `Out/` plus the root `Out.lean` (`ls vendor/x86isa/Out | wc -l`);
-76 until round 4 stage U1 added `vendor/x86isa/Out/ThreeByteOpcodesDispatch.lean`. Round 0 wrongly said 83.
+**Module count.** 77 modules in `Out/` plus the root `Out.lean` (`ls vendor/x86isa/Out | wc -l`); 76
+until round 4 stage U1 added `vendor/x86isa/Out/ThreeByteOpcodesDispatch.lean`. Round 0 wrongly
+said 83.
 
 ---
 
@@ -557,30 +558,29 @@ def UserMode64 (σ : XState) : Prop :=
 
 ## §3.3 (reference part) Who reads the control bits
 
-- **The control bits Linux sets, and who reads them (round 4 stage S).** Every read of `ctrs` in
-  the vendored model is listed by `test/hw/r4-S/ctrs_census.out`. On the paths of the proved
-  forms the model reads CR0.TS, CR0.EM, CR4.OSFXSR (`chk_exc_fn`) and CR0.AM
-  (`alignment_checking_enabled_p`), and no other `ctrs` reader; this rests on the census (a regex
-  scan) and on execution (`test/hw/r4-S/PinCheck.lean`), not on a theorem. The other readers of
-  these bits are off the proved paths: the x87 escapes of `one_byte_opcode_execute` (CR0.TS/EM,
-  under `":FPU"` feature tests) and the inline checks of `two_byte_opcode_execute` for EMMS,
-  FXSAVE/FXRSTOR, MOVQ2DQ/MOVDQ2Q (F3/F2 0F D6), a 0F 01 /3 register cell (rm = 111) and the XSAVE-family cells; the
-  hand-written semantics (`Manual/Exec.lean` `faultM`) reads CR0.TS, CR0.EM, CR4.OSFXSR, CR4.OSXSAVE and XCR0.
-  The pin has the Linux values of all of them: TS = EM = 0 (eager FPU), AM = 1, OSFXSR = 1,
-  OSXSAVE = 1 (CPUID.1:ECX.OSXSAVE[27] = 1 on the host), XCR0 = `0x2E7` (measured). CR0.MP/NE and
-  CR4.OSXMMEXCPT are set and read by nobody. Bits the model reads only off the proved paths are
-  left 0, although Linux sets them on this host (CPUID.7 and `/proc/cpuinfo` show UMIP, FSGSBASE,
-  SMEP, SMAP, OSPKE): CR4.UMIP (`two_byte_opcode_execute`, SGDT/SIDT/SLDT/STR/SMSW), CR4.FSGSBASE
-  (RD/WRFSBASE), CR4.DE (MOV DR), CR4.PCE (RDPMC), CR4.OSXSAVE in the XSAVE-family opcodes,
-  CR0.PE, and CR0.WP/CR4.SMEP/SMAP/CR3 (`ia32e_la_to_pa_without_tlb`, paging, unused in the app
-  view). A user process cannot read CR4, so these values would be inferred, not measured; none
-  of them changes a step of a proved form. One consequence: the pin has XCR0.PKRU = 1 (bit 9,
-  measured) with CR4.PKE = 0, a combination Linux never runs with; nothing on a proved path reads
-  either bit. The model never reads XCR0 at a literal index and
-  never checks CR4.OSXSAVE/XCR0 for VEX/EVEX (I-160). `Model.XsavePin.chk_exc_fn_pin_agree` and
-  `alignment_checking_enabled_p_pin_agree` prove that these two `ctrs`-reading functions have
-  the same outcome under the round-3 pin (`ctrsR3`) and this one, and
-  `ctrs_pin_diff` states the exact change.
+- **The control bits Linux sets, and who reads them (round 4 stage S).** Every read of `ctrs` in the
+  vendored model is listed by `test/hw/r4-S/ctrs_census.out`. On the paths of the proved forms the
+  model reads CR0.TS, CR0.EM, CR4.OSFXSR (`chk_exc_fn`) and CR0.AM (`alignment_checking_enabled_p`),
+  and no other `ctrs` reader; this rests on the census (a regex scan) and on execution
+  (`test/hw/r4-S/PinCheck.lean`), not on a theorem. The other readers of these bits are off the
+  proved paths: the x87 escapes of `one_byte_opcode_execute` (CR0.TS/EM, under `":FPU"` feature
+  tests) and the inline checks of `two_byte_opcode_execute` for EMMS, FXSAVE/FXRSTOR,
+  MOVQ2DQ/MOVDQ2Q (F3/F2 0F D6), a 0F 01 /3 register cell (rm = 111) and the XSAVE-family cells; the
+  hand-written semantics (`Manual/Exec.lean` `faultM`) reads CR0.TS, CR0.EM, CR4.OSFXSR, CR4.OSXSAVE
+  and XCR0. The pin has the Linux values of all of them: TS = EM = 0 (eager FPU), AM = 1, OSFXSR =
+  1, OSXSAVE = 1 (CPUID.1:ECX.OSXSAVE[27] = 1 on the host), XCR0 = `0x2E7` (measured). CR0.MP/NE and
+  CR4.OSXMMEXCPT are set and read by nobody. Bits the model reads only off the proved paths are left
+  0, although Linux sets them on this host (CPUID.7 and `/proc/cpuinfo` show UMIP, FSGSBASE, SMEP,
+  SMAP, OSPKE): CR4.UMIP (`two_byte_opcode_execute`, SGDT/SIDT/SLDT/STR/SMSW), CR4.FSGSBASE
+  (RD/WRFSBASE), CR4.DE (MOV DR), CR4.PCE (RDPMC), CR4.OSXSAVE in the XSAVE-family opcodes, CR0.PE,
+  and CR0.WP/CR4.SMEP/SMAP/CR3 (`ia32e_la_to_pa_without_tlb`, paging, unused in the app view). A
+  user process cannot read CR4, so these values would be inferred, not measured; none of them
+  changes a step of a proved form. One consequence: the pin has XCR0.PKRU = 1 (bit 9, measured) with
+  CR4.PKE = 0, a combination Linux never runs with; nothing on a proved path reads either bit. The
+  model never reads XCR0 at a literal index and never checks CR4.OSXSAVE/XCR0 for VEX/EVEX (I-160).
+  `Model.XsavePin.chk_exc_fn_pin_agree` and `alignment_checking_enabled_p_pin_agree` prove that
+  these two `ctrs`-reading functions have the same outcome under the round-3 pin (`ctrsR3`) and this
+  one, and `ctrs_pin_diff` states the exact change.
 
 ---
 
@@ -594,14 +594,14 @@ def formOf : Instr → Option Form
 def SupportedTarget (i : Instr) : Prop := ∃ f ∈ targetForms, formOf i = some f
 ```
 
-`targetForms` is the corpus forms, intersected with Kraken and the translated x86isa slice.
-CORPUS (§5.4) gives the mnemonic-level answer. Every leanXMSS, leanSPHINCS and DA instruction is
-in all three. The current verifier also needs `bsr`, `div`, TZCNT (`rep bsf`), `ud2` and a
-`rep movsq` syntax variant. All of these are in the x86isa slice, but not in the fork. So
-`targetForms` should be fixed at form level from the signature corpus first. Extending it to the
-verifier needs Kraken changes. CORPUS is mnemonic-level, so form-level membership is computed
-in M2. It was to live in KrakenRefinement/Supported.lean (a file that was never created) and be frozen with the
-statement. Proved subsets are `S := fun i => ∃ f ∈ provedForms, formOf i = some f`.
+`targetForms` is the corpus forms, intersected with Kraken and the translated x86isa slice. CORPUS
+(§5.4) gives the mnemonic-level answer. Every leanXMSS, leanSPHINCS and DA instruction is in all
+three. The current verifier also needs `bsr`, `div`, TZCNT (`rep bsf`), `ud2` and a `rep movsq`
+syntax variant. All of these are in the x86isa slice, but not in the fork. So `targetForms` should
+be fixed at form level from the signature corpus first. Extending it to the verifier needs Kraken
+changes. CORPUS is mnemonic-level, so form-level membership is computed in M2. It was to live in
+KrakenRefinement/Supported.lean (a file that was never created) and be frozen with the statement.
+Proved subsets are `S := fun i => ∃ f ∈ provedForms, formOf i = some f`.
 
 ---
 
@@ -610,24 +610,24 @@ statement. Proved subsets are `S := fun i => ∃ f ∈ provedForms, formOf i = s
 **Proved feature bounds (round 4, stage F).** `featuresNeeded` (`KrakenRefinement/Features/`,
 doc/design/EXTEND-4.md "Stage F as landed") lists the CPUID features an instruction needs beyond
 baseline x86-64, and the following theorems say which features each proved set can use:
-`features_xmss` and `features_xmss3a20` (`S_xmss`, `S_xmss3a20`: none), `features_ext` (`S_ext`:
-at most BMI1, LZCNT, POPCNT and, since stage P5, ADX; the BMI2 forms are in `S_C`, so only in
-`S_extX`), `features_extX_low` (`S_extX` with `usesHighVex i = false`: at most BMI1, LZCNT,
-POPCNT, BMI2, AVX, AVX2 and ADX) and `features_extM` (all of `S_extM`, no hypothesis: at most
-those and SSSE3, SSE4.1, SHA, AVX512F, AVX512VL, each needed even with `usesHighVex i = false`),
-with one lemma per batch and every feature of each bound attained (`features_*_attained` for
-every feature but ADX, `features_*_adx_attained` for all of them, ADX included). `usesHighVex i` says that a VEX-form operation has a register among
-xmm/ymm16-31, which GNU as assembles as EVEX; `usesHighVex_of_encodable` proves that every
-instruction of a program `Encodable` under `Enc.encX` has `usesHighVex i = false`, so
-`features_extX_low` holds for every program the `headline_extX` hypotheses admit (the EVEX-only
-operations of `S_D`, on any of the 32 registers, also have `usesHighVex i = false`; they give the
-AVX512F and AVX512VL of `features_extM`). `features_extX` (all of `S_extX`) adds AVX512F and AVX512VL for the VEX members on
-16-31 that no headline covers. SHA and legacy SSE operations on xmm16-31 have no encoding and keep
-the value of the operation (the EVEX map-4 SHA form GNU as 2.42 emits was removed from the APX
-specification and from GNU as 2.43). They are outside the headline
-statements: the CPU-feature assumptions above are unchanged; the theorems make them checkable per
-batch. `test/hw/intel-probe/` is the probe for the `bsr r32` idealisation (and I-130), with this
-host's output and the Intel run of 2026-12-11.
+`features_xmss` and `features_xmss3a20` (`S_xmss`, `S_xmss3a20`: none), `features_ext` (`S_ext`: at
+most BMI1, LZCNT, POPCNT and, since stage P5, ADX; the BMI2 forms are in `S_C`, so only in
+`S_extX`), `features_extX_low` (`S_extX` with `usesHighVex i = false`: at most BMI1, LZCNT, POPCNT,
+BMI2, AVX, AVX2 and ADX) and `features_extM` (all of `S_extM`, no hypothesis: at most those and
+SSSE3, SSE4.1, SHA, AVX512F, AVX512VL, each needed even with `usesHighVex i = false`), with one
+lemma per batch and every feature of each bound attained (`features_*_attained` for every feature
+but ADX, `features_*_adx_attained` for all of them, ADX included). `usesHighVex i` says that a
+VEX-form operation has a register among xmm/ymm16-31, which GNU as assembles as EVEX;
+`usesHighVex_of_encodable` proves that every instruction of a program `Encodable` under `Enc.encX`
+has `usesHighVex i = false`, so `features_extX_low` holds for every program the `headline_extX`
+hypotheses admit (the EVEX-only operations of `S_D`, on any of the 32 registers, also have
+`usesHighVex i = false`; they give the AVX512F and AVX512VL of `features_extM`). `features_extX`
+(all of `S_extX`) adds AVX512F and AVX512VL for the VEX members on 16-31 that no headline covers.
+SHA and legacy SSE operations on xmm16-31 have no encoding and keep the value of the operation (the
+EVEX map-4 SHA form GNU as 2.42 emits was removed from the APX specification and from GNU as 2.43).
+They are outside the headline statements: the CPU-feature assumptions above are unchanged; the
+theorems make them checkable per batch. `test/hw/intel-probe/` is the probe for the `bsr r32`
+idealisation (and I-130), with this host's output and the Intel run of 2026-12-11.
 
 ---
 
@@ -710,7 +710,8 @@ The Python side also holds hand-written semantics:
 
 ## §4.4 (reference part) Versioning, before and after round 4 stage U1
 
-**Versioning (review B-3; settled decision 9): the four items this section listed as missing are closed by round 4 stage U1 (below).**
+**Versioning (review B-3; settled decision 9): the four items this section listed as missing are
+closed by round 4 stage U1 (below).**
 - **Done** (TOOLCHAIN agent, verified):
   - `vendor/x86isa/PROVENANCE` records the sha256 of the generated Lean input, the
     post-processing steps, and the import time.
@@ -718,10 +719,12 @@ The Python side also holds hand-written semantics:
     `vendor/x86isa/Out/*.lean`; commit `fc9cfe4`).
   - A fresh import, post-processed, is byte-identical to the vendored copy (TOOLCHAIN.md §2).
   - The diffs are in `doc/evidence/model-postprocess.diff` (since round 4 stage U1 the generated
-    input of the current model against `vendor/x86isa`: 1,328 lines, 192 of them `+`/`-` lines
-    other than file headers; the round-3 file had 191 by that count, which TOOLCHAIN.md gives
-    as 189; the new ones are one more `variable [SailChoice]` for the new module, and the
-    `prelude.sail` line numbers in assert strings moved by `cpuid_flag_fn`) and `doc/evidence/lean-sail-v4.36.diff` (the patch of lean-sail v6; since round 2 stage S3 the vendored lean-sail is `main` `e4745c82` and its only local change, the toolchain line, is `vendor/lean-sail-v4.36.patch`).
+    input of the current model against `vendor/x86isa`: 1,328 lines, 192 of them `+`/`-` lines other
+    than file headers; the round-3 file had 191 by that count, which TOOLCHAIN.md gives as 189; the
+    new ones are one more `variable [SailChoice]` for the new module, and the `prelude.sail` line
+    numbers in assert strings moved by `cpuid_flag_fn`) and `doc/evidence/lean-sail-v4.36.diff` (the
+    patch of lean-sail v6; since round 2 stage S3 the vendored lean-sail is `main` `e4745c82` and
+    its only local change, the toolchain line, is `vendor/lean-sail-v4.36.patch`).
 - **Was missing before round 4 (all four closed by stage U1, next bullet):**
   1. commit the translator, `scripts-2026/` and the REGEN notes in `sail-x86-from-acl2`
      (`git status` lists 15 modified translator files and untracked `lean/`, `scripts-2026/`,
@@ -774,10 +777,10 @@ close that.
 ## §5.2 (reference part) Region-based memory specifications
 
 **Region-based memory specifications** (review F-1). Round 1 claimed the 64 MiB `.bss` needs
-"region-based `dmem`" without designing it. Every program needs it, not only the verifier,
-because "no hashing in the kernel" rules out evaluating *any* `ExtHashMap` (XMSS's G2 `dmem` is
-already about 10 KB: `xmssStackSize = 7392`, `Xmss.lean:98`, plus the return address, 192 B
-rodata, 2,468 B inputs and 2 GOT slots). Compiled in `KrakenRefinement/Statement/MemSpec.lean` (STATEMENT-DRAFT):
+"region-based `dmem`" without designing it. Every program needs it, not only the verifier, because
+"no hashing in the kernel" rules out evaluating *any* `ExtHashMap` (XMSS's G2 `dmem` is already
+about 10 KB: `xmssStackSize = 7392`, `Xmss.lean:98`, plus the return address, 192 B rodata, 2,468 B
+inputs and 2 GOT slots). Compiled in `KrakenRefinement/Statement/MemSpec.lean` (STATEMENT-DRAFT):
 - `Region := bytes base bs | zero base len`; `MemSpec := List Region`, where the first region
   containing an address wins;
 - `toDMem` and `toXMem` are folds of inserts (the latter at `memKey`);
@@ -830,8 +833,8 @@ step boundary. x86isa runs until RIP equals the Kraken pc.
 **Results.**
 - R(s₀, σ₀) held for all 22 programs.
 - 6,457 Kraken steps against 6,462 x86isa steps (round 1 printed 6,473/6,478, an arithmetic slip:
-  `results/summary.json` sums to 6,457/6,462, as SATISFIABILITY-2 noticed), with 0 mismatches, 0 x86isa errors, and
-  `ms`/`fault` clear after every step.
+  `results/summary.json` sums to 6,457/6,462, as SATISFIABILITY-2 noticed), with 0 mismatches, 0
+  x86isa errors, and `ms`/`fault` clear after every step.
 - The 5 extra x86isa steps are all in `flags_mix` (27 against 32). Its `rep movsb` with rcx = 5
   takes 6 x86isa steps, which agrees with the count+1 reading in §1.2 (review C-3).
 - The final states meet postconditions computed independently in Python. For `keccak_f`
@@ -986,54 +989,51 @@ The plan's milestones, with their state (§6.6 has the stage that did each).
 
 ## §6.8 (reference part) At the end of round 1
 
-**At the end of round 1 (2026-12-09, main `047a615`).** Stages E0-E15 and EL had landed. Proved, with the axioms
-`propext`, `Classical.choice`, `Quot.sound` only (`test/headline/Axioms.lean`):
-`headline_ext : RefinementFor Enc.enc S_ext`, `headline_extX : RefinementFor Enc.encX S_extX`,
-their step1 forms `headline_ext_step1X : RefinementStep1XFor Enc.enc S_ext` and
-`headline_extX_step1X : RefinementStep1XFor Enc.encX S_extX` (with `headline_ext_retX`), and the
-derivations of the original headlines from them (`headline_of_ext`, `headline_990_of_ext`,
-`headline_sig_of_ext`, `headline_step1_of_ext`, `headline_990_step1_of_ext`, `headline_ret_of_ext`,
-`headline_990_ret_of_ext`, `headline_ext_of_extX`, `headline_990_of_extX`, `headline_of_extX`).
-Of the 216 planned forms 208 are proved: A scalar 115 of 119, A-SSE 16 of 16, B 62 of 62, C 15
-of 19. Not proved in round 1: `bts` (4, I-8) and `vpaddd`/`mulx` with a memory source (4,
-budget); round 2 proved all 8 (stages S3, S5). The I-6
-rotates and the I-7 ymm stores stay excluded, as planned (both proved in round 4 stage P4 after
-the translator fixes, §7); I-9 needs no exclusion. The coverage
-table, counted from the batch predicates, and every residue with its reason (address sizes 32
-and 16, rip-relative and base-less operands, the D-P cells) are in EXTEND-ABC §5.1 ("Final
-coverage"). No `RefinementFor` hypothesis was added; the existing `.lean` files that changed are
-the root import list, `test/headline/Axioms.lean`, `test/genc/Gen.lean` and
-`test/hw/RunCases.lean`.
+**At the end of round 1 (2026-12-09, main `047a615`).** Stages E0-E15 and EL had landed. Proved,
+with the axioms `propext`, `Classical.choice`, `Quot.sound` only (`test/headline/Axioms.lean`):
+`headline_ext : RefinementFor Enc.enc S_ext`, `headline_extX : RefinementFor Enc.encX S_extX`, their
+step1 forms `headline_ext_step1X : RefinementStep1XFor Enc.enc S_ext` and `headline_extX_step1X :
+RefinementStep1XFor Enc.encX S_extX` (with `headline_ext_retX`), and the derivations of the original
+headlines from them (`headline_of_ext`, `headline_990_of_ext`, `headline_sig_of_ext`,
+`headline_step1_of_ext`, `headline_990_step1_of_ext`, `headline_ret_of_ext`,
+`headline_990_ret_of_ext`, `headline_ext_of_extX`, `headline_990_of_extX`, `headline_of_extX`). Of
+the 216 planned forms 208 are proved: A scalar 115 of 119, A-SSE 16 of 16, B 62 of 62, C 15 of 19.
+Not proved in round 1: `bts` (4, I-8) and `vpaddd`/`mulx` with a memory source (4, budget); round 2
+proved all 8 (stages S3, S5). The I-6 rotates and the I-7 ymm stores stay excluded, as planned (both
+proved in round 4 stage P4 after the translator fixes, §7); I-9 needs no exclusion. The coverage
+table, counted from the batch predicates, and every residue with its reason (address sizes 32 and
+16, rip-relative and base-less operands, the D-P cells) are in EXTEND-ABC §5.1 ("Final coverage").
+No `RefinementFor` hypothesis was added; the existing `.lean` files that changed are the root import
+list, `test/headline/Axioms.lean`, `test/genc/Gen.lean` and `test/hw/RunCases.lean`.
 
 ---
 
 ## §6.8 (reference part) The round-1 plan
 
 `doc/design/EXTEND-ABC.md` plans the extension of the proved instruction set beyond `S_xmss3a20`:
-216 planned forms (A 135 including 16 legacy-SSE forms, B 62, C 19 VEX forms including `mulx`'s
-4), a chosen subset whose residue (269 further cells, mostly memory operands, plus 94
-addressing-mode variants of memory cells) is listed with reasons (its §1.7, open decision D-P). It finds that C needs no change to `R` (the model's VEX path
-reads neither CR4.OSXSAVE nor XCR0; fidelity gap D-K), and a new model defect I-7 (the
-model's VEX.256 store writes only 128 bits; the two ymm store forms are excluded). It recommends
-excluding I-6 and I-7 statically inside `S` with no new hypothesis, re-opening D-H for address
-size 32, and adding VEX through a separate encoder `Enc.encX` with two transfer lemmas (one
-proved in a scratch file, one stated; D-N). `headline_ext` implies `headline`, `headline_990` and
-`headline_sig` through `refinementFor_mono` and `refinementSigFor_mono`. For the step1 form
-(`RefinementStep1For`, used by `headline_ret` and `compose/`), 85 of the 216 forms are `other`
-under `rspKind`; a parallel classifier `rspKindX`/`StackDisciplineX` in new files (stage EL,
-D-R) covers them, with `StackDiscipline p → StackDisciplineX p` proved in a scratch file so the
-old step1 headlines stay derivable. Decisions D-K to D-R, as adopted, are in §8.
+216 planned forms (A 135 including 16 legacy-SSE forms, B 62, C 19 VEX forms including `mulx`'s 4),
+a chosen subset whose residue (269 further cells, mostly memory operands, plus 94 addressing-mode
+variants of memory cells) is listed with reasons (its §1.7, open decision D-P). It finds that C
+needs no change to `R` (the model's VEX path reads neither CR4.OSXSAVE nor XCR0; fidelity gap D-K),
+and a new model defect I-7 (the model's VEX.256 store writes only 128 bits; the two ymm store forms
+are excluded). It recommends excluding I-6 and I-7 statically inside `S` with no new hypothesis,
+re-opening D-H for address size 32, and adding VEX through a separate encoder `Enc.encX` with two
+transfer lemmas (one proved in a scratch file, one stated; D-N). `headline_ext` implies `headline`,
+`headline_990` and `headline_sig` through `refinementFor_mono` and `refinementSigFor_mono`. For the
+step1 form (`RefinementStep1For`, used by `headline_ret` and `compose/`), 85 of the 216 forms are
+`other` under `rspKind`; a parallel classifier `rspKindX`/`StackDisciplineX` in new files (stage EL,
+D-R) covers them, with `StackDiscipline p → StackDisciplineX p` proved in a scratch file so the old
+step1 headlines stay derivable. Decisions D-K to D-R, as adopted, are in §8.
 
 ---
 
 ## §7 (reference part) Issues found: the full write-ups
 
-**I-1. Kraken: control transfers are not checked for canonicity. CONFIRMED (Lean proof,
-model execution, native hardware). Corrected in this revision: the RSP half is an x86isa
-artefact, not a Kraken bug.**
-(Round 1 said "found by reading code, not exhibited"; that is superseded.) Source:
-`doc/evidence/ISSUES.md`; `kraken-refinement/issues/1-noncanonical-control-transfer/` (commit `29c11ba`),
-hardware probe in its `hw/` folder.
+**I-1. Kraken: control transfers are not checked for canonicity. CONFIRMED (Lean proof, model
+execution, native hardware). Corrected in this revision: the RSP half is an x86isa artefact, not a
+Kraken bug.** (Round 1 said "found by reading code, not exhibited"; that is superseded.) Source:
+`doc/evidence/ISSUES.md`; `kraken-refinement/issues/1-noncanonical-control-transfer/` (commit
+`29c11ba`), hardware probe in its `hw/` folder.
 
 *I-1a. Branch targets: a genuine Kraken over-approximation.*
 - *Confirmed by Lean proof, on both Kraken targets* (no `sorry`, no `native_decide`; `#print
@@ -1108,12 +1108,12 @@ hardware probe in its `hw/` folder.
 **I-2. leanVM ELF witness: instruction sizes shift after a zero-byte `.p2align`. CONFIRMED
 (one sub-step inferred).** (Round 1 listed the LLVM run as not done; superseded.) Source:
 `doc/evidence/ISSUES.md`; `kraken-refinement/issues/2-elf-witness-align-drift/`.
-- *Confirmed by execution.* LLVM 23.1.1 (leanVM's rustc 1.99.1 pin, via rustc `global_asm!` as
-  a stand-in for `clang -c`; `rust-lld`; `llvm-objdump`) and GNU 2.42 both emit **0 bytes** for
-  the in-body `.p2align 4` at line 2482 (`xmss_verify`) and line 4328 (`wots_leaf`).
-  `elf_witness.py`, run unmodified, prints `OK … 8 functions byte-identical` on both ELFs and
-  writes a Host witness with 213 sizes for `xmss_verify`'s 214 `.instr` directives and 569 for
-  `wots_leaf`'s 570 (counts from leanVM's own ingest under v4.36, `issues/2-elf-witness-align-drift/ingest/Count.lean`).
+- *Confirmed by execution.* LLVM 23.1.1 (leanVM's rustc 1.99.1 pin, via rustc `global_asm!` as a
+  stand-in for `clang -c`; `rust-lld`; `llvm-objdump`) and GNU 2.42 both emit **0 bytes** for the
+  in-body `.p2align 4` at line 2482 (`xmss_verify`) and line 4328 (`wots_leaf`). `elf_witness.py`,
+  run unmodified, prints `OK … 8 functions byte-identical` on both ELFs and writes a Host witness
+  with 213 sizes for `xmss_verify`'s 214 `.instr` directives and 569 for `wots_leaf`'s 570 (counts
+  from leanVM's own ingest under v4.36, `issues/2-elf-witness-align-drift/ingest/Count.lean`).
 - *First divergence:* `xmss_verify` `.LBB4_2` at witness `0x204b48` vs real `0x204b40`; 166 of 219
   directives misplaced; byteLen 912 vs 911. `wots_leaf`: 140 of 588 misplaced. The other 6
   functions match exactly (control).
@@ -1146,11 +1146,11 @@ doc/design/EXTEND-4.md, "Stage U1 as landed").
 CONFIRMED (Lean proof on the Kraken side, `R` proved, model executed, native hardware).**
 Upstream report: AeneasVerif/kraken#303. Source: `issues/3-nopalign-fill/` (README, Lean files,
 `repro.sh`/`repro.out`, `gas-padding.sh`/`.out`, `hw/`).
-- *What.* `Operation.nopalign (alignment : Nat) (pad : Option Nat)` prints as `.align a, p`;
-  `pad` is the fill byte (this document called it a max-skip bound until this revision; §3.8 and
-  §4.3 are corrected). Kraken's semantics is `next s` whatever `pad` is (fork
-  `Semantics.lean:944`). GNU `as` 2.42 pads with NOPs only when `pad` is absent or its low byte is
-  0x90, and otherwise repeats the byte (1222 measured cases: 1200, plus 22 for pads 0x190 and 0x100).
+- *What.* `Operation.nopalign (alignment : Nat) (pad : Option Nat)` prints as `.align a, p`; `pad`
+  is the fill byte (this document called it a max-skip bound until this revision; §3.8 and §4.3 are
+  corrected). Kraken's semantics is `next s` whatever `pad` is (fork `Semantics.lean:944`). GNU `as`
+  2.42 pads with NOPs only when `pad` is absent or its low byte is 0x90, and otherwise repeats the
+  byte (1222 measured cases: 1200, plus 22 for pads 0x190 and 0x100).
 - *Exhibit.* `.align 16, 0` at 0x40100E becomes `00 00` = `add %al,(%rax)`.
   `AlignIssue.lean` proves: Kraken's only successor is the same data at pc 0x401010
   (`kraken_step`, `kraken_successor_unique`); `R` holds between Kraken's start state and the model
@@ -1178,32 +1178,194 @@ Kraken's own `att2intel` produces it from valid AT&T `shlq $L, %rbx`. Small impa
 posted by a human): `issues/4-intel-shift-count-offset/drafts/kraken-issue.md`; fix, one line,
 checked to type-check on upstream.
 
-**I-6 (F1). x86isa model as translated to Lean: 8- and 16-bit rotates by a count above the width shift instead of rotating. CONFIRMED (Lean, both ends of the step).** `rotate_left_bits`/`rotate_right_bits` (`vendor/x86isa/Out/Prelude.lean:370-388`) use the unreduced count, so `x >>> (8 - 9)` is a shift by a negative amount. `rol al, 9` (`C0 C0 09`) on `al = 0x80`: Kraken gives `0x01`, CF = 1, as the Intel SDM specifies and as an AMD EPYC 9254 does (`doc/evidence/hw-model.md`, `issues/6-model-narrow-rotate/`: all 436 MODEL WRONG vectors of that run are 8/16-bit `rol`/`ror` with masked count above the width; the run's one other model-vs-CPU difference is a page-granularity artefact); the model gives `0x00`, CF = 0 (`test/c2-aluImm/RolI8Finding.lean`). Attribution to the Sail translation rather than ACL2 x86isa is by inspection. No form of `S_xmss` uses an 8- or 16-bit rotate, so the headline is unaffected; `rol r8, imm8` is left out of `S_aluImm` (`doc/evidence/c2-aluImm.md`). It is a defect in the reference model that the refinement found because Kraken disagreed. *Extension (stage E7):* `rcl`/`rcr` at 8 and 16 bits have the same defect (masked count above 9 or 17), on hardware too (`test/hw/rot816/`: 247 MODEL WRONG vectors, all at excluded counts, Kraken equal to the CPU in each). `S_rot816` admits the four rotates at 8 and 16 bits only with a literal count whose masked value is at most the rotation width, and no `%cl` form (decision D-L (i)); `KR/Sim/Forms/Rot816/Excluded.lean` proves that bound exact for the model's rotation primitive. `issues/6-model-narrow-rotate/`. *Round 4 (stage P4): FIXED LOCALLY in the translator (I-200).* `rotate_left_bits`/`rotate_right_bits` now rotate by `mod(places, width)` (TCB item P4-a, §4.4; `vendor/translator/local.patch`, reproduced by `scripts/regen-model.sh`). The text above describes the model before the fix: the 16 exactness lemmas of `Excluded.lean` and `model_rol8_9` were false for the fixed model and were removed; `model_rol8_9_fixed` (`test/c2-aluImm/RolI8Finding.lean`) and the bound-free `*_all` lemmas (`KR/Model/Forms/Rot816/SpecAll.lean`) state the fixed behaviour. The 8- and 16-bit rotates by every `imm8` and by `%cl`, on registers and on memory, are proved (`S_rot816X` in `S_B`, `S_rmwShiftNAll` in `S_A`); hardware: 2,624 + 2,640 vectors agree (`test/hw/r4-P4/rot/`, `rotmodes/`), and the `rot816`, `s4` and `repro` suites now agree. The upstream issue rems-project/sail-x86-from-acl2#8 stays open; the fix text in `issues/200-translator-rotate-mod-width/` is not posted (doc/design/EXTEND-4.md, "Stage P4 as landed").
+**I-6 (F1). x86isa model as translated to Lean: 8- and 16-bit rotates by a count above the width
+shift instead of rotating. CONFIRMED (Lean, both ends of the step).**
+`rotate_left_bits`/`rotate_right_bits` (`vendor/x86isa/Out/Prelude.lean:370-388`) use the unreduced
+count, so `x >>> (8 - 9)` is a shift by a negative amount. `rol al, 9` (`C0 C0 09`) on `al = 0x80`:
+Kraken gives `0x01`, CF = 1, as the Intel SDM specifies and as an AMD EPYC 9254 does
+(`doc/evidence/hw-model.md`, `issues/6-model-narrow-rotate/`: all 436 MODEL WRONG vectors of that
+run are 8/16-bit `rol`/`ror` with masked count above the width; the run's one other model-vs-CPU
+difference is a page-granularity artefact); the model gives `0x00`, CF = 0
+(`test/c2-aluImm/RolI8Finding.lean`). Attribution to the Sail translation rather than ACL2 x86isa is
+by inspection. No form of `S_xmss` uses an 8- or 16-bit rotate, so the headline is unaffected; `rol
+r8, imm8` is left out of `S_aluImm` (`doc/evidence/c2-aluImm.md`). It is a defect in the reference
+model that the refinement found because Kraken disagreed. *Extension (stage E7):* `rcl`/`rcr` at 8
+and 16 bits have the same defect (masked count above 9 or 17), on hardware too (`test/hw/rot816/`:
+247 MODEL WRONG vectors, all at excluded counts, Kraken equal to the CPU in each). `S_rot816` admits
+the four rotates at 8 and 16 bits only with a literal count whose masked value is at most the
+rotation width, and no `%cl` form (decision D-L (i)); `KR/Sim/Forms/Rot816/Excluded.lean` proves
+that bound exact for the model's rotation primitive. `issues/6-model-narrow-rotate/`. *Round 4
+(stage P4): FIXED LOCALLY in the translator (I-200).* `rotate_left_bits`/`rotate_right_bits` now
+rotate by `mod(places, width)` (TCB item P4-a, §4.4; `vendor/translator/local.patch`, reproduced by
+`scripts/regen-model.sh`). The text above describes the model before the fix: the 16 exactness
+lemmas of `Excluded.lean` and `model_rol8_9` were false for the fixed model and were removed;
+`model_rol8_9_fixed` (`test/c2-aluImm/RolI8Finding.lean`) and the bound-free `*_all` lemmas
+(`KR/Model/Forms/Rot816/SpecAll.lean`) state the fixed behaviour. The 8- and 16-bit rotates by every
+`imm8` and by `%cl`, on registers and on memory, are proved (`S_rot816X` in `S_B`, `S_rmwShiftNAll`
+in `S_A`); hardware: 2,624 + 2,640 vectors agree (`test/hw/r4-P4/rot/`, `rotmodes/`), and the
+`rot816`, `s4` and `repro` suites now agree. The upstream issue rems-project/sail-x86-from-acl2#8
+stays open; the fix text in `issues/200-translator-rotate-mod-width/` is not posted
+(doc/design/EXTEND-4.md, "Stage P4 as landed").
 
-**I-7. x86isa model as translated to Lean: the VEX.256 store `vmovups`/`vmovdqu [m256], ymm` writes the low 128 bits and 16 zero bytes. FOUND BY READING (EXTEND-ABC §3.5); CONFIRMED ON HARDWARE at stage E15.** `x86_operand_to_zmm_mem` stores through `wme_size … (bits_of_int operand 128)`, so the upper half of the ymm register never reaches memory, while Kraken's `storeAvx` stores all 32 bytes. For a state with ymm[255:128] ≠ 0 the successor memories differ, so (by reading; the Lean below proves the store step and Kraken's bytes, not the negation of `InstrSimFor`) `InstrSimFor` is false for these two forms. Decision D-Q (i): static exclusion, no C predicate admits a ymm store. `S_C` admits VEX register moves, `vzeroupper`, `vpaddd`, `mulx`, and `vmovups`/`vmovdqu` loads at xmm and ymm and stores at xmm only (`S_vexMem`, stage E15); `not_extX_ymm_store` (`KR/Ext/VexI7.lean`) checks the exclusion against `S_extX`. `KR/Model/Forms/Vex/StoreI7.lean` proves the cause (`store_ignores_upper`: the store step on a 256-bit value equals the step on its low 128 bits) and its instance for the ymm values 2^200 + 5 and 5 (`i7_store_step`), and that Kraken's bytes differ for them (`i7_kraken_bytes`). Hardware cell of EXTEND-ABC §6, run at stage E15: all 108 ymm-store vectors of `test/hw/vex/mem/` (`run_vexmem.out`; AMD EPYC 9254; CPU, Kraken and the model executed, the model under the trivial choice source) show CPU = Kraken = the 32-byte store and the model writing the low 16 bytes and then 16 zero bytes. `issues/7-model-vex256-store/`. *Round 4 (stage P4): FIXED LOCALLY in the translator (I-201).* `wme-size`'s value is forced to `bits(256)` (TCB item P4-b, §4.4), so the VEX.256 store writes all 32 bytes (`vmov_b_mem_run_y`, `vmova_b_mem_run_y`, `KR/Model/Forms/Vex/StoreY.lean`). `store_ignores_upper` and `i7_store_step` were false for the fixed model and were removed (`i7_kraken_bytes` remains). The ymm stores `vmovups`/`vmovdqu`/`vmovaps`/`vmovdqa [m], ymm` are proved at address size 64 with any operand and at 32 with a base register or none (`S_vexStoreY` in `S_C`); `not_extX_ymm_store` is narrowed to the ymm stores still out (a memory source at every address size; a ymm source at address size 16 or 8, or with a `rip` base at 32). Hardware: the 156 VEX.256 store vectors that complete on the CPU now agree (`test/hw/r4-P4/ymm/`). Upstream rems-project/sail-x86-from-acl2#9 stays open; the fix text in `issues/201-translator-wme-size-256/` is not posted.
+**I-7. x86isa model as translated to Lean: the VEX.256 store `vmovups`/`vmovdqu [m256], ymm` writes
+the low 128 bits and 16 zero bytes. FOUND BY READING (EXTEND-ABC §3.5); CONFIRMED ON HARDWARE at
+stage E15.** `x86_operand_to_zmm_mem` stores through `wme_size … (bits_of_int operand 128)`, so the
+upper half of the ymm register never reaches memory, while Kraken's `storeAvx` stores all 32 bytes.
+For a state with ymm[255:128] ≠ 0 the successor memories differ, so (by reading; the Lean below
+proves the store step and Kraken's bytes, not the negation of `InstrSimFor`) `InstrSimFor` is false
+for these two forms. Decision D-Q (i): static exclusion, no C predicate admits a ymm store. `S_C`
+admits VEX register moves, `vzeroupper`, `vpaddd`, `mulx`, and `vmovups`/`vmovdqu` loads at xmm and
+ymm and stores at xmm only (`S_vexMem`, stage E15); `not_extX_ymm_store` (`KR/Ext/VexI7.lean`)
+checks the exclusion against `S_extX`. `KR/Model/Forms/Vex/StoreI7.lean` proves the cause
+(`store_ignores_upper`: the store step on a 256-bit value equals the step on its low 128 bits) and
+its instance for the ymm values 2^200 + 5 and 5 (`i7_store_step`), and that Kraken's bytes differ
+for them (`i7_kraken_bytes`). Hardware cell of EXTEND-ABC §6, run at stage E15: all 108 ymm-store
+vectors of `test/hw/vex/mem/` (`run_vexmem.out`; AMD EPYC 9254; CPU, Kraken and the model executed,
+the model under the trivial choice source) show CPU = Kraken = the 32-byte store and the model
+writing the low 16 bytes and then 16 zero bytes. `issues/7-model-vex256-store/`. *Round 4 (stage
+P4): FIXED LOCALLY in the translator (I-201).* `wme-size`'s value is forced to `bits(256)` (TCB item
+P4-b, §4.4), so the VEX.256 store writes all 32 bytes (`vmov_b_mem_run_y`, `vmova_b_mem_run_y`,
+`KR/Model/Forms/Vex/StoreY.lean`). `store_ignores_upper` and `i7_store_step` were false for the
+fixed model and were removed (`i7_kraken_bytes` remains). The ymm stores
+`vmovups`/`vmovdqu`/`vmovaps`/`vmovdqa [m], ymm` are proved at address size 64 with any operand and
+at 32 with a base register or none (`S_vexStoreY` in `S_C`); `not_extX_ymm_store` is narrowed to the
+ymm stores still out (a memory source at every address size; a ymm source at address size 16 or 8,
+or with a `rip` base at 32). Hardware: the 156 VEX.256 store vectors that complete on the CPU now
+agree (`test/hw/r4-P4/ymm/`). Upstream rems-project/sail-x86-from-acl2#9 stays open; the fix text in
+`issues/201-translator-wme-size-256/` is not posted.
 
-**I-8. x86isa model as translated to Lean: `bts` (and, by the same code, `btr`/`btc`) with a register base writes a wrong value. CONFIRMED (native hardware; cause by reading).** `x86_bts_0f_ab` (`vendor/x86isa/Out/Bit.lean:117-199`) and `x86_bt_bts_btr_btc_0f_ba` compute the new base as `changeSlice_int (toNatInt bitbase) bitoffset 1 1` (`Out/Prelude.lean:408-409`). That is `set_slice_int 1 x low …`, and under lean-sail v6 (`c816ea7a`, `Sail/Common.lean:255-256`) `set_slice_int len n lo x` took `len` as the width of the whole result. The value was therefore cut to one bit before the update, and the result was 0 or −1 instead of `x` with bit `low` set. Under the v6 pin, on this machine's CPU, `bts %rcx, %rax`, `bts $63, %r8` and `bts %ecx, %eax` were MODEL WRONG, while Kraken and the CPU agreed (`test/hw/extmisc/run.out`, cases `bts64_reg`, `bts64_imm` and `bts32_reg`). Attribution to the Sail translation rather than ACL2 x86isa is by inspection. `bts` was excluded from the proved set until round 2 stage S3 (it was in no batch predicate; EXTEND-ABC "Stage E4 as landed"); `bt`, which writes no register, agrees on all 5 vectors and is proved as `S_bt` (stage E11, 19 more vectors in `test/hw/bt/`). `btr` is not a Kraken operation; `btc` is an upstream Kraken operation. **Fixed upstream and consumed (round 2, stage S3):** rems-project/lean-sail `aa16711` makes `set_slice_int` replace only `len` bits at `lo` (now `vendor/lean-sail/Sail/Common.lean:246-248`); the vendored lean-sail moved to `main` `e4745c82` (the only local change is the toolchain), after which the three vectors agree (`test/hw/s3/rerun-extmisc.out`) and `bts` and `btc` with a 64-, 32- or 16-bit register base are proved as `S_bts` and `S_bts16` (58 more vectors in `test/hw/s3/`, all agree; `doc/design/EXTEND-2.md`, "Stage S3 as landed"). The other users of `changeSlice_int` (`div`/`idiv`, paging, far `jmp`/`call`, segmentation) change meaning with it; none is in a proved set. `issues/8-model-bts/`.
+**I-8. x86isa model as translated to Lean: `bts` (and, by the same code, `btr`/`btc`) with a
+register base writes a wrong value. CONFIRMED (native hardware; cause by reading).** `x86_bts_0f_ab`
+(`vendor/x86isa/Out/Bit.lean:117-199`) and `x86_bt_bts_btr_btc_0f_ba` compute the new base as
+`changeSlice_int (toNatInt bitbase) bitoffset 1 1` (`Out/Prelude.lean:408-409`). That is
+`set_slice_int 1 x low …`, and under lean-sail v6 (`c816ea7a`, `Sail/Common.lean:255-256`)
+`set_slice_int len n lo x` took `len` as the width of the whole result. The value was therefore cut
+to one bit before the update, and the result was 0 or −1 instead of `x` with bit `low` set. Under
+the v6 pin, on this machine's CPU, `bts %rcx, %rax`, `bts $63, %r8` and `bts %ecx, %eax` were MODEL
+WRONG, while Kraken and the CPU agreed (`test/hw/extmisc/run.out`, cases `bts64_reg`, `bts64_imm`
+and `bts32_reg`). Attribution to the Sail translation rather than ACL2 x86isa is by inspection.
+`bts` was excluded from the proved set until round 2 stage S3 (it was in no batch predicate;
+EXTEND-ABC "Stage E4 as landed"); `bt`, which writes no register, agrees on all 5 vectors and is
+proved as `S_bt` (stage E11, 19 more vectors in `test/hw/bt/`). `btr` is not a Kraken operation;
+`btc` is an upstream Kraken operation. **Fixed upstream and consumed (round 2, stage S3):**
+rems-project/lean-sail `aa16711` makes `set_slice_int` replace only `len` bits at `lo` (now
+`vendor/lean-sail/Sail/Common.lean:246-248`); the vendored lean-sail moved to `main` `e4745c82` (the
+only local change is the toolchain), after which the three vectors agree
+(`test/hw/s3/rerun-extmisc.out`) and `bts` and `btc` with a 64-, 32- or 16-bit register base are
+proved as `S_bts` and `S_bts16` (58 more vectors in `test/hw/s3/`, all agree;
+`doc/design/EXTEND-2.md`, "Stage S3 as landed"). The other users of `changeSlice_int` (`div`/`idiv`,
+paging, far `jmp`/`call`, segmentation) change meaning with it; none is in a proved set.
+`issues/8-model-bts/`.
 
-**I-9. x86isa model as translated to Lean: a misaligned `movaps`/`movdqa` with a memory operand completes instead of raising #GP. CONFIRMED (native hardware, Kraken and the model executed; cause by reading).** The handlers (`vendor/x86isa/Out/MoveSse.lean`) pass `inst_ac? := true` to `x86_operand_from_modr_m_and_sib_bytes`/`x86_operand_to_xmm_mem`, which check alignment only when `inst_ac? && alignment_checking_enabled_p ()` (the #AC check, `Out/DecodingAndSpecUtils.lean:548`, `:592`); under `UserMode64` that is false, and no 16-byte check remains. The plan had already read this behaviour (EXTEND-ABC §1.3 row A-14). In `test/hw/sse/mem/run_mem.out`, all 128 misaligned `movaps`/`movdqa` loads and stores raise SIGSEGV (si_code 128, a #GP) on the CPU, Kraken's step is `gp_unaligned`, and the model completes the access. No exclusion: Kraken's step is `False` there, so `InstrSimFor` asks nothing, and the aligned forms are proved (EXTEND-ABC "Stage E13b as landed"). The same holds for `paddd` and `pshufd` with a memory source (stage E14: 96 misaligned vectors in `test/hw/sse/arith/run_arith_mem.out`, the same three-way result). ACL2 x86isa itself checks alignment only when #AC checking is enabled (ACL2 run
-`issues/acl2-runs/caseA.out`); filed as acl2/acl2#2122. Round 3 stage T2 found the same behaviour in a second handler family, the VEX aligned moves `vmovaps`/`vmovdqa` (`x86_vmovaps_vmovapd_vmovdqa_vex_a`/`_b`, `vendor/x86isa/Out/MoveVex.lean`, `inst_ac? := true`): 84 misaligned vectors in `test/hw/t2/vec/run.out` and 90 (with the legacy forms) at address size 32 in `test/hw/t2/a32/run.out`, the same three-way result; no exclusion (`doc/design/EXTEND-3.md`, "Stage T2 as landed"). `issues/9-model-sse-align/`.
+**I-9. x86isa model as translated to Lean: a misaligned `movaps`/`movdqa` with a memory operand
+completes instead of raising #GP. CONFIRMED (native hardware, Kraken and the model executed; cause
+by reading).** The handlers (`vendor/x86isa/Out/MoveSse.lean`) pass `inst_ac? := true` to
+`x86_operand_from_modr_m_and_sib_bytes`/`x86_operand_to_xmm_mem`, which check alignment only when
+`inst_ac? && alignment_checking_enabled_p ()` (the #AC check, `Out/DecodingAndSpecUtils.lean:548`,
+`:592`); under `UserMode64` that is false, and no 16-byte check remains. The plan had already read
+this behaviour (EXTEND-ABC §1.3 row A-14). In `test/hw/sse/mem/run_mem.out`, all 128 misaligned
+`movaps`/`movdqa` loads and stores raise SIGSEGV (si_code 128, a #GP) on the CPU, Kraken's step is
+`gp_unaligned`, and the model completes the access. No exclusion: Kraken's step is `False` there, so
+`InstrSimFor` asks nothing, and the aligned forms are proved (EXTEND-ABC "Stage E13b as landed").
+The same holds for `paddd` and `pshufd` with a memory source (stage E14: 96 misaligned vectors in
+`test/hw/sse/arith/run_arith_mem.out`, the same three-way result). ACL2 x86isa itself checks
+alignment only when #AC checking is enabled (ACL2 run `issues/acl2-runs/caseA.out`); filed as
+acl2/acl2#2122. Round 3 stage T2 found the same behaviour in a second handler family, the VEX
+aligned moves `vmovaps`/`vmovdqa` (`x86_vmovaps_vmovapd_vmovdqa_vex_a`/`_b`,
+`vendor/x86isa/Out/MoveVex.lean`, `inst_ac? := true`): 84 misaligned vectors in
+`test/hw/t2/vec/run.out` and 90 (with the legacy forms) at address size 32 in
+`test/hw/t2/a32/run.out`, the same three-way result; no exclusion (`doc/design/EXTEND-3.md`, "Stage
+T2 as landed"). `issues/9-model-sse-align/`.
 
-**I-110. x86isa model as translated to Lean: `btc [m], r` accesses one byte where the CPU accesses the operand-size word (round 3, stage T4). CONFIRMED (native hardware; cause by reading).** `x86_btc_0f_bb` (`vendor/x86isa/Out/Bit.lean:285`, read at line 336, write at line 367) computes the byte that holds the bit and loads and stores that byte; the CPU and Kraken (`.btc` with a memory destination and a register offset) load and store the operand-size word that holds it. The bit and CF agree; the bytes accessed differ, so a word straddling into an unmapped page faults on the CPU and in Kraken and completes in the model (6 probes in `test/hw/t4/run.out`, evaluated in Lean in `test/hw/t4/issues/i110.out`). Kraken fails there, so no refinement is contradicted. Round 3 left `btc [m], r` out of every set, because a proof needs a lemma relating the two stores. Round 4 stage P2 proved it at address size 64, widths 16, 32 and 64, with a register base (batch `S_p2BtcMR` in `S_A`): wherever Kraken has a step every byte of its word is canonical and present, so the model completes too, and `Model.P2.wrN_one_btc` proves the one-byte store gives the same memory as Kraken's word store. The guard `btc_mem_reg_not_extX` (and its conjunct of `not_extX_upstream_ops`) is narrowed to a memory offset. Still out: address size 32 (I-111), no or a `rip` base, 8 bits, a memory offset (doc/design/EXTEND-4.md, "Stage P2 as landed"). The defect itself is unchanged, also at ACL2 `7b6e9d0703`. ACL2 x86isa holds the one-byte access (`bit.lisp`, located on 2026-12-11; the SDM permits it); filed as acl2/acl2#2126. `issues/110-model-btc-bitstring-width/`.
+**I-110. x86isa model as translated to Lean: `btc [m], r` accesses one byte where the CPU accesses
+the operand-size word (round 3, stage T4). CONFIRMED (native hardware; cause by reading).**
+`x86_btc_0f_bb` (`vendor/x86isa/Out/Bit.lean:285`, read at line 336, write at line 367) computes the
+byte that holds the bit and loads and stores that byte; the CPU and Kraken (`.btc` with a memory
+destination and a register offset) load and store the operand-size word that holds it. The bit and
+CF agree; the bytes accessed differ, so a word straddling into an unmapped page faults on the CPU
+and in Kraken and completes in the model (6 probes in `test/hw/t4/run.out`, evaluated in Lean in
+`test/hw/t4/issues/i110.out`). Kraken fails there, so no refinement is contradicted. Round 3 left
+`btc [m], r` out of every set, because a proof needs a lemma relating the two stores. Round 4 stage
+P2 proved it at address size 64, widths 16, 32 and 64, with a register base (batch `S_p2BtcMR` in
+`S_A`): wherever Kraken has a step every byte of its word is canonical and present, so the model
+completes too, and `Model.P2.wrN_one_btc` proves the one-byte store gives the same memory as
+Kraken's word store. The guard `btc_mem_reg_not_extX` (and its conjunct of `not_extX_upstream_ops`)
+is narrowed to a memory offset. Still out: address size 32 (I-111), no or a `rip` base, 8 bits, a
+memory offset (doc/design/EXTEND-4.md, "Stage P2 as landed"). The defect itself is unchanged, also
+at ACL2 `7b6e9d0703`. ACL2 x86isa holds the one-byte access (`bit.lisp`, located on 2026-12-11; the
+SDM permits it); filed as acl2/acl2#2126. `issues/110-model-btc-bitstring-width/`.
 
-**I-111. x86isa model as translated to Lean: `btc [m], r` at address size 32 does not wrap the bit address (round 3, stage T4). CONFIRMED (native hardware; cause by reading).** At address size 32 `x86_btc_0f_bb` (`Out/Bit.lean:332`) adds the bit offset's byte part to the address as an unbounded integer and does not reduce it modulo 2^32; the CPU and Kraken do. In 3 probes the model faults and the CPU and Kraken complete (`test/hw/t4/run.out`, `test/hw/t4/issues/i111.out`), so the simulation of this form is false; it is excluded (`not_extX_upstream_ops`). ACL2 x86isa holds the defect (`bit.lisp`, located on 2026-12-11, for all of `bt`/`bts`/`btr`/`btc`); filed as acl2/acl2#2125. `issues/111-model-btc-addr32-wrap/`.
+**I-111. x86isa model as translated to Lean: `btc [m], r` at address size 32 does not wrap the bit
+address (round 3, stage T4). CONFIRMED (native hardware; cause by reading).** At address size 32
+`x86_btc_0f_bb` (`Out/Bit.lean:332`) adds the bit offset's byte part to the address as an unbounded
+integer and does not reduce it modulo 2^32; the CPU and Kraken do. In 3 probes the model faults and
+the CPU and Kraken complete (`test/hw/t4/run.out`, `test/hw/t4/issues/i111.out`), so the simulation
+of this form is false; it is excluded (`not_extX_upstream_ops`). ACL2 x86isa holds the defect
+(`bit.lisp`, located on 2026-12-11, for all of `bt`/`bts`/`btr`/`btc`); filed as acl2/acl2#2125.
+`issues/111-model-btc-addr32-wrap/`.
 
-**I-130. Kraken vs this AMD CPU: `sha256rnds2`/`sha256msg1`/`sha256msg2` with a misaligned memory source (round 3, stage U2). CONFIRMED (native hardware).** Kraken raises #GP (`checkAlign`, as the SDM's Type 4 class says); the Zen 4 CPU completes (21 of 154 alignment cases). Kraken is the stricter side, so no proved property is contradicted. The SHA memory forms are proved over `xstepM` (round 4 stage P3) for the 16-byte-aligned operands Kraken admits (where Kraken faults its step is `False`); the disagreement is unchanged (300 misaligned cases in `test/hw/r4-P3/run_p3.out`, CPU completes, Kraken and the manual semantics fault). An Intel Core i7-12650H raises #GP, as Kraken does (`test/hw/intel-probe/intel-i7-12650h.out`, 2026-12-11), so the difference is AMD-specific; not filed. `issues/130-kraken-sha-align-amd/`.
+**I-130. Kraken vs this AMD CPU: `sha256rnds2`/`sha256msg1`/`sha256msg2` with a misaligned memory
+source (round 3, stage U2). CONFIRMED (native hardware).** Kraken raises #GP (`checkAlign`, as the
+SDM's Type 4 class says); the Zen 4 CPU completes (21 of 154 alignment cases). Kraken is the
+stricter side, so no proved property is contradicted. The SHA memory forms are proved over `xstepM`
+(round 4 stage P3) for the 16-byte-aligned operands Kraken admits (where Kraken faults its step is
+`False`); the disagreement is unchanged (300 misaligned cases in `test/hw/r4-P3/run_p3.out`, CPU
+completes, Kraken and the manual semantics fault). An Intel Core i7-12650H raises #GP, as Kraken
+does (`test/hw/intel-probe/intel-i7-12650h.out`, 2026-12-11), so the difference is AMD-specific; not
+filed. `issues/130-kraken-sha-align-amd/`.
 
-**I-131. Hand-written semantics (`KrakenRefinement/Manual/`, round 3, stage U2): the VEX/EVEX #UD for CR4.OSXSAVE = 0 or XCR0 not enabling the state was not modelled. FOUND BY REVIEW; CLOSED (round 4 stage S, user decision 2026-12-10).** Round 3 pinned CR4.OSXSAVE = 0 and XCR0 = 0, so the 20 VEX/EVEX cells of `S_D` were proved in states where the SDM, and a CPU, raise #UD (`osxsave_gap`, removed). Stage S models the check in `faultM` and pins CR4.OSXSAVE = 1, XCR0 = 0x2E7 (§3.3); `pinned_xsave_enabled` replaces `osxsave_gap`. `issues/131-manual-osxsave-xcr0/`.
+**I-131. Hand-written semantics (`KrakenRefinement/Manual/`, round 3, stage U2): the VEX/EVEX #UD
+for CR4.OSXSAVE = 0 or XCR0 not enabling the state was not modelled. FOUND BY REVIEW; CLOSED (round
+4 stage S, user decision 2026-12-10).** Round 3 pinned CR4.OSXSAVE = 0 and XCR0 = 0, so the 20
+VEX/EVEX cells of `S_D` were proved in states where the SDM, and a CPU, raise #UD (`osxsave_gap`,
+removed). Stage S models the check in `faultM` and pins CR4.OSXSAVE = 1, XCR0 = 0x2E7 (§3.3);
+`pinned_xsave_enabled` replaces `osxsave_gap`. `issues/131-manual-osxsave-xcr0/`.
 
-**I-140. Two theorem statements of round 3 stage U2 became false when the model gained the legacy three-byte maps (round 4, stage U1). RESOLVED IN THIS REPOSITORY.** Not a defect of the model, Kraken or the hardware. `dispatch_three_byte_error` and `xstep_none_legacy` said that the escape byte `0F 38`/`0F 3A` alone makes the model fail; with the three-byte dispatch translated, MOVBE (`48 0F 38 F0 03`), ADCX and ADOX execute. Both were removed and replaced by narrower true statements on U2's six opcodes (`xstep_none_legacy3`, `three_byte_error`, `U2Op3`, `KR/Manual/Sim/Legacy.lean`, `LegacyDispatch.lean`); `instrSimM_legacyRow` and `headline_extM` keep their statements. ModelSmoke's `smoke3` block pins which failure each intercepted opcode reaches. `issues/140-three-byte-maps-translated/`.
+**I-140. Two theorem statements of round 3 stage U2 became false when the model gained the legacy
+three-byte maps (round 4, stage U1). RESOLVED IN THIS REPOSITORY.** Not a defect of the model,
+Kraken or the hardware. `dispatch_three_byte_error` and `xstep_none_legacy` said that the escape
+byte `0F 38`/`0F 3A` alone makes the model fail; with the three-byte dispatch translated, MOVBE (`48
+0F 38 F0 03`), ADCX and ADOX execute. Both were removed and replaced by narrower true statements on
+U2's six opcodes (`xstep_none_legacy3`, `three_byte_error`, `U2Op3`, `KR/Manual/Sim/Legacy.lean`,
+`LegacyDispatch.lean`); `instrSimM_legacyRow` and `headline_extM` keep their statements.
+ModelSmoke's `smoke3` block pins which failure each intercepted opcode reaches.
+`issues/140-three-byte-maps-translated/`.
 
-**I-160. x86isa model (ACL2 x86isa 7b6e9d0703 and its translation): no VEX/EVEX #UD for CR4.OSXSAVE = 0 or XCR0 lacking the state (round 4, stage S). CONFIRMED (Lean, model execution); not observable on hardware.** `chk_exc_fn` reads neither, and the VEX/EVEX dispatchers call it with the context `":LEGACY"`; Lean: the model's exception check of these forms passes with OSXSAVE = 0 and XCR0 = 0 (`Model.XsavePin.chk_exc_legacy_run_r3`, a fact about `chk_exc_fn`, not a whole step); execution: the model completes the step of `vmovdqu xmm0, xmm1` and 7 other VEX vector forms with OSXSAVE = 0 and XCR0 = 0 (`test/hw/r4-S/`: 8 VEX vector forms, the same state under four CR4/XCR0 values; the 5 VEX GPR forms of the same run, BMI1/BMI2 of exception Type 13, have no such #UD in the SDM, so the model is right there). Harmless for the statements: the pin satisfies the SDM's condition. Filed as acl2/acl2#2127 (2026-12-11). `issues/160-model-no-osxsave-ud/`.
+**I-160. x86isa model (ACL2 x86isa 7b6e9d0703 and its translation): no VEX/EVEX #UD for CR4.OSXSAVE
+= 0 or XCR0 lacking the state (round 4, stage S). CONFIRMED (Lean, model execution); not observable
+on hardware.** `chk_exc_fn` reads neither, and the VEX/EVEX dispatchers call it with the context
+`":LEGACY"`; Lean: the model's exception check of these forms passes with OSXSAVE = 0 and XCR0 = 0
+(`Model.XsavePin.chk_exc_legacy_run_r3`, a fact about `chk_exc_fn`, not a whole step); execution:
+the model completes the step of `vmovdqu xmm0, xmm1` and 7 other VEX vector forms with OSXSAVE = 0
+and XCR0 = 0 (`test/hw/r4-S/`: 8 VEX vector forms, the same state under four CR4/XCR0 values; the 5
+VEX GPR forms of the same run, BMI1/BMI2 of exception Type 13, have no such #UD in the SDM, so the
+model is right there). Harmless for the statements: the pin satisfies the SDM's condition. Filed as
+acl2/acl2#2127 (2026-12-11). `issues/160-model-no-osxsave-ud/`.
 
-**I-200. Translator fix for I-6 (round 4, stage P4). FIXED LOCALLY; upstream text ready, not posted.** `translator/handwrittenSupport/prelude.sail`: `rotate_left_bits`/`rotate_right_bits` reduce `places` modulo `width`, as ACL2's `rotate-left`/`rotate-right` (`books/centaur/bitops/rotate.lisp`) and the SDM's `tempCOUNT := (COUNT & COUNTMASK) MOD SIZE` do (REGEN-2026-NOTES item 20; TCB item P4-a, §4.4). Translator commit `f174cbd` in `vendor/translator/local.patch`. Worded as the fix for rems-project/sail-x86-from-acl2#8; not posted (user decision: upstream reports wait). `issues/200-translator-rotate-mod-width/`.
+**I-200. Translator fix for I-6 (round 4, stage P4). FIXED LOCALLY; upstream text ready, not
+posted.** `translator/handwrittenSupport/prelude.sail`: `rotate_left_bits`/`rotate_right_bits`
+reduce `places` modulo `width`, as ACL2's `rotate-left`/`rotate-right`
+(`books/centaur/bitops/rotate.lisp`) and the SDM's `tempCOUNT := (COUNT & COUNTMASK) MOD SIZE` do
+(REGEN-2026-NOTES item 20; TCB item P4-a, §4.4). Translator commit `f174cbd` in
+`vendor/translator/local.patch`. Worded as the fix for rems-project/sail-x86-from-acl2#8; not posted
+(user decision: upstream reports wait). `issues/200-translator-rotate-mod-width/`.
 
-**I-201. Translator fix for I-7 (round 4, stage P4). FIXED LOCALLY; upstream text ready, not posted.** `translator/config_patterns.py`, `forced_argument_types`: `wme-size`'s value is `bits(256)`, not `bits(128)`, matching x86isa's guard `(n256p val)` at `nbytes = 32` (`machine/top-level-memory.lisp`); REGEN-2026-NOTES item 21, TCB item P4-b. Every other `wme_size` caller writes at most 16 bytes and the same bytes as before; three pass bits above 128 that were truncated before (MOVS, ENTER's nested-frame copy, PUSH Ev), each writing at most 8 bytes. Worded as the fix for rems-project/sail-x86-from-acl2#9; not posted. `issues/201-translator-wme-size-256/`.
+**I-201. Translator fix for I-7 (round 4, stage P4). FIXED LOCALLY; upstream text ready, not
+posted.** `translator/config_patterns.py`, `forced_argument_types`: `wme-size`'s value is
+`bits(256)`, not `bits(128)`, matching x86isa's guard `(n256p val)` at `nbytes = 32`
+(`machine/top-level-memory.lisp`); REGEN-2026-NOTES item 21, TCB item P4-b. Every other `wme_size`
+caller writes at most 16 bytes and the same bytes as before; three pass bits above 128 that were
+truncated before (MOVS, ENTER's nested-frame copy, PUSH Ev), each writing at most 8 bytes. Worded as
+the fix for rems-project/sail-x86-from-acl2#9; not posted. `issues/201-translator-wme-size-256/`.
 
-**I-300. Kraken vs this AMD CPU: a 512-bit EVEX store at address size 32 whose upper half crosses 2^32 (sweep K, 2026-12-11). CONFIRMED (native hardware, Kraken executed).** For `vmovdqu32`/`vmovups zmm` stores with the `67` prefix and an effective address in `[2^32-32, 2^32)`, Kraken writes the 64 bytes `[EA, EA+64)` linearly and completes; Zen 4 computes the upper 32-byte half at `(EA + 32) mod 2^32` and faults in page 0 (23 vectors of `test/hw/sweep-k/`, reproducer `a32wrap.c`). No SDM text known to us says what an access that runs past 2^32 under a 32-bit address size does; an Intel AVX-512 CPU was not tried. No proved set contains these forms: the EVEX memory cells of `S_D` are at address size 64. Not filed. `issues/300-kraken-a32-zmm-store-4g-wrap/`.
+**I-300. Kraken vs this AMD CPU: a 512-bit EVEX store at address size 32 whose upper half crosses
+2^32 (sweep K, 2026-12-11). CONFIRMED (native hardware, Kraken executed).** For `vmovdqu32`/`vmovups
+zmm` stores with the `67` prefix and an effective address in `[2^32-32, 2^32)`, Kraken writes the 64
+bytes `[EA, EA+64)` linearly and completes; Zen 4 computes the upper 32-byte half at `(EA + 32) mod
+2^32` and faults in page 0 (23 vectors of `test/hw/sweep-k/`, reproducer `a32wrap.c`). No SDM text
+known to us says what an access that runs past 2^32 under a 32-bit address size does; an Intel
+AVX-512 CPU was not tried. No proved set contains these forms: the EVEX memory cells of `S_D` are at
+address size 64. Not filed. `issues/300-kraken-a32-zmm-store-4g-wrap/`.
 
 ---
 
@@ -1281,7 +1443,8 @@ checked to type-check on upstream.
 - **R**: the relation (§3). **ProgIn S / SupportedTarget**: the instruction-set hypothesis (§3.8).
 - **SailChoice**: the class over which the post-processed model is generic (T2).
 - **T1–T4**: the post-processing steps of the vendored model (§4.1).
-- **GT-acl2 / GT-hw**: model vs ACL2 / model vs hardware differential test gates (§4.4; round 1 named them T1/T2).
+- **GT-acl2 / GT-hw**: model vs ACL2 / model vs hardware differential test gates (§4.4; round 1
+  named them T1/T2).
 - **UserMode64 / userInit**: the pinned user-mode configuration (§3.3).
 - **cell**: one operation × width × operand kind, as EXTEND-ABC §1.7 counts them; a (cell, mode)
   variant adds the addressing mode of a memory operand.
