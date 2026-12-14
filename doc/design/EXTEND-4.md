@@ -672,12 +672,12 @@ def faultM (d : MDec) (cr0 cr4 xcr0 : BitVec 64) : Bool :=
 ```
 
 Sources of the masks: the VEX exception classes of SDM Vol. 2A §2.5 (Types 4, 5, 7: §2.5.4,
-§2.5.5, §2.5.7, Tables 2-21, 2-22, 2-24) list "#UD If XCR0[2:1] ≠ '11b'. If CR4.OSXSAVE[bit
+SDM §2.5.5, SDM §2.5.7, Tables 2-21, 2-22, 2-24) list "#UD If XCR0[2:1] ≠ '11b'. If CR4.OSXSAVE[bit
 18]=0.", so the VEX mask is bits 2:1 (0x06); Table 2-39 writes "xxxxx111b" for VEX, which also
 names bit 0, but XCR0 bit 0 is architecturally always 1 (XSETBV with bit 0 = 0 raises #GP), so
-the two masks agree on every reachable XCR0. The EVEX classes of §2.8 (E1,
+the two masks agree on every reachable XCR0. The EVEX classes of SDM §2.8 (E1,
 E4, E9NF) list "#UD If CR4.OSXSAVE[bit 18]=0" and "State requirement, Table 2-39 not met", and
-Table 2-39 (§2.7.11.1, rev. 093 `325462-093US`) requires XCR0[7:0] = 111xx111b for EVEX at
+Table 2-39 (SDM §2.7.11.1, rev. 093 `325462-093US`) requires XCR0[7:0] = 111xx111b for EVEX at
 every vector length. The independent reference's fault table (sdm-ref/README.md) says the same.
 
 Changed statements (the lemmas that spell the pin out):
@@ -2126,7 +2126,7 @@ and the reconciliation notes marked "Integration note" or "Round 4" in the other
 | F | merge `3ab1478`, then `cb9cf48` | the union merge kept both stages' document titles in this file; `cb9cf48` drops one (conflicts only in `README.md`, this file and `test/headline/Axioms.lean`) |
 | S | `258d049` … `cbca0e2` (on the branch directly, from `cb9cf48`) | nothing |
 | P1, P2, P5 | merges `6ac13f4`, `1f2f5de`, `ddd1107`, then `285a812` | the union merge left the proof lists of `A_not_upstreamOp` (`Ext/UpstreamOps/A.lean`) and `features_A` (`Features/Sets.lean`) with one `]` per stage. `285a812` joins them into one list and restores the `feat_guard` proof lines of `feat_p1a32` and `feat_p2BtcMR` (`Features/A.lean`), which the merge had dropped. No statement changed |
-| P4 | merge `e4e9a5b` (P4 was based on `cb9cf48`), then `bfc51ef` | P4's fix P4-b (I-7) makes `wme_size` take `BitVec 256`, and P1's push/pop and P2's `btc` model proofs had been written for the 128-bit `wme_size`. `bfc51ef` adds five lemmas: `wme_size8_run256`, `wme_size2_run256`, `bits256_setWidth` and `trunc256_setWidth` in `Model/Forms/PushPop/PushM.lean`, and `ofInt256_loghead8` in `Model/Forms/P2/BtcMR.lean`. It rewrites with them (and with P4's `zeroExtend128_256`) in `PushPop/{PushI,PushM,PopM,M67}.lean` and `P2/BtcMR.lean`. It also resolves the guard docstrings of `Ext/UpstreamOps.lean` by hand joins the list tails of `ext_not_vex`, `A_not_upstreamOp` and `features_A`, and restores the `feat_guard` proof line of `feat_adx`. Statement diff `e4e9a5b` → `bfc51ef`: 0 changed, 0 missing, 5 added (the five lemmas) |
+| P4 | merge `e4e9a5b` (P4 was based on `cb9cf48`), then `bfc51ef` | P4's fix P4-b (I-7) makes `wme_size` take `BitVec 256`, and P1's push/pop and P2's `btc` model proofs had been written for the 128-bit `wme_size`. `bfc51ef` adds five lemmas: `wme_size8_run256`, `wme_size2_run256`, `bits256_setWidth` and `trunc256_setWidth` in `Model/Forms/PushPop/PushM.lean`, and `ofInt256_loghead8` in `Model/Forms/P2/BtcMR.lean`. It rewrites with them (and with P4's `zeroExtend128_256`) in `KrakenRefinement/Model/Forms/PushPop/{PushI,PushM,PopM,M67}.lean` and `KrakenRefinement/Model/Forms/P2/BtcMR.lean`. It also resolves the guard docstrings of `Ext/UpstreamOps.lean` by hand joins the list tails of `ext_not_vex`, `A_not_upstreamOp` and `features_A`, and restores the `feat_guard` proof line of `feat_adx`. Statement diff `e4e9a5b` → `bfc51ef`: 0 changed, 0 missing, 5 added (the five lemmas) |
 | P3 | merge `7869f07` (P3 was based on `285a812`) | conflicts only in the root `KrakenRefinement.lean`, `README.md`, this file and `Axioms.lean`, resolved by union. No Lean change was needed: P3's memory path does not go through the proofs P4 changed |
 | docs | this commit | documentation reconciliation ("Reconciliation of the stages' lists" below); no `.lean` file changed |
 

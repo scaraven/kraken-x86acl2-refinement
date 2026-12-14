@@ -1235,7 +1235,7 @@ deviations (no lockstep3 cells, G-enc skipped in E3, E7, E8) are recorded there.
 
 - **How rep vectors line up.** The runner single-steps (`PTRACE_SINGLESTEP`, `test/hw/README.md`,
   `runner.c`), and a `rep` string instruction traps after each iteration: one step executes one
-  iteration (`doc/evidence/hw-model.md:116-117`; probe `test/hw/repro/singlestep-probe.in/.out`,
+  iteration (`doc/evidence/hw-model.md:116-117`; probe `test/hw/repro/singlestep-probe.in` and its `.out`,
   `rep stosb` with rcx = 3 stops with rcx = 2 and rip unchanged). Kraken takes one step for the
   whole instruction, and the model c+1 steps (§3.1). The rep vectors therefore compare **final
   states only**: the runner steps until rip leaves the instruction (bounded by c+1 steps, and the

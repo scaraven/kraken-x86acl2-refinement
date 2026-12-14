@@ -234,7 +234,7 @@ forms are new predicates with `ix : Option AddrIndex` in a new batch.
   each, plus the import lines.
 - *Proofs.* The seven proofs are the address-size-32 proofs of stage E5 without the `67` prefix
   (`MovLoad32A`, `MovStore32A`, `XorMR64A`, `KR/Sim/Forms/Addr32/`) and the base+disp proofs of
-  `MovMI64/16/8` (`NarrowMem/MovMI.lean`) and `MovMI32` (`Programs3a20/MovMI32/Sim.lean`), with
+  `MovMI64/16/8` (`KrakenRefinement/Sim/Forms/NarrowMem/MovMI.lean`) and `MovMI32` (`Programs3a20/MovMI32/Sim.lean`), with
   the operand lemmas for either operand (`enc_ashape_ix`, `operand_ix`, stage B4) at Kraken's
   address `krAddrIx`. The `mov [m], imm` proofs reuse the existing model runs
   (`movmi64/16/8_exec_run`, `movmi32_exec_run`), which already take any prefix vector and any

@@ -1091,7 +1091,7 @@ pass-1 files):
   operand is never rip-relative, so the count does not matter: `effaddr_imm_irrel`). The
   encoder lemmas `enc_bop_mrAny32` … `forms_shxdAny32` are the pass-1 ones at `.W32`
   (`enc32.py`).
-- **Forms** (`RmwAny32/{Alu,Carry,Unary,Shift,ShiftN,Shxd}.lean`): the pass-1 proofs with the
+- **Forms** (`KrakenRefinement/Sim/Forms/RmwAny32/{Alu,Carry,Unary,Shift,ShiftN,Shxd}.lean`): the pass-1 proofs with the
   substitutions above (`sim32.py`, then `norip32.py` for the no-rip conjunct). The shift-double
   proof was edited by hand: E5's `decode_two32` (prefix word `pfA`) and `operand_any32` in place
   of `decode_two`/`operand_any`, and `shxd_op_factsA` for the mandatory prefix under `pfA`.
