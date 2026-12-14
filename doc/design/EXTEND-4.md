@@ -1156,7 +1156,8 @@ order and the same classes. The suites of S, P5 and P3 were rerun at head `33173
   I-201 (still not posted); the MOVMSKPD/S fix ACL2 master made (U1); I-160 (filed after the
   round, on 2026-12-11, as acl2/acl2#2127).
 - **Address size 16** is out everywhere (no Kraken encoding).
-- **Address size 32** is not proved for P3's 31 cells (about a day), P5's four memory cells,
+- **Address size 32** is not proved for P3's 31 cells (encodable, and the G-enc rows agree; about
+  a day), P5's four memory cells,
   `btc [m], r` (false, I-111), and the ymm stores with a `rip` base (no encoding).
 - **EVEX forms (P3):** `disp8*N` neither emitted nor intercepted; broadcast not in Kraken's syntax;
   no independent decoder reference (about half a day).

@@ -683,7 +683,7 @@ From the stages' not-done lists, with the estimate the stage gave and the round 
 | `xchg` r,r and `[m], r`, W8-W64 | 4 + 4 cells | S1 | about a day for r,r; LOCK not examined. Round 3 T1 (no LOCK assumption needed) |
 | `rorx shlx shrx sarx` with a memory source | 8 cells | S1 | about a day. Round 3 T2 |
 | `vmovaps`, `vmovdqa` | 10 cells | S1 | not started. Round 3 T2; the ymm stores (I-7) round 4 P4 |
-| `bts`/`btc` with a memory base, `btc` with a memory source | — | S3 | Round 3 T4 `btc [m], imm8`; `btc [m], r` round 4 P2; the others are not forms |
+| `bts`/`btc` with a memory base, `btc` with a memory source | — | S3 | Round 3 T4 `btc [m], imm8`; `btc [m], r` not in round 3 (I-110, I-111), round 4 P2 at address size 64; `bts [m]` and `btc r, [m]` are not forms (no Kraken AST, no x86 encoding) |
 | `shld`/`shrd` W16, register and memory | 4 + 4 cells | S4b, S6 | about a day. Round 3 T4 |
 | `movsx`/`movzx`, `mov` W8/W16 r,r, r,imm, r,[m], `cmovcc` W16, `bt` W16, `lea r16`, `push`/`pop` W16 | 4, 4, 2, 1, 2, 1, 2 cells | S6 | about half a day each. Round 3 T3 |
 | the 20 `Enc.encX` memory cells at address size 32 | 20 variants | S7 | about a day. Round 3 T2 |
