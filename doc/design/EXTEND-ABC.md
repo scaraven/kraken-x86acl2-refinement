@@ -30,10 +30,11 @@ and §10, the per-stage estimate table, the testing plan's per-family instructio
 proof-by-proof walkthroughs of the stage records (the lemma names are in the Lean files named).
 The full text is `git show 36d7519:doc/design/EXTEND-ABC.md` (on `origin/main`).
 
-Paths: `Sem` = `.lake/packages/Kraken/Kraken/X64/Semantics.lean`, `Syn` = `.../X64/Syntax.lean`
-(Kraken fork `6930e39c`); `Out/` = `vendor/x86isa/Out/`; `KR/` = `KrakenRefinement/`. "By reading"
-means that we compared the source text by hand and had no proof or test yet; every such claim
-became a proof obligation in the stage that owned the form (§5).
+Paths: `Sem` = `.lake/packages/Kraken/Kraken/X64/Semantics.lean`, `Syn` =
+`.lake/packages/Kraken/Kraken/X64/Syntax.lean` (Kraken fork `6930e39c`); `Out/` =
+`vendor/x86isa/Out/`; `KR/` = `KrakenRefinement/`. "By reading" means that we compared the source
+text by hand and had no proof or test yet; every such claim became a proof obligation in the stage
+that owned the form (§5).
 
 ## 0. Conclusions
 

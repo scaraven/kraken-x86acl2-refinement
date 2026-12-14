@@ -235,8 +235,8 @@ the repository, `old_xchg_guard_false`, derives `False` from pass 1's conjunct).
 - `shlx`/`sarx`/`shrx`/`rorx` with a memory source at 64 and 32 bits, 8 cells, every
   address-size-64 operand.
 
-**Alignment.** Kraken's aligned moves return `.gp_unaligned` on a misaligned address; the
-model's handlers (`Out/MoveVex.lean`) check nothing at `rflags.AC = 0` and complete (I-9).
+**Alignment.** Kraken's aligned moves return `.gp_unaligned` on a misaligned address; the model's
+handlers (`vendor/x86isa/Out/MoveVex.lean`) check nothing at `rflags.AC = 0` and complete (I-9).
 Kraken refusing a step the model takes is allowed by `RefinementFor`, so nothing is excluded.
 
 **Guard.** `upstreamOpB` narrowed by the 18 cells (`vexA_not_upstreamOp`); the six conjuncts of
