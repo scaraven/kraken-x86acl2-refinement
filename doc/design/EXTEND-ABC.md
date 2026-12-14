@@ -1007,8 +1007,9 @@ what the model does (§3.1 item 5).
 The 8 B-2 forms, option (i) of §3.3: `rol`/`ror`/`rcl`/`rcr` at W8/W16 with a literal count whose
 masked value `rotCount c` is at most 8, 8, 9, 9 / 16, 16, 17, 17; no `%cl` form. Witness
 `KR/Ext/Rot816Witness.lean` (`rcr bl, 2`, `ror r10w, 3`; the 29 bytes equal GNU `as`); the
-classifier rejects 14 neighbours. Deviations from §6 as in E3 (no G-enc row) and E2/E3 (no
-lockstep3 cells); the count restriction is recorded in the docstrings of `S_rot816` but not in
+classifier rejects 14 neighbours. Encoder unchanged. Deviations from §6 as in E3 (no G-enc row,
+G-enc not run; the substitute is the witness's 29 bytes) and E2/E3 (no lockstep3 directed cells,
+no mutation self-test for the family); the count restriction is recorded in the docstrings of `S_rot816` but not in
 `doc/evidence` (§2.3).
 - *The bound is exact.* `KR/Sim/Forms/Rot816/Excluded.lean` (`*_exact_iff`): the model's
   primitive equals Kraken's rotate on every operand iff `rotCount c ≤ b`; the all-ones operand
@@ -1017,7 +1018,8 @@ lockstep3 cells); the count restriction is recorded in the docstrings of `S_rot8
   model's whole step reaches the primitive with the unreduced count (read in
   `vendor/x86isa/Out/RotateAndShift.lean`; `test/c2-aluImm/RolI8Finding.lean` has it for `rol r8, 9`).
 - *rcl/rcr.* I-6 holds as predicted by reading: above 9 (17) the model is wrong on the CPU and
-  Kraken equals the CPU. OF at counts other than 1 is undefined on both sides; at count 1 the
+  Kraken equals the CPU. No new defect: every vector at an admitted count agrees, so no further
+  exclusion was needed. OF at counts other than 1 is undefined on both sides; at count 1 the
   formulas differ in shape and are proved equal.
 - *Measured.* 2,713 lines in 12 files (mostly generated; the row's 900-1,300 exceeded),
   0.4-3.9 CPU-s, at most 1.88 GB.
@@ -1038,8 +1040,8 @@ model's draw. No form excluded.
   `S_narrowRI`, so A-12 is complete.
 - *Measured.* 2,357 lines in 17 files, 0.4-2.3 CPU-s, at most 1.88 GB.
 - *Hardware.* `test/hw/narrow/`, 44 vectors over all 22 forms (`ah ch dh bh`, `sil dil bpl`
-  with empty REX, r8-r15, carries out of bit 7/15, AF edges); all agree (AF masked). No G-enc
-  row (`test/genc/Gen.lean:54` already draws these).
+  with empty REX, r8-r15, carries out of bit 7/15, AF edges); all agree (AF masked). Deviation
+  from §6: no G-enc row and G-enc not run (`test/genc/Gen.lean:54` already draws these).
 - *Encoder hint.* Only the default hint ran on hardware; the `swap` encodings (`02/03 …
   3A/3B`, `84/85` exchanged) are covered by the proof of `enc_bop_rr` only.
 
@@ -1079,6 +1081,8 @@ Landed (all under `Enc.encX`, proved, axioms `propext`, `Classical.choice`, `Quo
 - Witness (§2.3 (5)): `KR/Ext/SseWitness.lean`, `add rax, rbx; movaps xmm1, xmm2; movdqu xmm3,
   xmm1; ret`, a three-step run through `headline_extX`; no VEX form and no aligned memory form
   yet.
+- G-enc: no new rows; E9's mode-x rows already cover the four `x r,r` forms
+  (`test/genc/results-x.txt`, `movups/movaps/movdqu/movdqa x r,r`).
 - Hardware: `test/hw/sse/`, 48 cases (both opcodes, six register pairs), CPU (AVX-512F, all 512
   bits of zmm0-15) against Kraken executed; all 48 agree, the mutated expectation fails on all
   48. The model is not executed (it agrees by proof); only address size 64 is emitted.
@@ -1120,6 +1124,7 @@ Landed (all under `Enc.encX`, proved, standard axioms):
 - Witness (§2.3 (5)): `KR/Ext/VexWitness.lean`, `add rax, rbx; vmovdqu ymm1, ymm2; vzeroupper;
   ret` (`48 01 d8`, `c5 fe 6f ca`, `c5 f8 77`, `c3`): zmm2 = 2^200 + 7 gives zmm1 = 2^200 + 7
   after the move and 7 after `vzeroupper`.
+- The encoder is unchanged, so there are no new G-enc rows.
 - Hardware: `test/hw/vex/`, 82 distinct encodings of the 100 combinations (33 `c5`, 49 `c4`),
   82 of 82 agree, CPU (AMD EPYC 9254, AVX-512F) against Kraken executed; the legacy-SSE
   self-test differs on all 82. Model not executed.
@@ -1140,6 +1145,7 @@ Landed (standard axioms):
 - `S_C := False ∨ S_vex ∨ S_vexPadd ∨ S_mulx`; the proofs of `not_extX_ymm_store` and
   `extXVB_sound`, which named disjuncts by position, were rewritten (statements unchanged).
   Program check `KR/Ext/VexCWitness.lean` (`ProgIn`, `Encodable`; no Kraken run stepped).
+- The encoder is unchanged, so there are no new G-enc rows.
 - Hardware (AMD EPYC 9254): `vpaddd`, 56 distinct encodings, 56 agree (CPU, Kraken executed,
   Python restatement); self-test differs on all 56. `mulx`, 140 cases, 140 agree; the self-test
   (halves exchanged) differs on 94 and agrees on the 46 where exchanging changes nothing. The
@@ -1163,6 +1169,7 @@ ymm1, ymm2; movaps xmm3, [rsi]; movdqa [rsi], xmm1; ret`, a four-step run with s
 bytes at the aligned 0x600000, neither memory step `False`. The proof (not statement) of
 `not_extX_ymm_store` and the list `Ext.extXB_rejects` were adjusted; `KR/Ext/SetX.lean`'s stale
 docstring was rewritten in the final pass.
+- Encoder: unchanged (`Enc.sseMove` already emitted the memory forms), so no G-enc rows.
 - Hardware: `test/hw/sse/mem/`, 384 cases (4 mnemonics × load/store × xmm3/xmm9 × eight
   addressing forms × offsets 0, 4, 8), CPU (AMD EPYC 9254), Kraken executed and the model
   (`runModel 1`): 256 agree on all three; the 128 misaligned `movaps`/`movdqa` cases are CPU #GP
