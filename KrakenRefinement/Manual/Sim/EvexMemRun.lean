@@ -251,15 +251,16 @@ theorem store_bytes_runW {σ : XState} (h : UserMode64 σ) {r : BitVec 64}
 /-! ## The handler on the EVEX forms -/
 
 /-- `execMemM` of an EVEX `vmovdqu32` (`u`) or `vmovdqa32` load under `UserMode64`: `4·KL` bytes
-at the model's effective address `ea`, a canonical range (aligned to the access size for
+at the effective address `ea` (`evexEA` of the model's `ea0`), a canonical range (aligned to the access size for
 `vmovdqa32`), their values `f`. -/
 theorem execMemM_run_evexLoad {σ : XState} (hU : UserMode64 σ) {pc : BitVec 64}
     (hrip : σ.regs.get? .rip = some pc) {Z : Vector (BitVec 512) 32}
     (hz : σ.regs.get? .zmms = some Z) (m : MemDec) {u : Bool}
     (hop : m.op = if u then .vmovdqu32 false else .vmovdqa32 false)
-    (hKL : m.KL = 4 ∨ m.KL = 8 ∨ m.KL = 16) (h0 : m.immLen = 0) {n : Nat} {ea : BitVec 64}
+    (hKL : m.KL = 4 ∨ m.KL = 8 ∨ m.KL = 16) (h0 : m.immLen = 0) {n : Nat} {ea0 ea : BitVec 64}
     (hea : (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 m.M).setWidth 48) m.rex
-      (rmOf m.modrm) (modOf m.modrm) m.sib 0#3).run σ = .ok (ea, (n : Int)) σ)
+      (rmOf m.modrm) (modOf m.modrm) m.sib 0#3).run σ = .ok (ea0, (n : Int)) σ)
+    (hN : (evexEA pc m ea0).run σ = .ok ea σ)
     (hlen : m.M + n ≤ 15) (hcn : Canonical (pc + BitVec.ofNat 64 (m.M + n)))
     (hal : u = false → ea.toNat % (4 * m.KL) = 0)
     (hcea : ∀ k < 4 * m.KL, Canonical (ea + BitVec.ofNat 64 k)) (f : Nat → BitVec 8)
@@ -278,23 +279,24 @@ theorem execMemM_run_evexLoad {σ : XState} (hU : UserMode64 σ) {pc : BitVec 64
     hop]
   cases u with
   | true =>
-    simp only [↓reduceIte, run_bind, load_bytes_runW hU hrip _ hn false (fun h => by cases h)
+    simp only [↓reduceIte, run_bind, hN, load_bytes_runW hU hrip _ hn false (fun h => by cases h)
       hcea f hmem _ (seg_ok _), readReg_run hz, writeReg_run]
     rfl
   | false =>
-    simp only [Bool.false_eq_true, ↓reduceIte, run_bind, load_bytes_runW hU hrip _ hn true
+    simp only [Bool.false_eq_true, ↓reduceIte, run_bind, hN, load_bytes_runW hU hrip _ hn true
       (fun _ => hal rfl) hcea f hmem _ (seg_ok _), readReg_run hz, writeReg_run]
     rfl
 
 /-- `execMemM` of an EVEX `vmovdqu32` (`u`) or `vmovdqa32` store under `UserMode64`: the low
-`4·KL` bytes of the register stored at the model's effective address `ea`. -/
+`4·KL` bytes of the register stored at the effective address `ea` (`evexEA` of the model's `ea0`). -/
 theorem execMemM_run_evexStore {σ : XState} (hU : UserMode64 σ) {pc : BitVec 64}
     (hrip : σ.regs.get? .rip = some pc) {Z : Vector (BitVec 512) 32}
     (hz : σ.regs.get? .zmms = some Z) (m : MemDec) {u : Bool}
     (hop : m.op = if u then .vmovdqu32 true else .vmovdqa32 true)
-    (hKL : m.KL = 4 ∨ m.KL = 8 ∨ m.KL = 16) (h0 : m.immLen = 0) {n : Nat} {ea : BitVec 64}
+    (hKL : m.KL = 4 ∨ m.KL = 8 ∨ m.KL = 16) (h0 : m.immLen = 0) {n : Nat} {ea0 ea : BitVec 64}
     (hea : (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 m.M).setWidth 48) m.rex
-      (rmOf m.modrm) (modOf m.modrm) m.sib 0#3).run σ = .ok (ea, (n : Int)) σ)
+      (rmOf m.modrm) (modOf m.modrm) m.sib 0#3).run σ = .ok (ea0, (n : Int)) σ)
+    (hN : (evexEA pc m ea0).run σ = .ok ea σ)
     (hlen : m.M + n ≤ 15) (hcn : Canonical (pc + BitVec.ofNat 64 (m.M + n)))
     (hal : u = false → ea.toNat % (4 * m.KL) = 0)
     (hcea : ∀ k < 4 * m.KL, Canonical (ea + BitVec.ofNat 64 k)) :
@@ -312,11 +314,11 @@ theorem execMemM_run_evexStore {σ : XState} (hU : UserMode64 σ) {pc : BitVec 6
     hop]
   cases u with
   | true =>
-    simp only [↓reduceIte, run_bind, readReg_run hz, store_bytes_runW hU hrip _ hn false
+    simp only [↓reduceIte, run_bind, hN, readReg_run hz, store_bytes_runW hU hrip _ hn false
       (fun h => by cases h) hcea _ (seg_ok _), writeReg_run]
     rfl
   | false =>
-    simp only [Bool.false_eq_true, ↓reduceIte, run_bind, readReg_run hz, store_bytes_runW hU hrip
+    simp only [Bool.false_eq_true, ↓reduceIte, run_bind, hN, readReg_run hz, store_bytes_runW hU hrip
       _ hn true (fun _ => hal rfl) hcea _ (seg_ok _), writeReg_run]
     rfl
 

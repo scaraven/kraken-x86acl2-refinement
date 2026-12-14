@@ -15,7 +15,8 @@ import KrakenRefinement.Statement.Defs
 2. the effective address and the displacement length: the model's `x86_effective_addr` in 64-bit
    mode without an address-size override (`p4 = false`), on the ModRM and SIB bytes and the
    displacement at `pc + M`; for a `rip`-relative operand the model adds the displacement to the
-   end of the instruction, `pc + M + 4 + immLen`;
+   end of the instruction, `pc + M + 4 + immLen`; for the EVEX forms with ModRM.mod = 01 the
+   8-bit displacement is scaled (`disp8*N`, `evexEA` below);
 3. the instruction length `M + disp + immLen`: #GP if above 15 (SDM Vol. 2A §2.3.11), #GP if the
    next `rip` is not canonical (the check `interceptM` makes for the register forms); the
    immediate byte, if any, is fetched after the displacement with the model's `rme08`;
@@ -91,6 +92,22 @@ def memOpResult (op : MOp) (Z : Vector (BitVec 512) 32) (reg : BitVec 5) (src : 
 
 variable [SailChoice]
 
+/-- The effective address of an EVEX memory form from the model's address `ea`. The model's
+`x86_effective_addr` adds the 8-bit displacement of ModRM.mod = 01 sign-extended but unscaled;
+EVEX scales it (SDM Vol. 2A §2.7.5, "compressed displacement": the displacement is
+`disp8·N`), and for the forms decoded here (full vector, no broadcast: Tuple Type Full Mem for
+`VMOVDQU32`/`VMOVDQA32`, Full with EVEX.b = 0 for `VPRORD`, `VPSRLD` by an immediate and
+`VPTERNLOGD`; §2.7.5, the tables "EVEX DISP8*N for Instructions Not Affected by Embedded
+Broadcast" and "... Affected by Embedded Broadcast") N is the vector length in bytes, `4·KL`. So with
+mod = 01 the displacement byte at `pc + M` is read (the model's `rme08`, as for the immediate) and
+`(N - 1)·disp8` added; with any other mod the address is `ea`. -/
+def evexEA (pc : BitVec 64) (m : MemDec) (ea : BitVec 64) : SailM (BitVec 64) :=
+  if modOf m.modrm = 1 then do
+    let d ← rme08 .Mode_64bit (Sail.BitVec.signExtend ((pc + BitVec.ofNat 64 m.M).setWidth 48) 64)
+      1 ":X"
+    pure (ea + BitVec.ofNat 64 (4 * m.KL - 1) * d.signExtend 64)
+  else pure ea
+
 /-- Execute the intercepted memory form `m` that starts at `pc` (module docstring). -/
 def execMemM (pc : BitVec 64) (m : MemDec) : SailM Unit := do
   let cr ← readReg Register.ctrs
@@ -127,31 +144,38 @@ def execMemM (pc : BitVec 64) (m : MemDec) : SailM Unit := do
     let Z ← readReg Register.zmms
     store_bytes_to_ea .Mode_64bit 8 4 ea none seg ((zmmAt Z m.reg).extractLsb' 0 32) ac false
   | .vmovdqu32 false => do
+    let ea ← evexEA pc m ea
     let v ← load_bytes_from_ea .Mode_64bit 8 (4 * m.KL) ea none seg ":R" ac false
     let Z ← readReg Register.zmms
     writeReg Register.zmms (setZero Z m.reg v)
   | .vmovdqa32 false => do
+    let ea ← evexEA pc m ea
     let v ← load_bytes_from_ea .Mode_64bit 8 (4 * m.KL) ea none seg ":R" true false
     let Z ← readReg Register.zmms
     writeReg Register.zmms (setZero Z m.reg v)
   | .vmovdqu32 true => do
+    let ea ← evexEA pc m ea
     let Z ← readReg Register.zmms
     store_bytes_to_ea .Mode_64bit 8 (4 * m.KL) ea none seg
       ((zmmAt Z m.reg).extractLsb' 0 (8 * (4 * m.KL))) ac false
   | .vmovdqa32 true => do
+    let ea ← evexEA pc m ea
     let Z ← readReg Register.zmms
     store_bytes_to_ea .Mode_64bit 8 (4 * m.KL) ea none seg
       ((zmmAt Z m.reg).extractLsb' 0 (8 * (4 * m.KL))) true false
   -- stage P3, pass 3: no alignment requirement (Exceptions Type E4, #AC as for `VMOVDQU32`)
   | .vprord => do
+    let ea ← evexEA pc m ea
     let v ← load_bytes_from_ea .Mode_64bit 8 (4 * m.KL) ea none seg ":R" ac false
     let Z ← readReg Register.zmms
     writeReg Register.zmms (setZero Z m.vvvv (prordImm m.KL (v.setWidth (32 * m.KL)) imm))
   | .vpsrld => do
+    let ea ← evexEA pc m ea
     let v ← load_bytes_from_ea .Mode_64bit 8 (4 * m.KL) ea none seg ":R" ac false
     let Z ← readReg Register.zmms
     writeReg Register.zmms (setZero Z m.vvvv (psrldImm m.KL (v.setWidth (32 * m.KL)) imm))
   | .vpternlogd => do
+    let ea ← evexEA pc m ea
     let v ← load_bytes_from_ea .Mode_64bit 8 (4 * m.KL) ea none seg ":R" ac false
     let Z ← readReg Register.zmms
     writeReg Register.zmms (setZero Z m.reg (pternlogd m.KL

@@ -665,3 +665,4 @@ import KrakenRefinement.Ext.VexStoreYAWitness
 import KrakenRefinement.Manual.WitnessMem
 import KrakenRefinement.Manual.WitnessEvexMem
 import KrakenRefinement.Manual.WitnessEvexMemI
+import KrakenRefinement.Manual.WitnessDisp8N

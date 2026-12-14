@@ -34,11 +34,11 @@ L'L ≠ 11 (pages `MOVDQU,VMOVDQU8/16/32/64` and `MOVDQA,VMOVDQA32/64`):
 * `EVEX.{128,256,512}.F3.0F.W0 7F /r`  `VMOVDQU32 m128/m256/m512, xmm1/ymm1/zmm1`
 * `EVEX.{128,256,512}.66.0F.W0 6F /r`  `VMOVDQA32 xmm1/ymm1/zmm1, m128/m256/m512`
 * `EVEX.{128,256,512}.66.0F.W0 7F /r`  `VMOVDQA32 m128/m256/m512, xmm1/ymm1/zmm1`
-ModRM.mod = 01 is not intercepted: EVEX scales its 8-bit displacement by the access size
-(`disp8*N`, §2.7.5; N is the vector length in bytes for these forms), which the model's
-`x86_effective_addr` does not do; the encoder never emits it (`Enc.evexMemForms`). The register
-number of ModRM.reg is extended by EVEX.R̄ and R̄' (0-31); EVEX.X̄ and B̄ extend the index and
-base (the REX-layout byte below).
+ModRM.mod = 00, 01 or 10. With mod = 01 EVEX scales the 8-bit displacement by N (`disp8*N`,
+§2.7.5; for these full-vector forms without broadcast N is the vector length in bytes, `4·KL`);
+`execMemM` applies the scale (`evexEA`), since the model's `x86_effective_addr` does not. The
+register number of ModRM.reg is extended by EVEX.R̄ and R̄' (0-31); EVEX.X̄ and B̄ extend the index
+and base (the REX-layout byte below).
 
 EVEX with an immediate (stage P3, pass 3; pages `VPRORD/VPRORVD/VPRORQ/VPRORVQ`,
 `PSRLW/PSRLD/PSRLQ`, `VPTERNLOGD/VPTERNLOGQ`), the same fields except: pp `66`, W0, the register
@@ -146,8 +146,8 @@ def decodeVexMem (b : Nat → Option (BitVec 8)) : Option MemDec := do
       (b2.extractLsb' 3 4) (b2.extractLsb' 0 2) 3
   else none
 
-/-- EVEX memory form (stage P3, pass 2): `62 P0 P1 P2 opcode modrm [sib]` at byte 0, mod = 00 or
-10 (module docstring). -/
+/-- EVEX memory form (stage P3, pass 2): `62 P0 P1 P2 opcode modrm [sib]` at byte 0, mod ≠ 11
+(module docstring). -/
 def decodeEvexMem (b : Nat → Option (BitVec 8)) : Option MemDec := do
   guard ((← b 0) = 0x62)
   let P0 ← b 1
@@ -155,7 +155,7 @@ def decodeEvexMem (b : Nat → Option (BitVec 8)) : Option MemDec := do
   let P2 ← b 3
   let opc ← b 4
   let m ← b 5
-  guard (modOf m != 3 && modOf m != 1)
+  guard (modOf m != 3)
   -- P0[3:2] = 00, map 0F, P1[2] = 1, z = 0, b = 0, aaa = 000, L'L ≠ 11
   guard (P0.extractLsb' 2 2 = 0 && P0.extractLsb' 0 2 = 1 && P1.getLsbD 2 && !P2.getLsbD 7 &&
     !P2.getLsbD 4 && P2.extractLsb' 0 3 = 0 && P2.extractLsb' 5 2 != 3)
@@ -176,7 +176,7 @@ def decodeEvexMem (b : Nat → Option (BitVec 8)) : Option MemDec := do
   | _, _ => none
 
 /-- EVEX memory form with an immediate (stage P3, pass 3): `62 P0 P1 P2 opcode modrm [sib]` at
-byte 0, mod = 00 or 10, pp `66`, W0, the register `V̄'vvvv` free (module docstring). -/
+byte 0, mod ≠ 11, pp `66`, W0, the register `V̄'vvvv` free (module docstring). -/
 def decodeEvexMemI (b : Nat → Option (BitVec 8)) : Option MemDec := do
   guard ((← b 0) = 0x62)
   let P0 ← b 1
@@ -184,7 +184,7 @@ def decodeEvexMemI (b : Nat → Option (BitVec 8)) : Option MemDec := do
   let P2 ← b 3
   let opc ← b 4
   let m ← b 5
-  guard (modOf m != 3 && modOf m != 1)
+  guard (modOf m != 3)
   -- P0[3:2] = 00, P1[2] = 1, z = 0, b = 0, aaa = 000, L'L ≠ 11, W0, pp = 66
   guard (P0.extractLsb' 2 2 = 0 && P1.getLsbD 2 && !P2.getLsbD 7 && !P2.getLsbD 4 &&
     P2.extractLsb' 0 3 = 0 && P2.extractLsb' 5 2 != 3 && !P1.getLsbD 7 && P1.extractLsb' 0 2 = 1)

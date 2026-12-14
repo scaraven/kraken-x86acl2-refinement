@@ -7,14 +7,15 @@ import KrakenRefinement.Manual.Sim.EvexMem
 `vprord xmm1, m, imm8` (`EVEX.66.0F.W0 72 /0 ib`), `vpsrld xmm1, m, imm8` (`72 /2 ib`) and
 `vpternlogd xmm1, xmm2, m, imm8` (`EVEX.66.0F3A.W0 25 /r ib`) at 128, 256 and 512 bits, every
 register 0-31, any address-size-64 memory operand, under `Enc.encX` (9 cells):
-* the encoder's bytes (`encX_evexArith`): `Enc.evexMemHeadV`, stage S7's operand bytes, a 32-bit
-  displacement after every base register, the immediate byte;
+* the encoder's bytes (`encX_evexArith`): `Enc.evexMemHeadV`, stage S7's operand bytes or, after a
+  base register, the compressed displacement `disp8*N` (`NShape`), the immediate byte;
 * Kraken: `loadAvx` at the width without the alignment check, then the operation on the loaded
   value (and, for `vpternlogd`, the destination and the first source), the destination written
   zero-extended (`evexArith_instrEffect`);
 * the model fails, `decodeM` finds no register form, `decodeMemM` the memory form
   (`evexMemI_intercept`);
-* `execMemM` loads the bytes at the model's effective address and applies the SDM function
+* `execMemM` loads the bytes at the model's effective address (scaled by `evexEA` for `disp8*N`)
+  and applies the SDM function
   (`execMemM_run_evexArith`); Kraken's functions are the SDM's (`prord_eq`, `psrld_eq`,
   `ternaryLogic_eq_pternlogd`, stage U2).
 -/
@@ -70,15 +71,14 @@ def arithMOp : ArithK → MOp | .prord => .vprord | .psrld => .vpsrld | .tern =>
 theorem encX_evexArith (o : ArithK) (w : AvxWidth) {L : Labels} {c : EncCtx Enc.encX.Hint}
     {a b : RegMm} {mA : AddrExpr} {e : ConstExpr} {bs : List UInt8}
     (he : Enc.encX.encode L c (.avx .W64 w (evexArithOp o w a b mA e)) = some bs) :
-    AOk mA ∧ GShape L c.addr (Enc.evexMemHeadV (arithMap o) 1 (Enc.evexLL w) (arithOpc o)
-      (arithReg o a) (arithV o a b) (ixX mA.idx) (baseB mA)) (arithReg o a) mA
-      (Enc.leBytes (Narrow.immV L c.addr bs e) 1) bs ∧
-      ∃ md rm, md ≠ 1 ∧ md < 4 ∧ bs[5]? = some (Enc.modrm md (arithReg o a) rm) := by
+    AOk mA ∧ NShape L c.addr (Enc.evexMemHeadV (arithMap o) 1 (Enc.evexLL w) (arithOpc o)
+      (arithReg o a) (arithV o a b) (ixX mA.idx) (baseB mA)) (arithReg o a) w.bytes mA
+      (Enc.leBytes (Narrow.immV L c.addr bs e) 1) bs := by
   have he' := encX_avx he
   match o with
-  | .prord => cases w <;> exact enc_evexMemLI he'
-  | .psrld => cases w <;> exact enc_evexMemLI he'
-  | .tern => cases w <;> exact enc_evexMemLI he'
+  | .prord => cases w <;> exact enc_evexMemNI he'
+  | .psrld => cases w <;> exact enc_evexMemNI he'
+  | .tern => cases w <;> exact enc_evexMemNI he'
 
 theorem arithForm (o : ArithK) (a : RegMm) :
     (arithMap o = 1 ∧ arithOpc o = 0x72 ∧ arithReg o a = 0 ∧ arithMOp o = .vprord) ∨
@@ -137,15 +137,16 @@ def arithMemResult (m : MemDec) (Z : Vector (BitVec 512) 32) (v : BitVec (8 * (4
 
 variable [SailChoice] in
 /-- `execMemM` of an EVEX `vprord`/`vpsrld`/`vpternlogd` memory form under `UserMode64`: `4·KL`
-bytes at the model's effective address `ea` (no alignment check), their values `f`, the immediate
-byte `ib` after the displacement. -/
+bytes at the effective address `ea` (`evexEA` of the model's `ea0`; no alignment check), their
+values `f`, the immediate byte `ib` after the displacement. -/
 theorem execMemM_run_evexArith {σ : XState} (hU : UserMode64 σ) {pc : BitVec 64}
     (hrip : σ.regs.get? .rip = some pc) {Z : Vector (BitVec 512) 32}
     (hz : σ.regs.get? .zmms = some Z) (m : MemDec)
     (hop : m.op = .vprord ∨ m.op = .vpsrld ∨ m.op = .vpternlogd)
-    (hKL : m.KL = 4 ∨ m.KL = 8 ∨ m.KL = 16) (h1 : m.immLen = 1) {n : Nat} {ea : BitVec 64}
+    (hKL : m.KL = 4 ∨ m.KL = 8 ∨ m.KL = 16) (h1 : m.immLen = 1) {n : Nat} {ea0 ea : BitVec 64}
     (hea : (x86_effective_addr .Mode_64bit false ((pc + BitVec.ofNat 64 m.M).setWidth 48) m.rex
-      (rmOf m.modrm) (modOf m.modrm) m.sib 1#3).run σ = .ok (ea, (n : Int)) σ)
+      (rmOf m.modrm) (modOf m.modrm) m.sib 1#3).run σ = .ok (ea0, (n : Int)) σ)
+    (hN : (evexEA pc m ea0).run σ = .ok ea σ)
     (hlen : m.M + n + 1 ≤ 15) (hcn : Canonical (pc + BitVec.ofNat 64 (m.M + n + 1)))
     {ib : BitVec 8} (hib : σ.mem[memKey (pc + BitVec.ofNat 64 (m.M + n))]? = some ib)
     (hcea : ∀ k < 4 * m.KL, Canonical (ea + BitVec.ofNat 64 k)) (f : Nat → BitVec 8)
@@ -161,7 +162,7 @@ theorem execMemM_run_evexArith {σ : XState} (hU : UserMode64 σ) {pc : BitVec 6
     ↓reduceIte, hea, Int.toNat_natCast, h15, decide_eq_true hcn, rme08_fetch_run hU hrip _ hib,
     hseg, alignment_checking_enabled_p_run hU]
   rcases hop with h | h | h <;>
-  simp only [h, arithMemResult, run_bind, load_bytes_runW hU hrip _ hn false (fun h => by cases h)
+  simp only [h, arithMemResult, run_bind, hN, load_bytes_runW hU hrip _ hn false (fun h => by cases h)
     hcea f hmem _ (seg_ok _), readReg_run hz, writeReg_run] <;> rfl
 
 /-! ## The cells -/
@@ -194,10 +195,10 @@ theorem instrSimM_evexArithM (o : ArithK) (w : AvxWidth) : InstrSimForM Enc.encX
   intro _ _ hints k i s σ Q hk hS _ hpc he hR hstep
   obtain ⟨a, b, mA, e, rfl⟩ := hS
   obtain ⟨bs, hbs, hlen, hbytes, hcan⟩ := fetch hk hpc he hR
-  obtain ⟨hok, hsh, hmd⟩ := encX_evexArith o w hbs
-  obtain ⟨m, n, hxn, hi, him, hop, hKL, h1, hreg, hvv, hMn, h15, hib, hea⟩ :=
+  obtain ⟨hok, hsh⟩ := encX_evexArith o w hbs
+  obtain ⟨m, n, ea0, hxn, hi, him, hop, hKL, h1, hreg, hvv, hMn, h15, hib, hea, hN⟩ :=
     evexMemI_intercept hR hbytes hcan (by rw [hpc]; rfl) (arithReg_lt o a) (arithV_lt o a b)
-      (evexLL_lt w) (arithForm o a) hok hsh hmd
+      (evexLL_lt w) (arithForm o a) (evexLL_bytes w) hok hsh
   rw [evexArith_instrEffect] at hstep
   obtain ⟨-, bs1, hl1, hQ, hC⟩ := loadAvxW_all hstep
   rw [show rngOf k = ⟨Host.addrOf k, Host.addrOf k + Int64.ofNat bs.length⟩ by rw [hlen]] at hl1
@@ -205,7 +206,7 @@ theorem instrSimM_evexArithM (o : ArithK) (w : AvxWidth) : InstrSimForM Enc.encX
   have hnb : 4 * m.KL = w.bytes := by rw [hKL]; cases w <;> rfl
   have hKL' : m.KL = 4 ∨ m.KL = 8 ∨ m.KL = 16 := by rw [hKL]; cases w <;> simp [Enc.evexLL]
   have hrun := execMemM_run_evexArith hR.mode hR.pc.1 hR.regs.2 m
-    (hop ▸ arithMOp_cases o) hKL' h1 hea (by omega) (by rw [hMn]; exact hcan _ (Nat.le_refl _))
+    (hop ▸ arithMOp_cases o) hKL' h1 hea hN (by omega) (by rw [hMn]; exact hcan _ (Nat.le_refl _))
     hib (by rw [hnb]; exact hcw) (fun j => (bs1[j]?.getD 0).toBitVec) (by rw [hnb]; exact hmb)
   have hx2 := xstepM_manualMem hxn hi him hrun
   have himm : BitVec.ofInt 8 (Narrow.immV inferInstance (ctxAt Enc.encX hints k).addr bs e) =

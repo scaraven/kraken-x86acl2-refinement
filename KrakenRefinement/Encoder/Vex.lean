@@ -190,10 +190,64 @@ def evexMemHead (map pp LL : Nat) (opc : UInt8) (reg : Nat) (x b : Bool) : List 
       map),
     UInt8.ofNat (15 * 8 + 4 + pp), UInt8.ofNat (LL * 0x20 + 8), opc]
 
+/-- The compressed displacement of EVEX (`disp8*N`, SDM Vol. 2A §2.7.5): with ModRM.mod = 01 the
+displacement byte `c` stands for `N·c`. One candidate `(1, pieces)` per byte value
+`c ∈ [-128, 127]`: a zero-length check that the displacement (at address size `aw`, as
+`dispVal` takes it) is `N·c`, then the byte `c`. At most one candidate fits. -/
+def disp8N (N : Nat) (aw : Width) (e : ConstExpr) : List (Nat × List Piece) :=
+  (List.range 256).map fun (j : Nat) =>
+    let c : Int := (j : Int) - 128
+    (1, Piece.num e 0 (fun v => dispVal aw v == (N : Int) * c) :: lits (leBytes c 1))
+
+/-- `dispCands` with the 8-bit form replaced by `disp8N`: no displacement (`mod = 00`, base not
+`rbp`/`r13`, displacement 0), then `disp8*N`, then a 32-bit displacement. -/
+def dispCandsN (N : Nat) (aw : Width) (h : Choice) (zeroOk : Bool) (e : ConstExpr) :
+    List (Nat × List Piece) :=
+  let d0 := (0, [Piece.num e 0 (dispVal aw · == 0)])
+  let d32 := (2, [Piece.num e 4 (dispFits aw 32)])
+  match h with
+  | .auto => (if zeroOk then [d0] else []) ++ disp8N N aw e ++ [d32]
+  | .short => disp8N N aw e
+  | .long => [d32]
+
+/-- `memMod` for an EVEX instruction whose memory operand has `disp8*N` scale `N`: the same
+operand bytes, except that after a base register the candidate displacements are `dispCandsN`
+(no `rip` or base-less form has an 8-bit displacement). -/
+def memModN (N : Nat) (aw : Width) (h : Choice) (a : AddrExpr) : Option Mod := do
+  let addrPre ← match aw with
+    | .W64 => some []
+    | .W32 => some [0x67]
+    | _ => none
+  let idx ← match a.idx with
+    | none => some none
+    | some ⟨r, s⟩ => if r = .rsp then none else some (some (regNum r, scaleBits s))
+  let x := match idx with | some (i, _) => decide (8 ≤ i) | none => false
+  match a.base with
+  | some .rip =>
+    if idx.isSome || aw != .W64 then none else
+    some { addrPre, body := fun reg => [.lit (modrm 0 reg 5) :: [.num a.disp 4 (inS 32)]] }
+  | none =>
+    let sib := match idx with
+      | some (i, s) => UInt8.ofNat (s * 64 + (i % 8) * 8 + 5)
+      | none => UInt8.ofNat (4 * 8 + 5)
+    some { x, addrPre,
+           body := fun reg => [[.lit (modrm 0 reg 4), .lit sib, .num a.disp 4 (dispFits aw 32)]] }
+  | some (.reg b) =>
+    let bn := regNum b
+    let needSib := idx.isSome || bn % 8 == 4
+    let sib : List Piece := if needSib then
+        match idx with
+        | some (i, s) => [.lit (UInt8.ofNat (s * 64 + (i % 8) * 8 + bn % 8))]
+        | none => [.lit (UInt8.ofNat (4 * 8 + bn % 8))]
+      else []
+    let rm := if needSib then 4 else bn % 8
+    some { x, b := decide (8 ≤ bn), addrPre,
+           body := fun reg => (dispCandsN N aw h (bn % 8 != 5) a.disp).map fun (md, d) =>
+             .lit (modrm md reg rm) :: sib ++ d }
+
 /-- Stage P3: candidate forms of `EVEX opc /r` with `reg` in ModRM.reg and the memory operand
-`m`. The callers pass `memMod aw .long _`, so a base register always takes a 32-bit displacement:
-the encoder never emits ModRM.mod = 01, whose 8-bit displacement EVEX scales (`disp8*N`, SDM
-Vol. 2A §2.7.5). -/
+`m`. The callers pass `memModN w.bytes aw h.1.disp _` (`disp8*N` with `N` the access size in
+bytes; the hint's `disp` chooses among no displacement, `disp8*N` and `disp32` as for `memMod`). -/
 def evexMemForms (map pp LL : Nat) (opc : UInt8) (reg : Nat) (m : Mod) : List (List Piece) :=
   (m.body reg).map fun body => lits (m.addrPre ++ evexMemHead map pp LL opc reg m.x m.b) ++ body
 
@@ -209,7 +263,7 @@ def evexMemHeadV (map pp LL : Nat) (opc : UInt8) (reg vvvv : Nat) (x b : Bool) :
 
 /-- Stage P3, pass 3: candidate forms of `EVEX opc /r ib` with `reg` in ModRM.reg, `vvvv` in
 `EVEX.V̄'vvvv`, the memory operand `m` and the immediate `i`; as for `evexMemForms`, the callers
-pass `memMod aw .long _` (no `disp8*N`). -/
+pass `memModN w.bytes aw h.1.disp _`. -/
 def evexMemFormsI (map pp LL : Nat) (opc : UInt8) (reg vvvv : Nat) (m : Mod) (i : ConstExpr) :
     List (List Piece) :=
   (m.body reg).map fun body =>
@@ -282,7 +336,7 @@ def u2Forms {w} (aw : Width) (h : HintX) : AvxOperation w → Option (List (List
         [[imm8 i]])
     -- stage P3, pass 3: memory source, EVEX at every width (`EVEX.66.0f.W0 72 /2 ib`)
     | _, .avx a, .mem m => do
-      some (evexMemFormsI 1 1 (evexLL w) 0x72 2 (vecNum32 a) (← memMod aw .long m) i)
+      some (evexMemFormsI 1 1 (evexLL w) 0x72 2 (vecNum32 a) (← memModN w.bytes aw h.1.disp m) i)
     | _, _, _ => none
   | .vmovdqu32 d s => evexMov 2 d s
   | .vmovdqa32 d s => evexMov 1 d s
@@ -291,14 +345,14 @@ def u2Forms {w} (aw : Width) (h : HintX) : AvxOperation w → Option (List (List
       some [lits (evexRR 1 1 (evexLL w) 0x72 0 (vecNum32 b) (vecNum32 a)) ++ [imm8 i]]
     -- stage P3, pass 3: memory source (`EVEX.66.0f.W0 72 /0 ib`)
     | .avx a, .mem m => do
-      some (evexMemFormsI 1 1 (evexLL w) 0x72 0 (vecNum32 a) (← memMod aw .long m) i)
+      some (evexMemFormsI 1 1 (evexLL w) 0x72 0 (vecNum32 a) (← memModN w.bytes aw h.1.disp m) i)
     | _, _ => none
   | .vpternlogd d b c i => match d, b, c with
     | .avx x, .avx y, .avx z =>
       some [lits (evexRR 3 1 (evexLL w) 0x25 (vecNum32 x) (vecNum32 z) (vecNum32 y)) ++ [imm8 i]]
     -- stage P3, pass 3: memory third source (`EVEX.66.0f3a.W0 25 /r ib`)
     | .avx x, .avx y, .mem m => do
-      some (evexMemFormsI 3 1 (evexLL w) 0x25 (vecNum32 x) (vecNum32 y) (← memMod aw .long m) i)
+      some (evexMemFormsI 3 1 (evexLL w) 0x25 (vecNum32 x) (vecNum32 y) (← memModN w.bytes aw h.1.disp m) i)
     | _, _, _ => none
   | _ => none
 where
@@ -309,12 +363,12 @@ where
     | .avx a, .avx b =>
       if h.1.swap then some [lits (evexRR 1 pp (evexLL w) 0x7f (vecNum32 b) (vecNum32 a) 0)]
       else some [lits (evexRR 1 pp (evexLL w) 0x6f (vecNum32 a) (vecNum32 b) 0)]
-    -- stage P3: the load (`6f`) and store (`7f`) forms, always with a 32-bit displacement after a
-    -- base register (`evexMemForms`)
+    -- stage P3: the load (`6f`) and store (`7f`) forms (`evexMemForms`, `disp8*N` with N = the
+    -- vector length in bytes)
     | .avx a, .mem m => do
-      some (evexMemForms 1 pp (evexLL w) 0x6f (vecNum32 a) (← memMod aw .long m))
+      some (evexMemForms 1 pp (evexLL w) 0x6f (vecNum32 a) (← memModN w.bytes aw h.1.disp m))
     | .mem m, .avx b => do
-      some (evexMemForms 1 pp (evexLL w) 0x7f (vecNum32 b) (← memMod aw .long m))
+      some (evexMemForms 1 pp (evexLL w) 0x7f (vecNum32 b) (← memModN w.bytes aw h.1.disp m))
     | _, _ => none
 
 /-- Candidate forms of the `.avx` operations this encoder covers. -/

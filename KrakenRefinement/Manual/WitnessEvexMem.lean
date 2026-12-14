@@ -8,8 +8,9 @@ semantics
   of `vprord`, `vpsrld` and `vpternlogd`, and rejects their address-size-32 neighbours;
 * `emProg`: `vmovdqu32 xmm17, [rsi]` (a load into a register above 15, `EVEX.R'`) and
   `vmovdqa32 [rsi], xmm1` (an aligned store), then `ret`; `emImage_checkX` checks the encoder emits
-  the bytes of GNU `as` for it (with `{disp32}`: a base register always
-  takes a 32-bit displacement);
+  the bytes of GNU `as` for it (no displacement, ModRM.mod = 00; until the `disp8*N` change the
+  encoder gave a base register a 32-bit displacement and these bytes were GNU `as`'s with
+  `{disp32}`);
 * `em_steps`: Kraken runs the two instructions from `startEM` (rsi = 0x600000, the sixteen
   16-byte-aligned data bytes `01 02 .. 10` there, the vector registers of `startL` with zmm17 all
   ones) to `emPost`, whose values are the ones this CPU (AMD EPYC 9254) computes for the same
@@ -68,10 +69,9 @@ theorem emProg_classified : allInstrs extMB emProg = true := by decide +kernel
 theorem emProg_progIn : ProgIn S_extM emProg :=
   progIn_of_all (fun _ => extMB_sound) emProg_classified
 
-/-- The bytes of each directive of `emProg` (GNU `as` with `{disp32}`, `objdump`). -/
+/-- The bytes of each directive of `emProg` (GNU `as` and LLVM MC, `objdump`). -/
 def emBytes : List (List Nat) :=
-  [[0x62, 0xE1, 0x7E, 0x08, 0x6F, 0x8E, 0, 0, 0, 0], [0x62, 0xF1, 0x7D, 0x08, 0x7F, 0x8E, 0, 0, 0, 0],
-   [0xC3]]
+  [[0x62, 0xE1, 0x7E, 0x08, 0x6F, 0x0E], [0x62, 0xF1, 0x7D, 0x08, 0x7F, 0x0E], [0xC3]]
 
 /-- `emProg` at 0x401000, no GOT. -/
 def emImage : Image := ⟨0x401000, emProg, emBytes, []⟩
@@ -115,7 +115,7 @@ private theorem em_canonical (k : Nat) (hk : k ≤ 2) : Canonical (Host.addrOf k
 /-- Kraken's start state, at directive 0. -/
 def startEM : MachineState := ⟨{ regs := mRegs0, zmms := emZmms0, dmem := mem16 }, Host.addrOf 0⟩
 
-theorem em_end : emImage.base + (emImage.exeProg.map (·.size)).sum = 0x401015 := by
+theorem em_end : emImage.base + (emImage.exeProg.map (·.size)).sum = 0x40100D := by
   decide +kernel
 
 /-- No code byte is in `mem16` (0x600000-0x60000f). -/
