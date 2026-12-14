@@ -55,9 +55,10 @@ the theorems do not cover (DESIGN §3.3).
 - `S_ext` adds the scalar ALU, carry, shift, rotate, bit-test, bit-count, string, `xchg`,
   `push`/`pop`, move and multiply families at 8 to 64 bits, most with memory operands at address
   sizes 64 and 32; a few memory operand kinds are still out (for example `btc [m], r` has only a
-  register base at address size 64; the gaps are listed per round in doc/RESULTS.md). `S_D` holds 57 cells the
-  model cannot execute (`pshufb`, `palignr`, `pblendw`, SHA, VEX `vmovd`/`vmovq`, EVEX), proved
-  against `xstepM`: the model's step, or a transcription of the Intel SDM where the model fails.
+  register base at address size 64; the gaps are listed per round in doc/RESULTS.md). `S_D` holds
+  57 cells the model cannot execute (`pshufb`, `palignr`, `pblendw`, SHA, VEX `vmovd`/`vmovq`,
+  EVEX), proved against `xstepM`: the model's step, or a transcription of the Intel SDM where the
+  model fails.
 - Of the 216 forms planned in the first extension round all are proved, and of the 269 further
   cells it listed one is left (`bswap r16`, which Kraken leaves undefined). The original headlines
   are derived from the extended ones; `RefinementFor` gained no hypothesis.
@@ -85,10 +86,11 @@ refinement. Every decision and its reason: DESIGN §8 and §10.
   Kraken does not check (I-1a). The step1 theorems remove it for programs that pass the stack
   discipline, but need a mapped stack, an address-space margin and a canonical return address,
   which leanVM's preconditions do not imply.
-- **xmss_verify and wots_leaf at ae850bda** (784 instructions) are in `S_xmss`, but no layout at their ELF addresses
-  is `Encodable` (I-2, `headline_i2`). This does not arise at 3a2085219b.
+- **xmss_verify and wots_leaf at ae850bda** (784 instructions) are in `S_xmss`, but no layout at
+  their ELF addresses is `Encodable` (I-2, `headline_i2`). This does not arise at 3a2085219b.
 - **End-to-end limits.** The ae850bda ELF is a stand-in this project linked; the composed start
-  states are synthetic; there is no image loader (doc/RESULTS.md, "Limits of the end-to-end results").
+  states are synthetic; there is no image loader (doc/RESULTS.md, "Limits of the end-to-end
+  results").
 - **Model scope.** A sequential 64-bit user-mode process: no paging, interrupts or system state,
   signals only in `headline_sig`, no instruction outside the proved sets (no SSE floating point).
   Where Kraken is stricter than the hardware (completeness) is not studied.
@@ -96,13 +98,17 @@ refinement. Every decision and its reason: DESIGN §8 and §10.
 ## What is trusted
 
 - **The model translation** (ACL2 → Sail → Lean). I-6 to I-9 show it can be wrong; forms where it
-  was known to be wrong stayed out of the proved sets until fixed. The translator and its patch
-  are pinned in `vendor/translator/`, and `scripts/regen-model.sh` reproduces the model byte for byte.
-- **The hand-written semantics** in `KrakenRefinement/Manual/`, for `headline_extM` only: tested
-  against an independent Python transcription, the CPU, Kraken and FIPS 180-4 known answers.
+  was known to be wrong stayed out of the proved sets until fixed, unless the error cannot change
+  the result where Kraken has a step (I-9, I-110: proved while unfixed, DESIGN §10.2). The
+  translator and its patch are pinned in `vendor/translator/`, and `scripts/regen-model.sh`
+  reproduces the model byte for byte.
+- **The hand-written semantics** in `KrakenRefinement/Manual/`, for `headline_extM` only. It is
+  tested, not proved: against an independent Python transcription (register forms only), the CPU,
+  Kraken and FIPS 180-4 known answers.
 - **The statement**: `R`, `Frame`, `step1C`, `runN`, `Canonical` and the idealised process in
   `KrakenRefinement/Statement/`, and `DomMargin` (`Lift/Step1.lean`); for the composed theorems,
-  leanVM's statements and prebuilt `.olean` files (doc/RESULTS.md, "Limits of the end-to-end results").
+  leanVM's statements and prebuilt `.olean` files (doc/RESULTS.md, "Limits of the end-to-end
+  results").
 - **CPU features.** The model reports every CPUID feature present, so programs using the extended
   sets' BMI1, LZCNT, POPCNT, BMI2, ADX (and for `headline_extM` SSSE3, SSE4.1, SHA, AVX, AVX2,
   AVX512F, AVX512VL) forms are covered only on a CPU with them; `bsr` assumes a zero source leaves
@@ -150,16 +156,21 @@ AMD EPYC 9254 (Zen 4) unless a file says otherwise.
 - **Three-way lockstep** (`test/lockstep3/`, [doc/evidence/lockstep3.md](doc/evidence/lockstep3.md)):
   Kraken's `step1`, Kraken's interpreters and the model over 335,127 Kraken steps, with checkers
   proved sound against `R`. 0 disagreements.
-- **Model and Kraken against the CPU** (`test/hw/`, [doc/evidence/hw-model.md](doc/evidence/hw-model.md)):
-  42,525 one-instruction vectors for the leanXMSS forms, and 101,078 for the extension rounds.
-  Labels: `agree`, `MODEL WRONG` (Kraken and the CPU agree, the model differs), `KRAKEN WRONG`,
-  `COMMON-MODE` (Kraken and the model agree, the CPU differs) and `other`, plus suite labels for
-  known classes such as `gp-I9`, `I-7` or `kraken-undefined`. No `COMMON-MODE` error was found.
+- **Model and Kraken against the CPU** (`test/hw/`,
+  [doc/evidence/hw-model.md](doc/evidence/hw-model.md)): 42,525 one-instruction vectors for the
+  leanXMSS forms, and 101,078 for the extension rounds (for almost all of them the model or
+  `xstepM` is executed too). Labels: `agree`, `MODEL WRONG` (Kraken and the CPU agree, the model
+  differs), `KRAKEN WRONG`, `COMMON-MODE` (Kraken and the model agree, the CPU differs) and
+  `other`, plus suite labels for known classes such as `gp-I9`, `I-7` or `kraken-undefined`. Two
+  vectors are `COMMON-MODE`, one in the main run and one in `test/hw/t5/`; both are scope
+  artefacts (page granularity; a read of a code byte, which is not data memory), so no semantic
+  error shared by Kraken and the model was found.
 - **Sweep K** (`test/hw/sweep-k/`): Kraken alone against the CPU, 101,623 vectors over 1,177
-  instruction shapes (`CENSUS.md`). Labels: `agree`, `agree-masked` (equal outside Kraken-undefined
-  bits), `agree-fault`, `SOUND-fault` (Kraken completes, the CPU faults), `SOUND-diff`,
-  `COMPL-align`, `COMPL-nonmem`, `COMPL-unimpl`. It found I-300; every other disagreement is I-130
-  or an artefact of Kraken's printer (`test/hw/sweep-k/SUMMARY.md`).
+  instruction shapes (`CENSUS.md`) and 22 printer-artefact shapes. Labels: `agree`,
+  `agree-masked` (equal outside Kraken-undefined bits), `agree-fault`, `SOUND-fault` (Kraken
+  completes, the CPU faults), `SOUND-diff`, `COMPL-align`, `COMPL-nonmem`, `COMPL-unimpl`. It
+  found I-300; every other disagreement is I-130 or an artefact of Kraken's printer
+  (`test/hw/sweep-k/SUMMARY.md`).
 
 ## Building and checking
 

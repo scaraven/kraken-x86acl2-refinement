@@ -17,8 +17,9 @@ Lean blocks are sketches. "Verified" means the cited line was read or the cited 
 rounds (reviews A–D, E–F, G–H, in `doc/evidence/REVIEW-*.md`); `doc/DEFENCE.md` lists what each
 round changed. The round-0 and round-1 texts are kept at `doc/evidence/fix-r1/DESIGN-r0.md` and
 `DESIGN-r1.md`; round 2's text is commit `a6ffb1c`. A decision taken later than the section that
-discusses it is folded into that section; §8.1 lists each change with its date. §5.1's status
-table and §5.6 are snapshots of round 3 and say so.
+discusses it is folded into that section; §8.1 lists each change with its date. Two sections are
+snapshots and say so: §5.1's status table (the end of the design rounds, commit `e3f4c08`) and
+§5.6 (design round 1's R and round 2's harness, run with extension round 3's pinned state).
 
 **Kraken target.** §1–§6 were written when the target was leanVM's fork
 `kevaundray/kraken@6930e39c`. Since 2026-12-09 the target is upstream Kraken (decision D-I, §8).
@@ -616,7 +617,7 @@ composed leanVM's own proofs at 3a2085219b with `headline_990_ret` (`verify_refi
 | Out-of-slice instruction | PSHUFB | No (excluded by `ProgIn S`) |
 | Kraken runs a VEX/EVEX form the OS has not enabled | AVX with CR4.OSXSAVE = 0 or XCR0[2] = 0 | **No.** `R` pins CR4.OSXSAVE = 1 and XCR0 = 0x2E7 (round 4 stage S, §3.3), and the model omits this #UD anyway (I-160); `faultM` models it for the manual cells. A host with another XCR0 is another instance |
 | Errors in R, `UserMode64`, the loader model | — | No (TCB, §4) |
-| Kraken skips bytes the CPU executes | `.align 16, 0` (I-4) | **Yes**: `step_sim` is refuted for `.align 16, 0` given the executed model run (`not_stepSim_of_run`, conditional on two `#eval` facts, §7 I-4), so such forms are to be excluded (`NopAlignFill`, §4.3; not yet used by a statement) |
+| Kraken skips bytes the CPU executes | `.align 16, 0` (I-4) | **Yes**: `step_sim` is refuted for `.align 16, 0` given the executed model run (`not_stepSim_of_run`, conditional on two `#eval` facts, §7 I-4), so such forms are excluded: no proved set admits them (`NopAlignFill`, §4.3, names them; no statement uses it) |
 | Kraken code relies on memory below the red zone | live data at `rsp-200` across an instruction (Kraken #92) | **No** by `RefinementFor` (no signals); **yes** by `RefinementSigFor W` for `W ≥ 65` at that offset, as a Kraken-side obligation (`step1H W`, §3.9) |
 
 ### 2.7 Future work: progress and precision
@@ -1054,7 +1055,7 @@ in all three. The current verifier also needs `bsr`, `div`, TZCNT (`rep bsf`), `
 `rep movsq` syntax variant. All of these are in the x86isa slice, but not in the fork. So
 `targetForms` should be fixed at form level from the signature corpus first. Extending it to the
 verifier needs Kraken changes. CORPUS is mnemonic-level, so form-level membership is computed
-in M2. It lives in `KrakenRefinement/Supported.lean` and is frozen with the
+in M2. It was to live in `KrakenRefinement/Supported.lean` and be frozen with the
 statement. Proved subsets are `S := fun i => ∃ f ∈ provedForms, formOf i = some f`.
 
 **Explicit exclusions** (round 2), because the general theorem quantifies over every `Instr`:
@@ -1074,8 +1075,8 @@ statement. Proved subsets are `S := fun i => ∃ f ∈ provedForms, formOf i = s
   (`Statement/Align.lean`) names the excluded forms, but no statement uses it. Earlier rounds
   called `p` a max-skip bound. It is the `.align` **fill byte**: Kraken prints `.align a, p` (fork `PrintATT.lean:133-134`),
   and GNU `as` then fills the gap with `p` repeated, which the CPU executes while Kraken steps over
-  it (I-4). `.nopalign a none` and `.nopalign a (some 0x90)` are padded with NOPs and stay in scope
-  (§4.3). The corpus has no fill byte in code: ingest maps `.p2align k` to `.align 2^k`
+  it (I-4). `.nopalign a none` and `.nopalign a (some 0x90)` are padded with NOPs; the design kept both in
+  scope, but only `.nopalign a none` is in a proved set (§4.3). The corpus has no fill byte in code: ingest maps `.p2align k` to `.align 2^k`
   (`RustcIngest/X64.lean:28-31`); the two `.p2align 3, 0x0` in the signatures file are in
   `.rodata` (I-4).
 - **`pop %rsp`**: excluded (§2.5).
@@ -1275,7 +1276,7 @@ or any binary.
 | lean-sail `main` `e4745c82` (tag v10; v6 `c816ea7a` before round 2 stage S3) + `vendor/lean-sail-v4.36.patch` | Library semantics: `readBytes` order, `IntRange` bounds, `choose` | FA | Read (§1.2), pinned |
 | Post-processing T1–T4 (`scripts/postprocess_model.py`; diff `doc/evidence/model-postprocess.diff`) | Model edits. **T1** wraps 50 `assert` do-elements in parentheses (a v4.36 parse change). **T2** makes the model generic over `SailChoice` (`@[nospecialize]`, codegen only), and inserts `letI : SailChoice := ⟨trivialChoiceSource⟩` into `Out.lean`'s `main` (off the step path). **T3** retypes the unused `unwrapValue`. **T4** applies `backward.do.legacy` to `Out.Logging` only (print helpers; its terms come from the legacy elaborator). | FA if an edit changes meaning. The script asserts how many times each edit fires. `test/ModelSmoke.lean` reproduces the v4.29 outputs verbatim at `⟨trivialChoiceSource⟩`. The `rfl` recovery of the original `SailM` at that instance is in `KrakenRefinement/Smoke.lean:35` (review F-10). | Logged, idempotent, counted, regression-tested |
 | lean-sail v4.36 patch | Only `lean-toolchain` (v4.34.1 → v4.36.0), since round 2 stage S3 moved lean-sail to `main`; the former explicit `Nat.decLt` instance in `ArchSemSequential.interpretSailEffects` (an interpreter the model does not use, TOOLCHAIN.md §2) is upstream `30af7f4` | none expected | patch file |
-| Statement definitions: **every definition in `KrakenRefinement/Statement/Defs.lean`**, by name `XState`, `xstep`, `runN`, `memKey`, `Canonical`, `rspOf`, `CanonSucc`, `step1C`, `SameDom`, **`PopToRsp`** (excluded in every statement), `ProgIn`, `EncCtx`, `Encoder`, `ctxAt`, `codeBytes`, `byteAddr`, **`CodeFits`, `Encodable`** (too strong narrows Claim G silently), `CodeConsistent`, `CodeDisjoint`, `gpr`, `gprGet?`, `zmmVec`, `tracked`/`Tracked`, `flagMask`, `csAttr`, `userInitVal`, `Pinned`, `UserMode64`, `RegsAgree`, `FlagsAgree`, `PcAgree`, `MemAgree`, `CodeAt`, `R`, `Frame`; the statements in `Main.lean`; `NopAlignFill` (`Align.lean`, the excluded `.align` forms); for the red-zone variant, every definition in `RedZone.lean` (`InSigWindow`, `ClobberMem`, `Clobber`, `step1H`, `Reach`, `PostH`, `SigKey`, `XClobber`, `EnvOK`, `SigRun`, `RefinementSigFor`); and `SupportedTarget` (not yet written) | They define what is claimed | A too-weak R gives a weak theorem | Review, frozen, guard theorems |
+| Statement definitions: **every definition in `KrakenRefinement/Statement/Defs.lean`**, by name `XState`, `xstep`, `runN`, `memKey`, `Canonical`, `rspOf`, `CanonSucc`, `step1C`, `SameDom`, **`PopToRsp`** (excluded in every statement), `ProgIn`, `EncCtx`, `Encoder`, `ctxAt`, `codeBytes`, `byteAddr`, **`CodeFits`, `Encodable`** (too strong narrows Claim G silently), `CodeConsistent`, `CodeDisjoint`, `gpr`, `gprGet?`, `zmmVec`, `tracked`/`Tracked`, `flagMask`, `csAttr`, `userInitVal`, `Pinned`, `UserMode64`, `RegsAgree`, `FlagsAgree`, `PcAgree`, `MemAgree`, `CodeAt`, `R`, `Frame`; the statements in `Main.lean`; `NopAlignFill` (`Align.lean`, the excluded `.align` forms); for the red-zone variant, every definition in `RedZone.lean` (`InSigWindow`, `ClobberMem`, `Clobber`, `step1H`, `Reach`, `PostH`, `SigKey`, `XClobber`, `EnvOK`, `SigRun`, `RefinementSigFor`) | They define what is claimed | A too-weak R gives a weak theorem | Review (no freeze, §6.4), guard theorems |
 | Lean kernel and the standard axioms | — | US | `#print axioms` = `[propext, Classical.choice, Quot.sound]` |
 
 **Not in Claim G's TCB:** the encoder, which `step_sim` checks. Kraken's definitions are not in
@@ -1383,9 +1384,9 @@ encoder, checked by G-enc and not assumed.
   `issues/3-nopalign-fill/AlignGas.lean` checks it with 1200 `#guard`s against GNU `as` output for
   `pad ∈ {none, 0x90, 0, 0xcc}` and gaps 1–300, plus 22 for `pad ∈ {0x190, 0x100}` (low byte used:
   0x190 gives NOPs, 0x100 gives zeros). `a` is a power of two in every in-scope form (GNU `as`
-  rejects others). **In scope:** `pad ∈ {none, some 0x90}` (NOPs,
-  possibly one `jmp`). **Out of scope:** every other `pad` (`NopAlignFill`, to be used by
-  `formOf`/`SupportedTarget`; no statement references it yet): the bytes are in general not NOPs,
+  rejects others). **In scope of the design:** `pad ∈ {none, some 0x90}` (NOPs,
+  possibly one `jmp`); only `none` is in a proved set (`S_nopAlign`). **Out of scope:** every
+  other `pad` (excluded; `NopAlignFill` names the forms, no statement uses it): the bytes are in general not NOPs,
   Kraken skips them and the CPU executes them, so `step_sim` fails (shown for `pad = 0`, I-4). `some 0x190` is excluded too, although
   GNU `as` truncates it to 0x90; nothing in the corpus needs it. The encoder uses the address, not
   `ctx.size` (which is only checked). After a data directive GNU `as` emits one `90` and then the
@@ -1447,7 +1448,7 @@ re-checked against ACL2 or covered by GT-acl2 for that family's instructions.
   `F3 0F BC` decode as TZCNT (`x86_tzcnt`, `Bit.lean:624`), while a baseline CPU without BMI1
   runs BSF. They differ on a zero source and in the flags. The verifier has 4 such instructions
   (CORPUS). Treatment: §3.8. Other feature-gated encodings that change meaning on older CPUs
-  (LZCNT vs BSR) are handled the same way when they enter `targetForms`. The extension sets
+  (LZCNT vs BSR) are handled the same way when they enter a proved set. The extension sets
   `S_ext`/`S_extX` do contain `tzcnt`, `lzcnt`, `popcnt` and BMI2 forms since round-2 stage S1,
   and `adcx`/`adox` since round 4 stage P5; for them the CPU is assumed to have BMI1, LZCNT,
   POPCNT, BMI2 and ADX (§3.8; the bounds are proved, `features_ext`, `features_extX_low`,
@@ -1937,8 +1938,8 @@ side carried over, and the headline statements kept their text (`doc/PORT-KRAKEN
    model's cold build is cheap (§6.2: 190 CPU-s, 2.4 GB), so model churn costs proof
    re-checking, not build time. Add a CI cache keyed on `PROVENANCE` and the patch hash.
 
-**Pilot and go/no-go (M5), decision D-G: GO** (stage M; worst form 1.4 CPU-s, 1.73 GB, 121
-lines, `doc/evidence/pilot-model.md`). The pilot as planned:
+**Pilot and go/no-go (M5), decision D-G: GO** (stage M; worst values 1.99 CPU-s, 1.75 GB,
+125 lines, `doc/evidence/pilot-model.md`). The pilot as planned:
 - Forms: `add r64,r64`, `mov r64,[base+disp]`, `mov [base+disp],r64`, `jcc rel32`, `call rel32`
   and `ret`.
 - **First pilot step:** re-run probes C1/C2 (dispatch lemmas) on the vendored v4.36 model. The
@@ -1970,7 +1971,8 @@ The plan's milestones, with their state (§6.6 has the stage that did each).
 
 ### 6.5 Review discipline
 
-- Once frozen, `Statement/` and `Supported.lean` changes fail CI without a recorded review.
+- Planned: once frozen, `Statement/` and `Supported.lean` changes fail CI without a recorded
+  review. Neither was built: no freeze happened (§6.4) and `Supported.lean` does not exist (§3.8).
 - `#print axioms` gives the standard three only. Lexical ban on `sorry`, `admit`, `axiom`,
   `native_decide`, `bv_decide`, `implemented_by` and `extern`.
 - A build check that no module in the cone of `x86_fetch_decode_execute` mentions `sailTryCatch`.
@@ -1986,7 +1988,7 @@ Each stage ran the implement / adversarial review / fix / re-review lifecycle an
 | A | `.align` fill byte corrected (I-4); red-zone signal-clobber extension `RefinementSigFor` with `refinementSig_of_stepSim` and `refinement_of_refinementSig` proved (§3.9) | `Statement/RedZone.lean`, `Statement/Align.lean`, `issues/3-nopalign-fill/` |
 | G | Program-level glue: `stepSim_of_instrSim : InstrSimFor E S → StepSimFor E S`, `instrSim_or`, the converse `stepSim_iff_instrSimProg` | `doc/evidence/glue.md` |
 | B1 | Concrete encoder `Enc.enc` (`enc_length`, `enc_size_independent`); 1817 / 1819 leanXMSS instructions byte-equal to the LLVM and GNU ELFs (the 2 are I-2); gate G-enc flags #290, #291 in instructions and data words; new printer finding I-5 | `doc/evidence/encoder.md`, `doc/evidence/genc.md` |
-| M (M5) | Model-side step lemmas for the pilot forms, semantic flags incl. PF, little-endian memory, `UserMode64` preservation; **GO**: worst form 1.4 CPU-s, 1.73 GB, 121 lines | `doc/evidence/pilot-model.md` |
+| M (M5) | Model-side step lemmas for the pilot forms, semantic flags incl. PF, little-endian memory, `UserMode64` preservation; **GO**: worst values 1.99 CPU-s, 1.75 GB, 125 lines | `doc/evidence/pilot-model.md` |
 | EV | Kraken's `eval` / runner linked to `step1`: total mirrors, leaf soundness, straight-line = iterated steps, uniqueness for undefined-free fuzz steps; mirror fidelity by differential test (TCB) | `doc/evidence/exec-link.md`, `test/exec-diff/` |
 | B2 | `stepSim_pilot : StepSimFor Enc.enc S_pilot`, `refinement_pilot`, concrete non-vacuity witness; no Statement definition was in the way | `doc/evidence/pilot-bridge.md` |
 | C1 | Census of leanXMSS forms, shared bridge library, batch plan (merge `9d12214`) | `doc/evidence/census.md`, `doc/evidence/stageC-plan.md` |
@@ -2289,7 +2291,7 @@ change.
 | **D-D** | Freeze timing and the parametric statement | (1) Freeze at M0 with `Supported` = the full target (no program result before M6; a dropped form breaks the frozen file). (2) `StepSimFor S`/`RefinementFor S` parametric; draft at M0, freeze after M3 and the M5 pilot; program results allowed for any proved `S`. | (2): it lets results for proved sets come early and a dropped form break nothing. | (2) in force (§2.2). No freeze sign-off is recorded in the repository. |
 | D-E | Adopt `Frame` (former Q1) | Adopt (catches missing writes; needed for confinement) / drop. | Adopt. | Adopted. |
 | D-F | Exact literal `userInit` with CPL 3 (former Q4, revised) | Literal pin (§3.3) / per-bit pins. | Literal pin: one constant, satisfiable by construction, cannot miss a dependency (§3.3). | Adopted; the pinned values changed with D-K (c) (round 4 stage S). |
-| **D-G** | Pilot go/no-go thresholds (§6.3) | As proposed (≤ 2 CPU-min, ≤ 8 GB, ≤ 300 lines per form, marginal) / the user's numbers. | As proposed. | Pilot **GO**: worst form 1.4 CPU-s, 1.73 GB, 121 lines (`doc/evidence/pilot-model.md`). |
+| **D-G** | Pilot go/no-go thresholds (§6.3) | As proposed (≤ 2 CPU-min, ≤ 8 GB, ≤ 300 lines per form, marginal) / the user's numbers. | As proposed. | Pilot **GO**: worst values 1.99 CPU-s, 1.75 GB, 125 lines (`doc/evidence/pilot-model.md`). |
 | **D-H** | Address size 32 (settled decision 5 kept it in scope; reviews E-4, F-5, G-4, H-9) | Narrow to W64 (the corpus uses no addr32) / keep addr32 (cost: an encoder 0x67 path under G-enc, and a decision on `repString`'s W32 count-0 `undefined` case). | First (round 3): narrow, in `S` only; the compiled `ProgIn` unchanged. Re-opened for the extension (EXTEND-ABC §3.4): include, because the encoder already had the 0x67 path and Kraken's count-0 `undefined` is harmless under ∀. | Included: `S_addr32` (E5), `S_string` at address size 32 (E6), and most memory forms since (§10). `S_xmss` has none. |
 | **D-I** | Kraken target (CONTEXT settled item 10 left it open; former Q3) | Fork `6930e39c` on v4.36.0 / upstream (cost: port the statements, since `step1`, `Labels` and `Layout` change shape; R and the model side carry over). | First (round 3): the fork, because leanVM's proofs depend on it (§6.2). Reversed on 2026-12-09: upstream Kraken. | Upstream `scaraven/kraken@f714b538` (§6.2, `doc/PORT-KRAKEN-MAIN.md`); `compose/` stays on the fork, parked. |
 | D-J | Signals and the red zone (Kraken #92; §3.9) | (1) Keep `RefinementFor` only (no signals; the §4.2 idealisation). (2) Add `RefinementSigFor W` as an additional, stronger-hypothesis variant with `W` a parameter, clobbers at Kraken step boundaries, in the data-memory domain only. (3) Model signal delivery inside x86isa (not possible: the model has no signals). | (2), with `W` chosen per deployment (Linux x86-64 frames with AVX-512 XSAVE state are a few KB); the main theorem is unchanged, and leanVM may keep proving `Eventually step1C`. | Done: `refinementSig_of_stepSim`, `headline_sig`. |
@@ -2445,7 +2447,8 @@ statement-by-statement record is `doc/PORT-KRAKEN-MAIN.md`.
   The headers of `headline`, `headline_ext`, `headline_extX`, `headline_extM`, `RefinementFor`,
   `RefinementForM` and `R` have kept their text since they were introduced, across the port and
   all four rounds (the port changed bodies and the `Host` class, PORT-KRAKEN-MAIN §2); after the
-  port, what the theorems mean changed only through the grown sets and the pinned state.
+  port, what the theorems mean changed only through the grown sets, the pinned state, and the
+  model's regenerations (round 4 stages U1, P4) and lean-sail update (round 2 stage S3), §4.1.
 - **Upstream-only operations** (the port). Upstream Kraken has twelve operations the fork lacked
   (`tzcnt`, `lzcnt`, `bsr`, `popcnt`, `btc`, `xchg`, `rorx`, `shlx`, `shrx`, `sarx`, `vmovaps`,
   `vmovdqa`). At the port they were kept out of every set (`extX_not_upstreamOp`) so that the port
