@@ -273,9 +273,9 @@ class Gen:
     def symconst(self, L, n, imm=False):
         """A label constant in one of Kraken's `x64_const` shapes, or an assembler-only one."""
         g = self.r
-        c = g.rand(11)
-        if c >= 8:  # weigh up the label difference and label - number shapes
-            c = [1, 3, 5][c - 8]
+        c = g.rand(12)
+        if c >= 8:  # weigh up the label ± number and label difference shapes
+            c = [1, 2, 3, 5][c - 8]
         if c == 0:
             L.add("farL")
         elif c in (1, 2):
@@ -478,6 +478,7 @@ class Gen:
         if not hasattr(self, "_kws"):
             self._kws = [(w, (f, s, x)) for (w, f, s, x) in self.kw_list()]
         fam, stem, sfx = g.wpick(self._kws)
+        self.stem = stem
         L.tag("fam:" + fam)
         lead = g.wpick([(80, ""), (8, "\t"), (8, "  "), (4, " \t")])
         if lead:
@@ -527,6 +528,20 @@ class Gen:
                 L.reg(self.gpr(w, high=False))
             L.comma()
             self.rm(L, n, w)
+            return
+        if stem == "movabs" and g.chance(50):
+            # the moffs form (A0-A3): an absolute address and the accumulator of the width; the
+            # address fits a disp32, so Enc's ModRM form of Kraken's `mov` exists
+            L.tag("form:moffs")
+            acc = {8: "al", 16: "ax", 32: "eax", 64: "rax"}[w]
+            if g.chance(50):
+                L.num(g.rand(2 ** 31), "disp")
+                L.comma()
+                L.reg(acc)
+            else:
+                L.reg(acc)
+                L.comma()
+                L.num(g.rand(2 ** 31), "disp")
             return
         mov64 = stem in ("mov", "movabs") and w == 64
         dst_mem = g.chance(35)
@@ -648,7 +663,9 @@ class Gen:
         g = self.r
         kind = width or g.wpick([(34, "xmm"), (33, "ymm"), (33, "zmm")])
         if kind == "xmm":
-            L.reg(f"{kind}{g.rand(32) if g.chance(35) else g.rand(16)}")
+            # xmm16-31 exist only in EVEX forms: weigh them up in the `v` mnemonics
+            p16 = 50 if self.stem.startswith("v") else 17
+            L.reg(f"{kind}{16 + g.rand(16) if g.chance(p16) else g.rand(16)}")
         else:  # registers 16-31 of ymm/zmm are rarer in the operand mix: weigh them up
             L.reg(f"{kind}{16 + g.rand(16) if g.chance(50) else g.rand(16)}")
         return kind

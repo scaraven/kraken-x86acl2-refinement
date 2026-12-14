@@ -6,11 +6,13 @@
                              (if present) OUT/sem.jsonl; prints the report and writes
                              OUT/classes.tsv (one line per row that is not `agree`)
 
-Every (case, assembler) row gets exactly one class by the fixed rules of `classify` below. Each
-class other than `agree`, `both-reject` and the completeness classes without Kraken syntax
-carries a check on bytes or on execution, so that a rule cannot hide an encoder or parser bug;
-a row no rule explains is `UNMAPPED`, and a row whose bytes contradict the parse is
-`DISAGREE` (the known ones are named after their issue: `DISAGREE:P1`).
+Every (case, assembler) row gets exactly one class by the fixed rules of `classify` below. A row
+no rule explains is `UNMAPPED`, and a row whose bytes contradict the parse is `DISAGREE` (the
+known ones are named after their issue: `DISAGREE:P1`). Where Enc produces bytes for the parse of
+the line or of its canon and they differ from the assembler's, only the byte-checked named
+differences (`evex_vs_vex`, `moffs_same`, the `nop N` form) let a row out of `DISAGREE`. The
+classes without a check on bytes or on execution are listed by `UNCHECKED` (the report's
+`checked` column and group table say which rows they cover).
 """
 import json
 import os
@@ -63,12 +65,20 @@ def le32(v):
 
 ALIGN_RE = re.compile(r"^\s*\.(?:b?align|p2align)\s+([^,]+),\s*([^,#]+?)\s*(?:#.*)?$")
 PUSH_RE = re.compile(r"^\s*pushq?\s+\$(\S+)\s*$")
+ALIGN_AST = re.compile(r"Operation\.nopalign (\d+) (?:none|\(some (\d+)\))")
+PUSH_AST = re.compile(r"Operation\.push \(Operand\.imm \(ConstExpr\.int64 \(?(-?\d+)\)?\)\)")
+
+
+def align_nf(text):
+    """(N, F) of a `.align N, F` text (None otherwise)."""
+    m = ALIGN_RE.match(text or "")
+    return (int(m.group(1), 0), int(m.group(2), 0)) if m else None
 
 
 def align_fill(c):
     """The fill byte value of a `.align N, F` line, read from the canon (None otherwise)."""
-    m = ALIGN_RE.match(c["canon"] or "")
-    return int(m.group(2), 0) if m else None
+    nf = align_nf(c["canon"])
+    return nf[1] if nf else None
 
 
 def apx_map4(b):
@@ -78,19 +88,44 @@ def apx_map4(b):
     return len(b) >= 4 and b[:2] == "62" and int(b[2:4], 16) & 7 == 4
 
 
-def refused_named(c, r):
-    """Byte-checked classes for a line whose canon Enc refuses (None if none applies)."""
-    fill = align_fill(c)
-    if fill is not None and fill > 0xff and \
-            (r["abytes"] == "empty" or set(re.findall("..", r["abytes"])) == {f"{fill & 0xff:02x}"}):
+def truncated(c, r):
+    """A line whose canon Enc refuses and whose bytes are the assembler's truncation of the canon's
+    value: (class, check, the canon's values), or None."""
+    nf = align_nf(c["canon"])
+    if nf is not None and nf[1] > 0xff and \
+            (r["abytes"] == "empty" or set(re.findall("..", r["abytes"])) == {f"{nf[1] & 0xff:02x}"}):
         return "`.align N, F` with F > 255: the assembler keeps F's low byte; Enc refuses", \
-            "bytes = (F & 0xff)* (or none); Enc(default hint) = none"
+            "bytes = (F & 0xff)* (or none); Enc(default hint) = none", ("align", nf)
     m = PUSH_RE.match(c["canon"] or "")
     if m and r["asm"] == "llvm":
         v = int(m.group(1), 0)
         if not -2**31 <= v < 2**31 and r["abytes"] == "6668" + (v & 0xffff).to_bytes(2, "little").hex():
             return "LLVM MC encodes `push $imm` beyond imm32 as `pushw` (truncated); Enc refuses", \
-                "bytes = 66 68 le16(imm)"
+                "bytes = 66 68 le16(imm)", ("push", v)
+    return None
+
+
+def ast_vals(ast, kind):
+    """The values of Kraken's AST that `truncated` compares: (N, F) of `nopalign`, or push's imm."""
+    if kind == "align":
+        m = ALIGN_AST.search(ast)
+        return (int(m.group(1)), int(m.group(2)) if m.group(2) else None) if m else None
+    m = PUSH_AST.search(ast)
+    return int(m.group(1)) if m else None
+
+
+def refused_named(c, r, ast=None):
+    """The truncation classes, for a row whose canon Enc refuses. `ast`: Kraken's AST of the line
+    (when Kraken accepts it), which must hold the canon's values; None when Kraken rejects the
+    line (the canon itself is then what was parsed)."""
+    t = truncated(c, r)
+    if t is None:
+        return None
+    cl, chk, (kind, vals) = t
+    if ast is None:
+        return cl, chk
+    if ast_vals(ast, kind) == vals:
+        return cl, chk + "; Kraken's AST holds the canon's values"
     return None
 
 
@@ -102,33 +137,58 @@ def msg_kind(msg):
     return m[:90]
 
 
-def moffs_same(r):
+def moffs_same(abytes, enc):
     """The assembler's bytes are `mov` moffs (A0-A3, 8-byte address) and Enc's (default hint) the
     ModRM form of the same move (88-8B, ModRM mod 00 rm 100 reg 000, SIB 25, disp32) at the same
-    address, with the same 66 and REX.W prefixes."""
+    address, with the same 66 and REX.W prefixes; the bytes after the move (a second statement
+    of the line) are equal."""
     def split(b):
         pre = ""
         while b[:2] == "66" or (b[:1] == "4" and len(b) > 2):
             pre += b[:2]
             b = b[2:]
         return pre, b
-    pa, a = split(r["abytes"])
-    pe, e = split(r["encD"])
-    if pa != pe or len(a) != 18 or len(e) != 14 or a[:2] not in ("a0", "a1", "a2", "a3"):
+    pa, a = split(abytes)
+    pe, e = split(enc)
+    if pa != pe or len(a) < 18 or len(e) < 14 or a[:2] not in ("a0", "a1", "a2", "a3") or a[18:] != e[14:]:
         return False
     op = {"a0": "8a", "a1": "8b", "a2": "88", "a3": "89"}[a[:2]]
-    addr = int.from_bytes(bytes.fromhex(a[2:]), "little")
-    disp = int.from_bytes(bytes.fromhex(e[6:]), "little", signed=True) % 2**64
+    addr = int.from_bytes(bytes.fromhex(a[2:18]), "little")
+    disp = int.from_bytes(bytes.fromhex(e[6:14]), "little", signed=True) % 2**64
     return e[:6] == op + "0425" and addr == disp
 
 
-def evex_vs_vex(r):
+def evex_vs_vex(abytes, enc):
     """The assembler's bytes are EVEX and Enc's (default hint) are VEX, after legacy prefixes."""
     def lead(b):
         while b[:2] in ("66", "67", "f2", "f3"):
             b = b[2:]
         return b[:2]
-    return lead(r["abytes"]) == "62" and lead(r["encD"]) in ("c4", "c5")
+    return lead(abytes) == "62" and lead(enc) in ("c4", "c5")
+
+
+NOP_CANON = re.compile(r"^\s*nop\s+(\d+)\s*(?:;|$)")
+
+
+def canon_named(c, r):
+    """For a row whose canon Enc encodes to bytes other than the assembler's (Kraken rejects the
+    line): the byte-checked named difference, as (class, check), ("cpu", why) when only a CPU run
+    may decide it (an EVEX-only mnemonic read as VEX), or None (then the row is DISAGREE)."""
+    ab, ec = r["abytes"], ("" if r["encC"] == "empty" else r["encC"])
+    if moffs_same(ab, ec):
+        return "kraken-rejects, canon: `movabs` with an address: the assembler uses the moffs form " \
+            "(A0-A3), Enc the ModRM form", "bytes: same prefixes, register and address; " \
+            "Enc(canon) = 88-8B /r with SIB 25, disp32"
+    m = NOP_CANON.match(c["canon"] or "")
+    if m and r["asm"] == "gnu":
+        n = int(m.group(1))
+        if ab == "0f1f0425" + le32(n) + ec[2 * n:]:
+            return "kraken-rejects, canon: P3: GNU as reads `nop N` as `nopl N` (DESIGN §5.5)", \
+                "bytes = 0f 1f 04 25 le32(N) ++ Enc(rest of the canon)"
+    why = reason(c, r, "C")
+    if why.startswith("EVEX mnemonic") and evex_vs_vex(ab, ec):
+        return "cpu", why
+    return None
 
 
 def needs_sem(c, r):
@@ -149,8 +209,11 @@ def needs_sem(c, r):
             # Enc refuses both readings: run the line and the assembler's reading
             return ["T", "C"]
         return ["T"]
-    if r["cst"] == "ok" and r["mC"] == "-" and not (r["encC"] == "none" and refused_named(c, r)):
-        return ["C"]
+    if r["cst"] == "ok" and r["mC"] == "-":
+        if r["encC"] == "none" and not refused_named(c, r):
+            return ["C"]
+        if r["encC"] != "none" and (canon_named(c, r) or ("",))[0] == "cpu":
+            return ["C"]
     return []
 
 
@@ -180,6 +243,116 @@ def reason(c, r, src):
     return "other"
 
 
+def complete(v):
+    """At least one of the 3 runs completed on both sides and agreed; the others agree too (a
+    run where both fault compares no operand)."""
+    return all(x.startswith("agree") for x in v) and any(x in ("agree", "agree-masked") for x in v)
+
+
+def all_fault(v):
+    return all(x.startswith("agree-fault") for x in v)
+
+
+def apx_sigill(r, v):
+    """GNU's bytes are EVEX map 4 and the CPU raised SIGILL on every run."""
+    return apx_map4(r["abytes"]) and v and v[0] != "skip" and all(x.endswith("fault:4") for x in v)
+
+
+# Kraken accepts the line, Enc refuses it under every hint and the assembler rejects it: the fixed
+# list of reasons. Each is a predicate on Kraken's AST (and, for the vector width, the mnemonic)
+# with the assembler and linker messages (`msg_kind`) that reason may give. A row that matches no
+# (reason, message) pair is UNMAPPED.
+def _ints(pat, s):
+    return [int(x) for x in re.findall(pat, s)]
+
+
+def _opw(a):
+    m = re.search(r"Instr\.regular \(Width\.W\d+\) \(Width\.W(\d+)\)", a)
+    return int(m.group(1)) if m else None
+
+
+IMM_RANGE = {8: (-128, 255), 16: (-2 ** 15, 2 ** 16 - 1), 32: (-2 ** 31, 2 ** 32 - 1),
+             64: (-2 ** 31, 2 ** 31 - 1)}
+
+
+def _imm_out(a, t):
+    w = _opw(a)
+    lo, hi = IMM_RANGE.get(w, (None, None))
+    if lo is not None and any(not lo <= v <= hi for v in _ints(r"Operand\.imm \(ConstExpr\.int64 \(?(-?\d+)", a)):
+        return True
+    if any(not -128 <= v <= 255 for v in _ints(r"ShiftCountExpr\.imm8 \(ConstExpr\.int64 \(?(-?\d+)", a)):
+        return True
+    if a.startswith("[Kraken.Directive.instr (Instr.avx") or "Operation.rorx" in a:
+        # the trailing imm8 of a vector or rorx instruction
+        tail = re.sub(r"disp := ConstExpr\.int64 \(?-?\d+\)?", "", a)
+        return any(not -128 <= v <= 255 for v in _ints(r"\(ConstExpr\.int64 \(?(-?\d+)\)?\)", tail))
+    return False
+
+
+def _mnem(t):
+    m = re.match(r"\s*([A-Za-z0-9]+)", t)
+    return m.group(1) if m else ""
+
+
+REFUSED = [
+    ("no such width in 64-bit mode (pushb/pushl, popb/popl, leab, two- and three-operand imulb)",
+     lambda a, t: re.search(r"\(Width\.W8\) \(Operation\.(push|pop|lea) |\(Width\.W32\) \(Operation\.(push|pop) |"
+                            r"\(Width\.W8\) \(Operation\.imul (none|\(some)", a),
+     r"invalid instruction suffix|invalid instruction mnemonic|instruction requires: Not N-bit mode|"
+     r"operand size mismatch|invalid operand for instruction|without a size suffix"),
+    ("%ah-%dh with an operand that needs a REX prefix",
+     lambda a, t: re.search(r"Reg\.[abcd]h\b", a) and re.search(
+         r"Reg64\.r(8|9|1[0-5])\b|Reg\.low \(Reg64\.r(sp|bp|si|di)\) \(Width\.W8\)|Reg\.low \(Reg64\.\w+\) \(Width\.W64\)", a),
+     r"requiring REX|requiring EVEX/REX"),
+    ("vector register 16-31 in a form without EVEX",
+     lambda a, t: re.search(r"RegMm\.mm(1[6-9]|2\d|3[01])\)", a),
+     r"no EVEX encoding|invalid operand for instruction|operand size mismatch|operand type mismatch|requiring EVEX"),
+    ("vector width the mnemonic lacks (ymm/zmm in a legacy SSE form, zmm in a VEX-only form)",
+     lambda a, t: "AvxWidth.W512" in a or ("AvxWidth.W256" in a and not _mnem(t).lower().startswith("v")),
+     r"operand size mismatch|operand type mismatch|invalid operand for instruction|no EVEX encoding"),
+    ("displacement beyond 32 bits",
+     lambda a, t: any(not -2 ** 31 <= v < 2 ** 31 for v in _ints(r"disp := ConstExpr\.int64 \(?(-?\d+)", a)),
+     r"signed Nbit displacement|displacement N is not within"),
+    ("immediate beyond its field", _imm_out,
+     r"operand type mismatch|operand size mismatch|without a size suffix|invalid operand for instruction|"
+     r"too large for field|invalid instruction suffix"),
+    ("label value in an 8- or 16-bit immediate",
+     lambda a, t: _opw(a) in (8, 16) and re.search(r"Operand\.imm \(ConstExpr\.(label |(add|sub) .*ConstExpr\.label)", a),
+     r"too large for field|relocation truncated|relocation overflows"),
+    ("alignment not a power of 2",
+     lambda a, t: any(v & (v - 1) for v in _ints(r"Operation\.nopalign (\d+)", a)),
+     r"alignment"),
+    ("movzx from a 32-bit source",
+     lambda a, t: re.search(r"Operation\.movzx \(RegOrMem\.reg \(Reg\.low \(Reg64\.\w+\) \(Width\.W(32|64)\)\)\) "
+                            r"\(RegOrMem\.reg \(Reg\.low \(Reg64\.\w+\) \(Width\.W32\)", a),
+     r"operand size mismatch|invalid operand for instruction"),
+    ("adcx/adox at 16 bits",
+     lambda a, t: re.search(r"\(Width\.W16\) \(Operation\.ad[co]x ", a),
+     r"operand size mismatch|without a size suffix|invalid operand for instruction"),
+]
+
+
+def _neg_imm(a):
+    """A negative immediate (a literal other than a displacement)."""
+    return re.search(r"ConstExpr\.int64 \(-\d+\)", re.sub(r"disp := ConstExpr\.int64 \(?-?\d+\)?", "", a))
+
+
+def refused_reason(c, r):
+    """The first reason of `REFUSED` whose predicate holds and whose messages include the row's; or,
+    when GNU as names a negative immediate first (it rejects one where it reads an unsigned imm8,
+    see the `GNU as rejects a negative unsigned imm8` class), the first reason whose predicate
+    holds."""
+    mk, a, t = msg_kind(r["msg"]), r["tshow"], c["text"]
+    for name, pred, msgs in REFUSED:
+        if pred(a, t) and re.search(msgs, mk):
+            return name
+    if r["asm"] == "gnu" and "operand type mismatch" in mk and _neg_imm(a):
+        for name, pred, _ in REFUSED:
+            if pred(a, t):
+                return name + " (GNU as names the negative immediate first)"
+    return None
+
+
 def classify(c, r, other, sem):
     """(class, check) for one row. `other` is the other assembler's row of the same case."""
     tst, aok = r["tst"], r["aok"] == "1"
@@ -206,31 +379,49 @@ def classify(c, r, other, sem):
                     r["abytes"] == "0f1f0425" + le32(int(mc.group(1), 0)) + r["encD"][2 * n:]:
                 return "DISAGREE:P1 (leading-zero literal read as decimal; `nop N`)", \
                     "P3 form: bytes = 0f 1f 04 25 le32(canon N) ++ Enc(rest); parse(text) = parse(kcanon)"
-        if r["anyT"] == "0" and refused_named(c, r):
-            return refused_named(c, r)
+        if r["anyT"] == "0" and refused_named(c, r, r["tshow"]):
+            return refused_named(c, r, r["tshow"])
+        if r["anyT"] == "0" and leading_zero(c) and r["keq"] == "1" and truncated(c, r):
+            # Kraken's values are not the canon's (refused_named failed), the bytes are the canon's
+            return "DISAGREE:P1 (leading-zero literal read as decimal; the assembler truncates the canon's value)", \
+                truncated(c, r)[1] + " for the canon's value; parse(text) = parse(kcanon)"
         kind = "enc-refuses" if r["anyT"] == "0" else "enc-other-encoding"
         why = reason(c, r, "T")
-        if kind == "enc-other-encoding" and moffs_same(r):
+        if kind == "enc-other-encoding" and leading_zero(c) and r["keq"] == "1" and \
+                moffs_same(r["abytes"], r["encC"]) and not moffs_same(r["abytes"], r["encD"]):
+            return "DISAGREE:P1 (leading-zero literal read as decimal; `movabs` moffs)", \
+                "bytes = moffs form of Enc(canon) (same prefixes, register and address); parse(text) = parse(kcanon)"
+        if kind == "enc-other-encoding" and moffs_same(r["abytes"], r["encD"]):
             return "`movabs` with an address: the assembler uses the moffs form (A0-A3), Enc the ModRM form", \
                 "bytes: same prefixes, register and address; Enc = 88-8B /r with SIB 25, disp32"
-        if kind == "enc-other-encoding" and not (why.startswith("EVEX mnemonic") and evex_vs_vex(r)):
+        if kind == "enc-other-encoding" and not (why.startswith("EVEX mnemonic") and evex_vs_vex(r["abytes"], r["encD"])):
             # Enc encodes the parse to other bytes, and the only named reason for that (an EVEX-only
             # mnemonic that Kraken reads as its VEX form) does not apply: an encoder or parser bug
             return "DISAGREE", f"Enc(parse(text)) != bytes, no named reason [{why}; Enc {r['encD']}]"
+        ec = r["encC"]
+        if r["cst"] == "ok" and r["mC"] == "-" and ec not in ("none", "-") and \
+                not moffs_same(r["abytes"], ec) and \
+                not (reason(c, r, "C").startswith("EVEX mnemonic") and evex_vs_vex(r["abytes"], ec)):
+            # Enc encodes the canon (the assembler's reading) to other bytes, with no named reason:
+            # an encoder bug, or a canon the gate got wrong; a CPU run of the line must not hide it
+            return "DISAGREE", f"Enc(parse(canon)) != bytes, no named reason [{reason(c, r, 'C')}; Enc(canon) {ec}]"
         v = sem.get((r["id"], r["asm"], "T"))
-        if apx_map4(r["abytes"]) and v and v[0] != "skip" and all(x == "SOUND-fault:4" for x in v):
+        if apx_sigill(r, v):
             return f"{kind}: GNU as encodes it in APX EVEX map 4; the CPU has no APX", \
                 "bytes = 62 with map 4; CPU SIGILL on 3 start states"
         if v is None:
             return "UNMAPPED", f"{kind}: no semantic run"
         if v[0] == "skip":
             return f"{kind}, not run: {v[1]}", "none (semantic run skipped)"
-        if all(x.startswith("agree") for x in v):
+        if complete(v):
             return f"{kind}: {why}; CPU = Kraken", "3 start states: " + ",".join(sorted(set(v)))
         vc = sem.get((r["id"], r["asm"], "C"))
-        if leading_zero(c) and vc and vc[0] != "skip" and all(x.startswith("agree") for x in vc):
+        if leading_zero(c) and vc and vc[0] != "skip" and complete(vc):
             return "DISAGREE:P1 (leading-zero literal read as decimal; Enc refuses, CPU run)", \
                 f"{kind}: CPU = Kraken(canon) on 3 start states; CPU != Kraken(text) [{','.join(v)}]"
+        if all_fault(v):
+            return f"{kind}: {why}; not checked: the CPU and Kraken fault on 3 start states", \
+                "none (" + ",".join(sorted(set(v))) + ")"
         return f"SEM-DIFF ({kind}: {why})", ",".join(v)
     if tst == "ok" and not aok:
         # Kraken accepts, the assembler rejects
@@ -245,8 +436,11 @@ def classify(c, r, other, sem):
         if tagged(c, "alias:movabs") and r["keq"] == "1":
             return "kraken-only: `movabs` read as `mov`", "parse(text) = parse(kcanon)"
         if r["anyT"] == "0":
-            return f"kraken-accepts, Enc refuses, the assembler rejects: {msg_kind(msg)}", \
-                "Enc = none under every hint"
+            why = refused_reason(c, r)
+            if why is None:
+                return "UNMAPPED", f"kraken accepts, Enc refuses, the assembler rejects: no named reason [{msg_kind(msg)}]"
+            return f"kraken-accepts, Enc refuses, the assembler rejects: {why}", \
+                "Enc = none under every hint; the AST and the message match the reason"
         if r["word"] == "1":
             m = re.fullmatch(r"\[Kraken\.Directive\.word (\d) \(ConstExpr\.int64 (-?\d+)\)\]", r["tshow"])
             if m and not -2 ** (8 * int(m.group(1)) - 1) <= int(m.group(2)) < 2 ** (8 * int(m.group(1))):
@@ -279,7 +473,7 @@ def classify(c, r, other, sem):
             return "P3: LLVM MC rejects `nop N` (DESIGN §5.5)", "AST nop N; LLVM message"
         if nop_n(r) is not None and r["asm"] == "llvm":
             return "P3: LLVM MC rejects `nop N` (DESIGN §5.5)", "AST nop N"
-        if tagged(c, "alias:jmpq") or re.search(r"\b(jmpq|callq)\b", c["text"]) and r["keq"] == "1":
+        if re.search(r"\b(jmpq|callq)\b", c["text"]) and r["keq"] == "1":
             return "kraken-only: `jmpq`/`callq label` read as `jmp`/`call`", "parse(text) = parse(kcanon)"
         return "UNMAPPED", "kraken accepts, assembler rejects"
     if tst == "rej" and aok:
@@ -300,18 +494,82 @@ def classify(c, r, other, sem):
             return "kraken-rejects", f"bytes = Enc(canon) [{r['mC']}]"
         if r["encC"] == "none" and refused_named(c, r):
             return ("kraken-rejects, canon: " + refused_named(c, r)[0], refused_named(c, r)[1])
+        if r["encC"] != "none":
+            # Enc encodes the canon to other bytes: only a byte-checked named difference lets the
+            # row out of DISAGREE (an EVEX-only mnemonic read as VEX still needs the CPU run)
+            nm = canon_named(c, r)
+            if nm is None:
+                return "DISAGREE", f"Enc(parse(canon)) != bytes, no named reason [{reason(c, r, 'C')}; Enc {r['encC']}]"
+            if nm[0] != "cpu":
+                return nm
         v = sem.get((r["id"], r["asm"], "C"))
+        if apx_sigill(r, v):
+            return "kraken-rejects, canon: GNU as encodes it in APX EVEX map 4; the CPU has no APX", \
+                "bytes = 62 with map 4; CPU SIGILL on 3 start states"
         if v is None:
             return "UNMAPPED", "kraken rejects, canon differs, no semantic run"
         if v[0] == "skip":
             return f"kraken-rejects, canon not run: {v[1]}", "none (semantic run skipped)"
-        if all(x.startswith("agree") for x in v):
+        if complete(v):
             return "kraken-rejects", "CPU = Kraken(canon), 3 start states"
-        if apx_map4(r["abytes"]) and all(x == "SOUND-fault:4" for x in v):
-            return "kraken-rejects, canon: GNU as encodes it in APX EVEX map 4; the CPU has no APX", \
-                "bytes = 62 with map 4; CPU SIGILL on 3 start states"
+        if all_fault(v):
+            return "kraken-rejects, canon: not checked: the CPU and Kraken fault on 3 start states", \
+                "none (" + ",".join(sorted(set(v))) + ")"
         return "SEM-DIFF (kraken-rejects, canon)", ",".join(v)
     return "both-reject", "-"
+
+
+# The classes whose rows carry no check on bytes or on execution of Kraken's parse of the line (a
+# rule hit counts as checked only on a row outside these, see `checked`).
+UNCHECKED = ("both-reject", "kraken-rejects, no Kraken syntax", "kraken-rejects, corpus line",
+             "kraken-accepts, Enc refuses", "kraken-accepts a data word", "kraken-only",
+             "P3: LLVM MC", "UNMAPPED")
+
+
+def checked(cl):
+    """A row of this class compares the assembler's bytes, or the CPU, with Kraken's parse."""
+    if cl.startswith(("SEM-DIFF", "DISAGREE")):
+        return cl.startswith("DISAGREE:P1")
+    return not (cl.startswith(UNCHECKED) or ", not run: " in cl or "canon not run" in cl or
+                "not checked" in cl or "APX" in cl)
+
+
+def group(cl, chk):
+    """The group of a class in the report's summary table."""
+    if cl in ("agree", "agree(hint)"):
+        return "01 agree, agree(hint): Enc(parse T) = bytes"
+    if cl == "kraken-rejects":
+        return "02 Kraken rejects; bytes = Enc(parse canon)" if chk.startswith("bytes") else \
+            "03 Kraken rejects; CPU = Kraken(parse canon)"
+    if cl.startswith(("kraken-rejects, no Kraken syntax", "kraken-rejects, corpus line")):
+        return "04 Kraken rejects, no Kraken spelling (no check)"
+    if cl.startswith("kraken-accepts, Enc refuses"):
+        return "05 Kraken accepts, Enc refuses, the assembler rejects: named reason (no byte check)"
+    if cl == "both-reject":
+        return "06 both reject (no check)"
+    if cl.endswith("; CPU = Kraken"):
+        return "07 Kraken accepts, Enc refuses or encodes otherwise; CPU = Kraken"
+    if cl.startswith("kraken-only"):
+        return "08 kraken-only, both assemblers reject: parse T = parse canon (no assembler bytes)"
+    if cl.startswith("DISAGREE:P1"):
+        return "09 DISAGREE:P1 (I-301)"
+    if ", not run: " in cl or "canon not run" in cl:
+        return "10 not run on the CPU (no check)"
+    if "not checked" in cl:
+        return "11 the CPU and Kraken fault on every start state (no check)"
+    if "one assembler rejects" in cl or cl.startswith(("GNU as rejects", "LLVM MC rejects")):
+        return "12 one assembler rejects, the other's bytes = Enc"
+    if "APX" in cl:
+        return "13 GNU as emits APX EVEX map 4, SIGILL (no operand check)"
+    if cl.startswith("P3: LLVM"):
+        return "14 P3, LLVM MC rejects `nop N` (no byte check)"
+    if "P3" in cl:
+        return "15 P3, GNU as `nopl N`: bytes checked"
+    if "`.align N, F`" in cl or "pushw" in cl or "moffs" in cl:
+        return "16 truncations (`.align` fill > 255, LLVM `pushw`), `movabs` moffs: bytes checked"
+    if cl.startswith("kraken-accepts a data word"):
+        return "17 data word out of range, the assembler or linker rejects (no byte check)"
+    return "18 DISAGREE, SEM-DIFF, UNMAPPED"
 
 
 # axes that can make Kraken reject a line (for the completeness tally by rule)
@@ -376,6 +634,13 @@ def report(out):
     checks = {}
     examples = defaultdict(list)
     compl = {a: Counter() for a in ASMS}
+    grp = {a: Counter() for a in ASMS}
+    kinds = {}
+    for l in open(os.path.join(out, "kinds.tsv")):
+        f = l.rstrip("\n").split("\t")
+        kinds[int(f[0])] = (f[1], f[2], f[3] if len(f) > 3 else "-")
+    compl_rule = {a: Counter() for a in ASMS}
+    chk_line = set()
     with open(os.path.join(out, "classes.tsv"), "w") as cf:
         for i in sorted(rows):
             c = cases[i]
@@ -384,9 +649,15 @@ def report(out):
                 o = rows[i].get("llvm" if a == "gnu" else "gnu")
                 cl, chk = classify(c, r, o, sem)
                 tally[a][cl] += 1
+                grp[a][group(cl, chk)] += 1
+                if checked(cl):
+                    chk_line.add(i)
                 checks.setdefault(cl, {})[re.sub(r" \[.*?\]", "", chk)] = None
                 if cl == "kraken-rejects":
                     compl[a][axis_of(c)] += 1
+                    if i in kinds and kinds[i][2] != "-":
+                        for k in kinds[i][2].split(" "):
+                            compl_rule[a][k] += 1
                 if cl != "agree":
                     cf.write(f"{i}\t{a}\t{cl}\t{c['text'].replace(chr(9), '\\t')}\t{r['abytes']}\t{r['encD']}\t{r['msg'][:120]}\t{chk}\n")
                     if len(examples[cl]) < 4:
@@ -409,38 +680,64 @@ def report(out):
     p(f"DISAGREE rows (not attributed to a recorded issue): {tally['gnu']['DISAGREE'] + tally['llvm']['DISAGREE']}")
     p(f"SEM-DIFF rows: {sum(v for k, v in bad.items() if k.startswith('SEM-DIFF'))}")
     p("")
-    p("## Kraken rejects, the assembler accepts (byte-checked through the canonical text): first axis")
+    p("## Groups (rows per assembler)")
+    p("")
+    p("| group | GNU as | LLVM MC |")
+    p("|---|---:|---:|")
+    for k in sorted(set(grp["gnu"]) | set(grp["llvm"])):
+        p(f"| {k[3:]} | {grp['gnu'][k]} | {grp['llvm'][k]} |")
+    p(f"| total | {sum(grp['gnu'].values())} | {sum(grp['llvm'].values())} |")
+    p("")
+    p("## Kraken rejects, the assembler accepts (checked through the canonical text): first generator axis")
     p("")
     p("| axis | GNU as | LLVM MC |")
     p("|---|---:|---:|")
     for k in sorted(set(compl["gnu"]) | set(compl["llvm"]), key=lambda k: (-(compl["gnu"][k] + compl["llvm"][k]), k)):
         p(f"| {k} | {compl['gnu'][k]} | {compl['llvm'][k]} |")
     p("")
+    p("## Kraken rejects, the assembler accepts (checked through the canonical text): by syntax rule of the canon's parse")
+    p("")
+    p("A rejected line has no parse; each row counts once for every rule of Kraken's parse of its canon.")
+    p("")
+    p("| rule | GNU as | LLVM MC |")
+    p("|---|---:|---:|")
+    for k in sorted(set(compl_rule["gnu"]) | set(compl_rule["llvm"]),
+                    key=lambda k: (-(compl_rule["gnu"][k] + compl_rule["llvm"][k]), k)):
+        p(f"| `{k.replace('Kraken.X64.Parser.', '')}` | {compl_rule['gnu'][k]} | {compl_rule['llvm'][k]} |")
+    p("")
     # rule hits
     rules = [l.rstrip("\n").split("\t") for l in open(os.path.join(out, "rules.tsv"))]
-    acc, syn = Counter(), Counter()
-    for l in open(os.path.join(out, "kinds.tsv")):
-        i, st, ks = l.rstrip("\n").split("\t")
+    acc, syn, chkd = Counter(), Counter(), Counter()
+    for i, (st, ks, _) in kinds.items():
         if ks == "-":
             continue
         for k in ks.split(" "):
             syn[k] += 1
             if st == "acc":
                 acc[k] += 1
-    p("## Syntax rules of Kraken/X64/Parser/Syntax.lean: lines that parse (accepted / syntax only)")
+                if i in chk_line:
+                    chkd[k] += 1
+    p("## Syntax rules of Kraken/X64/Parser/Syntax.lean: lines that parse")
+    p("")
+    p("checked: accepted lines with at least one row whose class compares the assembler's bytes or "
+      "the CPU with Kraken's parse (not in `UNCHECKED`, not run, not a fault-only run, not APX); "
+      "accepted: lines Kraken parses; syntax: lines the syntax parser reads (elaboration may still fail).")
     p("")
     oos = [(cat, k, pos) for cat, k, pos in rules if out_of_domain(k)]
     ins = [(cat, k, pos) for cat, k, pos in rules if not out_of_domain(k)]
     low = [(cat, k, pos) for cat, k, pos in ins if acc[k] < 100]
+    lowc = [(cat, k, pos) for cat, k, pos in ins if chkd[k] < 100]
     p(f"rules: {len(rules)}; out of domain: {len(oos)}; in domain: {len(ins)}; "
-      f"in domain hit by >= 100 accepted lines: {len(ins) - len(low)}; below 100: {len(low)}")
+      f"in domain hit by >= 100 accepted lines: {len(ins) - len(low)}; below 100: {len(low)}; "
+      f"hit by >= 100 checked lines: {len(ins) - len(lowc)}; below 100: {len(lowc)}"
+      + (" (" + ", ".join(f"`{k.replace('Kraken.X64.Parser.', '')}` {chkd[k]}" for _, k, _ in lowc) + ")" if lowc else ""))
     p("")
-    p("| rule | line | accepted | syntax |")
-    p("|---|---|---:|---:|")
+    p("| rule | line | checked | accepted | syntax |")
+    p("|---|---|---:|---:|---:|")
     for cat, k, pos in rules:
         short = k.replace("Kraken.X64.Parser.", "")
         mark = " (out of domain: " + out_of_domain(k) + ")" if out_of_domain(k) else ""
-        p(f"| `{short}`{mark} | {pos.replace('Kraken.X64.Parser.Syntax', 'Syntax.lean')} | {acc[k]} | {syn[k]} |")
+        p(f"| `{short}`{mark} | {pos.replace('Kraken.X64.Parser.Syntax', 'Syntax.lean')} | {chkd[k]} | {acc[k]} | {syn[k]} |")
     p("")
     p("## Examples (up to 4 per class)")
     for k in keys:
@@ -453,7 +750,12 @@ def report(out):
 
 OOD = [("❰", "antiquotation (Lean terms only, not text)"),
        ("x64_avx_op.affixed.«|add|ps»", "addps: no Enc arm"),
-       ("x64_avx_op.affixed.«|sub|ps»", "subps: no Enc arm")]
+       ("x64_avx_op.affixed.«|sub|ps»", "subps: no Enc arm"),
+       ("x64_push_op.affixed.«|push|b»", "no such instruction in 64-bit mode: both assemblers reject, Enc refuses"),
+       ("x64_push_op.affixed.«|push|l»", "no such instruction in 64-bit mode: both assemblers reject, Enc refuses"),
+       ("x64_pop_op.affixed.«|pop|b»", "no such instruction in 64-bit mode: both assemblers reject, Enc refuses"),
+       ("x64_pop_op.affixed.«|pop|l»", "no such instruction in 64-bit mode: both assemblers reject, Enc refuses"),
+       ("x64_lea_op.affixed.«|lea|b»", "no such instruction: both assemblers reject, Enc refuses")]
 
 
 def out_of_domain(k):

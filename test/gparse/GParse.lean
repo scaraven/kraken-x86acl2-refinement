@@ -18,7 +18,7 @@ for each assembler encodes the program with `Enc.encodeAtX` at the address where
 put the text, with the label values of the linked file. It also parses `canon` (the same
 meaning in Kraken's core syntax, as the generator intends it) and `kcanon` (the generator's
 prediction of Kraken's reading where Kraken is known to read the text differently). It writes
-one row per (case, assembler) to `OUT/rows-SHARD.tsv` and the syntax rules each text used to
+one row per (case, assembler) to `OUT/rows-SHARD.tsv` and the syntax rules each text and its canon used to
 `OUT/kinds-SHARD.tsv`. Classification is done by `classify.py`.
 
 Nothing here is proved or used by a proof.
@@ -223,8 +223,12 @@ unsafe def check (out : String) (shard nshard : Nat) : IO Unit := do
     let pC ← match c.canon with | some t => (some <$> tryParse t) | none => pure none
     let pK ← match c.kcanon with | some t => (some <$> tryParse t) | none => pure none
     let kinds ← kindsOf c.text
+    let kindsC ← match c.canon with | some t => kindsOf t | none => pure none
+    let showKs : Option (Array Name) → String
+      | some ks => " ".intercalate (ks.toList.map toString)
+      | none => "-"
     kindsH.putStrLn s!"{c.id}\t{match pT with | .ok _ => "acc" | .error _ => "rej"}\t\
-      {match kinds with | some ks => " ".intercalate (ks.toList.map toString) | none => "-"}"
+      {showKs kinds}\t{showKs kindsC}"
     let ceq := match pT, pC with
       | .ok a, some (.ok b) => if a == b then "1" else "0"
       | _, _ => "-"
@@ -561,4 +565,4 @@ unsafe def main (args : List String) : IO Unit := do
       match ← GParse.tryParse l with
       | .ok p => IO.println s!"{l}\t{GParse.showProg p}"
       | .error e => IO.println s!"{l}\tERR {e}"
-  | _ => throw (IO.userError "usage: gparse rules | check OUT SHARD NSHARD | parse FILE")
+  | _ => throw (IO.userError "usage: gparse rules | check OUT SHARD NSHARD | sem OUT SHARD NSHARD | parse FILE")

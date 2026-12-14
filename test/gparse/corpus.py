@@ -10,8 +10,10 @@ corpus (`fixed.txt`: one `text<TAB>canon<TAB>kcanon<TAB>tags` line per case). Wr
 and OUT/corpus-skip.tsv.
 
 Each instruction or data line becomes one case. The case layout of drive.py defines only the
-labels `cN_b`, `cN_f`, `cN_l` and `farL`, so every symbol in an operand is renamed `farL` (the
-same in the text and the canon; the gate compares the parse, not the program). A label definition
+labels `cN_b`, `cN_f`, `cN_l`, `farL` and `ext` (with a GOT slot), so every symbol in an operand is
+renamed: `X@GOTPCREL` to `ext@GOTPCREL` (the GOT slot, as in the text) and every other symbol to
+`farL` (the same in the text and the canon; the gate compares the parse, not the program). The
+lexing of the real label and mangled symbol names is therefore not exercised. A label definition
 becomes `cN_l:`. Lines that the case layout cannot hold are skipped and listed with the reason:
 section and symbol directives, CFI, and lines with a Lean antiquotation.
 """
@@ -38,8 +40,9 @@ def strip_comment(l):
 
 
 def rename(ops):
-    """Rename every symbol of an operand list to `farL` (registers keep their `%`)."""
-    return IDENT.sub("farL", ops)
+    """Rename every symbol of an operand list: `X@GOTPCREL` to `ext@GOTPCREL`, any other to `farL`
+    (registers keep their `%`)."""
+    return IDENT.sub(lambda m: "ext@GOTPCREL" if m.group(1).endswith("@GOTPCREL") else "farL", ops)
 
 
 def statement(s, n):
