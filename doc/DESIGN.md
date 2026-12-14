@@ -102,9 +102,11 @@ kernel-proved, which tested and which missing.
 theorem checks the encoder's bytes against x86isa. **Claim E** (per binary, §4.2) adds a check
 that the shipped ELF holds exactly those bytes. For `verifyHost` (leanVM 3a2085219b) that check
 is a kernel byte equality (`verify_check`), so rustc, the assembler, the linker and Kraken's
-parser and printer are not trusted for its code bytes. What the binary side still trusts is the
-transcription of the ELF into Lean and the image loader, which is not modelled until milestone M7
-(§4.2).
+parser and printer are not trusted for its code bytes. The binary side still trusts the rows of
+§4.2's table: above all the transcription of the ELF into Lean and the image loader (not modelled
+until milestone M7), and also the process-environment idealisation, the data check definitions,
+the composition glue, and that `scripts/leanvm-elf.sh` runs leanVM's recipe
+(`doc/evidence/claimE.md`, "What stays trusted").
 
 ---
 
@@ -784,8 +786,12 @@ host; no image loader is modelled.)
 printer, and leanVM's `faithful.sh`/`compare.py` and `elf_witness.py`. For `verifyHost` the kernel
 decides that every instruction of the Kraken program, encoded at its ELF address, is the ELF's
 bytes (`verify_check`, `doc/evidence/claimE.md`), so a toolchain or parser error makes that check
-fail; it cannot make Claim E false. The binary-side TCB is the two rows above that M7 does not
-yet discharge: the ELF → Lean transcription and the image loader model.
+fail; it cannot make Claim E false. The binary-side TCB is the table above: the ELF → Lean
+transcription and the image loader model, which M7 does not yet discharge, and the
+process-environment idealisation, the data check definitions, the composition glue and leanVM's
+statement; also that `scripts/leanvm-elf.sh` runs leanVM's recipe (`doc/evidence/claimE.md`,
+"What stays trusted"). `check-linked-elf.py` stays trusted through the loader row (no text
+relocations).
 
 ### 4.3 The encoder: is it in the TCB? Which design?
 
@@ -813,10 +819,15 @@ the proof go through" now needs the assembler to agree.
 
 **Gate G-parse (2026-12-14).** G-enc starts from Kraken's AST; G-parse starts from text. Each
 generated or mined line T is parsed by Kraken to A, and `encode` of A is compared with GNU as's and
-LLVM MC's bytes for T. Every row gets a class, each class other than `agree` carries a check on
-bytes or on execution, and a row whose bytes contradict the parse is `DISAGREE`. Lines that Kraken
-parses but `encode` does not encode are run on the CPU (sweep K's runner) against Kraken's
-interpreter. The gate found I-301 (§7). Record: [doc/evidence/gparse.md](evidence/gparse.md).
+LLVM MC's bytes for T. Every row gets a class from a fixed list, and a row whose bytes contradict
+the parse is `DISAGREE`. Where an assembler encodes the line, the class checks bytes (`encode` of
+the parse, or of the assembler's reading when Kraken rejects the line, or a named byte-checked
+encoding difference) or execution: lines that `encode` does not encode run on the CPU (sweep K's
+runner) against Kraken's interpreter, on three start states. Some classes carry no such check:
+both assemblers reject, no Kraken spelling, Kraken accepts what no assembler encodes (`kraken-only`
+compares two Kraken parses; the named reasons for `encode` refusing carry no bytes), CPU runs not
+possible, runs where both sides fault, and GNU's APX bytes (SIGILL only). `doc/evidence/gparse.md`
+counts each. The gate found I-301 (§7). Record: [doc/evidence/gparse.md](evidence/gparse.md).
 
 **Encoder arms for unproved forms.** `Enc.enc` may encode forms that no instruction set admits;
 they widen `Encodable` but carry no headline consequence, and G-enc is their only check. Round 3

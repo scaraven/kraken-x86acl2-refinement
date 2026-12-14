@@ -74,11 +74,12 @@ and LLVM MC 23.1.1 (`clang -c -x assembler`). Output: `repro.out`.
 
 For the x86-64 line, the encoder of our refinement project
 (`KrakenRefinement.Enc.encodeAtX`, which is proved against ACL2 x86isa) encodes Kraken's AST to
-`48 c7 c0 0a 00 00 00`, two bytes from what either assembler emits for the text.
+`48 c7 c0 0a 00 00 00`; the two assemblers emit `48 c7 c0 08 00 00 00`, which differs in one byte
+(the immediate).
 
 The same holds wherever a literal appears: displacements, data words, `.align 010` (Kraken: 10,
 the assemblers: 8) and scales (`(%rax,%rbx,010)`: Kraken rejects scale 10, the assemblers read 8).
-In the differential test's two seed runs of 200,000 generated x86-64 lines each, 8,877 (line,
+In the differential test's two seed runs of 200,000 generated x86-64 lines each, 9,100 (line,
 assembler) rows disagree this way, checked on bytes or, for lines our encoder does not cover, by
 running the assembler's bytes on the CPU against Kraken's interpreter. No other disagreement was
 found.

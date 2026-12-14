@@ -117,9 +117,10 @@ Every decision and its reason: DESIGN §8 and §10.
   the destination unchanged. `KrakenRefinement/Features/` proves which features each set needs.
 - **The binary.** Claim E's kernel byte equality checks every instruction of `verifyHost` against
   the ELF's bytes, so rustc, the assembler, the linker and Kraken's parser and printer are not
-  trusted for those bytes. What stays trusted is the transcription of the ELF into Lean (the facts
-  listed in [doc/evidence/claimE.md](doc/evidence/claimE.md)) and the image loader, which is not
-  modelled (DESIGN §4.2).
+  trusted for those bytes. What stays trusted is the transcription of the ELF into Lean, the image
+  loader (not modelled; leanVM's `check-linked-elf.py` stays trusted there, for the absence of
+  text relocations), the data check definitions, and that `scripts/leanvm-elf.sh` runs leanVM's
+  recipe (DESIGN §4.2, [doc/evidence/claimE.md](doc/evidence/claimE.md)).
 - **Bugs that Kraken and x86isa share** are not caught by the proofs, only by the tests below
   (DESIGN §2.6).
 - **The Lean kernel**, including `decide +kernel`. Kraken's interpreters, the encoders and the
