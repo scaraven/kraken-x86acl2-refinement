@@ -1,0 +1,23 @@
+## Kraken f714b53
+
+x86-64 movq $010, %rax => [Kraken.Directive.instr (Instr.regular (Width.W64) (Width.W64) (Operation.mov (RegOrMem.reg (Reg.low (Reg64.rax) (Width.W64))) (Operand.imm (ConstExpr.int64 10))))]
+x86-64 movq $8, %rax => [Kraken.Directive.instr (Instr.regular (Width.W64) (Width.W64) (Operation.mov (RegOrMem.reg (Reg.low (Reg64.rax) (Width.W64))) (Operand.imm (ConstExpr.int64 8))))]
+x86-64 movq $1_000, %rax => [Kraken.Directive.instr (Instr.regular (Width.W64) (Width.W64) (Operation.mov (RegOrMem.reg (Reg.low (Reg64.rax) (Width.W64))) (Operand.imm (ConstExpr.int64 1000))))]
+x86-64 movq $0o17, %rax => [Kraken.Directive.instr (Instr.regular (Width.W64) (Width.W64) (Operation.mov (RegOrMem.reg (Reg.low (Reg64.rax) (Width.W64))) (Operand.imm (ConstExpr.int64 15))))] 
+
+aarch64 add x0, x1, #010 => [Kraken.Directive.instr { operation_size := RegWidth.W64, operation := Operation.ADD_e (RegOrSp.low (XRegOrSp.reg (XReg.X0)) (RegWidth.W64)) (RegOrSp.low (XRegOrSp.reg (XReg.X1)) (RegWidth.W64)) (ExtOrImmReg.imm { imm := ConstExpr.int64 10, shift := ImmShift.S0 }) }]
+aarch64 mov x0, #010 => [Kraken.Directive.instr { operation_size := RegWidth.W64, operation := Operation.MOVZ (RegOrZr.low (XRegOrXzr.reg (XReg.X0)) (RegWidth.W64)) (ConstExpr.int64 10) (MovShift.LSL0) }]
+aarch64 add x0, x1, #1_000 => [Kraken.Directive.instr { operation_size := RegWidth.W64, operation := Operation.ADD_e (RegOrSp.low (XRegOrSp.reg (XReg.X0)) (RegWidth.W64)) (RegOrSp.low (XRegOrSp.reg (XReg.X1)) (RegWidth.W64)) (ExtOrImmReg.imm { imm := ConstExpr.int64 1000, shift := ImmShift.S0 }) }]
+aarch64 add x0, x1, #0o17 => [Kraken.Directive.instr { operation_size := RegWidth.W64, operation := Operation.ADD_e (RegOrSp.low (XRegOrSp.reg (XReg.X0)) (RegWidth.W64)) (RegOrSp.low (XRegOrSp.reg (XReg.X1)) (RegWidth.W64)) (ExtOrImmReg.imm { imm := ConstExpr.int64 15, shift := ImmShift.S0 }) }]
+aarch64 cmp x0, #-4 => error: immediate -4 out of range [0, 4095]
+aarch64 cmn x0, #4 => [Kraken.Directive.instr { operation_size := RegWidth.W64, operation := Operation.ADDS_e (RegOrZr.low (XRegOrXzr.XZR) (RegWidth.W64)) (RegOrSp.low (XRegOrSp.reg (XReg.X0)) (RegWidth.W64)) (ExtOrImmReg.imm { imm := ConstExpr.int64 4, shift := ImmShift.S0 }) }] 
+## Assemblers (GNU assembler (GNU Binutils for Ubuntu) 2.42; clang version 23.1.1 (https://github.com/llvm/llvm-project 6dfe1677ab8dffbc6ec13d53a1e0215d75147689))
+x86-64   movq $010, %rax        GNU as: 48 c7 c0 08 00 00 00     LLVM MC: 48 c7 c0 08 00 00 00
+x86-64   movq $8, %rax          GNU as: 48 c7 c0 08 00 00 00     LLVM MC: 48 c7 c0 08 00 00 00
+x86-64   movq $1_000, %rax      GNU as: rejected                 LLVM MC: rejected
+x86-64   movq $0o17, %rax       GNU as: rejected                 LLVM MC: rejected
+aarch64  add x0, x1, #010       GNU as: 91002020                 LLVM MC: 91002020
+aarch64  mov x0, #010           GNU as: d2800100                 LLVM MC: d2800100
+aarch64  add x0, x1, #1_000     GNU as: rejected                 LLVM MC: rejected
+aarch64  add x0, x1, #0o17      GNU as: rejected                 LLVM MC: rejected
+aarch64  cmp x0, #-4            GNU as: b100101f                 LLVM MC: b100101f
