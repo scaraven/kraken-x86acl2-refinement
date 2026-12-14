@@ -126,7 +126,7 @@ and a rebase onto ae850bda beside it) adds a per-directive check to `elf_witness
 | ae850bda ELF (leanVM recipe), ae850bda script | OK, exit 0 (silent drift) | `directive 51 '.p2align\t4' is at 0x204b30/0 in the ELF, the witness has 0x204b30/8`, exit 1 |
 
 The duplicated-`.p2align` input is synthetic. At 3a2085219b no real input triggers either check.
-Nothing was posted. The draft comment is `drafts/leanvm-990-comment-addr-check.md`.
+Nothing was posted. The draft comment is `issues/2-elf-witness-align-drift/drafts/leanvm-990-comment-addr-check.md`.
 
 ## 3. The vendored programs (second generation)
 
@@ -159,7 +159,7 @@ python3 -I scripts/import-leanxmss.py <ELF> vendor/leanxmss3a20 [LLVM_OBJDUMP] -
 
   Both exit 0. The ae850bda generation is unchanged, and `import-leanxmss.py` regenerates
   `vendor/leanxmss/LeanXmssElf` byte for byte.
-* ELF facts: `LeanXmss3a20Elf/Elf.lean` (sha256 `b16656f3…`, from the llvm-objdump JSON
+* ELF facts: `vendor/leanxmss3a20/LeanXmss3a20Elf/Elf.lean` (sha256 `b16656f3…`, from the llvm-objdump JSON
   `8e5f39c9…`) holds each function's symbol, instructions and bytes, and the GOT slots.
   `Rodata.lean` holds `.rodata` (0x200190, 216 bytes, sha256 `ded706f0…`, the same bytes as the
   ae850bda ELF's, `rodata3a20_eq`).
@@ -186,7 +186,7 @@ All decisions are `decide +kernel`. No `native_decide`, `bv_decide`, `sorry`, `a
   `.regular .W64 .W32 (.mov (.mem ⟨some (.reg b), none, e⟩) (.imm c))` (`movl $imm32, disp(%rsp)`,
   opcode C7 /0). `MovMI32` covers this one form with the existing NarrowMem recipe:
   `Programs3a20/MovMI32/Model.lean` (the model's C7 dispatch with a 4-byte immediate) and
-  `MovMI32/Sim.lean` (`instrSim_movMI32`, like `instrSim_movMI16` with `store32_all`).
+  `KrakenRefinement/Programs3a20/MovMI32/Sim.lean` (`instrSim_movMI32`, like `instrSim_movMI16` with `store32_all`).
   `S_xmss3a20 := S_xmss ∨ MovMI32` and `refinement_xmss3a20` are in `Programs3a20/Set.lean`. They
   are assembled from `instrSim_xmss`, `stepSim_of_instrSim` and `refinement_of_stepSim` and leave
   `Sim/` unchanged.

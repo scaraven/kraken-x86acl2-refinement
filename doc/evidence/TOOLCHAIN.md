@@ -117,7 +117,7 @@ Regenerability:
 ### lean-sail changes (not in the model TCB)
 
 1. `lean-toolchain`: v4.29.0 → v4.36.0.
-2. `Sail/ArchSemSequential.lean`, in `interpretSailEffects`, adds an explicit
+2. `vendor/lean-sail/Sail/ArchSemSequential.lean`, in `interpretSailEffects`, adds an explicit
    `haveI : Decidable ((0:Nat) < choice) := Nat.decLt 0 choice`.
    - Cause: v4.36 instance search no longer unfolds `def FinChoice := Nat`.
    - The decision procedure is the same one as before.
@@ -172,7 +172,7 @@ Findings:
   edit.
 
 How it works:
-- `Out/Defs.lean` gets
+- `vendor/x86isa/Out/Defs.lean` gets
   `@[nospecialize] class SailChoice where src : ChoiceSource`, then `variable [SailChoice]`,
   then `abbrev SailM := PreSailM RegisterType SailChoice.src exception` (likewise `SailME`).
 - Every module, and `Out.lean`, gets `variable [SailChoice]` right after `namespace Out`.

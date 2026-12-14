@@ -111,7 +111,7 @@ Details are in `corpus/README.md`. All files are in `corpus/asm/`; sizes 47 KB â
 |---|---|---|
 | signatures-faithful | XMSS + SPHINCS verify, leanVM's flags | none (byte-identical) |
 | da-faithful | leanDA `verify_cell` + 2 helpers copied verbatim, over leanVM `keccak256` | copy instead of building `lean_da`, whose std deps on the prover NTT and `tracing` the check never calls; bump allocator for the `Vec` in `as_bytes` |
-| verifier-none / verifier-musl | `crates/verifier::verify_execution` behind `leanvm_verify(bytecode, len, public_input, proof, len)` | mechanical no_std+alloc port (`patches/verifier-no_std.sh`, no body changes); 64 MiB `.bss` bump allocator; `memmove`/`memcmp`/`bcmp` in `mem.rs` style |
+| verifier-none / verifier-musl | `crates/verifier::verify_execution` behind `leanvm_verify(bytecode, len, public_input, proof, len)` | mechanical no_std+alloc port (`corpus/patches/verifier-no_std.sh`, no body changes); 64 MiB `.bss` bump allocator; `memmove`/`memcmp`/`bcmp` in `mem.rs` style |
 | oldvm-none | historical purpose-written allocation-free verifier (OLD protocol) | none (byte-identical) |
 | `*.relaxed` | the 5 above with GOTPCRELX relaxation (`relax.py`) | not leanVM-faithful: their ELF check rejects it |
 | signatures-static / -sse / -v3 / -v4 | counterfactual flag sets | analysis only |
@@ -123,7 +123,7 @@ The prover is excluded. Every crate built no_std; no std fallback was needed.
 
 Method: `corpus/analysis/run.sh`, which runs `analyze.py` and Kraken's own parser.
 - Every unique instruction line, normalised as RustcIngest does (30,835 lines), is parsed by
-  `Kraken.X64.Parser.parse` in **both** Krakens: the `parselines` exe, `analysis/ParseLines.lean`.
+  `Kraken.X64.Parser.parse` in **both** Krakens: the `parselines` exe, `corpus/analysis/ParseLines.lean`.
 - K = the parse succeeds and the `Instr` form has no `unimplemented` branch. The fork's only one is 8-bit `bt`/`bts`;
   there are no AVX nonmem cases here.
 - X = the x86isa slice:
@@ -218,7 +218,7 @@ Source of the misses:
 
 ### 3.3 Mnemonics (faithful signature build, core and panic functions)
 
-Generated in `results/signatures-faithful.md`:
+Generated in `corpus/analysis/results/signatures-faithful.md`:
 
 ```
 movq:1756 xorq:482 movl:228 leaq:220 callq:164 addq:138 cmpq:95 movzbl:89 movb:83 andq:66 xorl:64 rolq:58

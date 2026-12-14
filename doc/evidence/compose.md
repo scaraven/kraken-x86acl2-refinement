@@ -13,7 +13,7 @@ All of them are about one host, `verifyHost` (`KrakenRefinement/Programs3a20/Ver
 xmss_verify and its five callees at the addresses of the ELF that leanVM's own link recipe builds,
 with every other symbol a label over unmodelled bytes, and the ELF's GOT slots (`doc/evidence/claimE.md`).
 
-* **`spec_refines`** (`Compose/Spec.lean`, generic in the host). Suppose leanVM proves
+* **`spec_refines`** (`compose/Compose/Spec.lean`, generic in the host). Suppose leanVM proves
   `Spec entry P Q`, the host's program is in `S_xmss3a20`, is `Encodable` and passes the lift's
   stack check. Take a Kraken data state `m` with `P m`, a mapped `rsp`, every mapped byte in
   `[2^13, 2^47 − 2^12)` and a canonical return address `retOf m`. Then every model state `σ` that
@@ -23,12 +23,12 @@ with every other symbol a label over unmodelled bytes, and the ELF's GOT slots (
   its untracked registers are unchanged (`Frame`), and the data-memory domain is the same
   (`SameDom`). The proof is `headline_990_ret … (hspec m hP)`.
 * **`memcpy_refines`, `memset_refines`, `keccakF_refines`, `update_refines`,
-  `finalize_refines`** (`Compose/Callees.lean`). These are `spec_refines` at `verifyHost` for each
+  `finalize_refines`** (`compose/Compose/Callees.lean`). These are `spec_refines` at `verifyHost` for each
   of leanVM's five callee contracts, stated with leanVM's own `Pre`/`Post` and entry label.
   leanVM's `update_spec` and `finalize_spec` take the contracts of the callees they call (memcpy,
   memset, keccak_f) as hypotheses. `update_spec'` and `finalize_spec'` discharge those hypotheses
   with leanVM's own `memcpy_spec`, `memset_spec` and `keccakF_spec` on the same host.
-* **`verify_refines`** (`Compose/Verify.lean`). This is leanVM's `verify_correct`, with its six
+* **`verify_refines`** (`compose/Compose/Verify.lean`). This is leanVM's `verify_correct`, with its six
   `Placed` hypotheses discharged at `verifyHost` and its other hypotheses kept verbatim (inputs,
   `StackOk`, the return address at RSP, the read-only round constants and input buffers, the GOT
   slots). The lift adds two hypotheses, the margin and a canonical return address. `R` relates
@@ -42,7 +42,7 @@ with every other symbol a label over unmodelled bytes, and the ELF's GOT slots (
   address outside the 5456 bytes below the entry RSP, the model's byte is the one in `σ`. That
   is all `verify_model` states. Unmapped addresses (unchanged by `Frame`), the untracked
   registers, the flags outside `flagMask`, `zmms` and `df` are in `verify_refines` only.
-* **Program facts** (`Compose/Programs.lean`). There are three kinds. `<f>_code_eq`: leanVM's
+* **Program facts** (`compose/Compose/Programs.lean`). There are three kinds. `<f>_code_eq`: leanVM's
   definitions `NativeRustcX64.Common.<F>.code` and `NativeRustcX64.Xmss.XmssVerify.code` are
   equal, by `rfl`, to the vendored `NativeRustcX64At3a20.*.code` that `ProgIn`, `Encodable` and
   the stack check were proved for. `<f>_placed`: leanVM's `Placed` for each of the six at
@@ -50,7 +50,7 @@ with every other symbol a label over unmodelled bytes, and the ELF's GOT slots (
   `decide +kernel`. `entries`: under `verifyHost`, the entry labels of leanVM's statements are
   the ELF symbols (`0x2014e0`, `0x201540`, `0x204990`, `0x205b40`, `0x206460`, `0x206640`).
 * **The lift's program condition at 3a2085219b.** It is decided in the kernel on every program.
-  `stackLV_<f>` (`Compose/Programs.lean`) checks leanVM's own six definitions, `stack3a20_<f>`
+  `stackLV_<f>` (`compose/Compose/Programs.lean`) checks leanVM's own six definitions, `stack3a20_<f>`
   (`KrakenRefinement/Headline990/Step1.lean`) the six vendored ones, and `stack_verifyHost` the
   host program that the composed theorems use. All pass. This settles the open expectation of
   `lift.md` §1 (the stack probes of the 3a2085219b assembly pass the check).
@@ -97,7 +97,7 @@ function.
 
 ## 3. Non-vacuity
 
-`Compose/Witness.lean` and `Compose/WitnessVerify.lean` use the start states of
+`compose/Compose/Witness.lean` and `compose/Compose/WitnessVerify.lean` use the start states of
 `Programs3a20/Start.lean` at `verifyHost`. Those states have a 32 KiB stack with the return
 address `0x2014b0` at rsp, the two GOT words, an 8 KiB zero argument buffer and the ELF's
 `.rodata`. Every hypothesis is shown satisfiable jointly with all the others:
@@ -111,7 +111,7 @@ address `0x2014b0` at rsp, the two GOT words, an 8 KiB zero argument buffer and 
 | none | `Hasher::update`, `Hasher::finalize` | not shown: their preconditions ask for a buffer that `Keccak.HasherHolds` some absorbed input, and the zero buffer is not shown to be one |
 
 `R` is shown for every choice source whose state type is inhabited (`start_R`, from `rTotal`).
-`Compose/Audit.lean` instantiates the four `*_reached` theorems at Sail's
+`compose/Compose/Audit.lean` instantiates the four `*_reached` theorems at Sail's
 `trivialChoiceSource`. `verify_reached` says that from this configuration the model returns to
 `0x2014b0` with `if LeanXmss.verifyWithKeccak 0 0 0 then 1 else 0` in RAX. Which value that is
 was not computed. The start states are synthetic. They are not taken from a real process image

@@ -81,7 +81,7 @@ The columns are:
 - **M**: model function and dispatch (`Out/<file>:line`). Dispatch lines are the call sites in
   `one_byte_opcode_execute` (`Out/Step.lean:60`) or `two_byte_opcode_execute`
   (`Out/TwoByteOpcodesDispatch.lean:59`), or in the VEX tables
-  (`Out/VexOpcodesDispatch.lean`, `vex_0f_execute:51`, `vex_0f38_execute:11358`). They were
+  (`vendor/x86isa/Out/VexOpcodesDispatch.lean`, `vex_0f_execute:51`, `vex_0f38_execute:11358`). They were
   extracted by `brief/tools/dispatch.py` and kept in `brief/tools/*.txt` (run directory).
   **The tool records only the first call site of each function per opcode.** It does not show
   that a form's prefix, VEX.pp, VEX.L or VEX.W variant reaches that function. For the C forms
@@ -265,7 +265,7 @@ counted separately under "Addressing modes" after the table.
 | `inc dec neg not` (4 × 2 × 4) | 32 | 3 (`Inc64`, `Inc8`, `Not64`) | 13 (A-2 4, A-13 7, A-16 2) | 16 | every memory form | read-modify-write, as above |
 | `mul imul1` (2 × 2 × 4) | 16 | 0 | 4 (A-3) | 12 | W8/W16 register (4; W8 writes ax, W16 writes dx:ax); memory at every width (8) | narrow multiplies are rare in compiler output; the two-register write library comes first at W32/W64 |
 | `imul` 2/3-operand (`r,r · r,[m] · r,r,imm · r,[m],imm` × W16/W32/W64; no W8) | 12 | 1 (`Imul64`) | 3 (A-16) | 8 | W16 (4); memory source at W32/W64 (4) | memory-source multiply: deferred with the memory-source family |
-| `shl shr sar rol ror rcl rcr` (7 × 2 × 2 × 4) | 112 | 10 | 28 (A-4 12, A-5 8, B-2 8) | 74 | memory at every width (56); `sar` W8/W16 imm/cl (4); `shl`/`shr` W16 imm (2); `shl`/`shr` W8/W16 cl (4); narrow rotates by `cl` (8) | memory: read-modify-write. Narrow `cl` rotates: I-6 (§3.3). Narrow `sar`/`shl`/`shr` (14): **untested model paths of the same family as I-6** (`sar_spec_8`, `shl_spec_8/16`, `Out/ShiftsSpec.lean`); plan them only after hw vectors (§6) |
+| `shl shr sar rol ror rcl rcr` (7 × 2 × 2 × 4) | 112 | 10 | 28 (A-4 12, A-5 8, B-2 8) | 74 | memory at every width (56); `sar` W8/W16 imm/cl (4); `shl`/`shr` W16 imm (2); `shl`/`shr` W8/W16 cl (4); narrow rotates by `cl` (8) | memory: read-modify-write. Narrow `cl` rotates: I-6 (§3.3). Narrow `sar`/`shl`/`shr` (14): **untested model paths of the same family as I-6** (`sar_spec_8`, `shl_spec_8/16`, `vendor/x86isa/Out/ShiftsSpec.lean`); plan them only after hw vectors (§6) |
 | `shld shrd` (2 × 2 × 2 × {16, 32, 64}) | 24 | 1 (`Shrd64` = shrd r64,r64,cl) | 7 (A-4) | 16 | W16 (8: Kraken's count > 16 is undefined, `Sem:849, 855, 863, 868`); memory at W32/W64 (8) | W16: never emitted for leanVM code, and an undefined-result case to check against the model; memory: read-modify-write |
 | `movsx`/`movsxd` (r16←r8/m8; r32←r8/r16/m8/m16; r64←r8/r16/r32/m8/m16/m32) | 12 | 0 | 8 (A-6) | 4 | r16←r8, r16←[m8], r32←[m8], r32←[m16] | r16 destinations are rare; the two r32←mem loads are cheap and can join E4 if D-P says so |
 | `movzx` (r16←r8/m8; r32←r8/r16/m8/m16; r64←r8/r16/m8/m16) | 10 | 4 (`Movzx8R/8H/16R/8M/16M`, all r32) | 0 | 6 | r16 destinations (2), r64 destinations (4, of which the register forms `r64←r8`, `r64←r16` are the **one exception to §0's selection rule**) | compilers write `movzbl`/`movzwl` (r32) for zero-extension to 64 bits; the two r64 register forms are cheap (the `Movzx8R`/`Movzx16R` proofs with REX.W) and can join E4 if D-P says so |
@@ -1015,7 +1015,7 @@ lockstep3 cells); the count restriction is recorded in the docstrings of `S_rot8
   is the counterexample at every excluded masked count (kernel evaluation over 0..31);
   `*_count_test` checks the classifier for all 256 count bytes. Not stated in Lean: that the
   model's whole step reaches the primitive with the unreduced count (read in
-  `Out/RotateAndShift.lean`; `test/c2-aluImm/RolI8Finding.lean` has it for `rol r8, 9`).
+  `vendor/x86isa/Out/RotateAndShift.lean`; `test/c2-aluImm/RolI8Finding.lean` has it for `rol r8, 9`).
 - *rcl/rcr.* I-6 holds as predicted by reading: above 9 (17) the model is wrong on the CPU and
   Kraken equals the CPU. OF at counts other than 1 is undefined on both sides; at count 1 the
   formulas differ in shape and are proved equal.
@@ -1086,7 +1086,7 @@ Landed (all under `Enc.encX`, proved, axioms `propext`, `Classical.choice`, `Quo
 Not done then (*later:* E13b and E14 did the A-SSE forms; E12, E13a and E15 the C forms except
 `vpaddd`/`mulx` with a memory source; E15 the I-7 vector; §5.1): no lockstep3 cells for the SSE
 forms; the ymm support of the shared vector pipeline (`runner.c`, `RunCases.lean`,
-`HwVec/Emit.lean`) was not added.
+`test/hw/HwVec/Emit.lean`) was not added.
 
 #### Stage E11 as landed (`S_narrowRI` and `S_bt`)
 
@@ -1103,7 +1103,7 @@ bytes equal GNU `as`; `add al, 5` from rax = 0x1_0000_00FE gives 0x1_0000_0003).
   width`; ZF kept. Witness `KR/Ext/BtWitness.lean` (30 bytes; `bt rax, rcx` from rax = 2, rcx =
   65 sets CF). `bts` stays excluded (I-8).
 - *Measured.* 1,896 lines in 17 files (`S_narrowRI` 1,113 in 10, `S_bt` 783 in 7); every file
-  under 4 CPU-s (`NarrowRI/Enc.lean` 2.5 s, `Bt/Exec.lean` 3.4 s).
+  under 4 CPU-s (`KrakenRefinement/Sim/Forms/NarrowRI/Enc.lean` 2.5 s, `KrakenRefinement/Model/Forms/Bt/Exec.lean` 3.4 s).
 
 #### Stage E12 as landed (group C, partial: `S_vex`)
 

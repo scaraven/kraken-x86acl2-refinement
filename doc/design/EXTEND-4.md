@@ -24,7 +24,7 @@ main commits on top of `6b9744c`, the ones that change the model, the proofs or 
 |---|---|
 | `b40d1c4` | `vendor/x86isa` regenerated at ACL2 master, three-byte dispatch still stubbed (input sha256 `ff521e41…`, vendored `237772bc…`) |
 | `c371424` | port to it (27 proof-internal statements gain `.Mode_64bit`, below) |
-| `b2c624b` | `vendor/x86isa` with three-byte dispatch (input `5bffcc0e…`, vendored `386786d4…`; 77 modules, new `Out/ThreeByteOpcodesDispatch.lean`); `postprocess_model.py` expects 77 files |
+| `b2c624b` | `vendor/x86isa` with three-byte dispatch (input `5bffcc0e…`, vendored `386786d4…`; 77 modules, new `vendor/x86isa/Out/ThreeByteOpcodesDispatch.lean`); `postprocess_model.py` expects 77 files |
 | `2c8e1d4` | port to it (two U2 lemmas false, I-140) |
 | `ac7635f` | `vendor/translator/` and `scripts/regen-model.sh` |
 
@@ -196,8 +196,8 @@ guard statement changed.
 ### Hardware suites and lockstep on the new model
 
 All 44 suite scripts of `test/hw` were rerun on this host against the U1 build. That covers
-every `test/hw/*/run*.sh` and `*/*/run*.sh`, `repro/repro.sh` and `t4/issues/run.sh`; the main
-run `test/hw/run.sh` and `results3a20/jobs.sh` are treated separately below. The driver is
+every `test/hw/*/run*.sh` and `*/*/run*.sh`, `test/hw/repro/repro.sh` and `test/hw/t4/issues/run.sh`; the main
+run `test/hw/run.sh` and `test/hw/results3a20/jobs.sh` are treated separately below. The driver is
 `RUN/hwrerun.sh`, and each output is `RUN/hw/<suite>.out`. `RUN/tools/hwcmp.sh`
 (`RUN/logs/hwcmp.txt`) diffs each output with the stored output named in its script's usage line,
 after masking the work-directory paths and timings. Where an output differs, `RUN/tools/cmpcls.py
@@ -209,7 +209,7 @@ class or model outcome differs).
 | output identical to the stored one (39) | `addr32`, `bt`, `e1`, `movmi32`, `narrow`, `narrowri`, `rep`, `repro`, `rot816` (448 `-in` agree, 247 MODEL WRONG I-6), `s1`, `s1/run_bmi2`, `s2`, `s3`, `s4` (90 MODEL WRONG I-6), `s4b`, `s5`, `s5/mulx`, `s5/vpaddd`, `s7`, `s7/vec` (30 `gp-I9`), `shift2`, `sse`, `sse/arith` (both), `sse/mem` (128 I-9), `t2/a32` (90 `gp-I9`, 20 I-7), `t2/vec` (84 `gp-I9`, 28 I-7), `t3`, `t3/p2`, `t3/p3`, `t4` (9 MODEL WRONG: I-110, I-111), `t5`, `u2` (26,000: CPU = Kraken = `xstepM`, the model fails on all), `u2/align`, `unary2`, `vex`, `vex/mem` (108 I-7), `vex/run_mulx`, `vex/run_padd` |
 | same class counts; the text differs only in dictionary order or shard count (3) | `t1` (3,697 agree; the stored run used 12 shards, this one the default 4), `s6` (6,519 agree, 260 `kraken-undefined`), `s6/hint` (1,014 agree) |
 | differs as already documented (1) | `extmisc`: 50 agree and 4 KRAKEN WRONG. The stored `run.out` predates the lean-sail bump (3 `bts` MODEL WRONG, I-8). The new output equals `test/hw/s3/rerun-extmisc.out` byte for byte, and `cmpcls.py` against `s3/rerun-extmisc-cmp.jsonl.gz` finds 0 differing rows |
-| writes into the repository (1) | `t4/issues/run.sh` rewrote `test/hw/t4/issues/i110.out` and `i111.out` with identical contents (`git status` is clean) |
+| writes into the repository (1) | `test/hw/t4/issues/run.sh` rewrote `test/hw/t4/issues/i110.out` and `i111.out` with identical contents (`git status` is clean) |
 
 So on every vector of the instruction-form suites, the model's outcome under the U1 model equals
 its outcome under the round-3 model.
@@ -287,9 +287,9 @@ ADCX/ADOX, which stage P5 will prove against, agree with this CPU on 4,000 rando
 |---|---|---|
 | I-1b (model errors on a non-canonical RSP) | `issues/1-noncanonical-control-transfer/XRet.lean`: output identical to the vendored-model block of `repro.out` | no |
 | I-6 (narrow rotate by count > width) | `test/c2-aluImm/RolI8Finding.lean` still checks; `rot816`, `s4` MODEL WRONG counts below | no |
-| I-7 (VEX.256 store) | `vex/mem/run_vexmem.sh`, below | no |
-| I-9 (misaligned `movaps`/`movdqa`) | `sse/mem/run_mem.sh`, `sse/arith/run_arith_mem.sh`, `s7/vec`, `t2/vec`, `t2/a32`, below | no |
-| I-110, I-111 (`btc [m], r`) | `t4/issues/run.sh` (`i110.out`, `i111.out`) and `t4/run.sh`, below | no |
+| I-7 (VEX.256 store) | `test/hw/vex/mem/run_vexmem.sh`, below | no |
+| I-9 (misaligned `movaps`/`movdqa`) | `test/hw/sse/mem/run_mem.sh`, `test/hw/sse/arith/run_arith_mem.sh`, `s7/vec`, `t2/vec`, `t2/a32`, below | no |
+| I-110, I-111 (`btc [m], r`) | `test/hw/t4/issues/run.sh` (`i110.out`, `i111.out`) and `test/hw/t4/run.sh`, below | no |
 | I-140 (new) | `issues/140-three-byte-maps-translated/` | introduced by three-byte dispatch; resolved in the repository |
 
 None of the functions behind these issues is among the 21 changed definitions: `rotate_and_shift`
@@ -1495,7 +1495,7 @@ same command from a `git archive` of `ea6871d` printed the same three sha256 lin
   * Limit: no vector has masked count 1 (the `in` count is 3, the `out` counts at least 9), so OF
     is undefined in every vector of this suite and the flag self-test never mutates OF. OF at count
     1 on these operand shapes rests on T5's run and on `rot/` (register and `8(%rdi)`).
-* **VEX.256 stores** (`ymm/run.sh` reruns the three suites with ymm-store vectors and counts their
+* **VEX.256 stores** (`test/hw/r4-P4/ymm/run.sh` reruns the three suites with ymm-store vectors and counts their
   ymm-store rows per class):
 
   | suite | ymm stores before | after |
@@ -1539,7 +1539,7 @@ stores changed a summary line. The six suites' committed outputs (`repro/repro.o
 `t2/vec/run.out`, `t2/a32/run.out`, `vex/mem/run_vexmem.out`) are replaced by this run's, so
 each `run.sh` reproduces its stored file on this model. Labels that still described the defects as
 current were reworded and the affected text regenerated from this run's stored work files (no
-hardware rerun): `rot816/run.sh` calls the `-out` vectors "above-width (-out, in S_rot816X since the
+hardware rerun): `test/hw/rot816/run.sh` calls the `-out` vectors "above-width (-out, in S_rot816X since the
 I-6 fix)", no longer "excluded ... by coincidence of values"; `check_vexmem.py`'s summary and
 docstring and `check_t2.py`'s docstring call `I-7` the pre-fix model's class, now expected empty;
 `repro/native.c` labels its hard-coded model column "pre-fix model" (`repro.out` rerun).
@@ -1562,7 +1562,7 @@ How:
 * **Rotates on registers.** `Model/Forms/Rot816/SpecAll.lean`: the model's rotate specs at every
   count (`rol_bits8_all` … `rcr_bits16_all` from `Model/Lib/Rotate.lean`, and the `*_spec_ge2_all`
   lemmas without E7's count bound). `Sim/Forms/Rot816/SimAll.lean`: E7's eight simulations without
-  their bound hypothesis (`*_sim_all`). `Rot816X/Forms.lean` assembles the 16 forms, the imm8 ones
+  their bound hypothesis (`*_sim_all`). `KrakenRefinement/Sim/Forms/Rot816X/Forms.lean` assembles the 16 forms, the imm8 ones
   from E7's start lemma, the `cl` ones from `NarrowShift.Start`'s.
 * **Rotates on memory.** T5's two narrow group-2 simulations are now stated through a
   bound-generic theorem: `instrSim_sopMNAnyB` / `instrSim_sopMNAny32B` take a count predicate `N`,
@@ -1671,7 +1671,7 @@ T5's `S_rmwShiftNAny{,32}`: a literal count within the rotation bound).
   `notVex_rot816X`, `notVex_rmwShiftNAll`, `instrSim_sopMNAnyB`/`32B`, `SopMNAnyP`/`32P`, and the
   replacements above.
 
-Proof-only changes to existing files: `RmwAny/ShiftN.lean` and `RmwAny32/ShiftN.lean` (the
+Proof-only changes to existing files: `KrakenRefinement/Sim/Forms/RmwAny/ShiftN.lean` and `KrakenRefinement/Sim/Forms/RmwAny32/ShiftN.lean` (the
 bound-generic theorem). Both files' headers say they are generated by T5's tools; they had
 already been edited by hand before this stage and are edited by hand again (the tools are a
 record, not rerun).

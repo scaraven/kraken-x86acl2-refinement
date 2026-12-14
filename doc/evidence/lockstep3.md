@@ -146,11 +146,11 @@ each under the three choice sources: `run.py forms --jobs 14 --nstates 12 --k 10
   states and 3 choice sources. Most of the others are rare outcomes (for example `add` with
   OF=1, or particular CZSO combinations for `cmovcc`) seen in 1–9 states. Reaching all cells
   needs directed generation of operands per class. The list of cells below the target is in
-  `results/forms.md`. Pass 2 adds that generator; see the next section.
+  `test/lockstep3/results/forms.md`. Pass 2 adds that generator; see the next section.
 
 ### (iii-b) Directed operands per flag class (pass 2)
 
-`Lockstep3/Directed.lean`, `RunDirected.lean`; `run.py forms --directed --jobs 44 --perclass 12 --k 10`.
+`test/lockstep3/Lockstep3/Directed.lean`, `RunDirected.lean`; `run.py forms --directed --jobs 44 --perclass 12 --k 10`.
 Only the 44 census forms whose mnemonic writes or reads flags are run. Each start state is aimed
 at one target class (CF, ZF, SF, OF):
 - Flag readers (`jcc`, `cmovcc`, `setcc`) do not change flags. For them the start flags are set
@@ -170,13 +170,13 @@ at one target class (CF, ZF, SF, OF):
   82–100 % for add/sub/cmp/logic, 100 % for readers, `inc` and `rol $1`. For forms with an
   undefined flag the figure is 24–62 % (`imul` 24 %, shifts and rotates by more than 1 about
   45 %): the other steps take the choice source's value of that flag (table in
-  `results/directed.md`).
+  `test/lockstep3/results/directed.md`).
 
-Results (`results/directed.md`, rows in `results/directed.jsonl.gz`): 114,810 steps, all
+Results (`test/lockstep3/results/directed.md`, rows in `results/directed.jsonl.gz`): 114,810 steps, all
 passing (a) and (b), 0 mirror or block differences, and 32,721 demonic (c) steps. **0 steps had
 no R-related leaf.** The directed runs alone: 224 of 311 observed (form × class) cells meet ≥ 100
 steps, ≥ 10 start states and 3 choice sources. Together with the random runs of (iii)
-(`results/forms-combined.md`, both row sets in one directory), **271 of 361 observed cells** meet the target (the denominator is the observed cells; see (iii-d)):
+(`test/lockstep3/results/forms-combined.md`, both row sets in one directory), **271 of 361 observed cells** meet the target (the denominator is the observed cells; see (iii-d)):
 - **81 cells fall short only by the number of choice sources.** Each has ≥ 100 steps and ≥ 10
   states. All 81 differ in a flag x86isa leaves undefined: OF of `shl`/`shr`/`rol`/`shrd` by a
   count other than 1, or SF/ZF of `imul`. The trivial source sets that flag to 0 and the all-ones
@@ -218,16 +218,16 @@ and stats). Ext rows use their own seed range (offset 5555, not 7777) and carry 
 A cell listed n times in the file gets n × perclass start states: `shl r64,cl` twice,
 `shr r64,cl` four times, `shrd` twice.
 
-Results (`results/cells.md`, rows in `results/cells.jsonl.gz`): 1,170 runs and 11,700 steps,
+Results (`test/lockstep3/results/cells.md`, rows in `results/cells.jsonl.gz`): 1,170 runs and 11,700 steps,
 all passing (a) and (b), with 0 mirror or block differences and 4,045 demonic (c) steps. **0 steps had no
-R-related leaf.** With all three row sets in one directory (`results/forms-combined.md`), **277
+R-related leaf.** With all three row sets in one directory (`test/lockstep3/results/forms-combined.md`), **277
 of 361 observed cells** (as of pass 3; 292 of 376 with round 1, see (iii-d)) meet ≥ 100 steps, ≥ 10 states and 3 sources. Of the other 84:
 - 83 fall short only by choice source: the 81 of (iii-b), plus the two `shl r64,imm8:int` C1Z1
   cells, whose OF is undefined. In the combined table these two have 949 and 977 steps over 81
   states (890 and 910 steps over 60 states from the ext rows alone).
   `choicecheck.py` on the combined rows: all consistent (imul 8, rol 16, shl 40, shr 18, shrd 1).
 - `nopalign` (I-2).
-- The other six cells meet the full target from the ext rows alone (table in `results/cells.md`).
+- The other six cells meet the full target from the ext rows alone (table in `test/lockstep3/results/cells.md`).
   How each cell is reached matters. `shr r64,cl` C0Z1S1O1 is reachable only with a zero count, so
   all its 1,290 steps are flag-keeping steps.
   For `shl r64,cl` C1Z1S0O0 (550 of 700 steps with a nonzero count) and `shrd` C1Z1S0O1 (299 of
@@ -248,10 +248,10 @@ test/lockstep3/cells-pass4.tsv --cnt0 --seed 2 --jobs 3 --perclass 12 --k 10` ru
 every count drawn as 0 or 64 (`L3_CNT0`, rows tagged `"cnt0": true`, seeds from `L3_SEED=2`).
 The run took 950 s wall and 2,005 s summed.
 
-Results (`results/cells-cnt0.md`, rows in `results/cells-cnt0.jsonl.gz`): 540 runs, 5,400 steps,
+Results (`test/lockstep3/results/cells-cnt0.md`, rows in `results/cells-cnt0.jsonl.gz`): 540 runs, 5,400 steps,
 all passing (a) and (b), 0 mirror or block differences, 0 `undefined` steps, and 0 demonic steps.
 Each of the 15 cells has 360 steps over 12 states under all three sources. All three row sets
-plus these (`results/forms-combined.md`): **292 of 376 observed cells** meet the target. The
+plus these (`test/lockstep3/results/forms-combined.md`): **292 of 376 observed cells** meet the target. The
 other 84 are the 83 choice-limited cells and `nopalign`.
 
 **Not covered: 28 reachable zero-count cells of the immediate shifts** (re-review R2, R1-2 carried). The same flag-keeping argument applies to the five `imm8:int` shift forms: an immediate that is 0 modulo the count mask (64, 128, 192 at 64 bits; a multiple of 32 at 32 and 8 bits) keeps the start flags, so all 16 classes are reachable, while 12 (`shl`) or 8 (`shr`) are observed. That leaves 4 + 8 + 8 + 4 + 4 = 28 reachable cells (`shl r64`, `shr r64`, `shr r32`, `shl r32`, `shl r8`, each `, imm8`) with 0 steps; the directed generator never draws such an immediate. The leanXMSS census has no shift by an immediate that is 0 mod the mask, and the step simulation for these forms is proved for every count (batch B2, `doc/evidence/c2-aluImm.md`), so this is a gap in the test evidence only. An earlier version of this paragraph said the observed cells were all the reachable cells; that was wrong for these forms. (Since stage HW, 2026-12-08: these 28 cells are covered on the CPU, with the model and Kraken alongside: 512 vectors, all agree; `doc/evidence/hw-model.md`, "The 28 zero-count immediate-shift cells". Those are one-instruction hardware vectors, not lockstep3 runs.)
@@ -262,7 +262,7 @@ The cell of `jcc`/`cmovcc`/`setcc` is the input flag class. The condition code i
 random per instance and is not part of the cell. `cccount.py` reports steps per condition code,
 with taken / not taken evaluated from the run's class. A reader program holds only instances of
 its form, so the flags are constant through the run. The table is at the end of
-`results/forms-combined.md`. Each of the 16 conditions of each of the three forms has at least
+`test/lockstep3/results/forms-combined.md`. Each of the 16 conditions of each of the three forms has at least
 282 steps over at least 78 start states. Each condition that does not read PF is both taken and
 not taken at least 75 times. This includes the six that leanXMSS uses (e, ne, b, ae, be, a).
 `p`/`np` read PF, which the class does not record, so their taken / not-taken split is not
@@ -384,7 +384,7 @@ They exercise the `frameB` verdict and the model-error path of R1-1.
 | leanXMSS memcpy | mframe | `mov` | 12 | 12 | `(b) Frame fails` |
 | leanXMSS memcpy | merr | `cmp` | 12 | 12 | `(b) model error where Kraken steps` |
 
-All 16 rows were rerun with the round-1 code (`results/mutations.md`, generated by
+All 16 rows were rerun with the round-1 code (`test/lockstep3/results/mutations.md`, generated by
 `summarize.py mutations`). The first twelve give the same verdicts as before. No mutation
 reaches the `sameDomB` verdict alone or check (a). The checkers are proved sound, so this gap
 concerns only the harness plumbing.

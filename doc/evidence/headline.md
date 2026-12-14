@@ -327,7 +327,7 @@ What a reader must accept to read the headline as a statement about x86:
    and links it with `rust-lld --no-relax` and this project's `_start` stub
    (`issues/2-elf-witness-align-drift/main.s`). The recipe is trusted to stand for what leanVM's
    build would produce; leanVM ships no binary, so Claim E for a leanVM-produced binary is not
-   done (§8). The ELF facts (`LeanXmssElf/Llvm.lean`, `LeanXmssElf/Rodata.lean`) come from
+   done (§8). The ELF facts (`vendor/leanxmss/LeanXmssElf/Llvm.lean`, `vendor/leanxmss/LeanXmssElf/Rodata.lean`) come from
    llvm-objdump and from the ELF's section headers through `scripts/import-leanxmss.py` (trusted
    transcription, `programs.md` §1; sha256 of the ELF and of the outputs in `PROVENANCE`).
 5. **The vendored programs** are the output of leanVM's generator on PR #990 head `ae850bda`,

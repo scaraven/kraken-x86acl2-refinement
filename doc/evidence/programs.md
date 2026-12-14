@@ -13,7 +13,7 @@ the batch classifiers.
 
 (Since stage COMPOSE the generation is vendored under the prefix `NativeRustcX64AtAe85` instead of
 leanVM's `NativeRustcX64`, and leanVM's `NativeRustcArm/Code/Infix.lean` is copied verbatim to
-`NativeRustcX64AtAe85/Infix.lean`: `--ns NativeRustcX64AtAe85 --infix NativeRustcX64AtAe85.Infix`.
+`vendor/leanxmss/NativeRustcX64AtAe85/Infix.lean`: `--ns NativeRustcX64AtAe85 --infix NativeRustcX64AtAe85.Infix`.
 The generator's `Arch.ns` and `Arch.infixModule` are set accordingly. The text differs from the
 earlier `NativeRustcX64` vendoring only in those two names, and the cross-check digest is
 unchanged. The rename lets `compose/` build these modules in one workspace with leanVM's own
@@ -76,7 +76,7 @@ Hasher::finalize 85, LayerSignature::read 185, wots_leaf 588. These equal
 `test/encoder-vs-elf/results/llvm.txt`.
 
 Elaboration cost: the 23 vendored modules take 12.0 CPU-s in total (each module separately with
-`/usr/bin/time lake env lean`, imports included). The largest are `LeanXmssElf/Llvm.lean` at
+`/usr/bin/time lake env lean`, imports included). The largest are `vendor/leanxmss/LeanXmssElf/Llvm.lean` at
 3.7 s, `WotsLeaf.lean` at 1.7 s and `XmssVerify.lean` at 1.0 s. The generated modules include
 leanVM's own `b<k>_in_code`/`*_at` lemmas, all proved by `decide +kernel`.
 
@@ -98,7 +98,7 @@ census input), the llvm-objdump version and the output sha256. Rerunning the scr
 `i2-branches/run990/xmss_llvm` reproduces the file exactly (`diff -r`). The script decides no
 layout: the layout is computed in Lean, inside the kernel (section 2).
 
-Stage E1 extended the script: it also writes `LeanXmssElf/Rodata.lean`, the 216 bytes of the
+Stage E1 extended the script: it also writes `vendor/leanxmss/LeanXmssElf/Rodata.lean`, the 216 bytes of the
 ELF's `.rodata` section at `0x2001c8`, read from the ELF's section headers in Python (not through
 llvm-objdump), and adds to `PROVENANCE` the sha256 of those bytes (`ded706f0…`) and of
 `Rodata.lean`. Rerunning it on the same ELF (sha256 `7c2029d7…`, checked) left `Llvm.lean`

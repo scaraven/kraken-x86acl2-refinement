@@ -67,7 +67,7 @@ registers, the flags and the zmms are 0, which is Kraken's default.
 | stack | `[0x7FFF_0000_0000, 0x7FFF_0000_8000)` | zero, except the return address `0x2015c0` (`_start`) at rsp = `0x7FFF_0000_7000`. That leaves 28 KiB below rsp (LayerSignature::read uses 1936 bytes plus its calls) and 4 KiB above it |
 | GOT | `[0x207b50, 0x207b60)` | memcpy's ELF symbol value `0x2015e0`, then memset's `0x201640` (little-endian) |
 | argument buffer | `[0x1000_0000, 0x1000_2000)` | zero |
-| `.rodata` (E1) | `[0x2001c8, 0x2002a0)` | the 216 bytes of the ELF's `.rodata` (`LeanXmssElf/Rodata.lean`, sha256 of the bytes in `PROVENANCE`): the 24 Keccak round constants keccak_f loads (192 bytes), then a 24-byte table used only by a function outside the eight programs |
+| `.rodata` (E1) | `[0x2001c8, 0x2002a0)` | the 216 bytes of the ELF's `.rodata` (`vendor/leanxmss/LeanXmssElf/Rodata.lean`, sha256 of the bytes in `PROVENANCE`): the 24 Keccak round constants keccak_f loads (192 bytes), then a 24-byte table used only by a function outside the eight programs |
 
 | State | pc (ELF start) | rdi | rsi | rdx |
 |---|---|---|---|---|

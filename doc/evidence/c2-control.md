@@ -14,8 +14,8 @@ theorem instrSim_control : InstrSimFor Enc.enc S_control :=
   instrSim_or instrSim_jmpRel <| instrSim_or instrSim_callReg instrSim_callGot
 ```
 
-`Control/Classify.lean` (imports only `Kraken.X64.Semantics`): `jmpRelB`, `callRegB`,
-`callGotB`, `controlB i := jmpRelB i || callRegB i || callGotB i`. `Control/Sound.lean`:
+`KrakenRefinement/Sim/Forms/Control/Classify.lean` (imports only `Kraken.X64.Semantics`): `jmpRelB`, `callRegB`,
+`callGotB`, `controlB i := jmpRelB i || callRegB i || callGotB i`. `KrakenRefinement/Sim/Forms/Control/Sound.lean`:
 `controlB_sound : controlB i = true → S_control i` (with one soundness lemma per form).
 
 `#print axioms instrSim_control` = `[propext, Classical.choice, Quot.sound]`;
@@ -39,7 +39,7 @@ Total 35 instructions, as the plan's B5 size.
 ### Census count test
 
 `test/c2-control/ControlCount.lean`, run by `test/c2-control/run.sh LEANVM_FORMAL_DIR WORKDIR`
-(the census project of `test/census/setup.sh` plus a symlink to `Control/Classify.lean`; same
+(the census project of `test/census/setup.sh` plus a symlink to `KrakenRefinement/Sim/Forms/Control/Classify.lean`; same
 `signatures-x86_64.s`, sha256 `4cd020e3…`). All by `decide +kernel`, axioms `[propext]`:
 
 * `control_count : programs.map (countInstrs controlB) = [1, 1, 6, 0, 3, 3, 3, 18]`
@@ -89,7 +89,7 @@ Measured: `run.sh` builds the project in 49 s wall; `lake env lean ControlCount.
 * Kraken pushes the end of the instruction at `rsp - 8` after reading the target; so does the
   model (`x86_operand_from_modr_m_and_sib_bytes` runs before `read_sptr`), so `call rsp` and a
   stack window overlapping the GOT slot agree. The post-state step is `sim_call_post`
-  (`Control/Post.lean`), the tail of the pilot's `instrSim_call` factored out.
+  (`KrakenRefinement/Sim/Forms/Control/Post.lean`), the tail of the pilot's `instrSim_call` factored out.
 * The GOT slot: Kraken's `load` is under `require_access` and `Mem.loadInt`; `load64_all` gives
   its 8 bytes in Kraken's data memory, and `MemAgree.load` (from `R`) gives them in the model
   memory with canonical addresses. The stack window comes from `store64_all` the same way.

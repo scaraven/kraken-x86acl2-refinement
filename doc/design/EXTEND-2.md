@@ -48,7 +48,7 @@ The predicates are `TzcntRR64`, `TzcntRR32`, `LzcntRR64`, `LzcntRR32`, `PopcntRR
 width and one operand kind (`grep -c '^def .*R[RM]\(64\|32\|16\) ' Sim/Forms/BitCount/*.lean`:
 8 + 4 + 12).
 
-What the proofs show, per operation (Kraken `Semantics.lean`, model `Out/Bit.lean`):
+What the proofs show, per operation (Kraken `Semantics.lean`, model `vendor/x86isa/Out/Bit.lean`):
 - `tzcnt`, `lzcnt`: the result is `BitVec.ctz`/`BitVec.clz` in Kraken and the model's fuelled
   recursions `tzcnt`/`lzcnt`; `Model/Forms/BitCount/Spec.lean` relates both to `tzFrom`/`lzFrom`
   on natural numbers. CF = source zero, ZF = result zero in both. PF, AF, SF and OF are
@@ -227,7 +227,7 @@ forms are new predicates with `ix : Option AddrIndex` in a new batch.
   register and scale; an `rsp` index has no encoding, so `Encodable` excludes it) and
   `MovLoad64Ix`, `MovStore64Ix`. The last two add no instruction to `S_ext`: they are
   `MovLoad ∨ MovLoadIdx` and `MovStore ∨ MovStoreIdx` (both in `S_xmss`) as one predicate each,
-  proved from those by `instrSim_mono` (`MemIx/Mov64.lean`). `XorRM64`, `Lea64`, `AdcRM64` and
+  proved from those by `instrSim_mono` (`KrakenRefinement/Sim/Forms/MemIx/Mov64.lean`). `XorRM64`, `Lea64`, `AdcRM64` and
   `SbbRM64` already have a predicate covering both modes (a disjunction), so nothing was added
   for them. `instrSim_memIx : InstrSimFor Enc.enc S_memIx`. `S_memIx` is appended to `S_A`
   (`KR/Ext/Set.lean`) and `instrSim_memIx` to `instrSim_A` (`KR/HeadlineExt.lean`), one line
@@ -244,8 +244,8 @@ forms are new predicates with `ix : Option AddrIndex` in a new batch.
   `adr = 0` and `p4 = false` (`mov_load32_pf_exec_run`, `mov_store32_pf_exec_run`,
   `alu_eg_mem_pf_run`; same proof scripts). Kraken's `xor` outcome is the one with the model's
   AF draw, as for `XorMR64`. The encoder is unchanged (`memMod` already emits the SIB byte).
-- *Classifier.* `memIxB` (`MemIx/Classify.lean`, imports only Kraken) and `memIxB_sound`
-  (`MemIx/Sound.lean`). `KR/Ext/MemIx.lean` proves `memIx_le_ext` (by `ext_embed`) and
+- *Classifier.* `memIxB` (`KrakenRefinement/Sim/Forms/MemIx/Classify.lean`, imports only Kraken) and `memIxB_sound`
+  (`KrakenRefinement/Sim/Forms/MemIx/Sound.lean`). `KR/Ext/MemIx.lean` proves `memIx_le_ext` (by `ext_embed`) and
   `progIn_ext_of_memIx`, and `memIxB_cases` checks by kernel evaluation that the classifier
   accepts 17 instances (each of the seven forms with and without an index, plus the 64-bit `mov`
   load and store; `rbp`/`rsp`/`r12`/`r13` bases, REX.X and REX.B registers, scales 1, 2, 4 and 8) and rejects twelve neighbours outside the batch (rip-relative and
@@ -281,7 +281,7 @@ forms are new predicates with `ix : Option AddrIndex` in a new batch.
 - *Set.* `S_ext` after the stage is `S_ext` before it ∨ `S_memIx` (checked in a scratch file
   against a copy of the old `S_A`); nothing else in the shared files changed.
 - *Measured.* 1,268 lines in 9 new Lean files; every file under 7 CPU-s user
-  (`/usr/bin/time … lake env lean FILE`; the largest are `MemIx/Mov32Xor.lean`, 6.8 s, and
+  (`/usr/bin/time … lake env lean FILE`; the largest are `KrakenRefinement/Sim/Forms/MemIx/Mov32Xor.lean`, 6.8 s, and
   `Ext/MemIxWitness.lean`, 5.9 s), peak RSS under 2 GB.
 
 ## Stage S3 as landed (lean-sail v6 -> main, I-8 consumed; `S_bts`: `bts`, `btc`)
@@ -305,17 +305,17 @@ values, opaque values included (181: `Sail.Common` 55, `Sail.ConcurrencyInterfac
 `Sail.IntRange` 21, `Sail.Sail` 6; `issues/8-model-bts/sail-deps.txt`); no `ArchSem` constant is
 among them. 24 of them are outside the `Sail` namespace or are auxiliary proofs (the 21 `IntRange*`
 constants, `instHPowInt_sail`, `instGetElem?IntToNatOfNat_sail`, `Sail.BitVec.join1._proof_1`);
-`Sail/IntRange.lean` is not touched by v6..main and the other three sit in unchanged text
-(`Sail/Sail.lean` 112-118, `Sail/Common.lean` 118). Of the 181, two changed:
+`vendor/lean-sail/Sail/IntRange.lean` is not touched by v6..main and the other three sit in unchanged text
+(`vendor/lean-sail/Sail/Sail.lean` 112-118, `vendor/lean-sail/Sail/Common.lean` 118). Of the 181, two changed:
 
 - `set_slice_int` (`aa16711`), the I-8 fix. v6 cut the value to the slice width `len` before
   the update; main replaces `len` bits at `lo` and keeps the rest.
   `KR/Model/LeanSailMain.lean` restates v6's definition and evaluates the I-8 example on both
   (`set_slice_int_I8_main`: 2^63; `set_slice_int_I8_v6`: 0). The model reaches it only through
-  `changeSlice_int` (`Out/Prelude.lean:408`), whose users are `bts`/`btr`/`btc` (`Out/Bit.lean`
-  191, 275, 360, 429), the `div`/`idiv` dividend `rdx:rax` (`Out/Divide.lean` 82, 169; under v6
-  the high half was lost), the paging walk (`Out/Prelude.lean` 792, 847, 924; each walk function
-  begins with `assert (! app_view)`, and `R` pins `app_view` to true, `Statement/Defs.lean:233`), far `jmp`/`call` gate decoding (`Out/JumpAndLoop.lean`)
+  `changeSlice_int` (`Out/Prelude.lean:408`), whose users are `bts`/`btr`/`btc` (`vendor/x86isa/Out/Bit.lean`
+  191, 275, 360, 429), the `div`/`idiv` dividend `rdx:rax` (`vendor/x86isa/Out/Divide.lean` 82, 169; under v6
+  the high half was lost), the paging walk (`vendor/x86isa/Out/Prelude.lean` 792, 847, 924; each walk function
+  begins with `assert (! app_view)`, and `R` pins `app_view` to true, `Statement/Defs.lean:233`), far `jmp`/`call` gate decoding (`vendor/x86isa/Out/JumpAndLoop.lean`)
   and `Segmentationinst`. None of these was in a proved set before S3: `bts` was excluded for
   I-8, `btr`, `div` and `idiv` are not Kraken operations, and the rest are system paths. All
   of these model forms change meaning, and each change is the fix; only `bts`/`btc` are proved.
@@ -548,7 +548,7 @@ with `UOp = inc | dec | not | neg` (stage E8's, `KR/Sim/Forms/Narrow/UnaryK.lean
 twins of E8's `nincdec_exec_run` & co. The handlers write the flags *before* the store (the E-G
 binary handler stores first), so the store is run on the state after the flags write, which keeps
 `UserMode64` (`userMode64_flags`). The address is the one the load used, and the fault/read order
-is the same as `rmw_eg_run`'s. Sim side (`Rmw/UnaryK.lean`, `Rmw/UnaryMem.lean`):
+is the same as `rmw_eg_run`'s. Sim side (`KrakenRefinement/Sim/Forms/Rmw/UnaryK.lean`, `KrakenRefinement/Sim/Forms/Rmw/UnaryMem.lean`):
 - `inc dec neg` close with `rmw_finish_st`; `not` (no flags) closes with the new `rmw_finish_keep`;
 - the result/flags lemma `arith_spec_all` is E8's `arith_spec` extended to W32/W64 by the register
   forms' `gpr_add_spec_4_run`/`gpr_sub_spec_size4_run`/`_8_run`;
@@ -637,7 +637,7 @@ adds the missing narrow spec lemmas: `sar8_spec_*`, `shl16_spec_*`, `shr16_spec_
 `shr` leave CF, AF, OF undefined; `sar` sets CF to the sign bit). Sim side:
 - `SAgreeN o w` (`ShiftAgreeN.lean`, 14 lemmas `sagree_*8`, `sagree_*16`) is `SAgree` for every
   masked count up to `nBound o w` (31 for the shifts), from stage C2's `shl8_spec_*`/`shr8_spec_*`,
-  stage E7's `Rot816/Spec.lean` and the new lemmas; Kraken's outcome relation `SOp.KOut` and
+  stage E7's `KrakenRefinement/Model/Forms/Rot816/Spec.lean` and the new lemmas; Kraken's outcome relation `SOp.KOut` and
   `sop_mem_all` are pass 3's, unchanged (at W8/W16 Kraken leaves CF undefined for `shl`/`shr`
   counts of at least the width, which `KOut` allows);
 - `enc_sop_mw` (`ShiftMNEnc.lean`) is `enc_sop_m` at every width (byte opcodes at W8);
@@ -667,7 +667,7 @@ ShxdM l w i := ∃ b ix e r c,
   i = .regular .W64 w (shxdOperation l (.mem ⟨some (.reg b), ix, e⟩) (.low r w) c)
 ```
 
-`shxdOperation l` is `.shld` when `l` and `.shrd` otherwise (stage A-4's `Shift2/Enc.lean`); `c`
+`shxdOperation l` is `.shld` when `l` and `.shrd` otherwise (stage A-4's `KrakenRefinement/Sim/Forms/Shift2/Enc.lean`); `c`
 is any `ShiftCountExpr` (`imm8` or `cl`); `ix` is an optional index at any scale; the address
 size is 64. **Cells (EXTEND-ABC §1.7 count: operation × width × count kind): 8, all new**:
 
@@ -1224,8 +1224,8 @@ the later passes and by review round 1).
   `operand_mem_run_k`. The 64-bit `mov` load/store, `lea r64`, `xor`/`adc`/`sbb r64, [m]`
   had older proofs through `memOperand` (base only); `Model/Lib/AddrAnyPf.lean` restates E5's
   `mov67_load64_exec_run`, `mov67_store64_exec_run`, `lea67_64_exec_run` and
-  `alu67_ge_mem_run` at `adr = 0`, `p4 = false` (as S2's `MemIx/Run.lean` did for the 32-bit
-  ones), and `AddrAny/Mem64.lean` proves the six forms in the `MemIx` pattern. Files: `Mem64`
+  `alu67_ge_mem_run` at `adr = 0`, `p4 = false` (as S2's `KrakenRefinement/Model/Forms/MemIx/Run.lean` did for the 32-bit
+  ones), and `KrakenRefinement/Sim/Forms/AddrAny/Mem64.lean` proves the six forms in the `MemIx` pattern. Files: `Mem64`
   (`MovLoad64Any`, `MovStore64Any`, `Lea64Any`, `XorRM64Any`, `AdcRM64Any`, `SbbRM64Any`),
   `Mov32Xor` (`MovLoad32Any`, `MovStore32Any`, `XorMR64Any`), `MovStore` (`MovStore8Any`,
   `MovStore16Any`), `MovMI` (`MovMI64Any` … `MovMI8Any`), `Lea32` (`Lea32Any`), `Movzx`
@@ -1240,7 +1240,7 @@ the later passes and by review round 1).
   index and an `rsp` index, which `memMod` refuses. `enc_gshape` derives `AOk A` from the
   encoding, so those instructions are covered only through `Encodable`, as the `rsp` index is in
   S2's `MemIx` forms.
-- *Address size 32.* `AddrAny/Movsx32A.lean`: `Movsx8M64A`, `Movsx16M64A`, `Movsx8M32A`,
+- *Address size 32.* `KrakenRefinement/Sim/Forms/AddrAny/Movsx32A.lean`: `Movsx8M64A`, `Movsx16M64A`, `Movsx8M32A`,
   `Movsx16M32A` (`67 [REX] 0F BE/BF /r`, base register with an optional index), the E5 bridge
   (`enc_ashape_ix32`, `opAt_p4`, `krAddrIx32_eq`, `decode_two32`; the effective address at
   `p4 = true`, truncated to 32 bits and zero-extended, as Kraken's `AddrExpr.interp` at
@@ -1251,8 +1251,8 @@ the later passes and by review round 1).
 - *Batch.* `KR/Sim/Forms/AddrAny.lean`: `S_addrAny` (a `def`; pass 1: 43 disjuncts, the 39
   `…Any` forms and the 4 `…A` forms; at the end of the stage 90, see above) and `instrSim_addrAny` by `instrSim_or`. Appended to `S_A`
   (`KR/Ext/Set.lean`) and `instrSim_A` (`KR/HeadlineExt.lean`), one line each, plus imports.
-  Classifier `addrAnyB` (`AddrAny/Classify.lean`, imports only Kraken) and `addrAnyB_sound`
-  (`AddrAny/Sound.lean`); `KR/Ext/AddrAny.lean` proves `addrAny_le_ext` (by `ext_embed`) and
+  Classifier `addrAnyB` (`KrakenRefinement/Sim/Forms/AddrAny/Classify.lean`, imports only Kraken) and `addrAnyB_sound`
+  (`KrakenRefinement/Sim/Forms/AddrAny/Sound.lean`); `KR/Ext/AddrAny.lean` proves `addrAny_le_ext` (by `ext_embed`) and
   `progIn_ext_of_addrAny`, checks one instruction of each form (pass 1: 43; now 111, the 90
   forms and the 21 subsumed `…A` ones, operands cycling through rip-relative, absolute,
   index-only, base+index and base+disp; `addrAnyProg_encodes`: every one has an encoding) and
@@ -1322,7 +1322,7 @@ read-modify-write forms of stage S4 when they land), the recipe that produced ev
    `bits_of_int K 3` (`Model/Lib/AddrAnyImm.lean`; delete the `effaddr_imm_irrel` rewrite), and
    pass `hea M (bits_of_int K 3) (by …) (by rw [hTl]; rfl)` with `hTl : T.length = K`. If the
    run lemma fixes the prefix vector (`pfOf op _`) or reads the operand through `memOperand`,
-   use the `pf` version (`Model/Lib/AddrAnyPf.lean`, `MemIx/Run.lean`) or write one from the
+   use the `pf` version (`Model/Lib/AddrAnyPf.lean`, `KrakenRefinement/Model/Forms/MemIx/Run.lean`) or write one from the
    E5 `…67…` lemma by `adr = 0x67` → `0`, `p4 = true` → `false`.
 4. Append the predicate to `S_addrAny` (or the stage's own batch) and its `instrSim` theorem to
    the `instrSim_or` chain; regenerate the classifier and soundness (`addrAnyB`, `addrAnyB_sound`).
@@ -1348,7 +1348,7 @@ variants (20 cells × 2 modes = 40 new (cell, mode) variants):
 | `Vpaddd.lean` | `VpadddMXAny`, `VpadddMYAny` | `vpaddd` xmm, ymm (2) |
 | `Mulx.lean` | `MulxM64Any`, `MulxM32Any` | `mulx` W64, W32 (2) |
 
-- *Encoder bridge* (`AddrAny/EncX.lean`): `enc_sseMemAny` and `enc_vexMemAny` give the `GShape`
+- *Encoder bridge* (`KrakenRefinement/Sim/Forms/AddrAny/EncX.lean`): `enc_sseMemAny` and `enc_vexMemAny` give the `GShape`
   of every `Enc.sseForms` / `Enc.vexForms` encoding at any operand; for VEX the prefix carries
   `ixX A.idx` and `baseB A` (inverted in the prefix), so an index-only operand with an r8-r15
   index takes the three-byte `c4` prefix (`addrAnyXProg` has one). The model side is pass 1's
@@ -1390,7 +1390,7 @@ from pass 1, 17 here); `test/hw/s7/modes.out` lists 39 address-size-32 cells.
 
 | file (`Sim/Forms/AddrAny/`) | predicates | model runs |
 |---|---|---|
-| `MemSrc32A.lean` | `Movzx8M64A`, `Movzx16M64A`, `CmovM64A`, `CmovM32A`, `ImulRM64A`, `ImulRM32A`, `MulM64A`, `MulM32A`, `Imul1M64A`, `Imul1M32A` | `Model/Lib/AddrAny32Src.lean`: the nine `MemSrc/Exec.lean` handlers with `adr = 67`, `select_segment_register_pf67`, the operand read at `p4 = true` (`OperandRead67`) |
+| `MemSrc32A.lean` | `Movzx8M64A`, `Movzx16M64A`, `CmovM64A`, `CmovM32A`, `ImulRM64A`, `ImulRM32A`, `MulM64A`, `MulM32A`, `Imul1M64A`, `Imul1M32A` | `Model/Lib/AddrAny32Src.lean`: the nine `KrakenRefinement/Model/Forms/MemSrc/Exec.lean` handlers with `adr = 67`, `select_segment_register_pf67`, the operand read at `p4 = true` (`OperandRead67`) |
 | `AluCarry32A.lean` | `AdcRM64A`, `SbbRM64A` | E5's `alu67_ge_mem_run` (as `XorRM64A`) |
 | `Misc32A.lean` | `Movsxd64MA`, `JmpMemA`, `CallMemA` | `Model/Lib/AddrAny32Misc.lean`: `movsxd67_exec_run`, `jmp_ff67_exec_run`, `call_ff67_exec_run_pf` |
 | `ImulRmi32A.lean` | `ImulRMI64A`, `ImulRMI32A` | `Model/Lib/AddrAny32Imm.lean`: `imul_rmi64/32_67_exec_run`, `operand_mem67_run_nib`; encoder `enc_ashape_imm32` (`enc_ashape_imm` at `memMod .W32`, through `ff_ashape32`) |

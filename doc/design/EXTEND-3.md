@@ -230,7 +230,7 @@ four shapes, and `instrSim_xchgRR` proves each shape, so every hint is covered: 
 `swap`, `noAcc`, and both. `enc_xchg_mA` (`MRAny.lean`) gives the memory bytes for any operand and
 address size.
 
-**The model.** `x86_xchg` (vendor `Out/Exchange.lean`) behaves as follows
+**The model.** `x86_xchg` (vendor `vendor/x86isa/Out/Exchange.lean`) behaves as follows
 (`KR/Model/Forms/Xchg/Exec.lean`, `Exec32.lean`):
 - for `90` without REX.B it only advances `rip` (`xchg_nop_run`);
 - otherwise it reads the `r/m` operand (or the accumulator), then the `reg` operand (or `r` with
@@ -423,7 +423,7 @@ proved at all four address-size-64 modes, so T2 adds no separate mode variants.
 **Alignment.** Kraken's `vmovaps`/`vmovdqa` pass `checkAlign := true` to `loadAvx`/`storeAvx`
 (`Sem`, `.vmovaps`/`.vmovdqa`), which return `.gp_unaligned` (no step under `Effects.All`) when
 the address is not a multiple of 16 (xmm) or 32 (ymm). The model's
-`x86_vmovaps_vmovapd_vmovdqa_vex_a/_b` (`Out/MoveVex.lean`) differ from the `vmovups` handlers
+`x86_vmovaps_vmovapd_vmovdqa_vex_a/_b` (`vendor/x86isa/Out/MoveVex.lean`) differ from the `vmovups` handlers
 only in `inst_ac? := true`, which checks nothing at `rflags.AC = 0` (`UserMode64`): the model
 completes a misaligned access (I-9, recorded in round 1 for `movaps`/`movdqa`). Kraken refusing
 a step the model takes is allowed by `RefinementFor` (it constrains only the steps Kraken takes),
@@ -920,8 +920,8 @@ soundness matter.
 `instrSim_rmwAny` is the one-step simulation. It is the `instrSim_or` chain of the 10 family
 theorems: `instrSim_bopMRAny` … `instrSim_shxdMAny`. The narrow rotates keep S4's count side
 condition: a literal count within the rotation bound, and no `cl` count (I-6). The classifier is
-`rmwAnyB` (`RmwAny/Classify.lean`, light: Kraken only). Its soundness is `rmwAnyB_sound`
-(`RmwAny/Sound.lean`). The sub-classifiers are S4's patterns with `.mem _` for the base-register
+`rmwAnyB` (`KrakenRefinement/Sim/Forms/RmwAny/Classify.lean`, light: Kraken only). Its soundness is `rmwAnyB_sound`
+(`KrakenRefinement/Sim/Forms/RmwAny/Sound.lean`). The sub-classifiers are S4's patterns with `.mem _` for the base-register
 pattern. Each soundness lemma names its own disjunct, so soundness does not depend on where
 `S_rmwAny` sits in `S_A`. `Ext/RmwAny.lean` has:
 
@@ -937,15 +937,15 @@ pattern. Each soundness lemma names its own disjunct, so soundness does not depe
 
 ### How (S7's recipe "How to extend a memory form to all modes", applied to S4)
 
-- **Kraken** (`RmwAny/Kraken.lean`). `kAny k regs mA` is S7's `krAddrAny` at directive `k`. The
+- **Kraken** (`KrakenRefinement/Sim/Forms/RmwAny/Kraken.lean`). `kAny k regs mA` is S7's `krAddrAny` at directive `k`. The
   `…_all` lemmas of S4/S4b are restated over `mA`: `bop_mr_any` … `shxd_mem_any`. The load and
   the store use the one address `kAny`, because Kraken computes both from the same registers and
   the operation writes no register before the store. `kAny_reg` shows that `kAny` is `kA` for a
   base register.
-- **Encoder** (`RmwAny/Enc.lean`). S4's encoder lemmas are restated over `mA`: `enc_bop_mrAny` …
-  `forms_shxdAny`. `ff_gshape` (`RmwAny/Decode.lean`) replaces `ff_ashape_ix` and resolves the
+- **Encoder** (`KrakenRefinement/Sim/Forms/RmwAny/Enc.lean`). S4's encoder lemmas are restated over `mA`: `enc_bop_mrAny` …
+  `forms_shxdAny`. `ff_gshape` (`KrakenRefinement/Sim/Forms/RmwAny/Decode.lean`) replaces `ff_ashape_ix` and resolves the
   encoder's candidate list to a `GShape`.
-- **Decode** (`RmwAny/Decode.lean`). `mem_decode_any` is S4's `mem_decode` on S7's `operand_any`.
+- **Decode** (`KrakenRefinement/Sim/Forms/RmwAny/Decode.lean`). `mem_decode_any` is S4's `mem_decode` on S7's `operand_any`.
   It has no no-rip clause, and it states the effective address `hea` for every immediate count
   `k` equal to the tail's length.
 - **Model runs with an immediate** (`Model/Forms/RmwAny/ExecK.lean`). The model passes the
@@ -1061,7 +1061,7 @@ Its sub-batches are those of `S_rmwAny` at address size 32 (`Instr.regular .W32 
 `67 …`), with the same parameters: `BopMRAny32` … `ShxdMAny32` (`Sim/Forms/RmwAny32/`). Each
 predicate takes any operand `mA : AddrExpr` with `mA.base ≠ some .rip`: a base register with or
 without an index, absolute `[disp32]`, index-only `[x*s + disp32]`. A `rip` base at address size
-32 (eip-relative) has no Kraken encoding: `ff_gshape32` (`RmwAny32/Decode.lean`) derives
+32 (eip-relative) has no Kraken encoding: `ff_gshape32` (`KrakenRefinement/Sim/Forms/RmwAny32/Decode.lean`) derives
 `A.base ≠ some .rip` from any successful address-size-32 encoding, and
 `rmwAny32_rip_unencodable` checks one instance by kernel evaluation. So the conjunct loses no
 encodable instruction; it removes the `rip` base only. The predicates still admit one shape with no
@@ -1080,10 +1080,10 @@ pass-1 files):
   the segment register comes from `select_segment_register_pf67`. The proofs are unchanged
   otherwise (`test/hw/t5/tools/mk67.py`). The model's address-size-32 effective address is the
   64-bit sum truncated to 32 bits and zero-extended.
-- **Kraken** (`RmwAny32/Kraken.lean`): `kAny32 k regs mA` is `krAddrAny32` (the 32-bit sum,
+- **Kraken** (`KrakenRefinement/Sim/Forms/RmwAny32/Kraken.lean`): `kAny32 k regs mA` is `krAddrAny32` (the 32-bit sum,
   zero-extended) at directive `k`; `bop_mr_any32` … `shxd_mem_any32` are the pass-1 lemmas at
   `.W32` with the same proofs. Load and store use the one address `kAny32`.
-- **Encoder and decode** (`RmwAny32/Decode.lean`, `Enc.lean`): `ff_gshape32` is `ff_gshape` at
+- **Encoder and decode** (`KrakenRefinement/Sim/Forms/RmwAny32/Decode.lean`, `Enc.lean`): `ff_gshape32` is `ff_gshape` at
   address size 32 (bytes `67 ++ pre ++ REX ++ opc`, the `GShape` of `dispA32 mA`, the
   displacement as its address-size-32 literal; `rip` refused), `ff_one67` its base-less case.
   `mem_decode_any32` is `mem_decode_any` on S7's `operand_any32` and E5's `decode_one32`: `adr =
@@ -1096,7 +1096,7 @@ pass-1 files):
   proof was edited by hand: E5's `decode_two32` (prefix word `pfA`) and `operand_any32` in place
   of `decode_two`/`operand_any`, and `shxd_op_factsA` for the mandatory prefix under `pfA`.
 - **Batch** (`batch32.py`): `instrSim_rmwAny32`, the classifier `rmwAny32B`
-  (`RmwAny32/Classify.lean`; each memory pattern of `rmwAnyB` split into `⟨none, _, _⟩` and
+  (`KrakenRefinement/Sim/Forms/RmwAny32/Classify.lean`; each memory pattern of `rmwAnyB` split into `⟨none, _, _⟩` and
   `⟨some (.reg _), _, _⟩`, so a `rip` base is rejected), `rmwAny32B_sound` (each lemma names its
   own disjunct; the no-rip conjunct by `simp` on the matched base). `Ext/RmwAny32.lean`:
   `rmwAny32_le_ext` (`ext_embed`), `progIn_ext_of_rmwAny32`, `rmwAny32Prog` (`rmwAnyProg` at
@@ -1169,8 +1169,8 @@ checks the four operations with a `rip` base by kernel evaluation as examples).
   `operand_any32` (address-size-32 operand facts, Kraken's address `krAddrAny32`), `decode_mem67`
   and the `_67` runs; the macro `bcm_sim_pre32` by hand, the rest by `bc32sim.py`.
 - **Batch**: `instrSim_bitCountAny32`; the classifier `bitCountAny32B`
-  (`BitCount32/Classify.lean`, each cell split into `⟨none, _, _⟩` and `⟨some (.reg _), _, _⟩`, so
-  a `rip` base is rejected) and `bitCountAny32B_sound` (`BitCount32/Sound.lean`; each case names
+  (`KrakenRefinement/Sim/Forms/BitCount32/Classify.lean`, each cell split into `⟨none, _, _⟩` and `⟨some (.reg _), _, _⟩`, so
+  a `rip` base is rejected) and `bitCountAny32B_sound` (`KrakenRefinement/Sim/Forms/BitCount32/Sound.lean`; each case names
   its own disjunct of `S_bitCountAny32`, and the batch enters `S_ext` by `ext_embed`, which does
   not depend on its position). `Ext/BitCount32.lean`: `bitCountAny32_le_ext`,
   `progIn_ext_of_bitCountAny32`, `bitCountAny32Prog` (24 instructions, every cell twice, operands
