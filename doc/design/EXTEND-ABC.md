@@ -1,16 +1,16 @@
-# Extending the refinement to groups A, B and C: design brief
+# Extension round 1: groups A, B and C
 
 This document was written with Claude (Anthropic) under the direction of the repository's author;
 see the [README](../../README.md).
 
-**Historical record of extension round 1, condensed.** The design decisions this brief made that
+**Historical record of extension round 1, condensed.** The design decisions this record made that
 still hold are stated in [DESIGN.md](../DESIGN.md) §10, and its open decisions (§7) are resolved
 in DESIGN §8; the results of every round are in [RESULTS.md](../RESULTS.md). §5.1 ("Shared
 files") still governs how stages edit the shared Lean files.
 
 Status: **implemented** (2026-12-09, main `047a615`). Stages E0-E15 and EL have landed: 208 of
 the 216 planned forms are proved, and every one of the other 8, and every exclusion, has its
-reason in §5.1 ("Final coverage"). §1-§4 and §6-§7 were the design as written before the stages
+reason in §5.1 ("Final coverage"). §1-§4 and §6-§7 are kept as the plan as written before the stages
 ran (2026-12-08, base `5c984b0`; the pilot `neg r64`, §5.2, and the compile checks, §2.5, were
 run outside the repository); where a stage departed from it, its section in §5.3 ("Stages as
 landed") says so.
@@ -28,7 +28,7 @@ measurements, hardware and G-enc results and what it left open. It drops the pla
 finished work (the exact Lean of §2.1-§2.2, the option analyses whose decisions are in DESIGN §8
 and §10, the per-stage estimate table, the testing plan's per-family instructions) and the
 proof-by-proof walkthroughs of the stage records (the lemma names are in the Lean files named).
-The full text is `git show 3fa7e28:doc/design/EXTEND-ABC.md`.
+The full text is `git show 36d7519:doc/design/EXTEND-ABC.md` (on `origin/main`).
 
 Paths: `Sem` = `.lake/packages/Kraken/Kraken/X64/Semantics.lean`, `Syn` = `.../X64/Syntax.lean`
 (Kraken fork `6930e39c`); `Out/` = `vendor/x86isa/Out/`; `KR/` = `KrakenRefinement/`. "By reading"
@@ -1200,8 +1200,12 @@ stay excluded (I-7). A scratch proof (`run-E15/scratch/Grows.lean`, not in the t
 must add it to `extXMB_sound` too. Witness `KR/Ext/VexMemWitness.lean`: `add rax, rbx; vmovdqu
 ymm1, [rsi]; vmovups xmm9, [rsi + r8*8 + 8]; vmovups [rsi + 0x10], xmm2; ret` (`48 01 d8`,
 `c5 fe 6f 0e`, `c4 21 78 10 4c c6 08`, `c5 f8 11 56 10`, `c3`; r8 = 1, so the address is
-0x600010; amended in review rounds 1 and 2), 32 data bytes at 0x600000, none of the memory steps
-`False`.
+0x600010; amended in review rounds 1 and 2), 32 data bytes at 0x600000, through `headline_extX`
+(`headline_extX_vmem_witness`). The four-step run (`vmem_four_steps`) ends with rax = 7, zmm1 =
+the 32 bytes zero-extended, zmm9 = data bytes 16-31 zero-extended, and data bytes 16-31 replaced
+by xmm2's low 16 bytes; none of the memory steps is `False`.
+- Encoder: unchanged (`Enc.vexMove` already emitted the memory forms), so no G-enc rows. No new
+  model defect: I-7 is reconfirmed on hardware (below), nothing else.
 - Hardware: `test/hw/vex/mem/`, 432 cases (2 mnemonics × load/store × xmm/ymm × registers 3 and
   9 × nine addressing forms × offsets 0, 4, 8). The 324 loads and xmm stores agree on CPU,
   Kraken and the model. The 108 ymm stores are class I-7: CPU = Kraken = the 32-byte store, the
@@ -1209,7 +1213,8 @@ ymm1, [rsi]; vmovups xmm9, [rsi + r8*8 + 8]; vmovups [rsi + 0x10], xmm2; ret` (`
 
 Not done: rip-relative, base-less and address-size-32 VEX memory operands; `vpaddd`/`mulx` with
 a memory source (budget); ymm stores (I-7); the model under the four choice sources. (Round 2
-did the first two.)
+did the rip-relative and base-less operands at address size 64 and `vpaddd`/`mulx` with a memory
+source; the address-size-32 VEX memory cells stayed open, EXTEND-2 "Round 2 summary".)
 
 #### Stage EL as landed (the step1 route, `StackDisciplineX`)
 
