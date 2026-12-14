@@ -1,0 +1,68 @@
+changed rows: 32928; flagged (DISAGREE, SEM-DIFF, UNMAPPED): 31406; not flagged: 1522
+571	both-reject
+	1 llvm `sbb $0x8, 805139859(%rbp)` bytes - Enc - Enc(canon) 839d9375fd2f09
+	10 llvm `mul -0X47(%r14)` bytes - Enc - Enc(canon) 41f766b8
+	61 llvm `neg 4096(%rbp,%rbp, 8)` bytes - Enc - Enc(canon) f79ced00100001
+476	kraken-only: `_` / `0o` literal
+	4 gnu `rorb %cl, 0o132(%rax, %r12)` bytes - Enc 42d24c205b Enc(canon) 42d24c205b
+	4 llvm `rorb %cl, 0o132(%rax, %r12)` bytes - Enc 42d24c205b Enc(canon) 42d24c205b
+	15 gnu `vpternlogd	$9_2,%zmm10, %zmm23, %zmm29` bytes - Enc 6243454025ea5d Enc(canon) 6243454025ea5d
+118	kraken-only: `movabs` read as `mov`
+	8 gnu `movabs %r14 , %r11` bytes - Enc 4d89f2 Enc(canon) 4d89f2
+	8 llvm `movabs %r14 , %r11` bytes - Enc 4d89f2 Enc(canon) 4d89f2
+	284 gnu `movabsq $c284_f-c284_b, 277982397(%r15)` bytes - Enc 49c787bdac911000010001 Enc(canon) 49c787bdac911000010001
+98	enc-other-encoding: EVEX mnemonic (vmovdqu8/16/64, vmovdqa64); CPU = Kraken
+	109 gnu `vmovdqu16 	%ymm7, 0(%r9)` bytes 62d1ff287f39 Enc c4c17e7f38 Enc(canon) c4c17e7f38
+	109 llvm `vmovdqu16 	%ymm7, 0(%r9)` bytes 62d1ff287f39 Enc c4c17e7f38 Enc(canon) c4c17e7f38
+	375 gnu `vmovdqu8 %ymm15 , %ymm8` bytes 62517f286fc7 Enc c4417e6fc6 Enc(canon) c4417e6fc6
+82	kraken-only: `jmpq`/`callq label` read as `jmp`/`call`
+	198 gnu `jmpq c198_f` bytes - Enc eb76 Enc(canon) eb76
+	198 llvm `jmpq c198_f` bytes - Enc eb76 Enc(canon) eb76
+	228 llvm `jmpq %rsp` bytes - Enc ffe5 Enc(canon) ffe5
+38	P3: LLVM MC rejects `nop N` (DESIGN §5.5)
+	108 llvm `nop 	3` bytes - Enc 0f1f01 Enc(canon) 0f1f01
+	568 llvm `nop   017	# x, y` bytes - Enc 662e0f1f8400000000000f1f8000000001 Enc(canon) 662e0f1f8400000000000f1f440001
+	909 llvm `  nop 4 # c` bytes - Enc 0f1f4001 Enc(canon) 0f1f4001
+33	P3: GNU as reads `nop N` as `nopl N` (DESIGN §5.5)
+	108 gnu `nop 	3` bytes 0f1f042503000000 Enc 0f1f01 Enc(canon) 0f1f01
+	909 gnu `  nop 4 # c` bytes 0f1f042504000000 Enc 0f1f4001 Enc(canon) 0f1f4001
+	1361 gnu `  nop 33` bytes 0f1f042521000000 Enc 66662e0f1f84000000000066662e0f1f84000000000066662e0f1f840000000001 Enc(canon) 66662e0f1f84000000000066662e0f1f84000000000066662e0f1f840000000001
+28	kraken-only: `--` comment
+	200 gnu `movq $1, %rax -- c # c` bytes - Enc 48c7c001000001 Enc(canon) 48c7c001000001
+	200 llvm `movq $1, %rax -- c # c` bytes - Enc 48c7c001000001 Enc(canon) 48c7c001000001
+	339 gnu `movq $1, %rax -- c` bytes - Enc 48c7c001000001 Enc(canon) 48c7c001000001
+28	enc-other-encoding, not run: label
+	2040 gnu `vmovdqu16 farL-41(%r9),%xmm3` bytes 62d1ff086f99d73f5100 Enc c4c17a6f99d73f5101 Enc(canon) c4c17a6f99d73f5101
+	2040 llvm `vmovdqu16 farL-41(%r9),%xmm3` bytes 62d1ff086f99d78f5000 Enc c4c17a6f99d78f5001 Enc(canon) c4c17a6f99d78f5001
+	2454 gnu `vmovdqa64 c2454_f - c2454_b( %rip), %ymm8` bytes 6271fd286f05a86eb5ff Enc c57d6f05aa6eb5fe Enc(canon) c57d6f05aa6eb5fe
+12	kraken-only: invalid octal literal (08, 09) read as decimal
+	475 gnu `movabsl %eax, 01829894701` bytes - Enc 8904252dfa116c Enc(canon) 8904252dfa116c
+	475 llvm `movabsl %eax, 01829894701` bytes - Enc 8904252dfa116c Enc(canon) 8904252dfa116c
+	2822 gnu `paddd	01994587876(%r12),%xmm13` bytes - Enc 66450ffeac24e4fee277 Enc(canon) 66450ffeac24e4fee277
+12	kraken-rejects
+	897 gnu `vmovdqu8 (%r10) , %XMM14` bytes 62517f086f32 Enc - Enc(canon) c4417a6f33
+	897 llvm `vmovdqu8 (%r10) , %XMM14` bytes 62517f086f32 Enc - Enc(canon) c4417a6f33
+	1662 gnu ` 	vmovdqa64 %xmm11,(%r8, % rdi, 4)` bytes 6251fd087f1cb8 Enc - Enc(canon) c441797f1cb9
+8	enc-other-encoding, not run: not one instruction
+	6091 gnu `  vmovdqu16 %ymm1, (%r12,  %rbx, 1) ; cld` bytes 62d1ff287f0c1cfc Enc c4c17e7f0c1dfd Enc(canon) c4c17e7f0c1dfd
+	6091 llvm `  vmovdqu16 %ymm1, (%r12,  %rbx, 1) ; cld` bytes 62d1ff287f0c1cfc Enc c4c17e7f0c1dfd Enc(canon) c4c17e7f0c1dfd
+	6737 gnu `vmovdqu8 c6737_f-c6737_b, %xmm12 ; cld ` bytes 62717f086f242500010000fc Enc c57a6f242500010001fd Enc(canon) c57a6f242500010001fd
+6	kraken-rejects, canon not run: label
+	11297 gnu `vmovdqu8 farL,%xmm15 /* c */` bytes 62717f086f3c2500405100 Enc - Enc(canon) c57a6f3c2500405101
+	11297 llvm `vmovdqu8 farL,%xmm15 /* c */` bytes 62717f086f3c2500c05000 Enc - Enc(canon) c57a6f3c2500c05001
+	16594 gnu `vmovdqa64	48+farL(%rip),  %ymm2` bytes 62f1fd286f151dd10e00 Enc - Enc(canon) c5fd6f151fd10e01
+4	DISAGREE:P1 (leading-zero literal read as decimal; Enc refuses, CPU run)
+	4818 gnu `vmovdqu8 -017633770555(%r9), %xmm0` bytes 62d17f086f81930e9081 Enc none Enc(canon) c4c17a6f81930e9080
+	4818 llvm `vmovdqu8 -017633770555(%r9), %xmm0` bytes 62d17f086f81930e9081 Enc none Enc(canon) c4c17a6f81930e9080
+	18946 gnu `vmovdqu16 %ymm12, -014(%r10)` bytes 6251ff287fa2f4ffffff Enc c4417e7f62f3 Enc(canon) c4417e7f62f5
+3	DISAGREE:P1 (leading-zero literal read as decimal; `nop N`)
+	568 gnu `nop   017	# x, y` bytes 0f1f04250f000000 Enc 66662e0f1f840000000000660f1f440001 Enc(canon) 66662e0f1f8400000000000f1f4001
+	2345 gnu `nop 017` bytes 0f1f04250f000000 Enc 66662e0f1f840000000000660f1f440001 Enc(canon) 66662e0f1f8400000000000f1f4001
+	15076 gnu `nop 015` bytes 0f1f04250d000000 Enc 66662e0f1f8400000000000f1f4001 Enc(canon) 66662e0f1f8400000000006691
+3	kraken-rejects, canon: P3: GNU as reads `nop N` as `nopl N` (DESIGN §5.5)
+	1313 gnu `NOP 13` bytes 0f1f04250d000000 Enc - Enc(canon) 66662e0f1f8400000000006691
+	2510 gnu `  NOP 015` bytes 0f1f04250d000000 Enc - Enc(canon) 66662e0f1f8400000000006691
+	15804 gnu `nop 7 /* c */` bytes 0f1f042507000000 Enc - Enc(canon) 0f1f8000000001
+2	enc-other-encoding, not run: absolute address
+	11796 gnu `vmovdqu64 1947606068, %ymm13` bytes 6271fe286f2c25341c1674 Enc c57e6f2c25341c1675 Enc(canon) c57e6f2c25341c1675
+	11796 llvm `vmovdqu64 1947606068, %ymm13` bytes 6271fe286f2c25341c1674 Enc c57e6f2c25341c1675 Enc(canon) c57e6f2c25341c1675

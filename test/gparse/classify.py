@@ -730,7 +730,8 @@ def report(out):
     p(f"rules: {len(rules)}; out of domain: {len(oos)}; in domain: {len(ins)}; "
       f"in domain hit by >= 100 accepted lines: {len(ins) - len(low)}; below 100: {len(low)}; "
       f"hit by >= 100 checked lines: {len(ins) - len(lowc)}; below 100: {len(lowc)}"
-      + (" (" + ", ".join(f"`{k.replace('Kraken.X64.Parser.', '')}` {chkd[k]}" for _, k, _ in lowc) + ")" if lowc else ""))
+      + (" (" + ", ".join(f"`{k.replace('Kraken.X64.Parser.', '')}` {chkd[k]}" for _, k, _ in lowc) + ")"
+         if 0 < len(lowc) <= 40 else ""))
     p("")
     p("| rule | line | checked | accepted | syntax |")
     p("|---|---|---:|---:|---:|")

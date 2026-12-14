@@ -1,0 +1,75 @@
+changed rows: 4980; flagged (DISAGREE, SEM-DIFF, UNMAPPED): 3891; not flagged: 1089
+568	both-reject
+	1 llvm `sbb $0x8, 805139859(%rbp)` bytes - Enc - Enc(canon) 839d9375fd2f09
+	82 llvm `rcr $0, (%r14 ,  %r14, 8) # $1, (%rax)` bytes - Enc - Enc(canon) 43d11cf6
+	287 gnu `rorx $7, farL-0o41(%RSP), %edx` bytes - Enc - Enc(canon) c4e37bf09424df3f510008
+138	kraken-accepts, Enc refuses, the assembler rejects: immediate beyond its field
+	23 gnu `pshufd $256,%xmm8, %xmm2` bytes - Enc none Enc(canon) none
+	23 llvm `pshufd $256,%xmm8, %xmm2` bytes - Enc none Enc(canon) none
+	95 gnu `vprord $256 , %ymm12, %ymm3` bytes - Enc none Enc(canon) none
+122	kraken-accepts, Enc refuses, the assembler rejects: vector register 16-31 in a form without EVEX
+	71 gnu `pshufd $228, ext@GOTPCREL(%rip), %ymm16` bytes - Enc none Enc(canon) none
+	71 llvm `pshufd $228, ext@GOTPCREL(%rip), %ymm16` bytes - Enc none Enc(canon) none
+	398 gnu `palignr $7,	%xmm15,	%xmm21` bytes - Enc none Enc(canon) none
+74	kraken-accepts, Enc refuses, the assembler rejects: no such width in 64-bit mode (pushb/pushl, popb/popl, leab, two- and three-operand imulb)
+	126 gnu `pushl $2147483648  ` bytes - Enc none Enc(canon) none
+	126 llvm `pushl $2147483648  ` bytes - Enc none Enc(canon) none
+	1583 gnu `	imulb $22, %bl, %spl` bytes - Enc none Enc(canon) none
+36	kraken-only: `_` / `0o` literal
+	1613 gnu `pshufd $255 ,0o102(%r8,%rcx, 2), %xmm0` bytes - Enc none Enc(canon) none
+	1613 llvm `pshufd $255 ,0o102(%r8,%rcx, 2), %xmm0` bytes - Enc none Enc(canon) none
+	2165 gnu `vpsrld	$01 ,  5_6(%rcx), %ymm23;cld` bytes - Enc 62f1452072913800000002fc Enc(canon) 62f1452072913800000002fc
+34	kraken-accepts, Enc refuses, the assembler rejects: vector width the mnemonic lacks (ymm/zmm in a legacy SSE form, zmm in a VEX-only form)
+	1821 gnu `pblendw $255,farL-6(%rip), %zmm5` bytes - Enc none Enc(canon) none
+	1821 llvm `pblendw $255,farL-6(%rip), %zmm5` bytes - Enc none Enc(canon) none
+	2556 gnu `	vprord   $256, %zmm9, %zmm7` bytes - Enc none Enc(canon) none
+28	kraken-only: `--` comment
+	200 gnu `movq $1, %rax -- c # c` bytes - Enc 48c7c002000000 Enc(canon) 48c7c002000000
+	200 llvm `movq $1, %rax -- c # c` bytes - Enc 48c7c002000000 Enc(canon) 48c7c002000000
+	339 gnu `movq $1, %rax -- c` bytes - Enc 48c7c002000000 Enc(canon) 48c7c002000000
+18	kraken-only: `movabs` read as `mov`
+	413 gnu `	movabsl $3424973889,	(%rbx)` bytes - Enc c70342f424cc Enc(canon) c70342f424cc
+	413 llvm `	movabsl $3424973889,	(%rbx)` bytes - Enc c70342f424cc Enc(canon) c70342f424cc
+	4606 gnu `movabsl $8, %edx` bytes - Enc ba09000000 Enc(canon) ba09000000
+14	kraken-accepts, Enc refuses, the assembler rejects: displacement beyond 32 bits
+	3847 gnu `orl $49, 0x100000008(,%r12,  8)` bytes - Enc none Enc(canon) none
+	3847 llvm `orl $49, 0x100000008(,%r12,  8)` bytes - Enc none Enc(canon) none
+	4917 gnu `movq   $2223463674, 2147483648(%r12, %r14, 8)` bytes - Enc none Enc(canon) none
+10	enc-refuses: vector register 16-31; CPU = Kraken
+	2946 gnu `vpsrld $228, %ymm7, %ymm24` bytes 62f13d2072d7e4 Enc none Enc(canon) none
+	2946 llvm `vpsrld $228, %ymm7, %ymm24` bytes 62f13d2072d7e4 Enc none Enc(canon) none
+	3320 gnu `vpsrld $228, %ymm30, %ymm12` bytes 62911d2872d6e4 Enc none Enc(canon) none
+8	kraken-rejects
+	1061 gnu `vpsrld $70, %xmm1,%XMM22` bytes 62f14d0072d146 Enc - Enc(canon) none
+	1061 llvm `vpsrld $70, %xmm1,%XMM22` bytes 62f14d0072d146 Enc - Enc(canon) none
+	2547 gnu `vpsrld $0xea, %xmm21, %xmm23` bytes 62b1450072d5ea Enc - Enc(canon) none
+7	enc-refuses, not run: label
+	3825 gnu `  sarb	$255, c3825_f - c3825_b(%rsp)` bytes c0bc2400010000ff Enc none Enc(canon) none
+	3825 llvm `  sarb	$255, c3825_f - c3825_b(%rsp)` bytes c0bc2400010000ff Enc none Enc(canon) none
+	12267 gnu `rorx	$255, c12267_f(%r10), %r11` bytes c443fbf09a002d4100ff Enc none Enc(canon) none
+7	enc-refuses, not run: not one instruction
+	4444 gnu `shrb $256, - 25(%rsp) ;	cld#` bytes c06c24e700fc Enc none Enc(canon) none
+	11020 gnu `pblendw	$255,%xmm9, %xmm4 ;	cld` bytes 66410f3a0ee1fffc Enc none Enc(canon) none
+	11020 llvm `pblendw	$255,%xmm9, %xmm4 ;	cld` bytes 66410f3a0ee1fffc Enc none Enc(canon) none
+6	kraken-rejects, canon not run: label
+	2864 gnu `sub	$9223372036854775807, 63+farL(%rip)	` bytes 812d6fe90400ffffffff Enc - Enc(canon) none
+	4287 gnu `RCR $+255, ext@GOTPCREL(%rip)` bytes c11d97461000ff Enc - Enc(canon) none
+	7077 gnu `or $1099511627776 , c7077_f-c7077_b(%rip)` bytes 810d319cb2ff00000000 Enc - Enc(canon) none
+6	enc-refuses, not run: absolute address
+	4515 gnu `rorxl $0377, 0b1111111111111111111111111011100,%ebp` bytes c4e37bf02c25dcffff7fff Enc none Enc(canon) none
+	4515 llvm `rorxl $0377, 0b1111111111111111111111111011100,%ebp` bytes c4e37bf02c25dcffff7fff Enc none Enc(canon) none
+	14895 gnu `rcll $255, 0` bytes c1142500000000ff Enc none Enc(canon) none
+6	kraken-only: invalid octal literal (08, 09) read as decimal
+	7697 gnu `sbbl $08, %r14d` bytes - Enc 4183de09 Enc(canon) 4183de09
+	7697 llvm `sbbl $08, %r14d` bytes - Enc 4183de09 Enc(canon) 4183de09
+	9387 gnu `sub $032768,%bx` bytes - Enc 6681eb0180 Enc(canon) 6681eb0180
+3	enc-refuses: other; CPU = Kraken
+	18321 gnu `shldw   $0377,%r11w , %r12w` bytes 66450fa4dcff Enc none Enc(canon) none
+	18321 llvm `shldw   $0377,%r11w , %r12w` bytes 66450fa4dcff Enc none Enc(canon) none
+	18941 llvm `bt $255, %ax` bytes 660fbae0ff Enc none Enc(canon) none
+2	kraken-rejects, canon not run: absolute address
+	2557 gnu `RORXL	$255, 8, %r10d` bytes c4637bf0142508000000ff Enc - Enc(canon) none
+	2557 llvm `RORXL	$255, 8, %r10d` bytes c4637bf0142508000000ff Enc - Enc(canon) none
+2	kraken-rejects, canon not run: not one instruction
+	10765 gnu `vpsrld $0XFF, %zmm1, %zmm14 ; cld` bytes 62f10d4872d1fffc Enc - Enc(canon) none
+	10765 llvm `vpsrld $0XFF, %zmm1, %zmm14 ; cld` bytes 62f10d4872d1fffc Enc - Enc(canon) none

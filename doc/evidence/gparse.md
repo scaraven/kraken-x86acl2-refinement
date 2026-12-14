@@ -41,46 +41,72 @@ what Kraken's semantics of A executes.
 
 ## Numbers
 
-Rows per assembler (each line is one row for GNU as and one for LLVM MC). Class groups; every
-class with its check is in `results/seed*-report.txt`.
+Rows per assembler (each line is one row for GNU as and one for LLVM MC), from the group table of
+`results/seed*-report.txt`; every class with its check is in the class table there. The runs were
+redone after review round 1 (classifier, generator and corpus fixes), so these numbers replace the
+first ones.
 
-| group | seed 1 GNU | seed 1 LLVM | seed 2 GNU | seed 2 LLVM |
-|---|---:|---:|---:|---:|
-| `agree`, `agree(hint)` | 132,026 | 131,796 | 132,422 | 132,260 |
-| `kraken-rejects`, checked through the canon | 29,329 | 25,170 | 28,921 | 24,848 |
-| `kraken-rejects`, no Kraken syntax | 5,266 | 4,828 | 5,103 | 4,706 |
-| Kraken accepts, `Enc` refuses, the assembler rejects | 11,189 | 12,120 | 11,396 | 12,348 |
-| `both-reject` | 6,858 | 11,455 | 6,839 | 11,309 |
-| `Enc` refuses or uses another encoding; CPU = Kraken | 5,521 | 5,430 | 5,475 | 5,360 |
-| `kraken-only` (both assemblers reject) | 4,633 | 4,633 | 4,754 | 4,754 |
-| **`DISAGREE:P1`** (I-301) | **2,289** | **2,252** | **2,191** | **2,145** |
-| not run on the CPU (label, absolute or rip-relative address, several instructions) | 862 | 784 | 831 | 760 |
-| one assembler rejects, the other's bytes = `Enc` | 619 | 756 | 631 | 707 |
-| P3 (`nop N`) | 554 | 589 | 589 | 622 |
-| GNU as emits APX EVEX map 4 (SHA on registers 16-31); SIGILL | 683 | 0 | 685 | 0 |
-| truncations (`.align` fill > 255, LLVM `pushw`), `movabs` moffs | 171 | 187 | 163 | 181 |
-| `DISAGREE` (unattributed), `SEM-DIFF`, `UNMAPPED` | 0 | 0 | 0 | 0 |
-| total | 200,000 | 200,000 | 200,000 | 200,000 |
+| group | check | seed 1 GNU | seed 1 LLVM | seed 2 GNU | seed 2 LLVM |
+|---|---|---:|---:|---:|---:|
+| `agree`, `agree(hint)` | bytes | 130,946 | 130,713 | 130,886 | 130,716 |
+| Kraken rejects; bytes = `Enc(parse canon)` | bytes | 27,661 | 23,701 | 27,584 | 23,687 |
+| Kraken rejects; CPU = Kraken(parse canon) | CPU | 1,096 | 1,074 | 1,079 | 1,066 |
+| Kraken accepts, `Enc` refuses or uses another encoding; CPU = Kraken | CPU | 6,379 | 6,311 | 6,478 | 6,389 |
+| **`DISAGREE:P1`** (I-301) | bytes or CPU | **2,314** | **2,277** | **2,269** | **2,240** |
+| truncations (`.align` fill > 255, LLVM `pushw`), `movabs` moffs | bytes | 1,006 | 1,020 | 924 | 938 |
+| P3, GNU as `nopl N` | bytes | 582 | 0 | 596 | 0 |
+| one assembler rejects, the other's bytes = `Enc` | bytes (other row) | 601 | 751 | 592 | 679 |
+| Kraken accepts, `Enc` refuses, the assembler rejects: named reason | none (AST and message) | 11,440 | 12,231 | 11,418 | 12,261 |
+| `both-reject` | none | 6,660 | 11,237 | 6,745 | 11,231 |
+| Kraken rejects, no Kraken spelling | none | 5,112 | 4,708 | 5,138 | 4,722 |
+| `kraken-only` (both assemblers reject) | parse T = parse canon, no bytes | 4,037 | 4,037 | 4,192 | 4,192 |
+| not run on the CPU (label, absolute or rip-relative address, several instructions) | none | 1,277 | 1,191 | 1,188 | 1,113 |
+| GNU as emits APX EVEX map 4 (SHA on registers 16-31) | SIGILL only | 784 | 0 | 818 | 0 |
+| P3, LLVM MC rejects `nop N` | none (AST, message) | 0 | 564 | 0 | 588 |
+| data word out of range, the assembler or linker rejects | none (range, message) | 89 | 174 | 73 | 158 |
+| the CPU and Kraken fault on every start state | none | 16 | 11 | 20 | 20 |
+| `DISAGREE` (unattributed), `SEM-DIFF`, `UNMAPPED` | | 0 | 0 | 0 | 0 |
+| total | | 200,000 | 200,000 | 200,000 | 200,000 |
 
-* **Semantic runs:** 42,111 (seed 1) and 41,118 (seed 2) CPU cases (three per line and
-  assembler). Every difference between the CPU and Kraken is in a named class: Kraken run on a
-  P1 line (`CPU != Kraken(text)`, `CPU = Kraken(canon)`) or SIGILL on APX bytes. The mutation
-  self-test caught 39,140 of 39,140 (seed 1) and 38,161 of 38,161 (seed 2) per kind.
+The "not run" group includes the `kraken-rejects, canon not run` rows; the APX group includes the
+rows where Kraken rejects the line and the canon is an APX form.
+
+* **Semantic runs:** 45,092 (seed 1) and 45,503 (seed 2) CPU cases (three per run). The runs whose
+  verdict is not `agree` fall in: GNU's APX bytes (`SOUND-fault`, SIGILL); a P1 line run with
+  Kraken's reading (`CPU != Kraken(text)`, the canon's run agreeing); and LLVM's `pushw` rows (39
+  `SOUND-diff` runs per seed: the CPU pushes 2 bytes, Kraken 8), whose class is decided by the
+  bytes, not by the run. The mutation self-test of `check.py` caught every case of each kind
+  (45,092 and 45,503).
 * **Rule hits.** `Kraken/X64/Parser/Syntax.lean` has 690 syntax rules (the `x64_*` categories).
-  10 are out of domain: 8 antiquotations (`❰ … ❱`, Lean terms only) and `addps`/`subps` (no `Enc`
-  arm; their lines still run on the CPU). Each of the other 680 is hit by at least 100 accepted
-  lines in each seed (minimum 207 in seed 1, 207 in seed 2).
-* **Corpus:** 5,707 lines, 5,570 `agree` per assembler, 124 lines outside Kraken's grammar
-  (`.byte` 152 rows, `.p2align` 92, `ud2` 4; GNU and LLVM together), 10 run on the CPU and equal
-  to Kraken, 2 P3, and the regression line `DISAGREE:P1`. 225 lines are not cases
-  (`results/corpus-skip.tsv`: CFI, section and symbol directives, strings).
+  15 are out of domain: 8 antiquotations (`❰ … ❱`, Lean terms only), `addps`/`subps` (no `Enc` arm;
+  their lines still run on the CPU), and `pushb`, `pushl`, `popb`, `popl`, `leab` (no such
+  instruction in 64-bit mode; both assemblers reject them and `Enc` refuses, so no line of them
+  can reach a byte or CPU check). Each of the other 675 is hit, in each seed, by at least 100
+  accepted lines that have a row with a check on bytes or on the CPU (minimum 112 in seed 1, 102
+  in seed 2, both `movabsb`), and by at least 205 accepted lines.
+* **Completeness** is tallied by the generator's axis and, per row, by the syntax rules of
+  Kraken's parse of the canon (a rejected line has no parse of its own); both tables are in the
+  reports.
+* **Corpus:** 5,707 lines (the 43 `@GOTPCREL` lines of leanVM's texts keep the GOT slot),
+  5,570 `agree` or `agree(hint)` rows per assembler, 124 lines outside Kraken's grammar
+  (`.byte`, `.p2align`, `ud2`), 10 run on the CPU and equal to Kraken, 2 P3, and the regression
+  line `DISAGREE:P1`. 225 lines are not cases (`results/corpus-skip.tsv`: CFI, section and
+  symbol directives, strings).
 * **Reproducibility.** A second seed-1 run reproduced `cases.jsonl`, `rows.tsv`, `kinds.tsv`,
   `classes.tsv`, `report.txt`, `sem.jsonl` and the CPU results byte for byte
   (`results/SHA256SUMS`). Generation uses its own PRNG.
-* **Planted mutations** (seed 1, 20,000 lines; `results/mutate-*.txt`). Unmutated: 0 `DISAGREE`,
-  0 `SEM-DIFF`, 0 `UNMAPPED`. `GPARSE_MUTATE=enc` (the last byte of every encoded instruction
-  flipped): 26,187 `DISAGREE`, 303 `SEM-DIFF`, 138 `UNMAPPED` rows. `GPARSE_MUTATE=imm` (the
-  parser reads the first `$N` as `$N+1`): 2,072 `DISAGREE`, 1,415 `SEM-DIFF`, 51 `UNMAPPED`.
+* **Planted mutations** (seed 1, 20,000 lines; `results/mutate-*.txt`, `results/escapes-*.txt`).
+  Unmutated: 0 `DISAGREE`, 0 `SEM-DIFF`, 0 `UNMAPPED`. `GPARSE_MUTATE=enc` (the last byte of every
+  encoded instruction flipped): 31,284 `DISAGREE`, 122 `UNMAPPED`; of the 32,928 rows whose `Enc`
+  bytes changed, 1,522 are not flagged. `GPARSE_MUTATE=imm` (the parser reads the first `$N` as
+  `$N+1`): 3,509 `DISAGREE`, 296 `SEM-DIFF`, 88 `UNMAPPED`; of the 4,980 rows whose parse changed,
+  1,089 are not flagged. The unflagged rows are in classes with no assembler bytes (`both-reject`,
+  `kraken-only`, the named reasons for `Enc` refusing), classes whose check is not `Enc`'s bytes
+  (EVEX-only mnemonics and P1 lines checked on the CPU, `nop N`), rows not run, and 21 `imm` rows
+  whose CPU runs do not separate the two readings: shift counts beyond the width give the same
+  result, and `bt $255` against `bt $256` on a 16-bit register agrees on the three start states.
+  The three start states are a sample: a reviewer's `addps`→`subps` mutation was missed by 2 of
+  70 rows (their twin rows were caught).
 
 ## Findings
 
@@ -95,10 +121,10 @@ regression line of `fixed.txt` (`results/corpus-report.txt`, row 0):
 | GNU as | `48 c7 c0 08 00 00 00` |
 | LLVM MC | `48 c7 c0 08 00 00 00` |
 
-The same holds for displacements, data words, `.align`, `nop N` and scales (`(%rax,%rbx,010)`:
-Kraken rejects scale 10, both assemblers read 8). Kraken's AArch64 parser has the same rule
-(`add x0, x1, #010` is 10; both assemblers emit `91002020`, `#0x8`). Kraken also accepts `0o17`,
-`1_000` and `08`, which both assemblers reject (`kraken-only`). Draft issue:
+The same holds for displacements, data words, `.align`, `nop N`, `movabs` addresses and scales
+(`(%rax,%rbx,010)`: Kraken rejects scale 10, both assemblers read 8). Kraken's AArch64 parser has
+the same rule (`add x0, x1, #010` is 10; both assemblers emit `91002020`, `#0x8`). Kraken also
+accepts `0o17`, `1_000` and `08`, which both assemblers reject (`kraken-only`). Draft issue:
 `issues/301-kraken-leading-zero-octal/` (`repro.sh`, `repro.out`); DESIGN §7 and the parser row
 of §2.6. It does not affect a proved statement: Claim E compares the ELF's bytes with `Enc` of the
 parsed program, so such a literal fails that check (`movq $010` gives `0a` where the ELF has
@@ -107,8 +133,13 @@ parsed program, so such a literal fails that check (`movq $010` gives `0a` where
 **Known classes, no new bug:**
 * P3 (DESIGN §5.5): GNU as reads `nop N` as `nopl N` with an absolute memory operand; LLVM MC
   rejects it.
-* Kraken accepts lines that no assembler encodes, and `Enc` refuses them too: `pushb`, `popb`,
-  `leab`, `%ah` with a REX operand, registers 16-31 in legacy SSE forms, misaligned `.align`.
+* Kraken accepts lines that no assembler encodes, and `Enc` refuses them too. The reasons are a
+  fixed list (`REFUSED` in `classify.py`): `pushb`, `pushl`, `popb`, `popl`, `leab` and two- and
+  three-operand `imulb`; `%ah`-`%dh` with an operand that needs REX; registers 16-31 in a form
+  without EVEX; ymm or zmm where the mnemonic has no such width; displacements beyond 32 bits;
+  immediates beyond their field (shift counts of 256, `pushq $2147483648`); a label in an 8- or
+  16-bit immediate (the assembler or the linker reports the overflow); `.align` with a count that
+  is not a power of 2; `movzx` from a 32-bit register; 16-bit `adcx`/`adox`.
 * Kraken reads the EVEX-only mnemonics `vmovdqu8`/`16`/`64` and `vmovdqa64` (with xmm or ymm) as
   their VEX forms; the assemblers emit EVEX. The CPU runs agree with Kraken.
 * Kraken accepts `sha256*` on xmm16-31. GNU as encodes them with APX (EVEX map 4), which this CPU
@@ -116,22 +147,33 @@ parsed program, so such a literal fails that check (`movq $010` gives `0a` where
 * One assembler rejects what the other encodes as `Enc` does: GNU as rejects a negative imm8 for
   shifts, `bt` and `palignr`; LLVM MC rejects `movsxd` and `call`/`jmp`/`callq`/`jmpq %reg`
   without `*`.
+* LLVM MC encodes `push $imm` with an immediate beyond 32 bits as `pushw` with the immediate
+  truncated; GNU as rejects it; `Enc` refuses.
 * Kraken accepts a data word whose value does not fit (`.short 70000`, `.short farL`); the
   assembler or the linker rejects it.
 
-**Completeness** (`kraken-rejects`, tallied by axis in each report): Kraken is case-sensitive
-(upper-case mnemonics and registers are the largest groups), and has no syntax for `/* */`
-comments, `% reg`, character literals, `~`, sums, number-first constants, segment prefixes,
-`%eip`, `lock`, `rex64`, `notrack`, `cqto`, `int3`, `ret $N`, `.balign`, `.p2align`, `.nops`,
-`.byte`, `ud2` and `movsxd` to a 16- or 32-bit register.
+**Completeness** (`kraken-rejects`, tallied in each report by generator axis and by the canon's
+syntax rules): Kraken is case-sensitive (upper-case mnemonics and registers are the largest
+groups), and has no syntax for `/* */` comments, `% reg`, character literals, `~`, sums,
+number-first constants, segment prefixes, `%eip`, `lock`, `rex64`, `notrack`, `cqto`, `int3`,
+`ret $N`, `.balign`, `.p2align`, `.nops`, `.byte`, `ud2` and `movsxd` to a 16- or 32-bit register.
 
 ## Not covered
 
-* Lines whose CPU run is not possible are classified but not checked: a label operand, an
-  absolute or rip-relative memory operand, or more than one instruction (862 and 784 rows in
-  seed 1; listed in `sem-skip.tsv` of each run).
+* Classes without a check on bytes or execution (counted in the table above): both assemblers
+  reject; no Kraken spelling; Kraken accepts and both the assembler and `Enc` refuse (named from
+  the AST and the message, no bytes); `kraken-only` (two Kraken parses compared, no assembler
+  bytes); P3 on LLVM; data words that do not fit; CPU runs where both sides fault on every start
+  state; GNU's APX bytes (SIGILL, no operand compared).
+* Lines whose CPU run is not possible: a label operand, an absolute or rip-relative memory
+  operand, or more than one instruction (1,277 and 1,191 rows in seed 1, 1,188 and 1,113 in seed
+  2, `kraken-rejects, canon not run` included; listed in `sem-skip.tsv` of each run).
+* The CPU runs use three start states per row, a sample: a misreading that the three states do not
+  separate is missed (see the planted mutations).
+* The corpus renames every symbol (`X@GOTPCREL` to `ext@GOTPCREL`, any other to `farL`) and mines
+  only the `⸨prog| … ⸩` blocks of the Examples, so the lexing of real label and mangled symbol
+  names is not exercised.
 * Kraken's Intel-syntax parser, the AArch64 parser (beyond I-301's reproducer) and directives
   other than `.align`, the data words, labels and `.text`.
-* The completeness classes without a Kraken spelling carry no check: they record a rejection.
 * `Enc` is the bridge: a bug that Kraken's parser and `Enc` share (the same wrong reading on both
   sides) would agree here; the assemblers' bytes are the reference only for text they accept.
