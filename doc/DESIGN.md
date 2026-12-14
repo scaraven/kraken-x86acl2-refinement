@@ -27,7 +27,7 @@ extension round 3's pinned state).
 **Kraken target.** §1–§6 were written when the target was leanVM's fork
 `kevaundray/kraken@6930e39c`. Since 2026-12-09 the target is upstream Kraken (decision D-I, §8).
 Where a section names a fork API (`addr_determines_offset`, a global `Layout`, total `Labels`,
-`straightline`), `doc/PORT-KRAKEN-MAIN.md` gives the upstream API and the old and new text of
+`straightline`), `doc/PORT-KRAKEN-MAIN.md` gives the upstream API, and its appendices (`doc/evidence/port-statements.md`) the old and new text of
 every changed statement; the reasoning carries over unchanged.
 
 Pinned inputs:
@@ -1631,7 +1631,7 @@ statement-by-statement record is `doc/PORT-KRAKEN-MAIN.md`.
     round 4 stage P4) and statements of the model's old behaviour (`dispatch_three_byte_error`,
     `xstep_none_legacy`, I-140);
   - the port changed bodies and the domain of `∀ [Host]` to upstream Kraken's API
-    (`doc/PORT-KRAKEN-MAIN.md` gives old and new text and why each means the same or more).
+    (`doc/PORT-KRAKEN-MAIN.md` and `doc/evidence/port-statements.md` give old and new text and why each means the same or more).
 
   The headers of `headline`, `headline_ext`, `headline_extX`, `headline_extM`, `RefinementFor`,
   `RefinementForM` and `R` have kept their text since they were introduced, across the port and
