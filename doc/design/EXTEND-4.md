@@ -1162,7 +1162,8 @@ order and the same classes. The suites of S, P5 and P3 were rerun at head `33173
 - **Address size 32** is not proved for P3's 31 cells (encodable, and the G-enc rows agree; about
   a day), P5's four memory cells,
   `btc [m], r` (false, I-111), and the ymm stores with a `rip` base (no encoding).
-- **EVEX forms (P3):** `disp8*N` neither emitted nor intercepted; broadcast not in Kraken's syntax;
+- **EVEX forms (P3):** `disp8*N` neither emitted nor intercepted (closed after round 4:
+  doc/evidence/disp8n.md); broadcast not in Kraken's syntax;
   no independent decoder reference (about half a day).
 - **`btc` (P2):** a memory offset, no or `rip` base, and 8 bits stay excluded; I-110 not fixed.
 - **P4:** the high-byte rotates `ah`..`bh` not admitted; base-register shapes other than

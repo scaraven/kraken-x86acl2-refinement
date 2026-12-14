@@ -812,8 +812,11 @@ stage T4 added one: `Enc.btcAnyOp`'s `btc [m], r` arm (`0F BB /r`, `test/genc/t4
 two recorded model defects (I-110, I-111) that stayed outside every set (`not_extX_upstream_ops`).
 Round 4 stage P2 proved it at address size 64 with a register base, widths 16, 32 and 64 (batch
 `S_p2BtcMR` in `S_A`); the arm's other forms (address size 32, I-111; no or a `rip` base; 8
-bits; a memory offset) stay outside every set. Round 4 stage P3's EVEX memory arms emit a 32-bit
-displacement after every base register, so the encoder has no EVEX `disp8*N` arm.
+bits; a memory offset) stay outside every set. The EVEX memory arms (round 4 stage P3) emit what
+GNU as and LLVM MC emit under hint 0: no displacement when it is 0, else the compressed `disp8*N`
+form when the displacement is a multiple of the vector length `N` in -128N..127N, else disp32;
+the `{disp32}` and `{disp8}` hints select the others, and every choice is proved
+([doc/evidence/disp8n.md](evidence/disp8n.md)).
 
 **Options compared.** Round 0 analysed these; reviewers A and B upheld the analysis:
 - (A) encoder plus byte equality: **chosen**, with hints;

@@ -286,8 +286,8 @@ not-done items. In summary:
   CPU only.
 - **Not done** (details in EXTEND-4): I-160 stays open in the model (filed upstream as
   acl2/acl2#2127); the I-200 and I-201 upstream texts are not posted. Also not done: address
-  size 16 everywhere; address size 32 for P3's 31 cells and P5's memory sources; EVEX `disp8*N`
-  and broadcast forms.
+  size 16 everywhere; address size 32 for P3's 31 cells and P5's memory sources; EVEX broadcast
+  forms. (EVEX `disp8*N` was closed after round 4; see the last section.)
 
 Per stage:
 
@@ -418,7 +418,21 @@ Per stage:
     assemblers (2 both-reject controls). Witness: `headline_extM_im_witness`.
   - FIPS 180-4 known answers through the memory forms (`test/hw/r4-P3/sha/ShaKatMem.lean`).
   - Not done: address size 32, EVEX `disp8*N` and broadcast (`m32bcst`) forms; no independent
-    Python reference for the memory path. No defect found.
+    Python reference for the memory path. No defect found. (`disp8*N` and the decoder reference
+    were added after round 4, below.)
+
+## After round 4: EVEX `disp8*N`
+
+Record: [doc/evidence/disp8n.md](evidence/disp8n.md).
+- The encoder's 21 proved EVEX memory cells (address size 64) now use the assemblers' default
+  encoding (no displacement, `disp8*N`, then disp32); `decodeEvexMem` and the hand-written address
+  computation accept ModRM.mod = 01 with the displacement scaled by `N`. The cells are re-proved;
+  every headline statement is unchanged. `WitnessDisp8N` applies `headline_extM` to a program
+  whose every instruction uses `disp8*N`.
+- G-enc: 1,218 rows, all equal to GNU as and LLVM MC. An independent Python decoder
+  (`test/disp8n/refdec.py`) agrees on 200,000 random byte strings; its negative control
+  disagrees. 21,000 hardware vectors (AMD EPYC 9254): CPU, Kraken and `xstepM` agree.
+- Not done: address size 32 (encoded, not proved), address size 16, broadcast, masking.
 
 ## Limits of the end-to-end results
 

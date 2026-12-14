@@ -58,7 +58,8 @@ the theorems do not cover (DESIGN §3.3).
   register base at address size 64; the gaps are listed per round in doc/RESULTS.md). `S_D` holds
   57 cells the model cannot execute (`pshufb`, `palignr`, `pblendw`, SHA, VEX `vmovd`/`vmovq`,
   EVEX), proved against `xstepM`: the model's step, or a transcription of the Intel SDM where the
-  model fails.
+  model fails. The EVEX memory forms are proved for the encodings assemblers emit, including the
+  compressed `disp8*N` displacement ([doc/evidence/disp8n.md](doc/evidence/disp8n.md)).
 - Of the 216 forms planned in the first extension round all are proved, and of the 269 further
   cells it listed one is left (`bswap r16`, which Kraken leaves undefined). The original headlines
   are derived from the extended ones; `RefinementFor` gained no hypothesis.
