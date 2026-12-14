@@ -115,9 +115,11 @@ Every decision and its reason: DESIGN §8 and §10.
   sets' BMI1, LZCNT, POPCNT, BMI2, ADX (and for `headline_extM` SSSE3, SSE4.1, SHA, AVX, AVX2,
   AVX512F, AVX512VL) forms are covered only on a CPU with them; `bsr` assumes a zero source leaves
   the destination unchanged. `KrakenRefinement/Features/` proves which features each set needs.
-- **The toolchain around a binary.** Until the image loader exists, rustc, the assembler and
-  linker, Kraken's parser and printer, and leanVM's Python checkers stay trusted (DESIGN §4.2);
-  the ELF facts used are listed in [doc/evidence/claimE.md](doc/evidence/claimE.md).
+- **The binary.** Claim E's kernel byte equality checks every instruction of `verifyHost` against
+  the ELF's bytes, so rustc, the assembler, the linker and Kraken's parser and printer are not
+  trusted for those bytes. What stays trusted is the transcription of the ELF into Lean (the facts
+  listed in [doc/evidence/claimE.md](doc/evidence/claimE.md)) and the image loader, which is not
+  modelled (DESIGN §4.2).
 - **Bugs that Kraken and x86isa share** are not caught by the proofs, only by the tests below
   (DESIGN §2.6).
 - **The Lean kernel**, including `decide +kernel`. Kraken's interpreters, the encoders and the
@@ -149,6 +151,7 @@ and I-5 (`issues/4-intel-shift-count-offset/`). Details: DESIGN §7.
 | I-200 | Sail translation | the translator fix for I-6 | fixed locally (`vendor/translator/local.patch`); upstream text ready, not posted |
 | I-201 | Sail translation | the translator fix for I-7 | fixed locally (`vendor/translator/local.patch`); upstream text ready, not posted |
 | I-300 | Kraken vs this AMD CPU | a 512-bit EVEX store at address size 32 whose upper half crosses 2^32: Kraken completes, Zen 4 faults (23 vectors); not checked on an Intel AVX-512 CPU | not filed |
+| I-301 | Kraken (x86-64 and AArch64 parsers) | a literal with a leading zero is read as decimal (`$010` = 10); GNU as and LLVM MC read octal (8); `1_000` and `0o17` are accepted, the assemblers reject them | not filed; draft `issues/301-kraken-leading-zero-octal/` |
 
 ## Testing
 
@@ -173,6 +176,9 @@ AMD EPYC 9254 (Zen 4) unless a file says otherwise.
   completes, the CPU faults), `SOUND-diff`, `COMPL-align`, `COMPL-nonmem`, `COMPL-unimpl`. It
   found I-300; every other disagreement is I-130 or an artefact of Kraken's printer
   (`test/hw/sweep-k/SUMMARY.md`).
+- **Gate G-parse** (`test/gparse/`, [doc/evidence/gparse.md](doc/evidence/gparse.md)): Kraken's
+  AT&T parser against GNU as and LLVM MC on generated and mined text, through `Enc`; the lines
+  `Enc` does not encode run on the CPU against Kraken. It found I-301.
 
 ## Building and checking
 

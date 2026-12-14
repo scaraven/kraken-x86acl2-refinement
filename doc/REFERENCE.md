@@ -1382,6 +1382,20 @@ known to us says what an access that runs past 2^32 under a 32-bit address size 
 AVX-512 CPU was not tried. No proved set contains these forms: the EVEX memory cells of `S_D` are at
 address size 64. Not filed. `issues/300-kraken-a32-zmm-store-4g-wrap/`.
 
+**I-301. Kraken: a numeric literal with a leading zero is read as decimal (gate G-parse,
+2026-12-14). CONFIRMED (both assemblers, Kraken's parser executed).** `elabConstExpr`
+(`Kraken/X64/Parser/Elab.lean:164`) and `evalInt` (`Kraken/AArch64/Parser/Elab.lean:635`) take the
+value of Lean's `num` token (`Syntax.lean:22`, `:50`), whose grammar is Lean's: a leading `0` is
+decimal, `0o17` octal and `1_000` separated. GNU as 2.42 and LLVM MC 23.1.1 read a leading `0` as
+octal and reject `0o` and `_`. x86-64: `movq $010, %rax` parses to `mov rax, 10`, encodes to
+`48 c7 c0 0a 00 00 00`, and both assemblers emit `48 c7 c0 08 00 00 00`. AArch64: `add x0, x1, #010`
+and `mov x0, #010` parse with 10; both assemblers emit `91002020` and `d2800100` (`#0x8`). In the
+gate's two seed runs (2 × 200,000 lines) 8,877 (line, assembler) rows are `DISAGREE:P1`, each checked
+on bytes (the bytes are `encode` of the assembler's reading) or on the CPU, and no other row is
+`DISAGREE`. Completeness, same
+issue text: Kraken's AArch64 parser rejects `cmp x0, #-4`, which both assemblers emit as
+`cmn x0, #4` (`b100101f`). Not filed. `issues/301-kraken-leading-zero-octal/` (`repro.sh`).
+
 ---
 
 ## §8 (reference part) Risks, as ranked in round 3, with their outcome
@@ -1439,6 +1453,7 @@ address size 64. Not filed. `issues/300-kraken-a32-zmm-store-4g-wrap/`.
 | 2026-12-11 | round 4 integrated; stage F's feature bounds proved | §3.8, §10.3 |
 | 2026-12-11 | Intel probe run (i7-12650H): `bsr r32` zero source as on AMD; I-130 AMD-only | §3.8, §7 I-130 |
 | 2026-12-11 | upstream reports: I-110, I-111 and I-160 filed; the I-200 and I-201 texts not posted | §7, README "Bugs found" |
+| 2026-12-14 | gate G-parse added (Kraken's text parser against GNU as and LLVM MC through `encode`); I-301 found, not filed; Claim E's kernel byte equality stated as removing the toolchain and Kraken's parser and printer from the trusted base of `verifyHost`'s code bytes | §2.6, §4.2, §4.3, §7 I-301, `doc/evidence/gparse.md` |
 
 ---
 

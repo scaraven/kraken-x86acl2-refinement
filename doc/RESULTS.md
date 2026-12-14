@@ -434,6 +434,13 @@ Record: [doc/evidence/disp8n.md](evidence/disp8n.md).
   disagrees. 21,000 hardware vectors (AMD EPYC 9254): CPU, Kraken and `xstepM` agree.
 - Not done: address size 32 (encoded, not proved), address size 16, broadcast, masking.
 
+## After round 4: gate G-parse
+
+Record: [doc/evidence/gparse.md](evidence/gparse.md). A text differential of Kraken's AT&T parser:
+each line is parsed by Kraken and encoded by `Enc`, and the bytes are compared with GNU as's and
+LLVM MC's for the same text. No statement changed. It found I-301 (a leading-zero literal is read
+as decimal; README, "Bugs found").
+
 ## Limits of the end-to-end results
 
 These details qualify the README's "What is not covered" and "What is trusted".

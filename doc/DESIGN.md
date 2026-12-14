@@ -100,9 +100,11 @@ kernel-proved, which tested and which missing.
 **Claim G** (the theorem, §4.1): for every program `p` in the supported set, x86isa running
 `encode(p)` realises Kraken's semantics of `p`; the encoder cannot make it false, because the
 theorem checks the encoder's bytes against x86isa. **Claim E** (per binary, §4.2) adds a check
-that the shipped ELF holds exactly those bytes. Until the image loader of milestone M7 exists,
-rustc, the assembler, the parser and leanVM's Python checkers stay in the trusted base, exactly
-as they are without this project.
+that the shipped ELF holds exactly those bytes. For `verifyHost` (leanVM 3a2085219b) that check
+is a kernel byte equality (`verify_check`), so rustc, the assembler, the linker and Kraken's
+parser and printer are not trusted for its code bytes. What the binary side still trusts is the
+transcription of the ELF into Lean and the image loader, which is not modelled until milestone M7
+(§4.2).
 
 ---
 
@@ -338,7 +340,7 @@ generically, for every program that passes `stackCheck`, so leanVM owes only the
 | Missing side-effect write | x86 writes 8 bytes, Kraken writes 4 | **Yes**, through `Frame` |
 | Kraken too cautious | `unimplemented` on a legal case | No (progress/precision) |
 | Shared bug with x86isa or the translator | both misread the SDM | No (hardware testing, gate GT-hw; partly run since stage HW, `doc/evidence/hw-model.md`, no shared bug on its inputs) |
-| Kraken parser/printer maps text to the wrong AST | AT&T operand order in `sub`/`cmp`/`shld`; `imul` destination | **Never by step_sim**: the AST semantics and the encoder agree. Caught only by the per-binary byte check (Claim E) and the encoder differential test (§4.3, gate G-enc) |
+| Kraken parser/printer maps text to the wrong AST | AT&T operand order in `sub`/`cmp`/`shld`; `imul` destination; `$010` read as ten where the assemblers read eight (I-301) | **Never by step_sim**: the AST semantics and the encoder agree. Caught only by the per-binary byte check (Claim E), the encoder differential test (§4.3, gate G-enc) and the text differential (§4.3, gate G-parse, which found I-301) |
 | Kraken omits an SSE alignment check | `movaps` from an unaligned address succeeds in Kraken | **No.** x86isa checks alignment only under AC (CR0.AM ∧ rflags.AC ∧ CPL 3), and R pins AC = 0, so the model does not fault either. Only GT-hw catches it. The corpus is built with SSE off, so leanVM's programs are not affected (§3.2). |
 | Kraken matches a feature the target CPU lacks | `rep bsf` read as TZCNT | **No**, because `feature_flag_fn = 1` (§4.4). Handled by keeping such forms out of `S_xmss`. The extension sets contain `tzcnt`, `lzcnt`, `popcnt`, BMI2 and ADX forms: for those sets it is a stated assumption that the CPU has BMI1, LZCNT, POPCNT, BMI2 and ADX (§3.8, §10.3) |
 | Out-of-slice instruction | PSHUFB | No (excluded by `ProgIn S`) |
@@ -778,9 +780,12 @@ in the ELF leanVM's recipe links, and `verify_encodable` holds for `verifyHost`;
 `doc/evidence/claimE.md`. The composition glue row above is what stage COMPOSE built for that
 host; no image loader is modelled.)
 
-**Leaves the TCB once M7 exists:** rustc, the assembler, the linker, Kraken's parser and
-printer, `faithful.sh`/`compare.py`, `check-linked-elf.py` and `elf_witness.py`. **Until M7
-exists** they are exactly as trusted as today, for any statement about a binary.
+**Not in the TCB of the code bytes:** rustc, the assembler, the linker, Kraken's parser and
+printer, and leanVM's `faithful.sh`/`compare.py` and `elf_witness.py`. For `verifyHost` the kernel
+decides that every instruction of the Kraken program, encoded at its ELF address, is the ELF's
+bytes (`verify_check`, `doc/evidence/claimE.md`), so a toolchain or parser error makes that check
+fail; it cannot make Claim E false. The binary-side TCB is the two rows above that M7 does not
+yet discharge: the ELF → Lean transcription and the image loader model.
 
 ### 4.3 The encoder: is it in the TCB? Which design?
 
@@ -805,6 +810,13 @@ clang is not installed). **Exception:** Kraken prints `nop n` as `nop n`, which 
 next to each family theorem. Any encoder change after a family's proof has started is logged
 together with the assembler evidence. This closes the incentive problem: "fix the encoder to make
 the proof go through" now needs the assembler to agree.
+
+**Gate G-parse (2026-12-14).** G-enc starts from Kraken's AST; G-parse starts from text. Each
+generated or mined line T is parsed by Kraken to A, and `encode` of A is compared with GNU as's and
+LLVM MC's bytes for T. Every row gets a class, each class other than `agree` carries a check on
+bytes or on execution, and a row whose bytes contradict the parse is `DISAGREE`. Lines that Kraken
+parses but `encode` does not encode are run on the CPU (sweep K's runner) against Kraken's
+interpreter. The gate found I-301 (§7). Record: [doc/evidence/gparse.md](evidence/gparse.md).
 
 **Encoder arms for unproved forms.** `Enc.enc` may encode forms that no instruction set admits;
 they widen `Encodable` but carry no headline consequence, and G-enc is their only check. Round 3
@@ -1450,6 +1462,14 @@ posted.** `wme-size`'s value is forced to `bits(256)` (TCB item P4-b, §4.4). No
 bytes linearly; Zen 4 wraps the upper half at 2^32 and faults. No SDM text known to us defines the
 case, and an Intel AVX-512 CPU was not tried. No proved set contains these forms. Not filed.
 `issues/300-kraken-a32-zmm-store-4g-wrap/`.
+
+**I-301. Kraken: a numeric literal with a leading zero is read as decimal (gate G-parse,
+2026-12-14). CONFIRMED (both assemblers, Kraken's parser executed).** Kraken's x86-64 and AArch64
+parsers take literals from Lean's `num` token: `$010` is ten, while GNU as and LLVM MC read eight
+(`movq $010, %rax` → `48 c7 c0 08 00 00 00`; `add x0, x1, #010` → `91002020`). Kraken also accepts
+`1_000` and `0o17`, which both assemblers reject. No statement is affected: Claim E compares the
+ELF's bytes with `encode` of the parsed program, so such a literal fails that check. Not filed.
+`issues/301-kraken-leading-zero-octal/`.
 
 ## 8. Decisions (one table; replaces round 0's Q1–Q4)
 
