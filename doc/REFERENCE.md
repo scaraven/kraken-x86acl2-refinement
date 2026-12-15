@@ -1396,8 +1396,8 @@ on bytes (the bytes are `encode` of the assembler's reading) or on the CPU, and 
 finding (not in the draft): Kraken's AArch64 parser rejects `cmp x0, #-4`, which both assemblers emit as
 `cmn x0, #4` (`b100101f`). Fixed upstream after our pin: AeneasVerif/kraken#217, #354 and 5b0489cc read a leading `0` as
 octal in `getAsmNat` (`Kraken/Parser.lean:53`, main 2d43729d). Main still accepts `08`, `09`,
-`1_000` and `0o17` (fallback to `n.getNat`), which both assemblers reject; the draft reports that.
-Not filed. `issues/301-kraken-leading-zero-octal/` (`repro.sh`).
+`1_000` and `0o17` (fallback to `n.getNat`), which both assemblers reject; not to be filed (dropped
+2026-12-15). `issues/301-kraken-leading-zero-octal/` (`repro.sh`).
 
 ---
 

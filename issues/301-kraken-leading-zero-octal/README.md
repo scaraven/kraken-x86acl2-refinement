@@ -11,59 +11,10 @@ read a leading `0` as octal through `getAsmNat` (`Kraken/Parser.lean:53` on main
 misreading of `010` is therefore present only at our pin f714b538. What remains on main: when the
 digits after the `0` are not all octal, `getAsmNat` falls back to `n.getNat`, so `08` = 8, `09` = 9,
 `1_000` = 1000 and `0o17` = 15, all of which GNU as 2.42 and LLVM MC 23.1.1 reject (checked by
-evaluating a verbatim copy of `getAsmNat`). The draft below reports only that residual gap.
+evaluating a verbatim copy of `getAsmNat`). 
 
-Below is a draft for a new AeneasVerif/kraken issue (residual spellings only). Nothing was posted.
-Duplicate search (2026-12-14): no open or closed issue covers `08`, `_` or `0o`.
-
----
-
-**Title:** Parsers accept number spellings that GNU as and LLVM reject (`08`, `09`, `1_000`, `0o17`)
-
-<!-- your own text here -->
-
----
-
-<details>
-<summary>Generated report (written with Claude Code)</summary>
-
-## Summary
-
-#217, #354 and 5b0489cc made both parsers read a leading `0` as octal, as GNU as does. One gap remains in `getAsmNat` (`Kraken/Parser.lean:53`): when the digits after the `0` are not all octal, it falls back to Lean's `n.getNat`. Lean's `num` token also accepts `_` separators and the `0o` prefix. So Kraken assigns a value to text that both assemblers reject:
-
-| text | Kraken (main 2d43729d `getAsmNat`) | GNU as 2.42 | LLVM MC (clang 23.1.1) |
-|---|---|---|---|
-| `$08` / `#08` | 8 | error: junk `8' after expression | error: invalid octal number |
-| `$09` / `#09` | 9 | error | error: invalid octal number |
-| `$1_000` / `#1_000` | 1000 | error: junk `_000' | error: unexpected token |
-| `$0o17` / `#0o17` | 15 | error: junk `o17' | error: unexpected token |
-| `$010` (for comparison) | 8 | 8 | 8 |
-| `$0b101` (for comparison) | 5 | 5 | 5 |
-
-The same results hold for x86 (`movq $v, %rax`) and AArch64 (`add x0, x1, #v`).
-
-This is not a silent miscompilation. A proof about such a program is about a text that no assembler builds, which is the same kind of point as the power-of-two `.align` remark in #303.
-
-## Reproducer
-
-```
-printf 'movq $08, %%rax\n' > x.s && as --64 x.s           # Error: junk `8' after expression
-printf 'add x0, x1, #08\n' > a.s && aarch64-linux-gnu-as a.s   # Error: unexpected characters ...
-```
-
-The Kraken column comes from evaluating `getAsmNat`, copied verbatim from main (`getAsmNat-main.lean`, output `getAsmNat-main.out`), on each literal: `010 ↦ 8, 08 ↦ 8, 09 ↦ 9, 0o17 ↦ 15, 0b101 ↦ 5, 1_000 ↦ 1000`.
-
-## Possible change
-
-In `getAsmNat`, throw on a leading `0` followed by a non-octal digit, and on `_` and `0o`. The accepted forms would then be exactly the assemblers' decimal, `0x`, `0b` and octal forms.
-
-## Context
-
-Found while building a text-level differential of Kraken's parsers against GNU as and LLVM MC. It generates assembler text rather than printing ASTs, and uses an encoder proved against a reference ISA model.
-
-</details>
-
----
+**Dropped (2026-12-15): not to be filed.** The leading-zero misreading is fixed upstream; the
+residual spellings were judged not worth an issue. The record below is kept.
 
 ## Record: the finding at our pin f714b538 (written with Claude Code)
 
