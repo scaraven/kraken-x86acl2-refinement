@@ -1474,7 +1474,8 @@ posted.** `wme-size`'s value is forced to `bits(256)` (TCB item P4-b, §4.4). No
 **I-300. Kraken vs this AMD CPU: a 512-bit EVEX store at address size 32 whose upper half crosses
 2^32 (sweep K, 2026-12-11). CONFIRMED (native hardware, Kraken executed).** Kraken writes the 64
 bytes linearly; Zen 4 wraps the upper half at 2^32 and faults. No SDM text known to us defines the
-case, and an Intel AVX-512 CPU was not tried. No proved set contains these forms. Not filed.
+case, and an Intel AVX-512 CPU was not tried. No proved set contains these forms. Filed as
+AeneasVerif/kraken#370 (2026-12-15).
 `issues/300-kraken-a32-zmm-store-4g-wrap/`.
 
 **I-301. Kraken: a numeric literal with a leading zero is read as decimal (gate G-parse,

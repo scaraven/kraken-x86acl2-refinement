@@ -1,7 +1,7 @@
 # Issue 300 (I-300): Kraken completes a 512-bit store at address size 32 that crosses 2^32; this AMD CPU faults
 
 Status: CONFIRMED on hardware (AMD EPYC 9254, Zen 4), with Kraken executed on the same inputs.
-Found in sweep K (`test/hw/sweep-k/`). Not filed anywhere. A read-only search of
+Found in sweep K (`test/hw/sweep-k/`). Filed as AeneasVerif/kraken#370 (2026-12-15; text as posted in `ISSUE-DRAFT.md`). A read-only search of
 AeneasVerif/kraken issues for "addr32", "address size", "4 GiB", "wrap", "AVX-512 store" and "zmm"
 found no duplicate.
 

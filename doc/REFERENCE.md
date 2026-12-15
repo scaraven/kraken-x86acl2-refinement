@@ -1380,7 +1380,7 @@ bytes `[EA, EA+64)` linearly and completes; Zen 4 computes the upper 32-byte hal
 2^32` and faults in page 0 (23 vectors of `test/hw/sweep-k/`, reproducer `a32wrap.c`). No SDM text
 known to us says what an access that runs past 2^32 under a 32-bit address size does; an Intel
 AVX-512 CPU was not tried. No proved set contains these forms: the EVEX memory cells of `S_D` are at
-address size 64. Not filed. `issues/300-kraken-a32-zmm-store-4g-wrap/`.
+address size 64. Filed as AeneasVerif/kraken#370 (2026-12-15). `issues/300-kraken-a32-zmm-store-4g-wrap/`.
 
 **I-301. Kraken: a numeric literal with a leading zero is read as decimal (gate G-parse,
 2026-12-14). CONFIRMED (both assemblers, Kraken's parser executed).** `elabConstExpr`

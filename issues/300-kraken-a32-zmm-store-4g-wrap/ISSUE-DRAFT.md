@@ -1,29 +1,10 @@
-<!--
-DRAFT: a new issue for https://github.com/AeneasVerif/kraken. Not posted.
-Duplicate search (2026-12-15, gh search issues --include-prs, queries: "4 GiB", "addr32", "storeAvx",
-"address size", "wrap", "AVX-512"): no issue covers this. Closest: #330 (fuzz AVX-512), #90 (address-size
-inference, closed), #247 and #252 (addr32 rep string instructions).
+In 64-bit mode, the `67` prefix makes the effective address 32-bit, so address calculations wrap mod 2^32 rather than 2^64. However, Kraken's `storeAvx` ([`Semantics.lean` L291](https://github.com/AeneasVerif/kraken/blob/2d43729d743c5c28a1f66ccb71de275c95ddcc2e/Kraken/X64/Semantics.lean#L291)) writes the bytes `[EA, EA+64)` of a zmm store in a straight line, even when they run past 4 GiB. On an AMD Zen 4 CPU, the same instruction instead wraps the upper 32 bytes mod 2^32 and faults; I have not tested Intel. The Intel SDM and AMD APM do not give clear direction here, so I treat the hardware as the ground truth.
 
-Suggested title:
-  x64: a 512-bit store with a 32-bit address that crosses 4 GiB completes in Kraken; Zen 4 faults
+Due to the vagueness of the semantics of this instruction, I recommend that Kraken takes the conservative approach and returns `unimplemented` for this case rather than picking one behaviour.
 
-Kraken CONTRIBUTING.md ("Automatically generated content") requires:
-  - generated prose in GitHub text goes inside a <details> block, so nobody has to guess what is human;
-  - the workflow and the parts it produced are disclosed;
-  - the author has reviewed, understood and can defend everything;
-  - a human reply gets a human reply (no automated follow-up).
-So, before posting:
-  1. Rewrite the visible part above the <details> block in your own words. The text there is only a
-     suggestion and was itself generated.
-  2. Fill in the disclosure line: say what you checked yourself.
-  3. Run the reproducer on an AVX-512 machine: gcc -O1 -mavx512f -o a32wrap a32wrap.c && ./a32wrap
-     (issues/300-kraken-a32-zmm-store-4g-wrap/ in kraken-x86acl2-refinement) and compare with a32wrap.out.
-  4. Delete this HTML comment.
--->
+Note that I have found a similar bug with the `67` prefix in the ACL2 x86isa specification, see [acl2/acl2#2125](https://github.com/acl2/acl2/issues/2125). If you're interested in supporting this behaviour, additional fuzzing that targets the `67` prefix would help close this gap more thoroughly.
 
-Kraken's `storeAvx` ([`Semantics.lean` L291](https://github.com/AeneasVerif/kraken/blob/2d43729d743c5c28a1f66ccb71de275c95ddcc2e/Kraken/X64/Semantics.lean#L291)) writes the bytes `[EA, EA+64)` of a zmm store in a straight line, and the address-size truncation ([L318](https://github.com/AeneasVerif/kraken/blob/2d43729d743c5c28a1f66ccb71de275c95ddcc2e/Kraken/X64/Semantics.lean#L318)) is applied to EA only. With a `67` prefix and EA in the last 32 bytes below 2^32, the store therefore completes in Kraken, writing above 4 GiB. On an AMD Zen 4 CPU the same instruction faults: the upper 32-byte half's address is computed mod 2^32 and lands in page 0. Since the manuals do not say what one access that runs past 4 GiB should do, it may be best to return `unimplemented` for this case rather than pick one behaviour.
-
-Disclosure: Claude Code (Claude Opus 5.5) wrote the hardware differential test that found this, the C reproducer, and everything inside the details block. I checked: _<fill in>_.
+Disclosure: Claude Code (Claude Opus 5.5) wrote the hardware differential test that found this, the C reproducer, and everything inside the details block. I checked the issue and wrote the text above.
 
 <details>
 <summary>generated explanation</summary>

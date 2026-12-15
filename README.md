@@ -153,7 +153,7 @@ and I-5 (`issues/4-intel-shift-count-offset/`). Details: DESIGN §7.
 | I-160 | ACL2 x86isa | no VEX/EVEX #UD when CR4.OSXSAVE = 0 or XCR0 lacks the state; harmless under the pinned state | [acl2/acl2#2127](https://github.com/acl2/acl2/issues/2127) (2026-12-11) |
 | I-200 | Sail translation | the translator fix for I-6 | fixed locally (`vendor/translator/local.patch`); upstream text ready, not posted |
 | I-201 | Sail translation | the translator fix for I-7 | fixed locally (`vendor/translator/local.patch`); upstream text ready, not posted |
-| I-300 | Kraken vs this AMD CPU | a 512-bit EVEX store at address size 32 whose upper half crosses 2^32: Kraken completes, Zen 4 faults (23 vectors); not checked on an Intel AVX-512 CPU | not filed |
+| I-300 | Kraken vs this AMD CPU | a 512-bit EVEX store at address size 32 whose upper half crosses 2^32: Kraken completes, Zen 4 faults (23 vectors); not checked on an Intel AVX-512 CPU | [AeneasVerif/kraken#370](https://github.com/AeneasVerif/kraken/issues/370) (open) |
 | I-301 | Kraken (x86-64 and AArch64 parsers) | a literal with a leading zero is read as decimal (`$010` = 10); GNU as and LLVM MC read octal (8); `1_000` and `0o17` are accepted, the assemblers reject them. Fixed upstream after our pin (#217, #354); main still accepts `08`, `09`, `1_000`, `0o17` | dropped, not to be filed `issues/301-kraken-leading-zero-octal/` |
 
 ## Testing
